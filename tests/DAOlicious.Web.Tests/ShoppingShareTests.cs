@@ -66,6 +66,25 @@ public sealed class ShoppingShareUnitTests : IDisposable
     }
 
     [Fact]
+    public void PreparedLink_OpensNothing_UntilActivated_AndRevokeDropsIt()
+    {
+        var prepared = _store.Prepare("en");
+
+        Assert.Equal(prepared.Token, _store.Prepare().Token);
+        Assert.Null(_store.Current());
+        Assert.False(_store.IsValid(prepared.Token));
+
+        var active = _store.Activate();
+        Assert.Equal(prepared.Token, active.Token);
+        Assert.Equal("en", active.Language);
+        Assert.True(_store.IsValid(prepared.Token));
+
+        _store.Revoke();
+        Assert.NotEqual(prepared.Token, _store.Prepare().Token);
+        Assert.False(_store.IsValid(prepared.Token));
+    }
+
+    [Fact]
     public void Ingredients_OnlyOpenLines_AmountFirst()
     {
         var items = ShoppingSharePage.Ingredients([Line("Hafermilch", "200 ml"), Line("Brot"), Line("Salz", done: true)]);
@@ -200,15 +219,28 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
         _ = _list.AddOwn("Brot");
         _ = _list.AddOwn("Salz");
         _list.Toggle(ShoppingList.KeyOf("Salz"));
-        Assert.Contains("Link erstellen", WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative))), StringComparison.Ordinal);
+        var before = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+        Assert.Contains("In Bring! öffnen", before, StringComparison.Ordinal);
+        Assert.DoesNotContain("Link beenden", before, StringComparison.Ordinal);
 
-        var resp = await PostAsync("/einkauf/link");
+        // The button already points at Bring! (plain GET in a new tab) with a prepared link
+        // that opens nothing yet; showing the page again reuses it.
+        var token = _share.Prepare().Token;
+        Assert.Contains("api.getbring.com/rest/bringrecipes/deeplink?url=", before, StringComparison.Ordinal);
+        Assert.Contains(Uri.EscapeDataString(token), before, StringComparison.Ordinal);
+        Assert.Null(_share.Current());
+        var pending = await _client.GetAsync(new Uri(ShoppingSharePage.PathFor(token), UriKind.Relative));
+        Assert.Equal(HttpStatusCode.NotFound, pending.StatusCode);
 
-        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        var token = _share.Current()!.Token;
-        var page = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
-        Assert.Contains("api.getbring.com/rest/bringrecipes/deeplink?url=", page, StringComparison.Ordinal);
-        Assert.Contains(Uri.EscapeDataString(token), page, StringComparison.Ordinal);
+        // The same tap posts from the app (its cookies) and turns the link on.
+        var resp = await PostAsync(ShoppingShareEndpoints.BringPath);
+
+        Assert.Equal(HttpStatusCode.NoContent, resp.StatusCode);
+        Assert.Equal(token, _share.Current()!.Token);
+        _ = await PostAsync(ShoppingShareEndpoints.BringPath);
+        Assert.Equal(token, _share.Current()!.Token);
+        var after = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+        Assert.Contains("Link beenden", after, StringComparison.Ordinal);
 
         var shared = await _client.GetAsync(new Uri(ShoppingSharePage.PathFor(token), UriKind.Relative));
         var html = await shared.Content.ReadAsStringAsync();
@@ -219,7 +251,7 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
     }
 
     [Fact]
-    public async Task ShareButton_OpensOneSheet_ThatReopensAfterCreatingTheLink()
+    public async Task ShareButton_OpensOneSheet_ThatReopensAfterEndingTheLink()
     {
         var empty = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
         Assert.DoesNotContain("popovertarget=\"share\"", empty, StringComparison.Ordinal);
@@ -232,7 +264,9 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
         Assert.Contains("Text kopieren", page, StringComparison.Ordinal);
         Assert.DoesNotContain("data-open", page, StringComparison.Ordinal);
 
-        var resp = await PostAsync("/einkauf/link");
+        Assert.Contains($"data-after=\"{ShoppingShareEndpoints.ShareSheetPath}\"", page, StringComparison.Ordinal);
+        _ = _share.Ensure();
+        var resp = await PostAsync("/einkauf/link-beenden");
 
         Assert.Equal("/einkauf?teilen=1", resp.Headers.Location?.OriginalString);
         var reopened = await _client.GetStringAsync(new Uri("/einkauf?teilen=1", UriKind.Relative));
@@ -301,7 +335,7 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/einkauf/link")]
+    [InlineData("/einkauf/bring")]
     [InlineData("/einkauf/link-beenden")]
     public async Task Posts_WithoutAntiforgeryToken_AreRejected(string action)
     {

@@ -38,6 +38,15 @@ of the original, to Bring!.
   erstellen“ ("Create link"). With a link: „In Bring! öffnen“ ("Open in Bring!", deep link
   `api.getbring.com/rest/bringrecipes/deeplink?url=…&source=web`, new tab) and „Link
   beenden“. Two steps, so nobody creates a public link by accident.
+- Update 2026-12-07 (Marvin: "why do I have to tap twice?"): one button „In Bring! öffnen“.
+  When the list has open items, the page prepares a secret link (`Pending`, the public page
+  ignores it) and the button is a plain link to the Bring! deep link in a new tab, as before.
+  The same tap posts `/einkauf/bring` from the app itself (`a[data-activate]` in
+  `js/app.js`), which turns the link on and reloads the page to show „Link beenden“. Posting
+  from the new tab would fail in an installed iPhone app: its in-app browser has neither the
+  app's cookies nor its login. Bring! fetches the page only after its own redirect into the
+  app, so the background post is through by then. The hint says the first tap creates the
+  link, so it stays a conscious step.
 - Public address: scheme from `X-Forwarded-Proto` (Fly.io terminates TLS), otherwise that
   of the request.
 
