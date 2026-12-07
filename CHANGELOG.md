@@ -28,6 +28,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Fill the week**: In the week plan, "Fill the week" plans a green recipe for every free
   evening, suitable for everyone under "Cooking for". Main dishes come first, and nothing
   from this week or last week comes back. Remove any dish you don't want with its x.
+- **Tolerated it? on the list**: On the recipe list, each recipe shows who of the people
+  under "Today for" tolerated it (name with a check) or not (with a cross). In the filter,
+  "Tolerated by everyone" keeps only the recipes everyone at the table has had and
+  tolerated.
 - **Amounts for your table**: The recipe page and the shopping list now give the amounts
   for everyone under "Cooking for", guests included: count guests in with + and −, no
   person needed. Without servings on the recipe you set them once on the recipe page.
