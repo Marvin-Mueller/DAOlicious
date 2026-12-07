@@ -25,6 +25,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Week plan**: The new "Week" tab shows the week day by day. Tap "+ Recipe" on a day or
+  "Add to week plan" on a recipe page; each dish keeps the people chosen under "Today for"
+  and shows their traffic light. "Add the week to the shopping list" puts everything from
+  today on onto the list in one tap, with substitutes and amounts added up. <!-- tour:woche -->
 - **Set up sharing**: Under "Import recipe" → "Share from Instagram, TikTok & co." and in
   "Help and tours", an illustrated guide for your phone shows step by step how to add
   DAOlicious to the home screen and send recipes to it from other apps. On iPhone it shows
@@ -175,6 +179,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   after "Re-rate all".
 
 ### Fixed
+- Vegan stays vegan: if "cheese with animal rennet is OK" was still on from an earlier
+  vegetarian setting, recipes with animal rennet no longer count as fitting.
 - Under "Shopping list" → "Choose markets", "Load markets nearby" works again: when
   the map service is busy, the app asks other servers instead of giving up.
 - On the recipe page, the per-person rating shows the right dot colour again.

@@ -6,6 +6,7 @@
    (recipe, import), like in a native app. *@
 <nav class="@(Variant == "tabs" ? "tabbar" : "topnav")" aria-label="@(Variant == "tabs" ? T["Nav.Main"] : T["Nav.MainTop"])">
     @Item("/", "book", T["Nav.Recipes"], IsRecipes, null)
+    @Item("/woche", "calendar", T["Nav.Plan"], Path.StartsWith("woche", StringComparison.Ordinal), "nav-plan")
     @Item("/einkauf", "basket", T["Nav.Shopping"], Path.StartsWith("einkauf", StringComparison.Ordinal), "nav-shopping")
     @Item("/profile", "settings", T["Nav.Settings"], IsSettings, "nav-settings")
 </nav>
