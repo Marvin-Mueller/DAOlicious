@@ -42,10 +42,19 @@ public static class AccountsSetup
     /// <summary>How often a signed-in session is checked against the store.</summary>
     public static readonly TimeSpan SessionCheck = TimeSpan.FromMinutes(1);
 
-    /// <summary>Creates <c>accounts.db</c> with its tables when it does not exist yet.</summary>
+    private static readonly Lock CreateLock = new();
+
+    /// <summary>
+    /// Creates <c>accounts.db</c> with its tables when it does not exist yet. Serialized, because
+    /// several app instances in one process (tests) may share the file and race on the schema.
+    /// </summary>
     public static void EnsureAccountsStore(this IServiceProvider services)
     {
         using var scope = services.CreateScope();
-        _ = scope.ServiceProvider.GetRequiredService<AccountsDbContext>().Database.EnsureCreated();
+        var db = scope.ServiceProvider.GetRequiredService<AccountsDbContext>();
+        lock (CreateLock)
+        {
+            _ = db.Database.EnsureCreated();
+        }
     }
 }
