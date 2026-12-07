@@ -1,5 +1,6 @@
 ---
 kind: improved
+spot: /profile
 ---
 
 ## en
