@@ -13,6 +13,7 @@ const paths = [
   ['Open recipe', '/', p => p.locator('.list a').first()],
   ['Tab settings', '/', p => p.locator('.tabbar a[href="/profile"]')],
   ['Theme dark', '/profile', p => p.locator('a.segmented__item', { hasText: 'Dunkel' })],
+  ['Accent plum', '/profile', p => p.locator('a.accent-picker__item', { hasText: 'Pflaume' })],
   ['Open person', '/profile', p => p.locator('a.row[href^="/profile/person/"]').first()],
   // "Mag nicht": Enter turns the word into a chip without a request, then save.
   ['Dislike chip', '/profile/person/neu', p => p.locator('.dislikes__chip').first(), async p => { await p.fill('[data-dislikes-input]', 'Oliven'); await p.press('[data-dislikes-input]', 'Enter'); }],

@@ -66,6 +66,8 @@ _ = builder.Services.AddSingleton(new MealPlanStore(
 _ = builder.Services.AddSingleton(new MarketStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FileName),
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FavouritesFileName)));
+_ = builder.Services.AddSingleton(new MarketNoteStore(
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketNoteStore.FileName)));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
 _ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
     sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));
@@ -173,6 +175,7 @@ var opsPaths = new OpsPaths(
 var errorJournal = new ErrorJournal(opsPaths.ErrorJournalPath, TimeProvider.System);
 _ = builder.Services.AddSingleton(opsPaths);
 _ = builder.Services.AddSingleton(errorJournal);
+_ = builder.Services.AddSingleton<RequestTimings>();
 _ = builder.Services.AddSingleton(new FeedbackStore(Path.Combine(opsPaths.DataDir, "ops"), TimeProvider.System));
 _ = builder.Services.AddSingleton<ILoggerProvider>(sp => new ErrorJournalLoggerProvider(sp.GetRequiredService<ErrorJournal>()));
 if (!builder.Environment.IsDevelopment())
@@ -219,6 +222,9 @@ catch (Microsoft.Data.Sqlite.SqliteException)
 {
     // No DB yet or locked by an import: the next delete purges.
 }
+
+// Server time per page area for /ops/status (first, so it covers the whole pipeline).
+_ = app.UseRequestTimings();
 
 if (!app.Environment.IsDevelopment())
 {

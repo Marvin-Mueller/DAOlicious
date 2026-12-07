@@ -1,0 +1,309 @@
+{
+  "_comment": [
+    "Golden set: recipe -> expected traffic light per audience (docs/plans/auto-2026-12-07-golden-set.md).",
+    "Own example recipes, German ingredient lines. Histamine values come from the demo excerpt data/sighi-demo.json, so the set is the same on every machine.",
+    "Histamine is rated only from the demo excerpt (tomato: avoid, crème fraîche: uncertain); everything outside it counts as tolerated here, so the recipes use no other histamine-relevant ingredients (no wine, aged cheese or fish).",
+    "Expected value: verdict, then the flags that matter for that audience in recipe order (the 'why?' of the UI).",
+    "A changed value is a changed rating for real people: review every diff by hand. Regenerate with DAO_UPDATE_GOLDEN=1 dotnet test."
+  ],
+  "recipes": [
+    {
+      "id": "shakshuka",
+      "ingredients": [
+        {
+          "raw": "800 g Tomaten",
+          "canonical_name": "tomate",
+          "amount": 800,
+          "unit": "g",
+          "role": "defining"
+        },
+        {
+          "raw": "4 Eier",
+          "canonical_name": "ei",
+          "amount": 4,
+          "unit": null,
+          "role": "defining"
+        },
+        {
+          "raw": "2 Knoblauchzehen",
+          "canonical_name": "knoblauch",
+          "amount": 2,
+          "unit": null,
+          "role": "supporting"
+        },
+        {
+          "raw": "2 EL Pflanzenöl",
+          "canonical_name": "pflanzenöl",
+          "amount": 2,
+          "unit": "EL",
+          "role": "supporting",
+          "context": "searing"
+        }
+      ],
+      "expected": {
+        "default": "Red: Tomate (no substitute)",
+        "histamine": "Red: Tomate (no substitute)",
+        "histamine-not-fresh": "Red: Tomate (no substitute)",
+        "histamine-avoid-only": "Red: Tomate (no substitute)",
+        "lactose": "Green",
+        "lactose-strict": "Green",
+        "vegetarian": "Green",
+        "vegan": "Red: Eier (Huhn) (no substitute)",
+        "gluten": "Green",
+        "default+vegan": "Red: Tomate (no substitute), Eier (Huhn) (no substitute)"
+      }
+    },
+    {
+      "id": "pasta-sahnesauce",
+      "ingredients": [
+        {
+          "raw": "400 g Teigwaren",
+          "canonical_name": "teigwaren",
+          "amount": 400,
+          "unit": "g",
+          "role": "defining"
+        },
+        {
+          "raw": "200 ml Sahne",
+          "canonical_name": "sahne",
+          "amount": 200,
+          "unit": "ml",
+          "role": "defining",
+          "context": "sauce"
+        },
+        {
+          "raw": "1 Knoblauchzehe",
+          "canonical_name": "knoblauch",
+          "amount": 1,
+          "unit": null,
+          "role": "supporting"
+        },
+        {
+          "raw": "50 g junger Gouda, gerieben",
+          "canonical_name": "junger gouda",
+          "amount": 50,
+          "unit": "g",
+          "role": "garnish",
+          "context": "raw_topping"
+        }
+      ],
+      "expected": {
+        "default": "Yellow: Sahne (Rahm) → Laktosefreie Sahne",
+        "histamine": "Green",
+        "histamine-not-fresh": "Green",
+        "histamine-avoid-only": "Green",
+        "lactose": "Yellow: Sahne (Rahm) → Laktosefreie Sahne",
+        "lactose-strict": "Yellow: Sahne (Rahm) → Laktosefreie Sahne, Junger Gouda (omit)",
+        "vegetarian": "Yellow: Junger Gouda (check label)",
+        "vegan": "Yellow: Teigwaren (check label), Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda (omit)",
+        "gluten": "Yellow: Teigwaren → Glutenfreie Nudeln",
+        "default+vegan": "Yellow: Teigwaren (check label), Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda (omit)"
+      }
+    },
+    {
+      "id": "kartoffelgratin",
+      "ingredients": [
+        {
+          "raw": "1 kg Kartoffeln",
+          "canonical_name": "kartoffel",
+          "amount": 1000,
+          "unit": "g",
+          "role": "defining"
+        },
+        {
+          "raw": "300 ml Sahne",
+          "canonical_name": "sahne",
+          "amount": 300,
+          "unit": "ml",
+          "role": "defining",
+          "context": "baking"
+        },
+        {
+          "raw": "100 g junger Gouda",
+          "canonical_name": "junger gouda",
+          "amount": 100,
+          "unit": "g",
+          "role": "supporting",
+          "context": "baking"
+        },
+        {
+          "raw": "1 EL Butter",
+          "canonical_name": "butter",
+          "amount": 1,
+          "unit": "EL",
+          "role": "garnish"
+        }
+      ],
+      "expected": {
+        "default": "Yellow: Sahne (Rahm) → Laktosefreie Sahne",
+        "histamine": "Green",
+        "histamine-not-fresh": "Green",
+        "histamine-avoid-only": "Green",
+        "lactose": "Yellow: Sahne (Rahm) → Laktosefreie Sahne",
+        "lactose-strict": "Yellow: Sahne (Rahm) → Laktosefreie Sahne, Junger Gouda (omit), Butter (omit)",
+        "vegetarian": "Yellow: Junger Gouda (check label)",
+        "vegan": "Red: Sahne (Rahm) (no substitute), Junger Gouda (omit), Butter (omit)",
+        "gluten": "Green",
+        "default+vegan": "Red: Sahne (Rahm) (no substitute), Junger Gouda (omit), Butter (omit)"
+      }
+    },
+    {
+      "id": "haehnchen-reis",
+      "ingredients": [
+        {
+          "raw": "600 g Hähnchenschenkel",
+          "canonical_name": "hähnchenschenkel",
+          "amount": 600,
+          "unit": "g",
+          "role": "defining",
+          "context": "searing"
+        },
+        {
+          "raw": "250 g Reis",
+          "canonical_name": "reis",
+          "amount": 250,
+          "unit": "g",
+          "role": "supporting"
+        },
+        {
+          "raw": "300 g Gemüse",
+          "canonical_name": "gemüse allgemein",
+          "amount": 300,
+          "unit": "g",
+          "role": "supporting"
+        },
+        {
+          "raw": "1 EL Pflanzenöl",
+          "canonical_name": "pflanzenöl",
+          "amount": 1,
+          "unit": "EL",
+          "role": "supporting",
+          "context": "searing"
+        }
+      ],
+      "expected": {
+        "default": "Green",
+        "histamine": "Green",
+        "histamine-not-fresh": "Green",
+        "histamine-avoid-only": "Green",
+        "lactose": "Green",
+        "lactose-strict": "Green",
+        "vegetarian": "Yellow: Hähnchenschenkel → Fester Tofu",
+        "vegan": "Yellow: Hähnchenschenkel → Fester Tofu",
+        "gluten": "Green",
+        "default+vegan": "Yellow: Hähnchenschenkel → Fester Tofu"
+      }
+    },
+    {
+      "id": "creme-fraiche-dip",
+      "ingredients": [
+        {
+          "raw": "200 g Crème fraîche",
+          "canonical_name": "crème fraîche",
+          "amount": 200,
+          "unit": "g",
+          "role": "defining",
+          "context": "raw_topping"
+        },
+        {
+          "raw": "1 Knoblauchzehe",
+          "canonical_name": "knoblauch",
+          "amount": 1,
+          "unit": null,
+          "role": "supporting"
+        }
+      ],
+      "expected": {
+        "default": "Red: Crème fraîche (no substitute)",
+        "histamine": "Red: Crème fraîche (no substitute)",
+        "histamine-not-fresh": "Red: Crème fraîche (no substitute)",
+        "histamine-avoid-only": "Green",
+        "lactose": "Yellow: Crème fraîche → Laktosefreie Crème fraîche",
+        "lactose-strict": "Yellow: Crème fraîche → Laktosefreie Crème fraîche",
+        "vegetarian": "Green",
+        "vegan": "Red: Crème fraîche (no substitute)",
+        "gluten": "Green",
+        "default+vegan": "Red: Crème fraîche (no substitute)"
+      }
+    },
+    {
+      "id": "milchreis",
+      "ingredients": [
+        {
+          "raw": "1 l Milch",
+          "canonical_name": "milch",
+          "amount": 1000,
+          "unit": "ml",
+          "role": "defining"
+        },
+        {
+          "raw": "200 g Milchreis",
+          "canonical_name": "reis",
+          "amount": 200,
+          "unit": "g",
+          "role": "defining"
+        },
+        {
+          "raw": "1 EL Butter",
+          "canonical_name": "butter",
+          "amount": 1,
+          "unit": "EL",
+          "role": "supporting"
+        }
+      ],
+      "expected": {
+        "default": "Yellow: Milch → Laktosefreie Milch",
+        "histamine": "Green",
+        "histamine-not-fresh": "Green",
+        "histamine-avoid-only": "Green",
+        "lactose": "Yellow: Milch → Laktosefreie Milch",
+        "lactose-strict": "Yellow: Milch → Laktosefreie Milch, Butter (omit)",
+        "vegetarian": "Green",
+        "vegan": "Yellow: Milch → Haferdrink, Butter (omit)",
+        "gluten": "Green",
+        "default+vegan": "Yellow: Milch → Haferdrink, Butter (omit)"
+      }
+    },
+    {
+      "id": "ofengemuese",
+      "ingredients": [
+        {
+          "raw": "800 g Kartoffeln",
+          "canonical_name": "kartoffel",
+          "amount": 800,
+          "unit": "g",
+          "role": "defining",
+          "context": "baking"
+        },
+        {
+          "raw": "500 g Gemüse",
+          "canonical_name": "gemüse allgemein",
+          "amount": 500,
+          "unit": "g",
+          "role": "defining",
+          "context": "baking"
+        },
+        {
+          "raw": "3 EL Pflanzenöl",
+          "canonical_name": "pflanzenöl",
+          "amount": 3,
+          "unit": "EL",
+          "role": "supporting",
+          "context": "baking"
+        }
+      ],
+      "expected": {
+        "default": "Green",
+        "histamine": "Green",
+        "histamine-not-fresh": "Green",
+        "histamine-avoid-only": "Green",
+        "lactose": "Green",
+        "lactose-strict": "Green",
+        "vegetarian": "Green",
+        "vegan": "Green",
+        "gluten": "Green",
+        "default+vegan": "Green"
+      }
+    }
+  ]
+}

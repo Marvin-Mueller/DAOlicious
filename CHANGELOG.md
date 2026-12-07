@@ -25,9 +25,21 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Accent color**: Under "Settings" → "Appearance" you pick the app's accent color next to
+  light and dark: Sage (the familiar green), Blueberry, Plum or Beetroot. The traffic light
+  keeps its colors.
+- **Notes per market**: Under Markets, each of your markets now has notes for the whole
+  household ("lactose-free cream: back left in the fridge"), with who wrote them and when.
+  They also show on the shopping list next to the market.
+- **Write your own recipe**: Under "Import recipe", "Write your own recipe" opens an empty page
+  for a family recipe or something you cook from memory. Type the title, ingredients and
+  steps; it is rated like every other recipe. This also works without reading photos.
+- **Privacy**: Under the question mark at the top right ("Help and feedback") a short page explains what the app
+  stores, what stays in your browser, where data goes (for example to Claude when you
+  import) and how to delete it. No ads, no tracking.
 - **Timers on the lock screen**: In cooking mode, every running timer now shows a ring that
   empties as time runs and closes with a check when it is done. On an iPhone, "Timers on
-  the lock screen" (under "Help and tours" or next to a running timer) sets up a shortcut
+  the lock screen" (under "Help and feedback" or next to a running timer) sets up a shortcut
   once; after that, timers start in the Clock app and show on the lock screen.
 - **Print a recipe**: On the recipe page, "Print or save as PDF" gives a clean page
   without buttons: the rating with its reasons as numbered notes, the ingredients with the
@@ -57,7 +69,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Cooking mode**: On the recipe page, "Cook step by step" shows one step per screen in
   large type, with what the step needs and its substitute. Tap a time like "10 minutes" to
   start a timer; the screen stays on while you cook, also offline.
-- **Roadmap**: Under "Settings" → "Help and tours" you see at a glance which features are
+- **Roadmap**: Under the question mark at the top right ("Help and feedback") you see at a glance which features are
   planned, being built and already live, with a tag where something waits for a decision.
 - **Passkey sign-in**: Everyone now signs in with their own passkey (Face ID, fingerprint
   or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
@@ -73,7 +85,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and shows their traffic light. "Add the week to the shopping list" puts everything from
   today on onto the list in one tap, with substitutes and amounts added up. <!-- tour:woche -->
 - **Set up sharing**: Under "Import recipe" → "Share from Instagram, TikTok & co." and in
-  "Help and tours", an illustrated guide for your phone shows step by step how to add
+  "Help and feedback", an illustrated guide for your phone shows step by step how to add
   DAOlicious to the home screen and send recipes to it from other apps. On iPhone it shows
   the quick way with a copied link and a shortcut for the share menu.
 - **Live shopping list**: When someone ticks something off in the shop or adds to the list,
@@ -181,8 +193,12 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   recipes or press Enter, tap a chip to remove it.
 - Help, tours, news and feedback have moved out of "Settings" to the question mark at
   the top right.
+- One kind of guest: "Add guest" under "Cooking for" counts a guest for the amounts. If
+  the guest has an intolerance, an allergy or a diet such as vegetarian, add it in the same
+  sheet; a name is optional.
+- The app opens faster after a pause: instead of starting from scratch it now wakes up where it fell asleep, and the check for outdated ratings after an update waits a minute and gives way to your taps.
 - On the "Roadmap" page, "Planned" now lists every idea: the best eight open, the rest behind "more ideas".
-- Under "Settings" → "Help and tours" the bottom line shows which version of the app is
+- Under the question mark at the top right ("Help and feedback") the bottom line shows which version of the app is
   running, and leads to "News".
 - After an update, "Show me" in the note on the recipe list walks you straight through the
   new features; "All news" is one tap away in the note and in every step.
@@ -196,6 +212,12 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - In the cooking mode, the last step asks "Tolerated it?" for everyone under "Cooking for"
   who has not answered yet: one tap on Yes or No, and you land on the recipe page with the
   answer.
+- In cooking mode, a timer now opens large when it starts or when you tap it: a big ring
+  with the time in the middle, readable from across the kitchen, +1 minute, and your other
+  timers below. In the last minute it turns warm; when it's done it closes with a check and
+  a little steam.
+- Empty pages and error messages show a small drawing (a pot, a bowl, a basket, a map),
+  and ticking something off or flipping a switch now lands with a soft little bounce.
 - On your first visit, the recipe list and recipe page show once that "Suits" means tolerated
   according to the list and you test your own threshold. "Got it" hides it for good; it stays
   under "How we rate" next to the traffic light.
@@ -243,6 +265,11 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- Closing the "New" card during a tour no longer starts the tour over, and reloading the
+  page ends a tour quietly instead of bringing it back.
+- The shopping list now names the same substitute as the recipe page: one that works for
+  everyone under "Cooking for". Lactose-free cream no longer lands on the list for someone
+  with a milk allergy, and the note "for …" names only people the substitute really helps.
 - Tours keep going when you do what a step says: tapping a "Today for" chip during the tour
   no longer starts it over from the first step. And after the first tour, started from the
   settings, the recipe list shows what's new again after the next update.
@@ -266,6 +293,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Golden set of verdicts: example recipes with the expected traffic light and reasons for
+  ten audiences, from ingest through the stored flags to the runtime rule.
+- `/ops/status` reports server time per page area (median, p95, max, slow requests); the 6-hourly ops check flags areas with p95 over 3 s and the deploy smoke test times the sign-in page.
 - Food trait names (allergens, diet traits) are defined in one place (`TraitText`); a test
   makes sure every trait has a word in every UI language.
 - Recipes store their number of portions (`servings` column from schema.org `recipeYield`

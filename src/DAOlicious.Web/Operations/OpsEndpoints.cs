@@ -14,7 +14,8 @@ public static class OpsEndpoints
     {
         ArgumentNullException.ThrowIfNull(app);
         _ = app.MapGet("/ops/status", async (
-            OpsPaths paths, ErrorJournal journal, HealthCheckService health, TimeProvider time, CancellationToken ct) =>
+            OpsPaths paths, ErrorJournal journal, RequestTimings timings, HealthCheckService health, TimeProvider time,
+            CancellationToken ct) =>
         {
             var now = time.GetUtcNow();
             var report = await health.CheckHealthAsync(ct).ConfigureAwait(false);
@@ -40,6 +41,8 @@ public static class OpsEndpoints
                     last7Days = week.Count,
                 },
                 recentErrors = week.Take(20),
+                // Server time of the last page requests per area, slowest first (RequestTimings).
+                timings = new { areas = timings.Areas(), slow = timings.Slow() },
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
             });
         });

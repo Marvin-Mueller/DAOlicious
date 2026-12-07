@@ -7,9 +7,21 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Color de acento**: En «Ajustes» → «Apariencia» eliges el color de acento de la app
+  además de claro y oscuro: Salvia (el verde de siempre), Arándano, Ciruela o Remolacha.
+  El semáforo mantiene sus colores.
+- **Notas por supermercado**: En «Supermercados», cada uno de tus supermercados tiene ahora
+  notas para toda la casa («nata sin lactosa: nevera del fondo a la izquierda»), con quién
+  las escribió y cuándo. También aparecen en la lista de la compra junto al supermercado.
+- **Escribir tu propia receta**: En «Importar receta», «Escribir tu propia receta» abre una página
+  vacía para una receta familiar o algo que cocinas de memoria. Escribe el título, los
+  ingredientes y los pasos; se valora como cualquier otra receta. Funciona también sin leer fotos.
+- **Privacidad**: En el signo de interrogación arriba a la derecha («Ayuda y comentarios») una página breve explica qué guarda
+  la app, qué queda en tu navegador, adónde van los datos (por ejemplo a Claude al importar)
+  y cómo borrarlos. Sin publicidad ni seguimiento.
 - **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
   ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
-  iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un
+  iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y comentarios» o junto a un
   temporizador) configura un atajo una vez; después los temporizadores se inician en la app
   Reloj y aparecen en la pantalla bloqueada.
 - **Imprimir una receta**: En la página de la receta, «Imprimir o guardar como PDF» da una
@@ -42,7 +54,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
   cocinas, también sin conexión.
-- **Hoja de ruta**: En «Ajustes» → «Ayuda y recorridos» ves de un vistazo qué funciones
+- **Hoja de ruta**: En el signo de interrogación arriba a la derecha («Ayuda y comentarios») ves de un vistazo qué funciones
   están previstas, en construcción y ya disponibles, con una etiqueta donde algo espera una decisión.
 - **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
   de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
@@ -59,7 +71,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   «Hoy para» y muestra su semáforo. «Añadir la semana a la lista» pone todo desde hoy en la
   lista de la compra con un toque, con sustitutos y cantidades sumadas.
 - **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
-  más» y en «Ayuda y recorridos», una guía ilustrada para tu móvil te enseña paso a paso
+  más» y en «Ayuda y comentarios», una guía ilustrada para tu móvil te enseña paso a paso
   cómo poner DAOlicious en la pantalla de inicio y enviarle recetas desde otras apps. En el
   iPhone, con el camino rápido del enlace copiado y un atajo para el menú de compartir.
 - **Lista de la compra en vivo**: Si alguien marca algo en la tienda o añade algo a la lista,
@@ -168,8 +180,12 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   sugerencia de las recetas o pulsa Intro; toca una etiqueta para quitarla.
 - La ayuda, los recorridos, las novedades y los comentarios están ahora en el signo de
   interrogación de arriba a la derecha, ya no en «Ajustes».
+- Un invitado es solo un invitado: «Añadir invitado» en «Hoy para» lo cuenta para las
+  cantidades. Si tiene una intolerancia, una alergia o una dieta como la vegetariana, lo
+  indicas en la misma hoja; el nombre es opcional.
+- La app se abre más rápido tras una pausa: en lugar de arrancar de cero, despierta donde se quedó dormida, y la revisión de valoraciones desactualizadas tras una actualización espera un minuto y deja pasar primero tus toques.
 - En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
-- En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
+- En el signo de interrogación arriba a la derecha («Ayuda y comentarios»), la última línea muestra qué versión de la app está
   en marcha y lleva a «Novedades».
 - Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
   directamente por las novedades; «Todas las novedades» está a un toque en el aviso y en cada paso.
@@ -184,6 +200,12 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   debajo ya lo dicen.
 - En el modo cocina, el último paso pregunta «¿Te sentó bien?» a todos en «Hoy para» que aún
   no han respondido: un toque en Sí o No y vuelves a la página de la receta con la respuesta.
+- En el modo cocina, un temporizador se abre ahora en grande al iniciarse o al tocarlo: un
+  gran anillo con el tiempo en el centro, legible desde toda la cocina, +1 minuto y tus otros
+  temporizadores debajo. En el último minuto se vuelve cálido; al terminar se cierra con una
+  marca y un poco de vapor.
+- Las páginas vacías y los mensajes de error muestran un pequeño dibujo (una olla, un bol,
+  una cesta, un mapa), y marcar algo o mover un interruptor ahora encaja con un suave rebote.
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»
   significa tolerable según la lista y que tu propio límite lo compruebas tú. «Entendido»
   lo oculta para siempre; sigue en «Cómo valoramos» junto al semáforo.
@@ -234,6 +256,11 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- Cerrar la tarjeta «Nuevo» durante un recorrido ya no lo reinicia, y recargar la página
+  termina el recorrido sin más en lugar de traerlo de vuelta.
+- La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que
+  sirve para todos en «Hoy para». La nata sin lactosa ya no aparece en la lista para alguien
+  con alergia a la leche, y la nota «para …» nombra solo a quien el sustituto ayuda de verdad.
 - Los recorridos siguen cuando haces lo que dice un paso: tocar una ficha de «Hoy para»
   durante el recorrido ya no lo reinicia desde el primer paso. Y tras el primer recorrido,
   iniciado desde los ajustes, la lista de recetas vuelve a mostrar las novedades después de

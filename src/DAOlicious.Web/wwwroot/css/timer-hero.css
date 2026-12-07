@@ -1,0 +1,137 @@
+/* ---------------------------------------------------------------------------
+   The large timer (cooking mode, js/timer-hero.js): the whole screen for one timer, a ring
+   with the time in big digits, readable from across the kitchen. Motion answers time: the
+   ring empties second by second, turns warm and breathes in the last minute, closes with a
+   check and a little steam when the time is up. With reduced motion everything snaps.
+--------------------------------------------------------------------------- */
+.timer-hero {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: calc(env(safe-area-inset-top) + var(--space-8)) var(--gutter) calc(env(safe-area-inset-bottom) + var(--space-4));
+    border: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+.timer-hero[open] {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    animation: timer-hero-in var(--dur-slow) var(--ease-out);
+}
+.timer-hero::backdrop { background: var(--color-bg); }
+@keyframes timer-hero-in { from { opacity: 0; transform: scale(0.96); } }
+
+.timer-hero__stage {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--space-3);
+    min-height: 0;
+    text-align: center;
+}
+
+/* The ring: as large as the screen allows, the time in its middle. */
+.timer-hero__ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(78vw, 46vh, 22rem);
+    aspect-ratio: 1;
+}
+.timer-hero__ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-linecap: round; }
+.timer-hero__track { stroke: var(--color-line); stroke-width: 7; }
+.timer-hero__arc {
+    stroke: var(--color-accent);
+    stroke-width: 7;
+    stroke-dasharray: 100 100;
+    transition: stroke-dashoffset var(--dur-tick) linear, stroke var(--dur-slow) var(--ease);
+}
+.timer-hero__tick {
+    stroke: var(--color-accent);
+    stroke-width: 7;
+    stroke-linejoin: round;
+    stroke-dasharray: 100 100;
+    stroke-dashoffset: 100;
+    transform: rotate(90deg);
+    transform-origin: 60px 60px;
+}
+.timer-hero__left {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 17vw, 5.5rem);
+    font-weight: var(--weight-strong);
+    line-height: 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.timer-hero__label { font-size: var(--text-lg); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.timer-hero__clock[hidden] { display: none; }
+
+/* Last minute: the ring turns warm and breathes, slowly. */
+.timer-hero.is-ending .timer-hero__ring .timer-hero__arc { stroke: var(--color-warn-dot); }
+.timer-hero.is-ending .timer-hero__ring { animation: timer-hero-breathe calc(var(--dur-slow) * 4) var(--ease) infinite alternate; }
+@keyframes timer-hero-breathe { to { transform: scale(1.03); } }
+
+/* Time is up: the ring closes, the digits step back, a check is drawn and steam rises
+   three times from the "pot". Then everything rests. */
+.timer-hero.is-done .timer-hero__arc { transition: stroke-dashoffset var(--dur-slow) var(--ease-out); }
+.timer-hero.is-done .timer-hero__left { opacity: 0; transform: scale(0.9); }
+.timer-hero.is-done .timer-hero__tick { stroke-dashoffset: 0; transition: stroke-dashoffset var(--dur-slow) var(--ease-out) var(--dur-slow); }
+.timer-hero__steam { width: 7rem; height: auto; margin-bottom: calc(-1 * var(--space-2)); fill: none; stroke: var(--color-accent); stroke-width: 3; stroke-linecap: round; }
+.timer-hero__steam path { opacity: 0; }
+.timer-hero.is-done .timer-hero__steam path { animation: timer-hero-steam calc(var(--dur-slow) * 5) var(--ease-out) 3; }
+.timer-hero.is-done .timer-hero__steam path:nth-child(2) { animation-delay: calc(var(--dur-slow) * 0.6); }
+.timer-hero.is-done .timer-hero__steam path:nth-child(3) { animation-delay: calc(var(--dur-slow) * 1.2); }
+@keyframes timer-hero-steam {
+    0% { opacity: 0; transform: translateY(0.75rem); }
+    40% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-0.5rem); }
+}
+
+/* Other timers: small rings with their time; tap one to show it large. */
+.timer-hero__others { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }
+.timer-hero__others[hidden] { display: none; }
+.timer-hero__other {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+.timer-hero__other svg { width: 2rem; height: 2rem; transform: rotate(-90deg); fill: none; stroke-linecap: round; }
+.timer-hero__other .timer-hero__track { stroke: var(--color-line); stroke-width: 3; }
+.timer-hero__other .timer-hero__arc { stroke-width: 3; }
+
+.timer-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); max-width: var(--content-max); width: 100%; margin: 0 auto; }
+.timer-hero__actions .btn { flex: 1 1 auto; min-height: 3.25rem; }
+.timer-hero__actions .btn--primary { flex-basis: 100%; }
+.timer-hero__actions [hidden] { display: none; }
+
+/* The row in the tray opens the large view: the whole row is the button. */
+.cook-timer__open {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    min-height: var(--tap-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.cook-timer__open:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.cook-timer--ending .cook-timer__arc { stroke: var(--color-warn-dot); }

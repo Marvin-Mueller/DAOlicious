@@ -161,6 +161,9 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     /// <summary>Today's date in the household's zone (the week plan's "today").</summary>
     public DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time.GetUtcNow(), zone).DateTime);
 
+    /// <summary>The date of a moment in the household's zone (when a note was written).</summary>
+    public DateOnly LocalDate(DateTimeOffset at) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(at, zone).DateTime);
+
     /// <summary>When a selection made now expires: the next <see cref="ResetHour"/> o'clock local time.</summary>
     public DateTimeOffset NextReset()
     {

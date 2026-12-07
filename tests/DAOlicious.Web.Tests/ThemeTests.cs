@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Theme choice (Auto / Hell / Dunkel): parsing, cookie endpoint, html attribute.</summary>
+/// <summary>Theme choice (Auto / Hell / Dunkel) and accent color: parsing, cookie endpoint, html attribute.</summary>
 public sealed class ThemeTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-theme-" + Guid.NewGuid().ToString("N"));
@@ -86,5 +86,59 @@ public sealed class ThemeTests : IDisposable
         var html = await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
 
         Assert.Contains(expectedHtmlTag, html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("pflaume", AccentColor.Plum)]
+    [InlineData("HEIDELBEERE", AccentColor.Blueberry)]
+    [InlineData("rande", AccentColor.Beetroot)]
+    [InlineData("salbei", AccentColor.Sage)]
+    [InlineData(null, AccentColor.Sage)]
+    [InlineData("\"><script>", AccentColor.Sage)]
+    public void ParseAccent_KnownValues_UnknownIsSage(string? value, AccentColor expected) =>
+        Assert.Equal(expected, AccentPreference.Parse(value));
+
+    [Fact]
+    public async Task ChooseAccent_SetsCookie_AndKeepsTheme()
+    {
+        var resp = await _client.GetAsync(new Uri("/darstellung?akzent=pflaume&returnUrl=%2Fprofile", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal("/profile", resp.Headers.Location?.OriginalString);
+        var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
+        Assert.StartsWith($"{AccentPreference.CookieName}=pflaume", cookie, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ChooseAccent_Default_DeletesCookie()
+    {
+        var resp = await _client.GetAsync(new Uri("/darstellung?akzent=salbei", UriKind.Relative));
+
+        var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
+        Assert.StartsWith($"{AccentPreference.CookieName}=", cookie, StringComparison.Ordinal);
+        Assert.Contains("expires=Thu, 01 Jan 1970", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("pflaume", "data-accent=\"plum\"")]
+    [InlineData("rande", "data-accent=\"beetroot\"")]
+    [InlineData("heidelbeere", "data-accent=\"blueberry\"")]
+    public async Task Page_RendersAccentAttribute_AndMarksTheChoice(string cookie, string expectedAttribute)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/profile");
+        req.Headers.Add("Cookie", $"{AccentPreference.CookieName}={cookie}");
+
+        var html = await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
+
+        Assert.Contains(expectedAttribute, html, StringComparison.Ordinal);
+        Assert.Contains($"akzent={cookie}&amp;returnUrl=%2Fprofile\" class=\"accent-picker__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_WithoutAccentCookie_HasNoAccentAttribute()
+    {
+        var html = await (await _client.GetAsync(new Uri("/profile", UriKind.Relative))).Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("data-accent=", html, StringComparison.Ordinal);
     }
 }
