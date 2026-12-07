@@ -42,7 +42,10 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     }
 
     /// <inheritdoc/>
-    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => [];
+    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Items;
+
+    /// <summary>What <see cref="Query"/> returns, whatever the filter (empty by default).</summary>
+    public List<RecipeListItem> Items { get; } = [];
 }
 
 /// <summary>
@@ -117,7 +120,10 @@ internal sealed class TwoPhaseQuery(RecipeDetail afterImport) : IRecipeQuery
     }
 
     /// <inheritdoc/>
-    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => [];
+    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Items;
+
+    /// <summary>What <see cref="Query"/> returns, whatever the filter (empty by default).</summary>
+    public List<RecipeListItem> Items { get; } = [];
 }
 
 /// <summary>Query that always returns null — for testing import_inconsistent.</summary>
@@ -127,7 +133,10 @@ internal sealed class AlwaysMissingQuery : IRecipeQuery
     public RecipeDetail? GetById(string id, ContentLanguage? language = null) => null;
 
     /// <inheritdoc/>
-    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => [];
+    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Items;
+
+    /// <summary>What <see cref="Query"/> returns, whatever the filter (empty by default).</summary>
+    public List<RecipeListItem> Items { get; } = [];
 }
 
 // ---------------------------------------------------------------------------

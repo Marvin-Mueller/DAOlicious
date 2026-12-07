@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Geschmack in der Liste**: In der Rezeptliste steht unter einem Rezept leise, wer am
+  Tisch etwas darin nicht mag („Robin mag Oliven nicht“). Der neue Filter „Schmeckt allen“
+  zeigt nur Rezepte ohne solche Zutaten. Die Ampel bleibt gleich.
 - **Kochmodus**: Auf der Rezeptseite zeigt „Schritt für Schritt kochen“ einen Schritt pro
   Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
   eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen
@@ -123,6 +126,9 @@
   Person an, die sofort mitzählt.
 - **Dunkelmodus**: Die App folgt automatisch der Einstellung deines Handys; unter
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
+- **Abhaken beim Kochen**: Auf der Rezeptseite tippst du eine Zutat oder einen Schritt an,
+  um sie abzuhaken; sie wird durchgestrichen, so siehst du, wo du stehst. Die Häkchen
+  bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
 - Beim ersten Besuch zeigen Rezeptliste und Rezeptseite einmal, dass „Passt“ laut Liste
@@ -175,6 +181,8 @@
   nicht passt. Wirkt nach „Alle neu bewerten“.
 
 ### Behoben
+- Der geteilte Link, der die Einkaufsliste in Bring! öffnet, übersteht jetzt auch das
+  Wiederherstellen aus der täglichen Sicherung und funktioniert für alle weiter.
 - Vegan bleibt vegan: War „Käse mit tierischem Lab ist ok“ von einer früheren vegetarischen
   Einstellung noch an, gelten Rezepte mit tierischem Lab nicht mehr als passend.
 - Unter „Einkaufsliste“ → „Märkte wählen“ klappt „Märkte in der Nähe laden“ wieder: Ist

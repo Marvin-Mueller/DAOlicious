@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Gustos en la lista**: En la lista de recetas, una nota discreta bajo una receta dice a
+  quién de la mesa no le gusta algo de ella («A Robin no le gusta: aceitunas»). El nuevo
+  filtro «A todos les gusta» muestra solo recetas sin esos ingredientes. El semáforo no cambia.
 - **Modo cocina**: En la página de la receta, «Cocinar paso a paso» muestra un paso por
   pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
@@ -121,6 +124,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   otra persona que cuenta al instante.
 - **Modo oscuro**: La app sigue el ajuste de tu móvil; en «Ajustes» también puedes fijar
   claro u oscuro.
+- **Tachar mientras cocinas**: En la página de la receta, toca un ingrediente o un paso
+  para tacharlo; así ves por dónde vas. Las marcas se quedan solo en tu dispositivo y
+  desaparecen al salir de la receta.
 
 ### Mejorado
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»
@@ -175,6 +181,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- El enlace compartido que abre la lista de la compra en Bring! ahora sobrevive a una
+  restauración desde la copia diaria y sigue funcionando para todos.
 - Vegano sigue siendo vegano: si «el queso con cuajo animal está bien» seguía activado de
   un ajuste vegetariano anterior, las recetas con cuajo animal ya no cuentan como aptas.
 - En «Lista de la compra» → «Elegir supermercados», «Cargar supermercados cercanos» vuelve a

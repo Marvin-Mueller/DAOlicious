@@ -158,7 +158,7 @@ public sealed class SqliteRecipeQueryTests : IDisposable
     private static readonly IntoleranceSettings[] HistamineOnly = [new(true, false, true)];
 
     [Fact]
-    public void Query_ListItems_CarryTimeAndIngredientNames_ForSearchAndFilter()
+    public void Query_ListItems_CarryTimeIngredientAndCanonicalNames_ForSearchFilterAndTastes()
     {
         foreach (var filter in new[] { new RecipeFilter(HideRed: false), new RecipeFilter(HideRed: false, Audience: LactoseOnly) })
         {
@@ -167,6 +167,7 @@ public sealed class SqliteRecipeQueryTests : IDisposable
             var pasta = Assert.Single(results, r => r.Id == "yellow-1");
             Assert.Equal(515, pasta.TotalTimeMinutes);
             Assert.Equal(["lachs", "sahne", "spaghetti"], pasta.Ingredients);
+            Assert.Equal(["lachs", "sahne", "spaghetti"], pasta.CanonicalNames);
             Assert.Null(Assert.Single(results, r => r.Id == "red-1").TotalTimeMinutes);
         }
     }

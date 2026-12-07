@@ -133,7 +133,7 @@ public sealed partial class RecipeListEndpointTests : IDisposable
             [new("200 ml Sahne", "sahne", 200, "ml", "Supporting")], [], [], TotalTimeMinutes: 75, Tags: ["beilage"]));
         _query.Setup("pasta", new RecipeDetail(
             "pasta", "Pasta mit Zucchini", "manual", Verdict.Green, false,
-            [new("1 Zucchini", "zucchini", 1, null, "Defining")], [], [], TotalTimeMinutes: 25, Tags: ["hauptgericht"]));
+            [new("1 Zucchini", "zucchini", 1, null, "Defining")], [], ["Zucchini in Scheiben schneiden.", "Kurz anbraten."], TotalTimeMinutes: 25, Tags: ["hauptgericht"]));
         _factory = new ListFactory(_query, Extras, new RecipePhotoStore(Path.Combine(_dir, RecipePhotoStore.FolderName)));
         Client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
