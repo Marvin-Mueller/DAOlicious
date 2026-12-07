@@ -31,6 +31,17 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   you are, so "Cooking for" starts with you, create your own token for the browser
   extension and switch off the shared password. The shopping list shows who added what. Someone new lands
   right on their own settings to set what they can eat.
+- **Live shopping list**: When someone ticks something off in the shop or adds to the list,
+  you see it on your phone right away, without reloading. While you type, the list waits.
+- **Tolerated it?**: At the bottom of the recipe page you note after cooking whether each
+  person tolerated the dish, with a short note if you like ("half a portion was fine").
+  The answer stays with the recipe; the traffic light stays the same.
+- **Recipes in Zurich and Bernese German**: If the app speaks Züritüütsch or Bärndüütsch,
+  title, ingredients and method are now in your dialect too, with Swiss terms such as Rahm
+  or Rüebli. "Show original" on the recipe page brings back the source text.
+- **Tastes**: Under "Settings" you note per person what they don't like, e.g. olives or
+  coriander. The recipe page then shows "Robin doesn't like olives" with the line from the
+  recipe; the traffic light stays the same.
 - **Offline**: Recipes you have opened, your favourites and the shopping list now also
   open without a connection. In the shop you tick items off without reception; the app
   syncs as soon as you are back online.
@@ -113,6 +124,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   pick light or dark for good.
 
 ### Improved
+- Under "News", features with a tour now come first, so "Show me" is right at the top.
 - On the shopping list, "Open in Bring!" now works with a single tap; the secret link is
   created on the way.
 - After an update the app re-rates stored recipes on its own when knowledge or rules

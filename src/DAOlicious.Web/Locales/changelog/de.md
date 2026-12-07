@@ -13,6 +13,17 @@
   für“ bei dir beginnt, erstellst deinen eigenen Schlüssel für die Browser-Erweiterung und
   schaltest das gemeinsame Passwort aus. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
   Wer neu dabei ist, landet direkt bei den eigenen Einstellungen zu Unverträglichkeiten.
+- **Einkaufsliste live**: Hakt jemand im Laden etwas ab oder ergänzt die Liste, siehst du es
+  auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz.
+- **Vertragen?**: Unten auf der Rezeptseite hältst du nach dem Kochen pro Person fest, ob sie
+  das Gericht vertragen hat, auf Wunsch mit kurzer Notiz („halbe Portion ging gut“). Die
+  Antwort bleibt beim Rezept; die Ampel bleibt gleich.
+- **Rezepte auf Züri- und Berndeutsch**: Spricht die App Züritüütsch oder Bärndüütsch,
+  stehen jetzt auch Titel, Zutaten und Zubereitung im Dialekt, mit Schweizer Begriffen wie
+  Rahm oder Rüebli. „Original anzeigen“ auf der Rezeptseite zeigt den Ausgangstext.
+- **Geschmack**: Unter „Einstellungen“ hältst du pro Person fest, was sie nicht mag, etwa
+  Oliven oder Koriander. Die Rezeptseite zeigt dann „Robin mag Oliven nicht“ mit der Zeile
+  aus dem Rezept; die Ampel bleibt gleich.
 - **Offline**: Rezepte, die du schon geöffnet hast, deine Favoriten und die Einkaufsliste
   gehen jetzt auch ohne Verbindung. Im Laden hakst du ohne Empfang ab, die App gleicht ab,
   sobald du wieder online bist.
@@ -98,6 +109,7 @@
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
 
 ### Verbessert
+- Unter „Neuigkeiten“ stehen Neuerungen mit Rundgang jetzt zuoberst, „Zeigen“ ist also gleich oben.
 - Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
   erstellt die App unterwegs.
 - Nach einem Update bewertet die App gespeicherte Rezepte von selbst neu, wenn sich

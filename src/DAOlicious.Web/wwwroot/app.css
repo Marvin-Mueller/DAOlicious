@@ -672,7 +672,7 @@ a:hover { color: var(--color-accent-hover); }
     .recipe__main { grid-area: main; }
     .recipe__steps { grid-area: steps; }
     /* Own note, photos and videos follow the steps in the reading column. */
-    .recipe__layout > .recipe-note, .recipe__layout > .media, .recipe__layout > .recipe__manage { grid-column: 1; }
+    .recipe__layout > .recipe-note, .recipe__layout > .tried, .recipe__layout > .media, .recipe__layout > .recipe__manage { grid-column: 1; }
     .recipe__aside {
         grid-area: aside;
         position: sticky;
@@ -751,6 +751,25 @@ a:hover { color: var(--color-accent-hover); }
     font-size: var(--text-sm);
 }
 .people__item + .people__item { border-top: 1px solid var(--color-line); }
+
+/* Taste (ADR 0006): a second axis next to the traffic light, deliberately quiet and neutral. */
+.taste {
+    margin-block: var(--space-3) var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+}
+.taste__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-2);
+}
+.taste__list { list-style: none; margin-top: var(--space-2); display: grid; gap: var(--space-2); }
+.taste__line { display: block; font-size: var(--text-sm); color: var(--color-text-2); }
+.taste .hint { margin-top: var(--space-2); }
 
 /* "Warum?" inside the verdict panel: one row per problematic ingredient.
    Line 1: ingredient (→ substitute), line 2: reason and, without a swap, what to do. */
@@ -1214,6 +1233,29 @@ a:hover { color: var(--color-accent-hover); }
 }
 .recipe-note__empty:hover { background: var(--color-overlay); }
 .recipe-note__empty .icon { width: 1.25rem; height: 1.25rem; }
+
+/* "Tolerated it?" per person: name with answer on the left, yes/no or "Change" on the right. */
+.tried__hint { margin-bottom: var(--space-3); }
+.tried__list { list-style: none; display: grid; gap: var(--space-2); }
+.tried__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+.tried__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); min-width: 0; }
+.tried__state { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-strong); }
+.tried__state .icon { width: 1rem; height: 1rem; }
+.tried__state--ok { color: var(--color-ok); }
+.tried__state--no { color: var(--color-stop); }
+.tried__date { font-size: var(--text-sm); color: var(--color-text-2); }
+.tried__note { flex-basis: 100%; font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
+.tried__quick { display: flex; gap: var(--space-2); }
 
 .recipe__manage {
     display: flex;

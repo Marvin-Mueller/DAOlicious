@@ -139,6 +139,24 @@ else
             }
         </section>
 
+        @* Taste is a second axis (ADR 0006): its own quiet box, never part of the traffic light. *@
+        @if (_tastes.Count > 0)
+        {
+            <section class="taste" aria-labelledby="taste-heading">
+                <h2 id="taste-heading" class="taste__title"><Icon Name="info" />@T["Recipe.Taste"]</h2>
+                <ul class="taste__list">
+                    @foreach (var (note, line) in _tastes)
+                    {
+                        <li>
+                            <strong>@T["Recipe.Taste.Line", note.Person, note.Dislike]</strong>
+                            <span class="taste__line">@T["Recipe.Taste.InRecipe", line]</span>
+                        </li>
+                    }
+                </ul>
+                <p class="hint">@T["Recipe.Taste.Hint"]</p>
+            </section>
+        }
+
         @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
         <AudiencePicker DropFromReturnUrl="@(["einkauf"])" />
 
@@ -270,6 +288,8 @@ else
 
         <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
 
+        <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" />
+
         <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
 
         @if (_extras.DeletedAt is null)
@@ -314,6 +334,7 @@ else
 
     private ActiveAudience _audience = null!;
     private List<(string Name, Verdict Verdict)> _perPerson = [];
+    private List<(TasteNote Note, string Line)> _tastes = [];
 
     private DAOlicious.Data.RecipeDetail? _recipe;
     private RecipeExtras _extras = new("");
@@ -341,6 +362,7 @@ else
             _perPerson = stored is null
                 ? []
                 : [.. Audiences.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings]).Verdict))];
+            _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _loadError = false;
         }
         catch (Exception ex)
@@ -350,6 +372,12 @@ else
             System.Diagnostics.Debug.WriteLine($"[DAOlicious] Loading recipe '{Id}' failed: {ex}");
         }
     }
+
+    // Only compares the people's dislikes with the canonical names stored at import (no lookup);
+    // each note names the recipe's own line in the shown language.
+    private static List<(TasteNote, string)> TasteNotes(DAOlicious.Data.RecipeDetail recipe, IEnumerable<PersonProfile> people) =>
+        [.. TasteRule.Find(people, recipe.Ingredients.Select(i => i.CanonicalName)).Select(note => (note,
+            recipe.Ingredients.First(i => string.Equals(i.CanonicalName.Trim(), note.Ingredient, StringComparison.Ordinal)).RawText))];
 
     private void HandleRefresh()
     {

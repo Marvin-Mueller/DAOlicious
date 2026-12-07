@@ -1,0 +1,107 @@
+using System.Net;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>"Tolerated it?" per person: stored with the extras, one answer per person.</summary>
+public sealed class RecipeTriedStoreTests : IDisposable
+{
+    private static readonly DateOnly Day = new(2026, 12, 7);
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-tried-" + Guid.NewGuid().ToString("N"));
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void LatestAnswerPerPersonWins_AndSurvivesReload()
+    {
+        var path = Path.Combine(_dir, RecipeExtrasStore.FileName);
+        var store = new RecipeExtrasStore(path);
+
+        store.SetTried("gratin", "a", tolerated: true, "  halbe Portion\r\nging gut ", Day);
+        store.SetTried("gratin", "b", tolerated: true, null, Day);
+        store.SetTried("gratin", "b", tolerated: false, "", Day.AddDays(1));
+
+        var tried = new RecipeExtrasStore(path).Get("gratin").Tried;
+        Assert.NotNull(tried);
+        Assert.Equal(
+            [new TriedEntry("a", true, Day, "halbe Portion ging gut"), new TriedEntry("b", false, Day.AddDays(1))],
+            tried);
+    }
+
+    [Fact]
+    public void RemovingTheLastAnswer_DropsTheEmptyEntry()
+    {
+        var path = Path.Combine(_dir, RecipeExtrasStore.FileName);
+        var store = new RecipeExtrasStore(path);
+        store.SetTried("gratin", "a", tolerated: false, null, Day);
+
+        store.RemoveTried("gratin", "a");
+
+        Assert.Empty(new RecipeExtrasStore(path).GetAll());
+    }
+
+    [Fact]
+    public void Note_IsCutToTheLimit() =>
+        Assert.Equal(TriedEntry.MaxNoteLength, TriedEntry.CleanNote(new string('x', TriedEntry.MaxNoteLength + 50))!.Length);
+}
+
+/// <summary>"Tolerated it?" on the recipe page and its form post.</summary>
+public sealed class RecipeTriedEndpointTests : IDisposable
+{
+    private readonly RecipeListEndpointTests _host = new();
+
+    /// <inheritdoc/>
+    public void Dispose() => _host.Dispose();
+
+    [Fact]
+    public async Task RecipePage_AsksTodaysPeople()
+    {
+        var page = await _host.Client.GetStringAsync(new Uri("/recipe/gratin", UriKind.Relative));
+
+        Assert.Contains("id=\"vertragen\"", page, StringComparison.Ordinal);
+        Assert.Contains("action=\"/rezept/vertragen\"", page, StringComparison.Ordinal);
+        Assert.Contains($"name=\"personId\" value=\"{ProfileStore.DefaultId}\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Post_StoresTheAnswer_ShowsIt_AndDeleteRemovesIt()
+    {
+        var token = await _host.TokenAsync("/recipe/gratin");
+
+        var resp = await _host.PostAsync("/rezept/vertragen", token,
+            ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("tolerated", "false"), ("note", "Bauchweh"));
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal("/recipe/gratin#vertragen", resp.Headers.Location?.OriginalString);
+        var entry = Assert.Single(_host.Extras.Get("gratin").Tried ?? []);
+        Assert.Equal((ProfileStore.DefaultId, false, "Bauchweh"), (entry.PersonId, entry.Tolerated, entry.Note));
+        var page = await _host.Client.GetStringAsync(new Uri("/recipe/gratin", UriKind.Relative));
+        Assert.Contains("tried__state--no", page, StringComparison.Ordinal);
+        Assert.Contains("Bauchweh", page, StringComparison.Ordinal);
+
+        _ = await _host.PostAsync("/rezept/vertragen", token,
+            ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("delete", "true"));
+        Assert.Null(_host.Extras.Get("gratin").Tried);
+    }
+
+    [Theory]
+    [InlineData("unknown-person", "true")]
+    [InlineData(ProfileStore.DefaultId, "maybe")]
+    public async Task Post_UnknownPersonOrAnswer_StoresNothing(string personId, string tolerated)
+    {
+        var token = await _host.TokenAsync("/recipe/gratin");
+
+        _ = await _host.PostAsync("/rezept/vertragen", token,
+            ("recipeId", "gratin"), ("personId", personId), ("tolerated", tolerated));
+
+        Assert.Null(_host.Extras.Get("gratin").Tried);
+    }
+}

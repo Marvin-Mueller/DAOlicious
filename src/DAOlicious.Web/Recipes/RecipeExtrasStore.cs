@@ -14,6 +14,7 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Photos">File names of own photos in upload order; null when none.</param>
 /// <param name="Videos">Linked video addresses; null when none.</param>
 /// <param name="DeletedAt">When the recipe was deleted (hidden, can be restored until <see cref="RecipeTrash"/> purges it); null when not.</param>
+/// <param name="Tried">Per person whether they tolerated the recipe after cooking; null when nobody answered.</param>
 public sealed record RecipeExtras(
     string RecipeId,
     bool Favorite = false,
@@ -21,13 +22,14 @@ public sealed record RecipeExtras(
     string? Note = null,
     IReadOnlyList<string>? Photos = null,
     IReadOnlyList<string>? Videos = null,
-    DateTimeOffset? DeletedAt = null)
+    DateTimeOffset? DeletedAt = null,
+    IReadOnlyList<TriedEntry>? Tried = null)
 {
     /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty =>
         !Favorite && Tags is null && string.IsNullOrWhiteSpace(Note) && (Photos?.Count ?? 0) == 0 && (Videos?.Count ?? 0) == 0
-        && DeletedAt is null;
+        && DeletedAt is null && (Tried?.Count ?? 0) == 0;
 
     /// <summary>Longest note that is kept.</summary>
     public const int MaxNoteLength = 2000;
@@ -114,6 +116,25 @@ public sealed class RecipeExtrasStore(string filePath)
     /// <summary>Removes a video address.</summary>
     public void RemoveVideo(string recipeId, string url) =>
         Change(recipeId, e => e with { Videos = [.. (e.Videos ?? []).Where(v => v != url)] });
+
+    /// <summary>
+    /// Stores whether a person tolerated the recipe; replaces that person's earlier answer.
+    /// The note is cleaned with <see cref="TriedEntry.CleanNote"/>.
+    /// </summary>
+    public void SetTried(string recipeId, string personId, bool tolerated, string? note, DateOnly on)
+    {
+        if (string.IsNullOrWhiteSpace(personId))
+        {
+            return;
+        }
+
+        var entry = new TriedEntry(personId, tolerated, on, TriedEntry.CleanNote(note));
+        Change(recipeId, e => e with { Tried = [.. (e.Tried ?? []).Where(t => t.PersonId != personId), entry] });
+    }
+
+    /// <summary>Removes a person's answer.</summary>
+    public void RemoveTried(string recipeId, string personId) =>
+        Change(recipeId, e => e with { Tried = (e.Tried ?? []).Where(t => t.PersonId != personId).ToList() is { Count: > 0 } rest ? rest : null });
 
     /// <summary>Marks a recipe as deleted (hidden, restorable) or, with null, restores it.</summary>
     public void SetDeleted(string recipeId, DateTimeOffset? deletedAt) =>

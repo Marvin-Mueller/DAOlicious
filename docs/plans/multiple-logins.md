@@ -49,7 +49,10 @@ the rejected options: ADR 0015, `docs/product/rejected.md`.
    your own person/group. A new account picks "that's me" (an existing person or a new
    one with its name) and lands on that person's intolerances and diet; each person then
    keeps their own settings. The shopping list remembers "added by" (display only).
-4. **Live shopping list**: separate (`auto/shopping-live`), independent of accounts.
+4. **Live shopping list**: `GET /einkauf/live` as server-sent events, only sends a
+   version number when `shopping-list.json` changes; `js/app.js` then reloads the page
+   via enhanced navigation (like `data-autorefresh`, without flicker). Independent of
+   accounts. Implemented: `docs/plans/auto-2026-12-07-shopping-live.md`.
 5. **Optional: check-off link for guests** without an account (e.g. someone shops for us): extends
    the secret link with "check-off allowed", only check off and add, expires after 24 h.
    Only build it if needed; the read-only variant already exists.
