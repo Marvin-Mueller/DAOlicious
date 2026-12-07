@@ -26,6 +26,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from daolicious_ingest import opening_hours
+
 # Public Overpass instances, tried in order until one gives a complete answer. The main
 # instance is often "at capacity" (HTTP 502/504/429, or 200 with an error page), so one
 # instance alone fails too often. See ADR 0014.
@@ -174,6 +176,7 @@ def parse_markets(
         if osm_id in seen:
             continue
         seen.add(osm_id)
+        hours, hours_complete = opening_hours.parse(tags.get("opening_hours"))
         street = " ".join(x for x in (tags.get("addr:street"), tags.get("addr:housenumber")) if x)
         place = " ".join(x for x in (tags.get("addr:postcode"), tags.get("addr:city")) if x)
         markets.append(
@@ -183,6 +186,8 @@ def parse_markets(
                 "name": tags.get("name") or tags.get("brand") or chain.title(),
                 "address": ", ".join(x for x in (street, place) if x),
                 "openingHours": tags.get("opening_hours") or "",
+                "hours": hours,
+                "hoursComplete": hours_complete,
                 "lat": float(point["lat"]),
                 "lon": float(point["lon"]),
                 "distanceM": distance_m(lat, lon, float(point["lat"]), float(point["lon"])),

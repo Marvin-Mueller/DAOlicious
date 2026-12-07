@@ -71,6 +71,10 @@ def test_parse_keeps_chains_dedups_and_sorts_by_distance():
     assert first["id"] == "node/1"
     assert first["address"] == "Limmatstrasse 152, 8005 Zürich"
     assert first["openingHours"] == "Mo-Sa 08:00-20:00"
+    assert first["hoursComplete"] is True
+    assert {"day": 5, "from": "08:00", "to": "20:00"} in first["hours"]
+    assert result[1]["hours"] == []
+    assert result[1]["hoursComplete"] is False
     assert first["distanceM"] < result[1]["distanceM"]
     assert result[1]["address"] == ""
 
