@@ -31,4 +31,5 @@
     .plan-meal { min-height: 0; }
     .plan-meal__link { padding: var(--space-1) 0; color: inherit; text-decoration: none; }
     .plan-day__badge { display: none; }
+    .plan-day--today .plan-day__title { border-bottom-color: var(--color-line); }
 }
