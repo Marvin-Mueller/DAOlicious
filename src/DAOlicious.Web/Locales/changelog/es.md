@@ -140,6 +140,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En el modo cocina, el último paso pregunta «¿Te sentó bien?» a todos en «Hoy para» que aún
+  no han respondido: un toque en Sí o No y vuelves a la página de la receta con la respuesta.
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»
   significa tolerable según la lista y que tu propio límite lo compruebas tú. «Entendido»
   lo oculta para siempre; sigue en «Cómo valoramos» junto al semáforo.

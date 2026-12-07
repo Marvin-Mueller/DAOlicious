@@ -155,6 +155,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- In the cooking mode, the last step asks "Tolerated it?" for everyone under "Cooking for"
+  who has not answered yet: one tap on Yes or No, and you land on the recipe page with the
+  answer.
 - On your first visit, the recipe list and recipe page show once that "Suits" means tolerated
   according to the list and you test your own threshold. "Got it" hides it for good; it stays
   under "How we rate" next to the traffic light.
