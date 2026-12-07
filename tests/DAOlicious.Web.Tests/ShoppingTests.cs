@@ -51,6 +51,16 @@ public sealed class ShoppingListStoreTests : IDisposable
     }
 
     [Fact]
+    public void Department_SurvivesReload_OldEntriesReadAsNull()
+    {
+        _store.SetRecipe("a", [Entry("1", "Apfel", "a") with { Department = "produce" }, Entry("2", "Birne", "a")]);
+
+        var entries = new ShoppingListStore(_store.FilePath).GetAll();
+
+        Assert.Equal(["produce", null], entries.Select(e => e.Department));
+    }
+
+    [Fact]
     public void SetRecipe_ForAWeek_LeavesOtherWeeks_ButReplacesSingleEntries()
     {
         _store.SetRecipe("a", [Entry("1", "Apfel", "a")]);
@@ -207,6 +217,49 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
         Assert.Contains("kein Ersatz bekannt, für Marvin", page, StringComparison.Ordinal);
         Assert.DoesNotContain("bekannt@", page, StringComparison.Ordinal);
         Assert.Contains("- Tomaten 4 (kein Ersatz bekannt, für Marvin)", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OpenLines_AreGroupedByDepartment_InWalkingOrder()
+    {
+        _list.SetRecipe("x",
+        [
+            new("1", "Zucker", 1, null, null, [], false, "x", "X", false, Department: "pantry"),
+            new("2", "Äpfel", 1, null, null, [], false, "x", "X", false, Department: "produce"),
+            new("3", "Hafersahne", 1, null, null, [], false, "x", "X", false, Department: "chilled"),
+        ]);
+        _ = _list.AddOwn("Batterien");
+
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+
+        string[] headings = ["Obst & Gemüse", "Kühlregal", "Vorrat", "Weiteres"];
+        var positions = headings.Select(h => page.IndexOf($">{h}</h2>", StringComparison.Ordinal)).ToList();
+        Assert.All(positions, p => Assert.True(p > 0));
+        Assert.Equal(positions.Order(), positions);
+        Assert.True(page.IndexOf("Äpfel", StringComparison.Ordinal) < page.IndexOf("Zucker", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task OneDepartmentOnly_ShowsNoHeadings()
+    {
+        _ = _list.AddOwn("Batterien");
+
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+
+        Assert.Contains("Batterien", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("shop-group__title", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DepartmentNames_ExistForEveryKey_InEveryLanguage()
+    {
+        foreach (var language in UiLanguage.All)
+        {
+            var texts = Texts.For(language);
+            var names = ShoppingDepartments.Order.Select(texts.DepartmentName).ToList();
+            Assert.Equal(names.Count, names.Distinct(StringComparer.Ordinal).Count());
+            Assert.Equal(texts.DepartmentName("other"), texts.DepartmentName("unknown"));
+        }
     }
 
     [Fact]

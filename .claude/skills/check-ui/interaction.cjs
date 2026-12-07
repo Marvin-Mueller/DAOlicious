@@ -47,7 +47,7 @@ const paths = [
   ['Tab shopping', '/', p => p.locator('.tabbar a[href="/einkauf"]')],
   ['Add to list', '/recipe/red-shakshuka', p => p.locator('form[action="/einkauf/rezept"] button')],
   ['Own entry', '/einkauf', p => p.locator('.shop-add button[type=submit]'), p => p.fill('#shop-add-name', 'Brot')],
-  ['Check off', '/einkauf', p => p.locator('ul[aria-label="Noch einkaufen"] .shop-item').first()],
+  ['Check off', '/einkauf', p => p.locator('[aria-label="Noch einkaufen"] .shop-item').first()],
   ['Uncheck', '/einkauf', p => p.locator('.shop-done .shop-item').first(), p => p.locator('.shop-done__summary').click()],
   ['Check off bread', '/einkauf', p => p.locator('.shop-item', { hasText: 'Brot' })],
   ['Remove done', '/einkauf', p => p.locator('form[action="/einkauf/erledigte-entfernen"] button'), p => p.locator('.shop-done__summary').click()],

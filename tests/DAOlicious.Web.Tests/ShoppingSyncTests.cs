@@ -58,6 +58,34 @@ public sealed class ShoppingSyncStoreTests : IDisposable
 
         Assert.False(Assert.Single(_store.GetAll()).Done);
     }
+
+    [Fact]
+    public void AddOwnOffline_AddsEachDeviceIdOnce()
+    {
+        (string, string)[] items = [("3f2b9c1e-0000-4000-8000-000000000001", "  Brot  "), ("3f2b9c1e-0000-4000-8000-000000000002", "Milch")];
+
+        _store.AddOwnOffline(items, "Kim");
+        _store.AddOwnOffline(items, "Kim");
+
+        var all = _store.GetAll();
+        Assert.Equal(["Brot", "Milch"], all.Select(e => e.Name));
+        Assert.All(all, e => Assert.StartsWith(ShoppingListStore.OfflineIdPrefix, e.Id, StringComparison.Ordinal));
+        Assert.All(all, e => Assert.Equal("Kim", e.AddedBy));
+    }
+
+    [Fact]
+    public void AddOwnOffline_SkipsBadIds_AndEmptyNames_AndCutsLongNames()
+    {
+        _store.AddOwnOffline([
+            ("short", "Brot"),
+            ("has spaces in it", "Milch"),
+            ("abcdefgh-1", "   "),
+            ("abcdefgh-2", new string('x', ShoppingListStore.MaxNameLength + 20)),
+        ]);
+
+        var entry = Assert.Single(_store.GetAll());
+        Assert.Equal(ShoppingListStore.MaxNameLength, entry.Name.Length);
+    }
 }
 
 /// <summary>The sync endpoint and the offline page.</summary>
@@ -98,6 +126,45 @@ public sealed partial class ShoppingEndpointsTests
     }
 
     [Fact]
+    public async Task Sync_AddsOwnLinesTypedInOffline_Once()
+    {
+        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var token = TokenPattern().Match(html).Groups[1].Value;
+        async Task<HttpResponseMessage> PostAsync()
+        {
+            using var form = new FormUrlEncodedContent([
+                new("__RequestVerificationToken", token),
+                new("ownId", "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"),
+                new("ownName", "Hafermilch"),
+            ]);
+            return await _client.PostAsync(new Uri(ShoppingEndpoints.SyncPath, UriKind.Relative), form);
+        }
+
+        var first = await PostAsync();
+        var again = await PostAsync();
+
+        Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, again.StatusCode);
+        Assert.Equal("Hafermilch", Assert.Single(_list.GetAll()).Name);
+    }
+
+    [Fact]
+    public async Task Sync_WithOwnIdWithoutName_IsRejected()
+    {
+        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value,
+            ["ownId"] = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+        });
+
+        var resp = await _client.PostAsync(new Uri(ShoppingEndpoints.SyncPath, UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+        Assert.Empty(_list.GetAll());
+    }
+
+    [Fact]
     public async Task Sync_WithoutToken_IsRejected()
     {
         _ = _list.AddOwn("Brot");
@@ -132,6 +199,7 @@ public sealed partial class ShoppingEndpointsTests
         var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
 
         Assert.Contains("data-shop-pending", html, StringComparison.Ordinal);
+        Assert.Contains("data-shop-queued", html, StringComparison.Ordinal);
         Assert.Contains("action=\"/einkauf/abhaken\"", html, StringComparison.Ordinal);
         Assert.Contains("js/offline", html, StringComparison.Ordinal);
     }
