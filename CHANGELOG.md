@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Passkey sign-in**: Everyone now signs in with their own passkey (Face ID, fingerprint
+  or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
+  account, invite others with a link and add more devices.
 - **Favourite markets**: Under "Shopping list" → "Choose markets" you load Migros, Coop,
   Denner, Aldi, Lidl and other supermarkets near you and mark your markets with the heart.
   They then appear on the shopping list with opening hours and a link for directions in

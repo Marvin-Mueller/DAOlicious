@@ -1,0 +1,175 @@
+@using DAOlicious.Web.Accounts
+@using Microsoft.AspNetCore.Identity
+@inject AccountStore Accounts
+@* Settings → "Zugang" (access, ADR 0015): my passkeys, people in the household,
+   invitations, sign out. Plain form posts; only creating a passkey needs js/passkey.js. *@
+<section class="section" id="zugang" aria-labelledby="access-heading">
+    <h2 id="access-heading" class="section__title">@T["Access.Title"]</h2>
+
+    @if (PasskeyAdded)
+    {
+        <Notice Kind="success" Toast>@T["Access.Passkey.Added"]</Notice>
+    }
+    @if (Failed)
+    {
+        <Notice Kind="error">@T["Passkey.SaveFailed"]</Notice>
+    }
+
+    @if (_me is null)
+    {
+        @if (_accounts.Count == 0)
+        {
+            <p class="hint">@T["Access.Setup.Hint"]</p>
+            <PasskeyForm Mode="create" Back="@Here" Class="form">
+                <div class="field">
+                    <label for="setup-name" class="field__label">@T["Invite.Name"]</label>
+                    <input id="setup-name" name="name" class="input" required autocomplete="name" maxlength="@PasskeyTarget.MaxNameLength" />
+                </div>
+                <button type="submit" class="btn btn--secondary"><Icon Name="key" />@T["Access.Setup.Button"]</button>
+            </PasskeyForm>
+            <p class="hint">@T["Passkey.Explain"]</p>
+        }
+        else
+        {
+            <p class="hint">@T["Access.PasswordOnly"]</p>
+            <a class="btn btn--secondary" href="@($"{AccountEndpoints.SignInPath}?zurueck=%2Fprofile")"><Icon Name="key" />@T["SignIn.WithPasskey"]</a>
+        }
+    }
+    else
+    {
+        @if (NewLink is not null)
+        {
+            <div class="group access-link">
+                <p class="group__title">@T["Access.Link.Title"]</p>
+                <p class="hint">@T["Access.Link.Hint"]</p>
+                <label for="access-link" class="visually-hidden">@T["Access.Link.Title"]</label>
+                <input id="access-link" class="input" readonly value="@NewLink" />
+                <div class="sheet__actions" data-share-from="access-link" data-share-title="@T["Access.Link.Title"]">
+                    <button type="button" class="btn btn--secondary" data-share hidden><Icon Name="share" />@T["Access.Link.Share"]</button>
+                    <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Access.Link.Copy"]</button>
+                    <p class="hint" role="status" data-copy-status="@T["Access.Link.Copied"]"></p>
+                </div>
+            </div>
+        }
+
+        <div class="group">
+            <p class="group__title">@T["Access.Me", _me.Name]</p>
+            <ul class="list">
+                @foreach (var p in _me.Passkeys)
+                {
+                    <li class="row row--compact">
+                        <div class="row__body">
+                            <span class="row__title">@(p.Name ?? T["Access.Passkey.Unnamed"])</span>
+                            <span class="row__meta">@PasskeyMeta(p)</span>
+                        </div>
+                        @if (_me.Passkeys.Count > 1)
+                        {
+                            <form method="post" data-enhance action="/konto/passkey-entfernen">
+                                <AntiforgeryToken />
+                                <input type="hidden" name="id" value="@p.CredentialId" />
+                                <button type="submit" class="btn btn--quiet btn--danger btn--sm">@T["Access.Passkey.Remove"]</button>
+                            </form>
+                        }
+                    </li>
+                }
+            </ul>
+            <div class="actions">
+                <PasskeyForm Mode="create" Back="@Here">
+                    <button type="submit" class="btn btn--secondary"><Icon Name="key" />@T["Access.Passkey.Add"]</button>
+                </PasskeyForm>
+                <form method="post" data-enhance action="/konto/geraet-link">
+                    <AntiforgeryToken />
+                    <button type="submit" class="btn btn--quiet">@T["Access.Device.Link"]</button>
+                </form>
+            </div>
+            <p class="hint">@T["Access.Device.Hint"]</p>
+        </div>
+
+        <div class="group">
+            <p class="group__title">@T["Access.Household"]</p>
+            <ul class="list">
+                @foreach (var a in _accounts)
+                {
+                    <li class="row row--compact">
+                        <div class="row__body">
+                            <span class="row__title">@(a.Id == _me.Id ? T["Access.You", a.Name] : a.Name)</span>
+                            <span class="row__meta">@T.Plural("Access.Devices", a.Passkeys.Count)</span>
+                        </div>
+                    </li>
+                }
+                @foreach (var i in _invitations)
+                {
+                    <li class="row row--compact">
+                        <div class="row__body">
+                            <span class="row__title">@InvitationTitle(i)</span>
+                            <span class="row__meta">@T["Access.Invitation.Until", i.ExpiresAt.ToString("d", T.Language.Culture)]</span>
+                        </div>
+                        <form method="post" data-enhance action="/konto/einladung-beenden">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="id" value="@i.Id" />
+                            <button type="submit" class="btn btn--quiet btn--sm">@T["Access.Invitation.End"]</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+            <details class="group group--add">
+                <summary class="group__summary"><Icon Name="plus" />@T["Access.Invite"]</summary>
+                <form method="post" data-enhance action="/konto/einladen" class="form">
+                    <AntiforgeryToken />
+                    <div class="field">
+                        <label for="invite-for" class="field__label">@T["Access.Invite.Name"]</label>
+                        <input id="invite-for" name="name" class="input" maxlength="@PasskeyTarget.MaxNameLength" autocomplete="off" />
+                        <p class="field__hint">@T["Access.Invite.Hint"]</p>
+                    </div>
+                    <button type="submit" class="btn btn--secondary">@T["Access.Invite.Button"]</button>
+                </form>
+            </details>
+        </div>
+
+        <form method="post" data-enhance action="/konto/abmelden">
+            <AntiforgeryToken />
+            <button type="submit" class="btn btn--quiet">@T["Access.SignOut"]</button>
+        </form>
+    }
+</section>
+
+@code {
+    private const string Here = "/profile#zugang";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    [SupplyParameterFromQuery(Name = "einladung")] private string? NewToken { get; set; }
+    [SupplyParameterFromQuery(Name = "passkey")] private string? PasskeyParam { get; set; }
+    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
+
+    private Account? _me;
+    private IReadOnlyList<Account> _accounts = [];
+    private IReadOnlyList<Invitation> _invitations = [];
+
+    private bool PasskeyAdded => PasskeyParam == "neu";
+    private bool Failed => ErrorParam == "passkey";
+
+    // Only shown while it is still open (a reload after it was used shows nothing).
+    private string? NewLink => NewToken is not null && Accounts.FindInvitation(NewToken) is not null && HttpContext is { } ctx
+        ? $"{AccountEndpoints.Origin(ctx.Request)}{AccountEndpoints.InvitationPath}/{NewToken}"
+        : null;
+
+    protected override void OnParametersSet()
+    {
+        _me = HttpContext is { } ctx
+            ? AccessEndpoints.Me(ctx, Accounts, ctx.RequestServices.GetRequiredService<UserManager<Account>>())
+            : null;
+        _accounts = Accounts.All();
+        _invitations = Accounts.OpenInvitations();
+    }
+
+    private string PasskeyMeta(StoredPasskey p)
+    {
+        var since = T["Access.Passkey.Since", p.CreatedAt.ToString("d", T.Language.Culture)];
+        return p.IsBackedUp ? $"{since} · {T["Access.Passkey.Synced"]}" : since;
+    }
+
+    private string InvitationTitle(Invitation i) =>
+        i.ForAccountId is { } id
+            ? T["Access.Invitation.Device", _accounts.FirstOrDefault(a => a.Id == id)?.Name ?? ""]
+            : i.Name.Length > 0 ? T["Access.Invitation.For", i.Name] : T["Access.Invitation.Open"];
+}

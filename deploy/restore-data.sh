@@ -30,15 +30,15 @@ fi
 # Remove the oldest backups so that the 1 GB volume does not fill up.
 ls -1t "$BACKUP_DIR"/recipes-*.db 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm -f
 
-# People, groups, shopping list, markets and favourite markets, own recipe notes, LLM cache:
+# People, groups, shopping list, markets and favourite markets, own recipe notes, accounts, LLM cache:
 # only when in the package; keep the old version next to it.
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
-for f in profiles.json groups.json shopping-list.json markets.json market-favourites.json recipe-extras.json llm-role-cache.sqlite; do
+for f in profiles.json groups.json shopping-list.json markets.json market-favourites.json recipe-extras.json accounts.json llm-role-cache.sqlite; do
     [ -f "$WORK/$f" ] || continue
     [ -f "$DATA_DIR/$f" ] && cp "$DATA_DIR/$f" "$BACKUP_DIR/$f.$STAMP"
     mv "$WORK/$f" "$DATA_DIR/$f"
 done
-ls -1t "$BACKUP_DIR"/*.json.* "$BACKUP_DIR"/*.sqlite.* 2>/dev/null | tail -n +$((KEEP_BACKUPS * 7 + 1)) | xargs -r rm -f
+ls -1t "$BACKUP_DIR"/*.json.* "$BACKUP_DIR"/*.sqlite.* 2>/dev/null | tail -n +$((KEEP_BACKUPS * 8 + 1)) | xargs -r rm -f
 
 # Add open feedback (no issue yet) only if there is none on the volume.
 if [ -f "$WORK/ops/feedback.jsonl" ] && [ ! -s "$DATA_DIR/ops/feedback.jsonl" ]; then

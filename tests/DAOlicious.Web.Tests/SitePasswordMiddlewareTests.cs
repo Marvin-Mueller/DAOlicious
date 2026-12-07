@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using DAOlicious.Web.Security;
 using Microsoft.AspNetCore.Http;
@@ -15,7 +16,7 @@ public sealed class SitePasswordMiddlewareTests
         RunAsync(password, path, authHeader, new LoginThrottle(TimeProvider.System));
 
     private static async Task<(int Status, bool NextCalled)> RunAsync(
-        string password, string path, string? authHeader, LoginThrottle throttle)
+        string password, string path, string? authHeader, LoginThrottle throttle, Action<HttpContext>? setup = null)
     {
         var nextCalled = false;
         var middleware = new SitePasswordMiddleware(
@@ -34,6 +35,7 @@ public sealed class SitePasswordMiddlewareTests
             context.Request.Headers.Authorization = authHeader;
         }
 
+        setup?.Invoke(context);
         await middleware.InvokeAsync(context);
         return (context.Response.StatusCode, nextCalled);
     }
@@ -131,5 +133,42 @@ public sealed class SitePasswordMiddlewareTests
     {
         var (_, nextCalled) = await RunAsync("secret", path, authHeader: null);
         Assert.Equal(open, nextCalled);
+    }
+
+    [Fact]
+    public async Task APasskeySignInPassesWithoutThePassword()
+    {
+        var (_, nextCalled) = await RunAsync("secret", "/einkauf", authHeader: null, new LoginThrottle(TimeProvider.System),
+            ctx => ctx.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "Alex")], "Identity.Application")));
+        Assert.True(nextCalled);
+    }
+
+    [Fact]
+    public async Task APageRequestGoesToTheSignInPageAndComesBack()
+    {
+        var context = new DefaultHttpContext();
+        var (status, nextCalled) = await RunAsync("secret", "/einkauf", authHeader: null, new LoginThrottle(TimeProvider.System),
+            ctx =>
+            {
+                ctx.Request.Method = HttpMethods.Get;
+                ctx.Request.Headers.Accept = "text/html,application/xhtml+xml";
+                ctx.Request.QueryString = new QueryString("?x=1");
+                context = (DefaultHttpContext)ctx;
+            });
+        Assert.Equal(StatusCodes.Status302Found, status);
+        Assert.False(nextCalled);
+        Assert.Equal("/anmelden?zurueck=%2Feinkauf%3Fx%3D1", context.Response.Headers.Location.ToString());
+    }
+
+    [Fact]
+    public async Task ThePasswordPageAsksForThePasswordAndThenGoesHome()
+    {
+        const string path = DAOlicious.Web.Accounts.AccountEndpoints.PasswordSignInPath;
+        var (asked, _) = await RunAsync("secret", path, authHeader: null);
+        Assert.Equal(StatusCodes.Status401Unauthorized, asked);
+
+        var (done, nextCalled) = await RunAsync("secret", path, Basic("dao:secret"));
+        Assert.Equal(StatusCodes.Status302Found, done);
+        Assert.False(nextCalled);
     }
 }

@@ -22,3 +22,5 @@ Marvin. Marvin can reopen any line; then delete the line and add the idea to
 | 2026-12-07 | Live prices and availability per store (Migros, Coop, Denner, Aldi, Lidl, Edeka, REWE) | no public API; scraping the shops breaks their terms and can break at any time (`docs/plans/shopping-list.md`) |
 | 2026-12-07 | Send the shopping list straight into the Migros, Coop, Edeka or REWE app or basket | no external import API; hand-over to Bring! and sharing as text instead |
 | 2026-12-07 | Map of the markets in the app (Leaflet with OSM tiles) | every view would leak the IP to the tile server, new dependency; a "Directions" link into the phone's maps app does the same (ADR 0014) |
+| 2026-12-07 | Passwords per person, one-time codes by app (TOTP) or SMS as sign-in | a passkey already is two factors (device plus Face ID, fingerprint or PIN) and cannot be phished; passwords and codes would only add attack surface and support (ADR 0015) |
+| 2026-12-07 | Sign-in by e-mail link | needs a mail service (account, cost) and is weaker than a passkey; recovery runs via a second passkey, a new link from the household or the machine command (ADR 0015) |

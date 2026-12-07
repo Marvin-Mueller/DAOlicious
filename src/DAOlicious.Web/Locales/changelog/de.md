@@ -6,6 +6,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Anmelden mit Passkey**: Jede Person meldet sich jetzt mit dem eigenen Passkey an
+  (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
+  „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und
+  fügst weitere Geräte hinzu.
 - **Lieblingsmärkte**: Unter „Einkaufsliste“ → „Märkte wählen“ lädst du Migros, Coop,
   Denner, Aldi, Lidl und weitere Supermärkte in deiner Nähe und markierst deine Märkte mit
   dem Herz. Auf der Einkaufsliste stehen sie dann mit Öffnungszeiten und einem Link für

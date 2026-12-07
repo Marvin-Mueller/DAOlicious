@@ -1334,3 +1334,9 @@ a:hover { color: var(--color-accent-hover); }
 /* "Cheese with animal rennet is fine" only matters for pescetarian and vegetarian. */
 .diet__rennet { margin-top: var(--space-3); }
 .diet:not(:has(input[name="diet"][value="Pescetarian"]:checked, input[name="diet"][value="Vegetarian"]:checked)) .diet__rennet { display: none; }
+
+/* ---- Sign-in and invitation (ADR 0015) ---- */
+.auth__form { margin-block: var(--space-6) var(--space-3); }
+.auth__alt { margin-top: var(--space-5); }
+.passkey-status { margin-top: var(--space-2); color: var(--color-stop); }
+.access-link .input { margin-block: var(--space-2); }

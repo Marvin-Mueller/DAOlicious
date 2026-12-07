@@ -20,8 +20,8 @@ public sealed class SitePasswordOptions
 }
 
 /// <summary>
-/// Minimal HTTP Basic auth gate for the hosted instance, so the private app is
-/// not open to the internet. The Verdict API (<c>/api</c>) is excluded because
+/// Gate for the hosted instance, so the private app is not open to the internet: a passkey
+/// sign-in (ADR 0015) or, during the transition, the shared site password (HTTP Basic auth). The Verdict API (<c>/api</c>) is excluded because
 /// it does its own check (<c>X-DAO-Token</c> or the same Basic credentials,
 /// see <see cref="SiteCredentials"/>) and must answer with JSON instead of a
 /// browser login prompt. <c>/healthz</c> is excluded so Fly.io can probe it;
@@ -43,16 +43,23 @@ public sealed class SitePasswordMiddleware
         _throttle = throttle;
     }
 
-    /// <summary>Checks the Basic auth header before passing the request on.</summary>
+    /// <summary>
+    /// Lets the request through when it is signed in with a passkey (cookie), carries the site
+    /// password, or goes to a page that is open on purpose (sign-in, invitation, static files).
+    /// Otherwise a page request goes to the sign-in page and anything else gets 401.
+    /// </summary>
     public Task InvokeAsync(HttpContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        var path = context.Request.Path;
         if (!SiteCredentials.IsEnabled(_options)
-            || context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
-            || context.Request.Path.Equals("/healthz", StringComparison.OrdinalIgnoreCase)
-            || IsInstallAsset(context.Request.Path)
-            || IsPublicShare(context.Request.Path))
+            || path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/healthz", StringComparison.OrdinalIgnoreCase)
+            || IsInstallAsset(path)
+            || IsPublicShare(path)
+            || IsOpenEndpoint(context)
+            || context.User.Identity?.IsAuthenticated == true)
         {
             return _next(context);
         }
@@ -65,10 +72,17 @@ public sealed class SitePasswordMiddleware
             return Task.CompletedTask;
         }
 
+        var passwordPage = path.Equals(Accounts.AccountEndpoints.PasswordSignInPath, StringComparison.OrdinalIgnoreCase);
         var header = context.Request.Headers.Authorization.ToString();
         if (SiteCredentials.Matches(header, _options))
         {
             _throttle.RecordSuccess(client);
+            if (passwordPage)
+            {
+                context.Response.Redirect("/");
+                return Task.CompletedTask;
+            }
+
             return _next(context);
         }
 
@@ -78,10 +92,38 @@ public sealed class SitePasswordMiddleware
             _throttle.RecordFailure(client);
         }
 
+        if (!passwordPage && WantsPage(context.Request))
+        {
+            context.Response.Redirect(SignInRedirect(context.Request));
+            return Task.CompletedTask;
+        }
+
+        // The password page sits at the root, so the browser then sends the password for every path.
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         context.Response.Headers.WWWAuthenticate = "Basic realm=\"DAOlicious\", charset=\"UTF-8\"";
         return Task.CompletedTask;
     }
+
+    /// <summary>The sign-in page, with the requested page to come back to.</summary>
+    internal static string SignInRedirect(HttpRequest request)
+    {
+        var back = request.Path + request.QueryString;
+        return back is "/" or ""
+            ? Accounts.AccountEndpoints.SignInPath
+            : $"{Accounts.AccountEndpoints.SignInPath}?zurueck={Uri.EscapeDataString(back)}";
+    }
+
+    /// <summary>A browser opening a page (not a form post, script or image).</summary>
+    private static bool WantsPage(HttpRequest request) =>
+        (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+        && request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Endpoints marked <c>[AllowAnonymous]</c>: the sign-in and invitation pages, the passkey
+    /// steps (they check for themselves) and the app's static files (CSS, JS, fonts; no data).
+    /// </summary>
+    private static bool IsOpenEndpoint(HttpContext context) =>
+        context.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>() is not null;
 
     /// <summary>
     /// Web app manifest and its icons: browsers fetch them without credentials when

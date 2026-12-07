@@ -1,6 +1,6 @@
 # Plan: multiple logins and a shared shopping list
 
-Status: draft, Marvin's wish (high priority) · Date: 2026-12-07 · ADR: [0015](../adr/0015-accounts-with-passkeys.md)
+Status: stages 1–3 in progress (2026-12-07), Marvin's wish (high priority) · Date: 2026-12-07 · ADR: [0015](../adr/0015-accounts-with-passkeys.md)
 
 ## Wish
 
@@ -25,41 +25,38 @@ list together (one person checks items off in the store, the other sees it immed
 3. The shopping list updates live for everyone.
 4. No new third-party account, no secret, no cost (the Fly cost brake stays).
 
-## Sign-in options
+## Sign-in: passkeys only (decided 2026-12-07)
 
-| Option | Third-party account/secret | Use on the phone | Assessment |
-|---|---|---|---|
-| **Passkeys** (ASP.NET Core Identity, built in since .NET 10) + invitation link | no | Face ID / fingerprint, no password | **recommended** |
-| Password per person (Identity) | no | password manager needed | only as a fallback |
-| Sign-in via email link | yes (mail delivery, e.g. Postmark) | good | later, if public |
-| Google/Apple sign-in | yes (client secret, developer account) | good | needs Marvin, later |
+Marvin asked whether to support only modern, future-proof and secure methods. Yes:
+passkeys only (Face ID, fingerprint, device PIN). A passkey already is multi-factor and
+cannot be phished, so no passwords, no TOTP, no SMS. Google/Apple sign-in only if the app
+goes public, and only after asking Marvin (developer accounts, secrets, cost). Reasons and
+the rejected options: ADR 0015, `docs/product/rejected.md`.
 
 ## Stages
 
-1. **Accounts with passkeys** (ADR 0015). The first person sets up their account via a one-time
-   setup link that only someone with today's site password can create.
-   More people via invitation link (one-time, valid 7 days). Cookie sign-in,
-   long-lived ("stay signed in"). Settings → „Zugang“ ("Access"): accounts, invitations,
-   devices/passkeys, sign out. Basic auth stays in parallel as a transition; only once everyone
-   has an account does a switch turn it off. Verdict API (`X-DAO-Token`), `/healthz`,
-   `/teilen/…` stay as today.
-2. **Account ↔ person**: the account points to a profile ID; "Today for" starts with
+1. **Accounts with passkeys** (ADR 0015). The first account is set up under Settings →
+   „Zugang“ by whoever is behind today's site password. More people via invitation link
+   (one-time, 7 days), more devices via a device link. Sign-in page `/anmelden`, cookie
+   for 180 days. Settings → „Zugang“: my passkeys, people in the household, open
+   invitations, sign out. The site password keeps working in parallel ("sign in with the
+   shared password" on `/anmelden`). Recovery: machine command `invite`.
+2. **Manage access and switch off the password**: remove accounts, a personal token per
+   account for the browser extension (replaces the site password in the extension), and a
+   switch "turn off the shared password" for a signed-in account. Marvin flips it once his
+   passkey works on the phone. `/api` then accepts only tokens.
+3. **Account ↔ person**: the account points to a profile ID; "Today for" starts with
    your own person/group. The shopping list remembers "added by" (display only).
-3. **Live shopping list**: `GET /einkauf/live` as server-sent events, only sends a
-   version number when `shopping-list.json` changes; `js/app.js` then reloads the page
-   via enhanced navigation (like `data-autorefresh`, without flicker). Writing stays
-   per item (check off by key), so conflicts are rare; the store lock
-   already exists. No websockets, no Blazor Server circuit, no additional service.
-   Can also come **before** stage 1, because the list is already shared today.
-4. **Optional: check-off link for guests** without an account (e.g. someone shops for us): extends
+4. **Live shopping list**: separate (`auto/shopping-live`), independent of accounts.
+5. **Optional: check-off link for guests** without an account (e.g. someone shops for us): extends
    the secret link with "check-off allowed", only check off and add, expires after 24 h.
    Only build it if needed; the read-only variant already exists.
-5. **Later, if public**: multiple households (one data folder per household),
-   registration, privacy. Own ADR, own cost question.
+6. **Later, if public**: multiple households (one data folder per household),
+   registration, privacy, maybe Google/Apple sign-in. Own ADR, own cost question.
 
 ## Data and architecture
 
-- Accounts in `accounts.db` (SQLite, Identity store with EF Core) next to `recipes.db`, on the
+- Accounts in `accounts.json` (own Identity store, no EF Core) next to `profiles.json`, on the
   Fly volume, included in the daily backup (ADR 0009). The recipe DB stays the ingest's business.
 - Data protection keys already live on the volume (`DataProtectionKeysPath`),
   so sign-in cookies survive deploys.
@@ -68,9 +65,8 @@ list together (one person checks items off in the store, the other sees it immed
 
 ## Risks and open questions
 
-- Passkey on only one device: a second device via an "add device" link from a
-  signed-in device; fallback password optional.
-- Whoever loses all devices needs a new setup link: via a Fly SSH command
+- Passkey on only one device: a second device via a device link from a signed-in device;
+  synced passkeys (iCloud, Google) cover most phone losses.
+- Whoever loses all devices gets a new link from the household, or via a Fly SSH command
   (`dotnet DAOlicious.Web.dll invite`), documented in `docs/automation/operations.md`.
-- New dependency EF Core (Microsoft, same version as the SDK). Justified in the
-  ADR.
+- No new dependency: Identity core is part of the ASP.NET Core shared framework.

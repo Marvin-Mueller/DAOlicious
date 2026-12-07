@@ -46,5 +46,5 @@ Briefly, with a reason.
 - [0012 Own details on the recipe next to the DB, search and filters at runtime](0012-own-details-and-search.md)
 - [0013 Delete recipes with undo; the runtime may delete rows](0013-delete-with-undo.md)
 - [0014 Favourite markets from OpenStreetMap, without a map in the app](0014-markets-from-openstreetmap.md)
-- [0015 Multiple accounts with passkeys instead of a shared site password](0015-accounts-with-passkeys.md) (proposed)
+- [0015 Accounts with passkeys only, instead of a shared site password](0015-accounts-with-passkeys.md)
 - [0016 Public code, private non-open data](0016-public-code-private-data.md)
