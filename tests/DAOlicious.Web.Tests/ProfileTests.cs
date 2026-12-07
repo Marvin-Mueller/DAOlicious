@@ -206,6 +206,7 @@ public sealed class ProfileEndpointsTests : IDisposable
             new("diet", "Vegetarian"),
             new("avoid", "Gluten"),
             new("avoid", "Sesame"),
+            new("avoid", "Fructose"),
             new("avoid", "Unicorn"),
             new("allowRennet", "true"),
         ]);
@@ -214,7 +215,7 @@ public sealed class ProfileEndpointsTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         var mia = Assert.Single(_store.GetAll(), p => p.Name == "Mia").Settings;
         Assert.Equal(Diet.Vegetarian, mia.Diet);
-        Assert.Equal(FoodTraits.Gluten | FoodTraits.Sesame, mia.Avoid);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Sesame | FoodTraits.Fructose, mia.Avoid);
         Assert.True(mia.AllowAnimalRennet);
         Assert.False(mia.EffectiveAvoid.HasFlag(FoodTraits.AnimalRennet));
         Assert.True(mia.EffectiveAvoid.HasFlag(FoodTraits.Meat));
@@ -242,6 +243,8 @@ public sealed class ProfileEndpointsTests : IDisposable
         Assert.Contains("name=\"diet\" value=\"Vegan\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Gluten\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Lupin\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"avoid\" value=\"Fructose\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"avoid\" value=\"Sorbitol\"", html, StringComparison.Ordinal);
         Assert.Contains("Milcheiweiß", html, StringComparison.Ordinal);
     }
 

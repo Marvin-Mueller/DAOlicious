@@ -1,13 +1,16 @@
 {
   // -------------------------------------------------------------------------
   // Traits per ingredient (ADR 0007): 14 EU allergens + diet (meat, pork,
-  // honey, animal rennet, alcohol). Own curated data.
+  // honey, animal rennet, alcohol) + fructose and sorbitol. Own curated data.
   //
   // Sources (details: docs/knowledge-base/sources.md):
   //   [EU]   Regulation (EU) No 1169/2011, Annex II (14 major allergens)
   //   [EUK]  Commission Notice 2017/C 428/01 on allergen labelling
   //   [DZG]  Deutsche Zöliakie Gesellschaft: gluten-containing/gluten-free grains
   //   [PV]   ProVeg / Vegetarierbund: rennet, gelatine, hidden animal ingredients
+  //   [FM]   Fructose malabsorption / sorbitol intolerance: Monash University FODMAP
+  //          groups "excess fructose" and "sorbitol"; German nutrition society (DGE) and
+  //          clinic patient leaflets on fructose malabsorption
   //   [PDO]  PDO/AOP product specifications (Parmigiano Reggiano, Grana Padano,
   //          Pecorino Romano, Gruyère, Sbrinz: animal rennet required;
   //          Grana Padano: lysozyme from egg permitted)
@@ -521,15 +524,15 @@
     { "key": "halwa",       "match": "part",   "contains": ["Sesame"] },
 
     // ======================= Sulfites [EU] (> 10 mg/kg) =======================
-    { "key": "trockenobst", "match": "part",   "may": ["Sulphites"] },
-    { "key": "trockenfruecht","match": "part", "may": ["Sulphites"] },
-    { "key": "softaprikose", "match": "part",  "may": ["Sulphites"] },
-    { "key": "aprikosen getrocknet", "match": "word", "may": ["Sulphites"] },
-    { "key": "trockenaprikose", "match": "part", "may": ["Sulphites"] },
-    { "key": "getrocknete aprikose", "match": "word", "may": ["Sulphites"] },
-    { "key": "rosine",      "match": "part",   "may": ["Sulphites"] },
-    { "key": "sultanine",   "match": "part",   "may": ["Sulphites"] },
-    { "key": "korinthe",    "match": "part",   "may": ["Sulphites"] },
+    { "key": "trockenobst", "match": "part",   "may": ["Sulphites", "Fructose", "Sorbitol"] },
+    { "key": "trockenfruecht","match": "part", "may": ["Sulphites", "Fructose", "Sorbitol"] },
+    { "key": "softaprikose", "match": "part",  "contains": ["Sorbitol"], "may": ["Sulphites"] },
+    { "key": "aprikosen getrocknet", "match": "word", "contains": ["Sorbitol"], "may": ["Sulphites"] },
+    { "key": "trockenaprikose", "match": "part", "contains": ["Sorbitol"], "may": ["Sulphites"] },
+    { "key": "getrocknete aprikose", "match": "word", "contains": ["Sorbitol"], "may": ["Sulphites"] },
+    { "key": "rosine",      "match": "part",   "contains": ["Fructose"], "may": ["Sulphites"] },
+    { "key": "sultanine",   "match": "part",   "contains": ["Fructose"], "may": ["Sulphites"] },
+    { "key": "korinthe",    "match": "part",   "contains": ["Fructose"], "may": ["Sulphites"] },
     { "key": "balsam",      "match": "part",   "may": ["Sulphites"] },
     { "key": "weinessig",   "match": "part",   "may": ["Sulphites"] },
     { "key": "kartoffelpueree", "match": "part", "may": ["Sulphites", "Milk"] },
@@ -820,10 +823,49 @@
     { "key": "buendnerfleisch","match": "part","contains": ["Meat"] },
 
     // ======================= Honey [PV] =======================
-    { "key": "honig",       "match": "part",   "contains": ["Honey"],
-      "alternatives": [ { "toDisplay": "Ahornsirup", "context": "Any", "quality": "Equivalent", "fixes": ["Honey"], "note": "Gleiche Menge, etwas flüssiger." } ] },
+    { "key": "honig",       "match": "part",   "contains": ["Honey", "Fructose"],
+      "alternatives": [ { "toDisplay": "Ahornsirup", "context": "Any", "quality": "Equivalent", "fixes": ["Honey", "Fructose"], "note": "Gleiche Menge, etwas flüssiger." } ] },
     { "key": "honigmelone", "match": "part" },
     { "key": "met",         "match": "word",   "contains": ["Honey", "Alcohol"] },
+
+    // ======================= Fructose and sorbitol [FM] =======================
+    // Only clearly high sources: excess free fructose (more fructose than glucose) and
+    // sorbitol. Fruit with balanced sugars (banana, berries, citrus) is not flagged.
+    // No substitutes for fruit: it usually carries the dish; Red/Yellow stays honest.
+    { "key": "apfel",       "match": "part",   "contains": ["Fructose", "Sorbitol"] },
+    { "key": "aepfel",      "match": "part",   "contains": ["Fructose", "Sorbitol"] },
+    { "key": "apfelessig",  "match": "part",   "note": "Vinegar: the sugar is fermented" },
+    { "key": "apfelsine",   "match": "part",   "note": "Orange" },
+    { "key": "granatapfel", "match": "part",   "note": "Pomegranate, small amounts" },
+    { "key": "granataepfel","match": "part" },
+    { "key": "erdapfel",    "match": "part",   "note": "Potato (Austria)" },
+    { "key": "erdaepfel",   "match": "part" },
+    { "key": "birne",       "match": "part",   "contains": ["Fructose", "Sorbitol"] },
+    { "key": "mango",       "match": "part",   "contains": ["Fructose"] },
+    { "key": "mangold",     "match": "part",   "note": "Chard" },
+    { "key": "wassermelone","match": "part",   "contains": ["Fructose"] },
+    { "key": "kirsch",      "match": "part",   "contains": ["Fructose", "Sorbitol"] },
+    { "key": "kirschtomate","match": "part" },
+    { "key": "feige",       "match": "part",   "contains": ["Fructose"] },
+    { "key": "dattel",      "match": "part",   "contains": ["Fructose"] },
+    { "key": "datteltomate","match": "part" },
+    { "key": "spargel",     "match": "part",   "contains": ["Fructose"] },
+    { "key": "agave",       "match": "part",   "contains": ["Fructose"],
+      "alternatives": [ { "toDisplay": "Ahornsirup", "context": "Any", "quality": "Equivalent", "fixes": ["Fructose"], "note": "Gleiche Menge, etwas würziger." } ] },
+    { "key": "fructose",    "match": "part",   "contains": ["Fructose"] },
+    { "key": "fruktose",    "match": "part",   "contains": ["Fructose"] },
+    { "key": "fruchtzucker","match": "part",   "contains": ["Fructose"],
+      "alternatives": [ { "toDisplay": "Traubenzucker", "context": "Any", "quality": "Acceptable", "fixes": ["Fructose"], "note": "Etwas weniger süss: nach Geschmack mehr nehmen." } ] },
+    { "key": "pflaume",     "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "pflaumentomate","match": "part" },
+    { "key": "zwetsch",     "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "aprikose",    "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "marille",     "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "pfirsich",    "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "nektarine",   "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "brombeere",   "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "avocado",     "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "sorbit",      "match": "part",   "contains": ["Sorbitol"] },
 
     // ======================= Alcohol =======================
     { "key": "wein",        "match": "word",   "contains": ["Alcohol", "Sulphites"] },
