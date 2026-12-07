@@ -41,6 +41,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   the quick way with a copied link and a shortcut for the share menu.
 - **Live shopping list**: When someone ticks something off in the shop or adds to the list,
   you see it on your phone right away, without reloading. While you type, the list waits.
+- **Fructose and sorbitol**: In the settings each person can now also pick fructose and
+  sorbitol under "Allergies and more". Recipes with apple, pear, mango, honey, stone fruit or
+  dried fruit then show it, and honey gets maple syrup as a substitute.
 - **Tolerated it?**: At the bottom of the recipe page you note after cooking whether each
   person tolerated the dish, with a short note if you like ("half a portion was fine").
   The answer stays with the recipe; the traffic light stays the same.
