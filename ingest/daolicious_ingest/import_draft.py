@@ -37,12 +37,9 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest import translate_recipes as translation
-from daolicious_ingest.import_recipes import (
-    _IMAGE_DIR_NAME,
-    _build_recipe_dict,
-    download_recipe_image,
-)
+from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
+from daolicious_ingest.recipe_images import _IMAGE_DIR_NAME, download_recipe_image
 from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_web import canonical_url
 from daolicious_ingest.servings import parse_servings
@@ -167,7 +164,7 @@ def stored_drafts(db_path: str) -> list[tuple[str, dict[str, Any]]]:
     """Rows that "refresh all" re-rates from their stored lines instead of fetching.
 
     Covers origins photo/text/social/edited. Older rows without origin are left
-    to the URL logic of ``import_recipes.refresh_all``.
+    to the URL logic of ``refresh.refresh_all``.
     """
     if not Path(db_path).exists():
         return []
