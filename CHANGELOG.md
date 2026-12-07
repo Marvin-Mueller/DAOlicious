@@ -116,6 +116,13 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   pick light or dark for good.
 
 ### Improved
+- After an update, "Show me" in the note on the recipe list walks you straight through the
+  new features; "All news" is one tap away in the note and in every step.
+- On large screens the recipe list uses the width and shows more recipes side by side.
+- Collapsed sections open and close smoothly, and chips and icon buttons give a little
+  when you tap them. With "Reduce motion" switched on, nothing moves.
+- Ratings follow every update on their own, so "Re-rate all" is gone. "Re-rate" now only
+  appears on a recipe whose rating is still old.
 - Under "News", features with a tour now come first, so "Show me" is right at the top.
 - On the shopping list, "Open in Bring!" now works with a single tap; the secret link is
   created on the way.

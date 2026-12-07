@@ -198,7 +198,6 @@
 
     private string JobTitle(ImportJob job) => job.Kind switch
     {
-        ImportJobKind.RefreshAll => T["Import.RefreshAllJob"],
         ImportJobKind.Reevaluate => T["Import.ReevaluateJob"],
         ImportJobKind.ExtractDraft => T["Draft.Job.Read"],
         ImportJobKind.SaveDraft => T["Draft.Job.Save"],

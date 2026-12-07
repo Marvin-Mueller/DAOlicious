@@ -21,7 +21,6 @@ const paths = [
   ['Hide news hint', '/', p => p.locator('.news-hint__close')],
   ['Hint switch', '/profile', p => p.locator('label[for="news-hint-toggle"]')],
   ['Start tour', '/profile', p => p.locator('a[href="/?tour=start"]')],
-  ['Re-score all', '/profile', p => p.locator('button', { hasText: 'Alle neu bewerten' })],
   ['Import status', '/import', p => p.locator('a.row--compact').first()],
   // Shopping list: put a recipe on it, then the list's own actions in order.
   ['Tab shopping', '/', p => p.locator('.tabbar a[href="/einkauf"]')],

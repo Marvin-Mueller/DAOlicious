@@ -6,13 +6,15 @@
 // whose element is missing or hidden is skipped. A step on another page navigates there
 // first (enhanced navigation, no reload). Finished or skipped tours are remembered in the
 // cookie dao-tours, so the server can mark them and stop offering the first-visit tour.
+// "What's new" chains the tours of new features (?tour=a,b&neu=1); then every step also
+// links to all news, so the changelog is one tap away.
 (() => {
     const stateKey = 'dao-tour';
     const gap = 12;     // px between element and text box
     const margin = 12;  // px to the viewport edge
     let spot = null;
     let tip = null;
-    let current = null; // { id, step, target }
+    let current = null; // { id, step, target, news }
     let navigating = false;
 
     const data = () => {
@@ -27,7 +29,7 @@
 
     const remember = id => {
         const done = new Set((document.cookie.match(/(?:^|; )dao-tours=([^;]*)/)?.[1] ?? '').split('.').filter(Boolean));
-        done.add(id);
+        id.split(',').forEach(t => done.add(t));
         const secure = location.protocol === 'https:' ? '; Secure' : '';
         document.cookie = `dao-tours=${[...done].join('.')}; Path=/; Max-Age=34560000; SameSite=Lax${secure}`;
     };
@@ -96,31 +98,31 @@
         document.addEventListener('keydown', onKey);
     };
 
-    const show = (id, index) => {
+    const show = (id, index, news) => {
         const { tours = {}, labels = {} } = data();
-        const steps = tours[id];
-        if (!steps) { close(false); return; }
+        const steps = id.split(',').flatMap(t => tours[t] ?? []);
+        if (!steps.length) { close(false); return; }
 
         // Skip steps whose element is not on this page (e.g. no recipes yet).
         for (; index < steps.length; index++) {
             const step = steps[index];
             if (step.path && step.path !== location.pathname) {
-                save({ id, step: index });
+                save({ id, step: index, news });
                 navigating = true;
                 Blazor.navigateTo(step.path);
                 return;
             }
             const target = findTarget(step.target);
-            if (target) { render(id, index, steps, target, labels); return; }
+            if (target) { render(id, index, steps, target, labels, news); return; }
         }
         current = { id };
         close(true);
     };
 
-    const render = (id, index, steps, target, labels) => {
+    const render = (id, index, steps, target, labels, news) => {
         if (!tip) build();
-        current = { id, step: index, target };
-        save({ id, step: index });
+        current = { id, step: index, target, news };
+        save({ id, step: index, news });
         // Steps that can still be shown: on another page, or with their element here.
         const available = (s, i) => i === index || (s.path && s.path !== location.pathname) || findTarget(s.target);
         const shown = steps.map((s, i) => [s, i]).filter(([s, i]) => available(s, i)).map(([, i]) => i);
@@ -128,9 +130,21 @@
         const step = steps[index];
 
         tip.replaceChildren();
+        const head = document.createElement('div');
+        head.className = 'tour-tip__head';
         const count = document.createElement('p');
         count.className = 'tour-tip__count';
         count.textContent = (labels.step ?? '{0} / {1}').replace('{0}', shown.indexOf(index) + 1).replace('{1}', shown.length);
+        head.append(count);
+        if (news && labels.news) {
+            // Ends the tour like "Skip"; enhanced navigation opens the news page.
+            const all = document.createElement('a');
+            all.className = 'tour-tip__link';
+            all.href = '/neuigkeiten';
+            all.textContent = labels.news;
+            all.addEventListener('click', () => close(true));
+            head.append(all);
+        }
         const title = document.createElement('p');
         title.className = 'tour-tip__title';
         title.id = 'tour-tip-title';
@@ -150,10 +164,10 @@
         next.type = 'button';
         next.className = 'btn btn--primary';
         next.textContent = last ? labels.done : labels.next;
-        next.addEventListener('click', () => (last ? close(true) : show(id, index + 1)));
+        next.addEventListener('click', () => (last ? close(true) : show(id, index + 1, news)));
         if (!last) actions.append(skip);
         actions.append(next);
-        tip.append(count, title, text, actions);
+        tip.append(head, title, text, actions);
 
         if (!isFixed(target)) {
             target.scrollIntoView({ block: 'center', behavior: reduced() ? 'instant' : 'smooth' });
@@ -167,16 +181,18 @@
         const url = new URL(location.href);
         const requested = url.searchParams.get('tour');
         if (requested) {
+            const news = url.searchParams.get('neu') === '1';
             url.searchParams.delete('tour');
+            url.searchParams.delete('neu');
             history.replaceState(history.state, '', url.pathname + url.search + url.hash);
             close(false);
-            show(requested, 0);
+            show(requested, 0, news);
             return;
         }
         const saved = load();
         if (saved && navigating) {
             navigating = false;
-            show(saved.id, saved.step);
+            show(saved.id, saved.step, saved.news);
         } else if (current || saved) {
             close(false); // the person went elsewhere: end quietly, offer again later
         }

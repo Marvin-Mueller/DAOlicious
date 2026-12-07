@@ -52,7 +52,7 @@ Every rule is a review finding when violated.
   surface with a background only when it groups something by content (traffic light panel,
   substitute suggestion, settings group).
 - One clear main thing per screen: one `h1`, at most one primary button.
-  Maintenance actions (e.g. "Re-score all") are quiet and placed at the end.
+  Maintenance actions are quiet and placed at the end, or only shown when needed.
 - Hierarchy through size, weight and color (text vs. text-2), not through borders.
 - Fraunces only for page titles, recipe titles, step numbers. Otherwise Hanken Grotesk.
 - Spacing: small within a group (`--space-1…3`), large between sections

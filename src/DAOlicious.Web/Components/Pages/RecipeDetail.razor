@@ -182,10 +182,19 @@ else
             </form>
         }
 
+        @* Ratings follow rule updates on their own (ReevaluateOnStartup). Only a recipe the
+           automatic update could not handle still needs a manual fetch from its page. *@
         @if (_recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(_audience.Settings))
         {
             <Notice Kind="warn" Title="@T["Recipe.Legacy"]">
                 @T["Recipe.Legacy.Text"]
+                @if (CanRefetch)
+                {
+                    <form method="post" data-enhance @formname="@($"refresh-form-{Id}")" @onsubmit="HandleRefresh" class="notice__action">
+                        <AntiforgeryToken />
+                        <button type="submit" class="btn btn--secondary"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
+                    </form>
+                }
             </Notice>
         }
 
@@ -195,18 +204,9 @@ else
                 <a href="@_recipe.SourceUrl" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
                     <Icon Name="external" />@T["Recipe.Original"]
                 </a>
-                @* Posts and drafts cannot be fetched again; only recipe pages can. Fetching an
-                   edited recipe would throw the household's changes away. *@
                 @if (IsEdited)
                 {
                     <span class="recipe__edited">@T["Recipe.Edited"]</span>
-                }
-                else if (!DAOlicious.Web.Import.DraftEndpoints.IsSocial(_recipe.SourceUrl))
-                {
-                    <form method="post" data-enhance @formname="@($"refresh-form-{Id}")" @onsubmit="HandleRefresh">
-                        <AntiforgeryToken />
-                        <button type="submit" class="btn btn--quiet"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
-                    </form>
                 }
             </div>
         }
@@ -341,6 +341,11 @@ else
     private bool _loadError;
 
     private bool IsEdited => _recipe?.Origin == "edited";
+
+    // Posts and drafts cannot be fetched again; only recipe pages can. Fetching an edited
+    // recipe would throw the household's changes away.
+    private bool CanRefetch => _recipe is { SourceUrl: { Length: > 0 } url } && url != "manual"
+        && !IsEdited && !DAOlicious.Web.Import.DraftEndpoints.IsSocial(url);
 
     // True when at least one preparation-time value is present.
     private bool HasPrepTimes =>

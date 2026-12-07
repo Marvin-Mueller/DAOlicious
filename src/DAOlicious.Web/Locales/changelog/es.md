@@ -99,6 +99,13 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   claro u oscuro.
 
 ### Mejorado
+- Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
+  directamente por las novedades; «Todas las novedades» está a un toque en el aviso y en cada paso.
+- En pantallas grandes, la lista de recetas aprovecha el ancho y muestra más recetas a la vez.
+- Las secciones plegadas se abren y cierran con suavidad, y los chips y botones de icono
+  ceden un poco al tocarlos. Con «Reducir movimiento» activado, nada se mueve.
+- Las valoraciones se actualizan solas tras cada actualización, así que «Revalorar todas»
+  ya no existe. «Revalorar» solo aparece en una receta con valoración antigua.
 - En "Novedades", las funciones con recorrido aparecen ahora primero, así "Muéstramelo" queda arriba del todo.
 - En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
   secreto se crea por el camino.

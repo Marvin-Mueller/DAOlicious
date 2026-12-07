@@ -70,7 +70,8 @@
 
     /* ---- Layout ------------------------------------------------------- */
     --content-max: 44rem;  /* 704px, reading width: forms, settings, text pages */
-    --page-max:    76rem;  /* 1216px, wide pages on desktop: recipe grid, recipe detail */
+    --page-max:    76rem;  /* 1216px, wide pages on desktop: recipe grid; 96rem on very wide screens */
+    --detail-max:  76rem;  /* recipe page: reading column plus ingredients, also on very wide screens */
     --aside-w:     21rem;  /* ingredient column next to the steps on desktop */
     --gutter:      var(--space-4);
     --topbar-h:    3.25rem;
@@ -180,6 +181,12 @@
 
 @media (min-width: 48rem) {
     :root { --gutter: var(--space-6); }
+}
+
+/* Very wide screens (from 1600px): the recipe grid gets a fifth or sixth column instead
+   of wide empty margins. Reading widths (--content-max, --detail-max) stay. */
+@media (min-width: 100rem) {
+    :root { --page-max: 96rem; --gutter: var(--space-8); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -100,6 +100,13 @@
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
 
 ### Verbessert
+- Nach einem Update führt dich „Zeigen“ im Hinweis auf der Rezeptliste direkt durch die
+  neuen Funktionen; „Alle Neuigkeiten“ ist im Hinweis und in jedem Schritt einen Tipp entfernt.
+- Auf großen Bildschirmen nutzt die Rezeptliste die Breite und zeigt mehr Rezepte nebeneinander.
+- Eingeklappte Bereiche gleiten auf und zu, Chips und Symbol-Buttons geben beim Antippen
+  leicht nach. Mit „Bewegung reduzieren“ bewegt sich nichts.
+- Bewertungen ziehen bei jedem Update von selbst nach, deshalb gibt es „Alle neu bewerten“
+  nicht mehr. „Neu bewerten“ erscheint nur noch bei einem Rezept mit alter Bewertung.
 - Unter „Neuigkeiten“ stehen Neuerungen mit Rundgang jetzt zuoberst, „Zeigen“ ist also gleich oben.
 - Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
   erstellt die App unterwegs.

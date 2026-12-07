@@ -59,6 +59,20 @@ public static class Tours
     public static Tour? Find(string? id) => All.FirstOrDefault(t => t.Id == id);
 
     /// <summary>
+    /// Link that shows the tours of several new features one after another
+    /// (<c>?tour=a,b&amp;neu=1</c>); every step then also links to all news. Null when no
+    /// id is a known tour. Starts on the page of the first tour.
+    /// </summary>
+    public static string? NewsHref(IEnumerable<string?> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        List<Tour> tours = [.. ids.Select(Find).OfType<Tour>().DistinctBy(t => t.Id)];
+        return tours is [var first, ..]
+            ? $"{first.StartPath}?tour={string.Join(',', tours.Select(t => t.Id))}&neu=1"
+            : null;
+    }
+
+    /// <summary>
     /// Tours and button labels in the reader's language, as JSON for js/tour.js. Rendered
     /// into the layout (a few KB), so a tour starts without another request.
     /// </summary>
@@ -73,6 +87,7 @@ public static class Tours
                 done = t["Tour.Done"],
                 skip = t["Tour.Skip"],
                 step = t["Tour.Step"],
+                news = t["News.All"],
             },
             tours = All.ToDictionary(
                 tour => tour.Id,

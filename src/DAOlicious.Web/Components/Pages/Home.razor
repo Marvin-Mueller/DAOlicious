@@ -53,7 +53,6 @@
 {
     <Notice Kind="warn" Title="@T.Plural("Home.Legacy", LegacyCount)">
         @T["Home.Legacy.Text"]
-        <RefreshAllForm />
     </Notice>
 }
 else if (_dietUnknown > 0)
@@ -61,7 +60,6 @@ else if (_dietUnknown > 0)
     @* Older rows have no traits yet: say why they are missing from a diet filter. *@
     <Notice Kind="info" Title="@T.Plural("Home.DietUnknown", _dietUnknown)">
         @T["Home.DietUnknown.Text"]
-        <RefreshAllForm />
     </Notice>
 }
 

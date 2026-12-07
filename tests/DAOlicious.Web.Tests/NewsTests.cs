@@ -243,6 +243,19 @@ public sealed class NewsTests : IDisposable
         Assert.Contains("\"einkauf\"", json, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void NewsHref_ChainsKnownTours_FromTheFirstTourPage()
+    {
+        Assert.Equal("/einkauf?tour=einkauf,heute-fuer&neu=1", Tours.NewsHref(["einkauf", null, "unbekannt", "heute-fuer", "einkauf"]));
+        Assert.Null(Tours.NewsHref([null, "unbekannt"]));
+    }
+
+    [Fact]
+    public void ToursJson_HasTheAllNewsLabel()
+    {
+        Assert.Contains("\"news\":\"All news\"", Tours.Json(Texts.For(UiLanguage.English)), StringComparison.Ordinal);
+    }
+
     // ---- Endpoints and rendering ---------------------------------------------------
 
     [Fact]
@@ -290,6 +303,17 @@ public sealed class NewsTests : IDisposable
 
         Assert.Contains("news-hint__badge", html, StringComparison.Ordinal);
         Assert.Contains(NewsCatalog.Shared.Versions(UiLanguage.German)[0].Of(ChangeKind.New).First().Title!, html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AfterAnUpdate_ShowMeStartsTheToursOfTheNewFeatures_AndLinksAllNews()
+    {
+        var html = await Get("/", $"{NewsPreference.SeenCookie}=2026.01.01");
+        var href = Tours.NewsHref(NewsCatalog.Shared.Unseen(UiLanguage.German, SeenMarker.Parse("2026.01.01")!).Select(e => e.Tour));
+
+        Assert.NotNull(href);
+        Assert.Contains(Uri.EscapeDataString(href), html, StringComparison.Ordinal);
+        Assert.Contains("news-hint__all", html, StringComparison.Ordinal);
     }
 
     [Theory]

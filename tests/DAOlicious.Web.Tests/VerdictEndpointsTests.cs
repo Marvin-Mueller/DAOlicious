@@ -67,11 +67,6 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
         return Task.FromResult(_outcome);
     }
 
-    /// <inheritdoc/>
-    public Task<ImportOutcome> RefreshAllAsync(
-        IProgress<ImportProgress>? progress, CancellationToken ct) =>
-        Task.FromResult(ImportOutcome.Success("refreshed"));
-
     /// <summary>Gets the number of ReevaluateAsync calls received.</summary>
     public int ReevaluateCallCount { get; private set; }
 
