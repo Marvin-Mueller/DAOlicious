@@ -31,6 +31,9 @@ get by without them. Plan: `docs/plans/multiple-logins.md`.
   data stay free of it.
 - Live updates of the shopping list (server-sent events) are independent of this and can
   come earlier.
+- Lost all devices: while the site password is on (`Daolicious:Auth:BasicAuth`, default),
+  whoever knows it opens Settings → "Zugang" and creates a new invitation; the old account is
+  removed there. Switching the site password off needs a setup command on the machine first.
 - E2E tests need a test login (configuration only in Development).
 
 ## Rejected alternatives

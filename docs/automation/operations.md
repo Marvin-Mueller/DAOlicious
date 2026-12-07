@@ -76,14 +76,6 @@ Replaces the DB, people and groups in production. The previous version stays in
 
 Locally the same works with `scripts/upload-data.sh` (upload your own DB).
 
-## Accounts: nobody can sign in any more
-
-Accounts with passkeys live in `accounts.db` next to `recipes.db` (ADR 0015, in the backup).
-As long as the site password is on (`Daolicious:Auth:BasicAuth`, default on), whoever
-knows it opens `/profile#zugang` with it and creates a new invitation link; the person then
-creates a new passkey. Remove the old account there. Once the switch is off, this path
-needs a setup command on the machine (planned with that switch).
-
 ## Getting a volume snapshot back (images or the whole volume)
 
 Only with Marvin, needs `fly` with org access:
