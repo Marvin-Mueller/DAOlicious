@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Fill the week**: In the week plan, "Fill the week" plans a green recipe for every free
+  evening, suitable for everyone under "Cooking for". Main dishes come first, and nothing
+  from this week or last week comes back. Remove any dish you don't want with its x.
 - **Suits instead**: A red or yellow recipe now suggests up to three recipes of the same
   category that suit everyone under "Today for". Red is no longer a dead end.
 - **Tolerated it? on the list**: On the recipe list, each recipe shows who of the people
@@ -219,6 +222,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   after "Re-rate all".
 
 ### Fixed
+- Fish is now rated as fish: a salmon or cod fillet no longer counts as a meat fillet. Tuna,
+  mackerel and herring stay high in histamine whatever the cut, smoked, salted and pickled fish
+  (smoked salmon, matjes, rollmops, anchovies) count as high, and fresh fish without its own
+  entry counts as "depends on freshness".
 - The shared link that opens the shopping list in Bring! now survives a restore from the
   daily backup, so it keeps working for everyone who already uses it.
 - Vegan stays vegan: if "cheese with animal rennet is OK" was still on from an earlier

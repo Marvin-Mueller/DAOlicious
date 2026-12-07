@@ -31,6 +31,29 @@
     </Notice>
 }
 
+@if (Filled is { } filled)
+{
+    @if (filled > 0)
+    {
+        <Notice Kind="success"><span>@T.Plural("Plan.Filled", filled)</span></Notice>
+    }
+    else
+    {
+        <Notice Kind="info" Title="@T["Plan.Filled.None"]"><span>@T["Plan.Filled.None.Text"]</span></Notice>
+    }
+}
+
+@if (_openEvenings > 0)
+{
+    @* Suggests, the household decides: every dish can be removed with its x. *@
+    <form method="post" data-enhance action="/woche/fuellen" class="plan-fill">
+        <AntiforgeryToken />
+        <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
+        <button type="submit" class="btn btn--secondary btn--block"><Icon Name="calendar" />@T["Plan.Fill"]</button>
+        <p class="hint">@T.Plural("Plan.Fill.Hint", _openEvenings, _party)</p>
+    </form>
+}
+
 @if (_upcoming > 0)
 {
     <form method="post" data-enhance action="/woche/einkauf" class="plan-shop" data-tour="plan-shop">
@@ -111,6 +134,10 @@
     // Bound as string: a malformed value must not fail the page.
     [SupplyParameterFromQuery(Name = "einkauf")] private string? AddedRaw { get; set; }
 
+    [SupplyParameterFromQuery(Name = MealPlanEndpoints.FilledParam)] private string? FilledRaw { get; set; }
+
+    private int? Filled => int.TryParse(FilledRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
+
     private int? AddedRecipes => int.TryParse(AddedRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
     private sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party);
@@ -119,6 +146,8 @@
     private DateOnly _weekStart;
     private List<ShownMeal> _meals = [];
     private int _upcoming;
+    private int _openEvenings;
+    private TextRef _party = null!;
 
     protected override void OnParametersSet()
     {
@@ -135,6 +164,8 @@
                 : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label);
         })];
         _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null);
+        _openEvenings = WeekFill.OpenEvenings(Plan.GetAll(), _weekStart, _today).Count;
+        _party = Audiences.Resolve(HttpContext).Label;
     }
 
     // Fill the day in the natural order: dinner first, then lunch, then breakfast.

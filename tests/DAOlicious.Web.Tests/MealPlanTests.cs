@@ -234,6 +234,32 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         Assert.Equal(MealSlot.Lunch, Assert.Single(_plan.GetAll()).Meal);
     }
 
+    [Fact]
+    public async Task FillWeek_PlansGreenDinners_ForTodaysParty()
+    {
+        _query.Items.AddRange(Enumerable.Range(0, 10).Select(i =>
+            new RecipeListItem($"r{i}", $"Rezept {i}", "manual", Verdict.Green, false, [], Tags: ["hauptgericht"])));
+        _query.Items.Add(new RecipeListItem("gelb", "Gelb", "manual", Verdict.Yellow, false, [], Tags: ["hauptgericht"]));
+        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={_robin.Id}", UriKind.Relative));
+        var week = MealPlanEndpoints.WeekUrl(_today);
+        Assert.Contains("action=\"/woche/fuellen\"", await _client.GetStringAsync(new Uri(week, UriKind.Relative)), StringComparison.Ordinal);
+
+        var resp = await PostAsync(week, "/woche/fuellen", new() { [MealPlanEndpoints.WeekParam] = Iso(MealPlan.WeekStart(_today)) });
+
+        var open = MealPlan.Days(MealPlan.WeekStart(_today)).Count(d => d >= _today);
+        Assert.Equal($"{week}&gefuellt={open}", resp.Headers.Location?.OriginalString);
+        var planned = _plan.GetAll();
+        Assert.Equal(open, planned.Count);
+        Assert.All(planned, m => Assert.Equal((MealSlot.Dinner, _robin.Id), (m.Meal, m.AudienceKey)));
+        Assert.DoesNotContain(planned, m => m.RecipeId == "gelb");
+        Assert.Equal(open, planned.Select(m => m.Day).Distinct().Count());
+
+        // Everything filled: the button is gone, the notice counts the dinners.
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(resp.Headers.Location));
+        Assert.DoesNotContain("action=\"/woche/fuellen\"", page, StringComparison.Ordinal);
+        Assert.Contains($"{open} Abendessen eingeplant.", page, StringComparison.Ordinal);
+    }
+
     private sealed class PlanFactory(IRecipeQuery query, ProfileStore people, ShoppingListStore list, MealPlanStore plan)
         : WebApplicationFactory<Program>
     {
