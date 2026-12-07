@@ -26,8 +26,8 @@ store distribution.
 
 - **Node.js** >= 18 (LTS) to build the extension
 - A reachable backend:
-  - **Online app** (default): https://daolicious.fly.dev, you only need the
-    website password (user `dao`, repo secret `SITE_PASSWORD`).
+  - **Online app** (default): https://daolicious.fly.dev, you need your personal
+    token from the app (Settings → „Zugang“ → „Browser-Erweiterung“).
   - **or local**: `DAOlicious.Web` with the .NET SDK, see below.
 
 ---
@@ -36,9 +36,8 @@ store distribution.
 
 ### Online app (default)
 
-Nothing to do. The online app's verdict API accepts the same password as the
-browser login (HTTP basic auth, user `dao`). A separate API token is
-not needed.
+Create your personal token in the app under Settings → „Zugang“ → „Browser-Erweiterung“
+(`dao_…`, shown once) and enter it on the extension's options page.
 
 Note: the online app sleeps when idle (Fly.io). The first request can take a
 few seconds until the machine is awake.
@@ -59,10 +58,8 @@ The https profile additionally uses `https://localhost:7061`.
 
 ### How the extension signs in
 
-The extension sends the configured secret twice with every request: as
-`X-DAO-Token` (checked by the local backend) and as `Authorization: Basic dao:<secret>`
-(checked by the online app). The backend accepts whichever of these is configured. That
-way a single field on the options page is enough for both cases.
+The extension sends the configured token as `X-DAO-Token` with every request: a personal
+token for the online app, or the local `Daolicious:Api:Token`.
 
 ---
 
@@ -144,13 +141,12 @@ page:
 - **Firefox:** right-click the icon → "Manage Extension" → options
 
 After installation the options page opens automatically as long as no
-password has been entered. On the options page:
+token has been entered. On the options page:
 
 | Field | Value |
 |------|------|
 | **Backend-URL** (backend URL) | `https://daolicious.fly.dev` (default). For local: `http://localhost:5241` (quick-pick links below the field) |
-| **Passwort bzw. API-Token** (password or API token) | Online: the website password. Local: the secret from `dotnet user-secrets` |
-| **Benutzername** (username) | `dao` (default, only relevant for the online app) |
+| **Token** | Online: your personal token from Settings → „Zugang“. Local: the secret from `dotnet user-secrets` |
 
 After filling in, click **Speichern** (Save), then **Verbindung testen** (Test connection). On success
 the message "Verbindung erfolgreich. Backend antwortet." ("Connection successful.
@@ -259,8 +255,8 @@ After loading and configuring:
 
 ### 401 Unauthorized
 
-- Password or token entered and saved on the options page?
-- Online app: is it the same password as for the browser login (user `dao`)?
+- Token entered and saved on the options page?
+- Online app: is the token still active (Settings → „Zugang“ → „Browser-Erweiterung“)? A renewed token replaces the old one.
 - Local: does the token match the value from `dotnet user-secrets` (`Daolicious:Api:Token`)?
 - Click "Verbindung testen" (Test connection) on the options page — the test sends an empty
   batch request and shows the exact error message.
