@@ -33,6 +33,10 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// Portions the amounts were scaled to when the recipe was added (people + guests); null when
 /// the recipe's portions are unknown and its own amounts were taken.
 /// </param>
+/// <param name="Department">
+/// Store department of what is bought (<see cref="ShoppingDepartments"/>), from the ingest; null
+/// for own entries and entries added before departments existed (shown under "other").
+/// </param>
 public sealed record ShoppingEntry(
     string Id,
     string Name,
@@ -47,7 +51,8 @@ public sealed record ShoppingEntry(
     bool FromOldRating = false,
     string? AddedBy = null,
     string? Batch = null,
-    int? Portions = null);
+    int? Portions = null,
+    string? Department = null);
 
 /// <summary>Entries with the same name merged into one line of the list.</summary>
 /// <param name="Key">Merge key (normalised name), used to tick the line off.</param>
@@ -59,6 +64,7 @@ public sealed record ShoppingEntry(
 /// <param name="Recipes">Titles of the recipes the line comes from.</param>
 /// <param name="Done">All merged entries are ticked off.</param>
 /// <param name="AddedBy">Who put the entries on the list (accounts, display only).</param>
+/// <param name="Department">Store department of the line (a known key, <see cref="ShoppingDepartments.Other"/> when none is known).</param>
 public sealed record ShoppingLine(
     string Key,
     string Name,
@@ -68,7 +74,8 @@ public sealed record ShoppingLine(
     bool NoSubstituteKnown,
     IReadOnlyList<string> Recipes,
     bool Done,
-    IReadOnlyList<string>? AddedBy = null);
+    IReadOnlyList<string>? AddedBy = null,
+    string Department = ShoppingDepartments.Other);
 
 /// <summary>
 /// Pure shopping-list logic on the runtime path: turns a stored recipe into list entries for
@@ -111,7 +118,8 @@ public static class ShoppingList
             var flagIndex = unusedFlags.FindIndex(f => BelongsTo(f.Dto, line));
             var entry = new ShoppingEntry(
                 newId(), NameOf(line), DAOlicious.Data.Portions.Scale(line.Amount, Clean(line.Unit), factor), Clean(line.Unit), null, [], false,
-                recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags, Portions: scaledTo);
+                recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags, Portions: scaledTo,
+                Department: line.Department);
 
             if (flagIndex >= 0)
             {
@@ -153,13 +161,27 @@ public static class ShoppingList
 
         // The substitute that solves it for everyone, as on the recipe page: a stored suggestion
         // that leaves someone with a problem (lactose-free milk for a milk allergy) is not named.
-        var substitute = RecipeEvaluation.ChosenSubstitution(dto, domain, [.. audience.Select(p => p.Settings)])?.ToDisplay;
+        var chosen = RecipeEvaluation.ChosenSubstitution(dto, domain, [.. audience.Select(p => p.Settings)]);
+        var substitute = chosen?.ToDisplay;
         return string.IsNullOrWhiteSpace(substitute)
             ? entry with { ForPeople = affected, NoSubstituteKnown = true }
-            : entry with { Name = substitute.Trim(), Replaces = dto.DisplayName.Trim(), ForPeople = affected };
+            : entry with
+            {
+                Name = substitute.Trim(),
+                Replaces = dto.DisplayName.Trim(),
+                ForPeople = affected,
+                // What is bought decides the shelf (oat cream is not next to the cream); a
+                // substitute the ingest could not place keeps the original line's shelf.
+                Department = ShoppingDepartments.Normalize(chosen!.Department) is var bought && bought != ShoppingDepartments.Other
+                    ? bought
+                    : entry.Department,
+            };
     }
 
-    /// <summary>Merges entries with the same name (case-insensitive); open lines first, then by name.</summary>
+    /// <summary>
+    /// Merges entries with the same name (case-insensitive); open lines first, then in the default
+    /// walking order of the store departments, then by name (so shared text follows it too).
+    /// </summary>
     public static IReadOnlyList<ShoppingLine> Merge(IEnumerable<ShoppingEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(entries);
@@ -175,10 +197,36 @@ public static class ShoppingList
                 g.Any(e => e.NoSubstituteKnown),
                 Distinct(g.Select(e => e.RecipeTitle)),
                 g.All(e => e.Done),
-                Distinct(g.Select(e => e.AddedBy))))
+                Distinct(g.Select(e => e.AddedBy)),
+                DepartmentOf(g)))
             .OrderBy(l => l.Done)
+            .ThenBy(l => ShoppingDepartments.Rank(l.Department))
             .ThenBy(l => l.Name, StringComparer.Create(CultureInfo.GetCultureInfo("de-CH"), ignoreCase: true))];
     }
+
+    /// <summary>
+    /// Lines grouped by store department in the default walking order; empty groups are left out.
+    /// Keeps the order of <paramref name="lines"/> inside each group.
+    /// </summary>
+    public static IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> ByDepartment(IEnumerable<ShoppingLine> lines)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+
+        return [.. lines
+            .GroupBy(l => ShoppingDepartments.Normalize(l.Department))
+            .OrderBy(g => ShoppingDepartments.Rank(g.Key))
+            .Select(g => (g.Key, (IReadOnlyList<ShoppingLine>)[.. g]))];
+    }
+
+    /// <summary>Most frequent known department of merged entries (first seen on a tie), else "other".</summary>
+    private static string DepartmentOf(IEnumerable<ShoppingEntry> entries) =>
+        entries
+            .Select(e => ShoppingDepartments.Normalize(e.Department))
+            .Where(d => d != ShoppingDepartments.Other)
+            .GroupBy(d => d, StringComparer.Ordinal)
+            .OrderByDescending(g => g.Count())
+            .Select(g => g.Key)
+            .FirstOrDefault() ?? ShoppingDepartments.Other;
 
     /// <summary>Merge key of a name: trimmed, single spaces, upper case.</summary>
     public static string KeyOf(string name)

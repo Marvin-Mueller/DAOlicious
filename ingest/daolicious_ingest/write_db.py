@@ -15,12 +15,31 @@ import json
 import sqlite3
 from typing import Any
 
+from daolicious_ingest import departments
 from daolicious_ingest.categorize import suggest_tags
 from daolicious_ingest.rules_stamp import current_stamp
 
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
+
+
+# How long a connection waits for another writer (the app or a parallel import) before
+# it gives up with "database is locked", in seconds.
+BUSY_TIMEOUT_S = 30.0
+
+
+def connect(db_path: str) -> sqlite3.Connection:
+    """Open the recipe DB for the ingest: write-ahead log and a busy timeout.
+
+    WAL lets the app keep reading while an import or re-rating writes: readers no
+    longer wait for the writer (docs/plans/auto-2026-12-07-sqlite-wal.md). The journal
+    mode is stored in the file, so the first ingest run switches an existing DB once;
+    the C# side only reads (and deletes single rows) and needs no change.
+    """
+    conn = sqlite3.connect(db_path, timeout=BUSY_TIMEOUT_S)
+    conn.execute("PRAGMA journal_mode=WAL")
+    return conn
 
 
 def create_schema(conn: sqlite3.Connection) -> None:
@@ -145,6 +164,9 @@ def upsert_recipe(
         ISO-8601 string of the ingest timestamp.
         MUST be supplied by the caller/pipeline -- no datetime.now() here.
     """
+    # Store department per line and substitute (ADR 0024): set here, so import, re-rating
+    # and the demo seed all store it, and the rules stamp re-rates old rows on its own.
+    departments.annotate(enriched_recipe)
     conn.execute(
         """
         INSERT OR REPLACE INTO recipes (
