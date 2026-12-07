@@ -178,6 +178,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- The app opens faster after a pause: instead of starting from scratch it now wakes up where it fell asleep, and the check for outdated ratings after an update waits a minute and gives way to your taps.
 - On the "Roadmap" page, "Planned" now lists every idea: the best eight open, the rest behind "more ideas".
 - Under "Settings" → "Help and tours" the bottom line shows which version of the app is
   running, and leads to "News".
@@ -268,6 +269,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ### Technical
 - Golden set of verdicts: example recipes with the expected traffic light and reasons for
   ten audiences, from ingest through the stored flags to the runtime rule.
+- `/ops/status` reports server time per page area (median, p95, max, slow requests); the 6-hourly ops check flags areas with p95 over 3 s and the deploy smoke test times the sign-in page.
 - Food trait names (allergens, diet traits) are defined in one place (`TraitText`); a test
   makes sure every trait has a word in every UI language.
 - Recipes store their number of portions (`servings` column from schema.org `recipeYield`
