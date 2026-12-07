@@ -470,6 +470,8 @@
   "Recipe.OriginalShown": "Original recipe.",
   "Recipe.PerPerson": "Rating per person",
   "Recipe.Photo": "Photo: {0}",
+  "Recipe.Print": "Print or save as PDF",
+  "Recipe.Print.Source": "Source: {0}",
   "Recipe.Refresh": "Re-rate",
   "Recipe.ShoppingAdd": "Add to shopping list",
   "Recipe.ShoppingAdded.one": "{0} ingredient is on the shopping list, suited to {1}.",

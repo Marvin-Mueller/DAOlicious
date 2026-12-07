@@ -25,6 +25,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Print a recipe**: On the recipe page, "Print or save as PDF" gives a clean page
+  without buttons: the rating with its reasons as numbered notes, the ingredients with the
+  substitute for "Cooking for", the steps, and where the recipe comes from. On the phone,
+  choose "Save as PDF" in the print dialog.
 - **Shortcuts on the app icon**: If you installed DAOlicious on Android or a computer, a
   long press (or right click) on its icon opens the shopping list, the week plan or the recipe import directly.
 - **Fill the week**: In the week plan, "Fill the week" plans a green recipe for every free

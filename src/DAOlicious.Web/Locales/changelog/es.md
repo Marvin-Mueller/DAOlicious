@@ -7,6 +7,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Imprimir una receta**: En la página de la receta, «Imprimir o guardar como PDF» da una
+  página limpia sin botones: la valoración con sus motivos como notas numeradas, los
+  ingredientes con el sustituto para «Hoy para», los pasos y de dónde viene la receta. En
+  el móvil, elige «Guardar como PDF» en el diálogo de impresión.
 - **Atajos en el icono de la app**: Si instalaste DAOlicious en Android o en el ordenador, al
   mantener pulsado su icono (o con clic derecho) abres directamente la lista de la compra, el plan semanal o la
   importación de recetas.
