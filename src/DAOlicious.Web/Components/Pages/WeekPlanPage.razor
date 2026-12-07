@@ -4,6 +4,7 @@
 @inject MealPlanStore Plan
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
+@inject ILoggerFactory Logs
 
 <PageTitle>@T["Page.Title", T["Plan.Title"]]</PageTitle>
 
@@ -43,7 +44,20 @@
     }
 }
 
-@if (_openEvenings > 0)
+@if (_loadError)
+{
+    @* The plan itself is a JSON file and still shows; only titles and traffic lights are missing. *@
+    <Notice Kind="error" Title="@T["Plan.LoadError"]"><span>@T["Plan.LoadError.Text"]</span></Notice>
+}
+
+@if (_meals.Count == 0 && !_loadError)
+{
+    <div class="plan-empty" data-testid="plan-empty" data-tour="plan-empty">
+        <EmptyState Title="@T["Plan.Empty.Title"]" IconName="calendar">@T["Plan.Empty.Text"]</EmptyState>
+    </div>
+}
+
+@if (_openEvenings > 0 && !_loadError)
 {
     @* Suggests, the household decides: every dish can be removed with its x. *@
     <form method="post" data-enhance action="/woche/fuellen" class="plan-fill" data-tour="plan-fill">
@@ -92,7 +106,7 @@
                                     {
                                         <VerdictBadge Verdict="verdict" />
                                     }
-                                    else
+                                    else if (!_loadError)
                                     {
                                         <span class="hint">@T["Plan.Gone"]</span>
                                     }
@@ -121,10 +135,6 @@
     }
 </div>
 
-@if (_meals.Count == 0)
-{
-    <p class="hint plan-empty">@T["Plan.Empty.Text"]</p>
-}
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
@@ -148,6 +158,7 @@
     private int _upcoming;
     private int _openEvenings;
     private TextRef _party = null!;
+    private bool _loadError;
 
     protected override void OnParametersSet()
     {
@@ -155,14 +166,26 @@
         _weekStart = MealPlan.WeekStart(MealPlanEndpoints.ParseDay(WeekRaw) ?? _today);
         var language = T.Language.Content;
         // Each meal is evaluated for its own party with the runtime rule only (no scoring).
-        _meals = [.. MealPlan.InWeek(Plan.GetAll(), _weekStart).Select(entry =>
+        var week = MealPlan.InWeek(Plan.GetAll(), _weekStart);
+        try
         {
-            var party = Audiences.Resolve(entry.AudienceKey);
-            var recipe = RecipeQuery.GetById(entry.RecipeId, language);
-            return recipe is null
-                ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label)
-                : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label);
-        })];
+            _meals = [.. week.Select(entry =>
+            {
+                var party = Audiences.Resolve(entry.AudienceKey);
+                var recipe = RecipeQuery.GetById(entry.RecipeId, language);
+                return recipe is null
+                    ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label)
+                    : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label);
+            })];
+            _loadError = false;
+        }
+        catch (Exception ex)
+        {
+            // The recipe DB is unreadable (missing, locked, broken): keep the plan with the stored titles.
+            _meals = [.. week.Select(entry => new ShownMeal(entry, entry.RecipeTitle, null, Audiences.Resolve(entry.AudienceKey).Label))];
+            _loadError = true;
+            Logs.CreateLogger<WeekPlanPage>().LogError(ex, "Loading the recipes of the week plan failed");
+        }
         _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null);
         _openEvenings = WeekFill.OpenEvenings(Plan.GetAll(), _weekStart, _today).Count;
         _party = Audiences.Resolve(HttpContext).Label;
