@@ -18,3 +18,13 @@ export async function expectNoHorizontalScroll(page: Page): Promise<void> {
 }
 
 export { expect };
+
+/** Runs a form post of the app and waits until Blazor's enhanced navigation has patched the page. */
+export async function afterPost(page: Page, action: () => Promise<void>): Promise<void> {
+  const done = page.evaluate(() => new Promise<void>(resolve => {
+    (window as unknown as { Blazor: { addEventListener: (e: string, f: () => void) => void } })
+      .Blazor.addEventListener('enhancedload', () => resolve());
+  }));
+  await action();
+  await done;
+}
