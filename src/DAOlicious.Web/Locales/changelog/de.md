@@ -2,11 +2,21 @@
 
 <!-- German user changelog shown on the app's "News" page. Source of versions and entry keys;
      CHANGELOG.md (English) and es.md follow it entry by entry (CI checks it). No "Technical" group here:
-     purely technical changes are listed under "Technical" in CHANGELOG.md only. -->
+     purely technical changes are listed under "Technical" in CHANGELOG.md only.
+     New entries go into changelog.d/ (one file per change, ADR 0023), not here. -->
 
 ## 2026.12.07
 
 ### Neu
+- **Einrichten beim ersten Besuch**: Beim ersten Start fragt die Rezeptliste nach deinem
+  Namen und danach, was du nicht verträgst. So passt die Ampel sofort zu dir. Erst danach
+  kommt der Rundgang.
+- **Märkte offen jetzt**: Märkte zeigen jetzt „Offen bis 20:00“, „Schließt in 20 Min.“
+  oder „Geschlossen, öffnet morgen 08:00“ statt nur der rohen Öffnungszeiten, die darunter
+  stehen bleiben. Für früher geladene Märkte tippst du einmal auf „Märkte in der Nähe laden“.
+- **Akzentfarbe**: Unter „Einstellungen“ → „Darstellung“ wählst du neben Hell und Dunkel
+  die Akzentfarbe der App: Salbei (das bekannte Grün), Heidelbeere, Pflaume oder Rote Bete.
+  Die Ampel behält ihre Farben.
 - **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
   Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
   Sie stehen auch auf der Einkaufsliste beim Markt.
@@ -175,6 +185,13 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Während die App aktualisiert wird, gehen deine Klicks nicht mehr verloren: Links und Knöpfe warten kurz und kommen dann durch, und eine feine Linie oben zeigt, dass etwas unterwegs ist. Updates warten außerdem auf eine Pause in deiner Nutzung.
+- Im Kochmodus werden lange Schritte in kurze Teile mit ein, zwei Sätzen aufgeteilt, jeder
+  auf einem eigenen Bildschirm („Schritt 4 von 4 · Teil 2 von 3“). Bemerkungen wie
+  „Anmerkung: ergibt 12 Stücke“ stehen als kleine Notiz unter dem Schritt.
+- Ein Gast ist jetzt einfach ein Gast: „Gast hinzufügen“ unter „Heute für“ zählt ihn für
+  die Mengen. Hat er eine Unverträglichkeit, eine Allergie oder isst er zum Beispiel
+  vegetarisch, gibst du das im selben Fenster an; der Name ist freiwillig.
 - Die App öffnet nach einer Pause schneller: Statt neu zu starten, wacht sie dort auf, wo sie eingeschlafen ist, und die Prüfung auf veraltete Bewertungen nach einem Update wartet eine Minute und lässt deinen Klicks den Vortritt.
 - Auf der Seite „Entwicklung“ zeigt „Geplant“ jetzt alle Ideen: die besten acht offen, den Rest hinter „weitere Ideen“.
 - Unter „Einstellungen“ → „Hilfe und Rundgänge“ zeigt die letzte Zeile, welche Version der
@@ -192,6 +209,12 @@
 - Im Kochmodus fragt der letzte Schritt „Vertragen?“ für alle unter „Heute für“, die noch
   nicht geantwortet haben: einmal Ja oder Nein antippen, und du landest mit der Antwort auf
   der Rezeptseite.
+- Im Kochmodus öffnet sich ein Timer jetzt groß, wenn er startet oder wenn du ihn antippst:
+  ein großer Ring mit der Zeit in der Mitte, lesbar quer durch die Küche, +1 Minute und
+  deine anderen Timer darunter. In der letzten Minute wird er warm, am Ende schließt er sich
+  mit einem Haken und ein wenig Dampf.
+- Leere Seiten und Fehlermeldungen zeigen eine kleine Zeichnung (Topf, Schüssel, Korb,
+  Karte), und Abhaken oder ein Schalter landet jetzt mit einem sanften kleinen Federn.
 - Beim ersten Besuch zeigen Rezeptliste und Rezeptseite einmal, dass „Passt“ laut Liste
   verträglich heißt und du deine Grenze selbst testest. „Verstanden“ blendet es für immer
   aus; es bleibt unter „So bewerten wir“ neben der Ampel.
@@ -239,6 +262,10 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Im Fenster „Wer isst heute mit?“ schließen + und − (und die anderen Tipps darin) das
+  Fenster nicht mehr.
+- Schließt du während eines Rundgangs die „Neu“-Karte, beginnt der Rundgang nicht mehr von
+  vorn, und Neuladen der Seite beendet einen Rundgang leise, statt ihn zurückzuholen.
 - Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle
   unter „Heute für“ passt. Laktosefreier Rahm landet nicht mehr für jemanden mit
   Milchallergie auf der Liste, und der Hinweis „für …“ nennt nur, wem der Ersatz wirklich hilft.

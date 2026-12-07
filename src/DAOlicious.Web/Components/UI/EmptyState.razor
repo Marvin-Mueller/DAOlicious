@@ -1,6 +1,6 @@
-@* Empty or error state: says what happened and what to do next. *@
+@* Empty or error state: a small drawing, what happened and what to do next. *@
 <div class="empty" role="@(Error ? "alert" : "status")">
-    <Icon Name="@(Error ? "alert" : IconName)" Class="empty__icon" />
+    <EmptyArt Name="@EmptyArt.For(IconName, Error)" />
     <p class="empty__title">@Title</p>
     @if (ChildContent is not null)
     {
@@ -14,6 +14,7 @@
 
 @code {
     [Parameter, EditorRequired] public string Title { get; set; } = "";
+    /// <summary>What the state is about: book (recipes), search, basket, map, info; picks the drawing.</summary>
     [Parameter] public string IconName { get; set; } = "book";
     [Parameter] public bool Error { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }

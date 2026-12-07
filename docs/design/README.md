@@ -14,7 +14,8 @@ orientation, not a template. For DAOlicious this means:
 - **Like a native phone app, not like a website.** Large page title,
   bottom tab bar, lists with dividers, segmented control, switches, 44px tap targets.
 - **Calm and warm.** Warm off-white or warm near-black instead of pure white/gray,
-  a single accent (herb green). Photos and content carry the color, not decoration.
+  a single accent at a time (herb green, or one of a few the person picks). Photos and
+  content carry the color, not decoration.
 - **Character through typography, not effects.** Fraunces (a serif with personality)
   only for page titles, recipe titles and step numbers; Hanken Grotesk for everything else.
 - **The traffic light is the core.** It is the only loud color on a page and
@@ -34,7 +35,7 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 | Surface color | `--color-bg`, `--color-surface`, `--color-surface-2` | bg = page, surface = inputs/groups, surface-2 = inset areas |
 | Text color | `--color-text`, `--color-text-2` | text-2 has ≥ 4.5:1 on every surface |
 | Lines | `--color-line`, `--color-line-strong` | hairlines between list rows; strong for input fields |
-| Accent | `--color-accent`, `-hover`, `-soft`, `--color-on-accent` | links, one primary button per screen, active tab |
+| Accent | `--color-accent`, `-hover`, `-soft`, `--color-on-accent` (mapped from the palette `--accent-<name>`, `-hover`, `-on`, `-soft`) | links, one primary button per screen, active tab; components only use `--color-accent*`, never a palette name (exception: the swatches of the accent picker) |
 | Traffic light | `--color-ok/-warn/-stop` + `-bg` + `-dot` | only for assessment and error/success, never as decoration |
 | Type | `--text-xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 22 · `2xl` 28 · `3xl` 36 | no other sizes |
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
@@ -50,6 +51,29 @@ sets the cookie `dao-theme`, `App.razor` writes `data-theme` onto `<html>`.
 The dark palette appears twice in `tokens.css` (media query and attribute); keep both
 blocks identical. Dark means warm near-black (`#141311`), not `#000`,
 and traffic-light/accent colors get lighter, not just inverted.
+
+### Accent colors
+
+The person can pick the accent under Settings → Darstellung (2026-12-07, Marvin: selectable
+accents yes, whole designs no, because every feature would have to look right in every design):
+**Salbei** (herb green, default), **Heidelbeere** (blue), **Pflaume** (plum), **Rote Bete**
+(beetroot). `/darstellung?akzent=salbei|heidelbeere|pflaume|rande` sets the cookie `dao-accent`,
+`App.razor` writes `data-accent="blueberry|plum|beetroot"` onto `<html>` (none for the
+default), so the first paint is already right. Only the accent group changes; surfaces, text and
+the traffic light stay the same, because the traffic light carries meaning. A paprika red was left
+out on purpose: next to „Passt nicht“ it would read as a warning. A new accent needs a light and a
+dark value in `tokens.css` (palette in `:root` and both dark blocks, plus a mapping block), a
+swatch class and texts in every language, and must pass the contrast checks below.
+
+Measured contrast (light: accent on bg / surface / surface-2 / soft, white on accent; dark: accent on
+bg / surface / surface-2 / soft, on-accent on accent):
+
+| Accent | Light | Dark |
+|---|---|---|
+| Salbei | 5.9 / 6.3 / 5.4 / 5.4, 6.3 | 8.0 / 7.4 / 6.7 / 6.3, 7.6 |
+| Heidelbeere | 6.4 / 6.9 / 5.9 / 5.7, 6.9 | 8.5 / 7.8 / 7.1 / 7.0, 8.3 |
+| Pflaume | 7.3 / 7.8 / 6.7 / 6.4, 7.8 | 8.1 / 7.5 / 6.8 / 6.8, 7.8 |
+| Rote Bete | 6.9 / 7.4 / 6.4 / 6.1, 7.4 | 7.8 / 7.2 / 6.6 / 6.7, 7.5 |
 
 ### Contrast (checked, WCAG AA)
 
@@ -70,6 +94,7 @@ relative luminance) and writes the result into the PR.
 | Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` | max. one primary per screen |
 | Icon button | `.icon-btn` (`--accent`) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
 | Segmented | `.segmented` (`--fill`) | 2–3 equivalent views/options, as links without JS |
+| Accent picker | `<AccentPicker>`, `.accent-picker` | color swatches with name, as links without JS; the chosen one has a ring, a check and `aria-current` (only under Settings → Darstellung) |
 | Selection chips | `<AudiencePicker>`, `.chip` (`--group`, `--quiet`), `aria-pressed` | „Heute für“ ("Today for"): multi-select with one tap per chip, as submit buttons without JS; form with `data-enhance` so nothing reloads |
 | Stepper | `.stepper`, `.stepper__btn`, `.stepper__value` | small count with − and + as submit buttons (guests under "Today for"); minus disabled at 0 |
 | Bottom sheet | `[popover].sheet`, `.sheet__head`, `.sheet__title`, token `--color-scrim` | short input without a page change (e.g. adding a guest); open via `popovertarget`, after an enhanced submit `App.razor` closes it |
@@ -90,7 +115,7 @@ relative luminance) and writes the result into the PR.
 | Favorite | `.icon-btn.fav-btn` with `aria-pressed`, heart filled when on; in the list `.row__fav` | one tap on the recipe page; the list only displays it |
 | Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
-| Empty state | `<EmptyState>` | no data, error, not found: says what's going on + next step |
+| Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, bowl, basket, map; picked from `IconName`/`Error`), what's going on + next step |
 | Icon | `<Icon Name="…">` | line icons 24px, 1.75 stroke; add new icons only there |
 | Progress | `progress.progress` | import running |
 | What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
@@ -101,7 +126,7 @@ relative luminance) and writes the result into the PR.
 
 ## News and tours
 
-ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions and keys), `CHANGELOG.md` (English) and `Locales/changelog/es.md`.
+ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions and keys), `CHANGELOG.md` (English) and `Locales/changelog/es.md`, plus one file per new entry in `changelog.d/` (ADR 0023; `tour: <id>` there links a tour).
 
 - **Hint:** subtle, once, only on the recipe list. Lists at most three new
   features by title, the rest as a number. When new features have a tour, „Zeigen“
@@ -134,6 +159,23 @@ Motion answers something the person just did; it never decorates.
 - Transitions instead of keyframes where the state can already be there on load, so a
   page never animates just by being rendered. Durations only from the tokens; with
   `prefers-reduced-motion` they are 0.
+
+## Character
+
+Marvin (2026-12-07): the app should have more character. Character comes from small,
+consistent things, not from decoration (the anti-slop rules still hold):
+
+- **Drawings, not stock art:** empty and error states show a kitchen thing drawn like the
+  icons (round line ends, the accent for one detail, a soft tint, a soft shadow below),
+  `<EmptyArt>`. Static. New scenes only in that component and in `/design`.
+- **Things feel physical:** what lands (a check box, a switch knob, a started timer chip)
+  uses `--ease-spring`, a small overshoot; what leaves or fades uses `--ease`.
+- **Time is visible:** a running timer is a ring that empties (`--dur-tick`). Tapped, started
+  or finished, it opens large (`.timer-hero`, js/timer-hero.js): a ring across the screen with
+  the time in Fraunces digits, readable from across the kitchen. In the last minute the ring
+  turns warm (`--color-warn-dot`) and breathes, the one loop we allow, because it says "soon";
+  at the end it closes, a check is drawn and steam rises three times, then it rests.
+- Words stay plain; character is not jokes in labels.
 
 ## Widths (responsive)
 
@@ -231,8 +273,8 @@ so **the assessment is the heart of the UI**:
    one tap at the top right (native picker), the assessment per person is in the panel.
 5. **Default filter „Passende“ ("Fitting").** The list first shows what I can eat;
    „Alle“ ("All") is one tap away.
-6. **Calm stage.** Warm off-white/near-black, one green accent, typography with
-   character (Fraunces), no decoration. Photos and traffic light carry the color.
+6. **Calm stage.** Warm off-white/near-black, one accent (green unless the person picks
+   another), typography with character (Fraunces), no decoration. Photos and traffic light carry the color.
 7. **Native instead of website.** Bottom tab bar, large title, lists with hairlines,
    segmented control, switches. Dark mode automatic, selectable in the settings.
 8. **Use the width.** On tablet and desktop the list becomes a photo grid and the

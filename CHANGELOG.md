@@ -9,9 +9,10 @@ This file is the English changelog. The German one is
 Spanish one `src/DAOlicious.Web/Locales/changelog/es.md`.
 
 Rules (see `docs/automation/README.md`, section "Releases"):
-- Every PR that changes something for users adds an entry here, in English, under the
-  version of the day (create the heading if it does not exist yet), and the same entry in
-  `Locales/changelog/de.md` and `es.md` at the same position (CI checks it).
+- **New entries do not go into this file.** Every PR adds one file per change to
+  [`changelog.d/`](changelog.d/README.md) with the text in English, German and Spanish;
+  the app merges them in under the day they reached `master` (ADR 0023). This file and
+  the translations keep the history; parallel PRs no longer conflict here.
 - Groups: **New**, **Improved**, **Fixed**. One sentence per item, in the app's own
   wording, with the place in the app ("On the recipe page …").
 - Purely technical changes (tests, CI, refactoring) go under **Technical**, briefly, in
@@ -25,6 +26,14 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Set up on the first visit**: On a fresh start, the recipe list asks for your name and
+  what you don't tolerate, so the rating fits you right away. Only then the tour is offered.
+- **Markets open now**: Markets now say "Open until 20:00", "Closes in 20 min" or
+  "Closed, opens tomorrow 08:00" instead of only the raw opening hours, which stay below.
+  Tap "Load markets nearby" once to get this for markets loaded earlier.
+- **Accent color**: Under "Settings" → "Appearance" you pick the app's accent color next to
+  light and dark: Sage (the familiar green), Blueberry, Plum or Beetroot. The traffic light
+  keeps its colors.
 - **Notes per market**: Under Markets, each of your markets now has notes for the whole
   household ("lactose-free cream: back left in the fridge"), with who wrote them and when.
   They also show on the shopping list next to the market.
@@ -184,6 +193,13 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- While the app is being updated, your taps are no longer lost: links and buttons wait for it and then go through, and a thin line at the top shows that something is on its way. Updates now also wait for a pause in your use.
+- In cooking mode, long steps are split into short parts of one or two sentences, each on
+  its own screen ("Step 4 of 4 · part 2 of 3"). Remarks such as "Note: makes 12 pieces"
+  move into a small note below the step.
+- One kind of guest: "Add guest" under "Cooking for" counts a guest for the amounts. If
+  the guest has an intolerance, an allergy or a diet such as vegetarian, add it in the same
+  sheet; a name is optional.
 - The app opens faster after a pause: instead of starting from scratch it now wakes up where it fell asleep, and the check for outdated ratings after an update waits a minute and gives way to your taps.
 - On the "Roadmap" page, "Planned" now lists every idea: the best eight open, the rest behind "more ideas".
 - Under "Settings" → "Help and tours" the bottom line shows which version of the app is
@@ -200,6 +216,12 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - In the cooking mode, the last step asks "Tolerated it?" for everyone under "Cooking for"
   who has not answered yet: one tap on Yes or No, and you land on the recipe page with the
   answer.
+- In cooking mode, a timer now opens large when it starts or when you tap it: a big ring
+  with the time in the middle, readable from across the kitchen, +1 minute, and your other
+  timers below. In the last minute it turns warm; when it's done it closes with a check and
+  a little steam.
+- Empty pages and error messages show a small drawing (a pot, a bowl, a basket, a map),
+  and ticking something off or flipping a switch now lands with a soft little bounce.
 - On your first visit, the recipe list and recipe page show once that "Suits" means tolerated
   according to the list and you test your own threshold. "Got it" hides it for good; it stays
   under "How we rate" next to the traffic light.
@@ -247,6 +269,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- In the "Who else is eating today?" sheet, + and − (and the other taps inside it) no
+  longer close the sheet.
+- Closing the "New" card during a tour no longer starts the tour over, and reloading the
+  page ends a tour quietly instead of bringing it back.
 - The shopping list now names the same substitute as the recipe page: one that works for
   everyone under "Cooking for". Lactose-free cream no longer lands on the list for someone
   with a milk allergy, and the note "for …" names only people the substitute really helps.
@@ -273,6 +299,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Deploys build the image first, then wait for 2 minutes without page use (at most 15, `/ops/status` `timings.lastRequestAt`) and skip when master has moved on; the service worker retries pages and form posts on 502/503/504 for up to 45 s.
 - Golden set of verdicts: example recipes with the expected traffic light and reasons for
   ten audiences, from ingest through the stored flags to the runtime rule.
 - `/ops/status` reports server time per page area (median, p95, max, slow requests); the 6-hourly ops check flags areas with p95 over 3 s and the deploy smoke test times the sign-in page.

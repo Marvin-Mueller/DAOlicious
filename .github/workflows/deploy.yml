@@ -58,6 +58,20 @@ jobs:
 
       - if: steps.check.outputs.ready == 'true'
         uses: actions/checkout@v7
+        with:
+          # Full history: the merge time of every changelog fragment comes from git.
+          fetch-depth: 0
+
+      - name: Stamp changelog fragments with their merge time (ADR 0023)
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          for f in changelog.d/*.md; do
+            name=$(basename "$f" .md)
+            if [ "$name" = README ]; then continue; fi
+            at=$(git log --diff-filter=A --format=%cI -- "$f" | tail -n 1)
+            if [ -n "$at" ]; then echo "$name $at"; fi
+          done > changelog.d/released.txt
+          cat changelog.d/released.txt
 
       - name: Fetch SIGHI data from the private data repo
         if: steps.check.outputs.ready == 'true' && env.DATA_REPO_TOKEN != ''
@@ -110,13 +124,58 @@ jobs:
           echo "Previous: ${image:-none}"
           echo "image=$image" >> "$GITHUB_OUTPUT"
 
+      - name: Build the image (the app keeps running)
+        id: build
+        if: steps.check.outputs.ready == 'true'
+        # Built and pushed first, so the swap after the quiet moment takes seconds, not minutes.
+        run: |
+          flyctl deploy --build-only --push --remote-only --app "$FLY_APP" --image-label "sha-$GITHUB_SHA"
+          echo "image=registry.fly.io/$FLY_APP:sha-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for a quiet moment
+        id: quiet
+        if: steps.check.outputs.ready == 'true' && steps.build.outcome == 'success'
+        timeout-minutes: 17
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A deploy swaps the single machine: about half a minute without a server. Wait until
+        # nobody has used a page for 2 minutes (/ops/status timings.lastRequestAt), at most
+        # 15 minutes. If a newer commit lands meanwhile, leave the deploy to its run (pending
+        # in the concurrency group), so a burst of merges restarts the app only once.
+        run: |
+          url="https://${FLY_APP}.fly.dev"
+          quiet=120; max=900; started=$(date +%s)
+          while :; do
+            if [ "$GITHUB_EVENT_NAME" = push ]; then
+              latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha 2>/dev/null || true)
+              if [ -n "$latest" ] && [ "$latest" != "$GITHUB_SHA" ]; then
+                echo "::notice::master moved on to ${latest:0:7}; its run deploys everything."
+                echo "skip=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+            last=$(curl --fail --silent --max-time 30 --user "dao:$SITE_PASSWORD" "$url/ops/status" \
+              | jq -r '.timings.lastRequestAt // empty' || true)
+            [ -n "$last" ] || { echo "No page use since the last start."; break; }
+            idle=$(( $(date +%s) - $(date -d "$last" +%s) ))
+            [ "$idle" -lt "$quiet" ] || { echo "Last page use ${idle}s ago: quiet."; break; }
+            if [ $(( $(date +%s) - started )) -ge "$max" ]; then
+              echo "::notice::Still in use after $((max / 60)) minutes, deploying anyway."
+              break
+            fi
+            echo "Page used ${idle}s ago, waiting."
+            sleep 20
+          done
+
       - name: Deploy
         id: deploy
-        if: steps.check.outputs.ready == 'true'
+        if: steps.check.outputs.ready == 'true' && steps.build.outcome == 'success' && steps.quiet.outputs.skip != 'true'
         continue-on-error: true
         # --ha=false: exactly one machine (cost cap, SQLite on one volume).
         # DAOLICIOUS_VERSION: /ops/status reports the commit, the smoke test checks it.
-        run: flyctl deploy --remote-only --ha=false --app "$FLY_APP" --env "DAOLICIOUS_VERSION=$GITHUB_SHA"
+        env:
+          IMAGE: ${{ steps.build.outputs.image }}
+        run: flyctl deploy --image "$IMAGE" --ha=false --app "$FLY_APP" --env "DAOLICIOUS_VERSION=$GITHUB_SHA"
 
       - name: Smoke test of the live app
         id: smoke

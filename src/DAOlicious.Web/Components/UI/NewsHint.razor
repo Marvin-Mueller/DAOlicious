@@ -1,5 +1,5 @@
 @using DAOlicious.Web.News
-@inject NavigationManager Nav
+@inject DAOlicious.Web.Profiles.ProfileStore People
 
 @* Quiet card on the recipe list, rendered on the server from cookies (no pop-in):
    first visit → offer the five-step tour; after an update → what is new since the last
@@ -66,14 +66,16 @@ else if (_mode == Mode.News)
     private int _more;
     private string? _tourHref;
 
-    private string Here => "/" + Nav.ToBaseRelativePath(Nav.Uri);
+    // Without the tour query: closing the card during a tour must not start it over.
+    private string Here => ReturnUrl.Without(HttpContext, ["tour", "neu"]);
 
     private static string Seen(string returnUrl) => $"/neuigkeiten/gesehen?returnUrl={Uri.EscapeDataString(returnUrl)}";
 
     protected override void OnInitialized()
     {
-        // One card at a time: the "no medical promise" note comes first (DisclaimerHint).
-        if (!DisclaimerPreference.Confirmed(HttpContext) || !NewsPreference.HintEnabled(HttpContext) || NewsCatalog.Shared.Latest is null)
+        // One card at a time: the "no medical promise" note comes first (DisclaimerHint),
+        // then the first-visit setup (SetupHint).
+        if (!DisclaimerPreference.Confirmed(HttpContext) || DAOlicious.Web.Profiles.FirstSetup.Pending(People, HttpContext) || !NewsPreference.HintEnabled(HttpContext) || NewsCatalog.Shared.Latest is null)
         {
             return;
         }

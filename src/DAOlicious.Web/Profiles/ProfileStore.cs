@@ -12,6 +12,9 @@ public sealed class ProfileStore(string filePath)
     /// <summary>Id of the built-in fallback profile.</summary>
     public const string DefaultId = "standard";
 
+    /// <summary>Name of the built-in fallback profile until someone names it.</summary>
+    public const string DefaultName = "Standard";
+
     private readonly Lock _gate = new();
     private readonly JsonListFile<PersonProfile> _file = new(filePath);
 
@@ -71,6 +74,34 @@ public sealed class ProfileStore(string filePath)
         }
     }
 
+    /// <summary>
+    /// Renames and updates one profile only while <paramref name="when"/> holds for the stored
+    /// profiles, checked and written in one step under the lock (no lost update between two
+    /// posts). <paramref name="settings"/> gets the stored settings and returns the new ones.
+    /// </summary>
+    /// <returns>The stored profile, or null when the condition no longer held or the id is unknown.</returns>
+    public PersonProfile? SaveIf(
+        Func<IReadOnlyList<PersonProfile>, bool> when, string id, string name, Func<IntoleranceSettings, IntoleranceSettings> settings)
+    {
+        ArgumentNullException.ThrowIfNull(when);
+        ArgumentNullException.ThrowIfNull(settings);
+
+        lock (_gate)
+        {
+            var all = Load();
+            var index = all.FindIndex(p => string.Equals(p.Id, id, StringComparison.Ordinal));
+            if (!when(all) || index < 0)
+            {
+                return null;
+            }
+
+            var stored = all[index] with { Name = StoreText.CleanName(name), Settings = settings(all[index].Settings) };
+            all[index] = stored;
+            _file.Save(all);
+            return stored;
+        }
+    }
+
     /// <summary>Deletes a profile. The last remaining profile cannot be deleted.</summary>
     /// <returns>true if deleted.</returns>
     public bool Delete(string? id)
@@ -99,7 +130,7 @@ public sealed class ProfileStore(string filePath)
 
     private List<PersonProfile> Load() =>
         _file.Load(p => !string.IsNullOrWhiteSpace(p.Id) && p.Settings is not null)
-        ?? [new PersonProfile(DefaultId, "Standard", IntoleranceSettings.Default)];
+        ?? [new PersonProfile(DefaultId, DefaultName, IntoleranceSettings.Default)];
 }
 
 /// <summary>Shared text helpers for the configuration stores.</summary>

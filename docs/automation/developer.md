@@ -167,16 +167,29 @@ Do not change: `fly.toml`, `.github/workflows/*`, `scripts/guardrails.sh`,
 `docs/automation/README.md`, `developer.md`, `reviewer.md`, `idea-finder.md`.
 Commit no data.
 
-Before the PR, go through the **quality criteria** below and add to `CHANGELOG.md` (entry
-under the version of the day, understandable for users, see the head of the file).
+Before the PR, go through the **quality criteria** below and add the changelog entry as
+**a new file** `changelog.d/<slug>.md` with the text in en, de and es (format in
+`changelog.d/README.md`, ADR 0023). Never edit `CHANGELOG.md` or
+`Locales/changelog/*.md` directly: every PR writing there conflicts with every other one.
 The app shows the changelog as "News", so the **definition of done** includes:
-- Items under **New** start with a short title (`- **Shopping list**: …`).
-- The same item at the same position in `src/DAOlicious.Web/Locales/changelog/de.md` and
-  `es.md` (CI: `NewsTests`).
+- Items of kind `new` start with a short title (`**Shopping list**: …`).
+- Purely technical changes: a fragment with `kind: technical` (English only).
 - If the function is not self-explanatory, it gets a short tour (`News/Tours.cs`,
-  `data-tour` on the targets, `<!-- tour:id -->` on the changelog item; instructions in
+  `data-tour` on the targets, `tour: <id>` in the fragment; instructions in
   `docs/design/README.md`, "News and tours"). If a PR changes an element a tour points to,
   update the tour too.
+- Every new or changed **interactive control** (button, chip, stepper, sheet, form that
+  patches the page in place) ships with a Playwright interaction test in `e2e/tests/` that
+  runs on the phone profile (`handy`): tap it like a person and assert what they would see
+  afterwards (value changed, sheet still open, focus and scroll kept, no console error).
+  Unit tests on the server response alone do not count. Sheets are covered generically by
+  `e2e/tests/sheets.spec.ts`; add a new page with sheets to its page list.
+
+**Avoid shared hotspots** (ADR 0023; on 2026-12-07, 64 of 74 merge conflicts were in the
+changelog): a new page section is its own component (`Components/UI/Recipe*.razor` on
+the recipe page) and the page gets one line; new styles and scripts are their own files
+in `wwwroot/css/` and `wwwroot/js/` (loaded automatically, `PageAssets`); add new
+properties of a page next to the code that uses them, not at the end of `@code`.
 
 ## 5. Finish the PR
 

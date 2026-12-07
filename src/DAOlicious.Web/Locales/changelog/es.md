@@ -7,6 +7,16 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Configurar en la primera visita**: Al empezar, la lista de recetas te pregunta tu
+  nombre y qué no toleras, para que la valoración te encaje desde el principio. Solo
+  después se ofrece el recorrido.
+- **Supermercados abiertos ahora**: Los supermercados indican ahora «Abierto hasta las
+  20:00», «Cierra en 20 min» o «Cerrado, abre mañana a las 08:00» en lugar de solo el
+  horario en bruto, que sigue debajo. Para los cargados antes, toca una vez «Cargar
+  supermercados cercanos».
+- **Color de acento**: En «Ajustes» → «Apariencia» eliges el color de acento de la app
+  además de claro y oscuro: Salvia (el verde de siempre), Arándano, Ciruela o Remolacha.
+  El semáforo mantiene sus colores.
 - **Notas por supermercado**: En «Supermercados», cada uno de tus supermercados tiene ahora
   notas para toda la casa («nata sin lactosa: nevera del fondo a la izquierda»), con quién
   las escribió y cuándo. También aparecen en la lista de la compra junto al supermercado.
@@ -171,6 +181,13 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- Mientras la app se actualiza, tus toques ya no se pierden: los enlaces y botones esperan y luego se envían, y una línea fina arriba muestra que algo está en camino. Las actualizaciones además esperan a una pausa en tu uso.
+- En el modo cocina, los pasos largos se dividen en partes cortas de una o dos frases, cada
+  una en su propia pantalla («Paso 4 de 4 · parte 2 de 3»). Comentarios como «Nota: salen
+  12 porciones» pasan a una pequeña nota bajo el paso.
+- Un invitado es solo un invitado: «Añadir invitado» en «Hoy para» lo cuenta para las
+  cantidades. Si tiene una intolerancia, una alergia o una dieta como la vegetariana, lo
+  indicas en la misma hoja; el nombre es opcional.
 - La app se abre más rápido tras una pausa: en lugar de arrancar de cero, despierta donde se quedó dormida, y la revisión de valoraciones desactualizadas tras una actualización espera un minuto y deja pasar primero tus toques.
 - En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
 - En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
@@ -188,6 +205,12 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   debajo ya lo dicen.
 - En el modo cocina, el último paso pregunta «¿Te sentó bien?» a todos en «Hoy para» que aún
   no han respondido: un toque en Sí o No y vuelves a la página de la receta con la respuesta.
+- En el modo cocina, un temporizador se abre ahora en grande al iniciarse o al tocarlo: un
+  gran anillo con el tiempo en el centro, legible desde toda la cocina, +1 minuto y tus otros
+  temporizadores debajo. En el último minuto se vuelve cálido; al terminar se cierra con una
+  marca y un poco de vapor.
+- Las páginas vacías y los mensajes de error muestran un pequeño dibujo (una olla, un bol,
+  una cesta, un mapa), y marcar algo o mover un interruptor ahora encaja con un suave rebote.
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»
   significa tolerable según la lista y que tu propio límite lo compruebas tú. «Entendido»
   lo oculta para siempre; sigue en «Cómo valoramos» junto al semáforo.
@@ -238,6 +261,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- En la hoja «¿Quién come hoy?», + y − (y los demás toques dentro) ya no cierran la hoja.
+- Cerrar la tarjeta «Nuevo» durante un recorrido ya no lo reinicia, y recargar la página
+  termina el recorrido sin más en lugar de traerlo de vuelta.
 - La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que
   sirve para todos en «Hoy para». La nata sin lactosa ya no aparece en la lista para alguien
   con alergia a la leche, y la nota «para …» nombra solo a quien el sustituto ayuda de verdad.

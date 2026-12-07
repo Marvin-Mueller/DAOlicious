@@ -35,12 +35,15 @@ else
     @* Full path: with <base href="/"> a bare "#schritt-1" would point to the start page. *@
     var cookUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}/kochen{query}";
     var marks = IngredientMarks.Match(_recipe.Ingredients, _recipe.Flags);
-    var last = _recipe.Instructions.Count;
+    @* Long steps become several screens (StepSplitter); "Schritt 4 von 4 · 2/3". *@
+    var steps = _recipe.Instructions.Count;
+    var screens = Screens(_recipe.Instructions);
+    var last = screens.Count;
 
     <div class="cook" data-cook="@_recipe.Id"
          data-text-done="@T["Cook.Timer.Done"]" data-text-cancel="@T["Cook.Timer.Cancel"]"
          data-text-dismiss="@T["Cook.Timer.Dismiss"]" data-text-notify="@T["Cook.Timer.Notify"]"
-         data-text-clock="@T["Cook.Timer.InClock"]" data-page-title="@T["Page.Title", T["Cook.Title", _recipe.Title]]">
+         data-text-clock="@T["Cook.Timer.InClock"]" data-text-open="@T["Cook.Timer.Open"]" data-page-title="@T["Page.Title", T["Cook.Title", _recipe.Title]]">
         @* Bar and progress stay on top while the steps change below. *@
         <div class="cook__top">
             <header class="cook__bar">
@@ -87,17 +90,23 @@ else
             </li>
             @for (var n = 1; n <= last; n++)
             {
-                var step = _recipe.Instructions[n - 1];
-                var used = StepIngredients.For(step, _recipe.Ingredients);
+                var screen = screens[n - 1];
+                var used = StepIngredients.For(screen.Text, _recipe.Ingredients);
                 <li class="cook-step" id="schritt-@n" data-step>
-                    <p class="cook-step__label">@T["Cook.Step", n, last]</p>
+                    <p class="cook-step__label">
+                        @T["Cook.Step", screen.Step, steps]
+                        @if (screen.PartCount > 1)
+                        {
+                            <span class="cook-step__part">@T["Cook.Part", screen.Part, screen.PartCount]</span>
+                        }
+                    </p>
                     <p class="cook-step__text">
-                        @foreach (var part in StepTimers.Split(step))
+                        @foreach (var part in StepTimers.Split(screen.Text))
                         {
                             @if (part.Seconds is { } seconds)
                             {
                                 <button type="button" class="timer-chip" data-timer="@seconds"
-                                        data-label="@T["Cook.Timer.Label", n, part.Text]"
+                                        data-label="@T["Cook.Timer.Label", screen.Step, part.Text]"
                                         aria-label="@T["Cook.Timer.Start", part.Text]"><Icon Name="clock" />@part.Text</button>
                             }
                             else
@@ -106,6 +115,10 @@ else
                             }
                         }
                     </p>
+                    @if (screen.Note is { } note)
+                    {
+                        <p class="cook-step__note"><Icon Name="info" /><span>@note</span></p>
+                    }
                     @if (used.Count > 0)
                     {
                         <section class="cook-step__uses" aria-label="@T["Cook.Uses"]">
@@ -132,6 +145,30 @@ else
             @* iPhone only, until set up (js/cooking.js): run timers in the Clock app, on the lock screen. *@
             <a href="@TimerGuide.Address(cookUrl)" class="cook__clock" data-cook-clock hidden>@T["Cook.Timer.ToClock"]</a>
         </section>
+        @* The large timer (js/timer-hero.js): readable from across the kitchen. Filled by JS. *@
+        <dialog class="timer-hero" data-timer-hero aria-labelledby="timer-hero-label">
+            <div class="timer-hero__stage">
+                <svg class="timer-hero__steam" viewBox="0 0 120 40" aria-hidden="true">
+                    <path d="M44 36c-5-6 5-10 0-17" /><path d="M60 34c-5-6 5-10 0-17" /><path d="M76 36c-5-6 5-10 0-17" />
+                </svg>
+                <div class="timer-hero__ring">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <circle class="timer-hero__track" cx="60" cy="60" r="54" />
+                        <circle class="timer-hero__arc" cx="60" cy="60" r="54" pathLength="100" data-hero-arc />
+                        <path class="timer-hero__tick" d="m44 61 11 11 22-24" pathLength="100" />
+                    </svg>
+                    <p class="timer-hero__left" data-hero-left></p>
+                </div>
+                <p class="timer-hero__label" id="timer-hero-label" data-hero-label></p>
+                <p class="timer-hero__clock hint" data-hero-clock hidden>@T["Cook.Timer.InClock"]</p>
+                <div class="timer-hero__others" data-hero-others hidden></div>
+            </div>
+            <div class="timer-hero__actions">
+                <button type="button" class="btn btn--secondary" data-hero-plus>@T["Cook.Timer.Plus"]</button>
+                <button type="button" class="btn btn--secondary" data-hero-off></button>
+                <button type="button" class="btn btn--primary" data-hero-close autofocus>@T["Cook.Timer.Back"]</button>
+            </div>
+        </dialog>
         @* Only a finished timer is announced, not the countdown. *@
         <p class="visually-hidden" data-cook-announce aria-live="assertive"></p>
 
@@ -218,6 +255,19 @@ else
             }
         </span>
     };
+
+    /// <summary>One screen per part of a step; the remark of a step shows on its last part.</summary>
+    private static List<CookScreen> Screens(IReadOnlyList<string> instructions) =>
+    [
+        .. instructions.SelectMany((step, i) =>
+        {
+            var split = StepSplitter.Split(step);
+            return split.Parts.Select((text, k) => new CookScreen(i + 1, k + 1, split.Parts.Count, text,
+                k == split.Parts.Count - 1 ? split.Note : null));
+        }),
+    ];
+
+    private sealed record CookScreen(int Step, int Part, int PartCount, string Text, string? Note);
 
     /// <summary>"Tolerated it?" on the last screen, only for today's people without an answer (backlog cooking-tolerated).</summary>
     private RenderFragment AskTried() => __builder =>

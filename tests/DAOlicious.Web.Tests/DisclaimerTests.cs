@@ -55,7 +55,7 @@ public sealed class DisclaimerTests : IDisposable
     [Fact]
     public async Task Confirmed_HidesTheNote_AndTheTourOfferFollows()
     {
-        var html = await Get("/", $"{DisclaimerPreference.Cookie}=ok");
+        var html = await Get("/", $"{DisclaimerPreference.Cookie}=ok; {FirstSetup.Cookie}=spaeter");
 
         Assert.DoesNotContain(Card, html, StringComparison.Ordinal);
         Assert.Contains("tour%3Dstart", html, StringComparison.Ordinal);

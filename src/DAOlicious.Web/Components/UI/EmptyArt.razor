@@ -1,0 +1,64 @@
+@* Small line drawings for empty and error states (<EmptyState>): kitchen things drawn like the
+   icons (round line ends, no fill except a soft accent tint), standing on a soft shadow. They
+   give an empty page a little character without saying anything the text does not; static,
+   no animation. Colors come from tokens via css/character.css, so light and dark both work. *@
+<svg class="empty-art" viewBox="0 0 120 80" aria-hidden="true" focusable="false"
+     fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse class="ea-ground" cx="60" cy="71" rx="38" ry="4" />
+    @switch (Name)
+    {
+        case "pot":
+            @* No recipes yet: a pot with its lid on, steam rising. *@
+            <path class="ea-soft ea-line" d="M36 42h48v16a10 10 0 0 1-10 10H46a10 10 0 0 1-10-10z" />
+            <path class="ea-line" d="M36 48h-7M84 48h7M32 42h56M56 42v-4h8v4" />
+            <path class="ea-accent" d="M50 30c-3-3.5 3-5.5 0-10M60 28c-3-3.5 3-5.5 0-10M70 30c-3-3.5 3-5.5 0-10" />
+            break;
+        case "search":
+            @* Nothing found: an empty bowl, a magnifier looking into it. *@
+            <path class="ea-soft ea-line" d="M30 46h52a26 20 0 0 1-52 0z" />
+            <path class="ea-line" d="M50 66h12" />
+            <circle class="ea-accent" cx="80" cy="28" r="10" />
+            <path class="ea-accent" d="m87 35 8 8" />
+            break;
+        case "basket":
+            @* Empty shopping list: a basket, one leaf peeking out. *@
+            <path class="ea-accent" d="M60 42c0-11 8-17 19-17 0 11-8 17-19 17zM60 42l9-8" />
+            <path class="ea-soft ea-line" d="M34 42h52l-6 26H40z" />
+            <path class="ea-line" d="m46 42 9-15M74 42l-5-9M50 49v12M60 49v12M70 49v12" />
+            break;
+        case "map":
+            @* No markets: a folded map with a pin. *@
+            <path class="ea-soft ea-line" d="m30 32 20-6 20 6 20-6v36l-20 6-20-6-20 6z" />
+            <path class="ea-line" d="M50 26v36M70 32v36" />
+            <path class="ea-accent" d="M70 14a8 8 0 0 0-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 0 0-8-8z" />
+            <circle class="ea-accent" cx="70" cy="22" r="2.5" />
+            break;
+        case "spill":
+            @* Something went wrong: a bowl with a crack. *@
+            <path class="ea-soft ea-line" d="M30 40h60a30 24 0 0 1-60 0z" />
+            <path class="ea-line" d="M52 66h16M62 40l-4 7 5 4-3 6" />
+            break;
+        default:
+            @* "bowl": a gone or unknown page: an empty bowl with a spoon. *@
+            <path class="ea-soft ea-line" d="M30 46h52a26 20 0 0 1-52 0z" />
+            <path class="ea-line" d="M50 66h12" />
+            <path class="ea-accent" d="m70 44 14-22" />
+            <ellipse class="ea-accent" cx="86.5" cy="17.5" rx="4" ry="6" transform="rotate(32 86.5 17.5)" />
+            break;
+    }
+</svg>
+
+@code {
+    /// <summary>The scene: pot, search, basket, map, spill or bowl (default).</summary>
+    [Parameter] public string Name { get; set; } = "bowl";
+
+    /// <summary>The scene for an <see cref="EmptyState"/> icon, so every empty state gets one.</summary>
+    public static string For(string iconName, bool error) => error ? "spill" : iconName switch
+    {
+        "book" => "pot",
+        "search" => "search",
+        "basket" => "basket",
+        "map" => "map",
+        _ => "bowl",
+    };
+}

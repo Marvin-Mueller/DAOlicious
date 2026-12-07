@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class NewsBaselineTests : IDisposable
 {
-    private const string Confirmed = $"{DisclaimerPreference.Cookie}=ok";
+    private const string Confirmed = $"{DisclaimerPreference.Cookie}=ok; {FirstSetup.Cookie}=spaeter";
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-news-baseline-" + Guid.NewGuid().ToString("N"));
     private readonly ProfileTestFactory _factory;
@@ -100,6 +100,19 @@ public sealed class NewsBaselineTests : IDisposable
         var resp = await _client.GetAsync(new Uri("/fuer/waehlen?alle=1&returnUrl=%2F%3Ftour%3Dheute-fuer", UriKind.Relative));
 
         Assert.Equal("/", resp.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task ClosingTheCardDuringATour_DoesNotStartItOver()
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/?tour=heute-fuer&neu=1");
+        req.Headers.Add("Cookie", Confirmed);
+        using var resp = await _client.SendAsync(req);
+        var html = await resp.Content.ReadAsStringAsync();
+
+        Assert.Contains("news-hint__close", html, StringComparison.Ordinal);
+        Assert.Contains("/neuigkeiten/gesehen?returnUrl=%2F\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("tour%3Dheute-fuer", html, StringComparison.Ordinal);
     }
 
     private async Task<IReadOnlyList<string>> SetCookies(string cookie)
