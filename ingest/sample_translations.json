@@ -31,6 +31,38 @@
         "Calienta el aceite vegetal en una sartén antiadherente y dora brevemente el pollo por todos los lados.",
         "Suelta el arroz con un tenedor, sálalo y sírvelo con el pollo."
       ]
+    },
+    "gsw-zh": {
+      "title": "Pochierts Poulet mit Basmatireis",
+      "ingredients": [
+        {"text": "400 g Poulet-Schänkel", "item": "Poulet-Schänkel"},
+        {"text": "200 g Basmatireis", "item": "Basmatireis"},
+        {"text": "1 TL Pflanzeöl", "item": "Pflanzeöl"},
+        {"text": "1 Prise Salz", "item": "Salz"}
+      ],
+      "instructions": [
+        "Vill Wasser imene grosse Topf zum Siede bringe. D Poulet-Schänkel drilegge und bi chliiner Hitz 25–30 Minute zie la – s Wasser sött chuum blubbere.",
+        "De Basmatireis under chaltem Wasser abschwänke, bis s Wasser klar isch, dänn mit de doppelte Mängi früschem Wasser ufsetze. Ufchoche, d Hitz uf di chliinscht Stuefe zrugg, Deckel druf und 12 Minute quelle la.",
+        "S Poulet usem Pochierwasser neh und churz la ruebe. D Huut ewägneh und s Fleisch vom Chnoche löse.",
+        "S Pflanzeöl inere beschichtete Pfanne heiss mache und s Pouletfleisch churz uf allne Siite goldig aabrate.",
+        "De Reis mit ere Gable uflockere, mit Salz abschmöcke und zäme mit em Poulet serviere."
+      ]
+    },
+    "gsw-be": {
+      "title": "Pochierts Poulet mit Basmatireis",
+      "ingredients": [
+        {"text": "400 g Poulet-Schänku", "item": "Poulet-Schänku"},
+        {"text": "200 g Basmatireis", "item": "Basmatireis"},
+        {"text": "1 TL Pflanzenöu", "item": "Pflanzenöu"},
+        {"text": "1 Prise Sauz", "item": "Sauz"}
+      ],
+      "instructions": [
+        "Viu Wasser i nere grosse Pfanne zum Siede bringe. D Poulet-Schänku drilege u bi chlyner Hitz 25–30 Minute la zie – ds Wasser söu chuum blubbere.",
+        "Dr Basmatireis under chautem Wasser abspüele, bis ds Wasser klar isch, när mit dr doppute Mängi früschem Wasser ufsetze. Ufchoche, d Hitz uf di chlynschti Stufe zrügg, Dechu druf u 12 Minute la quelle.",
+        "Ds Poulet usem Pochierwasser näh u churz la ruie. D Hut wägnäh u ds Fleisch vom Chnoche löse.",
+        "Ds Pflanzenöu i nere beschichtete Pfanne heiss mache u ds Pouletfleisch churz uf aune Syte goudig aabrate.",
+        "Dr Reis mit ere Gable uflockere, mit Sauz abschmecke u zäme mit em Poulet serviere."
+      ]
     }
   },
   "red-shakshuka": {
@@ -62,6 +94,36 @@
         "Corta los tomates en cuartos y añádelos a la sartén. Sazona bien y cuece a fuego medio 10 minutos hasta obtener una salsa cremosa.",
         "Haz tres huecos en la salsa con una cuchara. Casca un huevo en cada uno y déjalos cuajar tapados a fuego lento 6–8 minutos; la yema debe quedar algo líquida.",
         "Sirve directamente en la sartén."
+      ]
+    },
+    "gsw-zh": {
+      "title": "Shakshuka",
+      "ingredients": [
+        {"text": "4 Tomate", "item": "Tomate"},
+        {"text": "3 Eier", "item": "Eier"},
+        {"text": "1 Zwible", "item": "Zwible"},
+        {"text": "1 EL Pflanzeöl", "item": "Pflanzeöl"}
+      ],
+      "instructions": [
+        "D Zwible schäle und fiin würfle. S Öl inere wiite Pfanne bi mittlerer Hitz heiss mache und d Zwible drin glasig dünschte.",
+        "D Tomate viertle und i d Pfanne gäh. Alles chräftig würze und bi mittlerer Hitz 10 Minute iichoche, bis e sämigi Sauce entstaht.",
+        "Mit eme Löffel drü Mulde i d Tomatesauce drucke. I jedi es Ei inetätsche und zuedeckt 6–8 Minute bi chliiner Hitz stocke la – s Eigälb sött no liecht flüssig sii.",
+        "Diräkt i de Pfanne serviere."
+      ]
+    },
+    "gsw-be": {
+      "title": "Shakshuka",
+      "ingredients": [
+        {"text": "4 Tomate", "item": "Tomate"},
+        {"text": "3 Eier", "item": "Eier"},
+        {"text": "1 Zibele", "item": "Zibele"},
+        {"text": "1 EL Pflanzenöu", "item": "Pflanzenöu"}
+      ],
+      "instructions": [
+        "D Zibele schäle u fyn würfle. Ds Öu i nere wyte Pfanne bi mittlerer Hitz heiss mache u d Zibele drin glasig dünschte.",
+        "D Tomate viertle u i d Pfanne gä. Aues chräftig würze u bi mittlerer Hitz 10 Minute la ychoche, bis e sämigi Sauce entsteit.",
+        "Mit emne Löffu drü Mulde i d Tomatesauce drücke. I jedi es Ei inetätsche u zuedeckt 6–8 Minute bi chlyner Hitz la stocke – ds Eigäub söu no chli flüssig sy.",
+        "Diräkt i dr Pfanne serviere."
       ]
     }
   },
@@ -101,6 +163,42 @@
         "Hornea 45–50 minutos hasta que la superficie esté dorada y las patatas tiernas.",
         "Deja reposar 5 minutos antes de servir."
       ]
+    },
+    "gsw-zh": {
+      "title": "Härdöpfelgratin mit Rahm",
+      "ingredients": [
+        {"text": "800 g Härdöpfel", "item": "Härdöpfel"},
+        {"text": "200 ml Rahm", "item": "Rahm"},
+        {"text": "100 g junge Gouda", "item": "junge Gouda"},
+        {"text": "1 Zeh Chnoblauch", "item": "Chnoblauch"},
+        {"text": "1 EL Butter", "item": "Butter"}
+      ],
+      "instructions": [
+        "De Ofe uf 180 °C Ober-/Underhitz vorheize. E Gratinform mit Butter iifette und mit de gschälte Chnoblauchzeh usriibe.",
+        "D Härdöpfel schäle und in dünni Schiibe (ca. 3 mm) hoble. De Chnoblauch fiin hacke.",
+        "Härdöpfelschiibe, Chnoblauch und Rahm inere Schüssle mische. Grosszügig salze und pfeffere.",
+        "D Masse i di vorbereiteti Form fülle, liecht aadrucke und de gribnig Gouda gliichmässig drüber verteile.",
+        "Im vorgheizte Ofe 45–50 Minute bache, bis d Oberflächi goldbruun und d Härdöpfel weich sind.",
+        "Vor em Serviere 5 Minute la ruebe."
+      ]
+    },
+    "gsw-be": {
+      "title": "Härdöpfugratin mit Nidle",
+      "ingredients": [
+        {"text": "800 g Härdöpfu", "item": "Härdöpfu"},
+        {"text": "200 ml Nidle (Rahm)", "item": "Rahm"},
+        {"text": "100 g junge Gouda", "item": "junge Gouda"},
+        {"text": "1 Zeh Chnobli", "item": "Chnoblauch"},
+        {"text": "1 EL Anke", "item": "Butter"}
+      ],
+      "instructions": [
+        "Dr Ofe uf 180 °C Ober-/Underhitz vorheize. E Gratinform mit Anke yfette u mit dr gschäute Chnoblizeh usrybe.",
+        "D Härdöpfu schäle u i dünni Schybe (ca. 3 mm) hoble. Dr Chnobli fyn hacke.",
+        "Härdöpfuschybe, Chnobli u Nidle i nere Schüssle mische. Grosszügig sauze u pfeffere.",
+        "D Masse i di vorbereiteti Form fülle, liecht aadrücke u dr gribnig Gouda glychmässig drüber verteile.",
+        "Im vorgheizte Ofe 45–50 Minute bache, bis d Oberflächi goudbrun u d Härdöpfu weich sy.",
+        "Vor em Serviere 5 Minute la ruie."
+      ]
     }
   },
   "yellow-pasta-cremefraiche": {
@@ -136,6 +234,40 @@
         "Calienta el aceite vegetal en una sartén a fuego medio. Sofríe brevemente el ajo, añade el calabacín y dóralo 5–7 minutos.",
         "Baja el fuego, incorpora la crème fraîche y caliéntala un momento. Salpimienta.",
         "Escurre la pasta (guarda un poco del agua de cocción), añádela directamente a la salsa y mezcla bien. Si hace falta, añade un poco del agua de cocción."
+      ]
+    },
+    "gsw-zh": {
+      "title": "Teigwaare mit Zucchetti und Crème fraîche",
+      "ingredients": [
+        {"text": "250 g Teigwaare", "item": "Teigwaare"},
+        {"text": "2 Zucchetti", "item": "Zucchetti"},
+        {"text": "150 g Crème fraîche", "item": "Crème fraîche"},
+        {"text": "1 Zeh Chnoblauch", "item": "Chnoblauch"},
+        {"text": "1 EL Pflanzeöl", "item": "Pflanzeöl"}
+      ],
+      "instructions": [
+        "Vill Salzwasser ufchoche und d Teigwaare nach Packigsaagab al dente choche.",
+        "D Zucchetti wäsche, viertle und in Schiibe schniide. De Chnoblauch schäle und fiin hacke.",
+        "S Pflanzeöl inere Pfanne bi mittlerer Hitz heiss mache. De Chnoblauch churz aadünschte, dänn d Zucchettischiibe dezuegäh und 5–7 Minute goldgälb brate.",
+        "D Hitz zruggneh, d Crème fraîche iirüere und churz wärme. Mit Salz und Pfeffer abschmöcke.",
+        "D Teigwaare abschütte (es bitzli Chochwasser ufbhalte), diräkt i d Sauce gäh und alles guet mische. Wänn nötig es bitzli Chochwasser dezuegäh."
+      ]
+    },
+    "gsw-be": {
+      "title": "Teigware mit Zucchetti u Crème fraîche",
+      "ingredients": [
+        {"text": "250 g Teigware", "item": "Teigware"},
+        {"text": "2 Zucchetti", "item": "Zucchetti"},
+        {"text": "150 g Crème fraîche", "item": "Crème fraîche"},
+        {"text": "1 Zeh Chnobli", "item": "Chnoblauch"},
+        {"text": "1 EL Pflanzenöu", "item": "Pflanzenöu"}
+      ],
+      "instructions": [
+        "Viu Sauzwasser ufchoche u d Teigware nach Packigsaagab al dente choche.",
+        "D Zucchetti wäsche, viertle u i Schybe schnyde. Dr Chnobli schäle u fyn hacke.",
+        "Ds Pflanzenöu i nere Pfanne bi mittlerer Hitz heiss mache. Dr Chnobli churz aadünschte, när d Zucchettischybe derzuegä u 5–7 Minute goudgäub brate.",
+        "D Hitz zrüggnäh, d Crème fraîche yrüere u churz wärme. Mit Sauz u Pfeffer abschmecke.",
+        "D Teigware abschütte (es bitzeli Chochwasser ufbhaute), diräkt i d Sauce gä u aues guet mische. We nötig es bitzeli Chochwasser derzuegä."
       ]
     }
   }

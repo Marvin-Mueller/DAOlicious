@@ -66,7 +66,7 @@ class FakeClient:
 
 
 class FakeTranslator:
-    """Returns a fixed English/Spanish translation and counts calls."""
+    """Returns a fixed translation per asked language and counts calls."""
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, ...]] = []
@@ -137,6 +137,15 @@ def test_prompt_names_language_and_counts() -> None:
     assert "200 ml Sahne" in prompt
 
 
+def test_dialect_prompt_keeps_swiss_shopping_terms_and_units() -> None:
+    zurich = build_prompt(SOURCE, "gsw-zh")
+    assert "Zurich German" in zurich
+    assert "Rahm" in zurich
+    assert "EL, TL" in zurich
+    assert "Bernese German" in build_prompt(SOURCE, "gsw-be")
+    assert "Dialect rules" not in build_prompt(SOURCE, "en")
+
+
 # ─── Claude translator ───────────────────────────────────────────────────────
 
 
@@ -191,6 +200,11 @@ def test_spent_budget_stops_further_calls(tmp_path: Any) -> None:
     assert client.calls == []
 
 
+def test_budget_spent_is_reported(tmp_path: Any) -> None:
+    assert not _translator(tmp_path, FakeClient(_answer())).budget_spent
+    assert _translator(tmp_path, FakeClient(_answer()), budget=0).budget_spent
+
+
 def test_default_translator_needs_key_and_can_be_switched_off(tmp_path: Any) -> None:
     db = str(tmp_path / "recipes.db")
     assert default_translator(db, env={}) is None
@@ -210,7 +224,7 @@ def test_translate_recipe_stores_rows_that_line_up(tmp_path: Any) -> None:
 
     written = translate_recipe(conn, "r1", FakeTranslator())
 
-    assert written == ["en", "es"]
+    assert written == ["en", "es", "gsw-zh", "gsw-be"]
     title, ingredients, steps = conn.execute(
         "SELECT title, ingredients_json, instructions_json"
         " FROM recipe_translations WHERE lang = 'en'"
@@ -235,7 +249,7 @@ def test_changed_recipe_is_translated_again(tmp_path: Any) -> None:
     translate_recipe(conn, "r1", translator)
     conn.execute("UPDATE recipes SET title = 'Gratin neu' WHERE id = 'r1'")
 
-    assert translate_recipe(conn, "r1", translator) == ["en", "es"]
+    assert translate_recipe(conn, "r1", translator) == ["en", "es", "gsw-zh", "gsw-be"]
     assert (
         conn.execute("SELECT title FROM recipe_translations WHERE lang = 'es'").fetchone()[0]
         == "Gratin neu [es]"
@@ -246,6 +260,14 @@ def test_translate_all_fills_gaps(tmp_path: Any) -> None:
     _db_with_recipe(tmp_path).close()
     assert translate_all(str(tmp_path / "recipes.db"), FakeTranslator()) == 1
     assert translate_all(str(tmp_path / "recipes.db"), FakeTranslator()) == 0
+
+
+def test_new_language_is_added_without_redoing_the_others(tmp_path: Any) -> None:
+    conn = _db_with_recipe(tmp_path)
+    translator = FakeTranslator()
+    translate_recipe(conn, "r1", translator, languages=["en", "es"])
+
+    assert translate_recipe(conn, "r1", translator) == ["gsw-zh", "gsw-be"]
 
 
 def test_import_url_translates_the_new_recipe(tmp_path: Any) -> None:
@@ -281,4 +303,4 @@ def test_import_url_translates_the_new_recipe(tmp_path: Any) -> None:
 
     conn = sqlite3.connect(db)
     langs = sorted(row[0] for row in conn.execute("SELECT lang FROM recipe_translations"))
-    assert langs == ["en", "es"]
+    assert langs == ["en", "es", "gsw-be", "gsw-zh"]

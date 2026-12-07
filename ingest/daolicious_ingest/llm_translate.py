@@ -25,9 +25,10 @@ if TYPE_CHECKING:
 
 DEFAULT_MODEL = "claude-opus-5-5"
 
-# The app's languages besides German (see src/DAOlicious.Web/Locales). Swiss German
-# variants show the German original with Swiss spelling, so they need no translation.
-TARGET_LANGUAGES: tuple[str, ...] = ("en", "es")
+# The app's languages besides German (see src/DAOlicious.Web/Locales). Swiss Standard
+# German (de-CH) shows the German original with Swiss spelling and needs no translation;
+# the dialects get their own text.
+TARGET_LANGUAGES: tuple[str, ...] = ("en", "es", "gsw-zh", "gsw-be")
 
 # Bump whenever the prompt or schema changes, so cached answers are not reused.
 PROMPT_VERSION = 1
@@ -40,8 +41,22 @@ DEFAULT_TIME_BUDGET_S = 120.0
 _LANGUAGE_NAMES = {
     "en": "British English",
     "es": "Spanish as spoken in Spain",
+    "gsw-zh": "Zurich German (Züritüütsch, written Swiss German dialect)",
+    "gsw-be": "Bernese German (Bärndüütsch, written Swiss German dialect)",
 }
 
+# Extra guidance for the written dialects: there is no standard spelling, and people
+# must still recognise every ingredient when shopping in a Swiss supermarket.
+_DIALECT_RULES = """\
+
+Dialect rules:
+- Write the whole recipe in the dialect as people write it in messages, phonetically \
+and consistently (e.g. Zurich: "Schnid d Zwible fii", Bern: "Schnyd d Zibele fyn"). \
+No ß.
+- Ingredients: use the word a Swiss shop sign or shopping list would use, in dialect \
+form where that is still clear (Rahm, Rüebli, Peperoni, Poulet, Zucchetti, Härdöpfel). \
+'item' is the plain shopping term, e.g. 'Rahm', 'Poulet-Schenkel', 'Basmatireis'.
+- Keep units and their German abbreviations (g, ml, EL, TL, Prise)."""
 _SYSTEM_PROMPT = """\
 You translate recipes (usually German) for a recipe app used by people with histamine and \
 lactose intolerance. Translate faithfully and naturally, as a good cookbook in the \
@@ -125,10 +140,11 @@ def build_prompt(source: RecipeSource, language: str) -> str:
         "instructions": list(source.instructions),
     }
     name = _LANGUAGE_NAMES.get(language, language)
+    rules = _DIALECT_RULES if language.startswith("gsw") else ""
     return (
         f"Translate this recipe into {name} (keep text that is already in {name}). Return exactly "
         f"{len(source.ingredient_lines)} ingredients and {len(source.instructions)} "
-        f"instructions.\n\n{json.dumps(payload, ensure_ascii=False, indent=1)}"
+        f"instructions.{rules}\n\n{json.dumps(payload, ensure_ascii=False, indent=1)}"
     )
 
 
@@ -237,6 +253,11 @@ class ClaudeRecipeTranslator:
         self._model = model
         self._budget_left = time_budget_s
         self._clock = clock
+
+    @property
+    def budget_spent(self) -> bool:
+        """True once the time budget is used up: recipes left over wait for a later run."""
+        return self._budget_left <= 0
 
     def translate(self, source: RecipeSource, languages: Sequence[str]) -> dict[str, Translation]:
         result: dict[str, Translation] = {}

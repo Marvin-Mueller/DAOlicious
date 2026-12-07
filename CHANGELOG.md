@@ -28,6 +28,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Cooking mode**: On the recipe page, "Cook step by step" shows one step per screen in
   large type, with what the step needs and its substitute. Tap a time like "10 minutes" to
   start a timer; the screen stays on while you cook, also offline.
+- **Recipes in Zurich and Bernese German**: If the app speaks Züritüütsch or Bärndüütsch,
+  title, ingredients and method are now in your dialect too, with Swiss terms such as Rahm
+  or Rüebli. "Show original" on the recipe page brings back the source text.
 - **Tastes**: Under "Settings" you note per person what they don't like, e.g. olives or
   coriander. The recipe page then shows "Robin doesn't like olives" with the line from the
   recipe; the traffic light stays the same.
