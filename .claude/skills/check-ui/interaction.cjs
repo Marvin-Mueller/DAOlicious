@@ -33,6 +33,8 @@ const paths = [
   ['Remove done', '/einkauf', p => p.locator('form[action="/einkauf/erledigte-entfernen"] button'), p => p.locator('.shop-done__summary').click()],
   ['Remove recipe', '/einkauf', p => p.locator('.shop-recipe form button').first()],
   ['Add to list again', '/recipe/red-shakshuka', p => p.locator('form[action="/einkauf/rezept"] button')],
+  // Markets: favourite from the list (the map stays, no reload).
+  ['Market favourite', '/einkauf/maerkte', p => p.locator('.market__fav').first()],
   ['Clear list', '/einkauf', p => p.locator('form[action="/einkauf/leeren"] button'), p => p.locator('summary', { hasText: 'Liste leeren' }).click()],
 ];
 

@@ -219,3 +219,10 @@ def test_load_hints_skips_unknown_chains_kinds_and_broken_files(tmp_path):
     path.write_text("{kaputt", encoding="utf-8")
     assert markets.load_hints(path) == {}
     assert markets.load_hints(tmp_path / "missing.json") == {}
+
+
+def test_more_chains_are_recognised():
+    assert markets.chain_of({"brand": "Kaufland"}) == "kaufland"
+    assert markets.chain_of({"name": "PENNY Markt"}) == "penny"
+    assert markets.chain_of({"brand": "Netto Marken-Discount"}) == "netto"
+    assert "kaufland" in markets.build_query(47.38, 8.54, 3000)

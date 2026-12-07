@@ -76,6 +76,8 @@
     --topbar-h:    3.25rem;
     --tabbar-h:    3.5rem;
     --tap-min:     2.75rem; /* 44px minimum touch target */
+    --map-h:       min(55vh, 26rem); /* market map on the phone */
+    --map-h-wide:  calc(100vh - var(--topbar-h) - var(--space-10)); /* next to the list */
 
     /* ---- Color: light (default) --------------------------------------- */
     color-scheme: light;
@@ -110,6 +112,7 @@
     --color-stop:      #A33A26;
     --color-stop-bg:   #F8E3DD;
     --color-stop-dot:  #C9492F;
+    --map-tiles-filter: none; /* OSM tiles as they are */
 }
 
 /* ---- Color: dark, automatic (keep identical to the block below) ------- */
@@ -143,6 +146,7 @@
         --color-stop:      #EE8F78;
         --color-stop-bg:   #2F1B16;
         --color-stop-dot:  #E2694F;
+        --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); /* dark map from the light tiles */
     }
 }
 
@@ -176,6 +180,7 @@
     --color-stop:      #EE8F78;
     --color-stop-bg:   #2F1B16;
     --color-stop-dot:  #E2694F;
+    --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); /* dark map from the light tiles */
 }
 
 @media (min-width: 48rem) {

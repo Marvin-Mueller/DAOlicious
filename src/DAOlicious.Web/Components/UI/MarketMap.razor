@@ -1,0 +1,48 @@
+@using System.Text.Json
+
+@* Map of the loaded markets (ADR 0020). Leaflet and the OpenStreetMap tiles are loaded by
+   js/market-map.js only on this page; without JavaScript the lists below are the page.
+   "Search this area" posts the map centre and a radius that covers the visible map. *@
+<div class="market-map" data-market-map data-markets="@MarkersJson"
+     data-leaflet-js="@Assets["lib/leaflet/leaflet.js"]" data-leaflet-css="@Assets["lib/leaflet/leaflet.css"]"
+     data-text-favourite="@T["Markets.Map.Favourite"]"
+     data-text-route="@T["Markets.Route"]" data-text-tiles="@T["Markets.Map.Tiles"]"
+     data-max-radius="@MarketRadius.MaxM">
+    <div class="market-map__canvas" role="region" aria-label="@T["Markets.Map.Label"]"></div>
+    <form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-map__search" data-busy-timeout="80000" hidden>
+        <AntiforgeryToken />
+        <input type="hidden" name="lat" value="" />
+        <input type="hidden" name="lon" value="" />
+        <input type="hidden" name="radius" value="" />
+        <button type="submit" class="btn btn--secondary market-map__search-btn"><Icon Name="search" />@T["Markets.Map.Search"]</button>
+    </form>
+</div>
+
+@code {
+    /// <summary>The loaded markets.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Market> Markets { get; set; } = [];
+
+    /// <summary>Favourites, also those outside the loaded area.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Market> Favourites { get; set; } = [];
+
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
+    private string MarkersJson
+    {
+        get
+        {
+            var favIds = Favourites.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+            var all = Favourites.Concat(Markets.Where(m => !favIds.Contains(m.Id)));
+            return JsonSerializer.Serialize(all.Select(m => new
+            {
+                m.Id,
+                m.Name,
+                Meta = m.Address.Length > 0 ? $"{m.Address} · {MarketRow.DistanceText(T, m)}" : MarketRow.DistanceText(T, m),
+                m.Lat,
+                m.Lon,
+                Fav = favIds.Contains(m.Id),
+                Row = MarketRow.DomId(m.Id),
+            }), JsonOptions);
+        }
+    }
+}

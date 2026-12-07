@@ -1,0 +1,128 @@
+// Map of the markets (ADR 0020). Only on the markets page: when a [data-market-map] element
+// is on the page, Leaflet is loaded from this site (lib/leaflet) and the tiles from
+// openstreetmap.org. Markers come from data-markets (rendered by the server); a marker's
+// popup has the favourite switch (it submits the row's form below the map) and directions.
+// Moving the map shows "Search this area", which posts the map centre (rounded to about
+// 1 km, like the location) and a radius covering the visible map.
+(() => {
+    const SWISS = [[45.8, 5.95], [47.85, 10.5]];
+    const VIEW_KEY = 'dao-market-map-view';
+    const HEART = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z"/></svg>';
+    let map = null;
+    let leaflet = null;
+
+    const load = el => leaflet ??= new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = el.dataset.leafletCss;
+        document.head.append(css);
+        const js = document.createElement('script');
+        js.src = el.dataset.leafletJs;
+        js.onload = () => resolve(window.L);
+        js.onerror = () => { leaflet = null; reject(new Error('leaflet')); };
+        document.head.append(js);
+    });
+
+    const token = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
+
+    const savedView = () => {
+        try { return JSON.parse(sessionStorage.getItem(VIEW_KEY) ?? 'null'); } catch { return null; }
+    };
+
+    const popup = (el, m) => {
+        const box = document.createElement('div');
+        box.className = 'market-pop';
+        const name = document.createElement('strong');
+        name.className = 'market-pop__name';
+        name.textContent = m.name;
+        const meta = document.createElement('span');
+        meta.className = 'market-pop__meta';
+        meta.textContent = m.meta;
+        const actions = document.createElement('div');
+        actions.className = 'market-pop__actions';
+        const fav = document.createElement('button');
+        fav.type = 'button';
+        fav.className = `btn btn--secondary market-pop__fav${m.fav ? ' market-pop__fav--on' : ''}`;
+        fav.innerHTML = HEART; // static markup, no data in it
+        fav.append(el.dataset.textFavourite);
+        fav.setAttribute('aria-pressed', m.fav ? 'true' : 'false');
+        fav.addEventListener('click', () => {
+            const form = document.getElementById(m.row)?.querySelector('form');
+            if (form) form.requestSubmit();
+        });
+        const route = document.createElement('a');
+        route.className = 'market-pop__route';
+        route.href = `https://maps.apple.com/?daddr=${m.lat},${m.lon}&q=${encodeURIComponent(m.name)}`;
+        route.target = '_blank';
+        route.rel = 'noopener noreferrer';
+        route.textContent = el.dataset.textRoute;
+        actions.append(fav, route);
+        box.append(name, meta, actions);
+        return box;
+    };
+
+    const init = async () => {
+        if (map) { map.remove(); map = null; }
+        const el = document.querySelector('[data-market-map]');
+        if (!el) return;
+        let L;
+        try { L = await load(el); } catch { return; } // no map: the lists still work
+        if (!el.isConnected || map) return;
+
+        const canvas = el.querySelector('.market-map__canvas');
+        const form = el.querySelector('.market-map__search');
+        const markets = JSON.parse(el.dataset.markets || '[]');
+        map = L.map(canvas, { zoomControl: true, attributionControl: true });
+        map.attributionControl.setPrefix(false);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: `<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">${el.dataset.textTiles}</a>`,
+        }).addTo(map);
+
+        const accent = token(el, '--color-accent');
+        const surface = token(el, '--color-surface');
+        const points = markets.map(m => {
+            L.circleMarker([m.lat, m.lon], {
+                radius: m.fav ? 10 : 8,
+                color: m.fav ? surface : accent,
+                weight: 2,
+                fillColor: m.fav ? accent : surface,
+                fillOpacity: 1,
+            }).bindPopup(() => popup(el, m), { closeButton: false, maxWidth: 240, autoPanPaddingTopLeft: [56, 24] }).addTo(map);
+            return [m.lat, m.lon];
+        });
+
+        const view = savedView();
+        if (view && view.path === location.pathname + location.search) map.setView(view.center, view.zoom);
+        else if (points.length) map.fitBounds(points, { padding: [24, 24], maxZoom: 15 });
+        else map.fitBounds(SWISS);
+
+        // An open popup covers the search button's place: hide it meanwhile.
+        map.on('popupopen', () => el.classList.add('market-map--popup'));
+        map.on('popupclose', () => el.classList.remove('market-map--popup'));
+
+        // Only a move by the person offers the search, not the first fit.
+        let ready = false;
+        map.whenReady(() => setTimeout(() => { ready = true; }, 0));
+        map.on('moveend', () => {
+            const c = map.getCenter();
+            sessionStorage.setItem(VIEW_KEY, JSON.stringify({ path: location.pathname + location.search, center: [c.lat, c.lng], zoom: map.getZoom() }));
+            if (ready) form.hidden = false;
+        });
+        form.addEventListener('submit', () => {
+            const c = map.getCenter();
+            const max = Number(el.dataset.maxRadius) || 25000;
+            form.elements.lat.value = c.lat.toFixed(2);
+            form.elements.lon.value = c.lng.toFixed(2);
+            form.elements.radius.value = String(Math.min(max, Math.round(c.distanceTo(map.getBounds().getNorthEast()))));
+            sessionStorage.removeItem(VIEW_KEY); // the results decide the next view
+        }, true);
+    };
+
+    const start = () => {
+        init();
+        window.Blazor?.addEventListener('enhancedload', init);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+})();

@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Markets on the map**: Under "Shopping list" → "Choose markets" a map shows the
+  markets. Move it anywhere, tap "Search this area" and mark a market right from its pin.
+  Kaufland, Penny, Netto, Norma, Globus, Manor, Landi and other chains are found too.
 - **Offline**: Recipes you have opened, your favourites and the shopping list now also
   open without a connection. In the shop you tick items off without reception; the app
   syncs as soon as you are back online.

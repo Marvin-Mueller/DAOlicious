@@ -19,56 +19,67 @@ else if (ErrorCode == "ort")
     <Notice Kind="warn" Title="@T["Markets.GeoError"]">@T["Markets.GeoError.Text"]</Notice>
 }
 
-<form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-load" data-geolocate
-      data-geo-error="@T["Markets.GeoError"]" data-geo-hint="@T["Markets.GeoError.Text"]" data-busy-timeout="80000">
-    <AntiforgeryToken />
-    <input type="hidden" name="lat" value="" />
-    <input type="hidden" name="lon" value="" />
-    <button type="submit" class="btn @(_snapshot is null ? "btn--primary" : "btn--secondary")">
-        @(_snapshot is null ? T["Markets.Load"] : T["Markets.Reload"])
-    </button>
-    <p class="hint">@T["Markets.Privacy"]</p>
-</form>
+<div class="markets-layout">
+    <MarketMap Markets="@(_snapshot?.Markets ?? [])" Favourites="_favourites" />
 
-@if (_snapshot is null)
-{
-    <EmptyState Title="@T["Markets.Empty"]" IconName="basket">
-        <ChildContent><p>@T["Markets.Empty.Text"]</p></ChildContent>
-    </EmptyState>
-}
-else if (_snapshot.Markets.Count == 0)
-{
-    <Notice Kind="info" Title="@T["Markets.None"]">@T["Markets.None.Text"]</Notice>
-}
-else
-{
-    @if (_favourites.Count > 0)
-    {
-        <section class="section" aria-labelledby="markets-fav-heading">
-            <h2 id="markets-fav-heading" class="section__title">@T["Markets.Favourites"]</h2>
-            <ul class="list">
-                @foreach (var market in _favourites)
-                {
-                    <li><MarketRow Market="market" IsFavourite="true" /></li>
-                }
-            </ul>
-        </section>
-    }
+    <div class="markets-layout__list">
+        <form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-load" data-geolocate
+              data-geo-error="@T["Markets.GeoError"]" data-geo-hint="@T["Markets.GeoError.Text"]" data-busy-timeout="80000">
+            <AntiforgeryToken />
+            <input type="hidden" name="lat" value="" />
+            <input type="hidden" name="lon" value="" />
+            <button type="submit" class="btn @(_snapshot is null ? "btn--primary" : "btn--secondary")"><Icon Name="locate" />@T["Markets.Load"]</button>
+            <p class="hint">@T["Markets.Privacy"]</p>
+        </form>
 
-    <section class="section" aria-labelledby="markets-near-heading">
-        <h2 id="markets-near-heading" class="section__title">@T["Markets.Nearby"]</h2>
-        <ul class="list">
-            @foreach (var market in _others)
+        @if (_snapshot is null)
+        {
+            <EmptyState Title="@T["Markets.Empty"]" IconName="basket">
+                <ChildContent><p>@T["Markets.Empty.Text"]</p></ChildContent>
+            </EmptyState>
+        }
+        else if (_snapshot.Markets.Count == 0 && _favourites.Count == 0)
+        {
+            <Notice Kind="info" Title="@T["Markets.None"]">@T["Markets.None.Text"]</Notice>
+        }
+        else
+        {
+            @if (_favourites.Count > 0)
             {
-                <li><MarketRow Market="market" IsFavourite="false" /></li>
+                <section class="section" aria-labelledby="markets-fav-heading">
+                    <h2 id="markets-fav-heading" class="section__title">@T["Markets.Favourites"]</h2>
+                    <ul class="list">
+                        @foreach (var market in _favourites)
+                        {
+                            <li><MarketRow Market="market" IsFavourite="true" /></li>
+                        }
+                    </ul>
+                </section>
             }
-        </ul>
-    </section>
 
-    <p class="hint market-attribution">
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">@T["Markets.Attribution"]</a>
-    </p>
-}
+            @if (_others.Count > 0)
+            {
+                <section class="section" aria-labelledby="markets-near-heading">
+                    <h2 id="markets-near-heading" class="section__title">@T.Plural("Markets.Found", _others.Count)</h2>
+                    <ul class="list">
+                        @foreach (var market in _others)
+                        {
+                            <li><MarketRow Market="market" IsFavourite="false" /></li>
+                        }
+                    </ul>
+                </section>
+            }
+            else if (_snapshot.Markets.Count == 0)
+            {
+                <Notice Kind="info" Title="@T["Markets.None"]">@T["Markets.None.Text"]</Notice>
+            }
+        }
+
+        <p class="hint market-attribution">
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">@T["Markets.Attribution"]</a>
+        </p>
+    </div>
+</div>
 
 @code {
     [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorCode { get; set; }

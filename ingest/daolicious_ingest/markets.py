@@ -44,8 +44,9 @@ TIMEOUT_S = 25
 DEADLINE_S = 60
 MIN_ATTEMPT_S = 5
 DEFAULT_RADIUS_M = 3000
-MAX_RADIUS_M = 10000
-MAX_MARKETS = 60
+MIN_RADIUS_M = 500
+MAX_RADIUS_M = 25000
+MAX_MARKETS = 200
 MAX_LAT = 90
 MAX_LON = 180
 
@@ -60,6 +61,18 @@ CHAINS: dict[str, tuple[str, ...]] = {
     "spar": ("spar",),
     "edeka": ("edeka",),
     "rewe": ("rewe",),
+    "kaufland": ("kaufland",),
+    "penny": ("penny",),
+    "netto": ("netto",),
+    "norma": ("norma",),
+    "globus": ("globus",),
+    "manor": ("manor",),
+    "landi": ("landi",),
+    "alnatura": ("alnatura",),
+    "tegut": ("tegut",),
+    "billa": ("billa",),
+    "hofer": ("hofer",),
+    "mpreis": ("mpreis",),
 }
 
 
@@ -259,7 +272,7 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError:
         print("ERROR: location", file=sys.stderr)
         return 2
-    radius = max(500, min(args.radius, MAX_RADIUS_M))
+    radius = max(MIN_RADIUS_M, min(args.radius, MAX_RADIUS_M))
     try:
         payload = fetch(build_query(lat, lon, radius), endpoints_for(lat, lon))
     except OverpassError as exc:

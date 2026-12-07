@@ -7,6 +7,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Supermercados en el mapa**: En «Lista de la compra» → «Elegir supermercados» un mapa
+  muestra los supermercados. Muévelo a donde quieras, toca «Buscar en esta zona» y marca un
+  supermercado directamente en su chincheta. También se encuentran Kaufland, Penny, Netto,
+  Norma, Globus, Manor, Landi y otras cadenas.
 - **Sin conexión**: Las recetas que ya abriste, tus favoritas y la lista de la compra
   ahora se abren también sin conexión. En la tienda marcas artículos sin cobertura; la app
   sincroniza en cuanto vuelvas a estar en línea.

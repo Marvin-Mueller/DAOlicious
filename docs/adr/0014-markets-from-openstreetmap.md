@@ -20,7 +20,7 @@ parties, no heavy new dependency without need.
    recognizable user agent; the page says so before loading.
 3. **The runtime only reads**: `MarketStore` reads `markets.json`; favourite markets are stored as
    OSM IDs in `market-favourites.json`. Both are in the backup.
-4. **No map in the app**: instead of Leaflet and tiles (every page view would give the
+4. **No map in the app** (superseded by [ADR 0020](0020-market-map.md), 2026-12-07): instead of Leaflet and tiles (every page view would give the
    IP to the tile server) there is a "Directions" link per market that opens the phone's
    map app. Third parties only see what you tap.
 5. Attribution "© OpenStreetMap contributors" with a link on every page with market data.

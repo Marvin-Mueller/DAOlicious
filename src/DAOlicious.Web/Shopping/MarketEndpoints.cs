@@ -19,7 +19,10 @@ public static class MarketEndpoints
                 return Results.LocalRedirect($"{PagePath}?fehler=ort");
             }
 
-            var loaded = await loader.LoadAsync(lat, lon, ct).ConfigureAwait(false);
+            var radius = int.TryParse(form["radius"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var r)
+                ? r
+                : MarketRadius.DefaultM;
+            var loaded = await loader.LoadAsync(lat, lon, radius, ct).ConfigureAwait(false);
             return Results.LocalRedirect(loaded ? PagePath : $"{PagePath}?fehler=laden");
         });
 

@@ -2,7 +2,7 @@
 
 @* One market: name, address, distance, opening hours, own-brand lines for substitutes,
    route link and the favourite switch. *@
-<div class="market">
+<div class="market" id="@DomId(Market.Id)">
     <div class="market__body">
         <span class="market__name">@Market.Name</span>
         @if (Market.Address.Length > 0)
@@ -56,8 +56,14 @@
         ? T["Markets.HintKind.gluten"]
         : T["Markets.HintKind.lactose"];
 
-    private string Distance => T["Markets.Distance",
-        (Market.DistanceM / 1000.0).ToString(Market.DistanceM < 10000 ? "0.0" : "0", T.Language.Culture)];
+    private string Distance => DistanceText(T, Market);
+
+    /// <summary>Distance as shown ("0,9 km", "12 km").</summary>
+    public static string DistanceText(Texts t, Market market) => t["Markets.Distance",
+        (market.DistanceM / 1000.0).ToString(market.DistanceM < 10000 ? "0.0" : "0", t.Language.Culture)];
+
+    /// <summary>Element id of a market's row ("market-node-1"), the map links to it.</summary>
+    public static string DomId(string marketId) => "market-" + marketId.Replace('/', '-');
 
     // Opens the phone's map app (Apple Maps on iOS; elsewhere the web map hands over to Google Maps).
     private string RouteUrl => string.Create(CultureInfo.InvariantCulture,

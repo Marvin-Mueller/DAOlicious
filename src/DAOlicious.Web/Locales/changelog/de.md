@@ -6,6 +6,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Märkte auf der Karte**: Unter „Einkaufsliste“ → „Märkte wählen“ zeigt eine Karte die
+  Märkte. Verschiebe sie irgendwohin, tippe auf „In diesem Bereich suchen“ und markiere einen
+  Markt direkt an seiner Nadel. Auch Kaufland, Penny, Netto, Norma, Globus, Manor, Landi und
+  weitere Ketten werden gefunden.
 - **Offline**: Rezepte, die du schon geöffnet hast, deine Favoriten und die Einkaufsliste
   gehen jetzt auch ohne Verbindung. Im Laden hakst du ohne Empfang ab, die App gleicht ab,
   sobald du wieder online bist.

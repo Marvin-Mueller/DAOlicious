@@ -8,8 +8,27 @@ namespace DAOlicious.Web.Shopping;
 /// <summary>Loads supermarkets near a location into <see cref="MarketStore.MarketsPath"/>.</summary>
 public interface IMarketLoader
 {
-    /// <summary>Loads the markets; false when the location is invalid or loading failed.</summary>
-    Task<bool> LoadAsync(double lat, double lon, CancellationToken ct);
+    /// <summary>
+    /// Loads the markets within <paramref name="radiusM"/> metres (clamped to
+    /// <see cref="MarketRadius"/>); false when the location is invalid or loading failed.
+    /// </summary>
+    Task<bool> LoadAsync(double lat, double lon, int radiusM, CancellationToken ct);
+}
+
+/// <summary>Search radius bounds, the same as in the ingest module.</summary>
+public static class MarketRadius
+{
+    /// <summary>Radius around the person's own location.</summary>
+    public const int DefaultM = 3000;
+
+    /// <summary>Smallest radius.</summary>
+    public const int MinM = 500;
+
+    /// <summary>Largest radius (a zoomed-out map searches this far).</summary>
+    public const int MaxM = 25000;
+
+    /// <summary>Clamps a requested radius into the bounds.</summary>
+    public static int Clamp(int radiusM) => Math.Clamp(radiusM, MinM, MaxM);
 }
 
 /// <summary>
@@ -23,7 +42,7 @@ public sealed partial class PythonMarketLoader(
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(70);
 
     /// <inheritdoc/>
-    public async Task<bool> LoadAsync(double lat, double lon, CancellationToken ct)
+    public async Task<bool> LoadAsync(double lat, double lon, int radiusM, CancellationToken ct)
     {
         if (!IsValidLocation(lat, lon))
         {
@@ -38,7 +57,7 @@ public sealed partial class PythonMarketLoader(
             RedirectStandardError = true,
             WorkingDirectory = workingDir,
         };
-        foreach (var arg in Arguments(lat, lon, store.MarketsPath))
+        foreach (var arg in Arguments(lat, lon, radiusM, store.MarketsPath))
         {
             psi.ArgumentList.Add(arg);
         }
@@ -90,11 +109,12 @@ public sealed partial class PythonMarketLoader(
         lat is >= -90 and <= 90 && lon is >= -180 and <= 180;
 
     /// <summary>Arguments for the ingest module (invariant culture, no shell).</summary>
-    internal static IReadOnlyList<string> Arguments(double lat, double lon, string outPath) =>
+    internal static IReadOnlyList<string> Arguments(double lat, double lon, int radiusM, string outPath) =>
     [
         "-m", "daolicious_ingest.markets",
         "--lat", lat.ToString("0.####", CultureInfo.InvariantCulture),
         "--lon", lon.ToString("0.####", CultureInfo.InvariantCulture),
+        "--radius", MarketRadius.Clamp(radiusM).ToString(CultureInfo.InvariantCulture),
         "--out", outPath,
     ];
 
