@@ -1,4 +1,6 @@
+using System.Net;
 using DAOlicious.Web.Profiles;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
@@ -40,6 +42,29 @@ public sealed class PrivacyPageTests : IDisposable
 
         Assert.Contains("Claude (Anthropic)", html, StringComparison.Ordinal);
         Assert.Contains("OpenStreetMap", html, StringComparison.Ordinal);
+        Assert.Contains("Overpass", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/profile#hilfe\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task HostedInstance_ShowsThePageBeforeSigningIn_AndLinksItFromSignIn()
+    {
+        await using var factory = new HostedFactory(_dir);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        using var page = new HttpRequestMessage(HttpMethod.Get, "/datenschutz");
+        page.Headers.Accept.ParseAdd("text/html");
+        using var response = await client.SendAsync(page);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("id=\"privacy-out\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/anmelden\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/profile#hilfe\"", html, StringComparison.Ordinal);
+
+        var signIn = await client.GetStringAsync(new Uri("/anmelden", UriKind.Relative));
+        Assert.Contains("href=\"/datenschutz\"", signIn, StringComparison.Ordinal);
+        var invitation = await client.GetStringAsync(new Uri("/einladung/unbekannt", UriKind.Relative));
+        Assert.Contains("href=\"/datenschutz\"", invitation, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -48,5 +73,13 @@ public sealed class PrivacyPageTests : IDisposable
         var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
 
         Assert.Contains("href=\"/datenschutz\"", html, StringComparison.Ordinal);
+    }
+
+    private sealed class HostedFactory(string dir) : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+            builder
+                .UseSetting("Daolicious:DbPath", Path.Combine(dir, "recipes.db"))
+                .UseSetting("Daolicious:Auth:Password", "geheim");
     }
 }
