@@ -7,6 +7,11 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
+  ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
+  iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un
+  temporizador) configura un atajo una vez; después los temporizadores se inician en la app
+  Reloj y aparecen en la pantalla bloqueada.
 - **Imprimir una receta**: En la página de la receta, «Imprimir o guardar como PDF» da una
   página limpia sin botones: la valoración con sus motivos como notas numeradas, los
   ingredientes con el sustituto para «Hoy para», los pasos y de dónde viene la receta. En

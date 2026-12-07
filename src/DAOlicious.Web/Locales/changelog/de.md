@@ -7,6 +7,11 @@
 ## 2026.12.07
 
 ### Neu
+- **Timer auf dem Sperrbildschirm**: Im Kochmodus zeigt jeder laufende Timer jetzt einen
+  Ring, der mit der Zeit kleiner wird und sich am Ende mit einem Haken schließt. Auf dem
+  iPhone richtest du unter „Timer auf dem Sperrbildschirm“ (in „Hilfe und Rundgänge“ oder
+  neben einem laufenden Timer) einmal einen Kurzbefehl ein; danach starten Timer in der
+  Uhr-App und erscheinen auf dem Sperrbildschirm.
 - **Rezept drucken**: Auf der Rezeptseite gibt „Drucken oder als PDF“ eine ruhige Seite
   ohne Knöpfe: die Bewertung mit ihren Gründen als nummerierte Hinweise, die Zutaten mit dem
   Ersatz für „Heute für“, die Schritte und woher das Rezept stammt. Auf dem Handy wählst du

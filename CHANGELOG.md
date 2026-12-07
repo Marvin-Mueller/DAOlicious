@@ -25,6 +25,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Timers on the lock screen**: In cooking mode, every running timer now shows a ring that
+  empties as time runs and closes with a check when it is done. On an iPhone, "Timers on
+  the lock screen" (under "Help and tours" or next to a running timer) sets up a shortcut
+  once; after that, timers start in the Clock app and show on the lock screen.
 - **Print a recipe**: On the recipe page, "Print or save as PDF" gives a clean page
   without buttons: the rating with its reasons as numbered notes, the ingredients with the
   substitute for "Cooking for", the steps, and where the recipe comes from. On the phone,
