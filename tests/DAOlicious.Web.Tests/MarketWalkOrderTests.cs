@@ -9,7 +9,10 @@ public sealed class MarketWalkOrderStoreTests : IDisposable
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-walk-" + Guid.NewGuid().ToString("N"));
     private readonly MarketWalkOrderStore _store;
 
-    public MarketWalkOrderStoreTests() => _store = new MarketWalkOrderStore(Path.Combine(_dir, MarketWalkOrderStore.FileName));
+    public MarketWalkOrderStoreTests()
+    {
+        _store = new MarketWalkOrderStore(Path.Combine(_dir, MarketWalkOrderStore.FileName));
+    }
 
     /// <inheritdoc/>
     public void Dispose()
