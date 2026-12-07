@@ -25,6 +25,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Suits instead**: A red or yellow recipe now suggests up to three recipes of the same
+  category that suit everyone under "Today for". Red is no longer a dead end.
 - **Tolerated it? on the list**: On the recipe list, each recipe shows who of the people
   under "Today for" tolerated it (name with a check) or not (with a cross). In the filter,
   "Tolerated by everyone" keeps only the recipes everyone at the table has had and

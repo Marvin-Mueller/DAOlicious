@@ -6,6 +6,8 @@
 ## 2026.12.07
 
 ### Neu
+- **Das passt stattdessen**: Ein rotes oder gelbes Rezept schlägt jetzt bis zu drei Rezepte
+  derselben Kategorie vor, die allen unter „Heute für“ passen. Rot ist so keine Sackgasse mehr.
 - **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von
   „Heute für“ es vertragen hat (Name mit Häkchen) und wer nicht (mit Kreuz). Im Filter
   zeigt „Von allen vertragen“ nur noch Rezepte, die alle am Tisch schon gegessen und

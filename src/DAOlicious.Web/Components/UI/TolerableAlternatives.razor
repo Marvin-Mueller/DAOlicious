@@ -1,0 +1,85 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@inject IRecipeQuery RecipeQuery
+@inject RecipeExtrasStore Extras
+@inject ILoggerFactory Logs
+
+@* On yellow and red recipes: up to three green recipes of the same category for the chosen
+   party, so red is not a dead end. Plain query over the precomputed flags (no scoring). *@
+@if (_alternatives.Count > 0)
+{
+    <section class="section alternatives" aria-labelledby="alternatives-heading">
+        <h2 id="alternatives-heading" class="section__title">@T["Recipe.Alternatives"]</h2>
+        <p class="hint">@T["Recipe.Alternatives.Hint", Audience.Label]</p>
+        <ul class="list">
+            @foreach (var recipe in _alternatives)
+            {
+                <li>
+                    <a href="/recipe/@Uri.EscapeDataString(recipe.Id)" class="row">
+                        @if (!string.IsNullOrWhiteSpace(recipe.ImagePath))
+                        {
+                            <img class="row__thumb" src="@recipe.ImagePath" alt="" loading="lazy" width="56" height="56" />
+                        }
+                        else
+                        {
+                            <span class="row__thumb row__thumb--empty" aria-hidden="true">@Initial(recipe.Title)</span>
+                        }
+                        <span class="row__body">
+                            <span class="row__title">@recipe.Title</span>
+                            <span class="row__meta">
+                                <VerdictBadge Verdict="recipe.Verdict" />
+                                @if (recipe.TotalTimeMinutes is { } minutes)
+                                {
+                                    <span class="row__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
+                                }
+                                @* Taste is a second axis (ADR 0006): the same quiet note as on the list. *@
+                                @if (RecipeListView.Tastes(recipe, Audience.People) is { Count: > 0 } tastes)
+                                {
+                                    <span class="row__taste"><Icon Name="info" />@string.Join(", ", tastes.Select(n => T["Recipe.Taste.Line", n.Person, n.Dislike].ToString()))</span>
+                                }
+                            </span>
+                        </span>
+                        <Icon Name="chevron-right" Class="row__chevron" />
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    /// <summary>The recipe, already evaluated for <see cref="Audience"/>.</summary>
+    [Parameter, EditorRequired] public DAOlicious.Data.RecipeDetail Recipe { get; set; } = null!;
+
+    /// <summary>The household's categories when it chose its own (else the suggested ones count).</summary>
+    [Parameter] public IReadOnlyList<string> Tags { get; set; } = [];
+
+    [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
+
+    private IReadOnlyList<RecipeListItem> _alternatives = [];
+
+    protected override void OnParametersSet()
+    {
+        if (!RecipeAlternatives.Offered(Recipe.Verdict) || Tags.Count == 0)
+        {
+            _alternatives = [];
+            return;
+        }
+
+        try
+        {
+            var filter = new RecipeFilter(HideRed: true, Audience: Audience.Settings, Language: T.Language.Content);
+            _alternatives = RecipeAlternatives.Pick(Recipe.Id, Tags, RecipeQuery.Query(filter), Extras.GetAll(), Audience.People,
+                needsFullFlags: RecipeEvaluation.NeedsFullFlags(Audience.Settings));
+        }
+        catch (Exception ex)
+        {
+            // Only a suggestion: the recipe page stays usable without it.
+            _alternatives = [];
+            Logs.CreateLogger<TolerableAlternatives>().LogWarning(ex, "Loading alternatives for {RecipeId} failed", Recipe.Id);
+        }
+    }
+
+    private static string Initial(string title) =>
+        title.FirstOrDefault(char.IsLetter) is var c and not '\0' ? char.ToUpperInvariant(c).ToString() : "·";
+}
