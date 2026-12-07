@@ -7,6 +7,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Lista de la compra en vivo**: Si alguien marca algo en la tienda o añade algo a la lista,
+  lo ves al momento en tu móvil, sin recargar. Mientras escribes, la lista espera.
 - **Fructosa y sorbitol**: En los ajustes puedes elegir ahora para cada persona también
   fructosa y sorbitol en «Alergias y más». Las recetas con manzana, pera, mango, miel, fruta
   de hueso o fruta seca lo muestran, y para la miel hay sirope de arce como sustituto.

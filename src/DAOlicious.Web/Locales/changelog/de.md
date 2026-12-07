@@ -6,6 +6,8 @@
 ## 2026.12.07
 
 ### Neu
+- **Einkaufsliste live**: Hakt jemand im Laden etwas ab oder ergänzt die Liste, siehst du es
+  auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz.
 - **Fruktose und Sorbit**: In den Einstellungen wählst du pro Person unter „Allergien und mehr“
   jetzt auch Fruktose und Sorbit. Rezepte mit Apfel, Birne, Mango, Honig, Steinobst oder
   Trockenobst zeigen es dann an, und für Honig gibt es Ahornsirup als Ersatz.

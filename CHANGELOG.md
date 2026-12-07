@@ -25,6 +25,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Live shopping list**: When someone ticks something off in the shop or adds to the list,
+  you see it on your phone right away, without reloading. While you type, the list waits.
 - **Fructose and sorbitol**: In the settings each person can now also pick fructose and
   sorbitol under "Allergies and more". Recipes with apple, pear, mango, honey, stone fruit or
   dried fruit then show it, and honey gets maple syrup as a substitute.
