@@ -29,6 +29,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   for everyone under "Cooking for", guests included: count guests in with + and −, no
   person needed. Without servings on the recipe you set them once on the recipe page.
   People outside your household now wait behind "More". <!-- tour:heute-fuer -->
+- **Tastes on the list**: On the recipe list, a quiet note under a recipe says who at the
+  table doesn't like something in it ("Robin doesn't like olives"). The new filter
+  "Everyone likes it" shows only recipes without them. The traffic light stays the same.
 - **Cooking mode**: On the recipe page, "Cook step by step" shows one step per screen in
   large type, with what the step needs and its substitute. Tap a time like "10 minutes" to
   start a timer; the screen stays on while you cook, also offline.
@@ -140,6 +143,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   seconds who counts right away.
 - **Dark mode**: The app follows your phone's setting; under "Settings" you can also
   pick light or dark for good.
+- **Tick off while cooking**: On the recipe page, tap an ingredient or a step to tick it
+  off; it is struck through so you see where you are. The ticks stay on your device only
+  and are gone when you leave the recipe.
 
 ### Improved
 - Under "News", features with a tour now come first, so "Show me" is right at the top.
@@ -189,6 +195,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   after "Re-rate all".
 
 ### Fixed
+- The shared link that opens the shopping list in Bring! now survives a restore from the
+  daily backup, so it keeps working for everyone who already uses it.
 - Vegan stays vegan: if "cheese with animal rennet is OK" was still on from an earlier
   vegetarian setting, recipes with animal rennet no longer count as fitting.
 - Under "Shopping list" → "Choose markets", "Load markets nearby" works again: when
@@ -206,6 +214,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - Recipes store their number of portions (`servings` column from schema.org `recipeYield`
   or the draft); older web recipes get it read in small batches at startup
   (`daolicious_ingest.servings`, after the re-rating).
+- The backup and the restore script read the data files from one central list; a test
+  makes sure every new file store is in it.
 - Setup guide for sharing at `/anleitung/teilen` (`ShareGuide`, `GuideArt`, `css/guide.css`):
   device from `?geraet=` or the user agent, drawn SVG steps, no screenshots or logos.
 - Service worker and offline sync (ADR 0017); criteria for native apps (ADR 0018).

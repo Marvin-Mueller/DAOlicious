@@ -25,6 +25,9 @@ public sealed record ShoppingShare(string Token, DateTimeOffset Created, string?
 /// </summary>
 public sealed class ShoppingShareStore(string filePath, TimeProvider clock)
 {
+    /// <summary>File name next to the profiles (also in the backup, so the shared link survives a restore).</summary>
+    public const string FileName = "shopping-share.json";
+
     private const int TokenBytes = 24;
 
     private readonly Lock _gate = new();

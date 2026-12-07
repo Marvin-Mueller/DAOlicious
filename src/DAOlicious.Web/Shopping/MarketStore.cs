@@ -53,6 +53,12 @@ public sealed record MarketSnapshot(DateTimeOffset? LoadedAt, int RadiusM, IRead
 /// </summary>
 public sealed class MarketStore(string marketsPath, string favouritesPath)
 {
+    /// <summary>Markets near the household, next to the profiles (also in the backup).</summary>
+    public const string FileName = "markets.json";
+
+    /// <summary>Favourite markets, next to the profiles (also in the backup).</summary>
+    public const string FavouritesFileName = "market-favourites.json";
+
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     private readonly Lock _gate = new();

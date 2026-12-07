@@ -218,51 +218,20 @@ else
         {
             <aside class="section recipe__aside" aria-labelledby="ingredients-heading">
                 <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
-                @* Amounts follow "Today for" (people + guests); the recipe's portions can be corrected. *@
-                <div class="portions">
-                    <p class="portions__for">
-                        <Icon Name="users" />
-                        @if (_servings is null)
-                        {
-                            @T["Portions.AsWritten"]
-                        }
-                        else
-                        {
-                            @T.Plural("Portions.For", _audience.Headcount)
-                        }
-                    </p>
-                    <details class="portions__edit">
-                        <summary class="portions__summary">
-                            @(_servings is { } s ? T.Plural("Portions.Recipe", s) : T["Portions.Set"])
-                            <Icon Name="chevron-down" Class="portions__chevron" />
-                        </summary>
-                        <form method="post" action="/rezept/portionen" data-enhance class="portions__form">
-                            <AntiforgeryToken />
-                            <input type="hidden" name="recipeId" value="@_recipe.Id" />
-                            <label for="portions-input" class="field__label">@T["Portions.Label"]</label>
-                            <div class="portions__row">
-                                <input id="portions-input" name="servings" type="number" inputmode="numeric" class="input portions__input"
-                                       min="1" max="@Portions.MaxServings" required value="@(_servings ?? _audience.Headcount)" />
-                                <button type="submit" class="btn btn--secondary">@T["Common.Save"]</button>
-                            </div>
-                            @if (_servings is null)
-                            {
-                                <p class="hint">@T["Portions.Set.Hint"]</p>
-                            }
-                        </form>
-                    </details>
-                </div>
+                <PortionsEditor RecipeId="@_recipe.Id" Servings="_servings" Headcount="_audience.Headcount" />
+                <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
                 <ul class="list ingredients">
                     @* RawText already contains the amount (e.g. "200 g Creme fraiche"). *@
                     @foreach (var (ing, flag) in _recipe.Ingredients.Zip(IngredientMarks.Match(_recipe.Ingredients, _recipe.Flags)))
                     {
                         @if (flag is null)
                         {
-                            <li class="ingredients__item">@Line(ing)</li>
+                            <li class="ingredients__item"><CheckLine>@Line(ing)</CheckLine></li>
                         }
                         else
                         {
                             <li class="ingredients__item ingredients__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
+                                <CheckLine Class="ingredients__line">
                                 <span class="ingredients__dot" aria-hidden="true"></span>
                                 <span>
                                     @Line(ing)
@@ -275,6 +244,7 @@ else
                                         @T.ShortAction(flag)
                                     </span>
                                 </span>
+                                </CheckLine>
                             </li>
                         }
                     }
@@ -311,10 +281,14 @@ else
             {
                 @* Stored for offline use once opened; offline without a copy, sw.js shows the stored recipe instead. *@
                 <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta"><Icon Name="play" />@T["Recipe.Cook"]</a>
+                @if (!_recipe.Ingredients.Any())
+                {
+                    <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
+                }
                 <ol class="steps">
                     @foreach (var step in _recipe.Instructions)
                     {
-                        <li class="steps__item">@step</li>
+                        <li class="steps__item"><CheckLine>@step</CheckLine></li>
                     }
                 </ol>
             }

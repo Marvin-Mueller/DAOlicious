@@ -30,15 +30,17 @@ fi
 # Remove the oldest backups so that the 1 GB volume does not fill up.
 ls -1t "$BACKUP_DIR"/recipes-*.db 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm -f
 
-# People, groups, shopping list, week plan, markets and favourite markets, own recipe notes, accounts, LLM cache:
-# only when in the package; keep the old version next to it.
+# People, groups, the files of DataFiles.NextToProfiles (shopping list and its shared link,
+# week plan, markets and favourites, own recipe notes, accounts) and the LLM cache:
+# only when in the package; keep the old version next to it. A test checks that this
+# list names every file of DataFiles.NextToProfiles.
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
-for f in profiles.json groups.json shopping-list.json meal-plan.json markets.json market-favourites.json recipe-extras.json accounts.json llm-role-cache.sqlite; do
+for f in profiles.json groups.json shopping-list.json shopping-share.json meal-plan.json markets.json market-favourites.json recipe-extras.json accounts.json llm-role-cache.sqlite; do
     [ -f "$WORK/$f" ] || continue
     [ -f "$DATA_DIR/$f" ] && cp "$DATA_DIR/$f" "$BACKUP_DIR/$f.$STAMP"
     mv "$WORK/$f" "$DATA_DIR/$f"
 done
-ls -1t "$BACKUP_DIR"/*.json.* "$BACKUP_DIR"/*.sqlite.* 2>/dev/null | tail -n +$((KEEP_BACKUPS * 8 + 1)) | xargs -r rm -f
+ls -1t "$BACKUP_DIR"/*.json.* "$BACKUP_DIR"/*.sqlite.* 2>/dev/null | tail -n +$((KEEP_BACKUPS * 10 + 1)) | xargs -r rm -f
 
 # Add open feedback (no issue yet) only if there is none on the volume.
 if [ -f "$WORK/ops/feedback.jsonl" ] && [ ! -s "$DATA_DIR/ops/feedback.jsonl" ]; then
