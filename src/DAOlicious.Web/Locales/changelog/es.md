@@ -10,6 +10,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - **Configurar en la primera visita**: Al empezar, la lista de recetas te pregunta tu
   nombre y qué no toleras, para que la valoración te encaje desde el principio. Solo
   después se ofrece el recorrido.
+- **Atajos en el icono de la app**: Si instalaste DAOlicious en Android o en el ordenador, al
+  mantener pulsado su icono (o con clic derecho) abres directamente la lista de la compra, el plan semanal o la
+  importación de recetas.
 - **Llenar la semana**: En el plan semanal, «Llenar la semana» planifica una receta verde
   para cada noche libre, adecuada para todos en «Hoy para». Primero los platos principales,
   y nada de esta semana ni de la anterior se repite. Quita con la x lo que no quieras.
@@ -153,6 +156,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
+  en marcha y lleva a «Novedades».
 - Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
   directamente por las novedades; «Todas las novedades» está a un toque en el aviso y en cada paso.
 - En pantallas grandes, la lista de recetas aprovecha el ancho y muestra más recetas a la vez.

@@ -77,6 +77,8 @@
 .faq__q::-webkit-details-marker { display: none; }
 .faq__chevron { flex: none; width: 1.125rem; height: 1.125rem; color: var(--color-text-2); transition: transform var(--dur) var(--ease); }
 .faq__item[open] .faq__chevron { transform: rotate(180deg); }
+.help-version { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--color-text-2); }
+.help-version a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: inherit; }
 .faq__a { padding-bottom: var(--space-3); color: var(--color-text-2); line-height: var(--leading-body); }
 
 /* Tour: spotlight (dims the rest, lets every tap through) and a text box next to it. */
