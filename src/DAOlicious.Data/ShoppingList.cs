@@ -34,8 +34,9 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// the recipe's portions are unknown and its own amounts were taken.
 /// </param>
 /// <param name="Department">
-/// Store department of what is bought (<see cref="ShoppingDepartments"/>), from the ingest; null
-/// for own entries and entries added before departments existed (shown under "other").
+/// Store department of what is bought (<see cref="ShoppingDepartments"/>), from the ingest; for own
+/// entries the one picked or guessed when adding. Null for entries added before departments
+/// existed and own entries without a known one (shown under "other").
 /// </param>
 /// <param name="Hint">What to look for when buying the substitute (knowledge base); null = none.</param>
 public sealed record ShoppingEntry(
@@ -127,11 +128,13 @@ public static class ShoppingList
 
             if (flagIndex >= 0)
             {
-                entry = Apply(entry, unusedFlags[flagIndex].Dto, unusedFlags[flagIndex].Domain, audience);
+                entries.AddRange(Apply(entry, unusedFlags[flagIndex].Dto, unusedFlags[flagIndex].Domain, audience, newId));
                 unusedFlags.RemoveAt(flagIndex);
             }
-
-            entries.Add(entry);
+            else
+            {
+                entries.Add(entry);
+            }
         }
 
         // Safety net: a flag without a matching line still reaches the list when it matters.
@@ -140,19 +143,25 @@ public static class ShoppingList
             var entry = new ShoppingEntry(
                 newId(), dto.DisplayName.Trim(), null, null, null, [], false,
                 recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags, Portions: scaledTo);
-            var applied = Apply(entry, dto, domain, audience);
-            if (applied.ForPeople.Count > 0)
+            var applied = Apply(entry, dto, domain, audience, newId);
+            if (applied[0].ForPeople.Count > 0)
             {
-                entries.Add(applied);
+                entries.AddRange(applied);
             }
         }
 
         return entries;
     }
 
-    /// <summary>Swaps or marks the entry when the flag is a problem for someone in the audience.</summary>
-    private static ShoppingEntry Apply(
-        ShoppingEntry entry, FlaggedIngredientDto dto, FlaggedIngredient domain, IReadOnlyList<ShoppingPerson> audience)
+    /// <summary>
+    /// Swaps or marks the entry when the flag is a problem for someone in the audience. The first
+    /// result is the entry itself. When no substitute fits everyone but one helps some of them
+    /// (<see cref="RecipeEvaluation.PartialSubstitutionFor"/>, same choice as the recipe page), the
+    /// original stays marked for those it remains a problem for and the substitute follows as an
+    /// extra entry for the people it helps, without an amount (how much of it is the household's call).
+    /// </summary>
+    private static List<ShoppingEntry> Apply(
+        ShoppingEntry entry, FlaggedIngredientDto dto, FlaggedIngredient domain, IReadOnlyList<ShoppingPerson> audience, Func<string> newId)
     {
         var affected = audience
             .Where(p => VerdictRule.IsProblematicForAny(domain, [p.Settings]))
@@ -160,28 +169,47 @@ public static class ShoppingList
             .ToList();
         if (affected.Count == 0)
         {
-            return entry;
+            return [entry];
         }
 
         // The substitute that solves it for everyone, as on the recipe page: a stored suggestion
         // that leaves someone with a problem (lactose-free milk for a milk allergy) is not named.
-        var chosen = RecipeEvaluation.ChosenSubstitution(dto, domain, [.. audience.Select(p => p.Settings)]);
-        var substitute = chosen?.ToDisplay;
-        return string.IsNullOrWhiteSpace(substitute)
-            ? entry with { ForPeople = affected, NoSubstituteKnown = true }
-            : entry with
-            {
-                Name = substitute.Trim(),
-                Replaces = dto.DisplayName.Trim(),
-                ForPeople = affected,
-                // What is bought decides the shelf (oat cream is not next to the cream); a
-                // substitute the ingest could not place keeps the original line's shelf.
-                Department = ShoppingDepartments.Normalize(chosen!.Department) is var bought && bought != ShoppingDepartments.Other
-                    ? bought
-                    : entry.Department,
-                // Same rule as the recipe page (FlagText.HasSwap): a label check is no swap, so no hint.
-                Hint = chosen.LabelCheck || string.IsNullOrWhiteSpace(chosen.Product) ? null : chosen.Product.Trim(),
-            };
+        IReadOnlyList<IntoleranceSettings> settings = [.. audience.Select(p => p.Settings)];
+        if (RecipeEvaluation.ChosenSubstitution(dto, domain, settings) is { } chosen && !string.IsNullOrWhiteSpace(chosen.ToDisplay))
+        {
+            return [Swapped(entry, dto, chosen, affected)];
+        }
+
+        if (RecipeEvaluation.PartialSubstitutionFor(dto, settings) is { } partial && !string.IsNullOrWhiteSpace(partial.Substitution.ToDisplay))
+        {
+            var extra = entry with { Id = newId(), Amount = null, Unit = null };
+            return
+            [
+                entry with { ForPeople = [.. partial.StillAffected.Select(i => audience[i].Name)], NoSubstituteKnown = true },
+                Swapped(extra, dto, partial.Substitution, [.. partial.Helped.Select(i => audience[i].Name)]),
+            ];
+        }
+
+        return [entry with { ForPeople = affected, NoSubstituteKnown = true }];
+    }
+
+    /// <summary>The entry bought as the substitute instead of the original, for the given people.</summary>
+    private static ShoppingEntry Swapped(ShoppingEntry entry, FlaggedIngredientDto dto, SubstitutionDto chosen, IReadOnlyList<string> forPeople)
+    {
+        var substitute = chosen.ToDisplay;
+        return entry with
+        {
+            Name = substitute.Trim(),
+            Replaces = dto.DisplayName.Trim(),
+            ForPeople = forPeople,
+            // What is bought decides the shelf (oat cream is not next to the cream); a
+            // substitute the ingest could not place keeps the original line's shelf.
+            Department = ShoppingDepartments.Normalize(chosen.Department) is var bought && bought != ShoppingDepartments.Other
+                ? bought
+                : entry.Department,
+            // Same rule as the recipe page (FlagText.HasSwap): a label check is no swap, so no hint.
+            Hint = chosen.LabelCheck || string.IsNullOrWhiteSpace(chosen.Product) ? null : chosen.Product.Trim(),
+        };
     }
 
     /// <summary>

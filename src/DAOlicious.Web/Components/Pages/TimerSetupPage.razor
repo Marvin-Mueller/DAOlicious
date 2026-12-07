@@ -23,12 +23,7 @@ else
     <p class="page-subtitle">@T["TimerGuide.Subtitle"]</p>
 </header>
 
-<nav class="segmented segmented--fill" aria-label="@T["Guide.Device"]">
-    @foreach (var (device, label) in Devices())
-    {
-        <a href="@Link(device)" class="segmented__item" aria-current="@(device == _device ? "page" : null)">@label</a>
-    }
-</nav>
+<GuideDeviceNav Current="_device" Link="Link" />
 
 @if (_device == GuideDevice.Iphone)
 {
@@ -73,9 +68,6 @@ else
     private string? Back { get; set; }
 
     private GuideDevice _device;
-
-    private (GuideDevice, string)[] Devices() =>
-        [(GuideDevice.Iphone, T["Guide.Iphone"]), (GuideDevice.Android, T["Guide.Android"])];
 
     private string Link(GuideDevice device)
     {

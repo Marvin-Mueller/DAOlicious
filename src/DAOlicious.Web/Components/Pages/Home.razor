@@ -135,52 +135,29 @@ else
         @foreach (var (recipe, index) in _recipes.Select((r, i) => (r, i)))
         {
             <li>
-                <a href="/recipe/@recipe.Id" class="row" data-offline-keep="@(IsFavorite(recipe.Id) ? "" : null)">
-                    @if (!string.IsNullOrWhiteSpace(recipe.ImagePath))
+                <RecipeRow Recipe="recipe" OfflineKeep="IsFavorite(recipe.Id)" MetaTour="@(index == 0 ? "verdict" : null)"
+                           Tastes="_tastes.GetValueOrDefault(recipe.Id)">
+                    @if (IsFavorite(recipe.Id))
                     {
-                        <img class="row__thumb" src="@recipe.ImagePath" alt="" loading="lazy" width="56" height="56" />
+                        <span class="row__fav"><Icon Name="heart" Class="icon--filled" /><span class="visually-hidden">@T["Recipe.Favorite"]</span></span>
                     }
-                    else
+                    @if (recipe.FlagSummary.Any())
                     {
-                        <span class="row__thumb row__thumb--empty" aria-hidden="true">@Initial(recipe.Title)</span>
+                        <span class="row__flags">@string.Join(", ", recipe.FlagSummary)</span>
                     }
-                    <span class="row__body">
-                        <span class="row__title">@recipe.Title</span>
-                        <span class="row__meta" data-tour="@(index == 0 ? "verdict" : null)">
-                            <VerdictBadge Verdict="recipe.Verdict" />
-                            @if (recipe.TotalTimeMinutes is { } minutes)
+                    @* "Tolerated it?" per person: experience next to the traffic light, never part of it. *@
+                    @if (RecipeTriedList.Marks(_extras.GetValueOrDefault(recipe.Id), _audience.People) is { Count: > 0 } marks)
+                    {
+                        <span class="row__tried">
+                            @foreach (var mark in marks)
                             {
-                                <span class="row__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
-                            }
-                            @if (IsFavorite(recipe.Id))
-                            {
-                                <span class="row__fav"><Icon Name="heart" Class="icon--filled" /><span class="visually-hidden">@T["Recipe.Favorite"]</span></span>
-                            }
-                            @if (recipe.FlagSummary.Any())
-                            {
-                                <span class="row__flags">@string.Join(", ", recipe.FlagSummary)</span>
-                            }
-                            @* "Tolerated it?" per person: experience next to the traffic light, never part of it. *@
-                            @if (RecipeTriedList.Marks(_extras.GetValueOrDefault(recipe.Id), _audience.People) is { Count: > 0 } marks)
-                            {
-                                <span class="row__tried">
-                                    @foreach (var mark in marks)
-                                    {
-                                        <span class="row__tried-mark @(mark.Tolerated ? "row__tried-mark--ok" : "row__tried-mark--no")">
-                                            @mark.Person.Name <Icon Name="@(mark.Tolerated ? "check" : "x")" /><span class="visually-hidden">@T[mark.Tolerated ? "Recipe.Tried.Yes.State" : "Recipe.Tried.No.State"]</span>
-                                        </span>
-                                    }
+                                <span class="row__tried-mark @(mark.Tolerated ? "row__tried-mark--ok" : "row__tried-mark--no")">
+                                    @mark.Person.Name <Icon Name="@(mark.Tolerated ? "check" : "x")" /><span class="visually-hidden">@T[mark.Tolerated ? "Recipe.Tried.Yes.State" : "Recipe.Tried.No.State"]</span>
                                 </span>
                             }
-                            @* Taste is a second axis (ADR 0006): a quiet note, never part of the badge. *@
-                            @if (_tastes.GetValueOrDefault(recipe.Id) is { Count: > 0 } tastes)
-                            {
-                                <span class="row__taste"><Icon Name="info" />@string.Join(", ", tastes.Select(n => T["Recipe.Taste.Line", n.Person, n.Dislike].ToString()))</span>
-                            }
                         </span>
-                    </span>
-                    <Icon Name="chevron-right" Class="row__chevron" />
-                </a>
+                    }
+                </RecipeRow>
             </li>
         }
     </ul>
@@ -278,9 +255,5 @@ else
     };
 
     private bool IsFavorite(string id) => _extras.TryGetValue(id, out var e) && e.Favorite;
-
-    // First letter of the title as a typographic stand-in when a recipe has no image.
-    private static string Initial(string title) =>
-        title.FirstOrDefault(char.IsLetter) is var c and not '\0' ? char.ToUpperInvariant(c).ToString() : "·";
 
 }
