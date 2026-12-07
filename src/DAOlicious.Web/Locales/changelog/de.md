@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Offline**: Rezepte, die du schon geöffnet hast, deine Favoriten und die Einkaufsliste
+  gehen jetzt auch ohne Verbindung. Im Laden hakst du ohne Empfang ab, die App gleicht ab,
+  sobald du wieder online bist.
 - **Lieblingsmärkte**: Unter „Einkaufsliste“ → „Märkte wählen“ lädst du Migros, Coop,
   Denner, Aldi, Lidl und weitere Supermärkte in deiner Nähe und markierst deine Märkte mit
   dem Herz. Auf der Einkaufsliste stehen sie dann mit Öffnungszeiten und einem Link für

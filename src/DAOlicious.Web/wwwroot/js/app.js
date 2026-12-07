@@ -25,6 +25,7 @@
         clearTimeout(timer); // a pending auto-refresh must not overtake this navigation
         origin = { path: location.pathname, y: window.scrollY };
     };
+    window.dao = { remember }; // js/offline.js refreshes the shopping list in place
 
     const clearBusy = () => {
         clearTimeout(busyTimer);
