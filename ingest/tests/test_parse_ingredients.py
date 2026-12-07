@@ -1,0 +1,278 @@
+"""Tests for parse_ingredients.py.
+
+Written FIRST (TDD). All tests here were red before the implementation module existed.
+"""
+
+import pytest
+
+from daolicious_ingest.parse_ingredients import parse_ingredient
+
+
+class TestParseIngredientAmountAndUnit:
+    """Verify amount and unit are correctly extracted."""
+
+    def test_grams_integer(self):
+        result = parse_ingredient("200 g Crème fraîche")
+        assert result.amount == 200.0
+        assert result.unit == "g"
+        assert result.name == "crème fraîche"
+
+    def test_tablespoon_abbreviation(self):
+        result = parse_ingredient("2 EL Olivenöl")
+        assert result.amount == 2.0
+        assert result.unit == "el"
+        assert result.name == "olivenöl"
+
+    def test_teaspoon_abbreviation(self):
+        result = parse_ingredient("1 TL Kreuzkümmel")
+        assert result.amount == 1.0
+        assert result.unit == "tl"
+        assert result.name == "kreuzkümmel"
+
+    def test_kg_unit(self):
+        result = parse_ingredient("1,5 kg Kartoffeln")
+        assert result.amount == pytest.approx(1.5)
+        assert result.unit == "kg"
+        assert result.name == "kartoffel"  # Plural normalisiert
+
+    def test_ml_unit(self):
+        result = parse_ingredient("250 ml Sahne")
+        assert result.amount == 250.0
+        assert result.unit == "ml"
+        assert result.name == "sahne"
+
+    def test_piece_implicit(self):
+        result = parse_ingredient("2 Zwiebeln")
+        assert result.amount == 2.0
+        assert result.unit is None
+        assert result.name == "zwiebel"  # Plural normalisiert
+
+    def test_can_unit(self):
+        result = parse_ingredient("1 Dose Tomaten")
+        assert result.amount == 1.0
+        assert result.unit == "dose"
+        assert result.name == "tomate"  # Plural normalisiert
+
+    def test_fraction_amount(self):
+        result = parse_ingredient("½ TL Salz")
+        assert result.amount == pytest.approx(0.5)
+        assert result.unit == "tl"
+        assert result.name == "salz"
+
+
+class TestParseIngredientNoAmount:
+    """Ingredients without explicit amounts."""
+
+    def test_bare_ingredient(self):
+        result = parse_ingredient("Salz")
+        assert result.amount is None
+        assert result.unit is None
+        assert result.name == "salz"
+
+    def test_pinch_unit(self):
+        result = parse_ingredient("1 Prise Petersilie")
+        assert result.amount == 1.0
+        assert result.unit == "prise"
+        assert result.name == "petersilie"
+
+    def test_to_taste(self):
+        result = parse_ingredient("Pfeffer nach Belieben")
+        assert result.amount is None
+        assert result.unit is None
+        assert "pfeffer" in result.name
+
+
+class TestParseIngredientRawPreservation:
+    """raw field always mirrors the original input."""
+
+    def test_raw_preserved(self):
+        line = "200 g Crème fraîche"
+        result = parse_ingredient(line)
+        assert result.raw == line
+
+    def test_raw_preserved_no_amount(self):
+        line = "Salz"
+        result = parse_ingredient(line)
+        assert result.raw == line
+
+
+class TestParseIngredientCanonicalName:
+    """Canonical name: lowercased, trimmed, no amount/unit artefacts."""
+
+    def test_lowercase_umlaut_preserved(self):
+        result = parse_ingredient("3 Knoblauchzehen")
+        assert result.name == "knoblauchzehen"
+
+    def test_parenthetical_removed(self):
+        result = parse_ingredient("200 g Tomaten (gewürfelt)")
+        assert "gewürfelt" not in result.name
+        assert result.name == "tomate"  # Plural normalisiert
+
+    def test_comma_qualifier_removed(self):
+        # "Tomaten, gehackt" → canonical is "tomate" (Plural normalisiert)
+        result = parse_ingredient("400 g Tomaten, gehackt")
+        assert result.name == "tomate"
+
+    def test_umlauts_kept(self):
+        result = parse_ingredient("100 g Brühwürfel")
+        assert "ü" in result.name
+
+    def test_leading_trailing_whitespace(self):
+        result = parse_ingredient("  100 g Mehl  ")
+        assert result.name == "mehl"
+
+
+class TestParsedIngredientDataclass:
+    """ParsedIngredient is a proper named container."""
+
+    def test_is_named_container(self):
+        p = parse_ingredient("200 g Mehl")
+        # Must expose the four fields
+        assert hasattr(p, "amount")
+        assert hasattr(p, "unit")
+        assert hasattr(p, "name")
+        assert hasattr(p, "raw")
+
+    def test_amount_is_float_or_none(self):
+        p = parse_ingredient("200 g Mehl")
+        assert isinstance(p.amount, float)
+
+    def test_amount_none_when_missing(self):
+        p = parse_ingredient("Salz")
+        assert p.amount is None
+
+
+class TestPluralNormalization:
+    """FIX 2 — Plural → Singular normalization for SIGHI lookup compatibility."""
+
+    def test_tomatoes_plural_normalized(self):
+        result = parse_ingredient("1 Dose Tomaten")
+        assert result.name == "tomate"
+
+    def test_onions_plural_normalized(self):
+        result = parse_ingredient("2 Zwiebeln")
+        assert result.name == "zwiebel"
+
+    def test_eggs_plural_normalized(self):
+        result = parse_ingredient("3 Eier")
+        assert result.name == "ei"
+
+    def test_potatoes_plural_normalized(self):
+        result = parse_ingredient("500 g Kartoffeln")
+        assert result.name == "kartoffel"
+
+    def test_walnuts_plural_normalized(self):
+        result = parse_ingredient("50 g Walnüsse")
+        assert result.name == "walnuss"
+
+    def test_strawberries_plural_normalized(self):
+        result = parse_ingredient("200 g Erdbeeren")
+        assert result.name == "erdbeere"
+
+    def test_bananas_plural_normalized(self):
+        result = parse_ingredient("2 Bananen")
+        assert result.name == "banane"
+
+    def test_mushrooms_plural_normalized(self):
+        result = parse_ingredient("100 g Champignons")
+        assert result.name == "champignon"
+
+    def test_prawns_plural_normalized(self):
+        result = parse_ingredient("200 g Garnelen")
+        assert result.name == "garnele"
+
+    def test_sardines_plural_normalized(self):
+        result = parse_ingredient("1 Dose Sardinen")
+        assert result.name == "sardine"
+
+    def test_olives_plural_normalized(self):
+        result = parse_ingredient("50 g Oliven")
+        assert result.name == "olive"
+
+    def test_non_plural_not_falsely_normalized(self):
+        # "mehl" is not a plural — must not be changed
+        result = parse_ingredient("200 g Mehl")
+        assert result.name == "mehl"
+
+    def test_salt_not_normalized(self):
+        # "salz" is singular — unchanged
+        result = parse_ingredient("Salz")
+        assert result.name == "salz"
+
+
+class TestQualifierStripping:
+    """FIX 3 — 'zum/zur …' qualifier phrases stripped from ingredient name."""
+
+    def test_strips_for_garnishing(self):
+        result = parse_ingredient("Petersilie zum Garnieren")
+        assert result.name == "petersilie"
+
+    def test_strips_for_serving(self):
+        result = parse_ingredient("Basilikum zum Servieren")
+        assert result.name == "basilikum"
+
+    def test_strips_for_sprinkling(self):
+        result = parse_ingredient("Käse zum Bestreuen")
+        assert result.name == "käse"
+
+    def test_strips_for_decoration(self):
+        result = parse_ingredient("Kräuter zur Deko")
+        assert result.name == "kräuter"
+
+    def test_strips_for_the_tin(self):
+        result = parse_ingredient("Butter für die Form")
+        assert result.name == "butter"
+
+    def test_strips_for_the_baking_tray(self):
+        result = parse_ingredient("Öl fürs Blech")
+        assert result.name == "öl"
+
+    def test_schuss_is_unit(self):
+        result = parse_ingredient("1 Schuss Rotwein zum Ablöschen")
+        assert result.unit == "schuss"
+        assert result.name == "rotwein"
+
+    def test_regular_ingredient_not_stripped(self):
+        # "Olivenöl" has no "zum/zur" — must not be changed
+        result = parse_ingredient("2 EL Olivenöl")
+        assert result.name == "olivenöl"
+
+
+# --- Chefkoch lines from real imports (hardening 2026-12-07) ----------------
+# Before, names got lost ("TL, gestr. Hühnerbrühepulver" -> "") or carried
+# fillers/units ("liter rotwein", "n. b. butterschmalz"), so neither SIGHI nor
+# the lactose and trait knowledge base found them.
+
+
+@pytest.mark.parametrize(
+    ("line", "name", "unit"),
+    [
+        ("1 Pck. Vanillezucker", "vanillezucker", "packung"),
+        ("2 TL, gestr. Hühnerbrühepulver", "hühnerbrühepulver", "tl"),
+        ("100 g Leicht & Cremig", "leicht & cremig", "g"),
+        ("1 EL, voll Zucker", "zucker", "el"),
+        ("gut 200 g Mehl", "mehl", "g"),
+        ("1 TL, gehäuft Paprikapulver, edelsüßes", "paprikapulver", "tl"),
+        ("0.7 Liter Rotwein", "rotwein", "l"),
+        ("2 cl Rum", "rum", "cl"),
+        ("etwas Ingwer", "ingwer", None),
+        ("n. B. Butterschmalz (zum Braten)", "butterschmalz", None),
+        ("evtl. Saucenbinder", "saucenbinder", None),
+        ("ca. 200 g Mehl", "mehl", "g"),
+        ("2 Kugeln Mozzarella", "mozzarella", "kugel"),
+        ("2 Zweig/e Basilikum", "basilikum", "zweig"),
+        ("1 kleine Zwiebel(n)", "zwiebel", None),
+        ("4 große Zwiebel(n) (gewürfelt)", "zwiebel", None),
+        ("3 Stangen Lauch", "lauch", "stange"),
+        ("1 Msp. Muskat", "muskat", "msp"),
+        ("2 Blatt Gelatine", "gelatine", "blatt"),
+        ("200 g saure Sahne", "saure sahne", "g"),
+        ("1 EL Vollkornmehl", "vollkornmehl", "el"),
+        ("1 EL mittelscharfer Senf", "mittelscharfer senf", "el"),
+    ],
+)
+def test_chefkoch_noise_is_removed(line: str, name: str, unit: str | None) -> None:
+    parsed = parse_ingredient(line)
+    assert parsed.name == name
+    assert parsed.unit == unit
+    assert parsed.raw == line

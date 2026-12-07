@@ -1,0 +1,158 @@
+# Product picture and feature map
+
+Compass for further development. Deliberately dropped things are in
+[`rejected.md`](rejected.md). The developer agent looks for new features here first
+(see `docs/automation/developer.md`, step 4a). Upkeep: update the status after every
+merge, add new ideas as a line.
+
+## Target picture
+
+DAOlicious is the recipe collection for a household with histamine and lactose
+intolerance. You should see **on the phone, in seconds** what you can cook today, why a
+recipe is yellow or red and what to replace, and keep your own collection as easily as in
+a normal recipe app.
+
+**From A to Z, but guided.** In the long run DAOlicious should cover cooking for
+households with different intolerances and tastes from the idea to the plate: find,
+plan, shop, cook, remember. At the same time the app stays very intuitive, beautiful and
+clear: you find your way at once or are guided through the steps. Breadth must never
+turn into clutter.
+
+## Users
+
+- **Two people** with fixed, different intolerances (profiles), sometimes guests. You
+  pick "Today for" who is eating; groups such as "Household" with a default. Private for
+  now, public later.
+- Used mainly **on mobile** (shopping, cooking in the kitchen), import also on the
+  desktop via the Chefkoch extension.
+
+## Guardrails for features
+
+- Architecture split from `CLAUDE.md`: expensive things (scraping, parsing, LLM) only in
+  ingest, runtime only reads. Edited recipes go through ingest again, they are not rated
+  at runtime.
+- Every traffic light keeps its reasons (`FlaggedIngredient`), no medical promise.
+- No running costs, new accounts or secrets without Marvin (then under "Needs Marvin" in
+  `docs/automation/ideas.md`).
+
+### Guiding principle: breadth with guidance (Marvin's wish, 2026-12-07)
+
+- Every page has **one main task**; rare functions sit one level deeper, not in the
+  first view.
+- New functions attach to the **flow** (recipe → shopping → cooking), not as another menu
+  item next to it. Same terms everywhere.
+- Sensible defaults instead of settings; show advanced things only on request.
+- **Re-check the information architecture** as functions pile up: at the latest when a
+  feature brings a new menu item, a new page or a new button in the header, and on every
+  third feature run. Record the result briefly in the PR (still fits / restructured /
+  restructuring noted as an idea).
+
+## Feature map
+
+Status: ✅ done · 🟡 partial · ⬜ missing. **M** = Marvin's wish (takes priority over all
+other gaps).
+
+### Recipe management
+| Feature | Status | Note |
+|---|---|---|
+| Import by Chefkoch URL, in the background with progress | ✅ | `/import` |
+| Re-rate all recipes ("Update all") | ✅ | |
+| **Edit** a recipe (title, ingredients, steps, times) | ✅ | `/recipe/<id>/bearbeiten`, draft with recipe id → ingest re-rates, origin `edited` |
+| **Delete** a recipe | ✅ | with "Undo", final after 7 days including image and photos (ADR 0013) |
+| Create your own recipes by hand (no source) | ⬜ | |
+| Import any recipe page by link (schema.org/Recipe) | ✅ M | robots.txt is checked, `docs/plans/import-sources.md` |
+| Import by **photo, camera or PDF** (handwritten/printed), with a review page | ✅ M | Claude reads it, ADR 0011 |
+| Import from **Instagram/TikTok** (post caption) and pasted text | ✅ M | oEmbed or shared text, no scraping |
+| **Share → DAOlicious** from other apps | ✅ M | Android: installed app as share target; iPhone via Shortcut |
+
+### Media and notes
+| Feature | Status | Note |
+|---|---|---|
+| Recipe image from the source | ✅ | `data/recipe-images` |
+| Upload your own **photos** | ✅ | resized to 1600 px in the browser, max. 12 per recipe, 300 MB in total (ADR 0012) |
+| Link **videos** | ✅ | link; YouTube (nocookie) and Vimeo (dnt) embedded, only after a tap |
+| **Notes** per recipe | ✅ | one note per household, searchable (ADR 0012) |
+| "Tolerated it?" per person | ⬜ M | later, per profile |
+
+### Rating and transparency
+| Feature | Status | Note |
+|---|---|---|
+| Traffic light with reasons ("Why yellow?") | ✅ | |
+| Substitutes per ingredient | ✅ | |
+| Cooking context (frying vs. dough) | ✅ | |
+| Rating per person (profiles) | ✅ | `/profile` |
+| "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
+| Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; ADR 0007, `docs/plans/diets-allergens.md` |
+| Fructose and sorbitol | ⬜ M | own load like lactose, stage 3 in the plan |
+| **Tastes** per person (doesn't like olives) | ⬜ M | own axis next to the traffic light, split in ADR 0006 |
+| Add guests quickly (just for today, no settings page) | ✅ | "+ Guest" under "Today for" |
+| Override your own tolerance per ingredient ("I do tolerate it") | ⬜ | profile setting, runtime stays a comparison |
+| Disclaimer / note "test your individual threshold" | 🟡 | mandatory once public |
+
+### Search and filters
+| Feature | Status | Note |
+|---|---|---|
+| Show/hide red recipes | ✅ | |
+| Search (title, ingredient), typo-tolerant, while typing | ✅ | ADR 0012; multilingual with `recipe_translations` |
+| Filter by time, favourites; sorting (best match, A–Z, quickest) | ✅ | filter sheet above the list |
+| Categories: suggested at import, editable, custom | ✅ | ADR 0012 item 5; chips on the recipe page |
+| Filter by category; sort "Newest" | ✅ | filter sheet, a chip on the recipe page leads to the filtered list |
+| Filter by diet | ✅ | pescatarian/vegetarian/vegan from the traits (ADR 0007), recipe as written; old rows only after "Re-rate all" |
+| Favourites | ✅ | heart on the recipe page, filter "Favourites" |
+
+### Planning and shopping
+| Feature | Status | Note |
+|---|---|---|
+| Scale servings | ⬜ | |
+| Weekly plan | ⬜ | backlog: `weekly-plan`, `weekly-plan-shopping` |
+| Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf`, stage 1 in `docs/plans/shopping-list.md` |
+| Shopping list sorted by aisle | ⬜ | mapping in ingest (knowledge base) |
+| Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
+| Send the shopping list to Bring! (official deep link, token link) | ✅ M | stage 2, `docs/plans/auto-2026-12-07-shopping-stage-2.md` |
+| Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; in-app map rejected |
+| Hints per chain where to find substitute products (own brands lactose/gluten-free) | ✅ M | stage 4, `docs/plans/auto-2026-12-07-shopping-stage-4.md`, maintained by hand in ingest |
+| Own prices ("last paid") per item | ⬜ | split off from stage 4 |
+| Cooking mode (screen stays on, tick off ingredients, step by step) | ⬜ | |
+
+### Sharing and access
+| Feature | Status | Note |
+|---|---|---|
+| Password protection (Basic Auth) | ✅ | |
+| Browser extension for chefkoch.de | ✅ | |
+| Share a recipe (link, export as PDF/text) | ⬜ | |
+| Multiple logins (own accounts per person, household) | ⬜ M | plan `docs/plans/multiple-logins.md`, ADR 0015 (draft); possible without a third-party account |
+| Edit the shopping list together (live for everyone in the household) | ⬜ M | builds on multiple logins, plan `docs/plans/multiple-logins.md` |
+
+### Usability and accessibility
+| Feature | Status | Note |
+|---|---|---|
+| Mobile-friendly layout | ✅ | |
+| **Dark mode** with "Auto" (system) as default, switchable | ✅ M | Settings → Appearance |
+| Installable as an app (PWA) | ✅ | manifest + icons |
+| Offline reading (service worker) | ⬜ | ADR 0004 |
+| Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
+| Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
+| Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |
+| In-app feedback ("Send a wish" → GitHub issue) | ✅ | Settings → Feedback, the ops check files the issues |
+
+### Releases and quality
+| Feature | Status | Note |
+|---|---|---|
+| Changelog for users (`CHANGELOG.md`) | ✅ | mandatory in every feature PR |
+| Health check and smoke test after deploy | ✅ | `/healthz` |
+| Version shown in the app (footer, linked to the changelog) | ⬜ | bake the version in at Docker build |
+| "What's new" hint after an update (can be turned off) | ✅ M | `/neuigkeiten`, ADR 0010 |
+| Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "Help and tours" |
+| Onboarding on the first visit (pick a profile, explain the traffic light) | 🟡 | five-step tour; the first person is still called "Default", naming at first start is missing |
+| Well-designed empty, loading and error states on all pages | 🟡 | home page has them, check the rest |
+| Accessibility pass (contrast, screen reader, keyboard, font size) | 🟡 | |
+| Data backup and export (JSON/ZIP) to download | ⬜ | the Fly volume only has short snapshots |
+| Privacy note (what is stored, no sharing) | ⬜ | mandatory once public |
+
+## Where new ideas come from
+
+1. **Marvin's wishes first** (marked M here and at the top of `ideas.md`).
+2. Gaps from this map, weighted by everyday use on the phone.
+3. About every third feature run: compare with common recipe apps (scope of functions,
+   don't copy the look) and add the gaps found here.
+4. Own observations while reading the code (e.g. awkward flows).

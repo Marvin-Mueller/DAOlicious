@@ -1,0 +1,215 @@
+"""write_db.py -- Writes enriched recipes to SQLite.
+
+Schema reference: iteration-1.md section 6.1.
+
+Design principle (CLAUDE.md):
+  - ingested_at is ALWAYS passed as a parameter -- no datetime.now() in the core.
+    This keeps the function deterministic and testable.
+  - ingredients and flags are stored as JSON strings (pre-computed fields).
+  - Runtime queries use the verdict index -- no scoring at runtime.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from typing import Any
+
+from daolicious_ingest.categorize import suggest_tags
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+
+def create_schema(conn: sqlite3.Connection) -> None:
+    """Create the SQLite schema according to section 6.1.
+
+    Idempotent: IF NOT EXISTS prevents errors when called multiple times.
+    Also runs a migration to add ``instructions_json`` to an existing table
+    that was created before this column was introduced.
+
+    Parameters
+    ----------
+    conn:
+        Open SQLite connection. Commit is the caller's responsibility.
+    """
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS recipes (
+            id                  TEXT PRIMARY KEY,
+            title               TEXT NOT NULL,
+            source_url          TEXT NOT NULL,
+            verdict             INTEGER NOT NULL,
+            has_unfixable_core  INTEGER NOT NULL,
+            ingredients_json    TEXT NOT NULL,
+            flags_json          TEXT NOT NULL,
+            instructions_json   TEXT NOT NULL DEFAULT '[]',
+            prep_time_minutes   INTEGER,
+            cook_time_minutes   INTEGER,
+            rest_time_minutes   INTEGER,
+            total_time_minutes  INTEGER,
+            image_path          TEXT,
+            flags_version       INTEGER,
+            origin              TEXT,
+            ingested_at         TEXT NOT NULL,
+            tags_json           TEXT,
+            first_ingested_at   TEXT
+        )
+    """)
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS ix_recipes_verdict ON recipes(verdict)
+    """)
+
+    # Migrations: add columns to tables created before they existed.
+    # PRAGMA table_info is safe and idempotent — no-op when the column already exists.
+    # Nullable (no NOT NULL/DEFAULT) so existing rows keep NULL = "time unknown".
+    existing_columns = {row[1] for row in conn.execute("PRAGMA table_info(recipes)").fetchall()}
+    if "instructions_json" not in existing_columns:
+        conn.execute("ALTER TABLE recipes ADD COLUMN instructions_json TEXT NOT NULL DEFAULT '[]'")
+    for time_column in (
+        "prep_time_minutes",
+        "cook_time_minutes",
+        "rest_time_minutes",
+        "total_time_minutes",
+    ):
+        if time_column not in existing_columns:
+            # time_column is a fixed literal from the tuple above, never user input.
+            conn.execute(f"ALTER TABLE recipes ADD COLUMN {time_column} INTEGER")
+    if "image_path" not in existing_columns:
+        conn.execute("ALTER TABLE recipes ADD COLUMN image_path TEXT")
+    # flags_version: 2 = flags_json holds every potentially problematic ingredient
+    # (per-person evaluation); 3 = each flag also carries canonical_name (its recipe line);
+    # 4 = plus food traits and substitution candidates with their remaining load (ADR 0007).
+    # NULL = older row, flags only for the default profile.
+    if "flags_version" not in existing_columns:
+        conn.execute("ALTER TABLE recipes ADD COLUMN flags_version INTEGER")
+    # Where the recipe came from (ADR 0011): chefkoch | web | photo | text | social |
+    # edited. NULL = older row; refresh then decides by source_url.
+    if "origin" not in existing_columns:
+        conn.execute("ALTER TABLE recipes ADD COLUMN origin TEXT")
+    # tags_json: suggested category keys (categorize.py, ADR 0012); NULL = older row.
+    # first_ingested_at: when the recipe first came in; survives re-evaluation ("Neueste").
+    if "tags_json" not in existing_columns:
+        conn.execute("ALTER TABLE recipes ADD COLUMN tags_json TEXT")
+    if "first_ingested_at" not in existing_columns:
+        conn.execute("ALTER TABLE recipes ADD COLUMN first_ingested_at TEXT")
+    _backfill_tags(conn)
+
+    # Translations of the recipe's own text (translate_recipes.py, ADR 0008 step 2).
+    # One row per recipe and language; ingredients_json lines up with recipes.ingredients_json
+    # ([{"text", "item"}]). source_hash = hash of the German text it was made from.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS recipe_translations (
+            recipe_id          TEXT NOT NULL,
+            lang               TEXT NOT NULL,
+            title              TEXT NOT NULL,
+            ingredients_json   TEXT NOT NULL,
+            instructions_json  TEXT NOT NULL,
+            source_hash        TEXT NOT NULL,
+            PRIMARY KEY (recipe_id, lang)
+        )
+    """)
+
+
+def upsert_recipe(
+    conn: sqlite3.Connection,
+    enriched_recipe: dict[str, Any],
+    ingested_at: str,
+) -> None:
+    """Write an enriched recipe to the DB (INSERT OR REPLACE).
+
+    Parameters
+    ----------
+    conn:
+        Open SQLite connection. Commit is the caller's responsibility.
+    enriched_recipe:
+        The dict returned by score_bridge / IngestProcessor, containing all
+        fields from the JSON contract (id, title, source_url, verdict,
+        has_unfixable_core, ingredients, flags).
+    ingested_at:
+        ISO-8601 string of the ingest timestamp.
+        MUST be supplied by the caller/pipeline -- no datetime.now() here.
+    """
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO recipes (
+            id,
+            title,
+            source_url,
+            verdict,
+            has_unfixable_core,
+            ingredients_json,
+            flags_json,
+            instructions_json,
+            prep_time_minutes,
+            cook_time_minutes,
+            rest_time_minutes,
+            total_time_minutes,
+            image_path,
+            flags_version,
+            origin,
+            ingested_at,
+            tags_json,
+            first_ingested_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?))
+        """,
+        (
+            enriched_recipe["id"],
+            enriched_recipe["title"],
+            enriched_recipe["source_url"],
+            int(enriched_recipe["verdict"]),  # INTEGER (0/1/2)
+            1 if enriched_recipe["has_unfixable_core"] else 0,  # BOOLEAN -> INTEGER
+            json.dumps(enriched_recipe.get("ingredients", []), ensure_ascii=False),
+            json.dumps(enriched_recipe.get("flags", []), ensure_ascii=False),
+            json.dumps(enriched_recipe.get("instructions", []), ensure_ascii=False),
+            enriched_recipe.get("prep_time_minutes"),
+            enriched_recipe.get("cook_time_minutes"),
+            enriched_recipe.get("rest_time_minutes"),
+            enriched_recipe.get("total_time_minutes"),
+            enriched_recipe.get("image_path"),
+            enriched_recipe.get("flags_version"),
+            enriched_recipe.get("origin"),
+            ingested_at,
+            json.dumps(_tags(enriched_recipe), ensure_ascii=False),
+            enriched_recipe["id"],
+            ingested_at,
+        ),
+    )
+
+
+def _tags(enriched_recipe: dict[str, Any]) -> list[str]:
+    """Category keys: given by the pipeline, else suggested from title and ingredients."""
+    given = enriched_recipe.get("tags")
+    if isinstance(given, list):
+        return [str(t) for t in given]
+    names = [
+        str(i.get("canonical_name") or i.get("raw") or "")
+        for i in enriched_recipe.get("ingredients", [])
+        if isinstance(i, dict)
+    ]
+    return suggest_tags(
+        str(enriched_recipe.get("title", "")),
+        names,
+        [str(c) for c in enriched_recipe.get("source_categories", []) or []],
+    )
+
+
+def _backfill_tags(conn: sqlite3.Connection) -> None:
+    """Older rows get suggested tags and their first ingest time, without re-evaluation."""
+    conn.execute(
+        "UPDATE recipes SET first_ingested_at = ingested_at WHERE first_ingested_at IS NULL"
+    )
+    rows = conn.execute(
+        "SELECT id, title, ingredients_json FROM recipes WHERE tags_json IS NULL"
+    ).fetchall()
+    for recipe_id, title, ingredients_json in rows:
+        try:
+            ingredients = json.loads(ingredients_json or "[]")
+        except json.JSONDecodeError:
+            ingredients = []
+        recipe = {"title": title or "", "ingredients": ingredients}
+        conn.execute(
+            "UPDATE recipes SET tags_json = ? WHERE id = ?",
+            (json.dumps(_tags(recipe), ensure_ascii=False), recipe_id),
+        )

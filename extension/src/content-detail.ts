@@ -1,0 +1,223 @@
+/**
+ * content-detail.ts — Chefkoch detail page: traffic light next to the recipe title.
+ *
+ * Data flow:
+ *  1. extractRecipeId(location.href) → no match → no-op.
+ *  2. Find the title element defensively via selectors.ts → not found → no-op.
+ *  3. Idempotency check via data-dao-injected on the title.
+ *  4. Inject a spinner inline next to the title.
+ *  5. Send a VerdictRequest via browser.runtime.sendMessage.
+ *  6. Evaluate the answer with type guards:
+ *     VerdictOk → replace the spinner with the traffic light (flagSummary as tooltip).
+ *     Error     → replace the spinner with an error badge.
+ *
+ * No I/O except DOM + browser.runtime — no fetch, no token access.
+ */
+
+import browser from "webextension-polyfill";
+
+import { extractRecipeId } from "./lib/chefkoch-id";
+import { resolveConfig } from "./lib/config";
+import { findRecipeTitleElement } from "./lib/selectors";
+import {
+  createTrafficLightBadge,
+  createSpinnerBadge,
+  createErrorBadge,
+} from "./lib/traffic-light";
+import {
+  isVerdictOkResponse,
+  isErrorResponse,
+  type VerdictRequest,
+} from "./lib/messages";
+
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+
+/** Marker on the injected badge — detects an injection that already happened. */
+const BADGE_MARKER = "data-dao-badge";
+/** Phase marker on the badge, so render() avoids needless redraws. */
+const PHASE_MARKER = "data-dao-phase";
+
+// ---------------------------------------------------------------------------
+// Module state: the verdict is fetched exactly ONCE; render() is idempotent and
+// may run any number of times (e.g. when the SPA re-renders the title).
+// ---------------------------------------------------------------------------
+
+type BadgeState =
+  | { phase: "loading" }
+  | {
+      phase: "ok";
+      verdict: Parameters<typeof createTrafficLightBadge>[0];
+      flagSummary: string[];
+      detailUrl?: string | undefined;
+    }
+  | { phase: "error"; message: string };
+
+let state: BadgeState = { phase: "loading" };
+let requested = false;
+let observer: MutationObserver | null = null;
+let renderScheduled = false;
+
+/** Builds the DOM node for the current state (fresh, never reused). */
+function buildBadgeNode(): HTMLElement {
+  let node: HTMLElement;
+  if (state.phase === "ok") {
+    node = createTrafficLightBadge(state.verdict, {
+      flagSummary: state.flagSummary,
+      detailUrl: state.detailUrl,
+    });
+  } else if (state.phase === "error") {
+    node = createErrorBadge(state.message);
+  } else {
+    node = createSpinnerBadge();
+  }
+  node.setAttribute(BADGE_MARKER, "1");
+  node.setAttribute(PHASE_MARKER, state.phase);
+  return node;
+}
+
+/**
+ * Ensures the title carries exactly one badge matching the current state.
+ * Idempotent: if a badge of the current phase already exists, nothing happens
+ * (prevents flicker and endless loops with the MutationObserver).
+ */
+function render(): void {
+  const titleEl = findRecipeTitleElement(document);
+  if (titleEl === null) {
+    return;
+  }
+  const existing = titleEl.querySelector(`[${BADGE_MARKER}]`);
+  if (existing !== null && existing.getAttribute(PHASE_MARKER) === state.phase) {
+    return; // already up to date
+  }
+  if (existing !== null) {
+    existing.remove();
+  }
+  titleEl.appendChild(buildBadgeNode());
+}
+
+/**
+ * Watches the DOM for SPA re-renders (Chefkoch hydrates and replaces the title
+ * element after loading) and re-attaches the badge when needed.
+ * Debounced; the render() dedup prevents a loop through our own mutations.
+ */
+function startObserver(): void {
+  if (observer !== null || typeof MutationObserver === "undefined") {
+    return;
+  }
+  observer = new MutationObserver(() => {
+    if (renderScheduled) {
+      return;
+    }
+    renderScheduled = true;
+    setTimeout(() => {
+      renderScheduled = false;
+      render();
+    }, 50);
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+}
+
+/**
+ * Builds the URL of the detail page in the app (`<backendUrl>/recipe/<id>`) for
+ * the clickable badge. Without a stored URL: the online app. If storage access
+ * fails, `undefined` is returned → the badge stays non-clickable instead of
+ * breaking.
+ */
+async function resolveDetailUrl(id: string): Promise<string | undefined> {
+  try {
+    const stored = await browser.storage.local.get("backendUrl");
+    return `${resolveConfig(stored).backendUrl}/recipe/${id}`;
+  } catch {
+    return undefined;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Core logic (exported for tests)
+// ---------------------------------------------------------------------------
+
+/**
+ * Initialises the detail page: finds the title, injects the spinner, fetches the
+ * verdict (exactly once) and keeps the badge stable across SPA re-renders.
+ */
+export async function initDetailPage(): Promise<void> {
+  // 1. Derive the recipe ID from the URL
+  const id = extractRecipeId(location.href);
+  if (id === null) {
+    // Not a recipe URL (e.g. category page) → graceful no-op
+    return;
+  }
+
+  // 2. Find the title element
+  const titleEl = findRecipeTitleElement(document);
+  if (titleEl === null) {
+    // DOM has no recognisable title → graceful no-op
+    return;
+  }
+
+  // 3. Inject the spinner and guard against SPA re-renders
+  render();
+  startObserver();
+
+  // 4. Fetch the verdict only ONCE (idempotent on repeated calls/SPA)
+  if (requested) {
+    return;
+  }
+  requested = true;
+
+  // 5. Send the VerdictRequest
+  const request: VerdictRequest = { type: "verdict", url: location.href };
+  let response: unknown;
+  try {
+    response = await browser.runtime.sendMessage(request);
+  } catch {
+    // Communication error with the worker (e.g. extension reload) → error badge
+    state = { phase: "error", message: "Extension-Worker nicht erreichbar" };
+    render();
+    return;
+  }
+
+  // 6. Evaluate the answer → set state → re-render
+  if (isVerdictOkResponse(response)) {
+    state = {
+      phase: "ok",
+      verdict: response.verdict,
+      flagSummary: response.flagSummary,
+      detailUrl: await resolveDetailUrl(id),
+    };
+  } else if (isErrorResponse(response)) {
+    state = { phase: "error", message: errorCodeToMessage(response.error, response.detail) };
+  } else {
+    state = { phase: "error", message: "Unbekannte Antwort vom Backend" };
+  }
+  render();
+}
+
+// ---------------------------------------------------------------------------
+// Error code → display text (German UI strings)
+// ---------------------------------------------------------------------------
+
+function errorCodeToMessage(
+  error: string,
+  detail?: string
+): string {
+  const messages: Record<string, string> = {
+    backend_unreachable: "Backend nicht erreichbar",
+    unauthorized:        "Ungültiger Token (Einstellungen prüfen)",
+    invalid_url:         "Keine gültige Chefkoch-URL",
+    import_failed:       "Import fehlgeschlagen",
+    import_inconsistent: "Import fehlgeschlagen (inkonsistent)",
+    bad_request:         "Ungültige Anfrage",
+    unknown:             "Unbekannter Fehler",
+  };
+  const base = messages[error] ?? "Unbekannter Fehler";
+  return detail ? `${base}: ${detail}` : base;
+}
+
+// ---------------------------------------------------------------------------
+// Auto-initialisation (content script entry point)
+// ---------------------------------------------------------------------------
+
+void initDetailPage();

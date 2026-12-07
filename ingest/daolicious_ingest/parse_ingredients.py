@@ -1,0 +1,289 @@
+"""parse_ingredients.py -- Parse a German recipe ingredient line.
+
+Converts a raw German ingredient line like:
+    "200 g Creme fraiche"
+    "2 EL Olivenoel"
+    "1 Dose Tomaten (gewuerfelt)"
+    "Salz"
+
+into a ``ParsedIngredient`` with four fields:
+    amount (float | None), unit (str | None), name (str), raw (str)
+
+Rules
+-----
+- Amounts may be integers, decimals (dot or comma), or vulgar fractions (1/2 1/4 3/4).
+- Units are normalised to lowercase (g, kg, ml, l, el, tl, dose, prise, ...).
+- Canonical name = lowercase, trimmed; parenthetical text removed;
+  comma-separated qualifiers (", gehackt") removed; Umlauts kept.
+- ``raw`` always mirrors the original input, unmodified.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+# --- Vulgar-fraction map -----------------------------------------------------
+
+_VULGAR_FRACTIONS: dict[str, float] = {
+    "½": 0.5,  # 1/2
+    "⅓": 1 / 3,  # 1/3
+    "⅔": 2 / 3,  # 2/3
+    "¼": 0.25,  # 1/4
+    "¾": 0.75,  # 3/4
+    "⅛": 0.125,  # 1/8
+    "⅜": 0.375,  # 3/8
+    "⅝": 0.625,  # 5/8
+    "⅞": 0.875,  # 7/8
+}
+
+# --- Known units (normalised to lowercase) -----------------------------------
+# Ordering matters: longer patterns must precede shorter ones so 'EL' isn't
+# matched as just 'E' before 'L'.
+
+_UNIT_PATTERNS: list[tuple[str, str]] = [
+    # metric weight
+    (r"kg", "kg"),
+    (r"g", "g"),
+    # metric volume
+    (r"ml", "ml"),
+    (r"dl", "dl"),
+    (r"cl", "cl"),
+    (r"Liter(?:n)?", "l"),
+    (r"l", "l"),
+    # culinary spoons
+    (r"EL|el|Essl[öo]ffel", "el"),
+    (r"TL|tl|Teel[öo]ffel", "tl"),
+    # containers / vague
+    (r"Dose[n]?", "dose"),
+    (r"Prise[n]?", "prise"),
+    (r"Packung(?:en)?|Pck\.?", "packung"),
+    (r"Becher", "becher"),
+    (r"Bund", "bund"),
+    (r"Zweig(?:/e|e)?", "zweig"),
+    (r"Msp\.?|Messerspitze[n]?", "msp"),
+    (r"Kugel[n]?", "kugel"),
+    (r"Stange[n]?|Stängel", "stange"),
+    (r"Stiel(?:e)?", "stiel"),
+    (r"Tasse[n]?", "tasse"),
+    (r"Tüte[n]?", "tüte"),
+    (r"Beutel", "beutel"),
+    (r"Flasche[n]?", "flasche"),
+    (r"Knolle[n]?", "knolle"),
+    (r"Kopf|Köpfe", "kopf"),
+    (r"Würfel", "würfel"),
+    (r"Rolle[n]?", "rolle"),
+    (r"Blatt", "blatt"),
+    (r"Tropfen", "tropfen"),
+    (r"Päckchen", "packung"),
+    (r"Scheibe[n]?", "scheibe"),
+    (r"Stück|Stk\.?", "stück"),
+    (r"Zehe[n]?", "zehe"),
+    (r"Handvoll", "handvoll"),
+    (r"Glas|Gl\.?", "glas"),
+    (r"Schuss|Spritzer", "schuss"),
+]
+
+# Unit regex: built from _UNIT_PATTERNS, each anchored with word-boundary
+_UNIT_RE = re.compile(
+    r"^(?:" + "|".join(f"(?P<u{i}>{pat})" for i, (pat, _) in enumerate(_UNIT_PATTERNS)) + r")\b",
+    re.UNICODE,
+)
+
+# Vague amounts and fillers at the start ("etwas", "n. B.", "evtl.", "ca."), then
+# measuring qualifiers right after a unit ("TL, gestr.", "EL, gehäuft") and size
+# adjectives ("kleine", "große"). Without this, "2 TL, gestr. Hühnerbrühepulver"
+# lost its whole name to the comma rule and "n. B. Butterschmalz" was not found.
+_LEADING_NOISE_RE = re.compile(
+    # "gut", "knapp", "leicht", "voll" only as amount words ("gut 200 g", "1 TL, voll"),
+    # never as the start of a product name ("Leicht & Cremig").
+    r"^(?:,\s*(?:gut|knapp|leicht|voll)(?=[\s,.]|$)"
+    r"|(?:gut|knapp)\s+(?=\d)"
+    r"|[,.;:/\s]+"
+    r"|(?:etwas|einige|wenig|reichlich|ein\s+paar|ca\.?|circa|evtl\.?|eventuell|n\.\s*b\.?|nach\s+belieben)(?=[\s,.]|$)"
+    r"|(?:gestr\.?|gestrichen(?:e|er|es)?|geh(?:ä|ae)uft(?:e|er|es)?)(?=[\s,.]|$)"
+    r"|(?:klein|gro(?:ß|ss)|mittelgro(?:ß|ss)|mittel)(?:e|er|es|en)?(?=\s))+",
+    re.IGNORECASE,
+)
+
+# Cleanup patterns applied to the ingredient name
+_PARENS_RE = re.compile(r"\(.*?\)")  # remove (...)
+_COMMA_QUAL_RE = re.compile(r",.*$")  # remove ", gehackt" etc.
+_NACH_RE = re.compile(r"\s+nach\s+\w+.*$", re.IGNORECASE)  # "nach Belieben" etc.
+# "zum Garnieren", "zur Deko", "zum Bestreuen", etc. at end of string
+_PURPOSE_QUALIFIER_RE = re.compile(r"\s+zu[mr]\s+\w+.*$", re.IGNORECASE)
+# "für die Form", "für das Blech", "fürs Topping" etc. at end of string
+_FOR_QUALIFIER_RE = re.compile(r"\s+f(?:ü|ue)r(?:s|\s+(?:die|den|das|dem))\s+\w+.*$", re.IGNORECASE)
+
+# --- Plural -> Singular normalization ----------------------------------------
+# Curated map for domain-relevant German plural forms.
+# Explicit entries only -- no heuristics, to avoid false matches.
+# Keys: lowercase plural form -> Value: lowercase singular form (SIGHI canonical).
+_PLURAL_TO_SINGULAR: dict[str, str] = {
+    # Vegetables (data strings kept in German as domain data)
+    "tomaten": "tomate",
+    "zwiebeln": "zwiebel",
+    "kartoffeln": "kartoffel",
+    "karotten": "karotte",
+    "möhren": "möhre",
+    "auberginen": "aubergine",
+    "zucchini": "zucchini",  # invariant (singular = plural)
+    "erbsen": "erbse",
+    "bohnen": "bohne",
+    "oliven": "olive",
+    "pilze": "pilz",
+    "champignons": "champignon",
+    "steinpilze": "steinpilz",
+    "morcheln": "morchel",
+    # Fruits / nuts
+    "erdbeeren": "erdbeere",
+    "bananen": "banane",
+    "äpfel": "apfel",
+    "birnen": "birne",
+    "kirschen": "kirsche",
+    "pflaumen": "pflaume",
+    "aprikosen": "aprikose",
+    "pfirsiche": "pfirsich",
+    "orangen": "orange",
+    "zitronen": "zitrone",
+    "himbeeren": "himbeere",
+    "heidelbeeren": "heidelbeere",
+    "brombeeren": "brombeere",
+    "johannisbeeren": "johannisbeere",
+    "walnüsse": "walnuss",
+    "haselnüsse": "haselnuss",
+    "cashewnüsse": "cashewnuss",
+    "mandeln": "mandel",
+    "erdnüsse": "erdnuss",
+    "nüsse": "nuss",
+    # Animal products
+    "eier": "ei",
+    "garnelen": "garnele",
+    "crevetten": "crevette",
+    "sardinen": "sardine",
+    "sardellen": "sardelle",
+    "shrimps": "shrimp",
+    "muscheln": "muschel",
+    "krabben": "krabbe",
+    "innereien": "innereien",  # invariant
+    # Legumes / grains
+    "linsen": "linse",
+    "kichererbsen": "kichererbse",
+    # Spices / herbs
+    "kräuter": "kräuter",  # invariant
+    "gewürze": "gewürz",
+    # Miscellaneous
+    "konserven": "konserve",
+}
+
+
+# --- Data type ---------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ParsedIngredient:
+    """Result of parsing one raw ingredient line.
+
+    Attributes
+    ----------
+    amount: Numeric quantity, or ``None`` if not specified.
+    unit:   Normalised unit string (lowercase), or ``None`` if absent.
+    name:   Canonical ingredient name: lowercase, trimmed, qualifiers removed.
+    raw:    The original unmodified input line.
+    """
+
+    amount: float | None
+    unit: str | None
+    name: str
+    raw: str
+
+
+# --- Public API --------------------------------------------------------------
+
+
+def parse_ingredient(line: str) -> ParsedIngredient:
+    """Parse a German recipe ingredient line into its components.
+
+    Parameters
+    ----------
+    line:
+        Raw ingredient line as it appears in the recipe, e.g. "200 g Creme fraiche".
+
+    Returns
+    -------
+    ParsedIngredient
+        Structured representation. ``raw`` always equals the original ``line``.
+    """
+    raw = line
+    remainder = _strip_leading_noise(line.strip())
+
+    # 1. Extract optional amount (vulgar fraction or numeric)
+    amount: float | None = None
+    frac_match = re.match(
+        r"^\s*([½⅓⅔¼¾⅛⅜⅝⅞])",
+        remainder,
+    )
+    if frac_match:
+        amount = _VULGAR_FRACTIONS[frac_match.group(1)]
+        remainder = remainder[frac_match.end() :].strip()
+    else:
+        # The EN DASH (U+2013) inside the regex is intentional: German recipes use it
+        # in amount ranges like "200-300 g". The noqa: RUF001 suppresses the
+        # ambiguous-unicode-character warning for that pattern literal.
+        num_match = re.match(
+            r"^(\d+(?:[,\.]\d+)?)(?:\s*[-–]\s*\d+(?:[,\.]\d+)?)?",  # noqa: RUF001
+            remainder,
+        )
+        if num_match:
+            amount_str = num_match.group(1).replace(",", ".")
+            amount = float(amount_str)
+            remainder = remainder[num_match.end() :].strip()
+
+    # 2. Extract optional unit
+    unit: str | None = None
+    unit_match = _UNIT_RE.match(remainder)
+    if unit_match:
+        # Find which named group matched and look up the canonical unit
+        for i, (_, canonical) in enumerate(_UNIT_PATTERNS):
+            if unit_match.group(f"u{i}") is not None:
+                unit = canonical
+                break
+        remainder = remainder[unit_match.end() :].strip()
+
+    # Fillers and measuring qualifiers between unit and name ("TL, gestr. Salz").
+    remainder = _strip_leading_noise(remainder)
+
+    # 3. Canonicalise the ingredient name
+    name = _canonicalise(remainder)
+
+    return ParsedIngredient(amount=amount, unit=unit, name=name, raw=raw)
+
+
+# --- Helpers -----------------------------------------------------------------
+
+
+def _strip_leading_noise(text: str) -> str:
+    """Remove vague amounts, measuring qualifiers and size adjectives at the start."""
+    return _LEADING_NOISE_RE.sub("", text).strip()
+
+
+def _canonicalise(text: str) -> str:
+    """Produce a canonical ingredient name from the leftover text.
+
+    Steps:
+    1. Remove parenthetical text: "(gewuerfelt)".
+    2. Remove "nach Belieben" qualifiers.
+    3. Remove "zum/zur ..." and "für die/das ..." qualifiers at end:
+       "zum Garnieren", "zur Deko", "für die Form".
+    4. Remove comma-separated qualifiers: ", gehackt".
+    5. Strip, lowercase.
+    6. Normalize plural -> singular using curated map.
+    """
+    text = _PARENS_RE.sub("", text)
+    text = _NACH_RE.sub("", text)
+    text = _PURPOSE_QUALIFIER_RE.sub("", text)
+    text = _FOR_QUALIFIER_RE.sub("", text)
+    text = _COMMA_QUAL_RE.sub("", text)
+    name = text.strip().lower()
+    # Plural -> Singular normalization (curated, no heuristics)
+    return _PLURAL_TO_SINGULAR.get(name, name)

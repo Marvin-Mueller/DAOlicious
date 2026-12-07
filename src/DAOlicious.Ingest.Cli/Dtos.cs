@@ -1,0 +1,111 @@
+using System.Text.Json.Serialization;
+
+namespace DAOlicious.Ingest.Cli;
+
+// ---------------------------------------------------------------------------
+// Input DTOs — Python writes, C# reads
+// ---------------------------------------------------------------------------
+
+/// <summary>
+/// Input DTO for a recipe (JSON written by Python).
+/// Matches exactly the contract from the task description.
+/// </summary>
+public sealed record RecipeInputDto(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("title")] string Title,
+    [property: JsonPropertyName("source_url")] string SourceUrl,
+    [property: JsonPropertyName("ingredients")] IReadOnlyList<IngredientInputDto> Ingredients,
+    [property: JsonPropertyName("instructions")] IReadOnlyList<string>? Instructions = null,
+    [property: JsonPropertyName("prep_time_minutes")] int? PrepTimeMinutes = null,
+    [property: JsonPropertyName("cook_time_minutes")] int? CookTimeMinutes = null,
+    [property: JsonPropertyName("rest_time_minutes")] int? RestTimeMinutes = null,
+    [property: JsonPropertyName("total_time_minutes")] int? TotalTimeMinutes = null);
+
+/// <summary>
+/// An ingredient in the input DTO.
+/// amount and unit may be null (BRIEF contract).
+/// context is optional (any | searing | baking | raw_topping | sauce); missing = any.
+/// </summary>
+public sealed record IngredientInputDto(
+    [property: JsonPropertyName("raw")] string Raw,
+    [property: JsonPropertyName("canonical_name")] string CanonicalName,
+    [property: JsonPropertyName("amount")] double? Amount,
+    [property: JsonPropertyName("unit")] string? Unit,
+    [property: JsonPropertyName("role")] string Role,
+    [property: JsonPropertyName("context")] string? Context = null);
+
+// ---------------------------------------------------------------------------
+// Output DTOs — C# writes, Python/DB reads
+// ---------------------------------------------------------------------------
+
+/// <summary>
+/// Enriched recipe DTO for the DB.
+/// Contains all input fields plus Verdict + Flags.
+/// Verdict/HasUnfixableCore are for <c>IntoleranceSettings.Default</c>; Flags holds every
+/// potentially problematic ingredient so the runtime can evaluate per person.
+/// </summary>
+public sealed record RecipeOutputDto(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("title")] string Title,
+    [property: JsonPropertyName("source_url")] string SourceUrl,
+    [property: JsonPropertyName("verdict")] int Verdict,
+    [property: JsonPropertyName("verdict_name")] string VerdictName,
+    [property: JsonPropertyName("has_unfixable_core")] bool HasUnfixableCore,
+    [property: JsonPropertyName("ingredients")] IReadOnlyList<IngredientInputDto> Ingredients,
+    [property: JsonPropertyName("flags")] IReadOnlyList<FlagOutputDto> Flags,
+    [property: JsonPropertyName("instructions")] IReadOnlyList<string> Instructions,
+    [property: JsonPropertyName("prep_time_minutes")] int? PrepTimeMinutes = null,
+    [property: JsonPropertyName("cook_time_minutes")] int? CookTimeMinutes = null,
+    [property: JsonPropertyName("rest_time_minutes")] int? RestTimeMinutes = null,
+    [property: JsonPropertyName("total_time_minutes")] int? TotalTimeMinutes = null,
+    [property: JsonPropertyName("flags_version")] int FlagsVersion = RecipeOutputDto.CurrentFlagsVersion)
+{
+    /// <summary>
+    /// 2 = flags hold every potentially problematic ingredient (per-person evaluation);
+    /// 3 = each flag also names its recipe line (canonical_name, used by the shopping list);
+    /// 4 = flags carry food traits and all substitution candidates with their remaining load (ADR 0007).
+    /// </summary>
+    public const int CurrentFlagsVersion = 4;
+}
+
+/// <summary>
+/// Flag DTO for a problematic ingredient.
+/// HistamineClass and Role as strings (contract: human-readable JSON).
+/// Mechanisms as list of string names of set flags.
+/// </summary>
+public sealed record FlagOutputDto(
+    [property: JsonPropertyName("display_name")] string DisplayName,
+    [property: JsonPropertyName("role")] string Role,
+    [property: JsonPropertyName("histamine_class")] string HistamineClass,
+    [property: JsonPropertyName("mechanisms")] IReadOnlyList<string> Mechanisms,
+    [property: JsonPropertyName("freshness_dependent")] bool FreshnessDependent,
+    [property: JsonPropertyName("lactose")] string Lactose,
+    [property: JsonPropertyName("suggested_substitution")] SubstitutionOutputDto? SuggestedSubstitution,
+    [property: JsonPropertyName("contains")] IReadOnlyList<string>? Contains = null,
+    [property: JsonPropertyName("may_contain")] IReadOnlyList<string>? MayContain = null,
+    [property: JsonPropertyName("alternatives")] IReadOnlyList<SubstitutionOutputDto>? Alternatives = null,
+    [property: JsonPropertyName("canonical_name")] string? CanonicalName = null,
+
+    [property: JsonPropertyName("display_names")] IReadOnlyDictionary<string, string>? DisplayNames = null);
+
+/// <summary>
+/// Substitution DTO for the output. <c>remaining</c> is the load the substitute still carries
+/// (null = legacy, solves everything); <c>label_check</c> marks "same product, check the label".
+/// </summary>
+public sealed record SubstitutionOutputDto(
+    [property: JsonPropertyName("to_display")] string ToDisplay,
+    [property: JsonPropertyName("context")] string Context,
+    [property: JsonPropertyName("quality")] string Quality,
+    [property: JsonPropertyName("note")] string Note,
+    [property: JsonPropertyName("remaining")] LoadOutputDto? Remaining = null,
+    [property: JsonPropertyName("label_check")] bool LabelCheck = false,
+    [property: JsonPropertyName("to_display_names")] IReadOnlyDictionary<string, string>? ToDisplayNames = null,
+    [property: JsonPropertyName("note_names")] IReadOnlyDictionary<string, string>? NoteNames = null);
+
+/// <summary>Load on every axis (histamine, lactose, traits) — persisted for substitutes.</summary>
+public sealed record LoadOutputDto(
+    [property: JsonPropertyName("histamine_class")] string HistamineClass,
+    [property: JsonPropertyName("freshness_dependent")] bool FreshnessDependent,
+    [property: JsonPropertyName("lactose")] string Lactose,
+    [property: JsonPropertyName("contains")] IReadOnlyList<string> Contains,
+    [property: JsonPropertyName("may_contain")] IReadOnlyList<string> MayContain);

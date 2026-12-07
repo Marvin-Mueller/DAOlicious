@@ -1,0 +1,77 @@
+// Flicker check: clicks the main paths and reports per path whether the page did a
+// full reload (should not), where the scroll ended and the layout shift (CLS, should be 0).
+// Usage: NODE_PATH=$(npm root -g) node .claude/skills/check-ui/interaction.cjs [baseUrl]
+// Needs the demo app (skill check-ui, step 1) with at least two people for "Today for" ("Heute für").
+const { chromium } = require('playwright');
+
+const base = process.argv[2] || 'http://localhost:5241';
+
+// [name, start page, locator of the element to click, optional preparation (fill a field,
+// open a <details>)]. Paths run in order and share server state. Add new paths here.
+const paths = [
+  ['Filter all', '/', p => p.locator('.segmented a', { hasText: 'Alle' })],
+  ['Open recipe', '/', p => p.locator('.list a').first()],
+  ['Tab settings', '/', p => p.locator('.tabbar a[href="/profile"]')],
+  ['Theme dark', '/profile', p => p.locator('a.segmented__item', { hasText: 'Dunkel' })],
+  ['Save person', '/profile', p => p.locator('form[action="/profile/speichern"] button[type=submit]').first()],
+  ['Save group', '/profile', p => p.locator('form[action="/gruppen/speichern"] button[type=submit]').first()],
+  ['Today for', '/', p => p.locator('.audience button.chip').last()],
+  ['Plus import', '/', p => p.locator('a.icon-btn[href="/import"]')],
+  // "What's new": first-visit card away, hint switch in the settings (no reload, same place).
+  ['Hide news hint', '/', p => p.locator('.news-hint__close')],
+  ['Hint switch', '/profile', p => p.locator('label[for="news-hint-toggle"]')],
+  ['Start tour', '/profile', p => p.locator('a[href="/?tour=start"]')],
+  ['Re-score all', '/profile', p => p.locator('button', { hasText: 'Alle neu bewerten' })],
+  ['Import status', '/import', p => p.locator('a.row--compact').first()],
+  // Shopping list: put a recipe on it, then the list's own actions in order.
+  ['Tab shopping', '/', p => p.locator('.tabbar a[href="/einkauf"]')],
+  ['Add to list', '/recipe/red-shakshuka', p => p.locator('form[action="/einkauf/rezept"] button')],
+  ['Own entry', '/einkauf', p => p.locator('.shop-add button[type=submit]'), p => p.fill('#shop-add-name', 'Brot')],
+  ['Check off', '/einkauf', p => p.locator('ul[aria-label="Noch einkaufen"] .shop-item').first()],
+  ['Uncheck', '/einkauf', p => p.locator('.shop-done .shop-item').first(), p => p.locator('.shop-done__summary').click()],
+  ['Check off bread', '/einkauf', p => p.locator('.shop-item', { hasText: 'Brot' })],
+  ['Remove done', '/einkauf', p => p.locator('form[action="/einkauf/erledigte-entfernen"] button'), p => p.locator('.shop-done__summary').click()],
+  ['Remove recipe', '/einkauf', p => p.locator('.shop-recipe form button').first()],
+  ['Add to list again', '/recipe/red-shakshuka', p => p.locator('form[action="/einkauf/rezept"] button')],
+  ['Clear list', '/einkauf', p => p.locator('form[action="/einkauf/leeren"] button'), p => p.locator('summary', { hasText: 'Liste leeren' }).click()],
+];
+
+(async () => {
+  const browser = await chromium.launch();
+  let bad = 0;
+  for (const [name, start, target, prepare] of paths) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(() => {
+      window.__cls = 0;
+      new PerformanceObserver(list => {
+        for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    try {
+      await page.goto(base + start);
+      await page.waitForLoadState('networkidle');
+      if (prepare) await prepare(page);
+      const el = target(page);
+      if (await el.count() === 0) { console.log(`${name.padEnd(20)} skipped (element missing)`); continue; }
+      await el.scrollIntoViewIfNeeded();
+      await page.evaluate(() => { window.__marker = 1; });
+      const before = await page.evaluate(() => scrollY);
+      await el.click();
+      await page.waitForTimeout(1200);
+      await page.waitForLoadState('networkidle');
+      const r = await page.evaluate(() => ({
+        reload: window.__marker !== 1, y: scrollY, cls: +window.__cls.toFixed(3), url: location.pathname + location.search,
+      }));
+      if (r.reload || r.cls > 0) bad++;
+      console.log(`${name.padEnd(20)} fullReload=${r.reload} scroll ${before}->${r.y} cls=${r.cls} ${r.url}`);
+    } catch (e) {
+      bad++;
+      console.log(`${name.padEnd(20)} ERROR ${e.message.split('\n')[0]}`);
+    } finally {
+      await page.close();
+    }
+  }
+  await browser.close();
+  console.log(bad ? `${bad} path(s) with reload, layout shift or error` : 'All paths calm');
+  process.exit(bad ? 1 : 0);
+})();

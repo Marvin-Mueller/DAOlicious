@@ -1,0 +1,365 @@
+@page "/recipe/{Id}"
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Recipes
+@inject IRecipeQuery RecipeQuery
+@inject IImportJobScheduler Jobs
+@inject NavigationManager Nav
+@inject AudienceResolver Audiences
+@inject RecipeExtrasStore Extras
+
+<PageTitle>@T["Page.Title", _recipe?.Title ?? T["Recipe.NotFound"]]</PageTitle>
+
+<a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+
+@if (_loadError)
+{
+    <EmptyState Title="@T["Recipe.LoadError"]" Error="true">
+        <ChildContent><p>@T["Common.TryLater"]</p></ChildContent>
+        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
+    </EmptyState>
+}
+else if (_recipe is null)
+{
+    <EmptyState Title="@T["Recipe.NotFound"]">
+        <ChildContent><p>@T["Recipe.NotFound.Text"]</p></ChildContent>
+        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
+    </EmptyState>
+}
+else
+{
+    var tone = VerdictText.Tone(_recipe.Verdict);
+    @* Blocking ingredients first: they decide the red verdict. *@
+    var flags = _recipe.Flags.OrderByDescending(FlagText.Blocks).ToList();
+
+    @if (_extras.DeletedAt is not null)
+    {
+        <Notice Kind="warn" Title="@T["Recipe.Deleted"]">
+            <p>@T["Recipe.Deleted.Text", RecipeTrash.KeepDays]</p>
+            <form method="post" action="/rezept/wiederherstellen" data-enhance>
+                <AntiforgeryToken />
+                <input type="hidden" name="recipeId" value="@_recipe.Id" />
+                <button type="submit" class="btn btn--secondary">@T["Recipe.Deleted.Restore"]</button>
+            </form>
+        </Notice>
+    }
+
+    <article class="recipe">
+        @if (!string.IsNullOrWhiteSpace(_recipe.ImagePath))
+        {
+            <img class="recipe__hero" src="@_recipe.ImagePath" alt="@T["Recipe.Photo", _recipe.Title]" />
+        }
+
+        <div class="recipe__layout">
+        <div class="recipe__main">
+        <header class="recipe__header">
+            <div class="recipe__title-row">
+                <h1 class="recipe__title">@_recipe.Title</h1>
+                <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="recipeId" value="@_recipe.Id" />
+                    <input type="hidden" name="favorite" value="@(_extras.Favorite ? "false" : "true")" />
+                    <button type="submit" class="icon-btn fav-btn" aria-pressed="@(_extras.Favorite ? "true" : "false")"
+                            aria-label="@T["Recipe.Favorite"]" title="@T["Recipe.Favorite"]">
+                        <Icon Name="heart" />
+                    </button>
+                </form>
+            </div>
+            @if (_recipe.TotalTimeMinutes is { } total)
+            {
+                <p class="recipe__meta"><Icon Name="clock" />@T.Minutes(total)</p>
+            }
+            @if (_recipe.IsTranslated)
+            {
+                <p class="recipe__meta"><Icon Name="languages" />@T["Recipe.Translated"] <a href="/recipe/@Uri.EscapeDataString(Id)?original=1">@T["Recipe.ShowOriginal"]</a></p>
+            }
+            else if (ShowOriginal && !T.Language.Content.IsOriginal)
+            {
+                <p class="recipe__meta"><Icon Name="languages" />@T["Recipe.OriginalShown"] <a href="/recipe/@Uri.EscapeDataString(Id)">@T["Recipe.ShowTranslation"]</a></p>
+            }
+            <RecipeCategories RecipeId="@_recipe.Id" Tags="RecipeTags.Effective(_recipe.Tags, _extras)" Changed="_extras.Tags is not null" />
+        </header>
+
+        <section class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]">
+            <p class="verdict-panel__label">
+                <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict)
+            </p>
+            @if (flags.Count == 0)
+            {
+                <p class="verdict-panel__text">@T.Explanation(_recipe.Verdict)</p>
+            }
+            else
+            {
+                @* The "why?" at a glance: one row per problematic ingredient, reason and what to do. *@
+                <ul class="why" aria-label="@T["Recipe.Why"]">
+                    @foreach (var flag in flags)
+                    {
+                        <li class="why__item why__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
+                            <p class="why__head">
+                                <strong>@flag.DisplayName</strong>
+                                @if (FlagText.HasSwap(flag) && flag.SuggestedSubstitution is { } sub)
+                                {
+                                    <Icon Name="chevron-right" Class="why__arrow" />
+                                    <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
+                                    <strong>@sub.ToDisplay</strong>
+                                    @if (T.SwapDetail(sub) is { } detail)
+                                    {
+                                        <span class="why__detail">@detail</span>
+                                    }
+                                }
+                            </p>
+                            <p class="why__reason">
+                                @T.Reason(flag, RecipeEvaluation.ConcernsFor(flag, _audience.Settings))
+                                @T.WithoutSwap(flag)
+                            </p>
+                            @if (flag.SuggestedSubstitution is { Note.Length: > 0 } noted)
+                            {
+                                <p class="why__note">@noted.Note</p>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+            <p class="verdict-panel__audience">
+                @T["Audience.RatedFor"] <strong>@T.Text(_audience.Label)</strong>
+                <a href="/profile#bewertung" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
+            </p>
+            @if (_perPerson.Count > 1)
+            {
+                <ul class="people" aria-label="@T["Recipe.PerPerson"]">
+                    @foreach (var (name, verdict) in _perPerson)
+                    {
+                        <li class="people__item">
+                            <span>@name</span>
+                            <VerdictBadge Verdict="verdict" />
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
+        <AudiencePicker DropFromReturnUrl="@(["einkauf"])" />
+
+        @if (AddedToList is { } added)
+        {
+            <Notice Kind="success">
+                <span>
+                    @T.Plural("Recipe.ShoppingAdded", added, _audience.Label)
+                    <a href="/einkauf">@T["Recipe.ShoppingOpen"]</a>
+                </span>
+            </Notice>
+        }
+
+        @if (_recipe.Ingredients.Any())
+        {
+            @* Red means "not tolerated as is": still possible to shop, but not the suggested next step. *@
+            <form method="post" data-enhance action="/einkauf/rezept" class="shop-cta">
+                <AntiforgeryToken />
+                <input type="hidden" name="recipeId" value="@_recipe.Id" />
+                <button type="submit" class="btn @(_recipe.Verdict == Verdict.Red ? "btn--secondary" : "btn--primary") btn--block">
+                    <Icon Name="basket" />@(AddedToList is null ? T["Recipe.ShoppingAdd"] : T["Recipe.ShoppingUpdate"])
+                </button>
+            </form>
+        }
+
+        @if (_recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(_audience.Settings))
+        {
+            <Notice Kind="warn" Title="@T["Recipe.Legacy"]">
+                @T["Recipe.Legacy.Text"]
+            </Notice>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(_recipe.SourceUrl) && _recipe.SourceUrl != "manual")
+        {
+            <div class="actions">
+                <a href="@_recipe.SourceUrl" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
+                    <Icon Name="external" />@T["Recipe.Original"]
+                </a>
+                @* Posts and drafts cannot be fetched again; only recipe pages can. Fetching an
+                   edited recipe would throw the household's changes away. *@
+                @if (IsEdited)
+                {
+                    <span class="recipe__edited">@T["Recipe.Edited"]</span>
+                }
+                else if (!DAOlicious.Web.Import.DraftEndpoints.IsSocial(_recipe.SourceUrl))
+                {
+                    <form method="post" data-enhance @formname="@($"refresh-form-{Id}")" @onsubmit="HandleRefresh">
+                        <AntiforgeryToken />
+                        <button type="submit" class="btn btn--quiet"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
+                    </form>
+                }
+            </div>
+        }
+
+        </div>
+        @if (_recipe.Ingredients.Any())
+        {
+            <aside class="section recipe__aside" aria-labelledby="ingredients-heading">
+                <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
+                <ul class="list ingredients">
+                    @* RawText already contains the amount (e.g. "200 g Creme fraiche"). *@
+                    @foreach (var (ing, flag) in _recipe.Ingredients.Zip(IngredientMarks.Match(_recipe.Ingredients, _recipe.Flags)))
+                    {
+                        @if (flag is null)
+                        {
+                            <li class="ingredients__item">@ing.RawText</li>
+                        }
+                        else
+                        {
+                            <li class="ingredients__item ingredients__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
+                                <span class="ingredients__dot" aria-hidden="true"></span>
+                                <span>
+                                    @ing.RawText
+                                    <span class="ingredients__action">
+                                        @if (FlagText.HasSwap(flag))
+                                        {
+                                            <Icon Name="chevron-right" Class="ingredients__arrow" />
+                                            <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
+                                        }
+                                        @T.ShortAction(flag)
+                                    </span>
+                                </span>
+                            </li>
+                        }
+                    }
+                </ul>
+            </aside>
+        }
+
+        <section class="section recipe__steps" aria-labelledby="instructions-heading">
+            <h2 id="instructions-heading" class="section__title">@T["Recipe.Steps"]</h2>
+
+            @if (HasPrepTimes)
+            {
+                <dl class="times" aria-label="@T["Recipe.Times"]">
+                    @if (_recipe.PrepTimeMinutes is { } prep)
+                    {
+                        <div class="times__item"><dt>@T["Recipe.Time.Prep"]</dt><dd>@T.Minutes(prep)</dd></div>
+                    }
+                    @if (_recipe.CookTimeMinutes is { } cook)
+                    {
+                        <div class="times__item"><dt>@T["Recipe.Time.Cook"]</dt><dd>@T.Minutes(cook)</dd></div>
+                    }
+                    @if (_recipe.RestTimeMinutes is { } rest)
+                    {
+                        <div class="times__item"><dt>@T["Recipe.Time.Rest"]</dt><dd>@T.Minutes(rest)</dd></div>
+                    }
+                    @if (_recipe.TotalTimeMinutes is { } totalTime)
+                    {
+                        <div class="times__item"><dt>@T["Recipe.Time.Total"]</dt><dd>@T.Minutes(totalTime)</dd></div>
+                    }
+                </dl>
+            }
+
+            @if (_recipe.Instructions.Count > 0)
+            {
+                <ol class="steps">
+                    @foreach (var step in _recipe.Instructions)
+                    {
+                        <li class="steps__item">@step</li>
+                    }
+                </ol>
+            }
+            else
+            {
+                <p class="hint">@T["Recipe.NoSteps"]</p>
+            }
+        </section>
+
+        <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
+
+        <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
+
+        @if (_extras.DeletedAt is null)
+        {
+            @* Rare and last on the page. No confirmation for delete: the list offers "Undo" right after. *@
+            <div class="section recipe__manage">
+                <a href="@($"/recipe/{Uri.EscapeDataString(_recipe.Id)}/bearbeiten")" class="btn btn--secondary"><Icon Name="pencil" />@T["Recipe.Edit"]</a>
+                <form method="post" action="/rezept/loeschen" data-enhance>
+                    <AntiforgeryToken />
+                    <input type="hidden" name="recipeId" value="@_recipe.Id" />
+                    <button type="submit" class="btn btn--quiet btn--danger"><Icon Name="trash" />@T["Recipe.Delete"]</button>
+                </form>
+            </div>
+        }
+        </div>
+    </article>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    // Bound as string: a malformed value ("?einkauf=x") must not fail the page.
+    [SupplyParameterFromQuery(Name = "einkauf")]
+    private string? AddedToListRaw { get; set; }
+
+    private int? AddedToList =>
+        int.TryParse(AddedToListRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n)
+            ? n
+            : null;
+
+    // "?original=1": show the German original instead of a stored translation.
+    [SupplyParameterFromQuery(Name = "original")]
+    private string? OriginalRaw { get; set; }
+
+    private bool ShowOriginal => OriginalRaw == "1";
+
+    // "?medien=<code>": a photo or video could not be added (RecipeMediaEndpoints).
+    [SupplyParameterFromQuery(Name = "medien")]
+    private string? MediaProblem { get; set; }
+
+    private ActiveAudience _audience = null!;
+    private List<(string Name, Verdict Verdict)> _perPerson = [];
+
+    private DAOlicious.Data.RecipeDetail? _recipe;
+    private RecipeExtras _extras = new("");
+    private bool _loadError;
+
+    private bool IsEdited => _recipe?.Origin == "edited";
+
+    // True when at least one preparation-time value is present.
+    private bool HasPrepTimes =>
+        _recipe is not null
+        && (_recipe.PrepTimeMinutes is not null
+            || _recipe.CookTimeMinutes is not null
+            || _recipe.RestTimeMinutes is not null
+            || _recipe.TotalTimeMinutes is not null);
+
+    protected override void OnParametersSet()
+    {
+        try
+        {
+            _audience  = Audiences.Resolve(HttpContext);
+            var stored = RecipeQuery.GetById(Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content);
+            // Verdict and "why?" flags are evaluated for the chosen people (no scoring).
+            _recipe    = stored?.EvaluatedFor(_audience.Settings);
+            _extras    = Extras.Get(Id);
+            _perPerson = stored is null
+                ? []
+                : [.. Audiences.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings]).Verdict))];
+            _loadError = false;
+        }
+        catch (Exception ex)
+        {
+            _recipe    = null;
+            _loadError = true;
+            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Loading recipe '{Id}' failed: {ex}");
+        }
+    }
+
+    private void HandleRefresh()
+    {
+        if (_recipe is null || IsEdited || string.IsNullOrWhiteSpace(_recipe.SourceUrl))
+        {
+            return;
+        }
+
+        // Runs in the background; the status page returns here when it is done.
+        var job = Jobs.EnqueueRecipe(_recipe.SourceUrl);
+        Nav.NavigateTo($"/import/status/{job.Id}");
+    }
+}

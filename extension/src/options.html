@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAOlicious – Einstellungen</title>
+  <style>
+    /* Plain, functional design without a UI framework */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #1a1a1a;
+      background: #f8f8f8;
+      padding: 2rem;
+      min-width: 420px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      color: #555;
+      margin-top: 0.25rem;
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      color: #333;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #444;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"] {
+      display: block;
+      width: 100%;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      background: #fff;
+      color: #1a1a1a;
+      transition: border-color 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #666;
+      margin-top: 0.3rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.5rem 1.1rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      font-weight: 500;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:active {
+      opacity: 0.85;
+    }
+
+    #saveButton {
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    #saveButton:hover {
+      background: #333;
+    }
+
+    #testButton {
+      background: #e8f0fe;
+      color: #1a56db;
+      border: 1px solid #b3c6f5;
+    }
+
+    #testButton:hover {
+      background: #d5e5fb;
+    }
+
+    .presets {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.4rem;
+    }
+
+    button.link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #1a56db;
+      font-size: 0.8rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .status {
+      min-height: 1.5rem;
+      margin-top: 0.9rem;
+      font-size: 0.88rem;
+      border-radius: 4px;
+      padding: 0.35rem 0.6rem;
+    }
+
+    .status:empty {
+      padding: 0;
+    }
+
+    .status--success {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status--error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .status--info {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    footer {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: #888;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DAOlicious</h1>
+    <p>Histamin- und Laktose-Verträglichkeitsampel für Chefkoch-Rezepte</p>
+  </header>
+
+  <div class="card">
+    <h2>Backend-Konfiguration</h2>
+
+    <div class="field">
+      <label for="backendUrl">Backend-URL</label>
+      <input
+        type="url"
+        id="backendUrl"
+        name="backendUrl"
+        placeholder="https://daolicious.fly.dev"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <div class="presets">
+        <button id="presetOnline" type="button" class="link">Online-App</button>
+        <button id="presetLocal" type="button" class="link">Lokal (localhost:5241)</button>
+      </div>
+      <p class="hint">
+        Standard ist die Online-App <code>https://daolicious.fly.dev</code>.
+        Für das lokale Backend <code>http://localhost:5241</code>.
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="token">Passwort bzw. API-Token</label>
+      <input
+        type="password"
+        id="token"
+        name="token"
+        placeholder="Passwort der Online-App"
+        autocomplete="off"
+      />
+      <p class="hint">
+        Online-App: dasselbe Passwort wie beim Login im Browser.
+        Lokal: der Wert von <code>Daolicious:Api:Token</code> aus den User-Secrets.
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="user">Benutzername (nur Online-App)</label>
+      <input
+        type="text"
+        id="user"
+        name="user"
+        placeholder="dao"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <p class="hint">Standard: <code>dao</code>. Nur ändern, wenn der Login anders heisst.</p>
+    </div>
+
+    <div class="actions">
+      <button id="saveButton" type="button">Speichern</button>
+      <button id="testButton" type="button">Verbindung testen</button>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <footer>
+    Passwort und URL werden lokal im Browser gespeichert und nur an das eingetragene Backend geschickt.
+  </footer>
+
+  <script src="options.js" type="module"></script>
+</body>
+</html>

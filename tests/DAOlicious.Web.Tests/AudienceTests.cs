@@ -1,0 +1,346 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using DAOlicious.Domain;
+using DAOlicious.Web.Profiles;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>Helpers for building an <see cref="AudienceResolver"/> in tests.</summary>
+internal static class AudienceTestData
+{
+    public static AudienceResolver Resolver(ProfileStore people, GroupStore groups, DateTimeOffset? now = null) =>
+        new(people, groups, new FixedTime(now ?? DateTimeOffset.UtcNow), AudienceZone.Find("Europe/Zurich"));
+
+    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now.ToUniversalTime();
+    }
+}
+
+/// <summary>Unit tests: groups, today's selection, labels, nightly reset.</summary>
+public sealed class AudienceResolverTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-audience-" + Guid.NewGuid().ToString("N"));
+    private readonly ProfileStore _people;
+    private readonly GroupStore _groups;
+    private readonly AudienceResolver _resolver;
+    private readonly PersonProfile _marvin;
+    private readonly PersonProfile _robin;
+    private readonly PersonProfile _guest;
+
+    public AudienceResolverTests()
+    {
+        _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
+        _groups = new GroupStore(Path.Combine(_dir, "groups.json"));
+        _resolver = AudienceTestData.Resolver(_people, _groups);
+        _marvin = _people.Save(ProfileStore.DefaultId, "Marvin", IntoleranceSettings.Default);
+        _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
+        _guest = _people.Save(null, "Gast", new IntoleranceSettings(false, false, true));
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void NoChoice_NoDefaultGroup_IsEveryone()
+    {
+        var audience = _resolver.Resolve((string?)null);
+
+        Assert.True(audience.IsEveryone);
+        Assert.Equal("Alle zusammen", audience.Label.ToString());
+        Assert.Equal(AudienceResolver.AllKey, audience.Key);
+    }
+
+    [Fact]
+    public void NoChoice_UsesDefaultGroup()
+    {
+        var household = _groups.Save(null, "Haushalt", [_marvin.Id, _robin.Id], isDefault: true);
+
+        var audience = _resolver.Resolve((string?)null);
+
+        Assert.Equal(household.Id, audience.Key);
+        Assert.Equal(household.Id, audience.GroupId);
+        Assert.Equal("Haushalt", audience.Label.ToString());
+        Assert.Equal(["Marvin", "Robin"], audience.People.Select(p => p.Name));
+    }
+
+    [Fact]
+    public void UnknownIds_FallBackToDefaultGroup()
+    {
+        _ = _groups.Save(null, "Haushalt", [_robin.Id], isDefault: true);
+
+        Assert.Equal("Robin", Assert.Single(_resolver.Resolve("weg,auch-weg").People).Name);
+    }
+
+    [Fact]
+    public void AdHocSelection_MatchingAGroup_IsShownUnderItsName()
+    {
+        _ = _groups.Save(null, "Haushalt", [_robin.Id, _marvin.Id], isDefault: false);
+
+        var audience = _resolver.Resolve($"{_robin.Id},{_marvin.Id}");
+
+        Assert.Equal("Haushalt", audience.Label.ToString());
+        Assert.Equal($"{_marvin.Id},{_robin.Id}", audience.Key); // canonical: display order
+    }
+
+    [Fact]
+    public void AdHocSelection_WithoutGroup_JoinsNames()
+    {
+        Assert.Equal("Marvin und Gast", _resolver.Resolve($"{_guest.Id},{_marvin.Id}").Label.ToString());
+        Assert.Equal("A, B und C", DAOlicious.Web.Localization.TextRef.List(["A", "B", "C"]).ToString());
+    }
+
+    [Fact]
+    public void Toggle_AddsAndRemoves_ButNeverEmpties()
+    {
+        var onlyRobin = _resolver.Resolve(_robin.Id);
+
+        var withGuest = _resolver.Resolve(_resolver.Toggle(onlyRobin, _guest.Id));
+        Assert.Equal(["Robin", "Gast"], withGuest.People.Select(p => p.Name));
+
+        var backToRobin = _resolver.Resolve(_resolver.Toggle(withGuest, _guest.Id));
+        Assert.Equal("Robin", Assert.Single(backToRobin.People).Name);
+
+        Assert.Equal(onlyRobin.Key, _resolver.Toggle(onlyRobin, _robin.Id));
+        Assert.Equal(onlyRobin.Key, _resolver.Toggle(onlyRobin, "unbekannt"));
+    }
+
+    [Fact]
+    public void Toggle_FromGroup_StartsFromItsMembers()
+    {
+        var household = _groups.Save(null, "Haushalt", [_marvin.Id, _robin.Id], isDefault: true);
+
+        var key = _resolver.Toggle(_resolver.Resolve(household.Id), _marvin.Id);
+
+        Assert.Equal(_robin.Id, key); // Marvin is not eating today
+    }
+
+    [Fact]
+    public void SelectionChangesVerdictInput()
+    {
+        // Robin alone: lactose only. With Marvin: histamine counts too.
+        Assert.False(Assert.Single(_resolver.Resolve(_robin.Id).Settings).HistamineActive);
+        Assert.Contains(_resolver.Resolve($"{_robin.Id},{_marvin.Id}").Settings, s => s.HistamineActive);
+    }
+
+    [Fact]
+    public void GroupStore_KeepsOnlyOneDefault_AndDeletes()
+    {
+        var first = _groups.Save(null, "Haushalt", [_marvin.Id, _robin.Id], isDefault: true);
+        var second = _groups.Save(null, "Mit Gast", [_marvin.Id, _robin.Id, _guest.Id], isDefault: true);
+
+        var reloaded = new GroupStore(_groups.FilePath).GetAll();
+        Assert.Equal([false, true], reloaded.Select(g => g.IsDefault));
+        Assert.StartsWith(CookingGroup.IdPrefix, second.Id, StringComparison.Ordinal);
+
+        Assert.True(_groups.Delete(first.Id));
+        Assert.False(_groups.Delete(first.Id));
+        Assert.Equal("Mit Gast", Assert.Single(_groups.GetAll()).Name);
+    }
+
+    [Theory]
+    [InlineData("2026-12-06T22:30:00Z", "2026-12-07T04:00:00+01:00")] // 23:30 in Zurich
+    [InlineData("2026-12-07T02:00:00Z", "2026-12-07T04:00:00+01:00")] // 03:00, still last evening
+    [InlineData("2026-07-01T10:00:00Z", "2026-07-02T04:00:00+02:00")] // summer time
+    public void NextReset_IsFourInTheMorning(string nowUtc, string expected)
+    {
+        var resolver = AudienceTestData.Resolver(_people, _groups, DateTimeOffset.Parse(nowUtc, System.Globalization.CultureInfo.InvariantCulture));
+
+        Assert.Equal(DateTimeOffset.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), resolver.NextReset());
+    }
+}
+
+/// <summary>Integration tests: "Today for" chips, group forms and the API with groups.</summary>
+public sealed class AudienceEndpointsTests : IDisposable
+{
+    private static readonly string[] ShakshukaIds = [TestData.ValidId];
+
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-audience-" + Guid.NewGuid().ToString("N"));
+    private readonly ProfileStore _people;
+    private readonly GroupStore _groups;
+    private readonly PersonProfile _lactoseOnly;
+    private readonly ProfileTestFactory _factory;
+    private readonly HttpClient _client;
+
+    public AudienceEndpointsTests()
+    {
+        _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
+        _groups = new GroupStore(Path.Combine(_dir, "groups.json"));
+        _lactoseOnly = _people.Save(null, "Nur Laktose", new IntoleranceSettings(false, true, true));
+        var query = new FakeRecipeQuery();
+        query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Red, ["Tomate"]));
+        _factory = new ProfileTestFactory(query, _people);
+        _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _client.Dispose();
+        _factory.Dispose();
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task TogglePerson_StoresSelectionUntilMorning()
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"/fuer/waehlen?person={ProfileStore.DefaultId}&returnUrl=%2F");
+        req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={AudienceResolver.AllKey}");
+
+        var resp = await _client.SendAsync(req);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
+        Assert.StartsWith($"{AudienceResolver.CookieName}={_lactoseOnly.Id};", cookie, StringComparison.Ordinal);
+        Assert.Contains("expires=", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task ChooseGroup_StoresGroupId()
+    {
+        var household = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, _lactoseOnly.Id], isDefault: false);
+
+        var resp = await _client.GetAsync(new Uri($"/fuer/waehlen?gruppe={household.Id}", UriKind.Relative));
+
+        var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
+        Assert.StartsWith($"{AudienceResolver.CookieName}={household.Id};", cookie, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task HomePage_ShowsChips_ForGroupsAndPeople()
+    {
+        _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, _lactoseOnly.Id], isDefault: true);
+
+        var html = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
+
+        Assert.Contains("Heute für", html, StringComparison.Ordinal);
+        Assert.Matches(@"name=""gruppe""[^>]*aria-pressed=""true""", html);
+        var pressed = html.Split("aria-pressed=\"true\"").Length - 1;
+        Assert.Equal(3, pressed); // the default group and both of its people
+    }
+
+    [Fact]
+    public async Task SaveGroup_WithoutAntiforgeryToken_IsRejected()
+    {
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Bande" });
+        var resp = await _client.PostAsync(new Uri("/gruppen/speichern", UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+        Assert.Empty(_groups.GetAll());
+    }
+
+    [Fact]
+    public async Task AddGuest_WithoutAntiforgeryToken_IsRejected()
+    {
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Lena" });
+        var resp = await _client.PostAsync(new Uri("/fuer/gast", UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+        Assert.DoesNotContain(_people.GetAll(), p => p.Name == "Lena");
+    }
+
+    [Fact]
+    public async Task AddGuest_SavesOnce_AndSelectsThem()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        const string marker = "name=\"__RequestVerificationToken\" value=\"";
+        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+
+        HttpResponseMessage? last = null;
+        for (var i = 0; i < 2; i++)
+        {
+            using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = token,
+                ["name"] = " Lena ",
+                ["lactose"] = "true",
+                ["returnUrl"] = "/recipe/x",
+            });
+            last?.Dispose();
+            last = await client.PostAsync(new Uri("/fuer/gast", UriKind.Relative), form);
+        }
+
+        Assert.Equal(HttpStatusCode.Redirect, last!.StatusCode);
+        Assert.Equal("/recipe/x", last.Headers.Location?.OriginalString);
+        var lena = Assert.Single(_people.GetAll(), p => p.Name == "Lena");
+        Assert.True(lena.Settings.LactoseActive);
+        Assert.False(lena.Settings.HistamineActive);
+        var cookie = Assert.Single(last.Headers.GetValues("Set-Cookie"), c => c.StartsWith(AudienceResolver.CookieName, StringComparison.Ordinal));
+        Assert.Contains(lena.Id, Uri.UnescapeDataString(cookie), StringComparison.Ordinal);
+        last.Dispose();
+    }
+
+    [Fact]
+    public async Task RefreshAll_WithoutAntiforgeryToken_IsRejected()
+    {
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>());
+        var resp = await _client.PostAsync(new Uri("/neu-bewerten", UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+    }
+
+    [Fact]
+    public async Task RefreshAll_WithoutRecipes_GoesBackToTheList()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        const string marker = "name=\"__RequestVerificationToken\" value=\"";
+        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token });
+        using var resp = await client.PostAsync(new Uri("/neu-bewerten", UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal("/", resp.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task HomePage_OffersGuestSheet_AndEnhancedChips()
+    {
+        var html = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
+
+        Assert.Contains("popovertarget=\"audience-label-guest\"", html, StringComparison.Ordinal);
+        Assert.Contains("action=\"/fuer/gast\"", html, StringComparison.Ordinal);
+        Assert.Matches(@"action=""/fuer/waehlen""[^>]*data-enhance", html);
+    }
+
+    [Fact]
+    public async Task SettingsPage_OffersGroups()
+    {
+        var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+
+        Assert.Contains("id=\"gruppen\"", html, StringComparison.Ordinal);
+        // Language-independent: the collapsible "add group" card sits inside the groups section.
+        Assert.Matches(@"id=""gruppen""[\s\S]*<details class=""group group--add""", html);
+    }
+
+    [Fact]
+    public async Task Batch_DefaultGroup_AppliesWithoutProfileParameter()
+    {
+        _ = _groups.Save(null, "Nur Laktose-Runde", [_lactoseOnly.Id], isDefault: true);
+        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/verdicts/batch")
+        {
+            Headers = { { "X-DAO-Token", TestData.ApiToken } },
+            Content = JsonContent.Create(new { ids = ShakshukaIds }),
+        };
+
+        var resp = await _client.SendAsync(req);
+
+        var body = JsonSerializer.Deserialize<JsonElement>(await resp.Content.ReadAsStringAsync());
+        Assert.Equal("Green", body.GetProperty("verdicts").GetProperty(TestData.ValidId).GetString());
+    }
+}

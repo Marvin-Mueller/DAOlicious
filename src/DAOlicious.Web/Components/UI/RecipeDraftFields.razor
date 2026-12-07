@@ -1,0 +1,39 @@
+@* Editable recipe fields (title, ingredients, steps), one ingredient or step per line.
+   Only the fields: the page owns the form and decides what happens on submit. Used by
+   the draft review after reading a photo, PDF, text or post; recipe editing can reuse it. *@
+<div class="field">
+    <label for="draft-title" class="field__label">@T["Draft.Field.Title"]</label>
+    <input id="draft-title" name="@($"{Prefix}Title")" value="@Title" class="input" maxlength="200" required />
+</div>
+
+<div class="field">
+    <label for="draft-ingredients" class="field__label">@T["Draft.Field.Ingredients"]</label>
+    <textarea id="draft-ingredients" name="@($"{Prefix}Ingredients")" rows="@Rows(Ingredients)"
+              class="input input--area" aria-describedby="draft-ingredients-hint" required>@Ingredients</textarea>
+    <p id="draft-ingredients-hint" class="field__hint">@T["Draft.Field.Ingredients.Hint"]</p>
+</div>
+
+<div class="field">
+    <label for="draft-steps" class="field__label">@T["Draft.Field.Steps"]</label>
+    <textarea id="draft-steps" name="@($"{Prefix}Steps")" rows="@Rows(Steps)"
+              class="input input--area" aria-describedby="draft-steps-hint">@Steps</textarea>
+    <p id="draft-steps-hint" class="field__hint">@T["Draft.Field.Steps.Hint"]</p>
+</div>
+
+@code {
+    /// <summary>Prefix of the form field names (e.g. "Draft."), so the page can bind them.</summary>
+    [Parameter] public string Prefix { get; set; } = string.Empty;
+
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>Ingredients, one per line.</summary>
+    [Parameter] public string? Ingredients { get; set; }
+
+    /// <summary>Steps, one per line.</summary>
+    [Parameter] public string? Steps { get; set; }
+
+    // Tall enough to see the list, without a wall of empty lines. Long steps wrap, so a
+    // line counts once per ~40 characters (phone width).
+    private static int Rows(string? text) =>
+        Math.Clamp((text ?? string.Empty).Split('\n').Sum(line => 1 + (line.Length / 40)) + 1, 4, 18);
+}

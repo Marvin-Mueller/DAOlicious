@@ -1,0 +1,213 @@
+using System.Threading.Channels;
+
+namespace DAOlicious.Web.Import;
+
+/// <summary>
+/// Thread-safe, in-memory implementation of <see cref="IImportJobScheduler"/>.
+/// Registered as a singleton; <see cref="ImportJobWorker"/> consumes it.
+/// </summary>
+public sealed class ImportJobScheduler : IImportJobScheduler
+{
+    /// <summary>How long finished jobs stay visible on their status page.</summary>
+    public static readonly TimeSpan FinishedJobRetention = TimeSpan.FromHours(2);
+
+    private readonly Lock _gate = new();
+    private readonly Dictionary<Guid, ImportJob> _jobs = [];
+    private readonly Dictionary<Guid, TaskCompletionSource<ImportJob>> _completions = [];
+    private readonly List<Guid> _pending = [];
+    private readonly Channel<Guid> _channel = Channel.CreateUnbounded<Guid>(
+        new UnboundedChannelOptions { SingleReader = true });
+    private readonly TimeProvider _time;
+
+    /// <summary>Creates the queue. <paramref name="time"/> is injectable for tests.</summary>
+    public ImportJobScheduler(TimeProvider time)
+    {
+        ArgumentNullException.ThrowIfNull(time);
+        _time = time;
+    }
+
+    /// <inheritdoc />
+    public ImportJob EnqueueRecipe(string url)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(url);
+        return Enqueue(ImportJobKind.Recipe, url.Trim());
+    }
+
+    /// <inheritdoc />
+    public ImportJob EnqueueRefreshAll() => Enqueue(ImportJobKind.RefreshAll, url: null);
+
+    /// <inheritdoc />
+    public ImportJob EnqueueExtractDraft(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.ExtractDraft, url: null, draftId);
+    }
+
+    /// <inheritdoc />
+    public ImportJob EnqueueSaveDraft(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.SaveDraft, url: null, draftId);
+    }
+
+    /// <inheritdoc />
+    public ImportJob? Find(Guid id)
+    {
+        lock (_gate)
+        {
+            return _jobs.GetValueOrDefault(id);
+        }
+    }
+
+    /// <inheritdoc />
+    public int JobsAhead(Guid id)
+    {
+        lock (_gate)
+        {
+            var index = _pending.IndexOf(id);
+            if (index < 0)
+            {
+                return 0;
+            }
+
+            var running = _jobs.Values.Count(j => j.State == ImportJobState.Running);
+            return index + running;
+        }
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<ImportJob> Recent(int count)
+    {
+        lock (_gate)
+        {
+            return [.. _jobs.Values.OrderByDescending(j => j.EnqueuedAt).Take(count)];
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<ImportJob> WaitForCompletionAsync(Guid id, CancellationToken ct)
+    {
+        Task<ImportJob> completion;
+        lock (_gate)
+        {
+            if (!_completions.TryGetValue(id, out var tcs))
+            {
+                return _jobs.TryGetValue(id, out var job)
+                    ? job
+                    : throw new KeyNotFoundException($"Import job {id} is unknown.");
+            }
+
+            completion = tcs.Task;
+        }
+
+        return await completion.WaitAsync(ct).ConfigureAwait(false);
+    }
+
+    // ------------------------------------------------------------------
+    // Worker side
+    // ------------------------------------------------------------------
+
+    /// <summary>Waits for the next queued job ID. Used by <see cref="ImportJobWorker"/> only.</summary>
+    public ValueTask<Guid> DequeueAsync(CancellationToken ct) => _channel.Reader.ReadAsync(ct);
+
+    /// <summary>Marks a job as running and returns its snapshot (null if unknown).</summary>
+    public ImportJob? MarkRunning(Guid id) =>
+        Update(id, job =>
+        {
+            _ = _pending.Remove(id);
+            return job with { State = ImportJobState.Running, StartedAt = _time.GetUtcNow() };
+        });
+
+    /// <summary>Stores the latest progress reported by the pipeline.</summary>
+    public void ReportProgress(Guid id, ImportProgress progress) =>
+        _ = Update(id, job => job with { Progress = progress });
+
+    /// <summary>Stores the outcome, finishes the job and wakes up waiters.</summary>
+    public void Complete(Guid id, ImportOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(outcome);
+
+        TaskCompletionSource<ImportJob>? tcs;
+        ImportJob? finished;
+        lock (_gate)
+        {
+            finished = UpdateLocked(id, job => job with
+            {
+                State = outcome.IsSuccess ? ImportJobState.Succeeded : ImportJobState.Failed,
+                FinishedAt = _time.GetUtcNow(),
+                Outcome = outcome,
+            });
+            _ = _completions.Remove(id, out tcs);
+            _ = _pending.Remove(id);
+        }
+
+        if (finished is not null)
+        {
+            _ = tcs?.TrySetResult(finished);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------
+
+    private ImportJob Enqueue(ImportJobKind kind, string? url, string? draftId = null)
+    {
+        ImportJob job;
+        lock (_gate)
+        {
+            PruneLocked();
+
+            var existing = _jobs.Values.FirstOrDefault(j =>
+                !j.IsFinished && j.Kind == kind && string.Equals(j.Url, url, StringComparison.Ordinal)
+                && string.Equals(j.DraftId, draftId, StringComparison.Ordinal));
+            if (existing is not null)
+            {
+                return existing;
+            }
+
+            job = new ImportJob(Guid.NewGuid(), kind, url, ImportJobState.Queued, _time.GetUtcNow(), DraftId: draftId);
+            _jobs[job.Id] = job;
+            _completions[job.Id] = new TaskCompletionSource<ImportJob>(
+                TaskCreationOptions.RunContinuationsAsynchronously);
+            _pending.Add(job.Id);
+        }
+
+        // Unbounded channel: TryWrite only fails after Complete(), which we never call.
+        _ = _channel.Writer.TryWrite(job.Id);
+        return job;
+    }
+
+    private ImportJob? Update(Guid id, Func<ImportJob, ImportJob> change)
+    {
+        lock (_gate)
+        {
+            return UpdateLocked(id, change);
+        }
+    }
+
+    private ImportJob? UpdateLocked(Guid id, Func<ImportJob, ImportJob> change)
+    {
+        if (!_jobs.TryGetValue(id, out var job))
+        {
+            return null;
+        }
+
+        var updated = change(job);
+        _jobs[id] = updated;
+        return updated;
+    }
+
+    private void PruneLocked()
+    {
+        var cutoff = _time.GetUtcNow() - FinishedJobRetention;
+        var expired = _jobs.Values
+            .Where(j => j.IsFinished && j.FinishedAt < cutoff)
+            .Select(j => j.Id)
+            .ToList();
+        foreach (var id in expired)
+        {
+            _ = _jobs.Remove(id);
+        }
+    }
+}

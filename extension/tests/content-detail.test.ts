@@ -1,0 +1,182 @@
+// @vitest-environment jsdom
+/**
+ * content-detail.test.ts — DOM tests for content-detail.ts (jsdom via vitest)
+ *
+ * Mock strategy: webextension-polyfill via vi.mock + vi.hoisted (mutable mock object).
+ * TDD: tests first (red), then the implementation.
+ */
+
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
+// ---------------------------------------------------------------------------
+// vi.hoisted: mutable mock object that vi.mock can reference
+// ---------------------------------------------------------------------------
+
+const browserMockState = vi.hoisted(() => ({
+  sendMessage: vi.fn(async (_msg: unknown): Promise<unknown> => ({
+    ok: true,
+    id: "chefkoch-123",
+    verdict: "Green",
+    known: true,
+    imported: false,
+    flagSummary: [],
+  })),
+}));
+
+// ---------------------------------------------------------------------------
+// Module mock (hoisted, runs before all imports)
+// ---------------------------------------------------------------------------
+
+vi.mock("webextension-polyfill", () => ({
+  default: {
+    runtime: {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sendMessage: (msg: unknown) => browserMockState.sendMessage(msg),
+    },
+  },
+}));
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function setDocumentBodyHtml(html: string): void {
+  document.body.innerHTML = html;
+}
+
+function makeVerdictOkResponse(overrides?: Record<string, unknown>) {
+  return {
+    ok: true,
+    id: "chefkoch-123",
+    verdict: "Green",
+    known: true,
+    imported: false,
+    flagSummary: [],
+    ...overrides,
+  };
+}
+
+function makeErrorResponse(error = "backend_unreachable") {
+  return { ok: false, error };
+}
+
+// ---------------------------------------------------------------------------
+// Tests
+// ---------------------------------------------------------------------------
+
+describe("content-detail", () => {
+  beforeEach(() => {
+    // Fresh DOM
+    document.body.innerHTML = "";
+    // Dummy location.href (jsdom default is "about:blank")
+    vi.stubGlobal("location", {
+      href: "https://www.chefkoch.de/rezepte/123456/Shakshuka.html",
+    });
+    // Reset call counters and restore the default implementation
+    browserMockState.sendMessage.mockReset();
+    browserMockState.sendMessage.mockImplementation(async () => makeVerdictOkResponse());
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it("injects a spinner during the backend request", async () => {
+    setDocumentBodyHtml(`<h1 class="recipe-title">Shakshuka</h1>`);
+    // Mock that never resolves — so the intermediate state (spinner) can be checked
+    let resolveResponse!: (v: unknown) => void;
+    const pendingPromise = new Promise<unknown>((res) => { resolveResponse = res; });
+    browserMockState.sendMessage.mockImplementation(() => pendingPromise);
+    const { initDetailPage } = await import("../src/content-detail");
+
+    // initDetailPage runs but waits at sendMessage
+    const initPromise = initDetailPage();
+    // Wait for the next microtask so the code gets to sendMessage
+    await Promise.resolve();
+
+    // The spinner should be visible during the request
+    expect(document.querySelector(".dao-spinner")).toBeTruthy();
+    expect(document.querySelector(".dao-badge")).toBeNull();
+
+    // Resolve and clean up
+    resolveResponse(makeVerdictOkResponse());
+    await initPromise;
+  });
+
+  it("replaces the spinner with the traffic light badge on an ok answer", async () => {
+    setDocumentBodyHtml(`<h1 class="recipe-title">Shakshuka</h1>`);
+    browserMockState.sendMessage.mockImplementation(async () =>
+      makeVerdictOkResponse({ verdict: "Yellow", flagSummary: ["Tomate (Histamin)"] })
+    );
+    const { initDetailPage } = await import("../src/content-detail");
+    await initDetailPage();
+    expect(document.querySelector(".dao-spinner")).toBeNull();
+    expect(document.querySelector(".dao-badge")).toBeTruthy();
+    expect(document.querySelector(".dao-badge--yellow")).toBeTruthy();
+  });
+
+  it("tooltip shows flagSummary from the answer", async () => {
+    setDocumentBodyHtml(`<h1 class="recipe-title">Shakshuka</h1>`);
+    browserMockState.sendMessage.mockImplementation(async () =>
+      makeVerdictOkResponse({ verdict: "Yellow", flagSummary: ["Tomate (Histamin)", "Sahne (Laktose)"] })
+    );
+    const { initDetailPage } = await import("../src/content-detail");
+    await initDetailPage();
+    const badge = document.querySelector(".dao-badge") as HTMLElement | null;
+    expect(badge?.title).toBe("Gelb – Tomate (Histamin), Sahne (Laktose)");
+  });
+
+  it("shows the error badge on an error answer", async () => {
+    setDocumentBodyHtml(`<h1 class="recipe-title">Shakshuka</h1>`);
+    browserMockState.sendMessage.mockImplementation(async () => makeErrorResponse("backend_unreachable"));
+    const { initDetailPage } = await import("../src/content-detail");
+    await initDetailPage();
+    expect(document.querySelector(".dao-error-badge")).toBeTruthy();
+    expect(document.querySelector(".dao-spinner")).toBeNull();
+    expect(document.querySelector(".dao-badge")).toBeNull();
+  });
+
+  it("no title element → no-op (no spinner, no sendMessage)", async () => {
+    setDocumentBodyHtml(`<div>No title here</div>`);
+    const { initDetailPage } = await import("../src/content-detail");
+    await initDetailPage();
+    expect(document.querySelector(".dao-spinner")).toBeNull();
+    expect(browserMockState.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it("idempotency: a second run creates no duplicate (data-dao-injected marker)", async () => {
+    setDocumentBodyHtml(`<h1 class="recipe-title">Shakshuka</h1>`);
+    const { initDetailPage } = await import("../src/content-detail");
+    await initDetailPage();
+    await initDetailPage();
+    const badges = document.querySelectorAll(".dao-badge");
+    expect(badges.length).toBeLessThanOrEqual(1);
+    // sendMessage must have been called only once
+    expect(browserMockState.sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("no-op when location.href contains no Chefkoch recipe ID", async () => {
+    vi.stubGlobal("location", {
+      href: "https://www.chefkoch.de/rezepte/kategorien/",
+    });
+    setDocumentBodyHtml(`<h1 class="recipe-title">Kategorien</h1>`);
+    const { initDetailPage } = await import("../src/content-detail");
+    await initDetailPage();
+    expect(document.querySelector(".dao-spinner")).toBeNull();
+    expect(browserMockState.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it("sends a VerdictRequest with the correct URL", async () => {
+    const url = "https://www.chefkoch.de/rezepte/123456/Shakshuka.html";
+    vi.stubGlobal("location", { href: url });
+    setDocumentBodyHtml(`<h1 class="recipe-title">Shakshuka</h1>`);
+    const { initDetailPage } = await import("../src/content-detail");
+    await initDetailPage();
+    expect(browserMockState.sendMessage).toHaveBeenCalledWith({
+      type: "verdict",
+      url,
+    });
+  });
+});

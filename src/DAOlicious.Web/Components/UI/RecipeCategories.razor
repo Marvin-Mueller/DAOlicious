@@ -1,0 +1,75 @@
+@using DAOlicious.Web.Recipes
+
+@* Categories of a recipe: chips that open the list filtered by that category, and a sheet
+   to change them (tick fixed ones, add own words). Plain form post, works without JS. *@
+<div class="recipe-tags">
+    <ul class="recipe-tags__list" aria-label="@T["Recipe.Categories"]">
+        @foreach (var tag in Tags)
+        {
+            <li><a class="chip" href="@(new RecipeListView(Category: tag).Url())">@T.Text(RecipeTags.Label(tag))</a></li>
+        }
+        <li>
+            <button type="button" class="chip chip--quiet" popovertarget="tags-sheet">
+                @if (Tags.Count == 0)
+                {
+                    <Icon Name="plus" />@T["Recipe.Categories.Add"]
+                }
+                else
+                {
+                    <Icon Name="pencil" /><span class="visually-hidden">@T["Recipe.Categories.Edit"]</span>
+                }
+            </button>
+        </li>
+    </ul>
+
+    <form id="tags-sheet" popover class="sheet" method="post" action="/rezept/kategorien" data-enhance aria-labelledby="tags-sheet-title">
+        <AntiforgeryToken />
+        <input type="hidden" name="recipeId" value="@RecipeId" />
+        <div class="sheet__head">
+            <h2 id="tags-sheet-title" class="sheet__title">@T["Recipe.Categories"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="tags-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
+        </div>
+
+        <fieldset class="field">
+            <legend class="visually-hidden">@T["Recipe.Categories"]</legend>
+            <div class="chip-choices">
+                @foreach (var tag in Choices)
+                {
+                    <label class="chip">
+                        <input type="checkbox" name="tag" value="@tag" checked="@RecipeTags.Has(Tags, tag)" class="visually-hidden" />@T.Text(RecipeTags.Label(tag))
+                    </label>
+                }
+            </div>
+        </fieldset>
+
+        <div class="field">
+            <label for="tags-own" class="field__label">@T["Recipe.Categories.Own"]</label>
+            <input id="tags-own" name="own" class="input" maxlength="@(RecipeTags.MaxLength * 3)" autocomplete="off"
+                   placeholder="@T["Recipe.Categories.Own.Placeholder"]" />
+            <p class="field__hint">@T["Recipe.Categories.Own.Hint"]</p>
+        </div>
+
+        <div class="sheet__actions">
+            <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+            @if (Changed)
+            {
+                <button type="submit" name="reset" value="true" class="btn btn--quiet btn--block">@T["Recipe.Categories.Reset"]</button>
+            }
+        </div>
+    </form>
+</div>
+
+@code {
+    /// <summary>Id of the recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Categories that apply now.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Tags { get; set; } = [];
+
+    /// <summary>true when the household changed the import's suggestion.</summary>
+    [Parameter] public bool Changed { get; set; }
+
+    // Fixed categories, then the recipe's own words (so they can be unticked).
+    private IEnumerable<string> Choices => RecipeTags.Categories
+        .Concat(Tags.Where(t => !RecipeTags.Has(RecipeTags.Categories, t)));
+}

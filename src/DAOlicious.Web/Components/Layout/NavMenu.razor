@@ -1,0 +1,38 @@
+@inject NavigationManager Nav
+
+@* Places, not actions (importing is the "+" on the recipe list). Same destinations, two
+   presentations: inline links in the top bar on wide screens, a bottom tab bar on phones
+   (thumb reach). CSS decides which one shows. A tab stays active on the pages below it
+   (recipe, import), like in a native app. *@
+<nav class="@(Variant == "tabs" ? "tabbar" : "topnav")" aria-label="@(Variant == "tabs" ? T["Nav.Main"] : T["Nav.MainTop"])">
+    @Item("/", "book", T["Nav.Recipes"], IsRecipes, null)
+    @Item("/einkauf", "basket", T["Nav.Shopping"], Path.StartsWith("einkauf", StringComparison.Ordinal), "nav-shopping")
+    @Item("/profile", "settings", T["Nav.Settings"], IsSettings, "nav-settings")
+</nav>
+
+@code {
+    /// <summary>"top" or "tabs".</summary>
+    [Parameter] public string Variant { get; set; } = "top";
+
+    private string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
+
+    private bool IsRecipes => Path.Length == 0
+        || Path.StartsWith("recipe/", StringComparison.Ordinal)
+        || Path.StartsWith("import", StringComparison.Ordinal);
+
+    // "Neuigkeiten" is reached from the settings and belongs there.
+    private bool IsSettings => Path.StartsWith("profile", StringComparison.Ordinal)
+        || Path.StartsWith("neuigkeiten", StringComparison.Ordinal);
+
+    // The exact page is "page"; a page below this tab (recipe, import) is "true".
+    private string? AriaCurrent(string href, bool active) =>
+        Path == href.TrimStart('/') ? "page" : active ? "true" : null;
+
+    // "active" marks the section; tour is the data-tour name the guided tours point at.
+    private RenderFragment Item(string href, string icon, string label, bool active, string? tour) => __builder =>
+    {
+        <a href="@href" class="@(active ? "nav-item active" : "nav-item")" aria-current="@AriaCurrent(href, active)" data-tour="@tour">
+            <Icon Name="@icon" Class="nav-item__icon" /><span>@label</span>
+        </a>
+    };
+}

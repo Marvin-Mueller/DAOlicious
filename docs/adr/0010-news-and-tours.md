@@ -1,0 +1,43 @@
+# 0010 News and tours from the changelog
+
+Status: accepted (2026-12-07)
+
+## Context
+Marvin did not notice new features so far and wants to be pointed to them
+and ideally guided through them, callable again at any time. At the same time
+the principles apply: no flicker, nothing intrusive, multilingual.
+
+## Decision
+- **One source:** `CHANGELOG.md` is the source for "News" (without "Technical").
+  Translations live in `src/DAOlicious.Web/Locales/changelog/<code>.md` (en, es) with
+  the same structure; CI checks versions, count and titles per group. Swiss
+  variants and dialects use the German with ss. The files are embedded and
+  read once at startup (the runtime stays read-only and deterministic).
+  (Since the repo moved to English, `CHANGELOG.md` is English and the translations are
+  `de` and `es`.)
+- **Remembered per browser, in a cookie:** `dao-news` (version plus short keys of the
+  seen entries, so entries added on the same day also count as new),
+  `dao-news-hint=aus`, `dao-tours` (finished tours). The server renders the notice
+  from the cookies, so nothing pops up after loading. No server state.
+- **Notice only on the recipe list**, one tap hides it forever; first visit:
+  offer of the introduction tour instead of "everything is new".
+- **Tours** (`News/Tours.cs`, `wwwroot/js/tour.js`): spotlight on elements with
+  `data-tour`, never blocking (the page stays usable, skip/Escape), start only
+  by a tap (link with `?tour=id`), steps across several pages via enhanced
+  navigation. Texts come localized from the server. If a target is missing, the step
+  is skipped.
+- **Callable at any time:** Settings → "Help and tours" (news, every
+  tour, switches, short questions and answers).
+
+## Consequences
+- Every user-relevant PR maintains three changelog files; new features need
+  a short title under **New**. Features that are not self-explanatory get a
+  tour (definition of done in `docs/automation/developer.md`).
+- No context "?" on every element: help is collected in the settings,
+  explanations belong in clear texts in place (principles 3 and 6).
+
+## Rejected alternatives
+- A file of its own only for in-app news: double maintenance next to the changelog.
+- Seen entries in `localStorage`: would only become visible after loading (flicker).
+- Third-party library for tours (Shepherd, Driver.js): ~20 KB more for little added value,
+  own style harder; the own solution has under 250 lines.

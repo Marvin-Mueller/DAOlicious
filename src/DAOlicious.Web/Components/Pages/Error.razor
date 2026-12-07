@@ -1,0 +1,26 @@
+﻿@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>@T["Page.Title", T["Error.Title"]]</PageTitle>
+
+<EmptyState Title="@T["Error.Heading"]" Error="true">
+    <ChildContent>
+        <p>@T["Error.Text"]</p>
+        @if (ShowRequestId)
+        {
+            <p class="empty__detail">@T["Error.Id"] <code>@RequestId</code></p>
+        }
+    </ChildContent>
+    <Actions><a href="/" class="btn btn--primary">@T["Common.ToRecipes"]</a></Actions>
+</EmptyState>
+
+@code{
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

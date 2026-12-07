@@ -1,0 +1,131 @@
+# CLAUDE.md
+
+Standing instructions for this project. Claude Code reads this file automatically at startup.
+
+## What the project is
+
+A tool that rates and filters recipes from common portals by whether they suit people
+with **histamine intolerance** and **lactose intolerance**, either out of the box or with
+simple, clearly marked ingredient substitutions.
+
+Private for now (two users with fixed intolerances), possibly public later.
+
+## Core architecture principle (not negotiable)
+
+**Ingest is expensive and offline. Runtime is cheap and read-only.**
+
+- **Ingest pipeline** (batch, once per recipe): scraping, ingredient parsing, structural
+  role detection, scoring. Heuristics and, only where needed, LLM calls live here. The
+  result is persisted as an enriched recipe DB.
+- **Runtime**: plain DB queries over precomputed fields. Ingest stores every *potentially*
+  problematic ingredient as a flag (load, role, substitute); the per-person `Verdict` is
+  computed at runtime by `VerdictRule`, which only compares the flags with the profile
+  settings. **No** LLM calls, no knowledge base lookups, no scoring at runtime. The
+  `verdict` column holds the verdict for `IntoleranceSettings.Default`.
+
+Every proposed change must respect this split. If something expensive slips into the
+runtime path, that is a design bug.
+
+## Tech stack
+
+- **Domain & runtime:** C# / .NET. Clean domain with records/value objects, rating logic
+  free of infrastructure and unit-testable.
+- **Ingest pipeline:** Python allowed and welcome (`recipe-scrapers` for reading,
+  schema.org/Recipe JSON-LD preferred over HTML parsing). Hand-over to the C# side through
+  a clearly defined data boundary (DB or a serialized format).
+- Keep the two strands apart: knowledge base/domain (C#) vs. scraping (Python).
+
+## Central domain rule
+
+The traffic light (`Verdict`: Green/Yellow/Red) does **not** follow the problem score alone:
+
+- **Green**: tolerable as it is.
+- **Yellow**: tolerable with marked substitutions.
+- **Red**: a **structurally load-bearing** ingredient is problematic and cannot sensibly
+  be replaced (example: tomato in shakshuka). Hidden by default.
+
+So: high score + replaceable = Yellow. High score + load-bearing + not replaceable = Red.
+Two independent axes: intrinsic load (belongs to the ingredient) vs. structural role
+(belongs to the recipe line). Never mix these up.
+
+## Conventions
+
+- Rating logic stays pure (no I/O, no LLM calls in the domain).
+- Transparency over brevity: every verdict carries its reasons (`FlaggedIngredient`), so
+  the UI can answer "why yellow?". Never optimize this breakdown away.
+- Determinism at runtime: same input, same result, no network.
+- Language: everything in this repository is in **English**: code, identifiers, comments,
+  docs, ADRs, playbooks, changelog, commit messages and PR texts. The only exceptions are
+  UI texts (keys in `src/DAOlicious.Web/Locales/*.json` for all languages, never in code,
+  ADR 0008), their translated news files in `src/DAOlicious.Web/Locales/changelog/`, and
+  domain data that is German by nature (ingredient names, recipe test fixtures).
+- Commits and PRs carry no tool or AI attribution: no `Co-Authored-By` or session
+  trailers, no "Generated with ..." lines. Commit author is Marvin's GitHub noreply address.
+- Use current C# language features where they make the code clearer; do not set
+  `LangVersion`, it follows the SDK (`Directory.Build.props`).
+- Structure follows `docs/architecture.md`; structural decisions go into an ADR in
+  `docs/adr/`. Architecture tests and the file size limit run in CI.
+- Every user-visible change gets an entry in `CHANGELOG.md` (and its translations).
+
+## Commands
+
+- Check everything like CI: `scripts/check.sh` (targeted: `scripts/check.sh dotnet python extension guardrails`)
+- Cloud session setup: runs via the SessionStart hook (`scripts/setup-cloud.sh`)
+- Skills for recurring tasks: `.claude/skills/` (verify, maintain-knowledge-base,
+  change-schema, check-ui, ui-design)
+
+## Map
+
+| Topic | Where |
+|---|---|
+| Architecture and decisions | `docs/architecture.md`, `docs/adr/` |
+| Marvin's principles (always follow) | `docs/product/principles.md` |
+| Product picture, feature status | `docs/product/feature-map.md` |
+| Deliberately rejected ideas | `docs/product/rejected.md` |
+| Automation, releases, guardrails | `docs/automation/` |
+| Feature plans | `docs/plans/` |
+| What's new | `CHANGELOG.md` |
+
+## Important constraints
+
+- The **SIGHI list** (histamine backbone) is **not in the public domain**. The full list
+  lives in the private repo `DAOlicious-data`, never in this repo (ADR 0016); here only
+  the demo excerpt `data/sighi-demo.json`. Do not hard-wire data into code.
+- No real names or third-party health data in code, tests or docs, no third-party recipe
+  texts or images in screenshots.
+- **No medical promise.** "Green" means "tolerable according to the list, test your
+  individual threshold". Disclaimer and score transparency are mandatory once public.
+- When scraping, respect ToS and robots.txt, rate-limit, keep a tool character.
+
+## Working in the cloud
+
+The project is developed mainly from the cloud (Claude Code sessions, GitHub Actions,
+Fly.io). See `README.md`.
+
+- Work on branches, pull request against `master`. CI must be green.
+- A merge to `master` deploys automatically to https://daolicious.fly.dev.
+- .NET: always the newest major (principles, item 8), version set centrally in
+  `Directory.Build.props`. Cloud container: the setup hook installs the SDK via apt or,
+  when there is no package yet, from the MCR image (the dot.net install script is not
+  reachable there). Docker images use `*-resolute` (Ubuntu), because from .NET 11 the
+  default tag is Azure Linux without apt. Python venv under `ingest/.venv`.
+- Cost: Fly.io has no hard limit. Never raise machine size, count (`--ha=false`) or
+  volume without asking.
+- Never commit real recipe data (`recipes.db`, images) or the SIGHI PDF.
+
+## Automatic development
+
+Agents plan, build, review and merge on their own (approved by Marvin, 2026-12-06).
+Process, labels, guardrails and the pause switch: `docs/automation/`.
+Branches with the prefix `auto/` belong to the automation.
+
+## Current state
+
+Domain, knowledge base, SQLite runtime path, Blazor web app, Python ingest and the
+Chefkoch browser extension are implemented (see `docs/plans/`).
+Rating per person: profiles (`profiles.json` next to the DB, page `/profile`), groups
+(`groups.json`, one of them the default). The "Today for" chips pick the party (cookie
+until 04:00, ADR 0006), API with optional `?profile=<id|id,id|g-…|alle>`; without a
+choice the default group applies, otherwise "everyone together" (strictest verdict).
+Shopping list (`/einkauf`, `shopping-list.json`): recipes for "Today for", substitutes
+instead of originals; stages in `docs/plans/shopping-list.md`.

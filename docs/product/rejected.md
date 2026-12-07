@@ -1,0 +1,24 @@
+# Rejected ideas
+
+What was deliberately **dropped entirely** (not just postponed), with reason and date.
+Keep it short: one line per idea. Whoever rejects an idea adds it here and reports it to
+Marvin. Marvin can reopen any line; then delete the line and add the idea to
+`docs/automation/ideas.md` (the idea agent scores it). Postponed ideas live there, not here.
+
+| Date | Idea | Why rejected |
+|---|---|---|
+| 2026-06-11 | Fetch the preparation steps live from the source | a network call at runtime breaks the architecture split; now stored at import |
+| 2026-06-11 | Rate at runtime instead of at import | slow, costly, not deterministic with an LLM (ADR 0001) |
+| 2026-06-11 | Everything in one language (only C# or only Python) | no equivalent recipe scraper in C#; a Python domain is less strictly typed (ADR 0002) |
+| 2026-06-29 | Disclaimer bar on every page | unnecessary while private; becomes mandatory once the app is public |
+| 2026-06-29 | Toolbar button for the extension | the traffic light shows directly on chefkoch.de, settings sync automatically |
+| 2026-12-06 | Hosting on GitHub Pages | cannot run a .NET server with a database |
+| 2026-12-06 | Hosting on Render Free | sleeps after 15 minutes and loses imported recipes on every restart |
+| 2026-12-06 | Deploy via the Fly GitHub integration | deploy runs through GitHub Actions with an app token: secrets, cost cap and smoke test are versioned in the repo |
+| 2026-12-06 | Org-wide Fly token | an app token is enough and can only change this app |
+| 2026-12-06 | Several machines, autoscaling, managed DB | cost without benefit for two users (ADR 0003) |
+| 2026-12-07 | Move the UI into a Razor Class Library now | gives no reuse on its own, because the pages render on the server and read SQLite directly; only when native apps actually need it (ADR 0004) |
+| 2026-12-07 | Native apps right away (MAUI) or separate Swift/Kotlin apps | duplicate build and release paths, app store accounts, no benefit today; PWA first (ADR 0004) |
+| 2026-12-07 | Live prices and availability per store (Migros, Coop, Denner, Aldi, Lidl, Edeka, REWE) | no public API; scraping the shops breaks their terms and can break at any time (`docs/plans/shopping-list.md`) |
+| 2026-12-07 | Send the shopping list straight into the Migros, Coop, Edeka or REWE app or basket | no external import API; hand-over to Bring! and sharing as text instead |
+| 2026-12-07 | Map of the markets in the app (Leaflet with OSM tiles) | every view would leak the IP to the tile server, new dependency; a "Directions" link into the phone's maps app does the same (ADR 0014) |

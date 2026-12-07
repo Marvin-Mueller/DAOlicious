@@ -1,0 +1,49 @@
+# Weekly dependency updates, bundled into one PR per ecosystem.
+# The PRs run through the same CI; they are merged after green CI (by Marvin or
+# on his behalf). Major updates come as a separate group because they break more often.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+    groups:
+      nuget-minor: { update-types: [minor, patch] }
+      nuget-major: { update-types: [major] }
+    # A new .NET major is the signal for the switch (docs/product/principles.md item 8):
+    # the reviewer closes the PR and adds the complete migration to ideas.md
+    # (docs/automation/reviewer.md, section 2b).
+
+  - package-ecosystem: pip
+    directory: /ingest
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+    groups:
+      pip-minor: { update-types: [minor, patch] }
+      pip-major: { update-types: [major] }
+
+  - package-ecosystem: npm
+    directory: /extension
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+    groups:
+      npm-minor: { update-types: [minor, patch] }
+      npm-major: { update-types: [major] }
+
+  - package-ecosystem: npm
+    directory: /e2e
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 2
+    groups:
+      e2e: { patterns: ["*"] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly }
+    # .NET major (images) as with NuGet: only as a complete migration, never merge on its own.

@@ -1,0 +1,42 @@
+# Fly.io configuration for DAOlicious.
+# Costs deliberately capped: exactly one small machine, sleeps without requests,
+# no automatic scaling up. See README, section "Hosting".
+app = "daolicious"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  ASPNETCORE_ENVIRONMENT = "Production"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 50
+    hard_limit = 100
+
+  # Health check: the deploy aborts if the new version does not start or
+  # cannot read the DB. Checks do not count as traffic, the machine
+  # still sleeps without requests (cost cap stays).
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "60s"
+    timeout = "5s"
+    method = "GET"
+    path = "/healthz"
+
+[[mounts]]
+  source = "daolicious_data"
+  destination = "/data"
+  initial_size = "1gb"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

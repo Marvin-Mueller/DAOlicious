@@ -1,0 +1,50 @@
+# Architecture decision records (ADRs)
+
+Short notes on decisions that shape the structure and will not be obvious later.
+One file per decision, numbered consecutively, never
+delete: superseded ADRs get the status "superseded by NNNN".
+
+**When a new ADR?** New project or new layer, new dependency with
+weight (framework, service, database), change to the data contract or to the
+architecture split, new platform, deviation from an existing ADR.
+The developer agent writes it in the same PR as the plan.
+
+## Template
+
+```markdown
+# NNNN. Title
+
+- Status: proposed | accepted | superseded by NNNN
+- Date: YYYY-MM-DD
+
+## Context
+What forces the decision?
+
+## Decision
+What applies from now on?
+
+## Consequences
+What becomes easier, what harder, what needs attention?
+
+## Rejected alternatives
+Briefly, with a reason.
+```
+
+## List
+
+- [0001 Ingest expensive and offline, runtime cheap and read-only](0001-ingest-and-runtime.md)
+- [0002 C# for domain and runtime, Python for scraping](0002-csharp-and-python.md)
+- [0003 Hosting on Fly.io with exactly one machine and SQLite](0003-hosting-fly-one-machine.md)
+- [0004 Platform strategy: web and PWA first, native later](0004-platform-strategy.md)
+- [0005 Enforce architecture rules automatically](0005-automated-architecture-rules.md)
+- [0006 "Today for": choosing people and groups](0006-today-for-and-groups.md)
+- [0007 Diets and allergens as traits of the ingredient](0007-diets-and-allergens.md)
+- [0008 Multilingual UI: text catalog per language, dialects as a variant](0008-multilingual-ui.md)
+- [0009 Operations: backup, rollback and monitoring without extra cost](0009-operations-backup-rollback-monitoring.md)
+- [0010 News and tours from the changelog](0010-news-and-tours.md)
+- [0011 More import sources: recipe pages directly, photo and text via a reviewed draft](0011-import-sources-draft.md)
+- [0012 Own details on the recipe next to the DB, search and filters at runtime](0012-own-details-and-search.md)
+- [0013 Delete recipes with undo; the runtime may delete rows](0013-delete-with-undo.md)
+- [0014 Favourite markets from OpenStreetMap, without a map in the app](0014-markets-from-openstreetmap.md)
+- [0015 Multiple accounts with passkeys instead of a shared site password](0015-accounts-with-passkeys.md) (proposed)
+- [0016 Public code, private non-open data](0016-public-code-private-data.md)

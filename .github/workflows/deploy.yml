@@ -1,0 +1,166 @@
+name: Deploy (Fly.io)
+
+# Deploys every state on master to https://daolicious.fly.dev
+# Needs the repo secrets FLY_API_TOKEN and SITE_PASSWORD (see README).
+# The full SIGHI list is not in this repo but in the private repo
+# DAOlicious-data. DATA_REPO_TOKEN (fine-grained, only that repo: read contents,
+# write issues)
+# fetches it before the build. Without the file the deploy aborts (ADR 0016).
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  FLY_APP: daolicious
+  DATA_REPO: Marvin-Mueller/DAOlicious-data
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+      # Optional: Claude API key for borderline cases of the structural role during import.
+      # Without a key the import runs purely heuristically.
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "$FLY_API_TOKEN" ] || [ -z "$SITE_PASSWORD" ]; then
+            echo "::warning::FLY_API_TOKEN or SITE_PASSWORD missing, deployment skipped (see README)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.check.outputs.ready == 'true'
+        uses: actions/checkout@v7
+
+      - name: Fetch SIGHI data from the private data repo
+        if: steps.check.outputs.ready == 'true' && env.DATA_REPO_TOKEN != ''
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.DATA_REPO }}
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: .data-repo
+          persist-credentials: false
+
+      - name: Provide SIGHI data
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          if [ -f .data-repo/sighi-cache.json ]; then
+            cp .data-repo/sighi-cache.json data/sighi-cache.json
+            rm -rf .data-repo
+          fi
+          if [ ! -f data/sighi-cache.json ]; then
+            echo "::error::data/sighi-cache.json missing. Set the secret DATA_REPO_TOKEN (read access to $DATA_REPO)."
+            exit 1
+          fi
+
+      - if: steps.check.outputs.ready == 'true'
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Create app (first time only)
+        if: steps.check.outputs.ready == 'true'
+        run: flyctl status --app "$FLY_APP" >/dev/null 2>&1 || flyctl apps create "$FLY_APP" --org personal
+
+      - name: Set website password
+        if: steps.check.outputs.ready == 'true'
+        run: printf 'Daolicious__Auth__Password=%s\n' "$SITE_PASSWORD" | flyctl secrets import --stage --app "$FLY_APP"
+
+      - name: Set or remove Claude API key (optional)
+        if: steps.check.outputs.ready == 'true'
+        # Without the repo secret, a key set earlier on Fly is removed again,
+        # so that deleting the secret really stops the API costs.
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            printf 'ANTHROPIC_API_KEY=%s\n' "$ANTHROPIC_API_KEY" | flyctl secrets import --stage --app "$FLY_APP"
+          elif flyctl secrets list --app "$FLY_APP" | grep -qw ANTHROPIC_API_KEY; then
+            flyctl secrets unset ANTHROPIC_API_KEY --stage --app "$FLY_APP"
+          fi
+
+      - name: Remember running image (for rollback)
+        id: previous
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          image=$(flyctl machine list --app "$FLY_APP" --json | jq -r '.[0].config.image // empty')
+          echo "Previous: ${image:-none}"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy
+        id: deploy
+        if: steps.check.outputs.ready == 'true'
+        continue-on-error: true
+        # --ha=false: exactly one machine (cost cap, SQLite on one volume).
+        # DAOLICIOUS_VERSION: /ops/status reports the commit, the smoke test checks it.
+        run: flyctl deploy --remote-only --ha=false --app "$FLY_APP" --env "DAOLICIOUS_VERSION=$GITHUB_SHA"
+
+      - name: Smoke test of the live app
+        id: smoke
+        if: steps.check.outputs.ready == 'true' && steps.deploy.outcome == 'success'
+        continue-on-error: true
+        # Wakes the machine, checks health, the start page (with password) and that
+        # the new version is really running.
+        run: |
+          url="https://${FLY_APP}.fly.dev"
+          curl --fail --silent --show-error --retry 6 --retry-delay 10 --retry-all-errors \
+            --max-time 30 "$url/healthz"
+          echo
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 \
+            --user "dao:$SITE_PASSWORD" "$url/")
+          [ "$status" = "200" ] || { echo "::error::Start page responds with $status"; exit 1; }
+          version=$(curl --fail --silent --max-time 30 --user "dao:$SITE_PASSWORD" "$url/ops/status" | jq -r .version)
+          [ "$version" = "$GITHUB_SHA" ] || { echo "::error::Live is running $version instead of $GITHUB_SHA"; exit 1; }
+          echo "Live app healthy, start page 200, version $version."
+
+      - name: Roll back to the previous image
+        if: >-
+          steps.check.outputs.ready == 'true'
+          && (steps.deploy.outcome == 'failure' || steps.smoke.outcome == 'failure')
+        env:
+          PREVIOUS: ${{ steps.previous.outputs.image }}
+          # Error issues live in the private data repo (public repo, ADR 0016).
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        # Also when the deploy itself fails (e.g. Fly health check red): then the new image
+        # may already be running. If only the build failed, the old one restarts.
+        # The data on the volume stays untouched. Afterwards the run stays red and
+        # an issue with label prod-error makes sure the error gets fixed.
+        run: |
+          url="https://${FLY_APP}.fly.dev"
+          if [ -n "$PREVIOUS" ]; then
+            if flyctl deploy --image "$PREVIOUS" --ha=false --app "$FLY_APP" --env "DAOLICIOUS_VERSION=rollback-$GITHUB_SHA" \
+               && curl --fail --silent --show-error --retry 6 --retry-delay 10 --retry-all-errors --max-time 30 "$url/healthz"; then
+              result="Rolled back to \`$PREVIOUS\`, the app is healthy again."
+            else
+              result="Tried rolling back to \`$PREVIOUS\`, the app is still not healthy."
+            fi
+          else
+            result="No previous image known, no rollback possible."
+          fi
+          echo "::error::Deploy or smoke test of $GITHUB_SHA failed. $result"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh api "repos/$DATA_REPO/labels" -f name=prod-error -f color=d73a4a \
+            -f description="Error in production, reported by the operations check" >/dev/null 2>&1 || true
+          gh api "repos/$DATA_REPO/issues" -f title="Deploy ${GITHUB_SHA:0:7} rolled back" \
+            -f body="Deploy or smoke test of $GITHUB_SHA failed ([run]($run_url)). $result The commit is on master but not running live: fix or revert it. Runbook: docs/automation/operations.md." \
+            -f "labels[]=prod-error" >/dev/null || true
+          exit 1
+
+      - name: Keep Fly snapshots for 14 days
+        if: steps.check.outputs.ready == 'true'
+        # Daily volume snapshots (incl. recipe images); free up to 10 GB.
+        continue-on-error: true
+        run: |
+          volume=$(flyctl volumes list --app "$FLY_APP" --json | jq -r '.[0].id')
+          flyctl volumes update "$volume" --app "$FLY_APP" --snapshot-retention 14

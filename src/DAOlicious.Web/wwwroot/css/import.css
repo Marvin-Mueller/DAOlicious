@@ -1,0 +1,32 @@
+/* Import sources: photo/PDF upload, pasted text, share help and the draft review (ADR 0011). */
+
+.import-more { display: grid; gap: var(--space-3); }
+.import-source { margin: 0; }
+
+/* The label is the button; the file input stays reachable for keyboard and screen readers
+   but is visually covered by it. Focus shows on the label. */
+.upload { position: relative; gap: var(--space-2); cursor: pointer; }
+.upload__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+.upload:focus-within { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.input--area {
+    min-height: 8rem;
+    padding: var(--space-3);
+    line-height: var(--leading-body);
+    resize: vertical;
+}
+
+.share-help { display: grid; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-text-2); }
+.share-help strong { color: var(--color-text); }
+.share-help__steps { display: grid; gap: var(--space-2); padding-left: var(--space-5); list-style: decimal; }
+.share-help__steps li { overflow-wrap: anywhere; }
+
+.draft-uncertain { margin-top: var(--space-2); padding-left: var(--space-5); list-style: disc; }
+.draft-uncertain li + li { margin-top: var(--space-1); }

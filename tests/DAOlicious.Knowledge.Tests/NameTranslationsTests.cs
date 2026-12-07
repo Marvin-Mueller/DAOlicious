@@ -1,0 +1,85 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>names.json covers every name ingest can write, in English and Spanish.</summary>
+public sealed partial class NameTranslationsTests
+{
+    private static readonly NameTranslations Names = new();
+
+    private static readonly string[] SighiFiles = ["sighi-cache.json", "sighi-demo.json"];
+
+    private static readonly JsonSerializerOptions Lenient = new()
+    {
+        AllowTrailingCommas = true,
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+    };
+
+    private static string RepoRoot =>
+        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+
+    [Fact]
+    public void Loads_EmbeddedFile()
+    {
+        Assert.True(Names.Count > 300);
+        Assert.Equal("Cream", Names.For("Sahne (Rahm)")!["en"]);
+        Assert.Equal("Rahm", Names.For("Sahne (Rahm)")!["de-CH"]);
+        Assert.Null(Names.For("Unbekannt"));
+    }
+
+    [Fact]
+    public void EverySubstitution_HasEnglishAndSpanish()
+    {
+        var json = File.ReadAllText(Path.Combine(RepoRoot, "src", "DAOlicious.Knowledge", "data", "substitutions.json"));
+        var missing = SubstitutionRepository.LoadFromJson(json)
+            .SelectMany(s => new[] { s.ToDisplay, s.Note })
+            .Where(text => !Complete(text))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void EveryLactoseOnlyName_HasEnglishAndSpanish()
+    {
+        var json = File.ReadAllText(Path.Combine(RepoRoot, "src", "DAOlicious.Knowledge", "data", "lactose.json"));
+        var entries = JsonSerializer.Deserialize<List<LactoseEntry>>(json, Lenient)!;
+        var missing = entries
+            .Select(e => char.ToUpperInvariant(e.CanonicalName[0]) + e.CanonicalName[1..])
+            .Where(name => !Complete(name))
+            .ToList();
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void EverySighiName_HasEnglishAndSpanish()
+    {
+        // The SIGHI list may live outside the repo (private data); check whichever copy is present.
+        var path = SighiFiles
+            .Select(f => Path.Combine(RepoRoot, "data", f))
+            .FirstOrDefault(File.Exists);
+        if (path is null)
+        {
+            return;
+        }
+
+        var missing = NameRegex().Matches(File.ReadAllText(path))
+            .Select(m => m.Groups["name"].Value)
+            .Where(name => !Complete(name))
+            .ToList();
+
+        Assert.Empty(missing);
+    }
+
+    private static bool Complete(string german) =>
+        Names.For(german) is { } names && names.ContainsKey("en") && names.ContainsKey("es");
+
+    [GeneratedRegex("\"name\"\\s*:\\s*\"(?<name>[^\"]+)\"")]
+    private static partial Regex NameRegex();
+
+    private sealed record LactoseEntry(string CanonicalName);
+}

@@ -1,0 +1,49 @@
+namespace DAOlicious.Web.Import;
+
+/// <summary>
+/// In-process job queue for recipe imports. Pages and the Verdict API enqueue work
+/// here and return immediately; <see cref="ImportJobWorker"/> runs the jobs one
+/// after another in the background.
+///
+/// Running jobs strictly one at a time keeps SQLite writes serialised and the
+/// small hosted machine responsive. Jobs live in memory only: a restart forgets
+/// them, which is acceptable because an import can simply be started again.
+/// </summary>
+public interface IImportJobScheduler
+{
+    /// <summary>
+    /// Queues an import of <paramref name="url"/>. If a job for the same URL is
+    /// already queued or running, that job is returned instead of a new one.
+    /// </summary>
+    ImportJob EnqueueRecipe(string url);
+
+    /// <summary>
+    /// Queues a refresh of all stored recipes. If one is already queued or
+    /// running, that job is returned instead of a new one.
+    /// </summary>
+    ImportJob EnqueueRefreshAll();
+
+    /// <summary>Queues reading a draft folder (photo, PDF, text, post) with Claude.</summary>
+    ImportJob EnqueueExtractDraft(string draftId);
+
+    /// <summary>Queues rating and storing a checked draft.</summary>
+    ImportJob EnqueueSaveDraft(string draftId);
+
+    /// <summary>Returns the current snapshot of a job, or null if it is unknown or expired.</summary>
+    ImportJob? Find(Guid id);
+
+    /// <summary>
+    /// Number of jobs that will run before <paramref name="id"/> (including a
+    /// running one). Zero when the job is running, finished or unknown.
+    /// </summary>
+    int JobsAhead(Guid id);
+
+    /// <summary>Most recently enqueued jobs, newest first.</summary>
+    IReadOnlyList<ImportJob> Recent(int count);
+
+    /// <summary>
+    /// Waits until the job has finished and returns its final snapshot.
+    /// Cancelling <paramref name="ct"/> stops the wait, not the job.
+    /// </summary>
+    Task<ImportJob> WaitForCompletionAsync(Guid id, CancellationToken ct);
+}

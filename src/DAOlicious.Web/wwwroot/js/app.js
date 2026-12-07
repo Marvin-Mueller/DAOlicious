@@ -1,0 +1,277 @@
+// Small progressive enhancement on top of Blazor's enhanced navigation (static SSR).
+// Everything works without it; it only removes visible jumps:
+//  - a navigation that ends on the same page keeps the scroll position
+//    (theme switch, save buttons, filters), unless the URL targets an anchor;
+//  - a submitted form shows a quiet busy state and is not sent twice;
+//  - a submit that cannot reach the server says so instead of failing silently;
+//  - pages marked data-autorefresh re-render in place instead of reloading;
+//  - a toast replays when the same action is repeated; open sheets close;
+//  - the recipe search runs while typing and never loses what was typed;
+//  - a form marked data-autosubmit (a single switch) is sent when it changes;
+//  - a form marked data-upload is sent as soon as files are chosen (photo import);
+//    photos in an input[data-resize] are shrunk in the browser first;
+//    data-busy-timeout gives slow uploads more time before "failed" shows;
+//  - share boxes ([data-share-from]) offer the system share sheet and copying where the
+//    browser has them; a sheet marked data-open opens after the page loads.
+(() => {
+    if (!window.Blazor) return; // blazor.web.js missing: plain page loads, nothing to smooth
+
+    const busyTimeoutMs = 10000;
+    let origin = null;
+    let timer;
+    let busyTimer;
+
+    const remember = () => {
+        clearTimeout(timer); // a pending auto-refresh must not overtake this navigation
+        origin = { path: location.pathname, y: window.scrollY };
+    };
+
+    const clearBusy = () => {
+        clearTimeout(busyTimer);
+        document.querySelectorAll('[aria-busy="true"]').forEach(el => el.removeAttribute('aria-busy'));
+    };
+
+    let lastButton = null;
+
+    // Error next to the button the person just pressed (it stays visible for the retry);
+    // without a button it floats as a toast.
+    // Texts come from the server in the reader's language (#dao-texts in MainLayout.razor).
+    const texts = () => document.getElementById('dao-texts')?.dataset ?? {};
+    const text = key => texts()['text' + key[0].toUpperCase() + key.slice(1)] ?? '';
+
+    const showError = (title, message, button) => {
+        document.querySelectorAll('.notice--client').forEach(el => el.remove());
+        const el = document.createElement('div');
+        el.className = button ? 'notice notice--error notice--client' : 'notice notice--error notice--toast notice--client';
+        el.setAttribute('role', 'alert');
+        const body = document.createElement('div');
+        body.className = 'notice__body';
+        const strong = document.createElement('strong');
+        strong.className = 'notice__title';
+        strong.textContent = title;
+        body.append(strong, document.createTextNode(message));
+        el.append(body);
+        if (button?.isConnected) (button.parentElement ?? button).before(el);
+        else document.body.append(el);
+    };
+
+    const failed = () => {
+        if (!document.querySelector('[aria-busy="true"]')) return;
+        clearBusy();
+        origin = null;
+        showError(text('failed'), text('failedHint'), lastButton);
+    };
+
+    // Forms marked data-geolocate (markets page) first fill their hidden lat/lon from the
+    // browser's location, rounded to about 1 km, then submit; a refusal shows data-geo-error.
+    // Runs on window in the capture phase, before the busy state and Blazor see the submit.
+    window.addEventListener('submit', e => {
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches('form[data-geolocate]')) return;
+        if (form.dataset.geoReady) {
+            // Second pass with fresh coordinates: let it through, then clear them so a later
+            // "Neu laden" asks for the location again instead of resending old values.
+            delete form.dataset.geoReady;
+            setTimeout(() => { form.elements.lat.value = ''; form.elements.lon.value = ''; }, 0);
+            return;
+        }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const submitter = e.submitter;
+        const fail = () => showError(form.dataset.geoError ?? '', form.dataset.geoHint ?? '', submitter);
+        if (!navigator.geolocation) { fail(); return; }
+        navigator.geolocation.getCurrentPosition(pos => {
+            form.elements.lat.value = pos.coords.latitude.toFixed(2);
+            form.elements.lon.value = pos.coords.longitude.toFixed(2);
+            form.dataset.geoReady = '1';
+            form.requestSubmit(submitter);
+        }, fail, { timeout: 15000, maximumAge: 600000 });
+    }, true);
+
+    document.addEventListener('click', e => {
+        const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+        if (a && a.origin === location.origin) remember();
+    }, true);
+
+    document.addEventListener('submit', e => {
+        const form = e.target;
+        if (form.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; } // double tap
+        if (!navigator.onLine) {
+            e.preventDefault();
+            showError(text('offline'), text('offlineHint'), e.submitter);
+            return;
+        }
+        remember();
+        lastButton = e.submitter ?? null;
+        form.setAttribute('aria-busy', 'true');
+        e.submitter?.setAttribute('aria-busy', 'true');
+        clearTimeout(busyTimer);
+        busyTimer = setTimeout(failed, Number(form.dataset.busyTimeout) || busyTimeoutMs);
+    }, true);
+
+    // Live search (form[data-live-search]): navigate shortly after typing stops, replacing
+    // the history entry (back leaves the list instead of stepping through every letter).
+    // Empty fields are left out of the URL. If a response arrives while the person kept
+    // typing, the typed text wins and is searched next (the patch must never eat letters).
+    const searchDelayMs = 250;
+    let searchTimer;
+    let typed = null;
+    const searchInput = () => document.querySelector('form[data-live-search] input[type="search"]');
+
+    const liveSearch = form => {
+        const params = new URLSearchParams();
+        for (const [key, value] of new FormData(form)) if (value !== '') params.append(key, value);
+        const query = params.toString();
+        remember();
+        Blazor.navigateTo(new URL(form.action).pathname + (query ? '?' + query : ''), { replaceHistoryEntry: true });
+    };
+
+    const scheduleSearch = form => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => liveSearch(form), searchDelayMs);
+    };
+
+    document.addEventListener('input', e => {
+        const input = e.target;
+        if (!(input instanceof HTMLInputElement) || input.type !== 'search') return;
+        const form = input.closest('form[data-live-search]');
+        if (!form) return;
+        typed = input.value;
+        scheduleSearch(form);
+    });
+
+    document.addEventListener('submit', e => {
+        const form = e.target;
+        if (!form.matches?.('form[data-live-search]')) return;
+        const emptied = [...form.elements].filter(el => el.name && !el.disabled && el.value === ''
+            && !((el.type === 'radio' || el.type === 'checkbox') && !el.checked));
+        emptied.forEach(el => { el.dataset.name = el.name; el.removeAttribute('name'); });
+        setTimeout(() => emptied.forEach(el => { el.name = el.dataset.name; delete el.dataset.name; }));
+    }, true);
+
+    const keepTyped = () => {
+        const input = searchInput();
+        if (!input || typed === null) return;
+        if (input.value !== typed) {
+            input.value = typed;
+            input.setSelectionRange(typed.length, typed.length);
+            scheduleSearch(input.form);
+        } else {
+            typed = null;
+        }
+    };
+
+    // Photos (input[data-resize]) are shrunk to at most 1600 px as JPEG before they are sent:
+    // phone photos of 4-12 MB become a few hundred KB. Anything that cannot be decoded
+    // (or a browser without canvas.toBlob) is sent as it is; the server checks it anyway.
+    const maxSide = 1600;
+    const shrink = async file => {
+        try {
+            const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+            const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(bitmap.width * scale);
+            canvas.height = Math.round(bitmap.height * scale);
+            canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            bitmap.close();
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+            return blob ? new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+        } catch {
+            return file;
+        }
+    };
+
+    document.addEventListener('change', async e => {
+        const form = e.target instanceof Element ? e.target.closest('form[data-autosubmit]') : null;
+        form?.requestSubmit();
+        const input = e.target instanceof HTMLInputElement && e.target.files?.length ? e.target : null;
+        const upload = input?.closest('form[data-upload]');
+        if (!upload) return;
+        if (input.hasAttribute('data-resize') && window.DataTransfer) {
+            input.closest('label')?.setAttribute('aria-busy', 'true'); // the form itself is marked on submit
+            const files = new DataTransfer();
+            for (const file of input.files) files.items.add(await shrink(file));
+            input.files = files.files;
+        }
+        upload.requestSubmit();
+    });
+
+    // Sharing a text field's content: the system share sheet (WhatsApp, Messages, Mail, ...)
+    // where the browser has one, copying where the clipboard is available. Both buttons start
+    // hidden; without the clipboard the read-only text field stays as the fallback.
+    const armShare = () => document.querySelectorAll('[data-share-from]').forEach(box => {
+        const field = document.getElementById(box.dataset.shareFrom);
+        const share = box.querySelector('[data-share]');
+        const copy = box.querySelector('[data-copy]');
+        if (share) share.hidden = typeof navigator.share !== 'function';
+        const canCopy = typeof navigator.clipboard?.writeText === 'function';
+        if (copy) copy.hidden = !canCopy;
+        if (field && field.labels) [field, ...field.labels].forEach(el => { el.hidden = canCopy; });
+    });
+
+    document.addEventListener('click', async e => {
+        const button = e.target instanceof Element ? e.target.closest('[data-share], [data-copy]') : null;
+        const box = button?.closest('[data-share-from]');
+        if (!box) return;
+        const field = document.getElementById(box.dataset.shareFrom);
+        const value = field?.value ?? '';
+        const status = box.querySelector('[data-copy-status]');
+        if (button.hasAttribute('data-share')) {
+            try {
+                await navigator.share({ title: box.dataset.shareTitle, text: value });
+            } catch {
+                // Cancelled by the person or refused by the browser: nothing to report.
+            }
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(value);
+            if (status) status.textContent = status.dataset.copyStatus;
+        } catch {
+            if (field) { field.hidden = false; field.select(); } // copy by hand instead
+        }
+    });
+
+    const openMarkedSheet = () => document.querySelector('[popover][data-open]:not(:popover-open)')?.showPopover();
+
+    // A failed enhanced fetch surfaces as an unhandled rejection: unlock and tell the person.
+    window.addEventListener('unhandledrejection', failed);
+
+    const armAutoRefresh = () => {
+        clearTimeout(timer);
+        const el = document.querySelector('[data-autorefresh]');
+        if (!el) return;
+        timer = setTimeout(() => {
+            remember();
+            Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
+        }, Number(el.dataset.autorefresh) || 2000);
+    };
+
+    Blazor.addEventListener('enhancedload', () => {
+        clearBusy();
+        // Blazor patches the body only; keep <html lang> in step after a language switch.
+        if (texts().lang) document.documentElement.lang = texts().lang;
+        document.querySelectorAll('.notice--client').forEach(el => el.remove());
+        if (origin && origin.path === location.pathname && !location.hash) {
+            window.scrollTo({ top: origin.y, behavior: 'instant' });
+        }
+        origin = null;
+        // Enhanced form posts patch the page in place; close any open sheet afterwards.
+        document.querySelectorAll(':popover-open').forEach(p => p.hidePopover());
+        armShare();
+        openMarkedSheet();
+        // A repeated action (save twice) keeps the same toast element: play it again.
+        document.querySelectorAll('.notice--toast').forEach(el => {
+            el.getAnimations().forEach(a => { a.cancel(); a.play(); });
+        });
+        keepTyped();
+        armAutoRefresh();
+    });
+
+    // Back/forward cache: never show a page frozen in its busy state.
+    window.addEventListener('pageshow', clearBusy);
+
+    armShare();
+    openMarkedSheet();
+    armAutoRefresh();
+})();

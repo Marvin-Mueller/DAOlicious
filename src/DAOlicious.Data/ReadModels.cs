@@ -1,0 +1,124 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Data;
+
+// ---------------------------------------------------------------------------
+// Read models for the runtime path — lean, denormalised, never written to
+// ---------------------------------------------------------------------------
+
+/// <summary>
+/// List view: all fields for cards/rows plus a short justification summary.
+/// </summary>
+public sealed record RecipeListItem(
+    string Id,
+    string Title,
+    string SourceUrl,
+    Verdict Verdict,
+    bool HasUnfixableCore,
+    /// <summary>Short overview of problematic ingredients (for list display).</summary>
+    IReadOnlyList<string> FlagSummary,
+    /// <summary>true = flags_version below current (3): flags may only cover the default profile or lack their line link.</summary>
+    bool HasLegacyFlags = false,
+    /// <summary>Web path of the recipe image for the list thumbnail; null when none.</summary>
+    string? ImagePath = null,
+    /// <summary>Total time in minutes (stored total, else preparation + cooking); null when unknown.</summary>
+    int? TotalTimeMinutes = null,
+    /// <summary>Search terms besides the title: ingredient names (canonical, else the raw line), plus original title and translations when shown in another language; null when not loaded.</summary>
+    IReadOnlyList<string>? Ingredients = null,
+    /// <summary>Category keys suggested at import (tags_json, ADR 0012); empty for older rows.</summary>
+    IReadOnlyList<string>? Tags = null,
+    /// <summary>When the recipe first came in (ISO 8601, for "newest first"); null when unknown.</summary>
+    string? AddedAt = null,
+    /// <summary>Traits the recipe contains as written (meat, milk, egg, …; ADR 0007), for the diet filter; null for older rows without them.</summary>
+    FoodTraits? Traits = null);
+
+/// <summary>
+/// Detail view: fully deserialised flags for the "why yellow/red?" explanation.
+/// </summary>
+public sealed record RecipeDetail(
+    string Id,
+    string Title,
+    string SourceUrl,
+    Verdict Verdict,
+    bool HasUnfixableCore,
+    IReadOnlyList<RecipeIngredientDto> Ingredients,
+    IReadOnlyList<FlaggedIngredientDto> Flags,
+    IReadOnlyList<string> Instructions,
+    /// <summary>Preparation times in minutes; null when the source did not specify them.</summary>
+    int? PrepTimeMinutes = null,
+    int? CookTimeMinutes = null,
+    int? RestTimeMinutes = null,
+    int? TotalTimeMinutes = null,
+    /// <summary>Web path of the downloaded recipe image (e.g. /recipe-images/&lt;id&gt;.jpg); null when none.</summary>
+    string? ImagePath = null,
+    /// <summary>true = flags_version below current (3): flags may only cover the default profile or lack their line link.</summary>
+    bool HasLegacyFlags = false,
+    /// <summary>true = title, ingredient lines and steps are shown in a stored translation, not the German original.</summary>
+    bool IsTranslated = false,
+    /// <summary>Category keys suggested at import (tags_json, ADR 0012); empty for older rows.</summary>
+    IReadOnlyList<string>? Tags = null,
+    /// <summary>Where the recipe came from (chefkoch, web, photo, text, social, edited); null for older rows.</summary>
+    string? Origin = null);
+
+/// <summary>
+/// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).
+/// </summary>
+public sealed record RecipeIngredientDto(
+    string RawText,
+    string CanonicalName,
+    double? Amount,
+    string? Unit,
+    string Role,
+    /// <summary>What to buy, without amount and unit, in the shown language; null = derive from <paramref name="RawText"/>.</summary>
+    string? Item = null);
+
+/// <summary>
+/// Processed flag from flags_json — contains everything for the "why?" view.
+/// </summary>
+public sealed record FlaggedIngredientDto(
+    string DisplayName,
+    string Role,
+    string HistamineClass,
+    IReadOnlyList<string> Mechanisms,
+    bool FreshnessDependent,
+    string Lactose,
+    /// <summary>
+    /// Read from the DB: the ingest's first candidate. After evaluation for an audience: the
+    /// candidate that works for everyone, or null (see <see cref="RecipeEvaluation"/>).
+    /// </summary>
+    SubstitutionDto? SuggestedSubstitution,
+    /// <summary>Food trait names the ingredient certainly has (flags_version 4).</summary>
+    IReadOnlyList<string>? Contains = null,
+    /// <summary>Product-dependent trait names ("check label").</summary>
+    IReadOnlyList<string>? MayContain = null,
+    /// <summary>All substitution candidates in order of preference (flags_version 4).</summary>
+    IReadOnlyList<SubstitutionDto>? Alternatives = null,
+    /// <summary>Canonical name of the flagged recipe line; null for rows imported before it was stored.</summary>
+    string? CanonicalName = null,
+    /// <summary>Knowledge-base name in other languages (code → text), stored by ingest; null = German only.</summary>
+    IReadOnlyDictionary<string, string>? DisplayNames = null);
+
+/// <summary>
+/// Substitution suggestion from flags_json.
+/// </summary>
+public sealed record SubstitutionDto(
+    string ToDisplay,
+    string Context,
+    string Quality,
+    string Note,
+    /// <summary>Load the substitute still carries; null = legacy (treated as solving).</summary>
+    LoadDto? Remaining = null,
+    /// <summary>true = same ingredient, pick a product without the trait ("check label").</summary>
+    bool LabelCheck = false,
+    /// <summary>Substitute name in other languages (code → text); null = German only.</summary>
+    IReadOnlyDictionary<string, string>? ToDisplayNames = null,
+    /// <summary>Note in other languages (code → text); null = German only.</summary>
+    IReadOnlyDictionary<string, string>? NoteNames = null);
+
+/// <summary>Persisted load of a substitute (flags_version 4).</summary>
+public sealed record LoadDto(
+    string HistamineClass,
+    bool FreshnessDependent,
+    string Lactose,
+    IReadOnlyList<string> Contains,
+    IReadOnlyList<string> MayContain);

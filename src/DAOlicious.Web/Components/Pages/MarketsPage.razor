@@ -1,0 +1,87 @@
+@page "/einkauf/maerkte"
+@inject MarketStore Markets
+
+<PageTitle>@T["Page.Title", T["Markets.Title"]]</PageTitle>
+
+<a href="/einkauf" class="back-link"><Icon Name="chevron-left" />@T["Shopping.Title"]</a>
+
+<header class="page-header">
+    <h1 class="page-title">@T["Markets.Title"]</h1>
+    <p class="page-subtitle">@T["Markets.Intro"]</p>
+</header>
+
+@if (ErrorCode == "laden")
+{
+    <Notice Kind="error" Title="@T["Markets.Error.Load"]">@T["Markets.Error.Load.Text"]</Notice>
+}
+else if (ErrorCode == "ort")
+{
+    <Notice Kind="warn" Title="@T["Markets.GeoError"]">@T["Markets.GeoError.Text"]</Notice>
+}
+
+<form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-load" data-geolocate
+      data-geo-error="@T["Markets.GeoError"]" data-geo-hint="@T["Markets.GeoError.Text"]" data-busy-timeout="50000">
+    <AntiforgeryToken />
+    <input type="hidden" name="lat" value="" />
+    <input type="hidden" name="lon" value="" />
+    <button type="submit" class="btn @(_snapshot is null ? "btn--primary" : "btn--secondary")">
+        @(_snapshot is null ? T["Markets.Load"] : T["Markets.Reload"])
+    </button>
+    <p class="hint">@T["Markets.Privacy"]</p>
+</form>
+
+@if (_snapshot is null)
+{
+    <EmptyState Title="@T["Markets.Empty"]" IconName="basket">
+        <ChildContent><p>@T["Markets.Empty.Text"]</p></ChildContent>
+    </EmptyState>
+}
+else if (_snapshot.Markets.Count == 0)
+{
+    <Notice Kind="info" Title="@T["Markets.None"]">@T["Markets.None.Text"]</Notice>
+}
+else
+{
+    @if (_favourites.Count > 0)
+    {
+        <section class="section" aria-labelledby="markets-fav-heading">
+            <h2 id="markets-fav-heading" class="section__title">@T["Markets.Favourites"]</h2>
+            <ul class="list">
+                @foreach (var market in _favourites)
+                {
+                    <li><MarketRow Market="market" IsFavourite="true" /></li>
+                }
+            </ul>
+        </section>
+    }
+
+    <section class="section" aria-labelledby="markets-near-heading">
+        <h2 id="markets-near-heading" class="section__title">@T["Markets.Nearby"]</h2>
+        <ul class="list">
+            @foreach (var market in _others)
+            {
+                <li><MarketRow Market="market" IsFavourite="false" /></li>
+            }
+        </ul>
+    </section>
+
+    <p class="hint market-attribution">
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">@T["Markets.Attribution"]</a>
+    </p>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorCode { get; set; }
+
+    private MarketSnapshot? _snapshot;
+    private List<Market> _favourites = [];
+    private List<Market> _others = [];
+
+    protected override void OnInitialized()
+    {
+        _snapshot = Markets.Snapshot();
+        _favourites = [.. Markets.Favourites()];
+        var ids = _favourites.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+        _others = [.. _snapshot?.Markets.Where(m => !ids.Contains(m.Id)) ?? []];
+    }
+}

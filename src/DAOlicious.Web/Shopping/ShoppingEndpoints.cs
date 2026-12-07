@@ -1,0 +1,71 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Shopping;
+
+/// <summary>
+/// Form posts for the shopping list (static SSR, antiforgery-validated by <c>UseAntiforgery()</c>).
+/// Adding a recipe only reads stored flags and compares them with today's people.
+/// </summary>
+public static class ShoppingEndpoints
+{
+    /// <summary>Page of the shopping list.</summary>
+    public const string PagePath = "/einkauf";
+
+    /// <summary>Query parameter that reopens the share sheet after a share action.</summary>
+    public const string ShareParam = "teilen";
+
+    /// <summary>Maps the shopping-list routes.</summary>
+    public static IEndpointRouteBuilder MapShoppingEndpoints(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapPost("/einkauf/rezept", (
+            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, ShoppingListStore list) =>
+        {
+            var id = form["recipeId"].ToString();
+            var recipe = string.IsNullOrWhiteSpace(id) ? null : recipes.GetById(id, LanguagePreference.Resolve(ctx).Content);
+            if (recipe is null)
+            {
+                return Results.LocalRedirect(PagePath);
+            }
+
+            var people = audiences.Resolve(ctx).People.Select(p => new ShoppingPerson(p.Name, p.Settings)).ToList();
+            var entries = ShoppingList.FromRecipe(recipe, people, StoreText.NewId);
+            list.SetRecipe(recipe.Id, entries);
+            return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?einkauf={entries.Count}");
+        });
+
+        _ = app.MapPost("/einkauf/eigener", (IFormCollection form, ShoppingListStore list) =>
+        {
+            _ = list.AddOwn(form["name"].ToString());
+            return Results.LocalRedirect(PagePath);
+        });
+
+        _ = app.MapPost("/einkauf/abhaken", (IFormCollection form, ShoppingListStore list) =>
+        {
+            list.Toggle(form["key"].ToString());
+            return Results.LocalRedirect(PagePath);
+        });
+
+        _ = app.MapPost("/einkauf/rezept-entfernen", (IFormCollection form, ShoppingListStore list) =>
+        {
+            list.RemoveRecipe(form["recipeId"].ToString());
+            return Results.LocalRedirect(PagePath);
+        });
+
+        // The unused form parameter makes the endpoint antiforgery-validated like the others.
+        _ = app.MapPost("/einkauf/erledigte-entfernen", (IFormCollection _, ShoppingListStore list) =>
+        {
+            list.RemoveDone();
+            return Results.LocalRedirect(PagePath);
+        });
+
+        _ = app.MapPost("/einkauf/leeren", (IFormCollection _, ShoppingListStore list) =>
+        {
+            list.Clear();
+            return Results.LocalRedirect(PagePath);
+        });
+
+        return app;
+    }
+}

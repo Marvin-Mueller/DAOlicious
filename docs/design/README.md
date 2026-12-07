@@ -1,0 +1,236 @@
+# DAOlicious design system
+
+What the app looks like and why. Applies to every UI change; the skill
+`.claude/skills/ui-design` turns it into a checklist for agents.
+Living catalog of all building blocks: **`/design`** in the running app (light and dark).
+
+## Direction
+
+Goal: the most beautiful and fitting design for our case, an inviting,
+very intuitive, elegant recipe app with character, whose core is the precise
+assessment of intolerances. Marvin likes Apple apps, Airbnb and Chefkoch; they are
+orientation, not a template. For DAOlicious this means:
+
+- **Like a native phone app, not like a website.** Large page title,
+  bottom tab bar, lists with dividers, segmented control, switches, 44px tap targets.
+- **Calm and warm.** Warm off-white or warm near-black instead of pure white/gray,
+  a single accent (herb green). Photos and content carry the color, not decoration.
+- **Character through typography, not effects.** Fraunces (a serif with personality)
+  only for page titles, recipe titles and step numbers; Hanken Grotesk for everything else.
+- **The traffic light is the core.** It is the only loud color on a page and
+  always carries text (never color alone).
+- **Do a lot, show little.** The feature set grows from A to Z (plan,
+  shop, cook), the interface not to the same degree: one main task per
+  page, the rest one level deeper, guidance through the flow instead of menus. Guiding
+  principle "breadth with guidance" in `docs/product/feature-map.md`.
+
+## Tokens
+
+All values are in `src/DAOlicious.Web/wwwroot/css/tokens.css`. In `app.css` and
+components use only `var(--…)`, no raw colors, pixel sizes or durations.
+
+| Group | Tokens | Rule |
+|---|---|---|
+| Surface color | `--color-bg`, `--color-surface`, `--color-surface-2` | bg = page, surface = inputs/groups, surface-2 = inset areas |
+| Text color | `--color-text`, `--color-text-2` | text-2 has ≥ 4.5:1 on every surface |
+| Lines | `--color-line`, `--color-line-strong` | hairlines between list rows; strong for input fields |
+| Accent | `--color-accent`, `-hover`, `-soft`, `--color-on-accent` | links, one primary button per screen, active tab |
+| Traffic light | `--color-ok/-warn/-stop` + `-bg` + `-dot` | only for assessment and error/success, never as decoration |
+| Type | `--text-xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 22 · `2xl` 28 · `3xl` 36 | no other sizes |
+| Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
+| Radius | `--radius-sm` 6 · `md` 10 · `lg` 16 · `pill` | buttons/inputs md, groups/hero lg |
+| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320, `--ease` | only feedback and state changes; 0 with reduced-motion |
+| Layout | `--page-max` 76rem, `--content-max` 44rem, `--aside-w`, `--gutter`, `--tap-min` 44px | wide pages (list, recipe) up to page-max, text/form pages in `.narrow` |
+
+### Dark mode
+
+The default is **Automatic** (follows the phone, `prefers-color-scheme`). In the
+settings you can pick light or dark permanently: `/darstellung?modus=auto|hell|dunkel`
+sets the cookie `dao-theme`, `App.razor` writes `data-theme` onto `<html>`.
+The dark palette appears twice in `tokens.css` (media query and attribute); keep both
+blocks identical. Dark means warm near-black (`#141311`), not `#000`,
+and traffic-light/accent colors get lighter, not just inverted.
+
+### Contrast (checked, WCAG AA)
+
+Text ≥ 4.5:1, large text and UI elements (switch, traffic-light dot) ≥ 3:1, in both
+themes. Whoever changes a color re-checks this (e.g. with a small script that computes
+relative luminance) and writes the result into the PR.
+
+## Building blocks
+
+| Building block | Where | When |
+|---|---|---|
+| Top bar | `Layout/MainLayout.razor` | logo; from 768px also the navigation |
+| Bottom tab bar | `Layout/NavMenu.razor` (`Variant="tabs"`) | places only (recipes, shopping, settings, later weekly plan), max. 5 tabs. At the top on desktop |
+| Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
+| Section | `.section`, `.section__title` | structure within a page |
+| List/row | `.list`, `.row` (`__thumb`, `__title`, `__meta`, `__chevron`) | everything you tap to go deeper |
+| Traffic light | `<VerdictBadge>` (`Chip` optional), `.verdict-panel` | dot + text; panel once per recipe page |
+| Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` | max. one primary per screen |
+| Icon button | `.icon-btn` (`--accent`) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
+| Segmented | `.segmented` (`--fill`) | 2–3 equivalent views/options, as links without JS |
+| Selection chips | `<AudiencePicker>`, `.chip` (`--group`, `--quiet`), `aria-pressed` | „Heute für“ ("Today for"): multi-select with one tap per chip, as submit buttons without JS; form with `data-enhance` so nothing reloads |
+| Bottom sheet | `[popover].sheet`, `.sheet__head`, `.sheet__title`, token `--color-scrim` | short input without a page change (e.g. adding a guest); open via `popovertarget`, after an enhanced submit `App.razor` closes it |
+| Switch | `.toggle` + `input.switch[role=switch]` | on/off settings |
+| Input | `.field`, `.input`, `.field__hint` | forms; font ≥ 16px (otherwise iOS zooms) |
+| Group | `.group` | settings that belong together (one profile) |
+| Why rows | `.why` in the `.verdict-panel` (`FlagText`) | one row per tricky ingredient: name (> substitute), one sentence of reason + action; blocking ones first |
+| Ingredient list | `.ingredients__item--warn/stop` (`IngredientMarks`) | dot + short action; only marks if every tricky ingredient finds its row, otherwise not at all |
+| Check-off row | `.shop-item` (`--done`, `__check`, `__note--swap/--warn`) as a submit button | shopping list: tap the whole row = check off; substitute hint in yellow, "no substitute" in red |
+| Search and filter | `<RecipeFinder>`: `.finder`, `.search` (`__icon`, `__input`), `.finder__toggle` with counter, filter sheet, `.active-filters` with `.chip--remove` | recipe list: the search field searches while typing (`data-live-search`, replaces the history entry), rare filters in the sheet, active filters as tappable chips to remove |
+| Segmented as selection | `.segmented.segmented--radio` with `label.segmented__item` + hidden radio | 2–4 values in a form (e.g. time in the filter sheet) |
+| Selection chips | `.chip-choices` with `label.chip` + hidden radio or checkbox | many values to tap (category in the filter, categories of a recipe) |
+| Categories | `<RecipeCategories>`: `.recipe-tags__list` (chips as links to the filtered list, pencil chip opens the sheet) | recipe page below the title |
+| Note | `<RecipeNote>`: `.recipe-note` (`__text` with line breaks, `__empty` as a dashed area), sheet with `.input--area` | recipe page below the instructions |
+| Photos and videos | `<RecipeMedia>`: `.media__photos` (square tiles, remove button top right), `.media__videos` (`details.media__player` loads the player only when opened, otherwise `.media__link`), upload as `.upload` with `input[data-resize]` | recipe page below the note |
+| Undo toast | `<Notice Toast Class="notice--undo">` with a `.notice__action` form | after deleting: tappable, stays 10 s; replaces confirmation dialogs |
+| Favorite | `.icon-btn.fav-btn` with `aria-pressed`, heart filled when on; in the list `.row__fav` | one tap on the recipe page; the list only displays it |
+| Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
+| Empty state | `<EmptyState>` | no data, error, not found: says what's going on + next step |
+| Icon | `<Icon Name="…">` | line icons 24px, 1.75 stroke; add new icons only there |
+| Progress | `progress.progress` | import running |
+| What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
+| Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
+| Questions | `.faq`, `details.faq__item` | short answers in „Hilfe und Rundgänge“ ("Help and tours") |
+
+## News and tours
+
+ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions and keys), `CHANGELOG.md` (English) and `Locales/changelog/es.md`.
+
+- **Hint:** subtle, once, only on the recipe list. Lists at most three new
+  features by title, the rest as a number. A tap on „Ansehen“ ("View") or ✕ hides
+  it. Never as a modal, never start a tour automatically.
+- **Tour** only for features you wouldn't find or understand on your own (e.g.
+  „Heute für“, shopping list), not for obvious things (dark mode). 2 to 5
+  steps, per step one title (2 to 4 words) and at most two short sentences from
+  the person's point of view. Mark targets with `data-tour`, not via CSS classes. A target
+  that can be missing (no recipes, empty list) is skipped.
+- **Adding a new tour:** steps in `News/Tours.cs` (`Tour` with name, start page,
+  steps), texts `Tour.*` in all languages, `data-tour` on the targets,
+  `<!-- tour:id -->` on the changelog item. It then appears under „Neuigkeiten“ ("News") and
+  in „Hilfe und Rundgänge“. Tests check that markers and targets exist.
+
+## Widths (responsive)
+
+| Width | Navigation | Recipe list | Recipe page |
+|---|---|---|---|
+| < 768px (phone) | bottom tab bar | rows with thumbnail | one column, ingredients before the instructions |
+| ≥ 768px (tablet) | at the top in the top bar | photo grid (auto-fill, min. 15rem) | one column at reading width (44rem), hero 16:9 |
+| ≥ 1024px (desktop) | top | photo grid, 4 columns at 1440px | two columns: left (max. 42rem) assessment, reasoning, instructions; right ingredients (sticky, scrolls on its own for long lists) |
+
+Forms and text pages (import, settings, status, `/design`) stay at
+reading width (`.narrow`), on desktop too: wide input fields read poorly.
+
+## Copy (UX writing)
+
+Copy is part of the design. Every visible text is reviewed like a layout.
+The UI is German; the examples below are the German UI strings, with English glosses.
+
+**Ground rules**
+- **From the person's point of view, not the app's.** Settings describe the person or thing:
+  „Histaminintoleranz“ ("histamine intolerance": do they have it?), not
+  „Histaminintoleranz berücksichtigen“ ("take histamine intolerance into account":
+  what does the app do with it?).
+- **As short as possible.** Switches and labels 1 to 3 words. Hints at most one
+  short line. Explanatory texts at most two sentences. Every word must do something; „bitte“
+  ("please"), „einfach“ ("simply"), „hier“ ("here"), „jetzt“ ("now") can usually go.
+- **Buttons say what happens:** a verb, with an object if needed („Importieren“, „Neu bewerten“,
+  „Gruppe anlegen“, „Marvin löschen“: import, re-assess, create group, delete Marvin).
+  Never „OK“, „Absenden“ ("Submit"), „Klicken Sie hier“ ("Click here").
+- **Informal "du", sentence case, otherwise normal spelling.** No ALL CAPS, no
+  exclamation marks, no emojis. `de.json` is Standard German with ß; the Swiss
+  spelling („heisst“) is produced automatically in `de-CH`.
+- **Feedback:** success short („Gespeichert.“, "Saved."). Errors say what's going on and what
+  helps now („Import hat nicht geklappt“, "Import didn't work", + reason + „Nochmal
+  versuchen“, "Try again"). No blame, no technical details as the main text.
+- **Dependent options** sit directly below what they depend on, and are only
+  visible while it is switched on (example: „Auch „Unsicher“ meiden“, "Also avoid
+  'uncertain'", only when histamine intolerance is on; „Fisch und Fleisch ganz frisch“,
+  "Fish and meat very fresh", only when "uncertain" is avoided). Indented; values are
+  kept when hidden.
+- **Same thing, same word,** everywhere (see glossary). No synonyms for
+  variety.
+
+**Glossary**
+
+The "Say" and "Don't say" columns are the German UI words.
+
+| Say | Don't say | Meaning |
+|---|---|---|
+| Bewertung, Ampel | Urteil, Verdict, Score | result per recipe (assessment, traffic light) |
+| Passt / Mit Anpassung / Passt nicht | Grün / Gelb / Rot, verträglich | the three levels ("fits / with adjustment / doesn't fit", from `VerdictText`); „passt“ covers intolerances **and** diets |
+| Ersatz, ersetzen | Substitution, Alternative | swapping an ingredient (substitute, substitute for) |
+| Ohne Ersatz: weglassen oder sparsam verwenden | kein geeigneter Ersatz bekannt | no swap ingredient in the list ("no substitute: leave out or use sparingly") |
+| Zu meiden / Unsicher | problematisch, fraglich | rating of an ingredient in the list ("avoid" / "uncertain") |
+| wenig Laktose | laktosearm, Spuren | "little lactose", e.g. butter, hard cheese |
+| tragende Zutat | Strukturrolle, defining | load-bearing ingredient: makes the dish (tomato in shakshuka) |
+| Person | Profil, Nutzer, User | someone with their own intolerances |
+| Gruppe | Haushalt-Profil, Audience | saved selection of people (group) |
+| Heute für | Bewertet für (as a control) | "Today for": who is eating today |
+| Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
+| die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
+| Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |
+| Neu bewerten | Aktualisieren, Refresh | re-assess: reload and assess a recipe |
+| Einstellungen | Profile, Settings | settings: page `/profile` |
+| Suchen | Durchsuchen, Finden | search: recipe list by title and ingredient |
+| Filter | Einschränkung, Facette | time, category, favorites (later diet) |
+| Kategorie | Tag, Label, Schlagwort | category: soup, dessert … or a custom word |
+| Favorit, Favoriten | Lieblingsrezept, Merkliste, Gemerkt | favorite(s): recipe with a heart |
+| Neuigkeiten | Changelog, Release Notes, Was ist neu | news: page `/neuigkeiten`, hint after updates |
+| Rundgang | Tour, Tutorial, Onboarding | tour: guided step-by-step explanation |
+
+## Decisions (2026-12-06)
+
+Marvin approved the direction: inviting, very intuitive, elegant, with character.
+The unique selling point is the precise detection of histamine/lactose problems,
+so **the assessment is the heart of the UI**:
+
+1. **Traffic light as the defining element.** In every list row directly below the title
+   (dot + plain text + problematic ingredients). On the recipe page as the only
+   colored panel right below the title, before ingredients and instructions.
+2. **Plain text instead of color names.** „Passt / Mit Anpassung / Passt nicht“ instead of
+   „Grün / Gelb / Rot“: says what it means for me, and also covers diets
+   (vegan, vegetarian), for which „verträglich“ ("tolerable") would sound wrong.
+3. **Substitutes at a glance.** For „Mit Anpassung“ the panel immediately shows „Sahne → laktosefreie
+   Sahne“ ("cream → lactose-free cream") and which ingredients have no known substitute;
+   for „Passt nicht“ the blocking ingredient. The detailed reasoning
+   per ingredient („Warum diese Bewertung?“, "Why this assessment?") follows directly
+   below, never hidden.
+4. **For whom?** is always visible (page subtitle, panel); switching profile is
+   one tap at the top right (native picker), the assessment per person is in the panel.
+5. **Default filter „Passende“ ("Fitting").** The list first shows what I can eat;
+   „Alle“ ("All") is one tap away.
+6. **Calm stage.** Warm off-white/near-black, one green accent, typography with
+   character (Fraunces), no decoration. Photos and traffic light carry the color.
+7. **Native instead of website.** Bottom tab bar, large title, lists with hairlines,
+   segmented control, switches. Dark mode automatic, selectable in the settings.
+8. **Use the width.** On tablet and desktop the list becomes a photo grid and the
+   recipe page two columns with an ingredient list that scrolls along (Marvin's feedback:
+   on desktop the width was barely used).
+9. **Notice instead of a permanent footer.** "No medical promise" lives under
+   settings → „So bewerten wir“ ("How we assess") and is linked in the traffic-light panel
+   of every recipe page (Marvin: don't always show it at the bottom). As soon as the app
+   goes public: have it confirmed once on first start (CLAUDE.md, disclaimer requirement).
+10. **Usable without JavaScript** (static SSR): filter, theme and profile are links
+   or GET forms.
+11. **Calm like an app (2026-12-07, Marvin: "no flicker").** No click visibly reloads
+   the page:
+   - Every `<form>` carries `data-enhance`; Blazor then swaps only the changed part.
+     The guardrail in the CI checks this.
+   - `wwwroot/js/app.js` keeps the scroll position when you stay on the same page.
+     It shows a subtle waiting state and prevents double submission.
+   - The status page refreshes without reloading (`data-autorefresh`, no meta refresh).
+   - Feedback after an action appears as a notice at the bottom (`<Notice Toast>`), because
+     the top of the page is often out of view then.
+   - Fonts are preloaded. Rare full page changes cross-fade (`@view-transition`).
+12. **Navigation shows places, not actions (2026-12-07).** Tabs/top navigation only for
+   areas where you spend time (recipes, settings; in future shopping, weekly plan,
+   at most five). Import is the "+" at the top of the recipe list (`.icon-btn`), „Alle neu
+   bewerten“ ("Re-assess all") sits with the hint about stale assessments and in the
+   settings. A tab stays active on its subpages. Next step: PWA share target, so you can
+   share from the Chefkoch app directly to DAOlicious.
+
+Possible next steps: the ingredient list marks problematic rows directly (needs
+the canonical name in `flags_json`, an ingest change); cooking mode with large type
+and an awake screen (readability while cooking).

@@ -1,0 +1,39 @@
+<Project>
+
+  <PropertyGroup>
+    <!--
+      One place for the .NET version: always the newest major (also STS), switched
+      before end of support (docs/product/principles.md). LangVersion follows the SDK.
+    -->
+    <TargetFramework>net11.0</TargetFramework>
+
+    <!-- Hardening: treat all warnings as errors -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- .NET Roslyn analyzers: full rule set -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisMode>All</AnalysisMode>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+
+    <!-- Enforce IDE style rules in the build as well -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- Enable nullable reference types globally -->
+    <Nullable>enable</Nullable>
+
+    <!-- Enable implicit usings globally -->
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!--
+      GenerateDocumentationFile deliberately NOT set:
+      it would enforce CS1591 (missing XML doc comment) for every public member —
+      that is too noisy and not part of the job of this analyzer setup.
+    -->
+  </PropertyGroup>
+
+  <!-- Include Roslynator as an analyzer-only package in all projects -->
+  <ItemGroup>
+    <PackageReference Include="Roslynator.Analyzers" Version="5.0.1" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

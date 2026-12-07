@@ -1,0 +1,42 @@
+{
+  "id": "red-shakshuka",
+  "title": "Shakshuka",
+  "source_url": "manual",
+  "ingredients": [
+    {
+      "raw": "4 Tomaten",
+      "canonical_name": "tomate",
+      "amount": 4,
+      "unit": null,
+      "role": "Defining"
+    },
+    {
+      "raw": "3 Eier",
+      "canonical_name": "ei",
+      "amount": 3,
+      "unit": null,
+      "role": "Defining"
+    },
+    {
+      "raw": "1 Zwiebel",
+      "canonical_name": "gemüse allgemein",
+      "amount": 1,
+      "unit": null,
+      "role": "Supporting"
+    },
+    {
+      "raw": "1 EL Pflanzenöl",
+      "canonical_name": "pflanzenöl",
+      "amount": 1,
+      "unit": "EL",
+      "role": "Supporting"
+    }
+  ],
+  "instructions": [
+    "Zwiebel schälen und fein würfeln. Öl in einer weiten Pfanne bei mittlerer Hitze erhitzen und die Zwiebeln darin glasig dünsten.",
+    "Tomaten vierteln und in die Pfanne geben. Alles kräftig würzen und bei mittlerer Hitze 10 Minuten einkochen, bis eine sämige Sauce entsteht.",
+    "Mit einem Löffel drei Mulden in die Tomatensauce drücken. Je ein Ei hineinschlagen und zugedeckt 6–8 Minuten bei niedriger Hitze stocken lassen – das Eigelb sollte noch leicht flüssig sein.",
+    "Direkt in der Pfanne servieren."
+  ],
+  "total_time_minutes": 30
+}

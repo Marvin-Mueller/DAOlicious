@@ -1,0 +1,78 @@
+@using DAOlicious.Web.News
+
+@* "Help and tours" on the settings page: news, every tour at any time, the hint
+   switch and a few short answers (native <details>, no JS). The switch sends its GET
+   form on change (js/app.js, data-autosubmit); the redirect comes back here in place. *@
+<section class="section" id="hilfe" aria-labelledby="help-heading">
+    <h2 id="help-heading" class="section__title">@T["Help.Title"]</h2>
+    <ul class="list">
+        <li>
+            <a href="/neuigkeiten" class="row row--compact">
+                <span class="row__body">
+                    <span class="row__title">@T["News.Title"]</span>
+                    <span class="row__meta">@T["Help.News.Meta"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+        @foreach (var tour in Tours.All)
+        {
+            <li>
+                <a href="@tour.Href" class="row row--compact">
+                    <span class="row__body">
+                        <span class="row__title">@T.Text(tour.Name)</span>
+                        <span class="row__meta">@T["Help.Tour"]</span>
+                    </span>
+                    @if (_done.Contains(tour.Id))
+                    {
+                        <Icon Name="check" Class="row__check" />
+                    }
+                    <Icon Name="chevron-right" Class="row__chevron" />
+                </a>
+            </li>
+        }
+    </ul>
+
+    <form method="get" action="/neuigkeiten/hinweis" data-enhance data-autosubmit class="help-toggle">
+        <input type="hidden" name="returnUrl" value="/profile" />
+        <label class="toggle toggle--master" for="news-hint-toggle">
+            <span class="toggle__text">
+                <span>@T["Help.HintToggle"]</span>
+                <span class="toggle__hint">@T["Help.HintToggle.Hint"]</span>
+            </span>
+            <input type="checkbox" role="switch" class="switch" id="news-hint-toggle" name="an" value="1" checked="@_hintOn" />
+        </label>
+        <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
+    </form>
+
+    <h3 class="news-group">@T["Help.Questions"]</h3>
+    <div class="faq">
+        @foreach (var (q, a) in Questions())
+        {
+            <details class="faq__item">
+                <summary class="faq__q">@q<Icon Name="chevron-down" Class="faq__chevron" /></summary>
+                <p class="faq__a">@a</p>
+            </details>
+        }
+    </div>
+</section>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private bool _hintOn;
+    private IReadOnlySet<string> _done = new HashSet<string>();
+
+    private (string Q, string A)[] Questions() =>
+    [
+        (T["Help.Verdict.Q"], T["Help.Verdict.A"]),
+        (T["Help.Audience.Q"], T["Help.Audience.A"]),
+        (T["Help.Import.Q"], T["Help.Import.A"]),
+    ];
+
+    protected override void OnInitialized()
+    {
+        _hintOn = NewsPreference.HintEnabled(HttpContext);
+        _done = NewsPreference.ToursDone(HttpContext);
+    }
+}

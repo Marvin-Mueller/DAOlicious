@@ -1,0 +1,35 @@
+# Knowledge base sources
+
+| Abbr. | Source | Used for |
+|---|---|---|
+| SIGHI | Schweizerische Interessengemeinschaft Histamin-Intoleranz (Swiss Interest Group Histamine Intolerance), food list (not in the public domain, private only) | histamine class and mechanisms (`data/sighi-cache.json`) |
+| EU | Regulation (EU) No 1169/2011, Annex II | the 14 major allergens and their boundaries (e.g. oats count as cereals containing gluten; tree nuts = almond, hazelnut, walnut, cashew, pecan, Brazil nut, pistachio, macadamia) |
+| EUK | Commission Notice 2017/C 428/01 | interpretation of allergen labelling |
+| DZG | Deutsche Zöliakie Gesellschaft (German Celiac Society), cereal list | gluten-free: buckwheat, millet, corn, rice, quinoa, amaranth, teff; baking powder rarely with wheat starch |
+| PV | ProVeg / Vegetarierbund (German vegetarian society) | animal rennet, gelatin, hidden animal ingredients |
+| PDO | PDO product specifications (g.U./AOP) | calf rennet mandatory: Parmigiano Reggiano, Grana Padano (additionally lysozyme from egg), Pecorino Romano, Gruyère, Sbrinz |
+
+## Rules for new entries (`traits.json`)
+- "Contains" only if the product practically does not exist without the trait;
+  otherwise "depends on the product" (`may`). Traces stay out.
+- Always check new word parts against false matches: what else contains the word
+  part? ("wein" is in "Schwein", "mehl" in "mehligkochend".) Record a counterexample as
+  a longer entry without traits or in the golden set.
+- A substitute names in `fixes` what it solves. What it brings along itself (Haferdrink:
+  gluten), the knowledge base finds via the name or `toCanonical`.
+- A substitute must not bring back anything it names in `fixes` (test
+  `SubstitutionInvariantTests`). If it does bring it along, shrink `fixes`
+  (gluten-free pasta: depending on the product with egg, so only `Gluten`).
+- Purpose ("zum Anbraten"), replaced ingredient ("statt Hähnchen") and exclusion
+  ("ohne Weizen") do not count as content. Qualifiers ("vegan") never apply in an
+  alternative ("Hackfleisch oder veganes Hack" stays meat).
+- Substitute suggestions come only from the head of the word ("Haferdrink" gets no
+  oat substitute).
+
+## Histamine without an exact SIGHI entry
+Order: exact entry, then alias (`HistamineAliases`: aged cheeses by variety,
+Tomatenmark, Erdnussbutter; plant drinks and creams → "…milch"), then "Alkohol" for
+alcoholic ingredients, then the head of the compound ("Gemüsebrühe" → "Brühe").
+Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Every new
+case goes with `H=` into the golden set, which runs through the real parser
+(`traits-golden.canonical.tsv`, regenerate with `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py`).

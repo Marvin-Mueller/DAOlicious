@@ -1,0 +1,17 @@
+@* Minutes field with a unit suffix (recipe edit). Text input with numeric keyboard, so an
+   empty value stays "unknown" and the server checks the range. *@
+<label class="time-input">
+    <span class="time-input__label">@Label</span>
+    <span class="time-input__box">
+        <input name="@Name" value="@Value" class="input" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" />
+        <span class="time-input__unit" aria-hidden="true">@T["Edit.Minutes"]</span>
+    </span>
+</label>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    [Parameter] public string? Value { get; set; }
+}

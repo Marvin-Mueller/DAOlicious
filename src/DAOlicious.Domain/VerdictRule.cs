@@ -1,0 +1,198 @@
+namespace DAOlicious.Domain;
+
+/// <summary>
+/// The traffic-light rule, applied to pre-assessed ingredient flags.
+///
+/// Ingest persists every <em>potentially</em> problematic ingredient as a
+/// <see cref="FlaggedIngredient"/> (intrinsic load + structural role + substitution).
+/// Which of those flags matter depends on the person's <see cref="IntoleranceSettings"/>,
+/// so the verdict is derived here — per person, at runtime — without any knowledge-base
+/// lookup or scoring (BRIEF §5). Pure and deterministic.
+///
+/// Two axes stay separate: the settings decide <em>whether</em> a flag is problematic
+/// (intrinsic load), the role/substitution decide <em>how bad</em> it is (Yellow vs Red).
+/// </summary>
+public static class VerdictRule
+{
+    /// <summary>
+    /// True when an ingredient with this load could be problematic for <em>some</em> settings.
+    /// Ingest persists exactly these ingredients as flags.
+    /// </summary>
+    public static bool IsCandidate(IntoleranceProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        return profile.Histamine.Class != ToleranceClass.WellTolerated
+            || profile.Lactose.Load != LactoseLoad.None
+            || (profile.Contains | profile.MayContain) != FoodTraits.None;
+    }
+
+    /// <summary>
+    /// Determines whether a load is problematic for the given settings.
+    ///
+    /// Histamine (axis active only):
+    ///   - Avoid => always problematic (freshness changes nothing).
+    ///   - Uncertain => problematic if the person avoids uncertain ingredients, UNLESS
+    ///     FreshnessDependent and AssumeFresh (freshness only mitigates Uncertain, not Avoid).
+    ///   - WellTolerated => never problematic.
+    ///
+    /// Lactose (axis active only):
+    ///   - High => problematic.
+    ///   - Low => problematic only if the person also avoids residual lactose.
+    /// </summary>
+    public static bool IsProblematic(
+        ToleranceClass histamineClass,
+        bool freshnessDependent,
+        LactoseLoad lactose,
+        IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        var histamineProblematic = settings.HistamineActive && histamineClass switch
+        {
+            ToleranceClass.Avoid => true,
+            ToleranceClass.Uncertain =>
+                settings.AvoidUncertainHistamine && !(freshnessDependent && settings.AssumeFresh),
+            ToleranceClass.WellTolerated => false,
+            _ => throw new ArgumentOutOfRangeException(nameof(histamineClass),
+                    $"Unknown ToleranceClass value: {histamineClass}"),
+        };
+
+        var lactoseProblematic = settings.LactoseActive && lactose switch
+        {
+            LactoseLoad.High => true,
+            LactoseLoad.Low => settings.AvoidLowLactose,
+            LactoseLoad.None => false,
+            _ => throw new ArgumentOutOfRangeException(nameof(lactose),
+                    $"Unknown LactoseLoad value: {lactose}"),
+        };
+
+        return histamineProblematic || lactoseProblematic;
+    }
+
+    /// <summary>
+    /// Whether a load is problematic on any axis: histamine/lactose as above, or a trait the
+    /// person avoids (diet or allergy). Product-dependent traits ("may contain") count too:
+    /// for an allergy the label decides, so the recipe needs at least a "check label" step.
+    /// </summary>
+    public static bool IsProblematic(IngredientLoad load, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(load);
+        ArgumentNullException.ThrowIfNull(settings);
+        return IsProblematic(load.Histamine, load.FreshnessDependent, load.Lactose, settings)
+            || (load.AnyTraits & settings.EffectiveAvoid) != FoodTraits.None;
+    }
+
+    /// <summary>Whether this flag is problematic for the given settings.</summary>
+    public static bool IsProblematic(FlaggedIngredient flag, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        return IsProblematic(flag.Load, settings);
+    }
+
+    /// <summary>
+    /// The first substitution candidate that solves the problem for everyone in the audience,
+    /// or null. A candidate solves it when its remaining load is problematic for nobody;
+    /// legacy candidates without a remaining load count as solving (behaviour before ADR 0007).
+    /// </summary>
+    public static Substitution? ChooseSubstitution(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(audience);
+        return flag.Candidates.FirstOrDefault(s =>
+            s.Remaining is null || !audience.Any(settings => IsProblematic(s.Remaining, settings)));
+    }
+
+    /// <summary>
+    /// Why a load is problematic for the audience, per axis (for the "why?" view).
+    /// Traits are split into certain and product-dependent ones.
+    /// </summary>
+    public static Concerns ConcernsFor(IngredientLoad load, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(load);
+        ArgumentNullException.ThrowIfNull(audience);
+
+        var histamine = audience.Any(s => IsProblematic(load.Histamine, load.FreshnessDependent, LactoseLoad.None, s));
+        var lactose = audience.Any(s => IsProblematic(ToleranceClass.WellTolerated, false, load.Lactose, s));
+        var avoided = audience.Aggregate(FoodTraits.None, (all, s) => all | s.EffectiveAvoid);
+        var certain = load.Contains & avoided;
+        return new Concerns(histamine, lactose, certain, load.MayContain & avoided & ~certain);
+    }
+
+    /// <summary>Whether this flag is problematic for at least one person in the audience.</summary>
+    public static bool IsProblematicForAny(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(audience);
+        return audience.Any(s => IsProblematic(flag, s));
+    }
+
+    /// <summary>
+    /// Severity of a problematic flag: replaceable => Yellow (regardless of role);
+    /// not replaceable and Defining => Red; otherwise omittable => Yellow.
+    /// Uses <see cref="FlaggedIngredient.SuggestedSubstitution"/> as the chosen substitution.
+    /// </summary>
+    public static Verdict ContributionOf(FlaggedIngredient flag)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        return flag.SuggestedSubstitution is null && flag.Role == StructuralRole.Defining
+            ? Verdict.Red
+            : Verdict.Yellow;
+    }
+
+    /// <summary>Evaluates the flags for one person.</summary>
+    public static RecipeAssessment Evaluate(IReadOnlyList<FlaggedIngredient> flags, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return Evaluate(flags, [settings]);
+    }
+
+    /// <summary>
+    /// Evaluates the flags for a group of people cooking together: a flag counts as soon as
+    /// it is problematic for anyone, so the result equals the strictest individual verdict.
+    /// The returned flags are only the relevant ones, in their original order, each with the
+    /// substitution that works for the whole audience (or none) as
+    /// <see cref="FlaggedIngredient.SuggestedSubstitution"/>.
+    /// </summary>
+    public static RecipeAssessment Evaluate(
+        IReadOnlyList<FlaggedIngredient> flags,
+        IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(flags);
+        ArgumentNullException.ThrowIfNull(audience);
+
+        var relevant = new List<FlaggedIngredient>();
+        var verdict = Verdict.Green;
+        var hasUnfixableCore = false;
+
+        foreach (var flag in flags)
+        {
+            if (!IsProblematicForAny(flag, audience))
+            {
+                continue;
+            }
+
+            var chosen = flag with { Alternatives = flag.Candidates, SuggestedSubstitution = ChooseSubstitution(flag, audience) };
+            relevant.Add(chosen);
+            var contribution = ContributionOf(chosen);
+            if (contribution == Verdict.Red)
+            {
+                hasUnfixableCore = true;
+            }
+
+            if (contribution > verdict)
+            {
+                verdict = contribution;
+            }
+        }
+
+        return new RecipeAssessment(verdict, hasUnfixableCore, relevant);
+    }
+}
+
+/// <summary>Why an ingredient is problematic for an audience, per axis.</summary>
+public sealed record Concerns(
+    bool Histamine,
+    bool Lactose,
+    /// <summary>Avoided traits the ingredient certainly has.</summary>
+    FoodTraits Traits,
+    /// <summary>Avoided traits that depend on the product (check the label).</summary>
+    FoodTraits UncertainTraits);

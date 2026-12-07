@@ -1,0 +1,18 @@
+# Third-party material
+
+DAOlicious's own code is licensed under the AGPL-3.0 (`LICENSE`). It does not
+apply to the following third-party material; the stated terms apply there.
+
+| What | Where | License |
+|---|---|---|
+| Font Fraunces (© The Fraunces Project Authors) | `src/DAOlicious.Web/wwwroot/fonts/fraunces-*` | SIL Open Font License 1.1, see `OFL-Fraunces.txt` alongside |
+| Font Hanken Grotesk (© The Hanken Grotesk Project Authors) | `src/DAOlicious.Web/wwwroot/fonts/hankengrotesk-*` | SIL Open Font License 1.1, see `OFL-HankenGrotesk.txt` alongside |
+| Histamine rating of individual ingredients from the food list of SIGHI (Swiss Interest Group Histamine Intolerance) | `data/sighi-demo.json` (13 entries for the demo recipes) | Excerpt for demo and tests. The full list is not part of this repo (ADR 0016) and is not under an open license. |
+| Supermarket branch data (© OpenStreetMap contributors) | loaded at runtime via Overpass, not in the repo | ODbL 1.0, attribution in the app (ADR 0014) |
+
+NuGet, npm and PyPI dependencies are fetched at build time and are under their
+own licenses (see the respective package information).
+
+The recipes under `ingest/sample_recipes/` and the test fixtures were written for
+this project. Recipes that users import from portals end up only in their own
+database and never in the repo.

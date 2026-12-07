@@ -1,0 +1,48 @@
+# .NET
+bin/
+obj/
+*.user
+
+# OS
+.DS_Store
+
+# IDE
+.idea/
+*.user
+
+# License / private data (SIGHI is not public domain — see CLAUDE.md)
+# The full SIGHI list (data/sighi-cache.json) comes from the private repo
+# DAOlicious-data (deploy via read token, cloud setup via project repo). The repo
+# only holds the small demo excerpt data/sighi-demo.json. See docs/adr/0007.
+data/sighi-cache.json
+.data-repo/
+*.local.*
+data/sighi-merkblatt.local.pdf
+data/*.db
+data/recipes.db
+data/llm-role-cache.sqlite
+# Downloaded recipe images (copyrighted, do not commit)
+data/recipe-images/
+
+# Python
+__pycache__/
+.venv/
+*.pyc
+*.egg-info/
+data/profiles.json
+
+# Claude Code (local settings)
+.claude/settings.local.json
+
+# E2E (Playwright)
+e2e/test-results/
+e2e/playwright-report/
+e2e/node_modules/
+# Operations: error journal of the local app
+data/ops/
+# App runtime files next to the DB (household data, never commit)
+data/shopping-list.json
+data/recipe-extras.json
+data/groups.json
+data/recipe-photos/
+data/import-drafts/

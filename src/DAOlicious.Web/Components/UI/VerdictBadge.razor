@@ -1,0 +1,14 @@
+@* Ampel marker: colored dot + text. Never color alone (accessibility). *@
+<span class="verdict verdict--@VerdictText.Tone(Verdict) @(Chip ? "verdict--chip" : "")">
+    <span class="verdict__dot" aria-hidden="true"></span>@(Prefix is null ? "" : $"{Prefix}: ")@T.Label(Verdict)
+</span>
+
+@code {
+    [Parameter, EditorRequired] public Verdict Verdict { get; set; }
+
+    /// <summary>Optional text before the label, e.g. a person's name.</summary>
+    [Parameter] public string? Prefix { get; set; }
+
+    /// <summary>Tinted pill instead of a plain dot + text.</summary>
+    [Parameter] public bool Chip { get; set; }
+}

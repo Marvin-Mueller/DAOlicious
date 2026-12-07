@@ -1,0 +1,199 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using DAOlicious.Domain;
+
+namespace DAOlicious.Data;
+
+/// <summary>JSON column helpers of <see cref="SqliteRecipeQuery"/> (contract: snake_case, written by ingest).</summary>
+public sealed partial class SqliteRecipeQuery
+{
+    // -----------------------------------------------------------------------
+    // Helpers — JSON deserialisation (contract: snake_case)
+    // -----------------------------------------------------------------------
+
+    /// <summary>Category keys from tags_json; empty when NULL or malformed.</summary>
+    private static string[] ReadTags(Microsoft.Data.Sqlite.SqliteDataReader reader, int ordinal)
+    {
+        if (reader.IsDBNull(ordinal))
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<string[]>(reader.GetString(ordinal)) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    private static string[] ExtractFlagSummary(string flagsJson, ContentLanguage language)
+    {
+        if (string.IsNullOrWhiteSpace(flagsJson) || flagsJson == "[]")
+        {
+            return [];
+        }
+
+        try
+        {
+            var (_, _, relevant) = RecipeEvaluation.Evaluate(DeserializeFlags(flagsJson), [IntoleranceSettings.Default]);
+            return [.. relevant
+                .Where(f => !string.IsNullOrWhiteSpace(f.DisplayName))
+                .Select(f => RecipeTranslations.Localize(f, language).DisplayName)];
+        }
+        catch (JsonException ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Error deserialising FlagSummary: {ex.Message}");
+            return [];
+        }
+    }
+
+    private static RecipeIngredientDto[] DeserializeIngredients(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json) || json == "[]")
+        {
+            return [];
+        }
+
+        try
+        {
+            var raw = JsonSerializer.Deserialize<RecipeIngredientJson[]>(json, JsonOptions);
+            return raw is null
+                ? []
+                : [.. raw.Select(r => new RecipeIngredientDto(
+                    r.Raw ?? "",
+                    r.CanonicalName ?? "",
+                    r.Amount,
+                    r.Unit,
+                    r.Role ?? "Supporting"))];
+        }
+        catch (JsonException ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Error deserialising Ingredients: {ex.Message}");
+            return [];
+        }
+    }
+
+    private static string[] DeserializeInstructions(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json) || json == "[]")
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<string[]>(json, JsonOptions) ?? [];
+        }
+        catch (JsonException ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Error deserialising Instructions: {ex.Message}");
+            return [];
+        }
+    }
+
+    private static FlaggedIngredientDto[] DeserializeFlags(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json) || json == "[]")
+        {
+            return [];
+        }
+
+        try
+        {
+            var raw = JsonSerializer.Deserialize<FlaggedIngredientJson[]>(json, JsonOptions);
+            return raw is null
+                ? []
+                : [.. raw.Select(f => new FlaggedIngredientDto(
+                    f.DisplayName ?? "",
+                    f.Role ?? "Supporting",
+                    f.HistamineClass ?? "WellTolerated",
+                    f.Mechanisms ?? [],
+                    f.FreshnessDependent,
+                    f.Lactose ?? "None",
+                    ToDto(f.SuggestedSubstitution),
+                    f.Contains ?? [],
+                    f.MayContain ?? [],
+                    f.Alternatives is null ? null : [.. f.Alternatives.Select(ToDto).OfType<SubstitutionDto>()],
+                    string.IsNullOrWhiteSpace(f.CanonicalName) ? null : f.CanonicalName,
+                    f.DisplayNames))];
+        }
+        catch (JsonException ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Error deserialising Flags: {ex.Message}");
+            return [];
+        }
+    }
+
+    private static SubstitutionDto? ToDto(SubstitutionJson? s) =>
+        s is null
+            ? null
+            : new SubstitutionDto(
+                s.ToDisplay ?? "",
+                s.Context ?? "Any",
+                s.Quality ?? "Acceptable",
+                s.Note ?? "",
+                s.Remaining is { } r
+                    ? new LoadDto(
+                        r.HistamineClass ?? "Avoid",
+                        r.FreshnessDependent,
+                        r.Lactose ?? "High",
+                        r.Contains ?? [],
+                        r.MayContain ?? [])
+                    : null,
+                s.LabelCheck,
+                s.ToDisplayNames,
+                s.NoteNames);
+
+    // -----------------------------------------------------------------------
+    // Private JSON helper types (snake_case, contract from flags_json column)
+    // -----------------------------------------------------------------------
+
+    private sealed class RecipeIngredientJson
+    {
+        [JsonPropertyName("raw")] public string? Raw { get; set; }
+        [JsonPropertyName("canonical_name")] public string? CanonicalName { get; set; }
+        [JsonPropertyName("amount")] public double? Amount { get; set; }
+        [JsonPropertyName("unit")] public string? Unit { get; set; }
+        [JsonPropertyName("role")] public string? Role { get; set; }
+    }
+
+    private sealed class FlaggedIngredientJson
+    {
+        [JsonPropertyName("display_name")] public string? DisplayName { get; set; }
+        [JsonPropertyName("role")] public string? Role { get; set; }
+        [JsonPropertyName("histamine_class")] public string? HistamineClass { get; set; }
+        [JsonPropertyName("mechanisms")] public string[]? Mechanisms { get; set; }
+        [JsonPropertyName("freshness_dependent")] public bool FreshnessDependent { get; set; }
+        [JsonPropertyName("lactose")] public string? Lactose { get; set; }
+        [JsonPropertyName("suggested_substitution")] public SubstitutionJson? SuggestedSubstitution { get; set; }
+        [JsonPropertyName("contains")] public string[]? Contains { get; set; }
+        [JsonPropertyName("may_contain")] public string[]? MayContain { get; set; }
+        [JsonPropertyName("alternatives")] public SubstitutionJson[]? Alternatives { get; set; }
+        [JsonPropertyName("canonical_name")] public string? CanonicalName { get; set; }
+        [JsonPropertyName("display_names")] public Dictionary<string, string>? DisplayNames { get; set; }
+    }
+
+    private sealed class SubstitutionJson
+    {
+        [JsonPropertyName("to_display")] public string? ToDisplay { get; set; }
+        [JsonPropertyName("context")] public string? Context { get; set; }
+        [JsonPropertyName("quality")] public string? Quality { get; set; }
+        [JsonPropertyName("note")] public string? Note { get; set; }
+        [JsonPropertyName("remaining")] public LoadJson? Remaining { get; set; }
+        [JsonPropertyName("label_check")] public bool LabelCheck { get; set; }
+        [JsonPropertyName("to_display_names")] public Dictionary<string, string>? ToDisplayNames { get; set; }
+        [JsonPropertyName("note_names")] public Dictionary<string, string>? NoteNames { get; set; }
+    }
+
+    private sealed class LoadJson
+    {
+        [JsonPropertyName("histamine_class")] public string? HistamineClass { get; set; }
+        [JsonPropertyName("freshness_dependent")] public bool FreshnessDependent { get; set; }
+        [JsonPropertyName("lactose")] public string? Lactose { get; set; }
+        [JsonPropertyName("contains")] public string[]? Contains { get; set; }
+        [JsonPropertyName("may_contain")] public string[]? MayContain { get; set; }
+    }
+}

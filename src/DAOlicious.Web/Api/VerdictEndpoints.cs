@@ -1,0 +1,273 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using DAOlicious.Data;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Security;
+using Microsoft.Extensions.Options;
+
+namespace DAOlicious.Web.Api;
+
+/// <summary>
+/// Minimal-API extension that maps both Verdict API routes.
+///
+/// Architectural invariant (CLAUDE.md + plan §3):
+///   POST /api/recipe-verdict  — cache-first; import only on miss.
+///   POST /api/verdicts/batch  — pure DB-read; NEVER imports.
+///
+/// Verdicts are evaluated per person from the persisted flags (no scoring):
+/// optional query parameter <c>?profile=&lt;key&gt;</c> (person id, comma-separated ids, group id
+/// or <c>alle</c>); without it, the default group applies, or everyone together (strictest
+/// verdict) when there is no default group.
+/// </summary>
+public static partial class VerdictEndpoints
+{
+    // Valid batch ID pattern: chefkoch-<digits>
+    [GeneratedRegex(@"^chefkoch-[0-9]+$", RegexOptions.CultureInvariant)]
+    private static partial Regex ValidIdRegex();
+
+    // Source-generated LoggerMessage to satisfy CA1848.
+    [LoggerMessage(Level = LogLevel.Warning,
+        Message = "No API credentials configured (Daolicious:Api:Token and Daolicious:Auth:Password are empty). " +
+                  "All requests are rejected. Set the token via User Secrets or appsettings.Development.json.")]
+    private static partial void LogNoTokenConfigured(ILogger logger);
+
+    /// <summary>
+    /// Registers both Verdict API routes on <paramref name="app"/>.
+    /// Call this from Program.cs after <c>var app = builder.Build();</c>.
+    /// </summary>
+    public static IEndpointRouteBuilder MapVerdictApi(this IEndpointRouteBuilder app)
+    {
+        // POST /api/recipe-verdict
+        _ = app.MapPost("/api/recipe-verdict", async (
+            HttpContext ctx,
+            VerdictRequest req,
+            IRecipeQuery query,
+            IImportJobScheduler jobs,
+            AudienceResolver audiences,
+            string? profile,
+            IOptions<ApiTokenOptions> tokenOpts,
+            IOptions<SitePasswordOptions> siteOpts,
+            LoginThrottle throttle,
+            ILogger<Program> logger,
+            CancellationToken ct) =>
+        {
+            var tokenCheck = RequireToken(ctx, tokenOpts.Value, siteOpts.Value, throttle, logger);
+            if (tokenCheck is not null)
+            {
+                return tokenCheck;
+            }
+
+            // Derive stable recipe ID from the URL.
+            var id = RecipeImportHelper.RecipeIdFromAddress(req.Url);
+            if (id is null)
+            {
+                return Results.Json(new ErrorResponse("invalid_url"),
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            // Cache hit — pure read, no import.
+            var detail = query.GetById(id);
+            if (detail is not null)
+            {
+                return Results.Ok(ToVerdictResponse(detail, AudienceFor(audiences, profile), imported: false));
+            }
+
+            // Cache miss — validate, then run the import through the shared
+            // background queue (serialised with imports started in the web UI;
+            // a concurrent request for the same URL joins the existing job).
+            var urlError = RecipeImportHelper.ValidateChefkochAddress(req.Url!);
+            if (urlError is not null)
+            {
+                return Results.Json(new ErrorResponse("invalid_url", urlError.ToString()),
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            var job = jobs.EnqueueRecipe(req.Url!);
+            var finished = await jobs.WaitForCompletionAsync(job.Id, ct).ConfigureAwait(false);
+            var outcome = finished.Outcome ?? ImportOutcome.Failed(new TextRef("Import.Error.NoResult"));
+
+            return outcome.Kind switch
+            {
+                ImportOutcome.ResultKind.Success => HandleImportSuccess(query, id, AudienceFor(audiences, profile)),
+                ImportOutcome.ResultKind.Invalid =>
+                    Results.Json(new ErrorResponse("invalid_url", outcome.Message.ToString()),
+                        statusCode: StatusCodes.Status400BadRequest),
+                ImportOutcome.ResultKind.Failed =>
+                    Results.Json(new ErrorResponse("import_failed", outcome.Message.ToString()),
+                        statusCode: StatusCodes.Status502BadGateway),
+                _ => Results.Json(new ErrorResponse("import_failed", "Unknown outcome"),
+                    statusCode: StatusCodes.Status502BadGateway),
+            };
+        });
+
+        // POST /api/verdicts/batch — PURE DB lookup; no import path whatsoever.
+        _ = app.MapPost("/api/verdicts/batch", (
+            HttpContext ctx,
+            BatchRequest req,
+            IRecipeQuery query,
+            AudienceResolver audiences,
+            string? profile,
+            IOptions<ApiTokenOptions> tokenOpts,
+            IOptions<SitePasswordOptions> siteOpts,
+            LoginThrottle throttle,
+            ILogger<Program> logger) =>
+        {
+            var tokenCheck = RequireToken(ctx, tokenOpts.Value, siteOpts.Value, throttle, logger);
+            if (tokenCheck is not null)
+            {
+                return tokenCheck;
+            }
+
+            // Empty list: return empty map immediately.
+            if (req.Ids is null || req.Ids.Count == 0)
+            {
+                return Results.Ok(new BatchResponse(
+                    new Dictionary<string, DAOlicious.Domain.Verdict>(StringComparer.Ordinal)));
+            }
+
+            // Too many IDs.
+            if (req.Ids.Count > 100)
+            {
+                return Results.Json(new ErrorResponse("bad_request"),
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            // Pure DB-read loop. Invalid IDs are silently skipped; unknown IDs
+            // produce no entry in the result map. The importer is never touched.
+            var audience = AudienceFor(audiences, profile);
+            var verdicts = new Dictionary<string, DAOlicious.Domain.Verdict>(StringComparer.Ordinal);
+            foreach (var id in req.Ids)
+            {
+                // Null entries and entries that do not match chefkoch-<digits> are skipped.
+                if (string.IsNullOrEmpty(id) || !ValidIdRegex().IsMatch(id))
+                {
+                    continue; // skip invalid formats
+                }
+
+                var recipeDetail = query.GetById(id);
+                if (recipeDetail is not null)
+                {
+                    verdicts[id] = recipeDetail.EvaluatedFor(audience).Verdict;
+                }
+            }
+
+            return Results.Ok(new BatchResponse(verdicts));
+        });
+
+        return app;
+    }
+
+    // -----------------------------------------------------------------------
+    // Private helpers
+    // -----------------------------------------------------------------------
+
+    /// <summary>
+    /// Authorizes an API call. Two credentials are accepted:
+    /// <list type="bullet">
+    ///   <item>the <c>X-DAO-Token</c> header matching <c>Daolicious:Api:Token</c>
+    ///         (local backend), or</item>
+    ///   <item>an <c>Authorization: Basic</c> header matching the site password
+    ///         <c>Daolicious:Auth</c> (hosted instance, so the extension needs no
+    ///         second secret).</item>
+    /// </list>
+    /// Returns a 401 <see cref="IResult"/> when auth fails, <see langword="null"/> when ok.
+    ///
+    /// Uses <see cref="CryptographicOperations.FixedTimeEquals"/> to prevent
+    /// timing-based token enumeration.
+    ///
+    /// When neither credential is configured, all requests are rejected with 401
+    /// and a warning is logged — there is no open fallback mode.
+    /// </summary>
+    internal static IResult? RequireToken(
+        HttpContext ctx,
+        ApiTokenOptions opts,
+        SitePasswordOptions siteOpts,
+        LoginThrottle throttle,
+        ILogger logger)
+    {
+        var tokenEnabled = !string.IsNullOrEmpty(opts.Token);
+        var siteEnabled = SiteCredentials.IsEnabled(siteOpts);
+        if (!tokenEnabled && !siteEnabled)
+        {
+            LogNoTokenConfigured(logger);
+            return Unauthorized();
+        }
+
+        var client = LoginThrottle.ClientKey(ctx);
+        if (throttle.RetryAfterSeconds(client) is { } retryAfter)
+        {
+            ctx.Response.Headers.RetryAfter = retryAfter.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return Results.Json(new ErrorResponse("too_many_attempts"),
+                statusCode: StatusCodes.Status429TooManyRequests);
+        }
+
+        var providedHeader = ctx.Request.Headers["X-DAO-Token"].FirstOrDefault();
+        var authorization = ctx.Request.Headers.Authorization.ToString();
+
+        // Constant-time comparison to prevent timing attacks.
+        var tokenOk = tokenEnabled
+            && !string.IsNullOrEmpty(providedHeader)
+            && CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(opts.Token), Encoding.UTF8.GetBytes(providedHeader));
+
+        if (tokenOk || SiteCredentials.Matches(authorization, siteOpts))
+        {
+            throttle.RecordSuccess(client);
+            return null; // auth ok
+        }
+
+        if (!string.IsNullOrEmpty(providedHeader) || !string.IsNullOrEmpty(authorization))
+        {
+            throttle.RecordFailure(client);
+        }
+
+        return Unauthorized();
+    }
+
+    private static IResult Unauthorized() =>
+        Results.Json(new ErrorResponse("unauthorized"),
+            statusCode: StatusCodes.Status401Unauthorized);
+
+    private static IReadOnlyList<DAOlicious.Domain.IntoleranceSettings> AudienceFor(AudienceResolver audiences, string? profile) =>
+        audiences.Resolve(profile).Settings;
+
+    private static IResult HandleImportSuccess(
+        IRecipeQuery query,
+        string id,
+        IReadOnlyList<DAOlicious.Domain.IntoleranceSettings> audience)
+    {
+        var detail = query.GetById(id);
+        if (detail is null)
+        {
+            // Import reported success but the row is still missing — structural inconsistency.
+            return Results.Json(new ErrorResponse("import_inconsistent"),
+                statusCode: StatusCodes.Status502BadGateway);
+        }
+
+        return Results.Ok(ToVerdictResponse(detail, audience, imported: true));
+    }
+
+    private static VerdictResponse ToVerdictResponse(
+        RecipeDetail stored,
+        IReadOnlyList<DAOlicious.Domain.IntoleranceSettings> audience,
+        bool imported)
+    {
+        var detail = stored.EvaluatedFor(audience);
+
+        // Project flags to display strings only — no SIGHI raw data (class codes,
+        // tolerance classes, mechanism names) leave the server.
+        var flagSummary = detail.Flags
+            .Select(static f => f.DisplayName)
+            .ToList();
+
+        return new VerdictResponse(
+            Id: detail.Id,
+            Verdict: detail.Verdict,
+            Known: true,
+            Imported: imported,
+            FlagSummary: flagSummary);
+    }
+}

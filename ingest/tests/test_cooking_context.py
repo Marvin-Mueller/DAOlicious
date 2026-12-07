@@ -1,0 +1,146 @@
+"""Tests for cooking_context.py — cooking context per recipe line."""
+
+import pytest
+
+from daolicious_ingest.cooking_context import (
+    ALL_CONTEXTS,
+    ANY,
+    BAKING,
+    RAW_TOPPING,
+    SAUCE,
+    SEARING,
+    context_from_line,
+    detect_context,
+)
+
+# ─── Line hints ──────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("2 EL Butter zum Anbraten", SEARING),
+        ("Öl, zum Braten", SEARING),
+        ("Butterschmalz zum Frittieren", SEARING),
+        ("Butter für die Form", BAKING),
+        ("Öl fürs Blech", BAKING),
+        ("Margarine zum Einfetten", BAKING),
+        ("50 g Parmesan, zum Bestreuen", RAW_TOPPING),
+        ("Petersilie zum Garnieren", RAW_TOPPING),
+        ("Schnittlauch für das Topping", RAW_TOPPING),
+        ("1 Schuss Rotwein zum Ablöschen", SAUCE),
+        ("200 g Crème fraîche für die Sauce", SAUCE),
+        ("Joghurt für das Dressing", SAUCE),
+        ("Butter für den Teig", BAKING),
+        ("Butter für den Boden", BAKING),
+        ("Joghurt für den Dip", SAUCE),
+        ("Petersilie zur Garnitur", RAW_TOPPING),
+        ("Kräuter zur Deko", RAW_TOPPING),
+        ("Butter fuer die Form", BAKING),
+        ("Kartoffeln für die Bratkartoffeln", None),
+        ("200 g Crème fraîche", None),
+        ("", None),
+    ],
+)
+def test_context_from_line(line: str, expected: str | None) -> None:
+    assert context_from_line(line) == expected
+
+
+def test_line_hint_wins_over_instructions() -> None:
+    instructions = ["Den Teig kneten und die Butter einarbeiten. Im Ofen backen."]
+    assert detect_context("Butter zum Anbraten", "butter", instructions) == SEARING
+
+
+# ─── Instructions ────────────────────────────────────────────────────────────
+
+
+def test_searing_from_instructions() -> None:
+    instructions = [
+        "Zwiebeln schälen und würfeln.",
+        "Butter in einer Pfanne erhitzen und die Zwiebeln darin glasig anschwitzen.",
+    ]
+    assert detect_context("1 EL Butter", "butter", instructions) == SEARING
+
+
+def test_baking_from_instructions() -> None:
+    instructions = [
+        "Backofen auf 180 °C vorheizen.",
+        "Mehl, Zucker und weiche Butter zu einem Teig kneten.",
+        "Den Teig 30 Minuten backen.",
+    ]
+    assert detect_context("125 g Butter", "butter", instructions) == BAKING
+
+
+def test_sauce_from_instructions() -> None:
+    instructions = [
+        "Zucchini in der Pfanne braten.",
+        "Hitze reduzieren, Crème fraîche einrühren und kurz aufwärmen.",
+    ]
+    assert detect_context("150 g Crème fraîche", "crème fraîche", instructions) == SAUCE
+
+
+def test_deglazing_is_sauce() -> None:
+    instructions = ["Das Fleisch scharf anbraten.", "Mit Rotwein ablöschen und einköcheln lassen."]
+    assert detect_context("200 ml Rotwein", "rotwein", instructions) == SAUCE
+
+
+def test_raw_topping_from_instructions() -> None:
+    instructions = [
+        "Die Pasta mit der Sauce vermengen.",
+        "Vor dem Servieren mit Parmesan bestreuen.",
+    ]
+    assert detect_context("30 g Parmesan", "parmesan", instructions) == RAW_TOPPING
+
+
+def test_not_mentioned_is_any() -> None:
+    instructions = ["Alles in der Pfanne braten."]
+    assert detect_context("1 EL Butter", "butter", instructions) == ANY
+
+
+def test_no_instructions_is_any() -> None:
+    assert detect_context("1 EL Butter", "butter", []) == ANY
+
+
+def test_tie_is_any() -> None:
+    # One searing hit, one baking hit -> ambiguous -> conservative ANY.
+    instructions = [
+        "Butter in der Pfanne zerlassen.",
+        "Die restliche Butter unter den Teig kneten.",
+    ]
+    assert detect_context("100 g Butter", "butter", instructions) == ANY
+
+
+def test_longer_ingredient_name_is_not_counted() -> None:
+    # "buttermilch" must not count as a mention of "butter".
+    instructions = ["Buttermilch in die Sauce rühren und köcheln lassen."]
+    assert detect_context("1 EL Butter", "butter", instructions) == ANY
+
+
+def test_word_start_only() -> None:
+    # "öl" must not match inside "rapsöl"/"köcheln".
+    instructions = ["Rapsöl in die Sauce geben und köcheln lassen."]
+    assert detect_context("Öl", "öl", instructions) == ANY
+
+
+def test_deterministic_and_valid() -> None:
+    instructions = ["Butter in der Pfanne zerlassen."]
+    first = detect_context("Butter", "butter", instructions)
+    assert first == detect_context("Butter", "butter", instructions)
+    assert first in ALL_CONTEXTS
+
+
+def test_short_name_not_matched_inside_other_word() -> None:
+    # "ei" must not match "einer".
+    assert detect_context("1 Ei", "ei", ["Zwiebeln in einer Pfanne anbraten."]) == ANY
+
+
+def test_inflected_mention_counts() -> None:
+    assert detect_context("2 Eier", "ei", ["Die Eier in der Pfanne braten."]) == SEARING
+
+
+def test_melted_butter_for_cake_is_not_searing() -> None:
+    instructions = [
+        "Butter schmelzen und etwas abkühlen lassen.",
+        "Mehl, Zucker und Eier verrühren, in die Form geben und 40 Minuten backen.",
+    ]
+    assert detect_context("100 g Butter", "butter", instructions) != SEARING

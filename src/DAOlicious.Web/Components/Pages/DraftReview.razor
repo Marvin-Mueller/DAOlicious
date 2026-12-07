@@ -1,0 +1,121 @@
+@page "/import/entwurf/{DraftId}"
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+@inject NavigationManager Nav
+
+<PageTitle>@T["Page.Title", T["Draft.Title"]]</PageTitle>
+
+<div class="narrow">
+<a href="/import" class="back-link"><Icon Name="chevron-left" />@T["Import.Title"]</a>
+
+@if (_draft is null)
+{
+    <EmptyState Title="@T["Draft.Gone"]" IconName="info">
+        <ChildContent><p>@T["Draft.Gone.Text"]</p></ChildContent>
+        <Actions>
+            <a href="/import" class="btn btn--primary">@T["Status.ToImport"]</a>
+        </Actions>
+    </EmptyState>
+}
+else
+{
+    <header class="page-header">
+        <h1 class="page-title">@T["Draft.Title"]</h1>
+        <p class="page-subtitle">@T["Draft.Subtitle"]</p>
+    </header>
+
+    @if (_draft.Uncertain.Count > 0)
+    {
+        <Notice Kind="warn" Title="@T["Draft.Uncertain"]">
+            <ul class="draft-uncertain">
+                @foreach (var line in _draft.Uncertain)
+                {
+                    <li>@line</li>
+                }
+            </ul>
+        </Notice>
+    }
+
+    @if (_error is not null)
+    {
+        <Notice Kind="error">@T.Text(_error)</Notice>
+    }
+
+    <form method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="form">
+        <AntiforgeryToken />
+        <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.Ingredients)" Steps="@(Form?.Steps)" />
+
+        @if (_draft.SourceUrl is { } source && source.StartsWith("http", StringComparison.Ordinal))
+        {
+            <p class="hint">@T["Draft.Source"] <a href="@source" target="_blank" rel="noopener noreferrer">@SourceHost(source)</a></p>
+        }
+
+        <div class="actions">
+            <button type="submit" name="Form.Action" value="save" class="btn btn--primary">@T["Draft.Save"]</button>
+            <button type="submit" name="Form.Action" value="discard" class="btn btn--quiet" formnovalidate>@T["Draft.Discard"]</button>
+        </div>
+    </form>
+}
+</div>
+
+@code {
+    [Parameter] public string DraftId { get; set; } = string.Empty;
+
+    [SupplyParameterFromForm(FormName = "draft-form")]
+    private DraftForm? Form { get; set; }
+
+    private RecipeDraft? _draft;
+    private TextRef? _error;
+
+    protected override void OnInitialized()
+    {
+        Form ??= new();
+        _draft = DraftStore.IsValidId(DraftId) ? Drafts.Read(DraftId) : null;
+        if (_draft is not null && Form.Action is null)
+        {
+            Form.Title = _draft.Title;
+            Form.Ingredients = string.Join('\n', _draft.Ingredients);
+            Form.Steps = string.Join('\n', _draft.Instructions);
+        }
+    }
+
+    private void HandleSubmit()
+    {
+        if (_draft is null || Form is null)
+        {
+            return;
+        }
+
+        if (Form.Action == "discard")
+        {
+            Drafts.Delete(DraftId);
+            Nav.NavigateTo("/import");
+            return;
+        }
+
+        var ingredients = Lines(Form.Ingredients);
+        if (string.IsNullOrWhiteSpace(Form.Title) || ingredients.Count == 0)
+        {
+            _error = new TextRef("Draft.Error.Missing");
+            return;
+        }
+
+        Drafts.SaveCorrections(DraftId, Form.Title, ingredients, Lines(Form.Steps));
+        Nav.NavigateTo($"/import/status/{Jobs.EnqueueSaveDraft(DraftId).Id}");
+    }
+
+    private static List<string> Lines(string? text) =>
+        [.. (text ?? string.Empty).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
+
+    private static string SourceHost(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host.Replace("www.", "", StringComparison.Ordinal) : url;
+
+    private sealed class DraftForm
+    {
+        public string? Title { get; set; }
+        public string? Ingredients { get; set; }
+        public string? Steps { get; set; }
+        public string? Action { get; set; }
+    }
+}

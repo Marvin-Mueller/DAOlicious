@@ -1,0 +1,85 @@
+using DAOlicious.Data;
+
+namespace DAOlicious.Web.Recipes;
+
+/// <summary>
+/// The household's own additions to a recipe (ADR 0012) as plain form posts,
+/// antiforgery-validated by <c>UseAntiforgery()</c>. They never touch <c>recipes.db</c>.
+/// </summary>
+public static class RecipeEndpoints
+{
+    /// <summary>Maps <c>POST /rezept/favorit</c> and <c>POST /rezept/kategorien</c>, <c>POST /rezept/notiz</c>,
+    /// delete/restore and the media endpoints.</summary>
+    public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapPost("/rezept/favorit", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
+        {
+            var id = form["recipeId"].ToString();
+            if (recipes.GetById(id) is null)
+            {
+                return Results.LocalRedirect("/");
+            }
+
+            extras.SetFavorite(id, form["favorite"] == "true");
+            return Results.LocalRedirect(RecipePath(id));
+        });
+
+        // Categories: the ticked ones plus own words (comma-separated). Matching the import's
+        // suggestion again stores nothing, so a later, better suggestion still applies.
+        _ = app.MapPost("/rezept/kategorien", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
+        {
+            var id = form["recipeId"].ToString();
+            if (recipes.GetById(id) is not { } recipe)
+            {
+                return Results.LocalRedirect("/");
+            }
+
+            var chosen = RecipeTags.Clean(form["tag"].Concat(form["own"].ToString().Split(',')));
+            var suggested = RecipeTags.Clean(recipe.Tags ?? []);
+            var same = chosen.Count == suggested.Count && chosen.All(t => RecipeTags.Has(suggested, t));
+            extras.SetTags(id, form["reset"] == "true" || same ? null : chosen);
+            return Results.LocalRedirect(RecipePath(id));
+        });
+
+        _ = app.MapPost("/rezept/notiz", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
+        {
+            var id = form["recipeId"].ToString();
+            if (recipes.GetById(id) is null)
+            {
+                return Results.LocalRedirect("/");
+            }
+
+            extras.SetNote(id, form["delete"] == "true" ? null : form["note"].ToString());
+            return Results.LocalRedirect(RecipePath(id) + "#notiz");
+        });
+
+        // Delete with undo (ADR 0013): hidden at once, gone for good after RecipeTrash.KeepDays.
+        _ = app.MapPost("/rezept/loeschen", (IFormCollection form, IRecipeQuery recipes, RecipeTrash trash) =>
+        {
+            var id = form["recipeId"].ToString();
+            if (recipes.GetById(id) is null)
+            {
+                return Results.LocalRedirect("/");
+            }
+
+            trash.Delete(id);
+            return Results.LocalRedirect($"/?{DeletedParam}={Uri.EscapeDataString(id)}");
+        });
+
+        _ = app.MapPost("/rezept/wiederherstellen", (IFormCollection form, RecipeTrash trash) =>
+        {
+            var id = form["recipeId"].ToString();
+            trash.Restore(id);
+            return Results.LocalRedirect(RecipePath(id));
+        });
+
+        _ = app.MapRecipeMediaEndpoints();
+        return app;
+    }
+
+    /// <summary>Query parameter on the list after a delete: the id, for the undo toast.</summary>
+    public const string DeletedParam = "geloescht";
+
+    /// <summary>Path of a recipe page.</summary>
+    public static string RecipePath(string id) => $"/recipe/{Uri.EscapeDataString(id)}";
+}

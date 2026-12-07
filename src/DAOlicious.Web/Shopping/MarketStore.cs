@@ -1,0 +1,167 @@
+using System.Text.Json;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Shopping;
+
+/// <summary>A supermarket near the household, as loaded from OpenStreetMap by the ingest.</summary>
+/// <param name="Id">OSM id ("node/123").</param>
+/// <param name="Chain">Chain key ("migros", "coop", …).</param>
+/// <param name="Name">Name from OSM.</param>
+/// <param name="Address">Street and place, may be empty.</param>
+/// <param name="OpeningHours">OSM opening_hours as written there, may be empty.</param>
+/// <param name="Lat">Latitude.</param>
+/// <param name="Lon">Longitude.</param>
+/// <param name="DistanceM">Distance from the (rounded) search point in metres.</param>
+/// <param name="Hints">Own-brand lines of the chain for substitutes (hand-maintained in the ingest).</param>
+public sealed record Market(
+    string Id,
+    string Chain,
+    string Name,
+    string Address,
+    string OpeningHours,
+    double Lat,
+    double Lon,
+    int DistanceM,
+    IReadOnlyList<MarketHint>? Hints = null);
+
+/// <summary>An own-brand line of a chain where substitutes are found ("aha!" at Migros).</summary>
+/// <param name="Line">Name of the line, a proper noun (not translated).</param>
+/// <param name="Kinds">What it is free of: <see cref="Lactose"/>, <see cref="Gluten"/>.</param>
+public sealed record MarketHint(string Line, IReadOnlyList<string> Kinds)
+{
+    /// <summary>Lactose-free products.</summary>
+    public const string Lactose = "lactose";
+
+    /// <summary>Gluten-free products.</summary>
+    public const string Gluten = "gluten";
+
+    /// <summary>Kinds the app knows (texts exist for them).</summary>
+    public static readonly IReadOnlySet<string> KnownKinds = new HashSet<string>(StringComparer.Ordinal) { Lactose, Gluten };
+}
+
+/// <summary>The last loaded markets (<c>markets.json</c>, written by <c>daolicious_ingest.markets</c>).</summary>
+/// <param name="LoadedAt">When they were loaded.</param>
+/// <param name="RadiusM">Search radius in metres.</param>
+/// <param name="Markets">Markets, nearest first.</param>
+public sealed record MarketSnapshot(DateTimeOffset? LoadedAt, int RadiusM, IReadOnlyList<Market> Markets);
+
+/// <summary>
+/// Reads the markets the ingest loaded and keeps the household's favourites in
+/// <c>market-favourites.json</c>. Favourites are stored as full copies, so they survive
+/// loading markets somewhere else (the snapshot is global). Runtime path: no network,
+/// file reads only.
+/// </summary>
+public sealed class MarketStore(string marketsPath, string favouritesPath)
+{
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
+    private readonly Lock _gate = new();
+    private readonly JsonListFile<Market> _favourites = new(favouritesPath);
+    private DateTime _stamp = DateTime.MinValue;
+    private MarketSnapshot? _snapshot;
+
+    /// <summary>Path the ingest writes the markets to.</summary>
+    public string MarketsPath { get; } = marketsPath;
+
+    /// <summary>The loaded markets, or null when none were loaded yet (or the file is unreadable).</summary>
+    public MarketSnapshot? Snapshot()
+    {
+        lock (_gate)
+        {
+            var stamp = File.Exists(MarketsPath) ? File.GetLastWriteTimeUtc(MarketsPath) : DateTime.MinValue;
+            if (stamp != _stamp)
+            {
+                _snapshot = Read();
+                _stamp = stamp;
+            }
+
+            return _snapshot;
+        }
+    }
+
+    /// <summary>Ids of the favourite markets.</summary>
+    public IReadOnlySet<string> FavouriteIds() => Favourites().Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Favourite markets, nearest first. Markets in the loaded list come with their current
+    /// data; the others with the copy taken when they were marked.
+    /// </summary>
+    public IReadOnlyList<Market> Favourites()
+    {
+        var current = Snapshot()?.Markets.ToDictionary(m => m.Id, StringComparer.Ordinal) ?? [];
+        lock (_gate)
+        {
+            return [.. LoadFavourites()
+                .Select(m => current.GetValueOrDefault(m.Id) ?? m)
+                .OrderBy(m => m.DistanceM)
+                .ThenBy(m => m.Name, StringComparer.CurrentCulture)];
+        }
+    }
+
+    /// <summary>
+    /// Removes the mark from a favourite (also one no longer in the loaded list) or marks a
+    /// loaded market as favourite. Ids that are neither are ignored.
+    /// </summary>
+    public void ToggleFavourite(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return;
+        }
+
+        var loaded = Snapshot()?.Markets.FirstOrDefault(m => m.Id == id);
+        lock (_gate)
+        {
+            var favourites = LoadFavourites();
+            if (favourites.RemoveAll(m => m.Id == id) == 0)
+            {
+                if (loaded is null)
+                {
+                    return;
+                }
+
+                favourites.Add(loaded);
+            }
+
+            _favourites.Save(favourites);
+        }
+    }
+
+    private List<Market> LoadFavourites() =>
+        [.. (_favourites.Load(m => m is { Id.Length: > 0, Name.Length: > 0 }) ?? []).Select(Normalize)];
+
+    /// <summary>
+    /// Missing or null text fields (backup, hand edit, older ingest) become empty strings,
+    /// so the page never trips over them.
+    /// </summary>
+    private static Market Normalize(Market m) => m with
+    {
+        Chain = m.Chain ?? "",
+        Address = m.Address ?? "",
+        OpeningHours = m.OpeningHours ?? "",
+        Hints = [.. (m.Hints ?? [])
+            .Where(h => h is { Line.Length: > 0 })
+            .Select(h => h with { Kinds = [.. (h.Kinds ?? []).Where(MarketHint.KnownKinds.Contains)] })
+            .Where(h => h.Kinds.Count > 0)],
+    };
+
+    private MarketSnapshot? Read()
+    {
+        try
+        {
+            var file = JsonSerializer.Deserialize<MarketSnapshot>(File.ReadAllText(MarketsPath), JsonOptions);
+            return file is null
+                ? null
+                : file with
+                {
+                    Markets = [.. (file.Markets ?? [])
+                        .Where(m => m is { Id.Length: > 0, Name.Length: > 0 })
+                        .Select(Normalize)],
+                };
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+}

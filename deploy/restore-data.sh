@@ -1,0 +1,66 @@
+#!/bin/sh
+# Restores a data bundle onto the Fly volume: one uploaded with scripts/upload-data.sh
+# or a backup from /ops/backup (workflow "Betrieb", operations, in DAOlicious-data).
+# Runs on the machine, called via `fly ssh console`; the CI uses it to check
+# every backup against a throwaway directory (Daolicious__DbPath).
+#
+# The DB is replaced (the old version ends up in /data/backups), as are people,
+# groups and the LLM cache if they are in the bundle. Recipe images are added or
+# overwritten, never deleted.
+set -eu
+
+BUNDLE="${1:?Path to the data bundle missing}"
+DB="${Daolicious__DbPath:-/data/recipes.db}"
+DATA_DIR="$(dirname "$DB")"
+BACKUP_DIR="$DATA_DIR/backups"
+KEEP_BACKUPS=5
+
+WORK="$(mktemp -d "$DATA_DIR/restore.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+
+tar -xzf "$BUNDLE" -C "$WORK"
+[ -f "$WORK/recipes.db" ] || { echo "Bundle contains no recipes.db" >&2; exit 1; }
+
+mkdir -p "$BACKUP_DIR"
+if [ -f "$DB" ]; then
+    BACKUP="$BACKUP_DIR/recipes-$(date -u +%Y%m%d-%H%M%S).db"
+    cp "$DB" "$BACKUP"
+    echo "Previous DB backed up: $BACKUP"
+fi
+# Remove the oldest backups so that the 1 GB volume does not fill up.
+ls -1t "$BACKUP_DIR"/recipes-*.db 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm -f
+
+# People, groups, shopping list, markets and favourite markets, own recipe notes, LLM cache:
+# only when in the package; keep the old version next to it.
+STAMP="$(date -u +%Y%m%d-%H%M%S)"
+for f in profiles.json groups.json shopping-list.json markets.json market-favourites.json recipe-extras.json llm-role-cache.sqlite; do
+    [ -f "$WORK/$f" ] || continue
+    [ -f "$DATA_DIR/$f" ] && cp "$DATA_DIR/$f" "$BACKUP_DIR/$f.$STAMP"
+    mv "$WORK/$f" "$DATA_DIR/$f"
+done
+ls -1t "$BACKUP_DIR"/*.json.* "$BACKUP_DIR"/*.sqlite.* 2>/dev/null | tail -n +$((KEEP_BACKUPS * 7 + 1)) | xargs -r rm -f
+
+# Add open feedback (no issue yet) only if there is none on the volume.
+if [ -f "$WORK/ops/feedback.jsonl" ] && [ ! -s "$DATA_DIR/ops/feedback.jsonl" ]; then
+    mkdir -p "$DATA_DIR/ops"
+    mv "$WORK/ops/feedback.jsonl" "$DATA_DIR/ops/feedback.jsonl"
+fi
+
+# Own photos cannot be fetched again: always restore them (add missing ones).
+if [ -d "$WORK/recipe-photos" ]; then
+    mkdir -p "$DATA_DIR/recipe-photos"
+    cp -R "$WORK/recipe-photos/." "$DATA_DIR/recipe-photos/"
+fi
+
+if [ -d "$WORK/recipe-images" ]; then
+    mkdir -p "$DATA_DIR/recipe-images"
+    cp -R "$WORK/recipe-images/." "$DATA_DIR/recipe-images/"
+fi
+
+# Same file system: mv replaces the DB atomically.
+mv "$WORK/recipes.db" "$DB.new"
+rm -f "$DB-wal" "$DB-shm" "$DB-journal"
+mv "$DB.new" "$DB"
+rm -f "$BUNDLE"
+
+echo "Restored: $(find "$DATA_DIR/recipe-images" -type f 2>/dev/null | wc -l) images, DB $(du -h "$DB" | cut -f1)."

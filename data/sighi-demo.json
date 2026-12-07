@@ -1,0 +1,15 @@
+[
+  {"name": "Hähnchenschenkel", "canonical_name": "hähnchenschenkel", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true},
+  {"name": "Eier (Huhn)", "canonical_name": "ei", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false},
+  {"name": "Crème fraîche", "canonical_name": "crème fraîche", "category": "Dairy", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false},
+  {"name": "Butter", "canonical_name": "butter", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false},
+  {"name": "Sahne (Rahm)", "canonical_name": "sahne", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false},
+  {"name": "Junger Gouda", "canonical_name": "junger gouda", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false},
+  {"name": "Kartoffeln", "canonical_name": "kartoffel", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false},
+  {"name": "Reis", "canonical_name": "reis", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false},
+  {"name": "Teigwaren", "canonical_name": "teigwaren", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false},
+  {"name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent", "HistamineLiberator"], "freshness_dependent": false},
+  {"name": "Gemüse (alle übrigen, frisch oder tiefgekühlt)", "canonical_name": "gemüse allgemein", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false},
+  {"name": "Pflanzenöle", "canonical_name": "pflanzenöl", "category": "FatsOils", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false},
+  {"name": "Knoblauch frisch", "canonical_name": "knoblauch", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false}
+]

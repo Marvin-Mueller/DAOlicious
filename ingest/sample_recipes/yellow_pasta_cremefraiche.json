@@ -1,0 +1,51 @@
+{
+  "id": "yellow-pasta-cremefraiche",
+  "title": "Pasta mit Zucchini und Crème fraîche",
+  "source_url": "manual",
+  "instructions": [
+    "Reichlich Salzwasser aufkochen und die Pasta nach Packungsangabe al dente kochen.",
+    "Zucchini waschen, vierteln und in Scheiben schneiden. Knoblauch schälen und fein hacken.",
+    "Pflanzenöl in einer Pfanne bei mittlerer Hitze erhitzen. Knoblauch kurz anschwitzen, dann Zucchinischeiben zugeben und 5–7 Minuten goldgelb braten.",
+    "Hitze reduzieren, Crème fraîche einrühren und kurz aufwärmen. Mit Salz und Pfeffer abschmecken.",
+    "Pasta abgießen (etwas Kochwasser aufheben), direkt in die Sauce geben und alles gut vermengen. Bei Bedarf etwas Kochwasser hinzufügen."
+  ],
+  "ingredients": [
+    {
+      "raw": "250 g Teigwaren",
+      "canonical_name": "teigwaren",
+      "amount": 250,
+      "unit": "g",
+      "role": "Defining"
+    },
+    {
+      "raw": "2 Zucchini",
+      "canonical_name": "gemüse allgemein",
+      "amount": 2,
+      "unit": null,
+      "role": "Supporting"
+    },
+    {
+      "raw": "150 g Crème fraîche",
+      "canonical_name": "crème fraîche",
+      "amount": 150,
+      "unit": "g",
+      "role": "Supporting",
+      "context": "sauce"
+    },
+    {
+      "raw": "1 Zehe Knoblauch",
+      "canonical_name": "knoblauch",
+      "amount": 1,
+      "unit": "Zehe",
+      "role": "Supporting"
+    },
+    {
+      "raw": "1 EL Pflanzenöl",
+      "canonical_name": "pflanzenöl",
+      "amount": 1,
+      "unit": "EL",
+      "role": "Supporting"
+    }
+  ],
+  "total_time_minutes": 25
+}

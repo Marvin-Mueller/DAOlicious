@@ -1,0 +1,271 @@
+# Golden set: real and typical ingredient lines (mostly Chefkoch) with expected traits.
+# Format:  ingredient line  =>  definitely contained ; depends on product   ("-" = none)
+# Any deviation fails the test. Add new cases here, not in code.
+#
+# --- from real imported recipes ---
+400 g Hähnchenschenkel                 => Meat ; -
+200 g Basmatireis                      => - ; -
+1 TL Pflanzenöl                        => - ; -
+4 Tomaten                              => - ; -
+3 Eier                                 => Egg ; -
+800 g Kartoffeln                       => - ; -
+200 ml Sahne                           => Milk ; -
+100 g Junger Gouda                     => Milk ; AnimalRennet
+1 EL Butter                            => Milk ; -
+250 g Teigwaren                        => Gluten ; Egg
+150 g Crème fraîche                    => Milk ; -
+500 g Gelierzucker 2:1                 => - ; -
+210 g Schokolade                       => - ; Milk, Soy
+7 Ei(er)                               => Egg ; -
+120 g Mehl                             => Gluten ; -
+40 g Kakaopulver                       => - ; -
+Fett (für die Formen)                  => - ; Milk
+2 TL, gestr. Hühnerbrühepulver         => Meat ; Celery, Gluten
+1.5 EL Sojasauce                       => Gluten, Soy ; -
+2 EL Mirin                             => Alcohol ; -
+100 g Mie-Nudeln (instant)             => Gluten ; Egg
+1 Hähnchenbrustfilet(s)                => Meat ; -
+300 g Bandnudeln                       => Gluten ; Egg
+n. B. Butterschmalz (zum Braten)       => Milk ; -
+1 TL Gemüsebrühepulver                 => - ; Celery, Gluten
+1 TL, gehäuft Vanillezucker            => - ; -
+1 TL, gestr. Backpulver                => - ; Gluten
+Fett und Paniermehl für die Form       => Gluten ; Milk
+500 ml Milch                           => Milk ; -
+1 Pck. Vanillepuddingpulver            => - ; -
+1 Pck. Tortenguss (roter)              => - ; -
+50 g Mandelblättchen                   => TreeNuts ; -
+200 g Butterkeks(e)                    => Gluten, Milk ; Egg, Soy
+3 EL Speisestärke                      => - ; -
+600 g Frischkäse                       => Milk ; -
+200 g Magerquark                       => Milk ; -
+250 g Schmand                          => Milk ; -
+2 EL Zitronensaft                      => - ; -
+75 g Margarine (weiche)                => - ; Milk
+200 g saure Sahne                      => Milk ; -
+250 g Weizenmehl Type 550              => Gluten ; -
+2 g Frischhefe                         => - ; -
+400 g Tomaten, stückige                => - ; - ; H=Avoid
+250 g Salsiccia                        => Meat, Pork ; -
+2 Kugeln Mozzarella                    => Milk ; AnimalRennet
+2 Zweig/e Basilikum                    => - ; -
+250 g Schweinehackfleisch              => Meat, Pork ; -
+1 EL Fenchelsamen                      => - ; -
+50 g Knollensellerie (gewürfelt)       => Celery ; -
+2 EL Tomatenmark                       => - ; - ; H=Avoid
+0.7 Liter Rotwein                      => Alcohol, Sulphites ; -
+300 ml Rinderbrühe                     => Meat ; Celery, Gluten
+1 kg Rindfleisch (gewürfelt)           => Meat ; -
+2 Lorbeerblätter                       => - ; -
+evtl. Saucenbinder                     => - ; Gluten, Milk
+#
+# --- grains and gluten ---
+200 g Dinkelmehl                       => Gluten ; -
+150 g Buchweizenmehl                   => - ; -
+100 g Reismehl                         => - ; -
+2 EL Kartoffelmehl                     => - ; -
+100 g Haferflocken                     => Gluten ; -
+100 g glutenfreie Haferflocken         => - ; -
+200 g Mehl (glutenfrei)                => - ; -
+200 g Mehl (oder glutenfreie Mischung) => Gluten ; -
+200 g Couscous                         => Gluten ; -
+150 g Bulgur                           => Gluten ; -
+100 g Hartweizengrieß                  => Gluten ; -
+200 g Polenta                          => - ; -
+150 g Maisgrieß                        => - ; -
+4 Scheiben Toastbrot                   => Gluten ; Milk, Soy, Lupin, Sesame
+1 Baguette                             => Gluten ; -
+50 g Semmelbrösel                      => Gluten ; -
+500 g Spaghetti                        => Gluten ; -
+250 g glutenfreie Spaghetti            => - ; -
+1 Pck. Blätterteig                     => Gluten ; Milk, Egg
+200 g Glasnudeln                       => - ; -
+200 g Reisnudeln                       => - ; -
+1 kg Kartoffeln, mehligkochend         => - ; -
+1 Flasche Bier                         => Alcohol, Gluten ; -
+1 Pck. Lasagneplatten                  => Gluten ; Egg
+4 Weizentortillas                      => Gluten ; -
+8 Maistortillas                        => - ; -
+1 Pck. Gnocchi                         => Gluten ; Egg
+500 g Spätzle                          => Gluten, Egg ; -
+#
+# --- milk and lactose ---
+400 ml Kokosmilch                      => - ; -
+500 ml Haferdrink                      => Gluten ; -
+200 ml Mandelmilch                     => TreeNuts ; -
+1 l laktosefreie Milch                 => Milk ; -
+100 g vegane Butter                    => - ; -
+200 g Joghurt, 3,5 %                   => Milk ; -
+100 ml Buttermilch                     => Milk ; -
+50 g Parmesan, frisch gerieben         => AnimalRennet, Milk ; -
+50 g Grana Padano                      => AnimalRennet, Egg, Milk ; -
+200 g Feta                             => Milk ; AnimalRennet
+125 g Mascarpone                       => Milk ; -
+250 g Ricotta                          => Milk ; -
+200 g Bergkäse, gerieben               => Milk ; AnimalRennet
+100 g Ziegenfrischkäse                 => Milk ; -
+1 Becher Schlagsahne                   => Milk ; -
+2 EL Sahnesteif                        => - ; -
+100 g Kakaobutter                      => - ; -
+3 EL Erdnussbutter                     => Peanut ; - ; H=Avoid
+200 g Butterbohnen                     => - ; -
+1 Butternutkürbis                      => - ; -
+200 g Milchreis                        => - ; -
+100 g Zartbitterschokolade             => - ; Milk, Soy
+100 g Vollmilchschokolade              => Milk ; Soy
+#
+# --- egg ---
+2 Eigelb                               => Egg ; -
+3 Eiweiß                               => Egg ; -
+4 EL Mayonnaise                        => Egg ; Mustard
+200 g Eiernudeln                       => Egg, Gluten ; -
+500 g Kartoffelbrei                    => - ; -
+12 Wachteleier                         => Egg ; -
+200 g Löffelbiskuits                   => Egg, Gluten ; -
+1 Prise Salz                           => - ; -
+#
+# --- meat, poultry, pork ---
+500 g Hackfleisch, gemischt            => Meat ; Pork
+500 g Rinderhack                       => Meat ; -
+2 Zwiebeln, gehackt                    => - ; -
+1 Bund Petersilie, gehackt             => - ; -
+100 g Speck, gewürfelt                 => Meat, Pork ; -
+100 g Putenspeck                       => Meat ; -
+150 g Kochschinken                     => Meat, Pork ; -
+100 g Putenschinken                    => Meat ; -
+150 g Lachsschinken                    => Meat, Pork ; -
+4 Wiener Würstchen                     => Meat ; Pork
+200 g Chorizo                          => Meat, Pork ; -
+4 Kalbsschnitzel                       => Meat ; -
+1 Suppenhuhn                           => Meat ; -
+2 Entenbrüste                          => Meat ; -
+600 g Lammkeule                        => Meat ; -
+2 Fleischtomaten                       => - ; -
+1 Mango, das Fruchtfleisch             => - ; -
+6 Blatt Gelatine                       => Meat ; Fish, Pork
+2 EL Schweineschmalz                   => Meat, Pork ; -
+1 Glas Kalbsfond                       => Meat ; Celery
+500 ml Gemüsefond                      => - ; Celery
+1 l Brühe                              => - ; Celery, Gluten, Meat
+4 Scheiben Leberkäse                   => Meat ; Pork
+1 Stück Parmesanrinde                  => AnimalRennet, Milk ; -
+1 Zimtstange                           => - ; -
+500 g Rinderbraten                     => Meat ; -
+Öl zum Braten                          => - ; -
+200 g Räuchertofu                      => Soy ; -
+200 g veganes Hack                     => - ; -
+400 g Hackfleisch (oder vegane Alternative) => Meat ; Pork
+4 Serrano-Chilis                       => - ; -
+#
+# --- fish and seafood ---
+400 g Lachsfilet                       => Fish ; -
+1 Dose Thunfisch                       => Fish ; -
+200 g Garnelen, geschält               => Crustaceans ; -
+500 g Miesmuscheln                     => Molluscs ; -
+300 g Tintenfischringe                 => Molluscs ; -
+2 EL Fischsauce                        => Fish ; -
+1 TL Worcestersauce                    => Fish ; Gluten, Sulphites
+1 EL Austernsauce                      => Molluscs ; Gluten, Soy
+4 Sardellenfilets                      => Fish ; -
+1 TL Fischgewürz                       => - ; -
+100 g Shrimps                          => Crustaceans ; -
+2 EL rote Currypaste                   => - ; Celery, Crustaceans, Fish, Mustard
+#
+# --- nuts, peanuts, seeds ---
+100 g gemahlene Haselnüsse             => TreeNuts ; -
+50 g Walnusskerne                      => TreeNuts ; -
+100 g Cashewkerne                      => TreeNuts ; -
+50 g Pistazien                         => TreeNuts ; -
+100 g Erdnüsse, geröstet               => Peanut ; -
+1 Prise Muskatnuss                     => - ; -
+50 g Kokosraspel                       => - ; -
+50 g Pinienkerne                       => - ; -
+200 g Marzipanrohmasse                 => TreeNuts ; -
+1 Glas Pesto                           => - ; AnimalRennet, Milk, TreeNuts
+2 EL Tahin                             => Sesame ; -
+1 EL Sesamöl                           => Sesame ; -
+1 EL Senf, mittelscharf                => Mustard ; -
+2 TL Dijonsenf                         => Mustard ; -
+1 TL Currypulver                       => - ; Celery, Mustard
+1 Mandarine                            => - ; -
+1 Erdmandel                            => - ; -
+#
+# --- soy, lupin, celery ---
+400 g Tofu                             => Soy ; -
+2 EL Misopaste                         => Soy ; Gluten
+100 g Edamame                          => Soy ; -
+1 Bund Suppengrün                      => Celery ; -
+2 Stangen Staudensellerie              => Celery ; -
+100 g Lupinenmehl                      => Lupin ; -
+#
+# --- alcohol, sulfites, honey ---
+200 ml trockener Weißwein              => Alcohol, Sulphites ; -
+2 EL Weißweinessig                     => - ; Sulphites
+200 g Weintrauben                      => - ; -
+4 EL Balsamico                         => - ; Sulphites
+50 g Rosinen                           => - ; Sulphites
+2 cl Rum                               => Alcohol ; -
+2 EL Amaretto                          => Alcohol ; TreeNuts
+1 TL Vanilleextrakt                    => - ; Alcohol
+2 EL Honig                             => Honey ; -
+1 Honigmelone                          => - ; -
+2 EL Ahornsirup                        => - ; -
+1 Pck. Weinsteinbackpulver             => - ; Gluten
+200 g Rotkohl                          => - ; -
+2 Gläser alkoholfreier Sekt            => Sulphites ; -
+#
+# --- counter-checks from the review list (2026-12-07) ---
+1 kg Kartoffeln, festkochend           => - ; -
+1 Packung Rahmspinat                   => Milk ; -
+2 Pekannüsse                           => TreeNuts ; -
+100 g Studentenfutter                  => TreeNuts ; Peanut, Sulphites
+1 Tüte Tortilla-Chips                  => - ; -
+200 g Kroketten                        => Gluten ; Egg, Milk
+250 g Tzatziki                         => Milk ; -
+1 Pck. Götterspeise                    => Meat ; Pork
+10 Fischstäbchen                       => Fish, Gluten ; -
+2 EL Eiweißpulver                      => - ; Egg, Milk, Soy
+50 g Schokoraspel                      => - ; Milk, Soy
+8 Cevapcici                            => Meat ; Pork
+200 ml Bratensoße                      => Meat ; Gluten
+4 Hühnerbrüste                         => Meat ; -
+1 Rumpsteak                            => Meat ; -
+300 g Wildreis                         => - ; -
+1 Handvoll Wildkräuter                 => - ; -
+1 EL Mayonnaise, vegan                 => - ; Mustard
+2 EL Senfkörner                        => Mustard ; -
+1 EL Kapern                            => - ; -
+2 EL Ketchup                           => - ; -
+1 Pck. Hefe                            => - ; -
+200 g Sauerkraut                       => - ; -
+1 Pck. Kartoffelpüree-Pulver           => - ; Milk, Sulphites
+#
+# --- from the review of PR #32 (real path: parser -> knowledge base) ---
+# Optional third field: H=<histamine class> (WellTolerated, Uncertain, Avoid).
+2 EL Butterschmalz                     => Milk ; - ; H=WellTolerated
+1 EL Gänseschmalz                      => Meat ; - ; H=WellTolerated
+400 g Hackfleisch oder veganes Hack    => Meat ; Pork
+200 g Butter oder vegane Margarine     => Milk ; -
+2 EL Öl zum Anbraten                   => - ; -
+Butter zum Ausbraten                   => Milk ; -
+1 EL Rapsöl zum Braten                 => - ; -
+200 g Sojahack                         => Soy ; -
+150 g Sojagranulat                     => Soy ; -
+200 g Tofu (statt Hähnchen)            => Soy ; -
+2 EL Tamari ohne Weizen                => Soy ; -
+2 EL Tamari                            => Soy ; Gluten
+200 ml Haferdrink                      => Gluten ; - ; H=Uncertain
+200 ml Sojadrink                       => Soy ; - ; H=Avoid
+200 g Soja-Kochcreme                   => Soy ; - ; H=Avoid
+200 ml Mandeldrink                     => TreeNuts ; - ; H=WellTolerated
+250 g eifreie Nudeln                   => Gluten ; -
+100 g Leicht & Cremig                  => - ; -
+50 g Parmesan                          => AnimalRennet, Milk ; - ; H=Avoid
+100 g Feta                             => Milk ; AnimalRennet ; H=Uncertain
+200 ml Rotwein                         => Alcohol, Sulphites ; - ; H=Avoid
+2 EL Gemüsebrühe                       => - ; Celery, Gluten ; H=Avoid
+250 g Kirschtomaten                    => - ; - ; H=Avoid
+2 TL Trockenhefe                       => - ; - ; H=Avoid
+1 EL Kakaobohnen                       => - ; - ; H=Avoid
+2 Vanilleschoten                       => - ; - ; H=WellTolerated
+200 g Lachsfilet                       => Fish ; -

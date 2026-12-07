@@ -1,0 +1,250 @@
+using System.Text.Json.Serialization;
+using DAOlicious.Data;
+using DAOlicious.Web.Api;
+using DAOlicious.Web.Appearance;
+using DAOlicious.Web.Components;
+using DAOlicious.Web.Health;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.News;
+using DAOlicious.Web.Operations;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
+using DAOlicious.Web.Security;
+using DAOlicious.Web.Shopping;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.FileProviders;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ---------------------------------------------------------------------------
+// DAOlicious: register IRecipeQuery via SQLite
+// ---------------------------------------------------------------------------
+var dbRelPath = builder.Configuration["Daolicious:DbPath"] ?? "data/recipes.db";
+// Path relative to the repository root (two levels above bin/Debug/net11.0)
+var dbAbsPath = Path.IsPathRooted(dbRelPath)
+    ? dbRelPath
+    : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", dbRelPath));
+
+_ = builder.Services.AddSingleton<IRecipeQuery>(_ =>
+    new SqliteRecipeQuery($"Data Source={dbAbsPath}"));
+
+// ---------------------------------------------------------------------------
+// DAOlicious: person profiles (intolerance settings per person) in a JSON file
+// next to the DB. Verdicts are evaluated per profile at runtime (BRIEF §5).
+// ---------------------------------------------------------------------------
+var profilesPath = builder.Configuration["Daolicious:ProfilesPath"];
+profilesPath = string.IsNullOrWhiteSpace(profilesPath)
+    ? Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "profiles.json")
+    : profilesPath;
+_ = builder.Services.AddSingleton(new ProfileStore(profilesPath));
+// Saved groups ("Haushalt") next to the profiles; today's choice resets at night in this zone.
+var groupsPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "groups.json");
+_ = builder.Services.AddSingleton(new GroupStore(groupsPath));
+_ = builder.Services.AddSingleton(TimeProvider.System);
+_ = builder.Services.AddSingleton(sp => new AudienceResolver(
+    sp.GetRequiredService<ProfileStore>(),
+    sp.GetRequiredService<GroupStore>(),
+    sp.GetRequiredService<TimeProvider>(),
+    AudienceZone.Find(builder.Configuration["Daolicious:TimeZone"])));
+
+// The household's shopping list, also next to the profiles.
+_ = builder.Services.AddSingleton(new ShoppingListStore(
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "shopping-list.json")));
+// Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.
+_ = builder.Services.AddSingleton(new MarketStore(
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "markets.json"),
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "market-favourites.json")));
+_ = builder.Services.AddSingleton<PythonMarketLoader>();
+_ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
+    sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));
+// The shared link for Bring! (token only, no list data), next to the list.
+_ = builder.Services.AddSingleton(sp => new ShoppingShareStore(
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "shopping-share.json"),
+    sp.GetRequiredService<TimeProvider>()));
+
+// What the household adds to recipes (favourites, later notes, tags, photos): next to the
+// profiles, outside recipes.db, so re-evaluating a recipe keeps it (ADR 0012).
+_ = builder.Services.AddSingleton<IRecipeCommands>(new SqliteRecipeCommands($"Data Source={dbAbsPath}"));
+_ = builder.Services.AddSingleton<RecipeTrash>();
+_ = builder.Services.AddSingleton(new RecipePhotoStore(
+    Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
+_ = builder.Services.AddSingleton(new RecipeExtrasStore(
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, RecipeExtrasStore.FileName)));
+
+// ---------------------------------------------------------------------------
+// DAOlicious: register recipe importer (on-demand ingest, delegates to Python)
+// ---------------------------------------------------------------------------
+_ = builder.Services
+    .Configure<RecipeImportOptions>(opts =>
+    {
+        // Mirror DbPath so the importer uses the same DB as IRecipeQuery.
+        opts.DbPath = dbRelPath;
+
+        // Allow full override via Daolicious:Ingest section in appsettings.
+        builder.Configuration.GetSection("Daolicious:Ingest").Bind(opts);
+    })
+    .AddScoped<IRecipeImporter, PythonRecipeImporter>();
+
+// Drafts from photos, PDFs, text and posts (ADR 0011): folders next to the DB, read by
+// the Python ingest. Without a Claude key the app hides these sources.
+_ = builder.Services.AddSingleton(sp => new DraftStore(
+    Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "import-drafts"), sp.GetRequiredService<TimeProvider>()));
+_ = builder.Services.AddSingleton(new DraftReading(
+    !string.IsNullOrWhiteSpace(builder.Configuration["ANTHROPIC_API_KEY"])));
+
+// Imports run in the background, one at a time: pages and the API only
+// enqueue a job and show its progress instead of blocking the request.
+_ = builder.Services.AddSingleton(TimeProvider.System);
+_ = builder.Services.AddSingleton<ImportJobScheduler>();
+_ = builder.Services.AddSingleton<IImportJobScheduler>(sp => sp.GetRequiredService<ImportJobScheduler>());
+_ = builder.Services.AddHostedService<ImportJobWorker>();
+
+// ---------------------------------------------------------------------------
+// DAOlicious: Verdict API options — set token via User Secrets or
+// appsettings.Development.json; never commit a real value here.
+// ---------------------------------------------------------------------------
+_ = builder.Services.Configure<ApiTokenOptions>(
+    builder.Configuration.GetSection("Daolicious:Api"));
+
+// The Verdict API also accepts the site password (Basic auth), so the browser
+// extension can talk to the hosted instance without a second secret.
+_ = builder.Services.Configure<SitePasswordOptions>(
+    builder.Configuration.GetSection("Daolicious:Auth"));
+
+// Brakes password guessing on the site gate and the Verdict API (429 after repeated failures).
+_ = builder.Services.AddSingleton<LoginThrottle>();
+
+// ---------------------------------------------------------------------------
+// DAOlicious: persist Data Protection keys (antiforgery) when a folder is
+// configured, so forms keep working after the hosted machine restarts.
+// ---------------------------------------------------------------------------
+var keysPath = builder.Configuration["Daolicious:DataProtectionKeysPath"];
+if (!string.IsNullOrWhiteSpace(keysPath))
+{
+    _ = builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+}
+
+// ---------------------------------------------------------------------------
+// DAOlicious: health check for Fly.io and the post-deploy smoke test.
+// ---------------------------------------------------------------------------
+_ = builder.Services.AddHealthChecks()
+    .AddCheck("database", new DatabaseHealthCheck(dbAbsPath));
+
+// ---------------------------------------------------------------------------
+// DAOlicious: operations. Errors go to a journal on the data volume that the
+// scheduled ops check reads via /ops/status; production logs are JSON lines.
+// ---------------------------------------------------------------------------
+var opsPaths = new OpsPaths(
+    dbAbsPath,
+    profilesPath,
+    groupsPath,
+    Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "recipe-images"),
+    builder.Configuration["DAOLICIOUS_VERSION"] is { Length: > 0 } version ? version : "dev",
+    DateTimeOffset.UtcNow);
+var errorJournal = new ErrorJournal(opsPaths.ErrorJournalPath, TimeProvider.System);
+_ = builder.Services.AddSingleton(opsPaths);
+_ = builder.Services.AddSingleton(errorJournal);
+_ = builder.Services.AddSingleton(new FeedbackStore(Path.Combine(opsPaths.DataDir, "ops"), TimeProvider.System));
+_ = builder.Services.AddSingleton<ILoggerProvider>(sp => new ErrorJournalLoggerProvider(sp.GetRequiredService<ErrorJournal>()));
+if (!builder.Environment.IsDevelopment())
+{
+    _ = builder.Logging.AddJsonConsole(o =>
+    {
+        o.UseUtcTimestamp = true;
+        o.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Razor Components (Static SSR)
+// ---------------------------------------------------------------------------
+_ = builder.Services.AddRazorComponents();
+
+// UI texts in the reader's language (cookie or browser), see docs/adr/0008-multilingual-ui.md.
+_ = builder.Services.AddUiTexts();
+// Write ä, ñ, ß … as they are instead of &#xFC; entities (smaller, readable HTML in every language).
+_ = builder.Services.AddWebEncoders(o =>
+    o.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
+
+// ---------------------------------------------------------------------------
+// JSON options: serialize enums as string names for the Minimal API
+// ---------------------------------------------------------------------------
+_ = builder.Services.ConfigureHttpJsonOptions(opts =>
+    opts.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+var app = builder.Build();
+
+// Recipes deleted more than a week ago go for good (ADR 0013); also after every delete.
+try
+{
+    _ = app.Services.GetRequiredService<RecipeTrash>().Purge();
+}
+catch (Microsoft.Data.Sqlite.SqliteException)
+{
+    // No DB yet or locked by an import: the next delete purges.
+}
+
+if (!app.Environment.IsDevelopment())
+{
+    _ = app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    _ = app.UseHsts();
+}
+
+// Health endpoint for Fly.io: SitePasswordMiddleware lets it through without
+// credentials. Answers only "Healthy"/"Unhealthy", no details.
+_ = app.MapHealthChecks("/healthz");
+
+// ---------------------------------------------------------------------------
+// DAOlicious: optional site password (HTTP Basic auth) for the hosted
+// instance. No-op when Daolicious:Auth:Password is empty (local dev).
+// ---------------------------------------------------------------------------
+var sitePassword = new SitePasswordOptions();
+app.Configuration.GetSection("Daolicious:Auth").Bind(sitePassword);
+_ = app.UseMiddleware<SitePasswordMiddleware>(sitePassword);
+
+_ = app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+_ = app.UseBareStatusCodesForShare();
+_ = app.UseHttpsRedirection();
+
+_ = app.UseUiLanguage();
+_ = app.UseAntiforgery();
+
+_ = app.MapStaticAssets();
+
+// ---------------------------------------------------------------------------
+// DAOlicious: serve downloaded recipe images from a folder next to the DB
+// (data/recipe-images), under the /recipe-images request path. The ingest
+// pipeline writes the files here; runtime only reads them.
+// ---------------------------------------------------------------------------
+var imagesAbsPath = opsPaths.ImagesPath;
+_ = Directory.CreateDirectory(imagesAbsPath);
+_ = app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(imagesAbsPath),
+    RequestPath = "/recipe-images",
+});
+
+_ = app.MapRazorComponents<App>();
+
+// "Today for" selection, profile and group editing (plain form posts).
+app.MapProfileEndpoints();
+app.MapThemeEndpoints();
+app.MapLanguageEndpoints();
+app.MapNewsEndpoints();
+app.MapShoppingEndpoints();
+app.MapShoppingShareEndpoints();
+app.MapMarketEndpoints();
+app.MapRefreshEndpoints();
+app.MapRecipeEndpoints();
+app.MapDraftEndpoints();
+
+// Verdict API — extension/browser-facing endpoints.
+app.MapVerdictApi();
+
+// Machine-readable status and backups for the scheduled ops check.
+app.MapOpsEndpoints();
+app.MapFeedbackEndpoints();
+
+app.Run();

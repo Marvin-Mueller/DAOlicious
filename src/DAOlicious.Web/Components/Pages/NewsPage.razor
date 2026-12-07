@@ -1,0 +1,59 @@
+@page "/neuigkeiten"
+@using System.Globalization
+@using DAOlicious.Web.News
+
+<PageTitle>@T["Page.Title", T["News.Title"]]</PageTitle>
+
+<div class="narrow">
+<a href="/profile#hilfe" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["News.Title"]</h1>
+</header>
+
+@* What changed, newest first, from CHANGELOG.md in the reader's language (technical
+   changes left out). Versions of the same day form one section. Entries with a tour
+   link to it; js/tour.js starts it from the ?tour= query. *@
+@foreach (var day in _days)
+{
+    <section class="section news-day" aria-labelledby="@($"day-{day.Key:yyyyMMdd}")">
+        <h2 id="@($"day-{day.Key:yyyyMMdd}")" class="section__title">@day.Key.ToString(T["News.DateFormat"], T.Language.Culture)</h2>
+        @foreach (var (kind, label) in Groups())
+        {
+            var entries = day.SelectMany(v => v.Of(kind)).ToList();
+            @if (entries.Count > 0)
+            {
+                <h3 class="news-group">@label</h3>
+                <ul class="list news-list">
+                    @foreach (var e in entries)
+                    {
+                        <li class="news-item">
+                            <p>
+                                @if (e.Title is not null)
+                                {
+                                    <strong class="news-item__title">@e.Title</strong>
+                                }
+                                @e.Text
+                            </p>
+                            @if (Tours.Find(e.Tour) is { } tour)
+                            {
+                                <a href="@tour.Href" class="btn btn--quiet news-item__tour"
+                                   aria-label="@T["News.ShowTour.Label", e.Title ?? T.Text(tour.Name)]">@T["News.ShowTour"]<Icon Name="chevron-right" /></a>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        }
+    </section>
+}
+</div>
+
+@code {
+    private List<IGrouping<DateOnly, ChangeVersion>> _days = [];
+
+    private (ChangeKind Kind, string Label)[] Groups() =>
+        [(ChangeKind.New, T["News.Group.New"]), (ChangeKind.Improved, T["News.Group.Improved"]), (ChangeKind.Fixed, T["News.Group.Fixed"])];
+
+    protected override void OnInitialized() =>
+        _days = [.. NewsCatalog.Shared.Versions(T.Language).GroupBy(v => v.Date)];
+}

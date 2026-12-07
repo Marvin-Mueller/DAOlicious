@@ -1,0 +1,170 @@
+# What's new in DAOlicious (German)
+
+<!-- German user changelog shown on the app's "News" page. Source of versions and entry keys;
+     CHANGELOG.md (English) and es.md follow it entry by entry (CI checks it). No "Technical" group here. -->
+
+## 2026.12.07
+
+### Neu
+- **Lieblingsmärkte**: Unter „Einkaufsliste“ → „Märkte wählen“ lädst du Migros, Coop,
+  Denner, Aldi, Lidl und weitere Supermärkte in deiner Nähe und markierst deine Märkte mit
+  dem Herz. Auf der Einkaufsliste stehen sie dann mit Öffnungszeiten und einem Link für
+  den Weg in deiner Karten-App.
+- **Ersatz im Regal**: Steht auf der Einkaufsliste ein Ersatz wie Hafermilch, zeigen
+  deine Märkte, in welcher Eigenmarke du laktose- oder glutenfreie Produkte findest, etwa
+  „aha!“ bei Migros oder „Free From“ bei Coop.
+- **Teilen**: Auf der Einkaufsliste öffnet das Teilen-Symbol oben rechts alles an einem Ort:
+  per WhatsApp, Nachrichten oder jede andere App senden, als Text kopieren oder an Bring!.
+- **Bring!**: Auf der Einkaufsliste schickst du unter „An Bring! senden“ die offenen
+  Einträge in die App Bring!, samt Ersatz statt Original. Dafür erstellt die App einen
+  geheimen Link, den du jederzeit beendest.
+- **Ernährung und Allergien**: Unter „Einstellungen“ wählst du pro Person, was sie isst
+  (alles, pescetarisch, vegetarisch, vegan) und was sie nicht verträgt: Gluten,
+  Milcheiweiß, Ei, Nüsse und alle weiteren Hauptallergene, auch Schweinefleisch oder
+  Alkohol. Ampel und Ersatzvorschläge richten sich danach. Wirkt nach „Alle neu bewerten“.
+- **Feedback**: Unter „Einstellungen“ → „Feedback“ meldest du Fehler oder Ideen direkt aus
+  der App. Sie landen automatisch in der Aufgabenliste der Entwicklung.
+- **Rezepte suchen**: Über der Liste findest du Rezepte nach Titel oder Zutat, schon beim
+  Tippen und auch mit Tippfehlern („kartofel“ findet das Kartoffelgratin).
+- **Filter und Sortierung**: Unter „Filter“ zeigst du nur Rezepte bis 30 oder 60 Minuten
+  oder deine Favoriten und sortierst nach Passendste, A bis Z oder Schnellste. Aktive Filter
+  stehen unter der Suche und verschwinden mit einem Tipp. Jede Zeile zeigt die Gesamtzeit.
+- **Favoriten**: Auf der Rezeptseite markierst du ein Rezept mit dem Herz. In der Liste
+  steht es dann mit Herz, und der Filter „Favoriten“ zeigt nur diese.
+- **Kategorien**: Beim Import schlägt die App Kategorien wie Suppe, Hauptgericht oder
+  Dessert vor. Auf der Rezeptseite änderst du sie und fügst eigene hinzu. Ein Tipp auf eine
+  Kategorie zeigt alle Rezepte darin; unter „Filter“ wählst du sie auch und sortierst nach
+  „Neueste zuerst“.
+- **Eigene Notiz**: Unter der Zubereitung hältst du fest, was du geändert hast oder beim
+  nächsten Mal anders machst. Die Suche findet auch Wörter aus der Notiz.
+- **Eigene Fotos und Videos**: Auf der Rezeptseite fügst du unter „Fotos und Videos“ eigene
+  Fotos hinzu; die App verkleinert sie vor dem Hochladen. Videos von YouTube oder Vimeo
+  spielen direkt im Rezept, erst wenn du tippst; andere Links öffnen sich.
+- **Rezepte löschen**: Ganz unten auf der Rezeptseite löschst du ein Rezept. Gleich danach
+  holst du es mit „Rückgängig“ zurück, und auf der Rezeptseite geht das noch sieben Tage.
+- **Rezepte bearbeiten**: Unten auf der Rezeptseite änderst du unter „Bearbeiten“ Titel,
+  Zutaten, Schritte und Zeiten. Danach wird das Rezept neu bewertet; „Neu bewerten“ von der
+  Quelle überschreibt deine Änderungen nicht mehr.
+- **Nach Ernährung filtern**: Unter „Filter“ → „Ernährung“ zeigst du nur pescetarische,
+  vegetarische oder vegane Rezepte, so wie sie geschrieben sind.
+- **Rezepte aus Foto, PDF oder Text**: Unter „Importieren“ → „Foto oder PDF“
+  fotografierst du ein Kochbuch, einen Zettel oder eine Handschrift; die App liest das
+  Rezept aus. Du prüfst und korrigierst Titel, Zutaten und Schritte, dann wird es bewertet.
+- **Von Instagram und TikTok**: Einen Link zu einem Post oder dessen Beschreibung unter
+  „Text einfügen“ macht die App zum Rezept, mit derselben Prüfseite.
+- **Teilen an DAOlicious**: Auf Android erscheint die installierte App beim Teilen als
+  Ziel. Für das iPhone steht unter „Importieren“, wie ein Kurzbefehl dasselbe tut.
+- **Rezepte auf Englisch und Spanisch**: Titel, Zutaten und Zubereitung erscheinen in
+  deiner Sprache, ebenso Zutaten- und Ersatznamen bei „Warum diese Bewertung?“ und auf der
+  Einkaufsliste. Auf der Rezeptseite zeigt „Original anzeigen“ das deutsche Rezept.
+  In Schweizer Hochdeutsch und Dialekt heisst es Rahm statt Sahne. Neue Rezepte werden
+  beim Import übersetzt, bestehende mit „Einstellungen“ → „Alle neu bewerten“.
+- **Rezepte von fast jeder Seite**: Unter „Importieren“ nimmt die App jetzt Links von
+  Chefkoch und den meisten anderen Rezeptseiten an. Findet sie auf einer Seite kein
+  Rezept, sagt sie es.
+- **Als App installieren**: Im Browser „Zum Startbildschirm hinzufügen“ legt DAOlicious mit
+  eigenem Symbol aufs Handy und öffnet es ohne Browserleiste.
+- **Neuigkeiten**: Nach einem Update zeigt die Rezeptliste kurz, was neu ist; unter
+  „Einstellungen“ → „Neuigkeiten“ steht alles und lässt sich der Hinweis abschalten.
+  Neue Funktionen kannst du dir in einem kurzen Rundgang zeigen lassen, und beim ersten
+  Besuch führt dich ein Rundgang in fünf Schritten durch die App.
+- **Mehrsprachig**: Die App spricht Deutsch, Englisch und Spanisch und wählt die Sprache
+  deines Browsers. Unter „Einstellungen“ → „Sprache“ wählst du selbst, unter
+  „Erweitert“ auch Schweizer Hochdeutsch, Züritüütsch oder Bärndüütsch.
+- **Einkaufsliste**: Auf der Rezeptseite setzt „Auf die Einkaufsliste“ alle Zutaten auf die
+  Liste, passend für „Heute für“. Was jemand nicht verträgt, steht gleich als Ersatz drauf
+  („Laktosefreie Sahne statt Sahne, für Robin“). Unter „Einkauf“ abhaken, Eigenes
+  ergänzen und die Liste als Text in Bring!, WhatsApp oder die Supermarkt-App kopieren.
+  Der Text behält die Hinweise („kein Ersatz bekannt, für Marvin“). Rezepte mit alter
+  Bewertung zeigen auf der Liste einen Hinweis; neu bewerten und die Liste aktualisieren.
+  <!-- tour:einkauf -->
+- **„Heute für“**: Über der Rezeptliste wählst du mit einem Tipp, wer heute mitisst.
+  Ampel, Filter und Ersatzvorschläge richten sich nach genau diesen Personen. <!-- tour:heute-fuer -->
+- **Gruppen**: „Haushalt“ und andere Gruppen legst du unter „Einstellungen“ an, eine davon als Standard.
+  Die Tagesauswahl gilt bis morgen früh, danach wieder die Standardgruppe.
+- **Gäste**: Besuch zum Essen? Unter „Heute für“ legst du mit „+ Gast“ in Sekunden eine weitere
+  Person an, die sofort mitzählt.
+- **Dunkelmodus**: Die App folgt automatisch der Einstellung deines Handys; unter
+  „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
+
+### Verbessert
+- Auf der Rezeptseite ist „Auf die Einkaufsliste“ bei nicht passenden (roten) Rezepten
+  kein Hauptknopf mehr, sondern ein ruhiger Knopf: Er bleibt da, lädt aber nicht zum Kochen ein.
+- Auf der Rezeptseite steht im Ampel-Kasten pro heikler Zutat nur noch eine Zeile:
+  warum sie heikel ist und was du tun kannst (Ersatz, weglassen oder kein Ersatz).
+- In der Zutatenliste sind heikle Zutaten markiert, mit Ersatz oder Hinweis direkt darunter.
+- In den Einstellungen ist „Gruppe hinzufügen“ wie „Person hinzufügen“ eingeklappt, bis du es brauchst.
+- Ersatzvorschläge gelten nur noch für das, was sie wirklich lösen: laktosefreie
+  Crème fraîche hilft bei Laktose, aber nicht bei Histamin. Wirkt nach „Neu bewerten“.
+- Milchprodukte werden auch in zusammengesetzten Namen erkannt (Magerquark,
+  Butterschmalz, Kaffeesahne), ebenso Zeilen wie „2 TL, gestr. Hühnerbrühepulver“
+  oder „0,7 Liter Rotwein“. Wirkt nach „Neu bewerten“.
+- Histamin wird auch in zusammengesetzten Zutaten erkannt: Gemüsebrühe, Kirschtomaten,
+  Trockenhefe, Rotwein und andere alkoholische Zutaten. Wirkt nach „Neu bewerten“.
+- Gereifte Käse (Parmesan, Gouda, Feta, Camembert …), Tomatenmark, Erdnussbutter und
+  Pflanzendrinks (Sojadrink, Haferdrink) bekommen jetzt ihre Histamin-Einstufung laut Liste.
+  Bei Rotwein schlägt die App Traubensaft vor. Wirkt nach „Neu bewerten“.
+- Rezepte importierst du jetzt mit dem „+“ oben in der Rezeptliste. Die Navigation zeigt
+  nur noch Orte (Rezepte, Einkauf, Einstellungen) und bleibt auf Rezept- und Importseite aktiv.
+- „Alle neu bewerten“ steht nicht mehr dauerhaft unter der Liste, sondern direkt beim
+  Hinweis auf alte Bewertungen und unter „Einstellungen → So bewerten wir“.
+- Neues Aussehen wie eine Handy-App: Navigation unten, grosse Titel, ruhige Listen
+  mit Rezeptbild und Ampel direkt unter dem Titel.
+- Die Ampel spricht Klartext („Passt“, „Mit Anpassung“, „Passt nicht“) und
+  zeigt auf der Rezeptseite sofort, welche Zutat du wodurch ersetzt oder woran es scheitert.
+- Die Rezeptliste zeigt standardmässig nur Passendes; „Alle“ ist einen Tipp entfernt.
+- Verständlichere leere Zustände und Fehlermeldungen mit nächstem Schritt.
+- Auf Tablet und Desktop nutzt die App die Breite: Rezepte als Foto-Raster, die
+  Rezeptseite zweispaltig mit mitlaufender Zutatenliste.
+- Einstellungen aufgeräumt: Pro Person schaltest du „Histaminintoleranz“ und
+  „Laktoseintoleranz“ ein; Feineinstellungen erscheinen eingerückt nur, wenn sie zählen,
+  und „Person hinzufügen“ ist eingeklappt. Alle Texte der App sind kürzer und einheitlich.
+- Der Hinweis zur Bewertung steht nicht mehr unten auf jeder Seite, sondern unter
+  „Einstellungen → So bewerten wir“, verlinkt auf jeder Rezeptseite.
+- Die Ampel heisst jetzt „Passt“, „Mit Anpassung“ und „Passt nicht“. Das gilt auch für
+  vegetarische oder vegane Ernährung, bei der „verträglich“ falsch klang.
+- Für Fleisch, Geflügel und Wurst gibt es jetzt Ersatzvorschläge: fester Tofu,
+  Kichererbsen, Sojaschnetzel, Seitan oder vegetarische Würstchen. Trägt die Zutat das
+  Gericht nicht, reicht Weglassen; bei Fisch sagt die App weiterhin offen, dass das Rezept
+  nicht passt. Wirkt nach „Alle neu bewerten“.
+
+### Behoben
+- Auf der Rezeptseite zeigt die Bewertung pro Person wieder die richtige Farbe des Punkts.
+- Mehr Schutz für das Passwort: Nach zehn falschen Versuchen in 15 Minuten nimmt die
+  App von diesem Gerät eine Viertelstunde lang keine weiteren an (auch die Extension).
+- Ein Tipp auf „Heute für“ lädt die Seite nicht mehr sichtbar neu.
+- Schalter haben wieder einen sichtbaren Knopf und sind klar als An/Aus erkennbar.
+- Kein Flackern mehr: Speichern, „Heute für“, Neu bewerten und Import laden die Seite
+  nicht mehr neu, die Scrollposition bleibt, und die Importanzeige aktualisiert sich ruhig.
+  „Gespeichert.“ erscheint als kurzer Hinweis unten.
+
+## 2026.12.06
+
+### Neu
+- **Online**: Die App läuft online unter daolicious.fly.dev und ist per Passwort geschützt.
+- **Personen**: Jede Person hat ein eigenes Profil mit ihren Unverträglichkeiten. Oben in der App
+  wählst du, für wen die Ampel gilt; „Alle zusammen“ zeigt das strengste Urteil.
+- **Import im Hintergrund**: Rezepte laden im Hintergrund, mit Fortschrittsanzeige.
+- **Verwendung zählt**: Die Bewertung berücksichtigt, wie eine Zutat verwendet wird (z. B. Butter zum
+  Anbraten statt im Teig).
+- **Erweiterung online**: Die Chefkoch-Erweiterung spricht direkt mit der Online-App.
+
+### Verbessert
+- Grenzfälle, ob eine Zutat ein Gericht trägt, werden beim Import genauer entschieden.
+
+## 2026.06.29
+
+### Neu
+- **Bild und Zeiten**: Die Rezeptseite zeigt das Rezeptbild und die Zubereitungszeiten (inkl. Ruhezeit).
+- **Laktosefreier Ersatz**: Ersatzvorschläge für alle Frischmilchprodukte.
+- **Safari**: Die Browser-Erweiterung läuft auch in Safari.
+
+### Behoben
+- Doppelte Mengenangaben bei Zutaten.
+- Saure Sahne wird als laktosehaltig erkannt.
+
+## 2026.06.15
+
+### Neu
+- **Browser-Erweiterung**: Sie zeigt die Ampel direkt auf chefkoch.de.
+- **Zubereitung**: Die Rezeptseite zeigt die Zubereitungsschritte.

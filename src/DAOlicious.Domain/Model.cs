@@ -1,0 +1,200 @@
+namespace DAOlicious.Domain;
+
+// ---------------------------------------------------------------------------
+// Intrinsic load — belongs to the knowledge base (Ingredient / IntoleranceProfile)
+// ---------------------------------------------------------------------------
+
+/// <summary>Histamine profile of an ingredient according to SIGHI.</summary>
+public sealed record HistamineProfile(
+    ToleranceClass Class,
+    HistamineMechanisms Mechanisms,
+    /// <summary>true = load depends on freshness/ripeness (e.g. fish, meat).</summary>
+    bool FreshnessDependent);
+
+/// <summary>Lactose profile of an ingredient.</summary>
+public sealed record LactoseProfile(LactoseLoad Load);
+
+/// <summary>
+/// Combined intrinsic profile of an ingredient: histamine, lactose and food traits
+/// (allergens, diet; ADR 0007).
+/// </summary>
+public sealed record IntoleranceProfile(HistamineProfile Histamine, LactoseProfile Lactose)
+{
+    /// <summary>Traits the ingredient certainly has (e.g. gluten in wheat flour).</summary>
+    public FoodTraits Contains { get; init; }
+
+    /// <summary>Traits that depend on the product (e.g. gluten in stock cubes): check the label.</summary>
+    public FoodTraits MayContain { get; init; }
+
+    /// <summary>The profile as a load on every axis.</summary>
+    public IngredientLoad ToLoad() =>
+        new(Histamine.Class, Histamine.FreshnessDependent, Lactose.Load, Contains, MayContain & ~Contains);
+}
+
+/// <summary>Known ingredient from the knowledge base.</summary>
+public sealed record Ingredient(
+    string CanonicalName,
+    string DisplayName,
+    IntoleranceProfile Profile,
+    SighiCategory Category);
+
+// ---------------------------------------------------------------------------
+// Recipe side — structural role belongs to RecipeIngredient, not to the ingredient
+// ---------------------------------------------------------------------------
+
+/// <summary>Quantity specification (optional).</summary>
+public sealed record Quantity(decimal Amount, string Unit);
+
+/// <summary>
+/// An ingredient in a concrete recipe (incl. structural role and cooking context,
+/// both determined during ingest). Like the role, the context belongs to the recipe
+/// line, never to the ingredient: "Butter zum Anbraten" vs. butter in a cake batter.
+/// </summary>
+public sealed record RecipeIngredient(
+    string RawText,
+    string CanonicalName,
+    Quantity? Amount,
+    StructuralRole Role,
+    CookingContext Context = CookingContext.Any);
+
+/// <summary>Suggested substitution for a problematic ingredient.</summary>
+public sealed record Substitution(
+    string FromCanonical,
+    string ToDisplay,
+    CookingContext Context,
+    SubstitutionQuality Quality,
+    string Note)
+{
+    /// <summary>Ingest only: what the substitution resolves (from the knowledge base).</summary>
+    public SubstitutionFixes? Fixes { get; init; }
+
+    /// <summary>
+    /// Load the substitute still carries (computed during ingest, persisted).
+    /// null = legacy substitution from before ADR 0007: treated as solving the problem.
+    /// </summary>
+    public IngredientLoad? Remaining { get; init; }
+
+    /// <summary>
+    /// true = not another ingredient but the same one in a suitable variant: the traits are
+    /// product-dependent, so the label decides ("check label").
+    /// </summary>
+    public bool LabelCheck { get; init; }
+}
+
+/// <summary>
+/// Transparency anchor for the UI ("why yellow?").
+/// Contains the full justification per flagged ingredient.
+/// </summary>
+public sealed record FlaggedIngredient(
+    string DisplayName,
+    StructuralRole Role,
+    ToleranceClass HistamineClass,
+    HistamineMechanisms Mechanisms,
+    bool FreshnessDependent,
+    LactoseLoad Lactose,
+    Substitution? SuggestedSubstitution,
+    FoodTraits Contains = FoodTraits.None,
+    FoodTraits MayContain = FoodTraits.None,
+    /// <summary>
+    /// All substitution candidates in order of preference (ingest). The runtime picks the
+    /// first one that is unproblematic for everyone and stores it in <see cref="SuggestedSubstitution"/>.
+    /// Empty = only <see cref="SuggestedSubstitution"/> is known (legacy rows, tests).
+    /// </summary>
+    IReadOnlyList<Substitution>? Alternatives = null,
+    /// <summary>Canonical name of the recipe line this flag belongs to (links flag and ingredient line).</summary>
+    string? CanonicalName = null)
+{
+    /// <summary>The intrinsic load of the flagged ingredient.</summary>
+    public IngredientLoad Load => new(HistamineClass, FreshnessDependent, Lactose, Contains, MayContain);
+
+    /// <summary>Candidates for the runtime choice; falls back to the single suggestion.</summary>
+    public IReadOnlyList<Substitution> Candidates =>
+        Alternatives is { Count: > 0 } all ? all : Single(SuggestedSubstitution);
+
+    private static IReadOnlyList<Substitution> Single(Substitution? substitution) =>
+        substitution is null ? [] : [substitution];
+}
+
+/// <summary>
+/// Assessment result of a recipe for one set of intolerance settings (or a group of people).
+/// The expensive part (lookups, roles, substitutions) happens once during ingest; the
+/// verdict itself is a cheap comparison over the persisted flags (<see cref="VerdictRule"/>).
+/// </summary>
+public sealed record RecipeAssessment(
+    Verdict Verdict,
+    /// <summary>true = at least one Defining ingredient is problematic and cannot be replaced.</summary>
+    bool HasUnfixableCore,
+    IReadOnlyList<FlaggedIngredient> Flags);
+
+/// <summary>Recipe with embedded assessment (for two fixed users, BRIEF §5).</summary>
+public sealed record Recipe(
+    string Id,
+    string Title,
+    string SourceUrl,
+    IReadOnlyList<RecipeIngredient> Ingredients,
+    RecipeAssessment Assessment);
+
+// ---------------------------------------------------------------------------
+// Settings + lookup interfaces (implementations in DAOlicious.Knowledge)
+// ---------------------------------------------------------------------------
+
+/// <summary>
+/// Personal intolerance settings: which axes are active and where the person's threshold lies.
+/// One instance per person (see <see cref="PersonProfile"/>); the verdict is evaluated
+/// per settings at runtime via <see cref="VerdictRule"/> (BRIEF §5).
+/// </summary>
+public sealed record IntoleranceSettings(
+    bool HistamineActive,
+    bool LactoseActive,
+    bool AssumeFresh,
+    /// <summary>true = SIGHI "uncertain" ingredients count as problematic (strict); false = only "avoid".</summary>
+    bool AvoidUncertainHistamine = true,
+    /// <summary>true = also low residual lactose (hard cheese, butter) counts as problematic.</summary>
+    bool AvoidLowLactose = false,
+    /// <summary>Diet preset (ADR 0007); expands to avoided traits via <see cref="DietRules"/>.</summary>
+    Diet Diet = Diet.Omnivore,
+    /// <summary>Individually avoided traits (allergies, intolerances, pork, alcohol).</summary>
+    FoodTraits Avoid = FoodTraits.None,
+    /// <summary>true = cheese with animal rennet is fine despite a meat-free diet.</summary>
+    bool AllowAnimalRennet = false)
+{
+    /// <summary>All traits this person avoids: individual choices plus the diet.</summary>
+    public FoodTraits EffectiveAvoid =>
+        (Avoid | DietRules.Excludes(Diet)) & ~(AllowAnimalRennet ? FoodTraits.AnimalRennet : FoodTraits.None);
+
+    /// <summary>Default: both axes active, ingredients assumed to be fresh.</summary>
+    public static readonly IntoleranceSettings Default = new(true, true, true);
+}
+
+/// <summary>A person with their own intolerance settings (e.g. one of the two household members).</summary>
+public sealed record PersonProfile(string Id, string Name, IntoleranceSettings Settings);
+
+/// <summary>Look up intolerance profiles from the knowledge base.</summary>
+public interface IIntoleranceProfileLookup
+{
+    /// <returns>Profile, or null if the ingredient is unknown.</returns>
+    IntoleranceProfile? LookupProfile(string canonicalName);
+
+    /// <summary>
+    /// Looks up the profile using the canonical name and the original recipe line
+    /// (compound words, qualifiers like "glutenfrei"). Default: canonical name only.
+    /// </summary>
+    IntoleranceProfile? LookupProfile(string canonicalName, string rawText) => LookupProfile(canonicalName);
+
+    /// <summary>Returns the display name for the given canonical name.</summary>
+    string DisplayName(string canonicalName);
+}
+
+/// <summary>Look up substitutions from the curated substitution knowledge base.</summary>
+public interface ISubstitutionLookup
+{
+    /// <returns>Best matching substitution, or null.</returns>
+    Substitution? Find(string canonicalName, CookingContext context);
+
+    /// <summary>
+    /// All candidates in order of preference, each with <see cref="Substitution.Fixes"/>.
+    /// Default: the single best match from <see cref="Find"/>.
+    /// </summary>
+    IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context) =>
+        Find(canonicalName, context) is { } single ? [single] : [];
+}

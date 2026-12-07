@@ -1,0 +1,28 @@
+# Principles
+
+Marvin's standing requirements for every change. Deliberately short (one page at most):
+work new requirements into a fitting item instead of appending them, move details into
+`docs/design/README.md` or the skills and only link them here.
+Feature wishes go into `docs/automation/ideas.md`, operations and cost into `CLAUDE.md`.
+
+1. **Accuracy is the heart of it** (2026-12-06). Precise detection of intolerances is the
+   unique selling point; the rating and the "why" are at the centre.
+2. **Inviting, intuitive, elegant, with character** (2026-12-06). Good apps as a
+   reference, not as a template; no AI look. Phone first, but still use desktop width
+   (2026-12-07).
+3. **Large scope, still clear at a glance** (2026-12-06). Frequent things on top, rare
+   things collapsed or behind search; dependent things only visible when they matter. Say
+   everything once, only what matters for the decision, no duplicates. Navigation shows
+   places; actions (import, re-rate) sit where they are needed (2026-12-07).
+4. **Every control is instantly recognisable** (2026-12-07). Switches with a knob and a
+   clear off state, buttons look like buttons; platform conventions instead of custom
+   widgets.
+5. **Flawless** (2026-12-07). No flicker, no visible reloads, no layout jumps; everything
+   as error-free as possible.
+6. **Texts precise, short, from the person's point of view** (2026-12-07). Same thing,
+   same word (glossary). Notes like the disclaimer are subtle, not on every page.
+7. **Transparent towards Marvin** (2026-12-07). Never drop anything silently
+   (`rejected.md`), report helpful external tools, otherwise no spam.
+8. **Always the newest .NET** (2026-12-07). Newest major, even without long-term support
+   (STS); switch soon after release (November), at the latest before end of support, and
+   use current language features. Version in one place: `Directory.Build.props`.

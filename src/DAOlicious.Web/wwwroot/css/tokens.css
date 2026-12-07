@@ -1,0 +1,187 @@
+/* =============================================================================
+   DAOlicious design tokens — the ONLY place where raw colors, sizes and
+   durations live. Components use the semantic custom properties below.
+   Documentation: docs/design/README.md
+
+   Theme: light by default, dark via prefers-color-scheme ("Auto"), overridable
+   with <html data-theme="light|dark"> (cookie, set on /darstellung).
+   The dark palette is declared twice (media query + attribute) on purpose:
+   plain CSS has no mixins. Keep both blocks identical.
+============================================================================= */
+
+/* ---------------------------------------------------------------------------
+   Fonts (self-hosted, SIL OFL, latin subset)
+   Fraunces: display only (page titles, recipe title, step numbers).
+   Hanken Grotesk: everything else.
+--------------------------------------------------------------------------- */
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/fraunces-400-normal-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/fraunces-600-normal-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/fraunces-400-italic-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/hankengrotesk-400-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/hankengrotesk-500-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/hankengrotesk-600-latin.woff2') format('woff2'); }
+
+:root {
+    /* ---- Typography ---------------------------------------------------- */
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body:    'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    /* Type scale (1rem = 16px). Never use other font sizes. */
+    --text-xs:  0.75rem;   /* 12  captions, tab labels */
+    --text-sm:  0.875rem;  /* 14  secondary text, meta */
+    --text-md:  1rem;      /* 16  body, list titles */
+    --text-lg:  1.125rem;  /* 18  emphasized body, section titles */
+    --text-xl:  1.375rem;  /* 22  sub-page titles */
+    --text-2xl: 1.75rem;   /* 28  page / recipe title on phone */
+    --text-3xl: 2.25rem;   /* 36  page title on wide screens */
+
+    --leading-tight: 1.2;
+    --leading-snug:  1.35;
+    --leading-body:  1.55;
+
+    --weight-regular: 400;
+    --weight-medium:  500;
+    --weight-strong:  600;
+
+    /* ---- Spacing (4px grid). Never use other spacings. ------------------ */
+    --space-1:  0.25rem;   /*  4 */
+    --space-2:  0.5rem;    /*  8 */
+    --space-3:  0.75rem;   /* 12 */
+    --space-4:  1rem;      /* 16 */
+    --space-5:  1.25rem;   /* 20 */
+    --space-6:  1.5rem;    /* 24 */
+    --space-8:  2rem;      /* 32 */
+    --space-10: 2.5rem;    /* 40 */
+    --space-12: 3rem;      /* 48 */
+    --space-16: 4rem;      /* 64 */
+
+    /* ---- Shape -------------------------------------------------------- */
+    --radius-sm:   6px;    /* tags, inputs inside rows */
+    --radius-md:   10px;   /* buttons, inputs, notices, thumbnails */
+    --radius-lg:   16px;   /* sheets, grouped sections, hero image */
+    --radius-pill: 999px;  /* segmented control, verdict chips */
+
+    /* ---- Motion ------------------------------------------------------- */
+    --dur-fast: 120ms;     /* press feedback, color changes */
+    --dur:      200ms;     /* small movements, toggles */
+    --dur-slow: 320ms;     /* entering content */
+    --ease:     cubic-bezier(0.2, 0, 0, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+    /* ---- Layout ------------------------------------------------------- */
+    --content-max: 44rem;  /* 704px, reading width: forms, settings, text pages */
+    --page-max:    76rem;  /* 1216px, wide pages on desktop: recipe grid, recipe detail */
+    --aside-w:     21rem;  /* ingredient column next to the steps on desktop */
+    --gutter:      var(--space-4);
+    --topbar-h:    3.25rem;
+    --tabbar-h:    3.5rem;
+    --tap-min:     2.75rem; /* 44px minimum touch target */
+
+    /* ---- Color: light (default) --------------------------------------- */
+    color-scheme: light;
+    --color-bg:          #FAF7F2;  /* app background */
+    --color-surface:     #FFFFFF;  /* inputs, raised sheets */
+    --color-surface-2:   #F2EDE4;  /* sunken fill: segmented track, tags, placeholders */
+    --color-text:        #1E1B16;
+    --color-text-2:      #5E574C;  /* secondary text, >= 4.5:1 on every surface */
+    --color-line:        #E6DFD3;  /* hairline dividers */
+    --color-line-strong: #D3CABB;  /* input borders */
+    --color-accent:      #2F6B4A;  /* herb green: links, primary button, active tab */
+    --color-accent-hover:#255A3D;
+    --color-on-accent:   #FFFFFF;
+    --color-accent-soft: #E4EFE7;
+    --color-focus:       #2F6B4A;
+    --color-overlay:     rgba(30, 27, 22, 0.06); /* press state */
+    --color-scrim:       rgba(30, 27, 22, 0.32); /* behind sheets */
+    --color-control-on:  #FFFFFF;  /* selected segment, sits on surface-2 */
+    --color-switch-off:  #958A79;  /* switch track when off, >= 3:1 against bg */
+    --color-knob:        #FFFFFF;  /* switch knob, same in both themes (like iOS) */
+    --shadow-control:    0 1px 3px rgba(0, 0, 0, 0.18); /* selected segment, switch knob */
+    --shadow-bar:        0 1px 0 var(--color-line);
+    --shadow-float:      0 6px 24px rgba(40, 30, 15, 0.16); /* toast floating above content */
+
+    /* Verdict (Ampel). fg = text on bg, dot = marker on page background. */
+    --color-ok:        #2D6A43;
+    --color-ok-bg:     #E5F1E8;
+    --color-ok-dot:    #3D8B57;
+    --color-warn:      #85560A;
+    --color-warn-bg:   #FAEFD6;
+    --color-warn-dot:  #B87A0A;
+    --color-stop:      #A33A26;
+    --color-stop-bg:   #F8E3DD;
+    --color-stop-dot:  #C9492F;
+}
+
+/* ---- Color: dark, automatic (keep identical to the block below) ------- */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --color-bg:          #141311;
+        --color-surface:     #1D1B18;
+        --color-surface-2:   #26231F;
+        --color-text:        #EFE9DF;
+        --color-text-2:      #ABA294;
+        --color-line:        #2E2A25;
+        --color-line-strong: #423D36;
+        --color-accent:      #79B791;
+        --color-accent-hover:#8FC7A4;
+        --color-on-accent:   #0F1A13;
+        --color-accent-soft: #1E2B23;
+        --color-focus:       #8FC7A4;
+        --color-overlay:     rgba(239, 233, 223, 0.06);
+        --color-scrim:       rgba(0, 0, 0, 0.55);
+        --color-control-on:  #3D3832;
+        --color-switch-off:  #776E62;
+        --shadow-bar:        0 1px 0 var(--color-line);
+        --shadow-float:      0 6px 24px rgba(0, 0, 0, 0.45); /* toast floating above content */
+        --color-ok:        #86C79A;
+        --color-ok-bg:     #18271D;
+        --color-ok-dot:    #5FAE79;
+        --color-warn:      #E7B65A;
+        --color-warn-bg:   #2B2414;
+        --color-warn-dot:  #E0A93C;
+        --color-stop:      #EE8F78;
+        --color-stop-bg:   #2F1B16;
+        --color-stop-dot:  #E2694F;
+    }
+}
+
+/* ---- Color: dark, chosen explicitly (keep identical to the block above) */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg:          #141311;
+    --color-surface:     #1D1B18;
+    --color-surface-2:   #26231F;
+    --color-text:        #EFE9DF;
+    --color-text-2:      #ABA294;
+    --color-line:        #2E2A25;
+    --color-line-strong: #423D36;
+    --color-accent:      #79B791;
+    --color-accent-hover:#8FC7A4;
+    --color-on-accent:   #0F1A13;
+    --color-accent-soft: #1E2B23;
+    --color-focus:       #8FC7A4;
+    --color-overlay:     rgba(239, 233, 223, 0.06);
+    --color-scrim:       rgba(0, 0, 0, 0.55);
+    --color-control-on:  #3D3832;
+    --color-switch-off:  #776E62;
+    --shadow-bar:        0 1px 0 var(--color-line);
+    --shadow-float:      0 6px 24px rgba(0, 0, 0, 0.45); /* toast floating above content */
+    --color-ok:        #86C79A;
+    --color-ok-bg:     #18271D;
+    --color-ok-dot:    #5FAE79;
+    --color-warn:      #E7B65A;
+    --color-warn-bg:   #2B2414;
+    --color-warn-dot:  #E0A93C;
+    --color-stop:      #EE8F78;
+    --color-stop-bg:   #2F1B16;
+    --color-stop-dot:  #E2694F;
+}
+
+@media (min-width: 48rem) {
+    :root { --gutter: var(--space-6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
+}

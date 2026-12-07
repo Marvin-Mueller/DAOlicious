@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\DAOlicious.Domain\DAOlicious.Domain.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="data\substitutions.json" />
+    <EmbeddedResource Include="data\lactose.json" />
+    <EmbeddedResource Include="data\traits.json" />
+    <EmbeddedResource Include="data\names.json" />
+  </ItemGroup>
+
+</Project>

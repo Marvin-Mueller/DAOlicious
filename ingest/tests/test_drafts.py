@@ -1,0 +1,351 @@
+"""Tests for drafts from photos, PDFs, text and social posts (no network, no API)."""
+
+from __future__ import annotations
+
+import io
+import json
+import sqlite3
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from PIL import Image
+
+from daolicious_ingest.extract_draft import (
+    MAX_IMAGE_EDGE,
+    DraftError,
+    extract,
+    file_blocks,
+    main,
+    shrink_image,
+    to_draft,
+)
+from daolicious_ingest.import_draft import draft_recipe_id, import_draft, stored_drafts
+from daolicious_ingest.import_recipes import refresh_all
+from daolicious_ingest.social_caption import SocialPost, fetch_social_post, html_to_text
+
+NOW = "2026-12-07T10:00:00+00:00"
+
+ANSWER = {
+    "is_recipe": True,
+    "title": "Omas Linsensuppe",
+    "ingredients": ["200 g Linsen", " ", "1 Zwiebel"],
+    "instructions": ["Zwiebel andünsten.", "Linsen kochen."],
+    "prep_time_minutes": 10,
+    "cook_time_minutes": None,
+    "total_time_minutes": 0,
+    "uncertain": ["1 Zwiebel"],
+}
+
+
+class FakeClient:
+    """Records the request and answers like the Messages API."""
+
+    def __init__(self, answer: dict[str, Any], stop_reason: str = "end_turn") -> None:
+        self.requests: list[dict[str, Any]] = []
+        self._answer = answer
+        self._stop = stop_reason
+        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+
+    def _create(self, **kwargs: Any) -> Any:
+        self.requests.append(kwargs)
+        block = SimpleNamespace(type="text", text=json.dumps(self._answer))
+        return SimpleNamespace(stop_reason=self._stop, content=[block])
+
+
+def _jpeg(width: int, height: int) -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (width, height), "white").save(out, format="JPEG")
+    return out.getvalue()
+
+
+def _score(recipe: dict[str, Any]) -> dict[str, Any]:
+    return {**recipe, "verdict": 1, "verdict_name": "Yellow", "has_unfixable_core": False,
+            "flags": []}  # fmt: skip
+
+
+class _NoRoles:
+    def classify(self, recipe: Any, names: Any) -> dict[str, str]:
+        return {}
+
+
+# --- extract_draft ---------------------------------------------------------------------
+
+
+def test_large_photo_is_shrunk_to_jpeg() -> None:
+    data, media_type = shrink_image(_jpeg(4000, 3000))
+    assert media_type == "image/jpeg"
+    with Image.open(io.BytesIO(data)) as image:
+        assert max(image.size) == MAX_IMAGE_EDGE
+
+
+def test_unreadable_image_is_reported() -> None:
+    with pytest.raises(DraftError) as err:
+        shrink_image(b"not an image")
+    assert err.value.code == "unsupported_file"
+
+
+def test_file_blocks_for_pdf_and_photo(tmp_path: Path) -> None:
+    (tmp_path / "a.pdf").write_bytes(b"%PDF-1.7 fake")
+    (tmp_path / "b.jpg").write_bytes(_jpeg(100, 80))
+    blocks = file_blocks(sorted(tmp_path.iterdir()))
+    assert [b["type"] for b in blocks] == ["document", "image"]
+    assert blocks[0]["source"]["media_type"] == "application/pdf"
+
+
+def test_unknown_file_type_is_refused(tmp_path: Path) -> None:
+    (tmp_path / "x.exe").write_bytes(b"MZ")
+    with pytest.raises(DraftError) as err:
+        file_blocks([tmp_path / "x.exe"])
+    assert err.value.code == "unsupported_file"
+
+
+def test_photo_draft_end_to_end(tmp_path: Path) -> None:
+    (tmp_path / "input").mkdir()
+    (tmp_path / "input" / "1.jpg").write_bytes(_jpeg(200, 300))
+    client = FakeClient(ANSWER)
+    draft = extract(tmp_path, client=client, model="m")
+
+    assert draft["title"] == "Omas Linsensuppe"
+    assert draft["ingredients"] == ["200 g Linsen", "1 Zwiebel"]
+    assert draft["prep_time_minutes"] == 10
+    assert draft["total_time_minutes"] is None
+    assert draft["uncertain"] == ["1 Zwiebel"]
+    assert draft["source_kind"] == "photo"
+    assert json.loads((tmp_path / "draft.json").read_text())["title"] == "Omas Linsensuppe"
+    request = client.requests[0]
+    assert len(client.requests) == 1
+    assert request["output_config"]["format"]["type"] == "json_schema"
+    assert [b["type"] for b in request["messages"][0]["content"]] == ["image", "text"]
+
+
+def test_social_caption_goes_into_prompt(tmp_path: Path) -> None:
+    (tmp_path / "url.txt").write_text("https://www.tiktok.com/@koch/video/1")
+    post = SocialPost("https://www.tiktok.com/@koch/video/1", "Linsensuppe! " * 10, "koch",
+                      "https://p16.tiktokcdn.com/thumb.jpg")  # fmt: skip
+    client = FakeClient(ANSWER)
+    draft = extract(tmp_path, client=client, fetch_post=lambda _u: post)
+    assert draft["source_kind"] == "social"
+    assert draft["source_url"] == post.url
+    assert draft["image_url"] == post.thumbnail_url
+    text = client.requests[0]["messages"][0]["content"][-1]["text"]
+    assert "Linsensuppe!" in text
+    assert "by koch" in text
+
+
+def test_short_caption_asks_for_text(tmp_path: Path) -> None:
+    (tmp_path / "url.txt").write_text("https://www.instagram.com/p/abc/")
+    post = SocialPost("https://www.instagram.com/p/abc/", "Rezept in den Kommentaren")
+    with pytest.raises(DraftError) as err:
+        extract(tmp_path, client=FakeClient(ANSWER), fetch_post=lambda _u: post)
+    assert err.value.code == "no_caption"
+
+
+def test_short_caption_with_pasted_text_works(tmp_path: Path) -> None:
+    (tmp_path / "url.txt").write_text("https://www.instagram.com/p/abc/")
+    (tmp_path / "text.txt").write_text("200 g Linsen, 1 Zwiebel …")
+    post = SocialPost("https://www.instagram.com/p/abc/", "")
+    draft = extract(tmp_path, client=FakeClient(ANSWER), fetch_post=lambda _u: post)
+    assert draft["source_kind"] == "social"
+
+
+def test_without_key_nothing_is_sent(tmp_path: Path) -> None:
+    (tmp_path / "text.txt").write_text("Rezept")
+    with pytest.raises(DraftError) as err:
+        extract(tmp_path, client=None)
+    assert err.value.code == "llm_off"
+
+
+def test_not_a_recipe() -> None:
+    with pytest.raises(DraftError) as err:
+        to_draft({**ANSWER, "is_recipe": False}, "text", None)
+    assert err.value.code == "not_recipe"
+
+
+def test_refusal_or_cut_answer_fails(tmp_path: Path) -> None:
+    (tmp_path / "text.txt").write_text("Rezept")
+    with pytest.raises(DraftError) as err:
+        extract(tmp_path, client=FakeClient(ANSWER, stop_reason="refusal"))
+    assert err.value.code == "llm_failed"
+
+
+def test_cli_prints_error_code(tmp_path: Path, capsys: pytest.CaptureFixture[str],
+                               monkeypatch: pytest.MonkeyPatch) -> None:  # fmt: skip
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    (tmp_path / "text.txt").write_text("Rezept")
+    assert main(["--dir", str(tmp_path)]) == 1
+    assert "Error-Code: llm_off" in capsys.readouterr().out
+
+
+# --- social_caption -------------------------------------------------------------------
+
+
+def test_tiktok_caption_from_title() -> None:
+    seen: list[str] = []
+
+    def fetch(url: str) -> dict[str, Any]:
+        seen.append(url)
+        return {
+            "title": " Pasta ohne Sahne ",
+            "author_name": "koch",
+            "thumbnail_url": "https://t/x",
+        }
+
+    post = fetch_social_post("https://www.tiktok.com/@koch/video/1", fetch_json=fetch)
+    assert post.caption == "Pasta ohne Sahne"
+    assert post.author == "koch"
+    assert seen[0].startswith("https://www.tiktok.com/oembed?url=https%3A%2F%2F")
+
+
+def test_instagram_caption_from_embed_html() -> None:
+    markup = (
+        '<blockquote class="instagram-media"><div><p>Linsensuppe<br>200 g Linsen&amp;mehr</p>'
+        '<p><a href="x">A post shared by Koch (@koch)</a></p></div></blockquote>'
+        "<script async src='//www.instagram.com/embed.js'></script>"
+    )
+    post = fetch_social_post(
+        "https://www.instagram.com/p/abc/", fetch_json=lambda _u: {"html": markup}
+    )
+    assert post.caption == "Linsensuppe\n200 g Linsen&mehr"
+
+
+def test_social_rejects_other_hosts() -> None:
+    with pytest.raises(ValueError, match="Instagram or TikTok"):
+        fetch_social_post("https://example.com/p/1", fetch_json=lambda _u: {})
+
+
+def test_html_to_text_drops_scripts() -> None:
+    assert html_to_text("<p>A</p><script>x()</script><p>B</p>") == "A\nB"
+
+
+# --- import_draft ---------------------------------------------------------------------
+
+
+DRAFT = {
+    "title": "Omas Linsensuppe",
+    "ingredients": ["200 g Linsen", "1 Zwiebel"],
+    "instructions": ["Kochen."],
+    "prep_time_minutes": 10,
+    "source_kind": "photo",
+    "source_url": "",
+    "image_url": None,
+}
+
+
+def test_ids() -> None:
+    assert draft_recipe_id(DRAFT, "3f2a9c1e-77aa-4b1c") == "eigen-3f2a9c1e77aa4b1c"
+    social = {**DRAFT, "source_kind": "social", "source_url": "https://www.tiktok.com/@a/video/1"}
+    assert draft_recipe_id(social, "x").startswith("social-")
+    assert draft_recipe_id({**DRAFT, "id": "chefkoch-1"}, "x") == "chefkoch-1"
+    with pytest.raises(ValueError, match="Invalid recipe id"):
+        draft_recipe_id({**DRAFT, "id": "../etc"}, "x")
+
+
+def _row(db: str, rid: str) -> tuple[Any, ...]:
+    conn = sqlite3.connect(db)
+    try:
+        return tuple(
+            conn.execute(
+                "SELECT title, source_url, origin, image_path, prep_time_minutes FROM recipes"
+                " WHERE id = ?",
+                (rid,),
+            ).fetchone()
+        )
+    finally:
+        conn.close()
+
+
+def test_import_draft_stores_row_with_origin(tmp_path: Path) -> None:
+    db = str(tmp_path / "r.db")
+    out = import_draft(DRAFT, db_path=db, ingested_at=NOW, draft_name="abc123",
+                       score_fn=_score, role_classifier=_NoRoles())  # fmt: skip
+    assert out["id"] == "eigen-abc123"
+    assert _row(db, "eigen-abc123") == ("Omas Linsensuppe", "manual", "photo", None, 10)
+
+
+def test_edit_keeps_image(tmp_path: Path) -> None:
+    db = str(tmp_path / "r.db")
+    import_draft({**DRAFT, "image_url": "https://img.example.com/a.jpg"}, db_path=db,
+                 ingested_at=NOW, draft_name="abc", score_fn=_score, role_classifier=_NoRoles(),
+                 image_fetch_fn=lambda _u: b"jpg")  # fmt: skip
+    edited = {**DRAFT, "id": "eigen-abc", "title": "Linsensuppe", "source_kind": "edited"}
+    import_draft(edited, db_path=db, ingested_at=NOW, draft_name="x", score_fn=_score,
+                 role_classifier=_NoRoles())  # fmt: skip
+    title, _url, origin, image, _prep = _row(db, "eigen-abc")
+    assert (title, origin) == ("Linsensuppe", "edited")
+    assert image == "/recipe-images/eigen-abc.jpg"
+
+
+def test_empty_draft_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="title"):
+        import_draft({**DRAFT, "ingredients": [" "]}, db_path=str(tmp_path / "r.db"),
+                     ingested_at=NOW, draft_name="a", score_fn=_score)  # fmt: skip
+
+
+def test_refresh_all_rerates_drafts_without_fetching(tmp_path: Path) -> None:
+    db = str(tmp_path / "r.db")
+    import_draft(DRAFT, db_path=db, ingested_at=NOW, draft_name="abc", score_fn=_score,
+                 role_classifier=_NoRoles())  # fmt: skip
+    assert [d["id"] for _u, d in stored_drafts(db)] == ["eigen-abc"]
+
+    def no_scrape(url: str) -> dict[str, Any]:
+        raise AssertionError(f"must not fetch {url}")
+
+    results = refresh_all(db_path=db, now_fn=lambda: NOW, scrape_fn=no_scrape, score_fn=_score,
+                          delay_fn=lambda _s: None)  # fmt: skip
+    assert [(r["status"], r.get("id")) for r in results] == [("ok", "eigen-abc")]
+    assert _row(db, "eigen-abc")[0] == "Omas Linsensuppe"
+
+
+def test_refresh_all_skips_recipes_in_the_trash(tmp_path: Path) -> None:
+    db = str(tmp_path / "r.db")
+    import_draft(DRAFT, db_path=db, ingested_at=NOW, draft_name="abc", score_fn=_score,
+                 role_classifier=_NoRoles())  # fmt: skip
+    (tmp_path / "recipe-extras.json").write_text(
+        '[{"recipeId": "eigen-abc", "deletedAt": "2026-12-07T10:00:00Z"}]', encoding="utf-8"
+    )
+    assert stored_drafts(db) == []
+    results = refresh_all(db_path=db, now_fn=lambda: NOW, score_fn=_score,
+                          delay_fn=lambda _s: None)  # fmt: skip
+    assert results == []
+
+
+class _CountingTranslator:
+    """Stands in for the Claude translator; records which recipes it saw."""
+
+    def __init__(self) -> None:
+        self.titles: list[str] = []
+
+    def translate(self, source: Any, languages: Any) -> dict[str, Any]:
+        self.titles.append(source.title)
+        return {}
+
+
+def test_import_draft_translates_like_a_link_import(tmp_path: Path) -> None:
+    translator = _CountingTranslator()
+    import_draft(
+        DRAFT,
+        db_path=str(tmp_path / "r.db"),
+        ingested_at=NOW,
+        draft_name="abc",
+        score_fn=_score,
+        role_classifier=_NoRoles(),
+        translator=translator,
+    )  # type: ignore[arg-type]
+    assert translator.titles == [DRAFT["title"]]
+
+
+def test_import_draft_can_leave_translation_to_refresh_all(tmp_path: Path) -> None:
+    translator = _CountingTranslator()
+    import_draft(
+        DRAFT,
+        db_path=str(tmp_path / "r.db"),
+        ingested_at=NOW,
+        draft_name="abc",
+        score_fn=_score,
+        role_classifier=_NoRoles(),
+        translator=translator,
+        translate=False,
+    )  # type: ignore[arg-type]
+    assert translator.titles == []

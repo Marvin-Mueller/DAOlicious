@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\DAOlicious.Domain\DAOlicious.Domain.csproj" />
+    <ProjectReference Include="..\DAOlicious.Knowledge\DAOlicious.Knowledge.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Expose IngestProcessor to test project via ProjectReference -->
+    <AssemblyName>DAOlicious.Ingest.Cli</AssemblyName>
+  </PropertyGroup>
+
+</Project>

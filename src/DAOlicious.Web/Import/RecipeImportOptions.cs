@@ -1,0 +1,61 @@
+namespace DAOlicious.Web.Import;
+
+/// <summary>
+/// Configuration for the on-demand recipe import service.
+///
+/// Architecture note: the import service is a deliberate INGEST-event entry point.
+/// It delegates all scraping, scoring, and DB writing to the Python pipeline
+/// (daolicious_ingest.import_recipes). The Web project contains no scoring or
+/// scraping logic itself — that remains exclusively in the Python ingest strand
+/// (CLAUDE.md: "Ingest is expensive and offline. Runtime is cheap and read-only.").
+///
+/// Bound to configuration section "Daolicious:Ingest".
+/// </summary>
+public sealed class RecipeImportOptions
+{
+    /// <summary>
+    /// Path to the Python interpreter.
+    /// Default: <c>ingest/.venv/bin/python</c> relative to the repository root.
+    /// Can be overridden to an absolute path in production.
+    /// </summary>
+    public string PythonPath { get; set; } = "ingest/.venv/bin/python";
+
+    /// <summary>
+    /// Working directory for the Python subprocess.
+    /// Default: the repository root (resolved at startup relative to the assembly output dir).
+    /// Leave empty to use the resolved repository root.
+    /// </summary>
+    public string WorkingDirectory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Python module to invoke as <c>python -m &lt;Module&gt;</c>.
+    /// Default: <c>daolicious_ingest.import_recipes</c>.
+    /// </summary>
+    public string Module { get; set; } = "daolicious_ingest.import_recipes";
+
+    /// <summary>
+    /// Path to the SQLite database file — forwarded as <c>--db</c> to the Python CLI.
+    /// Mirrors <c>Daolicious:DbPath</c> and is resolved the same way.
+    /// </summary>
+    public string DbPath { get; set; } = "data/recipes.db";
+
+    /// <summary>
+    /// Maximum time in seconds to wait for a single-recipe import subprocess to complete.
+    /// Default: 120 seconds (scraping, scoring and translating one recipe; the translation
+    /// waits at most 45 s per request and never fails the import).
+    /// </summary>
+    public int TimeoutSeconds { get; set; } = 120;
+
+    /// <summary>
+    /// Maximum time in seconds to wait for the refresh-all batch subprocess to complete.
+    /// Default: 600 seconds (batch may re-scrape, re-score and translate many recipes;
+    /// role and translation requests stop at their own time budgets well before).
+    /// </summary>
+    public int RefreshTimeoutSeconds { get; set; } = 600;
+
+    /// <summary>
+    /// Timeout for reading a photo, PDF or text with Claude (one request, up to 90 s,
+    /// plus shrinking images and the oEmbed call).
+    /// </summary>
+    public int ExtractTimeoutSeconds { get; set; } = 150;
+}

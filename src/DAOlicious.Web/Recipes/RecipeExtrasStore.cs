@@ -1,0 +1,155 @@
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Recipes;
+
+/// <summary>
+/// What the household adds to a recipe (ADR 0012): favourite, own categories, a note,
+/// own photos (files in <see cref="RecipePhotoStore"/>) and video links. Lives in <c>recipe-extras.json</c> next to the DB, not in
+/// <c>recipes.db</c>, so re-evaluating a recipe (INSERT OR REPLACE in the ingest) keeps it.
+/// </summary>
+/// <param name="RecipeId">Recipe id from <c>recipes.db</c>.</param>
+/// <param name="Favorite">Marked with the heart.</param>
+/// <param name="Tags">Categories chosen by the household; null = the import's suggestion applies.</param>
+/// <param name="Note">The household's own note (plain text); null when none.</param>
+/// <param name="Photos">File names of own photos in upload order; null when none.</param>
+/// <param name="Videos">Linked video addresses; null when none.</param>
+/// <param name="DeletedAt">When the recipe was deleted (hidden, can be restored until <see cref="RecipeTrash"/> purges it); null when not.</param>
+public sealed record RecipeExtras(
+    string RecipeId,
+    bool Favorite = false,
+    IReadOnlyList<string>? Tags = null,
+    string? Note = null,
+    IReadOnlyList<string>? Photos = null,
+    IReadOnlyList<string>? Videos = null,
+    DateTimeOffset? DeletedAt = null)
+{
+    /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsEmpty =>
+        !Favorite && Tags is null && string.IsNullOrWhiteSpace(Note) && (Photos?.Count ?? 0) == 0 && (Videos?.Count ?? 0) == 0
+        && DeletedAt is null;
+
+    /// <summary>Longest note that is kept.</summary>
+    public const int MaxNoteLength = 2000;
+}
+
+/// <summary>
+/// Reads and writes <see cref="RecipeExtras"/> in a JSON file (like the profiles).
+/// All changes are serialised; reads are cached until the file changes.
+/// </summary>
+public sealed class RecipeExtrasStore(string filePath)
+{
+    /// <summary>File name next to the profiles (also in the backup).</summary>
+    public const string FileName = "recipe-extras.json";
+
+    private readonly Lock _gate = new();
+    private readonly JsonListFile<RecipeExtras> _file = new(filePath);
+
+    /// <summary>Path of the JSON file.</summary>
+    public string FilePath => _file.FilePath;
+
+    /// <summary>All stored extras by recipe id.</summary>
+    public IReadOnlyDictionary<string, RecipeExtras> GetAll()
+    {
+        lock (_gate)
+        {
+            return Load().ToDictionary(e => e.RecipeId, StringComparer.Ordinal);
+        }
+    }
+
+    /// <summary>The extras of one recipe; an empty entry when nothing is stored.</summary>
+    public RecipeExtras Get(string recipeId) =>
+        GetAll().TryGetValue(recipeId, out var extras) ? extras : new RecipeExtras(recipeId);
+
+    /// <summary>Marks or unmarks a recipe as favourite.</summary>
+    public void SetFavorite(string recipeId, bool favorite) =>
+        Change(recipeId, e => e with { Favorite = favorite });
+
+    /// <summary>Stores the household's categories; null goes back to the import's suggestion.</summary>
+    public void SetTags(string recipeId, IReadOnlyList<string>? tags) =>
+        Change(recipeId, e => e with { Tags = tags });
+
+    /// <summary>Stores the note (trimmed, cut to <see cref="RecipeExtras.MaxNoteLength"/>); empty removes it.</summary>
+    public void SetNote(string recipeId, string? note)
+    {
+        var text = (note ?? "").Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
+        if (text.Length > RecipeExtras.MaxNoteLength)
+        {
+            text = text[..RecipeExtras.MaxNoteLength].TrimEnd();
+        }
+
+        Change(recipeId, e => e with { Note = text.Length == 0 ? null : text });
+    }
+
+    /// <summary>Appends stored photo files to a recipe (the caller keeps to <see cref="RecipePhotoStore.MaxPerRecipe"/>).</summary>
+    public void AddPhotos(string recipeId, IEnumerable<string> names) =>
+        Change(recipeId, e => e with { Photos = [.. e.Photos ?? [], .. names] });
+
+    /// <summary>Removes a photo reference; true when the recipe had it (then the file may go).</summary>
+    public bool RemovePhoto(string recipeId, string name)
+    {
+        var had = Get(recipeId).Photos?.Contains(name, StringComparer.Ordinal) == true;
+        if (had)
+        {
+            Change(recipeId, e => e with { Photos = [.. (e.Photos ?? []).Where(p => p != name)] });
+        }
+
+        return had;
+    }
+
+    /// <summary>Adds a video address unless it is there already or the recipe has <see cref="RecipeVideo.MaxPerRecipe"/>.</summary>
+    public bool AddVideo(string recipeId, RecipeVideo video)
+    {
+        ArgumentNullException.ThrowIfNull(video);
+        var videos = Get(recipeId).Videos ?? [];
+        if (videos.Count >= RecipeVideo.MaxPerRecipe || videos.Contains(video.Url, StringComparer.Ordinal))
+        {
+            return false;
+        }
+
+        Change(recipeId, e => e with { Videos = [.. e.Videos ?? [], video.Url] });
+        return true;
+    }
+
+    /// <summary>Removes a video address.</summary>
+    public void RemoveVideo(string recipeId, string url) =>
+        Change(recipeId, e => e with { Videos = [.. (e.Videos ?? []).Where(v => v != url)] });
+
+    /// <summary>Marks a recipe as deleted (hidden, restorable) or, with null, restores it.</summary>
+    public void SetDeleted(string recipeId, DateTimeOffset? deletedAt) =>
+        Change(recipeId, e => e with { DeletedAt = deletedAt });
+
+    /// <summary>Drops everything stored for a recipe (after the trash purged it).</summary>
+    public void Remove(string recipeId) =>
+        Change(recipeId, e => new RecipeExtras(e.RecipeId));
+
+    private void Change(string recipeId, Func<RecipeExtras, RecipeExtras> change)
+    {
+        if (string.IsNullOrWhiteSpace(recipeId))
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            var all = Load().ToList();
+            var index = all.FindIndex(e => string.Equals(e.RecipeId, recipeId, StringComparison.Ordinal));
+            var changed = change(index >= 0 ? all[index] : new RecipeExtras(recipeId));
+            if (index < 0)
+            {
+                all.Add(changed);
+            }
+            else
+            {
+                all[index] = changed;
+            }
+
+            _ = all.RemoveAll(e => e.IsEmpty);
+
+            _file.Save(all);
+        }
+    }
+
+    private List<RecipeExtras> Load() =>
+        _file.Load(e => !string.IsNullOrWhiteSpace(e.RecipeId)) ?? [];
+}

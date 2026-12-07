@@ -1,0 +1,29 @@
+@using DAOlicious.Web.Operations
+@* Feedback form on the settings page. The message waits on the server until the ops
+   check files it as a GitHub issue (docs/automation/operations.md). Plain form post,
+   enhanced navigation, no JS. *@
+<section class="section" id="feedback" aria-labelledby="feedback-heading">
+    <h2 id="feedback-heading" class="section__title">@T["Feedback.Title"]</h2>
+    @if (Sent)
+    {
+        <Notice Kind="success" Toast>@T["Feedback.Thanks"]</Notice>
+    }
+    <form method="post" data-enhance action="/feedback" class="form">
+        <AntiforgeryToken />
+        <div class="field">
+            <label for="feedback-text" class="field__label">@T["Feedback.Label"]</label>
+            <textarea id="feedback-text" name="text" class="input input--area" rows="4" required
+                      maxlength="@FeedbackStore.MaxLength" placeholder="@T["Feedback.Placeholder"]"
+                      aria-describedby="feedback-hint"></textarea>
+            <p id="feedback-hint" class="field__hint">@(Empty ? T["Feedback.Empty"] : T["Feedback.Hint"])</p>
+        </div>
+        <button type="submit" class="btn btn--secondary">@T["Feedback.Send"]</button>
+    </form>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "feedback")] private string? FeedbackParam { get; set; }
+
+    private bool Sent => FeedbackParam == "1";
+    private bool Empty => FeedbackParam == "leer";
+}

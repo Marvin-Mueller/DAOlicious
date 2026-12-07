@@ -1,0 +1,46 @@
+namespace DAOlicious.Web.Import;
+
+/// <summary>
+/// On-demand recipe import service.
+///
+/// Implementations must delegate all scraping, scoring, and persistence to the
+/// Python ingest pipeline. The Web project itself contains no scraping or scoring
+/// logic — this interface is the only ingest entry-point from the runtime path.
+/// </summary>
+public interface IRecipeImporter
+{
+    /// <summary>
+    /// Imports a single Chefkoch recipe URL by invoking the Python pipeline as a subprocess.
+    /// </summary>
+    /// <param name="url">The Chefkoch recipe URL to import.</param>
+    /// <param name="progress">Optional receiver for progress lines reported by the pipeline.</param>
+    /// <param name="ct">Cancellation token; also respected as a timeout signal.</param>
+    /// <returns>
+    /// An <see cref="ImportOutcome"/> that is never null. Expected failures (invalid URL,
+    /// process error, timeout) are represented as result values, not exceptions.
+    /// </returns>
+    Task<ImportOutcome> ImportAsync(string url, IProgress<ImportProgress>? progress, CancellationToken ct);
+
+    /// <summary>
+    /// Re-imports all recipes already stored in the database by invoking the Python
+    /// pipeline with <c>--refresh-all</c>. This is an on-demand ingest event — it
+    /// delegates entirely to the Python strand; the Web project contains no scraping
+    /// or scoring logic (CLAUDE.md invariant).
+    /// </summary>
+    /// <param name="progress">Optional receiver for per-recipe progress reported by the pipeline.</param>
+    /// <param name="ct">Cancellation token; also respected as a timeout signal.</param>
+    /// <returns>
+    /// An <see cref="ImportOutcome"/> that is never null. Expected failures (process
+    /// error, timeout) are represented as result values, not exceptions.
+    /// </returns>
+    Task<ImportOutcome> RefreshAllAsync(IProgress<ImportProgress>? progress, CancellationToken ct);
+
+    /// <summary>
+    /// Reads the inputs in a draft folder (photos, PDFs, text, social link) into
+    /// <c>draft.json</c> via <c>daolicious_ingest.extract_draft</c> (Claude, ADR 0011).
+    /// </summary>
+    Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct);
+
+    /// <summary>Rates and stores a checked draft via <c>daolicious_ingest.import_draft</c>.</summary>
+    Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct);
+}

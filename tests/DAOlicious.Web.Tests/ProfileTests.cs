@@ -1,0 +1,293 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Profiles;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>Unit tests for the JSON-file profile store and the audience resolution.</summary>
+public sealed class ProfileStoreTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-profiles-" + Guid.NewGuid().ToString("N"));
+    private string FilePath => Path.Combine(_dir, "profiles.json");
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void MissingFile_YieldsSingleStandardProfile()
+    {
+        var store = new ProfileStore(FilePath);
+
+        var profile = Assert.Single(store.GetAll());
+        Assert.Equal(ProfileStore.DefaultId, profile.Id);
+        Assert.Equal(IntoleranceSettings.Default, profile.Settings);
+    }
+
+    [Fact]
+    public void Save_CreatesAndUpdates_AndPersists()
+    {
+        var store = new ProfileStore(FilePath);
+        var lactoseOnly = new IntoleranceSettings(false, true, true);
+
+        var created = store.Save(null, "  Partner  ", lactoseOnly);
+        _ = store.Save(ProfileStore.DefaultId, "Marvin", IntoleranceSettings.Default);
+
+        var reloaded = new ProfileStore(FilePath).GetAll();
+        Assert.Equal(["Marvin", "Partner"], reloaded.Select(p => p.Name));
+        Assert.Equal(lactoseOnly, reloaded.Single(p => p.Id == created.Id).Settings);
+    }
+
+    [Fact]
+    public void Delete_RefusesLastProfile()
+    {
+        var store = new ProfileStore(FilePath);
+        Assert.False(store.Delete(ProfileStore.DefaultId));
+
+        var other = store.Save(null, "Zweite Person", IntoleranceSettings.Default);
+        Assert.True(store.Delete(other.Id));
+        _ = Assert.Single(store.GetAll());
+    }
+
+    [Fact]
+    public void CorruptFile_FallsBackToStandard()
+    {
+        _ = Directory.CreateDirectory(_dir);
+        File.WriteAllText(FilePath, "{ kaputt");
+
+        _ = Assert.Single(new ProfileStore(FilePath).GetAll());
+        Assert.True(File.Exists(FilePath + ".defekt"), "unreadable file must be kept as backup");
+    }
+
+    [Fact]
+    public void Resolve_SingleProfile_IsThatPerson_TwoProfiles_DefaultsToEveryone()
+    {
+        var store = new ProfileStore(FilePath);
+        var audiences = AudienceTestData.Resolver(store, new GroupStore(Path.Combine(_dir, "groups.json")));
+        Assert.Equal(AudienceResolver.AllKey, audiences.Resolve((string?)null).Key);
+        _ = Assert.Single(audiences.Resolve((string?)null).People);
+
+        var partner = store.Save(null, "Partner", new IntoleranceSettings(false, true, true));
+
+        var all = audiences.Resolve((string?)null);
+        Assert.Equal(AudienceResolver.AllKey, all.Key);
+        Assert.Equal("Alle zusammen", all.Label.ToString());
+        Assert.Equal(2, all.Settings.Count);
+
+        var single = audiences.Resolve(partner.Id);
+        Assert.Equal("Partner", single.Label.ToString());
+        _ = Assert.Single(single.Settings);
+    }
+}
+
+/// <summary>Host with fakes and a temporary profiles file.</summary>
+internal sealed class ProfileTestFactory(IRecipeQuery query, ProfileStore store)
+    : WebApplicationFactory<Program>
+{
+    /// <inheritdoc/>
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        _ = builder.ConfigureAppConfiguration((_, config) =>
+            config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Daolicious:Api:Token"] = TestData.ApiToken,
+                ["Daolicious:DbPath"] = ":memory:",
+            }));
+
+        _ = builder.ConfigureServices(services =>
+        {
+            _ = services.RemoveAll<IRecipeQuery>();
+            _ = services.RemoveAll<IRecipeImporter>();
+            _ = services.RemoveAll<ProfileStore>();
+            _ = services.RemoveAll<GroupStore>();
+            _ = services.AddSingleton(query);
+            _ = services.AddSingleton(new GroupStore(
+                Path.Combine(Path.GetDirectoryName(store.FilePath)!, "groups.json")));
+            _ = services.AddScoped<IRecipeImporter>(_ => new FakeRecipeImporter());
+            _ = services.AddSingleton(store);
+        });
+    }
+}
+
+/// <summary>Integration tests: profile switcher endpoint, form protection, per-person API verdicts.</summary>
+public sealed class ProfileEndpointsTests : IDisposable
+{
+    private static readonly string[] ShakshukaIds = [TestData.ValidId];
+
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-profiles-" + Guid.NewGuid().ToString("N"));
+    private readonly FakeRecipeQuery _query = new();
+    private readonly ProfileStore _store;
+    private readonly PersonProfile _lactoseOnly;
+    private readonly ProfileTestFactory _factory;
+    private readonly HttpClient _client;
+
+    public ProfileEndpointsTests()
+    {
+        _store = new ProfileStore(Path.Combine(_dir, "profiles.json"));
+        _lactoseOnly = _store.Save(null, "Nur Laktose", new IntoleranceSettings(false, true, true));
+        // Shakshuka: defining tomato (histamine) => Red for the standard profile.
+        _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Red, ["Tomate"]));
+        _factory = new ProfileTestFactory(_query, _store);
+        _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _client.Dispose();
+        _factory.Dispose();
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Choose_SetsCookie_AndRedirectsBack()
+    {
+        var resp = await _client.GetAsync(new Uri($"/profil/waehlen?id={_lactoseOnly.Id}&returnUrl=%2Frecipe%2Fx%3Fa%3D1", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal("/recipe/x?a=1", resp.Headers.Location?.OriginalString);
+        var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
+        Assert.StartsWith($"{AudienceResolver.CookieName}={_lactoseOnly.Id}", cookie, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("%2F%2Fevil.example")]
+    [InlineData("https%3A%2F%2Fevil.example")]
+    [InlineData("%2F%5Cevil.example")]
+    public async Task Choose_RejectsForeignReturnUrl(string returnUrl)
+    {
+        var resp = await _client.GetAsync(new Uri($"/profil/waehlen?id=alle&returnUrl={returnUrl}", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal("/", resp.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task SaveProfile_WithoutAntiforgeryToken_IsRejected()
+    {
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Hacker" });
+        var resp = await _client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+        Assert.DoesNotContain(_store.GetAll(), p => p.Name == "Hacker");
+    }
+
+    [Fact]
+    public async Task SaveProfile_StoresDietAllergiesAndRennet()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var html = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        const string marker = "name=\"__RequestVerificationToken\" value=\"";
+        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+
+        using var form = new FormUrlEncodedContent(
+        [
+            new("__RequestVerificationToken", token),
+            new("id", ""),
+            new("name", "Mia"),
+            new("diet", "Vegetarian"),
+            new("avoid", "Gluten"),
+            new("avoid", "Sesame"),
+            new("avoid", "Unicorn"),
+            new("allowRennet", "true"),
+        ]);
+        using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        var mia = Assert.Single(_store.GetAll(), p => p.Name == "Mia").Settings;
+        Assert.Equal(Diet.Vegetarian, mia.Diet);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Sesame, mia.Avoid);
+        Assert.True(mia.AllowAnimalRennet);
+        Assert.False(mia.EffectiveAvoid.HasFlag(FoodTraits.AnimalRennet));
+        Assert.True(mia.EffectiveAvoid.HasFlag(FoodTraits.Meat));
+        Assert.Contains("\"Vegetarian\"", await File.ReadAllTextAsync(Path.Combine(_dir, "profiles.json")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Store_ReadsOlderFiles_WithoutDietFields()
+    {
+        var path = Path.Combine(_dir, "old-profiles.json");
+        File.WriteAllText(path, """[ { "id": "a", "name": "Alt", "settings": { "histamineActive": true, "lactoseActive": false, "assumeFresh": true } } ]""");
+
+        var old = Assert.Single(new ProfileStore(path).GetAll()).Settings;
+
+        Assert.Equal(Diet.Omnivore, old.Diet);
+        Assert.Equal(FoodTraits.None, old.Avoid);
+        Assert.True(old.HistamineActive);
+    }
+
+    [Fact]
+    public async Task ProfilePage_OffersDietAndAllergyChoices()
+    {
+        var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+
+        Assert.Contains("name=\"diet\" value=\"Vegan\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"avoid\" value=\"Gluten\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"avoid\" value=\"Lupin\"", html, StringComparison.Ordinal);
+        Assert.Contains("Milcheiweiß", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ProfilePage_ListsProfiles()
+    {
+        var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+
+        Assert.Contains("Nur Laktose", html, StringComparison.Ordinal);
+        Assert.Contains("__RequestVerificationToken", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(null, "Red")]            // everyone together => strictest
+    [InlineData("standard", "Red")]
+    [InlineData("LACTOSE", "Green")]     // placeholder replaced with the lactose-only id
+    public async Task Batch_EvaluatesPerProfile(string? profile, string expected)
+    {
+        var query = profile switch
+        {
+            null => "",
+            "LACTOSE" => $"?profile={_lactoseOnly.Id}",
+            _ => $"?profile={profile}",
+        };
+        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/verdicts/batch" + query)
+        {
+            Headers = { { "X-DAO-Token", TestData.ApiToken } },
+            Content = JsonContent.Create(new { ids = ShakshukaIds }),
+        };
+
+        var resp = await _client.SendAsync(req);
+
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        var body = JsonSerializer.Deserialize<JsonElement>(await resp.Content.ReadAsStringAsync());
+        Assert.Equal(expected, body.GetProperty("verdicts").GetProperty(TestData.ValidId).GetString());
+    }
+
+    [Fact]
+    public async Task HomePage_UsesCookieProfile()
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/");
+        req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={_lactoseOnly.Id}");
+
+        var html = await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
+
+        Assert.Matches(@"aria-pressed=""true""[^>]*>\s*<svg[\s\S]*?</svg>\s*Nur Laktose", html);
+        Assert.DoesNotMatch(@"aria-pressed=""true""[^>]*>\s*<svg[\s\S]*?</svg>\s*Standard", html);
+    }
+}

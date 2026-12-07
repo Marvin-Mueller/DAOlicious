@@ -1,0 +1,142 @@
+{
+  "green-haehnchen-reis": {
+    "en": {
+      "title": "Poached chicken with basmati rice",
+      "ingredients": [
+        {"text": "400 g chicken thighs", "item": "chicken thighs"},
+        {"text": "200 g basmati rice", "item": "basmati rice"},
+        {"text": "1 tsp vegetable oil", "item": "vegetable oil"},
+        {"text": "1 pinch of salt", "item": "salt"}
+      ],
+      "instructions": [
+        "Bring plenty of water to a simmer in a large pot. Add the chicken thighs and poach over low heat for 25–30 minutes; the water should barely bubble.",
+        "Rinse the basmati rice under cold water until the water runs clear, then put it on with twice the amount of fresh water. Bring to the boil, turn the heat to the lowest setting, cover and leave to swell for 12 minutes.",
+        "Take the chicken out of the poaching water and let it rest briefly. Remove the skin and take the meat off the bone.",
+        "Heat the vegetable oil in a non-stick pan and briefly brown the chicken on all sides.",
+        "Fluff up the rice with a fork, season with salt and serve with the chicken."
+      ]
+    },
+    "es": {
+      "title": "Pollo escalfado con arroz basmati",
+      "ingredients": [
+        {"text": "400 g de muslos de pollo", "item": "muslos de pollo"},
+        {"text": "200 g de arroz basmati", "item": "arroz basmati"},
+        {"text": "1 cdta. de aceite vegetal", "item": "aceite vegetal"},
+        {"text": "1 pizca de sal", "item": "sal"}
+      ],
+      "instructions": [
+        "Lleva abundante agua a ebullición suave en una olla grande. Añade los muslos de pollo y escálfalos a fuego lento 25–30 minutos; el agua apenas debe burbujear.",
+        "Lava el arroz basmati con agua fría hasta que salga clara y ponlo con el doble de agua fresca. Llévalo a ebullición, baja el fuego al mínimo, tapa y déjalo 12 minutos.",
+        "Saca el pollo del agua y déjalo reposar un momento. Quita la piel y separa la carne del hueso.",
+        "Calienta el aceite vegetal en una sartén antiadherente y dora brevemente el pollo por todos los lados.",
+        "Suelta el arroz con un tenedor, sálalo y sírvelo con el pollo."
+      ]
+    }
+  },
+  "red-shakshuka": {
+    "en": {
+      "title": "Shakshuka",
+      "ingredients": [
+        {"text": "4 tomatoes", "item": "tomatoes"},
+        {"text": "3 eggs", "item": "eggs"},
+        {"text": "1 onion", "item": "onion"},
+        {"text": "1 tbsp vegetable oil", "item": "vegetable oil"}
+      ],
+      "instructions": [
+        "Peel and finely dice the onion. Heat the oil in a wide pan over medium heat and sweat the onion until translucent.",
+        "Quarter the tomatoes and add them to the pan. Season well and simmer over medium heat for 10 minutes until a creamy sauce forms.",
+        "Press three hollows into the tomato sauce with a spoon. Crack an egg into each and let them set, covered, over low heat for 6–8 minutes; the yolk should still be slightly runny.",
+        "Serve straight from the pan."
+      ]
+    },
+    "es": {
+      "title": "Shakshuka",
+      "ingredients": [
+        {"text": "4 tomates", "item": "tomates"},
+        {"text": "3 huevos", "item": "huevos"},
+        {"text": "1 cebolla", "item": "cebolla"},
+        {"text": "1 cda. de aceite vegetal", "item": "aceite vegetal"}
+      ],
+      "instructions": [
+        "Pela la cebolla y córtala en dados finos. Calienta el aceite en una sartén amplia a fuego medio y rehoga la cebolla hasta que esté transparente.",
+        "Corta los tomates en cuartos y añádelos a la sartén. Sazona bien y cuece a fuego medio 10 minutos hasta obtener una salsa cremosa.",
+        "Haz tres huecos en la salsa con una cuchara. Casca un huevo en cada uno y déjalos cuajar tapados a fuego lento 6–8 minutos; la yema debe quedar algo líquida.",
+        "Sirve directamente en la sartén."
+      ]
+    }
+  },
+  "yellow-kartoffelgratin": {
+    "en": {
+      "title": "Potato gratin with cream",
+      "ingredients": [
+        {"text": "800 g potatoes", "item": "potatoes"},
+        {"text": "200 ml cream", "item": "cream"},
+        {"text": "100 g young Gouda", "item": "young Gouda"},
+        {"text": "1 clove of garlic", "item": "garlic"},
+        {"text": "1 tbsp butter", "item": "butter"}
+      ],
+      "instructions": [
+        "Preheat the oven to 180 °C (conventional). Grease a baking dish with butter and rub it with the peeled garlic clove.",
+        "Peel the potatoes and slice them thinly (about 3 mm). Finely chop the garlic.",
+        "Mix the potato slices, garlic and cream in a bowl. Season generously with salt and pepper.",
+        "Fill the prepared dish with the mixture, press down lightly and spread the grated Gouda evenly on top.",
+        "Bake in the preheated oven for 45–50 minutes until the top is golden brown and the potatoes are soft.",
+        "Leave to rest for 5 minutes before serving."
+      ]
+    },
+    "es": {
+      "title": "Gratinado de patatas con nata",
+      "ingredients": [
+        {"text": "800 g de patatas", "item": "patatas"},
+        {"text": "200 ml de nata", "item": "nata"},
+        {"text": "100 g de Gouda tierno", "item": "Gouda tierno"},
+        {"text": "1 diente de ajo", "item": "ajo"},
+        {"text": "1 cda. de mantequilla", "item": "mantequilla"}
+      ],
+      "instructions": [
+        "Precalienta el horno a 180 °C con calor arriba y abajo. Engrasa una fuente con mantequilla y frótala con el diente de ajo pelado.",
+        "Pela las patatas y córtalas en láminas finas (unos 3 mm). Pica el ajo fino.",
+        "Mezcla en un bol las láminas de patata, el ajo y la nata. Salpimienta generosamente.",
+        "Pon la mezcla en la fuente preparada, presiona ligeramente y reparte el Gouda rallado por encima.",
+        "Hornea 45–50 minutos hasta que la superficie esté dorada y las patatas tiernas.",
+        "Deja reposar 5 minutos antes de servir."
+      ]
+    }
+  },
+  "yellow-pasta-cremefraiche": {
+    "en": {
+      "title": "Pasta with courgette and crème fraîche",
+      "ingredients": [
+        {"text": "250 g pasta", "item": "pasta"},
+        {"text": "2 courgettes", "item": "courgettes"},
+        {"text": "150 g crème fraîche", "item": "crème fraîche"},
+        {"text": "1 clove of garlic", "item": "garlic"},
+        {"text": "1 tbsp vegetable oil", "item": "vegetable oil"}
+      ],
+      "instructions": [
+        "Bring plenty of salted water to the boil and cook the pasta al dente according to the packet.",
+        "Wash the courgettes, quarter them lengthways and slice. Peel and finely chop the garlic.",
+        "Heat the vegetable oil in a pan over medium heat. Sweat the garlic briefly, then add the courgette and fry for 5–7 minutes until golden.",
+        "Lower the heat, stir in the crème fraîche and warm through briefly. Season with salt and pepper.",
+        "Drain the pasta (keep some cooking water), add it straight to the sauce and mix well. Add a little cooking water if needed."
+      ]
+    },
+    "es": {
+      "title": "Pasta con calabacín y crème fraîche",
+      "ingredients": [
+        {"text": "250 g de pasta", "item": "pasta"},
+        {"text": "2 calabacines", "item": "calabacines"},
+        {"text": "150 g de crème fraîche", "item": "crème fraîche"},
+        {"text": "1 diente de ajo", "item": "ajo"},
+        {"text": "1 cda. de aceite vegetal", "item": "aceite vegetal"}
+      ],
+      "instructions": [
+        "Lleva a ebullición abundante agua con sal y cuece la pasta al dente según el paquete.",
+        "Lava los calabacines, córtalos en cuartos a lo largo y luego en rodajas. Pela y pica fino el ajo.",
+        "Calienta el aceite vegetal en una sartén a fuego medio. Sofríe brevemente el ajo, añade el calabacín y dóralo 5–7 minutos.",
+        "Baja el fuego, incorpora la crème fraîche y caliéntala un momento. Salpimienta.",
+        "Escurre la pasta (guarda un poco del agua de cocción), añádela directamente a la salsa y mezcla bien. Si hace falta, añade un poco del agua de cocción."
+      ]
+    }
+  }
+}

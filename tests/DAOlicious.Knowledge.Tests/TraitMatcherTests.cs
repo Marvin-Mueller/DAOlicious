@@ -1,0 +1,187 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// Tests for the food-trait knowledge base (ADR 0007): matching rules and the golden set of
+/// real ingredient lines in Golden/traits-golden.txt. Every wrong green is a real risk for
+/// people with allergies, so the golden set is compared exactly (no "at least").
+/// </summary>
+public class TraitMatcherTests
+{
+    private static readonly TraitMatcher Matcher = TraitMatcher.LoadEmbedded();
+
+    /// <summary>
+    /// The real ingest path: canonical name from the Python parser (traits-golden.canonical.tsv,
+    /// kept in sync by ingest/tests/test_golden_canonical.py) and the full knowledge base with
+    /// the SIGHI cache of the repository (or the demo excerpt, see <see cref="TestSighi"/>).
+    /// </summary>
+    private static readonly Lazy<KnowledgeBase> RealKnowledge =
+        new(() => KnowledgeBase.Create(TestSighi.Load()));
+
+    public static TheoryData<string, string, string, string, string> GoldenLines()
+    {
+        var dir = Path.Combine(AppContext.BaseDirectory, "Golden");
+        var canonical = File.ReadLines(Path.Combine(dir, "traits-golden.canonical.tsv"))
+            .Where(l => !l.StartsWith('#', StringComparison.Ordinal))
+            .Select(l => l.Split('\t'))
+            .ToDictionary(p => p[0], p => p[1], StringComparer.Ordinal);
+
+        var data = new TheoryData<string, string, string, string, string>();
+        foreach (var line in File.ReadLines(Path.Combine(dir, "traits-golden.txt")))
+        {
+            if (string.IsNullOrWhiteSpace(line) || line.TrimStart().StartsWith('#', StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var parts = line.Split("=>", StringSplitOptions.TrimEntries);
+            var expected = parts[1].Split(';', StringSplitOptions.TrimEntries);
+            var histamine = expected.Length > 2 ? expected[2].Replace("H=", string.Empty, StringComparison.Ordinal) : string.Empty;
+            var name = canonical.TryGetValue(parts[0], out var c)
+                ? c
+                : throw new InvalidOperationException($"'{parts[0]}' missing in traits-golden.canonical.tsv: run DAO_UPDATE_GOLDEN=1 pytest");
+            data.Add(parts[0], name, Sorted(expected[0]), Sorted(expected[1]), histamine);
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(GoldenLines))]
+    public void GoldenSet_MatchesExpected(string line, string canonical, string contains, string may, string histamine)
+    {
+        var profile = RealKnowledge.Value.LookupProfile(canonical, line);
+
+        Assert.Equal(contains, Format(profile?.Contains ?? FoodTraits.None));
+        Assert.Equal(may, Format(profile?.MayContain ?? FoodTraits.None));
+        if (TestSighi.HasFullList && !string.IsNullOrEmpty(histamine))
+        {
+            Assert.Equal(histamine, (profile?.Histamine.Class ?? ToleranceClass.WellTolerated).ToString());
+        }
+    }
+
+    [Fact]
+    public void GoldenSet_HasEnoughCases()
+    {
+        Assert.True(GoldenLines().Count >= 150, "Golden set should keep at least 150 lines.");
+    }
+
+    [Fact]
+    public void LongestMatch_Wins_BuckwheatIsGlutenFree()
+    {
+        Assert.Equal(FoodTraits.None, Matcher.Match("buchweizen").Contains);
+        Assert.Equal(FoodTraits.Gluten, Matcher.Match("weizen").Contains);
+    }
+
+    [Fact]
+    public void Suffix_RequiresCompound_VerbBratenIsNoMeat()
+    {
+        Assert.Equal(FoodTraits.None, Matcher.Match("öl zum braten").Contains);
+        Assert.True(Matcher.Match("schweinebraten").Contains.HasFlag(FoodTraits.Meat));
+    }
+
+    [Fact]
+    public void Qualifier_InsideAlternative_IsIgnored()
+    {
+        var match = Matcher.Match(string.Empty, "Butter (oder vegane Margarine)");
+        Assert.True(match.Contains.HasFlag(FoodTraits.Milk));
+    }
+
+    [Fact]
+    public void Qualifier_PlainInParentheses_Counts()
+    {
+        var match = Matcher.Match(string.Empty, "250 g Margarine (vegan)");
+        Assert.Equal(FoodTraits.None, match.Contains | match.MayContain);
+    }
+
+    [Fact]
+    public void LactoseFree_RemovesLactoseButKeepsMilkProtein()
+    {
+        var match = Matcher.Match(string.Empty, "200 ml laktosefreie Sahne");
+        Assert.Equal(FoodTraits.Milk, match.Contains);
+        Assert.True(match.LactoseFree);
+        Assert.Equal(LactoseLoad.None, match.Lactose);
+    }
+
+    [Fact]
+    public void Lactose_FromCompound()
+    {
+        Assert.Equal(LactoseLoad.High, Matcher.Match("magerquark").Lactose);
+        Assert.Equal(LactoseLoad.Low, Matcher.Match("butterschmalz").Lactose);
+        Assert.Null(Matcher.Match("kartoffel").Lactose);
+    }
+
+    [Fact]
+    public void Species_RemovesMaybePork()
+    {
+        Assert.True(Matcher.Match("schnitzel").MayContain.HasFlag(FoodTraits.Pork));
+        Assert.False(Matcher.Match("putenschnitzel").MayContain.HasFlag(FoodTraits.Pork));
+    }
+
+    [Fact]
+    public void Fold_HandlesUmlautsAccentsAndPunctuation()
+    {
+        Assert.Equal("creme fraiche", TraitMatcher.Fold("Crème fraîche"));
+        Assert.Equal("huehnerbruehe pulver", TraitMatcher.Fold("Hühnerbrühe-Pulver"));
+        Assert.Equal("griess", TraitMatcher.Fold("Grieß"));
+    }
+
+    [Theory]
+    [InlineData("haferdrink")]
+    [InlineData("sojadrink")]
+    public void Alternatives_OnlyFromTheHeadOfTheWord(string name)
+    {
+        Assert.Empty(Matcher.Match(name).HeadEntries.SelectMany(e => e.Alternatives));
+    }
+
+    [Theory]
+    [InlineData("200 g Bandnudeln")]
+    [InlineData("2 TL Hühnerbrühepulver")]
+    [InlineData("500 ml Milch")]
+    public void Alternatives_FromHeadIncludingPluralAndProductForm(string line)
+    {
+        Assert.NotEmpty(Matcher.Match(string.Empty, line).HeadEntries.SelectMany(e => e.Alternatives));
+    }
+
+    [Fact]
+    public void Alternatives_ComeFromMatchedEntries()
+    {
+        var match = Matcher.Match("sojasauce");
+        var tamari = Assert.Single(match.HeadEntries.SelectMany(e => e.Alternatives));
+        Assert.Equal(FoodTraits.Gluten, tamari.FixesTraits);
+    }
+
+    [Fact]
+    public void Load_RejectsUnknownTrait()
+    {
+        const string json = """{ "entries": [ { "key": "x", "match": "word", "contains": ["Unicorn"] } ] }""";
+        _ = Assert.Throws<InvalidOperationException>(() => TraitMatcher.LoadFromJson(json));
+    }
+
+    [Fact]
+    public void Load_RejectsAlternativeWithoutFixes()
+    {
+        const string json = """{ "entries": [ { "key": "x", "match": "word", "alternatives": [ { "toDisplay": "Y" } ] } ] }""";
+        _ = Assert.Throws<InvalidOperationException>(() => TraitMatcher.LoadFromJson(json));
+    }
+
+    [Fact]
+    public void EveryEntryKey_IsFolded()
+    {
+        Assert.All(Matcher.Entries, e => Assert.Equal(TraitMatcher.Fold(e.Key), e.Key));
+    }
+
+    private static string Sorted(string list) =>
+        string.Join(", ", list.Split(',', StringSplitOptions.TrimEntries).Order(StringComparer.Ordinal));
+
+    private static string Format(FoodTraits traits)
+    {
+        var names = Enum.GetValues<FoodTraits>()
+            .Where(t => t != FoodTraits.None && traits.HasFlag(t))
+            .Select(t => t.ToString())
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        return names.Count == 0 ? "-" : string.Join(", ", names);
+    }
+}

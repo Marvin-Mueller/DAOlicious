@@ -1,0 +1,319 @@
+"""structural_role.py — Heuristic assignment of structural role to a recipe ingredient.
+
+Returns one of three literals:
+    'defining'   — The ingredient defines the dish (Tomate in Shakshuka).
+    'supporting' — Present and important but not identity-defining.
+    'garnish'    — Decorative / finishing touch; could be omitted.
+
+Heuristic signals
+-----------------
+IngredientSignals holds all input signals. No I/O, no LLM calls in this module.
+
+Scoring model (weighted sum)
+----------------------------
+Each signal contributes a score component. The combined score is mapped to a role
+using two thresholds:
+
+    score >= DEFINING_THRESHOLD  → 'defining'
+    score >= GARNISH_THRESHOLD   → 'supporting'
+    else                          → 'garnish'
+
+Title-override (hard rule, evaluated before scoring)
+-----------------------------------------------------
+If the canonical ingredient name or its stem appears in the (normalised, lowercase)
+recipe title, the role is unconditionally 'defining'.  This covers German compound
+nouns such as "Erdbeere" → stem "erdbeer" matching "Erdbeer-Holunderblüten-Marmelade".
+
+Short-word guard: stems shorter than MIN_STEM_LENGTH characters are never used for
+prefix matching to avoid false positives on words like "ei" or "öl".
+
+Signal weights for the non-title scoring path (tuned against Shakshuka fixture):
+
+    +2.5  relative_amount (scaled: score += weight * rel_amount / 0.5; capped at weight)
+    +2.0  step_mention_ratio  (scaled: score += weight * ratio / 0.5; capped at weight)
+    -1.2  position penalty: applies only to ingredients in the bottom third of the list
+          (position_ratio > 0.67). The penalty ramps steeply (x3.0) so that
+          late-list + low-amount items reliably fall below GARNISH_THRESHOLD.
+
+Borderline cases (LLM hook)
+---------------------------
+Only the boundary between 'defining' and the rest changes the verdict (a
+non-replaceable problem ingredient is Red only when it is 'defining'). When the
+score lies within BORDERLINE_MARGIN of DEFINING_THRESHOLD, ``is_borderline``
+returns True and the ingest step may ask an LLM to decide
+(see ``llm_role.py``). This module itself stays pure: no I/O, no LLM calls.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from daolicious_ingest.parse_ingredients import ParsedIngredient
+
+# ─── Thresholds ──────────────────────────────────────────────────────────────
+
+# Tuned so that:
+#   - Tomate in Shakshuka (in_title, 62% amount, 60% steps, pos 0) → defining
+#   - Petersilie deko (not in title, 0.5% amount, 20% steps, last pos) → garnish
+#   - Zwiebeln (not in title, 8% amount, 40% steps, pos 1) → supporting
+
+DEFINING_THRESHOLD = 3.5
+GARNISH_THRESHOLD = 0.4
+
+# Scores within this distance of DEFINING_THRESHOLD count as borderline and may
+# be handed to the optional LLM classifier during ingest (llm_role.py).
+BORDERLINE_MARGIN = 0.75
+
+# Signal weights (used only for the non-title scoring path in _compute_score)
+_W_AMOUNT = 2.5  # scaled by rel_amount / 0.5; capped at weight
+_W_STEPS = 2.0  # scaled by step_mention_ratio / 0.5; capped at weight
+_W_POSITION = 1.2  # penalty applies only to the last third of the list
+
+# Position penalty kicks in only for ingredients in the bottom third of the list.
+# Ingredients in the first two thirds incur no positional penalty — they are
+# structurally neutral or positive contributors.
+_POSITION_PENALTY_START = 0.67  # fraction threshold (last ~1/3 of the list)
+
+# Minimum stem length for prefix-based title matching.  Prevents short words
+# like "ei" (2) or "öl" (2) from producing false positives — a candidate stem
+# must be at least this many characters long before we check whether it appears
+# as a substring of the recipe title.
+_MIN_STEM_LENGTH = 4
+
+
+# ─── Title matching ──────────────────────────────────────────────────────────
+
+
+def ingredient_matches_title(canonical_name: str, title: str) -> bool:
+    """Return True if the ingredient name (or its stem) appears in the recipe title.
+
+    Matching strategy
+    -----------------
+    1. Normalise both strings to lowercase.
+    2. Exact substring check: if ``name_lower`` is a substring of ``title_lower``,
+       return True immediately.
+    3. Prefix scan: iterate over all prefixes of ``name_lower`` from the full
+       length down to ``_MIN_STEM_LENGTH``.  Return True as soon as any prefix
+       appears as a substring of the (hyphen-normalised) title.  This handles
+       German compound nouns such as:
+         - "erdbeere"  → stem "erdbeer" matches "erdbeer-holunderblüten-marmelade"
+         - "holunderblütendolde" → prefix "holunderblüten" matches the same title
+    4. Return False if no prefix matches.
+
+    Short-word guard
+    ----------------
+    Prefixes shorter than ``_MIN_STEM_LENGTH`` (4 chars) are never tested, so
+    single-syllable words like "ei" or "öl" cannot fire on unrelated titles.
+
+    Parameters
+    ----------
+    canonical_name:
+        The ingredient's canonical name as stored (lowercase or mixed case).
+    title:
+        The recipe title (any case).
+
+    Returns
+    -------
+    bool
+    """
+    if not canonical_name or not title:
+        return False
+
+    name_lower = canonical_name.lower()
+
+    # Short-word guard: names shorter than _MIN_STEM_LENGTH are never matched as
+    # substrings because a 2-3 character sequence would hit too many unrelated words.
+    if len(name_lower) < _MIN_STEM_LENGTH:
+        return False
+
+    # Normalise the title: lowercase, hyphens stripped so that compound words like
+    # "Erdbeer-Holunderblüten-Marmelade" become "erdbeerholunderblütenmarmelade".
+    title_norm = title.lower().replace("-", "")
+    title_orig = title.lower()
+
+    # Step 1: exact substring against both normalised and original title
+    if name_lower in title_norm or name_lower in title_orig:
+        return True
+
+    # Step 2: longest-prefix scan — try progressively shorter prefixes down to
+    # _MIN_STEM_LENGTH characters.  Returns True as soon as any prefix is found
+    # as a substring of the normalised title.
+    for length in range(len(name_lower) - 1, _MIN_STEM_LENGTH - 1, -1):
+        stem = name_lower[:length]
+        if stem in title_norm:
+            return True
+
+    return False
+
+
+# ─── Data type ────────────────────────────────────────────────────────────────
+
+
+@dataclass(frozen=True)
+class IngredientSignals:
+    """Input signals for the structural-role heuristic.
+
+    Attributes
+    ----------
+    position_index:     0-based index of this ingredient in the ingredient list.
+    total_ingredients:  Total number of ingredients in the recipe.
+    relative_amount:    This ingredient's measured amount as a fraction of the
+                        total measurable amount in the recipe (0.0-1.0).
+                        Use 0.0 if the ingredient has no measurable amount.
+    in_title:           True if the ingredient's canonical name appears in the
+                        recipe title (case-insensitive).
+    step_mention_ratio: Fraction of instruction steps that mention this ingredient
+                        (0.0-1.0).
+    """
+
+    position_index: int
+    total_ingredients: int
+    relative_amount: float
+    in_title: bool
+    step_mention_ratio: float
+
+
+# ─── Public API ───────────────────────────────────────────────────────────────
+
+
+def assign_role(signals: IngredientSignals) -> str:
+    """Assign a structural role to an ingredient based on heuristic signals.
+
+    Parameters
+    ----------
+    signals:
+        Pre-computed ``IngredientSignals`` for the ingredient.
+
+    Returns
+    -------
+    str
+        One of ``'defining'``, ``'supporting'``, or ``'garnish'``.
+
+    Notes
+    -----
+    Title override (hard rule): when ``signals.in_title`` is True the ingredient
+    is unconditionally 'defining', regardless of amount, position, or step signals.
+    ``in_title`` is set by ``build_ingredient_signals`` using the stem-aware
+    ``ingredient_matches_title`` function.
+
+    Borderline cases (see ``is_borderline``) can be refined by ``llm_role``.
+    """
+    # Hard override: title match always means defining
+    if signals.in_title:
+        return "defining"
+
+    score = _compute_score(signals)
+
+    if score >= DEFINING_THRESHOLD:
+        return "defining"
+    if score >= GARNISH_THRESHOLD:
+        return "supporting"
+    return "garnish"
+
+
+def is_borderline(signals: IngredientSignals) -> bool:
+    """Return True if the heuristic is unsure whether the ingredient is 'defining'.
+
+    Title matches are never borderline (hard rule). Otherwise the score must lie
+    within ``BORDERLINE_MARGIN`` of ``DEFINING_THRESHOLD``. The garnish/supporting
+    boundary is deliberately ignored: it never changes the verdict, so spending an
+    LLM call on it would be wasted money.
+    """
+    if signals.in_title:
+        return False
+    return abs(_compute_score(signals) - DEFINING_THRESHOLD) < BORDERLINE_MARGIN
+
+
+# ─── Internal scoring ─────────────────────────────────────────────────────────
+
+
+def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- six domain signals; no sensible grouping
+    ingredient: ParsedIngredient,
+    idx: int,
+    total: int,
+    total_amount: float,
+    title: str,
+    instructions_text: str,
+) -> IngredientSignals:
+    """Compute IngredientSignals from a parsed ingredient and its recipe context.
+
+    This is the bridge between the parsed ingredient representation and the
+    structural-role heuristic.  Kept here (next to ``assign_role``) so both
+    ``pipeline`` and ``import_recipes`` can import it without circular dependencies.
+
+    Parameters
+    ----------
+    ingredient:
+        A parsed ingredient with ``amount`` and ``name`` fields.
+    idx:
+        0-based index of this ingredient in the full ingredient list.
+    total:
+        Total number of ingredients in the recipe.
+    total_amount:
+        Sum of all measurable amounts (used to compute ``relative_amount``).
+    title:
+        Recipe title (case-insensitive membership check).
+    instructions_text:
+        All instruction steps joined and lowercased
+        (used for ``step_mention_ratio``).
+    """
+    rel_amount = (ingredient.amount / total_amount) if ingredient.amount else 0.0
+    in_title = ingredient_matches_title(ingredient.name, title)
+
+    if instructions_text and ingredient.name:
+        steps = instructions_text.split(".")
+        mentions = sum(1 for s in steps if ingredient.name in s)
+        step_ratio = mentions / len(steps) if steps else 0.0
+    else:
+        step_ratio = 0.0
+
+    return IngredientSignals(
+        position_index=idx,
+        total_ingredients=total,
+        relative_amount=rel_amount,
+        in_title=in_title,
+        step_mention_ratio=step_ratio,
+    )
+
+
+def _compute_score(signals: IngredientSignals) -> float:
+    """Compute a continuous score from the ingredient signals.
+
+    Called only when ``signals.in_title`` is False; the title-override short-circuit
+    in ``assign_role`` means this function never receives an in-title ingredient.
+
+    Design
+    ------
+    Positive signals:
+      - relative_amount:     linear up to 50% of total; above that, full weight.
+      - step_mention_ratio:  linear up to 50% of steps; above that, full weight.
+
+    Position penalty:
+      Only ingredients in the bottom third of the list are penalised.
+      The first two-thirds of a recipe list are typically key contributors;
+      garnish items appear at the end. The penalty ramps steeply in the last
+      third so late-list + low-amount items reliably score below GARNISH_THRESHOLD.
+    """
+    score = 0.0
+
+    # Relative amount: scale linearly, capped at the weight
+    # An ingredient with ≥50% of the total amount contributes the full weight.
+    amount_contrib = _W_AMOUNT * min(signals.relative_amount / 0.5, 1.0)
+    score += amount_contrib
+
+    # Step mention ratio: scale linearly, capped at the weight
+    step_contrib = _W_STEPS * min(signals.step_mention_ratio / 0.5, 1.0)
+    score += step_contrib
+
+    # Position penalty: only applies to ingredients in the last third of the list.
+    # A steeply rising penalty keeps garnish items (last + tiny) well below threshold.
+    if signals.total_ingredients > 1:
+        position_ratio = signals.position_index / (signals.total_ingredients - 1)
+    else:
+        position_ratio = 0.0  # single ingredient: no penalty
+
+    if position_ratio > _POSITION_PENALTY_START:
+        excess = position_ratio - _POSITION_PENALTY_START
+        score -= _W_POSITION * excess * 3.0  # steeper ramp in final third
+
+    return score

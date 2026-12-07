@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# End-to-end tests of the core flows (phone + desktop) against the demo app.
+#   scripts/e2e.sh            build, seed demo DB, start app, run Playwright
+# Expects a built solution (dotnet build) and ingest/.venv (or python3 with the
+# ingest package installed, as in CI). Browser: system Chrome in CI, otherwise
+# the Playwright Chromium of this machine.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$(pwd)
+port=${E2E_PORT:-5241}
+data=$(mktemp -d)
+py="$root/ingest/.venv/bin/python"
+[ -x "$py" ] || py=python3
+
+"$py" ingest/seed_demo.py --db "$data/recipes.db" >/dev/null
+
+# Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) edits and
+# imports are scored with the demo excerpt, like the seed.
+[ -f data/sighi-cache.json ] || export DAOLICIOUS_SIGHI_CACHE="$root/data/sighi-demo.json"
+
+# The app runs the ingest for imports and edits with the same Python as the seed.
+ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" \
+  Daolicious__Ingest__PythonPath="$(command -v "$py")" \
+  dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$port" \
+  > "$data/web.log" 2>&1 &
+app=$!
+trap 'kill $app 2>/dev/null || true; rm -rf "$data"' EXIT
+
+for _ in $(seq 60); do curl -sf "localhost:$port/healthz" >/dev/null && break; sleep 1; done
+curl -sf "localhost:$port/healthz" >/dev/null || { cat "$data/web.log"; echo "App does not start"; exit 1; }
+
+cd e2e
+[ -d node_modules ] || npm ci --no-audit --no-fund
+E2E_BASE_URL="http://localhost:$port" npx playwright test "$@" || { tail -50 "$data/web.log"; exit 1; }

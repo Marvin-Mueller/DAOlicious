@@ -1,0 +1,173 @@
+# Novedades de DAOlicious (español)
+
+Traducción de `de.md` para la página «Novedades» de la app. Mismas versiones,
+mismos grupos y el mismo número de entradas en el mismo orden que el archivo alemán (lo
+comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán.
+
+## 2026.12.07
+
+### Nuevo
+- **Supermercados favoritos**: En «Lista de la compra» → «Elegir supermercados» cargas
+  Migros, Coop, Denner, Aldi, Lidl y otros supermercados cercanos y marcas los tuyos con el
+  corazón. Aparecen en la lista de la compra con su horario y un enlace para llegar en tu
+  app de mapas.
+- **Sustitutos en la estantería**: Si la lista de la compra tiene un sustituto como la
+  bebida de avena, tus supermercados muestran en qué marca propia encuentras productos sin
+  lactosa o sin gluten, por ejemplo «aha!» en Migros o «Free From» en Coop.
+- **Compartir**: En la lista de la compra, el icono de compartir arriba a la derecha lo reúne
+  todo: enviar por WhatsApp, Mensajes o cualquier otra app, copiar como texto o a Bring!.
+- **Bring!**: En la lista de la compra, «Enviar a Bring!» manda lo pendiente a la app
+  Bring!, con los sustitutos en lugar de los originales. Para ello la app crea un enlace
+  secreto que puedes desactivar cuando quieras.
+- **Dieta y alergias**: En «Ajustes» eliges para cada persona qué come (de todo,
+  pescetariana, vegetariana, vegana) y qué no tolera: gluten, proteína de leche, huevo,
+  frutos secos y los demás alérgenos principales, también cerdo o alcohol. El semáforo y
+  los cambios se ajustan a ello. Se aplica tras «Revalorar todas».
+- **Comentarios**: En «Ajustes» → «Comentarios» nos cuentas errores o ideas desde la
+  app. Llegan directamente a la lista de tareas de desarrollo.
+- **Buscar recetas**: Encima de la lista encuentras recetas por título o ingrediente,
+  mientras escribes e incluso con erratas («patats» encuentra el gratinado de patatas).
+- **Filtros y orden**: En «Filtro» muestras solo recetas de hasta 30 o 60 minutos o tus
+  favoritas, y ordenas por más adecuadas, de la A a la Z o más rápidas. Los filtros activos
+  aparecen bajo la búsqueda y se quitan con un toque. Cada fila muestra el tiempo total.
+- **Favoritas**: En la página de una receta la marcas con el corazón. La lista la muestra
+  con corazón y el filtro «Favoritas» enseña solo esas.
+- **Categorías**: Al importar, la app sugiere categorías como sopa, plato principal o
+  postre. En una receta las cambias y añades las tuyas. Toca una categoría para ver todas
+  sus recetas; en «Filtro» también la eliges y ordenas por «Más nuevas primero».
+- **Tu propia nota**: Debajo de la preparación anotas qué cambiaste o qué harás distinto la
+  próxima vez. La búsqueda también encuentra palabras de la nota.
+- **Tus fotos y vídeos**: En una receta añades tus fotos en «Fotos y vídeos»; la app las
+  reduce antes de subirlas. Los vídeos de YouTube o Vimeo se reproducen en la receta solo al
+  tocar; otros enlaces se abren aparte.
+- **Eliminar recetas**: Al final de la página de una receta la eliminas. Justo después,
+  «Deshacer» la recupera, y en la página de la receta eso funciona aún siete días.
+- **Editar recetas**: Al final de la página de una receta, «Editar» cambia el título, los
+  ingredientes, los pasos y los tiempos. Después se vuelve a valorar; traerla de nuevo de la
+  fuente ya no borra tus cambios.
+- **Filtrar por dieta**: En «Filtro» → «Dieta» muestras solo recetas pescetarianas,
+  vegetarianas o veganas, tal como están escritas.
+- **Recetas desde foto, PDF o texto**: En «Importar» → «Foto o PDF» fotografías un
+  libro de cocina, una nota o algo escrito a mano; la app lee la receta. Revisas y
+  corriges el título, los ingredientes y los pasos, y luego se valora.
+- **Desde Instagram y TikTok**: Un enlace a una publicación, o su descripción en «Pegar
+  texto», se convierte en receta, con la misma página de revisión.
+- **Compartir con DAOlicious**: En Android la app instalada aparece como destino al
+  compartir. Para iPhone, «Importar» explica cómo hacerlo con un atajo.
+- **Recetas en inglés y español**: El título, los ingredientes y la preparación aparecen
+  en tu idioma, igual que los nombres de ingredientes y sustitutos en «¿Por qué esta
+  valoración?» y en la lista de la compra. En una receta, «Ver original» muestra la receta
+  en alemán. En alemán suizo y en los dialectos pone Rahm en lugar de Sahne. Las recetas
+  nuevas se traducen al importarlas; las existentes, con «Ajustes» → «Revalorar todas».
+- **Recetas de casi cualquier web**: En «Importar» la app acepta ahora enlaces de
+  Chefkoch y de la mayoría de webs de recetas. Si no encuentra ninguna receta en una
+  página, te lo dice.
+- **Instalar como app**: «Añadir a pantalla de inicio» en el navegador pone DAOlicious en
+  tu móvil con su propio icono y lo abre sin la barra del navegador.
+- **Novedades**: Tras una actualización, la lista de recetas muestra brevemente lo nuevo;
+  todo está en «Ajustes» → «Novedades», donde también puedes desactivar el aviso. Un
+  recorrido corto te enseña las funciones nuevas y, en tu primera visita, un recorrido de
+  cinco pasos te guía por la app.
+- **Varios idiomas**: La app habla alemán, inglés y español y elige el idioma de tu
+  navegador. Elige tú en «Ajustes» → «Idioma»; en «Avanzado» también hay alemán suizo
+  estándar, zuriqués y bernés.
+- **Lista de la compra**: En una receta, «Añadir a la lista de la compra» pone todos los ingredientes
+  en la lista, según «Hoy para». Lo que alguien no tolera aparece ya como sustituto («nata
+  sin lactosa en vez de nata, para Robin»). En «Compra» marcas lo comprado, añades lo
+  tuyo y copias la lista como texto en Bring!, WhatsApp o la app de tu supermercado. El
+  texto conserva las notas («sin sustituto conocido, para Marvin»). Las recetas con
+  valoración antigua muestran un aviso en la lista; revalóralas y actualiza la lista.
+- **«Hoy para»**: Encima de la lista de recetas eliges con un toque quién come hoy.
+  Valoración, filtro y sustitutos se ajustan exactamente a esas personas.
+- **Grupos**: Crea grupos como «Casa» en «Ajustes» y marca uno como predeterminado. La
+  elección del día dura hasta mañana por la mañana; luego vuelve el grupo predeterminado.
+- **Invitados**: ¿Viene alguien a comer? En «Hoy para», «+ Invitado» añade en segundos
+  otra persona que cuenta al instante.
+- **Modo oscuro**: La app sigue el ajuste de tu móvil; en «Ajustes» también puedes fijar
+  claro u oscuro.
+
+### Mejorado
+- En la página de la receta, «Añadir a la lista de la compra» ya no es el botón principal en
+  recetas no compatibles (rojas): sigue ahí como botón discreto y no invita a cocinarlas.
+- En la página de la receta, el recuadro del semáforo muestra una sola línea por ingrediente
+  problemático: por qué lo es y qué puedes hacer (sustituto, omitirlo o sin sustituto).
+- La lista de ingredientes marca los problemáticos, con el sustituto o una indicación debajo.
+- En Ajustes, «Añadir grupo» queda plegado como «Añadir persona» hasta que lo necesites.
+- Los sustitutos solo cuentan para lo que de verdad resuelven: la crème fraîche sin
+  lactosa ayuda con la lactosa, pero no con la histamina. Surte efecto tras «Revalorar».
+- Los lácteos se reconocen también en nombres compuestos (quark desnatado, mantequilla
+  clarificada, nata para café), igual que líneas como «2 cdtas. rasas de caldo de pollo en
+  polvo» o «0,7 litros de vino tinto». Surte efecto tras «Revalorar».
+- La histamina se reconoce también en ingredientes compuestos: caldo de verduras, tomates
+  cherry, levadura seca, vino tinto y otros ingredientes con alcohol. Surte efecto tras
+  «Revalorar».
+- Los quesos curados (parmesano, gouda, feta, camembert …), el concentrado de tomate, la
+  crema de cacahuete y las bebidas vegetales (de soja, de avena) reciben ahora su
+  valoración de histamina según la lista. Para el vino tinto la app propone zumo de uva.
+  Surte efecto tras «Revalorar».
+- Importa recetas con el «+» arriba en la lista de recetas. La navegación solo muestra
+  lugares (Recetas, Compra, Ajustes) y sigue activa en las páginas de receta e importación.
+- «Revalorar todas» ya no está siempre bajo la lista, sino junto al aviso de
+  valoraciones antiguas y en «Ajustes → Cómo valoramos».
+- Nuevo aspecto de app de móvil: navegación abajo, títulos grandes, listas tranquilas con
+  la foto de la receta y la valoración justo bajo el título.
+- La valoración habla claro («Apta», «Con cambios», «No apta») y la página de la receta
+  muestra al instante qué ingrediente cambias por cuál o qué lo impide.
+- Por defecto, la lista solo muestra lo que te va bien; «Todas» está a un toque.
+- Estados vacíos y mensajes de error más claros, con el siguiente paso.
+- En tableta y ordenador la app aprovecha el ancho: recetas en cuadrícula de fotos y la
+  página de la receta en dos columnas con la lista de ingredientes al lado.
+- Ajustes más ordenados: por persona activas «Intolerancia a la histamina» e
+  «Intolerancia a la lactosa»; los ajustes finos aparecen sangrados solo cuando cuentan,
+  y «Añadir persona» está plegado. Todos los textos de la app son más cortos y coherentes.
+- La nota sobre cómo valoramos ya no está al pie de cada página, sino en «Ajustes → Cómo
+  valoramos», enlazada desde cada receta.
+- La valoración ahora se llama «Apta», «Con cambios» y «No apta». Así vale también para
+  una alimentación vegetariana o vegana, donde «tolerable» sonaba mal.
+- La carne, el pollo y el embutido ya tienen sustitutos: tofu firme, garbanzos, soja
+  texturizada, seitán o salchichas vegetarianas. Si el ingrediente no es la base del
+  plato, basta con omitirlo; con el pescado la app sigue diciendo claramente que la receta
+  no es apta. Surte efecto tras «Revalorar todas».
+
+### Corregido
+- En la página de la receta, la valoración por persona vuelve a mostrar el punto del color correcto.
+- Más protección para la contraseña: tras diez intentos fallidos en 15 minutos, la app
+  no acepta más desde ese dispositivo durante un cuarto de hora (la extensión tampoco).
+- Tocar «Hoy para» ya no recarga la página de forma visible.
+- Los interruptores vuelven a tener un botón visible y se ve claramente si están activados.
+- Sin parpadeos: guardar, «Hoy para», revalorar e importar ya no recargan la
+  página, la posición de desplazamiento se mantiene y el estado de importación se
+  actualiza con calma. «Guardado.» aparece como aviso breve abajo.
+
+## 2026.12.06
+
+### Nuevo
+- **En línea**: La app funciona en línea en daolicious.fly.dev, protegida con contraseña.
+- **Personas**: Cada persona tiene su propio perfil con sus intolerancias. Arriba en la
+  app eliges para quién vale la valoración; «Todos juntos» muestra la más estricta.
+- **Importación en segundo plano**: Las recetas se cargan en segundo plano, con barra de
+  progreso.
+- **El uso cuenta**: La valoración tiene en cuenta cómo se usa un ingrediente (p. ej.,
+  mantequilla para sofreír en lugar de en la masa).
+- **Extensión en línea**: La extensión de Chefkoch habla directamente con la app en línea.
+
+### Mejorado
+- Al importar se decide con más precisión si un ingrediente es la base de un plato.
+
+## 2026.06.29
+
+### Nuevo
+- **Foto y tiempos**: La página de la receta muestra la foto y los tiempos de preparación
+  (incluido el reposo).
+- **Sustitutos sin lactosa**: Sugerencias para todos los lácteos frescos.
+- **Safari**: La extensión del navegador también funciona en Safari.
+
+### Corregido
+- Cantidades duplicadas en los ingredientes.
+- La nata agria se reconoce como alimento con lactosa.
+
+## 2026.06.15
+
+### Nuevo
+- **Extensión del navegador**: Muestra la valoración directamente en chefkoch.de.
+- **Preparación**: La página de la receta muestra los pasos de preparación.

@@ -1,0 +1,85 @@
+@using DAOlicious.Web.News
+@inject NavigationManager Nav
+
+@* Quiet card on the recipe list, rendered on the server from cookies (no pop-in):
+   first visit → offer the five-step tour; after an update → what is new since the last
+   visit. Both disappear for good with one tap (link that sets the "seen" cookie and
+   returns here; enhanced navigation patches the page in place). Off in the settings. *@
+@if (_mode == Mode.Intro)
+{
+    <aside class="news-hint" aria-labelledby="news-hint-title">
+        <div class="news-hint__body">
+            <p id="news-hint-title" class="news-hint__title">@T["News.Intro.Title"]</p>
+            <p class="news-hint__meta">@T["News.Intro.Text"]</p>
+        </div>
+        <div class="news-hint__actions">
+            <a href="@Seen(Tours.Start.Href)" class="btn btn--secondary">@T["News.Intro.Start"]</a>
+            <a href="@Seen(Here)" class="icon-btn news-hint__close" aria-label="@T["News.Hint.Dismiss"]" title="@T["News.Hint.Dismiss"]"><Icon Name="x" /></a>
+        </div>
+    </aside>
+}
+else if (_mode == Mode.News)
+{
+    <aside class="news-hint" aria-label="@T["News.Hint.Label"]">
+        <div class="news-hint__body">
+            <span class="news-hint__badge">@T["News.Hint.Badge"]</span>
+            @if (_titles.Count > 0)
+            {
+                <p class="news-hint__title">@T.Text(TextRef.List(_titles))</p>
+                @if (_more > 0)
+                {
+                    <p class="news-hint__meta">@T.Plural("News.Hint.More", _more)</p>
+                }
+            }
+            else
+            {
+                <p class="news-hint__title">@T.Plural("News.Hint.Improvements", _more)</p>
+            }
+        </div>
+        <div class="news-hint__actions">
+            <a href="@Seen("/neuigkeiten")" class="btn btn--secondary">@T["News.Hint.Show"]</a>
+            <a href="@Seen(Here)" class="icon-btn news-hint__close" aria-label="@T["News.Hint.Dismiss"]" title="@T["News.Hint.Dismiss"]"><Icon Name="x" /></a>
+        </div>
+    </aside>
+}
+
+@code {
+    private enum Mode { None, Intro, News }
+
+    /// <summary>At most this many new features are named; the rest is counted.</summary>
+    private const int MaxTitles = 3;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private Mode _mode;
+    private List<string> _titles = [];
+    private int _more;
+
+    private string Here => "/" + Nav.ToBaseRelativePath(Nav.Uri);
+
+    private static string Seen(string returnUrl) => $"/neuigkeiten/gesehen?returnUrl={Uri.EscapeDataString(returnUrl)}";
+
+    protected override void OnInitialized()
+    {
+        if (!NewsPreference.HintEnabled(HttpContext) || NewsCatalog.Shared.Latest is null)
+        {
+            return;
+        }
+
+        if (NewsPreference.Seen(HttpContext) is not { } seen)
+        {
+            _mode = NewsPreference.ToursDone(HttpContext).Contains(Tours.Start.Id) ? Mode.None : Mode.Intro;
+            return;
+        }
+
+        var unseen = NewsCatalog.Shared.Unseen(T.Language, seen);
+        if (unseen.Count == 0)
+        {
+            return;
+        }
+
+        _titles = [.. unseen.Where(e => e.Kind == ChangeKind.New && e.Title is not null).Select(e => e.Title!).Take(MaxTitles)];
+        _more = unseen.Count - _titles.Count;
+        _mode = Mode.News;
+    }
+}

@@ -1,0 +1,37 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  "name": "Shakshuka",
+  "recipeIngredient": [
+    "800 g Tomaten",
+    "2 Zwiebeln",
+    "3 Knoblauchzehen",
+    "4 Eier",
+    "2 EL Olivenöl",
+    "1 TL Kreuzkümmel",
+    "1 Prise Petersilie"
+  ],
+  "recipeInstructions": [
+    {
+      "@type": "HowToStep",
+      "text": "Tomaten würfeln, Zwiebeln und Knoblauch fein hacken."
+    },
+    {
+      "@type": "HowToStep",
+      "text": "Olivenöl in einer Pfanne erhitzen. Zwiebeln und Knoblauch darin anschwitzen."
+    },
+    {
+      "@type": "HowToStep",
+      "text": "Tomaten und Kreuzkümmel hinzufügen. 15 Minuten köcheln lassen."
+    },
+    {
+      "@type": "HowToStep",
+      "text": "Mulden in die Tomatensauce drücken und Eier hineinschlagen. Stocken lassen."
+    },
+    {
+      "@type": "HowToStep",
+      "text": "Mit Petersilie garnieren."
+    }
+  ],
+  "url": "https://www.chefkoch.de/rezepte/123456/Shakshuka.html"
+}

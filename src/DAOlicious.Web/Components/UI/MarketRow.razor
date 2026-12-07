@@ -1,0 +1,65 @@
+@using System.Globalization
+
+@* One market: name, address, distance, opening hours, own-brand lines for substitutes,
+   route link and the favourite switch. *@
+<div class="market">
+    <div class="market__body">
+        <span class="market__name">@Market.Name</span>
+        @if (Market.Address.Length > 0)
+        {
+            <span class="market__meta">@Market.Address · @Distance</span>
+        }
+        else
+        {
+            <span class="market__meta">@Distance</span>
+        }
+        @if (Market.OpeningHours.Length > 0)
+        {
+            <span class="market__hours"><Icon Name="clock" />@Market.OpeningHours</span>
+        }
+        @if (ShowHints)
+        {
+            @foreach (var hint in Market.Hints ?? [])
+            {
+                <span class="market__hint"><Icon Name="swap" />@T["Markets.Hint", hint.Line, string.Join(", ", hint.Kinds.Select(KindText))]</span>
+            }
+        }
+        <a class="market__route" href="@RouteUrl" target="_blank" rel="noopener noreferrer"
+           aria-label="@T["Markets.RouteLabel", Market.Name]">@T["Markets.Route"]<Icon Name="external" /></a>
+    </div>
+    <form method="post" data-enhance action="/einkauf/maerkte/favorit">
+        <AntiforgeryToken />
+        <input type="hidden" name="id" value="@Market.Id" />
+        <input type="hidden" name="zurueck" value="@Back" />
+        <button type="submit" class="btn btn--quiet market__fav @(IsFavourite ? "market__fav--on" : "")"
+                aria-pressed="@(IsFavourite ? "true" : "false")"
+                aria-label="@(IsFavourite ? T["Markets.Favourite.Remove", Market.Name] : T["Markets.Favourite.Add", Market.Name])">
+            <Icon Name="heart" />
+        </button>
+    </form>
+</div>
+
+@code {
+    /// <summary>The market to show.</summary>
+    [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+
+    /// <summary>Whether it is one of the household's markets.</summary>
+    [Parameter] public bool IsFavourite { get; set; }
+
+    /// <summary>Whether to show the chain's own-brand lines for substitutes.</summary>
+    [Parameter] public bool ShowHints { get; set; } = true;
+
+    /// <summary>Page to return to after toggling the favourite.</summary>
+    [Parameter] public string Back { get; set; } = MarketEndpoints.PagePath;
+
+    private string KindText(string kind) => kind == MarketHint.Gluten
+        ? T["Markets.HintKind.gluten"]
+        : T["Markets.HintKind.lactose"];
+
+    private string Distance => T["Markets.Distance",
+        (Market.DistanceM / 1000.0).ToString(Market.DistanceM < 10000 ? "0.0" : "0", T.Language.Culture)];
+
+    // Opens the phone's map app (Apple Maps on iOS; elsewhere the web map hands over to Google Maps).
+    private string RouteUrl => string.Create(CultureInfo.InvariantCulture,
+        $"https://maps.apple.com/?daddr={Market.Lat},{Market.Lon}&q={Uri.EscapeDataString(Market.Name)}");
+}

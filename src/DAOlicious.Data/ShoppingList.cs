@@ -1,0 +1,239 @@
+using System.Globalization;
+using DAOlicious.Domain;
+
+namespace DAOlicious.Data;
+
+/// <summary>A person the shopping list is built for (name for the "for …" hint, settings for the rule).</summary>
+public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
+
+/// <summary>
+/// One stored entry of the shopping list: either a recipe line (already swapped for the
+/// audience it was added for) or an own entry without recipe.
+/// </summary>
+/// <param name="Id">Stable id of the entry.</param>
+/// <param name="Name">What to buy (the substitute when one was chosen).</param>
+/// <param name="Amount">Amount from the recipe line, if known.</param>
+/// <param name="Unit">Unit from the recipe line, if known.</param>
+/// <param name="Replaces">Original ingredient when <paramref name="Name"/> is a substitute.</param>
+/// <param name="ForPeople">People for whom the original is a problem (transparency: "for Robin").</param>
+/// <param name="NoSubstituteKnown">The original is a problem for someone and no substitute is known.</param>
+/// <param name="RecipeId">Recipe the entry comes from; null for own entries.</param>
+/// <param name="RecipeTitle">Title of that recipe.</param>
+/// <param name="Done">Ticked off.</param>
+/// <param name="FromOldRating">
+/// The recipe had an old rating (flags without line link or without per-person data) when it
+/// was added: substitutes can be missing or a line can appear twice until it is re-rated.
+/// </param>
+public sealed record ShoppingEntry(
+    string Id,
+    string Name,
+    double? Amount,
+    string? Unit,
+    string? Replaces,
+    IReadOnlyList<string> ForPeople,
+    bool NoSubstituteKnown,
+    string? RecipeId,
+    string? RecipeTitle,
+    bool Done,
+    bool FromOldRating = false);
+
+/// <summary>Entries with the same name merged into one line of the list.</summary>
+/// <param name="Key">Merge key (normalised name), used to tick the line off.</param>
+/// <param name="Name">Display name.</param>
+/// <param name="Quantity">Summed amounts per unit ("800 g + 2 Stück"), empty when none are known.</param>
+/// <param name="Replaces">Originals this line stands in for.</param>
+/// <param name="ForPeople">People the swap or warning is for.</param>
+/// <param name="NoSubstituteKnown">At least one entry has no known substitute.</param>
+/// <param name="Recipes">Titles of the recipes the line comes from.</param>
+/// <param name="Done">All merged entries are ticked off.</param>
+public sealed record ShoppingLine(
+    string Key,
+    string Name,
+    string Quantity,
+    IReadOnlyList<string> Replaces,
+    IReadOnlyList<string> ForPeople,
+    bool NoSubstituteKnown,
+    IReadOnlyList<string> Recipes,
+    bool Done);
+
+/// <summary>
+/// Pure shopping-list logic on the runtime path: turns a stored recipe into list entries for
+/// the chosen people and merges entries for display. Only compares persisted flags with the
+/// people's settings (<see cref="VerdictRule"/>); no knowledge-base lookup, no scoring.
+/// </summary>
+public static class ShoppingList
+{
+    /// <summary>
+    /// Entries for one recipe and audience. A line whose flag is a problem for anyone in the
+    /// audience is replaced by its suggested substitute (the dish is cooked once for everyone);
+    /// without a substitute the original stays and is marked. A problematic flag that matches
+    /// no line (old rows without line link) is never dropped: it is added as its own entry.
+    /// </summary>
+    public static IReadOnlyList<ShoppingEntry> FromRecipe(
+        RecipeDetail recipe,
+        IReadOnlyList<ShoppingPerson> audience,
+        Func<string> newId)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        ArgumentNullException.ThrowIfNull(audience);
+        ArgumentNullException.ThrowIfNull(newId);
+
+        var unusedFlags = recipe.Flags.Select(f => (Dto: f, Domain: RecipeEvaluation.ToDomain(f))).ToList();
+        var entries = new List<ShoppingEntry>();
+
+        foreach (var line in recipe.Ingredients)
+        {
+            var flagIndex = unusedFlags.FindIndex(f => BelongsTo(f.Dto, line));
+            var entry = new ShoppingEntry(
+                newId(), NameOf(line), line.Amount, Clean(line.Unit), null, [], false,
+                recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags);
+
+            if (flagIndex >= 0)
+            {
+                entry = Apply(entry, unusedFlags[flagIndex].Dto, unusedFlags[flagIndex].Domain, audience);
+                unusedFlags.RemoveAt(flagIndex);
+            }
+
+            entries.Add(entry);
+        }
+
+        // Safety net: a flag without a matching line still reaches the list when it matters.
+        foreach (var (dto, domain) in unusedFlags)
+        {
+            var entry = new ShoppingEntry(
+                newId(), dto.DisplayName.Trim(), null, null, null, [], false,
+                recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags);
+            var applied = Apply(entry, dto, domain, audience);
+            if (applied.ForPeople.Count > 0)
+            {
+                entries.Add(applied);
+            }
+        }
+
+        return entries;
+    }
+
+    /// <summary>Swaps or marks the entry when the flag is a problem for someone in the audience.</summary>
+    private static ShoppingEntry Apply(
+        ShoppingEntry entry, FlaggedIngredientDto dto, FlaggedIngredient domain, IReadOnlyList<ShoppingPerson> audience)
+    {
+        var affected = audience
+            .Where(p => VerdictRule.IsProblematicForAny(domain, [p.Settings]))
+            .Select(p => p.Name)
+            .ToList();
+        if (affected.Count == 0)
+        {
+            return entry;
+        }
+
+        var substitute = dto.SuggestedSubstitution?.ToDisplay;
+        return string.IsNullOrWhiteSpace(substitute)
+            ? entry with { ForPeople = affected, NoSubstituteKnown = true }
+            : entry with { Name = substitute.Trim(), Replaces = dto.DisplayName.Trim(), ForPeople = affected };
+    }
+
+    /// <summary>Merges entries with the same name (case-insensitive); open lines first, then by name.</summary>
+    public static IReadOnlyList<ShoppingLine> Merge(IEnumerable<ShoppingEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+
+        return [.. entries
+            .GroupBy(e => KeyOf(e.Name))
+            .Select(g => new ShoppingLine(
+                g.Key,
+                g.First().Name,
+                FormatQuantity(g),
+                Distinct(g.Select(e => e.Replaces)),
+                Distinct(g.SelectMany(e => e.ForPeople)),
+                g.Any(e => e.NoSubstituteKnown),
+                Distinct(g.Select(e => e.RecipeTitle)),
+                g.All(e => e.Done)))
+            .OrderBy(l => l.Done)
+            .ThenBy(l => l.Name, StringComparer.Create(CultureInfo.GetCultureInfo("de-CH"), ignoreCase: true))];
+    }
+
+    /// <summary>Merge key of a name: trimmed, single spaces, upper case.</summary>
+    public static string KeyOf(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return string.Join(' ', name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .ToUpperInvariant();
+    }
+
+    /// <summary>
+    /// Flag and line match by canonical name. Old rows without it fall back to the display name
+    /// without its SIGHI suffix ("Sahne (Rahm)" → "sahne"); what still does not match is caught
+    /// by the safety net in <see cref="FromRecipe"/>.
+    /// </summary>
+    private static bool BelongsTo(FlaggedIngredientDto flag, RecipeIngredientDto line)
+    {
+        if (string.IsNullOrWhiteSpace(line.CanonicalName))
+        {
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(flag.CanonicalName))
+        {
+            return string.Equals(flag.CanonicalName, line.CanonicalName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        var display = flag.DisplayName ?? "";
+        var paren = display.IndexOf('(', StringComparison.Ordinal);
+        var stem = (paren > 0 ? display[..paren] : display).Trim();
+        return string.Equals(display.Trim(), line.CanonicalName.Trim(), StringComparison.OrdinalIgnoreCase)
+            || string.Equals(stem, line.CanonicalName.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The recipe's own wording; the SIGHI name only appears in "instead of …".</summary>
+    private static string NameOf(RecipeIngredientDto line)
+    {
+        // The recipe's own wording ("Zucchini") is more precise than a generic canonical name.
+        var name = string.IsNullOrWhiteSpace(line.Item) ? WithoutQuantity(line.RawText, line.Unit) : line.Item.Trim();
+        if (name.Length == 0)
+        {
+            name = line.CanonicalName.Trim();
+        }
+
+        return name.Length == 0 ? name : char.ToUpper(name[0], CultureInfo.GetCultureInfo("de-CH")) + name[1..];
+    }
+
+    /// <summary>"800 g Kartoffeln" → "Kartoffeln", "1 Prise Muskat" → "Muskat" (amount and unit stay separate fields).</summary>
+    private static string WithoutQuantity(string raw, string? unit)
+    {
+        var tokens = (raw ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var start = 0;
+        while (start < tokens.Length && tokens[start].Any(c => char.IsDigit(c) || c is '½' or '¼' or '¾'))
+        {
+            start++;
+        }
+
+        if (start > 0 && start < tokens.Length && !string.IsNullOrWhiteSpace(unit)
+            && string.Equals(tokens[start].TrimEnd('.'), unit.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase))
+        {
+            start++;
+        }
+
+        return string.Join(' ', tokens.Skip(start));
+    }
+
+    private static string FormatQuantity(IEnumerable<ShoppingEntry> entries)
+    {
+        var parts = entries
+            .Where(e => e.Amount is > 0)
+            .GroupBy(e => e.Unit ?? "", StringComparer.OrdinalIgnoreCase)
+            .Select(g =>
+            {
+                var sum = g.Sum(e => e.Amount!.Value).ToString("0.##", CultureInfo.GetCultureInfo("de-CH"));
+                return g.Key.Length == 0 ? sum : $"{sum} {g.First().Unit}";
+            });
+        return string.Join(" + ", parts);
+    }
+
+    private static string? Clean(string? unit) => string.IsNullOrWhiteSpace(unit) ? null : unit.Trim();
+
+    private static List<string> Distinct(IEnumerable<string?> values) =>
+        [.. values
+            .Where(v => !string.IsNullOrWhiteSpace(v))
+            .Select(v => v!)
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
+}

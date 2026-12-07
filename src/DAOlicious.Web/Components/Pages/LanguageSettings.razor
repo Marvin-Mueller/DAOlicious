@@ -1,0 +1,57 @@
+@* Language choice on the settings page. Plain links that set a cookie; enhanced navigation
+   follows the redirect and patches the page in the new language (js/app.js updates
+   <html lang>). Each language is named in itself.
+   German variants and Swiss dialects sit behind "Erweitert" (native <details>, no JS). *@
+<section class="section" id="sprache" aria-labelledby="language-heading">
+    <h2 id="language-heading" class="section__title">@T["Language.Title"]</h2>
+    <ul class="list">
+        <li>@Option(null, T["Language.Auto"], T["Language.Auto.Detected", _detected.NativeName])</li>
+        @foreach (var lang in UiLanguage.All.Where(l => !l.Extended))
+        {
+            <li>@Option(lang, lang.NativeName, null)</li>
+        }
+    </ul>
+
+    <details class="group group--add" open="@(_chosen?.Extended == true)">
+        <summary class="group__summary"><Icon Name="plus" />@T["Language.Extended"]</summary>
+        <ul class="list">
+            @foreach (var lang in UiLanguage.All.Where(l => l.Extended || l == UiLanguage.German))
+            {
+                <li>@Option(lang, lang.VariantName ?? lang.NativeName, null)</li>
+            }
+        </ul>
+    </details>
+</section>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private UiLanguage? _chosen;
+    private UiLanguage _detected = UiLanguage.German;
+
+    protected override void OnInitialized()
+    {
+        _chosen = LanguagePreference.Chosen(HttpContext);
+        _detected = LanguagePreference.Detected(HttpContext);
+    }
+
+    private RenderFragment Option(UiLanguage? lang, string label, string? hint) => __builder =>
+    {
+        var current = lang == _chosen;
+        var code = lang?.Code ?? LanguagePreference.AutoCode;
+        <a href="@($"/sprache?code={code}&returnUrl=%2Fprofile%23sprache")"
+           class="row row--compact" aria-current="@(current ? "true" : null)" lang="@lang?.HtmlLang">
+            <span class="row__body">
+                <span class="row__title">@label</span>
+                @if (hint is not null)
+                {
+                    <span class="row__meta">@hint</span>
+                }
+            </span>
+            @if (current)
+            {
+                <Icon Name="check" Class="row__check" />
+            }
+        </a>
+    };
+}

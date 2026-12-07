@@ -1,0 +1,315 @@
+"""scrape_web.py -- Read a recipe from any website via schema.org/Recipe.
+
+Chefkoch keeps its own scraper (``scrape_chefkoch``) because its JSON-LD gets
+the times wrong. Every other site goes through recipe-scrapers in "wild mode":
+sites with a dedicated scraper use it, all others are read from their
+schema.org/Recipe JSON-LD or microdata.
+
+Design constraints (CLAUDE.md):
+  - Respect robots.txt, identify as a tool (User-Agent), one page per import.
+  - The URL comes from a person typing or sharing it, so it is validated
+    strictly and never allowed to reach the server's own network (SSRF):
+    only http(s), no credentials, no ports other than the default ones, and the
+    host must resolve to public addresses.
+  - All network I/O is injectable; tests never touch the network.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import ipaddress
+import re
+import socket
+import urllib.error
+import urllib.request
+import urllib.robotparser
+from collections.abc import Callable
+from http.client import HTTPMessage
+from typing import IO, Any, override
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+from daolicious_ingest.categorize import source_categories
+from daolicious_ingest.scrape_chefkoch import (
+    ChefkochScraper,
+    RobotsBlockedError,
+    normalise_instruction_steps,
+)
+from daolicious_ingest.scrape_chefkoch import scrape_recipe as scrape_chefkoch_recipe
+
+try:
+    from recipe_scrapers import scrape_html as _scrape_html
+
+    _RECIPE_SCRAPERS_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    _RECIPE_SCRAPERS_AVAILABLE = False
+    _scrape_html = None  # type: ignore[assignment]
+
+
+USER_AGENT = ChefkochScraper.user_agent
+
+#: Pages larger than this are not recipes worth reading (protects memory).
+MAX_PAGE_BYTES = 5 * 1024 * 1024
+
+_CHEFKOCH_RECIPE_RE = re.compile(r"^https://www\.chefkoch\.de/rezepte/(\d+)/")
+
+#: Hosts whose posts carry the recipe in a caption, not as schema.org/Recipe.
+#: They are never scraped (platform rules); see ``social_caption`` instead.
+SOCIAL_HOSTS = frozenset(
+    {
+        "instagram.com",
+        "www.instagram.com",
+        "tiktok.com",
+        "www.tiktok.com",
+        "vm.tiktok.com",
+        "vt.tiktok.com",
+        "m.tiktok.com",
+    }
+)
+
+_TRACKING_PARAMS = re.compile(r"^(utm_.*|fbclid|gclid|mc_cid|mc_eid|igsh|igshid|si)$")
+
+
+class RecipeNotFoundError(Exception):
+    """The page could be read but holds no recipe we can understand."""
+
+
+class UnsafeUrlError(ValueError):
+    """The URL is malformed or points somewhere the server must not fetch."""
+
+
+# --- URL rules ---------------------------------------------------------------
+
+
+def validate_recipe_url(url: str) -> str:
+    """Check that *url* is an absolute public http(s) URL and return it stripped.
+
+    Raises ``UnsafeUrlError`` (a ``ValueError``) with a readable reason.
+    Host name resolution is checked later, right before fetching.
+    """
+    url = url.strip()
+    parts = urlsplit(url)
+    if parts.scheme not in {"http", "https"}:
+        raise UnsafeUrlError(f"URL must start with https:// or http://; got: {url!r}")
+    if not parts.hostname or "." not in parts.hostname:
+        raise UnsafeUrlError(f"URL has no valid host name: {url!r}")
+    if parts.username or parts.password:
+        raise UnsafeUrlError("URLs with user names or passwords are not accepted.")
+    if parts.port not in (None, 80, 443):
+        raise UnsafeUrlError(f"Only the default ports are allowed; got: {parts.port}")
+    if _is_ip_literal(parts.hostname) and not _is_public_ip(parts.hostname):
+        raise UnsafeUrlError(f"URL points to a private address: {parts.hostname}")
+    return url
+
+
+def is_social_url(url: str) -> bool:
+    """True for Instagram and TikTok links (recipe lives in the post caption)."""
+    host = (urlsplit(url.strip()).hostname or "").lower()
+    return host in SOCIAL_HOSTS
+
+
+def is_chefkoch_url(url: str) -> bool:
+    """True for a Chefkoch recipe URL (handled by the dedicated scraper)."""
+    return _CHEFKOCH_RECIPE_RE.match(url.strip()) is not None
+
+
+def canonical_url(url: str) -> str:
+    """Normalise *url* for stable IDs: lower-case host without ``www.``, no
+    fragment, no tracking parameters, no trailing slash."""
+    parts = urlsplit(url.strip())
+    host = (parts.hostname or "").lower().removeprefix("www.")
+    query = urlencode([(k, v) for k, v in parse_qsl(parts.query) if not _TRACKING_PARAMS.match(k)])
+    path = parts.path.rstrip("/") or "/"
+    return urlunsplit((parts.scheme.lower(), host, path, query, ""))
+
+
+def recipe_id_for_url(url: str) -> str:
+    """Stable recipe ID for any recipe URL.
+
+    Chefkoch keeps ``chefkoch-<digits>`` (existing rows, browser extension);
+    every other site gets ``web-<16 hex>`` from the canonical URL, so importing
+    the same page twice updates the same row.
+    """
+    match = _CHEFKOCH_RECIPE_RE.match(url.strip())
+    if match:
+        return f"chefkoch-{match.group(1)}"
+    digest = hashlib.sha256(canonical_url(url).encode("utf-8")).hexdigest()
+    return f"web-{digest[:16]}"
+
+
+# --- Fetching ----------------------------------------------------------------
+
+
+def _is_ip_literal(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return True
+
+
+def _is_public_ip(address: str) -> bool:
+    ip = ipaddress.ip_address(address.split("%", 1)[0])  # drop an IPv6 zone id
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    # is_global excludes private, loopback, link-local, shared (CGNAT), ULA (fdaa::
+    # on Fly), reserved and documentation ranges.
+    return ip.is_global and not ip.is_multicast
+
+
+def ensure_public_host(url: str, resolve: Callable[[str], list[str]] | None = None) -> None:
+    """Raise ``UnsafeUrlError`` unless every address of the URL's host is public."""
+    host = urlsplit(url).hostname or ""
+    resolver = resolve if resolve is not None else _resolve
+    addresses = resolver(host)
+    if not addresses or not all(_is_public_ip(a) for a in addresses):
+        raise UnsafeUrlError(f"Host {host!r} does not resolve to a public address.")
+
+
+def _resolve(host: str) -> list[str]:
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except OSError as exc:
+        raise UnsafeUrlError(f"Host {host!r} not found.") from exc
+    return [str(info[4][0]) for info in infos]
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow redirects only to public http(s) URLs."""
+
+    @override
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        validate_recipe_url(newurl)
+        ensure_public_host(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch_bytes(url: str, max_bytes: int, accept: str = "*/*") -> tuple[bytes, str | None]:
+    """Download *url* from a public host, following only safe redirects.
+
+    The single way this module (and the image download) reaches the network:
+    URL rules, public-address check before the request and on every redirect,
+    and a size cap. Returns the body and its charset. Raises ``ValueError``
+    (``UnsafeUrlError``/``RecipeNotFoundError``) or ``OSError``.
+    """
+    validate_recipe_url(url)
+    ensure_public_host(url)
+    opener = urllib.request.build_opener(_SafeRedirectHandler)
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
+    with opener.open(request, timeout=20) as response:
+        data: bytes = response.read(max_bytes + 1)
+        charset = response.headers.get_content_charset()
+    if len(data) > max_bytes:
+        raise RecipeNotFoundError(f"{url!r} is larger than {max_bytes} bytes.")
+    return data, charset
+
+
+def fetch_html(url: str) -> str:
+    """Download *url* as text (public hosts only, size-limited)."""
+    data, charset = fetch_bytes(url, MAX_PAGE_BYTES, "text/html,*/*;q=0.8")
+    return data.decode(charset or "utf-8", errors="replace")
+
+
+def _robots_allows(url: str) -> bool:
+    """robots.txt check over the same safe fetch as the page itself."""
+    parts = urlsplit(url)
+    parser = urllib.robotparser.RobotFileParser()
+    try:
+        data, charset = fetch_bytes(f"{parts.scheme}://{parts.netloc}/robots.txt", 512 * 1024)
+    except urllib.error.HTTPError as exc:
+        return exc.code not in {401, 403}  # same rule as RobotFileParser.read()
+    except (OSError, ValueError):
+        return True  # no readable robots.txt -> no restriction
+    parser.parse(data.decode(charset or "utf-8", errors="replace").splitlines())
+    return parser.can_fetch(USER_AGENT, url)
+
+
+# --- Scraping ----------------------------------------------------------------
+
+
+def _call(scraper: Any, name: str) -> Any:  # noqa: ANN401 -- duck-typed scraper
+    """Call an optional scraper getter; any failure means 'not available'."""
+    getter = getattr(scraper, name, None)
+    if not callable(getter):
+        return None
+    try:
+        return getter()
+    except Exception:  # recipe-scrapers raises many kinds for missing fields
+        return None
+
+
+def _minutes(value: Any) -> int | None:  # noqa: ANN401 -- scraper returns int, str or None
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value > 0 else None
+    if isinstance(value, float):
+        return round(value) if value > 0 else None
+    return None
+
+
+def scrape_web_recipe(
+    url: str,
+    *,
+    fetch: Callable[[str], str] | None = None,
+    robots_allows: Callable[[str], bool] | None = None,
+    parse: Callable[[str, str], Any] | None = None,
+) -> dict[str, Any]:
+    """Read one recipe page and return the pipeline's raw recipe dict.
+
+    Raises ``RobotsBlockedError`` when robots.txt forbids it, ``UnsafeUrlError``
+    for URLs the server must not fetch, and ``RecipeNotFoundError`` when the
+    page has no title or no ingredients.
+    """
+    validate_recipe_url(url)
+    allows = robots_allows if robots_allows is not None else _robots_allows
+    if not allows(url):
+        raise RobotsBlockedError(f"robots.txt disallows fetching {url!r}")
+
+    html = (fetch if fetch is not None else fetch_html)(url)
+    parser = parse if parse is not None else _parse_html
+    try:
+        scraper = parser(html, url)
+    except Exception as exc:  # no schema.org recipe, unsupported markup, ...
+        raise RecipeNotFoundError(f"No recipe found on {url!r}: {exc}") from exc
+
+    title = str(_call(scraper, "title") or "").strip()
+    ingredients = [str(i).strip() for i in (_call(scraper, "ingredients") or []) if str(i).strip()]
+    if not title or not ingredients:
+        raise RecipeNotFoundError(f"No recipe (title and ingredients) found on {url!r}.")
+
+    image = _call(scraper, "image")
+    return {
+        "title": title,
+        "source_url": url,
+        "ingredients": ingredients,
+        "instructions": normalise_instruction_steps(
+            [str(s) for s in (_call(scraper, "instructions_list") or [])]
+        ),
+        "image_url": image.strip() if isinstance(image, str) and image.strip() else None,
+        "prep_time_minutes": _minutes(_call(scraper, "prep_time")),
+        "cook_time_minutes": _minutes(_call(scraper, "cook_time")),
+        "rest_time_minutes": None,
+        "total_time_minutes": _minutes(_call(scraper, "total_time")),
+        "source_categories": source_categories(scraper),
+    }
+
+
+def _parse_html(html: str, url: str) -> Any:  # noqa: ANN401 -- recipe-scrapers has no typed protocol
+    if not _RECIPE_SCRAPERS_AVAILABLE:  # pragma: no cover
+        raise ImportError("recipe-scrapers is not installed.")
+    return _scrape_html(html, org_url=url, supported_only=False)
+
+
+def scrape_any(url: str) -> dict[str, Any]:
+    """Default scrape function of the import: Chefkoch scraper or any website."""
+    if is_chefkoch_url(url):
+        return scrape_chefkoch_recipe(url)
+    return scrape_web_recipe(url)

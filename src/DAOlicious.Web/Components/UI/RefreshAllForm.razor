@@ -1,0 +1,29 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Import
+@inject IRecipeQuery RecipeQuery
+
+@* "Alle neu bewerten": reloads every recipe in the background and opens the status page.
+   Shown where it is needed (old ratings on the list, settings), only when there are recipes. *@
+@if (_hasRecipes)
+{
+    <form method="post" action="/neu-bewerten" data-enhance class="refresh-all">
+        <AntiforgeryToken />
+        <button type="submit" class="btn @ButtonClass"><Icon Name="refresh" />@T["Refresh.All"]</button>
+        @if (Hint is not null)
+        {
+            <p class="hint">@Hint</p>
+        }
+    </form>
+}
+
+@code {
+    /// <summary>Button style, e.g. "btn--secondary" or "btn--quiet".</summary>
+    [Parameter] public string ButtonClass { get; set; } = "btn--secondary";
+
+    /// <summary>Optional line under the button.</summary>
+    [Parameter] public string? Hint { get; set; }
+
+    private bool _hasRecipes;
+
+    protected override void OnInitialized() => _hasRecipes = RefreshEndpoints.HasRecipes(RecipeQuery);
+}

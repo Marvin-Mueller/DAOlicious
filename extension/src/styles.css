@@ -1,0 +1,116 @@
+/*
+ * styles.css — Injected styles for the DAOlicious browser extension.
+ *
+ * All classes carry the prefix "dao-" to avoid collisions with Chefkoch's
+ * CSS. Works inline, robust against foreign CSS.
+ */
+
+/* ---------------------------------------------------------------------------
+ * Traffic light badge (dao-badge)
+ * Shown right next to the recipe title or on cards.
+ * --------------------------------------------------------------------------- */
+
+/* Logo pill: neutral pill chip with the DAOlicious logo + coloured traffic light dot.
+ * Clearly recognisable as DAOlicious, unobtrusive against the page layout. */
+.dao-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px 3px 4px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 1px solid #e0dac9;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  vertical-align: middle;
+  margin-left: 8px;
+  text-decoration: none;
+  user-select: none;
+  cursor: default;
+  line-height: 1;
+}
+
+/* Clickable variant (link to the detail page) */
+a.dao-badge {
+  cursor: pointer;
+}
+a.dao-badge:hover {
+  border-color: #c9bfa3;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+}
+
+/* DAOlicious logo (leaf D) — brand colour */
+.dao-badge__logo {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+}
+.dao-badge__logo path {
+  fill: #1f5132;
+}
+
+/* Traffic light dot — colour mirrors the verdict */
+.dao-badge__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: #9ca3af; /* Fallback */
+}
+.dao-badge--green .dao-badge__dot {
+  background-color: #22c55e;
+}
+.dao-badge--yellow .dao-badge__dot {
+  background-color: #f59e0b;
+}
+.dao-badge--red .dao-badge__dot {
+  background-color: #ef4444;
+}
+
+/* ---------------------------------------------------------------------------
+ * Spinner badge (dao-spinner)
+ * Loading state during the backend request (ingest can take several seconds).
+ * --------------------------------------------------------------------------- */
+
+.dao-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  border-top-color: #6b7280;
+  border-radius: 50%;
+  animation: dao-spin 0.7s linear infinite;
+  margin-left: 8px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+@keyframes dao-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Error badge (dao-error-badge)
+ * Neutral "?" badge when the backend is unreachable or the import failed.
+ * --------------------------------------------------------------------------- */
+
+.dao-error-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.4;
+  background-color: #9ca3af;
+  color: #ffffff;
+  white-space: nowrap;
+  cursor: default;
+  margin-left: 8px;
+  vertical-align: middle;
+  user-select: none;
+}

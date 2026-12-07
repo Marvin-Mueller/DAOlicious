@@ -1,0 +1,21 @@
+@* Empty or error state: says what happened and what to do next. *@
+<div class="empty" role="@(Error ? "alert" : "status")">
+    <Icon Name="@(Error ? "alert" : IconName)" Class="empty__icon" />
+    <p class="empty__title">@Title</p>
+    @if (ChildContent is not null)
+    {
+        <div class="empty__text">@ChildContent</div>
+    }
+    @if (Actions is not null)
+    {
+        <div class="empty__actions">@Actions</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string IconName { get; set; } = "book";
+    [Parameter] public bool Error { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+}

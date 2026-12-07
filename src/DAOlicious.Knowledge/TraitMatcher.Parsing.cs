@@ -1,0 +1,81 @@
+using System.Text.Json.Serialization;
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge;
+
+/// <summary>Parsing of traits.json (fail-fast on unknown names).</summary>
+public sealed partial class TraitMatcher
+{
+    // ------------------------------------------------------------------
+    // Parsing helpers
+    // ------------------------------------------------------------------
+
+    private static TraitAlternative ParseAlternative(AlternativeRaw raw, string? key)
+    {
+        var fixes = raw.Fixes ?? throw new InvalidOperationException($"Alternative for '{key}' without fixes.");
+        var traits = ParseTraits([.. fixes.Where(f => f is not "Histamine" and not "Lactose")], key);
+        return new TraitAlternative(
+            raw.ToDisplay ?? throw new InvalidOperationException($"Alternative for '{key}' without toDisplay."),
+            raw.ToCanonical,
+            raw.Context is null ? CookingContext.Any : ParseEnum<CookingContext>(raw.Context, key),
+            raw.Quality is null ? SubstitutionQuality.Acceptable : ParseEnum<SubstitutionQuality>(raw.Quality, key),
+            raw.Note ?? string.Empty,
+            traits,
+            fixes.Contains("Histamine"),
+            fixes.Contains("Lactose"));
+    }
+
+    /// <summary>Parses a list of trait names; fail-fast on unknown names.</summary>
+    internal static FoodTraits ParseTraits(IEnumerable<string>? names, string? key)
+    {
+        var result = FoodTraits.None;
+        foreach (var name in names ?? [])
+        {
+            result |= ParseEnum<FoodTraits>(name, key);
+        }
+
+        return result;
+    }
+
+    private static TraitMatchMode ParseMode(string? mode, string? key) =>
+        ParseEnum<TraitMatchMode>(mode ?? "part", key);
+
+    private static T ParseEnum<T>(string value, string? key)
+        where T : struct, Enum =>
+        Enum.TryParse<T>(value, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
+            ? parsed
+            : throw new InvalidOperationException(
+                $"Unknown {typeof(T).Name} value '{value}' for '{key}'. Valid: {string.Join(", ", Enum.GetNames<T>())}");
+
+    // ------------------------------------------------------------------
+    // Raw DTOs
+    // ------------------------------------------------------------------
+
+    private sealed record TraitFileRaw(
+        [property: JsonPropertyName("qualifiers")] List<QualifierRaw>? Qualifiers,
+        [property: JsonPropertyName("entries")] List<EntryRaw>? Entries);
+
+    private sealed record QualifierRaw(
+        [property: JsonPropertyName("key")] string? Key,
+        [property: JsonPropertyName("match")] string? Match,
+        [property: JsonPropertyName("removes")] List<string>? Removes,
+        [property: JsonPropertyName("removesLactose")] bool RemovesLactose);
+
+    private sealed record EntryRaw(
+        [property: JsonPropertyName("key")] string? Key,
+        [property: JsonPropertyName("match")] string? Match,
+        [property: JsonPropertyName("contains")] List<string>? Contains,
+        [property: JsonPropertyName("may")] List<string>? May,
+        [property: JsonPropertyName("lactose")] string? Lactose,
+        [property: JsonPropertyName("note")] string? Note,
+        [property: JsonPropertyName("alternatives")] List<AlternativeRaw>? Alternatives,
+        [property: JsonPropertyName("species")] bool Species = false);
+
+    private sealed record AlternativeRaw(
+        [property: JsonPropertyName("toDisplay")] string? ToDisplay,
+        [property: JsonPropertyName("toCanonical")] string? ToCanonical,
+        [property: JsonPropertyName("context")] string? Context,
+        [property: JsonPropertyName("quality")] string? Quality,
+        [property: JsonPropertyName("note")] string? Note,
+        [property: JsonPropertyName("fixes")] List<string>? Fixes);
+}

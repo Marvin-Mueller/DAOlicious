@@ -1,0 +1,153 @@
+name: CI
+
+# Frugal with Actions minutes (private repo, GitHub Free: 12 USD of included compute
+# per month, after that GitHub blocks CI and deploy):
+# - Draft PRs do not run (agents check locally with scripts/check.sh and only set the PR
+#   to "ready" when done; that starts the CI).
+# - Light jobs on ubuntu-slim (1 core, a third of the price).
+# - Jobs only run when their part of the repo changed. Skipped jobs
+#   count as passed.
+# - Docker build only on changes to the image (Fly builds it itself on deploy anyway).
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+# Least privilege: CI only reads. Matters once the repo is public and PRs come from forks.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: What changed?
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-slim
+    outputs:
+      dotnet: ${{ steps.diff.outputs.dotnet }}
+      python: ${{ steps.diff.outputs.python }}
+      extension: ${{ steps.diff.outputs.extension }}
+      docker: ${{ steps.diff.outputs.docker }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+             || ! files=$(git diff --name-only "$BASE" HEAD); then
+            files="ALL"
+          fi
+          echo "$files"
+          hit() { [ "$files" = "ALL" ] || grep -Eq "$1" <<<"$files"; }
+          self='^\.github/workflows/ci\.yml$'
+          out() { if hit "$2" || hit "$self"; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"; }
+          out dotnet '^(src/|tests/|e2e/|ingest/|data/|DAOlicious\.slnx|Directory\.|global\.json|scripts/e2e\.sh)'
+          out python '^(ingest/|data/)'
+          out extension '^extension/'
+          out docker '^(Dockerfile|\.dockerignore|deploy/|ingest/(requirements\.txt|pyproject\.toml)|Directory\.Build\.props|global\.json|src/.*\.csproj)'
+          cat "$GITHUB_OUTPUT"
+
+  guardrails:
+    name: Guardrails (cost cap, data, auto PR limits)
+    needs: changes
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: bash scripts/guardrails.sh
+        env:
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+
+  dotnet:
+    name: .NET (build, tests, E2E phone + desktop)
+    needs: changes
+    if: needs.changes.outputs.dotnet == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "11.0.x"
+      - run: dotnet restore DAOlicious.slnx
+      - run: dotnet build DAOlicious.slnx --no-restore
+      - run: dotnet test DAOlicious.slnx --no-build
+      # E2E: create the demo DB via the real ingest bridge, start the app, check the core
+      # flows with Playwright and the runner's preinstalled Chrome.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ingest/requirements.txt
+      - run: pip install -c ingest/requirements.txt -e ingest/
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: bash scripts/e2e.sh
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-failure-screenshots
+          path: e2e/test-results/
+          retention-days: 3
+
+  python:
+    name: Python ingest (ruff, mypy, pytest)
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
+    runs-on: ubuntu-slim
+    defaults:
+      run:
+        working-directory: ingest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ingest/requirements.txt
+      - run: pip install -c requirements.txt -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy daolicious_ingest
+      - run: pytest
+
+  extension:
+    name: Browser extension (typecheck + tests)
+    needs: changes
+    if: needs.changes.outputs.extension == 'true'
+    runs-on: ubuntu-slim
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    name: Build Docker image
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t daolicious:ci .

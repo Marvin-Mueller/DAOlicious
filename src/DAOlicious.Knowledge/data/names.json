@@ -1,0 +1,1374 @@
+// Names of the knowledge base in other languages (ADR 0008, step 2).
+// Key = German display text exactly as ingest writes it (SIGHI name, substitution,
+// note, or the capitalised canonical name of lactose-only entries).
+// Values: "en", "es", optional "de-CH" (Swiss term, e.g. Rahm instead of Sahne).
+// Ingest copies these into flags_json; the app never looks them up at runtime.
+{
+  "Agavendicksaft": {
+    "en": "Agave syrup",
+    "es": "Sirope de agave"
+  },
+  "Alkohol": {
+    "en": "Alcohol",
+    "es": "Alcohol"
+  },
+  "Alkoholessig (Branntweinessig / Weingeistessig)": {
+    "en": "Spirit vinegar",
+    "es": "Vinagre de alcohol"
+  },
+  "Alkoholische Getränke": {
+    "en": "Alcoholic drinks",
+    "es": "Bebidas alcohólicas"
+  },
+  "Alter Gouda": {
+    "en": "Aged Gouda",
+    "es": "Gouda curado"
+  },
+  "Alter gouda": {
+    "en": "Aged Gouda",
+    "es": "Gouda curado",
+    "de-CH": "Alter Gouda"
+  },
+  "Am Knochen gereiftes Fleisch (dry aged)": {
+    "en": "Dry-aged meat",
+    "es": "Carne madurada en hueso (dry aged)"
+  },
+  "Ananas": {
+    "en": "Pineapple",
+    "es": "Piña"
+  },
+  "Angesäuerte Buttermilch": {
+    "en": "Cultured buttermilk",
+    "es": "Suero de mantequilla fermentado"
+  },
+  "Angesäuerte buttermilch": {
+    "en": "Cultured buttermilk",
+    "es": "Suero de mantequilla fermentado",
+    "de-CH": "Angesäuerte Buttermilch"
+  },
+  "Apfel": {
+    "en": "Apple",
+    "es": "Manzana"
+  },
+  "Apfelessig": {
+    "en": "Cider vinegar",
+    "es": "Vinagre de manzana"
+  },
+  "Aprikose": {
+    "en": "Apricot",
+    "es": "Albaricoque"
+  },
+  "Aubergine": {
+    "en": "Aubergine",
+    "es": "Berenjena"
+  },
+  "Aufschnitt": {
+    "en": "Cold cuts",
+    "es": "Embutido en lonchas"
+  },
+  "Avocado": {
+    "en": "Avocado",
+    "es": "Aguacate"
+  },
+  "Backwaren (aus verträglichem Getreide)": {
+    "en": "Baked goods (from tolerated grains)",
+    "es": "Productos horneados (de cereales tolerados)"
+  },
+  "Balsamico": {
+    "en": "Balsamic vinegar",
+    "es": "Vinagre balsámico"
+  },
+  "Banane": {
+    "en": "Banana",
+    "es": "Plátano"
+  },
+  "Bindet gut in Saucen, leicht kokosiger Eigengeschmack; auch histaminfrei.": {
+    "en": "Binds sauces well, slight coconut taste; also free of histamine.",
+    "es": "Liga bien las salsas, con un ligero sabor a coco; tampoco tiene histamina."
+  },
+  "Bio-Pangasius": {
+    "en": "Organic pangasius",
+    "es": "Panga ecológico"
+  },
+  "Birnen": {
+    "en": "Pears",
+    "es": "Peras"
+  },
+  "Bohnen": {
+    "en": "Beans",
+    "es": "Judías"
+  },
+  "Bouillon": {
+    "en": "Stock",
+    "es": "Caldo"
+  },
+  "Bratwurst": {
+    "en": "Bratwurst",
+    "es": "Salchicha para asar"
+  },
+  "Braune Schokolade": {
+    "en": "Milk chocolate",
+    "es": "Chocolate con leche"
+  },
+  "Brennnesseltee": {
+    "en": "Nettle tea",
+    "es": "Té de ortiga"
+  },
+  "Brombeere": {
+    "en": "Blackberry",
+    "es": "Mora"
+  },
+  "Brotaufstrich (Fleisch)": {
+    "en": "Meat spread",
+    "es": "Paté de carne para untar"
+  },
+  "Brühe": {
+    "en": "Broth",
+    "es": "Caldo"
+  },
+  "Buchweizen (ungeschält)": {
+    "en": "Buckwheat (unhulled)",
+    "es": "Trigo sarraceno (sin pelar)"
+  },
+  "Butter": {
+    "en": "Butter",
+    "es": "Mantequilla"
+  },
+  "Butterkäse": {
+    "en": "Butterkäse (mild cheese)",
+    "es": "Queso Butterkäse (suave)"
+  },
+  "Buttermilch": {
+    "en": "Buttermilk",
+    "es": "Suero de mantequilla"
+  },
+  "Bündnerfleisch": {
+    "en": "Bündnerfleisch (air-dried beef)",
+    "es": "Bündnerfleisch (cecina de ternera)"
+  },
+  "Carob": {
+    "en": "Carob",
+    "es": "Algarroba"
+  },
+  "Cashewmilch": {
+    "en": "Cashew milk",
+    "es": "Bebida de anacardo"
+  },
+  "Cashewnüsse": {
+    "en": "Cashews",
+    "es": "Anacardos"
+  },
+  "Cassis": {
+    "en": "Blackcurrant",
+    "es": "Casis"
+  },
+  "Cervelat": {
+    "en": "Cervelat sausage",
+    "es": "Salchicha cervelat"
+  },
+  "Champignons": {
+    "en": "Button mushrooms",
+    "es": "Champiñones"
+  },
+  "Cheddar": {
+    "en": "Cheddar",
+    "es": "Cheddar"
+  },
+  "Cranberries": {
+    "en": "Cranberries",
+    "es": "Arándanos rojos"
+  },
+  "Creme fraiche": {
+    "en": "Crème fraîche",
+    "es": "Crème fraîche",
+    "de-CH": "Crème fraîche"
+  },
+  "Crevetten": {
+    "en": "Prawns",
+    "es": "Gambas"
+  },
+  "Crème fraîche": {
+    "en": "Crème fraîche",
+    "es": "Crème fraîche"
+  },
+  "Dorsch": {
+    "en": "Cod",
+    "es": "Bacalao fresco"
+  },
+  "Dosenmais": {
+    "en": "Canned sweetcorn",
+    "es": "Maíz en lata"
+  },
+  "Dunkle Schokolade": {
+    "en": "Dark chocolate",
+    "es": "Chocolate negro"
+  },
+  "Edamer": {
+    "en": "Edam",
+    "es": "Edam"
+  },
+  "Egli": {
+    "en": "Perch",
+    "es": "Perca"
+  },
+  "Eier (Huhn)": {
+    "en": "Eggs (chicken)",
+    "es": "Huevos (gallina)"
+  },
+  "Eier (Wachtel)": {
+    "en": "Eggs (quail)",
+    "es": "Huevos (codorniz)"
+  },
+  "Emmentaler": {
+    "en": "Emmental",
+    "es": "Emmental"
+  },
+  "Energydrinks (Theobromin)": {
+    "en": "Energy drinks (theobromine)",
+    "es": "Bebidas energéticas (teobromina)"
+  },
+  "Erbsen": {
+    "en": "Peas",
+    "es": "Guisantes"
+  },
+  "Erbsendrink": {
+    "en": "Pea drink",
+    "es": "Bebida de guisante"
+  },
+  "Erdbeeren": {
+    "en": "Strawberries",
+    "es": "Fresas"
+  },
+  "Erdnüsse": {
+    "en": "Peanuts",
+    "es": "Cacahuetes"
+  },
+  "Espresso": {
+    "en": "Espresso",
+    "es": "Café expreso"
+  },
+  "Essig": {
+    "en": "Vinegar",
+    "es": "Vinagre"
+  },
+  "Essiggemüse": {
+    "en": "Pickled vegetables",
+    "es": "Encurtidos"
+  },
+  "Fangfrischer Fisch": {
+    "en": "Freshly caught fish",
+    "es": "Pescado recién capturado"
+  },
+  "Felchen": {
+    "en": "Whitefish",
+    "es": "Corégono"
+  },
+  "Fermentationsprodukte": {
+    "en": "Fermentation products",
+    "es": "Productos de fermentación"
+  },
+  "Fertigprodukte": {
+    "en": "Ready meals",
+    "es": "Platos preparados"
+  },
+  "Fetakäse": {
+    "en": "Feta",
+    "es": "Queso feta"
+  },
+  "Filet": {
+    "en": "Fillet",
+    "es": "Filete"
+  },
+  "Fischkonserven": {
+    "en": "Canned fish",
+    "es": "Pescado en conserva"
+  },
+  "Fischsaucen": {
+    "en": "Fish sauces",
+    "es": "Salsas de pescado"
+  },
+  "Fischöl": {
+    "en": "Fish oil",
+    "es": "Aceite de pescado"
+  },
+  "Fleischkonserven": {
+    "en": "Canned meat",
+    "es": "Carne en conserva"
+  },
+  "Fleischkäse": {
+    "en": "Meatloaf (Fleischkäse)",
+    "es": "Fleischkäse (pastel de carne)"
+  },
+  "Fondue": {
+    "en": "Cheese fondue",
+    "es": "Fondue de queso"
+  },
+  "Forelle": {
+    "en": "Trout",
+    "es": "Trucha"
+  },
+  "Frisches Geflügelfleisch": {
+    "en": "Fresh poultry",
+    "es": "Carne de ave fresca"
+  },
+  "Frischfisch (Ladenregal / bedingte Fischtheke)": {
+    "en": "Fresh fish (shelf or counter)",
+    "es": "Pescado fresco (estante o mostrador)"
+  },
+  "Frischfleisch im Offenverkauf": {
+    "en": "Fresh meat from the counter",
+    "es": "Carne fresca a granel"
+  },
+  "Frischkaese": {
+    "en": "Cream cheese",
+    "es": "Queso crema",
+    "de-CH": "Frischkäse"
+  },
+  "Frischkäse": {
+    "en": "Cream cheese",
+    "es": "Queso crema"
+  },
+  "Frischmilch": {
+    "en": "Fresh milk",
+    "es": "Leche fresca"
+  },
+  "Frischmilch (pasteurisiert)": {
+    "en": "Fresh milk (pasteurised)",
+    "es": "Leche fresca (pasteurizada)"
+  },
+  "Frischwurstaufschnitt": {
+    "en": "Fresh sliced sausage",
+    "es": "Embutido fresco en lonchas"
+  },
+  "Fruchtsäure und Tiefe annähernd ersetzbar, aber Alkohol fehlt; Geschmacksunterschied spürbar.": {
+    "en": "Replaces fruit acidity and depth fairly well, but without alcohol; the taste is noticeably different.",
+    "es": "Sustituye bastante bien la acidez y la profundidad, pero sin alcohol; la diferencia de sabor se nota."
+  },
+  "Gemüse (alle übrigen, frisch oder tiefgekühlt)": {
+    "en": "Vegetables (all others, fresh or frozen)",
+    "es": "Verduras (las demás, frescas o congeladas)"
+  },
+  "Gepökeltes Fleisch": {
+    "en": "Cured meat",
+    "es": "Carne curada"
+  },
+  "Gereifte Käse (Hart-, Halbhart-, Weich-, Schmelz-, Schimmelkäse)": {
+    "en": "Aged cheese (hard, semi-hard, soft, processed, blue)",
+    "es": "Quesos curados (duros, semiduros, blandos, fundidos, azules)"
+  },
+  "Geriebener kase": {
+    "en": "Grated cheese",
+    "es": "Queso rallado",
+    "de-CH": "Geriebener Käse"
+  },
+  "Geriebener käse": {
+    "en": "Grated cheese",
+    "es": "Queso rallado",
+    "de-CH": "Geriebener Käse"
+  },
+  "Geräucherte Fische": {
+    "en": "Smoked fish",
+    "es": "Pescado ahumado"
+  },
+  "Geräuchertes Fleisch": {
+    "en": "Smoked meat",
+    "es": "Carne ahumada"
+  },
+  "Gesalzene Fische": {
+    "en": "Salted fish",
+    "es": "Pescado salado"
+  },
+  "Geschmack und Textur leicht anders; Menge 1:1 tauschbar.": {
+    "en": "Slightly different taste and texture; swap 1:1.",
+    "es": "Sabor y textura algo distintos; se cambia 1:1."
+  },
+  "Geschnetzeltes": {
+    "en": "Sliced meat (Geschnetzeltes)",
+    "es": "Carne en tiras"
+  },
+  "Getreide (alle Arten)": {
+    "en": "Grains (all kinds)",
+    "es": "Cereales (todos)"
+  },
+  "Getrocknete Fische": {
+    "en": "Dried fish",
+    "es": "Pescado seco"
+  },
+  "Getrocknetes Fleisch": {
+    "en": "Dried meat",
+    "es": "Carne seca"
+  },
+  "Ghee": {
+    "en": "Ghee",
+    "es": "Ghee"
+  },
+  "Gibt Frucht und Farbe; nach Geschmack mit etwas Säure abrunden. Der Wein fehlt im Geschmack.": {
+    "en": "Adds fruit and colour; round off with a little acidity to taste. The wine is missing from the flavour.",
+    "es": "Aporta fruta y color; equilibra con un poco de acidez al gusto. Falta el sabor del vino."
+  },
+  "Glutamat (Geschmacksverstärker)": {
+    "en": "Glutamate (flavour enhancer)",
+    "es": "Glutamato (potenciador del sabor)"
+  },
+  "Gojibeere": {
+    "en": "Goji berry",
+    "es": "Baya de goji"
+  },
+  "Gouda": {
+    "en": "Gouda",
+    "es": "Gouda"
+  },
+  "Grapefruit": {
+    "en": "Grapefruit",
+    "es": "Pomelo"
+  },
+  "Gruyere": {
+    "en": "Gruyère",
+    "es": "Gruyère",
+    "de-CH": "Gruyère"
+  },
+  "Gruyère": {
+    "en": "Gruyère",
+    "es": "Gruyère"
+  },
+  "Grüne Buschbohnen": {
+    "en": "Green beans",
+    "es": "Judías verdes"
+  },
+  "Grüntee": {
+    "en": "Green tea",
+    "es": "Té verde"
+  },
+  "Guave": {
+    "en": "Guava",
+    "es": "Guayaba"
+  },
+  "Gärungsprodukte": {
+    "en": "Fermented products",
+    "es": "Productos fermentados"
+  },
+  "H-Milch / UHT-Milch": {
+    "en": "UHT milk",
+    "es": "Leche UHT"
+  },
+  "H-milch": {
+    "en": "UHT milk",
+    "es": "Leche UHT",
+    "de-CH": "UHT-Milch"
+  },
+  "Hackfleisch vorverpackt": {
+    "en": "Pre-packed minced meat",
+    "es": "Carne picada envasada"
+  },
+  "Haferdrink": {
+    "en": "Oat drink",
+    "es": "Bebida de avena"
+  },
+  "Hafermilch": {
+    "en": "Oat milk",
+    "es": "Bebida de avena"
+  },
+  "Halbfertigprodukte": {
+    "en": "Convenience products",
+    "es": "Productos semipreparados"
+  },
+  "Halbhartkäse": {
+    "en": "Semi-hard cheese",
+    "es": "Queso semiduro"
+  },
+  "Hartkase": {
+    "en": "Hard cheese",
+    "es": "Queso duro",
+    "de-CH": "Hartkäse"
+  },
+  "Hartkäse": {
+    "en": "Hard cheese",
+    "es": "Queso duro"
+  },
+  "Hefe": {
+    "en": "Yeast",
+    "es": "Levadura"
+  },
+  "Hefe- und Sauerteiggebäck (langer Teigführung)": {
+    "en": "Yeast and sourdough bakes (long proof)",
+    "es": "Panes de levadura y masa madre (fermentación larga)"
+  },
+  "Hefeextrakt": {
+    "en": "Yeast extract",
+    "es": "Extracto de levadura"
+  },
+  "Hefehaltige Erzeugnisse": {
+    "en": "Products containing yeast",
+    "es": "Productos con levadura"
+  },
+  "Hefepräparate": {
+    "en": "Yeast supplements",
+    "es": "Preparados de levadura"
+  },
+  "Heidelbeere": {
+    "en": "Blueberry",
+    "es": "Arándano"
+  },
+  "Hering": {
+    "en": "Herring",
+    "es": "Arenque"
+  },
+  "Himbeeren": {
+    "en": "Raspberries",
+    "es": "Frambuesas"
+  },
+  "Honig": {
+    "en": "Honey",
+    "es": "Miel"
+  },
+  "Hähnchenschenkel": {
+    "en": "Chicken thigh",
+    "es": "Muslo de pollo",
+    "de-CH": "Pouletschenkel"
+  },
+  "Hülsenfrüchte": {
+    "en": "Pulses",
+    "es": "Legumbres"
+  },
+  "Hüttenkaese": {
+    "en": "Cottage cheese",
+    "es": "Requesón (cottage)",
+    "de-CH": "Hüttenkäse"
+  },
+  "Hüttenkäse": {
+    "en": "Cottage cheese",
+    "es": "Requesón (cottage)"
+  },
+  "Identisches Schmelzverhalten; laktosefrei erhältlich.": {
+    "en": "Melts the same; available lactose-free.",
+    "es": "Se funde igual; existe sin lactosa."
+  },
+  "Identisches Verhalten beim Aufschlagen und in Saucen.": {
+    "en": "Whips and works in sauces the same way.",
+    "es": "Se monta y funciona en salsas igual."
+  },
+  "In Essig eingelegte Fische": {
+    "en": "Pickled fish",
+    "es": "Pescado en vinagre"
+  },
+  "Innereien": {
+    "en": "Offal",
+    "es": "Vísceras"
+  },
+  "Joghurt": {
+    "en": "Yoghurt",
+    "es": "Yogur"
+  },
+  "Johannisbeere": {
+    "en": "Redcurrant",
+    "es": "Grosella"
+  },
+  "Jostabeere": {
+    "en": "Jostaberry",
+    "es": "Josta"
+  },
+  "Junger Gouda": {
+    "en": "Young Gouda",
+    "es": "Gouda tierno"
+  },
+  "Junger gouda": {
+    "en": "Young Gouda",
+    "es": "Gouda tierno",
+    "de-CH": "Junger Gouda"
+  },
+  "Kaffee": {
+    "en": "Coffee",
+    "es": "Café"
+  },
+  "Kakao": {
+    "en": "Cocoa",
+    "es": "Cacao"
+  },
+  "Kakaomasse": {
+    "en": "Cocoa mass",
+    "es": "Pasta de cacao"
+  },
+  "Kaki": {
+    "en": "Persimmon",
+    "es": "Caqui"
+  },
+  "Kartoffeln": {
+    "en": "Potatoes",
+    "es": "Patatas"
+  },
+  "Kartoffelstärke": {
+    "en": "Potato starch",
+    "es": "Fécula de patata"
+  },
+  "Kefir": {
+    "en": "Kefir",
+    "es": "Kéfir"
+  },
+  "Ketchup": {
+    "en": "Ketchup",
+    "es": "Kétchup"
+  },
+  "Kirschen": {
+    "en": "Cherries",
+    "es": "Cerezas"
+  },
+  "Kiwi": {
+    "en": "Kiwi",
+    "es": "Kiwi"
+  },
+  "Klare Spirituosen": {
+    "en": "Clear spirits",
+    "es": "Licores transparentes"
+  },
+  "Knoblauch frisch": {
+    "en": "Fresh garlic",
+    "es": "Ajo fresco"
+  },
+  "Kochsalz": {
+    "en": "Table salt",
+    "es": "Sal de mesa"
+  },
+  "Kochschinken": {
+    "en": "Cooked ham",
+    "es": "Jamón cocido"
+  },
+  "Kochwurst": {
+    "en": "Cooked sausage",
+    "es": "Embutido cocido"
+  },
+  "Koffeinfreier Kaffee": {
+    "en": "Decaf coffee",
+    "es": "Café descafeinado"
+  },
+  "Kokoscreme": {
+    "en": "Coconut cream",
+    "es": "Crema de coco"
+  },
+  "Kokosmilch": {
+    "en": "Coconut milk",
+    "es": "Leche de coco"
+  },
+  "Kokosmilch (vollfett)": {
+    "en": "Coconut milk (full-fat)",
+    "es": "Leche de coco (entera)"
+  },
+  "Kokosnuss": {
+    "en": "Coconut",
+    "es": "Coco"
+  },
+  "Kokosnussmilch": {
+    "en": "Coconut milk",
+    "es": "Leche de coco"
+  },
+  "Kokoswasser": {
+    "en": "Coconut water",
+    "es": "Agua de coco"
+  },
+  "Kondensmilch": {
+    "en": "Condensed milk",
+    "es": "Leche condensada"
+  },
+  "Konfitüren aus verträglichen Früchten": {
+    "en": "Jams from tolerated fruit",
+    "es": "Mermeladas de fruta tolerada"
+  },
+  "Konserven": {
+    "en": "Canned food",
+    "es": "Conservas"
+  },
+  "Kotelette": {
+    "en": "Chop",
+    "es": "Chuleta"
+  },
+  "Krabben": {
+    "en": "Crab",
+    "es": "Cangrejo"
+  },
+  "Krebse": {
+    "en": "Crayfish",
+    "es": "Cangrejos"
+  },
+  "Kräutertees": {
+    "en": "Herbal teas",
+    "es": "Infusiones de hierbas"
+  },
+  "Küchenkräuter (frisch oder getrocknet)": {
+    "en": "Herbs (fresh or dried)",
+    "es": "Hierbas aromáticas (frescas o secas)"
+  },
+  "Laktosefrei erhältlich, geschmacklich identisch.": {
+    "en": "Available lactose-free, tastes the same.",
+    "es": "Existe sin lactosa, con el mismo sabor."
+  },
+  "Laktosefrei erhältlich, schlägt identisch auf.": {
+    "en": "Available lactose-free, whips the same.",
+    "es": "Existe sin lactosa, se monta igual."
+  },
+  "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Fermentation bleibt.": {
+    "en": "Available lactose-free; only solves the lactose, the histamine from fermentation remains.",
+    "es": "Existe sin lactosa; solo resuelve la lactosa, la histamina de la fermentación sigue ahí."
+  },
+  "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Säuerung bleibt.": {
+    "en": "Available lactose-free; only solves the lactose, the histamine from souring remains.",
+    "es": "Existe sin lactosa; solo resuelve la lactosa, la histamina de la acidificación sigue ahí."
+  },
+  "Laktosefrei erhältlich; löst nur die Laktose — die Histaminbelastung durch die Säuerung bleibt.": {
+    "en": "Available lactose-free; only solves the lactose, the histamine load from souring remains.",
+    "es": "Existe sin lactosa; solo resuelve la lactosa, la carga de histamina de la acidificación sigue ahí."
+  },
+  "Laktosefreie (pasteurisierte) Milch": {
+    "en": "Lactose-free (pasteurised) milk",
+    "es": "Leche sin lactosa (pasteurizada)"
+  },
+  "Laktosefreie Buttermilch": {
+    "en": "Lactose-free buttermilk",
+    "es": "Suero de mantequilla sin lactosa"
+  },
+  "Laktosefreie Crème fraîche": {
+    "en": "Lactose-free crème fraîche",
+    "es": "Crème fraîche sin lactosa"
+  },
+  "Laktosefreie Kondensmilch": {
+    "en": "Lactose-free condensed milk",
+    "es": "Leche condensada sin lactosa"
+  },
+  "Laktosefreie Magermilch": {
+    "en": "Lactose-free skimmed milk",
+    "es": "Leche desnatada sin lactosa"
+  },
+  "Laktosefreie Milch": {
+    "en": "Lactose-free milk",
+    "es": "Leche sin lactosa"
+  },
+  "Laktosefreie Molke": {
+    "en": "Lactose-free whey",
+    "es": "Suero de leche sin lactosa"
+  },
+  "Laktosefreie Molke erhältlich, ggf. schwerer zu bekommen.": {
+    "en": "Lactose-free whey exists but can be harder to find.",
+    "es": "Existe suero sin lactosa, aunque puede costar encontrarlo."
+  },
+  "Laktosefreie Sahne": {
+    "en": "Lactose-free cream",
+    "es": "Nata sin lactosa",
+    "de-CH": "Laktosefreier Rahm"
+  },
+  "Laktosefreie Schlagsahne": {
+    "en": "Lactose-free whipping cream",
+    "es": "Nata para montar sin lactosa",
+    "de-CH": "Laktosefreier Schlagrahm"
+  },
+  "Laktosefreie Vollmilch": {
+    "en": "Lactose-free whole milk",
+    "es": "Leche entera sin lactosa"
+  },
+  "Laktosefreie butter": {
+    "en": "Lactose-free butter",
+    "es": "Mantequilla sin lactosa",
+    "de-CH": "Laktosefreie Butter"
+  },
+  "Laktosefreie creme fraiche": {
+    "en": "Lactose-free crème fraîche",
+    "es": "Crème fraîche sin lactosa",
+    "de-CH": "Laktosefreie Crème fraîche"
+  },
+  "Laktosefreie crème fraîche": {
+    "en": "Lactose-free crème fraîche",
+    "es": "Crème fraîche sin lactosa",
+    "de-CH": "Laktosefreie Crème fraîche"
+  },
+  "Laktosefreie milch": {
+    "en": "Lactose-free milk",
+    "es": "Leche sin lactosa",
+    "de-CH": "Laktosefreie Milch"
+  },
+  "Laktosefreie sahne": {
+    "en": "Lactose-free cream",
+    "es": "Nata sin lactosa",
+    "de-CH": "Laktosefreier Rahm"
+  },
+  "Laktosefreie saure Sahne": {
+    "en": "Lactose-free sour cream",
+    "es": "Nata agria sin lactosa",
+    "de-CH": "Laktosefreier Sauerrahm"
+  },
+  "Laktosefreier Frischkäse": {
+    "en": "Lactose-free cream cheese",
+    "es": "Queso crema sin lactosa"
+  },
+  "Laktosefreier Hüttenkäse": {
+    "en": "Lactose-free cottage cheese",
+    "es": "Requesón (cottage) sin lactosa"
+  },
+  "Laktosefreier Joghurt": {
+    "en": "Lactose-free yoghurt",
+    "es": "Yogur sin lactosa"
+  },
+  "Laktosefreier Kefir": {
+    "en": "Lactose-free kefir",
+    "es": "Kéfir sin lactosa"
+  },
+  "Laktosefreier Mascarpone": {
+    "en": "Lactose-free mascarpone",
+    "es": "Mascarpone sin lactosa"
+  },
+  "Laktosefreier Mozzarella": {
+    "en": "Lactose-free mozzarella",
+    "es": "Mozzarella sin lactosa"
+  },
+  "Laktosefreier Quark": {
+    "en": "Lactose-free quark",
+    "es": "Quark sin lactosa"
+  },
+  "Laktosefreier Ricotta": {
+    "en": "Lactose-free ricotta",
+    "es": "Ricotta sin lactosa"
+  },
+  "Laktosefreier Sauerrahm": {
+    "en": "Lactose-free sour cream",
+    "es": "Nata agria sin lactosa"
+  },
+  "Laktosefreier Schmand": {
+    "en": "Lactose-free Schmand (soured cream)",
+    "es": "Nata agria espesa sin lactosa",
+    "de-CH": "Laktosefreier Sauerrahm"
+  },
+  "Laktosefreier Ziegenfrischkäse": {
+    "en": "Lactose-free fresh goat's cheese",
+    "es": "Queso fresco de cabra sin lactosa"
+  },
+  "Laktosefreier frischkase": {
+    "en": "Lactose-free cream cheese",
+    "es": "Queso crema sin lactosa",
+    "de-CH": "Laktosefreier Frischkäse"
+  },
+  "Laktosefreier frischkäse": {
+    "en": "Lactose-free cream cheese",
+    "es": "Queso crema sin lactosa",
+    "de-CH": "Laktosefreier Frischkäse"
+  },
+  "Laktosefreier joghurt": {
+    "en": "Lactose-free yoghurt",
+    "es": "Yogur sin lactosa",
+    "de-CH": "Laktosefreier Joghurt"
+  },
+  "Landjäger": {
+    "en": "Landjäger (dried sausage)",
+    "es": "Landjäger (salchicha seca)"
+  },
+  "Leber": {
+    "en": "Liver",
+    "es": "Hígado"
+  },
+  "Leberwurst": {
+    "en": "Liver sausage",
+    "es": "Embutido de hígado"
+  },
+  "Limonaden mit unverträglichen Zutaten": {
+    "en": "Soft drinks with untolerated ingredients",
+    "es": "Refrescos con ingredientes no tolerados"
+  },
+  "Linsen": {
+    "en": "Lentils",
+    "es": "Lentejas"
+  },
+  "Litchi": {
+    "en": "Lychee",
+    "es": "Lichi"
+  },
+  "Löst Laktose; ersetzt zugleich die rohe durch pasteurisierte Milch (histaminärmer), Charakter leicht anders.": {
+    "en": "Solves the lactose and swaps raw for pasteurised milk (less histamine); slightly different character.",
+    "es": "Resuelve la lactosa y cambia la leche cruda por pasteurizada (menos histamina); carácter algo distinto."
+  },
+  "Macadamianüsse": {
+    "en": "Macadamia nuts",
+    "es": "Nueces de macadamia"
+  },
+  "Magermilch": {
+    "en": "Skimmed milk",
+    "es": "Leche desnatada"
+  },
+  "Mahi Mahi": {
+    "en": "Mahi-mahi",
+    "es": "Dorado (mahi-mahi)"
+  },
+  "Mahlzeiten aus Restaurants": {
+    "en": "Restaurant meals",
+    "es": "Comidas de restaurante"
+  },
+  "Mais": {
+    "en": "Sweetcorn",
+    "es": "Maíz"
+  },
+  "Maisstärke (Maizena)": {
+    "en": "Cornflour",
+    "es": "Maicena"
+  },
+  "Makrele": {
+    "en": "Mackerel",
+    "es": "Caballa"
+  },
+  "Malz": {
+    "en": "Malt",
+    "es": "Malta"
+  },
+  "Manchego": {
+    "en": "Manchego",
+    "es": "Manchego"
+  },
+  "Mandeldrink": {
+    "en": "Almond drink",
+    "es": "Bebida de almendra"
+  },
+  "Mandelmilch": {
+    "en": "Almond milk",
+    "es": "Bebida de almendra"
+  },
+  "Mango": {
+    "en": "Mango",
+    "es": "Mango"
+  },
+  "Margarine": {
+    "en": "Margarine",
+    "es": "Margarina"
+  },
+  "Marinierte Fische": {
+    "en": "Marinated fish",
+    "es": "Pescado marinado"
+  },
+  "Mariniertes Fleisch": {
+    "en": "Marinated meat",
+    "es": "Carne marinada"
+  },
+  "Maroni (Edelkastanie)": {
+    "en": "Chestnuts",
+    "es": "Castañas"
+  },
+  "Mascarpone": {
+    "en": "Mascarpone",
+    "es": "Mascarpone"
+  },
+  "Mate-Tee": {
+    "en": "Mate tea",
+    "es": "Mate"
+  },
+  "Maulbeere": {
+    "en": "Mulberry",
+    "es": "Mora de morera"
+  },
+  "Meeresfrüchte": {
+    "en": "Seafood",
+    "es": "Marisco"
+  },
+  "Melone": {
+    "en": "Melon",
+    "es": "Melón"
+  },
+  "Milch": {
+    "en": "Milk",
+    "es": "Leche"
+  },
+  "Molke": {
+    "en": "Whey",
+    "es": "Suero de leche"
+  },
+  "Morcheln": {
+    "en": "Morels",
+    "es": "Colmenillas"
+  },
+  "Mozzarella": {
+    "en": "Mozzarella",
+    "es": "Mozzarella"
+  },
+  "Muscheln": {
+    "en": "Mussels",
+    "es": "Mejillones"
+  },
+  "Natriumglutamat": {
+    "en": "Monosodium glutamate",
+    "es": "Glutamato monosódico"
+  },
+  "Nüsse (allgemein)": {
+    "en": "Nuts (general)",
+    "es": "Frutos secos (en general)"
+  },
+  "Oliven": {
+    "en": "Olives",
+    "es": "Aceitunas"
+  },
+  "Oliven ohne Milchsäuregärung": {
+    "en": "Olives without lactic fermentation",
+    "es": "Aceitunas sin fermentación láctica"
+  },
+  "Orangen": {
+    "en": "Oranges",
+    "es": "Naranjas"
+  },
+  "Papaya": {
+    "en": "Papaya",
+    "es": "Papaya"
+  },
+  "Parmesan": {
+    "en": "Parmesan",
+    "es": "Parmesano"
+  },
+  "Pasteurisierte milch": {
+    "en": "Pasteurised milk",
+    "es": "Leche pasteurizada",
+    "de-CH": "Pasteurisierte Milch"
+  },
+  "Pfirsich": {
+    "en": "Peach",
+    "es": "Melocotón"
+  },
+  "Pflanzenöl (z. B. Rapsöl)": {
+    "en": "Vegetable oil (e.g. rapeseed oil)",
+    "es": "Aceite vegetal (p. ej. de colza)"
+  },
+  "Pflanzenöle": {
+    "en": "Vegetable oils",
+    "es": "Aceites vegetales"
+  },
+  "Pflanzliche Fette": {
+    "en": "Vegetable fats",
+    "es": "Grasas vegetales"
+  },
+  "Pflanzliche Margarine": {
+    "en": "Plant-based margarine",
+    "es": "Margarina vegetal"
+  },
+  "Pilze (allgemein)": {
+    "en": "Mushrooms (general)",
+    "es": "Setas (en general)"
+  },
+  "Putenbrust": {
+    "en": "Turkey breast",
+    "es": "Pechuga de pavo",
+    "de-CH": "Trutenbrust"
+  },
+  "Quark": {
+    "en": "Quark",
+    "es": "Quark (requesón batido)"
+  },
+  "Rahm": {
+    "en": "Cream",
+    "es": "Nata"
+  },
+  "Reifungsprodukte": {
+    "en": "Aged products",
+    "es": "Productos madurados"
+  },
+  "Reis": {
+    "en": "Rice",
+    "es": "Arroz"
+  },
+  "Reismilch": {
+    "en": "Rice milk",
+    "es": "Bebida de arroz"
+  },
+  "Ricotta": {
+    "en": "Ricotta",
+    "es": "Ricotta"
+  },
+  "Rindfleisch (lang abgehangen)": {
+    "en": "Beef (long hung)",
+    "es": "Ternera (madurada mucho tiempo)"
+  },
+  "Rindfleisch frisch": {
+    "en": "Fresh beef",
+    "es": "Ternera fresca"
+  },
+  "Rohmilch": {
+    "en": "Raw milk",
+    "es": "Leche cruda"
+  },
+  "Rohschinken": {
+    "en": "Cured ham",
+    "es": "Jamón curado"
+  },
+  "Rooibos nature": {
+    "en": "Plain rooibos",
+    "es": "Rooibos natural"
+  },
+  "Sahne": {
+    "en": "Cream",
+    "es": "Nata",
+    "de-CH": "Rahm"
+  },
+  "Sahne (Rahm)": {
+    "en": "Cream",
+    "es": "Nata",
+    "de-CH": "Rahm"
+  },
+  "Salami": {
+    "en": "Salami",
+    "es": "Salami"
+  },
+  "Sardellen": {
+    "en": "Anchovies",
+    "es": "Anchoas"
+  },
+  "Sardinen": {
+    "en": "Sardines",
+    "es": "Sardinas"
+  },
+  "Sauerkirschen": {
+    "en": "Sour cherries",
+    "es": "Guindas"
+  },
+  "Sauerkraut": {
+    "en": "Sauerkraut",
+    "es": "Chucrut"
+  },
+  "Sauerrahm": {
+    "en": "Sour cream",
+    "es": "Nata agria"
+  },
+  "Saure Sahne": {
+    "en": "Sour cream",
+    "es": "Nata agria",
+    "de-CH": "Sauerrahm"
+  },
+  "Saure sahne": {
+    "en": "Sour cream",
+    "es": "Nata agria",
+    "de-CH": "Sauerrahm"
+  },
+  "Schaf (Fleisch)": {
+    "en": "Mutton",
+    "es": "Carne de oveja"
+  },
+  "Scharfe Gewürze": {
+    "en": "Hot spices",
+    "es": "Especias picantes"
+  },
+  "Schichtkäse": {
+    "en": "Layered curd cheese",
+    "es": "Queso fresco en capas"
+  },
+  "Schimmelkäse": {
+    "en": "Blue cheese",
+    "es": "Queso azul"
+  },
+  "Schlagsahne": {
+    "en": "Whipping cream",
+    "es": "Nata para montar",
+    "de-CH": "Schlagrahm"
+  },
+  "Schmand": {
+    "en": "Schmand (soured cream)",
+    "es": "Nata agria espesa (Schmand)",
+    "de-CH": "Sauerrahm"
+  },
+  "Schmelzkäse": {
+    "en": "Processed cheese",
+    "es": "Queso fundido"
+  },
+  "Schnitzel": {
+    "en": "Escalope",
+    "es": "Escalope"
+  },
+  "Schokolade": {
+    "en": "Chocolate",
+    "es": "Chocolate"
+  },
+  "Schwarztee": {
+    "en": "Black tea",
+    "es": "Té negro"
+  },
+  "Schweinefleisch frisch": {
+    "en": "Fresh pork",
+    "es": "Cerdo fresco"
+  },
+  "Seelachs": {
+    "en": "Pollock",
+    "es": "Abadejo"
+  },
+  "Shrimps": {
+    "en": "Shrimp",
+    "es": "Camarones"
+  },
+  "Soja": {
+    "en": "Soy",
+    "es": "Soja"
+  },
+  "Sojadrink": {
+    "en": "Soy drink",
+    "es": "Bebida de soja"
+  },
+  "Sojamilch": {
+    "en": "Soy milk",
+    "es": "Bebida de soja"
+  },
+  "Sojaprodukte (Tofu etc.)": {
+    "en": "Soy products (tofu etc.)",
+    "es": "Productos de soja (tofu, etc.)"
+  },
+  "Sojasauce": {
+    "en": "Soy sauce",
+    "es": "Salsa de soja"
+  },
+  "Speck": {
+    "en": "Bacon",
+    "es": "Panceta"
+  },
+  "Spinat": {
+    "en": "Spinach",
+    "es": "Espinacas"
+  },
+  "Steinpilze": {
+    "en": "Porcini",
+    "es": "Boletus"
+  },
+  "Stevia": {
+    "en": "Stevia",
+    "es": "Estevia"
+  },
+  "Säfte aus verträglichen Früchten": {
+    "en": "Juices from tolerated fruit",
+    "es": "Zumos de fruta tolerada"
+  },
+  "Säfte mit unverträglichen Zutaten": {
+    "en": "Juices with untolerated ingredients",
+    "es": "Zumos con ingredientes no tolerados"
+  },
+  "Teigwaren": {
+    "en": "Pasta",
+    "es": "Pasta"
+  },
+  "Theobromin": {
+    "en": "Theobromine",
+    "es": "Teobromina"
+  },
+  "Thunfisch": {
+    "en": "Tuna",
+    "es": "Atún"
+  },
+  "Tiefgekühlter Fisch": {
+    "en": "Frozen fish",
+    "es": "Pescado congelado"
+  },
+  "Tierische Fette": {
+    "en": "Animal fats",
+    "es": "Grasas animales"
+  },
+  "Tofu": {
+    "en": "Tofu",
+    "es": "Tofu"
+  },
+  "Tomate": {
+    "en": "Tomato",
+    "es": "Tomate"
+  },
+  "Tomatenpüree": {
+    "en": "Tomato purée",
+    "es": "Concentrado de tomate"
+  },
+  "Tomatensaft": {
+    "en": "Tomato juice",
+    "es": "Zumo de tomate"
+  },
+  "Traubensaft": {
+    "en": "Grape juice",
+    "es": "Zumo de uva"
+  },
+  "Traubensaft + Schuss Apfelessig": {
+    "en": "Grape juice + a dash of cider vinegar",
+    "es": "Zumo de uva + un chorrito de vinagre de manzana"
+  },
+  "Trockenfleisch": {
+    "en": "Air-dried meat",
+    "es": "Cecina"
+  },
+  "Vegane butter": {
+    "en": "Vegan butter",
+    "es": "Mantequilla vegana",
+    "de-CH": "Vegane Butter"
+  },
+  "Veganer kase": {
+    "en": "Vegan cheese",
+    "es": "Queso vegano",
+    "de-CH": "Veganer Käse"
+  },
+  "Veganer käse": {
+    "en": "Vegan cheese",
+    "es": "Queso vegano",
+    "de-CH": "Veganer Käse"
+  },
+  "Vergorene Fruchtsäfte": {
+    "en": "Fermented fruit juices",
+    "es": "Zumos de fruta fermentados"
+  },
+  "Vollmilch": {
+    "en": "Whole milk",
+    "es": "Leche entera"
+  },
+  "Walnussöl": {
+    "en": "Walnut oil",
+    "es": "Aceite de nuez"
+  },
+  "Walnüsse": {
+    "en": "Walnuts",
+    "es": "Nueces"
+  },
+  "Wasser": {
+    "en": "Water",
+    "es": "Agua"
+  },
+  "Weichkäse (gereift)": {
+    "en": "Soft cheese (aged)",
+    "es": "Queso blando (curado)"
+  },
+  "Weinessig": {
+    "en": "Wine vinegar",
+    "es": "Vinagre de vino"
+  },
+  "Weisse Schokolade": {
+    "en": "White chocolate",
+    "es": "Chocolate blanco"
+  },
+  "Weizenkeime": {
+    "en": "Wheat germ",
+    "es": "Germen de trigo"
+  },
+  "Wildfleisch": {
+    "en": "Game",
+    "es": "Carne de caza"
+  },
+  "Wildschwein frisch": {
+    "en": "Fresh wild boar",
+    "es": "Jabalí fresco"
+  },
+  "Worcestersauce": {
+    "en": "Worcestershire sauce",
+    "es": "Salsa Worcestershire"
+  },
+  "Ziegenfleisch": {
+    "en": "Goat meat",
+    "es": "Carne de cabra"
+  },
+  "Ziegenfrischkäse": {
+    "en": "Fresh goat's cheese",
+    "es": "Queso fresco de cabra"
+  },
+  "Zitrusfrüchte": {
+    "en": "Citrus fruit",
+    "es": "Cítricos"
+  },
+  "Zucker": {
+    "en": "Sugar",
+    "es": "Azúcar"
+  },
+  "Zum Anbraten vollwertig austauschbar; höherer Rauchpunkt.": {
+    "en": "A full replacement for searing; higher smoke point.",
+    "es": "Sustituto completo para dorar; punto de humo más alto."
+  },
+  "Ähnliches Frischmilchprodukt, laktosefrei erhältlich; Textur leicht anders.": {
+    "en": "Similar fresh dairy product, available lactose-free; slightly different texture.",
+    "es": "Lácteo fresco parecido, existe sin lactosa; textura algo distinta."
+  },
+  "Überreife Früchte": {
+    "en": "Overripe fruit",
+    "es": "Fruta demasiado madura"
+  }
+}

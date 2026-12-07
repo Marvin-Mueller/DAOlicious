@@ -1,0 +1,88 @@
+[
+  // -----------------------------------------------------------------------
+  // Lactose table — curated data (own knowledge base, no SIGHI license issue)
+  // Source: dairy logic from the SIGHI PDF + general lactose knowledge
+  // Lactose is almost binary: High (fresh dairy), Low (residual lactose in hard cheese/butter),
+  // None (lactose-free/plant-based or food without dairy)
+  // -----------------------------------------------------------------------
+
+  // --- High: fresh dairy products (full lactose) ---
+  { "canonicalName": "frischmilch",    "load": "High" },
+  { "canonicalName": "milch",          "load": "High" },
+  { "canonicalName": "vollmilch",      "load": "High" },
+  { "canonicalName": "magermilch",     "load": "High" },
+  { "canonicalName": "sahne",          "load": "High" },
+  { "canonicalName": "schlagsahne",    "load": "High" },
+  { "canonicalName": "rahm",           "load": "High" },
+  { "canonicalName": "crème fraîche",  "load": "High" },
+  { "canonicalName": "creme fraiche",  "load": "High" },
+  { "canonicalName": "sauerrahm",      "load": "High" },
+  { "canonicalName": "saure sahne",    "load": "High" },
+  { "canonicalName": "schmand",        "load": "High" },
+  { "canonicalName": "quark",          "load": "High" },
+  { "canonicalName": "frischkäse",     "load": "High" },
+  { "canonicalName": "frischkaese",    "load": "High" },
+  { "canonicalName": "ricotta",        "load": "High" },
+  { "canonicalName": "mascarpone",     "load": "High" },
+  { "canonicalName": "mozzarella",     "load": "High" },
+  { "canonicalName": "hüttenkäse",     "load": "High" },
+  { "canonicalName": "hüttenkaese",    "load": "High" },
+  { "canonicalName": "joghurt",        "load": "High" },
+  { "canonicalName": "kefir",          "load": "High" },
+  { "canonicalName": "buttermilch",    "load": "High" },
+  { "canonicalName": "angesäuerte buttermilch", "load": "High" },
+  { "canonicalName": "kondensmilch",   "load": "High" },
+  // More fresh dairy products (cross-checked with the SIGHI histamine list):
+  { "canonicalName": "h-milch",            "load": "High" },
+  { "canonicalName": "pasteurisierte milch", "load": "High" },
+  { "canonicalName": "rohmilch",           "load": "High" },
+  { "canonicalName": "molke",              "load": "High" },
+  { "canonicalName": "schichtkäse",        "load": "High" },
+  { "canonicalName": "ziegenfrischkäse",   "load": "High" },
+
+  // --- Low: hard cheese, butter (residual lactose strongly reduced by ripening/heating) ---
+  { "canonicalName": "butter",         "load": "Low" },
+  { "canonicalName": "hartkäse",       "load": "Low" },
+  { "canonicalName": "hartkase",       "load": "Low" },
+  { "canonicalName": "parmesan",       "load": "Low" },
+  { "canonicalName": "alter gouda",    "load": "Low" },
+  { "canonicalName": "gouda",          "load": "Low" },
+  { "canonicalName": "junger gouda",   "load": "Low" },
+  { "canonicalName": "emmentaler",     "load": "Low" },
+  { "canonicalName": "gruyère",        "load": "Low" },
+  { "canonicalName": "gruyere",        "load": "Low" },
+  { "canonicalName": "edamer",         "load": "Low" },
+  { "canonicalName": "manchego",       "load": "Low" },
+  { "canonicalName": "cheddar",        "load": "Low" },
+  { "canonicalName": "ghee",           "load": "Low" },
+  { "canonicalName": "geriebener käse", "load": "Low" },
+  { "canonicalName": "geriebener kase", "load": "Low" },
+
+  // --- None: lactose-free variants ---
+  { "canonicalName": "laktosefreie milch",       "load": "None" },
+  { "canonicalName": "laktosefreie sahne",        "load": "None" },
+  { "canonicalName": "laktosefreier joghurt",     "load": "None" },
+  { "canonicalName": "laktosefreier frischkäse",  "load": "None" },
+  { "canonicalName": "laktosefreier frischkase",  "load": "None" },
+  { "canonicalName": "laktosefreie crème fraîche","load": "None" },
+  { "canonicalName": "laktosefreie creme fraiche","load": "None" },
+  { "canonicalName": "laktosefreie butter",       "load": "None" },
+
+  // --- None: plant-based milk alternatives ---
+  { "canonicalName": "hafermilch",     "load": "None" },
+  { "canonicalName": "haferdrink",     "load": "None" },
+  { "canonicalName": "mandelmilch",    "load": "None" },
+  { "canonicalName": "mandeldrink",    "load": "None" },
+  { "canonicalName": "kokosmilch",     "load": "None" },
+  { "canonicalName": "kokoscreme",     "load": "None" },
+  { "canonicalName": "kokosnussmilch", "load": "None" },
+  { "canonicalName": "sojamilch",      "load": "None" },
+  { "canonicalName": "sojadrink",      "load": "None" },
+  { "canonicalName": "reismilch",      "load": "None" },
+  { "canonicalName": "cashewmilch",    "load": "None" },
+  { "canonicalName": "erbsendrink",    "load": "None" },
+  { "canonicalName": "veganer käse",   "load": "None" },
+  { "canonicalName": "veganer kase",   "load": "None" },
+  { "canonicalName": "vegane butter",  "load": "None" },
+  { "canonicalName": "margarine",      "load": "None" }
+]

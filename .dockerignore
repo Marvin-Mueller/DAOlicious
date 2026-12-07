@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+**/.venv/
+**/node_modules/
+**/__pycache__/
+**/*.egg-info/
+.git/
+.github/
+.idea/
+.DS_Store
+docs/
+extension/
+data/recipes.db
+data/recipe-images/
+data/*.local.*
+.data-repo/

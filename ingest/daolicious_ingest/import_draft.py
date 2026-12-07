@@ -1,0 +1,229 @@
+"""import_draft.py -- Rate and store a reviewed recipe draft; re-rate stored recipes.
+
+A draft comes from ``extract_draft`` (photo, PDF, text, social post) after the
+person checked it, or from editing an existing recipe. It runs through the same
+parse -> role -> score -> write path as a scraped recipe (ADR 0011).
+
+Draft contract (JSON)::
+
+    {"title": str, "ingredients": [str], "instructions": [str],
+     "prep_time_minutes": int|null, "cook_time_minutes": int|null,
+     "total_time_minutes": int|null, "source_kind": "photo"|"text"|"social"|"edited",
+     "source_url": str, "image_url": str|null, "id": str (optional)}
+
+With ``id`` the existing row is replaced and keeps its image unless the draft
+brings a new one. Without ``id`` it is derived: social posts from their URL,
+everything else from the draft folder name.
+
+CLI (web app)::
+
+    python -m daolicious_ingest.import_draft <draft.json> --db <db>
+
+Prints the same ``OK <id> verdict=<name> <url>`` line as ``import_recipes``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sqlite3
+import sys
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from daolicious_ingest import translate_recipes as translation
+from daolicious_ingest.import_recipes import (
+    _IMAGE_DIR_NAME,
+    _build_recipe_dict,
+    download_recipe_image,
+)
+from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
+from daolicious_ingest.score_bridge import score_recipe
+from daolicious_ingest.scrape_web import canonical_url
+from daolicious_ingest.trash import deleted_recipe_ids
+from daolicious_ingest.write_db import create_schema, upsert_recipe
+
+#: Origins whose recipes are fetched again by "refresh all"; all others are re-rated
+#: from their stored lines.
+WEB_ORIGINS = frozenset({"chefkoch", "web"})
+DRAFT_ORIGINS = frozenset({"photo", "text", "social", "edited"})
+
+_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
+_TIME_KEYS = ("prep_time_minutes", "cook_time_minutes", "rest_time_minutes", "total_time_minutes")
+
+
+def draft_recipe_id(draft: dict[str, Any], draft_name: str) -> str:
+    """Stable ID: given ``id``, ``social-<hash>`` for posts, else ``eigen-<folder>``."""
+    given = str(draft.get("id") or "").strip()
+    if given:
+        if not _ID_RE.match(given):
+            raise ValueError(f"Invalid recipe id: {given!r}")
+        return given
+    if draft.get("source_kind") == "social" and draft.get("source_url"):
+        digest = hashlib.sha256(canonical_url(str(draft["source_url"])).encode()).hexdigest()
+        return f"social-{digest[:16]}"
+    name = re.sub(r"[^A-Za-z0-9]", "", draft_name).lower()[:16]
+    if not name:
+        raise ValueError("Draft folder name gives no id.")
+    return f"eigen-{name}"
+
+
+def _lines(value: Any) -> list[str]:  # noqa: ANN401 -- JSON value
+    return [str(v).strip() for v in value if str(v).strip()] if isinstance(value, list) else []
+
+
+def _existing_image(db_path: str, recipe_id: str) -> str | None:
+    if not Path(db_path).exists():
+        return None
+    conn = sqlite3.connect(db_path)
+    try:
+        row = conn.execute("SELECT image_path FROM recipes WHERE id = ?", (recipe_id,)).fetchone()
+    except sqlite3.OperationalError:
+        return None
+    finally:
+        conn.close()
+    return str(row[0]) if row and row[0] else None
+
+
+def import_draft(  # noqa: PLR0913 -- all parameters are injection points
+    draft: dict[str, Any],
+    *,
+    db_path: str,
+    ingested_at: str,
+    draft_name: str,
+    score_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    image_fetch_fn: Callable[[str], bytes] | None = None,
+    role_classifier: RoleClassifier | None = None,
+    translator: translation.RecipeTranslator | None = None,
+    translate: bool = True,
+) -> dict[str, Any]:
+    """Rate *draft* like a scraped recipe and store it. Returns the enriched dict.
+
+    Like a link import, the stored recipe is translated right away (ADR 0008 step 2)
+    unless *translate* is false ("refresh all" translates everything afterwards).
+    """
+    title = str(draft.get("title") or "").strip()
+    ingredients = _lines(draft.get("ingredients"))
+    if not title or not ingredients:
+        raise ValueError("A recipe needs a title and at least one ingredient.")
+    origin = str(draft.get("source_kind") or "text")
+    if origin not in DRAFT_ORIGINS:
+        raise ValueError(f"Unknown source_kind: {origin!r}")
+
+    recipe_id = draft_recipe_id(draft, draft_name)
+    source_url = str(draft.get("source_url") or "").strip() or "manual"
+    raw = {
+        "title": title,
+        "source_url": source_url,
+        "ingredients": ingredients,
+        "instructions": _lines(draft.get("instructions")),
+        **{key: draft.get(key) for key in _TIME_KEYS},
+    }
+    classifier = (
+        role_classifier if role_classifier is not None else default_role_classifier(db_path)
+    )
+    recipe = _build_recipe_dict(source_url, recipe_id, raw, classifier)
+    enriched = (score_fn if score_fn is not None else score_recipe)(recipe)
+    enriched["id"] = recipe_id
+    enriched["origin"] = origin
+    enriched.setdefault("instructions", recipe["instructions"])
+    for key in _TIME_KEYS:
+        enriched.setdefault(key, recipe.get(key))
+
+    image_url = draft.get("image_url")
+    new_image = (
+        download_recipe_image(
+            str(image_url),
+            str(Path(db_path).parent / _IMAGE_DIR_NAME),
+            recipe_id,
+            fetch_fn=image_fetch_fn,
+        )
+        if image_url
+        else None
+    )
+    enriched["image_path"] = new_image or _existing_image(db_path, recipe_id)
+
+    conn = sqlite3.connect(db_path)
+    try:
+        create_schema(conn)
+        upsert_recipe(conn, enriched, ingested_at)
+        conn.commit()
+        effective_translator = translation.resolve(translator, db_path) if translate else None
+        if effective_translator is not None:
+            translation.translate_after_import(conn, recipe_id, effective_translator)
+    finally:
+        conn.close()
+    return enriched
+
+
+def stored_drafts(db_path: str) -> list[tuple[str, dict[str, Any]]]:
+    """Rows that "refresh all" re-rates from their stored lines instead of fetching.
+
+    Covers origins photo/text/social/edited. Older rows without origin are left
+    to the URL logic of ``import_recipes.refresh_all``.
+    """
+    if not Path(db_path).exists():
+        return []
+    conn = sqlite3.connect(db_path)
+    try:
+        create_schema(conn)
+        rows = conn.execute(
+            "SELECT id, title, source_url, ingredients_json, instructions_json, origin,"
+            " prep_time_minutes, cook_time_minutes, rest_time_minutes, total_time_minutes"
+            " FROM recipes WHERE origin IN ('photo', 'text', 'social', 'edited')"
+        ).fetchall()
+    finally:
+        conn.close()
+    deleted = deleted_recipe_ids(db_path)  # trash is not re-rated (ADR 0013)
+    drafts = []
+    for rid, title, url, ingredients_json, instructions_json, origin, *times in rows:
+        if rid in deleted:
+            continue
+        lines = [str(i.get("raw", "")) for i in json.loads(ingredients_json or "[]")]
+        drafts.append(
+            (
+                str(url),
+                {
+                    "id": rid,
+                    "title": title,
+                    "ingredients": lines,
+                    "instructions": json.loads(instructions_json or "[]"),
+                    "source_kind": origin,
+                    "source_url": "" if url == "manual" else url,
+                    **dict(zip(_TIME_KEYS, times, strict=True)),
+                },
+            )
+        )
+    return drafts
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entry point; returns the exit code."""
+    parser = argparse.ArgumentParser(prog="python -m daolicious_ingest.import_draft")
+    parser.add_argument("draft", help="Path of the reviewed draft.json")
+    parser.add_argument("--db", default="data/recipes.db")
+    args = parser.parse_args(argv)
+    path = Path(args.draft)
+    try:
+        draft = json.loads(path.read_text(encoding="utf-8"))
+        enriched = import_draft(
+            draft,
+            db_path=args.db,
+            ingested_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
+            draft_name=path.parent.name,
+        )
+    except (OSError, ValueError) as exc:
+        print(f"  ERR     {path}  -- {exc}")
+        print("Error-Code: invalid_draft")
+        return 1
+    print(f"  OK      {enriched['id']}  verdict={enriched.get('verdict_name', '')}  draft")
+    print("\nSummary: 1 refreshed, 0 skipped, 0 failed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

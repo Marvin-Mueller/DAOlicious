@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Guardrails for DAOlicious (runs in every CI, see docs/automation/README.md).
+# 1. The Fly cost cap stays untouched.
+# 2. No private data (recipe DB, images, PDFs, full SIGHI list) in the repo.
+# 3. Auto PRs (branch auto/*) must not change infrastructure and playbooks.
+# 4. File size limited (against sprawl).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+fail=0
+err() { echo "::error::$*"; fail=1; }
+
+need() { grep -Eq "$2" "$1" || err "$1: expected '$2' (cost cap)"; }
+need fly.toml '^\s*min_machines_running\s*=\s*0\s*$'
+need fly.toml '^\s*auto_stop_machines\s*=\s*"stop"\s*$'
+need fly.toml '^\s*size\s*=\s*"shared-cpu-1x"\s*$'
+need fly.toml '^\s*memory\s*=\s*"512mb"\s*$'
+need fly.toml '^\s*initial_size\s*=\s*"1gb"\s*$'
+[ "$(grep -c '^\[\[vm\]\]' fly.toml)" = "1" ] || err "fly.toml: exactly one [[vm]] block allowed"
+grep -Eq '^\s*count\s*=' fly.toml && err "fly.toml: 'count' not allowed"
+grep -q -- '--ha=false' .github/workflows/deploy.yml || err "deploy.yml: --ha=false missing"
+grep -Eq 'fly(ctl)? +scale' .github/workflows/*.yml && err "Workflows: 'fly scale' not allowed"
+
+bad=$(git ls-files | grep -Ei '\.(db|sqlite|sqlite3|pdf)$|^data/recipe-images/' || true)
+[ -z "$bad" ] || err "Private data in the repo: $bad"
+
+# 2b. The SIGHI list is not openly licensed (ADR 0016): the full list lives in the
+#     private repo DAOlicious-data. Only the small demo excerpt here, capped.
+if [ "${REPO_PRIVATE:-true}" = "false" ] && git ls-files --error-unmatch data/sighi-cache.json >/dev/null 2>&1; then
+  err "Public repo: data/sighi-cache.json belongs in the private repo DAOlicious-data"
+fi
+demo_n=$(grep -c '"canonical_name"' data/sighi-demo.json || true)
+[ "$demo_n" -le 30 ] || err "data/sighi-demo.json has $demo_n entries (limit 30): only a demo excerpt, no copy of the SIGHI list"
+
+# 4. No sprawl: production files at most 450 lines. Split larger files.
+#    Known legacy files are listed with a fixed cap and must not
+#    grow any further (reduction: docs/automation/ideas.md).
+max_lines=450
+declare -A legacy_cap=( ["ingest/daolicious_ingest/import_recipes.py"]=900 )
+while IFS= read -r f; do
+  n=$(wc -l < "$f")
+  cap=${legacy_cap[$f]:-$max_lines}
+  [ "$n" -le "$cap" ] || err "$f has $n lines (limit $cap): split into smaller modules"
+done < <(git ls-files 'src/*.cs' 'src/*.razor' 'ingest/daolicious_ingest/*.py' 'extension/src/*.ts')
+
+# 5. Every CSS token used is defined. A missing var(--x) silently drops out
+#    (e.g. switch without a knob, 2026-12-07).
+web=src/DAOlicious.Web
+used=$(grep -rhoE 'var\(--[a-zA-Z0-9-]+' "$web/wwwroot" "$web/Components" 2>/dev/null | sed 's/var(//' | sort -u)
+defined=$(grep -rhoE '(^|[;{ ])--[a-zA-Z0-9-]+ *:' "$web/wwwroot" "$web/Components" 2>/dev/null | grep -oE -- '--[a-zA-Z0-9-]+' | sort -u)
+undef=$(comm -23 <(echo "$used") <(echo "$defined") | tr '\n' ' ')
+[ -z "${undef// /}" ] || err "CSS tokens used but not defined: $undef"
+
+# 6. No flicker: every form goes through Blazor's enhanced navigation
+#    (data-enhance), no meta refresh, no disabling of enhanced navigation.
+# Whole tags (may span lines), Razor comments stripped; EditForm needs Enhance.
+plain=$(find "$web/Components" -name '*.razor' -print0 | xargs -0 perl -0777 -ne '
+  s/\@\*.*?\*\@//gs;
+  while (/(<form\b[^>]*>|<EditForm\b[^>]*>)/g) {
+    my $t = $1;
+    next if $t =~ /^<form/ && $t =~ /\bdata-enhance\b(?!="false")/;
+    next if $t =~ /^<EditForm/ && $t =~ /\bEnhance\b/;
+    print "$ARGV: $t\n";
+  }')
+[ -z "$plain" ] || err "Form without data-enhance (reloads the page visibly): $plain"
+noenh=$(grep -rnE --include='*.razor' 'http-equiv="refresh"|data-enhance-nav="false"' "$web/Components" || true)
+[ -z "$noenh" ] || err "Full reload forced (meta refresh or data-enhance-nav=false): $noenh"
+
+branch="${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD)}"
+if [[ "$branch" == auto/* ]]; then
+  git fetch -q origin master
+  protected='^(fly\.toml|\.github/|scripts/guardrails\.sh|scripts/setup-cloud\.sh|\.claude/settings\.json|tests/DAOlicious\.Architecture\.Tests/|docs/automation/(README|developer|reviewer|idea-finder|operations)\.md|\.automation-paused)'
+  touched=$(git diff --name-only origin/master...HEAD | grep -E "$protected" || true)
+  [ -z "$touched" ] || err "Auto PR changes protected files: $touched"
+  changed=$(git diff --name-only origin/master...HEAD)
+  if grep -Eq '^(src/|extension/src/)' <<<"$changed"; then
+    grep -qx 'CHANGELOG.md' <<<"$changed" \
+      || err "Auto PR changes the app, but CHANGELOG.md has no entry"
+    grep -qx 'src/DAOlicious.Web/Locales/changelog/de.md' <<<"$changed" \
+      || err "Auto PR changes the app, but src/DAOlicious.Web/Locales/changelog/de.md has no entry"
+  fi
+fi
+
+[ "$fail" = 0 ] && echo "Guardrails ok"
+exit "$fail"

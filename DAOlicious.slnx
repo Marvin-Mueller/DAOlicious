@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DAOlicious.Data/DAOlicious.Data.csproj" />
+    <Project Path="src/DAOlicious.Domain/DAOlicious.Domain.csproj" />
+    <Project Path="src/DAOlicious.Ingest.Cli/DAOlicious.Ingest.Cli.csproj" />
+    <Project Path="src/DAOlicious.Knowledge/DAOlicious.Knowledge.csproj" />
+    <Project Path="src/DAOlicious.Web/DAOlicious.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DAOlicious.Architecture.Tests/DAOlicious.Architecture.Tests.csproj" />
+    <Project Path="tests/DAOlicious.Data.Tests/DAOlicious.Data.Tests.csproj" />
+    <Project Path="tests/DAOlicious.Domain.Tests/DAOlicious.Domain.Tests.csproj" />
+    <Project Path="tests/DAOlicious.Ingest.Cli.Tests/DAOlicious.Ingest.Cli.Tests.csproj" />
+    <Project Path="tests/DAOlicious.Knowledge.Tests/DAOlicious.Knowledge.Tests.csproj" />
+    <Project Path="tests/DAOlicious.Web.Tests/DAOlicious.Web.Tests.csproj" />
+  </Folder>
+</Solution>

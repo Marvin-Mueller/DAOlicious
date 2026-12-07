@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Tomate",
+    "canonical_name": "tomate",
+    "category": "Gemüse",
+    "class": "Avoid",
+    "mechanisms": ["HighHistamineContent", "HistamineLiberator"],
+    "freshness_dependent": false
+  },
+  {
+    "name": "Seelachs",
+    "canonical_name": "seelachs",
+    "category": "Fisch",
+    "class": "WellTolerated",
+    "mechanisms": [],
+    "freshness_dependent": true
+  },
+  {
+    "name": "Salami",
+    "canonical_name": "salami",
+    "category": "Fleisch",
+    "class": "Avoid",
+    "mechanisms": ["HighHistamineContent", "OtherBiogenicAmines"],
+    "freshness_dependent": false
+  },
+  {
+    "name": "Petersilie",
+    "canonical_name": "petersilie",
+    "category": "Kräuter",
+    "class": "WellTolerated",
+    "mechanisms": [],
+    "freshness_dependent": false
+  },
+  {
+    "name": "Olivenöl",
+    "canonical_name": "olivenöl",
+    "category": "Öle",
+    "class": "WellTolerated",
+    "mechanisms": [],
+    "freshness_dependent": false
+  }
+]

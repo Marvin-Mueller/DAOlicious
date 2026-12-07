@@ -1,0 +1,97 @@
+root = true
+
+# ============================================================
+# General settings for all files
+# ============================================================
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{json,xml,yaml,yml,csproj,props,targets,slnx}]
+indent_size = 2
+
+# ============================================================
+# C# — Roslyn analyzers: escalate all diagnostics to error
+# ============================================================
+[*.cs]
+# Global escalation: hints and warnings → error
+# (applies to CA*, IDE*, RCS* and all other analyzer diagnostics)
+dotnet_analyzer_diagnostic.severity = error
+
+# ----------------------------------------------------------
+# Documented suppressions (only these!)
+# ----------------------------------------------------------
+
+# CA1303 — Localization check for string literals.
+# UI texts come from Locales/*.json (ADR 0008); the rule would flag every remaining
+# string constant (log messages, keys, data values) as an error.
+dotnet_diagnostic.CA1303.severity = none
+
+# CA1014 — Mark assemblies with the CLSCompliant attribute.
+# Not relevant: the assemblies are not used as a public library in a
+# mixed VB/C++ ecosystem.
+dotnet_diagnostic.CA1014.severity = none
+
+# CA1812 — Internal class apparently never instantiated.
+# The DI container instantiates internally registered types at runtime;
+# the compiler sees no direct instantiation.
+dotnet_diagnostic.CA1812.severity = none
+
+# CA1515 — Mark types in application projects as internal.
+# Conflicts with DI scenarios and public interfaces between projects;
+# deliberately not enforced here.
+dotnet_diagnostic.CA1515.severity = none
+
+# CA1054 / CA1056 — URI parameters and properties as System.Uri.
+# SourceUrl crosses the JSON/SQLite data boundary as a string; Uri adds no safety here.
+dotnet_diagnostic.CA1054.severity = none
+dotnet_diagnostic.CA1056.severity = none
+
+# IDE0005 — Remove unnecessary using directives.
+# Requires GenerateDocumentationFile=true to work during build; we deliberately
+# omit that property to avoid CS1591 noise on all public members.
+dotnet_diagnostic.IDE0005.severity = none
+
+# ----------------------------------------------------------
+# Style preferences (neutral or conservative)
+# ----------------------------------------------------------
+
+# Prefer file-scoped namespaces (as already used in the code)
+csharp_style_namespace_declarations = file_scoped:error
+
+# Expression bodies for methods: neutral (not enforced)
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+
+# var usage: neutral, not enforced in either direction
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# Braces for blocks: always (Allman style)
+csharp_prefer_braces = true:error
+
+# using directives sorted and outside the namespace
+dotnet_sort_system_directives_first = true
+csharp_using_directive_placement = outside_namespace:error
+
+# Trailing comma in enums/object initializers: not enforced
+# (Roslynator RCS1051 would flag this — deliberately not suppressed)
+
+# ============================================================
+# Test projects — minimal relaxations
+# ============================================================
+[tests/**/*.cs]
+
+# CA1707 — Underscores in identifiers.
+# xUnit convention: test names use underscores as separators
+# (e.g. Method_Scenario_Expected), which improves readability.
+dotnet_diagnostic.CA1707.severity = none
+
+# CA2007 — ConfigureAwait in tests.
+# In xUnit tests ConfigureAwait(false) is not needed and hurts
+# readability without any benefit.
+dotnet_diagnostic.CA2007.severity = none

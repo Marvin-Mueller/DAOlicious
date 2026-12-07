@@ -1,0 +1,36 @@
+@inherits LayoutComponentBase
+
+<a class="skip-link" href="#main">@T["Layout.SkipToContent"]</a>
+
+<header class="topbar">
+    <div class="topbar__inner">
+        <a href="/" class="brand" aria-label="@T["Layout.Home"]">
+            <svg class="brand__logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <path fill-rule="evenodd" d="M14 10 H34 C49 10 56 19 56 32 C56 45 49 54 34 54 H14 Z M30 21 C22 27 22 37 30 43 C39 38 39 27 30 21 Z" />
+            </svg>
+            <span class="brand__name">DAOlicious</span>
+        </a>
+        <NavMenu Variant="top" />
+    </div>
+</header>
+
+@* Language of the page and texts for js/app.js. Inside the layout so an enhanced
+   navigation (e.g. after switching the language) patches it like any other content. *@
+<div id="dao-texts" hidden data-lang="@T.Language.HtmlLang"
+     data-text-failed="@T["Client.Failed"]" data-text-failed-hint="@T["Client.Failed.Hint"]"
+     data-text-offline="@T["Client.Offline"]" data-text-offline-hint="@T["Client.Offline.Hint"]"></div>
+
+@* Guided tours in the reader's language for js/tour.js (a few KB, no extra request). *@
+<script type="application/json" id="dao-tours">@((MarkupString)DAOlicious.Web.News.Tours.Json(T))</script>
+
+<main id="main" class="main">
+    @Body
+</main>
+
+<NavMenu Variant="tabs" />
+
+<div id="blazor-error-ui" data-nosnippet>
+    @T["Layout.UnexpectedError"]
+    <a href="." class="reload">@T["Layout.Reload"]</a>
+    <span class="dismiss">✕</span>
+</div>

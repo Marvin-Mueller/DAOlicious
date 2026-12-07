@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\DAOlicious.Domain\DAOlicious.Domain.csproj" />
+    <ProjectReference Include="..\DAOlicious.Data\DAOlicious.Data.csproj" />
+    <InternalsVisibleTo Include="DAOlicious.Web.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- UI texts per language (docs/adr/0008-multilingual-ui.md); explicit names, never satellite assemblies. -->
+    <EmbeddedResource Include="Locales\*.json" LogicalName="DAOlicious.Web.Locales.%(Filename)%(Extension)" WithCulture="false" />
+    <Content Remove="Locales\*.json" />
+    <!-- "News": CHANGELOG.md is the English changelog; German (the source of keys) and Spanish live next to the UI texts. -->
+    <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="DAOlicious.Web.News.en.md" WithCulture="false" />
+    <EmbeddedResource Include="Locales\changelog\*.md" LogicalName="DAOlicious.Web.News.%(Filename).md" WithCulture="false" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <UserSecretsId>e1ed9245-a0ac-4753-b594-a595fe732ba5</UserSecretsId>
+  </PropertyGroup>
+
+</Project>

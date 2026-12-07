@@ -1,0 +1,43 @@
+{
+  "id": "green-haehnchen-reis",
+  "title": "Pochiertes Hähnchen mit Basmatireis",
+  "source_url": "manual",
+  "ingredients": [
+    {
+      "raw": "400 g Hähnchenschenkel",
+      "canonical_name": "hähnchenschenkel",
+      "amount": 400,
+      "unit": "g",
+      "role": "Defining"
+    },
+    {
+      "raw": "200 g Basmatireis",
+      "canonical_name": "reis",
+      "amount": 200,
+      "unit": "g",
+      "role": "Supporting"
+    },
+    {
+      "raw": "1 TL Pflanzenöl",
+      "canonical_name": "pflanzenöl",
+      "amount": 1,
+      "unit": "TL",
+      "role": "Supporting"
+    },
+    {
+      "raw": "1 Prise Salz",
+      "canonical_name": "salz",
+      "amount": 1,
+      "unit": "Prise",
+      "role": "Garnish"
+    }
+  ],
+  "instructions": [
+    "Reichlich Wasser in einem großen Topf zum Sieden bringen. Hähnchenschenkel einlegen und bei niedriger Hitze 25–30 Minuten gar ziehen lassen – das Wasser soll kaum blubbern.",
+    "Basmatireis unter kaltem Wasser abspülen bis das Wasser klar ist, dann mit der doppelten Menge frischem Wasser aufsetzen. Aufkochen, Hitze auf die kleinste Stufe reduzieren, Deckel drauf und 12 Minuten quellen lassen.",
+    "Hähnchen aus dem Pochierwasser nehmen und kurz ruhen lassen. Haut entfernen und das Fleisch vom Knochen lösen.",
+    "Pflanzenöl in einer beschichteten Pfanne erhitzen und das Hähnchenfleisch kurz von allen Seiten golden anbraten.",
+    "Reis mit einer Gabel auflockern, mit Salz abschmecken und gemeinsam mit dem Hähnchen servieren."
+  ],
+  "total_time_minutes": 35
+}

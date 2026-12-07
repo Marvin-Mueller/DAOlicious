@@ -1,0 +1,51 @@
+{
+  "id": "yellow-kartoffelgratin",
+  "title": "Kartoffelgratin mit Sahne",
+  "source_url": "manual",
+  "instructions": [
+    "Backofen auf 180 °C Ober-/Unterhitze vorheizen. Auflaufform mit Butter einfetten und mit der geschälten Knoblauchzehe ausreiben.",
+    "Kartoffeln schälen und in dünne Scheiben (ca. 3 mm) hobeln. Knoblauch fein hacken.",
+    "Kartoffelscheiben, Knoblauch und Sahne in einer Schüssel mischen. Großzügig salzen und pfeffern.",
+    "Die Masse in die vorbereitete Form füllen, leicht andrücken und den geriebenen Gouda gleichmäßig darüber verteilen.",
+    "Im vorgeheizten Ofen 45–50 Minuten backen, bis die Oberfläche goldbraun und die Kartoffeln weich sind.",
+    "Vor dem Servieren 5 Minuten ruhen lassen."
+  ],
+  "ingredients": [
+    {
+      "raw": "800 g Kartoffeln",
+      "canonical_name": "kartoffel",
+      "amount": 800,
+      "unit": "g",
+      "role": "Defining"
+    },
+    {
+      "raw": "200 ml Sahne",
+      "canonical_name": "sahne",
+      "amount": 200,
+      "unit": "ml",
+      "role": "Supporting"
+    },
+    {
+      "raw": "100 g Junger Gouda",
+      "canonical_name": "junger gouda",
+      "amount": 100,
+      "unit": "g",
+      "role": "Supporting"
+    },
+    {
+      "raw": "1 Zehe Knoblauch",
+      "canonical_name": "knoblauch",
+      "amount": 1,
+      "unit": "Zehe",
+      "role": "Supporting"
+    },
+    {
+      "raw": "1 EL Butter",
+      "canonical_name": "butter",
+      "amount": 1,
+      "unit": "EL",
+      "role": "Supporting"
+    }
+  ],
+  "total_time_minutes": 75
+}

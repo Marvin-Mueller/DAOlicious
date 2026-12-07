@@ -1,0 +1,84 @@
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+
+namespace DAOlicious.Web.Operations;
+
+/// <summary>
+/// Machine-readable operations endpoints for the scheduled ops check and the deploy
+/// smoke test (<c>ops.yml</c> in the private DAOlicious-data repo, <c>deploy.yml</c>). Behind the site
+/// password like every page except <c>/healthz</c>. Read-only on the recipe DB.
+/// </summary>
+public static class OpsEndpoints
+{
+    /// <summary>Maps <c>/ops/status</c> and <c>/ops/backup</c>.</summary>
+    public static IEndpointRouteBuilder MapOpsEndpoints(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapGet("/ops/status", async (
+            OpsPaths paths, ErrorJournal journal, HealthCheckService health, TimeProvider time, CancellationToken ct) =>
+        {
+            var now = time.GetUtcNow();
+            var report = await health.CheckHealthAsync(ct).ConfigureAwait(false);
+            var week = journal.Since(now.AddDays(-7));
+            int Count(TimeSpan window)
+            {
+                return week.Count(e => e.Time >= now - window);
+            }
+
+            var disk = DiskOf(paths.DataDir);
+            return Results.Ok(new
+            {
+                version = paths.Version,
+                startedAt = paths.StartedAt,
+                now,
+                health = report.Status.ToString(),
+                healthDetail = string.Join("; ", report.Entries.Select(e => $"{e.Key}: {e.Value.Description}")),
+                errors = new
+                {
+                    lastHour = Count(TimeSpan.FromHours(1)),
+                    last6Hours = Count(TimeSpan.FromHours(6)),
+                    last24Hours = Count(TimeSpan.FromDays(1)),
+                    last7Days = week.Count,
+                },
+                recentErrors = week.Take(20),
+                disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
+            });
+        });
+
+        // Backup bundle (?bilder=1 includes the recipe images), built in a temp file so a failure returns 500 instead of a cut download.
+        _ = app.MapGet("/ops/backup", (HttpContext ctx, OpsPaths paths, TimeProvider time, string? bilder) =>
+        {
+            var file = Path.Combine(Path.GetTempPath(), $"dao-backup-{Guid.NewGuid():N}.tar.gz");
+            long recipes;
+            using (var output = File.Create(file))
+            {
+                recipes = BackupArchive.Write(paths, bilder is "1" or "true", output);
+            }
+
+            ctx.Response.Headers["X-Recipe-Count"] = recipes.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var stream = new FileStream(
+                file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 81920, FileOptions.DeleteOnClose);
+            var name = $"daolicious-backup-{time.GetUtcNow():yyyyMMdd-HHmm}.tar.gz";
+            return Results.File(stream, "application/gzip", name);
+        });
+
+        return app;
+    }
+
+    /// <summary>The mounted drive holding <paramref name="dir"/> (longest matching mount point).</summary>
+    private static DriveInfo? DiskOf(string dir)
+    {
+        try
+        {
+            return DriveInfo.GetDrives()
+                .Where(d => d.IsReady && dir.StartsWith(d.RootDirectory.FullName, StringComparison.Ordinal))
+                .MaxBy(d => d.RootDirectory.FullName.Length);
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+}

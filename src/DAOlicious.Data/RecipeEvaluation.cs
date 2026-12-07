@@ -1,0 +1,135 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Data;
+
+/// <summary>
+/// Runtime evaluation of persisted flags for a concrete audience (one person or several
+/// people cooking together). No knowledge-base lookup, no scoring — only
+/// <see cref="VerdictRule"/> over the flags that ingest wrote (BRIEF §5).
+/// </summary>
+public static class RecipeEvaluation
+{
+    /// <summary>Converts a persisted flag back into the domain record (lenient, conservative on unknown values).</summary>
+    public static FlaggedIngredient ToDomain(FlaggedIngredientDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+
+        var mechanisms = HistamineMechanisms.None;
+        foreach (var name in dto.Mechanisms)
+        {
+            if (Enum.TryParse<HistamineMechanisms>(name, ignoreCase: true, out var m))
+            {
+                mechanisms |= m;
+            }
+        }
+
+        return new FlaggedIngredient(
+            DisplayName: dto.DisplayName,
+            Role: ParseOr(dto.Role, StructuralRole.Supporting),
+            // Unknown values are treated as problematic so a flag is never silently hidden.
+            HistamineClass: ParseOr(dto.HistamineClass, ToleranceClass.Avoid),
+            Mechanisms: mechanisms,
+            FreshnessDependent: dto.FreshnessDependent,
+            Lactose: ParseOr(dto.Lactose, LactoseLoad.High),
+            SuggestedSubstitution: dto.SuggestedSubstitution is { } s ? ToDomain(s) : null,
+            Contains: ParseTraits(dto.Contains),
+            MayContain: ParseTraits(dto.MayContain),
+            Alternatives: dto.Alternatives is { Count: > 0 } all ? [.. all.Select(ToDomain)] : null,
+            CanonicalName: dto.CanonicalName);
+    }
+
+    /// <summary>Converts a persisted substitution (incl. remaining load) into the domain record.</summary>
+    public static Substitution ToDomain(SubstitutionDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        return new Substitution(
+            FromCanonical: string.Empty,
+            ToDisplay: dto.ToDisplay,
+            Context: ParseOr(dto.Context, CookingContext.Any),
+            Quality: ParseOr(dto.Quality, SubstitutionQuality.Acceptable),
+            Note: dto.Note)
+        {
+            Remaining = dto.Remaining is { } r
+                ? new IngredientLoad(
+                    ParseOr(r.HistamineClass, ToleranceClass.Avoid),
+                    r.FreshnessDependent,
+                    ParseOr(r.Lactose, LactoseLoad.High),
+                    ParseTraits(r.Contains),
+                    ParseTraits(r.MayContain))
+                : null,
+            LabelCheck = dto.LabelCheck,
+        };
+    }
+
+    /// <summary>Trait names to flags; unknown names (newer data) are ignored.</summary>
+    public static FoodTraits ParseTraits(IEnumerable<string>? names) =>
+        (names ?? []).Aggregate(FoodTraits.None, (all, name) =>
+            Enum.TryParse<FoodTraits>(name, ignoreCase: true, out var t) && Enum.IsDefined(t) ? all | t : all);
+
+    /// <summary>Why the flag is problematic for the audience, per axis (for the "why?" view).</summary>
+    public static Concerns ConcernsFor(FlaggedIngredientDto dto, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        return VerdictRule.ConcernsFor(ToDomain(dto).Load, audience);
+    }
+
+    /// <summary>
+    /// Evaluates persisted flags for the audience and returns verdict, unfixable-core marker
+    /// and the flags that are relevant for this audience (original order).
+    /// </summary>
+    public static (Verdict Verdict, bool HasUnfixableCore, IReadOnlyList<FlaggedIngredientDto> Flags) Evaluate(
+        IReadOnlyList<FlaggedIngredientDto> flags,
+        IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(flags);
+        ArgumentNullException.ThrowIfNull(audience);
+
+        var domain = flags.Select(ToDomain).ToList();
+        var assessment = VerdictRule.Evaluate(domain, audience);
+        var relevant = new List<FlaggedIngredientDto>();
+        for (var i = 0; i < flags.Count; i++)
+        {
+            if (!VerdictRule.IsProblematicForAny(domain[i], audience))
+            {
+                continue;
+            }
+
+            // The substitution that works for everyone (same choice as VerdictRule.Evaluate).
+            var chosen = VerdictRule.ChooseSubstitution(domain[i], audience);
+            var index = chosen is null ? -1 : domain[i].Candidates.ToList().IndexOf(chosen);
+            var candidates = flags[i].Alternatives is { Count: > 0 } all ? all : Single(flags[i].SuggestedSubstitution);
+            relevant.Add(flags[i] with { SuggestedSubstitution = index >= 0 ? candidates[index] : null });
+        }
+
+        return (assessment.Verdict, assessment.HasUnfixableCore, relevant);
+    }
+
+    /// <summary>Returns the detail with verdict and flags evaluated for the audience.</summary>
+    public static RecipeDetail EvaluatedFor(this RecipeDetail detail, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(detail);
+        var (verdict, unfixable, relevant) = Evaluate(detail.Flags, audience);
+        return detail with { Verdict = verdict, HasUnfixableCore = unfixable, Flags = relevant };
+    }
+
+    /// <summary>
+    /// True when the audience needs flags that older recipes do not carry: fresh-dependent
+    /// "uncertain" histamine (AssumeFresh off), residual lactose, or any avoided food trait
+    /// (diet, allergy; flags_version 4). For such people older rows can be rated too mildly
+    /// until they are refreshed.
+    /// </summary>
+    public static bool NeedsFullFlags(IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(audience);
+        return audience.Any(s =>
+            (s.HistamineActive && s.AvoidUncertainHistamine && !s.AssumeFresh)
+            || (s.LactoseActive && s.AvoidLowLactose)
+            || s.EffectiveAvoid != FoodTraits.None);
+    }
+
+    private static IReadOnlyList<SubstitutionDto> Single(SubstitutionDto? dto) => dto is null ? [] : [dto];
+
+    private static T ParseOr<T>(string? value, T fallback)
+        where T : struct, Enum =>
+        Enum.TryParse<T>(value, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed) ? parsed : fallback;
+}

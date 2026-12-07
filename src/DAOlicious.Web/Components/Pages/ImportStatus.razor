@@ -1,0 +1,130 @@
+@page "/import/status/{JobId:guid}"
+@using DAOlicious.Web.Import
+@inject IImportJobScheduler Jobs
+@inject NavigationManager Nav
+@inject TimeProvider Time
+@inject DraftStore Drafts
+
+<PageTitle>@T["Page.Title", Title]</PageTitle>
+
+@* Static SSR has no live connection: js/app.js re-renders this page in place every
+   two seconds (data-autorefresh below) until the job has finished. No meta refresh:
+   Blazor would copy it into the live page on the next update and force a full reload. *@
+<div class="status-page narrow" aria-live="polite" data-autorefresh="@(_job is { IsFinished: false } ? "2000" : null)">
+    <header class="page-header">
+        <h1 class="page-title">@Title</h1>
+    </header>
+
+    @if (_job is null)
+    {
+        <EmptyState Title="@T["Status.Unknown"]" IconName="info">
+            <ChildContent><p>@T["Status.Unknown.Text"]</p></ChildContent>
+            <Actions>
+                <a href="/import" class="btn btn--primary">@T["Status.ToImport"]</a>
+                <a href="/" class="btn btn--quiet">@T["Common.ToRecipes"]</a>
+            </Actions>
+        </EmptyState>
+    }
+    else if (_job.State == ImportJobState.Queued)
+    {
+        <progress class="progress" aria-label="@T["Status.Waiting"]"></progress>
+        <p class="status-page__text">
+            @(_ahead > 0 ? T.Plural("Status.WaitingAhead", _ahead) : T["Status.WaitingStart"])
+        </p>
+        <p class="hint">@T["Status.Background"]</p>
+        <noscript><p><a href="">@T["Status.Reload"]</a></p></noscript>
+    }
+    else if (_job.State == ImportJobState.Running)
+    {
+        @if (_job.Progress is { Total: > 1 } p)
+        {
+            <progress class="progress" value="@(p.Current - 1)" max="@p.Total" aria-label="@T["Status.Progress"]"></progress>
+            <p class="status-page__text">@T["Status.RecipeOf", p.Current, p.Total]</p>
+        }
+        else
+        {
+            <progress class="progress" aria-label="@T["Status.Running"]"></progress>
+            <p class="status-page__text">@T["Status.Loading"]</p>
+        }
+        <p class="hint">@T["Status.RunningFor", ElapsedSeconds] @T["Status.Background"]</p>
+        @* Without JavaScript nothing refreshes this page; the UA hides noscript otherwise. *@
+        <noscript><p><a href="">@T["Status.Reload"]</a></p></noscript>
+    }
+    else if (_job.State == ImportJobState.Succeeded)
+    {
+        <Notice Kind="success">@(_job.Outcome is { } done ? T.Text(done.Message) : null)</Notice>
+        <div class="actions">
+            <a href="/" class="btn btn--primary">@T["Common.ToRecipes"]</a>
+            <a href="/import" class="btn btn--quiet">@T["Status.ImportMore"]</a>
+        </div>
+    }
+    else
+    {
+        <Notice Kind="error" Title="@FailedTitle">
+            @(_job.Outcome is { } failed ? T.Text(failed.Message) : null)
+        </Notice>
+        <div class="actions">
+            @if (_job.Url is not null)
+            {
+                <a href="@($"/import?url={Uri.EscapeDataString(_job.Url)}")" class="btn btn--primary">@T["Status.Retry"]</a>
+            }
+            else if (_job.Kind == ImportJobKind.ExtractDraft)
+            {
+                <a href="@RetryDraftAddress" class="btn btn--primary">@T["Status.Retry"]</a>
+            }
+            else if (_job.Kind == ImportJobKind.SaveDraft)
+            {
+                <a href="@($"/import/entwurf/{_job.DraftId}")" class="btn btn--primary">@T["Draft.BackToDraft"]</a>
+            }
+            <a href="/" class="btn btn--quiet">@T["Common.ToRecipes"]</a>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public Guid JobId { get; set; }
+
+    private ImportJob? _job;
+    private int _ahead;
+
+    private string Title => _job?.Kind switch
+    {
+        ImportJobKind.RefreshAll => T["Refresh.All"],
+        ImportJobKind.ExtractDraft => T["Draft.Job.Read"],
+        ImportJobKind.SaveDraft => T["Draft.Job.Save"],
+        _ => T["Import.Title"],
+    };
+
+    private string FailedTitle => _job?.Kind switch
+    {
+        ImportJobKind.RefreshAll => T["Refresh.Failed"],
+        ImportJobKind.ExtractDraft => T["Draft.Failed"],
+        _ => T["Import.Failed"],
+    };
+
+    // A post without usable caption: open "Paste text" with the link kept.
+    private string RetryDraftAddress => _job?.DraftId is { } id && Drafts.LinkOf(id) is { } link
+        ? $"/import?url={Uri.EscapeDataString(link)}#text"
+        : "/import";
+
+    private int ElapsedSeconds => _job?.StartedAt is { } started
+        ? (int)Math.Max(0, (Time.GetUtcNow() - started).TotalSeconds)
+        : 0;
+
+    protected override void OnInitialized()
+    {
+        _job = Jobs.Find(JobId);
+        _ahead = _job is null ? 0 : Jobs.JobsAhead(JobId);
+
+        // A finished single-recipe import goes straight to the recipe, a read draft to its review.
+        if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.Recipe or ImportJobKind.SaveDraft, RecipeId: { } recipeId })
+        {
+            Nav.NavigateTo($"/recipe/{recipeId}");
+        }
+        else if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.ExtractDraft, DraftId: { } draftId })
+        {
+            Nav.NavigateTo($"/import/entwurf/{draftId}");
+        }
+    }
+}

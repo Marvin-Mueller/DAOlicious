@@ -1,0 +1,139 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Web.Profiles;
+
+/// <summary>
+/// Plain HTTP endpoints for choosing and editing profiles (static SSR, no interactivity).
+/// Form posts are antiforgery-validated by <c>UseAntiforgery()</c>.
+/// </summary>
+public static class ProfileEndpoints
+{
+    /// <summary>Maps the profile routes.</summary>
+    public static IEndpointRouteBuilder MapProfileEndpoints(this IEndpointRouteBuilder app)
+    {
+        // Today's selection: tap a person (toggle), a group, or everyone. Stored in a cookie
+        // until the next morning, then the default group applies again.
+        _ = app.MapGet("/fuer/waehlen", (
+            HttpContext ctx, AudienceResolver audiences, string? person, string? gruppe, string? alle, string? returnUrl) =>
+        {
+            Remember(ctx, audiences, NextKey(audiences, audiences.Resolve(ctx), person, gruppe, alle));
+            return Results.LocalRedirect(SafeReturnUrl(returnUrl));
+        });
+
+        // Add a visitor from the "Today for" sheet and select them right away.
+        _ = app.MapPost("/fuer/gast", (HttpContext ctx, IFormCollection form, ProfileStore people, AudienceResolver audiences) =>
+        {
+            var returnUrl = SafeReturnUrl(form["returnUrl"].ToString());
+            if (string.IsNullOrWhiteSpace(form["name"].ToString()))
+            {
+                return Results.LocalRedirect(returnUrl);
+            }
+
+            // A second tap or a returning visitor reuses the person instead of creating a duplicate.
+            var name = form["name"].ToString().Trim();
+            var guest = people.GetAll().FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase))
+                ?? people.Save(null, name, GuestSettings(form));
+            Remember(ctx, audiences, audiences.Toggle(audiences.Resolve(ctx), guest.Id));
+            return Results.LocalRedirect(returnUrl);
+        });
+
+        // Older links (single profile id or "alle").
+        _ = app.MapGet("/profil/waehlen", (HttpContext ctx, AudienceResolver audiences, string? id, string? returnUrl) =>
+        {
+            Remember(ctx, audiences, audiences.Resolve(id).Key);
+            return Results.LocalRedirect(SafeReturnUrl(returnUrl));
+        });
+
+        _ = app.MapPost("/gruppen/speichern", (IFormCollection form, GroupStore groups, ProfileStore people) =>
+        {
+            // Only existing people count; a group without members would silently mean "default".
+            var known = people.GetAll().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+            var members = form["member"].Where(m => m is not null && known.Contains(m)).Select(m => m!).ToList();
+            if (members.Count == 0)
+            {
+                // Back to the same card: the warning is shown there and the typed name is kept.
+                var key = string.IsNullOrEmpty(form["id"]) ? "neu" : form["id"].ToString();
+                return Results.LocalRedirect(
+                    $"/profile?gruppe=leer&fuer={Uri.EscapeDataString(key)}&name={Uri.EscapeDataString(form["name"].ToString())}");
+            }
+
+            _ = groups.Save(form["id"].ToString(), form["name"].ToString(), members, IsChecked(form, "isDefault"));
+            return Results.LocalRedirect("/profile?gruppe=1");
+        });
+
+        _ = app.MapPost("/gruppen/loeschen", (IFormCollection form, GroupStore groups) =>
+        {
+            _ = groups.Delete(form["id"].ToString());
+            return Results.LocalRedirect("/profile");
+        });
+
+        _ = app.MapPost("/profile/speichern", (IFormCollection form, ProfileStore store) =>
+        {
+            var settings = new IntoleranceSettings(
+                HistamineActive: IsChecked(form, "histamine"),
+                LactoseActive: IsChecked(form, "lactose"),
+                AssumeFresh: IsChecked(form, "assumeFresh"),
+                AvoidUncertainHistamine: IsChecked(form, "avoidUncertain"),
+                AvoidLowLactose: IsChecked(form, "avoidLowLactose"),
+                Diet: Enum.TryParse<Diet>(form["diet"].ToString(), out var diet) && Enum.IsDefined(diet) ? diet : Diet.Omnivore,
+                Avoid: ParseTraits(form["avoid"]),
+                AllowAnimalRennet: IsChecked(form, "allowRennet"));
+            _ = store.Save(form["id"].ToString(), form["name"].ToString(), settings);
+            return Results.LocalRedirect("/profile?gespeichert=1");
+        });
+
+        _ = app.MapPost("/profile/loeschen", (IFormCollection form, ProfileStore store) =>
+        {
+            var deleted = store.Delete(form["id"].ToString());
+            return Results.LocalRedirect(deleted ? "/profile?geloescht=1" : "/profile");
+        });
+
+        return app;
+    }
+
+    /// <summary>The selection after one tap: a person toggles, a group or "alle" replaces.</summary>
+    private static string NextKey(AudienceResolver audiences, ActiveAudience current, string? person, string? group, string? all) =>
+        (string.IsNullOrEmpty(person), string.IsNullOrEmpty(group), all is null) switch
+        {
+            (false, _, _) => audiences.Toggle(current, person),
+            (true, false, _) => audiences.Resolve(group).Key,
+            (true, true, false) => AudienceResolver.AllKey,
+            _ => current.Key,
+        };
+
+    private static void Remember(HttpContext ctx, AudienceResolver audiences, string key) =>
+        ctx.Response.Cookies.Append(AudienceResolver.CookieName, key, new CookieOptions
+        {
+            HttpOnly = true,
+            IsEssential = true,
+            SameSite = SameSiteMode.Lax,
+            Secure = ctx.Request.IsHttps,
+            Expires = audiences.NextReset(),
+        });
+
+    /// <summary>A guest only states the two big switches; details stay at the defaults.</summary>
+    private static IntoleranceSettings GuestSettings(IFormCollection form) =>
+        IntoleranceSettings.Default with
+        {
+            HistamineActive = IsChecked(form, "histamine"),
+            LactoseActive = IsChecked(form, "lactose"),
+        };
+
+    /// <summary>Ticked traits; unknown names (old forms) are ignored.</summary>
+    private static FoodTraits ParseTraits(IEnumerable<string?> names) =>
+        names.Aggregate(FoodTraits.None, (all, name) =>
+            Enum.TryParse<FoodTraits>(name, out var t) && Enum.IsDefined(t) ? all | t : all);
+
+    private static bool IsChecked(IFormCollection form, string name) =>
+        string.Equals(form[name].ToString(), "true", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Only local, rooted paths ("/…", not "//…") are allowed as redirect target.</summary>
+    internal static string SafeReturnUrl(string? returnUrl) =>
+        !string.IsNullOrEmpty(returnUrl)
+        && returnUrl.StartsWith('/', StringComparison.Ordinal)
+        && !returnUrl.StartsWith("//", StringComparison.Ordinal)
+        && !returnUrl.StartsWith("/\\", StringComparison.Ordinal)
+        && !returnUrl.Any(char.IsControl)
+            ? returnUrl
+            : "/";
+}

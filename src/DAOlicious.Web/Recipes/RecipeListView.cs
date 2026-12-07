@@ -1,0 +1,213 @@
+using System.Globalization;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Localization;
+using Microsoft.AspNetCore.WebUtilities;
+
+namespace DAOlicious.Web.Recipes;
+
+/// <summary>Order of the recipe list.</summary>
+public enum RecipeSort
+{
+    /// <summary>Best fit first: search relevance, then verdict (green before yellow), then title.</summary>
+    Fit = 0,
+
+    /// <summary>Alphabetical by title.</summary>
+    Title = 1,
+
+    /// <summary>Quickest first; recipes without a time last.</summary>
+    Time = 2,
+
+    /// <summary>Most recently added first.</summary>
+    Newest = 3,
+}
+
+/// <summary>
+/// What the recipe list shows, read from and written to the URL, so every state can be
+/// bookmarked, shared and restored with "back" (search, filters, order).
+/// </summary>
+/// <param name="Query">Search text as typed; null when empty.</param>
+/// <param name="ShowRed">Also show recipes that do not fit (the "Alle" segment).</param>
+/// <param name="MaxMinutes">Only recipes ready within this many minutes.</param>
+/// <param name="OnlyFavorites">Only recipes marked with the heart.</param>
+/// <param name="Sort">Order of the list.</param>
+/// <param name="Category">Only recipes in this category (fixed key or own word).</param>
+/// <param name="Diet">Only recipes that fit this diet as written (no meat for vegetarian, …).</param>
+public sealed record RecipeListView(
+    string? Query = null,
+    bool ShowRed = false,
+    int? MaxMinutes = null,
+    bool OnlyFavorites = false,
+    RecipeSort Sort = RecipeSort.Fit,
+    string? Category = null,
+    Diet? Diet = null)
+{
+    /// <summary>Diets offered in the filter sheet with their URL value and text key.</summary>
+    public static readonly IReadOnlyList<(Diet Diet, string Value, TextRef Label)> DietOptions =
+    [
+        (Domain.Diet.Pescetarian, "pescetarisch", new TextRef("Diet.Pescetarian")),
+        (Domain.Diet.Vegetarian, "vegetarisch", new TextRef("Diet.Vegetarian")),
+        (Domain.Diet.Vegan, "vegan", new TextRef("Diet.Vegan")),
+    ];
+
+    /// <summary>Text key of the chosen diet; null without a diet filter.</summary>
+    public TextRef? DietLabel => DietOptions.Where(o => o.Diet == Diet).Select(o => o.Label).FirstOrDefault();
+
+    /// <summary>Longest search text that is used; the rest is ignored.</summary>
+    public const int MaxQueryLength = 80;
+
+    /// <summary>Time limits offered in the filter sheet.</summary>
+    public static readonly IReadOnlyList<int> TimeOptions = [30, 60];
+
+    /// <summary>Number of active filters besides the search and the verdict segment (for the filter button).</summary>
+    public int FilterCount =>
+        (MaxMinutes is null ? 0 : 1) + (OnlyFavorites ? 1 : 0) + (Category is null ? 0 : 1) + (Diet is null ? 0 : 1);
+
+    /// <summary>The same view without filters and with the default order (search and segment stay).</summary>
+    public RecipeListView WithoutFilters() =>
+        this with { MaxMinutes = null, OnlyFavorites = false, Category = null, Diet = null, Sort = RecipeSort.Fit };
+
+    /// <summary>true when a search text is set.</summary>
+    public bool HasQuery => !string.IsNullOrWhiteSpace(Query);
+
+    /// <summary>Reads the view from query parameters; unknown or invalid values fall back to the default.</summary>
+    public static RecipeListView From(IQueryCollection? query)
+    {
+        if (query is null)
+        {
+            return new RecipeListView();
+        }
+
+        var text = query["q"].ToString().Trim();
+        if (text.Length > MaxQueryLength)
+        {
+            text = text[..MaxQueryLength];
+        }
+
+        int? minutes = int.TryParse(query["zeit"], NumberStyles.None, CultureInfo.InvariantCulture, out var m) && m is > 0 and <= 600
+            ? m
+            : null;
+        var sort = query["sort"].ToString() switch
+        {
+            "az" => RecipeSort.Title,
+            "zeit" => RecipeSort.Time,
+            "neu" => RecipeSort.Newest,
+            _ => RecipeSort.Fit,
+        };
+        var category = query["kategorie"].ToString().Trim();
+        var diet = query["ernaehrung"].ToString();
+
+        return new RecipeListView(
+            text.Length == 0 ? null : text,
+            query["showRed"] == "true",
+            minutes,
+            query["favoriten"] == "1",
+            sort,
+            category.Length is 0 or > RecipeTags.MaxLength ? null : category,
+            DietOptions.Where(o => o.Value == diet).Select(o => (Diet?)o.Diet).FirstOrDefault());
+    }
+
+    /// <summary>URL of this view on the recipe list (only non-default values appear).</summary>
+#pragma warning disable CA1055 // relative URL for href attributes and redirects
+    public string Url()
+    {
+        var parameters = new Dictionary<string, string?>(StringComparer.Ordinal);
+        if (HasQuery)
+        {
+            parameters["q"] = Query;
+        }
+
+        if (ShowRed)
+        {
+            parameters["showRed"] = "true";
+        }
+
+        if (MaxMinutes is { } minutes)
+        {
+            parameters["zeit"] = minutes.ToString(CultureInfo.InvariantCulture);
+        }
+
+        if (OnlyFavorites)
+        {
+            parameters["favoriten"] = "1";
+        }
+
+        if (Category is not null)
+        {
+            parameters["kategorie"] = Category;
+        }
+
+        if (DietValue is { } diet)
+        {
+            parameters["ernaehrung"] = diet;
+        }
+
+        if (SortValue is { } sort)
+        {
+            parameters["sort"] = sort;
+        }
+
+        return QueryHelpers.AddQueryString("/", parameters);
+    }
+#pragma warning restore CA1055
+
+    /// <summary>The <c>ernaehrung</c> parameter value; null without a diet filter.</summary>
+    public string? DietValue => DietOptions.Where(o => o.Diet == Diet).Select(o => o.Value).FirstOrDefault();
+
+    /// <summary>
+    /// True when the recipe fits the diet as written. Older rows without traits do not
+    /// count as fitting: better one recipe too few than meat in a vegetarian list.
+    /// </summary>
+    public static bool Fits(RecipeListItem recipe, Diet? diet) =>
+        diet is not { } d || (recipe?.Traits is { } traits && (traits & DietRules.Excludes(d)) == FoodTraits.None);
+
+    /// <summary>The <c>sort</c> parameter value; null for the default order.</summary>
+    public string? SortValue => Sort switch
+    {
+        RecipeSort.Title => "az",
+        RecipeSort.Time => "zeit",
+        RecipeSort.Newest => "neu",
+        RecipeSort.Fit or _ => null,
+    };
+
+    /// <summary>Ingredients and translations, plus the household's own note and categories.</summary>
+    private static IEnumerable<string> SearchTerms(RecipeListItem recipe, IReadOnlyDictionary<string, RecipeExtras> extras)
+    {
+        var own = extras.GetValueOrDefault(recipe.Id);
+        return [.. recipe.Ingredients ?? [], .. own?.Tags ?? [], .. own?.Note is { } note ? [note] : Array.Empty<string>()];
+    }
+
+    /// <summary>
+    /// Applies search, filters and order to the evaluated list. Cheap and deterministic:
+    /// a comparison per recipe over stored fields (ADR 0001, ADR 0012).
+    /// </summary>
+    public IReadOnlyList<RecipeListItem> Apply(
+        IEnumerable<RecipeListItem> recipes, IReadOnlyDictionary<string, RecipeExtras> extras)
+    {
+        ArgumentNullException.ThrowIfNull(recipes);
+        ArgumentNullException.ThrowIfNull(extras);
+        var search = RecipeSearch.Parse(Query);
+
+        var hits = recipes
+            .Where(r => (!OnlyFavorites || (extras.TryGetValue(r.Id, out var e) && e.Favorite))
+                && (MaxMinutes is null || r.TotalTimeMinutes <= MaxMinutes)
+                && Fits(r, Diet)
+                && (Category is null || RecipeTags.Has(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)), Category)))
+            .Select(r => (Recipe: r, Score: search.Score(r.Title, SearchTerms(r, extras))))
+            .Where(x => x.Score > 0);
+
+        var titles = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase);
+        var ordered = Sort switch
+        {
+            RecipeSort.Title => hits.OrderBy(x => x.Recipe.Title, titles),
+            RecipeSort.Time => hits
+                .OrderBy(x => x.Recipe.TotalTimeMinutes is null)
+                .ThenBy(x => x.Recipe.TotalTimeMinutes)
+                .ThenBy(x => x.Recipe.Verdict),
+            RecipeSort.Newest => hits.OrderByDescending(x => x.Recipe.AddedAt, StringComparer.Ordinal),
+            RecipeSort.Fit or _ => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict),
+        };
+
+        return [.. ordered.ThenBy(x => x.Recipe.Title, titles).Select(x => x.Recipe)];
+    }
+}

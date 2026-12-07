@@ -1,0 +1,9 @@
+# Build output — unpacked extension (load this directory in Chrome/Firefox/Edge)
+dist/
+
+# npm dependencies
+node_modules/
+
+# Safari Xcode wrapper project (generated via xcrun safari-web-extension-converter)
+# Re-generate from dist/ with: xcrun safari-web-extension-converter extension/dist ...
+safari/

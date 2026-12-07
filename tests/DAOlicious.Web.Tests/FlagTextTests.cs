@@ -1,0 +1,149 @@
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Localization;
+
+namespace DAOlicious.Web.Tests;
+
+public sealed class FlagTextTests
+{
+    private static readonly Texts De = Texts.For(UiLanguage.German);
+
+    private static FlaggedIngredientDto Flag(
+        string name = "Tomate",
+        string role = "defining",
+        string histamine = "Avoid",
+        string[]? mechanisms = null,
+        string lactose = "None",
+        SubstitutionDto? sub = null,
+        bool fresh = false) =>
+        new(name, role, histamine, mechanisms ?? [], fresh, lactose, sub);
+
+    [Fact]
+    public void Reason_NamesOnlyTheAxesThatMatter()
+    {
+        var flag = Flag(mechanisms: ["HighHistamineContent", "HistamineLiberator"], lactose: "High");
+
+        var histamineOnly = De.Reason(flag, new Concerns(true, false, FoodTraits.None, FoodTraits.None));
+
+        Assert.Equal("Enthält Histamin und setzt Histamin frei.", histamineOnly);
+    }
+
+    [Fact]
+    public void Reason_CombinesLactoseAndTraits_AsOneSentence()
+    {
+        var flag = Flag(name: "Sahne", lactose: "High");
+
+        var text = De.Reason(flag, new Concerns(false, true, FoodTraits.Milk, FoodTraits.Gluten));
+
+        Assert.Equal("Enthält viel Laktose und Milcheiweiß, kann Gluten enthalten.", text);
+    }
+
+    [Fact]
+    public void Reason_SaysPorkNotMeatAndPork()
+    {
+        var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.Meat | FoodTraits.Pork, FoodTraits.None));
+
+        Assert.Equal("Enthält Schweinefleisch.", text);
+    }
+
+    [Fact]
+    public void Reason_UncertainFreshOnly_SaysSo()
+    {
+        var flag = Flag(name: "Lachs", histamine: "Uncertain", fresh: true);
+
+        var text = De.Reason(flag, new Concerns(true, false, FoodTraits.None, FoodTraits.None));
+
+        Assert.Equal("Ist laut Liste unsicher, nur ganz frisch verträglich.", text);
+    }
+
+    [Fact]
+    public void Reason_MixedAxes_ReadsAsOneProperSentence()
+    {
+        var flag = Flag(mechanisms: ["HighHistamineContent", "HistamineLiberator"], lactose: "High");
+
+        Assert.Equal(
+            "Enthält Histamin und viel Laktose, setzt Histamin frei.",
+            De.Reason(flag, new Concerns(true, true, FoodTraits.None, FoodTraits.None)));
+        Assert.Equal(
+            "Enthält Histamin und Gluten, setzt Histamin frei.",
+            De.Reason(flag, new Concerns(true, false, FoodTraits.Gluten, FoodTraits.None)));
+        Assert.Equal(
+            "Enthält viel Laktose und setzt Histamin frei.",
+            De.Reason(Flag(mechanisms: ["HistamineLiberator"], lactose: "High"), new Concerns(true, true, FoodTraits.None, FoodTraits.None)));
+    }
+
+    [Theory]
+    [InlineData("defining", "Kein Ersatz")]
+    [InlineData("garnish", "Weglassen")]
+    [InlineData("supporting", "Weglassen oder sparsam")]
+    public void ShortAction_WithoutSwap_MatchesThePanel(string role, string expected) =>
+        Assert.Equal(expected, De.ShortAction(Flag(role: role)));
+
+    [Fact]
+    public void ShortAction_LabelCheck_IsNotShownAsASwap()
+    {
+        var label = new SubstitutionDto("Senf", "Any", "Equivalent", "Etikett", LabelCheck: true);
+        var real = new SubstitutionDto("laktosefreie Sahne", "Any", "Equivalent", "");
+
+        Assert.Equal("Etikett prüfen", De.ShortAction(Flag(sub: label)));
+        Assert.False(FlagText.HasSwap(Flag(sub: label)));
+        Assert.Equal("laktosefreie Sahne", De.ShortAction(Flag(sub: real)));
+        Assert.True(FlagText.HasSwap(Flag(sub: real)));
+    }
+
+    [Theory]
+    [InlineData("defining", "Trägt das Gericht, kein Ersatz bekannt.")]
+    [InlineData("garnish", "Nur Deko: einfach weglassen.")]
+    [InlineData("supporting", "Weglassen oder sparsam verwenden.")]
+    public void WithoutSwap_DependsOnRole(string role, string expected) =>
+        Assert.Equal(expected, De.WithoutSwap(Flag(role: role)));
+
+    [Fact]
+    public void WithoutSwap_IsNull_WhenASubstitutionIsShown()
+    {
+        var sub = new SubstitutionDto("laktosefreie Sahne", "Any", "Equivalent", "");
+
+        Assert.Null(De.WithoutSwap(Flag(sub: sub)));
+        Assert.False(FlagText.Blocks(Flag(sub: sub)));
+        Assert.True(FlagText.Blocks(Flag()));
+    }
+
+    [Fact]
+    public void SwapDetail_OnlyContextAndTasteWarning()
+    {
+        Assert.Null(De.SwapDetail(new SubstitutionDto("x", "Any", "Equivalent", "")));
+        Assert.Equal("zum Anbraten, schmeckt anders", De.SwapDetail(new SubstitutionDto("x", "Searing", "Noticeable", "")));
+    }
+
+    [Fact]
+    public void IngredientMarks_MatchDisplayNameToCanonicalLine()
+    {
+        RecipeIngredientDto[] lines =
+        [
+            new("400 g Kartoffeln", "kartoffel", 400, "g", "defining"),
+            new("200 ml Sahne", "sahne", 200, "ml", "supporting"),
+        ];
+        var cream = Flag(name: "Sahne (Rahm)");
+
+        var marks = IngredientMarks.Match(lines, [cream]);
+
+        Assert.Null(marks[0]);
+        Assert.Same(cream, marks[1]);
+    }
+
+    [Fact]
+    public void IngredientMarks_MarksNothing_WhenAFlagFindsNoLine()
+    {
+        RecipeIngredientDto[] lines =
+        [
+            new("2 Eier", "ei", 2, null, "defining"),
+            new("200 ml Sahne", "sahne", 200, "ml", "supporting"),
+        ];
+
+        var marks = IngredientMarks.Match(lines, [Flag(name: "Eier (Huhn)"), Flag(name: "Sahne (Rahm)")]);
+
+        Assert.Equal(2, marks.Count);
+        Assert.All(marks, Assert.Null);
+    }
+}

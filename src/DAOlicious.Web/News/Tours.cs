@@ -1,0 +1,85 @@
+using System.Text.Json;
+using DAOlicious.Web.Localization;
+
+namespace DAOlicious.Web.News;
+
+/// <summary>
+/// One step of a tour: the element marked <c>data-tour="<see cref="Target"/>"</c> gets a
+/// spotlight and a short text. <see cref="Path"/> is the page the step belongs to (null:
+/// whatever page the tour is on). A step whose element is missing is skipped.
+/// </summary>
+public sealed record TourStep(string Target, TextRef Title, TextRef Text, string? Path = null);
+
+/// <summary>A short guided tour. Started by a link to <see cref="StartPath"/> with <c>?tour=id</c>.</summary>
+public sealed record Tour(string Id, string StartPath, TextRef Name, IReadOnlyList<TourStep> Steps)
+{
+    /// <summary>Link that starts the tour (js/tour.js picks up the query and removes it).</summary>
+    public string Href => $"{StartPath}?tour={Id}";
+}
+
+/// <summary>
+/// Every tour of the app. Feature tours are linked from changelog entries with
+/// <c>&lt;!-- tour:id --&gt;</c> (read from Locales/changelog/de.md) and shown on "News";
+/// "start" is the first-visit tour.
+/// Keep tours short (2 to 5 steps), one idea per step. Adding a tour: steps here, texts
+/// in every Locales file, <c>data-tour</c> on the target elements (docs/design/README.md).
+/// </summary>
+public static class Tours
+{
+    /// <summary>First visit: how the app works in five steps.</summary>
+    public static readonly Tour Start = new("start", "/", new TextRef("Tour.Start.Name"),
+    [
+        new("audience", new TextRef("Tour.Audience.Title"), new TextRef("Tour.Audience.Text"), "/"),
+        new("filter", new TextRef("Tour.Filter.Title"), new TextRef("Tour.Filter.Text"), "/"),
+        new("verdict", new TextRef("Tour.Verdict.Title"), new TextRef("Tour.Verdict.Text"), "/"),
+        new("import", new TextRef("Tour.Import.Title"), new TextRef("Tour.Import.Text"), "/"),
+        new("nav-settings", new TextRef("Tour.Settings.Title"), new TextRef("Tour.Settings.Text"), "/"),
+    ]);
+
+    /// <summary>"Today for", guests and groups.</summary>
+    public static readonly Tour Audience = new("heute-fuer", "/", new TextRef("Tour.Audience.Name"),
+    [
+        new("audience", new TextRef("Tour.Audience.Title"), new TextRef("Tour.Audience.Text"), "/"),
+        new("guest", new TextRef("Tour.Guest.Title"), new TextRef("Tour.Guest.Text"), "/"),
+        new("nav-settings", new TextRef("Tour.Groups.Title"), new TextRef("Tour.Groups.Text"), "/"),
+    ]);
+
+    /// <summary>Shopping list: from the recipe to the supermarket.</summary>
+    public static readonly Tour Shopping = new("einkauf", "/einkauf", new TextRef("Tour.Shopping.Name"),
+    [
+        new("nav-shopping", new TextRef("Tour.Shopping.Title"), new TextRef("Tour.Shopping.Text"), "/einkauf"),
+        new("shop-add", new TextRef("Tour.ShopAdd.Title"), new TextRef("Tour.ShopAdd.Text"), "/einkauf"),
+        new("shop-share", new TextRef("Tour.ShopShare.Title"), new TextRef("Tour.ShopShare.Text"), "/einkauf"),
+    ]);
+
+    /// <summary>All tours.</summary>
+    public static IReadOnlyList<Tour> All { get; } = [Start, Audience, Shopping];
+
+    /// <summary>The tour with this id, or null.</summary>
+    public static Tour? Find(string? id) => All.FirstOrDefault(t => t.Id == id);
+
+    /// <summary>
+    /// Tours and button labels in the reader's language, as JSON for js/tour.js. Rendered
+    /// into the layout (a few KB), so a tour starts without another request.
+    /// </summary>
+    public static string Json(Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        var payload = new
+        {
+            labels = new
+            {
+                next = t["Tour.Next"],
+                done = t["Tour.Done"],
+                skip = t["Tour.Skip"],
+                step = t["Tour.Step"],
+            },
+            tours = All.ToDictionary(
+                tour => tour.Id,
+                tour => tour.Steps.Select(s => new { path = s.Path, target = s.Target, title = t.Text(s.Title), text = t.Text(s.Text) })),
+        };
+
+        // Default encoder escapes <, > and & (safe inside a <script> element).
+        return JsonSerializer.Serialize(payload);
+    }
+}

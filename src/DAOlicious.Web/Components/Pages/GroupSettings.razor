@@ -1,0 +1,111 @@
+@inject AudienceResolver Audiences
+
+@* Saved groups ("Haushalt") on the settings page. Plain form posts, antiforgery-protected. *@
+<section class="section" id="gruppen" aria-labelledby="groups-heading">
+    <h2 id="groups-heading" class="section__title">@T["Groups.Title"]</h2>
+    <p class="hint">@T["Groups.Hint"]</p>
+
+    @foreach (var g in _groups)
+    {
+        <div class="group" role="group" aria-label="@T["Groups.Group", g.Name]">
+            <form method="post" data-enhance action="/gruppen/speichern">
+                <AntiforgeryToken />
+                <input type="hidden" name="id" value="@g.Id" />
+                @GroupFields(g.Name, g.MemberIds, g.IsDefault, g.Id)
+                @Rejected(g.Id)
+                <div class="group__footer">
+                    <button type="submit" class="btn btn--secondary">@T["Common.Save"]</button>
+                </div>
+            </form>
+            <form method="post" data-enhance action="/gruppen/loeschen" class="group__danger">
+                <AntiforgeryToken />
+                <input type="hidden" name="id" value="@g.Id" />
+                <button type="submit" class="btn btn--quiet btn--danger">@T["Groups.Delete"]</button>
+            </form>
+        </div>
+    }
+
+    @if (_people.Count < 2)
+    {
+        <p class="hint">@T["Groups.NeedTwo"]</p>
+    }
+    else
+    {
+        @* Collapsed like "add person" once a group exists; open for the first group or after a rejected save. *@
+        <details class="group group--add" open="@(_groups.Count == 0 || EmptyRejectedFor == "neu")">
+            <summary class="group__summary"><Icon Name="plus" />@T["Groups.Add"]</summary>
+            <form method="post" data-enhance action="/gruppen/speichern">
+                <AntiforgeryToken />
+                <input type="hidden" name="id" value="" />
+                @if (EmptyRejectedFor == "neu")
+                {
+                    @* Show the form as it was sent: typed name, no members. *@
+                    @GroupFields(RejectedName ?? "", [], _groups.Count == 0, "neu")
+                }
+                else
+                {
+                    @GroupFields(_groups.Count == 0 ? T["Groups.DefaultName"] : "", [.. _people.Select(p => p.Id)], _groups.Count == 0, "neu")
+                }
+                @Rejected("neu")
+                <div class="group__footer">
+                    <button type="submit" class="btn btn--primary">@T["Groups.Add"]</button>
+                </div>
+            </form>
+        </details>
+    }
+</section>
+
+@code {
+    /// <summary>Group id (or "neu") whose save was rejected because no member was selected.</summary>
+    [Parameter] public string? EmptyRejectedFor { get; set; }
+
+    /// <summary>Name typed into the rejected new-group form, so it is not lost.</summary>
+    [Parameter] public string? RejectedName { get; set; }
+
+    // Shown inside the card the person just used (the scroll position is kept), right above its button.
+    private RenderFragment Rejected(string key) => __builder =>
+    {
+        @if (EmptyRejectedFor == key)
+        {
+            <Notice Kind="warn" Title="@T["Groups.NotSaved"]">@T["Groups.NeedsOne"]</Notice>
+        }
+    };
+
+    private IReadOnlyList<PersonProfile> _people = [];
+    private IReadOnlyList<CookingGroup> _groups = [];
+
+    protected override void OnInitialized()
+    {
+        _people = Audiences.People;
+        _groups = Audiences.Groups;
+    }
+
+    private RenderFragment GroupFields(string name, IReadOnlyList<string> members, bool isDefault, string key) => __builder =>
+    {
+        <div class="group__row">
+            <label for="group-name-@key" class="field__label">@T["Common.Name"]</label>
+            <input id="group-name-@key" name="name" value="@name" maxlength="40" required class="input" placeholder="@T["Groups.Placeholder"]" />
+        </div>
+        <fieldset class="group__set">
+            <legend class="group__legend">@T["Groups.Members"]</legend>
+            @foreach (var p in _people)
+            {
+                <label class="toggle" for="@($"member-{key}-{p.Id}")">
+                    <span class="toggle__text"><span>@p.Name</span></span>
+                    <input type="checkbox" role="switch" class="switch" id="@($"member-{key}-{p.Id}")"
+                           name="member" value="@p.Id" checked="@members.Contains(p.Id)" />
+                </label>
+            }
+        </fieldset>
+        <fieldset class="group__set">
+            <legend class="visually-hidden">@T["Groups.DefaultLegend"]</legend>
+            <label class="toggle" for="@($"default-{key}")">
+                <span class="toggle__text">
+                    <span>@T["Groups.Default"]</span>
+                    <span class="toggle__hint">@T["Groups.Default.Hint"]</span>
+                </span>
+                <input type="checkbox" role="switch" class="switch" id="@($"default-{key}")" name="isDefault" value="true" checked="@isDefault" />
+            </label>
+        </fieldset>
+    };
+}

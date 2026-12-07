@@ -1,0 +1,122 @@
+@inject AudienceResolver Audiences
+
+@* "Today for": who is cooked for today. Every chip is a submit button of one GET form,
+   so a tap works without JavaScript; with blazor.web.js the form is enhanced (data-enhance)
+   and the page is patched in place instead of reloading. "+ Gast" opens a native popover
+   sheet to add a visitor and select them in one step. *@
+<div class="audience" data-tour="audience">
+    <p id="@LabelId" class="audience__label">@T["Audience.Today"]</p>
+    <form method="get" action="/fuer/waehlen" data-enhance class="audience__chips" role="group" aria-labelledby="@LabelId">
+        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+        @if (_people.Count > 1)
+        {
+            @foreach (var g in _groups)
+            {
+                <button type="submit" name="gruppe" value="@g.Id" class="chip chip--group"
+                        aria-pressed="@Pressed(g.Id == _audience.GroupId)">
+                    <Icon Name="users" />@g.Name
+                </button>
+            }
+            @if (!_groups.Any(CoversEveryone))
+            {
+                <button type="submit" name="alle" value="1" class="chip chip--group"
+                        aria-pressed="@Pressed(_audience.IsEveryone && _audience.GroupId is null)">
+                    <Icon Name="users" />@T["Audience.All"]
+                </button>
+            }
+            <span class="audience__divider" aria-hidden="true"></span>
+        }
+        @foreach (var p in _people)
+        {
+            var on = _audience.Includes(p.Id);
+            var locked = on && _audience.People.Count == 1;
+            @* Stays focusable (aria-disabled, not disabled); the server never empties the selection. *@
+            <button type="submit" name="person" value="@p.Id" class="chip"
+                    aria-pressed="@Pressed(on)"
+                    aria-disabled="@(locked ? "true" : null)"
+                    aria-describedby="@(locked ? $"{LabelId}-locked" : null)">
+                @if (on)
+                {
+                    <Icon Name="check" />
+                }
+                @p.Name
+            </button>
+        }
+        <button type="button" class="chip chip--quiet" popovertarget="@SheetId" data-tour="guest"><Icon Name="plus" />@T["Audience.Guest"]</button>
+        @if (_audience.People.Count == 1)
+        {
+            <span id="@($"{LabelId}-locked")" class="visually-hidden">@T["Audience.KeepOne"]</span>
+        }
+    </form>
+
+    <div id="@SheetId" popover class="sheet" aria-labelledby="@($"{SheetId}-title")">
+        <form method="post" action="/fuer/gast" data-enhance class="form">
+            <AntiforgeryToken />
+            <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+            <div class="sheet__head">
+                <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Audience.Guest.Title"]</h2>
+                <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+            </div>
+            <div class="field">
+                <label for="@($"{SheetId}-name")" class="field__label">@T["Common.Name"]</label>
+                <input id="@($"{SheetId}-name")" name="name" maxlength="40" required class="input" autofocus
+                       autocomplete="off" autocapitalize="words" placeholder="@T["Audience.Guest.Placeholder"]" />
+            </div>
+            <div>
+                <label class="toggle" for="@($"{SheetId}-histamine")">
+                    <span class="toggle__text"><span>@T["Audience.Guest.Histamine"]</span></span>
+                    <input type="checkbox" role="switch" class="switch" id="@($"{SheetId}-histamine")" name="histamine" value="true" />
+                </label>
+                <label class="toggle" for="@($"{SheetId}-lactose")">
+                    <span class="toggle__text"><span>@T["Audience.Guest.Lactose"]</span></span>
+                    <input type="checkbox" role="switch" class="switch" id="@($"{SheetId}-lactose")" name="lactose" value="true" />
+                </label>
+            </div>
+            <p class="hint">@T["Audience.Guest.Hint"]</p>
+            <button type="submit" class="btn btn--primary btn--block">@T["Audience.Guest.Add"]</button>
+        </form>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>Unique id prefix when the picker appears more than once on a page.</summary>
+    [Parameter] public string LabelId { get; set; } = "audience-label";
+
+    /// <summary>Query keys that only describe the last action and must not survive a new choice.</summary>
+    [Parameter] public IReadOnlyList<string> DropFromReturnUrl { get; set; } = [];
+
+    private string SheetId => $"{LabelId}-guest";
+
+    private IReadOnlyList<PersonProfile> _people = [];
+    private IReadOnlyList<CookingGroup> _groups = [];
+    private ActiveAudience _audience = null!;
+
+    private string ReturnUrl
+    {
+        get
+        {
+            if (HttpContext is null)
+            {
+                return "/";
+            }
+
+            var query = HttpContext.Request.Query
+                .Where(q => !DropFromReturnUrl.Contains(q.Key, StringComparer.OrdinalIgnoreCase))
+                .SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v)));
+            return $"{HttpContext.Request.Path}{QueryString.Create(query)}";
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        _people = Audiences.People;
+        _groups = Audiences.Groups;
+        _audience = Audiences.Resolve(HttpContext);
+    }
+
+    private bool CoversEveryone(CookingGroup g) => _people.All(p => g.MemberIds.Contains(p.Id));
+
+    private static string Pressed(bool on) => on ? "true" : "false";
+}

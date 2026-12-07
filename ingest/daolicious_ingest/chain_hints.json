@@ -1,0 +1,8 @@
+{
+  "_comment": "Hand-maintained: own-brand lines of the chains for lactose- and gluten-free substitutes. Kinds: lactose, gluten. Only lines checked on the chain's own pages or product pages (2026-12-07). The ingest copies them into markets.json; the app only shows them.",
+  "migros": [{ "line": "aha!", "kinds": ["lactose", "gluten"] }],
+  "coop": [{ "line": "Free From", "kinds": ["lactose", "gluten"] }],
+  "aldi": [{ "line": "Milsani laktosefrei", "kinds": ["lactose"] }],
+  "lidl": [{ "line": "Milbona laktosefrei", "kinds": ["lactose"] }],
+  "rewe": [{ "line": "REWE frei von", "kinds": ["lactose", "gluten"] }]
+}

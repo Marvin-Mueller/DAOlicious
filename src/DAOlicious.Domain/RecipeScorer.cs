@@ -1,0 +1,104 @@
+namespace DAOlicious.Domain;
+
+/// <summary>
+/// Calculates the traffic-light verdict for a list of recipe ingredients.
+///
+/// Signature: Score(IReadOnlyList&lt;RecipeIngredient&gt;, IntoleranceSettings) =&gt; RecipeAssessment.
+/// Deliberate design choice: the method takes the ingredient list (not the whole Recipe),
+/// so the scorer can be called before a Recipe record exists
+/// (e.g. in the ingest CLI). The caller embeds the result into the Recipe.
+///
+/// Ingest persists <see cref="CollectFlags"/> (person-independent); the verdict per person
+/// is derived from those flags by <see cref="VerdictRule"/>.
+///
+/// No I/O, no LLM. Pure function: same input =&gt; same output.
+/// </summary>
+public sealed class RecipeScorer(
+    IIntoleranceProfileLookup profiles,
+    ISubstitutionLookup substitutions)
+{
+    /// <summary>
+    /// Calculates the RecipeAssessment for the given ingredients and settings.
+    /// Equivalent to <see cref="VerdictRule.Evaluate(IReadOnlyList{FlaggedIngredient}, IntoleranceSettings)"/>
+    /// over <see cref="CollectFlags"/>.
+    /// </summary>
+    public RecipeAssessment Score(
+        IReadOnlyList<RecipeIngredient> ingredients,
+        IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return VerdictRule.Evaluate(CollectFlags(ingredients), settings);
+    }
+
+    /// <summary>
+    /// Collects every ingredient that is problematic for <em>at least some</em> intolerance
+    /// settings (histamine not well tolerated, or any lactose), with its full justification
+    /// (load, structural role, substitution). This is the person-independent part that ingest
+    /// persists; the per-person verdict is derived from it by <see cref="VerdictRule"/>.
+    /// </summary>
+    public IReadOnlyList<FlaggedIngredient> CollectFlags(IReadOnlyList<RecipeIngredient> ingredients)
+    {
+        ArgumentNullException.ThrowIfNull(ingredients);
+
+        var flags = new List<FlaggedIngredient>();
+        foreach (var ingredient in ingredients)
+        {
+            var profile = profiles.LookupProfile(ingredient.CanonicalName, ingredient.RawText);
+            if (profile is null || !VerdictRule.IsCandidate(profile))
+            {
+                continue; // Unknown or unproblematic ingredient: no flag, green contribution
+            }
+
+            // The cooking context (determined during ingest) only steers which
+            // substitution fits; it never changes the intrinsic load.
+            var load = profile.ToLoad();
+            var candidates = substitutions
+                .FindAll(ingredient.CanonicalName, ingredient.RawText, ingredient.Context)
+                .Select(s => s with { Remaining = RemainingLoad(s, load) })
+                .ToList();
+
+            flags.Add(new FlaggedIngredient(
+                DisplayName: profiles.DisplayName(ingredient.CanonicalName),
+                Role: ingredient.Role,
+                HistamineClass: profile.Histamine.Class,
+                Mechanisms: profile.Histamine.Mechanisms,
+                FreshnessDependent: profile.Histamine.FreshnessDependent,
+                Lactose: profile.Lactose.Load,
+                SuggestedSubstitution: candidates.FirstOrDefault(),
+                Contains: load.Contains,
+                MayContain: load.MayContain,
+                Alternatives: candidates,
+                CanonicalName: ingredient.CanonicalName));
+        }
+
+        return flags;
+    }
+
+    /// <summary>
+    /// The load a substitute still carries: whatever it does not fix stays from the original,
+    /// plus the substitute's own load from the knowledge base (e.g. soy in a soy drink).
+    /// null when the substitution does not declare what it fixes (legacy behaviour: solves all).
+    /// </summary>
+    private IngredientLoad? RemainingLoad(Substitution substitution, IngredientLoad original)
+    {
+        if (substitution.Fixes is not { } fixes)
+        {
+            return null;
+        }
+
+        var rest = new IngredientLoad(
+            Histamine: fixes.Histamine ? ToleranceClass.WellTolerated : original.Histamine,
+            FreshnessDependent: !fixes.Histamine && original.FreshnessDependent,
+            Lactose: fixes.Lactose ? LactoseLoad.None : original.Lactose,
+            Contains: original.Contains & ~fixes.Traits,
+            MayContain: original.MayContain & ~fixes.Traits);
+
+        if (string.IsNullOrWhiteSpace(fixes.SubstituteKey))
+        {
+            return rest;
+        }
+
+        var own = profiles.LookupProfile(fixes.SubstituteKey, substitution.ToDisplay);
+        return own is null ? rest : rest.Combine(own.ToLoad());
+    }
+}

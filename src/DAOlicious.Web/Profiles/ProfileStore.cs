@@ -1,0 +1,111 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Web.Profiles;
+
+/// <summary>
+/// Stores the people (intolerance profiles) in a small JSON file next to the recipe DB.
+/// This is user configuration, not recipe data: the recipe DB stays read-only at runtime.
+/// When the file is missing, a single "Standard" profile (IntoleranceSettings.Default) is used.
+/// </summary>
+public sealed class ProfileStore(string filePath)
+{
+    /// <summary>Id of the built-in fallback profile.</summary>
+    public const string DefaultId = "standard";
+
+    private readonly Lock _gate = new();
+    private readonly JsonListFile<PersonProfile> _file = new(filePath);
+
+    /// <summary>Path of the JSON file.</summary>
+    public string FilePath => _file.FilePath;
+
+    /// <summary>All profiles in display order; never empty.</summary>
+    public IReadOnlyList<PersonProfile> GetAll()
+    {
+        lock (_gate)
+        {
+            return Load();
+        }
+    }
+
+    /// <summary>Finds a profile by id, or null.</summary>
+    public PersonProfile? Find(string? id) =>
+        string.IsNullOrWhiteSpace(id)
+            ? null
+            : GetAll().FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.Ordinal));
+
+    /// <summary>Creates (empty id) or updates a profile. Returns the stored profile.</summary>
+    public PersonProfile Save(string? id, string name, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var cleanName = StoreText.CleanName(name);
+
+        lock (_gate)
+        {
+            var all = Load().ToList();
+            var index = string.IsNullOrWhiteSpace(id)
+                ? -1
+                : all.FindIndex(p => string.Equals(p.Id, id, StringComparison.Ordinal));
+
+            PersonProfile stored;
+            if (index >= 0)
+            {
+                stored = all[index] with { Name = cleanName, Settings = settings };
+                all[index] = stored;
+            }
+            else
+            {
+                stored = new PersonProfile(StoreText.NewId(), cleanName, settings);
+                all.Add(stored);
+            }
+
+            _file.Save(all);
+            return stored;
+        }
+    }
+
+    /// <summary>Deletes a profile. The last remaining profile cannot be deleted.</summary>
+    /// <returns>true if deleted.</returns>
+    public bool Delete(string? id)
+    {
+        lock (_gate)
+        {
+            var all = Load().ToList();
+            if (all.Count <= 1)
+            {
+                return false;
+            }
+
+            var removed = all.RemoveAll(p => string.Equals(p.Id, id, StringComparison.Ordinal));
+            if (removed == 0)
+            {
+                return false;
+            }
+
+            _file.Save(all);
+            return true;
+        }
+    }
+
+    private List<PersonProfile> Load() =>
+        _file.Load(p => !string.IsNullOrWhiteSpace(p.Id) && p.Settings is not null)
+        ?? [new PersonProfile(DefaultId, "Standard", IntoleranceSettings.Default)];
+}
+
+/// <summary>Shared text helpers for the configuration stores.</summary>
+internal static class StoreText
+{
+    /// <summary>Maximum length of a person or group name.</summary>
+    public const int MaxNameLength = 40;
+
+    /// <summary>Trims a name, falls back to "Ohne Namen" and cuts it to <see cref="MaxNameLength"/>.</summary>
+    public static string CleanName(string? name)
+    {
+        var clean = string.IsNullOrWhiteSpace(name) ? "Ohne Namen" : name.Trim();
+        return clean.Length > MaxNameLength ? clean[..MaxNameLength] : clean;
+    }
+
+#pragma warning disable CA1308 // lowercase id is intentional (URL/cookie friendly)
+    /// <summary>Short random id: URL-, cookie- and comma-safe.</summary>
+    public static string NewId() => Guid.NewGuid().ToString("N")[..8].ToLowerInvariant();
+#pragma warning restore CA1308
+}

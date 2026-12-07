@@ -1,0 +1,43 @@
+# 0011. More import sources: recipe pages directly, photo and text via a reviewed draft
+
+- Status: accepted
+- Date: 2026-12-07
+
+## Context
+So far recipes only came from Chefkoch. Marvin wants to take over any recipe pages, photos
+and PDFs (handwritten or printed) and posts from Instagram and TikTok,
+preferably via "Share" in the respective app. Plan:
+[`docs/plans/import-sources.md`](../plans/import-sources.md).
+
+## Decision
+1. **Recipe pages** are read by the Python ingest with `recipe-scrapers` in "wild mode"
+   (schema.org/Recipe), Chefkoch keeps its own scraper. IDs: `chefkoch-<id>`
+   stays, other pages `web-<16 hex>` from the normalized URL (same page,
+   same row). robots.txt is checked. The URL comes from people, therefore only
+   http(s), standard ports and public addresses, also after redirects (SSRF).
+2. **Photo, PDF and text** are not structured. In the ingest, Claude turns them into a
+   **draft** (title, ingredient lines, steps) that is corrected on a review page.
+   Only then does the normal rating run. Reading it out is a background job in the
+   Python strand like the link import; the read path stays without an LLM (ADR 0001).
+3. **Instagram and TikTok** are not scraped. The description comes from the
+   official oEmbed interface (without a key) or from the shared or
+   pasted text.
+4. **Sharing**: the app is installable as a PWA (manifest). Android accepts links,
+   texts and images via `share_target`; iPhone web apps cannot be a share
+   target, there a shortcut helps that passes the link to `/teilen`.
+
+## Consequences
+- Cost only for photo and text (one Claude call per draft, images downscaled,
+  size and page limits). Without `ANTHROPIC_API_KEY` these sources are off.
+- "Re-rate all" fetches recipe pages again; social and photo recipes are not
+  fetched again.
+- Manifest and icons are reachable without a password, because browsers load them
+  without login when installing. They contain no private data.
+
+## Rejected alternatives
+- Reading Instagram/TikTok pages (scraping, unofficial APIs): against their rules
+  and breaks at any time.
+- Rating a photo directly without a review page: OCR and AI errors would go unseen into the
+  traffic light; accuracy is the heart of it.
+- Local text recognition (Tesseract): weak with handwriting and needs a lot of
+  memory on the small machine.

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="@T.Language.HtmlLang" data-theme="@ThemePreference.DataAttribute(_theme)">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    @* Browser chrome matches the app background (= --color-bg in tokens.css; meta tags cannot read CSS variables). *@
+    @if (_theme == ThemeMode.Auto)
+    {
+        <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)" />
+    }
+    else
+    {
+        <meta name="theme-color" content="@(_theme == ThemeMode.Dark ? "#141311" : "#FAF7F2")" />
+    }
+    <base href="/" />
+    <ResourcePreloader />
+    @* Preload the fonts of the first screen so text does not swap visibly after load. *@
+    <link rel="preload" href="fonts/hankengrotesk-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/hankengrotesk-600-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/fraunces-600-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="@Assets["css/tokens.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["css/news.css"]" />
+    <link rel="stylesheet" href="@Assets["css/import.css"]" />
+    <link rel="stylesheet" href="@Assets["DAOlicious.Web.styles.css"]" />
+    <ImportMap />
+    <link rel="icon" type="image/png" href="@Assets["favicon.png"]" />
+    @* Installable as an app (ADR 0004). use-credentials: the hosted site sits behind Basic auth. *@
+    <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials" />
+    <link rel="apple-touch-icon" href="@Assets["icons/apple-touch-icon.png"]" />
+    <HeadOutlet />
+</head>
+
+<body>
+    <Routes />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["js/app.js"]"></script>
+    <script src="@Assets["js/tour.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private ThemeMode _theme;
+
+    protected override void OnInitialized() => _theme = ThemePreference.Resolve(HttpContext);
+}

@@ -1,0 +1,344 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Shopping;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>Unit tests for the JSON-file shopping list.</summary>
+public sealed class ShoppingListStoreTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-shop-" + Guid.NewGuid().ToString("N"));
+    private readonly ShoppingListStore _store;
+
+    public ShoppingListStoreTests()
+    {
+        _store = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    private static ShoppingEntry Entry(string id, string name, string recipe) =>
+        new(id, name, 1, "Stück", null, [], false, recipe, recipe, false);
+
+    [Fact]
+    public void Missing_File_IsEmptyList() => Assert.Empty(_store.GetAll());
+
+    [Fact]
+    public void SetRecipe_Twice_ReplacesInsteadOfDoubling()
+    {
+        _store.SetRecipe("a", [Entry("1", "Apfel", "a")]);
+        _store.SetRecipe("a", [Entry("2", "Birne", "a")]);
+
+        var entry = Assert.Single(new ShoppingListStore(_store.FilePath).GetAll());
+        Assert.Equal("Birne", entry.Name);
+    }
+
+    [Fact]
+    public void Toggle_TicksAllEntriesWithSameName_AndBack()
+    {
+        _store.SetRecipe("a", [Entry("1", "Apfel", "a")]);
+        _store.SetRecipe("b", [Entry("2", "apfel", "b")]);
+
+        _store.Toggle(ShoppingList.KeyOf("Apfel"));
+        Assert.All(_store.GetAll(), e => Assert.True(e.Done));
+
+        _store.Toggle(ShoppingList.KeyOf("Apfel"));
+        Assert.All(_store.GetAll(), e => Assert.False(e.Done));
+    }
+
+    [Fact]
+    public void SetRecipe_Again_KeepsTickedOffLines()
+    {
+        _store.SetRecipe("a", [Entry("1", "Apfel", "a"), Entry("2", "Birne", "a")]);
+        _store.Toggle(ShoppingList.KeyOf("Apfel"));
+
+        _store.SetRecipe("a", [Entry("3", "Apfel", "a"), Entry("4", "Birne", "a")]);
+
+        Assert.Equal([true, false], _store.GetAll().Select(e => e.Done));
+    }
+
+    [Fact]
+    public void AddOwn_TrimsAndRejectsEmpty()
+    {
+        Assert.False(_store.AddOwn("   "));
+        Assert.True(_store.AddOwn("  Brot  "));
+
+        var entry = Assert.Single(_store.GetAll());
+        Assert.Equal("Brot", entry.Name);
+        Assert.Null(entry.RecipeId);
+    }
+
+    [Fact]
+    public void RemoveDone_RemoveRecipe_Clear()
+    {
+        _store.SetRecipe("a", [Entry("1", "Apfel", "a")]);
+        _store.SetRecipe("b", [Entry("2", "Birne", "b"), Entry("3", "Zimt", "b")]);
+        _ = _store.AddOwn("Brot");
+
+        _store.Toggle(ShoppingList.KeyOf("Birne"));
+        _store.RemoveDone();
+        Assert.Equal(["Apfel", "Zimt", "Brot"], _store.GetAll().Select(e => e.Name));
+
+        _store.RemoveRecipe("a");
+        Assert.Equal(["Zimt", "Brot"], _store.GetAll().Select(e => e.Name));
+
+        _store.Clear();
+        Assert.Empty(_store.GetAll());
+    }
+}
+
+/// <summary>Integration tests: recipe → list for today's people, page, form protection.</summary>
+public sealed partial class ShoppingEndpointsTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-shop-int-" + Guid.NewGuid().ToString("N"));
+    private readonly FakeRecipeQuery _query = new();
+    private readonly ProfileStore _people;
+    private readonly ShoppingListStore _list;
+    private readonly ShopFactory _factory;
+    private readonly HttpClient _client;
+    private readonly PersonProfile _robin;
+
+    public ShoppingEndpointsTests()
+    {
+        _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
+        _ = _people.Save(ProfileStore.DefaultId, "Marvin", IntoleranceSettings.Default);
+        _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
+        _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
+        _query.Setup("gratin", new RecipeDetail(
+            "gratin", "Kartoffelgratin", "manual", Verdict.Yellow, false,
+            [new("200 ml Sahne", "sahne", 200, "ml", "Supporting"), new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")],
+            [new("Sahne", "supporting", "WellTolerated", [], false, "High",
+                new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", ""), CanonicalName: "sahne")],
+            []));
+        _query.Setup("shakshuka", new RecipeDetail(
+            "shakshuka", "Shakshuka", "manual", Verdict.Red, true,
+            [new("4 Tomaten", "tomate", 4, null, "Defining")],
+            [new("Tomate", "defining", "Avoid", [], false, "None", null, CanonicalName: "tomate")],
+            []));
+        _query.Setup("old-gratin", new RecipeDetail(
+            "old-gratin", "Altes Gratin", "manual", Verdict.Yellow, false,
+            [new("200 ml Sahne", "sahne", 200, "ml", "Supporting")],
+            [new("Sahne (Rahm)", "supporting", "WellTolerated", [], false, "High",
+                new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", ""))],
+            [],
+            HasLegacyFlags: true));
+        _factory = new ShopFactory(_query, _people, _list);
+        _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _client.Dispose();
+        _factory.Dispose();
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
+    private static partial Regex TokenPattern();
+
+    private async Task<HttpResponseMessage> PostAsync(string page, string action, Dictionary<string, string> fields)
+    {
+        var html = await _client.GetStringAsync(new Uri(page, UriKind.Relative));
+        fields["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value;
+        using var form = new FormUrlEncodedContent(fields);
+        return await _client.PostAsync(new Uri(action, UriKind.Relative), form);
+    }
+
+    [Fact]
+    public async Task AddRecipe_ForRobin_PutsSubstituteOnList()
+    {
+        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={_robin.Id}", UriKind.Relative));
+
+        var resp = await PostAsync("/recipe/gratin", "/einkauf/rezept", new() { ["recipeId"] = "gratin" });
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal("/recipe/gratin?einkauf=2", resp.Headers.Location?.OriginalString);
+        var cream = Assert.Single(_list.GetAll(), e => e.Replaces == "Sahne");
+        Assert.Equal("Laktosefreie Sahne", cream.Name);
+        Assert.Equal(["Robin"], cream.ForPeople);
+
+        var page = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        Assert.Contains("Laktosefreie Sahne", page, StringComparison.Ordinal);
+        Assert.Contains("statt Sahne", page, StringComparison.Ordinal);
+        Assert.Contains("Robin", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task LineWithoutSubstitute_ShowsWarningAndPeople()
+    {
+        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={ProfileStore.DefaultId}", UriKind.Relative));
+        _ = await PostAsync("/recipe/shakshuka", "/einkauf/rezept", new() { ["recipeId"] = "shakshuka" });
+
+        // Razor encodes dynamic text ("für" → "f&#xFC;r"); compare what the user reads.
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+
+        Assert.Contains("kein Ersatz bekannt, für Marvin", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("bekannt@", page, StringComparison.Ordinal);
+        Assert.Contains("- Tomaten 4 (kein Ersatz bekannt, für Marvin)", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OldRating_IsWarnedOnList()
+    {
+        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={_robin.Id}", UriKind.Relative));
+        _ = await PostAsync("/recipe/old-gratin", "/einkauf/rezept", new() { ["recipeId"] = "old-gratin" });
+
+        var page = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+
+        Assert.Contains("Alte Bewertung", page, StringComparison.Ordinal);
+        Assert.Contains("Altes Gratin", page, StringComparison.Ordinal);
+        Assert.Contains("statt Sahne (Rahm)", page, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("x")]
+    [InlineData("-1")]
+    [InlineData("99999999999999")]
+    public async Task RecipePage_WithMalformedCount_StillLoads(string value)
+    {
+        var resp = await _client.GetAsync(new Uri($"/recipe/gratin?einkauf={value}", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+    }
+
+    [Fact]
+    public async Task AudiencePicker_DropsSuccessNotice_FromReturnUrl()
+    {
+        var html = await _client.GetStringAsync(new Uri("/recipe/gratin?einkauf=2", UriKind.Relative));
+
+        Assert.Contains("<a href=\"/einkauf\">Zur Einkaufsliste</a>", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"returnUrl\" value=\"/recipe/gratin\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("einkauf=2\"", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("shakshuka", "btn--secondary")]
+    [InlineData("gratin", "btn--primary")]
+    public async Task ShoppingButton_IsPrimaryOnlyWhenNotRed(string recipe, string expected)
+    {
+        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={ProfileStore.DefaultId}", UriKind.Relative));
+
+        var html = await _client.GetStringAsync(new Uri($"/recipe/{recipe}", UriKind.Relative));
+
+        Assert.Matches($"action=\"/einkauf/rezept\"[\\s\\S]*?<button type=\"submit\" class=\"btn {expected} btn--block\"", html);
+    }
+
+    [Fact]
+    public async Task ClearList_ShowsOnlyEmptyState()
+    {
+        _ = _list.AddOwn("Brot");
+
+        var resp = await PostAsync("/einkauf", "/einkauf/leeren", []);
+        var html = await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative));
+
+        Assert.Contains("Noch nichts auf der Liste", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Die Liste ist leer", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AddOwnEntry_WithToken_Works()
+    {
+        var resp = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "Brot" });
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal("Brot", Assert.Single(_list.GetAll()).Name);
+    }
+
+    [Theory]
+    [InlineData("/einkauf/leeren")]
+    [InlineData("/einkauf/eigener")]
+    [InlineData("/einkauf/rezept")]
+    public async Task Posts_WithoutAntiforgeryToken_AreRejected(string action)
+    {
+        _ = _list.AddOwn("Brot");
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "x", ["recipeId"] = "gratin" });
+
+        var resp = await _client.PostAsync(new Uri(action, UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+        Assert.Equal("Brot", Assert.Single(_list.GetAll()).Name);
+    }
+
+    [Fact]
+    public async Task EmptyList_ShowsGuidance()
+    {
+        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+
+        Assert.Contains("Noch nichts auf der Liste", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RecipePage_AsksForTheUiLanguage_AndOffersTheOriginal()
+    {
+        _query.Setup("gratin-en", new RecipeDetail(
+            "gratin-en", "Potato gratin", "manual", Verdict.Green, false, [], [], [], IsTranslated: true));
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/recipe/gratin-en", UriKind.Relative));
+        request.Headers.Add("Cookie", $"{LanguagePreference.CookieName}=en");
+
+        var html = await (await _client.SendAsync(request)).Content.ReadAsStringAsync();
+
+        Assert.Equal(["en"], _query.LastLanguage!.Chain);
+        Assert.Contains("Translated.", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/recipe/gratin-en?original=1\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RecipePage_Original_AsksForGerman_AndOffersTheTranslation()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/recipe/gratin?original=1", UriKind.Relative));
+        request.Headers.Add("Cookie", $"{LanguagePreference.CookieName}=es");
+
+        var html = await (await _client.SendAsync(request)).Content.ReadAsStringAsync();
+
+        Assert.True(_query.LastLanguage!.IsOriginal);
+        Assert.Contains("Ver traducción", html, StringComparison.Ordinal);
+    }
+
+    private sealed class ShopFactory(IRecipeQuery query, ProfileStore people, ShoppingListStore list)
+        : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            _ = builder.ConfigureAppConfiguration((_, config) =>
+                config.AddInMemoryCollection(new Dictionary<string, string?> { ["Daolicious:DbPath"] = ":memory:" }));
+
+            _ = builder.ConfigureServices(services =>
+            {
+                _ = services.RemoveAll<IRecipeQuery>();
+                _ = services.RemoveAll<IRecipeImporter>();
+                _ = services.RemoveAll<ProfileStore>();
+                _ = services.RemoveAll<GroupStore>();
+                _ = services.RemoveAll<ShoppingListStore>();
+                _ = services.RemoveAll<ShoppingShareStore>();
+                _ = services.AddSingleton(query);
+                _ = services.AddSingleton(people);
+                _ = services.AddSingleton(new GroupStore(Path.Combine(Path.GetDirectoryName(people.FilePath)!, "groups.json")));
+                _ = services.AddSingleton(list);
+                _ = services.AddSingleton(new ShoppingShareStore(
+                    Path.Combine(Path.GetDirectoryName(list.FilePath)!, "shopping-share.json"), TimeProvider.System));
+                _ = services.AddScoped<IRecipeImporter>(_ => new FakeRecipeImporter());
+            });
+        }
+    }
+}

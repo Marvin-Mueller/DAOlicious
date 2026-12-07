@@ -1,0 +1,105 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Shopping;
+
+/// <summary>
+/// The household's shopping list in <c>shopping-list.json</c> next to the DB. User state like
+/// the profiles; a missing or empty file means an empty list. All changes are serialised.
+/// </summary>
+public sealed class ShoppingListStore(string filePath)
+{
+    /// <summary>Maximum length of an own entry.</summary>
+    public const int MaxNameLength = 80;
+
+    private readonly Lock _gate = new();
+    private readonly JsonListFile<ShoppingEntry> _file = new(filePath);
+
+    /// <summary>Path of the JSON file.</summary>
+    public string FilePath => _file.FilePath;
+
+    /// <summary>All entries in insertion order.</summary>
+    public IReadOnlyList<ShoppingEntry> GetAll()
+    {
+        lock (_gate)
+        {
+            return Load();
+        }
+    }
+
+    /// <summary>
+    /// Puts a recipe on the list; entries it already had there are replaced (no doubles).
+    /// Lines that were already ticked off stay ticked off when the same name comes back.
+    /// </summary>
+    public void SetRecipe(string recipeId, IReadOnlyList<ShoppingEntry> entries) =>
+        Change(all =>
+        {
+            var done = all
+                .Where(e => e.RecipeId == recipeId && e.Done)
+                .Select(e => ShoppingList.KeyOf(e.Name))
+                .ToHashSet(StringComparer.Ordinal);
+            _ = all.RemoveAll(e => e.RecipeId == recipeId);
+            all.AddRange(entries.Select(e => done.Contains(ShoppingList.KeyOf(e.Name)) ? e with { Done = true } : e));
+        });
+
+    /// <summary>Adds an own entry (trimmed, max <see cref="MaxNameLength"/>). Returns false for empty input.</summary>
+    public bool AddOwn(string? name)
+    {
+        var clean = name?.Trim() ?? "";
+        if (clean.Length == 0)
+        {
+            return false;
+        }
+
+        clean = clean.Length > MaxNameLength ? clean[..MaxNameLength] : clean;
+        Change(all => all.Add(new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false)));
+        return true;
+    }
+
+    /// <summary>Ticks a merged line off, or back on when all its entries are already done.</summary>
+    public void Toggle(string? key)
+    {
+        if (string.IsNullOrEmpty(key))
+        {
+            return;
+        }
+
+        Change(all =>
+        {
+            var matching = all.Where(e => ShoppingList.KeyOf(e.Name) == key).ToList();
+            var done = !matching.All(e => e.Done);
+            for (var i = 0; i < all.Count; i++)
+            {
+                if (ShoppingList.KeyOf(all[i].Name) == key)
+                {
+                    all[i] = all[i] with { Done = done };
+                }
+            }
+        });
+    }
+
+    /// <summary>Removes every entry of one recipe.</summary>
+    public void RemoveRecipe(string? recipeId) => Change(all => all.RemoveAll(e => e.RecipeId == recipeId));
+
+    /// <summary>Removes all ticked-off entries.</summary>
+    public void RemoveDone() => Change(all => all.RemoveAll(e => e.Done));
+
+    /// <summary>Empties the list.</summary>
+    public void Clear() => Change(all => all.Clear());
+
+    private void Change(Action<List<ShoppingEntry>> change)
+    {
+        lock (_gate)
+        {
+            var all = Load().ToList();
+            change(all);
+            _file.Save(all);
+        }
+    }
+
+    private List<ShoppingEntry> Load() =>
+        _file.Load(e => !string.IsNullOrWhiteSpace(e.Id) && !string.IsNullOrWhiteSpace(e.Name))
+            ?.Select(e => e with { ForPeople = e.ForPeople ?? [] })
+            .ToList()
+        ?? [];
+}

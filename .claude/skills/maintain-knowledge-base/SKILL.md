@@ -1,0 +1,57 @@
+---
+name: maintain-knowledge-base
+description: Add or correct ingredients, lactose load or substitutes in the DAOlicious knowledge base (lactose.json, substitutions.json, SIGHI cache). Use for every domain change to histamine or lactose data.
+---
+
+# Maintaining the knowledge base
+
+## What lives where
+
+| File | Content | License |
+|---|---|---|
+| `data/sighi-cache.json` | Histamine profile per ingredient (class, mechanisms, freshness) from the SIGHI list. Gitignored; the source is the private repo `Marvin-Mueller/DAOlicious-data`: change it there and submit a PR (ADR 0016) | **not public domain**, private only |
+| `data/sighi-demo.json` | Excerpt for demo and tests (ingredients of the sample recipes, max. 30) | demo only |
+| `src/DAOlicious.Knowledge/data/lactose.json` | Lactose load `High`/`Low`/`None` per `canonicalName` | own data |
+| `src/DAOlicious.Knowledge/data/substitutions.json` | Substitute per `fromCanonical` with `context`, `quality`, `note`, **`fixes`** (required) | own data |
+| `src/DAOlicious.Knowledge/data/traits.json` | Traits per word part: 14 EU allergens, meat, pork, honey, rennet, alcohol; `contains`/`may`, lactose fallback, substitute (ADR 0007) | own data, sources in `docs/knowledge-base/sources.md` |
+| `ingest/daolicious_ingest/parse_ingredients.py` | Plural→singular table, normalization to `canonicalName` | code |
+
+Both JSON files under `src/` are embedded resources and allow `//` comments.
+Keep the groups and comment headers in the files.
+
+## Domain rules (from `CLAUDE.md`, never violate)
+
+- **Two axes:** load belongs to the ingredient, structural role to the recipe line.
+  Only the load goes into the knowledge base, never "is load-bearing".
+- The lactose-free variant of a fermented product (yogurt, kefir, sour cream,
+  crème fraîche) solves **only** the lactose. The histamine remains; that belongs in `note`.
+- Every dairy product containing lactose gets a substitute if one actually exists
+  in stores.
+- `canonicalName` lower case, singular, exactly as `parse_ingredients.py`
+  produces it. Add new spellings there instead of creating duplicate entries.
+- Never copy SIGHI data into code or new files, never publish any of it.
+  Derive changes to `sighi-cache.json` only from the list, do not invent them;
+  when in doubt, rather do not change it and mention it in the PR.
+- No medical promise in `note` texts ("tolerable according to the list").
+- Every substitute states in `fixes` what it solves (`Histamine`, `Lactose`, traits such as
+  `Milk`, `Gluten`). What the substitute itself brings along, the knowledge base finds via
+  its name or `toCanonical`.
+- Traits: the longest word part wins. Always check a new word part against false matches
+  ("wein" in "Schwein") and add the cases to the golden set
+  `tests/DAOlicious.Knowledge.Tests/Golden/traits-golden.txt`.
+
+## Procedure
+
+1. Search for existing entries (`grep -n '"<name>"'` in all three files), including
+   synonyms and plural forms.
+2. Add or correct the entry.
+3. Add a test: `tests/DAOlicious.Knowledge.Tests/` (the repository loads the entry,
+   the substitute is found). If it affects traffic lights, add a case to
+   `tests/DAOlicious.Domain.Tests/RecipeScorerTests.cs` or an example to
+   `ingest/sample_recipes/`.
+4. `scripts/check.sh dotnet python`.
+5. Mention it in user-friendly words in `CHANGELOG.md` under **Improved** or **Fixed**
+   ("Oat milk is now suggested as a substitute for milk") and in German in
+   `src/DAOlicious.Web/Locales/changelog/de.md` under **Verbessert** or **Behoben**.
+6. Existing recipes on the server are only re-scored with "Update all".
+   Point this out in the PR body.

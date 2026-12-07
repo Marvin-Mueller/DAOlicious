@@ -1,0 +1,213 @@
+@page "/design"
+
+@* Living component catalogue. Not linked in the navigation; reviewers screenshot
+   it in light and dark to check tokens and components in one place. *@
+
+<PageTitle>Design-System — DAOlicious</PageTitle>
+
+<div class="narrow">
+<header class="page-header">
+    <h1 class="page-title">Design-System</h1>
+    <p class="page-subtitle">Alle Bausteine auf einer Seite. Regeln: <code>docs/design/README.md</code></p>
+</header>
+
+<section class="section" aria-labelledby="ds-colors">
+    <h2 id="ds-colors" class="section__title">Farben</h2>
+    <div class="swatches">
+        @foreach (var token in Colors)
+        {
+            <div class="swatch">
+                <div class="swatch__chip" style="background: var(@token)"></div>
+                <code>@token</code>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="section" aria-labelledby="ds-type">
+    <h2 id="ds-type" class="section__title">Schrift</h2>
+    <div class="specimen">
+        <div class="specimen__row"><span class="specimen__label">page-title</span><span class="page-title">Rezepte</span></div>
+        <div class="specimen__row"><span class="specimen__label">section</span><span class="section__title">Warum diese Bewertung?</span></div>
+        <div class="specimen__row"><span class="specimen__label">body</span><span>Zucchini in Scheiben schneiden und kurz anbraten.</span></div>
+        <div class="specimen__row"><span class="specimen__label">hint</span><span class="hint">Du kannst die Seite verlassen.</span></div>
+    </div>
+</section>
+
+<section class="section" aria-labelledby="ds-verdict">
+    <h2 id="ds-verdict" class="section__title">Ampel</h2>
+    <div class="demo-stack">
+        <VerdictBadge Verdict="Verdict.Green" />
+        <VerdictBadge Verdict="Verdict.Yellow" />
+        <VerdictBadge Verdict="Verdict.Red" />
+    </div>
+    <div class="demo-stack" style="margin-top: var(--space-3)">
+        <VerdictBadge Verdict="Verdict.Green" Chip="true" />
+        <VerdictBadge Verdict="Verdict.Yellow" Chip="true" />
+        <VerdictBadge Verdict="Verdict.Red" Chip="true" />
+    </div>
+    <div style="margin-top: var(--space-4)">
+        <section class="verdict-panel verdict-panel--warn" aria-label="Beispiel Bewertung">
+            <p class="verdict-panel__label"><span class="verdict__dot" aria-hidden="true"></span>@T.Label(Verdict.Yellow)</p>
+            <ul class="why" aria-label="Beispiel: Warum diese Bewertung">
+                <li class="why__item why__item--warn">
+                    <p class="why__head"><strong>Sahne</strong><Icon Name="chevron-right" Class="why__arrow" /><strong>laktosefreie Sahne</strong></p>
+                    <p class="why__reason">Enthält viel Laktose.</p>
+                </li>
+                <li class="why__item why__item--warn">
+                    <p class="why__head"><strong>Petersilie</strong></p>
+                    <p class="why__reason">Ist laut Liste unsicher. Nur Deko: einfach weglassen.</p>
+                </li>
+            </ul>
+            <p class="verdict-panel__audience">Bewertet für: <strong>Alle</strong></p>
+        </section>
+    </div>
+</section>
+
+<section class="section" aria-labelledby="ds-chips">
+    <h2 id="ds-chips" class="section__title">Auswahl-Chips („Heute für“)</h2>
+    <div class="audience">
+        <p id="ds-audience-label" class="audience__label">Heute für</p>
+        <div class="audience__chips" role="group" aria-labelledby="ds-audience-label">
+            <button type="button" class="chip chip--group" aria-pressed="true"><Icon Name="users" />Haushalt</button>
+            <button type="button" class="chip chip--group" aria-pressed="false"><Icon Name="users" />Alle</button>
+            <span class="audience__divider" aria-hidden="true"></span>
+            <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Marvin</button>
+            <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Robin</button>
+            <button type="button" class="chip" aria-pressed="false">Gast</button>
+            <button type="button" class="chip chip--quiet" popovertarget="ds-sheet"><Icon Name="plus" />Gast</button>
+        </div>
+    </div>
+    <div id="ds-sheet" popover class="sheet" aria-labelledby="ds-sheet-title">
+        <div class="sheet__head">
+            <h2 id="ds-sheet-title" class="sheet__title">Bottom-Sheet</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="ds-sheet" popovertargetaction="hide">Schliessen</button>
+        </div>
+        <p class="hint">Natives Popover, ohne JS. Für kurze Eingaben direkt dort, wo man gerade ist.</p>
+    </div>
+</section>
+
+<section class="section" aria-labelledby="ds-buttons">
+    <h2 id="ds-buttons" class="section__title">Buttons</h2>
+    <div class="demo-stack">
+        <button type="button" class="btn btn--primary">Importieren</button>
+        <button type="button" class="btn btn--secondary"><Icon Name="external" />Original</button>
+        <button type="button" class="btn btn--quiet"><Icon Name="refresh" />Neu bewerten</button>
+        <a href="/design" class="icon-btn icon-btn--accent" aria-label="Beispiel: Rezept importieren"><Icon Name="plus" /></a>
+        <button type="button" class="btn btn--quiet btn--danger">Löschen</button>
+    </div>
+</section>
+
+<section class="section" aria-labelledby="ds-controls">
+    <h2 id="ds-controls" class="section__title">Eingaben</h2>
+    <nav class="segmented" aria-label="Beispiel Filter">
+        <a href="/design" class="segmented__item" aria-current="page">Passende</a>
+        <a href="/design" class="segmented__item">Alle</a>
+    </nav>
+    <div class="finder__row">
+        <label class="search">
+            <Icon Name="search" Class="search__icon" />
+            <input type="search" class="input search__input" placeholder="Rezept oder Zutat" aria-label="Suche" />
+        </label>
+        <button type="button" class="btn btn--secondary finder__toggle"><Icon Name="filter" />Filter<span class="finder__count">2</span></button>
+    </div>
+    <ul class="active-filters" aria-label="Aktive Filter">
+        <li><a class="chip chip--remove" href="/design">bis 30 Min.<Icon Name="x" /></a></li>
+    </ul>
+    <div class="segmented segmented--fill segmented--radio">
+        <label class="segmented__item"><input type="radio" name="ds-zeit" class="visually-hidden" checked />Egal</label>
+        <label class="segmented__item"><input type="radio" name="ds-zeit" class="visually-hidden" />bis 30 Min.</label>
+        <label class="segmented__item"><input type="radio" name="ds-zeit" class="visually-hidden" />bis 1 Std.</label>
+    </div>
+    <div class="demo-stack">
+        <button type="button" class="icon-btn fav-btn" aria-pressed="false" aria-label="Favorit"><Icon Name="heart" /></button>
+        <button type="button" class="icon-btn fav-btn" aria-pressed="true" aria-label="Favorit"><Icon Name="heart" /></button>
+    </div>
+    <div class="field">
+        <label for="ds-input" class="field__label">Link zum Rezept</label>
+        <input id="ds-input" class="input" placeholder="https://www.chefkoch.de/rezepte/…" />
+        <p class="field__hint">Hinweistext unter dem Feld.</p>
+    </div>
+    @* Dependent switches: master bold, dependants indented and hidden while it is off. *@
+    <div class="toggle-group">
+        <label class="toggle toggle--master" for="ds-switch">
+            <span class="toggle__text"><span>Laktoseintoleranz</span></span>
+            <input type="checkbox" role="switch" class="switch" id="ds-switch" checked />
+        </label>
+        <label class="toggle toggle--sub" for="ds-switch-sub">
+            <span class="toggle__text"><span>Auch wenig Laktose meiden</span><span class="toggle__hint">Aus-Zustand</span></span>
+            <input type="checkbox" role="switch" class="switch" id="ds-switch-sub" />
+        </label>
+    </div>
+</section>
+
+<section class="section" aria-labelledby="ds-list">
+    <h2 id="ds-list" class="section__title">Liste</h2>
+    <ul class="list">
+        <li>
+            <a href="/design" class="row">
+                <span class="row__thumb row__thumb--empty" aria-hidden="true">K</span>
+                <span class="row__body">
+                    <span class="row__title">Kartoffelgratin mit Sahne</span>
+                    <span class="row__meta"><VerdictBadge Verdict="Verdict.Yellow" /><span class="row__flags">Sahne (Rahm)</span></span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+        <li>
+            <a href="/design" class="row">
+                <span class="row__thumb row__thumb--empty" aria-hidden="true">P</span>
+                <span class="row__body">
+                    <span class="row__title">Pochiertes Hähnchen mit Basmatireis</span>
+                    <span class="row__meta"><VerdictBadge Verdict="Verdict.Green" /></span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+    </ul>
+</section>
+
+<section class="section" aria-labelledby="ds-tags">
+    <h2 id="ds-tags" class="section__title">Zutatenliste</h2>
+    <ul class="list ingredients">
+        <li class="ingredients__item">400 g Kartoffeln</li>
+        <li class="ingredients__item ingredients__item--warn"><span class="ingredients__dot" aria-hidden="true"></span><span>200 ml Sahne <span class="ingredients__action"><Icon Name="chevron-right" Class="ingredients__arrow" /><span class="visually-hidden">Ersetzen durch</span>laktosefreie Sahne</span></span></li>
+        <li class="ingredients__item ingredients__item--stop"><span class="ingredients__dot" aria-hidden="true"></span><span>4 Tomaten <span class="ingredients__action">Kein Ersatz</span></span></li>
+    </ul>
+</section>
+
+<section class="section" aria-labelledby="ds-shop">
+    <h2 id="ds-shop" class="section__title">Abhak-Zeilen (Einkaufsliste)</h2>
+    <ul class="list shop-list">
+        <li><button type="button" class="shop-item" aria-pressed="false"><span class="shop-item__check" aria-hidden="true"></span><span class="shop-item__body"><span class="shop-item__name">Laktosefreie Sahne</span><span class="shop-item__qty">200 ml</span><span class="shop-item__note shop-item__note--swap"><Icon Name="swap" />statt Sahne, für Robin</span></span></button></li>
+        <li><button type="button" class="shop-item" aria-pressed="false"><span class="shop-item__check" aria-hidden="true"></span><span class="shop-item__body"><span class="shop-item__name">Parmesan</span><span class="shop-item__qty">50 g</span><span class="shop-item__note shop-item__note--warn"><Icon Name="alert" />kein Ersatz bekannt, für Marvin</span></span></button></li>
+        <li><button type="button" class="shop-item shop-item--done" aria-pressed="true"><span class="shop-item__check" aria-hidden="true"><Icon Name="check" /></span><span class="shop-item__body"><span class="shop-item__name">Kartoffeln</span><span class="shop-item__qty">800 g</span></span></button></li>
+    </ul>
+</section>
+
+<section class="section" aria-labelledby="ds-notices">
+    <h2 id="ds-notices" class="section__title">Hinweise</h2>
+    <Notice Kind="info">Neutraler Hinweis.</Notice>
+    <Notice Kind="success">Gespeichert.</Notice>
+    <Notice Kind="warn" Title="Alte Bewertung">Vielleicht zu mild.</Notice>
+    <Notice Kind="error" Title="Import hat nicht geklappt">Die Seite war nicht erreichbar.</Notice>
+    <progress class="progress" aria-label="Beispiel läuft"></progress>
+</section>
+
+<section class="section" aria-labelledby="ds-empty">
+    <h2 id="ds-empty" class="section__title">Leerer Zustand</h2>
+    <EmptyState Title="Noch keine Rezepte">
+        <ChildContent><p>Importiere dein erstes Rezept, dann erscheint es hier.</p></ChildContent>
+        <Actions><a href="/import" class="btn btn--primary">Rezept importieren</a></Actions>
+    </EmptyState>
+</section>
+</div>
+
+@code {
+    private static readonly string[] Colors =
+    [
+        "--color-bg", "--color-surface", "--color-surface-2", "--color-text", "--color-text-2",
+        "--color-line", "--color-line-strong", "--color-accent", "--color-accent-soft",
+        "--color-ok", "--color-ok-bg", "--color-warn", "--color-warn-bg", "--color-stop", "--color-stop-bg",
+    ];
+}

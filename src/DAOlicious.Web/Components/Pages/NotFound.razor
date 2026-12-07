@@ -1,0 +1,9 @@
+@page "/not-found"
+@layout MainLayout
+
+<PageTitle>@T["Page.Title", T["NotFound.Title"]]</PageTitle>
+
+<EmptyState Title="@T["NotFound.Heading"]" IconName="info">
+    <ChildContent><p>@T["NotFound.Text"]</p></ChildContent>
+    <Actions><a href="/" class="btn btn--primary">@T["Common.ToRecipes"]</a></Actions>
+</EmptyState>

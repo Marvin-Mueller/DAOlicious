@@ -1,0 +1,270 @@
+@page "/einkauf"
+@using DAOlicious.Data
+@inject ShoppingListStore Store
+@inject ShoppingShareStore Share
+@inject MarketStore Markets
+
+<PageTitle>@T["Page.Title", T["Shopping.Title"]]</PageTitle>
+
+<header class="page-header">
+    <div class="page-header__row">
+        <h1 class="page-title">@T["Shopping.Title"]</h1>
+        @* One share button instead of several at the bottom: apps, copy and Bring! live in its sheet. *@
+        @if (_open.Count > 0 || _shareActive)
+        {
+            <button type="button" class="icon-btn" popovertarget="share" data-tour="shop-share"
+                    aria-label="@T["Shopping.Share"]" title="@T["Shopping.Share"]">
+                <Icon Name="share" />
+            </button>
+        }
+    </div>
+    @if (_open.Count > 0)
+    {
+        <p class="page-subtitle">@T.Plural("Shopping.Open", _open.Count)@(_recipes.Count > 0 ? " " + T.Plural("Shopping.FromRecipes", _recipes.Count) : "")</p>
+    }
+</header>
+
+@if (_oldRated.Count > 0)
+{
+    <Notice Kind="warn" Title="@T["Recipe.Legacy"]">
+        @T.Plural("Shopping.OldRated", _oldRated.Count, string.Join(", ", _oldRated))
+    </Notice>
+}
+
+<form method="post" data-enhance action="/einkauf/eigener" class="shop-add" data-tour="shop-add">
+    <AntiforgeryToken />
+    <label for="shop-add-name" class="visually-hidden">@T["Shopping.AddLabel"]</label>
+    <input id="shop-add-name" name="name" class="input" maxlength="@ShoppingListStore.MaxNameLength"
+           placeholder="@T["Shopping.AddPlaceholder"]" autocomplete="off" required />
+    <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
+</form>
+
+@if (_lines.Count == 0)
+{
+    <EmptyState Title="@T["Shopping.Empty"]" IconName="basket">
+        <ChildContent>
+            <p>@T["Shopping.Empty.Text"]</p>
+        </ChildContent>
+        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
+    </EmptyState>
+    @MarketsSection()
+}
+else
+{
+    @if (_open.Count > 0)
+    {
+        <ul class="list shop-list" aria-label="@T["Shopping.ToBuy"]">
+            @foreach (var line in _open)
+            {
+                <li>@LineRow(line)</li>
+            }
+        </ul>
+    }
+    else
+    {
+        <Notice Kind="success" Title="@T["Shopping.AllDone"]">@T["Shopping.AllDone.Text"]</Notice>
+    }
+
+    @if (_done.Count > 0)
+    {
+        <details class="section shop-done">
+            <summary class="shop-done__summary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
+            <ul class="list shop-list" aria-label="@T["Shopping.DoneList"]">
+                @foreach (var line in _done)
+                {
+                    <li>@LineRow(line)</li>
+                }
+            </ul>
+            <form method="post" data-enhance action="/einkauf/erledigte-entfernen">
+                <AntiforgeryToken />
+                <button type="submit" class="btn btn--quiet">@T["Shopping.RemoveDone"]</button>
+            </form>
+        </details>
+    }
+
+    @if (_recipes.Count > 0)
+    {
+        <section class="section" aria-labelledby="shop-recipes-heading">
+            <h2 id="shop-recipes-heading" class="section__title">@T["Shopping.Recipes"]</h2>
+            <ul class="list">
+                @foreach (var (id, title) in _recipes)
+                {
+                    <li class="shop-recipe">
+                        <a href="/recipe/@id" class="shop-recipe__link">@title</a>
+                        <form method="post" data-enhance action="/einkauf/rezept-entfernen">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="recipeId" value="@id" />
+                            <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Shopping.RemoveRecipe", title]">
+                                <Icon Name="x" />
+                            </button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @MarketsSection()
+
+    <section class="section" aria-labelledby="shop-more-heading">
+        <h2 id="shop-more-heading" class="visually-hidden">@T["Shopping.More"]</h2>
+        <details class="shop-more">
+            <summary class="btn btn--quiet btn--danger">@T["Shopping.Clear"]</summary>
+            <p class="hint">@T["Shopping.Clear.Hint"]</p>
+            <form method="post" data-enhance action="/einkauf/leeren">
+                <AntiforgeryToken />
+                <button type="submit" class="btn btn--danger btn--secondary">@T["Shopping.Clear.Confirm"]</button>
+            </form>
+        </details>
+    </section>
+}
+
+@if (_open.Count > 0 || _shareActive)
+{
+    @ShareSheet()
+}
+
+@code {
+    private IReadOnlyList<ShoppingLine> _lines = [];
+    private List<ShoppingLine> _open = [];
+    private List<ShoppingLine> _done = [];
+    private List<(string Id, string Title)> _recipes = [];
+    private List<string> _oldRated = [];
+    private string _text = "";
+    private string? _bringUrl;
+    private IReadOnlyList<Market> _markets = [];
+    private bool _shareActive;
+    private bool _hasSubstitutes;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>Set after creating or ending the Bring! link: the share sheet opens again.</summary>
+    [SupplyParameterFromQuery(Name = ShoppingEndpoints.ShareParam)] private string? OpenShare { get; set; }
+
+    protected override void OnInitialized()
+    {
+        var entries = Store.GetAll();
+        _lines = ShoppingList.Merge(entries);
+        _open = [.. _lines.Where(l => !l.Done)];
+        _done = [.. _lines.Where(l => l.Done)];
+        _recipes = [.. entries
+            .Where(e => e.RecipeId is not null)
+            .Select(e => (e.RecipeId!, e.RecipeTitle ?? e.RecipeId!))
+            .Distinct()];
+        _oldRated = [.. entries
+            .Where(e => e.FromOldRating && e.RecipeId is not null)
+            .Select(e => e.RecipeTitle ?? e.RecipeId!)
+            .Distinct()];
+        _text = T["Shopping.Title"] + "\n" + T.ShoppingShareText(_lines);
+        _markets = Markets.Favourites();
+        // Own-brand lines only matter while something on the list is a substitute.
+        _hasSubstitutes = _open.Any(l => l.Replaces.Count > 0);
+        var share = Share.Current();
+        _shareActive = share is not null;
+        if (share is not null && HttpContext is not null)
+        {
+            _bringUrl = ShoppingSharePage.BringUrl(ShoppingSharePage.PublicUrl(HttpContext.Request, share.Token)).AbsoluteUri;
+        }
+    }
+
+    // Reachable with an empty list too: choosing markets does not need anything to buy.
+    private RenderFragment MarketsSection() => __builder =>
+    {
+    <section class="section" aria-labelledby="shop-markets-heading">
+        <h2 id="shop-markets-heading" class="section__title">@T["Markets.Favourites"]</h2>
+        @if (_markets.Count > 0)
+        {
+            <ul class="list">
+                @foreach (var market in _markets)
+                {
+                    <li><MarketRow Market="market" IsFavourite="true" ShowHints="@_hasSubstitutes" Back="@ShoppingEndpoints.PagePath" /></li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="hint">@T["Markets.ShopHint"]</p>
+        }
+        <a href="@MarketEndpoints.PagePath" class="btn btn--quiet btn--sm">@T["Markets.Choose"]<Icon Name="chevron-right" /></a>
+    </section>
+    };
+
+    // Sharing in one sheet: the system share sheet (WhatsApp, Messages, Mail, ...) or copying,
+    // both via js/app.js; the text field is the fallback without either. Below it Bring!, whose
+    // link can always be ended, even when nothing is left to buy (list cleared or all ticked).
+    private RenderFragment ShareSheet() => __builder =>
+    {
+        <div id="share" popover class="sheet shop-share" aria-labelledby="share-title" data-open="@(OpenShare is null ? null : "")">
+            <div class="sheet__head">
+                <h2 id="share-title" class="sheet__title">@T["Shopping.Share"]</h2>
+                <button type="button" class="btn btn--quiet" popovertarget="share" popovertargetaction="hide">@T["Common.Done"]</button>
+            </div>
+            @if (_open.Count > 0)
+            {
+                <p class="hint">@T["Shopping.Share.Hint"]</p>
+                <div class="sheet__actions" data-share-from="shop-text" data-share-title="@T["Shopping.Title"]">
+                    <button type="button" class="btn btn--primary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
+                    <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Shopping.Share.Copy"]</button>
+                    <p class="hint shop-share__status" role="status" data-copy-status="@T["Shopping.Share.Copied"]"></p>
+                </div>
+                <label for="shop-text" class="visually-hidden">@T["Shopping.ShareLabel"]</label>
+                <textarea id="shop-text" class="input shop-text" readonly rows="@Math.Min(_open.Count + 1, 8)">@_text</textarea>
+            }
+            <section class="shop-share__bring" id="bring" aria-labelledby="bring-title">
+                <h3 id="bring-title" class="shop-share__label">@T["Shopping.Bring"]</h3>
+                @if (!_shareActive)
+                {
+                    <p class="hint">@T["Shopping.Bring.Hint"]</p>
+                    <form method="post" data-enhance action="/einkauf/link">
+                        <AntiforgeryToken />
+                        <button type="submit" class="btn btn--secondary">@T["Shopping.Bring.Create"]</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="shop-bring">
+                        @if (_open.Count > 0 && _bringUrl is not null)
+                        {
+                            <a href="@_bringUrl" class="btn btn--secondary" target="_blank" rel="noopener noreferrer">@T["Shopping.Bring.Open"]<Icon Name="external" /></a>
+                        }
+                        <form method="post" data-enhance action="/einkauf/link-beenden">
+                            <AntiforgeryToken />
+                            <button type="submit" class="btn btn--quiet">@T["Shopping.Bring.Revoke"]</button>
+                        </form>
+                    </div>
+                    <p class="hint">@T["Shopping.Bring.Active"]</p>
+                }
+            </section>
+        </div>
+    };
+
+    private RenderFragment LineRow(ShoppingLine line) => __builder =>
+    {
+        <form method="post" data-enhance action="/einkauf/abhaken">
+            <AntiforgeryToken />
+            <input type="hidden" name="key" value="@line.Key" />
+            <button type="submit" class="shop-item @(line.Done ? "shop-item--done" : "")" aria-pressed="@(line.Done ? "true" : "false")">
+                <span class="shop-item__check" aria-hidden="true">@if (line.Done) { <Icon Name="check" /> }</span>
+                <span class="shop-item__body">
+                    <span class="shop-item__name">@line.Name</span>
+                    @if (line.Quantity.Length > 0)
+                    {
+                        <span class="shop-item__qty">@line.Quantity</span>
+                    }
+                    @if (line.Replaces.Count > 0)
+                    {
+                        <span class="shop-item__note shop-item__note--swap">
+                            <Icon Name="swap" />@T.ShoppingHint(line)
+                        </span>
+                    }
+                    else if (line.NoSubstituteKnown)
+                    {
+                        <span class="shop-item__note shop-item__note--warn">
+                            <Icon Name="alert" />@T.ShoppingHint(line)
+                        </span>
+                    }
+                </span>
+            </button>
+        </form>
+    };
+}

@@ -1,0 +1,33 @@
+@* Inline message: info / success / warn / error. Title is optional, body is short.
+   Toast: floats above the tab bar and fades out, for feedback after an action that
+   keeps the scroll position (the top of the page may be out of view). *@
+<div class="@CssClass" role="@(Kind is "error" or "warn" ? "alert" : "status")">
+    <Icon Name="@IconName" Class="notice__icon" />
+    <div class="notice__body">
+        @if (Title is not null)
+        {
+            <strong class="notice__title">@Title</strong>
+        }
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    /// <summary>info | success | warn | error</summary>
+    [Parameter] public string Kind { get; set; } = "info";
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Toast { get; set; }
+
+    /// <summary>Extra CSS class, e.g. <c>notice--undo</c> for a toast with a button.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    private string CssClass => (Toast ? $"notice notice--{Kind} notice--toast" : $"notice notice--{Kind}") + (Class is null ? "" : " " + Class);
+
+    private string IconName => Kind switch
+    {
+        "success" => "check",
+        "warn" or "error" => "alert",
+        _ => "info",
+    };
+}

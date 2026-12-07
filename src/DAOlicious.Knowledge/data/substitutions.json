@@ -1,0 +1,311 @@
+[
+  // -----------------------------------------------------------------------
+  // Substitution knowledge base (own curated data).
+  //
+  // Maintenance rule: every dairy product containing lactose gets a
+  // lactose-free substitute, as long as one is actually sold (see lactose.json).
+  // Mind the two-axis logic: for products that also carry histamine
+  // (yogurt, kefir, sour cream, crème fraîche) the lactose-free variant solves
+  // ONLY the lactose — the histamine from souring stays. The note says so.
+  //
+  // Required (ADR 0007): "fixes" names what the substitute solves: Histamine, Lactose
+  // and/or traits (Milk, Gluten, Meat ...). Everything else stays with the substitute.
+  // The substitute itself is also looked up ("toCanonical", otherwise
+  // toDisplay without parentheses), so that e.g. oat drink brings its gluten along.
+  // -----------------------------------------------------------------------
+
+  // --- Crème fraîche (contains lactose + histamine uncertain) ---
+  {
+    "fromCanonical": "crème fraîche",
+    "toDisplay": "Laktosefreie Crème fraîche",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich; löst nur die Laktose — die Histaminbelastung durch die Säuerung bleibt.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "crème fraîche",
+    "toDisplay": "Kokosmilch (vollfett)",
+    "context": "Sauce",
+    "quality": "Acceptable",
+    "note": "Bindet gut in Saucen, leicht kokosiger Eigengeschmack; auch histaminfrei.",
+    "fixes": ["Lactose", "Milk", "Histamine"],
+    "toCanonical": "kokosmilch"
+  },
+  {
+    "fromCanonical": "creme fraiche",
+    "toDisplay": "Laktosefreie Crème fraîche",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich; löst nur die Laktose — die Histaminbelastung durch die Säuerung bleibt.",
+    "fixes": ["Lactose"]
+  },
+
+  // --- Cream / Rahm / whipping cream (contains lactose, low histamine) ---
+  {
+    "fromCanonical": "sahne",
+    "toDisplay": "Laktosefreie Sahne",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Identisches Verhalten beim Aufschlagen und in Saucen.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "rahm",
+    "toDisplay": "Laktosefreie Sahne",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Identisches Verhalten beim Aufschlagen und in Saucen.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "schlagsahne",
+    "toDisplay": "Laktosefreie Schlagsahne",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, schlägt identisch auf.",
+    "fixes": ["Lactose"]
+  },
+
+  // --- Fresh, mildly soured dairy products (contain lactose, low histamine) ---
+  {
+    "fromCanonical": "milch",
+    "toDisplay": "Laktosefreie Milch",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "h-milch",
+    "toDisplay": "Laktosefreie Milch",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "pasteurisierte milch",
+    "toDisplay": "Laktosefreie Milch",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "rohmilch",
+    "toDisplay": "Laktosefreie (pasteurisierte) Milch",
+    "context": "Any",
+    "quality": "Acceptable",
+    "note": "Löst Laktose; ersetzt zugleich die rohe durch pasteurisierte Milch (histaminärmer), Charakter leicht anders.",
+    "fixes": ["Lactose", "Histamine"]
+  },
+  {
+    "fromCanonical": "molke",
+    "toDisplay": "Laktosefreie Molke",
+    "context": "Any",
+    "quality": "Acceptable",
+    "note": "Laktosefreie Molke erhältlich, ggf. schwerer zu bekommen.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "schichtkäse",
+    "toDisplay": "Laktosefreier Quark",
+    "context": "Any",
+    "quality": "Acceptable",
+    "note": "Ähnliches Frischmilchprodukt, laktosefrei erhältlich; Textur leicht anders.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "ziegenfrischkäse",
+    "toDisplay": "Laktosefreier Ziegenfrischkäse",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "frischmilch",
+    "toDisplay": "Laktosefreie Milch",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "vollmilch",
+    "toDisplay": "Laktosefreie Vollmilch",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "magermilch",
+    "toDisplay": "Laktosefreie Magermilch",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "quark",
+    "toDisplay": "Laktosefreier Quark",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "frischkäse",
+    "toDisplay": "Laktosefreier Frischkäse",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "frischkaese",
+    "toDisplay": "Laktosefreier Frischkäse",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "schmand",
+    "toDisplay": "Laktosefreier Schmand",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "mascarpone",
+    "toDisplay": "Laktosefreier Mascarpone",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "ricotta",
+    "toDisplay": "Laktosefreier Ricotta",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "hüttenkäse",
+    "toDisplay": "Laktosefreier Hüttenkäse",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "hüttenkaese",
+    "toDisplay": "Laktosefreier Hüttenkäse",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "buttermilch",
+    "toDisplay": "Laktosefreie Buttermilch",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "angesäuerte buttermilch",
+    "toDisplay": "Laktosefreie Buttermilch",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Säuerung bleibt.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "kondensmilch",
+    "toDisplay": "Laktosefreie Kondensmilch",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "mozzarella",
+    "toDisplay": "Laktosefreier Mozzarella",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Identisches Schmelzverhalten; laktosefrei erhältlich.",
+    "fixes": ["Lactose"]
+  },
+
+  // --- Strongly fermented dairy products (contain lactose + histamine uncertain) ---
+  // the lactose-free variant solves ONLY the lactose; histamine stays (see note).
+  {
+    "fromCanonical": "joghurt",
+    "toDisplay": "Laktosefreier Joghurt",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Fermentation bleibt.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "kefir",
+    "toDisplay": "Laktosefreier Kefir",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Fermentation bleibt.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "sauerrahm",
+    "toDisplay": "Laktosefreier Sauerrahm",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Säuerung bleibt.",
+    "fixes": ["Lactose"]
+  },
+  {
+    "fromCanonical": "saure sahne",
+    "toDisplay": "Laktosefreie saure Sahne",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Säuerung bleibt.",
+    "fixes": ["Lactose"]
+  },
+
+  // --- Butter (residual lactose; context-dependent substitute) ---
+  {
+    "fromCanonical": "butter",
+    "toDisplay": "Pflanzenöl (z. B. Rapsöl)",
+    "context": "Searing",
+    "quality": "Equivalent",
+    "note": "Zum Anbraten vollwertig austauschbar; höherer Rauchpunkt.",
+    "fixes": ["Lactose", "Milk"]
+  },
+  {
+    "fromCanonical": "butter",
+    "toDisplay": "Pflanzliche Margarine",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Geschmack und Textur leicht anders; Menge 1:1 tauschbar.",
+    "fixes": ["Lactose", "Milk"]
+  },
+
+  // --- Other ---
+  {
+    "fromCanonical": "rotwein",
+    "toDisplay": "Traubensaft",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Gibt Frucht und Farbe; nach Geschmack mit etwas Säure abrunden. Der Wein fehlt im Geschmack.",
+    "fixes": ["Alcohol", "Sulphites", "Histamine"],
+    "toCanonical": "traubensaft"
+  }
+]

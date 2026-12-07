@@ -1,0 +1,107 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge;
+
+/// <summary>
+/// The complete ingest knowledge base (ADR 0007): histamine from the SIGHI list, lactose
+/// from the curated table, food traits from <see cref="TraitMatcher"/>, substitutions from
+/// the curated table plus the trait entries. Used during ingest only, never at runtime.
+/// </summary>
+public sealed class KnowledgeBase(
+    SighiProfileRepository sighi,
+    TraitMatcher traits,
+    SubstitutionRepository substitutions) : IIntoleranceProfileLookup, ISubstitutionLookup
+{
+    /// <summary>Note of the automatic "check label" candidate.</summary>
+    public const string LabelCheckNote = "Je nach Produkt. Beim Kauf auf das Etikett achten.";
+
+    /// <summary>Knowledge base with the embedded trait and substitution data.</summary>
+    public static KnowledgeBase Create(SighiProfileRepository sighi) =>
+        new(sighi, TraitMatcher.LoadEmbedded(), new SubstitutionRepository());
+
+    /// <inheritdoc />
+    public IntoleranceProfile? LookupProfile(string canonicalName) => LookupProfile(canonicalName, string.Empty);
+
+    /// <inheritdoc />
+    public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        var match = traits.Match(canonicalName, rawText ?? string.Empty);
+        // Exact SIGHI entry first, then a known alias ("Parmesan" → "Hartkäse", "Sojadrink" →
+        // "Sojamilch"). Alcoholic drinks are listed only as "Alkohol", so a drink with the
+        // alcohol trait ("Rotwein", "Kirschwasser") takes that entry. Otherwise the head of
+        // the compound ("Gemüsebrühe" → "Brühe").
+        var histamine = sighi.HistamineOf(canonicalName)
+            ?? sighi.HistamineOfAlias(canonicalName)
+            ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
+            ?? sighi.HistamineOfCompoundHead(canonicalName);
+        // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark").
+        var lactose = match.LactoseFree ? LactoseLoad.None : sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
+
+        var known = histamine is not null || lactose is not null
+            || match.Contains != FoodTraits.None || match.MayContain != FoodTraits.None;
+        return !known ? null : new IntoleranceProfile(
+            histamine ?? new HistamineProfile(ToleranceClass.WellTolerated, HistamineMechanisms.None, false),
+            new LactoseProfile(lactose ?? LactoseLoad.None))
+        {
+            Contains = match.Contains,
+            MayContain = match.MayContain,
+        };
+    }
+
+    /// <inheritdoc />
+    public string DisplayName(string canonicalName) =>
+        string.IsNullOrWhiteSpace(canonicalName) ? "Zutat" : sighi.DisplayName(canonicalName);
+
+    /// <inheritdoc />
+    public Substitution? Find(string canonicalName, CookingContext context) =>
+        FindAll(canonicalName, string.Empty, context) is [var first, ..] ? first : null;
+
+    /// <summary>
+    /// Candidates in order of preference: best quality first, then the exact cooking context,
+    /// the automatic "check label" candidate last among equals. Duplicates (same display) are dropped.
+    /// </summary>
+    public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        var match = traits.Match(canonicalName, rawText ?? string.Empty);
+
+        // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
+        var fromTraits = match.HeadEntries
+            .SelectMany(e => e.Alternatives)
+            .Where(a => a.Context == context || a.Context == CookingContext.Any)
+            .Select(a => new Substitution(canonicalName, a.ToDisplay, a.Context, a.Quality, a.Note)
+            {
+                Fixes = new SubstitutionFixes(a.FixesHistamine, a.FixesLactose, a.FixesTraits,
+                    a.ToCanonical ?? SubstituteKey(a.ToDisplay)),
+            });
+
+        var labelCheck = match.MayContain == FoodTraits.None
+            ? []
+            : new[]
+            {
+                new Substitution(canonicalName, DisplayName(canonicalName), CookingContext.Any,
+                    SubstitutionQuality.Equivalent, LabelCheckNote)
+                {
+                    Fixes = new SubstitutionFixes(false, false, match.MayContain, null),
+                    LabelCheck = true,
+                },
+            };
+
+        return [.. substitutions.FindAll(canonicalName, context)
+            .Concat(fromTraits)
+            .Concat(labelCheck)
+            .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(s => (int)s.Quality)
+            .ThenBy(s => s.Context == context ? 0 : 1)
+            .ThenBy(s => s.LabelCheck ? 1 : 0)];
+    }
+
+#pragma warning disable CA1308 // lookup key is lower case by design
+    private static string SubstituteKey(string toDisplay)
+    {
+        var paren = toDisplay.IndexOf('(', StringComparison.Ordinal);
+        return (paren >= 0 ? toDisplay[..paren] : toDisplay).Trim().ToLowerInvariant();
+    }
+#pragma warning restore CA1308
+}

@@ -1,0 +1,223 @@
+"""cooking_context.py — Heuristic detection of the cooking context of a recipe line.
+
+The cooking context says *how* an ingredient is used in a concrete recipe
+(e.g. butter for searing vs. butter in a cake batter).  It belongs to the
+recipe line — like the structural role — and never to the ingredient itself.
+The C# scorer uses it only to pick the best matching substitution from the
+curated knowledge base (``substitutions.json``); the intrinsic load of the
+ingredient is unaffected.
+
+Returns one of these literals (mirrors ``DAOlicious.Domain.CookingContext``):
+
+    'any'         — no clear context; the scorer falls back to context-free substitutions.
+    'searing'     — frying / searing / sweating in a pan.
+    'baking'      — oven baking, doughs and batters, greasing a tin.
+    'raw_topping' — sprinkled, drizzled or served raw on top.
+    'sauce'       — sauce, dressing or liquid base (deglazing, simmering, binding).
+
+Signals (in priority order)
+---------------------------
+1. Usage hint in the ingredient line itself ("Butter zum Anbraten",
+   "Parmesan zum Bestreuen", "Butter für die Form").  Authors state the purpose
+   explicitly, so a hint is decisive.
+2. Instruction sentences that mention the ingredient.  Each sentence is checked
+   for context keywords; the context with the most hits wins.
+
+Conservative by design: no signal, or a tie between contexts, yields 'any'.
+A wrong specific context could suggest an unsuitable substitution (oil instead
+of butter in a cake), whereas 'any' only falls back to the generic entries.
+
+Pure function, no I/O, no LLM.  Deterministic: same input -> same output.
+
+TODO / LLM hook: ties between two contexts are the natural borderline cases
+for an optional LLM classification during ingest (cache the result per recipe).
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+
+ANY = "any"
+SEARING = "searing"
+BAKING = "baking"
+RAW_TOPPING = "raw_topping"
+SAUCE = "sauce"
+
+ALL_CONTEXTS: tuple[str, ...] = (ANY, SEARING, BAKING, RAW_TOPPING, SAUCE)
+
+# ─── Line hints ("zum Anbraten", "für die Form") ─────────────────────────────
+
+# Each pattern is searched in the lowercased raw ingredient line.
+# Shared article group: "zum/zur Garnieren", "fürs Blech", "für die/den/das/dem Teig".
+_FOR = r"\b(?:zum|zur|fürs|fuers|(?:für|fuer)\s+(?:die|den|das|dem))\s+"
+
+_LINE_HINTS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        SEARING,
+        re.compile(
+            _FOR + r"(?:an)?(?:braten|brät|schwitzen|anschwitzen|dünsten|andünsten|rösten|"
+            r"anrösten|frittieren|ausbacken|pfanne)\b"
+        ),
+    ),
+    (
+        BAKING,
+        re.compile(
+            _FOR + r"(?:form|backform|springform|auflaufform|blech|backblech|einfetten|fetten|"
+            r"ausfetten|teig|mürbeteig|rührteig|hefeteig|backen|boden|kuchen)\b"
+        ),
+    ),
+    (
+        RAW_TOPPING,
+        re.compile(
+            _FOR + r"(?:bestreuen|garnieren|garnitur|deko|dekoration|dekorieren|verzieren|"
+            r"servieren|beträufeln|topping|darüberstreuen|überstreuen|bestäuben)\b"
+        ),
+    ),
+    (
+        SAUCE,
+        re.compile(_FOR + r"(?:sauce|soße|sosse|dressing|ablöschen|binden|marinade|dip|jus)\b"),
+    ),
+)
+
+# ─── Instruction keywords ────────────────────────────────────────────────────
+
+# Word stems; matched at the start of a word in the lowercased sentence.
+_INSTRUCTION_KEYWORDS: dict[str, tuple[str, ...]] = {
+    SEARING: (
+        "anbraten",
+        "anbrät",
+        "braten",
+        "brät",
+        "anschwitzen",
+        "schwitzen",
+        "andünsten",
+        "dünsten",
+        "rösten",
+        "frittieren",
+        "pfanne",
+        "bratpfanne",
+        # Deliberately NOT "zerlassen"/"schmelzen": melted butter is just as
+        # common in cake batters, so melting says nothing about the context.
+    ),
+    BAKING: (
+        "backen",
+        "backofen",
+        "ofen",
+        "teig",
+        "backform",
+        "springform",
+        "auflaufform",
+        "form einfetten",
+        "einfetten",
+        "blech",
+        "backblech",
+        "kneten",
+    ),
+    RAW_TOPPING: (
+        "bestreuen",
+        "streuen",
+        "darüberstreuen",
+        "garnieren",
+        "dekorieren",
+        "verzieren",
+        "beträufeln",
+        "darüber geben",
+        "darübergeben",
+        "zum servieren",
+        "vor dem servieren",
+    ),
+    SAUCE: (
+        "sauce",
+        "soße",
+        "sosse",
+        "dressing",
+        "ablöschen",
+        "köcheln",
+        "einköcheln",
+        "einkochen",
+        "einrühren",
+        "unterrühren",
+        "binden",
+        "aufgießen",
+        "angießen",
+        "marinade",
+    ),
+}
+
+_KEYWORD_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
+    context: tuple(re.compile(r"(?<!\w)" + re.escape(k)) for k in keywords)
+    for context, keywords in _INSTRUCTION_KEYWORDS.items()
+}
+
+_SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
+
+
+# ─── Public API ──────────────────────────────────────────────────────────────
+
+
+def context_from_line(raw_line: str) -> str | None:
+    """Return the context stated in the ingredient line itself, or None."""
+    if not raw_line:
+        return None
+    line = raw_line.lower()
+    for context, pattern in _LINE_HINTS:
+        if pattern.search(line):
+            return context
+    return None
+
+
+def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[str]) -> str:
+    """Detect the cooking context of one recipe line.
+
+    Parameters
+    ----------
+    raw_line:
+        The ingredient line as written in the recipe ("2 EL Butter zum Anbraten").
+    canonical_name:
+        The parsed canonical ingredient name ("butter").
+    instructions:
+        All instruction steps of the recipe.
+
+    Returns
+    -------
+    str
+        One of ``ALL_CONTEXTS``.
+    """
+    hint = context_from_line(raw_line)
+    if hint is not None:
+        return hint
+
+    name = (canonical_name or "").strip().lower()
+    if not name or not instructions:
+        return ANY
+
+    # Whole word incl. common German inflection endings: "butter" matches
+    # "Butter", but neither "Buttermilch" nor "ei" inside "einer".
+    mention = re.compile(r"(?<!\w)" + re.escape(name) + r"(?:e|n|en|s|es|er)?(?!\w)")
+
+    counts: dict[str, int] = dict.fromkeys(_KEYWORD_PATTERNS, 0)
+    for sentence in _sentences(instructions):
+        if not mention.search(sentence):
+            continue
+        for context, patterns in _KEYWORD_PATTERNS.items():
+            if any(p.search(sentence) for p in patterns):
+                counts[context] += 1
+
+    best = max(counts.values())
+    if best == 0:
+        return ANY
+    winners = [c for c, n in counts.items() if n == best]
+    return winners[0] if len(winners) == 1 else ANY
+
+
+# ─── Internal helpers ────────────────────────────────────────────────────────
+
+
+def _sentences(instructions: Sequence[str]) -> list[str]:
+    result: list[str] = []
+    for step in instructions:
+        if not step:
+            continue
+        result.extend(s.strip() for s in _SENTENCE_SPLIT.split(step.lower()) if s.strip())
+    return result

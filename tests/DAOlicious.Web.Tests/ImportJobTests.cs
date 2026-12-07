@@ -1,0 +1,395 @@
+using System.Net;
+using DAOlicious.Data;
+using DAOlicious.Web.Import;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>TimeProvider whose clock only moves when the test says so.</summary>
+internal sealed class ManualTimeProvider : TimeProvider
+{
+    private DateTimeOffset _now = new(2026, 12, 6, 12, 0, 0, TimeSpan.Zero);
+
+    public override DateTimeOffset GetUtcNow() => _now;
+
+    public void Advance(TimeSpan by) => _now += by;
+}
+
+/// <summary>
+/// Importer that reports a fixed progress and then blocks until the test
+/// releases it, so a job can be observed while it is running.
+/// </summary>
+internal sealed class BlockingImporter : IRecipeImporter
+{
+    private readonly TaskCompletionSource<ImportOutcome> _release =
+        new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public ImportProgress? ProgressToReport { get; init; }
+
+    public void Release(ImportOutcome outcome) => _release.TrySetResult(outcome);
+
+    public Task<ImportOutcome> ImportAsync(
+        string url, IProgress<ImportProgress>? progress, CancellationToken ct) => RunAsync(progress, ct);
+
+    public Task<ImportOutcome> RefreshAllAsync(
+        IProgress<ImportProgress>? progress, CancellationToken ct) => RunAsync(progress, ct);
+
+    public Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct) => RunAsync(null, ct);
+
+    public Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct) => RunAsync(null, ct);
+
+    private Task<ImportOutcome> RunAsync(IProgress<ImportProgress>? progress, CancellationToken ct)
+    {
+        if (ProgressToReport is not null)
+        {
+            progress?.Report(ProgressToReport);
+        }
+
+        return _release.Task.WaitAsync(ct);
+    }
+}
+
+/// <summary>Importer that always throws, to check the worker survives crashes.</summary>
+internal sealed class ThrowingImporter : IRecipeImporter
+{
+    public Task<ImportOutcome> ImportAsync(
+        string url, IProgress<ImportProgress>? progress, CancellationToken ct) =>
+        throw new InvalidOperationException("kaputt");
+
+    public Task<ImportOutcome> RefreshAllAsync(
+        IProgress<ImportProgress>? progress, CancellationToken ct) =>
+        throw new InvalidOperationException("kaputt");
+
+    public Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct) =>
+        throw new InvalidOperationException("kaputt");
+
+    public Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct) =>
+        throw new InvalidOperationException("kaputt");
+}
+
+/// <summary>WebApplicationFactory with a replaceable importer (any implementation).</summary>
+internal sealed class ImportTestFactory(IRecipeImporter importer) : WebApplicationFactory<Program>
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        _ = builder.ConfigureAppConfiguration((_, config) =>
+            config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Daolicious:Api:Token"] = TestData.ApiToken,
+                ["Daolicious:DbPath"] = ":memory:",
+            }));
+
+        _ = builder.ConfigureServices(services =>
+        {
+            _ = services.RemoveAll<IRecipeQuery>();
+            _ = services.RemoveAll<IRecipeImporter>();
+            _ = services.AddSingleton<IRecipeQuery>(new FakeRecipeQuery());
+            _ = services.AddScoped(_ => importer);
+        });
+    }
+}
+
+/// <summary>Unit tests for the in-memory job scheduler (no worker running).</summary>
+public sealed class ImportJobSchedulerTests
+{
+    private readonly ManualTimeProvider _time = new();
+    private readonly ImportJobScheduler _jobs;
+
+    public ImportJobSchedulerTests()
+    {
+        _jobs = new ImportJobScheduler(_time);
+    }
+
+    [Fact]
+    public void EnqueueRecipe_CreatesQueuedJobWithRecipeId()
+    {
+        var job = _jobs.EnqueueRecipe(TestData.ValidUrl);
+
+        Assert.Equal(ImportJobState.Queued, job.State);
+        Assert.Equal(ImportJobKind.Recipe, job.Kind);
+        Assert.Equal(TestData.ValidId, job.RecipeId);
+        Assert.Same(job, _jobs.Find(job.Id));
+    }
+
+    [Fact]
+    public void EnqueueRecipe_SameUrlWhileActive_ReturnsExistingJob()
+    {
+        var first = _jobs.EnqueueRecipe(TestData.ValidUrl);
+        var second = _jobs.EnqueueRecipe($"  {TestData.ValidUrl} ");
+
+        Assert.Equal(first.Id, second.Id);
+    }
+
+    [Fact]
+    public void EnqueueRecipe_SameUrlAfterFinished_CreatesNewJob()
+    {
+        var first = _jobs.EnqueueRecipe(TestData.ValidUrl);
+        _ = _jobs.MarkRunning(first.Id);
+        _jobs.Complete(first.Id, ImportOutcome.Success("ok"));
+
+        var second = _jobs.EnqueueRecipe(TestData.ValidUrl);
+
+        Assert.NotEqual(first.Id, second.Id);
+    }
+
+    [Fact]
+    public void EnqueueRefreshAll_WhileActive_ReturnsExistingJob()
+    {
+        var first = _jobs.EnqueueRefreshAll();
+        var second = _jobs.EnqueueRefreshAll();
+
+        Assert.Equal(first.Id, second.Id);
+        Assert.Null(first.RecipeId);
+    }
+
+    [Fact]
+    public void JobsAhead_CountsRunningAndEarlierQueuedJobs()
+    {
+        var a = _jobs.EnqueueRecipe("https://www.chefkoch.de/rezepte/1/a.html");
+        var b = _jobs.EnqueueRecipe("https://www.chefkoch.de/rezepte/2/b.html");
+        var c = _jobs.EnqueueRecipe("https://www.chefkoch.de/rezepte/3/c.html");
+
+        Assert.Equal(0, _jobs.JobsAhead(a.Id));
+        Assert.Equal(2, _jobs.JobsAhead(c.Id));
+
+        _ = _jobs.MarkRunning(a.Id);
+
+        Assert.Equal(0, _jobs.JobsAhead(a.Id));
+        Assert.Equal(1, _jobs.JobsAhead(b.Id));
+        Assert.Equal(2, _jobs.JobsAhead(c.Id));
+    }
+
+    [Fact]
+    public void Lifecycle_RecordsTimesProgressAndOutcome()
+    {
+        var job = _jobs.EnqueueRefreshAll();
+        _time.Advance(TimeSpan.FromSeconds(1));
+        _ = _jobs.MarkRunning(job.Id);
+        _jobs.ReportProgress(job.Id, new ImportProgress(2, 5, null));
+
+        var running = _jobs.Find(job.Id)!;
+        Assert.Equal(ImportJobState.Running, running.State);
+        Assert.Equal(new ImportProgress(2, 5, null), running.Progress);
+        _ = Assert.NotNull(running.StartedAt);
+
+        _time.Advance(TimeSpan.FromSeconds(3));
+        _jobs.Complete(job.Id, ImportOutcome.Failed("nope"));
+
+        var done = _jobs.Find(job.Id)!;
+        Assert.Equal(ImportJobState.Failed, done.State);
+        Assert.Equal("nope", done.Outcome!.Message.ToString());
+        Assert.Equal(TimeSpan.FromSeconds(3), done.FinishedAt - done.StartedAt);
+        Assert.True(done.IsFinished);
+    }
+
+    [Fact]
+    public async Task WaitForCompletionAsync_ReturnsFinalSnapshot()
+    {
+        var job = _jobs.EnqueueRecipe(TestData.ValidUrl);
+        var wait = _jobs.WaitForCompletionAsync(job.Id, CancellationToken.None);
+        Assert.False(wait.IsCompleted);
+
+        _ = _jobs.MarkRunning(job.Id);
+        _jobs.Complete(job.Id, ImportOutcome.Success("fertig"));
+
+        var done = await wait;
+        Assert.Equal(ImportJobState.Succeeded, done.State);
+
+        // Waiting on an already finished job returns immediately.
+        var again = await _jobs.WaitForCompletionAsync(job.Id, CancellationToken.None);
+        Assert.Equal(ImportJobState.Succeeded, again.State);
+    }
+
+    [Fact]
+    public void FinishedJobs_ArePrunedAfterRetention()
+    {
+        var old = _jobs.EnqueueRecipe(TestData.ValidUrl);
+        _ = _jobs.MarkRunning(old.Id);
+        _jobs.Complete(old.Id, ImportOutcome.Success("ok"));
+
+        _time.Advance(ImportJobScheduler.FinishedJobRetention + TimeSpan.FromMinutes(1));
+        _ = _jobs.EnqueueRefreshAll(); // pruning happens on enqueue
+
+        Assert.Null(_jobs.Find(old.Id));
+    }
+
+    [Fact]
+    public void Recent_ReturnsNewestFirst()
+    {
+        var a = _jobs.EnqueueRecipe("https://www.chefkoch.de/rezepte/1/a.html");
+        _time.Advance(TimeSpan.FromSeconds(1));
+        var b = _jobs.EnqueueRefreshAll();
+
+        var recent = _jobs.Recent(5);
+
+        Assert.Equal([b.Id, a.Id], recent.Select(j => j.Id));
+    }
+}
+
+/// <summary>Tests for <see cref="ImportJobWorker"/> running single jobs.</summary>
+public sealed class ImportJobWorkerTests
+{
+    private static (ImportJobScheduler Jobs, ImportJobWorker Worker) Create(IRecipeImporter importer)
+    {
+        var services = new ServiceCollection();
+        _ = services.AddScoped(_ => importer);
+        var provider = services.BuildServiceProvider();
+        var jobs = new ImportJobScheduler(TimeProvider.System);
+        var worker = new ImportJobWorker(
+            jobs,
+            provider.GetRequiredService<IServiceScopeFactory>(),
+            NullLogger<ImportJobWorker>.Instance);
+        return (jobs, worker);
+    }
+
+    [Fact]
+    public async Task RunJob_StoresImporterOutcome()
+    {
+        var importer = new FakeRecipeImporter();
+        importer.SetupOutcome(ImportOutcome.Success("importiert"));
+        var (jobs, worker) = Create(importer);
+        var job = jobs.EnqueueRecipe(TestData.ValidUrl);
+
+        await worker.RunJobAsync(job.Id, CancellationToken.None);
+
+        var done = jobs.Find(job.Id)!;
+        Assert.Equal(ImportJobState.Succeeded, done.State);
+        Assert.Equal("importiert", done.Outcome!.Message.ToString());
+        Assert.Equal(1, importer.ImportCallCount);
+    }
+
+    [Fact]
+    public async Task RunJob_ForwardsProgressIntoJob()
+    {
+        var importer = new BlockingImporter { ProgressToReport = new ImportProgress(3, 7, null) };
+        var (jobs, worker) = Create(importer);
+        var job = jobs.EnqueueRefreshAll();
+
+        var run = worker.RunJobAsync(job.Id, CancellationToken.None);
+        Assert.Equal(new ImportProgress(3, 7, null), jobs.Find(job.Id)!.Progress);
+        Assert.Equal(ImportJobState.Running, jobs.Find(job.Id)!.State);
+
+        importer.Release(ImportOutcome.Success("3 neu bewertet, 0 übersprungen."));
+        await run;
+
+        Assert.Equal(ImportJobState.Succeeded, jobs.Find(job.Id)!.State);
+    }
+
+    [Fact]
+    public async Task RunJob_ImporterThrows_JobFailsWithoutCrashingWorker()
+    {
+        var (jobs, worker) = Create(new ThrowingImporter());
+        var job = jobs.EnqueueRecipe(TestData.ValidUrl);
+
+        await worker.RunJobAsync(job.Id, CancellationToken.None);
+
+        var done = jobs.Find(job.Id)!;
+        Assert.Equal(ImportJobState.Failed, done.State);
+        Assert.Contains("kaputt", done.Outcome!.Message.ToString(), StringComparison.Ordinal);
+    }
+}
+
+/// <summary>Tests for the Progress-line parser shared with the Python CLI.</summary>
+public sealed class ParseProgressLineTests
+{
+    [Fact]
+    public void ParsesCurrentTotalAndUrl() =>
+        Assert.Equal(
+            new ImportProgress(2, 5, TestData.ValidUrl),
+            RecipeImportHelper.ParseProgressLine($"Progress: 2/5 {TestData.ValidUrl}"));
+
+    [Fact]
+    public void ParsesLineWithoutUrl() =>
+        Assert.Equal(new ImportProgress(1, 1, null), RecipeImportHelper.ParseProgressLine("Progress: 1/1"));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  OK      chefkoch-1  verdict=Green  https://x")]
+    [InlineData("Summary: 1 refreshed, 0 skipped, 0 failed.")]
+    [InlineData("Progress: 1/0")]
+    public void OtherLines_ReturnNull(string? line) =>
+        Assert.Null(RecipeImportHelper.ParseProgressLine(line));
+}
+
+/// <summary>End-to-end tests for the status page and the background worker.</summary>
+public sealed class ImportStatusPageTests
+{
+    private static async Task<ImportJob> WaitForStateAsync(
+        IImportJobScheduler jobs, Guid id, ImportJobState state)
+    {
+        for (var i = 0; i < 200; i++)
+        {
+            var job = jobs.Find(id);
+            if (job?.State == state)
+            {
+                return job;
+            }
+
+            await Task.Delay(10);
+        }
+
+        throw new TimeoutException($"Job never reached {state}.");
+    }
+
+    [Fact]
+    public async Task RunningJob_ShowsProgressAndAutoRefreshes_ThenRedirectsToRecipe()
+    {
+        var importer = new BlockingImporter();
+        await using var factory = new ImportTestFactory(importer);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var jobs = factory.Services.GetRequiredService<IImportJobScheduler>();
+
+        var job = jobs.EnqueueRecipe(TestData.ValidUrl);
+        _ = await WaitForStateAsync(jobs, job.Id, ImportJobState.Running);
+
+        var running = await client.GetStringAsync(new Uri($"/import/status/{job.Id}", UriKind.Relative));
+        Assert.Contains("data-autorefresh=\"2000\"", running, StringComparison.Ordinal);
+        Assert.Contains("Rezept wird geladen und bewertet", running, StringComparison.Ordinal);
+
+        importer.Release(ImportOutcome.Success("ok"));
+        _ = await WaitForStateAsync(jobs, job.Id, ImportJobState.Succeeded);
+
+        using var done = await client.GetAsync(new Uri($"/import/status/{job.Id}", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.Redirect, done.StatusCode);
+        Assert.EndsWith($"/recipe/{TestData.ValidId}", done.Headers.Location!.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RefreshAll_ShowsRecipeCounter()
+    {
+        var importer = new BlockingImporter { ProgressToReport = new ImportProgress(2, 5, null) };
+        await using var factory = new ImportTestFactory(importer);
+        using var client = factory.CreateClient();
+        var jobs = factory.Services.GetRequiredService<IImportJobScheduler>();
+
+        var job = jobs.EnqueueRefreshAll();
+        _ = await WaitForStateAsync(jobs, job.Id, ImportJobState.Running);
+
+        var html = await client.GetStringAsync(new Uri($"/import/status/{job.Id}", UriKind.Relative));
+        Assert.Contains("Rezept 2 von 5", html, StringComparison.Ordinal);
+
+        importer.Release(ImportOutcome.Success("5 neu bewertet, 0 übersprungen."));
+        _ = await WaitForStateAsync(jobs, job.Id, ImportJobState.Succeeded);
+
+        var done = await client.GetStringAsync(new Uri($"/import/status/{job.Id}", UriKind.Relative));
+        Assert.Contains("5 neu bewertet", done, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-autorefresh", done, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task UnknownJob_ShowsHint()
+    {
+        await using var factory = new ImportTestFactory(new FakeRecipeImporter());
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync(new Uri($"/import/status/{Guid.NewGuid()}", UriKind.Relative));
+
+        Assert.Contains("nicht mehr bekannt", html, StringComparison.Ordinal);
+    }
+}

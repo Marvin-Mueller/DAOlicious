@@ -1,0 +1,361 @@
+using System.Net;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.News;
+using DAOlicious.Web.Profiles;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>
+/// "News" and tours: changelog parsing, the CI gate that keeps the English (CHANGELOG.md)
+/// and Spanish changelogs and the tour markers in step with the German one
+/// (Locales/changelog/de.md, the source of keys), "seen" logic and the rendered hint.
+/// </summary>
+public sealed class NewsTests : IDisposable
+{
+    private const string Sample = """
+        # Was ist neu
+
+        Intro text.
+        - not an entry
+
+        ## 2026.12.08
+
+        ### Neu
+        - **Rundgang**: Erster Satz
+          mit Fortsetzung. <!-- tour:start -->
+        - Ohne Titel mit `Code`.
+
+        ### Technik
+        - Wird nie gezeigt.
+
+        ## 2026.12.07.2
+
+        ### Behoben
+        - Straße repariert.
+
+        ## Unreleased
+
+        ### Neu
+        - Gehört zu keiner Version.
+        """;
+
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-news-" + Guid.NewGuid().ToString("N"));
+    private readonly ProfileTestFactory _factory;
+    private readonly HttpClient _client;
+
+    public NewsTests()
+    {
+        _factory = new ProfileTestFactory(new FakeRecipeQuery(), new ProfileStore(Path.Combine(_dir, "profiles.json")));
+        _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _client.Dispose();
+        _factory.Dispose();
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Parser_ReadsVersionsGroupsTitlesAndTours()
+    {
+        var versions = ChangelogParser.Parse(Sample);
+
+        Assert.Equal(["2026.12.08", "2026.12.07.2"], versions.Select(v => v.Version));
+        Assert.Equal(new DateOnly(2026, 12, 7), versions[1].Date);
+        var first = versions[0].Entries;
+        Assert.Equal(2, first.Count); // "Technik" left out
+        Assert.Equal("Rundgang", first[0].Title);
+        Assert.Equal("Erster Satz mit Fortsetzung.", first[0].Text);
+        Assert.Equal("start", first[0].Tour);
+        Assert.Null(first[1].Title);
+        Assert.Equal("Ohne Titel mit Code.", first[1].Text);
+        Assert.Equal(ChangeKind.Fixed, versions[1].Entries.Single().Kind);
+    }
+
+    [Fact]
+    public void Parser_LeavesOutTechnical_InTheEnglishChangelog()
+    {
+        const string english = """
+            ## 2026.12.08
+
+            ### New
+            - **Tour**: Shown.
+
+            ### Technical
+            - Never shown.
+            """;
+
+        var entry = Assert.Single(Assert.Single(ChangelogParser.Parse(english)).Entries);
+        Assert.Equal(ChangeKind.New, entry.Kind);
+        Assert.Equal("Tour", entry.Title);
+    }
+
+    [Fact]
+    public void Keys_ComeFromGerman_InEveryLanguage()
+    {
+        var german = NewsCatalog.Shared.Versions(UiLanguage.German).SelectMany(v => v.Entries).Select(e => e.Key);
+
+        Assert.All(NewsCatalog.TranslatedCodes, code =>
+        {
+            var language = UiLanguage.All.Single(l => l.Code == code);
+            Assert.Equal(german, NewsCatalog.Shared.Versions(language).SelectMany(v => v.Entries).Select(e => e.Key));
+        });
+    }
+
+    [Theory]
+    [InlineData("2026.12.07", "2026.12.07.2", -1)]
+    [InlineData("2026.12.08", "2026.12.07.5", 1)]
+    [InlineData("2026.12.07", "2026.12.07", 0)]
+    public void Versions_AreOrdered(string a, string b, int sign) =>
+        Assert.Equal(sign, Math.Sign(ChangelogParser.Compare(a, b)));
+
+    [Fact]
+    public void Unseen_IsNewerVersions_PlusEntriesAddedToTheSeenVersion()
+    {
+        var catalog = NewsCatalog.Load(code => code == "de" ? Sample : null);
+        var de = catalog.Versions(UiLanguage.German);
+        var oneKnown = new SeenMarker("2026.12.08", new HashSet<string> { de[0].Entries[0].Key });
+
+        Assert.Equal(3, catalog.Unseen(UiLanguage.German, new SeenMarker("2026.12.07", new HashSet<string>())).Count);
+        Assert.Equal(de[0].Entries[1].Key, Assert.Single(catalog.Unseen(UiLanguage.German, oneKnown)).Key);
+        Assert.Empty(catalog.Unseen(UiLanguage.German, new SeenMarker(catalog.Latest!, catalog.LatestKeys.ToHashSet())));
+        Assert.Empty(catalog.Unseen(UiLanguage.German, new SeenMarker("2027.01.01", new HashSet<string>())));
+    }
+
+    [Fact]
+    public void SwissVariants_WriteSs()
+    {
+        var catalog = NewsCatalog.Load(code => code == "de" ? Sample : null);
+
+        Assert.Equal("Strasse repariert.", catalog.Versions(UiLanguage.Zurich)[1].Entries[0].Text);
+        Assert.Equal("Straße repariert.", catalog.Versions(UiLanguage.German)[1].Entries[0].Text);
+    }
+
+    [Theory]
+    [InlineData("2026.12.07~a1b2c3.d4e5f6", "2026.12.07", 2)]
+    [InlineData("2026.12.07", "2026.12.07", 0)]
+    [InlineData("2026.12.07~<script>.a1b2c3", "2026.12.07", 1)]
+    public void SeenMarker_RoundTrips(string cookie, string version, int keys)
+    {
+        var marker = SeenMarker.Parse(cookie)!;
+
+        Assert.Equal(version, marker.Version);
+        Assert.Equal(keys, marker.Keys.Count);
+        Assert.Equal(marker, SeenMarker.Parse(marker.Serialize()), new MarkerComparer());
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("garbage")]
+    public void SeenMarker_Unknown_IsFirstVisit(string? cookie) => Assert.Null(SeenMarker.Parse(cookie));
+
+    // ---- CI gate on the real files -------------------------------------------------
+
+    [Fact]
+    public void Changelog_HasUserFacingVersions_AndEveryNewEntryHasATitle()
+    {
+        var de = NewsCatalog.Shared.Versions(UiLanguage.German);
+
+        Assert.NotEmpty(de);
+        Assert.Empty(de.SelectMany(v => v.Of(ChangeKind.New).Where(e => e.Title is null).Select(e => $"{v.Version}: {e.Text}")));
+    }
+
+    [Fact]
+    public void Changelog_KeysAreUnique()
+    {
+        var keys = NewsCatalog.Shared.Versions(UiLanguage.German).SelectMany(v => v.Entries).Select(e => e.Key).ToList();
+
+        Assert.Equal(keys.Count, keys.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("es")]
+    public void Translation_MatchesGerman_VersionByVersion(string code)
+    {
+        var de = ChangelogParser.Parse(NewsCatalog.ReadEmbedded("de"));
+        var tr = ChangelogParser.Parse(NewsCatalog.ReadEmbedded(code)).ToDictionary(v => v.Version);
+        var problems = new List<string>();
+
+        foreach (var v in de)
+        {
+            if (!tr.TryGetValue(v.Version, out var t))
+            {
+                problems.Add($"{code}: version {v.Version} missing");
+                continue;
+            }
+
+            foreach (var kind in Enum.GetValues<ChangeKind>())
+            {
+                var (a, b) = (v.Of(kind).ToList(), t.Of(kind).ToList());
+                if (a.Count != b.Count)
+                {
+                    problems.Add($"{code} {v.Version} {kind}: {b.Count} entries, German has {a.Count}");
+                }
+                else if (a.Zip(b).Any(p => (p.First.Title is null) != (p.Second.Title is null)))
+                {
+                    problems.Add($"{code} {v.Version} {kind}: titles do not line up");
+                }
+            }
+        }
+
+        problems.AddRange(tr.Keys.Except(de.Select(v => v.Version)).Select(v => $"{code}: version {v} not in Locales/changelog/de.md"));
+        Assert.Empty(problems);
+    }
+
+    [Fact]
+    public void TourMarkers_PointAtExistingTours()
+    {
+        var unknown = NewsCatalog.Shared.Versions(UiLanguage.German)
+            .SelectMany(v => v.Entries)
+            .Where(e => e.Tour is not null && Tours.Find(e.Tour) is null)
+            .Select(e => e.Tour);
+
+        Assert.Empty(unknown);
+    }
+
+    [Fact]
+    public void TourTargets_ExistInTheMarkup()
+    {
+        var web = Path.Combine(FindRoot(), "src", "DAOlicious.Web", "Components");
+        var markup = string.Join('\n', Directory.EnumerateFiles(web, "*.razor", SearchOption.AllDirectories).Select(File.ReadAllText));
+        // data-tour="name" directly, or the name passed to a component that writes data-tour.
+        var missing = Tours.All.SelectMany(t => t.Steps).Select(s => s.Target).Distinct()
+            .Where(t => !markup.Contains($"\"{t}\"", StringComparison.Ordinal))
+            .ToList();
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void ToursJson_IsLocalized_AndSafeInsideScript()
+    {
+        var json = Tours.Json(Texts.For(UiLanguage.English));
+
+        Assert.Contains("\"next\":\"Next\"", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("<", json, StringComparison.Ordinal);
+        Assert.Contains("\"einkauf\"", json, StringComparison.Ordinal);
+    }
+
+    // ---- Endpoints and rendering ---------------------------------------------------
+
+    [Fact]
+    public async Task Seen_SetsMarkerOfLatestVersion_AndRedirects()
+    {
+        var resp = await _client.GetAsync(new Uri("/neuigkeiten/gesehen?returnUrl=%2Fneuigkeiten", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal("/neuigkeiten", resp.Headers.Location?.OriginalString);
+        var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
+        Assert.StartsWith($"{NewsPreference.SeenCookie}={NewsCatalog.Shared.Latest}~", cookie, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/neuigkeiten/hinweis?returnUrl=%2Fprofile", "dao-news-hint=aus")]
+    [InlineData("/neuigkeiten/hinweis?an=1&returnUrl=%2Fprofile", "expires=Thu, 01 Jan 1970")]
+    public async Task HintSwitch_SetsOrClearsCookie(string url, string expected)
+    {
+        var resp = await _client.GetAsync(new Uri(url, UriKind.Relative));
+
+        Assert.Contains(expected, Assert.Single(resp.Headers.GetValues("Set-Cookie")), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Seen_RejectsForeignReturnUrl()
+    {
+        var resp = await _client.GetAsync(new Uri("/neuigkeiten/gesehen?returnUrl=https%3A%2F%2Fevil.example", UriKind.Relative));
+
+        Assert.Equal("/", resp.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task FirstVisit_OffersTheTour()
+    {
+        var html = await Get("/", null);
+
+        Assert.Contains("news-hint", html, StringComparison.Ordinal);
+        Assert.Contains("tour%3Dstart", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AfterAnUpdate_ShowsWhatIsNew()
+    {
+        var html = await Get("/", $"{NewsPreference.SeenCookie}=2026.01.01");
+
+        Assert.Contains("news-hint__badge", html, StringComparison.Ordinal);
+        Assert.Contains(NewsCatalog.Shared.Versions(UiLanguage.German)[0].Of(ChangeKind.New).First().Title!, html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task NoHint_WhenAllSeen_OrSwitchedOff(bool seenAll, bool off)
+    {
+        var news = NewsCatalog.Shared;
+        var seen = seenAll
+            ? new SeenMarker(news.Latest!, news.LatestKeys.ToHashSet()).Serialize()
+            : "2026.01.01";
+        var cookie = $"{NewsPreference.SeenCookie}={seen}" + (off ? $"; {NewsPreference.HintCookie}=aus" : "");
+
+        Assert.DoesNotContain("class=\"news-hint\"", await Get("/", cookie), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("de", "Neuigkeiten")]
+    [InlineData("en", "News")]
+    [InlineData("es", "Novedades")]
+    public async Task NewsPage_ListsEntries_InTheReadersLanguage(string lang, string title)
+    {
+        var html = await Get("/neuigkeiten", $"dao-lang={lang}");
+
+        Assert.Contains($"<h1 class=\"page-title\">{title}</h1>", html, StringComparison.Ordinal);
+        Assert.Contains("?tour=einkauf", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Dependabot", html, StringComparison.Ordinal); // "Technical" stays out
+    }
+
+    [Fact]
+    public async Task Settings_OfferEveryTour_AndTheSwitch()
+    {
+        var html = await Get("/profile", $"{NewsPreference.ToursCookie}=start");
+
+        Assert.All(Tours.All, t => Assert.Contains($"href=\"{t.StartPath}?tour={t.Id}\"", html, StringComparison.Ordinal));
+        Assert.Contains("id=\"news-hint-toggle\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"dao-tours\"", html, StringComparison.Ordinal);
+    }
+
+    private async Task<string> Get(string url, string? cookie)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        if (cookie is not null)
+        {
+            req.Headers.Add("Cookie", cookie);
+        }
+
+        return await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
+    }
+
+    private static string FindRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "DAOlicious.slnx")))
+        {
+            dir = dir.Parent;
+        }
+
+        return dir?.FullName ?? throw new InvalidOperationException("Repository root not found.");
+    }
+
+    private sealed class MarkerComparer : IEqualityComparer<SeenMarker?>
+    {
+        public bool Equals(SeenMarker? x, SeenMarker? y) =>
+            x is null || y is null ? x is null && y is null : x.Version == y.Version && x.Keys.SetEquals(y.Keys);
+
+        public int GetHashCode(SeenMarker? obj) => obj?.Version.GetHashCode(StringComparison.Ordinal) ?? 0;
+    }
+}

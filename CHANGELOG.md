@@ -1,0 +1,211 @@
+# What's new in DAOlicious
+
+Written for users: what changes in the app, not how. Every merge to `master` ships
+immediately; the version is the release date (`YYYY.MM.DD`, for several on the same day
+`YYYY.MM.DD.2` and so on).
+
+This file is the English changelog. The German one is
+`src/DAOlicious.Web/Locales/changelog/de.md` (the source of versions and entry keys), the
+Spanish one `src/DAOlicious.Web/Locales/changelog/es.md`.
+
+Rules (see `docs/automation/README.md`, section "Releases"):
+- Every PR that changes something for users adds an entry here, in English, under the
+  version of the day (create the heading if it does not exist yet), and the same entry in
+  `Locales/changelog/de.md` and `es.md` at the same position (CI checks it).
+- Groups: **New**, **Improved**, **Fixed**. One sentence per item, in the app's own
+  wording, with the place in the app ("On the recipe page …").
+- Purely technical changes (tests, CI, refactoring) go under **Technical**, briefly, in
+  this file only.
+- The app shows these files under "News" and as a hint after an update (never
+  **Technical**). Items under **New** start with a short title
+  (`- **Shopping list**: …`) that the hint lists. If a new feature needs explaining, it
+  gets a tour (`<!-- tour:id -->` on the item here and in `de.md`, which the app takes
+  it from; see `docs/design/README.md`, "News and tours").
+
+## 2026.12.07
+
+### New
+- **Favourite markets**: Under "Shopping list" → "Choose markets" you load Migros, Coop,
+  Denner, Aldi, Lidl and other supermarkets near you and mark your markets with the heart.
+  They then appear on the shopping list with opening hours and a link for directions in
+  your maps app.
+- **Substitutes on the shelf**: When the shopping list has a swap such as oat milk, your
+  markets show which own brand has lactose- or gluten-free products, for example "aha!" at
+  Migros or "Free From" at Coop.
+- **Sharing**: On the shopping list, the share icon at the top right puts it all in one
+  place: send via WhatsApp, Messages or any other app, copy as text, or send to Bring!.
+- **Bring!**: On the shopping list, "Send to Bring!" sends the open items to the Bring!
+  app, with swaps instead of originals. The app creates a secret link for this that you
+  can turn off at any time.
+- **Diet and allergies**: Under "Settings" you choose for each person what they eat
+  (everything, pescatarian, vegetarian, vegan) and what they cannot have: gluten, milk
+  protein, egg, nuts and all other major allergens, also pork or alcohol. Traffic light and
+  swaps follow these choices. Takes effect after "Re-rate all".
+- **Feedback**: Under "Settings" → "Feedback" you report bugs or ideas right from the
+  app. They go straight to the development to-do list.
+- **Search recipes**: Above the list you find recipes by title or ingredient, as you type
+  and even with typos ("potatoe" still finds the potato gratin).
+- **Filters and sorting**: Under "Filter" you show only recipes ready in 30 or 60 minutes
+  or your favourites, and sort by best fit, A to Z or quickest. Active filters sit below
+  the search and disappear with one tap. Every row shows the total time.
+- **Favourites**: On a recipe, mark it with the heart. The list then shows the heart, and
+  the "Favourites" filter shows only these.
+- **Categories**: When importing, the app suggests categories such as soup, main course or
+  dessert. On a recipe you change them and add your own. Tap a category to see all recipes
+  in it; under "Filter" you can pick one too and sort by "Newest first".
+- **Your own note**: Below the method you write down what you changed or will do
+  differently next time. Search also finds words from the note.
+- **Your own photos and videos**: On a recipe, add your own photos under "Photos and
+  videos"; the app shrinks them before uploading. YouTube and Vimeo videos play right in the
+  recipe, only once you tap; other links open in a new tab.
+- **Delete recipes**: At the bottom of a recipe you delete it. Right after, "Undo" brings it
+  back, and on the recipe page that still works for seven days.
+- **Edit recipes**: At the bottom of a recipe, "Edit" lets you change the title,
+  ingredients, steps and times. The recipe is then rated again; fetching it from the source
+  no longer overwrites your changes.
+- **Filter by diet**: Under "Filter" → "Diet" you show only pescatarian, vegetarian or
+  vegan recipes, as written.
+- **Recipes from a photo, PDF or text**: Under "Import" → "Photo or PDF" take a picture of
+  a cookbook, a note or handwriting; the app reads the recipe. You check and fix the
+  title, ingredients and steps, then it gets rated.
+- **From Instagram and TikTok**: A link to a post, or its caption under "Paste text",
+  becomes a recipe, with the same check page.
+- **Share to DAOlicious**: On Android the installed app shows up as a share target. For
+  iPhone, "Import" explains how a shortcut does the same.
+- **Recipes in English and Spanish**: Title, ingredients and method appear in your
+  language, and so do ingredient and substitute names under "Why this rating?" and on the
+  shopping list. On a recipe, "Show original" shows the German recipe. In Swiss Standard
+  German and the dialects it says Rahm instead of Sahne. New recipes are translated on
+  import, existing ones with "Settings" → "Re-rate all".
+- **Recipes from almost any site**: Under "Import" the app now accepts links from
+  Chefkoch and most other recipe sites. If it finds no recipe on a page, it tells you.
+- **Install as an app**: "Add to Home Screen" in your browser puts DAOlicious on your
+  phone with its own icon and opens it without the browser bar.
+- **News**: After an update the recipe list briefly shows what's new; everything is under
+  "Settings" → "News", where you can also turn the hint off. A short tour can show you
+  new features, and on your first visit a five-step tour walks you through the app.
+- **Multilingual**: The app speaks German, English and Spanish and picks your browser's
+  language. Choose your own under "Settings" → "Language"; "Advanced" also offers Swiss
+  Standard German, Zurich German and Bernese German.
+- **Shopping list**: On a recipe, "Add to shopping list" puts every ingredient on the
+  list, matched to "Cooking for". Anything someone can't tolerate goes on as its
+  substitute ("lactose-free cream instead of cream, for Robin"). Tick items off under
+  "Shopping", add your own, and copy the list as text into Bring!, WhatsApp or your
+  supermarket's app. The text keeps the notes ("no known substitute, for Marvin"). Recipes
+  with an old rating show a note on the list; re-rate them and refresh the list.
+  <!-- tour:einkauf -->
+- **"Cooking for"**: Above the recipe list, tap who is eating today. Rating, filter and
+  substitutes follow exactly these people. <!-- tour:heute-fuer -->
+- **Groups**: Create groups like "Household" under "Settings" and make one the default.
+  Today's choice lasts until tomorrow morning, then the default group is back.
+- **Guests**: Having someone over? Under "Cooking for", "+ Guest" adds another person in
+  seconds who counts right away.
+- **Dark mode**: The app follows your phone's setting; under "Settings" you can also
+  pick light or dark for good.
+
+### Improved
+- On the recipe page, "Add to shopping list" is no longer the main button for recipes that
+  don't fit (red): it stays there as a quiet button instead of inviting you to cook.
+- On the recipe page, the traffic-light box now shows one line per problem ingredient:
+  why it is a problem and what you can do (substitute, leave out or no substitute).
+- The ingredient list marks problem ingredients, with the substitute or a hint right below.
+- In Settings, "Add group" is now collapsed like "Add person" until you need it.
+- Substitutes now only count for what they actually solve: lactose-free crème fraîche
+  helps with lactose, but not with histamine. Takes effect after "Re-rate all".
+- Dairy is also recognised in compound names (low-fat quark, clarified butter, coffee
+  cream), as are lines like "2 tsp, level chicken stock powder" or "0.7 litres red wine".
+  Takes effect after "Re-rate all".
+- Histamine is also recognised in compound ingredients: vegetable stock, cherry tomatoes,
+  dried yeast, red wine and other alcoholic ingredients. Takes effect after "Re-rate all".
+- Aged cheeses (Parmesan, Gouda, feta, Camembert …), tomato paste, peanut butter and
+  plant drinks (soy drink, oat drink) now get their histamine rating from the list.
+  For red wine the app suggests grape juice. Takes effect after "Re-rate all".
+- Import recipes with the "+" at the top of the recipe list. The navigation only shows
+  places (Recipes, Shopping, Settings) and stays active on recipe and import pages.
+- "Re-rate all" no longer sits under the list for good, but right next to the note about
+  old ratings and under "Settings → How we rate".
+- A new look like a phone app: navigation at the bottom, large titles, calm lists with
+  the recipe photo and the rating right under the title.
+- The rating speaks plainly ("Suits", "With changes", "Doesn't suit") and the recipe
+  page shows right away which ingredient to swap for what, or what rules it out.
+- By default the recipe list shows only what suits you; "All" is one tap away.
+- Clearer empty states and error messages with a next step.
+- On tablet and desktop the app uses the width: recipes as a photo grid, the recipe page
+  in two columns with the ingredient list alongside.
+- Tidier settings: switch on "Histamine intolerance" and "Lactose intolerance" per
+  person; fine-tuning appears indented only when it matters, and "Add person" is
+  collapsed. All texts in the app are shorter and consistent.
+- The note on how we rate no longer sits at the bottom of every page, but under
+  "Settings → How we rate", linked from every recipe page.
+- The rating is now called "Suits", "With changes" and "Doesn't suit". That also covers a
+  vegetarian or vegan diet, where "tolerated" sounded wrong.
+- Meat, poultry and sausage now have swaps too: firm tofu, chickpeas, soy chunks, seitan
+  or vegetarian sausages. Where the ingredient doesn't carry the dish, leaving it out is
+  enough; for fish the app still says plainly that the recipe doesn't suit. Takes effect
+  after "Re-rate all".
+
+### Fixed
+- On the recipe page, the per-person rating shows the right dot colour again.
+- More protection for the password: after ten wrong attempts within 15 minutes the app
+  accepts no more from that device for a quarter of an hour (the extension too).
+- Tapping "Cooking for" no longer visibly reloads the page.
+- Switches have a visible knob again and clearly read as on or off.
+- No more flicker: saving, "Cooking for", re-rating and importing no longer reload the
+  page, the scroll position stays, and the import status updates quietly. "Saved." shows
+  as a short note at the bottom.
+
+### Technical
+- The rating knows diets and allergies (14 EU allergens, meat, pork, alcohol), not yet
+  configurable in the app (ADR 0007, rating version 4).
+- Preparation for a public repo: the full SIGHI list comes from a private data repo at
+  deploy time; demo and tests use a small excerpt (ADR 0016).
+- Flags in the import remember their recipe line (`canonical_name`), so the substitute is
+  assigned to the right ingredient (rating version 3). Older recipes count as an old
+  rating and keep working; "Re-rate all" brings them up to date.
+- Move to .NET 11 and C# 15 (packages, container images, CI); the .NET version now lives
+  in one place.
+- Health check `/healthz` and a smoke test after every deploy: a version that does not
+  start is no longer shipped silently.
+- Weekly dependency updates (Dependabot), Python lockfile, setup hook and repo skills for
+  the agents, this changelog.
+- Architecture docs with decision records (ADRs) and automated architecture rules in CI,
+  so the code stays tidy as it grows.
+- Design system (`docs/design/`, catalog at `/design`) and the `ui-design` skill; UI PRs
+  are reviewed with screenshots (phone and desktop, light and dark).
+- Development agents do several tasks one after another per run instead of just one.
+
+## 2026.12.06
+
+### New
+- **Online**: The app runs online at daolicious.fly.dev, protected by a password.
+- **People**: Everyone has their own profile with their intolerances. At the top of the
+  app you choose who the rating is for; "Everyone together" shows the strictest rating.
+- **Background import**: Recipes load in the background, with a progress display.
+- **Use matters**: The rating considers how an ingredient is used (e.g. butter for frying
+  rather than in the dough).
+- **Extension online**: The Chefkoch extension talks directly to the online app.
+
+### Improved
+- Borderline cases of whether an ingredient carries a dish are decided more precisely on
+  import.
+
+### Technical
+- Automated development by agents with review and guardrails.
+
+## 2026.06.29
+
+### New
+- **Photo and times**: The recipe page shows the recipe photo and the preparation times
+  (including resting time).
+- **Lactose-free substitutes**: Suggestions for every fresh dairy product.
+- **Safari**: The browser extension also runs in Safari.
+
+### Fixed
+- Duplicate quantities on ingredients.
+- Sour cream is recognised as containing lactose.
+
+## 2026.06.15
+
+### New
+- **Browser extension**: It shows the rating right on chefkoch.de.
+- **Preparation**: The recipe page shows the preparation steps.

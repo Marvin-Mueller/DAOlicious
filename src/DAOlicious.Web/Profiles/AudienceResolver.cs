@@ -1,0 +1,183 @@
+using DAOlicious.Domain;
+using DAOlicious.Web.Localization;
+
+namespace DAOlicious.Web.Profiles;
+
+/// <summary>Who the recipes are currently evaluated for ("Today for …").</summary>
+/// <param name="Key">Canonical selection key: <see cref="AudienceResolver.AllKey"/>, a group id or comma-separated person ids.</param>
+/// <param name="Label">Display text, rendered in the reader's language ("Household", "Marvin and Robin", "Everyone together").</param>
+/// <param name="People">The selected people in display order; never empty.</param>
+/// <param name="GroupId">The saved group this selection corresponds to, if any.</param>
+/// <param name="IsEveryone">True when every known person is selected.</param>
+public sealed record ActiveAudience(
+    string Key,
+    TextRef Label,
+    IReadOnlyList<PersonProfile> People,
+    string? GroupId,
+    bool IsEveryone)
+{
+    /// <summary>Settings of every selected person — input for VerdictRule.</summary>
+    public IReadOnlyList<IntoleranceSettings> Settings => [.. People.Select(p => p.Settings)];
+
+    /// <summary>Whether the given person is part of the selection.</summary>
+    public bool Includes(string personId) =>
+        People.Any(p => string.Equals(p.Id, personId, StringComparison.Ordinal));
+}
+
+/// <summary>
+/// Resolves who is cooked for from a selection key (cookie or API query value).
+/// A key is <see cref="AllKey"/>, a group id (<c>g-…</c>) or comma-separated person ids;
+/// unknown ids are ignored. Without a valid choice the default group applies, without a
+/// default group everyone together (strictest verdict). The verdict itself stays a pure
+/// <see cref="VerdictRule"/> evaluation over the selected people's settings.
+/// </summary>
+public sealed class AudienceResolver(ProfileStore people, GroupStore groups, TimeProvider time, TimeZoneInfo zone)
+{
+    /// <summary>Cookie holding today's selection key (expires at <see cref="ResetHour"/>).</summary>
+    public const string CookieName = "dao-fuer";
+
+    /// <summary>Key for "everyone together".</summary>
+    public const string AllKey = "alle";
+
+    /// <summary>Local hour at which a day's selection falls back to the default group.</summary>
+    public const int ResetHour = 4;
+
+    /// <summary>All people in display order.</summary>
+    public IReadOnlyList<PersonProfile> People => people.GetAll();
+
+    /// <summary>All saved groups in display order.</summary>
+    public IReadOnlyList<CookingGroup> Groups => groups.GetAll();
+
+    /// <summary>Resolves the audience for the current request (cookie).</summary>
+    public ActiveAudience Resolve(HttpContext? context) => Resolve(context?.Request.Cookies[CookieName]);
+
+    /// <summary>Resolves the audience for a selection key.</summary>
+    public ActiveAudience Resolve(string? key)
+    {
+        var all = people.GetAll();
+        var allGroups = groups.GetAll();
+
+        var tokens = (key ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var chosenGroup = tokens.Length == 1 ? allGroups.FirstOrDefault(g => g.Id == tokens[0]) : null;
+
+        var selectedIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var token in tokens)
+        {
+            if (token == AllKey)
+            {
+                selectedIds.UnionWith(all.Select(p => p.Id));
+            }
+            else if (allGroups.FirstOrDefault(g => g.Id == token) is { } group)
+            {
+                selectedIds.UnionWith(group.MemberIds);
+            }
+            else
+            {
+                _ = selectedIds.Add(token);
+            }
+        }
+
+        var selected = all.Where(p => selectedIds.Contains(p.Id)).ToList();
+        if (selected.Count == 0 && allGroups.FirstOrDefault(g => g.IsDefault) is { } fallback)
+        {
+            chosenGroup = fallback;
+            selected = [.. all.Where(p => fallback.MemberIds.Contains(p.Id))];
+        }
+
+        if (selected.Count == 0)
+        {
+            chosenGroup = null;
+            selected = [.. all];
+        }
+
+        return Build(selected, all, allGroups, chosenGroup, tokens);
+    }
+
+    /// <summary>Selection key after tapping a person: adds or removes them, never empties the selection.</summary>
+    public string Toggle(ActiveAudience current, string? personId)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        var all = people.GetAll();
+        if (!all.Any(p => p.Id == personId))
+        {
+            return current.Key;
+        }
+
+        var ids = current.People.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        if (!ids.Remove(personId!))
+        {
+            _ = ids.Add(personId!);
+        }
+
+        return ids.Count == 0 ? current.Key : string.Join(',', all.Where(p => ids.Contains(p.Id)).Select(p => p.Id));
+    }
+
+    /// <summary>When a selection made now expires: the next <see cref="ResetHour"/> o'clock local time.</summary>
+    public DateTimeOffset NextReset()
+    {
+        var local = TimeZoneInfo.ConvertTime(time.GetUtcNow(), zone);
+        var reset = local.Date.AddHours(ResetHour);
+        if (local.TimeOfDay >= TimeSpan.FromHours(ResetHour))
+        {
+            reset = reset.AddDays(1);
+        }
+
+        return new DateTimeOffset(reset, zone.GetUtcOffset(reset));
+    }
+
+    private static ActiveAudience Build(
+        List<PersonProfile> selected,
+        IReadOnlyList<PersonProfile> all,
+        IReadOnlyList<CookingGroup> allGroups,
+        CookingGroup? chosenGroup,
+        string[] tokens)
+    {
+        var ids = selected.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var isEveryone = ids.Count == all.Count;
+
+        // A selection that equals a saved group is shown under the group's name (default first).
+        var group = chosenGroup ?? allGroups
+            .OrderByDescending(g => g.IsDefault)
+            .FirstOrDefault(g => ids.SetEquals(g.MemberIds.Where(m => all.Any(p => p.Id == m))));
+
+        var everyoneByChoice = isEveryone && (tokens.Length == 0 || tokens.Contains(AllKey));
+        var key = (chosenGroup, everyoneByChoice) switch
+        {
+            ({ } chosen, _) => chosen.Id,
+            (null, true) => AllKey,
+            _ => string.Join(',', selected.Select(p => p.Id)),
+        };
+
+        var label = (group, isEveryone && all.Count > 1) switch
+        {
+            ({ } named, _) => TextRef.Raw(named.Name),
+            (null, true) => new TextRef("Audience.Everyone"),
+            _ => TextRef.List(selected.Select(p => p.Name)),
+        };
+
+        return new ActiveAudience(key, label, selected, group?.Id, isEveryone);
+    }
+}
+
+/// <summary>Finds the household's time zone for the nightly reset.</summary>
+public static class AudienceZone
+{
+    /// <summary>Default zone of the household.</summary>
+    public const string DefaultId = "Europe/Zurich";
+
+    /// <summary>The configured zone, the default zone, or UTC if neither is installed.</summary>
+    public static TimeZoneInfo Find(string? id)
+    {
+        foreach (var candidate in new[] { id, DefaultId })
+        {
+            if (!string.IsNullOrWhiteSpace(candidate)
+                && TimeZoneInfo.TryFindSystemTimeZoneById(candidate, out var zone))
+            {
+                return zone;
+            }
+        }
+
+        return TimeZoneInfo.Utc;
+    }
+}

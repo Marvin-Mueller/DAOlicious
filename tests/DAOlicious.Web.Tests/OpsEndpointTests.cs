@@ -1,0 +1,179 @@
+using System.Formats.Tar;
+using System.IO.Compression;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using DAOlicious.Web.Operations;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>
+/// <c>/ops/status</c> and <c>/ops/backup</c>: behind the site password, report
+/// recorded errors, and produce a bundle that restore-data.sh can read.
+/// </summary>
+public sealed class OpsEndpointTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-ops-" + Guid.NewGuid().ToString("N"));
+
+    public OpsEndpointTests()
+    {
+        _ = Directory.CreateDirectory(Path.Combine(_dir, "recipe-images"));
+        using (var conn = new SqliteConnection($"Data Source={DbPath}"))
+        {
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "CREATE TABLE recipes (id TEXT PRIMARY KEY); INSERT INTO recipes VALUES ('a'), ('b');";
+            _ = cmd.ExecuteNonQuery();
+        }
+
+        File.WriteAllText(Path.Combine(_dir, "profiles.json"), "[]");
+        _ = Directory.CreateDirectory(Path.Combine(_dir, "ops"));
+        File.WriteAllText(Path.Combine(_dir, "ops", "feedback.jsonl"), "{}\n");
+        File.WriteAllText(Path.Combine(_dir, "recipe-extras.json"), "[]");
+        File.WriteAllText(Path.Combine(_dir, "recipe-images", "a.jpg"), "jpg");
+        _ = Directory.CreateDirectory(Path.Combine(_dir, "recipe-photos"));
+        File.WriteAllText(Path.Combine(_dir, "recipe-photos", "0123456789abcdef0123456789abcdef.jpg"), "jpg");
+    }
+
+    private string DbPath => Path.Combine(_dir, "recipes.db");
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        Directory.Delete(_dir, recursive: true);
+    }
+
+    [Fact]
+    public async Task StatusNeedsThePassword()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = factory.CreateClient();
+        using var response = await client.GetAsync(new Uri("/ops/status", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task StatusReportsVersionHealthAndRecordedErrors()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        factory.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Test").Log(LogLevel.Error, default, "Kaputt", null, (s, _) => s);
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var root = doc.RootElement;
+        Assert.Equal("test-sha", root.GetProperty("version").GetString());
+        Assert.Equal("Healthy", root.GetProperty("health").GetString());
+        Assert.Equal(1, root.GetProperty("errors").GetProperty("lastHour").GetInt32());
+        Assert.Equal("Kaputt", root.GetProperty("recentErrors")[0].GetProperty("message").GetString());
+    }
+
+    [Fact]
+    public async Task ClientErrorsAreNotCounted()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        factory.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Test")
+            .Log(LogLevel.Error, default, "Bad", new BadHttpRequestException("no form"), (s, _) => s);
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        Assert.Equal(0, doc.RootElement.GetProperty("errors").GetProperty("lastHour").GetInt32());
+    }
+
+    [Fact]
+    public async Task BackupContainsConsistentDbAndUserFiles()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+
+        using var response = await client.GetAsync(new Uri("/ops/backup?bilder=1", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("2", response.Headers.GetValues("X-Recipe-Count").Single());
+
+        var entries = await ReadTarGzAsync(await response.Content.ReadAsStreamAsync());
+        Assert.Contains("recipes.db", entries);
+        Assert.Contains("profiles.json", entries);
+        Assert.Contains("ops/feedback.jsonl", entries);
+        Assert.Contains("recipe-extras.json", entries);
+        Assert.Contains("recipe-images/a.jpg", entries);
+        Assert.Contains("recipe-photos/0123456789abcdef0123456789abcdef.jpg", entries);
+    }
+
+    [Fact]
+    public async Task DailyBackup_LeavesPhotosToTheVolumeSnapshots()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+
+        using var response = await client.GetAsync(new Uri("/ops/backup", UriKind.Relative));
+        var entries = await ReadTarGzAsync(await response.Content.ReadAsStreamAsync());
+
+        Assert.Contains("recipe-extras.json", entries);
+        Assert.DoesNotContain(entries, e => e.StartsWith("recipe-photos/", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task BackupWithoutImagesLeavesThemOut()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        using var response = await client.GetAsync(new Uri("/ops/backup", UriKind.Relative));
+        var entries = await ReadTarGzAsync(await response.Content.ReadAsStreamAsync());
+        Assert.DoesNotContain(entries, e => e.StartsWith("recipe-images/", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void JournalKeepsOnlyTheNewestEntriesAndSkipsBrokenLines()
+    {
+        var path = Path.Combine(_dir, "ops", "errors.jsonl");
+        var journal = new ErrorJournal(path, TimeProvider.System);
+        journal.Record("c", "first", null);
+        File.AppendAllText(path, "{kaputt\n");
+        for (var i = 0; i < ErrorJournal.MaxEntries + 60; i++)
+        {
+            journal.Record("c", $"m{i}", new InvalidOperationException("x"));
+        }
+
+        var all = journal.Since(DateTimeOffset.MinValue);
+        Assert.InRange(all.Count, ErrorJournal.MaxEntries, ErrorJournal.MaxEntries + 50);
+        Assert.DoesNotContain(all, e => e.Message == "first");
+        Assert.Equal("InvalidOperationException: x", all[0].Exception);
+    }
+
+    private static HttpClient Authorized(WebApplicationFactory<Program> factory)
+    {
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes("dao:geheim")));
+        return client;
+    }
+
+    private static async Task<List<string>> ReadTarGzAsync(Stream stream)
+    {
+        var names = new List<string>();
+        await using var gzip = new GZipStream(stream, CompressionMode.Decompress);
+        await using var tar = new TarReader(gzip);
+        while (await tar.GetNextEntryAsync() is { } entry)
+        {
+            names.Add(entry.Name);
+        }
+
+        return names;
+    }
+
+    private sealed class OpsFactory(string dbPath) : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+            builder
+                .UseSetting("Daolicious:DbPath", dbPath)
+                .UseSetting("Daolicious:Auth:Password", "geheim")
+                .UseSetting("DAOLICIOUS_VERSION", "test-sha");
+    }
+}
