@@ -5,6 +5,10 @@
 
    Theme: light by default, dark via prefers-color-scheme ("Auto"), overridable
    with <html data-theme="light|dark"> (cookie, set on /darstellung).
+   Accent: herb green ("sage") by default; <html data-accent="blueberry|plum|beetroot">
+   (cookie dao-accent, also set on /darstellung) swaps only the accent group. Every accent
+   has a light and a dark value; the mapping blocks at the end pick one by name, so the
+   theme blocks only carry raw values. Traffic-light colors never change with the accent.
    The dark palette is declared twice (media query + attribute) on purpose:
    plain CSS has no mixins. Keep both blocks identical.
 ============================================================================= */
@@ -91,11 +95,31 @@
     --color-text-2:      #5E574C;  /* secondary text, >= 4.5:1 on every surface */
     --color-line:        #E6DFD3;  /* hairline dividers */
     --color-line-strong: #D3CABB;  /* input borders */
-    --color-accent:      #2F6B4A;  /* herb green: links, primary button, active tab */
-    --color-accent-hover:#255A3D;
-    --color-on-accent:   #FFFFFF;
-    --color-accent-soft: #E4EFE7;
-    --color-focus:       #2F6B4A;
+    /* Accent palette (selectable in the settings). All pass WCAG AA: accent on bg, surface,
+       surface-2 and its soft fill >= 4.5:1, on-accent text on accent and hover >= 4.5:1. */
+    --accent-sage:            #2F6B4A;  /* herb green, the app's own accent */
+    --accent-sage-hover:      #255A3D;
+    --accent-sage-on:         #FFFFFF;
+    --accent-sage-soft:       #E4EFE7;
+    --accent-blueberry:       #2F5D8C;
+    --accent-blueberry-hover: #264D75;
+    --accent-blueberry-on:    #FFFFFF;
+    --accent-blueberry-soft:  #E3EBF4;
+    --accent-plum:            #73406E;
+    --accent-plum-hover:      #5F345B;
+    --accent-plum-on:         #FFFFFF;
+    --accent-plum-soft:       #F1E6EF;
+    --accent-beetroot:        #94305A;
+    --accent-beetroot-hover:  #7C284B;
+    --accent-beetroot-on:     #FFFFFF;
+    --accent-beetroot-soft:   #F7E4EB;
+
+    /* Accent in use: links, primary button, active tab. Mapped below by data-accent. */
+    --color-accent:      var(--accent-sage);
+    --color-accent-hover:var(--accent-sage-hover);
+    --color-on-accent:   var(--accent-sage-on);
+    --color-accent-soft: var(--accent-sage-soft);
+    --color-focus:       var(--color-accent);
     --color-overlay:     rgba(30, 27, 22, 0.06); /* press state */
     --color-scrim:       rgba(30, 27, 22, 0.32); /* behind sheets */
     --color-control-on:  #FFFFFF;  /* selected segment, sits on surface-2 */
@@ -130,11 +154,23 @@
         --color-text-2:      #ABA294;
         --color-line:        #2E2A25;
         --color-line-strong: #423D36;
-        --color-accent:      #79B791;
-        --color-accent-hover:#8FC7A4;
-        --color-on-accent:   #0F1A13;
-        --color-accent-soft: #1E2B23;
-        --color-focus:       #8FC7A4;
+        --accent-sage:            #79B791;
+        --accent-sage-hover:      #8FC7A4;
+        --accent-sage-on:         #0F1A13;
+        --accent-sage-soft:       #1E2B23;
+        --accent-blueberry:       #8EB2DC;
+        --accent-blueberry-hover: #A6C3E6;
+        --accent-blueberry-on:    #0F1620;
+        --accent-blueberry-soft:  #1C2531;
+        --accent-plum:            #CB9CC5;
+        --accent-plum-hover:      #D8B2D3;
+        --accent-plum-on:         #1F1220;
+        --accent-plum-soft:       #2C1F2B;
+        --accent-beetroot:        #E68DB0;
+        --accent-beetroot-hover:  #EDA6C2;
+        --accent-beetroot-on:     #25101A;
+        --accent-beetroot-soft:   #311B24;
+        --color-focus:       var(--color-accent-hover);
         --color-overlay:     rgba(239, 233, 223, 0.06);
         --color-scrim:       rgba(0, 0, 0, 0.55);
         --color-control-on:  #3D3832;
@@ -165,11 +201,23 @@
         --color-text-2:      #ABA294;
         --color-line:        #2E2A25;
         --color-line-strong: #423D36;
-        --color-accent:      #79B791;
-        --color-accent-hover:#8FC7A4;
-        --color-on-accent:   #0F1A13;
-        --color-accent-soft: #1E2B23;
-        --color-focus:       #8FC7A4;
+        --accent-sage:            #79B791;
+        --accent-sage-hover:      #8FC7A4;
+        --accent-sage-on:         #0F1A13;
+        --accent-sage-soft:       #1E2B23;
+        --accent-blueberry:       #8EB2DC;
+        --accent-blueberry-hover: #A6C3E6;
+        --accent-blueberry-on:    #0F1620;
+        --accent-blueberry-soft:  #1C2531;
+        --accent-plum:            #CB9CC5;
+        --accent-plum-hover:      #D8B2D3;
+        --accent-plum-on:         #1F1220;
+        --accent-plum-soft:       #2C1F2B;
+        --accent-beetroot:        #E68DB0;
+        --accent-beetroot-hover:  #EDA6C2;
+        --accent-beetroot-on:     #25101A;
+        --accent-beetroot-soft:   #311B24;
+        --color-focus:       var(--color-accent-hover);
         --color-overlay:     rgba(239, 233, 223, 0.06);
         --color-scrim:       rgba(0, 0, 0, 0.55);
         --color-control-on:  #3D3832;
@@ -187,6 +235,26 @@
         --color-stop-dot:  #E2694F;
         --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); /* dark map from the light tiles */
     }
+}
+
+/* ---- Accent choice (after the theme blocks; values resolve per theme) --- */
+:root[data-accent="blueberry"] {
+    --color-accent:      var(--accent-blueberry);
+    --color-accent-hover:var(--accent-blueberry-hover);
+    --color-on-accent:   var(--accent-blueberry-on);
+    --color-accent-soft: var(--accent-blueberry-soft);
+}
+:root[data-accent="plum"] {
+    --color-accent:      var(--accent-plum);
+    --color-accent-hover:var(--accent-plum-hover);
+    --color-on-accent:   var(--accent-plum-on);
+    --color-accent-soft: var(--accent-plum-soft);
+}
+:root[data-accent="beetroot"] {
+    --color-accent:      var(--accent-beetroot);
+    --color-accent-hover:var(--accent-beetroot-hover);
+    --color-on-accent:   var(--accent-beetroot-on);
+    --color-accent-soft: var(--accent-beetroot-soft);
 }
 
 @media (min-width: 48rem) {

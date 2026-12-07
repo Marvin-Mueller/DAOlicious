@@ -1,4 +1,6 @@
 {
   "Status.Retry": "Nochmals versuchen",
-  "Markets.Open.ClosingSoon": "Schliesst in {0} Min."
+  "Markets.Open.ClosingSoon": "Schliesst in {0} Min.",
+  "Theme.Accent.Beetroot": "Rande",
+  "Theme.Accent.Plum": "Zwetschge"
 }

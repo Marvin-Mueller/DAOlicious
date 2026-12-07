@@ -31,6 +31,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Markets open now**: Markets now say "Open until 20:00", "Closes in 20 min" or
   "Closed, opens tomorrow 08:00" instead of only the raw opening hours, which stay below.
   Tap "Load markets nearby" once to get this for markets loaded earlier.
+- **Accent color**: Under "Settings" → "Appearance" you pick the app's accent color next to
+  light and dark: Sage (the familiar green), Blueberry, Plum or Beetroot. The traffic light
+  keeps its colors.
 - **Notes per market**: Under Markets, each of your markets now has notes for the whole
   household ("lactose-free cream: back left in the fridge"), with who wrote them and when.
   They also show on the shopping list next to the market.
@@ -190,6 +193,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- In cooking mode, long steps are split into short parts of one or two sentences, each on
+  its own screen ("Step 4 of 4 · part 2 of 3"). Remarks such as "Note: makes 12 pieces"
+  move into a small note below the step.
 - One kind of guest: "Add guest" under "Cooking for" counts a guest for the amounts. If
   the guest has an intolerance, an allergy or a diet such as vegetarian, add it in the same
   sheet; a name is optional.
@@ -262,6 +268,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- In the "Who else is eating today?" sheet, + and − (and the other taps inside it) no
+  longer close the sheet.
 - Closing the "New" card during a tour no longer starts the tour over, and reloading the
   page ends a tour quietly instead of bringing it back.
 - The shopping list now names the same substitute as the recipe page: one that works for
