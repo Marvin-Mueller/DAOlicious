@@ -11,6 +11,12 @@
   iPhone richtest du unter „Timer auf dem Sperrbildschirm“ (in „Hilfe und Rundgänge“ oder
   neben einem laufenden Timer) einmal einen Kurzbefehl ein; danach starten Timer in der
   Uhr-App und erscheinen auf dem Sperrbildschirm.
+- **Das passt stattdessen**: Ein rotes oder gelbes Rezept schlägt jetzt bis zu drei Rezepte
+  derselben Kategorie vor, die allen unter „Heute für“ passen. Rot ist so keine Sackgasse mehr.
+- **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von
+  „Heute für“ es vertragen hat (Name mit Häkchen) und wer nicht (mit Kreuz). Im Filter
+  zeigt „Von allen vertragen“ nur noch Rezepte, die alle am Tisch schon gegessen und
+  vertragen haben.
 - **Mengen für deinen Tisch**: Rezeptseite und Einkaufsliste rechnen die Mengen jetzt für
   alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
   Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.
@@ -33,6 +39,9 @@
   für“ bei dir beginnt, und erstellst dein eigenes Token für die Browser-Erweiterung. Das
   gemeinsame Passwort gibt es nicht mehr. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
   Wer neu dabei ist, landet direkt bei den eigenen Einstellungen zu Unverträglichkeiten.
+- **Rezept teilen**: Auf der Rezeptseite schickt der Teilen-Knopf neben dem Herz das Rezept
+  als Text an WhatsApp, Nachrichten oder Notizen oder kopiert es. Bei den Zutaten steht der
+  Ersatz für die Leute, für die du kochst, gleich dabei, oben die Ampel.
 - **Wochenplan**: Der neue Tab „Woche“ zeigt deine Woche Tag für Tag. Tippe bei einem Tag
   auf „+ Rezept“ oder auf einer Rezeptseite auf „In den Wochenplan“; jedes Gericht behält
   die Leute aus „Heute für“ und zeigt ihre Ampel. „Woche auf die Einkaufsliste“ legt alles
@@ -144,6 +153,12 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Im Kochmodus fragt der letzte Schritt „Vertragen?“ für alle unter „Heute für“, die noch
+  nicht geantwortet haben: einmal Ja oder Nein antippen, und du landest mit der Antwort auf
+  der Rezeptseite.
+- Beim ersten Besuch zeigen Rezeptliste und Rezeptseite einmal, dass „Passt“ laut Liste
+  verträglich heißt und du deine Grenze selbst testest. „Verstanden“ blendet es für immer
+  aus; es bleibt unter „So bewerten wir“ neben der Ampel.
 - Unter „Neuigkeiten“ stehen Neuerungen mit Rundgang jetzt zuoberst, „Zeigen“ ist also gleich oben.
 - Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
   erstellt die App unterwegs.

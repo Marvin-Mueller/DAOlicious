@@ -29,7 +29,8 @@ test('Recipe shows verdict and reasoning', async ({ page }) => {
   await expect(page.locator('h1')).toContainText(/shakshuka/i);
   // Transparency rule (CLAUDE.md): every verdict carries its reasons.
   await expect(page.locator('.verdict-panel')).toBeVisible();
-  await expect(page.getByText(/tomate/i).first()).toBeVisible();
+  // The hidden share text also names the ingredient; check the visible reasons only.
+  await expect(page.getByText(/tomate/i).filter({ visible: true }).first()).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
 
@@ -193,8 +194,12 @@ test('Edit recipe and re-score', async ({ page }, testInfo) => {
   await expect(page.locator('h1')).toHaveText(changed);
 });
 
-test('First visit: tour can be clicked through and does not come back', async ({ page }) => {
+test('First visit: "no medical promise" once, then the tour, neither comes back', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('.disclaimer-hint')).toBeVisible();
+  await expect(page.locator('a[href*="tour%3Dstart"]')).toHaveCount(0);
+  await page.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
+  await expect(page.locator('.disclaimer-hint')).toHaveCount(0);
   await page.locator('.news-hint a[href*="tour%3Dstart"]').click();
   const tip = page.locator('.tour-tip');
   await expect(tip).toBeVisible();
