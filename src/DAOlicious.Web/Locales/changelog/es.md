@@ -11,6 +11,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   muestra los supermercados. Muévelo a donde quieras, toca «Buscar en esta zona» y marca un
   supermercado directamente en su chincheta. También se encuentran Kaufland, Penny, Netto,
   Norma, Globus, Manor, Landi y otras cadenas.
+- **Gustos**: En «Ajustes» anotas por persona lo que no le gusta, p. ej. aceitunas o
+  cilantro. La página de la receta muestra entonces «A Robin no le gusta: Oliven» con la
+  línea de la receta; el semáforo no cambia.
 - **Sin conexión**: Las recetas que ya abriste, tus favoritas y la lista de la compra
   ahora se abren también sin conexión. En la tienda marcas artículos sin cobertura; la app
   sincroniza en cuanto vuelvas a estar en línea.
@@ -94,6 +97,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   claro u oscuro.
 
 ### Mejorado
+- En "Novedades", las funciones con recorrido aparecen ahora primero, así "Muéstramelo" queda arriba del todo.
 - En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
   secreto se crea por el camino.
 - Tras una actualización la app vuelve a valorar sola las recetas guardadas si cambiaron

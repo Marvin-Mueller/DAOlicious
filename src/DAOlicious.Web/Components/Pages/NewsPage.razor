@@ -12,14 +12,15 @@
 
 @* What changed, newest first, from CHANGELOG.md in the reader's language (technical
    changes left out). Versions of the same day form one section. Entries with a tour
-   link to it; js/tour.js starts it from the ?tour= query. *@
+   come first in their group, so "Show" is right at the top instead of buried in a long
+   day; js/tour.js starts the tour from the ?tour= query. *@
 @foreach (var day in _days)
 {
     <section class="section news-day" aria-labelledby="@($"day-{day.Key:yyyyMMdd}")">
         <h2 id="@($"day-{day.Key:yyyyMMdd}")" class="section__title">@day.Key.ToString(T["News.DateFormat"], T.Language.Culture)</h2>
         @foreach (var (kind, label) in Groups())
         {
-            var entries = day.SelectMany(v => v.Of(kind)).ToList();
+            var entries = day.SelectMany(v => v.Of(kind)).OrderBy(e => Tours.Find(e.Tour) is null).ToList();
             @if (entries.Count > 0)
             {
                 <h3 class="news-group">@label</h3>

@@ -28,6 +28,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Markets on the map**: Under "Shopping list" → "Choose markets" a map shows the
   markets. Move it anywhere, tap "Search this area" and mark a market right from its pin.
   Kaufland, Penny, Netto, Norma, Globus, Manor, Landi and other chains are found too.
+- **Tastes**: Under "Settings" you note per person what they don't like, e.g. olives or
+  coriander. The recipe page then shows "Robin doesn't like olives" with the line from the
+  recipe; the traffic light stays the same.
 - **Offline**: Recipes you have opened, your favourites and the shopping list now also
   open without a connection. In the shop you tick items off without reception; the app
   syncs as soon as you are back online.
@@ -110,6 +113,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   pick light or dark for good.
 
 ### Improved
+- Under "News", features with a tour now come first, so "Show me" is right at the top.
 - On the shopping list, "Open in Bring!" now works with a single tap; the secret link is
   created on the way.
 - After an update the app re-rates stored recipes on its own when knowledge or rules

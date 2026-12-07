@@ -288,6 +288,9 @@
   "People.Placeholder": "z. B. Marvin",
   "People.Rennet": "Chäs mit tierischem Lab isch ok",
   "People.Rennet.Hint": "Viu Hartchäs wie Parmesan wird mit Lab vom Chaub gmacht.",
+  "People.Dislikes": "Mag nid",
+  "People.Dislikes.Hint": "Zuetate mit Komma trenne. Änderet d Ample nid: S Rezäpt zeigt nume e Hiwis.",
+  "People.Dislikes.Placeholder": "z. B. Olive, Koriander",
   "People.Title": "Persone",
   "Recipe.Categories": "Kategorie",
   "Recipe.Categories.Add": "Kategorie",
@@ -523,5 +526,9 @@
   "Why.Short.Omit": "Wägla",
   "Why.Short.Sparingly": "Wägla oder sparsam",
   "Why.Sparingly": "Wägla oder sparsam bruuche.",
-  "Why.TasteDiffers": "schmöckt angers"
+  "Why.TasteDiffers": "schmöckt angers",
+  "Recipe.Taste": "Gschmack",
+  "Recipe.Taste.Line": "{0} mag {1} nid",
+  "Recipe.Taste.InRecipe": "Im Rezäpt: {0}",
+  "Recipe.Taste.Hint": "Nume zur Info, d Ample blibt glich."
 }
