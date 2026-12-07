@@ -118,6 +118,25 @@ public sealed class RecipeTranslationTests : IDisposable
     }
 
     [Fact]
+    public void SwissDialect_UsesStoredDialectTextAndSwissNames()
+    {
+        _connection.Execute("""
+            INSERT INTO recipe_translations VALUES ('gratin', 'gsw-zh', 'Grosses Gratin uf Züritüütsch',
+                '[{"text":"200 ml Rahm","item":"Rahm"},{"text":"1 Prise Muskat","item":"Muskat"}]',
+                '["Alles bache.","Heiss serviere."]', 'h')
+            """);
+
+        var recipe = _query.GetById("gratin", Zurich)!;
+
+        Assert.True(recipe.IsTranslated);
+        Assert.Equal("Grosses Gratin uf Züritüütsch", recipe.Title);
+        Assert.Equal("Rahm", recipe.Ingredients[0].Item);
+        Assert.Equal(["Alles bache.", "Heiss serviere."], recipe.Instructions);
+        Assert.Equal("Rahm", recipe.Flags[0].DisplayName);
+        Assert.Equal("Grosses Gratin", _query.GetById("gratin", new ContentLanguage(["gsw-be", "de-CH"], SwissSpelling: true))!.Title);
+    }
+
+    [Fact]
     public void MissingTranslation_FallsBackToGerman()
     {
         var spanish = new ContentLanguage(["es"]);

@@ -158,7 +158,11 @@ def _score_batch(
 def _translate_once(
     db_path: str, stamp: str, translator: translation.RecipeTranslator | None
 ) -> int:
-    """Fill missing translations once per stamp (new language, failed earlier)."""
+    """Fill missing translations once per stamp (new language, failed earlier).
+
+    A backfill that runs out of its time budget does not count as done, so the next
+    run (every start) continues with the recipes still missing a translation.
+    """
     conn = sqlite3.connect(db_path)
     try:
         row = conn.execute(
@@ -171,6 +175,8 @@ def _translate_once(
 
     effective = translation.resolve(translator, db_path)
     translated = translation.translate_all(db_path, effective) if effective is not None else 0
+    if getattr(effective, "budget_spent", False):
+        return translated  # not done yet (e.g. a new language): continue on the next run
 
     conn = sqlite3.connect(db_path)
     try:

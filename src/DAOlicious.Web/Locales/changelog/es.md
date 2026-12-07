@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Recetas en alemán de Zúrich y de Berna**: Si la app habla Züritüütsch o Bärndüütsch,
+  el título, los ingredientes y la preparación también aparecen en tu dialecto, con
+  palabras suizas como Rahm o Rüebli. «Ver original» en la receta muestra el texto de origen.
 - **Gustos**: En «Ajustes» anotas por persona lo que no le gusta, p. ej. aceitunas o
   cilantro. La página de la receta muestra entonces «A Robin no le gusta: Oliven» con la
   línea de la receta; el semáforo no cambia.
