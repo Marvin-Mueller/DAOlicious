@@ -64,14 +64,56 @@ public sealed class ShoppingListSubstituteTests
     }
 
     [Fact]
-    public void NoCandidateSolvesItForEveryone_KeepsTheOriginalAndWarns()
+    public void NoCandidateAtAll_KeepsTheOriginalAndWarns()
     {
-        var entries = ShoppingList.FromRecipe(Gratin(LactoseFreeCream), [LactoseOnly, MilkAllergy], NewId);
+        var entries = ShoppingList.FromRecipe(Gratin(), [LactoseOnly, MilkAllergy], NewId);
 
         var cream = Assert.Single(entries, e => e.Name == "Sahne");
         Assert.Null(cream.Replaces);
         Assert.True(cream.NoSubstituteKnown);
         Assert.Equal(["Robin", "Kim"], cream.ForPeople);
+        Assert.Equal(2, entries.Count);
+    }
+
+    [Fact]
+    public void NoCandidateForEveryone_AddsThePartialSubstituteForThoseItHelps()
+    {
+        var entries = ShoppingList.FromRecipe(Gratin(LactoseFreeCream), [LactoseOnly, MilkAllergy, Guest], NewId);
+
+        var cream = Assert.Single(entries, e => e.Name == "Sahne");
+        Assert.True(cream.NoSubstituteKnown);
+        Assert.Equal(["Kim"], cream.ForPeople);
+        Assert.Equal(200, cream.Amount);
+
+        var extra = Assert.Single(entries, e => e.Replaces == "Sahne");
+        Assert.Equal("Laktosefreie Sahne", extra.Name);
+        Assert.Equal(["Robin"], extra.ForPeople);
+        Assert.False(extra.NoSubstituteKnown);
+        Assert.Null(extra.Amount);
+        Assert.Equal("gratin", extra.RecipeId);
+        Assert.NotEqual(cream.Id, extra.Id);
+        Assert.Equal(3, entries.Count);
+    }
+
+    [Fact]
+    public void PartialSubstitute_MergesAsItsOwnLine_WithTheSwapHint()
+    {
+        var lines = ShoppingList.Merge(ShoppingList.FromRecipe(Gratin(LactoseFreeCream), [LactoseOnly, MilkAllergy], NewId));
+
+        var extra = Assert.Single(lines, l => l.Name == "Laktosefreie Sahne");
+        Assert.Equal(["Sahne"], extra.Replaces);
+        Assert.Equal(["Robin"], extra.ForPeople);
+        Assert.Equal("", extra.Quantity);
+        Assert.Contains(lines, l => l is { Name: "Sahne", NoSubstituteKnown: true });
+    }
+
+    [Fact]
+    public void OnePerson_NeverGetsAPartialLine()
+    {
+        var entries = ShoppingList.FromRecipe(Gratin(LactoseFreeCream), [MilkAllergy], NewId);
+
+        Assert.DoesNotContain(entries, e => e.Replaces is not null);
+        Assert.Equal(2, entries.Count);
     }
 
     [Fact]

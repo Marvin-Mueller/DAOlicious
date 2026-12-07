@@ -2,7 +2,8 @@
 @using DAOlicious.Web.Recipes
 
 @* "What didn't agree with you?": ingredients that keep coming back in recipes this person
-   answered "No" for (TriedCommonCauses). One tap notes one under "Does not tolerate it".
+   answered "No" for (TriedCommonCauses); what was also in recipes they tolerated ranks lower
+   and says so. One tap notes one under "Does not tolerate it".
    Plain form posts; nothing is rendered without at least one common cause. *@
 @if (Causes.Count == 0)
 {
@@ -17,7 +18,7 @@
             <li class="causes__row">
                 <span class="causes__what">
                     <strong>@cause.DisplayName</strong>
-                    <span class="causes__count">@T["People.Causes.Count", cause.Count.ToString(T.Language.Culture), cause.Of.ToString(T.Language.Culture)]</span>
+                    <span class="causes__count">@CountText(cause)</span>
                 </span>
                 <form method="post" action="@RecipeEndpoints.CommonCausePath" data-enhance>
                     <AntiforgeryToken />
@@ -31,6 +32,15 @@
 </section>
 
 @code {
+    // "in 3 of 4 recipes", plus the tolerated side when it weighed in.
+    private string CountText(CommonCause cause)
+    {
+        var culture = T.Language.Culture;
+        return cause.Tolerated > 0
+            ? T["People.Causes.CountTolerated", cause.Count.ToString(culture), cause.Of.ToString(culture), cause.Tolerated.ToString(culture), cause.OfTolerated.ToString(culture)]
+            : T["People.Causes.Count", cause.Count.ToString(culture), cause.Of.ToString(culture)];
+    }
+
     /// <summary>The person the page is about.</summary>
     [Parameter, EditorRequired] public PersonProfile Person { get; set; } = default!;
 

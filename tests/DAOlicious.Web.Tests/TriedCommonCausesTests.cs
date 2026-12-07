@@ -50,7 +50,8 @@ public sealed class TriedCommonCausesTests : IDisposable
 
         var causes = Recipes.TriedCommonCauses.For(person, _host.Extras.GetAll(), Lookup);
 
-        Assert.Equal(new CommonCause("knoblauch", "Knoblauch", 2, 2), Assert.Single(causes));
+        // The tolerated curry (knoblauch, spinat) weighs against; the other person's "No" does not count.
+        Assert.Equal(new CommonCause("knoblauch", "Knoblauch", 2, 2, 1, 1), Assert.Single(causes));
 
         _host.Extras.SetDeleted("pasta", DateTimeOffset.UnixEpoch);
         Assert.Empty(Recipes.TriedCommonCauses.For(person, _host.Extras.GetAll(), Lookup));
@@ -73,6 +74,20 @@ public sealed class TriedCommonCausesTests : IDisposable
         Assert.Contains("name=\"word\" value=\"spinat\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"word\" value=\"rahm\"", page, StringComparison.Ordinal);
         Assert.True(page.IndexOf("value=\"knoblauch\"", StringComparison.Ordinal) < page.IndexOf("value=\"spinat\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task PersonPage_SaysWhenACauseWasInToleratedRecipesToo()
+    {
+        _host.Setup(Recipe("salat", "Spinatsalat", "spinat"));
+        No("suppe", "pasta", "curry");
+        _host.Extras.SetTried("salat", ProfileStore.DefaultId, tolerated: true, null, Day);
+
+        var page = System.Net.WebUtility.HtmlDecode(await _host.Client.GetStringAsync(new Uri(PersonPage, UriKind.Relative)));
+
+        Assert.Contains("in 3 von 3 Rezepten", page, StringComparison.Ordinal);
+        Assert.Contains("in 2 von 3 Rezepten, aber auch in 1 von 1 vertragenen", page, StringComparison.Ordinal);
+        Assert.Contains("Was auch in vertragenen Rezepten war", page, StringComparison.Ordinal);
     }
 
     [Fact]
