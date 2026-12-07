@@ -58,6 +58,20 @@ jobs:
 
       - if: steps.check.outputs.ready == 'true'
         uses: actions/checkout@v7
+        with:
+          # Full history: the merge time of every changelog fragment comes from git.
+          fetch-depth: 0
+
+      - name: Stamp changelog fragments with their merge time (ADR 0023)
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          for f in changelog.d/*.md; do
+            name=$(basename "$f" .md)
+            if [ "$name" = README ]; then continue; fi
+            at=$(git log --diff-filter=A --format=%cI -- "$f" | tail -n 1)
+            if [ -n "$at" ]; then echo "$name $at"; fi
+          done > changelog.d/released.txt
+          cat changelog.d/released.txt
 
       - name: Fetch SIGHI data from the private data repo
         if: steps.check.outputs.ready == 'true' && env.DATA_REPO_TOKEN != ''

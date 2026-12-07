@@ -159,6 +159,85 @@ public sealed class NewsTests : IDisposable
     [InlineData("garbage")]
     public void SeenMarker_Unknown_IsFirstVisit(string? cookie) => Assert.Null(SeenMarker.Parse(cookie));
 
+    // ---- changelog.d fragments (ADR 0023) ------------------------------------------
+
+    private const string Fragment = """
+        ---
+        kind: new
+        tour: start
+        ---
+
+        ## en
+        **Fresh**: First line
+        and second line.
+
+        ## de
+        **Frisch**: Erste Zeile
+        und zweite.
+
+        ## es
+        **Fresco**: Primera línea.
+        """;
+
+    [Fact]
+    public void Fragment_Parses_KindTourAndJoinedText()
+    {
+        var f = ChangelogFragment.Parse("fresh", Fragment);
+
+        Assert.Equal("new", f.Kind);
+        Assert.Equal("start", f.Tour);
+        Assert.Equal("**Frisch**: Erste Zeile und zweite.", f.Text["de"]);
+    }
+
+    [Theory]
+    [InlineData("---\nkind: shiny\n---\n## en\nx")]
+    [InlineData("---\nkind: new\n---\n## en\n**A**: x\n## de\n**B**: y")]
+    public void Fragment_Malformed_NamesTheFile(string text)
+    {
+        var ex = Assert.Throws<FormatException>(() => ChangelogFragment.Parse("broken", text));
+        Assert.Contains("changelog.d/broken.md", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Fragment_Technical_NeedsOnlyEnglish_AndStaysOutOfTheApp()
+    {
+        var f = ChangelogFragment.Parse("tech", "---\nkind: technical\n---\n## en\nRefactoring.");
+        var de = ChangelogFragment.Merge(Sample, "de", [f], new DateOnly(2026, 12, 8));
+
+        Assert.Equal(Sample.Replace("\r", "", StringComparison.Ordinal), de);
+        Assert.Contains("### Technical\n- Refactoring.", ChangelogFragment.Merge("## 2026.12.08\n", "en", [f], new DateOnly(2026, 12, 8)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Fragments_MergeOnTopOfTheirDay_NewestFirst_AndCreateMissingVersions()
+    {
+        var older = ChangelogFragment.Parse("older", Fragment.Replace("Frisch", "Alt", StringComparison.Ordinal), new DateTimeOffset(2026, 12, 8, 9, 0, 0, TimeSpan.Zero));
+        var newer = ChangelogFragment.Parse("newer", Fragment, new DateTimeOffset(2026, 12, 8, 10, 0, 0, TimeSpan.Zero));
+        var fixedLater = ChangelogFragment.Parse("fix", "---\nkind: fixed\n---\n## en\nx\n## de\nRepariert.\n## es\ny");
+
+        var versions = ChangelogParser.Parse(ChangelogFragment.Merge(Sample, "de", [newer, fixedLater, older], new DateOnly(2026, 12, 9)));
+
+        Assert.Equal(["2026.12.09", "2026.12.08", "2026.12.07.2"], versions.Select(v => v.Version));
+        Assert.Equal("Repariert.", Assert.Single(versions[0].Of(ChangeKind.Fixed)).Text);
+        Assert.Equal(["Frisch", "Alt", "Rundgang", null], versions[1].Of(ChangeKind.New).Select(e => e.Title));
+        Assert.Equal("start", versions[1].Entries[0].Tour);
+    }
+
+    [Fact]
+    public void Fragments_AddAMissingGroup_InGroupOrder()
+    {
+        var improved = ChangelogFragment.Parse("better", "---\nkind: improved\n---\n## en\nx\n## de\nBesser.\n## es\ny");
+
+        var merged = ChangelogFragment.Merge(Sample, "de", [improved], new DateOnly(2026, 12, 7));
+        var day = ChangelogParser.Parse(merged).Single(v => v.Version == "2026.12.07");
+
+        Assert.Equal([ChangeKind.Improved], day.Entries.Select(e => e.Kind));
+        Assert.Contains("## 2026.12.07\n\n### Verbessert\n- Besser.", merged, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Fragments_InTheRepo_AreWellFormed() => Assert.NotEmpty(NewsCatalog.EmbeddedFragments);
+
     // ---- CI gate on the real files -------------------------------------------------
 
     [Fact]

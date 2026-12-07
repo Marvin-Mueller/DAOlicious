@@ -54,3 +54,4 @@ Briefly, with a reason.
 - [0020 Market map with Leaflet and OpenStreetMap tiles](0020-market-map.md)
 - [0021 Cooking mode: own page, step text read at display time, timers in the browser](0021-cooking-mode.md)
 - [0022 Roadmap page from the public repository, read anonymously at runtime](0022-roadmap-page.md)
+- [0023 Conflict-free parallel pull requests: changelog fragments and no shared lists](0023-conflict-free-parallel-prs.md)
