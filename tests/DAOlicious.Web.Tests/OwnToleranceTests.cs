@@ -52,8 +52,11 @@ public sealed class OwnToleranceTests : IDisposable
             new("id", Standard().Id),
             new("name", "Standard"),
             new("histamine", "true"),
-            new("tolerated", " Tomate,, tomate ; Spinat "),
+            // A ticked chip, plus a typed, unsplit rest in the same field.
+            new("tolerated", "Tomate"),
+            new("tolerated", " tomate ; Spinat "),
             new("notTolerated", "Knoblauch"),
+            new("notTolerated", ""),
         ]);
         using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
 
@@ -61,8 +64,11 @@ public sealed class OwnToleranceTests : IDisposable
         Assert.Equal(["Tomate", "Spinat"], Standard().Settings.Tolerated);
         Assert.Equal(["Knoblauch"], Standard().Settings.NotTolerated);
         var page = await client.GetStringAsync(new Uri($"/profile/person/{Standard().Id}", UriKind.Relative));
-        Assert.Contains("name=\"tolerated\" value=\"Tomate, Spinat\"", page, StringComparison.Ordinal);
-        Assert.Contains("name=\"notTolerated\" value=\"Knoblauch\"", page, StringComparison.Ordinal);
+        // Each saved word comes back as a ticked chip of its own field.
+        Assert.Contains("name=\"tolerated\" value=\"Tomate\" checked", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"tolerated\" value=\"Spinat\" checked", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"notTolerated\" value=\"Knoblauch\" checked", page, StringComparison.Ordinal);
+        Assert.Contains("id=\"tolerated-input\"", page, StringComparison.Ordinal);
     }
 
     [Fact]

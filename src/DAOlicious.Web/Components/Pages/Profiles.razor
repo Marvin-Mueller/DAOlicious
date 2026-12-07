@@ -30,7 +30,7 @@
        then everyone else; each row opens the person with their access. *@
     <section class="section settings__first" id="leute" aria-labelledby="people-heading">
         <h2 id="people-heading" class="section__title">@(_home?.Name ?? T["People.Title"])</h2>
-        <ul class="list">
+        <ul class="list" data-tour="people-list">
             @foreach (var p in _household)
             {
                 <li>@PersonRow(p)</li>

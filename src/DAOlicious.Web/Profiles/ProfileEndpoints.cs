@@ -100,10 +100,10 @@ public static class ProfileEndpoints
                 AllowAnimalRennet: (diet is Diet.Pescetarian or Diet.Vegetarian) && IsChecked(form, "allowRennet"))
             {
                 // Own experience per ingredient, cleaned like dislikes; none is not written at all.
-                Tolerated = NoneAsNull(TasteRule.Clean(form["tolerated"].ToString())),
-                NotTolerated = NoneAsNull(TasteRule.Clean(form["notTolerated"].ToString())),
+                Tolerated = NoneAsNull(Words(form, "tolerated")),
+                NotTolerated = NoneAsNull(Words(form, "notTolerated")),
             };
-            var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Dislikes(form));
+            var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Words(form, "dislikes"));
             // The household switch on the person page (absent in older forms: membership stays).
             if (IsChecked(form, "householdShown"))
             {
@@ -183,8 +183,8 @@ public static class ProfileEndpoints
     /// The ticked chips plus whatever is still in the field (one value each; a typed or pasted
     /// "Oliven, Koriander" is split as well), cleaned like before.
     /// </summary>
-    private static IReadOnlyList<string> Dislikes(IFormCollection form) =>
-        TasteRule.Clean(string.Join('\n', form["dislikes"].Select(v => v ?? "")));
+    internal static IReadOnlyList<string> Words(IFormCollection form, string field) =>
+        TasteRule.Clean(string.Join('\n', form[field].Select(v => v ?? "")));
 
     private static bool IsChecked(IFormCollection form, string name) =>
         string.Equals(form[name].ToString(), "true", StringComparison.OrdinalIgnoreCase);
