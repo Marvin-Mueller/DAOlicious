@@ -120,6 +120,10 @@ else
                             {
                                 <p class="why__note">@noted.Note</p>
                             }
+                            @if (FlagText.HasSwap(flag) && flag.SuggestedSubstitution is { Product.Length: > 0 } product)
+                            {
+                                <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product.Product</span></p>
+                            }
                         </li>
                     }
                 </ul>

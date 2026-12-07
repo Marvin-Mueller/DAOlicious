@@ -34,7 +34,9 @@ public sealed record RecipeListItem(
     /// <summary>Canonical ingredient names stored at import, for tastes (ADR 0006); empty when none were recognized.</summary>
     IReadOnlyList<string>? CanonicalNames = null,
     /// <summary>Ingredient items translated at import into the shown language, for tastes typed in it; null in German or without a translation.</summary>
-    IReadOnlyList<string>? TranslatedNames = null);
+    IReadOnlyList<string>? TranslatedNames = null,
+    /// <summary>Canonical names of the lines that define the dish (ingest role "Defining"), for a varied week; empty when unknown.</summary>
+    IReadOnlyList<string>? MainIngredients = null);
 
 /// <summary>
 /// Detail view: fully deserialised flags for the "why yellow/red?" explanation.
@@ -128,7 +130,11 @@ public sealed record SubstitutionDto(
     /// <summary>Note in other languages (code → text); null = German only.</summary>
     IReadOnlyDictionary<string, string>? NoteNames = null,
     /// <summary>Store department of the substitute, set by the ingest; null = unknown.</summary>
-    string? Department = null);
+    string? Department = null,
+    /// <summary>What to look for when buying the substitute (knowledge base); null = no hint.</summary>
+    string? Product = null,
+    /// <summary>Product hint in other languages (code → text); null = German only.</summary>
+    IReadOnlyDictionary<string, string>? ProductNames = null);
 
 /// <summary>Persisted load of a substitute (flags_version 4).</summary>
 public sealed record LoadDto(

@@ -4,6 +4,7 @@ using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Api;
 using DAOlicious.Web.Appearance;
 using DAOlicious.Web.Components;
+using DAOlicious.Web.Diary;
 using DAOlicious.Web.Health;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
@@ -62,6 +63,9 @@ _ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment
 // The household's shopping list, also next to the profiles.
 _ = builder.Services.AddSingleton(new ShoppingListStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, ShoppingListStore.FileName)));
+// The food and symptom diary, per person (ADR 0025).
+_ = builder.Services.AddSingleton(new DiaryStore(
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, DiaryStore.FileName)));
 // The week plan (recipes per day and meal with their party), next to the list.
 _ = builder.Services.AddSingleton(new MealPlanStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MealPlanStore.FileName)));
@@ -292,6 +296,7 @@ app.MapDisclaimerEndpoints();
 app.MapFirstSetupEndpoints();
 app.MapShoppingEndpoints();
 app.MapMealPlanEndpoints();
+app.MapDiaryEndpoints();
 app.MapShoppingShareEndpoints();
 app.MapShoppingLiveEndpoints();
 app.MapMarketEndpoints();

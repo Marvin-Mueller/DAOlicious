@@ -23,8 +23,8 @@ public sealed partial class SqliteRecipeQuery
 
     /// <summary>
     /// One recipe as the list needs it, parsed once (fixed for a given database state). The
-    /// cached rows, including the arrays <see cref="SearchNames"/>, <see cref="CanonicalNames"/>
-    /// and <see cref="Tags"/>, are shared by every request: never change them.
+    /// cached rows, including the arrays <see cref="SearchNames"/>, <see cref="CanonicalNames"/>,
+    /// <see cref="MainNames"/> and <see cref="Tags"/>, are shared by every request: never change them.
     /// </summary>
     private sealed record ListRow(
         string Id,
@@ -42,7 +42,8 @@ public sealed partial class SqliteRecipeQuery
         string[] CanonicalNames,
         string[] Tags,
         string? AddedAt,
-        FoodTraits? Traits);
+        FoodTraits? Traits,
+        string[] MainNames);
 
     private sealed record RowsSnapshot(FileStamp Stamp, IReadOnlyList<ListRow> Rows);
 
@@ -160,7 +161,8 @@ public sealed partial class SqliteRecipeQuery
                 canonicalNames,
                 ReadTags(reader, 12),
                 reader.IsDBNull(13) ? null : reader.GetString(13),
-                legacy ? null : ContainedTraits(flags)));
+                legacy ? null : ContainedTraits(flags),
+                MainNames(ingredients)));
         }
 
         return rows;

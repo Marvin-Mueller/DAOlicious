@@ -201,6 +201,64 @@
       ]
     }
   },
+  "yellow-kartoffelstock": {
+    "en": {
+      "title": "Mashed potatoes with cream",
+      "ingredients": [
+        {"text": "1 kg potatoes", "item": "potatoes"},
+        {"text": "150 ml cream", "item": "cream"},
+        {"text": "2 tbsp butter", "item": "butter"}
+      ],
+      "instructions": [
+        "Peel the potatoes, cut them into pieces of the same size and boil them in salted water for about 20 minutes until soft.",
+        "Warm the cream in a small pan, do not let it boil.",
+        "Drain the potatoes, let them steam off briefly and press them through a ricer.",
+        "Stir in the warm cream and the butter until the mash is fluffy. Season with salt."
+      ]
+    },
+    "es": {
+      "title": "Puré de patatas con nata",
+      "ingredients": [
+        {"text": "1 kg de patatas", "item": "patatas"},
+        {"text": "150 ml de nata", "item": "nata"},
+        {"text": "2 cdas. de mantequilla", "item": "mantequilla"}
+      ],
+      "instructions": [
+        "Pela las patatas, córtalas en trozos iguales y cuécelas unos 20 minutos en agua con sal hasta que estén tiernas.",
+        "Calienta la nata en un cazo pequeño sin que llegue a hervir.",
+        "Escurre las patatas, deja que suelten el vapor y pásalas por el pasapurés.",
+        "Incorpora la nata caliente y la mantequilla hasta que el puré quede esponjoso. Sala al gusto."
+      ]
+    },
+    "gsw-zh": {
+      "title": "Härdöpfelstock mit Rahm",
+      "ingredients": [
+        {"text": "1 kg Härdöpfel", "item": "Härdöpfel"},
+        {"text": "150 ml Rahm", "item": "Rahm"},
+        {"text": "2 EL Butter", "item": "Butter"}
+      ],
+      "instructions": [
+        "D Härdöpfel schäle, i glich grossi Stück schniide und im Salzwasser öppe 20 Minute weich choche.",
+        "De Rahm i me chliine Pfännli wärme, nöd la choche.",
+        "D Härdöpfel abschütte, churz la uusdampfe und dur d Press drucke.",
+        "De warm Rahm und d Butter drunderrüere, bis de Stock luftig isch. Mit Salz abschmöcke."
+      ]
+    },
+    "gsw-be": {
+      "title": "Härdöpfustock mit Nidle",
+      "ingredients": [
+        {"text": "1 kg Härdöpfu", "item": "Härdöpfu"},
+        {"text": "150 ml Nidle", "item": "Nidle"},
+        {"text": "2 EL Anke", "item": "Anke"}
+      ],
+      "instructions": [
+        "D Härdöpfu schäle, i glich grossi Stück schnide u im Salzwasser öppe 20 Minute weich choche.",
+        "D Nidle i mene chliine Pfännli wärme, nid la choche.",
+        "D Härdöpfu abschütte, churz la usdampfe u dür d Press drücke.",
+        "Di warmi Nidle u dr Anke drunderrüere, bis dr Stock luftig isch. Mit Salz abschmöcke."
+      ]
+    }
+  },
   "yellow-pasta-cremefraiche": {
     "en": {
       "title": "Pasta with courgette and crème fraîche",

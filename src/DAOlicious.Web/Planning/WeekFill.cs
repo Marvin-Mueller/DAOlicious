@@ -29,9 +29,15 @@ public static class WeekFill
     /// One recipe per open evening, in day order. Only green recipes, main dishes first (then
     /// untagged ones, soups and salads; sides, desserts and the like never), none that is
     /// already planned this week or the week before, none twice. Fewer suitable recipes than
-    /// evenings leave the rest open.
+    /// evenings leave the rest open. For variety, an evening skips recipes that share a main
+    /// ingredient (<see cref="RecipeListItem.MainIngredients"/>) with a meal of the day before
+    /// or after: first within the best remaining category; only when all of those overlap, an
+    /// untagged recipe with known main ingredients may step in (never a soup or salad for a
+    /// main dish). When nothing varied is left, the best remaining recipe is taken anyway.
     /// </summary>
     /// <param name="evaluated">The recipe list, evaluated for the party (deleted ones already left out).</param>
+    /// <param name="planned">List items of planned recipes that are not in <paramref name="evaluated"/>
+    /// (red for this party, planned for another one), so their main ingredients still count.</param>
     /// <param name="extras">Household changes per recipe id (own categories).</param>
     /// <param name="plan">The whole plan.</param>
     /// <param name="weekStart">Monday of the week to fill.</param>
@@ -41,7 +47,8 @@ public static class WeekFill
         IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlyList<PlannedMeal> plan,
         DateOnly weekStart,
-        DateOnly today)
+        DateOnly today,
+        IReadOnlyList<RecipeListItem>? planned = null)
     {
         ArgumentNullException.ThrowIfNull(evaluated);
         ArgumentNullException.ThrowIfNull(extras);
@@ -60,10 +67,54 @@ public static class WeekFill
             .OrderBy(c => c.Rank)
             .ThenBy(c => Shuffle(seed, c.Recipe.Id))
             .ThenBy(c => c.Recipe.Id, StringComparer.Ordinal)
-            .Select(c => c.Recipe);
+            .Select(c => (c.Recipe, Rank: c.Rank!.Value, Mains: MainsOf(c.Recipe)))
+            .ToList();
 
-        return [.. OpenEvenings(plan, weekStart, today).Zip(candidates)];
+        // Main ingredients per day around the week, from what is planned already (any verdict).
+        var mains = evaluated.Concat(planned ?? [])
+            .GroupBy(r => r.Id, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => MainsOf(g.First()), StringComparer.Ordinal);
+        var byDay = plan
+            .Where(m => m.Day >= weekStart.AddDays(-1) && m.Day <= weekStart.AddDays(7))
+            .GroupBy(m => m.Day)
+            .ToDictionary(
+                g => g.Key,
+                g => g.SelectMany(m => mains.GetValueOrDefault(m.RecipeId) ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase));
+
+        var picks = new List<(DateOnly Day, RecipeListItem Recipe)>();
+        foreach (var day in OpenEvenings(plan, weekStart, today))
+        {
+            if (candidates.Count == 0)
+            {
+                break;
+            }
+
+            HashSet<string> neighbours = [with(StringComparer.OrdinalIgnoreCase), .. byDay.GetValueOrDefault(day.AddDays(-1)) ?? [], .. byDay.GetValueOrDefault(day.AddDays(1)) ?? []];
+            var best = candidates[0].Rank;
+            var index = candidates.FindIndex(c => !c.Mains.Overlaps(neighbours)
+                && (c.Rank == best || (c.Rank <= UntaggedRank && c.Mains.Count > 0)));
+            var pick = candidates[Math.Max(index, 0)];
+            candidates.RemoveAt(Math.Max(index, 0));
+            picks.Add((day, pick.Recipe));
+            if (!byDay.TryGetValue(day, out var taken))
+            {
+                byDay[day] = taken = [with(StringComparer.OrdinalIgnoreCase)];
+            }
+
+            taken.UnionWith(pick.Mains);
+        }
+
+        return picks;
     }
+
+    /// <summary>Main ingredients that count for variety, as stored by the ingest.</summary>
+    private static HashSet<string> MainsOf(RecipeListItem recipe) =>
+        [with(StringComparer.OrdinalIgnoreCase), .. (recipe.MainIngredients ?? [])
+            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Select(n => n.Trim())];
+
+    /// <summary>Rank of recipes without a category (see <see cref="Rank"/>).</summary>
+    private const int UntaggedRank = 1;
 
     /// <summary>0 = main dish, 1 = no category, 2 = light dinner, null = not a dinner.</summary>
     private static int? Rank(IReadOnlyList<string> tags) => tags switch

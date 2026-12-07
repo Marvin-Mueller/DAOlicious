@@ -79,6 +79,12 @@ public sealed record Substitution(
     /// product-dependent, so the label decides ("check label").
     /// </summary>
     public bool LabelCheck { get; init; }
+
+    /// <summary>
+    /// What to look for when buying the substitute ("in a can, at least 15 % fat"), from the
+    /// knowledge base; null = no hint. Display only, never part of the rating.
+    /// </summary>
+    public string? Product { get; init; }
 }
 
 /// <summary>

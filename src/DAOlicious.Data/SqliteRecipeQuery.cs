@@ -51,7 +51,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
 
     private static RecipeListItem Item(ListRow r, Verdict verdict, bool unfixable, string[] summary) => new(
         r.Id, r.Title, r.SourceUrl, verdict, unfixable, summary, r.Legacy, r.ImagePath, r.TotalTime, r.SearchNames,
-        r.Tags, r.AddedAt, r.Traits, r.CanonicalNames);
+        r.Tags, r.AddedAt, r.Traits, r.CanonicalNames, MainIngredients: r.MainNames);
 
     /// <summary>Translated titles (where stored) and the list re-sorted by them.</summary>
     private List<RecipeListItem> Localize(List<RecipeListItem> items, ContentLanguage language)

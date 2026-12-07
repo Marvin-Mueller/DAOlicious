@@ -88,6 +88,10 @@
             </li>
         }
     </ul>
+    @if (!OnlyOpen)
+    {
+        <a class="tried__diary" href="@DAOlicious.Web.Diary.DiaryEndpoints.PagePath">@T["Diary.Open"]<Icon Name="chevron-right" /></a>
+    }
 </section>
 
 @code {

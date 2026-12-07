@@ -1,0 +1,74 @@
+using DAOlicious.Domain;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Diary;
+
+/// <summary>
+/// Every person's food and symptom diary in <c>food-diary.json</c> next to the profiles
+/// (ADR 0025). Health data: read through <see cref="DiaryAccess"/> only. All changes are
+/// serialised; entries older than <see cref="KeepDays"/> are dropped on the next change.
+/// </summary>
+public sealed class DiaryStore(string filePath)
+{
+    /// <summary>File name next to the profiles.</summary>
+    public const string FileName = "food-diary.json";
+
+    /// <summary>How long entries are kept (two years: enough for the doctor, not forever).</summary>
+    public const int KeepDays = 730;
+
+    private readonly Lock _gate = new();
+    private readonly JsonListFile<DiaryEntry> _file = new(filePath);
+
+    /// <summary>Path of the JSON file.</summary>
+    public string FilePath => _file.FilePath;
+
+    /// <summary>One person's entries, newest first.</summary>
+    public IReadOnlyList<DiaryEntry> For(string? personId)
+    {
+        lock (_gate)
+        {
+            return [.. Load().Where(e => string.Equals(e.PersonId, personId, StringComparison.Ordinal)).OrderByDescending(e => e.At)];
+        }
+    }
+
+    /// <summary>Adds an entry (cleaned); returns false when it is incomplete.</summary>
+    public bool Add(DiaryEntry entry, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        var clean = entry with
+        {
+            Id = string.IsNullOrWhiteSpace(entry.Id) ? StoreText.NewId() : entry.Id,
+            Title = DiaryEntry.Clean(entry.Title),
+            Note = DiaryEntry.Clean(entry.Note),
+            Foods = entry.Kind == DiaryKind.Meal && entry.Foods is { Count: > 0 } foods ? foods : null,
+        };
+        if (!clean.IsValid)
+        {
+            return false;
+        }
+
+        Change(now, all => all.Add(clean));
+        return true;
+    }
+
+    /// <summary>Removes one of the person's entries.</summary>
+    public void Remove(string? id, string? personId, DateTimeOffset now) =>
+        Change(now, all => all.RemoveAll(e => e.Id == id && string.Equals(e.PersonId, personId, StringComparison.Ordinal)));
+
+    /// <summary>Removes the whole diary of a person (the person was deleted).</summary>
+    public void RemovePerson(string? personId, DateTimeOffset now) =>
+        Change(now, all => all.RemoveAll(e => string.Equals(e.PersonId, personId, StringComparison.Ordinal)));
+
+    private void Change(DateTimeOffset now, Action<List<DiaryEntry>> change)
+    {
+        lock (_gate)
+        {
+            var all = Load().ToList();
+            change(all);
+            _ = all.RemoveAll(e => e.At < now.AddDays(-KeepDays));
+            _file.Save(all);
+        }
+    }
+
+    private List<DiaryEntry> Load() => _file.Load(e => e.IsValid) ?? [];
+}
