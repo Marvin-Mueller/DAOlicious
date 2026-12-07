@@ -47,7 +47,7 @@ public sealed partial class DiaryEndpointTests
         var meal = Assert.Single(Diary.For(ProfileStore.DefaultId));
         Assert.Equal(("Shakshuka", null), (meal.Title, meal.RecipeId));
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative)));
-        Assert.Contains("Mahlzeit als Text eingetragen.", page, StringComparison.Ordinal);
+        Assert.Contains("Mahlzeit als Text eingetragen, ohne ihre Zutaten.", page, StringComparison.Ordinal);
     }
 
     [Fact]
