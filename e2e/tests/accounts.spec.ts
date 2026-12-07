@@ -1,0 +1,73 @@
+import { test, expect } from './fixtures';
+import type { Page } from '@playwright/test';
+
+// Accounts with passkeys (ADR 0015), driven by Chromium's virtual authenticator.
+// The E2E server runs without a site password, so the first account can be set up
+// directly. Accounts live in one file per server run: only the phone project runs this.
+
+async function virtualAuthenticator(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', {
+    options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true },
+  });
+  return { cdp, authenticatorId };
+}
+
+test('Set up, invite, sign out and sign in again with passkeys', async ({ page, browser }, testInfo) => {
+  test.skip(testInfo.project.name !== 'handy', 'one account file per server run');
+  const first = await virtualAuthenticator(page);
+
+  await page.goto('/profile#zugang');
+  await page.locator('#setup-name').fill('Alex');
+  await page.locator('#zugang form[data-passkey="create"] button[type="submit"]').click();
+  // A new account picks who it is, then lands on that person's settings.
+  await expect(page).toHaveURL(/\/profile\?willkommen=1/);
+  await expect(page.locator('#access-person')).toBeInViewport();
+  await page.locator('#access-person').selectOption('standard');
+  await page.locator('form[action="/konto/person"] button[type="submit"]').click();
+  await expect(page.locator('#person-standard .group__title')).toBeInViewport();
+
+  // Invite someone: a one-time link.
+  await page.goto('/profile#zugang');
+  await page.locator('#zugang details.group--add summary').click();
+  await page.locator('#invite-for').fill('Robin');
+  await page.locator('form[action="/konto/einladen"] button').click();
+  const link = await page.locator('#access-link').inputValue();
+  expect(link).toContain('/einladung/');
+
+  const guestContext = await browser.newContext();
+  // The guest plays an older browser without the WebAuthn JSON helpers (manual path in passkey.js).
+  await guestContext.addInitScript(() => {
+    const pkc = window.PublicKeyCredential as unknown as Record<string, unknown> & { prototype: Record<string, unknown> };
+    delete pkc.prototype.toJSON;
+    delete pkc.parseCreationOptionsFromJSON;
+    delete pkc.parseRequestOptionsFromJSON;
+  });
+  const guest = await guestContext.newPage();
+  await virtualAuthenticator(guest);
+  await guest.goto(link);
+  expect(await guest.evaluate(() => typeof PublicKeyCredential.prototype.toJSON)).toBe('undefined');
+  await expect(guest.locator('#invite-name')).toHaveValue('Robin');
+  await guest.locator('form[data-passkey="create"] button[type="submit"]').click();
+  await expect(guest).toHaveURL(/willkommen=1/);
+  // Robin adds themself as a new person and lands on her own intolerances.
+  await guest.locator('#access-person').selectOption('neu');
+  await guest.locator('form[action="/konto/person"] button[type="submit"]').click();
+  const own = guest.locator('[id^="person-"]').filter({ has: guest.locator('input[name="name"][value="Robin"]') });
+  await expect(own.locator('.group__title')).toBeInViewport();
+  await own.locator('form[action="/profile/loeschen"] button').click(); // keep the shared demo data as it was
+  await guest.goto(link);
+  await expect(guest.locator('.notice')).toBeVisible(); // used once, then invalid
+  await guestContext.close();
+
+  // Sign out and back in with the first passkey.
+  await page.goto('/profile#zugang');
+  await page.locator('form[action="/konto/abmelden"] button').click();
+  await expect(page).toHaveURL(/\/anmelden/);
+  await page.locator('form[data-passkey="get"] button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto('/profile#zugang');
+  await expect(page.locator('form[action="/konto/abmelden"]')).toBeVisible();
+  expect((await first.cdp.send('WebAuthn.getCredentials', { authenticatorId: first.authenticatorId })).credentials).toHaveLength(1);
+});

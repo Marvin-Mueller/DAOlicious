@@ -78,6 +78,7 @@ relative luminance) and writes the result into the PR.
 | Why rows | `.why` in the `.verdict-panel` (`FlagText`) | one row per tricky ingredient: name (> substitute), one sentence of reason + action; blocking ones first |
 | Ingredient list | `.ingredients__item--warn/stop` (`IngredientMarks`) | dot + short action; only marks if every tricky ingredient finds its row, otherwise not at all |
 | Check-off row | `.shop-item` (`--done`, `__check`, `__note--swap/--warn`) as a submit button | shopping list: tap the whole row = check off; substitute hint in yellow, "no substitute" in red |
+| Cooking mode | `css/cooking.css`: `.cook`, `.cook-step`, `.timer-chip`, `.cook-timer` | `/recipe/<id>/kochen` (ADR 0021): one step per screen, large type, back/next at the thumb, times in the step as tappable timer chips, running timers above back/next; ingredient rows reuse `.shop-item` |
 | Search and filter | `<RecipeFinder>`: `.finder`, `.search` (`__icon`, `__input`), `.finder__toggle` with counter, filter sheet, `.active-filters` with `.chip--remove` | recipe list: the search field searches while typing (`data-live-search`, replaces the history entry), rare filters in the sheet, active filters as tappable chips to remove |
 | Segmented as selection | `.segmented.segmented--radio` with `label.segmented__item` + hidden radio | 2–4 values in a form (e.g. time in the filter sheet) |
 | Selection chips | `.chip-choices` with `label.chip` + hidden radio or checkbox | many values to tap (category in the filter, categories of a recipe) |
@@ -92,6 +93,7 @@ relative luminance) and writes the result into the PR.
 | Progress | `progress.progress` | import running |
 | What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
 | Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
+| Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/anleitung/teilen`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
 | Questions | `.faq`, `details.faq__item` | short answers in „Hilfe und Rundgänge“ ("Help and tours") |
 
 ## News and tours
@@ -199,6 +201,8 @@ The "Say" and "Don't say" columns are the German UI words.
 | Favorit, Favoriten | Lieblingsrezept, Merkliste, Gemerkt | favorite(s): recipe with a heart |
 | Neuigkeiten | Changelog, Release Notes, Was ist neu | news: page `/neuigkeiten`, hint after updates |
 | Rundgang | Tour, Tutorial, Onboarding | tour: guided step-by-step explanation |
+| Kochmodus, Schritt für Schritt kochen | Kochansicht, Step-Modus | cooking mode: page `/recipe/<id>/kochen`, one step per screen |
+| Timer | Wecker, Countdown, Kurzzeitmesser | timer started from a time in a step |
 
 ## Decisions (2026-12-06)
 

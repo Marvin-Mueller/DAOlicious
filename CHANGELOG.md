@@ -25,6 +25,28 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Cooking mode**: On the recipe page, "Cook step by step" shows one step per screen in
+  large type, with what the step needs and its substitute. Tap a time like "10 minutes" to
+  start a timer; the screen stays on while you cook, also offline.
+- **Passkey sign-in**: Everyone now signs in with their own passkey (Face ID, fingerprint
+  or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
+  account, invite others with a link and add more devices. There you also say which person
+  you are, so "Cooking for" starts with you, create your own token for the browser
+  extension and switch off the shared password. The shopping list shows who added what. Someone new lands
+  right on their own settings to set what they can eat.
+- **Week plan**: The new "Week" tab shows the week day by day. Tap "+ Recipe" on a day or
+  "Add to week plan" on a recipe page; each dish keeps the people chosen under "Today for"
+  and shows their traffic light. "Add the week to the shopping list" puts everything from
+  today on onto the list in one tap, with substitutes and amounts added up. <!-- tour:woche -->
+- **Set up sharing**: Under "Import recipe" → "Share from Instagram, TikTok & co." and in
+  "Help and tours", an illustrated guide for your phone shows step by step how to add
+  DAOlicious to the home screen and send recipes to it from other apps. On iPhone it shows
+  the quick way with a copied link and a shortcut for the share menu.
+- **Live shopping list**: When someone ticks something off in the shop or adds to the list,
+  you see it on your phone right away, without reloading. While you type, the list waits.
+- **Fructose and sorbitol**: In the settings each person can now also pick fructose and
+  sorbitol under "Allergies and more". Recipes with apple, pear, mango, honey, stone fruit or
+  dried fruit then show it, and honey gets maple syrup as a substitute.
 - **Tolerated it?**: At the bottom of the recipe page you note after cooking whether each
   person tolerated the dish, with a short note if you like ("half a portion was fine").
   The answer stays with the recipe; the traffic light stays the same.
@@ -170,6 +192,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   after "Re-rate all".
 
 ### Fixed
+- Vegan stays vegan: if "cheese with animal rennet is OK" was still on from an earlier
+  vegetarian setting, recipes with animal rennet no longer count as fitting.
 - Under "Shopping list" → "Choose markets", "Load markets nearby" works again: when
   the map service is busy, the app asks other servers instead of giving up.
 - On the recipe page, the per-person rating shows the right dot colour again.
@@ -182,6 +206,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Setup guide for sharing at `/anleitung/teilen` (`ShareGuide`, `GuideArt`, `css/guide.css`):
+  device from `?geraet=` or the user agent, drawn SVG steps, no screenshots or logos.
 - Service worker and offline sync (ADR 0017); criteria for native apps (ADR 0018).
 - Repository presentation for the public repo: README with screenshots and badges,
   contributing guide, security policy, code of conduct, issue and pull request templates;

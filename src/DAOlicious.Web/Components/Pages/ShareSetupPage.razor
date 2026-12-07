@@ -1,0 +1,135 @@
+@page "/anleitung/teilen"
+@using DAOlicious.Web.Import
+@inject NavigationManager Nav
+
+<PageTitle>@T["Page.Title", T["Guide.Title"]]</PageTitle>
+
+<div class="narrow">
+@if (FromHelp)
+{
+    <a href="/profile#hilfe" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+}
+else
+{
+    <a href="/import" class="back-link"><Icon Name="chevron-left" />@T["Import.Title"]</a>
+}
+<header class="page-header">
+    <h1 class="page-title">@T["Guide.Title"]</h1>
+    <p class="page-subtitle">@T["Guide.Subtitle"]</p>
+</header>
+
+@* Detected from the browser, switchable by hand (plain links, no JS). *@
+<nav class="segmented segmented--fill" aria-label="@T["Guide.Device"]">
+    @foreach (var (device, label) in Devices())
+    {
+        <a href="@Link(device)" class="segmented__item" aria-current="@(device == _device ? "page" : null)">@label</a>
+    }
+</nav>
+
+@if (!_onPhone)
+{
+    <p class="hint guide-hint">@T["Guide.OnPhone"]</p>
+}
+
+@* Only visible inside the installed app (css/guide.css, display-mode: standalone). *@
+<div class="guide-installed">
+    <Notice Kind="success">@T["Guide.Installed"]</Notice>
+</div>
+
+@if (_device == GuideDevice.Iphone)
+{
+    <section class="section" aria-labelledby="install-heading">
+        <h2 id="install-heading" class="section__title">@T["Guide.Install"]</h2>
+        <ol class="guide-steps">
+            <li class="guide-step"><GuideArt Name="safari-menu" /><p>@T["Guide.Ios.Install1", Host]</p></li>
+            <li class="guide-step"><GuideArt Name="home-add" /><p>@T["Guide.Ios.Install2"]</p></li>
+        </ol>
+    </section>
+
+    <section class="section" aria-labelledby="share-heading">
+        <h2 id="share-heading" class="section__title">@T["Guide.Share"]</h2>
+        <p class="hint guide-hint">@T["Guide.Ios.Why"]</p>
+        <ol class="guide-steps">
+            <li class="guide-step"><GuideArt Name="social-share" /><p>@T["Guide.Step.Share"]</p></li>
+            <li class="guide-step"><GuideArt Name="copy-link" /><p>@T["Guide.Ios.Copy"]</p></li>
+            <li class="guide-step"><GuideArt Name="app-paste" /><p>@T["Guide.Ios.Paste"]</p></li>
+        </ol>
+    </section>
+
+    <section class="section" aria-labelledby="shortcut-heading">
+        <h2 id="shortcut-heading" class="section__title">@T["Guide.Shortcut"]</h2>
+        <p class="hint guide-hint">@T["Guide.Shortcut.Text"]</p>
+        <details class="group group--add">
+            <summary class="group__summary"><Icon Name="share" />@T["Guide.Shortcut.Open"]</summary>
+            <ol class="guide-steps">
+                <li class="guide-step"><GuideArt Name="shortcut-new" /><p>@T["Guide.Shortcut.Step1"]</p></li>
+                <li class="guide-step">
+                    <GuideArt Name="shortcut-action" />
+                    <div class="guide-step__body">
+                        <p>@T["Guide.Shortcut.Step2"]</p>
+                        <label for="shortcut-address" class="field__label">@T["Guide.Shortcut.Address"]</label>
+                        <input id="shortcut-address" class="input" readonly value="@ShortcutAddress" />
+                        <div class="guide-copy" data-share-from="shortcut-address">
+                            <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Guide.Shortcut.Copy"]</button>
+                            <p class="hint" role="status" data-copy-status="@T["Guide.Shortcut.Copied"]"></p>
+                        </div>
+                    </div>
+                </li>
+                <li class="guide-step"><GuideArt Name="shortcut-sheet" /><p>@T["Guide.Shortcut.Step3"]</p></li>
+                <li class="guide-step"><GuideArt Name="share-target" /><p>@T["Guide.Shortcut.Step4"]</p></li>
+            </ol>
+        </details>
+    </section>
+}
+else
+{
+    <section class="section" aria-labelledby="install-heading">
+        <h2 id="install-heading" class="section__title">@T["Guide.Install"]</h2>
+        <ol class="guide-steps">
+            <li class="guide-step"><GuideArt Name="chrome-menu" /><p>@T["Guide.Android.Install1", Host]</p></li>
+            <li class="guide-step"><GuideArt Name="install-row" /><p>@T["Guide.Android.Install2"]</p></li>
+        </ol>
+    </section>
+
+    <section class="section" aria-labelledby="share-heading">
+        <h2 id="share-heading" class="section__title">@T["Guide.Share"]</h2>
+        <ol class="guide-steps">
+            <li class="guide-step"><GuideArt Name="social-share" /><p>@T["Guide.Step.Share"]</p></li>
+            <li class="guide-step"><GuideArt Name="share-target" /><p>@T["Guide.Android.Share"]</p></li>
+        </ol>
+    </section>
+}
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = "geraet")]
+    private string? Choice { get; set; }
+
+    // Opened from "Help and tours": the back link leads there instead of to the import page.
+    [SupplyParameterFromQuery(Name = "von")]
+    private string? From { get; set; }
+
+    private bool _onPhone;
+    private GuideDevice _device;
+
+    private bool FromHelp => From == "hilfe";
+
+    private string Host => new Uri(Nav.BaseUri).Host;
+
+    private string ShortcutAddress => $"{Nav.BaseUri}teilen?url=";
+
+    private (GuideDevice, string)[] Devices() =>
+        [(GuideDevice.Iphone, T["Guide.Iphone"]), (GuideDevice.Android, T["Guide.Android"])];
+
+    private string Link(GuideDevice device) =>
+        ShareGuide.Address(device) + (FromHelp ? "&von=hilfe" : "");
+
+    protected override void OnInitialized()
+    {
+        var userAgent = HttpContext?.Request.Headers.UserAgent.ToString();
+        _onPhone = ShareGuide.Detect(null, userAgent) is not null;
+        _device = ShareGuide.Detect(Choice, userAgent) ?? GuideDevice.Iphone;
+    }
+}

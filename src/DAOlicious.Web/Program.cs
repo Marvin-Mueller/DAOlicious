@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using DAOlicious.Data;
+using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Api;
 using DAOlicious.Web.Appearance;
 using DAOlicious.Web.Components;
@@ -11,6 +12,7 @@ using DAOlicious.Web.Operations;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Security;
+using DAOlicious.Web.Planning;
 using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.FileProviders;
@@ -48,9 +50,16 @@ _ = builder.Services.AddSingleton(sp => new AudienceResolver(
     sp.GetRequiredService<TimeProvider>(),
     AudienceZone.Find(builder.Configuration["Daolicious:TimeZone"])));
 
+// Accounts with passkeys (ADR 0015), next to the profiles.
+var accountsPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, AccountStore.FileName);
+_ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment());
+
 // The household's shopping list, also next to the profiles.
 _ = builder.Services.AddSingleton(new ShoppingListStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "shopping-list.json")));
+// The week plan (recipes per day and meal with their party), next to the list.
+_ = builder.Services.AddSingleton(new MealPlanStore(
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MealPlanStore.FileName)));
 // Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.
 _ = builder.Services.AddSingleton(new MarketStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "markets.json"),
@@ -112,7 +121,8 @@ _ = builder.Services.Configure<ApiTokenOptions>(
 // The Verdict API also accepts the site password (Basic auth), so the browser
 // extension can talk to the hosted instance without a second secret.
 _ = builder.Services.Configure<SitePasswordOptions>(
-    builder.Configuration.GetSection("Daolicious:Auth"));
+    builder.Configuration.GetSection("Daolicious:Auth"))
+    .PostConfigure<SitePasswordOptions>(o => o.IsDevelopment = builder.Environment.IsDevelopment());
 
 // Brakes password guessing on the site gate and the Verdict API (429 after repeated failures).
 _ = builder.Services.AddSingleton<LoginThrottle>();
@@ -178,6 +188,13 @@ _ = builder.Services.ConfigureHttpJsonOptions(opts =>
 
 var app = builder.Build();
 
+// Machine commands (e.g. "invite" when nobody can sign in any more) instead of the web app.
+if (AccountCommands.TryRun(args, app.Services.GetRequiredService<AccountStore>(), Console.Out,
+        app.Configuration["FLY_APP_NAME"] is { Length: > 0 } flyApp ? $"{flyApp}.fly.dev" : null))
+{
+    return;
+}
+
 // Recipes deleted more than a week ago go for good (ADR 0013); also after every delete.
 try
 {
@@ -199,12 +216,16 @@ if (!app.Environment.IsDevelopment())
 _ = app.MapHealthChecks("/healthz");
 
 // ---------------------------------------------------------------------------
-// DAOlicious: optional site password (HTTP Basic auth) for the hosted
-// instance. No-op when Daolicious:Auth:Password is empty (local dev).
+// DAOlicious: access gate for the hosted instance: passkey sign-in (ADR 0015) or
+// the site password (HTTP Basic auth). No-op when Daolicious:Auth:Password is
+// empty (local dev).
 // ---------------------------------------------------------------------------
+_ = app.UseAuthentication();
 var sitePassword = new SitePasswordOptions();
 app.Configuration.GetSection("Daolicious:Auth").Bind(sitePassword);
+sitePassword.IsDevelopment = app.Environment.IsDevelopment();
 _ = app.UseMiddleware<SitePasswordMiddleware>(sitePassword);
+_ = app.UseAuthorization();
 
 _ = app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 _ = app.UseBareStatusCodesForShare();
@@ -213,7 +234,8 @@ _ = app.UseHttpsRedirection();
 _ = app.UseUiLanguage();
 _ = app.UseAntiforgery();
 
-_ = app.MapStaticAssets();
+// CSS, scripts and fonts are open: the sign-in page needs them, they hold no data.
+_ = app.MapStaticAssets().AllowAnonymous();
 
 // ---------------------------------------------------------------------------
 // DAOlicious: serve downloaded recipe images from a folder next to the DB
@@ -236,10 +258,13 @@ app.MapThemeEndpoints();
 app.MapLanguageEndpoints();
 app.MapNewsEndpoints();
 app.MapShoppingEndpoints();
+app.MapMealPlanEndpoints();
 app.MapShoppingShareEndpoints();
+app.MapShoppingLiveEndpoints();
 app.MapMarketEndpoints();
 app.MapRecipeEndpoints();
 app.MapDraftEndpoints();
+app.MapAccountEndpoints();
 
 // Verdict API — extension/browser-facing endpoints.
 app.MapVerdictApi();

@@ -158,7 +158,7 @@ else
         }
 
         @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
-        <AudiencePicker DropFromReturnUrl="@(["einkauf"])" />
+        <AudiencePicker DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" />
 
         @if (AddedToList is { } added)
         {
@@ -176,11 +176,13 @@ else
             <form method="post" data-enhance action="/einkauf/rezept" class="shop-cta">
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@_recipe.Id" />
-                <button type="submit" class="btn @(_recipe.Verdict == Verdict.Red ? "btn--secondary" : "btn--primary") btn--block">
+                <button type="submit" class="btn @(_recipe.Verdict == Verdict.Red || Picking ? "btn--secondary" : "btn--primary") btn--block">
                     <Icon Name="basket" />@(AddedToList is null ? T["Recipe.ShoppingAdd"] : T["Recipe.ShoppingUpdate"])
                 </button>
             </form>
         }
+
+        <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
 
         @* Ratings follow rule updates on their own (ReevaluateOnStartup). Only a recipe the
            automatic update could not handle still needs a manual fetch from its page. *@
@@ -273,6 +275,8 @@ else
 
             @if (_recipe.Instructions.Count > 0)
             {
+                @* Stored for offline use once opened; offline without a copy, sw.js shows the stored recipe instead. *@
+                <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta"><Icon Name="play" />@T["Recipe.Cook"]</a>
                 <ol class="steps">
                     @foreach (var step in _recipe.Instructions)
                     {
@@ -322,6 +326,15 @@ else
             ? n
             : null;
 
+    // "?geplant=<day>" after planning, "?geplant=voll" when that day was full.
+    [SupplyParameterFromQuery(Name = DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam)]
+    private string? PlannedRaw { get; set; }
+
+    // Choosing a recipe for a day of the week plan: planning is the main action then.
+    private bool Picking => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is not null;
+
+    private DateOnly? PlannedDay => DAOlicious.Web.Planning.MealPlanEndpoints.ParseDay(PlannedRaw);
+
     // "?original=1": show the German original instead of a stored translation.
     [SupplyParameterFromQuery(Name = "original")]
     private string? OriginalRaw { get; set; }
@@ -346,6 +359,8 @@ else
     // recipe would throw the household's changes away.
     private bool CanRefetch => _recipe is { SourceUrl: { Length: > 0 } url } && url != "manual"
         && !IsEdited && !DAOlicious.Web.Import.DraftEndpoints.IsSocial(url);
+
+    private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{(ShowOriginal ? "?original=1" : "")}";
 
     // True when at least one preparation-time value is present.
     private bool HasPrepTimes =>

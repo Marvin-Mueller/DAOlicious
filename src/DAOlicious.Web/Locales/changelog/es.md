@@ -7,6 +7,30 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Modo cocina**: En la página de la receta, «Cocinar paso a paso» muestra un paso por
+  pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
+  como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
+  cocinas, también sin conexión.
+- **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
+  de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
+  «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más
+  dispositivos. Allí también indicas qué persona eres, para que «Hoy para» empiece contigo,
+  creas tu propia clave para la extensión del navegador y desactivas la contraseña
+  compartida. La lista de la compra muestra quién añadió cada cosa.
+  Quien se une llega directamente a sus propios ajustes para indicar qué tolera.
+- **Plan semanal**: La nueva pestaña «Semana» muestra tu semana día a día. Toca «+ Receta»
+  en un día o «Añadir al plan semanal» en una receta; cada plato guarda las personas de
+  «Hoy para» y muestra su semáforo. «Añadir la semana a la lista» pone todo desde hoy en la
+  lista de la compra con un toque, con sustitutos y cantidades sumadas.
+- **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
+  más» y en «Ayuda y recorridos», una guía ilustrada para tu móvil te enseña paso a paso
+  cómo poner DAOlicious en la pantalla de inicio y enviarle recetas desde otras apps. En el
+  iPhone, con el camino rápido del enlace copiado y un atajo para el menú de compartir.
+- **Lista de la compra en vivo**: Si alguien marca algo en la tienda o añade algo a la lista,
+  lo ves al momento en tu móvil, sin recargar. Mientras escribes, la lista espera.
+- **Fructosa y sorbitol**: En los ajustes puedes elegir ahora para cada persona también
+  fructosa y sorbitol en «Alergias y más». Las recetas con manzana, pera, mango, miel, fruta
+  de hueso o fruta seca lo muestran, y para la miel hay sirope de arce como sustituto.
 - **¿Te sentó bien?**: Al final de la receta anotas después de cocinar si a cada persona le
   sentó bien el plato, con una nota breve si quieres («media ración fue bien»). La respuesta
   se queda con la receta; el semáforo no cambia.
@@ -155,6 +179,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- Vegano sigue siendo vegano: si «el queso con cuajo animal está bien» seguía activado de
+  un ajuste vegetariano anterior, las recetas con cuajo animal ya no cuentan como aptas.
 - En «Lista de la compra» → «Elegir supermercados», «Cargar supermercados cercanos» vuelve a
   funcionar: si el servicio de mapas está saturado, la app pregunta a otros servidores en
   vez de rendirse.

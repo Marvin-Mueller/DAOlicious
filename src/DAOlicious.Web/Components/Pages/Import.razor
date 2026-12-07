@@ -83,19 +83,19 @@
         </details>
     }
 
-    <details class="group group--add import-source">
-        <summary class="group__summary"><Icon Name="share" />@T["Share.Title"]</summary>
-        <div class="share-help">
-            <p><strong>@T["Share.Android"]</strong> @T["Share.Android.Text"]</p>
-            <p><strong>@T["Share.Iphone"]</strong> @T["Share.Iphone.Text"]</p>
-            <ol class="share-help__steps">
-                <li>@T["Share.Iphone.Step1"]</li>
-                <li>@T["Share.Iphone.Step2"]</li>
-                <li>@T["Share.Iphone.Step3", ShareAddress]</li>
-                <li>@T["Share.Iphone.Step4"]</li>
-            </ol>
-        </div>
-    </details>
+    @* Sharing from Instagram, TikTok & co. needs a one-time setup per phone: illustrated
+       guide on its own page (ShareSetupPage.razor), opened for the phone at hand. *@
+    <ul class="list import-source">
+        <li>
+            <a href="@ShareGuide.Path" class="row row--compact">
+                <span class="row__body">
+                    <span class="row__title">@T["Share.Title"]</span>
+                    <span class="row__meta">@T["Guide.Meta"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+    </ul>
 </section>
 
 @if (_recent.Count > 0)
@@ -138,8 +138,6 @@
 
     /// <summary>An Instagram/TikTok link whose caption has to be pasted.</summary>
     private string? SocialUrl => DraftEndpoints.IsSocial(Prefill) ? Prefill : null;
-
-    private string ShareAddress => $"{Nav.BaseUri}teilen?url=";
 
     private string? ProblemText => Problem switch
     {

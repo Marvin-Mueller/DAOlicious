@@ -2,7 +2,8 @@ namespace DAOlicious.Domain;
 
 /// <summary>
 /// Qualitative food traits of an ingredient (ADR 0007): the 14 EU allergens
-/// (Regulation (EU) No 1169/2011, Annex II) plus diet-relevant traits.
+/// (Regulation (EU) No 1169/2011, Annex II), diet-relevant traits and sugars that matter for
+/// an intolerance (fructose, sorbitol).
 /// Like the histamine load they belong to the ingredient, never to the recipe line.
 /// Values are persisted by name, so the bit positions may change; names may not.
 /// </summary>
@@ -72,6 +73,18 @@ public enum FoodTraits : long
 
     /// <summary>Alcohol (wine, spirits, beer, mirin).</summary>
     Alcohol = 1L << 24,
+
+    // --- Sugars that matter for an intolerance ---
+
+    /// <summary>
+    /// Excess free fructose (more fructose than glucose, e.g. apple, pear, mango, honey, agave):
+    /// relevant for fructose malabsorption. Only clearly high sources; small amounts and
+    /// balanced fruit are not flagged.
+    /// </summary>
+    Fructose = 1L << 25,
+
+    /// <summary>Sorbitol (stone fruit, apple, pear, the sweetener E 420): relevant for sorbitol intolerance.</summary>
+    Sorbitol = 1L << 26,
 }
 
 /// <summary>Diet of a person. A preset that expands to avoided <see cref="FoodTraits"/>.</summary>

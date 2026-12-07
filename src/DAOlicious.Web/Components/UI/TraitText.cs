@@ -4,7 +4,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Names of diets and food traits (allergens, pork, alcohol) from the person's view, and the
+/// Names of diets and food traits (allergens, pork, alcohol, fructose, sorbitol) from the person's view, and the
 /// order in which they are offered (ADR 0007). The one place for these labels: settings,
 /// guest sheet and "why?" view all use it.
 /// </summary>
@@ -15,7 +15,10 @@ public static class TraitText
 
     /// <summary>The most frequent allergies and intolerances, offered first.</summary>
     public static readonly FoodTraits[] Common =
-        [FoodTraits.Gluten, FoodTraits.Milk, FoodTraits.Egg, FoodTraits.TreeNuts, FoodTraits.Peanut, FoodTraits.Soy];
+        [
+            FoodTraits.Gluten, FoodTraits.Milk, FoodTraits.Egg, FoodTraits.TreeNuts, FoodTraits.Peanut, FoodTraits.Soy,
+            FoodTraits.Fructose, FoodTraits.Sorbitol,
+        ];
 
     /// <summary>The remaining EU allergens and further avoidable traits, behind "more".</summary>
     public static readonly FoodTraits[] More =
