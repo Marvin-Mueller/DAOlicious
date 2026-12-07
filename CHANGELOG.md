@@ -107,6 +107,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   pick light or dark for good.
 
 ### Improved
+- Under "News", features with a tour now come first, so "Show me" is right at the top.
 - On the shopping list, "Open in Bring!" now works with a single tap; the secret link is
   created on the way.
 - On the recipe page, "Add to shopping list" is no longer the main button for recipes that

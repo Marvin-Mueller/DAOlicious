@@ -90,6 +90,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   claro u oscuro.
 
 ### Mejorado
+- En "Novedades", las funciones con recorrido aparecen ahora primero, así "Muéstramelo" queda arriba del todo.
 - En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
   secreto se crea por el camino.
 - En la página de la receta, «Añadir a la lista de la compra» ya no es el botón principal en
