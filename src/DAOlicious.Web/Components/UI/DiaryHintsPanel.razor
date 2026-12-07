@@ -31,7 +31,7 @@
         }
         @if (Learnable.Count > 0 || Result.Fine.Count > 0)
         {
-        <details class="diary-hints__more">
+        <details class="diary-hints__more" open="@Open">
             <summary class="diary-hints__summary">@T["Diary.Hints.More"]</summary>
         @if (Learnable.Count > 0)
         {
@@ -79,6 +79,9 @@
 
     /// <summary>Whose diary it is.</summary>
     [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+
+    /// <summary>Show everything expanded (the printed report).</summary>
+    [Parameter] public bool Open { get; set; }
 
     /// <summary>Suspected foods the person has not noted as "does not tolerate" yet.</summary>
     [Parameter] public IReadOnlyList<string> Learnable { get; set; } = [];

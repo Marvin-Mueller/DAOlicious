@@ -58,6 +58,7 @@
 <div class="diary__actions" data-tour="diary-add">
     <button type="button" class="btn btn--primary" popovertarget="diary-meal"><Icon Name="plus" />@T["Diary.Meal"]</button>
     <button type="button" class="btn btn--secondary" popovertarget="diary-complaint"><Icon Name="plus" />@T["Diary.Complaint"]</button>
+    <a class="btn btn--quiet diary__report" href="@($"{DiaryReport.ReportPath}?person={Uri.EscapeDataString(_person.Id)}")" data-tour="diary-report"><Icon Name="printer" />@T["Diary.Report"]</a>
 </div>
 
 <form id="diary-meal" popover class="sheet" method="post" action="/tagebuch/mahlzeit" data-enhance aria-labelledby="diary-meal-title">

@@ -304,6 +304,31 @@ public sealed partial class DiaryEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task Report_ListsThePeriod_WithCountsAndTheNote()
+    {
+        _ = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("what", "Shakshuka"));
+        _ = await PostAsync("/tagebuch/beschwerden", ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "3"), ("note", "Flush"));
+        var now = DateTimeOffset.UtcNow;
+        _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, now.AddDays(-20), DiaryKind.Meal, Title: "Alter Eintrag"), now);
+
+        var diary = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+        Assert.Contains($"href=\"/tagebuch/bericht?person={ProfileStore.DefaultId}\"", diary, StringComparison.Ordinal);
+
+        var report = await _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}&wochen=2", UriKind.Relative));
+        Assert.Contains("Bericht fürs Arztgespräch", report, StringComparison.Ordinal);
+        Assert.Contains("keine Diagnose", report, StringComparison.Ordinal);
+        Assert.Contains("1 Mahlzeiten und 1-mal Beschwerden eingetragen.", report, StringComparison.Ordinal);
+        Assert.Contains("1-mal, davon 1-mal stark", report, StringComparison.Ordinal);
+        Assert.Contains("Shakshuka", report, StringComparison.Ordinal);
+        Assert.Contains("Flush", report, StringComparison.Ordinal);
+        Assert.DoesNotContain("Alter Eintrag", report, StringComparison.Ordinal);
+        Assert.Contains("data-print", report, StringComparison.Ordinal);
+
+        var month = await _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}&wochen=4", UriKind.Relative));
+        Assert.Contains("Alter Eintrag", month, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task SettingsAndManifest_LinkTheDiary()
     {
         var settings = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));

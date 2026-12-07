@@ -1,0 +1,176 @@
+@page "/tagebuch/bericht"
+@using DAOlicious.Data
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject DiaryStore Diary
+@inject AudienceResolver Audiences
+@inject IRecipeQuery RecipeQuery
+@inject RecipeExtrasStore Extras
+
+<PageTitle>@T["Page.Title", T["Diary.Report"]]</PageTitle>
+
+@* Report for the doctor (ADR 0025, stage 3): one person, one period, on paper or as a PDF
+   through the browser's print dialog. Self-recorded data and counted hints, said so at the top. *@
+<div class="diary diary-report">
+@if (_person is null)
+{
+    <EmptyState Title="@T["Diary.NoPerson"]" IconName="info" />
+    return;
+}
+
+<a class="back-link" href="@DiaryEndpoints.PageHref(_person.Id)"><Icon Name="chevron-left" />@T["Diary.Title"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["Diary.Report"]</h1>
+    <p class="page-subtitle">@T["Diary.Report.Meta", _person.Name, PlanDates.Date(_from, T), PlanDates.Date(_today, T)]</p>
+</header>
+
+<div class="diary-report__tools">
+    <nav class="segmented" aria-label="@T["Diary.Report.Period"]">
+        @foreach (var weeks in Periods)
+        {
+            <a href="@($"{ReportPath}?person={Uri.EscapeDataString(_person.Id)}&wochen={weeks}")" class="segmented__item"
+               aria-current="@(weeks == _weeks ? "page" : null)">@T.Plural("Diary.Report.Weeks", weeks)</a>
+        }
+    </nav>
+    <button type="button" class="btn btn--primary" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
+</div>
+
+<p class="diary-report__note">@T["Diary.Report.Note"]</p>
+
+<section class="section" aria-labelledby="report-person">
+    <h2 id="report-person" class="section__title">@T["Diary.Report.Person"]</h2>
+    <dl class="diary-report__facts">
+        <dt>@T["People.Intolerances"]</dt>
+        <dd>@Intolerances()</dd>
+        @if (_person.Settings.NotTolerated is { Count: > 0 } not)
+        {
+            <dt>@T["People.NotTolerated"]</dt>
+            <dd>@string.Join(", ", not)</dd>
+        }
+        @if (_person.Settings.Tolerated is { Count: > 0 } yes)
+        {
+            <dt>@T["People.Tolerated"]</dt>
+            <dd>@string.Join(", ", yes)</dd>
+        }
+    </dl>
+</section>
+
+<section class="section" aria-labelledby="report-overview">
+    <h2 id="report-overview" class="section__title">@T["Diary.Report.Overview"]</h2>
+    <p>@T["Diary.Report.Counts", _entries.Count(e => e.Kind == DiaryKind.Meal), _entries.Count(e => e.Kind == DiaryKind.Complaint)]</p>
+    @if (_byKind.Count > 0)
+    {
+        <ul class="diary-hints__list diary-report__kinds">
+            @foreach (var (kind, count, strong) in _byKind)
+            {
+                <li class="diary-hint">
+                    <span class="diary-hint__name">@DiaryText.Complaint(kind, T)</span>
+                    <span class="diary-hint__count">@(strong > 0 ? T["Diary.Report.KindCount", count, strong] : T["Diary.Report.KindCount.Plain", count])</span>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open />
+
+<section class="section" aria-labelledby="report-entries">
+    <h2 id="report-entries" class="section__title">@T["Diary.Report.Entries"]</h2>
+    @if (_entries.Count == 0)
+    {
+        <p class="hint">@T["Diary.Empty.Title"]</p>
+    }
+    else
+    {
+        <table class="diary-report__table">
+            <thead>
+                <tr><th scope="col">@T["Diary.Report.Day"]</th><th scope="col">@T["Diary.When"]</th><th scope="col">@T["Diary.Report.Entry"]</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in _entries.OrderBy(e => e.At))
+                {
+                    var local = Audiences.ToLocal(entry.At);
+                    <tr class="@(entry.Kind == DiaryKind.Complaint ? "diary-report__complaint" : "")">
+                        <td>@local.ToString("d", T.Language.Culture)</td>
+                        <td>@local.ToString("t", T.Language.Culture)</td>
+                        <td>
+                            @if (entry.Kind == DiaryKind.Complaint)
+                            {
+                                <strong>@DiaryText.ComplaintList(entry.Complaints, T)</strong>@($" ({DiaryText.Strength(entry.Strength, T)})")
+                            }
+                            else
+                            {
+                                @entry.Title
+                            }
+                            @if (entry.Note is { Length: > 0 } note)
+                            {
+                                <span class="diary-report__entry-note">@note</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+</div>
+
+@code {
+    /// <summary>Path of the report.</summary>
+    public const string ReportPath = "/tagebuch/bericht";
+
+    private static readonly int[] Periods = [2, 4, 12];
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "wochen")] private string? WeeksParam { get; set; }
+
+    private PersonProfile? _person;
+    private int _weeks = 4;
+    private DateOnly _today;
+    private DateOnly _from;
+    private List<DiaryEntry> _entries = [];
+    private List<(Complaints Kind, int Count, int Strong)> _byKind = [];
+    private DiaryPatternResult _hints = null!;
+
+    protected override void OnParametersSet()
+    {
+        var visible = DiaryAccess.Visible(HttpContext, Audiences.People);
+        _person = visible.FirstOrDefault(p => p.Id == PersonParam) ?? visible.FirstOrDefault();
+        if (_person is null)
+        {
+            return;
+        }
+
+        _weeks = int.TryParse(WeeksParam, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var w) && Periods.Contains(w) ? w : 4;
+        _today = Audiences.Today();
+        _from = _today.AddDays(-7 * _weeks + 1);
+        _entries = [.. Diary.For(_person.Id).Where(e => Audiences.LocalDate(e.At) >= _from)];
+        var complaints = _entries.Where(e => e.Kind == DiaryKind.Complaint).ToList();
+        _byKind = [.. DiaryEntry.ComplaintKinds
+            .Select(k => (k, complaints.Count(c => c.Complaints.HasFlag(k)), complaints.Count(c => c.Complaints.HasFlag(k) && c.Strength == 3)))
+            .Where(x => x.Item2 > 0)];
+        var tried = DiaryHints.TriedBy(Extras.GetAll(), _person.Id).Where(t => t.Answer.On >= _from).ToList();
+        _hints = DiaryPatterns.Count(DiaryHints.Meals(_entries, tried, RecipeQuery, Audiences.LocalDate));
+    }
+
+    private string Intolerances()
+    {
+        var s = _person!.Settings;
+        List<string> parts = [];
+        if (s.HistamineActive)
+        {
+            parts.Add(T["People.Histamine"]);
+        }
+
+        if (s.LactoseActive)
+        {
+            parts.Add(T["People.Lactose"]);
+        }
+
+        return parts.Count == 0 ? T["People.Summary.None"] : string.Join(", ", parts);
+    }
+}

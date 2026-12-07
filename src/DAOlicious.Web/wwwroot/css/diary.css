@@ -58,14 +58,9 @@ a.diary-item__title:hover { text-decoration: underline; }
     .diary__timeline { grid-row: 1; grid-column: 1; }
     .diary-hints { grid-column: 2; position: sticky; top: var(--space-6); }
 }
-.diary-hints {
-    display: grid;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-}
+/* Frame shared with "Check ingredient" (ingredient-check.css). */
+.diary-hints { display: grid; gap: var(--space-3); }
+.diary .diary-hints { margin-block: 0; }
 .diary-hints .section__title { margin: 0; }
 .diary-hints__title { font-size: var(--text-sm); font-weight: var(--weight-strong); margin-top: var(--space-2); }
 .diary-hints__base { font-size: var(--text-sm); }
@@ -79,3 +74,27 @@ a.diary-item__title:hover { text-decoration: underline; }
 .diary-hints__more { display: grid; gap: var(--space-3); }
 .diary-hints__summary { cursor: pointer; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-accent); min-height: var(--tap-min); display: flex; align-items: center; }
 .diary-hints__more[open] > .diary-hints__summary { margin-bottom: var(--space-2); }
+
+/* Report for the doctor (/tagebuch/bericht): readable on screen, plain on paper. */
+.diary__actions .diary__report { flex-basis: 100%; justify-content: flex-start; }
+@media (min-width: 48rem) {
+    .diary__actions .diary__report { flex-basis: auto; margin-left: auto; }
+}
+.diary-report { display: grid; gap: var(--space-4); }
+.diary-report__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.diary-report__note { font-size: var(--text-sm); color: var(--color-text-2); }
+.diary-report__facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-4); font-size: var(--text-sm); }
+.diary-report__facts dt { color: var(--color-text-2); }
+.diary-report__facts dd { margin: 0; overflow-wrap: anywhere; }
+.diary-report__table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.diary-report__table th { text-align: left; font-weight: var(--weight-strong); color: var(--color-text-2); padding: var(--space-1) var(--space-2) var(--space-1) 0; border-bottom: 1px solid var(--color-line-strong); }
+.diary-report__table td { padding: var(--space-2) var(--space-2) var(--space-2) 0; border-bottom: 1px solid var(--color-line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.diary-report__table td:last-child { overflow-wrap: anywhere; }
+.diary-report__entry-note { display: block; color: var(--color-text-2); }
+
+@media print {
+    .diary-report .back-link, .diary-report__tools { display: none !important; }
+    .diary-report .diary-hints { border: 0; padding: 0; background: none; }
+    .diary-report .diary-hints__summary { display: none; }
+    .diary-report__table tr { break-inside: avoid; }
+}
