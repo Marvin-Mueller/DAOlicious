@@ -30,6 +30,9 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     /// <summary>Seeds the fake DB with a specific response for <paramref name="id"/>.</summary>
     public void Setup(string id, RecipeDetail? detail) => _db[id] = detail;
 
+    /// <summary>When set, GetById throws it (an unreadable recipe DB).</summary>
+    public Exception? Failure { get; set; }
+
     /// <summary>Language of the last GetById call (null = none given).</summary>
     public ContentLanguage? LastLanguage { get; private set; }
 
@@ -37,6 +40,11 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     public RecipeDetail? GetById(string id, ContentLanguage? language = null)
     {
         GetByIdCallCount++;
+        if (Failure is { } failure)
+        {
+            throw failure;
+        }
+
         LastLanguage = language;
         return _db.TryGetValue(id, out var r) ? r : null;
     }
