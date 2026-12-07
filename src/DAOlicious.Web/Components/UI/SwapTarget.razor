@@ -1,0 +1,13 @@
+@using DAOlicious.Data
+
+@* The substitute of a swap: its name, plus the optional product hint. Shared by the recipe
+   "why?" rows and the ingredient check, so both read the same. *@
+<strong>@Sub.ToDisplay</strong>
+@if (T.SwapDetail(Sub) is { } detail)
+{
+    <span class="why__detail">@detail</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public SubstitutionDto Sub { get; set; } = null!;
+}
