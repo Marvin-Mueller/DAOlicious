@@ -1,6 +1,6 @@
 # Plan: accounts with passkeys (multiple logins, stage 1)
 
-Status: in progress · Date: 2026-12-07 · Origin: automatic (Marvin's wish 0b in
+Status: ready for review · Date: 2026-12-07 · Origin: automatic (Marvin's wish 0b in
 `docs/automation/ideas.md`) · ADR: [0015](../adr/0015-accounts-with-passkeys.md) ·
 Overall plan: [multiple-logins.md](multiple-logins.md)
 

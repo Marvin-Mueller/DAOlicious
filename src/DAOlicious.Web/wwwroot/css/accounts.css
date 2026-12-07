@@ -1,0 +1,15 @@
+/* Accounts (ADR 0015): settings section "Zugang" and the sign-in/invitation pages. */
+
+.access-list { margin-block: var(--space-3); }
+.access-row { flex-wrap: wrap; }
+.access-row__remove { margin-inline-start: auto; }
+.access-row__remove > summary { list-style: none; }
+.access-row__remove > summary::-webkit-details-marker { display: none; }
+.access-row__remove[open] > summary { display: none; }
+.access-row__confirm { display: grid; gap: var(--space-2); justify-items: end; }
+
+.access-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+
+/* Pages without navigation: one column, centred on wide screens. */
+.gate { max-width: var(--content-max); margin-inline: auto; display: grid; gap: var(--space-4); align-content: start; }
+.gate .form { display: grid; gap: var(--space-3); }

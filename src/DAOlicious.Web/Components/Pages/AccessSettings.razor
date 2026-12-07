@@ -25,20 +25,24 @@
 
     @if (_accounts.Count == 0)
     {
-        <p>@T["Access.None"]</p>
+        <p class="hint">@T["Access.None"]</p>
     }
     else
     {
-        <ul class="access-list">
+        <ul class="list access-list">
             @foreach (var account in _accounts)
             {
-                <li class="access-list__item">
-                    <span>@account.UserName @(account.Id == _me ? T["Access.You"] : "")</span>
-                    @if (account.Id != _me)
+                <li class="row row--compact access-row">
+                    <span class="row__body"><span class="row__title">@account.UserName</span></span>
+                    @if (account.Id == _me)
                     {
-                        <details class="access-list__remove">
+                        <span class="row__meta">@T["Access.You"]</span>
+                    }
+                    else
+                    {
+                        <details class="access-row__remove">
                             <summary class="btn btn--quiet btn--danger">@T["Access.Remove"]</summary>
-                            <form method="post" data-enhance action="/konto/@account.Id/entfernen">
+                            <form method="post" data-enhance action="/konto/@account.Id/entfernen" class="access-row__confirm">
                                 <AntiforgeryToken />
                                 <p class="hint">@T["Access.Remove.Confirm", account.UserName ?? ""]</p>
                                 <button type="submit" class="btn btn--danger">@T["Access.Remove.Button"]</button>
@@ -50,27 +54,36 @@
         </ul>
     }
 
-    @foreach (var invitation in _open)
+    @if (_open.Count > 0)
     {
-        <form method="post" data-enhance action="/konto/einladungen/@invitation.Id/zurueckziehen" class="access-list__item">
-            <AntiforgeryToken />
-            <span class="hint">@T["Access.Invite.Open", invitation.ExpiresAt.ToLocalTime().ToString("d", T.Language.Culture)]</span>
-            <button type="submit" class="btn btn--quiet">@T["Access.Invite.Revoke"]</button>
-        </form>
+        <ul class="list access-list">
+            @foreach (var invitation in _open)
+            {
+                <li class="row row--compact access-row">
+                    <span class="row__body row__meta">@T["Access.Invite.Open", invitation.ExpiresAt.ToLocalTime().ToString("d", T.Language.Culture)]</span>
+                    <form method="post" data-enhance action="/konto/einladungen/@invitation.Id/zurueckziehen">
+                        <AntiforgeryToken />
+                        <button type="submit" class="btn btn--quiet">@T["Access.Invite.Revoke"]</button>
+                    </form>
+                </li>
+            }
+        </ul>
     }
 
-    <form method="post" data-enhance action="/konto/einladungen">
-        <AntiforgeryToken />
-        <button type="submit" class="btn btn--secondary"><Icon Name="plus" />@T["Access.Invite"]</button>
-    </form>
-
-    @if (_me is not null)
-    {
-        <form method="post" data-enhance action="/konto/abmelden">
+    <div class="access-actions">
+        <form method="post" data-enhance action="/konto/einladungen">
             <AntiforgeryToken />
-            <button type="submit" class="btn btn--quiet">@T["Access.SignOut"]</button>
+            <button type="submit" class="btn btn--secondary"><Icon Name="plus" />@T["Access.Invite"]</button>
         </form>
-    }
+
+        @if (_me is not null)
+        {
+            <form method="post" data-enhance action="/konto/abmelden">
+                <AntiforgeryToken />
+                <button type="submit" class="btn btn--quiet">@T["Access.SignOut"]</button>
+            </form>
+        }
+    </div>
 </section>
 
 @code {

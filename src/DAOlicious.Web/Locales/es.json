@@ -517,7 +517,7 @@
   "SignIn.NoAccount": "¿Aún sin acceso? Pide a alguien de casa que te envíe una invitación.",
   "SignIn.SignedOut": "Has cerrado la sesión.",
   "Passkey.Unsupported": "Este navegador no admite llaves de acceso. Usa un navegador actual en el móvil o el ordenador.",
-  "Invitation.Title": "Bienvenido a DAOlicious",
+  "Invitation.Title": "Aceptar invitación",
   "Invitation.Text": "Te han invitado. Elige un nombre y crea una llave de acceso, y ya estás dentro.",
   "Invitation.Name": "Tu nombre",
   "Invitation.Name.Hint": "Así te ven los demás en Ajustes → Acceso.",

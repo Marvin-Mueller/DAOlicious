@@ -38,7 +38,7 @@ The app loads nearby markets the same way at the push of a button via the ingest
 | `DAOlicious.Knowledge` | load the knowledge base (SIGHI cache, lactose, traits/allergens, substitutes; ADR 0007) | Domain |
 | `DAOlicious.Ingest.Cli` | rating in the ingest (JSON in/out) | Domain, Knowledge |
 | `DAOlicious.Data` | SQLite read path, verdict per profile at runtime, search (ADR 0012) | Domain |
-| `DAOlicious.Web` | UI, API, import jobs, profiles, operations (`/ops`, ADR 0009) | Domain, Data |
+| `DAOlicious.Web` | UI, API, import jobs, profiles, operations (`/ops`, ADR 0009), accounts with passkeys (`Accounts/`, Identity + EF Core in `accounts.db`, ADR 0015) | Domain, Data |
 | `ingest/` (Python) | scraping, parsing, roles, writing the DB | Ingest.Cli as a process |
 | `extension/` (TS) | traffic light on chefkoch.de | verdict API |
 

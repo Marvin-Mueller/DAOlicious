@@ -517,7 +517,7 @@
   "SignIn.NoAccount": "Noch kein Zugang? Lass dir von jemandem aus dem Haushalt eine Einladung schicken.",
   "SignIn.SignedOut": "Du bist abgemeldet.",
   "Passkey.Unsupported": "Dieser Browser kann keine Passkeys. Nimm einen aktuellen Browser auf dem Handy oder Computer.",
-  "Invitation.Title": "Willkommen bei DAOlicious",
+  "Invitation.Title": "Einladung annehmen",
   "Invitation.Text": "Du wurdest eingeladen. Gib dir einen Namen und leg einen Passkey an, dann bist du drin.",
   "Invitation.Name": "Dein Name",
   "Invitation.Name.Hint": "So sehen dich die anderen unter Einstellungen → Zugang.",

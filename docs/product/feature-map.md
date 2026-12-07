@@ -120,7 +120,7 @@ other gaps).
 | Password protection (Basic Auth) | ✅ | |
 | Browser extension for chefkoch.de | ✅ | |
 | Share a recipe (link, export as PDF/text) | ⬜ | |
-| Multiple logins (own accounts per person, household) | ⬜ M | plan `docs/plans/multiple-logins.md`, ADR 0015 (draft); possible without a third-party account |
+| Multiple logins (own accounts per person, household) | 🟡 M | stage 1 (passkeys, invitations, settings → Access) in PR auto/accounts-passkeys; next: account ↔ person, switching off the site password. Plan `docs/plans/multiple-logins.md`, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ⬜ M | builds on multiple logins, plan `docs/plans/multiple-logins.md` |
 
 ### Usability and accessibility

@@ -517,7 +517,7 @@
   "SignIn.NoAccount": "No access yet? Ask someone in the household to send you an invitation.",
   "SignIn.SignedOut": "You are signed out.",
   "Passkey.Unsupported": "This browser can't use passkeys. Use a current browser on your phone or computer.",
-  "Invitation.Title": "Welcome to DAOlicious",
+  "Invitation.Title": "Accept invitation",
   "Invitation.Text": "You've been invited. Choose a name and create a passkey, and you're in.",
   "Invitation.Name": "Your name",
   "Invitation.Name.Hint": "This is how the others see you under Settings → Access.",
