@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Privacy**: Under "Settings" → "Help and tours" a short page explains what the app
+  stores, what stays in your browser, where data goes (for example to Claude when you
+  import) and how to delete it. No ads, no tracking.
 - **Timers on the lock screen**: In cooking mode, every running timer now shows a ring that
   empties as time runs and closes with a check when it is done. On an iPhone, "Timers on
   the lock screen" (under "Help and tours" or next to a running timer) sets up a shortcut
