@@ -392,6 +392,26 @@ public sealed class AudienceEndpointsTests : IDisposable
     }
 
     [Fact]
+    public async Task CookingMode_ScalesAmounts_LikeTheRecipePage()
+    {
+        var query = new FakeRecipeQuery();
+        query.Setup("gratin", TestData.MakeDetail("gratin", Verdict.Green) with
+        {
+            Ingredients = [new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")],
+            Servings = 4,
+        });
+        await using var factory = new ProfileTestFactory(query, _people);
+        using var client = factory.CreateClient();
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/recipe/gratin/kochen");
+        req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={ProfileStore.DefaultId}; {AudienceResolver.GuestCookieName}=1");
+
+        var html = await (await client.SendAsync(req)).Content.ReadAsStringAsync();
+
+        Assert.Contains("400 g Kartoffeln", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("800 g Kartoffeln", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task SettingsPage_OffersGroups()
     {
         var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));

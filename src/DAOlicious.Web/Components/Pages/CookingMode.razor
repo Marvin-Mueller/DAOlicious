@@ -1,0 +1,221 @@
+@page "/recipe/{Id}/kochen"
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@inject IRecipeQuery RecipeQuery
+@inject AudienceResolver Audiences
+@inject RecipeExtrasStore Extras
+
+@* Cooking mode (ADR 0021): one step per screen, timers from the step text, the screen stays
+   on. Static page: without JavaScript all steps are listed below each other and the arrows
+   are plain anchors. js/cooking.js pages through the steps, runs timers and the wake lock.
+   Works offline like the recipe page (sw.js keeps /recipe/*). *@
+
+<PageTitle>@T["Page.Title", _recipe is null ? T["Recipe.NotFound"] : T["Cook.Title", _recipe.Title]]</PageTitle>
+
+@if (_loadError)
+{
+    <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+    <EmptyState Title="@T["Recipe.LoadError"]" Error="true">
+        <ChildContent><p>@T["Common.TryLater"]</p></ChildContent>
+        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
+    </EmptyState>
+}
+else if (_recipe is null)
+{
+    <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+    <EmptyState Title="@T["Recipe.NotFound"]">
+        <ChildContent><p>@T["Recipe.NotFound.Text"]</p></ChildContent>
+        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
+    </EmptyState>
+}
+else
+{
+    var query = ShowOriginal ? "?original=1" : "";
+    var recipeUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}{query}";
+    @* Full path: with <base href="/"> a bare "#schritt-1" would point to the start page. *@
+    var cookUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}/kochen{query}";
+    var marks = IngredientMarks.Match(_recipe.Ingredients, _recipe.Flags);
+    var last = _recipe.Instructions.Count;
+
+    <div class="cook" data-cook="@_recipe.Id"
+         data-text-done="@T["Cook.Timer.Done"]" data-text-cancel="@T["Cook.Timer.Cancel"]"
+         data-text-dismiss="@T["Cook.Timer.Dismiss"]" data-text-notify="@T["Cook.Timer.Notify"]">
+        @* Bar and progress stay on top while the steps change below. *@
+        <div class="cook__top">
+            <header class="cook__bar">
+                <a href="@recipeUrl" class="icon-btn" aria-label="@T["Cook.Close"]" title="@T["Cook.Close"]"><Icon Name="x" /></a>
+                <h1 class="cook__title">@_recipe.Title</h1>
+                <span class="cook__awake" data-cook-awake hidden title="@T["Cook.Awake"]">
+                    <Icon Name="sun" /><span class="visually-hidden">@T["Cook.Awake"]</span>
+                </span>
+            </header>
+            <div class="cook__progress" aria-hidden="true"><span data-cook-bar></span></div>
+        </div>
+
+        <ol class="cook__steps">
+            <li class="cook-step is-current" id="schritt-0" data-step>
+                <p class="cook-step__label">@T["Cook.Prepare"]</p>
+                <p class="cook-step__verdict"><VerdictBadge Verdict="_recipe.Verdict" /></p>
+                @* Lines carry their substitute only when every flag found its line (IngredientMarks);
+                   otherwise the flags are listed here, so no substitute gets lost while cooking. *@
+                @if (_recipe.Flags.Count > 0 && marks.All(m => m is null))
+                {
+                    <p class="cook-step__sub">@T["Cook.WatchOut"]</p>
+                    <ul class="list cook-step__list cook-step__watch">
+                        @foreach (var flag in _recipe.Flags.OrderByDescending(FlagText.Blocks))
+                        {
+                            <li><div class="shop-item cook-step__line">@LineBody(flag.DisplayName, flag)</div></li>
+                        }
+                    </ul>
+                }
+                @if (_recipe.Ingredients.Count > 0)
+                {
+                    <p class="hint">@T["Cook.Prepare.Hint"]</p>
+                    <ul class="list cook-step__list">
+                        @for (var i = 0; i < _recipe.Ingredients.Count; i++)
+                        {
+                            <li>@Line(_recipe.Ingredients[i], marks[i], i)</li>
+                        }
+                    </ul>
+                }
+                @Nav(0, last, recipeUrl, cookUrl)
+            </li>
+            @for (var n = 1; n <= last; n++)
+            {
+                var step = _recipe.Instructions[n - 1];
+                var used = StepIngredients.For(step, _recipe.Ingredients);
+                <li class="cook-step" id="schritt-@n" data-step>
+                    <p class="cook-step__label">@T["Cook.Step", n, last]</p>
+                    <p class="cook-step__text">
+                        @foreach (var part in StepTimers.Split(step))
+                        {
+                            @if (part.Seconds is { } seconds)
+                            {
+                                <button type="button" class="timer-chip" data-timer="@seconds"
+                                        data-label="@T["Cook.Timer.Label", n, part.Text]"
+                                        aria-label="@T["Cook.Timer.Start", part.Text]"><Icon Name="clock" />@part.Text</button>
+                            }
+                            else
+                            {
+                                @part.Text
+                            }
+                        }
+                    </p>
+                    @if (used.Count > 0)
+                    {
+                        <section class="cook-step__uses" aria-label="@T["Cook.Uses"]">
+                            <p class="cook-step__sub">@T["Cook.Uses"]</p>
+                            <ul class="list cook-step__list">
+                                @foreach (var i in used)
+                                {
+                                    <li>@Line(_recipe.Ingredients[i], marks[i], null)</li>
+                                }
+                            </ul>
+                        </section>
+                    }
+                    @Nav(n, last, recipeUrl, cookUrl)
+                </li>
+            }
+        </ol>
+
+        @* Running timers, filled by js/cooking.js; fixed above back/next, so nothing moves. *@
+        <section class="cook__timers" data-cook-timers aria-label="@T["Cook.Timers"]" hidden></section>
+        @* Only a finished timer is announced, not the countdown. *@
+        <p class="visually-hidden" data-cook-announce aria-live="assertive"></p>
+
+        @if (last == 0)
+        {
+            <p class="hint">@T["Recipe.NoSteps"]</p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = "original")]
+    private string? OriginalRaw { get; set; }
+
+    private bool ShowOriginal => OriginalRaw == "1";
+
+    private DAOlicious.Data.RecipeDetail? _recipe;
+    private bool _loadError;
+
+    // Amounts for everyone at the table, guests included, as on the recipe page (portions.md).
+    private double _factor = 1.0;
+
+    protected override void OnParametersSet()
+    {
+        try
+        {
+            var audience = Audiences.Resolve(HttpContext);
+            var stored = RecipeQuery.GetById(Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content);
+            // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
+            _recipe = stored?.EvaluatedFor(audience.Settings);
+            _factor = Portions.Factor(Extras.Get(Id).Servings ?? _recipe?.Servings, audience.Headcount);
+            _loadError = false;
+        }
+        catch (Exception ex)
+        {
+            _recipe = null;
+            _loadError = true;
+            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Loading recipe '{Id}' for cooking failed: {ex}");
+        }
+    }
+
+    /// <summary>An ingredient line; on the first screen it can be ticked off (check = index).</summary>
+    private RenderFragment Line(RecipeIngredientDto ing, FlaggedIngredientDto? flag, int? check) => __builder =>
+    {
+        if (check is { } index)
+        {
+            <button type="button" class="shop-item" aria-pressed="false" data-cook-check="@index">
+                <span class="shop-item__check" aria-hidden="true"><Icon Name="check" /></span>
+                @LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag)
+            </button>
+        }
+        else
+        {
+            <div class="shop-item cook-step__line">@LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag)</div>
+        }
+    };
+
+    /// <summary>The line as written and, for a tricky ingredient, what to use instead (same words as the recipe page).</summary>
+    private RenderFragment LineBody(string text, FlaggedIngredientDto? flag) => __builder =>
+    {
+        <span class="shop-item__body">
+            <span class="shop-item__name">@text</span>
+            @if (flag is not null)
+            {
+                <span class="shop-item__note @(FlagText.Blocks(flag) ? "shop-item__note--warn" : "shop-item__note--swap")">
+                    <Icon Name="@(FlagText.HasSwap(flag) ? "swap" : "alert")" />
+                    @if (FlagText.HasSwap(flag))
+                    {
+                        <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
+                    }
+                    @T.ShortAction(flag)
+                </span>
+            }
+        </span>
+    };
+
+    /// <summary>Back and next as anchors, so they work without JavaScript; the last step leads back to the recipe.</summary>
+    private RenderFragment Nav(int n, int last, string recipeUrl, string cookUrl) => __builder =>
+    {
+        <nav class="cook-step__nav" aria-label="@T["Cook.Nav"]">
+            @if (n > 0)
+            {
+                <a href="@cookUrl#schritt-@(n - 1)" class="btn btn--secondary" data-cook-go="@(n - 1)"><Icon Name="chevron-left" />@T["Cook.Back"]</a>
+            }
+            @if (n < last)
+            {
+                <a href="@cookUrl#schritt-@(n + 1)" class="btn btn--primary" data-cook-go="@(n + 1)">@T["Cook.Next"]<Icon Name="chevron-right" /></a>
+            }
+            else
+            {
+                <a href="@recipeUrl" class="btn btn--primary"><Icon Name="check" />@T["Cook.Finish"]</a>
+            }
+        </nav>
+    };
+}

@@ -10,6 +10,10 @@
   alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
   Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.
   Personen außerhalb des Haushalts warten jetzt unter „Weitere“. <!-- tour:heute-fuer -->
+- **Kochmodus**: Auf der Rezeptseite zeigt „Schritt für Schritt kochen“ einen Schritt pro
+  Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
+  eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen
+  an, auch offline.
 - **Anmelden mit Passkey**: Jede Person meldet sich jetzt mit dem eigenen Passkey an
   (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
   „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und
@@ -28,6 +32,9 @@
   Kurzbefehl fürs Teilen-Menü.
 - **Einkaufsliste live**: Hakt jemand im Laden etwas ab oder ergänzt die Liste, siehst du es
   auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz.
+- **Fruktose und Sorbit**: In den Einstellungen wählst du pro Person unter „Allergien und mehr“
+  jetzt auch Fruktose und Sorbit. Rezepte mit Apfel, Birne, Mango, Honig, Steinobst oder
+  Trockenobst zeigen es dann an, und für Honig gibt es Ahornsirup als Ersatz.
 - **Vertragen?**: Unten auf der Rezeptseite hältst du nach dem Kochen pro Person fest, ob sie
   das Gericht vertragen hat, auf Wunsch mit kurzer Notiz („halbe Portion ging gut“). Die
   Antwort bleibt beim Rezept; die Ampel bleibt gleich.
