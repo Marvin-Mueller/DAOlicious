@@ -6,7 +6,8 @@ namespace DAOlicious.Web.Components.UI;
 /// <summary>
 /// Names of diets and food traits (allergens, pork, alcohol, fructose, sorbitol) from the person's view, and the
 /// order in which they are offered (ADR 0007). The one place for these labels: settings,
-/// guest sheet and "why?" view all use it.
+/// guest sheet and the reasons under "Why?" all use it, in sentence form (<see cref="TraitWord"/>)
+/// or as a standalone name (<see cref="TraitName"/>).
 /// </summary>
 public static class TraitText
 {
@@ -49,14 +50,49 @@ public static class TraitText
     }
 
     /// <summary>
+    /// Name of a single trait in sentence form, as it reads inside a reason ("contains egg").
+    /// Use <see cref="TraitName"/> for a standalone label (chips, lists).
+    /// </summary>
+    public static string TraitWord(this Texts t, FoodTraits trait)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return trait switch
+        {
+            FoodTraits.Gluten => t["Trait.Gluten"],
+            FoodTraits.Crustaceans => t["Trait.Crustaceans"],
+            FoodTraits.Egg => t["Trait.Egg"],
+            FoodTraits.Fish => t["Trait.Fish"],
+            FoodTraits.Peanut => t["Trait.Peanut"],
+            FoodTraits.Soy => t["Trait.Soy"],
+            FoodTraits.Milk => t["Trait.Milk"],
+            FoodTraits.TreeNuts => t["Trait.TreeNuts"],
+            FoodTraits.Celery => t["Trait.Celery"],
+            FoodTraits.Mustard => t["Trait.Mustard"],
+            FoodTraits.Sesame => t["Trait.Sesame"],
+            FoodTraits.Sulphites => t["Trait.Sulphites"],
+            FoodTraits.Lupin => t["Trait.Lupin"],
+            FoodTraits.Molluscs => t["Trait.Molluscs"],
+            FoodTraits.Meat => t["Trait.Meat"],
+            FoodTraits.Pork => t["Trait.Pork"],
+            FoodTraits.Honey => t["Trait.Honey"],
+            FoodTraits.AnimalRennet => t["Trait.AnimalRennet"],
+            FoodTraits.Alcohol => t["Trait.Alcohol"],
+            FoodTraits.Fructose => t["Trait.Fructose"],
+            FoodTraits.Sorbitol => t["Trait.Sorbitol"],
+            FoodTraits.None => "",
+            _ => trait.ToString(),
+        };
+    }
+
+    /// <summary>
     /// Label of a single trait as a standalone name (chips, lists): the sentence form from
-    /// <see cref="FlagText.Trait"/> with the first letter in upper case for the reader's
+    /// <see cref="TraitWord"/> with the first letter in upper case for the reader's
     /// culture ("egg" becomes "Egg"; German nouns stay as they are).
     /// </summary>
     public static string TraitName(this Texts t, FoodTraits trait)
     {
         ArgumentNullException.ThrowIfNull(t);
-        var name = t.Trait(trait);
+        var name = t.TraitWord(trait);
         return name.Length == 0
             ? name
             : string.Concat(name[..1].ToUpper(t.Language.Culture), name.AsSpan(1));
