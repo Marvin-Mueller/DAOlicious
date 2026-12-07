@@ -77,6 +77,18 @@ class ImportResult(TypedDict, total=False):
     message: str
 
 
+def _ok_result(url: str, enriched: dict[str, Any]) -> ImportResult:
+    """The result of a successful import or refresh of ``url``."""
+    return ImportResult(
+        url=url,
+        status="ok",
+        id=enriched["id"],
+        title=enriched.get("title", ""),
+        verdict=enriched.get("verdict", -1),
+        verdict_name=enriched.get("verdict_name", ""),
+    )
+
+
 # ---------------------------------------------------------------------------
 # Image download (ingest-side; runtime only serves the stored file)
 # ---------------------------------------------------------------------------
@@ -466,16 +478,7 @@ def import_many(  # noqa: PLR0913 -- 9 parameters are all distinct injection poi
                 role_classifier=effective_classifier,
                 translator=effective_translator,
             )
-            results.append(
-                ImportResult(
-                    url=url,
-                    status="ok",
-                    id=enriched["id"],
-                    title=enriched.get("title", ""),
-                    verdict=enriched.get("verdict", -1),
-                    verdict_name=enriched.get("verdict_name", ""),
-                )
-            )
+            results.append(_ok_result(url, enriched))
         except Exception as exc:  # intentional: collect all per-URL errors; batch must not abort
             results.append(
                 ImportResult(
@@ -674,16 +677,7 @@ def _rerate_stored_drafts(
                 score_fn=score_fn,
                 translate=False,
             )
-            results.append(
-                ImportResult(
-                    url=url,
-                    status="ok",
-                    id=enriched["id"],
-                    title=enriched.get("title", ""),
-                    verdict=enriched.get("verdict", -1),
-                    verdict_name=enriched.get("verdict_name", ""),
-                )
-            )
+            results.append(_ok_result(url, enriched))
         except Exception as exc:  # one broken row must not stop the refresh
             results.append(ImportResult(url=url, status="error", code="failed", message=str(exc)))
     return results
