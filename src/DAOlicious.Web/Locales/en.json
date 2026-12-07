@@ -228,6 +228,10 @@
   "Home.Reset": "Clear search",
   "Home.Search": "Search recipes",
   "Home.Search.Placeholder": "Recipe or ingredient",
+  "Ingredient.Title": "Ingredient: {0}",
+  "Ingredient.Fine": "Suits according to the list.",
+  "Ingredient.NoSwap": "In a recipe it only works where it can be left out.",
+  "Ingredient.Hint": "By the list and your settings. In a recipe it also matters how important the ingredient is.",
   "Home.ShowAll": "Show all",
   "Home.Sort": "Sort",
   "Home.Sort.Fit": "Best fit first",
@@ -889,5 +893,12 @@
   "Shopping.Trip.Choose": "Shop here",
   "Shopping.Trip.ChooseLabel": "Shop at {0} today",
   "Shopping.Trip.Here": "You're shopping here",
-  "Shopping.Trip.End": "Not shopping here"
+  "Shopping.Trip.End": "Not shopping here",
+  "Shopping.Walk.Open": "Walking order",
+  "Shopping.Walk.OpenLabel": "Change the walking order at {0}",
+  "Shopping.Walk.Title": "Your walk through {0}",
+  "Shopping.Walk.Hint": "Put the departments in the order you walk through this store. The shopping list follows it whenever you shop here.",
+  "Shopping.Walk.Up": "Move {0} up",
+  "Shopping.Walk.Down": "Move {0} down",
+  "Shopping.Walk.Reset": "Usual order"
 }
