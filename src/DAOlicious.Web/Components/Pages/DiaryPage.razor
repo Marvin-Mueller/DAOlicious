@@ -145,7 +145,7 @@ else
         @foreach (var day in _days)
         {
             <section class="diary-day" aria-labelledby="diary-day-@day.Date.DayNumber">
-                <h2 id="diary-day-@day.Date.DayNumber" class="diary-day__title">@PlanDates.Relative(day.Date, _today, T)</h2>
+                <h2 id="diary-day-@day.Date.DayNumber" class="plan-day__title">@PlanDates.Relative(day.Date, _today, T)</h2>
                 <ul class="list diary-day__list">
                     @foreach (var item in day.Items)
                     {

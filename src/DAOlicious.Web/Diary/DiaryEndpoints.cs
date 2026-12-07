@@ -26,29 +26,20 @@ public static class DiaryEndpoints
     /// <summary>Maps the diary endpoints.</summary>
     public static IEndpointRouteBuilder MapDiaryEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/tagebuch/mahlzeit", (HttpContext ctx, IFormCollection form, DiaryStore diary, IRecipeQuery recipes,
-            AudienceResolver audiences, TimeProvider time, Localization.Texts texts) =>
+        MapPost(app, "/tagebuch/mahlzeit", (ctx, form, person, now) =>
         {
-            if (DiaryAccess.Find(ctx, audiences.People, form["personId"].ToString()) is not { } person)
-            {
-                return Results.LocalRedirect(PagePath);
-            }
-
-            var now = time.GetUtcNow();
-            var at = ParseTime(form["at"].ToString(), audiences, now);
-            var entry = MealFrom(form["recipeId"].ToString(), form["what"].ToString(), recipes, texts.Language.Content) is { } meal
-                ? meal with { PersonId = person.Id, At = at, Note = form["note"].ToString() }
-                : null;
-            return Results.LocalRedirect(PageHref(person.Id, entry is not null && diary.Add(entry, now) ? "mahlzeit" : "fehlt"));
+            var services = ctx.RequestServices;
+            var at = ParseTime(form["at"].ToString(), services.GetRequiredService<AudienceResolver>(), now);
+            var language = services.GetRequiredService<Localization.Texts>().Language.Content;
+            var meal = MealFrom(form["recipeId"].ToString(), form["what"].ToString(), services.GetRequiredService<IRecipeQuery>(), language);
+            return meal is not null
+                && services.GetRequiredService<DiaryStore>().Add(meal with { PersonId = person.Id, At = at, Note = form["note"].ToString() }, now)
+                ? "mahlzeit"
+                : "fehlt";
         });
 
-        _ = app.MapPost("/tagebuch/beschwerden", (HttpContext ctx, IFormCollection form, DiaryStore diary, AudienceResolver audiences, TimeProvider time) =>
+        MapPost(app, "/tagebuch/beschwerden", (ctx, form, person, now) =>
         {
-            if (DiaryAccess.Find(ctx, audiences.People, form["personId"].ToString()) is not { } person)
-            {
-                return Results.LocalRedirect(PagePath);
-            }
-
             var kinds = Complaints.None;
             foreach (var value in form["complaint"])
             {
@@ -59,25 +50,26 @@ public static class DiaryEndpoints
             }
 
             var strength = int.TryParse(form["strength"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var s) ? s : 0;
-            var now = time.GetUtcNow();
-            var entry = new DiaryEntry("", person.Id, ParseTime(form["at"].ToString(), audiences, now), DiaryKind.Complaint,
-                Complaints: kinds, Strength: strength, Note: form["note"].ToString());
-            return Results.LocalRedirect(PageHref(person.Id, diary.Add(entry, now) ? "beschwerden" : "fehlt"));
+            var at = ParseTime(form["at"].ToString(), ctx.RequestServices.GetRequiredService<AudienceResolver>(), now);
+            var entry = new DiaryEntry("", person.Id, at, DiaryKind.Complaint, Complaints: kinds, Strength: strength, Note: form["note"].ToString());
+            return ctx.RequestServices.GetRequiredService<DiaryStore>().Add(entry, now) ? "beschwerden" : "fehlt";
         });
 
-        _ = app.MapPost("/tagebuch/loeschen", (HttpContext ctx, IFormCollection form, DiaryStore diary, AudienceResolver audiences, TimeProvider time) =>
+        MapPost(app, "/tagebuch/loeschen", (ctx, form, person, now) =>
         {
-            if (DiaryAccess.Find(ctx, audiences.People, form["personId"].ToString()) is not { } person)
-            {
-                return Results.LocalRedirect(PagePath);
-            }
-
-            diary.Remove(form["id"].ToString(), person.Id, time.GetUtcNow());
-            return Results.LocalRedirect(PageHref(person.Id, "geloescht"));
+            ctx.RequestServices.GetRequiredService<DiaryStore>().Remove(form["id"].ToString(), person.Id, now);
+            return "geloescht";
         });
 
         return app;
     }
+
+    /// <summary>Every diary post: the person must be visible to the request (ADR 0025); the handler returns the confirmation for the page.</summary>
+    private static void MapPost(IEndpointRouteBuilder app, string path, Func<HttpContext, IFormCollection, PersonProfile, DateTimeOffset, string> handle) =>
+        _ = app.MapPost(path, (HttpContext ctx, IFormCollection form, AudienceResolver audiences, TimeProvider time) =>
+            DiaryAccess.Find(ctx, audiences.People, form["personId"].ToString()) is { } person
+                ? Results.LocalRedirect(PageHref(person.Id, handle(ctx, form, person, time.GetUtcNow())))
+                : Results.LocalRedirect(PagePath));
 
     /// <summary>
     /// The meal for a recipe id or a typed text: an id, or a text that is exactly a recipe title

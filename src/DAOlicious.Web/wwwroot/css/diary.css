@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------------------
    Food and symptom diary (/tagebuch, ADR 0025) and its link under "Tolerated it?".
-   Tokens only, like app.css. Days are plain sections with hairline lists like the week
-   plan; complaints carry a small strength badge instead of colouring the whole row.
+   Tokens only, like app.css. Days are plain sections with hairline lists and reuse the week
+   plan's day title (plan.css); complaints carry a small strength badge instead of colouring the whole row.
 --------------------------------------------------------------------------- */
 
 .diary__people { margin-bottom: var(--space-4); }
@@ -12,12 +12,6 @@
 }
 
 .diary__days { display: grid; gap: var(--space-6); }
-.diary-day__title {
-    font-size: var(--text-md);
-    font-weight: var(--weight-strong);
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--color-line-strong);
-}
 .diary-item {
     display: grid;
     grid-template-columns: 3.25rem minmax(0, 1fr) auto;
