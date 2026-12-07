@@ -25,7 +25,8 @@ be noticed and be fixable, without Marvin and without new accounts or cost.
   free storage as JSON. Logs in production as JSON lines. The workflow
   "Betrieb" (operations) checks every 6 hours and opens a `prod-error` issue on an outage,
   error accumulation (3 or more in 6 hours) or an almost full volume.
-- `/ops/*` sits behind the website password like all pages except `/healthz`.
+- `/ops/*` sits behind the site password (Basic auth for machines); since ADR 0015 people sign
+  in with passkeys and the password opens nothing else.
 
 ## Consequences
 - The runtime stays read-only on the recipe DB; only the error journal is written.

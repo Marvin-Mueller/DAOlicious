@@ -4,11 +4,11 @@ using System.Text;
 namespace DAOlicious.Web.Security;
 
 /// <summary>
-/// Options for the optional site-wide password (HTTP Basic auth).
-/// Bound from config section <c>Daolicious:Auth</c>. When <see cref="Password"/>
-/// is empty the middleware is a no-op, so local development stays unchanged.
-/// In the cloud deployment the value comes from the environment
-/// (<c>Daolicious__Auth__Password</c>), never from a committed file.
+/// Options for the site password (HTTP Basic auth), since ADR 0015 only the machine access
+/// to <c>/ops</c> (scheduled ops check, deploy, backups); people sign in with passkeys.
+/// Bound from config section <c>Daolicious:Auth</c>. When <see cref="Password"/> is empty,
+/// local development stays open. In the cloud deployment the value comes from the
+/// environment (<c>Daolicious__Auth__Password</c>, GitHub secret <c>SITE_PASSWORD</c>).
 /// </summary>
 public sealed class SitePasswordOptions
 {
@@ -20,19 +20,18 @@ public sealed class SitePasswordOptions
 
     /// <summary>
     /// Local development (set from the host environment): without a password the app stays
-    /// open even when accounts exist, and anyone may set up the first account. Elsewhere an
-    /// instance without a password still needs a passkey once accounts exist.
+    /// open even when accounts exist, and anyone may set up the first account. Elsewhere the
+    /// app needs a passkey once accounts exist.
     /// </summary>
     public bool IsDevelopment { get; set; }
 }
 
 /// <summary>
 /// Gate for the hosted instance, so the private app is not open to the internet: a passkey
-/// sign-in (ADR 0015) or, during the transition, the shared site password (HTTP Basic auth). The Verdict API (<c>/api</c>) is excluded because
-/// it does its own check (<c>X-DAO-Token</c> or the same Basic credentials,
-/// see <see cref="SiteCredentials"/>) and must answer with JSON instead of a
-/// browser login prompt. <c>/healthz</c> is excluded so Fly.io can probe it;
-/// it reveals only "Healthy" or "Unhealthy".
+/// sign-in (ADR 0015); <c>/ops</c> also takes the site password for machines. The Verdict
+/// API (<c>/api</c>) is excluded because it checks its token itself (<c>X-DAO-Token</c>) and
+/// answers with JSON. <c>/healthz</c> is excluded so Fly.io can probe it; it reveals only
+/// "Healthy" or "Unhealthy".
 /// </summary>
 public sealed class SitePasswordMiddleware
 {
@@ -55,9 +54,9 @@ public sealed class SitePasswordMiddleware
     }
 
     /// <summary>
-    /// Lets the request through when it is signed in with a passkey (cookie), carries the site
-    /// password, or goes to a page that is open on purpose (sign-in, invitation, static files).
-    /// Otherwise a page request goes to the sign-in page and anything else gets 401.
+    /// Lets the request through when it is signed in with a passkey (cookie), goes to a page that
+    /// is open on purpose (sign-in, invitation, static files) or is a machine on <c>/ops</c> with
+    /// the site password. Otherwise a page request goes to the sign-in page, anything else gets 401.
     /// </summary>
     public Task InvokeAsync(HttpContext context)
     {
@@ -75,6 +74,24 @@ public sealed class SitePasswordMiddleware
             return _next(context);
         }
 
+        // Machines (scheduled ops check, deploy, backups) use the site password, only for /ops.
+        if (path.StartsWithSegments("/ops", StringComparison.OrdinalIgnoreCase))
+        {
+            return CheckMachineAsync(context);
+        }
+
+        if (WantsPage(context.Request))
+        {
+            context.Response.Redirect(SignInRedirect(context.Request));
+            return Task.CompletedTask;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    }
+
+    private Task CheckMachineAsync(HttpContext context)
+    {
         var client = LoginThrottle.ClientKey(context);
         if (_throttle.RetryAfterSeconds(client) is { } retryAfter)
         {
@@ -83,51 +100,21 @@ public sealed class SitePasswordMiddleware
             return Task.CompletedTask;
         }
 
-        var passwordPage = path.Equals(Accounts.AccountEndpoints.PasswordSignInPath, StringComparison.OrdinalIgnoreCase);
-
-        // Shared password switched off: it only opens /ops (scheduled ops check, deploy).
-        var passwordAllowed = _accounts.PasswordSignIn || path.StartsWithSegments("/ops", StringComparison.OrdinalIgnoreCase);
-        if (!passwordAllowed && passwordPage)
-        {
-            context.Response.Redirect(Accounts.AccountEndpoints.SignInPath);
-            return Task.CompletedTask;
-        }
-
         var header = context.Request.Headers.Authorization.ToString();
-        var matches = SiteCredentials.Matches(header, _options);
-        if (passwordAllowed && matches)
+        if (SiteCredentials.Matches(header, _options))
         {
             _throttle.RecordSuccess(client);
-            if (passwordPage)
-            {
-                context.Response.Redirect("/");
-                return Task.CompletedTask;
-            }
-
             return _next(context);
         }
 
-        // A missing header is the browser's normal first request, and the right but switched-off
-        // password (an old extension setting) is no guess either.
-        if (!string.IsNullOrEmpty(header) && !matches)
+        // A missing header is no guess.
+        if (!string.IsNullOrEmpty(header))
         {
             _throttle.RecordFailure(client);
         }
 
-        if (!passwordPage && WantsPage(context.Request))
-        {
-            context.Response.Redirect(SignInRedirect(context.Request));
-            return Task.CompletedTask;
-        }
-
-        // Only the password page asks the browser for the password. It sits at the root, so the
-        // browser then sends it for every path; other requests just get 401 (no browser prompt).
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        if (passwordPage && SiteCredentials.IsEnabled(_options))
-        {
-            context.Response.Headers.WWWAuthenticate = "Basic realm=\"DAOlicious\", charset=\"UTF-8\"";
-        }
-
+        context.Response.Headers.WWWAuthenticate = "Basic realm=\"DAOlicious ops\", charset=\"UTF-8\"";
         return Task.CompletedTask;
     }
 
@@ -170,8 +157,7 @@ public sealed class SitePasswordMiddleware
 
 /// <summary>
 /// Checks an <c>Authorization: Basic ...</c> header against the configured
-/// site credentials. Shared by the site gate and the Verdict API, so the
-/// browser extension can use the site password for the hosted instance.
+/// site credentials (machine access to <c>/ops</c>).
 /// </summary>
 public static class SiteCredentials
 {

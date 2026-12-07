@@ -26,7 +26,7 @@ names into public PRs, commits or comments, only describe them in your own words
 
 ## Reading the status (agents)
 
-`GET /ops/status` (website password, user `dao`) returns JSON:
+`GET /ops/status` (site password, user `dao`, machines only) returns JSON:
 
 - `version`: deployed commit (`rollback-<sha>` after a rollback)
 - `health`, `healthDetail`: like `/healthz`, with the recipe count
@@ -77,9 +77,9 @@ fly ssh console -a daolicious -C "sh -c 'cd /app/src/DAOlicious.Web/bin/Release/
 It prints `https://daolicious.fly.dev/einladung/<token>` (7 days, once). The running app
 reads the change without a restart.
 
-If the shared site password was switched off (Settings → „Zugang“) and has to come back,
-run the same command with `password-on` instead of `invite <name>`. While it is off, the
-password (GitHub secret `SITE_PASSWORD`) only opens `/ops/*` for the ops check and backups.
+The same command creates the very first account of a new instance. The site password
+(GitHub secret `SITE_PASSWORD`) never signs people in; it only opens `/ops/*` for the ops
+check, the deploy and backups.
 
 ## Restoring a backup
 

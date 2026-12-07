@@ -3,13 +3,11 @@
  *
  * Storage keys in browser.storage.local:
  *   "backendUrl" — e.g. "https://daolicious.fly.dev" or "http://localhost:5241"
- *   "token"      — password of the online app or local API token
- *   "user"       — user name for Basic Auth (default "dao")
+ *   "token"      — personal extension token (online app, Settings → Zugang)
+ *                  or the local API token
  *
- * Authentication: the backend accepts EITHER the `X-DAO-Token` header
- * (local backend, Daolicious:Api:Token) OR Basic Auth with the website
- * password (online app, Daolicious:Auth). The extension sends both with the
- * same secret, so a single field covers both cases.
+ * Authentication: the `X-DAO-Token` header carries either a personal token
+ * (`dao_…`, ADR 0015) or the local backend's Daolicious:Api:Token.
  */
 
 /** The hosted DAOlicious instance. Default when nothing is configured. */
@@ -18,13 +16,9 @@ export const DEFAULT_BACKEND_URL = "https://daolicious.fly.dev";
 /** Local backend (dotnet run, http profile). */
 export const LOCAL_BACKEND_URL = "http://localhost:5241";
 
-/** Default user name of the online app (Basic Auth). */
-export const DEFAULT_USER = "dao";
-
 export interface BackendConfig {
   backendUrl: string;
   token: string;
-  user: string;
 }
 
 /**
@@ -62,20 +56,10 @@ export function originPattern(backendUrl: string): string {
  */
 export function resolveConfig(stored: Record<string, unknown>): BackendConfig {
   const rawUrl = typeof stored["backendUrl"] === "string" ? stored["backendUrl"] : "";
-  const rawUser = typeof stored["user"] === "string" ? stored["user"].trim() : "";
   return {
     backendUrl: normalizeBackendUrl(rawUrl) ?? DEFAULT_BACKEND_URL,
-    token: typeof stored["token"] === "string" ? stored["token"] : "",
-    user: rawUser.length > 0 ? rawUser : DEFAULT_USER,
+    token: typeof stored["token"] === "string" ? stored["token"].trim() : "",
   };
-}
-
-/** UTF-8-safe Base64 (btoa alone only handles Latin-1). */
-function base64Utf8(text: string): string {
-  const bytes = new TextEncoder().encode(text);
-  let binary = "";
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary);
 }
 
 /**
@@ -84,8 +68,5 @@ function base64Utf8(text: string): string {
  */
 export function authHeaders(config: BackendConfig): Record<string, string> {
   if (config.token.length === 0) return {};
-  return {
-    "X-DAO-Token": config.token,
-    Authorization: `Basic ${base64Utf8(`${config.user}:${config.token}`)}`,
-  };
+  return { "X-DAO-Token": config.token };
 }

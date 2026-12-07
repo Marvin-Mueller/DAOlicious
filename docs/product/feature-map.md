@@ -118,11 +118,11 @@ other gaps).
 ### Sharing and access
 | Feature | Status | Note |
 |---|---|---|
-| Password protection (Basic Auth) | ✅ | |
+| Sign-in with passkeys, invitations, own token for the extension (ADR 0015; site password only for `/ops`) | ✅ | |
 | Browser extension for chefkoch.de | ✅ | |
 | Share a recipe (link, export as PDF/text) | ⬜ | |
-| Multiple logins (own accounts per person, household) | ⬜ M | plan `docs/plans/multiple-logins.md`, ADR 0015 (draft); possible without a third-party account |
-| Edit the shopping list together (live for everyone in the household) | 🟡 M | live without reloading (stage 3, `docs/plans/auto-2026-12-07-shopping-live.md`); own logins follow (`docs/plans/multiple-logins.md`) |
+| Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
+| Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |
 
 ### Usability and accessibility
 | Feature | Status | Note |

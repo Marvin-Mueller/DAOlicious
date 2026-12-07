@@ -47,7 +47,7 @@ recipe from the source. The ingest writes `recipes.db` with `INSERT OR REPLACE`;
    only holds the names. The browser downscales to at most 1600 px before uploading
    (JPEG); the server only checks type (by the first bytes), size (4 MB), count (12 per
    recipe) and total space (300 MB), so the 1 GB volume (cost cap) never fills up.
-   Served under `/rezept/foto/<name>` behind the site password (`nosniff`). The
+   Served under `/rezept/foto/<name>` behind the sign-in (`nosniff`). The
    daily backup (GitHub artifact, 500 MB storage in the free plan) only includes them with
    `?bilder=1`; they are protected by the daily Fly volume snapshots. Videos are only links; YouTube
    (youtube-nocookie) and Vimeo (dnt) are embedded, but only load after a tap
