@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Color de acento**: En «Ajustes» → «Apariencia» eliges el color de acento de la app
+  además de claro y oscuro: Salvia (el verde de siempre), Arándano, Ciruela o Remolacha.
+  El semáforo mantiene sus colores.
 - **Escribir tu propia receta**: En «Importar receta», «Escribir tu propia receta» abre una página
   vacía para una receta familiar o algo que cocinas de memoria. Escribe el título, los
   ingredientes y los pasos; se valora como cualquier otra receta. Funciona también sin leer fotos.

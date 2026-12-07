@@ -7,6 +7,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Akzentfarbe**: Unter „Einstellungen“ → „Darstellung“ wählst du neben Hell und Dunkel
+  die Akzentfarbe der App: Salbei (das bekannte Grün), Heidelbeere, Pflaume oder Rote Bete.
+  Die Ampel behält ihre Farben.
 - **Eigenes Rezept schreiben**: Unter „Rezept importieren“ öffnet „Eigenes Rezept schreiben“ eine
   leere Seite für ein Familienrezept oder etwas, das du auswendig kochst. Tipp Titel, Zutaten
   und Schritte ein; es wird bewertet wie jedes andere Rezept. Das geht auch ohne Fotos auslesen.
