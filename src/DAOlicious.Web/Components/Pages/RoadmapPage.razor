@@ -1,0 +1,156 @@
+@page "/entwicklung"
+@using DAOlicious.Web.News
+@using DAOlicious.Web.Roadmap
+@inject RoadmapSource Roadmap
+@inject RoadmapOptions RoadmapSettings
+
+<PageTitle>@T["Page.Title", T["Roadmap.Title"]]</PageTitle>
+
+@* Roadmap at a glance (ADR 0022): planned, in progress, live. Phones show one column,
+   picked with the segmented control (links, no JS); from desktop width all three sit
+   side by side. Titles only, a tag where it matters, the PR number as the link. *@
+<div class="roadmap">
+<a href="/profile#hilfe" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["Roadmap.Title"]</h1>
+</header>
+
+<nav class="segmented segmented--fill roadmap__switch" aria-label="@T["Roadmap.Switch"]">
+    @foreach (var (id, label, count) in Columns())
+    {
+        <a href="/entwicklung?zeige=@id" class="segmented__item" aria-current="@(id == _show ? "page" : null)">
+            @label<span class="roadmap__count">@count</span>
+        </a>
+    }
+</nav>
+
+<div class="roadmap__board">
+    <section class="roadmap__col @Active(Planned)" aria-labelledby="col-planned">
+        <h2 id="col-planned" class="section__title roadmap__title">@T["Roadmap.Planned"]<span class="roadmap__count">@PlannedCount</span></h2>
+        @if (_board is not { BacklogRead: true })
+        {
+            <EmptyState Title="@T["Roadmap.Offline"]" IconName="cloud-off">@T["Common.TryLater"]</EmptyState>
+        }
+        else if (_board.Planned.Count == 0)
+        {
+            <EmptyState Title="@T["Roadmap.Planned.Empty"]" IconName="clock" />
+        }
+        else
+        {
+            <ul class="list">
+                @foreach (var item in _board.Planned)
+                {
+                    <li class="roadmap-item">
+                        <span class="roadmap-item__title">@item.Title</span>
+                        @if (item.Tag == PlanTag.Wish)
+                        {
+                            <span class="roadmap-tag roadmap-tag--wish">@T["Roadmap.Tag.Wish"]</span>
+                        }
+                        else if (item.Tag == PlanTag.NeedsYou)
+                        {
+                            <span class="roadmap-tag roadmap-tag--you">@T["Roadmap.Tag.NeedsYou"]</span>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (_board.MoreIdeas > 0)
+            {
+                <a href="@RoadmapSettings.BacklogUrl" class="roadmap__more" target="_blank" rel="noopener">@T.Plural("Roadmap.MoreIdeas", _board.MoreIdeas)<Icon Name="external" /></a>
+            }
+        }
+    </section>
+
+    <section class="roadmap__col @Active(Working)" aria-labelledby="col-working">
+        <h2 id="col-working" class="section__title roadmap__title">@T["Roadmap.Working"]<span class="roadmap__count">@WorkingCount</span></h2>
+        @if (_board is null)
+        {
+            <EmptyState Title="@T["Roadmap.Offline"]" IconName="cloud-off">@T["Common.TryLater"]</EmptyState>
+        }
+        else if (_board.InProgress.Count == 0)
+        {
+            <EmptyState Title="@T["Roadmap.Working.Empty"]" IconName="clock" />
+        }
+        else
+        {
+            <ul class="list">
+                @foreach (var work in _board.InProgress)
+                {
+                    <li>
+                        <a href="@work.Url" class="roadmap-item roadmap-item--link" target="_blank" rel="noopener"
+                           aria-label="@T["Roadmap.Pull.Label", work.Title, work.Number]">
+                            <span class="roadmap-item__title">@work.Title</span>
+                            <span class="roadmap-item__meta">
+                                <span class="roadmap-tag @TagClass(work.Status)">@StatusText(work.Status)</span>
+                                <span class="roadmap-item__ref">#@work.Number</span>
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="roadmap__col @Active(Live)" aria-labelledby="col-live">
+        <h2 id="col-live" class="section__title roadmap__title">@T["Roadmap.Live"]<span class="roadmap__count">@_live.Count</span></h2>
+        <ul class="list">
+            @foreach (var (date, title) in _live)
+            {
+                <li class="roadmap-item">
+                    <span class="roadmap-item__title">@title</span>
+                    <time class="roadmap-item__ref" datetime="@date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@date.ToString(T["Roadmap.DateFormat"], T.Language.Culture)</time>
+                </li>
+            }
+        </ul>
+        <a href="/neuigkeiten" class="roadmap__more">@T["Roadmap.AllNews"]<Icon Name="chevron-right" /></a>
+    </section>
+</div>
+</div>
+
+@code {
+    private const string Planned = "geplant";
+    private const string Working = "arbeit";
+    private const string Live = "live";
+    private const int LiveShown = 12;
+
+    [SupplyParameterFromQuery(Name = "zeige")] private string? Show { get; set; }
+
+    private string _show = Working;
+    private RoadmapBoard? _board;
+    private List<(DateOnly Date, string Title)> _live = [];
+
+    private string PlannedCount => _board is not { BacklogRead: true } ? "" : (_board.Planned.Count + _board.MoreIdeas).ToString(T.Language.Culture);
+    private string WorkingCount => _board?.InProgress.Count.ToString(T.Language.Culture) ?? "";
+
+    private (string Id, string Label, string Count)[] Columns() =>
+    [
+        (Planned, T["Roadmap.Planned"], PlannedCount),
+        (Working, T["Roadmap.Working"], WorkingCount),
+        (Live, T["Roadmap.Live"], _live.Count.ToString(T.Language.Culture)),
+    ];
+
+    private string? Active(string id) => id == _show ? "roadmap__col--active" : null;
+
+    private static string TagClass(WorkStatus status) => status switch
+    {
+        WorkStatus.NeedsYou => "roadmap-tag--you",
+        WorkStatus.Rework => "roadmap-tag--rework",
+        _ => "",
+    };
+
+    private string StatusText(WorkStatus status) => status switch
+    {
+        WorkStatus.NeedsYou => T["Roadmap.Tag.NeedsYou"],
+        WorkStatus.Rework => T["Roadmap.Tag.Rework"],
+        WorkStatus.InReview => T["Roadmap.Tag.Review"],
+        _ => T["Roadmap.Tag.Building"],
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _show = Show is Planned or Working or Live ? Show : Working;
+        _live = [.. NewsCatalog.Shared.Versions(T.Language)
+            .SelectMany(v => v.Of(ChangeKind.New).Where(e => e.Title is not null).Select(e => (v.Date, e.Title!)))
+            .Take(LiveShown)];
+        _board = await Roadmap.GetAsync();
+    }
+}

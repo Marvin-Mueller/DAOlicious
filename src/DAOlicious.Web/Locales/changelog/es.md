@@ -27,6 +27,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
   cocinas, también sin conexión.
+- **Hoja de ruta**: En «Ajustes» → «Ayuda y recorridos» ves de un vistazo qué funciones
+  están previstas, en construcción y ya disponibles, con una etiqueta donde algo espera una decisión.
 - **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
   de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
   «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más
@@ -145,6 +147,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En la página de la receta, el tiempo total aparece solo una vez, arriba. La línea
+  «Valorado para» de la receta y de la lista ya no está: los chips de «Hoy para» justo
+  debajo ya lo dicen.
 - En el modo cocina, el último paso pregunta «¿Te sentó bien?» a todos en «Hoy para» que aún
   no han respondido: un toque en Sí o No y vuelves a la página de la receta con la respuesta.
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»

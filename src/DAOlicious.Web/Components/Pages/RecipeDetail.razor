@@ -127,7 +127,7 @@ else
                 </ul>
             }
             <p class="verdict-panel__audience">
-                @T["Audience.RatedFor"] <strong>@T.Text(_audience.Label)</strong>
+                @* The "Today for" chips right below already show who it is rated for. *@
                 <a href="/profile#bewertung" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
             </p>
             @if (_perPerson.Count > 1)
@@ -281,10 +281,6 @@ else
                     {
                         <div class="times__item"><dt>@T["Recipe.Time.Rest"]</dt><dd>@T.Minutes(rest)</dd></div>
                     }
-                    @if (_recipe.TotalTimeMinutes is { } totalTime)
-                    {
-                        <div class="times__item"><dt>@T["Recipe.Time.Total"]</dt><dd>@T.Minutes(totalTime)</dd></div>
-                    }
                 </dl>
             }
 
@@ -392,13 +388,12 @@ else
     private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
     private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{(ShowOriginal ? "?original=1" : "")}";
 
-    // True when at least one preparation-time value is present.
+    // True when a part of the time is known; the total already sits in the header.
     private bool HasPrepTimes =>
         _recipe is not null
         && (_recipe.PrepTimeMinutes is not null
             || _recipe.CookTimeMinutes is not null
-            || _recipe.RestTimeMinutes is not null
-            || _recipe.TotalTimeMinutes is not null);
+            || _recipe.RestTimeMinutes is not null);
 
     protected override void OnParametersSet()
     {
