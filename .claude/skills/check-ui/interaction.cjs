@@ -13,6 +13,7 @@ const paths = [
   ['Open recipe', '/', p => p.locator('.list a').first()],
   ['Tab settings', '/', p => p.locator('.tabbar a[href="/profile"]')],
   ['Theme dark', '/profile', p => p.locator('a.segmented__item', { hasText: 'Dunkel' })],
+  ['Accent plum', '/profile', p => p.locator('a.accent-picker__item', { hasText: 'Pflaume' })],
   ['Save person', '/profile', p => p.locator('form[action="/profile/speichern"] button[type=submit]').first()],
   ['Save group', '/profile', p => p.locator('form[action="/gruppen/speichern"] button[type=submit]').first()],
   ['Today for', '/', p => p.locator('.audience button.chip').last()],
@@ -42,7 +43,7 @@ const paths = [
   ['Cooking mode', '/recipe/yellow-kartoffelgratin', p => p.locator('a.cook-cta')],
   ['Cook tick off', '/recipe/yellow-kartoffelgratin/kochen', p => p.locator('.cook-step.is-current [data-cook-check]').first()],
   ['Cook next', '/recipe/yellow-kartoffelgratin/kochen', p => p.locator('.cook-step.is-current a.btn--primary')],
-  ['Cook timer', '/recipe/yellow-kartoffelgratin/kochen#schritt-5', p => p.locator('.cook-step.is-current .timer-chip')],
+  ['Cook timer', '/recipe/yellow-kartoffelgratin/kochen#schritt-6', p => p.locator('.cook-step.is-current .timer-chip')],
   ['Clear list', '/einkauf', p => p.locator('form[action="/einkauf/leeren"] button'), p => p.locator('summary', { hasText: 'Liste leeren' }).click()],
 ];
 
