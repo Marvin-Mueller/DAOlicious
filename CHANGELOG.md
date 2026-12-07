@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Notes per market**: Under Markets, each of your markets now has notes for the whole
+  household ("lactose-free cream: back left in the fridge"), with who wrote them and when.
+  They also show on the shopping list next to the market.
 - **Timers on the lock screen**: In cooking mode, every running timer now shows a ring that
   empties as time runs and closes with a check when it is done. On an iPhone, "Timers on
   the lock screen" (under "Help and tours" or next to a running timer) sets up a shortcut

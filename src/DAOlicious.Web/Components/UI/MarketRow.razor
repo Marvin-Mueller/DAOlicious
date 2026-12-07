@@ -26,7 +26,7 @@
             <ul class="market-notes" aria-label="@T["Markets.Notes.Label", Market.Name]">
                 @foreach (var note in Notes)
                 {
-                    <li class="market-note"><Icon Name="text" /><span>@note.Text<span class="market-note__meta">@NoteMeta(note)</span></span></li>
+                    <li class="market-note"><Icon Name="text" /><span><span class="market-note__text">@note.Text</span><span class="market-note__meta">@NoteMeta(note)</span></span></li>
                 }
             </ul>
         }
@@ -39,7 +39,7 @@
             <div id="@SheetId" popover class="sheet" aria-labelledby="@(SheetId)-title">
                 <div class="sheet__head">
                     <h2 id="@(SheetId)-title" class="sheet__title">@T["Markets.Notes.Title", Market.Name]</h2>
-                    <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+                    <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
                 </div>
                 @if (Notes.Count > 0)
                 {
@@ -47,7 +47,7 @@
                         @foreach (var note in Notes)
                         {
                             <li class="market-note">
-                                <span>@note.Text<span class="market-note__meta">@NoteMeta(note)</span></span>
+                                <span><span class="market-note__text">@note.Text</span><span class="market-note__meta">@NoteMeta(note)</span></span>
                                 <form method="post" data-enhance action="/einkauf/maerkte/notiz/loeschen">
                                     <AntiforgeryToken />
                                     <input type="hidden" name="id" value="@Market.Id" />

@@ -7,6 +7,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
+  Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
+  Sie stehen auch auf der Einkaufsliste beim Markt.
 - **Timer auf dem Sperrbildschirm**: Im Kochmodus zeigt jeder laufende Timer jetzt einen
   Ring, der mit der Zeit kleiner wird und sich am Ende mit einem Haken schließt. Auf dem
   iPhone richtest du unter „Timer auf dem Sperrbildschirm“ (in „Hilfe und Rundgänge“ oder
