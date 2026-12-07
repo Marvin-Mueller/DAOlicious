@@ -28,7 +28,7 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
 
   // Choose the market for this trip.
-  await afterPost(page, () => page.getByRole('button', { name: `Heute bei ${market} einkaufen` }).click());
+  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
   const open = page.getByRole('button', { name: `Laufweg bei ${market} anpassen` });
   await expect(open).toBeVisible();
 
@@ -64,6 +64,6 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await expect(open).toBeHidden();
   // Same market again: the market of the last trip leads the list and says so.
   const again = page.locator('.market__trip').first();
-  await expect(again).toHaveText('Wieder hier einkaufen');
-  await expect(again).toHaveAccessibleName(`Heute bei ${market} einkaufen`);
+  await expect(again).toHaveText(/^Wieder hier einkaufen/);
+  await expect(again).toHaveAccessibleName(`Wieder hier einkaufen (${market})`);
 });
