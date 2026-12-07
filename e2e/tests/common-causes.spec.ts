@@ -40,5 +40,6 @@ test('Settings: a cause that keeps coming back in "No" recipes is noted with one
   await expect(page.locator('.notice--success')).toBeVisible();
   await expect(page.locator('.notice--success')).toContainText('Sahne');
   await expect(page.locator('#ursachen input[name="word"][value="sahne"]')).toHaveCount(0);
-  await expect(page.locator('#not-tolerated')).toHaveValue(/sahne/);
+  // "Does not tolerate it" is a chip list since #106.
+  await expect(page.locator('[data-chip-input]:has(#notTolerated-input) .chip-input__chip', { hasText: /sahne/i })).toHaveCount(1);
 });

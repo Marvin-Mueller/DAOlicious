@@ -19,14 +19,17 @@ public static class DataExportEndpoints
 
         // Paths from the startup configuration, resolved once (not a handler parameter, see /ops/backup).
         var paths = app.Services.GetRequiredService<OpsPaths>();
-        _ = app.MapGet(Path, (HttpContext ctx, IRecipeQuery recipes, RecipeExtrasStore extras, TimeProvider time, ILogger<DataExportMarker> logger) =>
+        _ = app.MapGet(Path, (HttpContext ctx, IRecipeQuery recipes, RecipeExtrasStore extras, Profiles.ProfileStore people, Diary.DiaryStore diary,
+            TimeProvider time, ILogger<DataExportMarker> logger) =>
         {
             var now = time.GetUtcNow();
+            // Only the diaries this account may see (ADR 0025), never the whole file.
+            var visibleDiary = Diary.DiaryAccess.Visible(ctx, people.GetAll()).SelectMany(p => diary.For(p.Id)).ToList();
             var file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"dao-export-{Guid.NewGuid():N}.zip");
             try
             {
                 using var output = File.Create(file);
-                _ = DataExport.Write(paths, recipes, extras.GetAll(), output, now);
+                _ = DataExport.Write(paths, recipes, extras.GetAll(), output, now, visibleDiary);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
             {

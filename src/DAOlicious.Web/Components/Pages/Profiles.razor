@@ -63,21 +63,29 @@
 
     <AccessOverview />
 
-    @* Groups need two people; groups left over from earlier stay reachable. *@
-    @if (_people.Count >= 2 || _groups.Any(g => !g.IsDefault))
-    {
-        <section class="section" id="gruppen" aria-labelledby="groups-heading">
-            <h2 id="groups-heading" class="section__title">@T["Groups.Title"]</h2>
-            <ul class="list">
-                @foreach (var g in _groups.Where(g => !g.IsDefault))
-                {
-                    <li>@Row($"/profile/gruppe/{g.Id}", g.Name, GroupSummary(g))</li>
-                }
+    @* The extra circles (the household is the section above). Always shown, so groups left
+       over from earlier stay reachable; adding one needs two people. *@
+    <section class="section" id="gruppen" aria-labelledby="groups-heading">
+        <h2 id="groups-heading" class="section__title">@T["Groups.Title"]</h2>
+        <ul class="list">
+            @foreach (var g in _groups.Where(g => !g.IsDefault))
+            {
+                <li>@Row($"/profile/gruppe/{g.Id}", g.Name, GroupSummary(g))</li>
+            }
+            @if (_people.Count >= 2)
+            {
                 <li>@AddRow("/profile/gruppe/neu", T["Groups.Add"])</li>
-            </ul>
-            <p class="hint">@T["Groups.Hint"]</p>
-        </section>
-    }
+            }
+        </ul>
+        <p class="hint">@(_people.Count < 2 ? T["Groups.NeedTwo"] : T["Groups.Hint"])</p>
+    </section>
+
+    <section class="section" id="gesundheit" aria-labelledby="health-heading">
+        <h2 id="health-heading" class="section__title">@T["Diary.Section"]</h2>
+        <ul class="list">
+            <li>@Row(DAOlicious.Web.Diary.DiaryEndpoints.PagePath, T["Diary.Title"], T["Diary.Row.Meta"])</li>
+        </ul>
+    </section>
 </div>
 
 <div class="settings__col">

@@ -114,14 +114,20 @@ public static class ProfileEndpoints
             return Results.LocalRedirect("/profile?gespeichert=1");
         });
 
-        _ = app.MapPost("/profile/loeschen", (IFormCollection form, ProfileStore store, Accounts.AccountStore accounts) =>
+        _ = app.MapPost("/profile/loeschen", (
+            IFormCollection form, ProfileStore store, Accounts.AccountStore accounts, Diary.DiaryStore diary, TimeProvider time) =>
         {
             var id = form["id"].ToString();
             var deleted = store.Delete(id);
-            // An account of a deleted person has no person any more ("that's me" again).
-            foreach (var account in deleted ? accounts.All().Where(a => a.ProfileId == id) : [])
+            if (deleted)
             {
-                accounts.SetPerson(account.Id, null);
+                // The person's health diary goes with the person (ADR 0025).
+                diary.RemovePerson(id, time.GetUtcNow());
+                // An account of a deleted person has no person any more ("that's me" again).
+                foreach (var account in accounts.All().Where(a => a.ProfileId == id))
+                {
+                    accounts.SetPerson(account.Id, null);
+                }
             }
 
             return Results.LocalRedirect(deleted ? "/profile?geloescht=1" : "/profile");
