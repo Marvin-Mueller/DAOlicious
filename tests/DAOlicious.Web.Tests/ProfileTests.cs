@@ -222,6 +222,35 @@ public sealed class ProfileEndpointsTests : IDisposable
     }
 
     [Fact]
+    public async Task SaveProfile_Vegan_DropsHiddenRennetSwitch_AndDietOnlyTraits()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var html = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        const string marker = "name=\"__RequestVerificationToken\" value=\"";
+        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+
+        using var form = new FormUrlEncodedContent(
+        [
+            new("__RequestVerificationToken", token),
+            new("id", ""),
+            new("name", "Vero"),
+            new("diet", "Vegan"),
+            new("avoid", "Gluten"),
+            new("avoid", "Meat"),
+            new("avoid", "AnimalRennet"),
+            new("allowRennet", "true"),
+        ]);
+        using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        var vero = Assert.Single(_store.GetAll(), p => p.Name == "Vero").Settings;
+        Assert.False(vero.AllowAnimalRennet);
+        Assert.Equal(FoodTraits.Gluten, vero.Avoid);
+        Assert.True(vero.EffectiveAvoid.HasFlag(FoodTraits.AnimalRennet));
+    }
+
+    [Fact]
     public void Store_ReadsOlderFiles_WithoutDietFields()
     {
         var path = Path.Combine(_dir, "old-profiles.json");
