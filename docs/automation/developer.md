@@ -246,7 +246,8 @@ does not apply, justify briefly as "n/a" in the PR body.
   pattern matching, `field`, extension members). Never set `LangVersion`: it follows the
   SDK from `Directory.Build.props`. No refactoring just for its own sake.
 - **Security:** forms with antiforgery, validate input, everything behind the password
-  except `/healthz` and the API with its own token.
+  except `/healthz` and the API with its own token. The `CodeQL` check on the PR must
+  stay free of new alerts; fix the code, never silence the query.
 - **Privacy:** no data to third parties, no passwords or tokens in logs.
 - **Data:** the existing DB on the volume must keep working (migration instead of
   rebuild), nothing irreversible. Destructive actions for users with a confirmation.
