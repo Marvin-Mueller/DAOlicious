@@ -43,3 +43,45 @@ public static class TriedOpen
             ? []
             : [.. people.Where(p => tried?.Any(t => string.Equals(t.PersonId, p.Id, StringComparison.Ordinal)) != true)];
 }
+
+/// <summary>Likely causes per person who did not tolerate a recipe (pure, no I/O).</summary>
+public static class TriedSuspects
+{
+    /// <summary>
+    /// For each person whose latest answer is "not tolerated" and for whom the recipe is green or
+    /// yellow: the flagged ingredients with a load that are not on their "does not tolerate" list
+    /// yet (<see cref="ToleranceSuspects"/>). People without suspects are left out.
+    /// </summary>
+    /// <param name="stored">The recipe as stored (all flags, not evaluated for a party).</param>
+    /// <param name="tried">Stored answers; null when nobody answered.</param>
+    /// <param name="people">Everyone known.</param>
+    public static IReadOnlyDictionary<string, IReadOnlyList<ToleranceSuspect>> For(
+        DAOlicious.Data.RecipeDetail stored, IReadOnlyList<TriedEntry>? tried, IReadOnlyList<PersonProfile> people)
+    {
+        ArgumentNullException.ThrowIfNull(stored);
+        ArgumentNullException.ThrowIfNull(people);
+        var result = new Dictionary<string, IReadOnlyList<ToleranceSuspect>>(StringComparer.Ordinal);
+        if (tried is not { Count: > 0 })
+        {
+            return result;
+        }
+
+        var flags = stored.Flags.Select(DAOlicious.Data.RecipeEvaluation.ToDomain).ToList();
+        foreach (var person in people)
+        {
+            if (tried.FirstOrDefault(t => string.Equals(t.PersonId, person.Id, StringComparison.Ordinal)) is not { Tolerated: false })
+            {
+                continue;
+            }
+
+            var verdict = DAOlicious.Data.RecipeEvaluation.EvaluatedFor(stored, [person.Settings]).Verdict;
+            var suspects = ToleranceSuspects.For(flags, person.Settings, verdict);
+            if (suspects.Count > 0)
+            {
+                result[person.Id] = suspects;
+            }
+        }
+
+        return result;
+    }
+}
