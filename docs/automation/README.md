@@ -58,7 +58,8 @@ review slots any more. Three roles, each as its own cloud session:
   every review run flags anything that waited more than 30 minutes. PRs that a manual
   thread handed over on a `claude/…` branch are adopted onto `auto/adopt-…` after 30
   minutes without movement (developer.md section 2), because agents may only push to
-  `auto/…`. Threads that hand over a PR stay on it until it is merged.
+  `auto/…`. Threads that hand over a PR stay on it until it is merged. A hand-over needs both
+  labels `auto` and `auto:review-requested`; the reviewer adds a missing `auto` itself.
 - **Nothing gets stuck:** in every run the reviewer goes through all open PRs (PR hygiene,
   [reviewer.md](reviewer.md), section 2a), but only PRs from the trusted circle (see "Whom
   the automation trusts").
