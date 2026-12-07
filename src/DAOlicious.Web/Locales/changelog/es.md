@@ -189,6 +189,11 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- El pescado se valora ahora como pescado: un filete de salmón o de bacalao ya no cuenta como
+  filete de carne. El atún, la caballa y el arenque siguen siendo ricos en histamina sea cual
+  sea la pieza, el pescado ahumado, salado o en escabeche (salmón ahumado, matjes, rollmops,
+  anchoas) cuenta como rico en histamina, y el pescado fresco sin entrada propia, como
+  «depende de la frescura».
 - El enlace compartido que abre la lista de la compra en Bring! ahora sobrevive a una
   restauración desde la copia diaria y sigue funcionando para todos.
 - Vegano sigue siendo vegano: si «el queso con cuajo animal está bien» seguía activado de

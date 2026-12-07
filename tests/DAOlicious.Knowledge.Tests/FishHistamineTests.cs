@@ -1,0 +1,110 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// Fish goes by the fish, not by the cut: the SIGHI list files "Filet" under meat, so the
+/// compound-head rule alone rated every fish fillet like a pork fillet. Small fixture, so the
+/// tests run without the full list (ADR 0016).
+/// </summary>
+public class FishHistamineTests
+{
+    private const string SighiFixtureJson = """
+        [
+          { "name": "Filet", "canonical_name": "filet", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Thunfisch", "canonical_name": "thunfisch", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Makrele", "canonical_name": "makrele", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Hering", "canonical_name": "hering", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Sardelle", "canonical_name": "sardelle", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Seelachs", "canonical_name": "seelachs", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Forelle", "canonical_name": "forelle", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Frischfisch (Ladenregal)", "canonical_name": "frischfisch ladenregal", "category": "Fish", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Tiefgekühlter Fisch", "canonical_name": "tiefgekühlter fisch", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Geräucherte Fische", "canonical_name": "geräucherte fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Gesalzene Fische", "canonical_name": "gesalzene fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Marinierte Fische", "canonical_name": "marinierte fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false }
+        ]
+        """;
+
+    private const string LactoseFixtureJson = "[]";
+
+    private static readonly SighiProfileRepository Sighi =
+        SighiProfileRepository.LoadFromJsonStrings(SighiFixtureJson, LactoseFixtureJson);
+
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(Sighi);
+
+    private static HistamineProfile Histamine(string name) => Kb.LookupProfile(name, name)!.Histamine;
+
+    [Theory]
+    [InlineData("Lachsfilet")]
+    [InlineData("Lachsfilets")]
+    [InlineData("Lachs")]
+    [InlineData("Zanderfilet")]
+    [InlineData("Fischfilet")]
+    [InlineData("Lachssteak")]
+    public void UnlistedFreshFish_TakesTheShopFreshFishEntry_NotTheMeatFillet(string name)
+    {
+        var histamine = Histamine(name);
+        Assert.Equal(ToleranceClass.Uncertain, histamine.Class);
+        Assert.True(histamine.FreshnessDependent);
+    }
+
+    [Theory]
+    [InlineData("Thunfischsteak")]
+    [InlineData("Thunfischfilet")]
+    [InlineData("Makrelenfilets")]
+    [InlineData("Heringsfilet")]
+    [InlineData("Sardellenfilets in Öl")]
+    [InlineData("Thunfisch in Öl")]
+    [InlineData("Gelbflossenthunfisch")]
+    public void ListedHighHistamineFish_StaysAvoid_WhateverTheCut(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Theory]
+    [InlineData("Seelachsfilet")]
+    [InlineData("Forellenfilets")]
+    public void ListedWellToleratedFish_KeepsItsOwnEntry(string name)
+    {
+        var histamine = Histamine(name);
+        Assert.Equal(ToleranceClass.WellTolerated, histamine.Class);
+        Assert.True(histamine.FreshnessDependent);
+    }
+
+    [Theory]
+    [InlineData("Räucherlachs")]
+    [InlineData("Räucherforelle")]
+    [InlineData("geräucherter Lachs")]
+    [InlineData("Matjesfilet")]
+    [InlineData("Rollmops")]
+    [InlineData("Anchovis")]
+    public void PreservedFish_IsAvoid_AndNotRescuedByFreshness(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Fact]
+    public void FishFingers_AreFrozenFish() =>
+        Assert.Equal(ToleranceClass.WellTolerated, Histamine("Fischstäbchen").Class);
+
+    [Theory]
+    [InlineData("Schweinefilet")]
+    [InlineData("Rinderfilet")]
+    [InlineData("Hähnchenbrustfilet")]
+    public void MeatFillets_KeepTheFilletEntry(string name)
+    {
+        var histamine = Histamine(name);
+        Assert.Equal(ToleranceClass.WellTolerated, histamine.Class);
+        Assert.True(histamine.FreshnessDependent);
+    }
+
+    [Fact]
+    public void WithoutFishEntries_FallsBackToTheCompoundHead() =>
+        Assert.Null(SighiProfileRepository.LoadFromJsonStrings("[]", LactoseFixtureJson).HistamineOfFish("Lachsfilet"));
+
+    [Fact]
+    public void SalmonFillet_IsFineByDefault_ButFlaggedWithoutAssumingFreshness()
+    {
+        var salmon = new RecipeIngredient("2 Lachsfilets", "Lachsfilet", null, StructuralRole.Defining);
+        var scorer = new RecipeScorer(Kb, Kb);
+        Assert.Equal(Verdict.Green, scorer.Score([salmon], IntoleranceSettings.Default).Verdict);
+        Assert.NotEqual(Verdict.Green, scorer.Score([salmon], IntoleranceSettings.Default with { AssumeFresh = false }).Verdict);
+    }
+}
