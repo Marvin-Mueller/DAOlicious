@@ -166,6 +166,9 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Ein Gast ist jetzt einfach ein Gast: „Gast hinzufügen“ unter „Heute für“ zählt ihn für
+  die Mengen. Hat er eine Unverträglichkeit, eine Allergie oder isst er zum Beispiel
+  vegetarisch, gibst du das im selben Fenster an; der Name ist freiwillig.
 - Auf der Seite „Entwicklung“ zeigt „Geplant“ jetzt alle Ideen: die besten acht offen, den Rest hinter „weitere Ideen“.
 - Unter „Einstellungen“ → „Hilfe und Rundgänge“ zeigt die letzte Zeile, welche Version der
   App läuft, und führt zu „Neuigkeiten“.

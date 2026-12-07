@@ -162,6 +162,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- Un invitado es solo un invitado: «Añadir invitado» en «Hoy para» lo cuenta para las
+  cantidades. Si tiene una intolerancia, una alergia o una dieta como la vegetariana, lo
+  indicas en la misma hoja; el nombre es opcional.
 - En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
 - En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
   en marcha y lleva a «Novedades».
