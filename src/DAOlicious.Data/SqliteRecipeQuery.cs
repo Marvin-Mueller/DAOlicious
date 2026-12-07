@@ -8,10 +8,13 @@ namespace DAOlicious.Data;
 /// <summary>
 /// Runtime path: reads recipes from SQLite via pre-computed fields.
 /// No scoring, no writing, no network — deterministic.
-/// Filters via the ix_recipes_verdict index (iteration-1.md §6.1, §7).
+/// The list reads and parses all rows once and keeps them until the file changes (Rows.cs).
 /// </summary>
 public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipeQuery
 {
+    /// <summary>The database file, for the change stamp of the cached list rows; null in memory.</summary>
+    private readonly string? _databaseFile = DatabaseFile(connectionString);
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
@@ -33,48 +36,22 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
             return Localize(QueryForAudience(filter, filter.Audience), language);
         }
 
-        using var conn = OpenConnection();
-
-        var (sql, parameters) = BuildListQuery(filter, FlagsVersionExpression(conn), ListExtrasColumns(conn));
-        using var cmd = conn.CreateCommand();
-        // sql is built from enum/bool values only — no user-supplied strings
-#pragma warning disable CA2100
-        cmd.CommandText = sql;
-#pragma warning restore CA2100
-        foreach (var (name, value) in parameters)
-        {
-            _ = cmd.Parameters.AddWithValue(name, value);
-        }
-
-        var results = new List<RecipeListItem>();
-        using var reader = cmd.ExecuteReader();
-        while (reader.Read())
-        {
-            var id = reader.GetString(0);
-            var title = reader.GetString(1);
-            var sourceUrl = reader.GetString(2);
-            var verdict = (Verdict)reader.GetInt32(3);
-            var hasUnfixableCore = reader.GetInt32(4) != 0;
-            var flagsJson = reader.GetString(5);
-            var legacy = IsLegacy(reader, 6);
-            var imagePath = reader.IsDBNull(7) ? null : reader.GetString(7);
-            var totalTime = ReadTotalTime(reader, 8);
-            var ingredients = reader.IsDBNull(11) ? [] : DeserializeIngredients(reader.GetString(11));
-            var (ingredientNames, canonicalNames) = IngredientNames(ingredients);
-            var tags = ReadTags(reader, 12);
-            var addedAt = reader.IsDBNull(13) ? null : reader.GetString(13);
-
-            // flags_json holds every candidate; the stored verdict is for the default profile,
-            // so the summary is filtered for the default profile too.
-            var flagSummary = ExtractFlagSummary(flagsJson, language);
-            results.Add(new RecipeListItem(
-                id, title, sourceUrl, verdict, hasUnfixableCore, flagSummary, legacy, imagePath, totalTime, ingredientNames,
-                tags, addedAt, legacy ? null : ContainedTraits(DeserializeFlags(flagsJson)), canonicalNames,
-                MainIngredients: MainNames(ingredients)));
-        }
-
+        // Rows come sorted by stored verdict and title, so filtering keeps the order.
+        List<RecipeListItem> results = [.. ListRows()
+            .Where(r => Matches(filter, r.StoredVerdict, r.StoredUnfixableCore))
+            .Select(r => Item(r, r.StoredVerdict, r.StoredUnfixableCore, Summary(r.DefaultRelevant, language)))];
         return Localize(results, language);
     }
+
+    /// <summary>The traffic-light filters of the list (hide red, one colour, no unfixable core).</summary>
+    private static bool Matches(RecipeFilter filter, Verdict verdict, bool unfixable) =>
+        !(filter.HideRed && verdict == Verdict.Red)
+        && (!filter.OnlyVerdict.HasValue || verdict == filter.OnlyVerdict.Value)
+        && !(filter.OnlyWithoutUnfixableCore == true && unfixable);
+
+    private static RecipeListItem Item(ListRow r, Verdict verdict, bool unfixable, string[] summary) => new(
+        r.Id, r.Title, r.SourceUrl, verdict, unfixable, summary, r.Legacy, r.ImagePath, r.TotalTime, r.SearchNames,
+        r.Tags, r.AddedAt, r.Traits, r.CanonicalNames, MainIngredients: r.MainNames);
 
     /// <summary>Translated titles (where stored) and the list re-sorted by them.</summary>
     private List<RecipeListItem> Localize(List<RecipeListItem> items, ContentLanguage language)
@@ -162,53 +139,21 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
     }
 
     /// <summary>
-    /// Per-person path: loads verdict-relevant columns of all recipes and evaluates the
-    /// persisted flags with <see cref="VerdictRule"/> — a cheap comparison, no scoring.
-    /// Filtering/sorting then happens in memory (the stored verdict index only fits Default).
+    /// Per-person path: evaluates the persisted flags of every (cached, parsed) row with
+    /// <see cref="VerdictRule"/> — a cheap comparison, no scoring. Filtering/sorting happens in
+    /// memory (the stored verdict only fits Default).
     /// </summary>
     private List<RecipeListItem> QueryForAudience(RecipeFilter filter, IReadOnlyList<IntoleranceSettings> audience)
     {
-        using var conn = OpenConnection();
-        using var cmd = conn.CreateCommand();
-#pragma warning disable CA2100 // fixed column name or literal — no user input
-        cmd.CommandText = $"""
-            SELECT id, title, source_url, flags_json, {FlagsVersionExpression(conn)}, image_path,
-                   {ListExtrasColumns(conn)}
-            FROM   recipes
-            """;
-#pragma warning restore CA2100
-
+        var language = filter.Language ?? ContentLanguage.Original;
         var results = new List<RecipeListItem>();
-        using var reader = cmd.ExecuteReader();
-        while (reader.Read())
+        foreach (var row in ListRows())
         {
-            var flags = DeserializeFlags(reader.GetString(3));
-            var ingredients = reader.IsDBNull(9) ? [] : DeserializeIngredients(reader.GetString(9));
-            var (verdict, unfixable, relevant) = RecipeEvaluation.Evaluate(flags, ingredients, audience);
-
-            if ((filter.HideRed && verdict == Verdict.Red)
-                || (filter.OnlyVerdict.HasValue && verdict != filter.OnlyVerdict.Value)
-                || (filter.OnlyWithoutUnfixableCore == true && unfixable))
+            var (verdict, unfixable, relevant) = RecipeEvaluation.Evaluate(row.Flags, row.Ingredients, audience);
+            if (Matches(filter, verdict, unfixable))
             {
-                continue;
+                results.Add(Item(row, verdict, unfixable, Summary(relevant, language)));
             }
-
-            var summary = relevant
-                .Where(f => !string.IsNullOrWhiteSpace(f.DisplayName))
-                .Select(f => RecipeTranslations.Localize(f, filter.Language ?? ContentLanguage.Original).DisplayName)
-                .ToList();
-            var (ingredientNames, canonicalNames) = IngredientNames(ingredients);
-            results.Add(new RecipeListItem(
-                reader.GetString(0), reader.GetString(1), reader.GetString(2), verdict, unfixable, summary,
-                IsLegacy(reader, 4),
-                reader.IsDBNull(5) ? null : reader.GetString(5),
-                ReadTotalTime(reader, 6),
-                ingredientNames,
-                ReadTags(reader, 10),
-                reader.IsDBNull(11) ? null : reader.GetString(11),
-                IsLegacy(reader, 4) ? null : ContainedTraits(flags),
-                canonicalNames,
-                MainIngredients: MainNames(ingredients)));
         }
 
         return [.. results
@@ -278,46 +223,6 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
 
     private static bool IsLegacy(SqliteDataReader reader, int ordinal) =>
         reader.IsDBNull(ordinal) || reader.GetInt32(ordinal) < CurrentFlagsVersion;
-
-    private static (string Sql, List<(string Name, object Value)> Params) BuildListQuery(
-        RecipeFilter filter,
-        string flagsVersionExpression,
-        string extrasColumns)
-    {
-        var conditions = new List<string>();
-        var parameters = new List<(string, object)>();
-
-        if (filter.HideRed)
-        {
-            // verdict < 2 uses the ix_recipes_verdict index
-            conditions.Add("verdict < 2");
-        }
-
-        if (filter.OnlyVerdict.HasValue)
-        {
-            conditions.Add("verdict = @verdict");
-            parameters.Add(("@verdict", (int)filter.OnlyVerdict.Value));
-        }
-
-        if (filter.OnlyWithoutUnfixableCore == true)
-        {
-            conditions.Add("has_unfixable_core = 0");
-        }
-
-        var where = conditions.Count > 0
-            ? "WHERE " + string.Join(" AND ", conditions)
-            : string.Empty;
-
-        var sql = $"""
-            SELECT id, title, source_url, verdict, has_unfixable_core, flags_json, {flagsVersionExpression}, image_path,
-                   {extrasColumns}
-            FROM   recipes
-            {where}
-            ORDER  BY verdict, title
-            """;
-
-        return (sql, parameters);
-    }
 
     private SqliteConnection OpenConnection()
     {
