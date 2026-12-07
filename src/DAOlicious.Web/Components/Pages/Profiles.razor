@@ -27,7 +27,7 @@
         <ul class="list">
             @foreach (var p in _people)
             {
-                <li>@Row($"/profile/person/{p.Id}", p.Name, PersonSummary(p))</li>
+                <li>@Row($"/profile/person/{p.Id}", p.Name, p.Id == _myPerson ? $"{T["People.You"]} · {PersonSummary(p)}" : PersonSummary(p))</li>
             }
             <li>@AddRow("/profile/person/neu", T["People.Add"])</li>
         </ul>
@@ -54,6 +54,7 @@
     <section class="section settings__first" id="app" aria-labelledby="app-heading">
         <h2 id="app-heading" class="section__title">@T["Settings.App"]</h2>
         <ul class="list">
+            <li>@Row(DAOlicious.Web.Accounts.AccountEndpoints.AccessPath, T["Access.Title"], T["Access.Row.Meta"])</li>
             <li>@Row("/profile/sprache", T["Language.Title"], LanguageName())</li>
         </ul>
         <div class="settings__theme">
@@ -92,9 +93,11 @@
     private IReadOnlyList<PersonProfile> _people = [];
     private IReadOnlyList<CookingGroup> _groups = [];
     private ThemeMode _theme;
+    private string? _myPerson;
 
     protected override void OnInitialized()
     {
+        _myPerson = DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
         _people = Audiences.People;
         _groups = Audiences.Groups;
         _theme = ThemePreference.Resolve(HttpContext);

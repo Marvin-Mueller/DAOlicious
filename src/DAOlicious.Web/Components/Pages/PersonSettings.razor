@@ -11,7 +11,20 @@
 <a href="/profile" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
 <header class="page-header">
     <h1 class="page-title">@_title</h1>
+    @if (IsMe)
+    {
+        <p class="page-subtitle">@T["People.You"]</p>
+    }
 </header>
+
+@if (IsMe && Welcome)
+{
+    <Notice Kind="info">@T["People.Welcome"]</Notice>
+}
+@if (Linked)
+{
+    <Notice Kind="success" Toast>@T["Common.Saved"]</Notice>
+}
 
 @if (_person is null && !IsNew)
 {
@@ -44,6 +57,18 @@ else
     [Parameter] public string Id { get; set; } = "";
 
     private bool IsNew => Id == "neu";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>First sign-in with a new passkey lands here (AccountEndpoints.WelcomePath).</summary>
+    [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
+
+    /// <summary>The account was just linked to this person under "Zugang".</summary>
+    [SupplyParameterFromQuery(Name = "person")] private string? LinkedParam { get; set; }
+
+    private bool Welcome => WelcomeParam == "1";
+    private bool Linked => LinkedParam == "1";
+    private bool IsMe => _person is not null && _person.Id == DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
 
     private PersonProfile? _person;
     private int _count;

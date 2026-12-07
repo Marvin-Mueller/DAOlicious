@@ -1,0 +1,341 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+
+namespace DAOlicious.Web.Accounts;
+
+/// <summary>
+/// Accounts and open invitations of the household in <c>accounts.json</c> next to the
+/// profiles (ADR 0015). A handful of entries, so the whole file is read and written at
+/// once, atomically. The file is read again when another process changed it (the machine
+/// command <c>invite</c>), and every change holds a lock file, so the running app never
+/// overwrites such a change.
+/// </summary>
+public sealed partial class AccountStore
+{
+    /// <summary>File name next to the profiles.</summary>
+    public const string FileName = "accounts.json";
+
+    /// <summary>Start of every extension token, so it is recognisable (and never a site password).</summary>
+    public const string ApiTokenPrefix = "dao_";
+
+    /// <summary>How long an invitation link works.</summary>
+    public static readonly TimeSpan InvitationLifetime = TimeSpan.FromDays(7);
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        WriteIndented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    private readonly Lock _lock = new();
+    private readonly TimeProvider _time;
+    private DateTime _stamp = DateTime.MinValue;
+    private AccountsFile _data = AccountsFile.Empty;
+    private bool _readOnce;
+
+    /// <summary>Creates the store for <paramref name="filePath"/>.</summary>
+    public AccountStore(string filePath, TimeProvider time)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        ArgumentNullException.ThrowIfNull(time);
+        FilePath = filePath;
+        _time = time;
+    }
+
+    /// <summary>Path of the JSON file.</summary>
+    public string FilePath { get; }
+
+    /// <summary>True as long as no account exists (the first one is set up behind the site password).</summary>
+    public bool IsEmpty
+    {
+        get
+        {
+            lock (_lock)
+            {
+                var data = Current();
+                return data.Accounts.Count == 0 && !data.Unreadable;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether the shared site password still signs in browsers and the extension (ADR 0015,
+    /// transition). Off: only passkeys and personal tokens; the password then only opens
+    /// <c>/ops</c> for the scheduled ops check and the deploy.
+    /// </summary>
+    public bool PasswordSignIn
+    {
+        get
+        {
+            lock (_lock)
+            {
+                var data = Current();
+                return !data.Unreadable && (data.PasswordSignIn ?? true);
+            }
+        }
+    }
+
+    /// <summary>Turns the shared password on or off for people (see <see cref="PasswordSignIn"/>).</summary>
+    public void SetPasswordSignIn(bool on)
+    {
+        lock (_lock)
+        {
+            using var guard = LockFile();
+            Write(Fresh() with { PasswordSignIn = on });
+        }
+    }
+
+    /// <summary>All accounts, oldest first (copies).</summary>
+    public IReadOnlyList<Account> All()
+    {
+        lock (_lock)
+        {
+            return [.. Current().Accounts.OrderBy(a => a.CreatedAt).Select(a => a.Copy())];
+        }
+    }
+
+    /// <summary>The account with <paramref name="id"/>, or null.</summary>
+    public Account? Find(string? id)
+    {
+        lock (_lock)
+        {
+            return Current().Accounts.FirstOrDefault(a => a.Id == id)?.Copy();
+        }
+    }
+
+    /// <summary>The account that owns the passkey <paramref name="credentialId"/> (Base64url), or null.</summary>
+    public Account? FindByPasskey(string credentialId)
+    {
+        lock (_lock)
+        {
+            return Current().Accounts
+                .FirstOrDefault(a => a.Passkeys.Any(p => p.CredentialId == credentialId))?.Copy();
+        }
+    }
+
+    /// <summary>
+    /// Adds a new account. False when the id is taken, or when <see cref="Account.OnlyAsFirst"/>
+    /// is set and another account exists (two first-account setups at once).
+    /// </summary>
+    public bool TryCreate(Account account)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        lock (_lock)
+        {
+            using var guard = LockFile();
+            var data = Fresh();
+            if (data.Accounts.Any(a => a.Id == account.Id) || (account.OnlyAsFirst && data.Accounts.Count > 0))
+            {
+                return false;
+            }
+
+            var created = account.Copy();
+            created.Version = 1;
+            Write(data with { Accounts = [.. data.Accounts, created] });
+            account.Version = created.Version;
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Saves name, passkeys and stamp of an account (what Identity changes). False when the
+    /// account is gone or changed since <paramref name="account"/> was read (its
+    /// <see cref="Account.Version"/>); person link and extension token stay as stored.
+    /// </summary>
+    public bool TryUpdate(Account account)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        lock (_lock)
+        {
+            using var guard = LockFile();
+            var data = Fresh();
+            if (data.Accounts.FirstOrDefault(a => a.Id == account.Id) is not { } stored || stored.Version != account.Version)
+            {
+                return false;
+            }
+
+            var changed = stored.Copy();
+            changed.Name = account.Name;
+            changed.SecurityStamp = account.SecurityStamp;
+            changed.Passkeys = [.. account.Passkeys];
+            changed.Version = stored.Version + 1;
+            Write(data with { Accounts = data.Accounts.ConvertAll(a => a.Id == account.Id ? changed : a) });
+            account.Version = changed.Version;
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Links an account to a person ("that's me"); null unlinks. A person belongs to at most
+    /// one account: another account linked to the same person loses the link.
+    /// </summary>
+    public void SetPerson(string accountId, string? profileId)
+    {
+        lock (_lock)
+        {
+            using var guard = LockFile();
+            var data = Fresh();
+            if (data.Accounts.All(a => a.Id != accountId))
+            {
+                return;
+            }
+
+            var accounts = data.Accounts.ConvertAll(a =>
+            {
+                var link = a.Id == accountId ? profileId : KeepUnlessTaken(a.ProfileId, profileId);
+                if (link == a.ProfileId)
+                {
+                    return a;
+                }
+
+                var changed = a.Copy();
+                changed.ProfileId = link;
+                return changed;
+            });
+            Write(data with { Accounts = accounts });
+        }
+    }
+
+    /// <summary>
+    /// Removes an account, its device links and the invitations it created (a removed person
+    /// cannot come back through a link they still have). False when it did not exist.
+    /// </summary>
+    public bool Delete(string id)
+    {
+        lock (_lock)
+        {
+            using var guard = LockFile();
+            var data = Fresh();
+            if (data.Accounts.All(a => a.Id != id))
+            {
+                return false;
+            }
+
+            Write(data with
+            {
+                Accounts = [.. data.Accounts.Where(a => a.Id != id)],
+                Invitations = [.. data.Invitations.Where(i => i.ForAccountId != id && i.CreatedBy != id)],
+            });
+            return true;
+        }
+    }
+
+    /// <summary>Base64url without padding (also the format of WebAuthn ids).</summary>
+    public static string EncodeId(ReadOnlySpan<byte> bytes) => System.Buffers.Text.Base64Url.EncodeToString(bytes);
+
+    /// <summary>Decodes Base64url (with or without padding).</summary>
+    public static byte[] DecodeId(string value) => System.Buffers.Text.Base64Url.DecodeFromChars(value);
+
+    private static string? KeepUnlessTaken(string? current, string? taken) =>
+        current is not null && current == taken ? null : current;
+
+    private static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+    private AccountsFile Current()
+    {
+        var stamp = File.Exists(FilePath) ? File.GetLastWriteTimeUtc(FilePath) : DateTime.MinValue;
+        if (stamp != _stamp)
+        {
+            _data = Read();
+            _stamp = stamp;
+        }
+
+        return _data;
+    }
+
+    /// <summary>Reads the file again (under the file lock, before a change).</summary>
+    private AccountsFile Fresh()
+    {
+        _data = Read();
+        _stamp = File.Exists(FilePath) ? File.GetLastWriteTimeUtc(FilePath) : DateTime.MinValue;
+        return _data;
+    }
+
+    /// <summary>
+    /// Holds <c>accounts.json.lock</c> while a change is read, made and written, so the app and
+    /// the machine command (another process) never overwrite each other's change.
+    /// </summary>
+    private FileStream LockFile()
+    {
+        var dir = Path.GetDirectoryName(FilePath);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            _ = Directory.CreateDirectory(dir);
+        }
+
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return new FileStream(FilePath + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
+            catch (IOException) when (attempt < 100)
+            {
+                Thread.Sleep(20);
+            }
+        }
+    }
+
+    private AccountsFile Read()
+    {
+        if (!File.Exists(FilePath))
+        {
+            return AccountsFile.Empty;
+        }
+
+        try
+        {
+            var file = JsonSerializer.Deserialize<AccountsFile>(File.ReadAllText(FilePath), JsonOptions);
+            _readOnce = true;
+            return file is null ? AccountsFile.Empty : file with
+            {
+                Accounts = [.. file.Accounts ?? []],
+                Invitations = [.. file.Invitations ?? []],
+            };
+        }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException or IOException)
+        {
+            // Keep the unreadable file for a human and fail closed: the last good state stays,
+            // or (right after a start) no first-account setup and no shared password for
+            // people. The machine command repairs it (invite, password-on).
+            TryBackup();
+            return _readOnce ? _data : AccountsFile.Broken;
+        }
+    }
+
+    private void TryBackup()
+    {
+        try
+        {
+            File.Copy(FilePath, FilePath + ".defekt", overwrite: false);
+        }
+        catch (IOException)
+        {
+            // A copy exists already (the first broken version is kept) or the file vanished.
+        }
+    }
+
+    private void Write(AccountsFile data)
+    {
+        var tmp = $"{FilePath}.{Guid.NewGuid():N}.tmp";
+        File.WriteAllText(tmp, JsonSerializer.Serialize(data, JsonOptions));
+        File.Move(tmp, FilePath, overwrite: true);
+        _data = data with { Unreadable = false };
+        _readOnce = true;
+        _stamp = File.GetLastWriteTimeUtc(FilePath);
+    }
+
+    private sealed record AccountsFile(List<Account> Accounts, List<Invitation> Invitations, bool? PasswordSignIn = null)
+    {
+        public static readonly AccountsFile Empty = new([], []);
+
+        public static readonly AccountsFile Broken = new([], []) { Unreadable = true };
+
+        /// <summary>The file could not be read and no good state is known (never written).</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool Unreadable { get; init; }
+    }
+}

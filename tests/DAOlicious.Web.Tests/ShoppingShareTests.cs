@@ -162,7 +162,8 @@ public sealed class ShoppingShareUnitTests : IDisposable
                 return Task.CompletedTask;
             },
             new SitePasswordOptions { User = "dao", Password = "geheim" },
-            new LoginThrottle(TimeProvider.System));
+            new LoginThrottle(TimeProvider.System),
+            new DAOlicious.Web.Accounts.AccountStore(Path.Combine(_dir, "accounts.json"), TimeProvider.System));
         var ctx = new DefaultHttpContext();
         ctx.Request.Path = ShoppingSharePage.PathFor("abc");
 
