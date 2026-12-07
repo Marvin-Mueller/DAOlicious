@@ -185,6 +185,10 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt. <!-- spot:/recipe/* -->
 
 ### Verbessert
+- Mit sehr großer Schrift (bis 200 % auf dem Handy) rutschen Seiten nicht mehr seitlich weg:
+  Knöpfe, Schalter und die Reiter in „Einstellungen“ und „Entwicklung“ brechen um. Im dunklen
+  Modus ist der Kartenhinweis unter „Märkte“ wieder lesbar, und Screenreader lesen die Einträge
+  der Entwicklungsseite so vor, wie sie dastehen.
 - Während die App aktualisiert wird, gehen deine Klicks nicht mehr verloren: Links und Knöpfe warten kurz und kommen dann durch, und eine feine Linie oben zeigt, dass etwas unterwegs ist. Updates warten außerdem auf eine Pause in deiner Nutzung.
 - Im Kochmodus werden lange Schritte in kurze Teile mit ein, zwei Sätzen aufgeteilt, jeder
   auf einem eigenen Bildschirm („Schritt 4 von 4 · Teil 2 von 3“). Bemerkungen wie

@@ -74,12 +74,13 @@
                 @foreach (var work in _board.InProgress)
                 {
                     <li>
-                        <a href="@work.Url" class="roadmap-item roadmap-item--link" target="_blank" rel="noopener"
-                           aria-label="@T["Roadmap.Pull.Label", work.Title, work.Number]">
+                        @* The visible text is the link's name (WCAG 2.5.3, speech control); where it leads follows hidden. *@
+                        <a href="@work.Url" class="roadmap-item roadmap-item--link" target="_blank" rel="noopener">
                             <span class="roadmap-item__title">@work.Title</span>
                             <span class="roadmap-item__meta">
                                 <span class="roadmap-tag @TagClass(work.Status)">@StatusText(work.Status)</span>
                                 <span class="roadmap-item__ref">#@work.Number</span>
+                                <span class="visually-hidden">@T["Roadmap.Pull.Where"]</span>
                             </span>
                         </a>
                     </li>
