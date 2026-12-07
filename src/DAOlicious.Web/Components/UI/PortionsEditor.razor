@@ -1,0 +1,48 @@
+@using DAOlicious.Data
+
+@* Amounts follow "Today for" (people + guests); the household can correct the recipe's
+   portions (POST /rezept/portionen, docs/plans/portions.md). *@
+
+<div class="portions">
+    <p class="portions__for">
+        <Icon Name="users" />
+        @if (Servings is null)
+        {
+            @T["Portions.AsWritten"]
+        }
+        else
+        {
+            @T.Plural("Portions.For", Headcount)
+        }
+    </p>
+    <details class="portions__edit">
+        <summary class="portions__summary">
+            @(Servings is { } s ? T.Plural("Portions.Recipe", s) : T["Portions.Set"])
+            <Icon Name="chevron-down" Class="portions__chevron" />
+        </summary>
+        <form method="post" action="/rezept/portionen" data-enhance class="portions__form">
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+            <label for="portions-input" class="field__label">@T["Portions.Label"]</label>
+            <div class="portions__row">
+                <input id="portions-input" name="servings" type="number" inputmode="numeric" class="input portions__input"
+                       min="1" max="@Portions.MaxServings" required value="@(Servings ?? Headcount)" />
+                <button type="submit" class="btn btn--secondary">@T["Common.Save"]</button>
+            </div>
+            @if (Servings is null)
+            {
+                <p class="hint">@T["Portions.Set.Hint"]</p>
+            }
+        </form>
+    </details>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Portions the amounts are written for; null when the recipe names none.</summary>
+    [Parameter] public int? Servings { get; set; }
+
+    /// <summary>People plus guests at the table.</summary>
+    [Parameter] public int Headcount { get; set; } = 1;
+}

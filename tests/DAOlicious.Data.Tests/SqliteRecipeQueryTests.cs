@@ -529,6 +529,19 @@ public sealed class SqliteRecipeQueryTests : IDisposable
     }
 
     [Fact]
+    public void GetById_ReadsServings_AndOlderDatabasesWithoutTheColumn()
+    {
+        // The seeded schema predates the column: an old DB on the volume still loads.
+        Assert.Null(_query.GetById("yellow-1")!.Servings);
+
+        _connection.Execute("ALTER TABLE recipes ADD COLUMN servings INTEGER");
+        _connection.Execute("UPDATE recipes SET servings = 4 WHERE id = 'yellow-1'");
+
+        Assert.Equal(4, _query.GetById("yellow-1")!.Servings);
+        Assert.Null(_query.GetById("green-1")!.Servings);
+    }
+
+    [Fact]
     public void GetById_YellowRecipe_HasImagePath()
     {
         var detail = _query.GetById("yellow-1");

@@ -29,6 +29,10 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// was added: substitutes can be missing or a line can appear twice until it is re-rated.
 /// </param>
 /// <param name="AddedBy">Name of the signed-in account that put it on the list (display only, ADR 0015).</param>
+/// <param name="Portions">
+/// Portions the amounts were scaled to when the recipe was added (people + guests); null when
+/// the recipe's portions are unknown and its own amounts were taken.
+/// </param>
 public sealed record ShoppingEntry(
     string Id,
     string Name,
@@ -42,7 +46,8 @@ public sealed record ShoppingEntry(
     bool Done,
     bool FromOldRating = false,
     string? AddedBy = null,
-    string? Batch = null);
+    string? Batch = null,
+    int? Portions = null);
 
 /// <summary>Entries with the same name merged into one line of the list.</summary>
 /// <param name="Key">Merge key (normalised name), used to tick the line off.</param>
@@ -77,16 +82,24 @@ public static class ShoppingList
     /// audience is replaced by its suggested substitute (the dish is cooked once for everyone);
     /// without a substitute the original stays and is marked. A problematic flag that matches
     /// no line (old rows without line link) is never dropped: it is added as its own entry.
+    /// With <paramref name="portions"/> and known recipe portions the amounts are scaled
+    /// (<see cref="DAOlicious.Data.Portions"/>); <paramref name="servings"/> overrides the
+    /// recipe's own number (set by the household).
     /// </summary>
     public static IReadOnlyList<ShoppingEntry> FromRecipe(
         RecipeDetail recipe,
         IReadOnlyList<ShoppingPerson> audience,
-        Func<string> newId)
+        Func<string> newId,
+        int? portions = null,
+        int? servings = null)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(audience);
         ArgumentNullException.ThrowIfNull(newId);
 
+        var recipeServings = servings ?? recipe.Servings;
+        var scaledTo = portions is > 0 && recipeServings is > 0 ? portions : null;
+        var factor = DAOlicious.Data.Portions.Factor(recipeServings, scaledTo ?? 0);
         var unusedFlags = recipe.Flags.Select(f => (Dto: f, Domain: RecipeEvaluation.ToDomain(f))).ToList();
         var entries = new List<ShoppingEntry>();
 
@@ -94,8 +107,8 @@ public static class ShoppingList
         {
             var flagIndex = unusedFlags.FindIndex(f => BelongsTo(f.Dto, line));
             var entry = new ShoppingEntry(
-                newId(), NameOf(line), line.Amount, Clean(line.Unit), null, [], false,
-                recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags);
+                newId(), NameOf(line), DAOlicious.Data.Portions.Scale(line.Amount, Clean(line.Unit), factor), Clean(line.Unit), null, [], false,
+                recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags, Portions: scaledTo);
 
             if (flagIndex >= 0)
             {
@@ -111,7 +124,7 @@ public static class ShoppingList
         {
             var entry = new ShoppingEntry(
                 newId(), dto.DisplayName.Trim(), null, null, null, [], false,
-                recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags);
+                recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags, Portions: scaledTo);
             var applied = Apply(entry, dto, domain, audience);
             if (applied.ForPeople.Count > 0)
             {

@@ -7,6 +7,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Cantidades para tu mesa**: La página de la receta y la lista de la compra calculan ahora
+  las cantidades para todos en «Hoy para», invitados incluidos: los sumas con + y −, sin
+  crear a nadie. Si la receta no indica raciones, las pones una vez en su página. Las
+  personas de fuera de tu hogar esperan ahora en «Más».
 - **Gustos en la lista**: En la lista de recetas, una nota discreta bajo una receta dice a
   quién de la mesa no le gusta algo de ella («A Robin no le gusta: aceitunas»). El nuevo
   filtro «A todos les gusta» muestra solo recetas sin esos ingredientes. El semáforo no cambia.

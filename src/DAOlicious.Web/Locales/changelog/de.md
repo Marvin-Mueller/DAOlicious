@@ -6,6 +6,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Mengen für deinen Tisch**: Rezeptseite und Einkaufsliste rechnen die Mengen jetzt für
+  alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
+  Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.
+  Personen außerhalb des Haushalts warten jetzt unter „Weitere“. <!-- tour:heute-fuer -->
 - **Geschmack in der Liste**: In der Rezeptliste steht unter einem Rezept leise, wer am
   Tisch etwas darin nicht mag („Robin mag Oliven nicht“). Der neue Filter „Schmeckt allen“
   zeigt nur Rezepte ohne solche Zutaten. Die Ampel bleibt gleich.
