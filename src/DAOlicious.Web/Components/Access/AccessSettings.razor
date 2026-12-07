@@ -2,10 +2,18 @@
 @using Microsoft.AspNetCore.Identity
 @inject AccountStore Accounts
 @inject ProfileStore People
-@* Settings → "Zugang" (access, ADR 0015): my passkeys, people in the household,
-   invitations, sign out. Plain form posts; only creating a passkey needs js/passkey.js. *@
-<section class="section" id="zugang" aria-labelledby="access-heading">
-    <h2 id="access-heading" class="section__title">@T["Access.Title"]</h2>
+@page "/profile/zugang"
+@* Settings → "Zugang" (access, ADR 0015), a page of its own opened from the settings
+   overview: my passkeys, people in the household, invitations, sign out. Plain form posts;
+   only creating a passkey needs js/passkey.js. *@
+<PageTitle>@T["Page.Title", T["Access.Title"]]</PageTitle>
+
+<div class="narrow">
+<a href="/profile" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["Access.Title"]</h1>
+</header>
+<section id="zugang" aria-label="@T["Access.Title"]">
 
     @if (PasskeyAdded)
     {
@@ -41,7 +49,7 @@
         else
         {
             <p class="hint">@T["Access.SignedOut"]</p>
-            <a class="btn btn--secondary" href="@($"{AccountEndpoints.SignInPath}?zurueck=%2Fprofile")"><Icon Name="key" />@T["SignIn.WithPasskey"]</a>
+            <a class="btn btn--secondary" href="@($"{AccountEndpoints.SignInPath}?zurueck=%2Fprofile%2Fzugang")"><Icon Name="key" />@T["SignIn.WithPasskey"]</a>
         }
     }
     else
@@ -174,9 +182,10 @@
         </form>
     }
 </section>
+</div>
 
 @code {
-    private const string Here = "/profile#zugang";
+    private const string Here = AccountEndpoints.AccessPath;
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
     [SupplyParameterFromQuery(Name = "passkey")] private string? PasskeyParam { get; set; }

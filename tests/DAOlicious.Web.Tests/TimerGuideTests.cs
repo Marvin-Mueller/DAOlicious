@@ -68,7 +68,7 @@ public sealed class TimerGuideTests : IDisposable
 
         Assert.DoesNotContain("data-clock-switch", html, StringComparison.Ordinal);
         Assert.Contains("Uhr-App nicht starten", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/profile#hilfe\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/hilfe\"", html, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1,0 +1,68 @@
+using DAOlicious.Web.Profiles;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>
+/// Help and access left the settings page for pages of their own (/hilfe, /profile/zugang):
+/// no page may still point at the old anchors, which would land on the overview.
+/// </summary>
+public sealed class SettingsLinksTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-links-" + Guid.NewGuid().ToString("N"));
+    private readonly ProfileTestFactory _factory;
+    private readonly HttpClient _client;
+
+    public SettingsLinksTests()
+    {
+        _factory = new ProfileTestFactory(new FakeRecipeQuery(), new ProfileStore(Path.Combine(_dir, "profiles.json")));
+        _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    }
+
+    public void Dispose()
+    {
+        _client.Dispose();
+        _factory.Dispose();
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/profile")]
+    [InlineData("/profile/person/neu")]
+    [InlineData("/profile/zugang")]
+    [InlineData("/hilfe")]
+    [InlineData("/neuigkeiten")]
+    [InlineData("/entwicklung")]
+    [InlineData("/anleitung/teilen")]
+    [InlineData("/einkauf")]
+    public async Task NoPageLinksToTheOldHelpOrAccessAnchors(string path)
+    {
+        var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
+
+        Assert.DoesNotContain("/profile#hilfe", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("/profile#zugang", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("%2Fprofile%23", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task HelpPages_BackLinkToHelp()
+    {
+        foreach (var path in new[] { "/neuigkeiten", "/entwicklung", "/anleitung/teilen?von=hilfe" })
+        {
+            var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
+            Assert.Contains("href=\"/hilfe\" class=\"back-link\"", html, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task OverviewLinksToAccess()
+    {
+        var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+
+        Assert.Contains("href=\"/profile/zugang\"", html, StringComparison.Ordinal);
+    }
+}

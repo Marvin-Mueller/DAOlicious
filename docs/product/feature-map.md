@@ -138,7 +138,7 @@ other gaps).
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |
-| In-app feedback ("Send a wish" → GitHub issue) | ✅ | Settings → Feedback, the ops check files the issues |
+| In-app feedback ("Send a wish" → GitHub issue) | ✅ | "?" top right → Feedback, the ops check files the issues |
 
 ### Releases and quality
 | Feature | Status | Note |
@@ -147,8 +147,8 @@ other gaps).
 | Health check and smoke test after deploy | ✅ | `/healthz` |
 | Version shown in the app (footer, linked to the changelog) | ⬜ | bake the version in at Docker build |
 | "What's new" hint after an update (can be turned off) | ✅ M | `/neuigkeiten`, ADR 0010 |
-| Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "Help and tours" |
-| Roadmap: planned, in progress, live at a glance | ✅ M | `/entwicklung` under "Help and tours", ADR 0022 |
+| Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "?" → "Help and feedback" |
+| Roadmap: planned, in progress, live at a glance | ✅ M | `/entwicklung` under "?" → "Help and feedback", ADR 0022 |
 | Onboarding on the first visit (pick a profile, explain the traffic light) | ✅ | the recipe list first asks for name and intolerances while only "Standard" exists (#60), then offers the five-step tour |
 | Well-designed empty, loading and error states on all pages | 🟡 | home page has them, check the rest |
 | Accessibility pass (contrast, screen reader, keyboard, font size) | ✅ S | axe (WCAG 2.1 AA) clean on 16 pages light/dark, 200 % text without sideways scrolling, every focus stop has a ring (`docs/plans/auto-2026-12-07-a11y-pass.md`) |

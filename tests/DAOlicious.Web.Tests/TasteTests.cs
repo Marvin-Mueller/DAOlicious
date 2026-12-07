@@ -69,26 +69,30 @@ public sealed class TasteTests : IDisposable
     public async Task SaveProfile_StoresCleanedDislikes_AndThePageShowsThem()
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var robin = Robin();
+        var html = await client.GetStringAsync(new Uri($"/profile/person/{robin.Id}", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
-        var robin = Robin();
 
+        // Two chips plus what is still typed in the field (pasted with commas).
         using var form = new FormUrlEncodedContent(
         [
             new("__RequestVerificationToken", token),
             new("id", robin.Id),
             new("name", "Robin"),
             new("histamine", "true"),
-            new("dislikes", " Kapern,, kapern ; Rosenkohl "),
+            new("dislikes", "Kapern"),
+            new("dislikes", "kapern"),
+            new("dislikes", " Rosenkohl,, kapern ; Fenchel "),
         ]);
         using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal(["Kapern", "Rosenkohl"], Robin().Dislikes);
-        var page = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
-        Assert.Contains("name=\"dislikes\" value=\"Kapern, Rosenkohl\"", page, StringComparison.Ordinal);
+        Assert.Equal(["Kapern", "Rosenkohl", "Fenchel"], Robin().Dislikes);
+        var page = await client.GetStringAsync(new Uri($"/profile/person/{robin.Id}", UriKind.Relative));
+        Assert.Contains("name=\"dislikes\" value=\"Kapern\" checked", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"dislikes\" value=\"Fenchel\" checked", page, StringComparison.Ordinal);
     }
 
     [Fact]
