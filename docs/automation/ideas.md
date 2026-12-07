@@ -17,51 +17,33 @@ under "Needs Marvin" read `- YYYY-MM-DD · **Title**: …` and go once they are 
 
 ## Marvin's wishes (always first, in this order)
 
-As of 2026-12-07. One auto PR each, score for information only. Wishes 0a to 6 are done
-(see "Done"); only the last part of wish 6 is open.
+As of 2026-12-07. All wishes 0a to 6b are done (see "Done"); new wishes go on top here.
 
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
-| 6b | `shopping-aisles-order` | **Your own walking order**: move departments up or down per chosen market ("our walking order"), stored with the market notes, the shopping list follows it for this trip; rest of stage 4 in `docs/plans/markets-in-store.md` (idea from #78) | |
 
 ## In progress (manual threads, do not duplicate)
 
-- #95 News card: no vague "View" link to the change log
-- #94 Block new copy-pasted code in CI, weekly duplication sweep (covers `dedupe-*` rows)
+Nothing open.
 
 ## Ready (sorted by score)
 
-Rows with an open auto PR are reserved: `sqlite-wal` (#92), `security-headers` (#93),
-`look-up-ingredient` (#53), `data-export` (#86), `structure-settings` (#91).
+Rows with an open auto PR are reserved (none at the moment).
 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
-| `tolerated-common-ingredient` | **What didn't agree with you?**: Count the "No" answers per flagged ingredient across recipes and point out the common one on the person's settings ("Knoblauch in 3 of 4 recipes Kim did not tolerate"), one tap notes it as "does not tolerate"; plain comparison of `recipe-extras.json` with the stored flags (idea from #79) | 2 | 2 | 1 | 0 | 4.0 | |
-| `sqlite-wal` | **Reads never wait for an import**: The app reads `recipes.db` while the Python ingest writes it (import, re-rating at startup), but neither side sets WAL or a busy timeout. Set `PRAGMA journal_mode=WAL` once, `busy_timeout` on every connection, test that a list query succeeds during a running write (architecture review 2026-12-07) | 3 | 0 | 1 | 0 | 3.0 | |
-| `own-tolerance-chips` | **Own tolerance as chips**: enter "tolerates anyway" / "does not tolerate" as chips with suggestions from the recipe lines, like the dislikes in #91 (idea from #70) | 2 | 1 | 1 | 0 | 3.0 | #91 |
-| `fill-variety` | **Varied week**: "Fill the week" avoids the same main ingredient on consecutive days (not two chicken dishes in a row), from the stored canonical names; plain DB query (idea from #48) | 2 | 1 | 1 | 0 | 3.0 | |
-| `oat-cream-gratin` | **Vegan gratins not red**: `Hafer-Kochcreme` replaces cream only in sauces, so a vegan gratin turns red although oat cooking cream bakes fine; check the cooking context of the substitute in `substitutions.json` (skill `maintain-knowledge-base`), golden-set case (idea from #69) | 2 | 2 | 1 | 1 | 2.0 | |
-| `look-up-ingredient` | **Check an ingredient**: Search field "Check ingredient" (the core of histamine apps): shows per person of the party the load, substitute and verdict of an ingredient from the flags stored at import (`canonical_name`); no knowledge base lookup at runtime | 4 | 2 | 2 | 1 | 2.0 | |
-| `cooking-check-off` | **Tick off in the cooking mode**: tick off ingredients in the cooking mode's ingredient view too, shared with the ticks on the recipe page (idea from #38) | 2 | 0 | 1 | 0 | 2.0 | |
-| `remember-market` | **Same market again**: the market chosen for the last trip is suggested first on the next shopping trip (browser only) (idea from #74) | 2 | 0 | 1 | 0 | 2.0 | |
-| `own-recipe-times` | **Times and servings for own recipes**: prep/cook time and servings fields on the check page of own recipes, so filters, cooking mode and amounts work for them (idea from #71) | 2 | 0 | 1 | 0 | 2.0 | |
-| `empty-states-rest` | **Empty and error states everywhere**: walk all pages with no data and with a failing request (week plan, markets, roadmap, import, settings) and give each a drawn empty state and a calm error text like the recipe list (feature map 🟡) | 2 | 0 | 1 | 0 | 2.0 | |
-| `partial-substitutes` | **Substitute for most people**: when no substitute works for everyone at the table, offer the one that helps most ("lactose-free cream for Robin, still a problem for Kim") on the recipe page and the list (idea from #61) | 3 | 2 | 2 | 1 | 1.7 | |
-| `substitute-product-hint` | **Product hints for substitutes**: Per substitute ingredient a concrete product hint ("laktosefreier Rahm, z. B. Eigenmarke"), as a field in `substitutions.json`, written into the flags by ingest, shown on the shopping list and recipe page; no lookup at runtime (idea from #76) | 3 | 2 | 2 | 1 | 1.7 | |
-| `security-headers` | **Security headers everywhere**: One middleware sets `nosniff`, `Referrer-Policy`, `frame-ancestors 'none'`, `Permissions-Policy` and a Content Security Policy (first `Report-Only`); test per header (architecture review 2026-12-07) | 3 | 0 | 1 | 1 | 1.5 | |
-| `structure-settings` | **Settings in sections**: Settings are about seven screens long on the phone: overview with sections as subpages of their own, "People" on top (breadth with guidance) | 3 | 0 | 2 | 0 | 1.5 | |
-| `recipe-list-cache` | **Parse the recipe list once**: Every list request reads all rows and deserializes every `flags_json`. Keep the parsed rows in memory, invalidated by `PRAGMA data_version` or the DB file stamp, rate per party from there; measure with `RequestTimings` (architecture review 2026-12-07) | 3 | 1 | 2 | 1 | 1.3 | |
-| `data-export` | **Export everything as ZIP**: Download everything as a ZIP (people, groups, shopping list, notes, recipes as JSON) under settings; Fly snapshots are short-lived | 3 | 0 | 2 | 1 | 1.0 | |
-| `privacy-account-delete` | **Delete your own account**: a person deletes their own account and passkeys under Settings → Access, with a clear confirmation; the household data stays (idea from #54, needed for the public app) | 2 | 0 | 1 | 1 | 1.0 | |
-| `a11y-ci` | **Accessibility in CI**: axe-core as an e2e dev dependency, one spec that fails on serious/critical violations for the main pages in light and dark, so the a11y pass (#88) stays true (idea from #88) | 1 | 0 | 1 | 0 | 1.0 | |
+| `diary-without-db` | **Diary without the recipe DB**: the diary page and its doctor report read recipe titles through `IRecipeQuery` unguarded, so an unreadable DB (during an import, broken file) takes the whole diary down; keep it with the stored titles and a calm notice, like the week plan in #117 (idea from #117) | 3 | 1 | 1 | 0 | 4.0 | |
+| `partial-substitute-shopping` | **Partial substitute on the shopping list**: when no substitute fits everyone, the shopping list offers the one that helps most as an extra line ("Laktosefreier Rahm, for Robin") next to the original, from the flags already stored (idea from #118) | 3 | 2 | 1 | 1 | 2.5 | |
+| `own-entry-department` | **Department for own entries**: pick a department when adding an own line to the shopping list (preselected by a plain guess from the stored department names), so it sits in the walking order too; feature map row 🟡 (idea from #102) | 2 | 0 | 1 | 0 | 2.0 | |
+| `tolerated-weigh-yes` | **Weigh "Yes" answers too**: the common-ingredient hint counts only "No" answers; an ingredient that also sits in many tolerated recipes is a weaker suspect, so rank by No minus Yes share and say so in the hint (idea from #104) | 2 | 2 | 1 | 1 | 2.0 | |
 | `share-recipe-link` | **Share a recipe as a link**: read-only public link to the adapted recipe (token like the Bring! link) for receivers without an account (idea from #34) | 2 | 1 | 2 | 1 | 1.0 | |
 | `print-shopping-week` | **Print shopping list and week**: print view for the shopping list and the week plan, same print CSS as the recipe (idea from #44) | 1 | 0 | 1 | 0 | 1.0 | |
-| `logging` | **Better logging**: Python `logging` instead of `print` (29 calls in the ingest), more `ILogger` in import and endpoints | 2 | 0 | 2 | 0 | 1.0 | |
-| `docs-cleanup` | **Docs cleanup**: Archive `BRIEF.md`, screenshots to `docs/images/` | 1 | 0 | 1 | 0 | 1.0 | |
 | `more-portals` | **More recipe portals**: Import from more portals via schema.org/Recipe, check ToS/robots.txt per portal and enable it | 3 | 1 | 3 | 1 | 1.0 | |
 | `markets-chain-choice` | **Choose market chains**: Favourite markets: pick chains and set the radius (idea from #75) | 2 | 0 | 2 | 0 | 1.0 | |
-| `ui-check-group-flow` | **UI check covers groups**: `check-ui/interaction.cjs`: the flow "Save group" is skipped since "Add group" is collapsed (#67); open the section first so the flicker check covers groups again | 1 | 0 | 1 | 0 | 1.0 | |
-| `tastes-languages` | **Dislikes in every language**: Match dislikes typed in English or Spanish against the stored display names (idea from #18) | 1 | 0 | 1 | 0 | 1.0 | |
+| `a11y-ci-more-pages` | **a11y gate on more pages**: extend the axe spec from #120 to the cooking mode, diary, person settings and the markets list (without map tiles) (idea from #120) | 1 | 0 | 1 | 0 | 1.0 | |
+| `dedupe-verdict-tests` | **Shared test setup for verdict endpoints**: `VerdictEndpointsTests.cs` holds 11 clones of the same arrange block (profile file + recipe row + client call), `AudienceTests`/`ProfileTests` more; extract one builder in the test project (duplication sweep 2026-12-07) | 1 | 0 | 1 | 0 | 1.0 | |
+| `dedupe-ingest-llm` | **One LLM client in the ingest**: `llm_role.py` and `llm_translate.py` repeat the request, retry and JSON-parsing code (3 clones, ~26 lines); move it into one shared helper module, plus the three repeated blocks inside `import_recipes.py` (duplication sweep 2026-12-07) | 1 | 0 | 1 | 0 | 1.0 | |
+| `dedupe-razor-alternatives` | **Reuse the alternatives component**: `Home.razor` repeats the markup of `TolerableAlternatives.razor` twice (24 lines); use the component there, and share the header of `EditRecipe`/`RecipeDetail` and of `ShareSetupPage`/`TimerSetupPage` (duplication sweep 2026-12-07) | 1 | 0 | 1 | 0 | 1.0 | |
 | `data-import` | **Restore from the ZIP**: restore a household from the export ZIP on a fresh instance (idea from #86) | 2 | 0 | 2 | 1 | 0.7 | `data-export` |
 | `data-contract` | **Data contract with version**: Schema version via `PRAGMA user_version`, contract in `docs/`, shared contract test | 1 | 1 | 2 | 1 | 0.7 | |
 | `household-store` | **One store for household data**: Household data lives in nine JSON files next to the DB, each with its own lock and cache, no transaction across files, single household. First an ADR (own `household.db` vs. one shared `JsonStore<T>` with a schema version), then move one store per PR. Needed before more than one household (architecture review 2026-12-07) | 2 | 0 | 3 | 1 | 0.5 | |
@@ -73,6 +55,7 @@ Rows with an open auto PR are reserved: `sqlite-wal` (#92), `security-headers` (
 
 | Date | Source | New entries |
 |---|---|---|
+| 2026-12-07 | Duplication sweep (149 clones incl. tests, 2.3 %; 3 groups entered; dark tokens in `tokens.css` left alone on purpose, the two blocks must stay identical for auto and explicit dark; `app.css` repeats too small and scattered for one row); ideas for later from #93–#120 (`csp-enforce` held back: nothing reports CSP violations yet, so "ran clean" cannot be checked); 27 merged entries and wish 6b to Done | 8 |
 | 2026-12-07 | Feature map gaps (own walking order per market still open); ideas for later from #34–#88; 33 merged entries and all wishes but 6b to Done, feature map status fixed | 15 |
 | 2026-12-07 | Architecture check (manual review: SQLite concurrency, list performance, JSON stores, security headers) | 4 |
 | 2026-12-07 | UX walkthrough (demo data, phone and desktop, all flows calm; group flow of the check skipped); ideas for later from #13, #18, #24, #25, #26; tastes, tolerated-it, offline mode to Done, manual threads #10, #19, #22, #24, #26 listed as in progress | 9 |
@@ -142,3 +125,13 @@ Nothing open. (Login via Google/Apple was replaced by `accounts-passkeys` on 202
 - Servings scaled to "Today for", stored servings, quantities to Bring! (#33)
 - Add items offline (#87), accessibility pass (#88), sign-out clears offline data (#10)
 - Slim Bootstrap: obsolete, Bootstrap is no longer shipped
+- Settings in sections (#91), SQLite WAL (#92), security headers (#93), duplication gate (#94)
+- News card without vague link (#95), recipe list parsed once (#96), better logging (#97)
+- Product hints for substitutes (#98), docs cleanup (#100), UI check covers groups (#101)
+- Own walking order per market (#102, wish 6b), dislikes in every language (#103)
+- Check an ingredient (#53), export everything as ZIP (#86)
+- Common ingredient in "not tolerated" (#104), own tolerance as chips (#106), varied week (#107)
+- Food diary with hints, doctor report and elimination phases (#105, #113)
+- Oat cream in gratins (#109), tick off in the cooking mode (#110), people and access in one place (#114)
+- Same market again (#115), times for own recipes (#116), empty states (#117)
+- Substitute for most people (#118), delete your own account (#119), accessibility in CI (#120)
