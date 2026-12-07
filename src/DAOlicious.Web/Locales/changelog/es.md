@@ -10,6 +10,12 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - **Configurar en la primera visita**: Al empezar, la lista de recetas te pregunta tu
   nombre y qué no toleras, para que la valoración te encaje desde el principio. Solo
   después se ofrece el recorrido.
+- **Escribir tu propia receta**: En «Importar receta», «Escribir tu propia receta» abre una página
+  vacía para una receta familiar o algo que cocinas de memoria. Escribe el título, los
+  ingredientes y los pasos; se valora como cualquier otra receta. Funciona también sin leer fotos.
+- **Privacidad**: En «Ajustes» → «Ayuda y recorridos» una página breve explica qué guarda
+  la app, qué queda en tu navegador, adónde van los datos (por ejemplo a Claude al importar)
+  y cómo borrarlos. Sin publicidad ni seguimiento.
 - **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
   ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
   iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un
@@ -165,6 +171,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- La app se abre más rápido tras una pausa: en lugar de arrancar de cero, despierta donde se quedó dormida, y la revisión de valoraciones desactualizadas tras una actualización espera un minuto y deja pasar primero tus toques.
+- En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
 - En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
   en marcha y lleva a «Novedades».
 - Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
@@ -230,6 +238,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que
+  sirve para todos en «Hoy para». La nata sin lactosa ya no aparece en la lista para alguien
+  con alergia a la leche, y la nota «para …» nombra solo a quien el sustituto ayuda de verdad.
 - Los recorridos siguen cuando haces lo que dice un paso: tocar una ficha de «Hoy para»
   durante el recorrido ya no lo reinicia desde el primer paso. Y tras el primer recorrido,
   iniciado desde los ajustes, la lista de recetas vuelve a mostrar las novedades después de
