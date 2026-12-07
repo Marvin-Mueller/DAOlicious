@@ -1,5 +1,6 @@
 ---
 kind: new
+spot: /einkauf
 ---
 
 ## en
