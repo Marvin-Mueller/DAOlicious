@@ -3,6 +3,7 @@
 @inject ShoppingListStore Store
 @inject ShoppingShareStore Share
 @inject MarketStore Markets
+@inject MarketNoteStore MarketNotes
 
 <PageTitle>@T["Page.Title", T["Shopping.Title"]]</PageTitle>
 
@@ -144,6 +145,7 @@ else
     private List<string> _oldRated = [];
     private string _text = "";
     private IReadOnlyList<Market> _markets = [];
+    private IReadOnlyDictionary<string, IReadOnlyList<MarketNote>> _marketNotes = new Dictionary<string, IReadOnlyList<MarketNote>>();
     private bool _shareActive;
     private string _version = "";
     private string? _bringUrl;
@@ -172,6 +174,7 @@ else
             .Distinct()];
         _text = T["Shopping.Title"] + "\n" + T.ShoppingShareText(_lines);
         _markets = Markets.Favourites();
+        _marketNotes = MarketNotes.ByMarket();
         // "Added by" only helps when several people sign in (ADR 0015).
         _showAddedBy = HttpContext?.RequestServices.GetService<DAOlicious.Web.Accounts.AccountStore>()?.All().Count > 1;
         // Own-brand lines only matter while something on the list is a substitute.
@@ -194,7 +197,7 @@ else
             <ul class="list">
                 @foreach (var market in _markets)
                 {
-                    <li><MarketRow Market="market" IsFavourite="true" ShowHints="@_hasSubstitutes" Back="@ShoppingEndpoints.PagePath" /></li>
+                    <li><MarketRow Market="market" IsFavourite="true" ShowHints="@_hasSubstitutes" Notes="@(_marketNotes.GetValueOrDefault(market.Id) ?? [])" Back="@ShoppingEndpoints.PagePath" /></li>
                 }
             </ul>
         }

@@ -151,7 +151,7 @@
                 @Toggle("avoidLowLactose", key, s.AvoidLowLactose, T["People.AvoidLowLactose"], T["People.AvoidLowLactose.Hint"])
             </div>
         </fieldset>
-        @* Own experience beats the list (individual threshold): plain words, matched like dislikes. *@
+        @* Own experience beats the list (individual threshold): plain words, strict for "tolerates", broad for "does not". *@
         <fieldset class="group__set group__set--rows">
             <legend class="group__legend">@T["People.Own"]</legend>
             <p class="hint">@T["People.Own.Hint"]</p>
@@ -166,33 +166,14 @@
                        placeholder="@T["People.NotTolerated.Placeholder"]" autocomplete="off" />
             </div>
         </fieldset>
-        @* Most frequent first; the rest one tap away. Few enough to scan, so no search field. *@
-        <fieldset class="group__set">
-            <legend class="group__legend">@T["People.Allergies"]</legend>
-            <p class="hint">@T["People.Allergies.Hint"]</p>
-            @TraitChips(TraitText.Common, s.Avoid)
-            <details class="more" open="@TraitText.More.Any(t => s.Avoid.HasFlag(t))">
-                <summary class="more__summary">@T["People.Allergies.More"]<Icon Name="chevron-down" /></summary>
-                @TraitChips(TraitText.More, s.Avoid)
-            </details>
-        </fieldset>
-        <fieldset class="group__set diet">
-            <legend class="group__legend">@T["People.Diet"]</legend>
-            @* Chips, not a segmented control: four words do not fit side by side on a phone. *@
-            <div class="chip-choices">
-                @foreach (var diet in TraitText.Diets)
-                {
-                    <label class="chip">
-                        <input type="radio" name="diet" value="@diet" checked="@(s.Diet == diet)" class="visually-hidden" />
-                        <Icon Name="check" Class="chip__check" />@T.DietName(diet)
-                    </label>
-                }
-            </div>
-            @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
-            <div class="diet__rennet">
-                @Toggle("allowRennet", key, s.AllowAnimalRennet, T["People.Rennet"], T["People.Rennet.Hint"])
-            </div>
-        </fieldset>
+        <TraitFields Avoid="s.Avoid" Diet="s.Diet">
+            <DietExtra>
+                @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
+                <div class="diet__rennet">
+                    @Toggle("allowRennet", key, s.AllowAnimalRennet, T["People.Rennet"], T["People.Rennet.Hint"])
+                </div>
+            </DietExtra>
+        </TraitFields>
         @* Taste is a second axis (ADR 0006): it never changes the traffic light. *@
         @* Styled like the fieldsets above (a label, since it names a single field). *@
         <div class="group__set">
@@ -200,19 +181,6 @@
             <input id="dislikes-@key" name="dislikes" value="@string.Join(", ", dislikes ?? [])" maxlength="400" class="input"
                    placeholder="@T["People.Dislikes.Placeholder"]" autocomplete="off" aria-describedby="dislikes-hint-@key" />
             <p id="dislikes-hint-@key" class="hint">@T["People.Dislikes.Hint"]</p>
-        </div>
-    };
-
-    private RenderFragment TraitChips(IEnumerable<FoodTraits> traits, FoodTraits avoided) => __builder =>
-    {
-        <div class="chip-choices">
-            @foreach (var trait in traits)
-            {
-                <label class="chip">
-                    <input type="checkbox" name="avoid" value="@trait" checked="@avoided.HasFlag(trait)" class="visually-hidden" />
-                    <Icon Name="check" Class="chip__check" />@T.TraitName(trait)
-                </label>
-            }
         </div>
     };
 

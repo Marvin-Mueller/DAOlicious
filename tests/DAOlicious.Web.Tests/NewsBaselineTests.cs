@@ -102,6 +102,19 @@ public sealed class NewsBaselineTests : IDisposable
         Assert.Equal("/", resp.Headers.Location?.OriginalString);
     }
 
+    [Fact]
+    public async Task ClosingTheCardDuringATour_DoesNotStartItOver()
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/?tour=heute-fuer&neu=1");
+        req.Headers.Add("Cookie", Confirmed);
+        using var resp = await _client.SendAsync(req);
+        var html = await resp.Content.ReadAsStringAsync();
+
+        Assert.Contains("news-hint__close", html, StringComparison.Ordinal);
+        Assert.Contains("/neuigkeiten/gesehen?returnUrl=%2F\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("tour%3Dheute-fuer", html, StringComparison.Ordinal);
+    }
+
     private async Task<IReadOnlyList<string>> SetCookies(string cookie)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, "/");
