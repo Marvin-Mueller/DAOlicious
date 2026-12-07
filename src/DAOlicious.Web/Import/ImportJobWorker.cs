@@ -57,7 +57,6 @@ public sealed partial class ImportJobWorker(
 
             outcome = job.Kind switch
             {
-                ImportJobKind.RefreshAll => await importer.RefreshAllAsync(progress, ct).ConfigureAwait(false),
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
                 ImportJobKind.ExtractDraft => await ExtractAsync(scope, importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(

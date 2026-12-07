@@ -35,7 +35,7 @@
     overflow-wrap: anywhere;
 }
 .news-hint__meta { font-size: var(--text-sm); color: var(--color-text-2); }
-.news-hint__actions { flex: none; }
+.news-hint__actions { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .news-hint__close {
     position: absolute;
     top: var(--space-1);
@@ -99,11 +99,14 @@
     box-shadow: var(--shadow-float);
     animation: tour-in var(--dur) var(--ease-out) both;
 }
+.tour-tip__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .tour-tip__count { font-size: var(--text-xs); color: var(--color-text-2); }
+.tour-tip__link { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .tour-tip__title { margin-top: var(--space-1); font-weight: var(--weight-strong); font-size: var(--text-lg); line-height: var(--leading-snug); }
 .tour-tip__text { margin-top: var(--space-1); line-height: var(--leading-body); }
 .tour-tip__actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
-@keyframes tour-in { from { opacity: 0; } }
+/* The tip rises a little into place when it appears on a page, so the eye finds it. */
+@keyframes tour-in { from { opacity: 0; transform: translateY(var(--space-1)); } }
 @media (prefers-reduced-motion: reduce) {
     .tour-spot { transition: none; }
     .tour-tip { animation: none; }

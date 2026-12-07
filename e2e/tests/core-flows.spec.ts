@@ -212,6 +212,28 @@ test('First visit: "no medical promise" once, then the tour, neither comes back'
   await expectNoHorizontalScroll(page);
 });
 
+test('News: chained tours continue across pages and are remembered', async ({ page, context }) => {
+  // What "Show me" in the news hint links to: the shopping list tour, then "Today for" on /.
+  await page.goto('/einkauf?tour=einkauf,heute-fuer&neu=1');
+  const tip = page.locator('.tour-tip');
+  await expect(tip).toBeVisible();
+  const counter = tip.locator('.tour-tip__count');
+  const total = (await counter.textContent())?.match(/\d+/g)?.[1];
+  let sawStart = false;
+  for (let i = 0; i < 12 && (await tip.count()) > 0; i++) {
+    const [step, of] = (await counter.textContent())?.match(/\d+/g) ?? [];
+    expect(of).toBe(total); // the count stays the same across pages
+    await tip.locator('.btn--primary').click();
+    if (step === of) break;
+    await expect(counter).not.toHaveText(new RegExp(`^${step}\\D`));
+    sawStart ||= new URL(page.url()).pathname === '/';
+  }
+  expect(sawStart).toBe(true);
+  await expect(tip).toHaveCount(0);
+  const done = (await context.cookies()).find(c => c.name === 'dao-tours')?.value.split('.') ?? [];
+  expect(done).toEqual(expect.arrayContaining(['einkauf', 'heute-fuer']));
+});
+
 test('Sending feedback stays on settings and confirms', async ({ page }) => {
   await page.goto('/profile');
   const form = page.locator('form[action="/feedback"]');
