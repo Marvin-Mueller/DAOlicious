@@ -256,6 +256,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- In the "Who else is eating today?" sheet, + and − (and the other taps inside it) no
+  longer close the sheet.
 - Closing the "New" card during a tour no longer starts the tour over, and reloading the
   page ends a tour quietly instead of bringing it back.
 - The shopping list now names the same substitute as the recipe page: one that works for

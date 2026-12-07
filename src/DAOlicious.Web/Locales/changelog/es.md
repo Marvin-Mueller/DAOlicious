@@ -247,6 +247,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- En la hoja «¿Quién come hoy?», + y − (y los demás toques dentro) ya no cierran la hoja.
 - Cerrar la tarjeta «Nuevo» durante un recorrido ya no lo reinicia, y recargar la página
   termina el recorrido sin más en lugar de traerlo de vuelta.
 - La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que

@@ -248,6 +248,8 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Im Fenster „Wer isst heute mit?“ schließen + und − (und die anderen Tipps darin) das
+  Fenster nicht mehr.
 - Schließt du während eines Rundgangs die „Neu“-Karte, beginnt der Rundgang nicht mehr von
   vorn, und Neuladen der Seite beendet einen Rundgang leise, statt ihn zurückzuholen.
 - Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle
