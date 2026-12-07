@@ -166,6 +166,7 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Auf der Seite „Entwicklung“ zeigt „Geplant“ jetzt alle Ideen: die besten acht offen, den Rest hinter „weitere Ideen“.
 - Unter „Einstellungen“ → „Hilfe und Rundgänge“ zeigt die letzte Zeile, welche Version der
   App läuft, und führt zu „Neuigkeiten“.
 - Nach einem Update führt dich „Zeigen“ im Hinweis auf der Rezeptliste direkt durch die

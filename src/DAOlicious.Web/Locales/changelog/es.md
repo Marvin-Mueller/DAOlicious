@@ -162,6 +162,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
 - En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
   en marcha y lleva a «Novedades».
 - Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
