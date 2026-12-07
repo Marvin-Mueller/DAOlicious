@@ -11,6 +11,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   20:00», «Cierra en 20 min» o «Cerrado, abre mañana a las 08:00» en lugar de solo el
   horario en bruto, que sigue debajo. Para los cargados antes, toca una vez «Cargar
   supermercados cercanos».
+- **Color de acento**: En «Ajustes» → «Apariencia» eliges el color de acento de la app
+  además de claro y oscuro: Salvia (el verde de siempre), Arándano, Ciruela o Remolacha.
+  El semáforo mantiene sus colores.
 - **Notas por supermercado**: En «Supermercados», cada uno de tus supermercados tiene ahora
   notas para toda la casa («nata sin lactosa: nevera del fondo a la izquierda»), con quién
   las escribió y cuándo. También aparecen en la lista de la compra junto al supermercado.

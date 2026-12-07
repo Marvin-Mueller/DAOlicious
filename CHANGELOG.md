@@ -28,6 +28,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Markets open now**: Markets now say "Open until 20:00", "Closes in 20 min" or
   "Closed, opens tomorrow 08:00" instead of only the raw opening hours, which stay below.
   Tap "Load markets nearby" once to get this for markets loaded earlier.
+- **Accent color**: Under "Settings" → "Appearance" you pick the app's accent color next to
+  light and dark: Sage (the familiar green), Blueberry, Plum or Beetroot. The traffic light
+  keeps its colors.
 - **Notes per market**: Under Markets, each of your markets now has notes for the whole
   household ("lactose-free cream: back left in the fridge"), with who wrote them and when.
   They also show on the shopping list next to the market.
