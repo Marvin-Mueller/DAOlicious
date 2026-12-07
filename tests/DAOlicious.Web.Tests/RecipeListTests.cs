@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -318,6 +319,9 @@ public sealed partial class RecipeListEndpointTests : IDisposable
 
             _ = builder.ConfigureServices(services =>
             {
+                // Profiles of their own per test, next to the extras: tests that change a person do not leak.
+                _ = services.RemoveAll<ProfileStore>();
+                _ = services.AddSingleton(new ProfileStore(Path.Combine(Path.GetDirectoryName(extras.FilePath)!, "profiles.json")));
                 _ = services.RemoveAll<IRecipeQuery>();
                 _ = services.RemoveAll<RecipeExtrasStore>();
                 _ = services.RemoveAll<RecipePhotoStore>();
