@@ -1,0 +1,21 @@
+@using DAOlicious.Web.Import
+
+@* iPhone / Android switch of the setup guides (share button, timers): detected from the
+   browser, switchable by hand with plain links (no JS). Each guide builds its own links. *@
+<nav class="segmented segmented--fill" aria-label="@T["Guide.Device"]">
+    @foreach (var (device, label) in Devices())
+    {
+        <a href="@Link(device)" class="segmented__item" aria-current="@(device == Current ? "page" : null)">@label</a>
+    }
+</nav>
+
+@code {
+    /// <summary>The device the guide shows now.</summary>
+    [Parameter, EditorRequired] public GuideDevice Current { get; set; }
+
+    /// <summary>The guide's address for a device (query and back link are the guide's own).</summary>
+    [Parameter, EditorRequired] public Func<GuideDevice, string> Link { get; set; } = null!;
+
+    private (GuideDevice, string)[] Devices() =>
+        [(GuideDevice.Iphone, T["Guide.Iphone"]), (GuideDevice.Android, T["Guide.Android"])];
+}

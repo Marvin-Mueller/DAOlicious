@@ -19,12 +19,7 @@ else
 </header>
 
 @* Detected from the browser, switchable by hand (plain links, no JS). *@
-<nav class="segmented segmented--fill" aria-label="@T["Guide.Device"]">
-    @foreach (var (device, label) in Devices())
-    {
-        <a href="@Link(device)" class="segmented__item" aria-current="@(device == _device ? "page" : null)">@label</a>
-    }
-</nav>
+<GuideDeviceNav Current="_device" Link="Link" />
 
 @if (!_onPhone)
 {
@@ -119,9 +114,6 @@ else
     private string Host => new Uri(Nav.BaseUri).Host;
 
     private string ShortcutAddress => $"{Nav.BaseUri}teilen?url=";
-
-    private (GuideDevice, string)[] Devices() =>
-        [(GuideDevice.Iphone, T["Guide.Iphone"]), (GuideDevice.Android, T["Guide.Android"])];
 
     private string Link(GuideDevice device) =>
         ShareGuide.Address(device) + (FromHelp ? "&von=hilfe" : "");
