@@ -229,6 +229,9 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle
+  unter „Heute für“ passt. Laktosefreier Rahm landet nicht mehr für jemanden mit
+  Milchallergie auf der Liste, und der Hinweis „für …“ nennt nur, wem der Ersatz wirklich hilft.
 - Rundgänge laufen weiter, wenn du tust, was ein Schritt sagt: Ein Tipp auf einen „Heute
   für“-Chip startet den Rundgang nicht mehr von vorn. Und nach dem ersten Rundgang aus den
   Einstellungen zeigt die Rezeptliste nach dem nächsten Update wieder, was neu ist.
