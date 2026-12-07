@@ -1,7 +1,8 @@
 // Offline mode on top of the service worker (wwwroot/sw.js, ADR 0017):
 //  - registers the service worker, which stores visited recipes and the shopping list;
 //  - shows a quiet "offline" pill while the device has no connection;
-//  - asks the service worker to store favourites and recipes on the shopping list;
+//  - asks the service worker to store favourites and recipes on the shopping list,
+//    and names the recipe being read for the list on /offline;
 //  - on /offline lists the recipes stored on this device;
 //  - ticks off shopping list lines right away, also without a connection: changes wait in
 //    localStorage as explicit states (line -> done) and are sent to /einkauf/abgleich as
@@ -20,10 +21,21 @@
     // Keep favourites and recipes on the shopping list --------------------------------
     const keepLinks = async () => {
         if (!sw || !navigator.onLine) return;
-        const urls = [...new Set($$('a[data-offline-keep]').map(a => a.getAttribute('href')))];
-        if (!urls.length) return;
+        const links = $$('a[data-offline-keep]').map(a => ({
+            href: a.getAttribute('href'),
+            title: (a.querySelector('.row__title') ?? a).textContent.trim(),
+        }));
+        if (!links.length) return;
         const reg = await sw.ready;
-        reg.active?.postMessage({ type: 'keep', urls });
+        reg.active?.postMessage({ type: 'keep', links });
+    };
+
+    // The recipe being read gets its title in the list on /offline (stored by sw.js).
+    const nameRecipe = async () => {
+        const title = $('h1')?.textContent.trim();
+        if (!sw || !title || !location.pathname.startsWith('/recipe/') || location.search) return;
+        const reg = await sw.ready;
+        reg.active?.postMessage({ type: 'title', path: location.pathname, title });
     };
 
     // Recipes stored on this device (/offline) ----------------------------------------
@@ -161,6 +173,7 @@
         applyPending();
         fillStored();
         keepLinks();
+        nameRecipe();
         scheduleSync();
     };
 

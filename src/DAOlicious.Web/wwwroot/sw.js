@@ -45,7 +45,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('message', event => {
     const data = event.data ?? {};
-    if (data.type === 'keep' && Array.isArray(data.urls)) event.waitUntil(keep(data.urls));
+    if (data.type === 'keep' && Array.isArray(data.links)) event.waitUntil(keep(data.links));
+    if (data.type === 'title' && typeof data.path === 'string') event.waitUntil(remember(data.path, data.title));
     if (data.type === 'clear') event.waitUntil(clearAll());
 });
 
@@ -94,12 +95,10 @@ async function storePage(url) {
 }
 
 async function savePage(url, res) {
-    const html = await res.clone().text();
     const cache = await caches.open(PAGES);
     const key = pageKey(url);
     await cache.delete(key); // re-insert: the most recent page is kept longest
     await cache.put(key, res);
-    if (url.pathname.startsWith('/recipe/') && !url.search) await remember(url.pathname, recipeTitle(html));
     await trim(cache, MAX_PAGES, key => pinned(new URL(key.url).pathname), forget);
 }
 
@@ -120,12 +119,16 @@ async function asset(event, req, url) {
 
 // Pre-stores pages the person will likely want offline (favourites, recipes on the
 // shopping list). Only pages that are missing; at most MAX_KEEP per call, one by one.
-async function keep(urls) {
+// Titles come from the page that links them (text, never parsed HTML).
+async function keep(links) {
     const cache = await caches.open(PAGES);
-    for (const href of urls.slice(0, MAX_KEEP)) {
-        const url = new URL(href, self.location.origin);
-        if (url.origin !== self.location.origin || !keepPage(url.pathname) || await cache.match(pageKey(url))) continue;
-        try { await storePage(url); } catch { return; } // connection gone: try again next time
+    for (const { href, title } of links.slice(0, MAX_KEEP)) {
+        const url = new URL(String(href), self.location.origin);
+        if (url.origin !== self.location.origin || !keepPage(url.pathname)) continue;
+        if (!await cache.match(pageKey(url))) {
+            try { await storePage(url); } catch { return; } // connection gone: try again next time
+        }
+        await remember(url.pathname, title);
     }
 }
 
@@ -135,15 +138,6 @@ async function trim(cache, max, keepKey = () => false, onDelete = async () => {}
         await cache.delete(key);
         await onDelete(new URL(key.url).pathname);
     }
-}
-
-// Title of a stored recipe for the list on /offline (the page's only h1).
-function recipeTitle(html) {
-    const match = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html);
-    const text = (match?.[1] ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-    return text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-        .replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-        .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)));
 }
 
 async function readIndex() {
@@ -156,10 +150,11 @@ async function writeIndex(index) {
     await cache.put(INDEX_URL, new Response(JSON.stringify(index), { headers: { 'content-type': 'application/json' } }));
 }
 
+// Title of a stored recipe for the list on /offline, as plain text from the page.
 async function remember(path, title) {
-    if (!title) return;
+    if (!path.startsWith('/recipe/') || typeof title !== 'string' || !title.trim()) return;
     const index = await readIndex();
-    index[path] = { title, at: Date.now() };
+    index[path] = { title: title.trim().slice(0, 200), at: Date.now() };
     await writeIndex(index);
 }
 
@@ -172,7 +167,10 @@ async function forget(path) {
 
 async function readIndexResponse() {
     const index = await readIndex();
+    const pages = await caches.open(PAGES);
+    const stored = new Set((await pages.keys()).map(k => new URL(k.url).pathname));
     const recipes = Object.entries(index)
+        .filter(([path]) => stored.has(path))
         .map(([path, { title, at }]) => ({ path, title, at }))
         .sort((a, b) => b.at - a.at);
     return new Response(JSON.stringify(recipes), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
