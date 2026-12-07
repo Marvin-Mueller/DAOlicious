@@ -81,15 +81,53 @@ public sealed class ShoppingListStore(string filePath)
     /// </summary>
     public bool AddOwn(string? name, string? addedBy = null)
     {
-        var clean = name?.Trim() ?? "";
-        if (clean.Length == 0)
+        if (string.IsNullOrWhiteSpace(name))
         {
             return false;
         }
 
-        clean = clean.Length > MaxNameLength ? clean[..MaxNameLength] : clean;
+        var clean = Clean(name);
         Change(all => all.Add(new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false, AddedBy: addedBy)));
         return true;
+    }
+
+    /// <summary>Prefix of the ids of entries typed in without a connection (ADR 0017).</summary>
+    public const string OfflineIdPrefix = "o-";
+
+    /// <summary>
+    /// Adds own entries typed in on a phone without a connection (ADR 0017). Each carries an id
+    /// made on the device, so a sync sent twice after a flaky connection adds it only once.
+    /// Ids that are not 8 to 64 letters, digits or hyphens are skipped, like empty names.
+    /// </summary>
+    public void AddOwnOffline(IReadOnlyCollection<(string Id, string Name)> items, string? addedBy = null)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        var fresh = items
+            .Where(i => IsDeviceId(i.Id) && !string.IsNullOrWhiteSpace(i.Name))
+            .Select(i => (Id: OfflineIdPrefix + i.Id, Name: Clean(i.Name)))
+            .DistinctBy(i => i.Id, StringComparer.Ordinal)
+            .ToList();
+        if (fresh.Count == 0)
+        {
+            return;
+        }
+
+        Change(all =>
+        {
+            var known = all.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+            all.AddRange(fresh
+                .Where(i => !known.Contains(i.Id))
+                .Select(i => new ShoppingEntry(i.Id, i.Name, null, null, null, [], false, null, null, false, AddedBy: addedBy)));
+        });
+    }
+
+    private static bool IsDeviceId(string? id) =>
+        id is { Length: >= 8 and <= 64 } && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
+
+    private static string Clean(string name)
+    {
+        var clean = name.Trim();
+        return clean.Length > MaxNameLength ? clean[..MaxNameLength] : clean;
     }
 
     /// <summary>Ticks a merged line off, or back on when all its entries are already done.</summary>

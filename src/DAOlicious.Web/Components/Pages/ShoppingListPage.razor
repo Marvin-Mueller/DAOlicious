@@ -69,10 +69,13 @@
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
 </form>
 
-@* js/offline.js shows this while lines ticked off without a connection wait to be sent. *@
+@* js/offline.js shows this while lines ticked off or typed in without a connection wait to be sent. *@
 <div data-shop-pending hidden>
     <Notice Kind="info" Title="@T["Shopping.Offline.Pending"]">@T["Shopping.Offline.Pending.Text"]</Notice>
 </div>
+@* js/offline.js lists own lines typed in without a connection here until the sync takes them. *@
+<ul class="list shop-list shop-queued" data-shop-queued data-note="@T["Shopping.Offline.Queued.Note"]"
+    aria-label="@T["Shopping.Offline.Queued"]" hidden></ul>
 
 @if (_lines.Count == 0)
 {
