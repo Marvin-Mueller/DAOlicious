@@ -275,7 +275,8 @@ does not apply, justify briefly as "n/a" in the PR body.
 - **Structure:** code where `docs/architecture.md` puts it; files under 450 lines, rather a
   new module than a growing file; no duplicates, reuse existing building blocks; Razor
   pages get data through interfaces, not directly from SQLite (keeps the way to native apps
-  open, ADR 0004).
+  open, ADR 0004). A new project, data store or contract change updates
+  `docs/architecture.md` in the same PR.
 - **Traceability:** tests for new logic, `CHANGELOG.md`, feature map status, README where
   usage or operations change.
 
