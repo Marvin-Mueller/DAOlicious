@@ -84,8 +84,9 @@ def test_chain_of_reads_brand_then_name():
 def test_main_writes_file_with_rounded_location(tmp_path, monkeypatch):
     seen = {}
 
-    def fake_fetch(query):
+    def fake_fetch(query, endpoints):
         seen["query"] = query
+        seen["endpoints"] = endpoints
         return PAYLOAD
 
     monkeypatch.setattr(markets, "fetch", fake_fetch)
@@ -103,13 +104,14 @@ def test_main_writes_file_with_rounded_location(tmp_path, monkeypatch):
     assert len(data["markets"]) == 2
     assert "47.376887" not in seen["query"]
     assert "47.38,8.54" in seen["query"]
+    assert seen["endpoints"][0] == markets.OVERPASS_CH_URL
 
 
 def test_main_reports_network_error(tmp_path, monkeypatch):
-    def boom(_query):
+    def down(_url, _query, _timeout):
         raise markets.urllib.error.URLError("down")
 
-    monkeypatch.setattr(markets, "fetch", boom)
+    monkeypatch.setattr(markets, "fetch_one", down)
     out = tmp_path / "markets.json"
 
     assert markets.main(["--lat", "47.3", "--lon", "8.5", "--out", str(out)]) == 3
@@ -127,10 +129,65 @@ def test_main_reports_network_error(tmp_path, monkeypatch):
 def test_main_keeps_old_file_on_incomplete_answer(tmp_path, monkeypatch, answer):
     out = tmp_path / "markets.json"
     out.write_text('{"markets": [{"id": "node/1"}]}', encoding="utf-8")
-    monkeypatch.setattr(markets, "fetch", lambda _q: answer)
+    monkeypatch.setattr(markets, "fetch_one", lambda _u, _q, _t: answer)
 
     assert markets.main(["--lat", "47.3", "--lon", "8.5", "--out", str(out)]) == 3
     assert "node/1" in out.read_text(encoding="utf-8")
+
+
+def _http_error(code):
+    return markets.urllib.error.HTTPError("u", code, "busy", {}, None)  # type: ignore[arg-type]
+
+
+def test_fetch_falls_back_to_next_instance_until_one_answers():
+    calls = []
+    answers = {
+        "a": _http_error(502),
+        "b": ValueError("error page instead of JSON"),
+        "c": {"remark": "runtime error: Query timed out", "elements": []},
+        "d": {"elements": [{"type": "node", "id": 1}]},
+    }
+
+    def fake_one(url, _query, timeout):
+        calls.append((url, timeout))
+        answer = answers[url]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    assert markets.fetch("q", ["a", "b", "c", "d", "e"], fake_one) == answers["d"]
+    assert [u for u, _ in calls] == ["a", "b", "c", "d"]
+    assert all(t <= markets.TIMEOUT_S for _, t in calls)
+
+
+def test_fetch_reports_every_failure_and_respects_the_deadline():
+    now = [0.0]
+
+    def slow(url, _query, timeout):
+        now[0] += timeout
+        raise TimeoutError
+
+    with pytest.raises(markets.OverpassError) as err:
+        markets.fetch(
+            "q",
+            [
+                "https://a.example/x",
+                "https://b.example/x",
+                "https://c.example/x",
+                "https://d.example/x",
+            ],
+            slow,
+            lambda: now[0],
+        )
+    message = str(err.value)
+    assert "a.example TimeoutError" in message
+    assert "deadline" in message
+    assert now[0] <= markets.DEADLINE_S
+
+
+def test_endpoints_put_the_swiss_instance_first_only_in_switzerland():
+    assert markets.endpoints_for(47.38, 8.54)[0] == markets.OVERPASS_CH_URL
+    assert markets.endpoints_for(52.52, 13.40) == list(markets.OVERPASS_URLS)
 
 
 def test_shipped_hints_are_valid_and_reach_the_markets():

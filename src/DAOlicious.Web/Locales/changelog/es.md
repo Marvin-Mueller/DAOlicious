@@ -132,6 +132,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- En «Lista de la compra» → «Elegir supermercados», «Cargar supermercados cercanos» vuelve a
+  funcionar: si el servicio de mapas está saturado, la app pregunta a otros servidores en
+  vez de rendirse.
 - En la página de la receta, la valoración por persona vuelve a mostrar el punto del color correcto.
 - Más protección para la contraseña: tras diez intentos fallidos en 15 minutos, la app
   no acepta más desde ese dispositivo durante un cuarto de hora (la extensión tampoco).

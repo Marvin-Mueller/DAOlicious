@@ -131,6 +131,8 @@
   nicht passt. Wirkt nach „Alle neu bewerten“.
 
 ### Behoben
+- Unter „Einkaufsliste“ → „Märkte wählen“ klappt „Märkte in der Nähe laden“ wieder: Ist
+  der Kartendienst überlastet, fragt die App andere Server statt aufzugeben.
 - Auf der Rezeptseite zeigt die Bewertung pro Person wieder die richtige Farbe des Punkts.
 - Mehr Schutz für das Passwort: Nach zehn falschen Versuchen in 15 Minuten nimmt die
   App von diesem Gerät eine Viertelstunde lang keine weiteren an (auch die Extension).

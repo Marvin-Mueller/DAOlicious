@@ -147,6 +147,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   after "Re-rate all".
 
 ### Fixed
+- Under "Shopping list" → "Choose markets", "Load markets nearby" works again: when
+  the map service is busy, the app asks other servers instead of giving up.
 - On the recipe page, the per-person rating shows the right dot colour again.
 - More protection for the password: after ten wrong attempts within 15 minutes the app
   accepts no more from that device for a quarter of an hour (the extension too).
