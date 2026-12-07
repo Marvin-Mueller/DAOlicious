@@ -28,6 +28,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Privacy**: Under "Settings" → "Help and tours" a short page explains what the app
   stores, what stays in your browser, where data goes (for example to Claude when you
   import) and how to delete it. No ads, no tracking.
+- **Timers on the lock screen**: In cooking mode, every running timer now shows a ring that
+  empties as time runs and closes with a check when it is done. On an iPhone, "Timers on
+  the lock screen" (under "Help and tours" or next to a running timer) sets up a shortcut
+  once; after that, timers start in the Clock app and show on the lock screen.
 - **Print a recipe**: On the recipe page, "Print or save as PDF" gives a clean page
   without buttons: the rating with its reasons as numbered notes, the ingredients with the
   substitute for "Cooking for", the steps, and where the recipe comes from. On the phone,
@@ -174,6 +178,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- On the "Roadmap" page, "Planned" now lists every idea: the best eight open, the rest behind "more ideas".
 - Under "Settings" → "Help and tours" the bottom line shows which version of the app is
   running, and leads to "News".
 - After an update, "Show me" in the note on the recipe list walks you straight through the

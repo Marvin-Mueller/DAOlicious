@@ -10,6 +10,11 @@
 - **Datenschutz**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ erklärt eine kurze Seite,
   was die App speichert, was in deinem Browser bleibt, wohin Daten gehen (etwa beim Import
   an Claude) und wie du sie löschst. Keine Werbung, kein Tracking.
+- **Timer auf dem Sperrbildschirm**: Im Kochmodus zeigt jeder laufende Timer jetzt einen
+  Ring, der mit der Zeit kleiner wird und sich am Ende mit einem Haken schließt. Auf dem
+  iPhone richtest du unter „Timer auf dem Sperrbildschirm“ (in „Hilfe und Rundgänge“ oder
+  neben einem laufenden Timer) einmal einen Kurzbefehl ein; danach starten Timer in der
+  Uhr-App und erscheinen auf dem Sperrbildschirm.
 - **Rezept drucken**: Auf der Rezeptseite gibt „Drucken oder als PDF“ eine ruhige Seite
   ohne Knöpfe: die Bewertung mit ihren Gründen als nummerierte Hinweise, die Zutaten mit dem
   Ersatz für „Heute für“, die Schritte und woher das Rezept stammt. Auf dem Handy wählst du
@@ -164,6 +169,7 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Auf der Seite „Entwicklung“ zeigt „Geplant“ jetzt alle Ideen: die besten acht offen, den Rest hinter „weitere Ideen“.
 - Unter „Einstellungen“ → „Hilfe und Rundgänge“ zeigt die letzte Zeile, welche Version der
   App läuft, und führt zu „Neuigkeiten“.
 - Nach einem Update führt dich „Zeigen“ im Hinweis auf der Rezeptliste direkt durch die

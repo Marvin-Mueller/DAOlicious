@@ -1,0 +1,88 @@
+@page "/anleitung/timer"
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Recipes
+
+@* Guide: cooking timers in the iPhone's Clock app (lock screen, Dynamic Island) through a
+   one-time Shortcut. A web app cannot show a running timer on the lock screen itself
+   (ADR 0018). Android browsers cannot start the Clock app, so that tab only says so. The
+   switch lives in this browser (localStorage, js/cooking.js), like the phone it is about. *@
+
+<PageTitle>@T["Page.Title", T["TimerGuide.Title"]]</PageTitle>
+
+<div class="narrow">
+@if (TimerGuide.SafeBack(Back) is { } back)
+{
+    <a href="@back" class="back-link"><Icon Name="chevron-left" />@T["Cook.Back.Steps"]</a>
+}
+else
+{
+    <a href="/profile#hilfe" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+}
+<header class="page-header">
+    <h1 class="page-title">@T["TimerGuide.Title"]</h1>
+    <p class="page-subtitle">@T["TimerGuide.Subtitle"]</p>
+</header>
+
+<nav class="segmented segmented--fill" aria-label="@T["Guide.Device"]">
+    @foreach (var (device, label) in Devices())
+    {
+        <a href="@Link(device)" class="segmented__item" aria-current="@(device == _device ? "page" : null)">@label</a>
+    }
+</nav>
+
+@if (_device == GuideDevice.Iphone)
+{
+    <section class="section" aria-labelledby="timer-setup-heading">
+        <h2 id="timer-setup-heading" class="section__title">@T["TimerGuide.Setup"]</h2>
+        <ol class="guide-steps">
+            <li class="guide-step"><GuideArt Name="shortcut-new" /><p>@T["Guide.Shortcut.Step1"]</p></li>
+            <li class="guide-step"><GuideArt Name="timer-action" /><p>@T["TimerGuide.Step2"]</p></li>
+            <li class="guide-step"><GuideArt Name="shortcut-name" /><p>@T["TimerGuide.Step3", TimerGuide.ShortcutName]</p></li>
+            <li class="guide-step"><GuideArt Name="lock-timer" /><p>@T["TimerGuide.Step4"]</p></li>
+        </ol>
+        @* Needs JavaScript, like the cooking mode itself (css/guide.css hides it otherwise). *@
+        <div class="guide-clock">
+            <label class="toggle" for="clock-timer">
+                <span class="toggle__text">
+                    <span>@T["TimerGuide.Switch"]</span>
+                    <span class="toggle__hint">@T["TimerGuide.Switch.Hint"]</span>
+                </span>
+                <input type="checkbox" role="switch" class="switch" id="clock-timer" data-clock-switch />
+            </label>
+            <button type="button" class="btn btn--secondary" data-clock-test><Icon Name="clock" />@T["TimerGuide.Test"]</button>
+        </div>
+    </section>
+}
+else
+{
+    <section class="section">
+        <Notice Kind="info">@T["TimerGuide.Android"]</Notice>
+    </section>
+}
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = "geraet")]
+    private string? Choice { get; set; }
+
+    [SupplyParameterFromQuery(Name = "zurueck")]
+    private string? Back { get; set; }
+
+    private GuideDevice _device;
+
+    private (GuideDevice, string)[] Devices() =>
+        [(GuideDevice.Iphone, T["Guide.Iphone"]), (GuideDevice.Android, T["Guide.Android"])];
+
+    private string Link(GuideDevice device)
+    {
+        var query = $"?geraet={(device == GuideDevice.Android ? "android" : "iphone")}";
+        return TimerGuide.SafeBack(Back) is { } back
+            ? $"{TimerGuide.Path}{query}&zurueck={Uri.EscapeDataString(back)}"
+            : $"{TimerGuide.Path}{query}";
+    }
+
+    protected override void OnInitialized() =>
+        _device = ShareGuide.Detect(Choice, HttpContext?.Request.Headers.UserAgent.ToString()) ?? GuideDevice.Iphone;
+}

@@ -1,6 +1,7 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.News
 @using DAOlicious.Web.Operations
+@using DAOlicious.Web.Recipes
 @inject OpsPaths Ops
 
 @* "Help and tours" on the settings page: news, the roadmap, every tour at any time, the hint
@@ -23,6 +24,15 @@
                 <span class="row__body">
                     <span class="row__title">@T["Guide.Title"]</span>
                     <span class="row__meta">@T["Guide.Meta"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+        <li>
+            <a href="@TimerGuide.Path" class="row row--compact">
+                <span class="row__body">
+                    <span class="row__title">@T["TimerGuide.Title"]</span>
+                    <span class="row__meta">@T["TimerGuide.Meta"]</span>
                 </span>
                 <Icon Name="chevron-right" Class="row__chevron" />
             </a>

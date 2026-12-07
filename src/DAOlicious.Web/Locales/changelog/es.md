@@ -10,6 +10,11 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - **Privacidad**: En «Ajustes» → «Ayuda y recorridos» una página breve explica qué guarda
   la app, qué queda en tu navegador, adónde van los datos (por ejemplo a Claude al importar)
   y cómo borrarlos. Sin publicidad ni seguimiento.
+- **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
+  ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
+  iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un
+  temporizador) configura un atajo una vez; después los temporizadores se inician en la app
+  Reloj y aparecen en la pantalla bloqueada.
 - **Imprimir una receta**: En la página de la receta, «Imprimir o guardar como PDF» da una
   página limpia sin botones: la valoración con sus motivos como notas numeradas, los
   ingredientes con el sustituto para «Hoy para», los pasos y de dónde viene la receta. En
@@ -160,6 +165,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
 - En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
   en marcha y lleva a «Novedades».
 - Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
