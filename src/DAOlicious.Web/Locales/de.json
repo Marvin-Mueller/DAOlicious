@@ -606,7 +606,7 @@
   "TimerGuide.Setup": "Kurzbefehl einrichten",
   "TimerGuide.Step2": "Füge die Aktion „Timer starten“ hinzu. Tippe auf die Dauer, wähle die Variable „Kurzbefehleingabe“ und stelle „Sekunden“ ein.",
   "TimerGuide.Step3": "Tippe oben auf den Namen und nenne den Kurzbefehl genau „{0}“.",
-  "TimerGuide.Step4": "Schalte unten „Timer in der Uhr-App starten“ ein und teste es. iOS fragt beim ersten Mal, ob der Kurzbefehl laufen darf; danach wechselst du selbst zurück.",
+  "TimerGuide.Step4": "Schalte unten „Timer in der Uhr-App starten“ ein und teste es. iOS zeigt kurz die App „Kurzbefehle“; in Safari kommst du von selbst zurück, in der App auf dem Home-Bildschirm tippst du oben links auf „◀ DAOlicious“.",
   "TimerGuide.Subtitle": "Ein Kurzbefehl gibt Timer aus dem Kochmodus an die Uhr-App weiter. So siehst du sie auf dem Sperrbildschirm. Einmal einrichten, etwa eine Minute.",
   "TimerGuide.Switch": "Timer in der Uhr-App starten",
   "TimerGuide.Switch.Hint": "Gilt nur auf diesem Gerät.",

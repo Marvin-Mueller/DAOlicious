@@ -606,7 +606,7 @@
   "TimerGuide.Setup": "Kurzbefehl iirichte",
   "TimerGuide.Step2": "Füeg d Aktion „Timer starten“ dezue. Tipp uf d Duur, wähl d Variable „Kurzbefehleingabe“ und stell „Sekunden“ ii.",
   "TimerGuide.Step3": "Tipp obe uf de Name und nänn de Kurzbefehl genau „{0}“.",
-  "TimerGuide.Step4": "Schalt unde „Timer i de Uhr-App starte“ ii und probier s us. iOS fragt bim erschte Mal, öb de Kurzbefehl laufe dörf; nachher wächslisch sälber zrugg.",
+  "TimerGuide.Step4": "Schalt unde „Timer i de Uhr-App starte“ ii und probier s us. iOS zeigt churz d App „Kurzbefehle“; in Safari chunnsch vo sälber zrugg, i de App uf em Home-Bildschirm tippsch obe links uf „◀ DAOlicious“.",
   "TimerGuide.Subtitle": "En Kurzbefehl git d Timer usem Chochmodus a d Uhr-App wiiter. So gsehsch si uf em Sperrbildschirm. Eimal iirichte, öppe e Minute.",
   "TimerGuide.Switch": "Timer i de Uhr-App starte",
   "TimerGuide.Switch.Hint": "Gilt nur uf dem Grät.",

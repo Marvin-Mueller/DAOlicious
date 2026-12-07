@@ -111,8 +111,18 @@
     const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const clockOn = () => { try { return isApple() && localStorage.getItem(clockKey) === '1'; } catch { return false; } };
+    // iOS always shows the Shortcuts app while a shortcut runs. In Safari, x-callback-url brings
+    // the person straight back to this page. An app on the home screen cannot be targeted by a
+    // URL (it would open in Safari instead), so there iOS's own "< DAOlicious" link leads back.
     const toClock = seconds => {
-        location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(clockShortcut)}&input=text&text=${Math.round(seconds)}`;
+        const run = `name=${encodeURIComponent(clockShortcut)}&input=text&text=${Math.round(seconds)}`;
+        const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        if (installed) {
+            location.href = `shortcuts://run-shortcut?${run}`;
+            return;
+        }
+        const back = encodeURIComponent(location.href);
+        location.href = `shortcuts://x-callback-url/run-shortcut?${run}&x-success=${back}&x-cancel=${back}&x-error=${back}`;
     };
     // Rows that were just started rise into the tray; rows restored after a reload do not.
     const fresh = new Set();
