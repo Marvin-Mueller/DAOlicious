@@ -19,7 +19,6 @@ As of 2026-12-07. One auto PR each, score for information only.
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
 | 0a | `einkauf-live` | **Shopping list live for everyone** (server-sent events, stage 3 in `docs/plans/multiple-logins.md`): changes by the others appear without reloading | |
-| 0b | `accounts-passkeys` | **Multiple logins** with passkeys and an invitation link, stages 1–2 in `docs/plans/multiple-logins.md`; first set ADR 0015 to "accepted" (new dependency EF Core) | |
 | 2 | `shopping-stage-3` | Shopping list stage 3 (needs an ADR first; in progress, #75) | |
 | 3 | `shopping-stage-4` | Shopping list stage 4 (in progress, #76) | `shopping-stage-3` |
 | 4 | `tastes` | **Tastes** per person (doesn't like olives): an axis of its own next to the traffic light, split as in ADR 0006 (from the feature map, M) |  |
@@ -93,7 +92,7 @@ As of 2026-12-07. One auto PR each, score for information only.
 
 ## Needs Marvin
 
-- 2026-12-06 · **Login per person** via Google/Apple: new account/secret. Since 2026-12-07 replaced by `accounts-passkeys` (without a third-party account, see wishes).
+- 2026-12-06 · **Login per person** via Google/Apple: new account/secret. Since 2026-12-07 replaced by `accounts-passkeys` (passkeys only, ADR 0015; Google/Apple only if the app goes public).
 
 ## Done
 
