@@ -1,0 +1,29 @@
+using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Planning;
+using DAOlicious.Web.Recipes;
+using DAOlicious.Web.Shopping;
+
+namespace DAOlicious.Web.Operations;
+
+/// <summary>
+/// The household's data files next to the profiles, in one place: the backup bundle
+/// (<see cref="BackupArchive"/>) writes each of them and <c>deploy/restore-data.sh</c> puts
+/// each of them back. A new file store adds its file name here; a test checks that every
+/// store's file name is listed, so no data silently drops out of the backup.
+/// Profiles and groups are not listed: their paths are configured (<see cref="OpsPaths"/>).
+/// </summary>
+public static class DataFiles
+{
+    /// <summary>File names next to the profiles that the backup carries when present.</summary>
+    public static IReadOnlyList<string> NextToProfiles { get; } =
+    [
+        ShoppingListStore.FileName,
+        ShoppingShareStore.FileName,
+        MealPlanStore.FileName,
+        MarketStore.FileName,
+        MarketStore.FavouritesFileName,
+        RecipeExtrasStore.FileName,
+        // Accounts: names and public passkey keys only (nothing that signs anyone in).
+        AccountStore.FileName,
+    ];
+}

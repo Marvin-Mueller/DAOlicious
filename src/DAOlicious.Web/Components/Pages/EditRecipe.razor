@@ -111,7 +111,7 @@ else
 
         var draftId = Drafts.CreateEdit(new RecipeEdit(
             _recipe.Id, Form.Title, ingredients, Lines(Form.Steps),
-            prep, cook, _recipe.RestTimeMinutes, total, _recipe.SourceUrl));
+            prep, cook, _recipe.RestTimeMinutes, total, _recipe.SourceUrl, _recipe.Servings));
         // The status page goes back to the recipe once it is rated again.
         Nav.NavigateTo($"/import/status/{Jobs.EnqueueSaveDraft(draftId).Id}");
     }

@@ -2,7 +2,7 @@
  * options.ts — DAOlicious extension options page.
  *
  * Responsibilities:
- *  - Loads backend URL, password/token and user from browser.storage.local.
+ *  - Loads backend URL and token from browser.storage.local.
  *  - Saves new values to browser.storage.local via the save button.
  *  - For a custom backend URL (neither the online app nor localhost) requests
  *    the host permission (optional_host_permissions in the manifest).
@@ -13,7 +13,6 @@
  * Storage keys (contract from lib/config.ts):
  *   "backendUrl" — e.g. "https://daolicious.fly.dev"
  *   "token"      — password of the online app or local API token
- *   "user"       — Basic Auth user (default "dao")
  *
  * No UI framework, plain DOM manipulation. Status texts are German UI strings.
  */
@@ -34,7 +33,6 @@ import {
 
 let urlInput: HTMLInputElement;
 let tokenInput: HTMLInputElement;
-let userInput: HTMLInputElement;
 let saveButton: HTMLButtonElement;
 let testButton: HTMLButtonElement;
 let statusEl: HTMLElement;
@@ -46,11 +44,10 @@ let statusEl: HTMLElement;
 /** Loads the stored configuration and fills the form. */
 async function loadSettings(): Promise<void> {
   const config = resolveConfig(
-    await browser.storage.local.get(["backendUrl", "token", "user"])
+    await browser.storage.local.get(["backendUrl", "token"])
   );
   urlInput.value = config.backendUrl;
   tokenInput.value = config.token;
-  userInput.value = config.user;
 }
 
 /**
@@ -81,10 +78,9 @@ async function saveSettings(permission: Promise<boolean>): Promise<boolean> {
     return false;
   }
   const token = tokenInput.value.trim();
-  const user = userInput.value.trim();
 
   urlInput.value = backendUrl;
-  await browser.storage.local.set({ backendUrl, token, user });
+  await browser.storage.local.set({ backendUrl, token });
 
   if (!(await permission)) {
     showStatus(
@@ -140,7 +136,7 @@ async function testConnection(permission: Promise<boolean>): Promise<void> {
 function describeError(error: string): string {
   switch (error) {
     case "unauthorized":
-      return "Verbindungsfehler: Passwort bzw. Token wird nicht akzeptiert.";
+      return "Verbindungsfehler: Das Token wird nicht akzeptiert.";
     case "backend_unreachable":
       return "Verbindungsfehler: Backend nicht erreichbar. URL prüfen (läuft das lokale Backend?).";
     default:
@@ -175,7 +171,6 @@ function showStatus(message: string, kind: StatusKind): void {
 document.addEventListener("DOMContentLoaded", async () => {
   urlInput = document.getElementById("backendUrl") as HTMLInputElement;
   tokenInput = document.getElementById("token") as HTMLInputElement;
-  userInput = document.getElementById("user") as HTMLInputElement;
   saveButton = document.getElementById("saveButton") as HTMLButtonElement;
   testButton = document.getElementById("testButton") as HTMLButtonElement;
   statusEl = document.getElementById("status") as HTMLElement;

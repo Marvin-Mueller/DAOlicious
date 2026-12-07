@@ -1,0 +1,65 @@
+using DAOlicious.Data;
+
+namespace DAOlicious.Data.Tests;
+
+/// <summary>Scaling amounts to the people cooked for: factor, line text, kitchen rounding.</summary>
+public sealed class PortionsTests
+{
+    [Theory]
+    [InlineData(4, 2, 0.5)]
+    [InlineData(2, 3, 1.5)]
+    [InlineData(null, 3, 1.0)]
+    [InlineData(0, 3, 1.0)]
+    [InlineData(4, 0, 1.0)]
+    public void Factor_IsPeopleOverPortions_OrOneWhenUnknown(int? servings, int people, double expected) =>
+        Assert.Equal(expected, Portions.Factor(servings, people), 3);
+
+    /// <summary>
+    /// Amounts and units as the ingest parser stores them (lower-case units; "1 ½" = 1.5,
+    /// "2 - 3" = 2); older rows stored only the whole number of "1 ½" (1.0).
+    /// </summary>
+    [Theory]
+    [InlineData("200 g Rahm", 200.0, "g", 1.5, "300 g Rahm")]
+    [InlineData("1 ½ EL Öl", 1.5, "el", 2.0, "3 EL Öl")]
+    [InlineData("1 ½ EL Öl", 1.0, "el", 2.0, "3 EL Öl")]
+    [InlineData("1 ½ EL Öl", 1.5, "el", 0.5, "¾ EL Öl")]
+    [InlineData("1 1/2 TL Salz", 1.5, "tl", 0.5, "¾ TL Salz")]
+    [InlineData("2 - 3 Zwiebeln", 2.0, null, 2.0, "4 - 6 Zwiebeln")]
+    [InlineData("2-3 Zwiebeln", 2.0, null, 2.0, "4–6 Zwiebeln")]
+    [InlineData("4 Eier", 4.0, null, 0.75, "3 Eier")]
+    [InlineData("3 Eier", 3.0, null, 0.5, "2 Eier")]
+    [InlineData("1 Zehe Knoblauch", 1.0, "zehe", 0.75, "1 Zehe Knoblauch")]
+    [InlineData("200g Mehl", 200.0, "g", 0.5, "100g Mehl")]
+    [InlineData("Mehl, 500 g", 500.0, "g", 0.5, "Mehl, 250 g")]
+    [InlineData("1 Dose (400 g) Tomaten", 1.0, "dose", 2.0, "2 Dose (400 g) Tomaten")]
+    [InlineData("800 g Kartoffeln", 800.0, "g", 1.0 / 3, "265 g Kartoffeln")]
+    [InlineData("0,3 l Milch", 0.3, "l", 0.5, "0.15 l Milch")]
+    [InlineData("1,2 kg Mehl", 1.2, "kg", 0.5, "0.6 kg Mehl")]
+    public void ScaleLine_ReplacesTheAmount_KeepsTheWording(string raw, double amount, string? unit, double factor, string expected) =>
+        Assert.Equal(expected, Portions.ScaleLine(raw, amount, unit, factor));
+
+    [Theory]
+    [InlineData("Salz", null, 2.0)]
+    [InlineData("1 Prise Muskat", null, 2.0)]
+    [InlineData("200 g Rahm", 200.0, 1.0)]
+    [InlineData("etwas Rahm", 200.0, 2.0)]
+    public void ScaleLine_LeavesLinesWithoutAKnownAmount(string raw, double? amount, double factor) =>
+        Assert.Equal(raw, Portions.ScaleLine(raw, amount, null, factor));
+
+    [Theory]
+    [InlineData(0.25, "el", "¼")]
+    [InlineData(0.1, "tl", "¼")]
+    [InlineData(2.5, "el", "2 ½")]
+    [InlineData(1.5, null, "2")]
+    [InlineData(0.75, "zehe", "1")]
+    [InlineData(12.4, "g", "12")]
+    [InlineData(333.3, "g", "335")]
+    [InlineData(0.15, "l", "0.15")]
+    [InlineData(1.25, "kg", "1.3")]
+    public void FormatAmount_RoundsTheWayItIsBought(double value, string? unit, string expected) =>
+        Assert.Equal(expected, Portions.FormatAmount(value, unit));
+
+    [Fact]
+    public void Scale_LeavesUnscaledAmountsExact() =>
+        Assert.Equal(102.0, Portions.Scale(102.0, "g", 1.0));
+}

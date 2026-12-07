@@ -37,8 +37,10 @@ public interface IRecipeImporter
 
     /// <summary>
     /// Re-rates the stored recipes whose rating is older than the installed rules via
-    /// <c>daolicious_ingest.rerate</c>: from the stored lines, nothing is fetched. Cheap
-    /// when nothing changed (one query), so the app runs it after every start.
+    /// <c>daolicious_ingest.rerate</c>: from the stored lines, no recipe is fetched again. Cheap
+    /// when nothing changed (one query), so the app runs it after every start. On such a quiet
+    /// start it also reads the number of portions of a few older web recipes within a short
+    /// time budget (ADR 0019, addendum).
     /// </summary>
     Task<ImportOutcome> ReevaluateAsync(IProgress<ImportProgress>? progress, CancellationToken ct);
 

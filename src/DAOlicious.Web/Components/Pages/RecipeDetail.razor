@@ -161,7 +161,7 @@ else
         }
 
         @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
-        <AudiencePicker DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" />
+        <AudiencePicker DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" ShowGuests="true" />
 
         @if (AddedToList is { } added)
         {
@@ -221,20 +221,23 @@ else
         {
             <aside class="section recipe__aside" aria-labelledby="ingredients-heading">
                 <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
+                <PortionsEditor RecipeId="@_recipe.Id" Servings="_servings" Headcount="_audience.Headcount" />
+                <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
                 <ul class="list ingredients">
                     @* RawText already contains the amount (e.g. "200 g Creme fraiche"). *@
                     @foreach (var (ing, flag) in _recipe.Ingredients.Zip(IngredientMarks.Match(_recipe.Ingredients, _recipe.Flags)))
                     {
                         @if (flag is null)
                         {
-                            <li class="ingredients__item">@ing.RawText</li>
+                            <li class="ingredients__item"><CheckLine>@Line(ing)</CheckLine></li>
                         }
                         else
                         {
                             <li class="ingredients__item ingredients__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
+                                <CheckLine Class="ingredients__line">
                                 <span class="ingredients__dot" aria-hidden="true"></span>
                                 <span>
-                                    @ing.RawText
+                                    @Line(ing)
                                     <span class="ingredients__action">
                                         @if (FlagText.HasSwap(flag))
                                         {
@@ -244,6 +247,7 @@ else
                                         @T.ShortAction(flag)
                                     </span>
                                 </span>
+                                </CheckLine>
                             </li>
                         }
                     }
@@ -280,10 +284,14 @@ else
             {
                 @* Stored for offline use once opened; offline without a copy, sw.js shows the stored recipe instead. *@
                 <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta"><Icon Name="play" />@T["Recipe.Cook"]</a>
+                @if (!_recipe.Ingredients.Any())
+                {
+                    <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
+                }
                 <ol class="steps">
                     @foreach (var step in _recipe.Instructions)
                     {
-                        <li class="steps__item">@step</li>
+                        <li class="steps__item"><CheckLine>@step</CheckLine></li>
                     }
                 </ol>
             }
@@ -362,6 +370,11 @@ else
     private bool ShowsLegacyWarning =>
         _recipe is { HasLegacyFlags: true } && RecipeEvaluation.NeedsFullFlags(_audience.Settings);
 
+    // Portions the amounts are for: the household's correction, else the imported number.
+    private int? _servings;
+    private double _factor = 1.0;
+
+    private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
     private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{(ShowOriginal ? "?original=1" : "")}";
 
     // True when at least one preparation-time value is present.
@@ -385,6 +398,8 @@ else
                 ? []
                 : [.. Audiences.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings]).Verdict))];
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
+            _servings  = _extras.Servings ?? _recipe?.Servings;
+            _factor    = Portions.Factor(_servings, _audience.Headcount);
             _loadError = false;
         }
         catch (Exception ex)

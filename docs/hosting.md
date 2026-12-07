@@ -7,8 +7,9 @@ and [`automation/operations.md`](automation/operations.md).
 - Every push to `master` is deployed automatically
   (`.github/workflows/deploy.yml`). It can also be started by hand under
   *Actions → Deploy (Fly.io) → Run workflow*.
-- The site is protected with HTTP Basic auth (user `dao`, password from the repo
-  secret `SITE_PASSWORD`).
+- People sign in with passkeys (ADR 0015). The repo secret `SITE_PASSWORD` (Basic auth,
+  user `dao`) only opens `/ops/*` for machines: deploy check, ops check, backups.
+  The first account comes from the machine command `invite` (`docs/automation/operations.md`).
 
 ## Fly.io
 
@@ -28,7 +29,7 @@ and [`automation/operations.md`](automation/operations.md).
    token there under *Tokens* (valid only for this app).
 3. In the repo under *Settings → Secrets and variables → Actions*, add:
    - `FLY_API_TOKEN`: the token
-   - `SITE_PASSWORD`: password for website access
+   - `SITE_PASSWORD`: password for machine access to `/ops` (same value in `DAOlicious-data`)
    - optionally `ANTHROPIC_API_KEY`: Claude API key for structural-role edge
      cases during import (see below)
 4. Start *Actions → Deploy (Fly.io) → Run workflow*. The workflow creates the

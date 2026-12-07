@@ -7,6 +7,17 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Cantidades para tu mesa**: La página de la receta y la lista de la compra calculan ahora
+  las cantidades para todos en «Hoy para», invitados incluidos: los sumas con + y −, sin
+  crear a nadie. Si la receta no indica raciones, las pones una vez en su página. Las
+  personas de fuera de tu hogar esperan ahora en «Más».
+- **Gustos en la lista**: En la lista de recetas, una nota discreta bajo una receta dice a
+  quién de la mesa no le gusta algo de ella («A Robin no le gusta: aceitunas»). El nuevo
+  filtro «A todos les gusta» muestra solo recetas sin esos ingredientes. El semáforo no cambia.
+- **Supermercados en el mapa**: En «Lista de la compra» → «Elegir supermercados» un mapa
+  muestra los supermercados. Muévelo a donde quieras, toca «Buscar en esta zona» y marca un
+  supermercado directamente en su chincheta. También se encuentran Kaufland, Penny, Netto,
+  Norma, Globus, Manor, Landi y otras cadenas.
 - **Modo cocina**: En la página de la receta, «Cocinar paso a paso» muestra un paso por
   pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
@@ -15,8 +26,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
   «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más
   dispositivos. Allí también indicas qué persona eres, para que «Hoy para» empiece contigo,
-  creas tu propia clave para la extensión del navegador y desactivas la contraseña
-  compartida. La lista de la compra muestra quién añadió cada cosa.
+  y creas tu propio token para la extensión del navegador. La contraseña compartida ya no
+  existe. La lista de la compra muestra quién añadió cada cosa.
   Quien se une llega directamente a sus propios ajustes para indicar qué tolera.
 - **Compartir receta**: En la página de la receta, el botón de compartir junto al corazón
   envía la receta como texto a WhatsApp, Mensajes o Notas, o la copia. Los ingredientes ya
@@ -124,6 +135,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   otra persona que cuenta al instante.
 - **Modo oscuro**: La app sigue el ajuste de tu móvil; en «Ajustes» también puedes fijar
   claro u oscuro.
+- **Tachar mientras cocinas**: En la página de la receta, toca un ingrediente o un paso
+  para tacharlo; así ves por dónde vas. Las marcas se quedan solo en tu dispositivo y
+  desaparecen al salir de la receta.
 
 ### Mejorado
 - En "Novedades", las funciones con recorrido aparecen ahora primero, así "Muéstramelo" queda arriba del todo.
@@ -175,6 +189,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- El enlace compartido que abre la lista de la compra en Bring! ahora sobrevive a una
+  restauración desde la copia diaria y sigue funcionando para todos.
 - Vegano sigue siendo vegano: si «el queso con cuajo animal está bien» seguía activado de
   un ajuste vegetariano anterior, las recetas con cuajo animal ya no cuentan como aptas.
 - En «Lista de la compra» → «Elegir supermercados», «Cargar supermercados cercanos» vuelve a

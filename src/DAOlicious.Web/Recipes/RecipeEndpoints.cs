@@ -1,3 +1,4 @@
+using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Web.Profiles;
 
@@ -22,6 +23,27 @@ public static class RecipeEndpoints
             }
 
             extras.SetFavorite(id, form["favorite"] == "true");
+            return Results.LocalRedirect(RecipePath(id));
+        });
+
+        // Portions the recipe is for, when its page states none or a wrong one. The recipe's own
+        // number stores nothing, so a later import with a better number still applies.
+        _ = app.MapPost("/rezept/portionen", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
+        {
+            var id = form["recipeId"].ToString();
+            if (recipes.GetById(id) is not { } recipe)
+            {
+                return Results.LocalRedirect("/");
+            }
+
+            // A typo or an out-of-range number changes nothing (the field limits it anyway).
+            if (!int.TryParse(form["servings"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var servings)
+                || servings is < 1 or > Portions.MaxServings)
+            {
+                return Results.LocalRedirect(RecipePath(id));
+            }
+
+            extras.SetServings(id, servings == recipe.Servings ? null : servings);
             return Results.LocalRedirect(RecipePath(id));
         });
 

@@ -2,7 +2,8 @@
 
 Every stored recipe row carries the stamp it was rated with (``recipes.rules_stamp``).
 When the app starts after an update, ``rerate`` re-rates exactly the rows whose stamp
-differs, from their stored lines (no fetching, see ``rerate.py``).
+differs, from their stored lines (no re-fetching; only the small servings backfill reads
+pages, see ``rerate.py`` and ADR 0019, addendum).
 
 The stamp hashes the inputs of the rating, not a hand-kept version number, so a
 change to the knowledge base, the scorer or the parser is picked up on its own:
