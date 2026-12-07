@@ -87,6 +87,8 @@ def run_pipeline(  # noqa: PLR0913 -- distinct injection points, mirrors import_
 
     # 3. Scoring via C# CLI
     enriched = score_fn(recipe_dict)
+    # Portions are not part of the scorer contract: carried like import_url does.
+    enriched.setdefault("servings", recipe_dict.get("servings"))
 
     # 4. Write to DB
     ingested_at = now_fn()

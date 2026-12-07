@@ -6,6 +6,21 @@
 ## 2026.12.07
 
 ### Neu
+- **Mengen für deinen Tisch**: Rezeptseite und Einkaufsliste rechnen die Mengen jetzt für
+  alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
+  Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.
+  Personen außerhalb des Haushalts warten jetzt unter „Weitere“. <!-- tour:heute-fuer -->
+- **Geschmack in der Liste**: In der Rezeptliste steht unter einem Rezept leise, wer am
+  Tisch etwas darin nicht mag („Robin mag Oliven nicht“). Der neue Filter „Schmeckt allen“
+  zeigt nur Rezepte ohne solche Zutaten. Die Ampel bleibt gleich.
+- **Märkte auf der Karte**: Unter „Einkaufsliste“ → „Märkte wählen“ zeigt eine Karte die
+  Märkte. Verschiebe sie irgendwohin, tippe auf „In diesem Bereich suchen“ und markiere einen
+  Markt direkt an seiner Nadel. Auch Kaufland, Penny, Netto, Norma, Globus, Manor, Landi und
+  weitere Ketten werden gefunden.
+- **Kochmodus**: Auf der Rezeptseite zeigt „Schritt für Schritt kochen“ einen Schritt pro
+  Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
+  eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen
+  an, auch offline.
 - **Entwicklung**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ siehst du auf einen Blick,
   welche Funktionen geplant sind, gerade gebaut werden und schon live sind, mit einem
   Hinweis, wo etwas auf dich wartet.
@@ -13,8 +28,8 @@
   (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
   „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und
   fügst weitere Geräte hinzu. Dort sagst du auch, welche Person du bist, damit „Heute
-  für“ bei dir beginnt, erstellst deinen eigenen Schlüssel für die Browser-Erweiterung und
-  schaltest das gemeinsame Passwort aus. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
+  für“ bei dir beginnt, und erstellst dein eigenes Token für die Browser-Erweiterung. Das
+  gemeinsame Passwort gibt es nicht mehr. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
   Wer neu dabei ist, landet direkt bei den eigenen Einstellungen zu Unverträglichkeiten.
 - **Wochenplan**: Der neue Tab „Woche“ zeigt deine Woche Tag für Tag. Tippe bei einem Tag
   auf „+ Rezept“ oder auf einer Rezeptseite auf „In den Wochenplan“; jedes Gericht behält
@@ -27,6 +42,9 @@
   Kurzbefehl fürs Teilen-Menü.
 - **Einkaufsliste live**: Hakt jemand im Laden etwas ab oder ergänzt die Liste, siehst du es
   auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz.
+- **Fruktose und Sorbit**: In den Einstellungen wählst du pro Person unter „Allergien und mehr“
+  jetzt auch Fruktose und Sorbit. Rezepte mit Apfel, Birne, Mango, Honig, Steinobst oder
+  Trockenobst zeigen es dann an, und für Honig gibt es Ahornsirup als Ersatz.
 - **Vertragen?**: Unten auf der Rezeptseite hältst du nach dem Kochen pro Person fest, ob sie
   das Gericht vertragen hat, auf Wunsch mit kurzer Notiz („halbe Portion ging gut“). Die
   Antwort bleibt beim Rezept; die Ampel bleibt gleich.
@@ -119,6 +137,9 @@
   Person an, die sofort mitzählt.
 - **Dunkelmodus**: Die App folgt automatisch der Einstellung deines Handys; unter
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
+- **Abhaken beim Kochen**: Auf der Rezeptseite tippst du eine Zutat oder einen Schritt an,
+  um sie abzuhaken; sie wird durchgestrichen, so siehst du, wo du stehst. Die Häkchen
+  bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
 - Unter „Neuigkeiten“ stehen Neuerungen mit Rundgang jetzt zuoberst, „Zeigen“ ist also gleich oben.
@@ -168,6 +189,8 @@
   nicht passt. Wirkt nach „Alle neu bewerten“.
 
 ### Behoben
+- Der geteilte Link, der die Einkaufsliste in Bring! öffnet, übersteht jetzt auch das
+  Wiederherstellen aus der täglichen Sicherung und funktioniert für alle weiter.
 - Vegan bleibt vegan: War „Käse mit tierischem Lab ist ok“ von einer früheren vegetarischen
   Einstellung noch an, gelten Rezepte mit tierischem Lab nicht mehr als passend.
 - Unter „Einkaufsliste“ → „Märkte wählen“ klappt „Märkte in der Nähe laden“ wieder: Ist

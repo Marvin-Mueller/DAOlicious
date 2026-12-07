@@ -11,6 +11,9 @@ Ideas rejected entirely belong in [`docs/product/rejected.md`](../product/reject
 unique selling point 0–2, A effort 1–5, R risk 0–2 (details in idea-finder.md).
 An entry is reserved as soon as an open PR on `auto/<slug>` exists.
 Before everything else come open issues `prod-error`, then `feedback` (from the app).
+Every idea and wish starts with a short bold title of 2 to 6 words (`**Share a recipe**: …`);
+the roadmap page in the app (`/entwicklung`, ADR 0022) shows only that title. Entries
+under "Needs Marvin" read `- YYYY-MM-DD · **Title**: …` and go once they are settled.
 
 ## Marvin's wishes (always first, in this order)
 

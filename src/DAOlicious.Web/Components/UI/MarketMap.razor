@@ -1,0 +1,58 @@
+@using System.Text.Json
+
+@* Map of the loaded markets (ADR 0020). Leaflet and the OpenStreetMap tiles are loaded by
+   js/market-map.js only on this page; without JavaScript the lists below are the page.
+   "Search this area" posts the map centre and a radius that covers the visible map. *@
+@* Leaflet's stylesheet lives in the page itself: enhanced navigation keeps the head in
+   sync with the server's and would drop a link added there by script. *@
+<link rel="stylesheet" href="@Assets["lib/leaflet/leaflet.css"]" />
+<div class="market-map" data-market-map data-markets="@MarkersJson" data-loaded-at="@(LoadedAt?.ToUnixTimeSeconds())"
+     data-leaflet-js="@Assets["lib/leaflet/leaflet.js"]"
+     data-text-favourite="@T["Markets.Map.Favourite"]"
+     data-text-route="@T["Markets.Route"]" data-text-tiles="@T["Markets.Map.Tiles"]"
+     data-max-radius="@MarketRadius.MaxM">
+    <div class="market-map__canvas" role="region" aria-label="@T["Markets.Map.Label"]"></div>
+    <form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-map__search" data-busy-timeout="95000" hidden>
+        <AntiforgeryToken />
+        <input type="hidden" name="lat" value="" />
+        <input type="hidden" name="lon" value="" />
+        <input type="hidden" name="radius" value="" />
+        <input type="hidden" name="origin" value="@MarketSnapshot.FromMap" />
+        <button type="submit" class="btn btn--secondary market-map__search-btn"><Icon Name="search" />@T["Markets.Map.Search"]</button>
+    </form>
+</div>
+
+@code {
+    /// <summary>The loaded markets.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Market> Markets { get; set; } = [];
+
+    /// <summary>Favourites, also those outside the loaded area.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Market> Favourites { get; set; } = [];
+
+    /// <summary>When the shown markets were loaded; a new load fits the map to them.</summary>
+    [Parameter] public DateTimeOffset? LoadedAt { get; set; }
+
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
+    private string MarkersJson
+    {
+        get
+        {
+            var favIds = Favourites.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+            var foundIds = Markets.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+            var all = Favourites.Concat(Markets.Where(m => !favIds.Contains(m.Id)));
+            return JsonSerializer.Serialize(all.Select(m => new
+            {
+                m.Id,
+                m.Name,
+                Meta = MarketRow.MetaText(T, m),
+                m.Lat,
+                m.Lon,
+                Fav = favIds.Contains(m.Id),
+                Found = foundIds.Contains(m.Id), // part of the last search: the map fits these
+
+                Row = MarketRow.DomId(m.Id),
+            }), JsonOptions);
+        }
+    }
+}

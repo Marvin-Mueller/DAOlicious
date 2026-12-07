@@ -83,16 +83,12 @@ the score there is for information only.
 
 In `ideas.md`:
 - insert new rows into "Ready" and sort the table by score; every row
-  has a unique slug (it becomes the branch `auto/<slug>`) and its idea starts with a
-  short bold title of 2 to 6 words (`**Share a recipe**: …`): the roadmap page in the app
-  (`/entwicklung`, ADR 0022) shows only that title, the same goes for Marvin's wishes;
+  has a unique slug (it becomes the branch `auto/<slug>`);
 - move merged entries to "Done" (with PR number), check the feature map status;
 - adjust outdated scores when the situation has changed;
 - under "Recent idea runs" note date, source and number of new entries
   (keep at most the last 10 rows).
-New ideas that need Marvin (cost, accounts, secrets) go under "Needs Marvin" as
-`- YYYY-MM-DD · **Title**: …`; remove an entry there once it is settled (the roadmap
-page tags every entry with "needs you").
+New ideas that need Marvin (cost, accounts, secrets) go under "Needs Marvin".
 
 ## 5. PR
 

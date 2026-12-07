@@ -113,5 +113,5 @@ public sealed record RoadmapBoard(IReadOnlyList<PlannedItem> Planned, int MoreId
         !pull.HeadRef.StartsWith("auto/ideas", StringComparison.Ordinal);
 
     private static WorkItem ToWork(PullRequestInfo pull) =>
-        new(pull.Number, BacklogParser.ShortTitle(pull.Title), StatusOf(pull), pull.Url);
+        new(pull.Number, BacklogParser.Clip(pull.Title), StatusOf(pull), pull.Url);
 }

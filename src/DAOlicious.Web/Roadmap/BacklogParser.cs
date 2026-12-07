@@ -20,6 +20,7 @@ public sealed record Backlog(
 public static partial class BacklogParser
 {
     private const int MaxTitle = 60;
+    private const int MaxPullTitle = 80;
 
     /// <summary>Parses the backlog; <paramref name="repository"/> builds links to pull requests.</summary>
     public static Backlog Parse(string? markdown, Uri repository)
@@ -73,14 +74,25 @@ public static partial class BacklogParser
         ArgumentNullException.ThrowIfNull(text);
         var plain = text.Replace("`", "", StringComparison.Ordinal).Trim();
         var cut = Cut().Match(plain) is { Success: true } m ? plain[..m.Index] : plain;
-        cut = cut.Trim();
-        if (cut.Length <= MaxTitle)
+        return Clip(cut, MaxTitle);
+    }
+
+    /// <summary>
+    /// A whole title, without code marks and shortened at a word only when it is too long
+    /// (80 characters by default).
+    /// Pull request titles use this: cutting them at the first comma reads like a broken title.
+    /// </summary>
+    public static string Clip(string text, int max = MaxPullTitle)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var cut = text.Replace("`", "", StringComparison.Ordinal).Trim();
+        if (cut.Length <= max)
         {
             return cut;
         }
 
-        var space = cut.LastIndexOf(' ', MaxTitle, StringComparison.Ordinal);
-        return $"{cut[..(space > 0 ? space : MaxTitle)].TrimEnd(',', ' ')}…";
+        var space = cut.LastIndexOf(' ', max, StringComparison.Ordinal);
+        return $"{cut[..(space > 0 ? space : max)].TrimEnd(',', ' ')}…";
     }
 
     /// <summary>Link to a pull request of the repository.</summary>

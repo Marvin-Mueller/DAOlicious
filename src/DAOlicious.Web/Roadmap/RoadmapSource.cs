@@ -83,32 +83,47 @@ public sealed partial class RoadmapSource(
         IReadOnlyList<PullRequestInfo>? pulls = null;
         try
         {
-            ideas = await ideasTask.ConfigureAwait(false);
-        }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
-        {
-            LogUnreadable(logger, e, "backlog");
-        }
+            try
+            {
+                ideas = await ideasTask.ConfigureAwait(false);
+            }
+            catch (Exception e) when (IsReadError(e, cancellationToken))
+            {
+                LogUnreadable(logger, e, "backlog");
+            }
 
-        try
-        {
-            pulls = ParsePulls(await pullsTask.ConfigureAwait(false));
-        }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException)
-        {
-            LogUnreadable(logger, e, "open pull requests");
-        }
+            try
+            {
+                pulls = ParsePulls(await pullsTask.ConfigureAwait(false), options.Repository);
+            }
+            catch (Exception e) when (IsReadError(e, cancellationToken))
+            {
+                LogUnreadable(logger, e, "open pull requests");
+            }
 
-        // Keep what was read last time for the part that failed now.
-        _ideas = ideas ?? _ideas;
-        _pulls = pulls ?? _pulls;
-        if (ideas is not null || pulls is not null)
-        {
-            _board = RoadmapBoard.Build(_ideas, _pulls, options.RepositoryUrl);
+            // Keep what was read last time for the part that failed now.
+            var board = ideas is not null || pulls is not null
+                ? RoadmapBoard.Build(ideas ?? _ideas, pulls ?? _pulls, options.RepositoryUrl)
+                : null;
+            _ideas = ideas ?? _ideas;
+            _pulls = pulls ?? _pulls;
+            _board = board ?? _board;
         }
-
-        _nextRead = time.GetUtcNow() + (ideas is null || pulls is null ? RetryAfterError : options.CacheFor);
+        catch (Exception e) when (IsReadError(e, cancellationToken))
+        {
+            // The backlog is untrusted text too: a board that cannot be built keeps the last one.
+            LogUnreadable(logger, e, "board");
+            ideas = null;
+        }
+        finally
+        {
+            _nextRead = time.GetUtcNow() + (ideas is null || pulls is null ? RetryAfterError : options.CacheFor);
+        }
     }
+
+    /// <summary>Any failure to read or parse, but not the caller giving up.</summary>
+    private static bool IsReadError(Exception e, CancellationToken cancellationToken) =>
+        !(e is OperationCanceledException && cancellationToken.IsCancellationRequested);
 
     /// <inheritdoc />
     public void Dispose() => _gate.Dispose();
@@ -116,16 +131,57 @@ public sealed partial class RoadmapSource(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Roadmap: {Part} not readable from GitHub")]
     private static partial void LogUnreadable(ILogger logger, Exception exception, string part);
 
-    /// <summary>Reads the fields the board needs from GitHub's "list pull requests" answer.</summary>
-    public static IReadOnlyList<PullRequestInfo> ParsePulls(string json)
+    /// <summary>Authors whose pull requests the automation trusts (docs/automation/README.md).</summary>
+    private static readonly HashSet<string> TrustedAuthors = new(["Marvin-Mueller", "dependabot[bot]"], StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Reads the fields the board needs from GitHub's "list pull requests" answer. Only pull
+    /// requests from a branch of <paramref name="repository"/> by a trusted author count:
+    /// titles from forks or strangers never reach the app. Malformed entries are skipped; an
+    /// answer that is not a list (an error object, for example) throws <see cref="JsonException"/>.
+    /// </summary>
+    public static IReadOnlyList<PullRequestInfo> ParsePulls(string json, string repository)
     {
         using var doc = JsonDocument.Parse(json);
-        return [.. doc.RootElement.EnumerateArray().Select(p => new PullRequestInfo(
-            p.GetProperty("number").GetInt32(),
-            p.GetProperty("title").GetString() ?? "",
+        return doc.RootElement.ValueKind == JsonValueKind.Array
+            ? [.. doc.RootElement.EnumerateArray().Select(p => ReadPull(p, repository)).OfType<PullRequestInfo>()]
+            : throw new JsonException($"Expected a list of pull requests, got {doc.RootElement.ValueKind}.");
+    }
+
+    private static PullRequestInfo? ReadPull(JsonElement p, string repository)
+    {
+        if (p.ValueKind != JsonValueKind.Object
+            || !TrustedAuthors.Contains(Text(p, "user", "login") ?? "")
+            || !string.Equals(Text(p, "head", "repo", "full_name"), repository, StringComparison.OrdinalIgnoreCase)
+            || !p.TryGetProperty("number", out var number) || number.ValueKind != JsonValueKind.Number || !number.TryGetInt32(out var n)
+            || !Uri.TryCreate(Text(p, "html_url"), UriKind.Absolute, out var url))
+        {
+            return null;
+        }
+
+        var labels = p.TryGetProperty("labels", out var l) && l.ValueKind == JsonValueKind.Array
+            ? [.. l.EnumerateArray().Select(x => Text(x, "name")).OfType<string>()]
+            : Array.Empty<string>();
+        return new PullRequestInfo(
+            n,
+            Text(p, "title") ?? "",
             p.TryGetProperty("draft", out var d) && d.ValueKind == JsonValueKind.True,
-            new Uri(p.GetProperty("html_url").GetString() ?? ""),
-            p.GetProperty("head").GetProperty("ref").GetString() ?? "",
-            [.. p.GetProperty("labels").EnumerateArray().Select(l => l.GetProperty("name").GetString() ?? "")]))];
+            url,
+            Text(p, "head", "ref") ?? "",
+            labels);
+    }
+
+    /// <summary>String at a property path, or null when any step is missing or not as expected.</summary>
+    private static string? Text(JsonElement element, params string[] path)
+    {
+        foreach (var name in path)
+        {
+            if (element.ValueKind != JsonValueKind.Object || !element.TryGetProperty(name, out element))
+            {
+                return null;
+            }
+        }
+
+        return element.ValueKind == JsonValueKind.String ? element.GetString() : null;
     }
 }

@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.llm_role import DEFAULT_MODEL
+from daolicious_ingest.servings import parse_servings
 from daolicious_ingest.social_caption import SocialPost, caption_is_usable, fetch_social_post
 
 MAX_FILES = 6
@@ -62,6 +63,8 @@ Keep notes such as "oder Kokosmilch" in the line.
 write your best reading and list that line in "uncertain".
 - Steps in order, one step per entry, without numbering.
 - Times in minutes only when the source states them, else null.
+- servings: number of portions or people the amounts are for ("Für 4 Personen" -> 4), \
+only when the source states it, else null. A yield in pieces ("12 Stück") is null.
 - Hashtags, greetings and calls to follow are not part of the recipe.
 - If the material holds no recipe at all, set is_recipe to false."""
 
@@ -75,6 +78,7 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
         "prep_time_minutes": {"type": ["integer", "null"]},
         "cook_time_minutes": {"type": ["integer", "null"]},
         "total_time_minutes": {"type": ["integer", "null"]},
+        "servings": {"type": ["integer", "null"]},
         "uncertain": {"type": "array", "items": {"type": "string"}},
     },
     "required": [
@@ -85,6 +89,7 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
         "prep_time_minutes",
         "cook_time_minutes",
         "total_time_minutes",
+        "servings",
         "uncertain",
     ],
     "additionalProperties": False,
@@ -219,6 +224,7 @@ def to_draft(answer: dict[str, Any], kind: str, post: SocialPost | None) -> dict
         "prep_time_minutes": _minutes(answer.get("prep_time_minutes")),
         "cook_time_minutes": _minutes(answer.get("cook_time_minutes")),
         "total_time_minutes": _minutes(answer.get("total_time_minutes")),
+        "servings": parse_servings(answer.get("servings")),
         "uncertain": _clean_lines(answer.get("uncertain")),
         "source_kind": kind,
         "source_url": post.url if post is not None else "",

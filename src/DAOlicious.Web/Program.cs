@@ -57,20 +57,20 @@ _ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment
 
 // The household's shopping list, also next to the profiles.
 _ = builder.Services.AddSingleton(new ShoppingListStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "shopping-list.json")));
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, ShoppingListStore.FileName)));
 // The week plan (recipes per day and meal with their party), next to the list.
 _ = builder.Services.AddSingleton(new MealPlanStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MealPlanStore.FileName)));
 // Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.
 _ = builder.Services.AddSingleton(new MarketStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "markets.json"),
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "market-favourites.json")));
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FileName),
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FavouritesFileName)));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
 _ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
     sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));
 // The shared link for Bring! (token only, no list data), next to the list.
 _ = builder.Services.AddSingleton(sp => new ShoppingShareStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "shopping-share.json"),
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, ShoppingShareStore.FileName),
     sp.GetRequiredService<TimeProvider>()));
 
 // Roadmap page: backlog and open pull requests of the public repository, read

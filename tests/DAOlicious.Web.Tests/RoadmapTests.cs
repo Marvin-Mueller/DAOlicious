@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Roadmap;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -95,6 +96,13 @@ public sealed class RoadmapTests : IDisposable
     public void ShortTitle_KeepsTheFirstPart(string text, string expected) =>
         Assert.Equal(expected, BacklogParser.ShortTitle(text));
 
+    [Theory]
+    [InlineData("Show planned, in-progress and live features on a roadmap page", "Show planned, in-progress and live features on a roadmap page")]
+    [InlineData("Tidy up settings, move help out, enter dislikes as chips", "Tidy up settings, move help out, enter dislikes as chips")]
+    [InlineData("Guide through new features, use wide screens, subtle motion, drop the old button for good", "Guide through new features, use wide screens, subtle motion, drop the old button…")]
+    public void Clip_KeepsPullRequestTitlesWhole_UpToTheLimit(string text, string expected) =>
+        Assert.Equal(expected, BacklogParser.Clip(text));
+
     [Fact]
     public void Board_MovesIdeasWithAPullRequestToInProgress_NeedsYouFirst()
     {
@@ -108,7 +116,7 @@ public sealed class RoadmapTests : IDisposable
         Assert.Equal(
             [WorkStatus.NeedsYou, WorkStatus.Rework, WorkStatus.InReview, WorkStatus.Building, WorkStatus.Building],
             board.InProgress.Select(w => w.Status));
-        Assert.Equal("Plan the week", board.InProgress[1].Title);
+        Assert.Equal("Plan the week: meals per day", board.InProgress[1].Title); // pull request titles stay whole
     }
 
     [Fact]
@@ -151,13 +159,59 @@ public sealed class RoadmapTests : IDisposable
     {
         const string json = """
             [{"number": 7, "title": "Do it", "draft": true, "html_url": "https://github.com/owner/app/pull/7",
-              "head": {"ref": "auto/do-it"}, "labels": [{"name": "auto"}, {"name": "auto:in-progress"}], "extra": 1}]
+              "user": {"login": "Marvin-Mueller"},
+              "head": {"ref": "auto/do-it", "repo": {"full_name": "owner/app"}},
+              "labels": [{"name": "auto"}, {"name": "auto:in-progress"}], "extra": 1}]
             """;
 
-        var pull = Assert.Single(RoadmapSource.ParsePulls(json));
+        var pull = Assert.Single(RoadmapSource.ParsePulls(json, "owner/app"));
 
         Assert.Equal((7, "Do it", true, "auto/do-it"), (pull.Number, pull.Title, pull.Draft, pull.HeadRef));
         Assert.Equal(["auto", "auto:in-progress"], pull.Labels);
+    }
+
+    [Fact]
+    public void ParsePulls_KeepsOnlyTrustedPullRequests_AndSkipsBrokenOnes()
+    {
+        const string json = """
+            [{"number": 1, "title": "Ours", "html_url": "https://github.com/owner/app/pull/1",
+              "user": {"login": "Marvin-Mueller"}, "head": {"ref": "auto/a", "repo": {"full_name": "owner/app"}}, "labels": []},
+             {"number": 2, "title": "Bump", "html_url": "https://github.com/owner/app/pull/2",
+              "user": {"login": "dependabot[bot]"}, "head": {"ref": "dependabot/x", "repo": {"full_name": "owner/app"}}, "labels": []},
+             {"number": 3, "title": "From a fork", "html_url": "https://github.com/owner/app/pull/3",
+              "user": {"login": "Marvin-Mueller"}, "head": {"ref": "main", "repo": {"full_name": "stranger/app"}}, "labels": []},
+             {"number": 4, "title": "Stranger", "html_url": "https://github.com/owner/app/pull/4",
+              "user": {"login": "stranger"}, "head": {"ref": "x", "repo": {"full_name": "owner/app"}}, "labels": []},
+             {"number": 5, "title": "Deleted fork", "html_url": "https://github.com/owner/app/pull/5",
+              "user": {"login": "Marvin-Mueller"}, "head": {"ref": "x", "repo": null}, "labels": []},
+             {"number": 6, "title": "No link", "html_url": null,
+              "user": {"login": "Marvin-Mueller"}, "head": {"ref": "x", "repo": {"full_name": "owner/app"}}},
+             "not an object"]
+            """;
+
+        Assert.Equal([1, 2], RoadmapSource.ParsePulls(json, "owner/app").Select(p => p.Number));
+    }
+
+    [Fact]
+    public void ParsePulls_ErrorObject_Throws() =>
+        Assert.Throws<JsonException>(() => RoadmapSource.ParsePulls("""{"message": "API rate limit exceeded"}""", "owner/app"));
+
+    [Fact]
+    public async Task Source_KeepsTheLastBoard_WhenGitHubAnswersWithAnError()
+    {
+        using var github = new FakeGitHub();
+        var clock = new ManualClock();
+        using var source = new RoadmapSource(new Clients(github), new RoadmapOptions(), clock, NullLogger<RoadmapSource>.Instance);
+        var first = await source.GetAsync();
+
+        github.PullsAnswer = """{"message": "API rate limit exceeded"}""";
+        clock.Now += TimeSpan.FromMinutes(11);
+        var second = await source.GetAsync();
+        _ = await source.GetAsync();
+
+        Assert.NotNull(second);
+        Assert.Equal(first!.InProgress.Select(w => w.Number), second.InProgress.Select(w => w.Number));
+        Assert.Equal(4, github.Calls); // the failed read waits a minute instead of asking again right away
     }
 
     [Fact]
@@ -236,6 +290,13 @@ public sealed class RoadmapTests : IDisposable
 
         public int Calls { get; private set; }
 
+        public string PullsAnswer { get; set; } = """
+            [{"number": 29, "title": "Keep the review queue moving", "draft": false,
+              "html_url": "https://github.com/owner/app/pull/29", "user": {"login": "Marvin-Mueller"},
+              "head": {"ref": "claude/y", "repo": {"full_name": "Marvin-Mueller/DAOlicious"}},
+              "labels": [{"name": "auto:needs-human"}]}]
+            """;
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Calls++;
@@ -246,11 +307,7 @@ public sealed class RoadmapTests : IDisposable
 
             var body = request.RequestUri!.Host == "raw.githubusercontent.com"
                 ? Ideas
-                : """
-                  [{"number": 29, "title": "Keep the review queue moving", "draft": false,
-                    "html_url": "https://github.com/owner/app/pull/29", "head": {"ref": "claude/y"},
-                    "labels": [{"name": "auto:needs-human"}]}]
-                  """;
+                : PullsAnswer;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
         }
     }

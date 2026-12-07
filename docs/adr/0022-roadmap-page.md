@@ -25,21 +25,31 @@ the public repository from the app.
 2. **Planned**: Marvin's wishes, "Needs Marvin" and the eight best "Ready" ideas from
    `ideas.md` on master, read from `raw.githubusercontent.com`. Entries whose slug has an
    open PR on `auto/<slug>` count as in progress. Ideas carry a short bold title
-   (idea-finder.md, section 4), which is all the page shows.
+   (rule in the header of `ideas.md`), which is all the page shows. Pull request titles
+   are shown whole, shortened only past 80 characters.
 3. **In progress**: open pull requests from the GitHub REST API, anonymously (the
    repository is public), status from the automation labels and the draft flag. Backlog
-   runs (`auto/ideas-*`) are left out. Without an answer, the backlog's "In progress"
-   list stands in.
+   runs (`auto/ideas-*`) are left out, and so is every pull request outside the trusted
+   circle of `docs/automation/README.md` (head branch in this repository, author Marvin or
+   Dependabot): titles from forks or strangers never reach the household's app. Without an
+   answer, the backlog's "In progress" list stands in.
 4. **Live**: the newest "New" entries of the changelog that ships with the app
    (`NewsCatalog`), in the reader's language.
 5. **Cost and failure**: two requests per 10 minutes at most (cache in `RoadmapSource`),
    far below the anonymous limit of 60 per hour. 5 s timeout; after an error the last
-   good board stays and the next try is after one minute. Repository and branch are
+   good board stays and the next try is after one minute. Any answer that cannot be read
+   (an error object, missing fields, a broken backlog) counts as an error, never as a
+   failed page. Repository and branch are
    configurable (`Daolicious:Roadmap`).
 
 ## Consequences
 - The only outbound HTTP call of the app. It is on a meta page, never on the rating path:
   verdicts stay deterministic and offline (ADR 0001).
-- Backlog and PR titles are English (repo language); "Live" is localized.
+- Backlog and PR titles stay English (repo language) in every UI language, by decision:
+  agents write them in English, and translating them would need a network or LLM call on
+  this page. "Live" is localized because it comes from the translated changelog.
+- Fly machines share egress IPs, so the anonymous limit of 60 requests per hour may be
+  shared with other tenants. The fallback (last good board, retry after a minute) covers
+  a rate-limited answer.
 - If the repository goes private again, the page shows "GitHub can't be reached" until a
   read-only token is configured.

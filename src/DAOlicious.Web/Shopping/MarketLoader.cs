@@ -8,8 +8,53 @@ namespace DAOlicious.Web.Shopping;
 /// <summary>Loads supermarkets near a location into <see cref="MarketStore.MarketsPath"/>.</summary>
 public interface IMarketLoader
 {
-    /// <summary>Loads the markets; false when the location is invalid or loading failed.</summary>
-    Task<bool> LoadAsync(double lat, double lon, CancellationToken ct);
+    /// <summary>Loads the markets of a search.</summary>
+    Task<MarketLoad> LoadAsync(MarketSearch search, CancellationToken ct);
+}
+
+/// <summary>Outcome of a load.</summary>
+public enum MarketLoad
+{
+    /// <summary>The markets file was written.</summary>
+    Loaded = 0,
+
+    /// <summary>Invalid location, or no Overpass instance answered.</summary>
+    Failed = 1,
+
+    /// <summary>Too soon after the last request (or one is running): try again shortly.</summary>
+    TooSoon = 2,
+}
+
+/// <summary>A search for markets.</summary>
+/// <param name="Lat">Latitude of the centre.</param>
+/// <param name="Lon">Longitude of the centre.</param>
+/// <param name="RadiusM">Radius in metres (clamped to <see cref="MarketRadius"/>).</param>
+/// <param name="FromMap">Centred on the map, not on the person (no distances then).</param>
+public sealed record MarketSearch(double Lat, double Lon, int RadiusM = MarketRadius.DefaultM, bool FromMap = false)
+{
+    /// <summary>Rounded as sent (about 1 km), radius clamped: equal searches compare equal.</summary>
+    public MarketSearch Normalized() => this with
+    {
+        Lat = Math.Round(Lat, 2),
+        Lon = Math.Round(Lon, 2),
+        RadiusM = MarketRadius.Clamp(RadiusM),
+    };
+}
+
+/// <summary>Search radius bounds, the same as in the ingest module.</summary>
+public static class MarketRadius
+{
+    /// <summary>Radius around the person's own location.</summary>
+    public const int DefaultM = 3000;
+
+    /// <summary>Smallest radius.</summary>
+    public const int MinM = 500;
+
+    /// <summary>Largest radius (a zoomed-out map searches this far).</summary>
+    public const int MaxM = 25000;
+
+    /// <summary>Clamps a requested radius into the bounds.</summary>
+    public static int Clamp(int radiusM) => Math.Clamp(radiusM, MinM, MaxM);
 }
 
 /// <summary>
@@ -19,15 +64,16 @@ public interface IMarketLoader
 public sealed partial class PythonMarketLoader(
     IOptions<RecipeImportOptions> options, MarketStore store, ILogger<PythonMarketLoader> log) : IMarketLoader
 {
-    /// <summary>Above the module's own deadline (60 s over several Overpass instances).</summary>
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(70);
+    /// <summary>Above the module's own deadline (75 s over several Overpass instances).</summary>
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(85);
 
     /// <inheritdoc/>
-    public async Task<bool> LoadAsync(double lat, double lon, CancellationToken ct)
+    public async Task<MarketLoad> LoadAsync(MarketSearch search, CancellationToken ct)
     {
-        if (!IsValidLocation(lat, lon))
+        ArgumentNullException.ThrowIfNull(search);
+        if (!IsValidLocation(search.Lat, search.Lon))
         {
-            return false;
+            return MarketLoad.Failed;
         }
 
         var (pythonPath, workingDir, _) = PythonRecipeImporter.ResolvePaths(options.Value);
@@ -38,7 +84,7 @@ public sealed partial class PythonMarketLoader(
             RedirectStandardError = true,
             WorkingDirectory = workingDir,
         };
-        foreach (var arg in Arguments(lat, lon, store.MarketsPath))
+        foreach (var arg in Arguments(search, store.MarketsPath))
         {
             psi.ArgumentList.Add(arg);
         }
@@ -54,18 +100,18 @@ public sealed partial class PythonMarketLoader(
             await process.WaitForExitAsync(cts.Token).ConfigureAwait(false);
             if (process.ExitCode == 0)
             {
-                return true;
+                return MarketLoad.Loaded;
             }
 
             LogFailed(log, process.ExitCode, (await stderr.ConfigureAwait(false)).Trim());
-            return false;
+            return MarketLoad.Failed;
         }
         catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             // A late write to markets.json after the page already showed the error would be confusing.
             Stop(process);
             LogError(log, ex);
-            return false;
+            return MarketLoad.Failed;
         }
         finally
         {
@@ -90,11 +136,13 @@ public sealed partial class PythonMarketLoader(
         lat is >= -90 and <= 90 && lon is >= -180 and <= 180;
 
     /// <summary>Arguments for the ingest module (invariant culture, no shell).</summary>
-    internal static IReadOnlyList<string> Arguments(double lat, double lon, string outPath) =>
+    internal static IReadOnlyList<string> Arguments(MarketSearch search, string outPath) =>
     [
         "-m", "daolicious_ingest.markets",
-        "--lat", lat.ToString("0.####", CultureInfo.InvariantCulture),
-        "--lon", lon.ToString("0.####", CultureInfo.InvariantCulture),
+        "--lat", search.Lat.ToString("0.####", CultureInfo.InvariantCulture),
+        "--lon", search.Lon.ToString("0.####", CultureInfo.InvariantCulture),
+        "--radius", MarketRadius.Clamp(search.RadiusM).ToString(CultureInfo.InvariantCulture),
+        "--origin", search.FromMap ? MarketSnapshot.FromMap : MarketSnapshot.FromLocation,
         "--out", outPath,
     ];
 

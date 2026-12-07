@@ -74,8 +74,15 @@
             <span class="audience__divider" aria-hidden="true"></span>
             <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Marvin</button>
             <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Robin</button>
-            <button type="button" class="chip" aria-pressed="false">Gast</button>
-            <button type="button" class="chip chip--quiet" popovertarget="ds-sheet"><Icon Name="plus" />Gast</button>
+            <button type="button" class="chip chip--quiet" popovertarget="ds-sheet"><Icon Name="plus" />Weitere</button>
+        </div>
+        <div class="audience__guests">
+            <span id="ds-guests" class="audience__guests-label">Gäste</span>
+            <div class="stepper" role="group" aria-labelledby="ds-guests">
+                <button type="button" class="stepper__btn" aria-label="Ein Gast weniger" disabled><Icon Name="minus" /></button>
+                <output class="stepper__value">0</output>
+                <button type="button" class="stepper__btn" aria-label="Ein Gast mehr"><Icon Name="plus" /></button>
+            </div>
         </div>
     </div>
     <div id="ds-sheet" popover class="sheet" aria-labelledby="ds-sheet-title">
@@ -170,9 +177,9 @@
 <section class="section" aria-labelledby="ds-tags">
     <h2 id="ds-tags" class="section__title">Zutatenliste</h2>
     <ul class="list ingredients">
-        <li class="ingredients__item">400 g Kartoffeln</li>
-        <li class="ingredients__item ingredients__item--warn"><span class="ingredients__dot" aria-hidden="true"></span><span>200 ml Sahne <span class="ingredients__action"><Icon Name="chevron-right" Class="ingredients__arrow" /><span class="visually-hidden">Ersetzen durch</span>laktosefreie Sahne</span></span></li>
-        <li class="ingredients__item ingredients__item--stop"><span class="ingredients__dot" aria-hidden="true"></span><span>4 Tomaten <span class="ingredients__action">Kein Ersatz</span></span></li>
+        <li class="ingredients__item"><CheckLine>400 g Kartoffeln</CheckLine></li>
+        <li class="ingredients__item ingredients__item--warn"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>200 ml Sahne <span class="ingredients__action"><Icon Name="chevron-right" Class="ingredients__arrow" /><span class="visually-hidden">Ersetzen durch</span>laktosefreie Sahne</span></span></CheckLine></li>
+        <li class="ingredients__item ingredients__item--stop"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>4 Tomaten <span class="ingredients__action">Kein Ersatz</span></span></CheckLine></li>
     </ul>
 </section>
 
@@ -183,6 +190,15 @@
         <li><button type="button" class="shop-item" aria-pressed="false"><span class="shop-item__check" aria-hidden="true"></span><span class="shop-item__body"><span class="shop-item__name">Parmesan</span><span class="shop-item__qty">50 g</span><span class="shop-item__note shop-item__note--warn"><Icon Name="alert" />kein Ersatz bekannt, für Marvin</span></span></button></li>
         <li><button type="button" class="shop-item shop-item--done" aria-pressed="true"><span class="shop-item__check" aria-hidden="true"><Icon Name="check" /></span><span class="shop-item__body"><span class="shop-item__name">Kartoffeln</span><span class="shop-item__qty">800 g</span></span></button></li>
     </ul>
+</section>
+
+<section class="section" aria-labelledby="ds-cook">
+    <h2 id="ds-cook" class="section__title">Kochmodus</h2>
+    <p class="cook-step__text">Die Zwiebeln <button type="button" class="timer-chip"><Icon Name="clock" />5 Minuten</button> andünsten.</p>
+    <div class="cook__timers">
+        <div class="cook-timer"><span class="cook-timer__label">Schritt 2: 10 Minuten</span><span class="cook-timer__left">7:42</span><button type="button" class="icon-btn" aria-label="Timer abbrechen"><Icon Name="x" /></button></div>
+        <div class="cook-timer cook-timer--done"><span class="cook-timer__label">Schritt 3: 1 Std.</span><span class="cook-timer__left">Abgelaufen</span><button type="button" class="btn btn--sm">OK</button></div>
+    </div>
 </section>
 
 <section class="section" aria-labelledby="ds-notices">

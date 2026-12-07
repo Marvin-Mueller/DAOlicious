@@ -4,18 +4,17 @@
  * Responsibilities:
  *  - Receives VerdictRequest and BatchRequest from content scripts via
  *    browser.runtime.onMessage.
- *  - Reads backendUrl + token + user FRESH from browser.storage.local on
+ *  - Reads backendUrl + token FRESH from browser.storage.local on
  *    EVERY request (MV3 freeze protection: no worker state across requests).
  *  - Forwards requests to the backend (default: online app
  *    https://daolicious.fly.dev; locally e.g. http://localhost:5241).
- *    Auth: X-DAO-Token AND Basic Auth with the same secret (lib/config.ts).
+ *    Auth: X-DAO-Token with the personal token (lib/config.ts).
  *  - Maps HTTP status codes and network errors to the defined ErrorCodes.
  *  - The token never leaves this worker towards content scripts.
  *
  * Storage contract (single source of truth: lib/config.ts):
  *   browser.storage.local["backendUrl"] — e.g. "https://daolicious.fly.dev"
  *   browser.storage.local["token"]      — password or API token
- *   browser.storage.local["user"]       — Basic Auth user (default "dao")
  *
  * Note: `browser` is used as a global variable (no direct import of
  * webextension-polyfill) so tests can inject it via vi.stubGlobal("browser", ...).
@@ -53,7 +52,7 @@ const REQUEST_TIMEOUT_MS = 45_000;
 // ---------------------------------------------------------------------------
 
 async function readConfig(): Promise<BackendConfig> {
-  const stored = await browser.storage.local.get(["backendUrl", "token", "user"]);
+  const stored = await browser.storage.local.get(["backendUrl", "token"]);
   return resolveConfig(stored);
 }
 

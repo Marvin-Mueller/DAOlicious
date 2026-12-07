@@ -505,6 +505,8 @@ a:hover { color: var(--color-accent-hover); }
     font-size: var(--text-sm);
 }
 .row__flags { flex-basis: 100%; color: var(--color-text-2); }
+.row__taste { flex-basis: 100%; display: inline-flex; align-items: baseline; gap: var(--space-1); color: var(--color-text-2); }
+.row__taste .icon { width: 0.875rem; height: 0.875rem; flex: none; align-self: center; }
 .row__chevron { color: var(--color-text-2); width: 1.125rem; height: 1.125rem; }
 .row__check { color: var(--color-accent); width: 1.25rem; height: 1.25rem; flex: none; }
 
@@ -686,7 +688,7 @@ a:hover { color: var(--color-accent-hover); }
         background: var(--color-surface);
         border: 1px solid var(--color-line);
     }
-    .recipe__aside .ingredients__item { padding: var(--space-2) 0; }
+    .recipe__aside .ingredients__item > .check { padding: var(--space-2) 0; }
 }
 
 .recipe__header { padding: var(--space-5) 0 var(--space-4); }
@@ -794,8 +796,9 @@ a:hover { color: var(--color-accent-hover); }
 .why__reason, .why__note { font-size: var(--text-sm); color: var(--color-text-2); }
 
 /* Ingredient list: problematic lines carry a dot and the short action. */
-.ingredients__item { padding: var(--space-3) 0; }
-.ingredients__item--warn, .ingredients__item--stop { display: flex; gap: var(--space-2); }
+/* The padding sits on the tick-off line so the whole row is the tap target. */
+.ingredients__item > .check { padding: var(--space-3) 0; }
+.check.ingredients__line { display: flex; gap: var(--space-2); }
 .ingredients__dot {
     flex-shrink: 0;
     width: 0.5rem;
@@ -837,6 +840,26 @@ a:hover { color: var(--color-accent-hover); }
     line-height: 1.1;
     color: var(--color-accent);
 }
+
+/* Ticking off while cooking (CheckLine): the whole line is the tap target, the browser
+   keeps the state only while the page is open. Done lines fade and are struck through;
+   a done step shows a tick instead of its number. */
+.check { display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.check:has(.check__box:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+.check:has(.check__box:checked) {
+    color: var(--color-text-2);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-text-2);
+}
+.check:has(.check__box:checked) .ingredients__dot { opacity: 0.4; }
+.check:has(.check__box:checked) .ingredients__action { color: var(--color-text-2); }
+.steps__item:has(.check__box:checked)::before { content: '✓'; color: var(--color-text-2); }
+.check-hint { margin-bottom: var(--space-2); }
+.check { transition: color var(--dur-fast) var(--ease); }
 
 /* ---------------------------------------------------------------------------
    Import status
@@ -962,6 +985,60 @@ a:hover { color: var(--color-accent-hover); }
 .chip--quiet { border-style: dashed; color: var(--color-text-2); }
 .chip[aria-disabled="true"]:hover { background: var(--color-accent-soft); }
 
+/* Guests: a plain count next to the people, scales the amounts (never the verdict) */
+.audience__guests {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+.audience__guests-label { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.audience__new { border-top: 1px solid var(--color-line); padding-top: var(--space-3); }
+.audience__new-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--tap-min);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    list-style: none;
+}
+.audience__new-summary::-webkit-details-marker { display: none; }
+.audience__new-chevron { transition: transform var(--dur-fast) var(--ease); }
+.audience__new[open] .audience__new-chevron { transform: rotate(180deg); }
+.audience__new[open] > .form { margin-top: var(--space-3); }
+
+/* Stepper: minus, value, plus as one pill (native counter pattern) */
+.stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+}
+.stepper__btn {
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease);
+}
+.stepper__btn .icon { width: 1.125rem; height: 1.125rem; }
+.stepper__btn:hover:not(:disabled) { background: var(--color-overlay); }
+.stepper__btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.stepper__btn:disabled { color: var(--color-text-2); opacity: 0.45; cursor: default; }
+.stepper__value {
+    min-width: 1.5rem;
+    text-align: center;
+    font-size: var(--text-md);
+    font-weight: var(--weight-strong);
+    font-variant-numeric: tabular-nums;
+}
+
 /* Bottom sheet (native popover, no JS): add a guest */
 .sheet {
     position: fixed;
@@ -1052,9 +1129,70 @@ a:hover { color: var(--color-accent-hover); }
 .market__fav { min-width: var(--tap-min); min-height: var(--tap-min); color: var(--color-text-2); }
 .market__fav--on { color: var(--color-accent); }
 .market__fav--on svg { fill: currentColor; }
-.market-load { margin-bottom: var(--space-4); }
+.market-load { margin-bottom: var(--space-6); }
 .market-load .hint { margin-top: var(--space-2); }
 .market-attribution { margin-top: var(--space-4); }
+.market-truncated { margin-bottom: var(--space-2); }
+
+/* Market map (ADR 0020): map on top on the phone, next to the lists on wide screens. */
+.markets-layout { display: grid; gap: var(--space-6); }
+.markets-layout__list { min-width: 0; }
+.market-map { position: relative; }
+.market-map__canvas {
+    height: var(--map-h);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--color-surface-2);
+    z-index: 0; /* Leaflet panes stay below the top bar and sheets */
+}
+.market-map__canvas .leaflet-tile-pane { filter: var(--map-tiles-filter); }
+.market-map__canvas .leaflet-control-attribution { font-size: var(--text-xs); }
+.market-map__search {
+    position: absolute;
+    bottom: var(--space-6);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+}
+.market-map__search[hidden], .market-map--popup .market-map__search { display: none; }
+.market-map--failed { display: none; } /* Leaflet did not load: the lists are the page */
+.market-map__search-btn {
+    min-height: var(--tap-min);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-float);
+    white-space: nowrap;
+}
+/* Pins: a 44 px tap target (Leaflet divIcon) around a dot; favourites filled. */
+.market-map .market-pin { display: flex; align-items: center; justify-content: center; background: none; border: 0; }
+.market-pin__dot {
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    border: 2px solid var(--color-accent);
+    box-shadow: var(--shadow-control);
+}
+.market-pin--fav .market-pin__dot { width: 1.25rem; height: 1.25rem; background: var(--color-accent); border-color: var(--color-surface); }
+.market-pin:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -6px; border-radius: var(--radius-pill); }
+.market-pop { display: flex; flex-direction: column; gap: var(--space-1); min-width: 11rem; font-family: inherit; }
+.market-pop__fav--on svg { fill: currentColor; }
+.market-pop__name { font-size: var(--text-md); color: var(--color-text); overflow-wrap: anywhere; }
+.market-pop__meta { font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
+.market-pop__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.market-pop__actions .btn { min-height: var(--tap-min); padding-inline: var(--space-3); }
+.market-map .market-pop__route { min-height: var(--tap-min); display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent); }
+.market-pop__route .icon { width: 1rem; height: 1rem; }
+.market-map .leaflet-popup-content-wrapper,
+.market-map .leaflet-popup-tip { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-float); }
+.market-map .leaflet-popup-content-wrapper { border-radius: var(--radius-md); }
+.market-map .leaflet-bar a { background: var(--color-surface); color: var(--color-text); border-color: var(--color-line); }
+.market-map .leaflet-control-attribution { background: var(--color-surface); color: var(--color-text-2); }
+.market-map .leaflet-control-attribution a { color: var(--color-accent); }
+@media (min-width: 60rem) {
+    .markets-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+    .market-map { position: sticky; top: calc(var(--topbar-h) + var(--space-4)); }
+    .market-map__canvas { height: var(--map-h-wide); }
+}
 /* Share sheet: apps/copy first, Bring! below a hairline; a centred dialog on wide screens. */
 .shop-share { max-height: 90dvh; overflow-y: auto; }
 .shop-share [hidden] { display: none; }
@@ -1074,8 +1212,60 @@ a:hover { color: var(--color-accent-hover); }
     }
 }
 .shop-text { min-height: 8rem; padding: var(--space-3); font-size: var(--text-md); line-height: var(--leading-body); resize: vertical; }
+.shop-recipes { margin-bottom: var(--space-5); }
+.shop-recipes__title {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+    color: var(--color-text-2);
+    margin-bottom: var(--space-1);
+}
 .shop-recipe { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--tap-min); }
-.shop-recipe__link { color: var(--color-text); text-decoration: none; overflow-wrap: anywhere; }
+.shop-recipe__link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+    color: var(--color-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.shop-recipe__portions { font-size: var(--text-sm); color: var(--color-text-2); }
+
+/* Recipe page: who the amounts are for, the recipe's own portions behind a disclosure */
+.portions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-3);
+    margin-bottom: var(--space-2);
+}
+.portions__for {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+}
+.portions__for .icon { width: 1rem; height: 1rem; color: var(--color-text-2); }
+.portions__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+    cursor: pointer;
+    list-style: none;
+}
+.portions__summary::-webkit-details-marker { display: none; }
+.portions__summary:hover { color: var(--color-text); }
+.portions__chevron { width: 1rem; height: 1rem; transition: transform var(--dur-fast) var(--ease); }
+.portions__edit[open] .portions__chevron { transform: rotate(180deg); }
+.portions__edit[open] { flex-basis: 100%; }
+.portions__form { padding-bottom: var(--space-3); }
+.portions__row { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
+.portions__input { width: 6rem; }
 /* ==========================================================================
    Calm interactions: no flicker, no double submits (see js/app.js)
    ========================================================================== */

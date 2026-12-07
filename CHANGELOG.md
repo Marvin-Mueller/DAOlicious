@@ -25,14 +25,27 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Amounts for your table**: The recipe page and the shopping list now give the amounts
+  for everyone under "Cooking for", guests included: count guests in with + and −, no
+  person needed. Without servings on the recipe you set them once on the recipe page.
+  People outside your household now wait behind "More". <!-- tour:heute-fuer -->
+- **Tastes on the list**: On the recipe list, a quiet note under a recipe says who at the
+  table doesn't like something in it ("Robin doesn't like olives"). The new filter
+  "Everyone likes it" shows only recipes without them. The traffic light stays the same.
+- **Markets on the map**: Under "Shopping list" → "Choose markets" a map shows the
+  markets. Move it anywhere, tap "Search this area" and mark a market right from its pin.
+  Kaufland, Penny, Netto, Norma, Globus, Manor, Landi and other chains are found too.
+- **Cooking mode**: On the recipe page, "Cook step by step" shows one step per screen in
+  large type, with what the step needs and its substitute. Tap a time like "10 minutes" to
+  start a timer; the screen stays on while you cook, also offline.
 - **Roadmap**: Under "Settings" → "Help and tours" you see at a glance which features are
   planned, being built and already live, with a tag where something waits for you.
 - **Passkey sign-in**: Everyone now signs in with their own passkey (Face ID, fingerprint
   or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
   account, invite others with a link and add more devices. There you also say which person
-  you are, so "Cooking for" starts with you, create your own token for the browser
-  extension and switch off the shared password. The shopping list shows who added what. Someone new lands
-  right on their own settings to set what they can eat.
+  you are, so "Cooking for" starts with you, and create your own token for the browser
+  extension. The shared password is gone. The shopping list shows who added what. Someone
+  new lands right on their own settings to set what they can eat.
 - **Week plan**: The new "Week" tab shows the week day by day. Tap "+ Recipe" on a day or
   "Add to week plan" on a recipe page; each dish keeps the people chosen under "Today for"
   and shows their traffic light. "Add the week to the shopping list" puts everything from
@@ -43,6 +56,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   the quick way with a copied link and a shortcut for the share menu.
 - **Live shopping list**: When someone ticks something off in the shop or adds to the list,
   you see it on your phone right away, without reloading. While you type, the list waits.
+- **Fructose and sorbitol**: In the settings each person can now also pick fructose and
+  sorbitol under "Allergies and more". Recipes with apple, pear, mango, honey, stone fruit or
+  dried fruit then show it, and honey gets maple syrup as a substitute.
 - **Tolerated it?**: At the bottom of the recipe page you note after cooking whether each
   person tolerated the dish, with a short note if you like ("half a portion was fine").
   The answer stays with the recipe; the traffic light stays the same.
@@ -132,6 +148,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   seconds who counts right away.
 - **Dark mode**: The app follows your phone's setting; under "Settings" you can also
   pick light or dark for good.
+- **Tick off while cooking**: On the recipe page, tap an ingredient or a step to tick it
+  off; it is struck through so you see where you are. The ticks stay on your device only
+  and are gone when you leave the recipe.
 
 ### Improved
 - Under "News", features with a tour now come first, so "Show me" is right at the top.
@@ -181,6 +200,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   after "Re-rate all".
 
 ### Fixed
+- The shared link that opens the shopping list in Bring! now survives a restore from the
+  daily backup, so it keeps working for everyone who already uses it.
 - Vegan stays vegan: if "cheese with animal rennet is OK" was still on from an earlier
   vegetarian setting, recipes with animal rennet no longer count as fitting.
 - Under "Shopping list" → "Choose markets", "Load markets nearby" works again: when
@@ -195,6 +216,11 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Recipes store their number of portions (`servings` column from schema.org `recipeYield`
+  or the draft); older web recipes get it read in small batches at startup
+  (`daolicious_ingest.servings`, after the re-rating).
+- The backup and the restore script read the data files from one central list; a test
+  makes sure every new file store is in it.
 - Setup guide for sharing at `/anleitung/teilen` (`ShareGuide`, `GuideArt`, `css/guide.css`):
   device from `?geraet=` or the user agent, drawn SVG steps, no screenshots or logos.
 - Service worker and offline sync (ADR 0017); criteria for native apps (ADR 0018).
