@@ -61,6 +61,27 @@ public sealed class DisclaimerTests : IDisposable
         Assert.Contains("tour%3Dstart", html, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("/?geloescht=abc&q=reis&tour=start", "/hinweis/verstanden?returnUrl=%2F%3Fq%3Dreis\"")]
+    [InlineData("/recipe/{0}?einkauf=1&geplant=1&tour=start", "/hinweis/verstanden?returnUrl=%2Frecipe%2F{0}\"")]
+    public async Task GotIt_ReturnsWithoutOneOffNotices_OrTheTour(string url, string expected)
+    {
+        var html = await Get(string.Format(System.Globalization.CultureInfo.InvariantCulture, url, TestData.ValidId), null);
+
+        Assert.Contains(string.Format(System.Globalization.CultureInfo.InvariantCulture, expected, Uri.EscapeDataString(TestData.ValidId)), html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RecipePage_HasHowWeRate_OnlyOnce()
+    {
+        var html = await Get($"/recipe/{TestData.ValidId}", null);
+
+        const string Link = "href=\"/profile#bewertung\"";
+        var first = html.IndexOf(Link, StringComparison.Ordinal);
+        Assert.True(first >= 0);
+        Assert.Equal(-1, html.IndexOf(Link, first + 1, StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task GotIt_SetsTheCookie_AndReturns()
     {

@@ -59,7 +59,10 @@ const paths = [
     try {
       await page.goto(base + start);
       await page.waitForLoadState('networkidle');
-      if (prepare) await prepare(page);
+      if (prepare) {
+        await prepare(page);
+        await page.evaluate(() => { window.__cls = 0; }); // measure the flow, not its setup
+      }
       const el = target(page);
       if (await el.count() === 0) { console.log(`${name.padEnd(20)} skipped (element missing)`); continue; }
       await el.scrollIntoViewIfNeeded();
