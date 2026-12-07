@@ -6,6 +6,8 @@
 ## 2026.12.07
 
 ### Neu
+- **Einkaufsliste live**: Hakt jemand im Laden etwas ab oder ergänzt die Liste, siehst du es
+  auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz.
 - **Vertragen?**: Unten auf der Rezeptseite hältst du nach dem Kochen pro Person fest, ob sie
   das Gericht vertragen hat, auf Wunsch mit kurzer Notiz („halbe Portion ging gut“). Die
   Antwort bleibt beim Rezept; die Ampel bleibt gleich.

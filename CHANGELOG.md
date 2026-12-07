@@ -25,6 +25,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Live shopping list**: When someone ticks something off in the shop or adds to the list,
+  you see it on your phone right away, without reloading. While you type, the list waits.
 - **Tolerated it?**: At the bottom of the recipe page you note after cooking whether each
   person tolerated the dish, with a short note if you like ("half a portion was fine").
   The answer stays with the recipe; the traffic light stays the same.
