@@ -22,13 +22,13 @@ leaving you want to see which market is open and near.
 - **Choice** stored with the shopping list: `ShoppingListStore.ChooseTrip` /
   `TripMarketId` in `shopping-trip.json` next to `shopping-list.json`. Shared by the
   household, bumps the live version so open lists reload, cleared by "Empty the list".
-  Choosing the chosen market again ends the choice ("Other market"). Removing ticked
+  Choosing the chosen market again ends the choice ("Not shopping here"). Removing ticked
   lines keeps it. File listed in `DataFiles` and `deploy/restore-data.sh` (backup).
 - **Endpoint** `POST /einkauf/markt` (antiforgery via the form parameter): only ids of
   favourites are accepted.
 - **UI**: `TripMarketCard` (soft accent card above the open lines: status, notes,
-  own-brand lines while substitutes are on the list, route, "Other market") and
-  `TripMarkets` (the section below the list, "Where are you shopping?" or "Somewhere
+  own-brand lines while substitutes are on the list, route, "Not shopping here") and
+  `TripMarkets` (the section below the list; on an empty list the card sits right above it, "Where are you shopping?" or "Somewhere
   else?" once one is chosen, each row with "Shop here"). `MarketRow` gets an `Actions`
   slot next to the route link. Styles in `wwwroot/css/trip.css`.
 
@@ -54,7 +54,7 @@ choose/switch/end with version bump, shared via file, ended by "Empty the list",
 ## Acceptance criteria
 
 - Favourites on `/einkauf` are open and near first.
-- "Shop here" moves the market on top for everyone; "Other market" ends it; emptying the
+- "Shop here" moves the market on top for everyone; "Not shopping here" ends it; emptying the
   list ends it.
 
 ## Out of scope

@@ -83,14 +83,12 @@
         </ChildContent>
         <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
     </EmptyState>
+    @TripCard()
     @MarketsSection()
 }
 else
 {
-    @if (_trip is not null)
-    {
-        <TripMarketCard Market="_trip" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" />
-    }
+    @TripCard()
     @if (_open.Count > 0)
     {
         <ul class="list shop-list" aria-label="@T["Shopping.ToBuy"]">
@@ -193,6 +191,16 @@ else
             _bringUrl = ShoppingSharePage.BringUrl(ShoppingSharePage.PublicUrl(HttpContext.Request, share.Token)).AbsoluteUri;
         }
     }
+
+    // The chosen market, with the way to end the choice; on an empty list too, or a market
+    // chosen there would vanish from the page without a way back.
+    private RenderFragment TripCard() => __builder =>
+    {
+        @if (_trip is not null)
+        {
+            <TripMarketCard Market="_trip" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" />
+        }
+    };
 
     // Reachable with an empty list too: choosing markets does not need anything to buy.
     private RenderFragment MarketsSection() => __builder =>
