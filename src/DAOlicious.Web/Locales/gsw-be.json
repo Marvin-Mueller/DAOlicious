@@ -581,5 +581,9 @@
   "Access.Person": "Das bin i",
   "Access.Person.None": "Ke Person",
   "Access.Person.Hint": "„Hüt für“ faht de bi dir aa, we nüt angers wählsch.",
-  "Shopping.AddedBy": "vo {0}"
+  "Shopping.AddedBy": "vo {0}",
+  "Access.Person.New": "Nöii Person: {0}",
+  "Access.Welcome": "Willkomme! Wähl, wär du bisch, oder leg di als nöii Person aa. När steusch ii, was du vertreisch.",
+  "People.You": "Das bisch du",
+  "People.Welcome": "Willkomme! Steu da ii, was du vertreisch u wie du issisch, u speicher."
 }

@@ -13,6 +13,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   dispositivos. Allí también indicas qué persona eres, para que «Hoy para» empiece contigo,
   creas tu propia clave para la extensión del navegador y desactivas la contraseña
   compartida. La lista de la compra muestra quién añadió cada cosa.
+  Quien se une llega directamente a sus propios ajustes para indicar qué tolera.
 - **Supermercados favoritos**: En «Lista de la compra» → «Elegir supermercados» cargas
   Migros, Coop, Denner, Aldi, Lidl y otros supermercados cercanos y marcas los tuyos con el
   corazón. Aparecen en la lista de la compra con su horario y un enlace para llegar en tu

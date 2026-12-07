@@ -21,7 +21,12 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.goto('/profile#zugang');
   await page.locator('#setup-name').fill('Alex');
   await page.locator('#zugang form[data-passkey="create"] button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/$/);
+  // A new account picks who it is, then lands on that person's settings.
+  await expect(page).toHaveURL(/\/profile\?willkommen=1/);
+  await expect(page.locator('#access-person')).toBeInViewport();
+  await page.locator('#access-person').selectOption('standard');
+  await page.locator('form[action="/konto/person"] button[type="submit"]').click();
+  await expect(page.locator('#person-standard .group__title')).toBeInViewport();
 
   // Invite someone: a one-time link.
   await page.goto('/profile#zugang');
@@ -45,7 +50,13 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   expect(await guest.evaluate(() => typeof PublicKeyCredential.prototype.toJSON)).toBe('undefined');
   await expect(guest.locator('#invite-name')).toHaveValue('Robin');
   await guest.locator('form[data-passkey="create"] button[type="submit"]').click();
-  await expect(guest).toHaveURL(/\/$/);
+  await expect(guest).toHaveURL(/willkommen=1/);
+  // Robin adds themself as a new person and lands on her own intolerances.
+  await guest.locator('#access-person').selectOption('neu');
+  await guest.locator('form[action="/konto/person"] button[type="submit"]').click();
+  const own = guest.locator('[id^="person-"]').filter({ has: guest.locator('input[name="name"][value="Robin"]') });
+  await expect(own.locator('.group__title')).toBeInViewport();
+  await own.locator('form[action="/profile/loeschen"] button').click(); // keep the shared demo data as it was
   await guest.goto(link);
   await expect(guest.locator('.notice')).toBeVisible(); // used once, then invalid
   await guestContext.close();

@@ -29,7 +29,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
   account, invite others with a link and add more devices. There you also say which person
   you are, so "Cooking for" starts with you, create your own token for the browser
-  extension and switch off the shared password. The shopping list shows who added what.
+  extension and switch off the shared password. The shopping list shows who added what. Someone new lands
+  right on their own settings to set what they can eat.
 - **Favourite markets**: Under "Shopping list" → "Choose markets" you load Migros, Coop,
   Denner, Aldi, Lidl and other supermarkets near you and mark your markets with the heart.
   They then appear on the shopping list with opening hours and a link for directions in

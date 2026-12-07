@@ -581,5 +581,9 @@
   "Access.Person": "That's me",
   "Access.Person.None": "No person",
   "Access.Person.Hint": "\"Cooking for\" then starts with you unless you choose otherwise.",
-  "Shopping.AddedBy": "from {0}"
+  "Shopping.AddedBy": "from {0}",
+  "Access.Person.New": "New person: {0}",
+  "Access.Welcome": "Welcome! Choose who you are or add yourself as a new person. Then set what you can eat.",
+  "People.You": "This is you",
+  "People.Welcome": "Welcome! Set what you can eat and how you eat here, then save."
 }

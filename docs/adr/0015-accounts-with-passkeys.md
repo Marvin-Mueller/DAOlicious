@@ -37,8 +37,10 @@ them. Plan: `docs/plans/multiple-logins.md`.
    part of the daily backup. `recipes.db` stays solely the business of the ingest (ADR 0001).
    Every change holds a lock file (the app and the machine command are separate
    processes); Identity's updates carry a version, so a stale copy cannot undo a newer
-   change. An unreadable file is kept as `accounts.json.defekt` and the store starts empty:
-   passkeys stop working, the site password (if still on) and the machine command still do.
+   change. An unreadable file is kept as `accounts.json.defekt` (the first broken version) and the
+   store fails closed: the running app keeps its last good state; right after a start no
+   first account can be set up and the shared password does not sign people in. The
+   machine command (`invite`, `password-on`) writes a fresh file.
 7. **Transition**: the site password keeps working next to passkeys. Strangers land on
    `/anmelden`, which also offers "sign in with the shared password" (a Basic auth
    challenge at the root; only that page asks the browser for it). A signed-in account with

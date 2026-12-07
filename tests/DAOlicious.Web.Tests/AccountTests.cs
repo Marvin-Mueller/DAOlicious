@@ -81,7 +81,7 @@ public sealed partial class AccountTests : IDisposable
         var store = new AccountStore(FilePath, _time);
         Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
         var device = store.Invite("a1", forAccountId: "a1");
-        var person = store.Invite("a1", "Robin");
+        var person = store.Invite("setup", "Robin");
 
         _ = store.Delete("a1");
 

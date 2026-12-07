@@ -1348,3 +1348,8 @@ a:hover { color: var(--color-accent-hover); }
 .shop-item__by { display: block; font-size: var(--text-xs); color: var(--color-text-2); }
 .access-person { margin-bottom: var(--space-4); }
 .access-setup { margin-block: var(--space-4) var(--space-3); }
+/* In the settings cards, buttons size to their content like the rest of the section. */
+.group .sheet__actions > .btn,
+.access-person > .btn { justify-self: start; }
+/* Where a redirect lands (app.js): clear of the sticky top bar. */
+[data-scroll-here] { scroll-margin-top: calc(var(--space-6) * 2 + var(--space-4)); }

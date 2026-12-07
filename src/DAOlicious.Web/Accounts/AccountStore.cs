@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Accounts;
 /// command <c>invite</c>), and every change holds a lock file, so the running app never
 /// overwrites such a change.
 /// </summary>
-public sealed class AccountStore
+public sealed partial class AccountStore
 {
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "accounts.json";
@@ -34,6 +34,7 @@ public sealed class AccountStore
     private readonly TimeProvider _time;
     private DateTime _stamp = DateTime.MinValue;
     private AccountsFile _data = AccountsFile.Empty;
+    private bool _readOnce;
 
     /// <summary>Creates the store for <paramref name="filePath"/>.</summary>
     public AccountStore(string filePath, TimeProvider time)
@@ -54,7 +55,8 @@ public sealed class AccountStore
         {
             lock (_lock)
             {
-                return Current().Accounts.Count == 0;
+                var data = Current();
+                return data.Accounts.Count == 0 && !data.Unreadable;
             }
         }
     }
@@ -70,7 +72,8 @@ public sealed class AccountStore
         {
             lock (_lock)
             {
-                return Current().PasswordSignIn ?? true;
+                var data = Current();
+                return !data.Unreadable && (data.PasswordSignIn ?? true);
             }
         }
     }
@@ -82,67 +85,6 @@ public sealed class AccountStore
         {
             using var guard = LockFile();
             Write(Fresh() with { PasswordSignIn = on });
-        }
-    }
-
-    /// <summary>
-    /// Creates a new personal token for the browser extension and returns it (shown once; only
-    /// its hash is stored). Replaces the previous one. Null when the account does not exist.
-    /// </summary>
-    public string? CreateApiToken(string accountId)
-    {
-        var token = ApiTokenPrefix + EncodeId(RandomNumberGenerator.GetBytes(32));
-        lock (_lock)
-        {
-            using var guard = LockFile();
-            var data = Fresh();
-            if (data.Accounts.FirstOrDefault(a => a.Id == accountId) is not { } account)
-            {
-                return null;
-            }
-
-            var changed = account.Copy();
-            changed.ApiTokenHash = Hash(token);
-            changed.ApiTokenCreatedAt = _time.GetUtcNow();
-            Write(data with { Accounts = [.. data.Accounts.Select(a => a.Id == accountId ? changed : a)] });
-        }
-
-        return token;
-    }
-
-    /// <summary>Removes the account's extension token (nothing happens when it has none).</summary>
-    public void RevokeApiToken(string accountId)
-    {
-        lock (_lock)
-        {
-            using var guard = LockFile();
-            var data = Fresh();
-            if (data.Accounts.FirstOrDefault(a => a.Id == accountId) is not { ApiTokenHash: not null } account)
-            {
-                return;
-            }
-
-            var changed = account.Copy();
-            changed.ApiTokenHash = null;
-            changed.ApiTokenCreatedAt = null;
-            Write(data with { Accounts = [.. data.Accounts.Select(a => a.Id == accountId ? changed : a)] });
-        }
-    }
-
-    /// <summary>The account whose extension token is <paramref name="token"/>, or null.</summary>
-    public Account? FindByApiToken(string? token)
-    {
-        if (string.IsNullOrEmpty(token) || !token.StartsWith(ApiTokenPrefix, StringComparison.Ordinal) || token.Length > 100)
-        {
-            return null;
-        }
-
-        var hash = Encoding.ASCII.GetBytes(Hash(token));
-        lock (_lock)
-        {
-            return Current().Accounts.FirstOrDefault(a =>
-                a.ApiTokenHash is { } stored
-                && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(stored), hash))?.Copy();
         }
     }
 
@@ -174,7 +116,10 @@ public sealed class AccountStore
         }
     }
 
-    /// <summary>Adds a new account. False when the id is taken.</summary>
+    /// <summary>
+    /// Adds a new account. False when the id is taken, or when <see cref="Account.OnlyAsFirst"/>
+    /// is set and another account exists (two first-account setups at once).
+    /// </summary>
     public bool TryCreate(Account account)
     {
         ArgumentNullException.ThrowIfNull(account);
@@ -182,7 +127,7 @@ public sealed class AccountStore
         {
             using var guard = LockFile();
             var data = Fresh();
-            if (data.Accounts.Any(a => a.Id == account.Id))
+            if (data.Accounts.Any(a => a.Id == account.Id) || (account.OnlyAsFirst && data.Accounts.Count > 0))
             {
                 return false;
             }
@@ -254,7 +199,10 @@ public sealed class AccountStore
         }
     }
 
-    /// <summary>Removes an account and the device links made for it. False when it did not exist.</summary>
+    /// <summary>
+    /// Removes an account, its device links and the invitations it created (a removed person
+    /// cannot come back through a link they still have). False when it did not exist.
+    /// </summary>
     public bool Delete(string id)
     {
         lock (_lock)
@@ -269,81 +217,8 @@ public sealed class AccountStore
             Write(data with
             {
                 Accounts = [.. data.Accounts.Where(a => a.Id != id)],
-                Invitations = [.. data.Invitations.Where(i => i.ForAccountId != id)],
+                Invitations = [.. data.Invitations.Where(i => i.ForAccountId != id && i.CreatedBy != id)],
             });
-            return true;
-        }
-    }
-
-    /// <summary>
-    /// Creates a one-time invitation and returns the secret token for the link (shown once,
-    /// only its hash is stored). <paramref name="forAccountId"/> makes it a link that adds a
-    /// device to that account.
-    /// </summary>
-    public string Invite(string createdBy, string? name = null, string? forAccountId = null)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(createdBy);
-        var token = EncodeId(RandomNumberGenerator.GetBytes(32));
-        var now = _time.GetUtcNow();
-        var invitation = new Invitation(
-            EncodeId(RandomNumberGenerator.GetBytes(6)),
-            Hash(token),
-            (name ?? string.Empty).Trim(),
-            forAccountId,
-            createdBy,
-            now,
-            now + InvitationLifetime);
-        lock (_lock)
-        {
-            using var guard = LockFile();
-            var data = Fresh();
-            Write(data with { Invitations = [.. data.Invitations.Where(i => i.ExpiresAt > now), invitation] });
-        }
-
-        return token;
-    }
-
-    /// <summary>The open (unused, unexpired) invitation behind <paramref name="token"/>, or null.</summary>
-    public Invitation? FindInvitation(string? token)
-    {
-        if (string.IsNullOrWhiteSpace(token) || token.Length > 100)
-        {
-            return null;
-        }
-
-        var hash = Hash(token);
-        var now = _time.GetUtcNow();
-        lock (_lock)
-        {
-            return Current().Invitations.FirstOrDefault(i =>
-                i.ExpiresAt > now
-                && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(i.TokenHash), Encoding.ASCII.GetBytes(hash)));
-        }
-    }
-
-    /// <summary>Open invitations, newest first.</summary>
-    public IReadOnlyList<Invitation> OpenInvitations()
-    {
-        var now = _time.GetUtcNow();
-        lock (_lock)
-        {
-            return [.. Current().Invitations.Where(i => i.ExpiresAt > now).OrderByDescending(i => i.CreatedAt)];
-        }
-    }
-
-    /// <summary>Ends an invitation (used or revoked). False when it was not open.</summary>
-    public bool RemoveInvitation(string id)
-    {
-        lock (_lock)
-        {
-            using var guard = LockFile();
-            var data = Fresh();
-            if (data.Invitations.All(i => i.Id != id))
-            {
-                return false;
-            }
-
-            Write(data with { Invitations = [.. data.Invitations.Where(i => i.Id != id)] });
             return true;
         }
     }
@@ -414,6 +289,7 @@ public sealed class AccountStore
         try
         {
             var file = JsonSerializer.Deserialize<AccountsFile>(File.ReadAllText(FilePath), JsonOptions);
+            _readOnce = true;
             return file is null ? AccountsFile.Empty : file with
             {
                 Accounts = [.. file.Accounts ?? []],
@@ -422,10 +298,23 @@ public sealed class AccountStore
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException or IOException)
         {
-            // Keep the unreadable file for a human; starting empty only locks out passkeys,
-            // the site password and the machine command still work.
-            File.Copy(FilePath, FilePath + ".defekt", overwrite: true);
-            return AccountsFile.Empty;
+            // Keep the unreadable file for a human and fail closed: the last good state stays,
+            // or (right after a start) no first-account setup and no shared password for
+            // people. The machine command repairs it (invite, password-on).
+            TryBackup();
+            return _readOnce ? _data : AccountsFile.Broken;
+        }
+    }
+
+    private void TryBackup()
+    {
+        try
+        {
+            File.Copy(FilePath, FilePath + ".defekt", overwrite: false);
+        }
+        catch (IOException)
+        {
+            // A copy exists already (the first broken version is kept) or the file vanished.
         }
     }
 
@@ -434,12 +323,19 @@ public sealed class AccountStore
         var tmp = $"{FilePath}.{Guid.NewGuid():N}.tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(data, JsonOptions));
         File.Move(tmp, FilePath, overwrite: true);
-        _data = data;
+        _data = data with { Unreadable = false };
+        _readOnce = true;
         _stamp = File.GetLastWriteTimeUtc(FilePath);
     }
 
     private sealed record AccountsFile(List<Account> Accounts, List<Invitation> Invitations, bool? PasswordSignIn = null)
     {
         public static readonly AccountsFile Empty = new([], []);
+
+        public static readonly AccountsFile Broken = new([], []) { Unreadable = true };
+
+        /// <summary>The file could not be read and no good state is known (never written).</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool Unreadable { get; init; }
     }
 }

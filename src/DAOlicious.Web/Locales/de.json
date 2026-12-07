@@ -581,5 +581,9 @@
   "Access.Person": "Das bin ich",
   "Access.Person.None": "Keine Person",
   "Access.Person.Hint": "„Heute für“ startet dann bei dir, wenn du nichts anderes wählst.",
-  "Shopping.AddedBy": "von {0}"
+  "Shopping.AddedBy": "von {0}",
+  "Access.Person.New": "Neue Person: {0}",
+  "Access.Welcome": "Willkommen! Wähle, wer du bist, oder lege dich als neue Person an. Danach stellst du ein, was du verträgst.",
+  "People.You": "Das bist du",
+  "People.Welcome": "Willkommen! Stelle hier ein, was du verträgst und wie du isst, und speichere."
 }

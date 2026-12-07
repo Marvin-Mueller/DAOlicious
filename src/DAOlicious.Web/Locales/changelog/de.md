@@ -12,6 +12,7 @@
   fügst weitere Geräte hinzu. Dort sagst du auch, welche Person du bist, damit „Heute
   für“ bei dir beginnt, erstellst deinen eigenen Schlüssel für die Browser-Erweiterung und
   schaltest das gemeinsame Passwort aus. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
+  Wer neu dabei ist, landet direkt bei den eigenen Einstellungen zu Unverträglichkeiten.
 - **Lieblingsmärkte**: Unter „Einkaufsliste“ → „Märkte wählen“ lädst du Migros, Coop,
   Denner, Aldi, Lidl und weitere Supermärkte in deiner Nähe und markierst deine Märkte mit
   dem Herz. Auf der Einkaufsliste stehen sie dann mit Öffnungszeiten und einem Link für

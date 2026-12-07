@@ -3,21 +3,27 @@ using Microsoft.AspNetCore.DataProtection;
 namespace DAOlicious.Web.Accounts;
 
 /// <summary>
-/// Hands a secret (the extension token) from the form post to the next page view exactly
+/// Hands a secret (extension token, invitation link) from the form post to the next page view exactly
 /// once: an encrypted, short-lived cookie for the settings page that the page deletes when
 /// it shows it. Unlike a query string it ends up in no history, log or referrer.
 /// </summary>
 public static class OneTimeSecret
 {
-    private const string CookieName = "dao-once";
+    private const string CookiePrefix = "dao-once-";
+    /// <summary>Kind for the extension token.</summary>
+    public const string ExtensionToken = "token";
+
+    /// <summary>Kind for a new invitation or device link.</summary>
+    public const string InvitationLink = "link";
+
     private const string Purpose = "DAOlicious.Accounts.OneTimeSecret";
 
-    /// <summary>Stores <paramref name="secret"/> for the next view of <paramref name="path"/>.</summary>
-    public static void Put(HttpContext context, string secret, string path)
+    /// <summary>Stores <paramref name="secret"/> of a <paramref name="kind"/> for the next view of <paramref name="path"/>.</summary>
+    public static void Put(HttpContext context, string kind, string secret, string path)
     {
         ArgumentNullException.ThrowIfNull(context);
         var protector = context.RequestServices.GetRequiredService<IDataProtectionProvider>().CreateProtector(Purpose);
-        context.Response.Cookies.Append(CookieName, protector.Protect(secret), new CookieOptions
+        context.Response.Cookies.Append(CookiePrefix + kind, protector.Protect(secret), new CookieOptions
         {
             Path = path,
             HttpOnly = true,
@@ -28,17 +34,17 @@ public static class OneTimeSecret
     }
 
     /// <summary>Reads and deletes the secret; null when there is none (or it was tampered with).</summary>
-    public static string? Take(HttpContext context, string path)
+    public static string? Take(HttpContext context, string kind, string path)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (!context.Request.Cookies.TryGetValue(CookieName, out var value) || string.IsNullOrEmpty(value))
+        if (!context.Request.Cookies.TryGetValue(CookiePrefix + kind, out var value) || string.IsNullOrEmpty(value))
         {
             return null;
         }
 
         if (!context.Response.HasStarted)
         {
-            context.Response.Cookies.Delete(CookieName, new CookieOptions { Path = path });
+            context.Response.Cookies.Delete(CookiePrefix + kind, new CookieOptions { Path = path });
         }
 
         try

@@ -78,5 +78,5 @@
         && SiteCredentials.IsEnabled(ctx.RequestServices.GetRequiredService<IOptions<SitePasswordOptions>>().Value);
 
     protected override void OnInitialized() =>
-        _newToken = HttpContext is { } ctx ? OneTimeSecret.Take(ctx, AccountEndpoints.SettingsPath) : null;
+        _newToken = HttpContext is { } ctx ? OneTimeSecret.Take(ctx, OneTimeSecret.ExtensionToken, AccountEndpoints.SettingsPath) : null;
 }

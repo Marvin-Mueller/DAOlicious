@@ -10,6 +10,9 @@ internal static class AccessEndpoints
 {
     private const string Section = "#zugang";
 
+    /// <summary>Form value of "that's me" for a new person.</summary>
+    internal const string NewPerson = "neu";
+
     /// <summary>Maps the routes.</summary>
     public static void MapAccessEndpoints(this IEndpointRouteBuilder app)
     {
@@ -25,7 +28,8 @@ internal static class AccessEndpoints
 
             var name = form["name"].ToString().Trim();
             var token = store.Invite(me.Id, name.Length <= PasskeyTarget.MaxNameLength ? name : null);
-            return Results.LocalRedirect($"{AccountEndpoints.SettingsPath}?einladung={token}{Section}");
+            OneTimeSecret.Put(ctx, OneTimeSecret.InvitationLink, token, AccountEndpoints.SettingsPath);
+            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
         });
 
         // A link for another device of my own (e.g. the iPad when the passkey is on the iPhone).
@@ -37,7 +41,8 @@ internal static class AccessEndpoints
             }
 
             var token = store.Invite(me.Id, forAccountId: me.Id);
-            return Results.LocalRedirect($"{AccountEndpoints.SettingsPath}?einladung={token}{Section}");
+            OneTimeSecret.Put(ctx, OneTimeSecret.InvitationLink, token, AccountEndpoints.SettingsPath);
+            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
         });
 
         _ = app.MapPost("/konto/einladung-beenden", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
@@ -103,9 +108,18 @@ internal static class AccessEndpoints
                 return Results.Forbid();
             }
 
+            // "neu": a new person with my name and default settings, then straight to them.
             var id = form["profil"].ToString();
-            store.SetPerson(me.Id, people.GetAll().Any(p => p.Id == id) ? id : null);
-            return Results.LocalRedirect(AccountEndpoints.SettingsPath + "?person=1" + Section);
+            if (id == NewPerson)
+            {
+                id = people.Save(null, me.Name, DAOlicious.Domain.IntoleranceSettings.Default).Id;
+            }
+
+            var person = people.GetAll().Any(p => p.Id == id) ? id : null;
+            store.SetPerson(me.Id, person);
+            return Results.LocalRedirect(person is null
+                ? AccountEndpoints.SettingsPath + "?person=1" + Section
+                : $"{AccountEndpoints.SettingsPath}?person=1#person-{person}");
         });
 
         // Personal token for the browser extension, shown once on the settings page.
@@ -116,7 +130,7 @@ internal static class AccessEndpoints
                 return Results.Forbid();
             }
 
-            OneTimeSecret.Put(ctx, token, AccountEndpoints.SettingsPath);
+            OneTimeSecret.Put(ctx, OneTimeSecret.ExtensionToken, token, AccountEndpoints.SettingsPath);
             return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
         });
 

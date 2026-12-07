@@ -84,6 +84,27 @@ public sealed class SitePasswordMiddlewareTests
     }
 
     [Fact]
+    public async Task TheRightButSwitchedOffPasswordIsNoGuess()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dao-gate-" + Guid.NewGuid().ToString("N"));
+        var accounts = new AccountStore(Path.Combine(dir, AccountStore.FileName), TimeProvider.System);
+        accounts.SetPasswordSignIn(false);
+        var throttle = new LoginThrottle(TimeProvider.System);
+        try
+        {
+            for (var i = 0; i <= LoginThrottle.MaxFailures; i++)
+            {
+                var (status, _) = await RunAsync("secret", "/einkauf", Basic("dao:secret"), throttle, accounts: accounts);
+                Assert.Equal(StatusCodes.Status401Unauthorized, status);
+            }
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task OnlyThePasswordPageMakesTheBrowserAsk()
     {
         HttpContext? seen = null;

@@ -94,7 +94,8 @@ public sealed class SitePasswordMiddleware
         }
 
         var header = context.Request.Headers.Authorization.ToString();
-        if (passwordAllowed && SiteCredentials.Matches(header, _options))
+        var matches = SiteCredentials.Matches(header, _options);
+        if (passwordAllowed && matches)
         {
             _throttle.RecordSuccess(client);
             if (passwordPage)
@@ -106,8 +107,9 @@ public sealed class SitePasswordMiddleware
             return _next(context);
         }
 
-        // A missing header is the browser's normal first request, not a guess.
-        if (!string.IsNullOrEmpty(header))
+        // A missing header is the browser's normal first request, and the right but switched-off
+        // password (an old extension setting) is no guess either.
+        if (!string.IsNullOrEmpty(header) && !matches)
         {
             _throttle.RecordFailure(client);
         }

@@ -61,8 +61,12 @@
             </div>
         }
 
-        <div class="group">
+        <div class="group" data-scroll-here="@(Welcome && _me.ProfileId is null)">
             <p class="group__title">@T["Access.Me", _me.Name]</p>
+            @if (Welcome && _me.ProfileId is null)
+            {
+                <Notice Kind="info">@T["Access.Welcome"]</Notice>
+            }
             <form method="post" data-enhance action="/konto/person" class="form access-person">
                 <AntiforgeryToken />
                 <div class="field">
@@ -73,6 +77,7 @@
                         {
                             <option value="@p.Id" selected="@(p.Id == _me.ProfileId)">@p.Name</option>
                         }
+                        <option value="@AccessEndpoints.NewPerson">@T["Access.Person.New", _me.Name]</option>
                     </select>
                     <p id="access-person-hint" class="field__hint">@T["Access.Person.Hint"]</p>
                 </div>
@@ -174,11 +179,13 @@
     private const string Here = "/profile#zugang";
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
-    [SupplyParameterFromQuery(Name = "einladung")] private string? NewToken { get; set; }
     [SupplyParameterFromQuery(Name = "passkey")] private string? PasskeyParam { get; set; }
     [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
     [SupplyParameterFromQuery(Name = "entfernt")] private string? RemovedParam { get; set; }
     [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
+    [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
+
+    private bool Welcome => WelcomeParam == "1";
 
     private Account? _me;
     private IReadOnlyList<Account> _accounts = [];
@@ -189,10 +196,8 @@
     private bool Removed => RemovedParam == "1";
     private bool PersonSaved => PersonParam == "1";
 
-    // Only shown while it is still open (a reload after it was used shows nothing).
-    private string? NewLink => NewToken is not null && Accounts.FindInvitation(NewToken) is not null && HttpContext is { } ctx
-        ? $"{AccountEndpoints.Origin(ctx.Request)}{AccountEndpoints.InvitationPath}/{NewToken}"
-        : null;
+    // Shown once, right after it was created (never in the address bar or history).
+    private string? NewLink { get; set; }
 
     protected override void OnParametersSet()
     {
@@ -201,6 +206,11 @@
             : null;
         _accounts = Accounts.All();
         _invitations = Accounts.OpenInvitations();
+        NewLink = HttpContext is { } http
+            && OneTimeSecret.Take(http, OneTimeSecret.InvitationLink, AccountEndpoints.SettingsPath) is { } token
+            && Accounts.FindInvitation(token) is not null
+                ? $"{AccountEndpoints.Origin(http.Request)}{AccountEndpoints.InvitationPath}/{token}"
+                : null;
     }
 
     private string PasskeyMeta(StoredPasskey p)

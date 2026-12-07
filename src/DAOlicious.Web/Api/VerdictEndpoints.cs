@@ -30,8 +30,8 @@ public static partial class VerdictEndpoints
 
     // Source-generated LoggerMessage to satisfy CA1848.
     [LoggerMessage(Level = LogLevel.Warning,
-        Message = "No API credentials configured (Daolicious:Api:Token and Daolicious:Auth:Password are empty). " +
-                  "All requests are rejected. Set the token via User Secrets or appsettings.Development.json.")]
+        Message = "No API credentials configured (Daolicious:Api:Token and Daolicious:Auth:Password are empty, no account exists). " +
+                  "All requests are rejected. Set the token via User Secrets or appsettings.Development.json, or create an account.")]
     private static partial void LogNoTokenConfigured(ILogger logger);
 
     /// <summary>
@@ -193,7 +193,7 @@ public static partial class VerdictEndpoints
     {
         var tokenEnabled = !string.IsNullOrEmpty(opts.Token);
         var siteEnabled = SiteCredentials.IsEnabled(siteOpts);
-        if (!tokenEnabled && !siteEnabled && accounts is null)
+        if (!tokenEnabled && !siteEnabled && accounts?.IsEmpty != false)
         {
             LogNoTokenConfigured(logger);
             return Unauthorized();
@@ -218,14 +218,16 @@ public static partial class VerdictEndpoints
 
         // Personal extension tokens (ADR 0015); the site password only while it still signs people in.
         var accountOk = accounts?.FindByApiToken(providedHeader) is not null;
-        var passwordOk = (accounts?.PasswordSignIn ?? true) && SiteCredentials.Matches(authorization, siteOpts);
+        var passwordMatches = SiteCredentials.Matches(authorization, siteOpts);
+        var passwordOk = (accounts?.PasswordSignIn ?? true) && passwordMatches;
         if (tokenOk || accountOk || passwordOk)
         {
             throttle.RecordSuccess(client);
             return null; // auth ok
         }
 
-        if (!string.IsNullOrEmpty(providedHeader) || !string.IsNullOrEmpty(authorization))
+        // The right but switched-off password (an old extension setting) is no guess.
+        if (!string.IsNullOrEmpty(providedHeader) || (!string.IsNullOrEmpty(authorization) && !passwordMatches))
         {
             throttle.RecordFailure(client);
         }

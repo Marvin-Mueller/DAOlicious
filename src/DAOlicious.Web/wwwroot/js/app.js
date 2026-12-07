@@ -248,6 +248,10 @@
         }
     });
 
+    // A redirect after a form post loses its #fragment in enhanced navigation; the page marks
+    // where the person should land instead (e.g. their own settings after "that's me").
+    const scrollToMarked = () => document.querySelector('[data-scroll-here]')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+
     const openMarkedSheet = () => document.querySelector('[popover][data-open]:not(:popover-open)')?.showPopover();
 
     // A failed enhanced fetch surfaces as an unhandled rejection: unlock and tell the person.
@@ -272,6 +276,7 @@
             window.scrollTo({ top: origin.y, behavior: 'instant' });
         }
         origin = null;
+        scrollToMarked();
         // Enhanced form posts patch the page in place; close any open sheet afterwards.
         document.querySelectorAll(':popover-open').forEach(p => p.hidePopover());
         armShare();
@@ -289,5 +294,6 @@
 
     armShare();
     openMarkedSheet();
+    scrollToMarked();
     armAutoRefresh();
 })();

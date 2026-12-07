@@ -38,6 +38,10 @@ public sealed class Account
     /// </summary>
     public int Version { get; set; }
 
+    /// <summary>Only for creating: the account may only be created while there is none (first account).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool OnlyAsFirst { get; set; }
+
     /// <summary>An independent copy (the store never hands out its own instances).</summary>
     public Account Copy() => new()
     {

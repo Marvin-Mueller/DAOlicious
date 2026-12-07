@@ -46,7 +46,9 @@ the rejected options: ADR 0015, `docs/product/rejected.md`.
    switch "turn off the shared password" for a signed-in account. Marvin flips it once his
    passkey works on the phone. `/api` then accepts only tokens.
 3. **Account ↔ person**: the account points to a profile ID; "Today for" starts with
-   your own person/group. The shopping list remembers "added by" (display only).
+   your own person/group. A new account picks "that's me" (an existing person or a new
+   one with its name) and lands on that person's intolerances and diet; each person then
+   keeps their own settings. The shopping list remembers "added by" (display only).
 4. **Live shopping list**: separate (`auto/shopping-live`), independent of accounts.
 5. **Optional: check-off link for guests** without an account (e.g. someone shops for us): extends
    the secret link with "check-off allowed", only check off and add, expires after 24 h.
