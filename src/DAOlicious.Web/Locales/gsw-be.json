@@ -757,5 +757,7 @@
   "Setup.Name": "Di Name",
   "Setup.Hint": "Wiiteri Persone, Diät u Allergie chasch speter under «Iistellige» ergänze.",
   "Setup.Save": "Los geits",
-  "Setup.Later": "Speter"
+  "Setup.Later": "Speter",
+  "Setup.Histamine": "I vertrage kes Histamin",
+  "Setup.Lactose": "I vertrage ke Laktose"
 }

@@ -757,5 +757,7 @@
   "Setup.Name": "Din Name",
   "Setup.Hint": "Wiiteri Persone, Diät und Allergie chasch spöter under «Iistellige» ergänze.",
   "Setup.Save": "Los gahts",
-  "Setup.Later": "Spöter"
+  "Setup.Later": "Spöter",
+  "Setup.Histamine": "Ich vertrag kei Histamin",
+  "Setup.Lactose": "Ich vertrag kei Laktose"
 }

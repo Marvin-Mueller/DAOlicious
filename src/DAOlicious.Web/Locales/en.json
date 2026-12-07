@@ -757,5 +757,7 @@
   "Setup.Name": "Your name",
   "Setup.Hint": "Add more people, a diet and allergies later under “Settings”.",
   "Setup.Save": "Let’s go",
-  "Setup.Later": "Later"
+  "Setup.Later": "Later",
+  "Setup.Histamine": "I don’t tolerate histamine",
+  "Setup.Lactose": "I don’t tolerate lactose"
 }

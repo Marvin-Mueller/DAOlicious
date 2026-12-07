@@ -19,8 +19,20 @@ const paths = [
   ['Plus import', '/', p => p.locator('a.icon-btn[href="/import"]')],
   // "No medical promise" and "What's new": first-visit cards away, hint switch in the settings (no reload, same place).
   ['Disclaimer got it', '/', p => p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]')],
+  // First-visit setup (while only "Standard" exists): "Later" in this browser, then save for everyone.
+  ['Setup later', '/', p => p.locator('.setup-hint a[href^="/einrichten/spaeter"]'), async p => {
+    await p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
+    await p.locator('.setup-hint').waitFor({ timeout: 3000 }).catch(() => {});
+  }],
+  ['Setup save', '/', p => p.locator('.setup-hint button[type=submit]'), async p => {
+    await p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
+    await p.locator('.setup-hint').waitFor({ timeout: 3000 }).catch(() => {});
+    if (await p.locator('#setup-name').count()) await p.fill('#setup-name', 'Kim');
+  }],
   ['Hide news hint', '/', p => p.locator('.news-hint__close'), async p => {
     await p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
+    const later = p.locator('.setup-hint a[href^="/einrichten/spaeter"]');
+    if (await later.count()) await later.click();
     await p.locator('.news-hint__close').waitFor();
   }],
   ['Hint switch', '/profile', p => p.locator('label[for="news-hint-toggle"]')],

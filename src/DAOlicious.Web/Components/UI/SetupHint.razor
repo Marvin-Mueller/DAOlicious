@@ -22,12 +22,12 @@
                 </div>
                 <div>
                     <label class="toggle" for="setup-histamine">
-                        <span class="toggle__text"><span>@T["Audience.Guest.Histamine"]</span></span>
-                        <input type="checkbox" role="switch" class="switch" id="setup-histamine" name="histamine" value="true" checked />
+                        <span class="toggle__text"><span>@T["Setup.Histamine"]</span></span>
+                        <input type="checkbox" role="switch" class="switch" id="setup-histamine" name="histamine" value="true" checked="@_stored.HistamineActive" />
                     </label>
                     <label class="toggle" for="setup-lactose">
-                        <span class="toggle__text"><span>@T["Audience.Guest.Lactose"]</span></span>
-                        <input type="checkbox" role="switch" class="switch" id="setup-lactose" name="lactose" value="true" checked />
+                        <span class="toggle__text"><span>@T["Setup.Lactose"]</span></span>
+                        <input type="checkbox" role="switch" class="switch" id="setup-lactose" name="lactose" value="true" checked="@_stored.LactoseActive" />
                     </label>
                 </div>
                 <p class="hint">@T["Setup.Hint"]</p>
@@ -47,11 +47,16 @@
     [Parameter] public IReadOnlyList<string> DropFromReturnUrl { get; set; } = [];
 
     private bool _show;
+    private IntoleranceSettings _stored = IntoleranceSettings.Default;
 
     private string Here => ReturnUrl.Without(HttpContext, [.. DropFromReturnUrl, "tour"]);
 
     private string Later => $"/einrichten/spaeter?returnUrl={Uri.EscapeDataString(Here)}";
 
-    protected override void OnInitialized() =>
+    protected override void OnInitialized()
+    {
         _show = DisclaimerPreference.Confirmed(HttpContext) && FirstSetup.Pending(People, HttpContext);
+        // The switches start from what is stored: a diet or switch set already stays as it is.
+        _stored = People.Find(ProfileStore.DefaultId)?.Settings ?? IntoleranceSettings.Default;
+    }
 }

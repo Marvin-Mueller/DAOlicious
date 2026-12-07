@@ -47,11 +47,46 @@ public sealed class FirstSetupTests : IDisposable
     }
 
     [Fact]
-    public void Settings_TakeTheTwoSwitches_AndKeepTheDetails()
+    public void Settings_TakeTheTwoSwitches_AndKeepTheStoredDetails()
     {
-        var settings = FirstSetup.Settings(histamine: false, lactose: true);
+        var stored = IntoleranceSettings.Default with { Diet = Diet.Vegetarian, Avoid = FoodTraits.Gluten, AssumeFresh = false };
 
-        Assert.Equal(IntoleranceSettings.Default with { HistamineActive = false }, settings);
+        var settings = FirstSetup.Settings(stored, histamine: false, lactose: true);
+
+        Assert.Equal(stored with { HistamineActive = false }, settings);
+    }
+
+    [Fact]
+    public void SaveIf_WritesNothing_WhenTheConditionNoLongerHolds()
+    {
+        Assert.Null(_store.SaveIf(_ => false, ProfileStore.DefaultId, "Kim", s => s));
+        Assert.Null(_store.SaveIf(_ => true, "unknown", "Kim", s => s));
+        Assert.True(FirstSetup.Untouched(_store.GetAll()));
+    }
+
+    [Fact]
+    public async Task Save_KeepsDetailsSetUpUnderTheOldName()
+    {
+        // E.g. a passkey account picked "Standard" as "that's me" and set a diet, keeping the name.
+        var stored = IntoleranceSettings.Default with { Diet = Diet.Vegan, Avoid = FoodTraits.Gluten };
+        _ = _store.Save(ProfileStore.DefaultId, ProfileStore.DefaultName, stored);
+
+        using var resp = await Post([new("name", "Kim"), new("histamine", "true"), new("returnUrl", "/")]);
+
+        var person = Assert.Single(_store.GetAll());
+        Assert.Equal("Kim", person.Name);
+        Assert.Equal(stored with { LactoseActive = false }, person.Settings);
+    }
+
+    [Fact]
+    public async Task Switches_StartFromTheStoredSettings()
+    {
+        _ = _store.Save(ProfileStore.DefaultId, ProfileStore.DefaultName, IntoleranceSettings.Default with { HistamineActive = false });
+
+        var html = await Get("/", NoteSeen);
+
+        Assert.DoesNotMatch("id=\"setup-histamine\"[^>]*checked", html);
+        Assert.Matches("id=\"setup-lactose\"[^>]*checked", html);
     }
 
     [Fact]

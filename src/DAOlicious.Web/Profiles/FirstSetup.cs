@@ -28,11 +28,14 @@ public static class FirstSetup
     }
 
     /// <summary>
-    /// The settings of the first person: the two big switches from the card, the details
-    /// (fresh produce, strictness, diet) stay at the defaults and live in the settings.
+    /// The settings after the card: the two big switches from the card on top of what is
+    /// stored, so details someone set already (diet, allergies, strictness) survive.
     /// </summary>
-    public static IntoleranceSettings Settings(bool histamine, bool lactose) =>
-        IntoleranceSettings.Default with { HistamineActive = histamine, LactoseActive = lactose };
+    public static IntoleranceSettings Settings(IntoleranceSettings stored, bool histamine, bool lactose)
+    {
+        ArgumentNullException.ThrowIfNull(stored);
+        return stored with { HistamineActive = histamine, LactoseActive = lactose };
+    }
 
     /// <summary>
     /// Maps <c>POST /einrichten</c> (name + two switches, antiforgery-validated by
@@ -45,14 +48,12 @@ public static class FirstSetup
             var returnUrl = ProfileEndpoints.SafeReturnUrl(form["returnUrl"].ToString());
             var name = form["name"].ToString();
 
-            // Only the untouched built-in person is renamed: a second tab or a late post
-            // never overwrites a person someone has set up in the meantime.
-            if (!string.IsNullOrWhiteSpace(name) && Untouched(people.GetAll()))
+            // Only the untouched built-in person is renamed, checked and written in one step:
+            // a second tab or a late post never overwrites a person set up in the meantime.
+            if (!string.IsNullOrWhiteSpace(name))
             {
-                _ = people.Save(
-                    ProfileStore.DefaultId,
-                    name,
-                    Settings(IsOn(form, "histamine"), IsOn(form, "lactose")));
+                var (histamine, lactose) = (IsOn(form, "histamine"), IsOn(form, "lactose"));
+                _ = people.SaveIf(Untouched, ProfileStore.DefaultId, name, stored => Settings(stored, histamine, lactose));
             }
 
             return Results.LocalRedirect(returnUrl);
