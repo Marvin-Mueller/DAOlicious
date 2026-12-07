@@ -174,6 +174,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - En el modo cocina, los pasos largos se dividen en partes cortas de una o dos frases, cada
   una en su propia pantalla («Paso 4 de 4 · parte 2 de 3»). Comentarios como «Nota: salen
   12 porciones» pasan a una pequeña nota bajo el paso.
+- Un invitado es solo un invitado: «Añadir invitado» en «Hoy para» lo cuenta para las
+  cantidades. Si tiene una intolerancia, una alergia o una dieta como la vegetariana, lo
+  indicas en la misma hoja; el nombre es opcional.
 - La app se abre más rápido tras una pausa: en lugar de arrancar de cero, despierta donde se quedó dormida, y la revisión de valoraciones desactualizadas tras una actualización espera un minuto y deja pasar primero tus toques.
 - En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
 - En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
@@ -247,6 +250,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- Cerrar la tarjeta «Nuevo» durante un recorrido ya no lo reinicia, y recargar la página
+  termina el recorrido sin más en lugar de traerlo de vuelta.
 - La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que
   sirve para todos en «Hoy para». La nata sin lactosa ya no aparece en la lista para alguien
   con alergia a la leche, y la nota «para …» nombra solo a quien el sustituto ayuda de verdad.

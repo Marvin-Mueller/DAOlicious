@@ -187,6 +187,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - In cooking mode, long steps are split into short parts of one or two sentences, each on
   its own screen ("Step 4 of 4 · part 2 of 3"). Remarks such as "Note: makes 12 pieces"
   move into a small note below the step.
+- One kind of guest: "Add guest" under "Cooking for" counts a guest for the amounts. If
+  the guest has an intolerance, an allergy or a diet such as vegetarian, add it in the same
+  sheet; a name is optional.
 - The app opens faster after a pause: instead of starting from scratch it now wakes up where it fell asleep, and the check for outdated ratings after an update waits a minute and gives way to your taps.
 - On the "Roadmap" page, "Planned" now lists every idea: the best eight open, the rest behind "more ideas".
 - Under "Settings" → "Help and tours" the bottom line shows which version of the app is
@@ -256,6 +259,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- Closing the "New" card during a tour no longer starts the tour over, and reloading the
+  page ends a tour quietly instead of bringing it back.
 - The shopping list now names the same substitute as the recipe page: one that works for
   everyone under "Cooking for". Lactose-free cream no longer lands on the list for someone
   with a milk allergy, and the note "for …" names only people the substitute really helps.

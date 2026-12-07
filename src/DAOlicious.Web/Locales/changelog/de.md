@@ -178,6 +178,9 @@
 - Im Kochmodus werden lange Schritte in kurze Teile mit ein, zwei Sätzen aufgeteilt, jeder
   auf einem eigenen Bildschirm („Schritt 4 von 4 · Teil 2 von 3“). Bemerkungen wie
   „Anmerkung: ergibt 12 Stücke“ stehen als kleine Notiz unter dem Schritt.
+- Ein Gast ist jetzt einfach ein Gast: „Gast hinzufügen“ unter „Heute für“ zählt ihn für
+  die Mengen. Hat er eine Unverträglichkeit, eine Allergie oder isst er zum Beispiel
+  vegetarisch, gibst du das im selben Fenster an; der Name ist freiwillig.
 - Die App öffnet nach einer Pause schneller: Statt neu zu starten, wacht sie dort auf, wo sie eingeschlafen ist, und die Prüfung auf veraltete Bewertungen nach einem Update wartet eine Minute und lässt deinen Klicks den Vortritt.
 - Auf der Seite „Entwicklung“ zeigt „Geplant“ jetzt alle Ideen: die besten acht offen, den Rest hinter „weitere Ideen“.
 - Unter „Einstellungen“ → „Hilfe und Rundgänge“ zeigt die letzte Zeile, welche Version der
@@ -248,6 +251,8 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Schließt du während eines Rundgangs die „Neu“-Karte, beginnt der Rundgang nicht mehr von
+  vorn, und Neuladen der Seite beendet einen Rundgang leise, statt ihn zurückzuholen.
 - Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle
   unter „Heute für“ passt. Laktosefreier Rahm landet nicht mehr für jemanden mit
   Milchallergie auf der Liste, und der Hinweis „für …“ nennt nur, wem der Ersatz wirklich hilft.
