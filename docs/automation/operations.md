@@ -92,7 +92,8 @@ volume, one machine.
 
 ## Actions minutes
 
-Private repo on GitHub Free: 12 USD of included compute per month, after that GitHub
-blocks CI and deploy (Marvin, 2026-12-07: no paid budget). Therefore:
-draft PRs without CI, light jobs on `ubuntu-slim`, jobs only on changes to their
-part, operations check only every 6 hours. Measure new workflows and jobs against this.
+The code repo is public, so its CI and deploy run free on standard runners: CI runs in
+full on every push and PR, drafts included (Marvin, 2026-12-07). The private repo
+`DAOlicious-data` stays on GitHub Free's included compute (12 USD per month, after that
+GitHub blocks its workflows; no paid budget). Therefore the operations check there runs
+only every 6 hours. Measure new workflows in the data repo against this.

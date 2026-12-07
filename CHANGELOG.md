@@ -160,6 +160,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ### Technical
 - Re-rating after updates: fingerprint of the rating rules per row (`rules_stamp`),
   `daolicious_ingest.rerate` at startup (ADR 0017).
+- CI runs in full on every push and pull request, drafts included, on standard runners
+  (free now that the repo is public); up to 10 open automation PRs at once.
 - The rating knows diets and allergies (14 EU allergens, meat, pork, alcohol), not yet
   configurable in the app (ADR 0007, rating version 4).
 - Preparation for a public repo: the full SIGHI list comes from a private data repo at
