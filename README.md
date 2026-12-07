@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshots.jpg" alt="DAOlicious on the phone: recipe list and recipe page, light and dark" width="100%">
+  <img src="docs/assets/screenshots.png" alt="DAOlicious on the phone: recipe list and recipe page, light and dark" width="100%">
 </p>
 
 DAOlicious is a recipe app for households where people live with **histamine
