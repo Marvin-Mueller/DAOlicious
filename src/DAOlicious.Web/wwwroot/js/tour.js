@@ -44,13 +44,17 @@
         return false;
     };
 
-    const close = finished => {
-        if (current && finished) remember(current.id);
+    const detach = () => {
         current = null;
-        clear();
         spot?.remove();
         tip?.remove();
         spot = tip = null;
+    };
+
+    const close = finished => {
+        if (current && finished) remember(current.id);
+        clear();
+        detach();
         window.removeEventListener('resize', place);
         document.removeEventListener('keydown', onKey);
     };
@@ -108,6 +112,8 @@
             const step = steps[index];
             if (step.path && step.path !== location.pathname) {
                 save({ id, step: index, news });
+                // Enhanced navigation patches <body> and drops our nodes; start fresh there.
+                detach();
                 navigating = true;
                 Blazor.navigateTo(step.path);
                 return;
@@ -120,7 +126,7 @@
     };
 
     const render = (id, index, steps, target, labels, news) => {
-        if (!tip) build();
+        if (!tip?.isConnected || !spot?.isConnected) { detach(); build(); }
         current = { id, step: index, target, news };
         save({ id, step: index, news });
         // Steps that can still be shown: on another page, or with their element here.

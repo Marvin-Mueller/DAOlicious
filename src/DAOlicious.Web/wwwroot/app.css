@@ -657,6 +657,9 @@ a:hover { color: var(--color-accent-hover); }
    sticky right column (scrolls on its own when the list is long). */
 .recipe__layout { max-width: var(--content-max); }
 .recipe { max-width: var(--detail-max); }
+/* The recipe page keeps its reading width on very wide screens, centred like the rest:
+   back link, notices and recipe share one column instead of hugging the left edge. */
+.main:has(> .recipe) { max-width: calc(var(--detail-max) + 2 * var(--gutter)); }
 
 @media (min-width: 64rem) {
     .recipe__layout {

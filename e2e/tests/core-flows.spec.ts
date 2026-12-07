@@ -207,6 +207,22 @@ test('First visit: tour can be clicked through and does not come back', async ({
   await expectNoHorizontalScroll(page);
 });
 
+test('Chained "what\'s new" tour crosses pages and marks every tour as done', async ({ page, context }) => {
+  await page.goto('/einkauf?tour=einkauf,heute-fuer&neu=1');
+  const tip = page.locator('.tour-tip');
+  await expect(tip).toBeVisible();
+  // Walk on until the tour ends; one step moves from /einkauf to the start page.
+  for (let i = 0; i < 12 && (await tip.count()) > 0; i++) {
+    await tip.locator('.btn--primary').click();
+    // Give the page change (enhanced navigation) time to bring the next tip.
+    await page.waitForTimeout(500);
+  }
+  await expect(tip).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+  const done = (await context.cookies()).find(c => c.name === 'dao-tours')?.value ?? '';
+  expect(done.split('.')).toEqual(expect.arrayContaining(['einkauf', 'heute-fuer']));
+});
+
 test('Sending feedback stays on settings and confirms', async ({ page }) => {
   await page.goto('/profile');
   const form = page.locator('form[action="/feedback"]');
