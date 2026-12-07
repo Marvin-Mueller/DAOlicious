@@ -41,7 +41,7 @@ public sealed class OwnToleranceTests : IDisposable
     public async Task SaveProfile_StoresCleanedLists_AndThePageShowsThem()
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri($"/profile/person/{Standard().Id}", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
@@ -60,7 +60,7 @@ public sealed class OwnToleranceTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal(["Tomate", "Spinat"], Standard().Settings.Tolerated);
         Assert.Equal(["Knoblauch"], Standard().Settings.NotTolerated);
-        var page = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var page = await client.GetStringAsync(new Uri($"/profile/person/{Standard().Id}", UriKind.Relative));
         Assert.Contains("name=\"tolerated\" value=\"Tomate, Spinat\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"notTolerated\" value=\"Knoblauch\"", page, StringComparison.Ordinal);
     }

@@ -34,14 +34,16 @@ the principles apply: no flicker, nothing intrusive, multilingual.
   and spots of up to six unseen changes, new features first, grouped by page, with "All
   news" one tap away in every step. Spot steps are rendered only for the ids the page's
   `?tour=` asks for; `tour.js` keeps the running tour's steps in `sessionStorage`.
-- **Callable at any time:** Settings → "Help and tours" (news, every
-  tour, switches, short questions and answers).
+- **Callable at any time:** the help page `/hilfe` behind the "?" at the top right of
+  every page (news, every tour, the hint switch, short questions and answers, feedback).
+  Until 2026-12-07 this sat under Settings → "Help and tours"; Marvin found it did not
+  belong there, so help became a place of its own outside the tabs.
 
 ## Consequences
 - Every user-relevant PR maintains three changelog files; new features need
   a short title under **New** and a spot or tour. Features that are not
   self-explanatory get a tour (definition of done in `docs/automation/developer.md`).
-- No context "?" on every element: help is collected in the settings,
+- No context "?" on every element: help is collected on one page,
   explanations belong in clear texts in place (principles 3 and 6).
 
 ## Rejected alternatives

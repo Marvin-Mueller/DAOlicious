@@ -13,7 +13,6 @@ Network and subprocess parts are injectable (for tests/mocking).
 from __future__ import annotations
 
 import argparse
-import sqlite3
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
@@ -23,7 +22,7 @@ from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_chefkoch import scrape_recipe as scrape_chefkoch
 from daolicious_ingest.scrape_web import recipe_id_for_url
-from daolicious_ingest.write_db import create_schema, upsert_recipe
+from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
 
 # ---------------------------------------------------------------------------
 # Public pipeline function
@@ -92,7 +91,7 @@ def run_pipeline(  # noqa: PLR0913 -- distinct injection points, mirrors import_
 
     # 4. Write to DB
     ingested_at = now_fn()
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     try:
         create_schema(conn)
         upsert_recipe(conn, enriched, ingested_at)

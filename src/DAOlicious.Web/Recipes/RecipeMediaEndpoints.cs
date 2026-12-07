@@ -72,7 +72,6 @@ public static class RecipeMediaEndpoints
 
             // Names are random and never reused: the file can be cached for good.
             ctx.Response.Headers.CacheControl = "private, max-age=31536000, immutable";
-            ctx.Response.Headers.XContentTypeOptions = "nosniff";
             return Results.File(photo.Path, photo.ContentType);
         });
 

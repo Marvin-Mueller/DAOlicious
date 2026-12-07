@@ -10,7 +10,7 @@
 <div class="narrow">
 @if (SignedIn)
 {
-    <a href="/profile#hilfe" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+    <a href="/hilfe" class="back-link"><Icon Name="chevron-left" />@T["Help.Title"]</a>
 }
 else
 {
@@ -37,6 +37,17 @@ else
         {
             <p class="hint">@note</p>
         }
+    </section>
+}
+@if (SignedIn)
+{
+    @* Data portability: the household's own data as a ZIP (DataExport), only for those who can open the app. *@
+    <section class="section" aria-labelledby="privacy-export">
+        <h2 id="privacy-export" class="section__title">@T["Privacy.Export"]</h2>
+        <p class="hint">@T["Privacy.Export.Text"]</p>
+        <a href="@DAOlicious.Web.Operations.DataExportEndpoints.Path" class="btn btn--secondary privacy__export" download>
+            <Icon Name="import" />@T["Privacy.Export.Button"]
+        </a>
     </section>
 }
 </div>

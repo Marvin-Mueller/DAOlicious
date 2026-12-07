@@ -34,9 +34,12 @@ First read `CLAUDE.md`, `docs/automation/README.md` and this document in full.
    read the comments: if there is another lock comment from the last 2 h, the PR belongs to
    the earlier one, take the next. Only lock comments that are not released count: when you
    release the lock, edit your comment to `<!-- auto-lock released run=<id> -->`. At the end
-   of the run you remove the lock again. If a PR has the label and had activity in the last
-   2 h (commit, comment, label), do not touch it. Older: the lock has expired, you may take
-   over.
+   of the run you remove the lock again. While you hold a lock, push or comment at least
+   every 30 min (a WIP push is enough): that is your heartbeat. A lock has **expired** and
+   you may take over when the PR had no activity (commit, comment, label) for 60 min, or
+   when the label `auto:in-progress` has **no** unreleased lock comment and no activity for
+   30 min (an orphan of a reservation race, as #53 on 2026-12-07, which blocked for 2 h).
+   Remove the stale label and say so in one comment.
 
 ## 1. Red deploy or production error
 
@@ -286,7 +289,8 @@ does not apply, justify briefly as "n/a" in the PR body.
   runtime path stays without network and LLM (`CLAUDE.md`).
 - **Compatibility:** the verdict API stays backward compatible for the installed extension.
 - **Structure:** code where `docs/architecture.md` puts it; files under 450 lines, rather a
-  new module than a growing file; no duplicates, reuse existing building blocks; Razor
+  new module than a growing file; no duplicates, reuse existing building blocks (CI
+  blocks new copy-paste, `scripts/check.sh duplication`); Razor
   pages get data through interfaces, not directly from SQLite (keeps the way to native apps
   open, ADR 0004). A new project, data store or contract change updates
   `docs/architecture.md` in the same PR.

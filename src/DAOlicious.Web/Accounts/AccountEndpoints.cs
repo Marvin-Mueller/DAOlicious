@@ -21,6 +21,9 @@ public static class AccountEndpoints
     /// <summary>Where the access settings live.</summary>
     public const string SettingsPath = "/profile";
 
+    /// <summary>Settings → "Zugang": passkeys, household, invitations, sign out.</summary>
+    public const string AccessPath = SettingsPath + "/zugang";
+
     /// <summary>Maps the routes.</summary>
     public static IEndpointRouteBuilder MapAccountEndpoints(this IEndpointRouteBuilder app)
     {
@@ -184,7 +187,7 @@ public static class AccountEndpoints
         await signIn.SignInAsync(account, isPersistent: true).ConfigureAwait(false);
         if (!target.IsNew && target.Invitation is null)
         {
-            return Results.LocalRedirect(SettingsPath + "?passkey=neu#zugang");
+            return Results.LocalRedirect(AccessPath + "?passkey=neu");
         }
 
         // A new person goes straight to their own settings (intolerances, diet), or picks who they are.
@@ -193,7 +196,7 @@ public static class AccountEndpoints
 
     /// <summary>Settings page for a new account: their own person, or the "that's me" choice.</summary>
     internal static string WelcomePath(string? profileId) =>
-        profileId is null ? SettingsPath + "?willkommen=1#zugang" : $"{SettingsPath}?willkommen=1#person-{profileId}";
+        profileId is null ? AccessPath + "?willkommen=1" : $"{SettingsPath}/person/{profileId}?willkommen=1";
 
     private static async Task<Account?> SaveAsync(PasskeyTarget target, PasskeyUserEntity entity, UserPasskeyInfo passkey, UserManager<Account> users)
     {

@@ -1,3 +1,4 @@
+using DAOlicious.Domain;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 
@@ -146,6 +147,19 @@ public sealed class RecipeTranslationTests : IDisposable
         Assert.Equal("Apfelmus", recipe.Title);
         Assert.False(recipe.IsTranslated);
         Assert.Equal("Nata", _query.GetById("gratin", spanish)!.Flags[0].DisplayName);
+    }
+
+    [Fact]
+    public void List_CarriesTranslatedItemsForTastes()
+    {
+        var items = _query.Query(new RecipeFilter(HideRed: false, Language: English));
+        var gratin = Assert.Single(items, r => r.Id == "gratin");
+        var robin = new PersonProfile("a", "Robin", IntoleranceSettings.Default, ["nutmeg"]);
+
+        Assert.Equal(["cream", "nutmeg"], gratin.TranslatedNames);
+        Assert.Null(Assert.Single(items, r => r.Id == "apfel").TranslatedNames);
+        Assert.Null(Assert.Single(_query.Query(new RecipeFilter(HideRed: false)), r => r.Id == "gratin").TranslatedNames);
+        Assert.Equal("nutmeg", Assert.Single(TasteRule.Find([robin], gratin.CanonicalNames ?? [], gratin.TranslatedNames)).Ingredient);
     }
 
     [Fact]

@@ -179,13 +179,13 @@ public sealed record RecipeListView(
 
     /// <summary>
     /// What the people of the party do not like in the recipe, one note per person and dislike.
-    /// Only compares their words with the canonical names stored at import (ADR 0006): no lookup,
-    /// never part of the verdict.
+    /// Only compares their words with the canonical names stored at import and the ingredient
+    /// items translated at import (ADR 0006): no lookup, never part of the verdict.
     /// </summary>
     public static IReadOnlyList<TasteNote> Tastes(RecipeListItem recipe, IReadOnlyList<PersonProfile>? people) =>
         people is null || recipe?.CanonicalNames is not { Count: > 0 } names || !people.Any(p => p.Dislikes is { Count: > 0 })
             ? []
-            : TasteRule.Find(people, names);
+            : TasteRule.Find(people, names, recipe.TranslatedNames);
 
     /// <summary>The <c>sort</c> parameter value; null for the default order.</summary>
     public string? SortValue => Sort switch

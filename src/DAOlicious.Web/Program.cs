@@ -32,6 +32,9 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
 
 _ = builder.Services.AddSingleton<IRecipeQuery>(_ =>
     new SqliteRecipeQuery($"Data Source={dbAbsPath}"));
+// The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.
+_ = builder.Services.AddSingleton<IIngredientCatalog>(sp =>
+    sp.GetRequiredService<IRecipeQuery>() as IIngredientCatalog ?? NoIngredientCatalog.Instance);
 
 // ---------------------------------------------------------------------------
 // DAOlicious: person profiles (intolerance settings per person) in a JSON file
@@ -226,6 +229,9 @@ catch (Microsoft.Data.Sqlite.SqliteException)
 // Server time per page area for /ops/status (first, so it covers the whole pipeline).
 _ = app.UseRequestTimings();
 
+// nosniff, no framing, referrer and permissions policy, CSP (report-only first) on every response.
+_ = app.UseSecurityHeaders();
+
 if (!app.Environment.IsDevelopment())
 {
     _ = app.UseExceptionHandler("/Error", createScopeForErrors: true);
@@ -296,6 +302,7 @@ app.MapVerdictApi();
 
 // Machine-readable status and backups for the scheduled ops check.
 app.MapOpsEndpoints();
+app.MapDataExportEndpoints();
 app.MapFeedbackEndpoints();
 
 app.Run();

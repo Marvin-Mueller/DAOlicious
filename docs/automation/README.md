@@ -56,7 +56,9 @@ review slots any more. Three roles, each as its own cloud session:
   ([reviewer.md](reviewer.md), section 2c).
 - **No waiting queue:** developer and reviewer fire each other right away (developer.md
   section 6, reviewer.md step 2.5) instead of waiting for the hourly run; a watchdog in
-  every review run flags anything that waited more than 30 minutes. PRs that a manual
+  every review run flags anything that waited more than 30 minutes, resolves conflicts on
+  approved PRs at once, releases orphaned or idle locks (30/60 min), picks up non-draft
+  PRs a thread forgot to hand over, and raises a stuck alert after 60 min (reviewer.md 2a). PRs that a manual
   thread handed over on a `claude/…` branch are adopted onto `auto/adopt-…` after 30
   minutes without movement (developer.md section 2), because agents may only push to
   `auto/…`. Threads that hand over a PR stay on it until it is merged. A hand-over needs both
@@ -128,6 +130,23 @@ the number here.
   changes (label `auto:needs-human`).
 - The architecture rules from `CLAUDE.md` apply unchanged (ingest expensive/offline,
   runtime cheap/read-only, no LLM calls at runtime).
+
+## Duplication
+
+With many agents working in parallel, copy-paste is the main risk to code quality. Two
+mechanisms keep it in check, both free (no extra Claude runs):
+
+- **Gate:** the CI job Guardrails runs `scripts/duplication.sh` on every PR
+  ([jscpd](https://github.com/kucherenko/jscpd), config `.jscpd.json`: C#, Razor, CSS,
+  JS, TS and Python of the production code, at least 50 tokens and 5 lines). It compares
+  the PR with its base and fails only on **new** clones; existing duplication and moved
+  code never fail. Fix: extract a shared helper, component or CSS class. Intentional
+  duplication (rare, e.g. a deliberately frozen copy) is wrapped in
+  `jscpd:ignore-start` / `jscpd:ignore-end` comments with the reason; the reviewer
+  checks that reason. Locally: `scripts/check.sh duplication`.
+- **Weekly cleanup:** the idea agent turns the existing duplication (tests included,
+  `scripts/duplication.sh report`) into small backlog rows once a week
+  ([idea-finder.md](idea-finder.md), source 6); developers build them like any other row.
 
 ## Language and attribution
 
