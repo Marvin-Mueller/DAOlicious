@@ -158,7 +158,7 @@ public sealed class SqliteRecipeQueryTests : IDisposable
     private static readonly IntoleranceSettings[] HistamineOnly = [new(true, false, true)];
 
     [Fact]
-    public void Query_ListItems_CarryTimeAndIngredientNames_ForSearchAndFilter()
+    public void Query_ListItems_CarryTimeIngredientAndCanonicalNames_ForSearchFilterAndTastes()
     {
         foreach (var filter in new[] { new RecipeFilter(HideRed: false), new RecipeFilter(HideRed: false, Audience: LactoseOnly) })
         {
@@ -167,6 +167,7 @@ public sealed class SqliteRecipeQueryTests : IDisposable
             var pasta = Assert.Single(results, r => r.Id == "yellow-1");
             Assert.Equal(515, pasta.TotalTimeMinutes);
             Assert.Equal(["lachs", "sahne", "spaghetti"], pasta.Ingredients);
+            Assert.Equal(["lachs", "sahne", "spaghetti"], pasta.CanonicalNames);
             Assert.Null(Assert.Single(results, r => r.Id == "red-1").TotalTimeMinutes);
         }
     }
@@ -525,6 +526,19 @@ public sealed class SqliteRecipeQueryTests : IDisposable
         Assert.Null(detail.CookTimeMinutes);
         Assert.Null(detail.RestTimeMinutes);
         Assert.Null(detail.TotalTimeMinutes);
+    }
+
+    [Fact]
+    public void GetById_ReadsServings_AndOlderDatabasesWithoutTheColumn()
+    {
+        // The seeded schema predates the column: an old DB on the volume still loads.
+        Assert.Null(_query.GetById("yellow-1")!.Servings);
+
+        _connection.Execute("ALTER TABLE recipes ADD COLUMN servings INTEGER");
+        _connection.Execute("UPDATE recipes SET servings = 4 WHERE id = 'yellow-1'");
+
+        Assert.Equal(4, _query.GetById("yellow-1")!.Servings);
+        Assert.Null(_query.GetById("green-1")!.Servings);
     }
 
     [Fact]

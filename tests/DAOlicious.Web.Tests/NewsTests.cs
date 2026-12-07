@@ -40,6 +40,9 @@ public sealed class NewsTests : IDisposable
         - Gehört zu keiner Version.
         """;
 
+    /// <summary>The "no medical promise" card comes first; these tests are about what follows.</summary>
+    private const string Confirmed = $"{DisclaimerPreference.Cookie}=ok";
+
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-news-" + Guid.NewGuid().ToString("N"));
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
@@ -290,7 +293,7 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public async Task FirstVisit_OffersTheTour()
     {
-        var html = await Get("/", null);
+        var html = await Get("/", Confirmed);
 
         Assert.Contains("news-hint", html, StringComparison.Ordinal);
         Assert.Contains("tour%3Dstart", html, StringComparison.Ordinal);
@@ -299,7 +302,7 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public async Task AfterAnUpdate_ShowsWhatIsNew()
     {
-        var html = await Get("/", $"{NewsPreference.SeenCookie}=2026.01.01");
+        var html = await Get("/", $"{Confirmed}; {NewsPreference.SeenCookie}=2026.01.01");
 
         Assert.Contains("news-hint__badge", html, StringComparison.Ordinal);
         Assert.Contains(NewsCatalog.Shared.Versions(UiLanguage.German)[0].Of(ChangeKind.New).First().Title!, html, StringComparison.Ordinal);
@@ -325,7 +328,7 @@ public sealed class NewsTests : IDisposable
         var seen = seenAll
             ? new SeenMarker(news.Latest!, news.LatestKeys.ToHashSet()).Serialize()
             : "2026.01.01";
-        var cookie = $"{NewsPreference.SeenCookie}={seen}" + (off ? $"; {NewsPreference.HintCookie}=aus" : "");
+        var cookie = $"{Confirmed}; {NewsPreference.SeenCookie}={seen}" + (off ? $"; {NewsPreference.HintCookie}=aus" : "");
 
         Assert.DoesNotContain("class=\"news-hint\"", await Get("/", cookie), StringComparison.Ordinal);
     }

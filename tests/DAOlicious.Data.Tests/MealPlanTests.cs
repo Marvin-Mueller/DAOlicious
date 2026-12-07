@@ -79,5 +79,28 @@ public sealed class MealPlanTests
     }
 
     [Fact]
+    public void ShoppingEntries_ScaleEachMealToItsParty_AndCountThePortionsTogether()
+    {
+        var gratin = Gratin() with { Servings = 4 };
+        var byRecipe = MealPlan.ShoppingEntries(
+            [new PlannedCooking(gratin, [Guest]), new PlannedCooking(gratin, [Guest, LactoseOnly])], NewId);
+
+        var entries = Assert.Single(byRecipe).Value;
+
+        // 1 of 4 portions plus 2 of 4: 200 g + 400 g of the 800 g.
+        Assert.Contains(ShoppingList.Merge(entries), l => l.Name == "Kartoffeln" && l.Quantity == "600 g");
+        Assert.All(entries, e => Assert.Equal(3, e.Portions));
+    }
+
+    [Fact]
+    public void ShoppingEntries_HouseholdServingsOverrideTheRecipe()
+    {
+        var byRecipe = MealPlan.ShoppingEntries(
+            [new PlannedCooking(Gratin() with { Servings = 4 }, [Guest])], NewId, _ => 2);
+
+        Assert.Contains(ShoppingList.Merge(Assert.Single(byRecipe).Value), l => l.Name == "Kartoffeln" && l.Quantity == "400 g");
+    }
+
+    [Fact]
     public void ShoppingEntries_Empty_IsEmpty() => Assert.Empty(MealPlan.ShoppingEntries([], NewId));
 }

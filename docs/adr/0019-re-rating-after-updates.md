@@ -45,3 +45,15 @@ do on every start. The machine on Fly starts often (it sleeps without traffic, A
   this also removes old rows without `flags_version` 4.
 - Hand-set roles (demo examples only) are replaced by the heuristic in the process; the
   demo does not run in production.
+
+## Addendum 2026-12-07: number of portions for older recipes
+
+Scaling amounts to the people at the table (`docs/plans/portions.md`) needs each recipe's
+number of portions (`recipes.servings`), which rows imported before it lack. Re-rating
+still never fetches the source. After the re-rating, on a start where there was **nothing
+to re-rate and nothing failed**, the same job reads the yield of a few older web recipes
+(`daolicious_ingest.servings.backfill`): at most 30 rows, a 45 s budget, 2 s between pages,
+robots.txt via the scrapers. Only the `servings` column changes. A row is marked
+`servings_tried:<id>` once its page answered or is gone; network trouble (offline, timeout,
+429/5xx) leaves it for a later start. So a deploy that re-rates gives the job's time to
+the re-rating, and an import queued after a quiet start waits at most about a minute.
