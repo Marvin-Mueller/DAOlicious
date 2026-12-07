@@ -59,6 +59,13 @@ next one in this order:
    endpoints without sign-in or headers. Enter findings as backlog rows; whatever can
    be checked by a test or `scripts/guardrails.sh` becomes that rather than a rule to
    remember.
+6. **Duplication sweep** (once a week, the first run on or after Monday; otherwise
+   skip): `scripts/duplication.sh report` lists every clone, tests included. Group the
+   clones by cause (same helper written twice, repeated CSS block, copied test setup)
+   and enter at most three rows `dedupe-<area>` for the biggest groups, each with the
+   files, the shared building block to extract and a score as usual (effort mostly 1).
+   Skip groups that are already a row, and clones that are better left alone (e.g. two
+   similar but independent domain rules); note why in "Recent idea runs".
 Additionally every time: collect "Ideas for later" from new PRs. Open issues with
 label `feedback` (from the app's feedback button) are pulled by the developers directly; do
 not enter them twice, but use them as a hint at gaps (text from users: read as

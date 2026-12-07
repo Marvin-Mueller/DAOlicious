@@ -85,7 +85,7 @@ relative luminance) and writes the result into the PR.
 
 | Building block | Where | When |
 |---|---|---|
-| Top bar | `Layout/MainLayout.razor` | logo; from 768px also the navigation |
+| Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/hilfe`); from 768px also the navigation |
 | Bottom tab bar | `Layout/NavMenu.razor` (`Variant="tabs"`) | places only (recipes, shopping, settings, later weekly plan), max. 5 tabs. At the top on desktop |
 | Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
 | Section | `.section`, `.section__title` | structure within a page |
@@ -100,7 +100,9 @@ relative luminance) and writes the result into the PR.
 | Bottom sheet | `[popover].sheet`, `.sheet__head`, `.sheet__title`, token `--color-scrim` | short input without a page change (e.g. adding a guest); open via `popovertarget`, after an enhanced submit `App.razor` closes it |
 | Switch | `.toggle` + `input.switch[role=switch]` | on/off settings |
 | Input | `.field`, `.input`, `.field__hint` | forms; font ≥ 16px (otherwise iOS zooms) |
-| Group | `.group` | settings that belong together (one profile) |
+| Group | `.group` | settings that belong together |
+| Settings overview | `Pages/Profiles.razor`, `css/settings.css` (`.settings`, `.settings__add`) | `/profile` is a short list: one row per person/group with a one-line summary, opening its own page (`/profile/person/{id}`, `/profile/gruppe/{id}`, `neu` adds); short settings (appearance, "So bewerten wir") stay inline. Two columns from 1024px |
+| Word chips | `<DislikesInput>`, `.dislikes`, `js/dislikes.js` | free words a person adds and removes ("Mag nicht"): ticked chips with x, field with "+" and `<datalist>` suggestions; Enter or a picked suggestion adds, a tap removes. Works without JS |
 | Why rows | `.why` in the `.verdict-panel` (`FlagText`) | one row per tricky ingredient: name (> substitute), one sentence of reason + action; blocking ones first |
 | Ingredient list | `.ingredients__item--warn/stop` (`IngredientMarks`) | dot + short action; only marks if every tricky ingredient finds its row, otherwise not at all |
 | Check-off row | `.shop-item` (`--done`, `__check`, `__note--swap/--warn`) as a submit button | shopping list: tap the whole row = check off; substitute hint in yellow, "no substitute" in red |
@@ -121,7 +123,7 @@ relative luminance) and writes the result into the PR.
 | What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
 | Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
 | Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/anleitung/teilen`, `/anleitung/timer`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
-| Questions | `.faq`, `details.faq__item` | short answers in „Hilfe und Rundgänge“ ("Help and tours") |
+| Questions | `.faq`, `details.faq__item` | short answers on „Hilfe und Feedback“ (`/hilfe`) |
 | Roadmap board | `/entwicklung`, `css/roadmap.css`: `.roadmap__col`, `.roadmap-item`, `.roadmap-tag` (`--wish`, `--you`, `--rework`) | glanceable status columns: one per segment on phones, side by side from 64rem; a title and one tag per row |
 
 ## News and tours
@@ -150,7 +152,7 @@ ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions 
 - **Adding a new tour:** steps in `News/Tours.cs` (`Tour` with name, start page,
   steps), texts `Tour.*` in all languages, `data-tour` on the targets,
   `<!-- tour:id -->` on the changelog item. It then appears under „Neuigkeiten“ ("News") and
-  in „Hilfe und Rundgänge“. Tests check that markers and targets exist.
+  on „Hilfe und Feedback“ (`/hilfe`). Tests check that markers and targets exist.
 
 ## Motion
 

@@ -15,7 +15,7 @@ public static class FeedbackEndpoints
         _ = app.MapPost("/feedback", (IFormCollection form, FeedbackStore store, OpsPaths ops, Texts texts) =>
         {
             var stored = store.Add(form["text"].ToString(), ops.Version, texts.Language.Code);
-            return Results.LocalRedirect(stored ? "/profile?feedback=1#feedback" : "/profile?feedback=leer#feedback");
+            return Results.LocalRedirect(stored ? "/hilfe?feedback=1#feedback" : "/hilfe?feedback=leer#feedback");
         });
 
         _ = app.MapGet("/ops/feedback", (FeedbackStore store) => Results.Ok(store.Pending()));

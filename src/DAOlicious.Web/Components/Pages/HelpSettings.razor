@@ -4,11 +4,11 @@
 @using DAOlicious.Web.Recipes
 @inject OpsPaths Ops
 
-@* "Help and tours" on the settings page: news, the roadmap, every tour at any time, the hint
+@* Tours and news on the help page (/hilfe): news, the roadmap, every tour at any time, the hint
    switch, a few short answers (native <details>, no JS) and the running version. The switch sends its GET
    form on change (js/app.js, data-autosubmit); the redirect comes back here in place. *@
-<section class="section" id="hilfe" aria-labelledby="help-heading">
-    <h2 id="help-heading" class="section__title">@T["Help.Title"]</h2>
+<section class="section" id="rundgaenge" aria-labelledby="tours-heading">
+    <h2 id="tours-heading" class="section__title">@T["Help.Tours"]</h2>
     <ul class="list">
         <li>
             <a href="/neuigkeiten" class="row row--compact">
@@ -74,7 +74,7 @@
     </ul>
 
     <form method="get" action="/neuigkeiten/hinweis" data-enhance data-autosubmit class="help-toggle">
-        <input type="hidden" name="returnUrl" value="/profile" />
+        <input type="hidden" name="returnUrl" value="/hilfe" />
         <label class="toggle toggle--master" for="news-hint-toggle">
             <span class="toggle__text">
                 <span>@T["Help.HintToggle"]</span>
@@ -85,7 +85,10 @@
         <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
     </form>
 
-    <h3 class="news-group">@T["Help.Questions"]</h3>
+</section>
+
+<section class="section" id="fragen" aria-labelledby="faq-heading">
+    <h2 id="faq-heading" class="section__title">@T["Help.Questions"]</h2>
     <div class="faq">
         @foreach (var (q, a) in Questions())
         {
