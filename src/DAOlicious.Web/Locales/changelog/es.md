@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **¿Lo toleró? en la lista**: En la lista de recetas ves en cada receta quién de «Hoy
+  para» la toleró (nombre con una marca) y quién no (con una cruz). En el filtro, «Tolerado
+  por todos» muestra solo las recetas que todos en la mesa ya han comido y tolerado.
 - **Cantidades para tu mesa**: La página de la receta y la lista de la compra calculan ahora
   las cantidades para todos en «Hoy para», invitados incluidos: los sumas con + y −, sin
   crear a nadie. Si la receta no indica raciones, las pones una vez en su página. Las
@@ -139,6 +142,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»
+  significa tolerable según la lista y que tu propio límite lo compruebas tú. «Entendido»
+  lo oculta para siempre; sigue en «Cómo valoramos» junto al semáforo.
 - En "Novedades", las funciones con recorrido aparecen ahora primero, así "Muéstramelo" queda arriba del todo.
 - En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
   secreto se crea por el camino.

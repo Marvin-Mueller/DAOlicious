@@ -10,9 +10,15 @@
 FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS build
 WORKDIR /src
 COPY . .
-RUN dotnet publish src/DAOlicious.Web/DAOlicious.Web.csproj -c Release \
+# Analyzers and code style are enforced by the required CI check before every merge;
+# here they only cost time (about 5x slower compile) and do not change the output.
+# The NuGet cache mount survives between builds on the builder, so restore downloads nothing.
+RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
+    dotnet publish src/DAOlicious.Web/DAOlicious.Web.csproj -c Release \
+        -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false \
         -o /out/src/DAOlicious.Web/bin/Release/net11.0 \
  && dotnet publish src/DAOlicious.Ingest.Cli/DAOlicious.Ingest.Cli.csproj -c Release \
+        -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false \
         -o /out/src/DAOlicious.Ingest.Cli/bin/Debug/net11.0
 
 # ---------------------------------------------------------------------------
@@ -24,11 +30,16 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+# Dependencies first, from pyproject.toml + lockfile only: this layer stays cached until
+# a dependency changes. Versions from ingest/requirements.txt, so the image is reproducible.
+COPY ingest/pyproject.toml ingest/requirements.txt ingest/
+RUN python3 -m venv ingest/.venv \
+ && python3 -c "import tomllib; print('\n'.join(tomllib.load(open('ingest/pyproject.toml', 'rb'))['project']['dependencies']))" > /tmp/deps.txt \
+ && ingest/.venv/bin/pip install --no-cache-dir -c ingest/requirements.txt -r /tmp/deps.txt \
+ && rm /tmp/deps.txt
 COPY ingest/ ingest/
 # Editable install: score_bridge.py finds the repo root via __file__.
-# Versions from ingest/requirements.txt (lockfile), so that the image is reproducible.
-RUN python3 -m venv ingest/.venv \
- && ingest/.venv/bin/pip install --no-cache-dir -c ingest/requirements.txt -e ingest/
+RUN ingest/.venv/bin/pip install --no-cache-dir --no-deps -e ingest/
 
 # Full SIGHI list if present (the deploy fetches it from DAOlicious-data and aborts
 # without it, ADR 0016), otherwise only the demo excerpt (CI build, forks).

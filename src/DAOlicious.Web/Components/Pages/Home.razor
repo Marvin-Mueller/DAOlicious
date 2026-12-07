@@ -39,7 +39,7 @@
     </Notice>
 }
 
-<RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" />
+<RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" OffersTried="_offersTried" />
 
 <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 
@@ -56,6 +56,7 @@
     </Notice>
 }
 
+<DisclaimerHint DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 <NewsHint />
 
 @if (LegacyCount > 0)
@@ -166,6 +167,18 @@ else
                             {
                                 <span class="row__flags">@string.Join(", ", recipe.FlagSummary)</span>
                             }
+                            @* "Tolerated it?" per person: experience next to the traffic light, never part of it. *@
+                            @if (RecipeTriedList.Marks(_extras.GetValueOrDefault(recipe.Id), _audience.People) is { Count: > 0 } marks)
+                            {
+                                <span class="row__tried">
+                                    @foreach (var mark in marks)
+                                    {
+                                        <span class="row__tried-mark @(mark.Tolerated ? "row__tried-mark--ok" : "row__tried-mark--no")">
+                                            @mark.Person.Name <Icon Name="@(mark.Tolerated ? "check" : "x")" /><span class="visually-hidden">@T[mark.Tolerated ? "Recipe.Tried.Yes.State" : "Recipe.Tried.No.State"]</span>
+                                        </span>
+                                    }
+                                </span>
+                            }
                             @* Taste is a second axis (ADR 0006): a quiet note, never part of the badge. *@
                             @if (_tastes.GetValueOrDefault(recipe.Id) is { Count: > 0 } tastes)
                             {
@@ -208,6 +221,7 @@ else
     private bool _loadError;
     private string? _errorMessage;
     private List<RecipeListItem> _recipes = new();
+    private bool _offersTried;
     private Dictionary<string, IReadOnlyList<TasteNote>> _tastes = [];
     private bool _offersTastes;
 
@@ -233,6 +247,7 @@ else
             _total = evaluated.Count;
             _dietUnknown = _view.Diet is null ? 0 : evaluated.Count(r => r.Traits is null);
             _recipes = [.. _view.Apply(evaluated, _extras, _audience.People)];
+            _offersTried = _view.OnlyTriedByAll || RecipeTriedList.AnyAnswer(evaluated, _extras, _audience.People);
             _offersTastes = _audience.People.Any(p => p.Dislikes is { Count: > 0 });
             _tastes = _offersTastes
                 ? _recipes.ToDictionary(r => r.Id, r => RecipeListView.Tastes(r, _audience.People), StringComparer.Ordinal)
