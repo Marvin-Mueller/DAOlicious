@@ -179,7 +179,8 @@ public static class ShoppingList
                 Department = ShoppingDepartments.Normalize(chosen!.Department) is var bought && bought != ShoppingDepartments.Other
                     ? bought
                     : entry.Department,
-                Hint = string.IsNullOrWhiteSpace(chosen.Product) ? null : chosen.Product.Trim(),
+                // Same rule as the recipe page (FlagText.HasSwap): a label check is no swap, so no hint.
+                Hint = chosen.LabelCheck || string.IsNullOrWhiteSpace(chosen.Product) ? null : chosen.Product.Trim(),
             };
     }
 

@@ -86,6 +86,15 @@ public sealed class ProductHintTests : IDisposable
     }
 
     [Fact]
+    public void LabelCheck_GivesNoHint_LikeTheRecipePage()
+    {
+        var recipe = Store(CreamFlag.Replace("\"note\": \"\",", "\"note\": \"\", \"label_check\": true,", StringComparison.Ordinal));
+
+        Assert.True(recipe.Flags[0].SuggestedSubstitution!.LabelCheck);
+        Assert.All(ShoppingList.FromRecipe(recipe, [LactoseOnly], NewId), e => Assert.Null(e.Hint));
+    }
+
+    [Fact]
     public void Merge_ListsEachHintOnce()
     {
         var lines = ShoppingList.Merge(

@@ -46,6 +46,9 @@ public sealed class ProductHintTests
         Assert.NotNull(sub);
         Assert.Null(sub.Product);
         Assert.Null(sub.ProductNames);
+        // Nothing written into flags_json either: rows without a hint keep their former JSON.
+        var json = System.Text.Json.JsonSerializer.Serialize(sub);
+        Assert.DoesNotContain("product", json, StringComparison.Ordinal);
     }
 
     [Fact]

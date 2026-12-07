@@ -20,13 +20,20 @@ hint per substitute closes that gap on the shopping list and on the recipe page.
 
 ## Design
 
-- `substitutions.json`: optional `"product"` (German, domain data) per entry. 18 entries get
-  one: lactose-free chilled dairy (one shared text), milk, coconut milk, oil for searing,
-  margarine, grape juice. English and Spanish in `names.json` (test enforces coverage).
+- `substitutions.json`: optional `"product"` (German, domain data) per entry. Every entry whose
+  substitute is the same product in lactose-free form gets the shared chilled-dairy text (cream,
+  crème fraîche, quark, cream cheese, schmand, sour cream, ricotta, cottage cheese, buttermilch,
+  kefir, cheese) or the milk text (all milks); plus coconut milk, oil for searing, margarine and
+  grape juice. Left out on purpose: lactose-free whey (rarely stocked, a shelf hint would
+  mislead) and condensed milk (shelf product, not chilled). English and Spanish in `names.json`
+  (test enforces coverage). The shared text is gender-neutral ("neben dem normalen Produkt").
+- Label checks are no swap: neither the recipe page (`FlagText.HasSwap`) nor the shopping list
+  (`ShoppingList.Apply`) shows a hint for them.
 - Knowledge: `SubstitutionEntry.Product` → `Substitution.Product` (domain, init-only, display only,
   never part of the rating).
 - Ingest CLI: `product` and `product_names` in each substitution of `flags_json`
-  (`SubstitutionOutputDto`). Optional, so `flags_version` stays 4.
+  (`SubstitutionOutputDto`), left out when empty (`WhenWritingNull`), so substitutions without a
+  hint are written exactly as before. Optional, so `flags_version` stays 4.
 - Data: `SubstitutionDto.Product`/`ProductNames`, localized like `note`
   (`RecipeTranslations.Localize`). `ShoppingEntry.Hint` (stored with the entry, set only when
   the line was swapped), `ShoppingLine.Hints` (merged, no duplicates).

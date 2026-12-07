@@ -22,7 +22,7 @@
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich; löst nur die Laktose — die Histaminbelastung durch die Säuerung bleibt.",
     "fixes": ["Lactose"],
-    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "crème fraîche",
@@ -41,7 +41,7 @@
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich; löst nur die Laktose — die Histaminbelastung durch die Säuerung bleibt.",
     "fixes": ["Lactose"],
-    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
 
   // --- Cream / Rahm / whipping cream (contains lactose, low histamine) ---
@@ -52,7 +52,7 @@
     "quality": "Equivalent",
     "note": "Identisches Verhalten beim Aufschlagen und in Saucen.",
     "fixes": ["Lactose"],
-    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "rahm",
@@ -61,7 +61,7 @@
     "quality": "Equivalent",
     "note": "Identisches Verhalten beim Aufschlagen und in Saucen.",
     "fixes": ["Lactose"],
-    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "schlagsahne",
@@ -70,7 +70,7 @@
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, schlägt identisch auf.",
     "fixes": ["Lactose"],
-    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
 
   // --- Fresh, mildly soured dairy products (contain lactose, low histamine) ---
@@ -98,7 +98,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut."
   },
   {
     "fromCanonical": "rohmilch",
@@ -106,7 +107,8 @@
     "context": "Any",
     "quality": "Acceptable",
     "note": "Löst Laktose; ersetzt zugleich die rohe durch pasteurisierte Milch (histaminärmer), Charakter leicht anders.",
-    "fixes": ["Lactose", "Histamine"]
+    "fixes": ["Lactose", "Histamine"],
+    "product": "Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut."
   },
   {
     "fromCanonical": "molke",
@@ -122,7 +124,8 @@
     "context": "Any",
     "quality": "Acceptable",
     "note": "Ähnliches Frischmilchprodukt, laktosefrei erhältlich; Textur leicht anders.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "ziegenfrischkäse",
@@ -130,7 +133,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "frischmilch",
@@ -147,7 +151,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut."
   },
   {
     "fromCanonical": "magermilch",
@@ -155,7 +160,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut."
   },
   {
     "fromCanonical": "quark",
@@ -164,7 +170,7 @@
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
     "fixes": ["Lactose"],
-    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "frischkäse",
@@ -173,7 +179,7 @@
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
     "fixes": ["Lactose"],
-    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "frischkaese",
@@ -182,7 +188,7 @@
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
     "fixes": ["Lactose"],
-    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "schmand",
@@ -190,7 +196,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "mascarpone",
@@ -199,7 +206,7 @@
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
     "fixes": ["Lactose"],
-    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "ricotta",
@@ -207,7 +214,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "hüttenkäse",
@@ -215,7 +223,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "hüttenkaese",
@@ -223,7 +232,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "buttermilch",
@@ -231,7 +241,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "angesäuerte buttermilch",
@@ -239,7 +250,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Säuerung bleibt.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "kondensmilch",
@@ -256,7 +268,7 @@
     "quality": "Equivalent",
     "note": "Identisches Schmelzverhalten; laktosefrei erhältlich.",
     "fixes": ["Lactose"],
-    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
 
   // --- Strongly fermented dairy products (contain lactose + histamine uncertain) ---
@@ -268,7 +280,7 @@
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Fermentation bleibt.",
     "fixes": ["Lactose"],
-    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "kefir",
@@ -276,7 +288,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Fermentation bleibt.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "sauerrahm",
@@ -284,7 +297,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Säuerung bleibt.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "saure sahne",
@@ -292,7 +306,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Säuerung bleibt.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
 
   // --- Butter (residual lactose; context-dependent substitute) ---
