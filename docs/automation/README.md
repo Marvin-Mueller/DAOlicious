@@ -97,8 +97,9 @@ the number here.
 
 ## Releases
 
-- **Rollout:** every merge to `master` is deployed to daolicious.fly.dev right away. Fly
-  checks `/healthz` before the new version gets traffic, then a smoke test checks the
+- **Rollout:** every merge to `master` that can change the image is deployed to
+  daolicious.fly.dev right away (docs, tests, E2E and extension-only merges are skipped;
+  during a running deploy a newer merge replaces the waiting one). Fly checks `/healthz` before the new version gets traffic, then a smoke test checks the
   live app. If something fails, the deploy is red and the developer agent fixes that
   first in its next run.
 - **Version:** release date (`YYYY.MM.DD`, several on one day `.2`, `.3`).

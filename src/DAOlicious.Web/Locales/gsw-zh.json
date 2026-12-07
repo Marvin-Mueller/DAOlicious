@@ -198,6 +198,8 @@
   "Home.Filter.Reset": "Filter zruggsetze",
   "Home.Filter.Time": "Ziit",
   "Home.Filter.Tolerated": "Passendi",
+  "Home.Filter.TriedByAll": "Vo allne vertreit",
+  "Home.Filter.TriedByAll.Hint": "Alli vo «Hüt für» händ s scho ggässe und guet vertreit.",
   "Home.Filter.UpTo": "bis {0}",
   "Home.Legacy.Text": "Chönnt für di gwählte Persone z mild sii. Im Rezäpt gsehsch, was chasch mache.",
   "Home.Legacy.one": "{0} Rezäpt mit alter Bewärtig",

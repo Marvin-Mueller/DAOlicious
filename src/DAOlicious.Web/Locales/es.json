@@ -198,6 +198,8 @@
   "Home.Filter.Reset": "Restablecer filtros",
   "Home.Filter.Time": "Tiempo",
   "Home.Filter.Tolerated": "Aptas",
+  "Home.Filter.TriedByAll": "Tolerado por todos",
+  "Home.Filter.TriedByAll.Hint": "Todos en «Hoy para» ya lo han comido y tolerado.",
   "Home.Filter.UpTo": "hasta {0}",
   "Home.Legacy.Text": "Puede ser demasiado permisiva para las personas elegidas. En la receta ves qué puedes hacer.",
   "Home.Legacy.one": "{0} receta con valoración antigua",
