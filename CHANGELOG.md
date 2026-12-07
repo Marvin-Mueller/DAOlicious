@@ -116,6 +116,12 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   pick light or dark for good.
 
 ### Improved
+- "Settings" is now a short overview: every person and group opens on its own page, so
+  the page no longer scrolls on and on.
+- "Doesn't like" is now entered as chips: type an ingredient, pick a suggestion from the
+  recipes or press Enter, tap a chip to remove it.
+- Help, tours, news and feedback have moved out of "Settings" to the question mark at
+  the top right.
 - Under "News", features with a tour now come first, so "Show me" is right at the top.
 - On the shopping list, "Open in Bring!" now works with a single tap; the secret link is
   created on the way.

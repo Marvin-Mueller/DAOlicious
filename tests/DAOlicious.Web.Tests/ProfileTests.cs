@@ -193,7 +193,7 @@ public sealed class ProfileEndpointsTests : IDisposable
     public async Task SaveProfile_StoresDietAllergiesAndRennet()
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
@@ -235,9 +235,9 @@ public sealed class ProfileEndpointsTests : IDisposable
     }
 
     [Fact]
-    public async Task ProfilePage_OffersDietAndAllergyChoices()
+    public async Task PersonPage_OffersDietAndAllergyChoices()
     {
-        var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
 
         Assert.Contains("name=\"diet\" value=\"Vegan\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Gluten\"", html, StringComparison.Ordinal);
@@ -246,12 +246,29 @@ public sealed class ProfileEndpointsTests : IDisposable
     }
 
     [Fact]
-    public async Task ProfilePage_ListsProfiles()
+    public async Task ProfilePage_ListsProfiles_AsRowsToTheirOwnPage()
     {
         var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var person = _store.GetAll().First(p => p.Name == "Nur Laktose");
 
         Assert.Contains("Nur Laktose", html, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/profile/person/{person.Id}\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/profile/person/neu\"", html, StringComparison.Ordinal);
+        // The overview holds no person form any more: each person has their own page.
+        Assert.DoesNotContain("name=\"diet\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task PersonPage_ShowsThePerson_AndUnknownIdsSayNotFound()
+    {
+        var person = _store.GetAll().First(p => p.Name == "Nur Laktose");
+
+        var html = await _client.GetStringAsync(new Uri($"/profile/person/{person.Id}", UriKind.Relative));
+        Assert.Contains($"name=\"id\" value=\"{person.Id}\"", html, StringComparison.Ordinal);
         Assert.Contains("__RequestVerificationToken", html, StringComparison.Ordinal);
+
+        var missing = await _client.GetStringAsync(new Uri("/profile/person/gibtsnicht", UriKind.Relative));
+        Assert.DoesNotContain("action=\"/profile/speichern\"", missing, StringComparison.Ordinal);
     }
 
     [Theory]

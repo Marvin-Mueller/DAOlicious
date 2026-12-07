@@ -320,9 +320,9 @@ public sealed class NewsTests : IDisposable
     }
 
     [Fact]
-    public async Task Settings_OfferEveryTour_AndTheSwitch()
+    public async Task HelpPage_OffersEveryTour_AndTheSwitch()
     {
-        var html = await Get("/profile", $"{NewsPreference.ToursCookie}=start");
+        var html = await Get("/hilfe", $"{NewsPreference.ToursCookie}=start");
 
         Assert.All(Tours.All, t => Assert.Contains($"href=\"{t.StartPath}?tour={t.Id}\"", html, StringComparison.Ordinal));
         Assert.Contains("id=\"news-hint-toggle\"", html, StringComparison.Ordinal);

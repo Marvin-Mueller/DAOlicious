@@ -324,8 +324,12 @@ public sealed class AudienceEndpointsTests : IDisposable
         var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
 
         Assert.Contains("id=\"gruppen\"", html, StringComparison.Ordinal);
-        // Language-independent: the collapsible "add group" card sits inside the groups section.
-        Assert.Matches(@"id=""gruppen""[\s\S]*<details class=""group group--add""", html);
+        // Language-independent: "add group" is a row in the groups section that opens its own page.
+        Assert.Matches(@"id=""gruppen""[\s\S]*href=""/profile/gruppe/neu""", html);
+
+        var page = await _client.GetStringAsync(new Uri("/profile/gruppe/neu", UriKind.Relative));
+        Assert.Contains("action=\"/gruppen/speichern\"", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"member\"", page, StringComparison.Ordinal);
     }
 
     [Fact]

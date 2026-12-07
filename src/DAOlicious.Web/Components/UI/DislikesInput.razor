@@ -1,0 +1,48 @@
+@using DAOlicious.Domain
+
+@* "Mag nicht" as chips (2026-12-07, Marvin: comma-separated text felt cheap). Every dislike
+   is a ticked chip; the field below adds one, with suggestions from the ingredient names of
+   the recipes (native <datalist>, so the phone's own suggestion bar shows them).
+   js/dislikes.js turns Enter, "+" or picking a suggestion into a new chip and removes a
+   chip on tap. Without JS the form still works: an unticked chip is dropped on save and
+   the typed word is added (the server also splits at commas). *@
+<div class="group__set dislikes" data-dislikes data-max="@TasteRule.MaxDislikes">
+    <p id="dislikes-label" class="group__legend">@T["People.Dislikes"]</p>
+    <div class="chip-choices dislikes__chips" role="group" aria-labelledby="dislikes-label" data-dislikes-chips>
+        @foreach (var d in Dislikes)
+        {
+            <label class="chip dislikes__chip">
+                <input type="checkbox" name="dislikes" value="@d" checked class="visually-hidden" />
+                <span>@d</span><Icon Name="x" Class="dislikes__x" />
+            </label>
+        }
+    </div>
+    <div class="dislikes__add">
+        <input id="dislikes-input" name="dislikes" class="input" list="dislikes-suggestions"
+               maxlength="@TasteRule.MaxLength" placeholder="@T["People.Dislikes.Placeholder"]"
+               autocomplete="off" autocapitalize="sentences" enterkeyhint="done"
+               aria-labelledby="dislikes-label" aria-describedby="dislikes-hint" data-dislikes-input />
+        <button type="submit" class="icon-btn" aria-label="@T["People.Dislikes.Add"]" data-dislikes-add><Icon Name="plus" /></button>
+    </div>
+    <template data-dislikes-template>
+        <label class="chip dislikes__chip">
+            <input type="checkbox" name="dislikes" value="" checked class="visually-hidden" />
+            <span></span><Icon Name="x" Class="dislikes__x" />
+        </label>
+    </template>
+    <datalist id="dislikes-suggestions">
+        @foreach (var name in Suggestions)
+        {
+            <option value="@name"></option>
+        }
+    </datalist>
+    <p id="dislikes-hint" class="hint">@T["People.Dislikes.Hint"]</p>
+</div>
+
+@code {
+    /// <summary>The person's saved dislikes, in their own words.</summary>
+    [Parameter] public IReadOnlyList<string> Dislikes { get; set; } = [];
+
+    /// <summary>Ingredient names to suggest while typing.</summary>
+    [Parameter] public IReadOnlyList<string> Suggestions { get; set; } = [];
+}

@@ -136,7 +136,7 @@ other gaps).
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |
-| In-app feedback ("Send a wish" → GitHub issue) | ✅ | Settings → Feedback, the ops check files the issues |
+| In-app feedback ("Send a wish" → GitHub issue) | ✅ | "?" top right → Feedback, the ops check files the issues |
 
 ### Releases and quality
 | Feature | Status | Note |
@@ -145,7 +145,7 @@ other gaps).
 | Health check and smoke test after deploy | ✅ | `/healthz` |
 | Version shown in the app (footer, linked to the changelog) | ⬜ | bake the version in at Docker build |
 | "What's new" hint after an update (can be turned off) | ✅ M | `/neuigkeiten`, ADR 0010 |
-| Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "Help and tours" |
+| Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "?" → "Help and feedback" |
 | Onboarding on the first visit (pick a profile, explain the traffic light) | 🟡 | five-step tour; the first person is still called "Default", naming at first start is missing |
 | Well-designed empty, loading and error states on all pages | 🟡 | home page has them, check the rest |
 | Accessibility pass (contrast, screen reader, keyboard, font size) | 🟡 | |

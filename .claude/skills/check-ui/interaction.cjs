@@ -13,14 +13,18 @@ const paths = [
   ['Open recipe', '/', p => p.locator('.list a').first()],
   ['Tab settings', '/', p => p.locator('.tabbar a[href="/profile"]')],
   ['Theme dark', '/profile', p => p.locator('a.segmented__item', { hasText: 'Dunkel' })],
-  ['Save person', '/profile', p => p.locator('form[action="/profile/speichern"] button[type=submit]').first()],
-  ['Save group', '/profile', p => p.locator('form[action="/gruppen/speichern"] button[type=submit]').first()],
+  ['Open person', '/profile', p => p.locator('a.row[href^="/profile/person/"]').first()],
+  // "Mag nicht": Enter turns the word into a chip without a request, then save.
+  ['Dislike chip', '/profile/person/neu', p => p.locator('.dislikes__chip').first(), async p => { await p.fill('[data-dislikes-input]', 'Oliven'); await p.press('[data-dislikes-input]', 'Enter'); }],
+  ['Save person', '/profile', p => p.locator('form[action="/profile/speichern"] .person-form__footer button'), async p => { await p.locator('a.row[href^="/profile/person/"]').first().click(); await p.waitForURL(/person/); await p.locator('.person-form__footer button').waitFor(); }],
+  ['Open group', '/profile', p => p.locator('a.row[href^="/profile/gruppe/"]').first()],
+  ['Help button', '/', p => p.locator('a.topbar__help')],
   ['Today for', '/', p => p.locator('.audience button.chip').last()],
   ['Plus import', '/', p => p.locator('a.icon-btn[href="/import"]')],
-  // "What's new": first-visit card away, hint switch in the settings (no reload, same place).
+  // "What's new": first-visit card away, hint switch on the help page (no reload, same place).
   ['Hide news hint', '/', p => p.locator('.news-hint__close')],
-  ['Hint switch', '/profile', p => p.locator('label[for="news-hint-toggle"]')],
-  ['Start tour', '/profile', p => p.locator('a[href="/?tour=start"]')],
+  ['Hint switch', '/hilfe', p => p.locator('label[for="news-hint-toggle"]')],
+  ['Start tour', '/hilfe', p => p.locator('a[href="/?tour=start"]')],
   ['Re-score all', '/profile', p => p.locator('button', { hasText: 'Alle neu bewerten' })],
   ['Import status', '/import', p => p.locator('a.row--compact').first()],
   // Shopping list: put a recipe on it, then the list's own actions in order.

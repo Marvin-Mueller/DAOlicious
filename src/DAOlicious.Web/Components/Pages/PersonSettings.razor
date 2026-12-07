@@ -1,0 +1,140 @@
+@page "/profile/person/{Id}"
+@using DAOlicious.Data
+@inject ProfileStore Store
+@inject IRecipeQuery Recipes
+
+@* One person on a page of their own (opened from the settings overview); "neu" adds one.
+   Saving goes back to the overview. *@
+<PageTitle>@T["Page.Title", _title]</PageTitle>
+
+<div class="narrow">
+<a href="/profile" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+<header class="page-header">
+    <h1 class="page-title">@_title</h1>
+</header>
+
+@if (_person is null && !IsNew)
+{
+    <EmptyState Title="@T["People.NotFound"]" IconName="users">
+        <Actions><a href="/profile" class="btn btn--secondary">@T["Nav.Settings"]</a></Actions>
+    </EmptyState>
+}
+else
+{
+    <form method="post" data-enhance action="/profile/speichern" class="person-form">
+        <AntiforgeryToken />
+        <input type="hidden" name="id" value="@_person?.Id" />
+        @Fields(_person?.Name ?? "", _person?.Settings ?? IntoleranceSettings.Default, _person?.Dislikes ?? [])
+        <div class="person-form__footer">
+            <button type="submit" class="btn btn--primary">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
+        </div>
+    </form>
+    @if (_person is not null && _count > 1)
+    {
+        <form method="post" data-enhance action="/profile/loeschen" class="person-form__danger">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@_person.Id" />
+            <button type="submit" class="btn btn--quiet btn--danger">@T["People.Delete", _person.Name]</button>
+        </form>
+    }
+}
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private bool IsNew => Id == "neu";
+
+    private PersonProfile? _person;
+    private int _count;
+    private string _title = "";
+    private IReadOnlyList<string> _suggestions = [];
+
+    protected override void OnParametersSet()
+    {
+        var all = Store.GetAll();
+        _count = all.Count;
+        _person = IsNew ? null : all.FirstOrDefault(p => p.Id == Id);
+        _title = IsNew ? T["People.Add"] : _person?.Name ?? T["People.NotFound"];
+        _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
+    }
+
+    // Labels describe the person ("hat Histaminintoleranz"), not what the app does with it.
+    // Fine-tuning options belong to their intolerance and only show while it is switched on.
+    private RenderFragment Fields(string name, IntoleranceSettings s, IReadOnlyList<string> dislikes) => __builder =>
+    {
+        <div class="field">
+            <label for="name" class="field__label">@T["Common.Name"]</label>
+            <input id="name" name="name" value="@name" maxlength="40" required class="input" placeholder="@T["People.Placeholder"]" autocomplete="off" />
+        </div>
+        <fieldset class="group__set">
+            <legend class="group__legend">@T["People.Intolerances"]</legend>
+            <div class="toggle-group">
+                @Toggle("histamine", s.HistamineActive, T["People.Histamine"], null, master: true)
+                <div class="toggle-group toggle-group--nested">
+                    @Toggle("avoidUncertain", s.AvoidUncertainHistamine, T["People.AvoidUncertain"], T["People.AvoidUncertain.Hint"], master: true)
+                    @Toggle("assumeFresh", s.AssumeFresh, T["People.AssumeFresh"], T["People.AssumeFresh.Hint"])
+                </div>
+            </div>
+            <div class="toggle-group">
+                @Toggle("lactose", s.LactoseActive, T["People.Lactose"], null, master: true)
+                @Toggle("avoidLowLactose", s.AvoidLowLactose, T["People.AvoidLowLactose"], T["People.AvoidLowLactose.Hint"])
+            </div>
+        </fieldset>
+        @* Most frequent first; the rest one tap away. Few enough to scan, so no search field. *@
+        <fieldset class="group__set">
+            <legend class="group__legend">@T["People.Allergies"]</legend>
+            <p class="hint">@T["People.Allergies.Hint"]</p>
+            @TraitChips(TraitText.Common, s.Avoid)
+            <details class="more" open="@TraitText.More.Any(t => s.Avoid.HasFlag(t))">
+                <summary class="more__summary">@T["People.Allergies.More"]<Icon Name="chevron-down" /></summary>
+                @TraitChips(TraitText.More, s.Avoid)
+            </details>
+        </fieldset>
+        <fieldset class="group__set diet">
+            <legend class="group__legend">@T["People.Diet"]</legend>
+            @* Chips, not a segmented control: four words do not fit side by side on a phone. *@
+            <div class="chip-choices">
+                @foreach (var diet in TraitText.Diets)
+                {
+                    <label class="chip">
+                        <input type="radio" name="diet" value="@diet" checked="@(s.Diet == diet)" class="visually-hidden" />
+                        <Icon Name="check" Class="chip__check" />@T.DietName(diet)
+                    </label>
+                }
+            </div>
+            @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
+            <div class="diet__rennet">
+                @Toggle("allowRennet", s.AllowAnimalRennet, T["People.Rennet"], T["People.Rennet.Hint"])
+            </div>
+        </fieldset>
+        <DislikesInput Dislikes="dislikes" Suggestions="_suggestions" />
+    };
+
+    private RenderFragment TraitChips(IEnumerable<FoodTraits> traits, FoodTraits avoided) => __builder =>
+    {
+        <div class="chip-choices">
+            @foreach (var trait in traits)
+            {
+                <label class="chip">
+                    <input type="checkbox" name="avoid" value="@trait" checked="@avoided.HasFlag(trait)" class="visually-hidden" />
+                    <Icon Name="check" Class="chip__check" />@T.TraitName(trait)
+                </label>
+            }
+        </div>
+    };
+
+    private static RenderFragment Toggle(string field, bool on, string label, string? hint, bool master = false) => __builder =>
+    {
+        <label class="toggle @(master ? "toggle--master" : "toggle--sub")" for="@field">
+            <span class="toggle__text">
+                <span>@label</span>
+                @if (hint is not null)
+                {
+                    <span class="toggle__hint">@hint</span>
+                }
+            </span>
+            <input type="checkbox" role="switch" class="switch" id="@field" name="@field" value="true" checked="@on" />
+        </label>
+    };
+}

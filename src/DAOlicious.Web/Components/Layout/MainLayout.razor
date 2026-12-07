@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@inject NavigationManager Nav
 
 <a class="skip-link" href="#main">@T["Layout.SkipToContent"]</a>
 
@@ -11,6 +12,11 @@
             <span class="brand__name">DAOlicious</span>
         </a>
         <NavMenu Variant="top" />
+        @* Help and feedback: a place you visit rarely, so not a tab but the "?" every app has
+           at the top right. Active on its pages (help, news). *@
+        <a href="/hilfe" class="icon-btn topbar__help" aria-label="@T["Help.Title"]" aria-current="@(IsHelp ? "page" : null)" data-tour="help">
+            <Icon Name="help" />
+        </a>
     </div>
 </header>
 
@@ -36,3 +42,14 @@
     <a href="." class="reload">@T["Layout.Reload"]</a>
     <span class="dismiss">✕</span>
 </div>
+
+@code {
+    private bool IsHelp
+    {
+        get
+        {
+            var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
+            return path is "hilfe" || path.StartsWith("neuigkeiten", StringComparison.Ordinal);
+        }
+    }
+}

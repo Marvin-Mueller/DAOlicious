@@ -38,13 +38,27 @@ test('Unknown recipe shows a friendly page instead of an error', async ({ page }
   await expect(page.locator('a[href="/"]').first()).toBeVisible();
 });
 
-test('Settings: saving a person stays on the page', async ({ page }) => {
+test('Settings: a person opens on their own page, saving goes back to the overview', async ({ page }) => {
   await page.goto('/profile');
-  const save = page.locator('form[action="/profile/speichern"] button[type=submit]').first();
-  await expect(save).toBeVisible();
-  await save.click();
-  await expect(page).toHaveURL(/\/profile/);
+  await page.locator('a.row[href^="/profile/person/"]').first().click();
+  await expect(page).toHaveURL(/\/profile\/person\//);
   await expectNoHorizontalScroll(page);
+  const save = page.locator('form[action="/profile/speichern"] .person-form__footer button');
+  await save.click();
+  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+});
+
+test('Settings: "Mag nicht" turns typed words into chips', async ({ page }) => {
+  await page.goto('/profile/person/neu');
+  const input = page.locator('[data-dislikes-input]');
+  await input.fill('Oliven');
+  await input.press('Enter');
+  await expect(page).toHaveURL(/\/profile\/person\/neu/);
+  const chip = page.locator('.dislikes__chip', { hasText: 'Oliven' });
+  await expect(chip).toBeVisible();
+  await expect(input).toHaveValue('');
+  await chip.click();
+  await expect(chip).toHaveCount(0);
 });
 
 test('Import page is reachable', async ({ page }) => {
@@ -207,12 +221,12 @@ test('First visit: tour can be clicked through and does not come back', async ({
   await expectNoHorizontalScroll(page);
 });
 
-test('Sending feedback stays on settings and confirms', async ({ page }) => {
-  await page.goto('/profile');
+test('Sending feedback stays on the help page and confirms', async ({ page }) => {
+  await page.goto('/hilfe');
   const form = page.locator('form[action="/feedback"]');
   await form.locator('textarea[name="text"]').fill('E2E: share button missing');
   await form.locator('button[type=submit]').click();
-  await expect(page).toHaveURL(/\/profile\?feedback=1/);
+  await expect(page).toHaveURL(/\/hilfe\?feedback=1/);
   await expect(page.locator('#feedback [role="status"], #feedback .notice').first()).toBeVisible();
   await expectNoHorizontalScroll(page);
 });

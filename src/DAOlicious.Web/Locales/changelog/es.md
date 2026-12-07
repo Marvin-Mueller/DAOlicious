@@ -99,6 +99,12 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   claro u oscuro.
 
 ### Mejorado
+- «Ajustes» es ahora un resumen breve: cada persona y cada grupo se abre en su propia
+  página, así la página ya no se alarga sin fin.
+- «No le gusta» se introduce ahora como etiquetas: escribe un ingrediente, elige una
+  sugerencia de las recetas o pulsa Intro; toca una etiqueta para quitarla.
+- La ayuda, los recorridos, las novedades y los comentarios están ahora en el signo de
+  interrogación de arriba a la derecha, ya no en «Ajustes».
 - En "Novedades", las funciones con recorrido aparecen ahora primero, así "Muéstramelo" queda arriba del todo.
 - En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
   secreto se crea por el camino.

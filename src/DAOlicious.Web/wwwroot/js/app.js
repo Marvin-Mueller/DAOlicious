@@ -271,6 +271,9 @@
         document.querySelectorAll('.notice--client').forEach(el => el.remove());
         if (origin && origin.path === location.pathname && !location.hash) {
             window.scrollTo({ top: origin.y, behavior: 'instant' });
+        } else if (origin && !location.hash) {
+            // A form that ends on another page (person saved -> overview) starts at the top.
+            window.scrollTo({ top: 0, behavior: 'instant' });
         }
         origin = null;
         // Enhanced form posts patch the page in place; close any open sheet afterwards.

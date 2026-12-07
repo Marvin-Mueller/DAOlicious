@@ -100,6 +100,12 @@
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
 
 ### Verbessert
+- „Einstellungen“ ist jetzt eine kurze Übersicht: Jede Person und jede Gruppe öffnet
+  sich auf einer eigenen Seite, die Seite scrollt nicht mehr endlos.
+- „Mag nicht“ gibst du jetzt als Chips ein: Zutat tippen, einen Vorschlag aus den Rezepten
+  wählen oder Enter drücken; ein Tipp auf den Chip entfernt ihn.
+- Hilfe, Rundgänge, Neuigkeiten und Feedback findest du jetzt oben rechts beim
+  Fragezeichen statt in den Einstellungen.
 - Unter „Neuigkeiten“ stehen Neuerungen mit Rundgang jetzt zuoberst, „Zeigen“ ist also gleich oben.
 - Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
   erstellt die App unterwegs.

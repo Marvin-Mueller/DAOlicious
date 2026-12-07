@@ -26,14 +26,16 @@ the principles apply: no flicker, nothing intrusive, multilingual.
   by a tap (link with `?tour=id`), steps across several pages via enhanced
   navigation. Texts come localized from the server. If a target is missing, the step
   is skipped.
-- **Callable at any time:** Settings → "Help and tours" (news, every
-  tour, switches, short questions and answers).
+- **Callable at any time:** the help page `/hilfe` behind the "?" at the top right of
+  every page (news, every tour, the hint switch, short questions and answers, feedback).
+  Until 2026-12-07 this sat under Settings → "Help and tours"; Marvin found it did not
+  belong there, so help became a place of its own outside the tabs.
 
 ## Consequences
 - Every user-relevant PR maintains three changelog files; new features need
   a short title under **New**. Features that are not self-explanatory get a
   tour (definition of done in `docs/automation/developer.md`).
-- No context "?" on every element: help is collected in the settings,
+- No context "?" on every element: help is collected on one page,
   explanations belong in clear texts in place (principles 3 and 6).
 
 ## Rejected alternatives
