@@ -1195,15 +1195,15 @@ a:hover { color: var(--color-accent-hover); }
     .market-map__canvas { height: var(--map-h-wide); }
 }
 /* Share sheet: apps/copy first, Bring! below a hairline; a centred dialog on wide screens. */
-.shop-share { max-height: 90dvh; overflow-y: auto; }
-.shop-share [hidden] { display: none; }
+.shop-share, .share-sheet { max-height: 90dvh; overflow-y: auto; }
+.shop-share [hidden], .share-sheet [hidden] { display: none; }
 .shop-share__status:empty { display: none; }
 .shop-share__bring { padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
 .shop-share__label { font-size: var(--text-md); font-weight: var(--weight-strong); }
 .shop-share__bring .hint { margin-top: var(--space-2); }
 .shop-share__bring > form { margin-top: var(--space-3); }
 @media (min-width: 48rem) {
-    .shop-share {
+    .shop-share, .share-sheet {
         inset: 0;
         max-width: 28rem;
         height: fit-content;
@@ -1553,11 +1553,20 @@ a:hover { color: var(--color-accent-hover); }
 .row__time .icon { width: 0.875rem; height: 0.875rem; }
 .row__fav { color: var(--color-accent); }
 .row__fav .icon { width: 1rem; height: 1rem; }
+/* "Tolerated it?" answers on the list: name plus check or cross, quiet like the time. */
+.row__tried { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
+.row__tried-mark { display: inline-flex; align-items: center; gap: 0.125rem; color: var(--color-text-2); }
+.row__tried-mark .icon { width: 0.875rem; height: 0.875rem; }
+.row__tried-mark--ok .icon { color: var(--color-ok); }
+.row__tried-mark--no .icon { color: var(--color-stop); }
 .icon--filled { fill: currentColor; }
 
 .fav-btn[aria-pressed="true"] .icon { fill: currentColor; }
 .recipe__title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.recipe__tools { display: flex; flex-shrink: 0; gap: var(--space-1); }
 .recipe__fav { flex-shrink: 0; }
+.share-btn { border: 0; background: transparent; color: var(--color-text-2); cursor: pointer; }
+.share-btn:hover { background: var(--color-overlay); }
 .fav-btn { border: 0; background: transparent; color: var(--color-text-2); cursor: pointer; }
 .fav-btn:hover { background: var(--color-overlay); }
 .fav-btn[aria-pressed="true"] { color: var(--color-accent); }
