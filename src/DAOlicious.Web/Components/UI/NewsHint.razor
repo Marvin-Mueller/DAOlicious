@@ -1,4 +1,5 @@
 @using DAOlicious.Web.News
+@inject DAOlicious.Web.Profiles.ProfileStore People
 
 @* Quiet card on the recipe list, rendered on the server from cookies (no pop-in):
    first visit → offer the five-step tour; after an update → what is new since the last
@@ -72,8 +73,9 @@ else if (_mode == Mode.News)
 
     protected override void OnInitialized()
     {
-        // One card at a time: the "no medical promise" note comes first (DisclaimerHint).
-        if (!DisclaimerPreference.Confirmed(HttpContext) || !NewsPreference.HintEnabled(HttpContext) || NewsCatalog.Shared.Latest is null)
+        // One card at a time: the "no medical promise" note comes first (DisclaimerHint),
+        // then the first-visit setup (SetupHint).
+        if (!DisclaimerPreference.Confirmed(HttpContext) || DAOlicious.Web.Profiles.FirstSetup.Pending(People, HttpContext) || !NewsPreference.HintEnabled(HttpContext) || NewsCatalog.Shared.Latest is null)
         {
             return;
         }

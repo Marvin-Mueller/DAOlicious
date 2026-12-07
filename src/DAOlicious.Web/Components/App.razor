@@ -21,19 +21,12 @@
     <link rel="preload" href="fonts/hankengrotesk-400-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/hankengrotesk-600-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/fraunces-600-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="@Assets["css/tokens.css"]" />
-    <link rel="stylesheet" href="@Assets["app.css"]" />
-    <link rel="stylesheet" href="@Assets["css/news.css"]" />
-    <link rel="stylesheet" href="@Assets["css/motion.css"]" />
-    <link rel="stylesheet" href="@Assets["css/import.css"]" />
-    <link rel="stylesheet" href="@Assets["css/cooking.css"]" />
-    <link rel="stylesheet" href="@Assets["css/timer-hero.css"]" />
-    <link rel="stylesheet" href="@Assets["css/plan.css"]" />
-    <link rel="stylesheet" href="@Assets["css/trip.css"]" />
-    <link rel="stylesheet" href="@Assets["css/guide.css"]" />
-    <link rel="stylesheet" href="@Assets["css/roadmap.css"]" />
-    <link rel="stylesheet" href="@Assets["css/print.css"]" />
-    <link rel="stylesheet" href="@Assets["css/character.css"]" />
+    @* Every stylesheet in wwwroot (tokens and base first, print last, PageAssets, ADR 0023):
+       a feature adds its own file and never edits this list. *@
+    @foreach (var css in PageAssets.Styles(Env.WebRootFileProvider))
+    {
+        <link rel="stylesheet" href="@Assets[css]" />
+    }
     <link rel="stylesheet" href="@Assets["DAOlicious.Web.styles.css"]" />
     <ImportMap />
     <link rel="icon" type="image/png" href="@Assets["favicon.png"]" />
@@ -46,19 +39,17 @@
 <body>
     <Routes />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
-    <script src="@Assets["js/app.js"]"></script>
-    <script src="@Assets["js/tour.js"]"></script>
-    <script src="@Assets["js/passkey.js"]"></script>
-    <script src="@Assets["js/offline.js"]"></script>
-    <script src="@Assets["js/market-map.js"]"></script>
-    <script src="@Assets["js/cooking.js"]"></script>
-    <script src="@Assets["js/timer-hero.js"]"></script>
-    <script src="@Assets["js/print.js"]"></script>
+    @foreach (var js in PageAssets.Scripts(Env.WebRootFileProvider))
+    {
+        <script src="@Assets[js]"></script>
+    }
 </body>
 
 </html>
 
 @code {
+    [Inject] private IWebHostEnvironment Env { get; set; } = null!;
+
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private ThemeMode _theme;

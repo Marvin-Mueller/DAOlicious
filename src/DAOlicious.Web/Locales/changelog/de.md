@@ -2,14 +2,15 @@
 
 <!-- German user changelog shown on the app's "News" page. Source of versions and entry keys;
      CHANGELOG.md (English) and es.md follow it entry by entry (CI checks it). No "Technical" group here:
-     purely technical changes are listed under "Technical" in CHANGELOG.md only. -->
+     purely technical changes are listed under "Technical" in CHANGELOG.md only.
+     New entries go into changelog.d/ (one file per change, ADR 0023), not here. -->
 
 ## 2026.12.07
 
 ### Neu
-- **Wo kaufst du ein?**: Auf der Einkaufsliste stehen deine Märkte jetzt offen und nah
-  zuerst. Tipp auf „Hier einkaufen“, dann steht dieser Markt oben auf der Liste, mit euren
-  Notizen, den Eigenmarken und dem Weg, für den ganzen Haushalt, bis die Liste geleert ist.
+- **Einrichten beim ersten Besuch**: Beim ersten Start fragt die Rezeptliste nach deinem
+  Namen und danach, was du nicht verträgst. So passt die Ampel sofort zu dir. Erst danach
+  kommt der Rundgang.
 - **Märkte offen jetzt**: Märkte zeigen jetzt „Offen bis 20:00“, „Schließt in 20 Min.“
   oder „Geschlossen, öffnet morgen 08:00“ statt nur der rohen Öffnungszeiten, die darunter
   stehen bleiben. Für früher geladene Märkte tippst du einmal auf „Märkte in der Nähe laden“.
@@ -184,6 +185,7 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Während die App aktualisiert wird, gehen deine Klicks nicht mehr verloren: Links und Knöpfe warten kurz und kommen dann durch, und eine feine Linie oben zeigt, dass etwas unterwegs ist. Updates warten außerdem auf eine Pause in deiner Nutzung.
 - Im Kochmodus werden lange Schritte in kurze Teile mit ein, zwei Sätzen aufgeteilt, jeder
   auf einem eigenen Bildschirm („Schritt 4 von 4 · Teil 2 von 3“). Bemerkungen wie
   „Anmerkung: ergibt 12 Stücke“ stehen als kleine Notiz unter dem Schritt.
