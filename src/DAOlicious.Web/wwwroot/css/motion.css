@@ -1,0 +1,26 @@
+/* ---------------------------------------------------------------------------
+   Motion (docs/design/README.md, "Motion"). Only as feedback for something the
+   person just did: a press, something opening or closing, a new tour step. Never a
+   fly-in or stagger on page load, nothing that loops. Durations come from the tokens;
+   with prefers-reduced-motion they are 0, so everything here simply snaps.
+--------------------------------------------------------------------------- */
+
+/* Press feedback, like .btn: chips, icon buttons and the heart give a little under the
+   finger. Transitions only run on a change, never when a page is rendered. */
+.chip, .icon-btn { transition-property: background-color, border-color, color, transform; transition-duration: var(--dur-fast); transition-timing-function: var(--ease); }
+.chip:active:not([aria-disabled="true"]), .icon-btn:active { transform: scale(0.96); }
+.fav-btn .icon { transition: transform var(--dur) var(--ease-out), fill var(--dur-fast) var(--ease); }
+.fav-btn:active .icon { transform: scale(0.8); }
+
+/* Collapsed sections (FAQ, "More", add forms, done items) glide open and shut instead of
+   jumping. Browsers without size interpolation open them instantly, as before. */
+@supports (interpolate-size: allow-keywords) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content {
+        block-size: 0;
+        overflow: clip;
+        overflow-clip-margin: var(--space-1); /* keeps focus rings visible */
+        transition: block-size var(--dur) var(--ease), content-visibility var(--dur) allow-discrete;
+    }
+    details[open]::details-content { block-size: auto; }
+}

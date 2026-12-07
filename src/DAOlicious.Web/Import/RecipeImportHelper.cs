@@ -150,19 +150,6 @@ public static partial class RecipeImportHelper
         PythonRecipeImporter.BuildArgumentList(module, url, dbPath);
 
     /// <summary>
-    /// Builds the <c>ArgumentList</c> entries for the refresh-all batch subprocess.
-    ///
-    /// Order: <c>-m</c>, <paramref name="module"/>,
-    ///        <c>--refresh-all</c>, <c>--db</c>, <paramref name="dbPath"/>.
-    ///
-    /// No URL argument — the pipeline reads all stored recipes from the DB itself.
-    /// Each entry is a discrete argument — no shell interpolation occurs.
-    /// </summary>
-    public static IReadOnlyList<string> BuildRefreshAllArgumentList(
-        string module, string dbPath) =>
-        PythonRecipeImporter.BuildRefreshAllArgumentList(module, dbPath);
-
-    /// <summary>
     /// Parses a Python CLI stdout block for the structured summary line and
     /// returns a localized display text for the web UI.
     ///

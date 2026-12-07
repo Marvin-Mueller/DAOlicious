@@ -86,7 +86,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - **Dieta y alergias**: En «Ajustes» eliges para cada persona qué come (de todo,
   pescetariana, vegetariana, vegana) y qué no tolera: gluten, proteína de leche, huevo,
   frutos secos y los demás alérgenos principales, también cerdo o alcohol. El semáforo y
-  los cambios se ajustan a ello. Se aplica tras «Revalorar todas».
+  los cambios se ajustan a ello. Se aplica con la próxima actualización.
 - **Comentarios**: En «Ajustes» → «Comentarios» nos cuentas errores o ideas desde la
   app. Llegan directamente a la lista de tareas de desarrollo.
 - **Buscar recetas**: Encima de la lista encuentras recetas por título o ingrediente,
@@ -122,7 +122,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   en tu idioma, igual que los nombres de ingredientes y sustitutos en «¿Por qué esta
   valoración?» y en la lista de la compra. En una receta, «Ver original» muestra la receta
   en alemán. En alemán suizo y en los dialectos pone Rahm en lugar de Sahne. Las recetas
-  nuevas se traducen al importarlas; las existentes, con «Ajustes» → «Revalorar todas».
+  nuevas se traducen al importarlas; las existentes, con la próxima actualización.
 - **Recetas de casi cualquier web**: En «Importar» la app acepta ahora enlaces de
   Chefkoch y de la mayoría de webs de recetas. Si no encuentra ninguna receta en una
   página, te lo dice.
@@ -140,7 +140,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   sin lactosa en vez de nata, para Robin»). En «Compra» marcas lo comprado, añades lo
   tuyo y copias la lista como texto en Bring!, WhatsApp o la app de tu supermercado. El
   texto conserva las notas («sin sustituto conocido, para Marvin»). Las recetas con
-  valoración antigua muestran un aviso en la lista; revalóralas y actualiza la lista.
+  valoración antigua muestran un aviso en la lista; vuelve a añadirlas desde la página de la receta.
 - **«Hoy para»**: Encima de la lista de recetas eliges con un toque quién come hoy.
   Valoración, filtro y sustitutos se ajustan exactamente a esas personas.
 - **Grupos**: Crea grupos como «Casa» en «Ajustes» y marca uno como predeterminado. La
@@ -154,6 +154,14 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
+  directamente por las novedades; «Todas las novedades» está a un toque en el aviso y en cada paso.
+- En pantallas grandes, la lista de recetas aprovecha el ancho y muestra más recetas a la vez.
+- Las secciones plegadas se abren y cierran con suavidad, y los chips y botones de icono
+  ceden un poco al tocarlos. Con «Reducir movimiento» activado, nada se mueve.
+- Las valoraciones se actualizan solas tras cada actualización, así que «Revalorar todas»
+  ya no existe. «Revalorar» carga una sola receta de nuevo desde su origen y está, discreto,
+  junto a «Original».
 - En la página de la receta, el tiempo total aparece solo una vez, arriba. La línea
   «Valorado para» de la receta y de la lista ya no está: los chips de «Hoy para» justo
   debajo ya lo dicen.
@@ -166,8 +174,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
   secreto se crea por el camino.
 - Tras una actualización la app vuelve a valorar sola las recetas guardadas si cambiaron
-  los conocimientos o las reglas. Ya no necesitas «Revalorar todas» en «Ajustes» para
-  ello; además recarga las recetas desde su origen.
+  los conocimientos o las reglas. Ya no tienes que tocar nada para
+  ello.
 - En la página de la receta, «Añadir a la lista de la compra» ya no es el botón principal en
   recetas no compatibles (rojas): sigue ahí como botón discreto y no invita a cocinarlas.
 - En la página de la receta, el recuadro del semáforo muestra una sola línea por ingrediente
@@ -175,21 +183,19 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - La lista de ingredientes marca los problemáticos, con el sustituto o una indicación debajo.
 - En Ajustes, «Añadir grupo» queda plegado como «Añadir persona» hasta que lo necesites.
 - Los sustitutos solo cuentan para lo que de verdad resuelven: la crème fraîche sin
-  lactosa ayuda con la lactosa, pero no con la histamina. Surte efecto tras «Revalorar».
+  lactosa ayuda con la lactosa, pero no con la histamina. Surte efecto con la próxima actualización.
 - Los lácteos se reconocen también en nombres compuestos (quark desnatado, mantequilla
   clarificada, nata para café), igual que líneas como «2 cdtas. rasas de caldo de pollo en
-  polvo» o «0,7 litros de vino tinto». Surte efecto tras «Revalorar».
+  polvo» o «0,7 litros de vino tinto». Surte efecto con la próxima actualización.
 - La histamina se reconoce también en ingredientes compuestos: caldo de verduras, tomates
-  cherry, levadura seca, vino tinto y otros ingredientes con alcohol. Surte efecto tras
-  «Revalorar».
+  cherry, levadura seca, vino tinto y otros ingredientes con alcohol. Surte efecto con la
+  próxima actualización.
 - Los quesos curados (parmesano, gouda, feta, camembert …), el concentrado de tomate, la
   crema de cacahuete y las bebidas vegetales (de soja, de avena) reciben ahora su
   valoración de histamina según la lista. Para el vino tinto la app propone zumo de uva.
-  Surte efecto tras «Revalorar».
+  Surte efecto con la próxima actualización.
 - Importa recetas con el «+» arriba en la lista de recetas. La navegación solo muestra
   lugares (Recetas, Compra, Ajustes) y sigue activa en las páginas de receta e importación.
-- «Revalorar todas» ya no está siempre bajo la lista, sino junto al aviso de
-  valoraciones antiguas y en «Ajustes → Cómo valoramos».
 - Nuevo aspecto de app de móvil: navegación abajo, títulos grandes, listas tranquilas con
   la foto de la receta y la valoración justo bajo el título.
 - La valoración habla claro («Apta», «Con cambios», «No apta») y la página de la receta
@@ -208,7 +214,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - La carne, el pollo y el embutido ya tienen sustitutos: tofu firme, garbanzos, soja
   texturizada, seitán o salchichas vegetarianas. Si el ingrediente no es la base del
   plato, basta con omitirlo; con el pescado la app sigue diciendo claramente que la receta
-  no es apta. Surte efecto tras «Revalorar todas».
+  no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
 - El pescado se valora ahora como pescado: un filete de salmón o de bacalao ya no cuenta como

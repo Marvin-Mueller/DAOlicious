@@ -56,7 +56,6 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Import by Chefkoch URL, in the background with progress | ✅ | `/import` |
-| Re-rate all recipes ("Update all") | ✅ | additionally reloads from the source |
 | Re-rate automatically after updates | ✅ | at startup, only outdated rows, without reloading (ADR 0019) |
 | **Edit** a recipe (title, ingredients, steps, times) | ✅ | `/recipe/<id>/bearbeiten`, draft with recipe id → ingest re-rates, origin `edited` |
 | **Delete** a recipe | ✅ | with "Undo", final after 7 days including image and photos (ADR 0013) |
@@ -99,7 +98,7 @@ other gaps).
 | Filter by time, favourites; sorting (best match, A–Z, quickest) | ✅ | filter sheet above the list |
 | Categories: suggested at import, editable, custom | ✅ | ADR 0012 item 5; chips on the recipe page |
 | Filter by category; sort "Newest" | ✅ | filter sheet, a chip on the recipe page leads to the filtered list |
-| Filter by diet | ✅ | pescatarian/vegetarian/vegan from the traits (ADR 0007), recipe as written; old rows only after "Re-rate all" |
+| Filter by diet | ✅ | pescatarian/vegetarian/vegan from the traits (ADR 0007), recipe as written; old rows after the automatic re-rating (ADR 0019) |
 | Favourites | ✅ | heart on the recipe page, filter "Favourites" |
 
 ### Planning and shopping

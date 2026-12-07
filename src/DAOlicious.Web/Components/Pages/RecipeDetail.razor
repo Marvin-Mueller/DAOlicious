@@ -195,10 +195,27 @@ else
 
         <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
 
+        @* Ratings follow rule updates on their own (ReevaluateOnStartup). Only a recipe the
+           automatic update could not handle still needs a manual fetch from its page.
+           The named form renders whenever the recipe can be fetched, not only with the
+           notice: SSR binds a POST only to a form that renders again, and the rating can
+           turn current between GET and POST (startup update, "Today for" in another tab). *@
+        @if (CanRefetch)
+        {
+            <form id="refresh-form" method="post" data-enhance @formname="@($"refresh-form-{Id}")" @onsubmit="HandleRefresh" hidden>
+                <AntiforgeryToken />
+            </form>
+        }
         @if (ShowsLegacyWarning)
         {
             <Notice Kind="warn" Title="@T["Recipe.Legacy"]">
                 @T["Recipe.Legacy.Text"]
+                @if (CanRefetch)
+                {
+                    <div class="notice__action">
+                        <button type="submit" form="refresh-form" class="btn btn--secondary"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
+                    </div>
+                }
             </Notice>
         }
 
@@ -208,18 +225,15 @@ else
                 <a href="@_recipe.SourceUrl" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
                     <Icon Name="external" />@T["Recipe.Original"]
                 </a>
-                @* Posts and drafts cannot be fetched again; only recipe pages can. Fetching an
-                   edited recipe would throw the household's changes away. *@
+                @* Quiet way to fetch a single recipe again, also when its automatic update
+                   failed; the old-rating notice above carries the prominent one. *@
+                @if (CanRefetch && !ShowsLegacyWarning)
+                {
+                    <button type="submit" form="refresh-form" class="btn btn--quiet"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
+                }
                 @if (IsEdited)
                 {
                     <span class="recipe__edited">@T["Recipe.Edited"]</span>
-                }
-                else if (!DAOlicious.Web.Import.DraftEndpoints.IsSocial(_recipe.SourceUrl))
-                {
-                    <form method="post" data-enhance @formname="@($"refresh-form-{Id}")" @onsubmit="HandleRefresh">
-                        <AntiforgeryToken />
-                        <button type="submit" class="btn btn--quiet"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
-                    </form>
                 }
             }
             @* Shown by js/print.js; without script the browser menu prints the same view (css/print.css). *@
@@ -393,13 +407,6 @@ else
     private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
     private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{(ShowOriginal ? "?original=1" : "")}";
 
-    // True when a part of the time is known; the total already sits in the header.
-    private bool HasPrepTimes =>
-        _recipe is not null
-        && (_recipe.PrepTimeMinutes is not null
-            || _recipe.CookTimeMinutes is not null
-            || _recipe.RestTimeMinutes is not null);
-
     protected override void OnParametersSet()
     {
         try
@@ -423,23 +430,5 @@ else
             _loadError = true;
             System.Diagnostics.Debug.WriteLine($"[DAOlicious] Loading recipe '{Id}' failed: {ex}");
         }
-    }
-
-    // Only compares the people's dislikes with the canonical names stored at import (no lookup);
-    // each note names the recipe's own line in the shown language.
-    private static List<(TasteNote, string)> TasteNotes(DAOlicious.Data.RecipeDetail recipe, IEnumerable<PersonProfile> people) =>
-        [.. TasteRule.Find(people, recipe.Ingredients.Select(i => i.CanonicalName)).Select(note => (note,
-            recipe.Ingredients.First(i => string.Equals(i.CanonicalName.Trim(), note.Ingredient, StringComparison.Ordinal)).RawText))];
-
-    private void HandleRefresh()
-    {
-        if (_recipe is null || IsEdited || string.IsNullOrWhiteSpace(_recipe.SourceUrl))
-        {
-            return;
-        }
-
-        // Runs in the background; the status page returns here when it is done.
-        var job = Jobs.EnqueueRecipe(_recipe.SourceUrl);
-        Nav.NavigateTo($"/import/status/{job.Id}");
     }
 }

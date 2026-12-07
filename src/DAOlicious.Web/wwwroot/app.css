@@ -549,8 +549,6 @@ a:hover { color: var(--color-accent-hover); }
     color: var(--color-text-2);
 }
 
-.refresh-all { margin-top: var(--space-3); }
-.refresh-all .btn--quiet { margin-left: calc(-1 * var(--space-2)); }
 
 /* ---------------------------------------------------------------------------
    Verdict (traffic light): dot + text, optional chip
@@ -664,6 +662,9 @@ a:hover { color: var(--color-accent-hover); }
    Phone and tablet: one column at reading width. Desktop: ingredients move into a
    sticky right column (scrolls on its own when the list is long). */
 .recipe__layout { max-width: var(--content-max); }
+.recipe { max-width: var(--detail-max); margin-inline: auto; }
+/* The back link lines up with the centred recipe on wide screens. */
+.back-link:has(~ .recipe) { margin-left: calc(max(0px, (100% - var(--detail-max)) / 2) - var(--space-1)); }
 
 @media (min-width: 64rem) {
     .recipe__layout {

@@ -277,7 +277,6 @@ app.MapMealPlanEndpoints();
 app.MapShoppingShareEndpoints();
 app.MapShoppingLiveEndpoints();
 app.MapMarketEndpoints();
-app.MapRefreshEndpoints();
 app.MapRecipeEndpoints();
 app.MapDraftEndpoints();
 app.MapAccountEndpoints();

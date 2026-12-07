@@ -149,6 +149,9 @@ public sealed partial class RecipeListEndpointTests : IDisposable
         }
     }
 
+    /// <summary>Adds or replaces a fake recipe.</summary>
+    internal void Setup(RecipeDetail detail) => _query.Setup(detail.Id, detail);
+
     /// <summary>Antiforgery token from a page.</summary>
     internal async Task<string> TokenAsync(string url) =>
         TokenPattern().Match(await Client.GetStringAsync(new Uri(url, UriKind.Relative))).Groups[1].Value;
