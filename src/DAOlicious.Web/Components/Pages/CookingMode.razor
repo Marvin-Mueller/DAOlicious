@@ -256,7 +256,6 @@ else
         </span>
     };
 
-    /// <summary>"Tolerated it?" on the last screen, only for today's people without an answer (backlog cooking-tolerated).</summary>
     /// <summary>One screen per part of a step; the remark of a step shows on its last part.</summary>
     private static List<CookScreen> Screens(IReadOnlyList<string> instructions) =>
     [
@@ -270,6 +269,7 @@ else
 
     private sealed record CookScreen(int Step, int Part, int PartCount, string Text, string? Note);
 
+    /// <summary>"Tolerated it?" on the last screen, only for today's people without an answer (backlog cooking-tolerated).</summary>
     private RenderFragment AskTried() => __builder =>
     {
         <RecipeTried RecipeId="@_recipe!.Id" People="_cooking" Cooking="_cooking" Tried="_tried" OnlyOpen="true" />

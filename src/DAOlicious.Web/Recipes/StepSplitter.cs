@@ -4,7 +4,7 @@ namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// Cuts a long preparation step into short parts for the cooking mode (ADR 0021): one or a
-/// few sentences each, so a screen shows one action. Remarks at the end ("Anmerkung: Das
+/// few sentences each, so a screen shows one action. Remarks at the end without a duration ("Anmerkung: Das
 /// Rezept ergibt 12 Stücke …", "Tip: …") leave the step and become a quiet note. Presentation
 /// only: deterministic sentence splitting of the stored text, the text itself stays as written.
 /// </summary>
@@ -23,6 +23,13 @@ public static partial class StepSplitter
         var sentences = Sentences(step.Trim());
         var noteAt = sentences.FindIndex(s => NoteStart().IsMatch(s));
         var note = noteAt < 0 ? null : string.Join(' ', sentences[noteAt..]);
+
+        // The note is quiet text without timer chips: a tail that still holds a duration
+        // ("Tipp: Kalt arbeiten. Dann 20 Minuten backen.") is an action and stays in the parts.
+        if (note is not null && StepTimers.Split(note).Any(part => part.Seconds is not null))
+        {
+            (note, noteAt) = (null, -1);
+        }
         var body = noteAt < 0 ? sentences : sentences[..noteAt];
 
         var parts = new List<string>();

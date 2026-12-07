@@ -59,4 +59,13 @@ public sealed class StepSplitterTests
     [Fact]
     public void OnlyARemark_StaysTheStep() =>
         Assert.Equal(["Hinweis: Am Vortag vorbereiten."], StepSplitter.Split("Hinweis: Am Vortag vorbereiten.").Parts);
+
+    [Fact]
+    public void RemarkFollowedByATimedAction_StaysInTheParts()
+    {
+        var split = StepSplitter.Split("Teig ausrollen. Tipp: Kalt arbeiten. Dann 20 Minuten backen.");
+
+        Assert.Null(split.Note);
+        Assert.Contains(split.Parts, part => part.Contains("20 Minuten backen", StringComparison.Ordinal));
+    }
 }
