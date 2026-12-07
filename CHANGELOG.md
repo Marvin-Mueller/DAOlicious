@@ -28,6 +28,12 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Cooking mode**: On the recipe page, "Cook step by step" shows one step per screen in
   large type, with what the step needs and its substitute. Tap a time like "10 minutes" to
   start a timer; the screen stays on while you cook, also offline.
+- **Passkey sign-in**: Everyone now signs in with their own passkey (Face ID, fingerprint
+  or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
+  account, invite others with a link and add more devices. There you also say which person
+  you are, so "Cooking for" starts with you, create your own token for the browser
+  extension and switch off the shared password. The shopping list shows who added what. Someone new lands
+  right on their own settings to set what they can eat.
 - **Week plan**: The new "Week" tab shows the week day by day. Tap "+ Recipe" on a day or
   "Add to week plan" on a recipe page; each dish keeps the people chosen under "Today for"
   and shows their traffic light. "Add the week to the shopping list" puts everything from

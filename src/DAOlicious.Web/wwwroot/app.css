@@ -1392,3 +1392,22 @@ a:hover { color: var(--color-accent-hover); }
 /* "Cheese with animal rennet is fine" only matters for pescetarian and vegetarian. */
 .diet__rennet { margin-top: var(--space-3); }
 .diet:not(:has(input[name="diet"][value="Pescetarian"]:checked, input[name="diet"][value="Vegetarian"]:checked)) .diet__rennet { display: none; }
+
+/* ---- Sign-in and invitation (ADR 0015) ---- */
+.auth__form { margin-block: var(--space-6) var(--space-3); }
+.auth__alt { margin-top: var(--space-5); }
+.passkey-status { margin-top: var(--space-2); color: var(--color-stop); }
+.access-link .input { margin-block: var(--space-2); }
+.access-secret { font-family: ui-monospace, monospace; font-size: var(--text-sm); margin-block: var(--space-2); }
+.confirm > summary { list-style: none; cursor: pointer; }
+.confirm > summary::-webkit-details-marker { display: none; }
+.confirm[open] > summary { display: none; }
+.confirm > form { margin-top: var(--space-2); }
+.shop-item__by { display: block; font-size: var(--text-xs); color: var(--color-text-2); }
+.access-person { margin-bottom: var(--space-4); }
+.access-setup { margin-block: var(--space-4) var(--space-3); }
+/* In the settings cards, buttons size to their content like the rest of the section. */
+.group .sheet__actions > .btn,
+.access-person > .btn { justify-self: start; }
+/* Where a redirect lands (app.js): clear of the sticky top bar. */
+[data-scroll-here] { scroll-margin-top: calc(var(--space-6) * 2 + var(--space-4)); }

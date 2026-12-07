@@ -1,0 +1,106 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using DAOlicious.Web.Accounts;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>Accounts (ADR 0015): guessing brakes, removed people, broken files, races.</summary>
+public sealed partial class AccountTests
+{
+    [Fact]
+    public async Task GuessingThePasswordForTheFirstAccountIsBraked()
+    {
+        await using var factory = new HostedFactory(_dir);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var antiforgery = await AntiforgeryTokenAsync(client, "/anmelden");
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes("dao:falsch")));
+
+        var last = HttpStatusCode.OK;
+        for (var i = 0; i <= Security.LoginThrottle.MaxFailures; i++)
+        {
+            using var body = new FormUrlEncodedContent([new("name", "Mallory"), antiforgery]);
+            using var response = await client.PostAsync(new Uri("/konto/passkey/optionen", UriKind.Relative), body);
+            last = response.StatusCode;
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, last);
+    }
+
+    [Fact]
+    public void ARemovedPersonsInvitationsEndWithThem()
+    {
+        var store = new AccountStore(FilePath, _time);
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
+        Assert.True(store.TryCreate(NewAccount("a2", "Sam")));
+        var fromSam = store.Invite("a2", "Robin");
+        var fromAlex = store.Invite("a1", "Kim");
+
+        Assert.True(store.Delete("a2"));
+
+        Assert.Null(store.FindInvitation(fromSam));
+        Assert.NotNull(store.FindInvitation(fromAlex));
+    }
+
+    [Fact]
+    public void AnUnreadableFileFailsClosed()
+    {
+        File.WriteAllText(FilePath, "{ kaputt");
+        var store = new AccountStore(FilePath, _time);
+
+        Assert.False(store.IsEmpty);
+        Assert.False(store.PasswordSignIn);
+        Assert.True(File.Exists(FilePath + ".defekt"));
+
+        // The machine command repairs it.
+        using var output = new StringWriter();
+        Assert.True(AccountCommands.TryRun(["password-on"], new AccountStore(FilePath, _time), output, null));
+        Assert.True(new AccountStore(FilePath, _time).PasswordSignIn);
+    }
+
+    [Fact]
+    public void AStoreKeepsItsLastGoodStateWhenTheFileBreaks()
+    {
+        var store = new AccountStore(FilePath, _time);
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
+        File.WriteAllText(FilePath, "{ kaputt");
+        File.SetLastWriteTimeUtc(FilePath, DateTime.UtcNow.AddSeconds(5));
+
+        Assert.NotNull(store.Find("a1"));
+        Assert.True(store.PasswordSignIn);
+    }
+
+    [Fact]
+    public void OnlyOneFirstAccountIsCreated()
+    {
+        var store = new AccountStore(FilePath, _time);
+        var first = NewAccount("a1", "Alex");
+        first.OnlyAsFirst = true;
+        var second = NewAccount("a2", "Sam");
+        second.OnlyAsFirst = true;
+
+        Assert.True(store.TryCreate(first));
+        Assert.False(store.TryCreate(second));
+    }
+
+    [Fact]
+    public void AnInvitationThatCouldNotBeUsedComesBack()
+    {
+        var store = new AccountStore(FilePath, _time);
+        var token = store.Invite("setup", "Robin");
+        var invitation = store.FindInvitation(token)!;
+        Assert.True(store.RemoveInvitation(invitation.Id));
+
+        store.RestoreInvitation(invitation);
+
+        Assert.NotNull(store.FindInvitation(token));
+    }
+
+    [Theory]
+    [InlineData(null, "/profile?willkommen=1#zugang")]
+    [InlineData("p1", "/profile?willkommen=1#person-p1")]
+    public void ANewPersonLandsOnTheirOwnSettings(string? person, string expected) =>
+        Assert.Equal(expected, AccountEndpoints.WelcomePath(person));
+}

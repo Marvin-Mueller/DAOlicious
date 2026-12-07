@@ -10,6 +10,13 @@
   Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
   eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen
   an, auch offline.
+- **Anmelden mit Passkey**: Jede Person meldet sich jetzt mit dem eigenen Passkey an
+  (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
+  „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und
+  fügst weitere Geräte hinzu. Dort sagst du auch, welche Person du bist, damit „Heute
+  für“ bei dir beginnt, erstellst deinen eigenen Schlüssel für die Browser-Erweiterung und
+  schaltest das gemeinsame Passwort aus. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
+  Wer neu dabei ist, landet direkt bei den eigenen Einstellungen zu Unverträglichkeiten.
 - **Wochenplan**: Der neue Tab „Woche“ zeigt deine Woche Tag für Tag. Tippe bei einem Tag
   auf „+ Rezept“ oder auf einer Rezeptseite auf „In den Wochenplan“; jedes Gericht behält
   die Leute aus „Heute für“ und zeigt ihre Ampel. „Woche auf die Einkaufsliste“ legt alles
