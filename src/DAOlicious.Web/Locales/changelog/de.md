@@ -151,6 +151,8 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Auf der Rezeptseite steht die Gesamtzeit nur noch einmal, oben. Die Zeile „Bewertet für“
+  auf Rezeptseite und Liste ist weg: Die „Heute für“-Chips direkt darunter zeigen es schon.
 - Im Kochmodus fragt der letzte Schritt „Vertragen?“ für alle unter „Heute für“, die noch
   nicht geantwortet haben: einmal Ja oder Nein antippen, und du landest mit der Antwort auf
   der Rezeptseite.

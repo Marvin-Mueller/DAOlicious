@@ -162,6 +162,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- On the recipe page, the total time now shows once, at the top. The line "Rated for" on
+  the recipe page and the list is gone: the "Cooking for" chips right below already say it.
 - In the cooking mode, the last step asks "Tolerated it?" for everyone under "Cooking for"
   who has not answered yet: one tap on Yes or No, and you land on the recipe page with the
   answer.
