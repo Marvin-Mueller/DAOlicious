@@ -60,7 +60,8 @@ Two independent axes: intrinsic load (belongs to the ingredient) vs. structural 
   ADR 0008), their translated news files in `src/DAOlicious.Web/Locales/changelog/`, and
   domain data that is German by nature (ingredient names, recipe test fixtures).
 - Commits and PRs carry no tool or AI attribution: no `Co-Authored-By` or session
-  trailers, no "Generated with ..." lines. Commit author is Marvin's GitHub noreply address.
+  trailers, no "Generated with ..." lines (`.claude/settings.json` sets `attribution` to empty).
+  Commit author is Marvin's GitHub noreply address.
 - Use current C# language features where they make the code clearer; do not set
   `LangVersion`, it follows the SDK (`Directory.Build.props`).
 - Structure follows `docs/architecture.md`; structural decisions go into an ADR in
