@@ -78,6 +78,7 @@ public sealed class TimerGuideTests : IDisposable
         var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/kochen", UriKind.Relative)));
 
         Assert.Contains("data-cook-clock", html, StringComparison.Ordinal);
+        Assert.Contains("data-timer-hero", html, StringComparison.Ordinal);
         Assert.Contains(TimerGuide.Address($"/recipe/{TestData.ValidId}/kochen"), html, StringComparison.Ordinal);
     }
 }
