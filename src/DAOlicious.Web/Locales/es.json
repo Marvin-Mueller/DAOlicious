@@ -899,6 +899,8 @@
   "Access.Unlinked": "Acceso sin persona",
   "People.Household": "Forma parte de la casa",
   "People.Household.Hint": "Siempre a mano en «Hoy para»; el resto, en «Más».",
+  "People.Household.Last": "La última persona de la casa se queda. Añade primero a otra persona.",
+  "Groups.Household.Edit": "Editar",
   "People.Others": "Otras personas",
   "People.Others.Hint": "Comen contigo de vez en cuando. En «Hoy para» las encuentras en «Más»."
 }

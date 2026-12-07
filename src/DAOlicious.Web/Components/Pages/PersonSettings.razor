@@ -109,6 +109,7 @@ else
     private string _title = "";
     private IReadOnlyList<string> _suggestions = [];
     private bool _inHousehold = true;
+    private bool _lastInHousehold;
 
     /// <summary>One list of ingredient names for all chip fields of the form.</summary>
     private const string SuggestionsId = "ingredient-suggestions";
@@ -121,6 +122,7 @@ else
         _title = IsNew ? T["People.Add"] : _person?.Name ?? T["People.NotFound"];
         _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
         _inHousehold = _person is null || Groups.InHousehold(_person.Id);
+        _lastInHousehold = _person is not null && Groups.Default?.MemberIds is [var only] && only == _person.Id;
         _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
     }
 
@@ -133,9 +135,14 @@ else
             <input id="name" name="name" value="@name" maxlength="40" required class="input" placeholder="@T["People.Placeholder"]" autocomplete="off" />
         </div>
         @* Household = default group: always offered under "Today for"; the others under "More". *@
-        <input type="hidden" name="householdShown" value="true" />
+        @* The last one in the household cannot leave it (it never ends up empty): shown, not changeable. *@
+        @if (!_lastInHousehold)
+        {
+            <input type="hidden" name="householdShown" value="true" />
+        }
         <div class="group__set">
-            @Toggle("household", _inHousehold, T["People.Household"], T["People.Household.Hint"], master: true)
+            @Toggle("household", _inHousehold, T["People.Household"],
+                _lastInHousehold ? T["People.Household.Last"] : T["People.Household.Hint"], master: true, disabled: _lastInHousehold)
         </div>
         <fieldset class="group__set">
             <legend class="group__legend">@T["People.Intolerances"]</legend>
@@ -175,7 +182,7 @@ else
         <IngredientSuggestions Id="@SuggestionsId" Names="_suggestions" />
     };
 
-    private static RenderFragment Toggle(string field, bool on, string label, string? hint, bool master = false) => __builder =>
+    private static RenderFragment Toggle(string field, bool on, string label, string? hint, bool master = false, bool disabled = false) => __builder =>
     {
         <label class="toggle @(master ? "toggle--master" : "toggle--sub")" for="@field">
             <span class="toggle__text">
@@ -185,7 +192,7 @@ else
                     <span class="toggle__hint">@hint</span>
                 }
             </span>
-            <input type="checkbox" role="switch" class="switch" id="@field" name="@field" value="true" checked="@on" />
+            <input type="checkbox" role="switch" class="switch" id="@field" name="@field" value="true" checked="@on" disabled="@disabled" />
         </label>
     };
 }

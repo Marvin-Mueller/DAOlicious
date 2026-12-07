@@ -899,6 +899,8 @@
   "Access.Unlinked": "Zuegang ohni Person",
   "People.Household": "Ghört zum Hushalt",
   "People.Household.Hint": "Staht under «Hüt für» immer zur Uswahl, alli andere under «Wiiteri».",
+  "People.Household.Last": "Di letscht Person im Hushalt bliibt drin. Nimm zerscht öpper anders dezue.",
+  "Groups.Household.Edit": "Bearbeite",
   "People.Others": "Wiiteri Lüüt",
   "People.Others.Hint": "Ässed ab und zue mit. Under «Hüt für» findsch sie bi «Wiiteri»."
 }

@@ -899,6 +899,8 @@
   "Access.Unlinked": "Access without a person",
   "People.Household": "Part of the household",
   "People.Household.Hint": "Always offered under “Cooking for”; everyone else is under “More”.",
+  "People.Household.Last": "The last person in the household stays in. Add someone else first.",
+  "Groups.Household.Edit": "Edit",
   "People.Others": "Other people",
   "People.Others.Hint": "Eat with you now and then. Under “Cooking for” you find them under “More”."
 }

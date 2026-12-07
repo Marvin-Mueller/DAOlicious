@@ -899,6 +899,8 @@
   "Access.Unlinked": "Zuegang ohni Person",
   "People.Household": "Ghört zum Hushaut",
   "People.Household.Hint": "Steit unger «Hüt für» geng zur Uswau, aui angere unger «Wiiteri».",
+  "People.Household.Last": "Di letschti Person im Hushaut blibt drin. Nimm zersch öpper angers derzue.",
+  "Groups.Household.Edit": "Bearbeite",
   "People.Others": "Wiiteri Lüt",
   "People.Others.Hint": "Ässe ab und zue mit. Unger «Hüt für» fingsch se bi «Wiiteri»."
 }

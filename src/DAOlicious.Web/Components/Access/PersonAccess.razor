@@ -39,46 +39,7 @@
 
         @if (_account is not null && _account.Id == _me.Id)
         {
-            <ul class="list">
-                @foreach (var p in _me.Passkeys)
-                {
-                    <li class="row row--compact">
-                        <div class="row__body">
-                            <span class="row__title">@(p.Name ?? T["Access.Passkey.Unnamed"])</span>
-                            <span class="row__meta">@PasskeyMeta(p)</span>
-                        </div>
-                        @if (_me.Passkeys.Count > 1)
-                        {
-                            <form method="post" data-enhance action="/konto/passkey-entfernen">
-                                <AntiforgeryToken />
-                                <input type="hidden" name="zurueck" value="@Here" />
-                                <input type="hidden" name="id" value="@p.CredentialId" />
-                                <button type="submit" class="btn btn--quiet btn--danger btn--sm">@T["Access.Passkey.Remove"]</button>
-                            </form>
-                        }
-                    </li>
-                }
-                @foreach (var i in _invitations)
-                {
-                    <InvitationRow Invitation="i" Back="@Here" Title="@InvitationTitle(i)" />
-                }
-            </ul>
-            <div class="actions">
-                <PasskeyForm Mode="create" Back="@Here">
-                    <button type="submit" class="btn btn--secondary"><Icon Name="key" />@T["Access.Passkey.Add"]</button>
-                </PasskeyForm>
-                <form method="post" data-enhance action="/konto/geraet-link">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="zurueck" value="@Here" />
-                    <button type="submit" class="btn btn--quiet">@T["Access.Device.Link"]</button>
-                </form>
-            </div>
-            <p class="hint">@T["Access.Device.Hint"]</p>
-            <AccessManage Me="_me" Back="@Here" />
-            <form method="post" data-enhance action="/konto/abmelden">
-                <AntiforgeryToken />
-                <button type="submit" class="btn btn--quiet">@T["Access.SignOut"]</button>
-            </form>
+            <OwnAccess Me="_me" Back="@Here" Invitations="_invitations" />
         }
         else if (_account is not null)
         {
@@ -90,6 +51,10 @@
                     </div>
                     <RemoveAccess Account="_account" Back="@Here" />
                 </li>
+                @foreach (var i in _invitations)
+                {
+                    <InvitationRow Invitation="i" Back="@Here" Title="@InvitationTitle(i)" />
+                }
             </ul>
         }
         else
@@ -105,13 +70,17 @@
             }
             <p class="hint">@T["Access.Invite.Person.Hint", Person.Name]</p>
             <div class="actions">
-                <form method="post" data-enhance action="/konto/einladen">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="zurueck" value="@Here" />
-                    <input type="hidden" name="person" value="@Person.Id" />
-                    <button type="submit" class="btn btn--secondary">@T["Access.Invite.Person", Person.Name]</button>
-                </form>
-                @if (_me.ProfileId is null)
+                @* One open invitation per person is enough; "Beenden" above ends it. *@
+                @if (_invitations.Count == 0)
+                {
+                    <form method="post" data-enhance action="/konto/einladen">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="zurueck" value="@Here" />
+                        <input type="hidden" name="person" value="@Person.Id" />
+                        <button type="submit" class="btn btn--secondary">@T["Access.Invite.Person", Person.Name]</button>
+                    </form>
+                }
+                @if (!_meLinked)
                 {
                     @* An account without a person yet can say "that's me" right here. *@
                     <form method="post" data-enhance action="/konto/person">
@@ -142,6 +111,9 @@
 
     private Account? _me;
     private Account? _account;
+
+    // Whether your own account belongs to an existing person (a deleted one does not count).
+    private bool _meLinked;
     private IReadOnlyList<Invitation> _invitations = [];
 
     // Shown once, right after it was created (never in the address bar or history).
@@ -161,18 +133,14 @@
         }
 
         _account = Accounts.All().FirstOrDefault(a => a.ProfileId == Person.Id);
+        _meLinked = _me.ProfileId is { } mine && ctx.RequestServices.GetRequiredService<ProfileStore>().GetAll().Any(p => p.Id == mine);
+        // Everything open for this person: invitations made for them and device links of their account.
         _invitations = [.. Accounts.OpenInvitations().Where(i =>
-            _account is { } a ? i.ForAccountId == a.Id : i.ForProfileId == Person.Id)];
+            i.ForProfileId == Person.Id || (_account is { } a && i.ForAccountId == a.Id))];
         _newLink = OneTimeSecret.Take(ctx, OneTimeSecret.InvitationLink, AccountEndpoints.SettingsPath) is { } token
             && Accounts.FindInvitation(token) is not null
                 ? $"{AccountEndpoints.Origin(ctx.Request)}{AccountEndpoints.InvitationPath}/{token}"
                 : null;
-    }
-
-    private string PasskeyMeta(StoredPasskey p)
-    {
-        var since = T["Access.Passkey.Since", p.CreatedAt.ToString("d", T.Language.Culture)];
-        return p.IsBackedUp ? $"{since} · {T["Access.Passkey.Synced"]}" : since;
     }
 
     private string InvitationTitle(Invitation i) =>

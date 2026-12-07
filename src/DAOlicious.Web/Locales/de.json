@@ -899,6 +899,8 @@
   "Access.Unlinked": "Zugang ohne Person",
   "People.Household": "Gehört zum Haushalt",
   "People.Household.Hint": "Steht unter „Heute für“ immer zur Wahl, alle anderen unter „Weitere“.",
+  "People.Household.Last": "Die letzte Person im Haushalt bleibt drin. Nimm zuerst jemand anderen dazu.",
+  "Groups.Household.Edit": "Bearbeiten",
   "People.Others": "Weitere Leute",
   "People.Others.Hint": "Essen ab und zu mit. Unter „Heute für“ findest du sie bei „Weitere“."
 }

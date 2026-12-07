@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Profiles;
 using Microsoft.AspNetCore.Hosting;
@@ -276,6 +277,38 @@ public sealed class ProfileEndpointsTests : IDisposable
         Assert.Contains("name=\"avoid\" value=\"Sorbitol\"", html, StringComparison.Ordinal);
         Assert.Contains("Milcheiweiß", html, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task DeletingAPerson_UnlinksTheirAccount_SoItsAccessStaysOnTheOverview()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
+        const string marker = "name=\"__RequestVerificationToken\" value=\"";
+        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+        var accounts = _factory.Services.GetRequiredService<AccountStore>();
+        var gone = _store.Save(null, "Weg", new IntoleranceSettings(true, false, true));
+        Assert.True(accounts.TryCreate(LinkedAccount("acc-weg", null)));
+        accounts.SetPerson("acc-weg", gone.Id);
+        Assert.Equal(gone.Id, AccountEndpoints.KnownPerson(accounts.Find("acc-weg"), _store));
+
+        using var form = new FormUrlEncodedContent([new("__RequestVerificationToken", token), new("id", gone.Id)]);
+        using var resp = await client.PostAsync(new Uri("/profile/loeschen", UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Null(accounts.Find("acc-weg")?.ProfileId);
+        _ = accounts.Delete("acc-weg");
+    }
+
+    [Fact]
+    public void KnownPerson_IgnoresALinkToAPersonThatIsGone()
+    {
+        Assert.Null(AccountEndpoints.KnownPerson(LinkedAccount("a", "not-there"), _store));
+        Assert.Equal(_lactoseOnly.Id, AccountEndpoints.KnownPerson(LinkedAccount("b", _lactoseOnly.Id), _store));
+    }
+
+    private static Account LinkedAccount(string id, string? profileId) =>
+        new() { Id = id, Name = id, SecurityStamp = "s", CreatedAt = DateTimeOffset.UnixEpoch, ProfileId = profileId };
 
     [Fact]
     public async Task SaveProfile_HouseholdSwitch_MovesThePersonBetweenHouseholdAndOthers()

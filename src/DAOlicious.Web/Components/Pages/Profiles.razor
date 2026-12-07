@@ -29,7 +29,14 @@
     @* People, household and access are one thing (2026-12-07, Marvin): the household first,
        then everyone else; each row opens the person with their access. *@
     <section class="section settings__first" id="leute" aria-labelledby="people-heading">
-        <h2 id="people-heading" class="section__title">@(_home?.Name ?? T["People.Title"])</h2>
+        @* The household is the default group: its heading opens it (rename, members). *@
+        <div class="settings__heading">
+            <h2 id="people-heading" class="section__title">@(_home?.Name ?? T["People.Title"])</h2>
+            @if (_home is not null)
+            {
+                <a href="/profile/gruppe/@_home.Id" class="btn btn--quiet btn--sm" aria-describedby="people-heading">@T["Groups.Household.Edit"]</a>
+            }
+        </div>
         <ul class="list" data-tour="people-list">
             @foreach (var p in _household)
             {
@@ -56,7 +63,8 @@
 
     <AccessOverview />
 
-    @if (_people.Count >= 2)
+    @* Groups need two people; groups left over from earlier stay reachable. *@
+    @if (_people.Count >= 2 || _groups.Any(g => !g.IsDefault))
     {
         <section class="section" id="gruppen" aria-labelledby="groups-heading">
             <h2 id="groups-heading" class="section__title">@T["Groups.Title"]</h2>

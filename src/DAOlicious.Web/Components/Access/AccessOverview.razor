@@ -3,12 +3,29 @@
 @inject AccountStore Accounts
 @inject ProfileStore People
 @* "Zugang" on the settings overview, only while something here needs it: setting up the
-   first account, signing in, an account that has not said which person it is yet, or access
-   that belongs to no person (removed person, old invitation). Everything else about access
-   lives on each person's page (PersonAccess). *@
+   first account, signing in, an account that has no (existing) person yet, with its own
+   passkeys, token and sign out so they are never out of reach, or access that belongs to no
+   person (removed person, old invitation). Everything else about access lives on each
+   person's page (PersonAccess). The notices of actions that come back here show regardless. *@
+@if (PasskeyAdded)
+{
+    <Notice Kind="success" Toast>@T["Access.Passkey.Added"]</Notice>
+}
+@if (PersonSaved)
+{
+    <Notice Kind="success" Toast>@T["Common.Saved"]</Notice>
+}
+@if (Removed)
+{
+    <Notice Kind="success" Toast>@T["Access.Removed"]</Notice>
+}
+@if (Failed)
+{
+    <Notice Kind="error">@T["Passkey.SaveFailed"]</Notice>
+}
 @if (Visible)
 {
-    <section class="section" id="zugang" aria-labelledby="access-overview-heading" data-scroll-here="@Welcome">
+    <section class="section person-access" id="zugang" aria-labelledby="access-overview-heading" data-scroll-here="@Welcome">
         <h2 id="access-overview-heading" class="section__title">@T["Access.Title"]</h2>
         @if (_me is null)
         {
@@ -32,7 +49,7 @@
         }
         else
         {
-            @if (_me.ProfileId is null)
+            @if (!_linked)
             {
                 @if (Welcome)
                 {
@@ -76,12 +93,9 @@
                     }
                 </ul>
             }
-            @if (_me.ProfileId is null)
+            @if (!_linked)
             {
-                <form method="post" data-enhance action="/konto/abmelden">
-                    <AntiforgeryToken />
-                    <button type="submit" class="btn btn--quiet">@T["Access.SignOut"]</button>
-                </form>
+                <OwnAccess Me="_me" Back="@AccountEndpoints.SettingsPath" Invitations="_mine" />
             }
         }
     </section>
@@ -91,16 +105,29 @@
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
     [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
 
+    [SupplyParameterFromQuery(Name = "passkey")] private string? PasskeyParam { get; set; }
+    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
+    [SupplyParameterFromQuery(Name = "entfernt")] private string? RemovedParam { get; set; }
+    [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
+
     private bool Welcome => WelcomeParam == "1";
+    private bool PasskeyAdded => PasskeyParam == "neu";
+    private bool Failed => ErrorParam == "passkey";
+    private bool Removed => RemovedParam == "1";
+    private bool PersonSaved => PersonParam == "1";
 
     private Account? _me;
     private IReadOnlyList<Account> _accounts = [];
     private IReadOnlyList<Account> _loose = [];
     private IReadOnlyList<Invitation> _looseInvitations = [];
     private IReadOnlyList<PersonProfile> _free = [];
+    private IReadOnlyList<Invitation> _mine = [];
+
+    // Whether your account belongs to an existing person (then your access is on their page).
+    private bool _linked;
 
     // Signed out (setup or sign-in), no person yet, or access that belongs to nobody.
-    private bool Visible => _me is null || _me.ProfileId is null || _loose.Count > 0 || _looseInvitations.Count > 0;
+    private bool Visible => _me is null || !_linked || _loose.Count > 0 || _looseInvitations.Count > 0;
 
     protected override void OnParametersSet()
     {
@@ -112,9 +139,16 @@
         var known = people.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         var taken = _accounts.Select(a => a.ProfileId).OfType<string>().ToHashSet(StringComparer.Ordinal);
         _free = [.. people.Where(p => !taken.Contains(p.Id))];
+        bool HasPerson(Account? a) => a?.ProfileId is { } id && known.Contains(id);
+        _linked = HasPerson(_me);
         // Others only: your own account without a person is the "that's me" choice above.
-        _loose = [.. _accounts.Where(a => a.Id != _me?.Id && (a.ProfileId is null || !known.Contains(a.ProfileId)))];
-        _looseInvitations = [.. Accounts.OpenInvitations().Where(i =>
-            i.ForAccountId is null && (i.ForProfileId is null || !known.Contains(i.ForProfileId)))];
+        _loose = [.. _accounts.Where(a => a.Id != _me?.Id && !HasPerson(a))];
+        // Every open invitation stays endable somewhere: on the person page it belongs to, with
+        // your own access, or here.
+        var open = Accounts.OpenInvitations();
+        _mine = _me is null ? [] : [.. open.Where(i => i.ForAccountId == _me.Id)];
+        _looseInvitations = [.. open.Where(i => i.ForAccountId != _me?.Id
+            && !(i.ForProfileId is { } p && known.Contains(p))
+            && !(i.ForAccountId is { } acc && HasPerson(_accounts.FirstOrDefault(a => a.Id == acc))))];
     }
 }

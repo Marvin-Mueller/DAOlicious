@@ -31,6 +31,10 @@ public static class AccountEndpoints
     public static string MinePath(string? profileId) =>
         profileId is null ? SettingsPath : $"{SettingsPath}/person/{Uri.EscapeDataString(profileId)}";
 
+    /// <summary>The account's person if it still exists; null without one or after it was deleted.</summary>
+    internal static string? KnownPerson(Account? account, Profiles.ProfileStore people) =>
+        account?.ProfileId is { } id && people.GetAll().Any(p => p.Id == id) ? id : null;
+
     /// <summary>Maps the routes.</summary>
     public static IEndpointRouteBuilder MapAccountEndpoints(this IEndpointRouteBuilder app)
     {
@@ -91,8 +95,8 @@ public static class AccountEndpoints
 
         _ = app.MapPost("/konto/passkey/speichern", SavePasskeyAsync).AllowAnonymous();
 
-        _ = app.MapGet(AccessPath, (HttpContext ctx, AccountStore store, UserManager<Account> users) =>
-            Results.LocalRedirect(MinePath(AccessEndpoints.Me(ctx, store, users)?.ProfileId)));
+        _ = app.MapGet(AccessPath, (HttpContext ctx, AccountStore store, UserManager<Account> users, Profiles.ProfileStore people) =>
+            Results.LocalRedirect(MinePath(KnownPerson(AccessEndpoints.Me(ctx, store, users), people))));
 
         app.MapAccessEndpoints();
         return app;
@@ -130,10 +134,6 @@ public static class AccountEndpoints
     }
 
     /// <summary>
-    /// A new account whose name matches a person in the settings who has no account yet
-    /// becomes that person ("Robin" → Robin), so "Today for" starts right. Changeable later.
-    /// </summary>
-    /// <summary>
     /// Invited from a person's page: the new account becomes that person, unless the person
     /// is gone or has an account meanwhile. False when nothing was linked.
     /// </summary>
@@ -150,6 +150,10 @@ public static class AccountEndpoints
         return true;
     }
 
+    /// <summary>
+    /// A new account whose name matches a person in the settings who has no account yet
+    /// becomes that person ("Robin" → Robin), so "Today for" starts right. Changeable later.
+    /// </summary>
     private static void LinkPersonByName(AccountStore store, Profiles.ProfileStore people, Account account)
     {
         var taken = store.All().Select(a => a.ProfileId).OfType<string>().ToHashSet(StringComparer.Ordinal);
@@ -214,7 +218,7 @@ public static class AccountEndpoints
         await signIn.SignInAsync(account, isPersistent: true).ConfigureAwait(false);
         if (!target.IsNew && target.Invitation is null)
         {
-            return Results.LocalRedirect(WithQuery(MinePath(store.Find(account.Id)?.ProfileId), "passkey=neu"));
+            return Results.LocalRedirect(WithQuery(MinePath(KnownPerson(store.Find(account.Id), people)), "passkey=neu"));
         }
 
         // A new person goes straight to their own settings (intolerances, diet), or picks who they are.

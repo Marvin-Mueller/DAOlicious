@@ -103,6 +103,11 @@ public sealed class GroupStore(string filePath)
             return;
         }
 
+        if (member == home.MemberIds.Contains(personId))
+        {
+            return; // nothing changes, groups.json stays untouched
+        }
+
         List<string> members = member
             ? [.. home.MemberIds, personId]
             : [.. home.MemberIds.Where(id => id != personId)];

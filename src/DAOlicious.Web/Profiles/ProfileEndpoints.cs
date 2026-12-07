@@ -114,9 +114,16 @@ public static class ProfileEndpoints
             return Results.LocalRedirect("/profile?gespeichert=1");
         });
 
-        _ = app.MapPost("/profile/loeschen", (IFormCollection form, ProfileStore store) =>
+        _ = app.MapPost("/profile/loeschen", (IFormCollection form, ProfileStore store, Accounts.AccountStore accounts) =>
         {
-            var deleted = store.Delete(form["id"].ToString());
+            var id = form["id"].ToString();
+            var deleted = store.Delete(id);
+            // An account of a deleted person has no person any more ("that's me" again).
+            foreach (var account in deleted ? accounts.All().Where(a => a.ProfileId == id) : [])
+            {
+                accounts.SetPerson(account.Id, null);
+            }
+
             return Results.LocalRedirect(deleted ? "/profile?geloescht=1" : "/profile");
         });
 

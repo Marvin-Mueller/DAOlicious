@@ -60,6 +60,22 @@ public sealed class HouseholdTests : IDisposable
     }
 
     [Fact]
+    public void SavingSomeoneWhoIsAlreadyInTheHousehold_LeavesTheFileAlone()
+    {
+        var path = Path.Combine(_dir, "groups.json");
+        var groups = new GroupStore(path);
+        _ = groups.Save(null, "Zuhause", ["p1", "p2"], isDefault: true);
+        var before = DateTime.UtcNow.AddHours(-1);
+        File.SetLastWriteTimeUtc(path, before);
+
+        groups.SetInHousehold("p1", member: true, Everyone, "Haushalt");
+        groups.SetInHousehold("p3", member: false, Everyone, "Haushalt");
+
+        Assert.Equal(before, File.GetLastWriteTimeUtc(path));
+        Assert.Equal(["p1", "p2"], groups.Default!.MemberIds);
+    }
+
+    [Fact]
     public void AnInvitationFromAPersonPage_RemembersThePerson_ButADeviceLinkDoesNot()
     {
         var store = new AccountStore(Path.Combine(_dir, AccountStore.FileName), TimeProvider.System);
