@@ -189,6 +189,17 @@ public sealed class NewsTests : IDisposable
         Assert.Equal("**Frisch**: Erste Zeile und zweite.", f.Text["de"]);
     }
 
+    [Fact]
+    public void Fragment_WithSpot_BecomesASpotEntry()
+    {
+        var f = ChangelogFragment.Parse("spot", Fragment.Replace("tour: start", "spot: /woche plan-fill", StringComparison.Ordinal));
+        var de = ChangelogParser.Parse(ChangelogFragment.Merge("# DE\n", "de", [f], new DateOnly(2026, 12, 8)));
+
+        var entry = Assert.Single(de.Single().Entries);
+        Assert.Null(entry.Tour);
+        Assert.Equal(new ChangeSpot("/woche", "plan-fill"), entry.Spot);
+    }
+
     [Theory]
     [InlineData("---\nkind: shiny\n---\n## en\nx")]
     [InlineData("---\nkind: new\n---\n## en\n**A**: x\n## de\n**B**: y")]
@@ -326,10 +337,104 @@ public sealed class NewsTests : IDisposable
     }
 
     [Fact]
-    public void NewsHref_ChainsKnownTours_FromTheFirstTourPage()
+    public void NewsHref_ChainsToursAndSpots_NewFirst_GroupedByPage()
     {
-        Assert.Equal("/einkauf?tour=einkauf,heute-fuer&neu=1", Tours.NewsHref(["einkauf", null, "unbekannt", "heute-fuer", "einkauf"]));
-        Assert.Null(Tours.NewsHref([null, "unbekannt"]));
+        ChangeEntry[] entries =
+        [
+            new("aaa111", ChangeKind.Improved, null, "Besser.", null, new ChangeSpot("/einkauf", null)),
+            new("bbb222", ChangeKind.New, "Liste", "Neu.", "einkauf"),
+            new("ccc333", ChangeKind.New, "Ohne", "Nichts.", null),
+            new("ddd444", ChangeKind.New, "Rezept", "Drucken.", null, new ChangeSpot("/recipe/*", null)),
+            new("eee555", ChangeKind.New, "Gast", "Gäste.", "heute-fuer"),
+            new("fff666", ChangeKind.New, "Zweimal", "Doppelt.", "einkauf"),
+        ];
+
+        Assert.Equal("/einkauf?tour=einkauf,n-aaa111,n-ddd444,heute-fuer&neu=1", Tours.NewsHref(entries));
+        Assert.Equal("/?tour=n-ddd444&neu=1", Tours.NewsHref([entries[3]]));
+        Assert.Null(Tours.NewsHref([entries[2]]));
+    }
+
+    [Fact]
+    public void NewsHref_TakesAtMostMaxNewsItems()
+    {
+        var entries = Enumerable.Range(0, 10).Select(i => new ChangeEntry($"k{i:00000}", ChangeKind.New, $"T{i}", "x", null, new ChangeSpot("/", null)));
+
+        var href = Tours.NewsHref(entries)!;
+
+        Assert.Equal(Tours.MaxNewsItems, href[(href.IndexOf('=', StringComparison.Ordinal) + 1)..href.IndexOf('&', StringComparison.Ordinal)].Split(',').Length);
+    }
+
+    [Fact]
+    public void Parser_ReadsSpots()
+    {
+        var entry = ChangelogParser.Parse("## 2026.12.08\n\n### Neu\n- **Drucken**: Auf der Rezeptseite.\n  Weiter. <!-- spot:/recipe/* -->\n- **Teilen**: Oben. <!-- spot:/einkauf shop-share -->\n")[0].Entries;
+
+        Assert.Equal(new ChangeSpot("/recipe/*", null), entry[0].Spot);
+        Assert.Equal("Auf der Rezeptseite. Weiter.", entry[0].Text);
+        Assert.Equal(new ChangeSpot("/einkauf", "shop-share"), entry[1].Spot);
+    }
+
+    /// <summary>
+    /// Every new feature can be shown: "What's new" starts a tour, never only the changelog
+    /// (Marvin, 2026-12-07). Older versions are exempt.
+    /// </summary>
+    [Fact]
+    public void EveryNewFeature_HasATourOrASpot()
+    {
+        var bare = NewsCatalog.Shared.Versions(UiLanguage.German)
+            .Where(v => ChangelogParser.Compare(v.Version, "2026.12.07") >= 0)
+            .SelectMany(v => v.Of(ChangeKind.New))
+            .Where(e => e.Tour is null && e.Spot is null)
+            .Select(e => e.Title);
+
+        Assert.Empty(bare);
+    }
+
+    /// <summary>
+    /// Each spot's page exists and its target is on that page: in the page file or in a
+    /// component the page uses directly (one level, enough for RecipeFinder and the like).
+    /// </summary>
+    [Fact]
+    public void Spots_PointAtExistingPagesAndTargets()
+    {
+        var web = Path.Combine(FindRoot(), "src", "DAOlicious.Web", "Components");
+        var files = Directory.EnumerateFiles(web, "*.razor", SearchOption.AllDirectories)
+            .ToDictionary(f => Path.GetFileNameWithoutExtension(f), File.ReadAllText, StringComparer.Ordinal);
+        var spots = NewsCatalog.Shared.Versions(UiLanguage.German).SelectMany(v => v.Entries).Select(e => e.Spot).OfType<ChangeSpot>().Distinct();
+
+        var problems = new List<string>();
+        foreach (var spot in spots)
+        {
+            // "/recipe/*" needs a route with one parameter below it; any other path its own @page.
+            var route = spot.Path.EndsWith("/*", StringComparison.Ordinal)
+                ? new System.Text.RegularExpressions.Regex($"@page \"{System.Text.RegularExpressions.Regex.Escape(spot.Path[..^1])}\\{{[^}}/]+\\}}\"")
+                : new System.Text.RegularExpressions.Regex($"@page \"{System.Text.RegularExpressions.Regex.Escape(spot.Path)}\"");
+            var page = files.Values.FirstOrDefault(route.IsMatch);
+            if (page is null)
+            {
+                problems.Add($"no page for {spot.Path}");
+                continue;
+            }
+
+            var markup = page + string.Concat(files.Where(f => page.Contains($"<{f.Key}", StringComparison.Ordinal)).Select(f => f.Value));
+            if (spot.Target is { } target && !markup.Contains($"\"{target}\"", StringComparison.Ordinal))
+            {
+                problems.Add($"{target} not on {spot.Path}");
+            }
+        }
+
+        Assert.Empty(problems);
+    }
+
+    [Fact]
+    public void ToursJson_HasSpotStepsOnlyWhenAsked()
+    {
+        var spotted = NewsCatalog.Shared.Versions(UiLanguage.German).SelectMany(v => v.Entries).First(e => e is { Spot: not null, Tour: null });
+        var id = Tours.SpotId(spotted);
+        var t = Texts.For(UiLanguage.German);
+
+        Assert.DoesNotContain($"\"{id}\"", Tours.Json(t), StringComparison.Ordinal);
+        Assert.Contains($"\"{id}\"", Tours.Json(t, $"einkauf,{id}"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -391,7 +496,7 @@ public sealed class NewsTests : IDisposable
     public async Task AfterAnUpdate_ShowMeStartsTheToursOfTheNewFeatures_AndLinksAllNews()
     {
         var html = await Get("/", $"{Confirmed}; {NewsPreference.SeenCookie}=2026.01.01");
-        var href = Tours.NewsHref(NewsCatalog.Shared.Unseen(UiLanguage.German, SeenMarker.Parse("2026.01.01")!).Select(e => e.Tour));
+        var href = Tours.NewsHref(NewsCatalog.Shared.Unseen(UiLanguage.German, SeenMarker.Parse("2026.01.01")!));
 
         Assert.NotNull(href);
         Assert.Contains(Uri.EscapeDataString(href), html, StringComparison.Ordinal);
