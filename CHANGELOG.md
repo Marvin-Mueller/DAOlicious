@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Write your own recipe**: Under "Import recipe", "Write your own recipe" opens an empty page
+  for a family recipe or something you cook from memory. Type the title, ingredients and
+  steps; it is rated like every other recipe. This also works without reading photos.
 - **Timers on the lock screen**: In cooking mode, every running timer now shows a ring that
   empties as time runs and closes with a check when it is done. On an iPhone, "Timers on
   the lock screen" (under "Help and tours" or next to a running timer) sets up a shortcut

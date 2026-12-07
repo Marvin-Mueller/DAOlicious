@@ -13,7 +13,8 @@ public sealed record RecipeDraft(
     IReadOnlyList<string> Instructions,
     IReadOnlyList<string> Uncertain,
     string SourceKind,
-    string? SourceUrl);
+    string? SourceUrl,
+    bool Blank = false);
 
 /// <summary>
 /// A stored recipe as changed on the edit page. Saved as a draft with the recipe id, so the
@@ -116,6 +117,29 @@ public sealed class DraftStore(string root, TimeProvider time)
         return id;
     }
 
+    /// <summary>
+    /// Writes an empty, ready draft for a recipe the person writes down themselves (no
+    /// reading step, no Claude) and returns its id. Saving it stores a new recipe
+    /// (<c>eigen-&lt;id&gt;</c>, origin <c>text</c>, no source).
+    /// </summary>
+    public string CreateBlank()
+    {
+        PruneOld();
+
+        var id = Guid.NewGuid().ToString("N");
+        _ = Directory.CreateDirectory(FolderOf(id));
+        var json = new JsonObject
+        {
+            ["title"] = string.Empty,
+            ["ingredients"] = new JsonArray(),
+            ["instructions"] = new JsonArray(),
+            ["source_kind"] = "text",
+            ["blank"] = true,
+        };
+        File.WriteAllText(DraftFileOf(id), json.ToJsonString(Indented));
+        return id;
+    }
+
     /// <summary>True for ids this store creates (32 hex characters).</summary>
     public static bool IsValidId(string? id) =>
         id is { Length: 32 } && id.All(char.IsAsciiHexDigitLower);
@@ -144,7 +168,8 @@ public sealed class DraftStore(string root, TimeProvider time)
                 Lines(json["instructions"]),
                 Lines(json["uncertain"]),
                 (string?)json["source_kind"] ?? "text",
-                (string?)json["source_url"]);
+                (string?)json["source_url"],
+                (bool?)json["blank"] ?? false);
     }
 
     /// <summary>

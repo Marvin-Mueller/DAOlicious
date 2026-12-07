@@ -276,6 +276,18 @@ def test_import_draft_stores_row_with_origin(tmp_path: Path) -> None:
     assert _row(db, "eigen-abc123") == ("Omas Linsensuppe", "manual", "photo", None, 10)
 
 
+def test_own_recipe_from_blank_draft_is_stored(tmp_path: Path) -> None:
+    # Shape the web app writes for "Write your own recipe" (DraftStore.CreateBlank) once
+    # the person filled it in: no source_url key, an extra "blank" flag.
+    own = {"title": "Omas Hafersuppe", "ingredients": ["50 g Haferflocken"],
+           "instructions": ["Kochen."], "source_kind": "text", "blank": True}  # fmt: skip
+    db = str(tmp_path / "r.db")
+    out = import_draft(own, db_path=db, ingested_at=NOW, draft_name="f00d", score_fn=_score,
+                       role_classifier=_NoRoles(), translate=False)  # fmt: skip
+    assert out["id"] == "eigen-f00d"
+    assert _row(db, "eigen-f00d") == ("Omas Hafersuppe", "manual", "text", None, None)
+
+
 def test_edit_keeps_image(tmp_path: Path) -> None:
     db = str(tmp_path / "r.db")
     import_draft({**DRAFT, "image_url": "https://img.example.com/a.jpg"}, db_path=db,

@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Escribir tu propia receta**: En «Importar receta», «Escribir tu propia receta» abre una página
+  vacía para una receta familiar o algo que cocinas de memoria. Escribe el título, los
+  ingredientes y los pasos; se valora como cualquier otra receta. Funciona también sin leer fotos.
 - **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
   ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
   iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un

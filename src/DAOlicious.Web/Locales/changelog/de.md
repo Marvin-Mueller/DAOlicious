@@ -7,6 +7,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Eigenes Rezept schreiben**: Unter „Rezept importieren“ öffnet „Eigenes Rezept schreiben“ eine
+  leere Seite für ein Familienrezept oder etwas, das du auswendig kochst. Tipp Titel, Zutaten
+  und Schritte ein; es wird bewertet wie jedes andere Rezept. Das geht auch ohne Fotos auslesen.
 - **Timer auf dem Sperrbildschirm**: Im Kochmodus zeigt jeder laufende Timer jetzt einen
   Ring, der mit der Zeit kleiner wird und sich am Ende mit einem Haken schließt. Auf dem
   iPhone richtest du unter „Timer auf dem Sperrbildschirm“ (in „Hilfe und Rundgänge“ oder
