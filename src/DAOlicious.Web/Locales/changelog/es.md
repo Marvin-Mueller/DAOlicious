@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Llenar la semana**: En el plan semanal, «Llenar la semana» planifica una receta verde
+  para cada noche libre, adecuada para todos en «Hoy para». Primero los platos principales,
+  y nada de esta semana ni de la anterior se repite. Quita con la x lo que no quieras.
 - **Apta en su lugar**: Una receta roja o amarilla propone ahora hasta tres recetas de la
   misma categoría aptas para todos en «Hoy para». El rojo ya no es un callejón sin salida.
 - **¿Lo toleró? en la lista**: En la lista de recetas ves en cada receta quién de «Hoy
@@ -153,6 +156,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   sugerencia de las recetas o pulsa Intro; toca una etiqueta para quitarla.
 - La ayuda, los recorridos, las novedades y los comentarios están ahora en el signo de
   interrogación de arriba a la derecha, ya no en «Ajustes».
+- En la página de la receta, el tiempo total aparece solo una vez, arriba. La línea
+  «Valorado para» de la receta y de la lista ya no está: los chips de «Hoy para» justo
+  debajo ya lo dicen.
 - En el modo cocina, el último paso pregunta «¿Te sentó bien?» a todos en «Hoy para» que aún
   no han respondido: un toque en Sí o No y vuelves a la página de la receta con la respuesta.
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»
@@ -207,6 +213,11 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- El pescado se valora ahora como pescado: un filete de salmón o de bacalao ya no cuenta como
+  filete de carne. El atún, la caballa y el arenque siguen siendo ricos en histamina sea cual
+  sea la pieza, el pescado ahumado, salado o en escabeche (salmón ahumado, matjes, rollmops,
+  anchoas) cuenta como rico en histamina, y el pescado fresco sin entrada propia, como
+  «depende de la frescura».
 - El enlace compartido que abre la lista de la compra en Bring! ahora sobrevive a una
   restauración desde la copia diaria y sigue funcionando para todos.
 - Vegano sigue siendo vegano: si «el queso con cuajo animal está bien» seguía activado de

@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Fill the week**: In the week plan, "Fill the week" plans a green recipe for every free
+  evening, suitable for everyone under "Cooking for". Main dishes come first, and nothing
+  from this week or last week comes back. Remove any dish you don't want with its x.
 - **Suits instead**: A red or yellow recipe now suggests up to three recipes of the same
   category that suit everyone under "Today for". Red is no longer a dead end.
 - **Tolerated it? on the list**: On the recipe list, each recipe shows who of the people
@@ -168,6 +171,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   recipes or press Enter, tap a chip to remove it.
 - Help, tours, news and feedback have moved out of "Settings" to the question mark at
   the top right.
+- On the recipe page, the total time now shows once, at the top. The line "Rated for" on
+  the recipe page and the list is gone: the "Cooking for" chips right below already say it.
 - In the cooking mode, the last step asks "Tolerated it?" for everyone under "Cooking for"
   who has not answered yet: one tap on Yes or No, and you land on the recipe page with the
   answer.
@@ -221,6 +226,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   after "Re-rate all".
 
 ### Fixed
+- Fish is now rated as fish: a salmon or cod fillet no longer counts as a meat fillet. Tuna,
+  mackerel and herring stay high in histamine whatever the cut, smoked, salted and pickled fish
+  (smoked salmon, matjes, rollmops, anchovies) count as high, and fresh fish without its own
+  entry counts as "depends on freshness".
 - The shared link that opens the shopping list in Bring! now survives a restore from the
   daily backup, so it keeps working for everyone who already uses it.
 - Vegan stays vegan: if "cheese with animal rennet is OK" was still on from an earlier
@@ -237,6 +246,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Food trait names (allergens, diet traits) are defined in one place (`TraitText`); a test
+  makes sure every trait has a word in every UI language.
 - Recipes store their number of portions (`servings` column from schema.org `recipeYield`
   or the draft); older web recipes get it read in small batches at startup
   (`daolicious_ingest.servings`, after the re-rating).
