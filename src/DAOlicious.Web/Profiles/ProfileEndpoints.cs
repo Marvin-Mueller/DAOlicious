@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using DAOlicious.Web.Components.UI;
 
 namespace DAOlicious.Web.Profiles;
 
@@ -69,15 +70,18 @@ public static class ProfileEndpoints
 
         _ = app.MapPost("/profile/speichern", (IFormCollection form, ProfileStore store) =>
         {
+            var diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var parsed) && Enum.IsDefined(parsed) ? parsed : Diet.Omnivore;
             var settings = new IntoleranceSettings(
                 HistamineActive: IsChecked(form, "histamine"),
                 LactoseActive: IsChecked(form, "lactose"),
                 AssumeFresh: IsChecked(form, "assumeFresh"),
                 AvoidUncertainHistamine: IsChecked(form, "avoidUncertain"),
                 AvoidLowLactose: IsChecked(form, "avoidLowLactose"),
-                Diet: Enum.TryParse<Diet>(form["diet"].ToString(), out var diet) && Enum.IsDefined(diet) ? diet : Diet.Omnivore,
+                Diet: diet,
                 Avoid: ParseTraits(form["avoid"]),
-                AllowAnimalRennet: IsChecked(form, "allowRennet"));
+                // The switch is only shown for pescetarian and vegetarian (CSS :has), but the
+                // browser still posts it when hidden: store it only where it applies.
+                AllowAnimalRennet: (diet is Diet.Pescetarian or Diet.Vegetarian) && IsChecked(form, "allowRennet"));
             _ = store.Save(form["id"].ToString(), form["name"].ToString(), settings, TasteRule.Clean(form["dislikes"].ToString()));
             return Results.LocalRedirect("/profile?gespeichert=1");
         });
@@ -119,10 +123,13 @@ public static class ProfileEndpoints
             LactoseActive = IsChecked(form, "lactose"),
         };
 
-    /// <summary>Ticked traits; unknown names (old forms) are ignored.</summary>
-    private static FoodTraits ParseTraits(IEnumerable<string?> names) =>
+    /// <summary>
+    /// Ticked traits. Only those offered as chips count: unknown names (old forms) and traits
+    /// that come from a diet only (meat, honey, rennet) are ignored.
+    /// </summary>
+    internal static FoodTraits ParseTraits(IEnumerable<string?> names) =>
         names.Aggregate(FoodTraits.None, (all, name) =>
-            Enum.TryParse<FoodTraits>(name, out var t) && Enum.IsDefined(t) ? all | t : all);
+            Enum.TryParse<FoodTraits>(name, out var t) && Enum.IsDefined(t) && (TraitText.Selectable & t) == t ? all | t : all);
 
     private static bool IsChecked(IFormCollection form, string name) =>
         string.Equals(form[name].ToString(), "true", StringComparison.OrdinalIgnoreCase);

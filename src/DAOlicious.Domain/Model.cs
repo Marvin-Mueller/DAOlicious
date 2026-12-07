@@ -155,12 +155,21 @@ public sealed record IntoleranceSettings(
     Diet Diet = Diet.Omnivore,
     /// <summary>Individually avoided traits (allergies, intolerances, pork, alcohol).</summary>
     FoodTraits Avoid = FoodTraits.None,
-    /// <summary>true = cheese with animal rennet is fine despite a meat-free diet.</summary>
+    /// <summary>
+    /// true = cheese with animal rennet is fine despite a meat-free diet. Only counts for
+    /// pescetarian and vegetarian: a vegan never eats it (see <see cref="RennetAllowed"/>).
+    /// </summary>
     bool AllowAnimalRennet = false)
 {
+    /// <summary>
+    /// Whether animal rennet is allowed after all: only for a pescetarian or vegetarian who
+    /// ticked it. A switch left on from an earlier vegetarian setting does not lift the vegan block.
+    /// </summary>
+    public bool RennetAllowed => AllowAnimalRennet && (Diet is Diet.Pescetarian or Diet.Vegetarian);
+
     /// <summary>All traits this person avoids: individual choices plus the diet.</summary>
     public FoodTraits EffectiveAvoid =>
-        (Avoid | DietRules.Excludes(Diet)) & ~(AllowAnimalRennet ? FoodTraits.AnimalRennet : FoodTraits.None);
+        (Avoid | DietRules.Excludes(Diet)) & ~(RennetAllowed ? FoodTraits.AnimalRennet : FoodTraits.None);
 
     /// <summary>Default: both axes active, ingredients assumed to be fresh.</summary>
     public static readonly IntoleranceSettings Default = new(true, true, true);

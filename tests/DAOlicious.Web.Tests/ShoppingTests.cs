@@ -51,6 +51,17 @@ public sealed class ShoppingListStoreTests : IDisposable
     }
 
     [Fact]
+    public void SetRecipe_ForAWeek_LeavesOtherWeeks_ButReplacesSingleEntries()
+    {
+        _store.SetRecipe("a", [Entry("1", "Apfel", "a")]);
+        _store.SetRecipe("a", [Entry("2", "Apfel", "a")], "week:2026-12-07");
+        _store.SetRecipe("a", [Entry("3", "Apfel", "a")], "week:2026-12-14");
+        _store.SetRecipe("a", [Entry("4", "Apfel", "a")], "week:2026-12-14");
+
+        Assert.Equal(["2", "4"], _store.GetAll().Select(e => e.Id));
+    }
+
+    [Fact]
     public void Toggle_TicksAllEntriesWithSameName_AndBack()
     {
         _store.SetRecipe("a", [Entry("1", "Apfel", "a")]);

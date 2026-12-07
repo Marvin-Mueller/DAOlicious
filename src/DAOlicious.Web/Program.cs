@@ -11,6 +11,7 @@ using DAOlicious.Web.Operations;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Security;
+using DAOlicious.Web.Planning;
 using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.FileProviders;
@@ -51,6 +52,9 @@ _ = builder.Services.AddSingleton(sp => new AudienceResolver(
 // The household's shopping list, also next to the profiles.
 _ = builder.Services.AddSingleton(new ShoppingListStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "shopping-list.json")));
+// The week plan (recipes per day and meal with their party), next to the list.
+_ = builder.Services.AddSingleton(new MealPlanStore(
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MealPlanStore.FileName)));
 // Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.
 _ = builder.Services.AddSingleton(new MarketStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "markets.json"),
@@ -236,6 +240,7 @@ app.MapThemeEndpoints();
 app.MapLanguageEndpoints();
 app.MapNewsEndpoints();
 app.MapShoppingEndpoints();
+app.MapMealPlanEndpoints();
 app.MapShoppingShareEndpoints();
 app.MapShoppingLiveEndpoints();
 app.MapMarketEndpoints();

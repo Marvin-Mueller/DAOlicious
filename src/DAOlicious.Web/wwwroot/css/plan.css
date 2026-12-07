@@ -1,0 +1,72 @@
+/* ---------------------------------------------------------------------------
+   Week plan (/woche) and "Add to week plan" on the recipe page.
+   Tokens only, like app.css. Days are plain sections with hairline lists; on wide
+   screens they sit in a grid so a whole week fits at a glance.
+--------------------------------------------------------------------------- */
+
+.plan-nav { display: flex; gap: var(--space-2); }
+.plan-nav__now { margin-left: var(--space-2); font-size: var(--text-sm); }
+
+.plan-shop { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
+@media (min-width: 48rem) {
+    .plan-shop { justify-items: start; }
+    .plan-shop .btn--block { width: auto; }
+}
+
+.plan-week { display: grid; gap: var(--space-6); }
+@media (min-width: 48rem) {
+    .plan-week { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); }
+}
+@media (min-width: 64rem) {
+    .plan-week { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.plan-day { display: grid; gap: var(--space-2); align-content: start; }
+.plan-day--past { opacity: 0.6; }
+.plan-day__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-size: var(--text-md);
+    font-weight: var(--weight-strong);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-line-strong);
+}
+.plan-day__date { color: var(--color-text-2); font-weight: var(--weight-regular); }
+.plan-day__badge {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+    border-radius: var(--radius-pill);
+    padding: 0 var(--space-2);
+}
+.plan-day--today .plan-day__title { border-bottom-color: var(--color-accent); }
+.plan-day__add { justify-self: start; }
+
+.plan-meal { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); }
+.plan-meal__link {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-2) 0;
+    color: var(--color-text);
+    text-decoration: none;
+}
+.plan-meal__slot { font-size: var(--text-xs); color: var(--color-text-2); }
+.plan-meal__title { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.plan-meal__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--text-sm); }
+.plan-meal__party { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-2); }
+.plan-meal__party .icon { width: 1rem; height: 1rem; }
+
+.plan-empty { margin-top: var(--space-6); }
+
+/* Recipe page: a quiet disclosure under the shopping button; open and primary when picking. */
+.plan-cta { margin-top: var(--space-3); }
+.plan-cta > summary { list-style: none; }
+.plan-cta > summary::-webkit-details-marker { display: none; }
+.plan-form { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
+.plan-form__fields { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-3); }
+.plan-form .btn { justify-self: start; }

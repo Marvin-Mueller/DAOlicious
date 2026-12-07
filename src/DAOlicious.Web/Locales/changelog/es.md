@@ -11,6 +11,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
   cocinas, también sin conexión.
+- **Plan semanal**: La nueva pestaña «Semana» muestra tu semana día a día. Toca «+ Receta»
+  en un día o «Añadir al plan semanal» en una receta; cada plato guarda las personas de
+  «Hoy para» y muestra su semáforo. «Añadir la semana a la lista» pone todo desde hoy en la
+  lista de la compra con un toque, con sustitutos y cantidades sumadas.
 - **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
   más» y en «Ayuda y recorridos», una guía ilustrada para tu móvil te enseña paso a paso
   cómo poner DAOlicious en la pantalla de inicio y enviarle recetas desde otras apps. En el
@@ -158,6 +162,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- Vegano sigue siendo vegano: si «el queso con cuajo animal está bien» seguía activado de
+  un ajuste vegetariano anterior, las recetas con cuajo animal ya no cuentan como aptas.
 - En «Lista de la compra» → «Elegir supermercados», «Cargar supermercados cercanos» vuelve a
   funcionar: si el servicio de mapas está saturado, la app pregunta a otros servidores en
   vez de rendirse.
