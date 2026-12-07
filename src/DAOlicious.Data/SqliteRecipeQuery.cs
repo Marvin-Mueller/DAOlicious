@@ -69,7 +69,9 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
             .Select(r => r with
             {
                 Title = titles.GetValueOrDefault(r.Id) ?? language.Spell(r.Title),
-                Ingredients = [.. r.Ingredients ?? [], r.Title, .. terms.GetValueOrDefault(r.Id) ?? []],
+                Ingredients = [.. r.Ingredients ?? [], r.Title, .. terms.GetValueOrDefault(r.Id)?.Titles ?? [],
+                    .. terms.GetValueOrDefault(r.Id)?.Items ?? []],
+                TranslatedNames = terms.GetValueOrDefault(r.Id)?.Items,
             })
             .OrderBy(r => r.Verdict)
             .ThenBy(r => r.Title, StringComparer.CurrentCulture)];

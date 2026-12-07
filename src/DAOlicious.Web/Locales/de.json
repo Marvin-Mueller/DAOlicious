@@ -228,6 +228,10 @@
   "Home.Reset": "Suche löschen",
   "Home.Search": "Rezepte suchen",
   "Home.Search.Placeholder": "Rezept oder Zutat",
+  "Ingredient.Title": "Zutat: {0}",
+  "Ingredient.Fine": "Passt laut Liste.",
+  "Ingredient.NoSwap": "Im Rezept geht es nur, wenn es sich weglassen lässt.",
+  "Ingredient.Hint": "Laut Liste und euren Einstellungen. Im Rezept zählt auch, wie wichtig die Zutat ist.",
   "Home.ShowAll": "Alle anzeigen",
   "Home.Sort": "Sortieren",
   "Home.Sort.Fit": "Passendste zuerst",
@@ -883,5 +887,12 @@
   "Shopping.Trip.Choose": "Hier einkaufen",
   "Shopping.Trip.ChooseLabel": "Heute bei {0} einkaufen",
   "Shopping.Trip.Here": "Du kaufst hier ein",
-  "Shopping.Trip.End": "Nicht mehr hier"
+  "Shopping.Trip.End": "Nicht mehr hier",
+  "Shopping.Walk.Open": "Laufweg",
+  "Shopping.Walk.OpenLabel": "Laufweg bei {0} anpassen",
+  "Shopping.Walk.Title": "Euer Laufweg bei {0}",
+  "Shopping.Walk.Hint": "Bring die Abteilungen in die Reihenfolge, in der ihr durch diesen Laden geht. Die Einkaufsliste folgt ihr, wann immer ihr hier einkauft.",
+  "Shopping.Walk.Up": "{0} nach oben",
+  "Shopping.Walk.Down": "{0} nach unten",
+  "Shopping.Walk.Reset": "Übliche Reihenfolge"
 }
