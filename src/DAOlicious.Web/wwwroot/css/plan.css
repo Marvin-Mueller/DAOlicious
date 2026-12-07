@@ -61,7 +61,8 @@
 .plan-meal__party { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-2); }
 .plan-meal__party .icon { width: 1rem; height: 1rem; }
 
-.plan-empty { margin-top: var(--space-6); }
+.plan-empty { margin-bottom: var(--space-4); }
+.plan-empty .empty { padding-block: var(--space-4) var(--space-2); }
 
 /* Recipe page: a quiet disclosure under the shopping button; open and primary when picking. */
 .plan-cta { margin-top: var(--space-3); }

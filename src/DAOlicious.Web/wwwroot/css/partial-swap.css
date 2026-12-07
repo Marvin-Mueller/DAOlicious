@@ -1,0 +1,11 @@
+/* A substitute that helps part of the table (RecipePartialSwap): a quiet line under the
+   reason, the people icon says "for some of you". */
+.partial-swap {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+}
+.partial-swap .icon { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: 0.2em; color: var(--color-text-2); }

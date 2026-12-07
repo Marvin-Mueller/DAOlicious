@@ -1,0 +1,39 @@
+@using DAOlicious.Data
+@* Times of a recipe form and, for a new recipe, its servings (edit page, draft check page).
+   Only the fields: the page owns the form, reads them back and checks the ranges
+   (RecipeFormNumbers). Empty fields stay "unknown". *@
+<fieldset class="field edit-times" aria-describedby="edit-times-hint">
+    <legend class="field__label">@T["Recipe.Times"]</legend>
+    <div class="edit-times__row">
+        <TimeInput Name="@($"{Prefix}Prep")" Label="@T["Recipe.Time.Prep"]" Value="@Prep" />
+        <TimeInput Name="@($"{Prefix}Cook")" Label="@T["Recipe.Time.Cook"]" Value="@Cook" />
+        <TimeInput Name="@($"{Prefix}Total")" Label="@T["Recipe.Time.Total"]" Value="@Total" />
+    </div>
+    <p id="edit-times-hint" class="field__hint">@T["Edit.Times.Hint"]</p>
+</fieldset>
+
+@if (ShowServings)
+{
+    <div class="field recipe-servings">
+        <label for="recipe-servings" class="field__label">@T["Portions.Label"]</label>
+        <input id="recipe-servings" name="@($"{Prefix}Servings")" value="@Servings" class="input recipe-servings__input"
+               type="number" inputmode="numeric" min="1" max="@Portions.MaxServings" aria-describedby="recipe-servings-hint" />
+        <p id="recipe-servings-hint" class="field__hint">@T["Draft.Servings.Hint"]</p>
+    </div>
+}
+
+@code {
+    /// <summary>Prefix of the form field names (e.g. "Form."), so the page can bind them.</summary>
+    [Parameter] public string Prefix { get; set; } = string.Empty;
+
+    [Parameter] public string? Prep { get; set; }
+
+    [Parameter] public string? Cook { get; set; }
+
+    [Parameter] public string? Total { get; set; }
+
+    /// <summary>Shows the servings field (new recipes; stored ones change it on the recipe page).</summary>
+    [Parameter] public bool ShowServings { get; set; }
+
+    [Parameter] public string? Servings { get; set; }
+}

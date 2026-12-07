@@ -45,6 +45,8 @@ else
     <form method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="form">
         <AntiforgeryToken />
         <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.Ingredients)" Steps="@(Form?.Steps)" />
+        <RecipeTimesFields Prefix="Form." Prep="@(Form?.Prep)" Cook="@(Form?.Cook)" Total="@(Form?.Total)"
+                           ShowServings="true" Servings="@(Form?.Servings)" />
 
         @if (_draft.SourceUrl is { } source && source.StartsWith("http", StringComparison.Ordinal))
         {
@@ -77,6 +79,11 @@ else
             Form.Title = _draft.Title;
             Form.Ingredients = string.Join('\n', _draft.Ingredients);
             Form.Steps = string.Join('\n', _draft.Instructions);
+            // What the reader found (or nothing, for a recipe written down by hand).
+            Form.Prep = RecipeFormNumbers.Format(_draft.Numbers?.PrepTimeMinutes);
+            Form.Cook = RecipeFormNumbers.Format(_draft.Numbers?.CookTimeMinutes);
+            Form.Total = RecipeFormNumbers.Format(_draft.Numbers?.TotalTimeMinutes);
+            Form.Servings = RecipeFormNumbers.Format(_draft.Numbers?.Servings);
         }
     }
 
@@ -94,28 +101,21 @@ else
             return;
         }
 
-        var ingredients = Lines(Form.Ingredients);
-        if (string.IsNullOrWhiteSpace(Form.Title) || ingredients.Count == 0)
+        if (Form.Check(out var numbers) is { } problem)
         {
-            _error = new TextRef("Draft.Error.Missing");
+            _error = problem;
             return;
         }
 
-        Drafts.SaveCorrections(DraftId, Form.Title, ingredients, Lines(Form.Steps));
+        Drafts.SaveCorrections(DraftId, Form.Title!, Form.IngredientLines, Form.StepLines, numbers);
         Nav.NavigateTo($"/import/status/{Jobs.EnqueueSaveDraft(DraftId).Id}");
     }
-
-    private static List<string> Lines(string? text) =>
-        [.. (text ?? string.Empty).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
 
     private static string SourceHost(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host.Replace("www.", "", StringComparison.Ordinal) : url;
 
-    private sealed class DraftForm
+    private sealed class DraftForm : RecipeFormInput
     {
-        public string? Title { get; set; }
-        public string? Ingredients { get; set; }
-        public string? Steps { get; set; }
         public string? Action { get; set; }
     }
 }
