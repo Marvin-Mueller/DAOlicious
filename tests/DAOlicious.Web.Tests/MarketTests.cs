@@ -121,14 +121,14 @@ public sealed class MarketStoreTests : IDisposable
     {
         var clock = new ManualTimeProvider();
         var inner = new CountingLoader();
-        using var loader = new ThrottledMarketLoader(inner, clock);
+        using var loader = Throttled(inner, clock);
 
-        Assert.True(await loader.LoadAsync(47.3, 8.5, 3000, CancellationToken.None));
-        Assert.True(await loader.LoadAsync(47.3, 8.5, 3000, CancellationToken.None));
+        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
+        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
         Assert.Equal(1, inner.Calls);
 
         clock.Advance(ThrottledMarketLoader.MinInterval);
-        Assert.True(await loader.LoadAsync(47.3, 8.5, 3000, CancellationToken.None));
+        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
         Assert.Equal(2, inner.Calls);
     }
 
@@ -137,15 +137,15 @@ public sealed class MarketStoreTests : IDisposable
     {
         var clock = new ManualTimeProvider();
         var inner = new CountingLoader { Result = false };
-        using var loader = new ThrottledMarketLoader(inner, clock);
+        using var loader = Throttled(inner, clock);
 
-        Assert.False(await loader.LoadAsync(47.3, 8.5, 3000, CancellationToken.None));
-        Assert.False(await loader.LoadAsync(47.3, 8.5, 3000, CancellationToken.None));
+        Assert.False(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
+        Assert.False(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
         Assert.Equal(1, inner.Calls);
 
         inner.Result = true;
         clock.Advance(ThrottledMarketLoader.RetryInterval);
-        Assert.True(await loader.LoadAsync(47.3, 8.5, 3000, CancellationToken.None));
+        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
         Assert.Equal(2, inner.Calls);
     }
 
@@ -154,15 +154,42 @@ public sealed class MarketStoreTests : IDisposable
     {
         var clock = new ManualTimeProvider();
         var inner = new CountingLoader();
-        using var loader = new ThrottledMarketLoader(inner, clock);
+        using var loader = Throttled(inner, clock);
 
-        Assert.True(await loader.LoadAsync(47.3, 8.5, 3000, CancellationToken.None));
-        Assert.True(await loader.LoadAsync(47.301, 8.499, 3000, CancellationToken.None));
+        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
+        Assert.True(await loader.LoadAsync(new MarketSearch(47.301, 8.499, 3000), CancellationToken.None));
         Assert.Equal(1, inner.Calls);
-        Assert.True(await loader.LoadAsync(47.05, 8.31, 3000, CancellationToken.None));
-        Assert.True(await loader.LoadAsync(47.05, 8.31, 12000, CancellationToken.None));
-        Assert.Equal(3, inner.Calls);
+        Assert.True(await loader.LoadAsync(new MarketSearch(47.05, 8.31, 3000), CancellationToken.None));
+        Assert.True(await loader.LoadAsync(new MarketSearch(47.05, 8.31, 12000), CancellationToken.None));
+        Assert.True(await loader.LoadAsync(new MarketSearch(47.05, 8.31, 12000, FromMap: true), CancellationToken.None));
+        Assert.Equal(4, inner.Calls);
     }
+
+    [Fact]
+    public async Task Throttle_KeepsAGapBetweenAnyTwoRequests()
+    {
+        var clock = new ManualTimeProvider();
+        var inner = new CountingLoader();
+        var waits = new List<TimeSpan>();
+        using var loader = Throttled(inner, clock, waits);
+
+        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5), CancellationToken.None));
+        clock.Advance(TimeSpan.FromSeconds(4));
+        Assert.True(await loader.LoadAsync(new MarketSearch(46.9, 7.4), CancellationToken.None));
+        clock.Advance(ThrottledMarketLoader.MinGap);
+        Assert.True(await loader.LoadAsync(new MarketSearch(47.05, 8.31), CancellationToken.None));
+
+        Assert.Equal(3, inner.Calls);
+        Assert.Equal([TimeSpan.FromSeconds(11)], waits);
+    }
+
+    private static ThrottledMarketLoader Throttled(IMarketLoader inner, ManualTimeProvider clock, List<TimeSpan>? waits = null) =>
+        new(inner, clock, (wait, _) =>
+        {
+            waits?.Add(wait);
+            clock.Advance(wait);
+            return Task.CompletedTask;
+        });
 
     private sealed class CountingLoader : IMarketLoader
     {
@@ -170,7 +197,7 @@ public sealed class MarketStoreTests : IDisposable
 
         public bool Result { get; set; } = true;
 
-        public Task<bool> LoadAsync(double lat, double lon, int radiusM, CancellationToken ct)
+        public Task<bool> LoadAsync(MarketSearch search, CancellationToken ct)
         {
             Calls++;
             return Task.FromResult(Result);
@@ -180,9 +207,9 @@ public sealed class MarketStoreTests : IDisposable
     [Fact]
     public void Arguments_UseInvariantCulture_AndNoShell()
     {
-        var args = PythonMarketLoader.Arguments(47.3769, 8.5417, 99999, "/data/markets.json");
+        var args = PythonMarketLoader.Arguments(new MarketSearch(47.3769, 8.5417, 99999, FromMap: true), "/data/markets.json");
 
-        Assert.Equal(["-m", "daolicious_ingest.markets", "--lat", "47.3769", "--lon", "8.5417", "--radius", "25000", "--out", "/data/markets.json"], args);
+        Assert.Equal(["-m", "daolicious_ingest.markets", "--lat", "47.3769", "--lon", "8.5417", "--radius", "25000", "--origin", "map", "--out", "/data/markets.json"], args);
         Assert.True(PythonMarketLoader.IsValidLocation(47.3, 8.5));
         Assert.False(PythonMarketLoader.IsValidLocation(91, 8.5));
         Assert.False(PythonMarketLoader.IsValidLocation(double.NaN, 8.5));
@@ -244,13 +271,45 @@ public sealed partial class MarketEndpointsTests : IDisposable
     }
 
     [Fact]
+    public async Task MapSearch_ShowsNoDistances_AndSaysWhenTheListIsCut()
+    {
+        await File.WriteAllTextAsync(_markets.MarketsPath, """
+            {"loadedAt":"2026-12-07T08:00:00+00:00","radiusM":25000,"origin":"map","truncated":true,"markets":[
+              {"id":"node/7","chain":"coop","name":"Coop Bern","address":"Bahnhofplatz 1, 3011 Bern","openingHours":"",
+               "lat":46.95,"lon":7.44,"distanceM":null}]}
+            """);
+
+        var page = await PageAsync(MarketEndpoints.PagePath);
+
+        Assert.Contains("Bahnhofplatz 1, 3011 Bern", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("3011 Bern · ", page, StringComparison.Ordinal);
+        Assert.DoesNotContain(" km\"", page, StringComparison.Ordinal);
+        Assert.Contains("Zoome hinein", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Favourites_StayOnThePage_WhenNoMarketsAreLoaded()
+    {
+        await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);
+        _markets.ToggleFavourite("way/2");
+        File.Delete(_markets.MarketsPath);
+
+        var page = await PageAsync(MarketEndpoints.PagePath);
+
+        Assert.Contains("Coop City", page, StringComparison.Ordinal);
+        Assert.Contains("id=\"market-way-2\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Noch keine Märkte geladen", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Load_FromTheMap_PassesTheRadius_AndThePageCarriesTheMap()
     {
-        var resp = await PostAsync("/einkauf/maerkte/laden", new() { ["lat"] = "47.05", ["lon"] = "8.31", ["radius"] = "12000" });
+        var resp = await PostAsync("/einkauf/maerkte/laden", new() { ["lat"] = "47.05", ["lon"] = "8.31", ["radius"] = "12000", ["origin"] = "map" });
 
         Assert.Equal(MarketEndpoints.PagePath, resp.Headers.Location?.OriginalString);
         Assert.Equal((47.05, 8.31), _loader.Last);
         Assert.Equal(12000, _loader.LastRadius);
+        Assert.True(_loader.LastFromMap);
         var page = await PageAsync(MarketEndpoints.PagePath);
         Assert.Contains("data-market-map", page, StringComparison.Ordinal);
         Assert.Contains("\u0022node/1\u0022", page, StringComparison.Ordinal);
@@ -345,12 +404,15 @@ public sealed partial class MarketEndpointsTests : IDisposable
 
         public int LastRadius { get; private set; }
 
+        public bool LastFromMap { get; private set; }
+
         public bool Fail { get; set; }
 
-        public async Task<bool> LoadAsync(double lat, double lon, int radiusM, CancellationToken ct)
+        public async Task<bool> LoadAsync(MarketSearch search, CancellationToken ct)
         {
-            Last = (lat, lon);
-            LastRadius = radiusM;
+            Last = (search.Lat, search.Lon);
+            LastRadius = search.RadiusM;
+            LastFromMap = search.FromMap;
             if (!Fail)
             {
                 await File.WriteAllTextAsync(store.MarketsPath, MarketStoreTests.SampleJson, ct);

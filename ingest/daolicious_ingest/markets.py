@@ -40,8 +40,9 @@ OVERPASS_CH_URL = "https://overpass.osm.ch/api/interpreter"
 CH_BOUNDS = (45.8, 47.85, 5.95, 10.5)  # lat min, lat max, lon min, lon max
 USER_AGENT = "DAOlicious/1.0 (private recipe tool; shopping list markets)"
 TIMEOUT_S = 25
-# Whole run stays below the web app's 70 s process timeout (PythonMarketLoader).
-DEADLINE_S = 60
+# Whole run stays below the web app's 85 s process timeout (PythonMarketLoader).
+DEADLINE_S = 75
+WIDE_RADIUS_M = 10000  # above this, Overpass gets more time per query
 MIN_ATTEMPT_S = 5
 DEFAULT_RADIUS_M = 3000
 MIN_RADIUS_M = 500
@@ -112,13 +113,18 @@ def round_location(lat: float, lon: float) -> tuple[float, float]:
     return round(lat, 2), round(lon, 2)
 
 
+def query_timeout(radius_m: int) -> int:
+    """Server-side Overpass timeout: wide searches (a zoomed-out map) need longer."""
+    return TIMEOUT_S if radius_m <= WIDE_RADIUS_M else 45
+
+
 def build_query(lat: float, lon: float, radius_m: int) -> str:
     """Overpass QL for supermarkets of the known chains around a point."""
     prefixes = sorted({p for names in CHAINS.values() for p in names})
     pattern = "^(" + "|".join(prefixes) + ")"
     around = f"around:{radius_m},{lat},{lon}"
     return (
-        "[out:json][timeout:25];("
+        f"[out:json][timeout:{query_timeout(radius_m)}];("
         f'nwr["shop"~"^(supermarket|convenience)$"]["brand"~"{pattern}",i]({around});'
         f'nwr["shop"~"^(supermarket|convenience)$"]["name"~"{pattern}",i]({around});'
         ");out center tags;"
@@ -149,6 +155,7 @@ def parse_markets(
     lat: float,
     lon: float,
     hints: dict[str, list[dict[str, Any]]] | None = None,
+    limit: int | None = MAX_MARKETS,
 ) -> list[dict[str, Any]]:
     """Overpass JSON -> sorted list of markets (nearest first, no duplicates), each with the
     hints of its chain."""
@@ -183,7 +190,7 @@ def parse_markets(
             }
         )
     markets.sort(key=lambda m: (m["distanceM"], m["name"]))
-    return markets[:MAX_MARKETS]
+    return markets if limit is None else markets[:limit]
 
 
 def is_complete(payload: object) -> bool:
@@ -222,6 +229,7 @@ def fetch(
     endpoints: Sequence[str] = OVERPASS_URLS,
     send: Callable[[str, str, float], dict[str, Any]] | None = None,
     clock: Callable[[], float] = time.monotonic,
+    attempt_s: float = TIMEOUT_S,
 ) -> dict[str, Any]:
     """First complete answer from the instances in order, within :data:`DEADLINE_S`.
 
@@ -237,7 +245,7 @@ def fetch(
             break
         host = urllib.parse.urlsplit(url).hostname or url
         try:
-            payload = send(url, query, min(TIMEOUT_S, remaining))
+            payload = send(url, query, min(attempt_s, remaining))
         except urllib.error.HTTPError as exc:
             failures.append(f"{host} HTTP {exc.code}")
             continue
@@ -265,6 +273,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lon", type=float, required=True)
     parser.add_argument("--radius", type=int, default=DEFAULT_RADIUS_M)
     parser.add_argument("--out", required=True)
+    parser.add_argument(
+        "--origin",
+        choices=("location", "map"),
+        default="location",
+        help="location: around the person (distances shown); map: around a map centre",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -274,18 +288,29 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     radius = max(MIN_RADIUS_M, min(args.radius, MAX_RADIUS_M))
     try:
-        payload = fetch(build_query(lat, lon, radius), endpoints_for(lat, lon))
+        payload = fetch(
+            build_query(lat, lon, radius),
+            endpoints_for(lat, lon),
+            attempt_s=query_timeout(radius) + 5,
+        )
     except OverpassError as exc:
         # Keep the last good markets.json instead of replacing it with an empty list.
         print(f"ERROR: overpass {exc}", file=sys.stderr)
         return 3
 
-    markets = parse_markets(payload, lat, lon, load_hints())
+    found = parse_markets(payload, lat, lon, load_hints(), limit=None)
+    markets = found[:MAX_MARKETS]
+    if args.origin == "map":
+        # Distances from a map centre would read as distances from the person: leave them out.
+        for market in markets:
+            market["distanceM"] = None
     write_atomic(
         Path(args.out),
         {
             "loadedAt": datetime.now(UTC).isoformat(timespec="seconds"),
             "radiusM": radius,
+            "origin": args.origin,
+            "truncated": len(found) > MAX_MARKETS,
             "markets": markets,
         },
     )

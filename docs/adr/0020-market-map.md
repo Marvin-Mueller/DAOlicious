@@ -29,7 +29,20 @@ new dependency. Marvin wants to pick markets farther away and on a map, and more
    instead of a second tile style from another provider.
 5. **More chains**: Kaufland, Penny, Netto, Norma, Globus, Manor, Landi, Alnatura, tegut,
    Billa, Hofer and MPreis join the list; up to 200 markets per search, nearest first.
-6. The throttle reuses a result only for the same search (rounded place and radius).
+6. **Distances only from the person**: a map search writes `origin: "map"` and no
+   distances (`distanceM: null`); a distance from a map centre would read as a distance
+   from the person. Favourites are sorted by name, because their stored distances may
+   come from different searches. When more than 200 markets are found the file says
+   `truncated` and the list asks to zoom in.
+7. **Gentle on Overpass**: the throttle keeps at least 15 s between any two requests (a
+   new search waits for the rest), reuses a result only for the same search (rounded
+   place, radius, origin), and wide searches (> 10 km) give Overpass 45 s instead of 25 s
+   per query (run deadline 75 s, web app 85 s). A 25 km query around Zurich took 4.5 s on
+   overpass.osm.ch with 960 hits (2026-12-07).
+8. **Tap targets**: pins are 44 px Leaflet `divIcon`s around a small dot; "Search this
+   area" appears only after the person moves the map (not on a popup's auto-pan or a
+   resize). The map view is kept per load (`loadedAt`), so a new load always fits its
+   results.
 
 ## Consequences
 - Opening the markets page sends the IP to the OSM tile servers (only there). That is the

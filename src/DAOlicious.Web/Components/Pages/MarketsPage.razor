@@ -20,11 +20,11 @@ else if (ErrorCode == "ort")
 }
 
 <div class="markets-layout">
-    <MarketMap Markets="@(_snapshot?.Markets ?? [])" Favourites="_favourites" />
+    <MarketMap Markets="@(_snapshot?.Markets ?? [])" Favourites="_favourites" LoadedAt="_snapshot?.LoadedAt" />
 
     <div class="markets-layout__list">
         <form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-load" data-geolocate
-              data-geo-error="@T["Markets.GeoError"]" data-geo-hint="@T["Markets.GeoError.Text"]" data-busy-timeout="80000">
+              data-geo-error="@T["Markets.GeoError"]" data-geo-hint="@T["Markets.GeoError.Text"]" data-busy-timeout="100000">
             <AntiforgeryToken />
             <input type="hidden" name="lat" value="" />
             <input type="hidden" name="lon" value="" />
@@ -32,47 +32,45 @@ else if (ErrorCode == "ort")
             <p class="hint">@T["Markets.Privacy"]</p>
         </form>
 
-        @if (_snapshot is null)
+        @if (_snapshot is null && _favourites.Count == 0)
         {
             <EmptyState Title="@T["Markets.Empty"]" IconName="basket">
                 <ChildContent><p>@T["Markets.Empty.Text"]</p></ChildContent>
             </EmptyState>
         }
-        else if (_snapshot.Markets.Count == 0 && _favourites.Count == 0)
+
+        @if (_favourites.Count > 0)
+        {
+            <section class="section" aria-labelledby="markets-fav-heading">
+                <h2 id="markets-fav-heading" class="section__title">@T["Markets.Favourites"]</h2>
+                <ul class="list">
+                    @foreach (var market in _favourites)
+                    {
+                        <li><MarketRow Market="market" IsFavourite="true" /></li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (_others.Count > 0)
+        {
+            <section class="section" aria-labelledby="markets-near-heading">
+                <h2 id="markets-near-heading" class="section__title">@T.Plural("Markets.Found", _others.Count)</h2>
+                @if (_snapshot?.Truncated == true)
+                {
+                    <p class="hint market-truncated">@T["Markets.Truncated"]</p>
+                }
+                <ul class="list">
+                    @foreach (var market in _others)
+                    {
+                        <li><MarketRow Market="market" IsFavourite="false" /></li>
+                    }
+                </ul>
+            </section>
+        }
+        else if (_snapshot is { Markets.Count: 0 })
         {
             <Notice Kind="info" Title="@T["Markets.None"]">@T["Markets.None.Text"]</Notice>
-        }
-        else
-        {
-            @if (_favourites.Count > 0)
-            {
-                <section class="section" aria-labelledby="markets-fav-heading">
-                    <h2 id="markets-fav-heading" class="section__title">@T["Markets.Favourites"]</h2>
-                    <ul class="list">
-                        @foreach (var market in _favourites)
-                        {
-                            <li><MarketRow Market="market" IsFavourite="true" /></li>
-                        }
-                    </ul>
-                </section>
-            }
-
-            @if (_others.Count > 0)
-            {
-                <section class="section" aria-labelledby="markets-near-heading">
-                    <h2 id="markets-near-heading" class="section__title">@T.Plural("Markets.Found", _others.Count)</h2>
-                    <ul class="list">
-                        @foreach (var market in _others)
-                        {
-                            <li><MarketRow Market="market" IsFavourite="false" /></li>
-                        }
-                    </ul>
-                </section>
-            }
-            else if (_snapshot.Markets.Count == 0)
-            {
-                <Notice Kind="info" Title="@T["Markets.None"]">@T["Markets.None.Text"]</Notice>
-            }
         }
 
         <p class="hint market-attribution">

@@ -220,6 +220,7 @@
   "Markets.Favourites": "Tus supermercados",
   "Markets.Found.one": "{0} supermercado en esta zona",
   "Markets.Found.other": "{0} supermercados en esta zona",
+  "Markets.Truncated": "Aquí hay más supermercados de los que muestra la lista. Acerca el mapa y vuelve a buscar para verlos todos.",
   "Markets.Map.Label": "Mapa de los supermercados",
   "Markets.Map.Search": "Buscar en esta zona",
   "Markets.Map.Favourite": "Favorito",

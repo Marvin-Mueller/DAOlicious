@@ -220,6 +220,7 @@
   "Markets.Favourites": "Deine Märkte",
   "Markets.Found.one": "{0} Markt in diesem Bereich",
   "Markets.Found.other": "{0} Märkte in diesem Bereich",
+  "Markets.Truncated": "Es gibt hier mehr Märkte, als die Liste zeigt. Zoome hinein und suche nochmals, um alle zu sehen.",
   "Markets.Map.Label": "Karte der Märkte",
   "Markets.Map.Search": "In diesem Bereich suchen",
   "Markets.Map.Favourite": "Lieblingsmarkt",

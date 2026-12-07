@@ -1055,6 +1055,7 @@ a:hover { color: var(--color-accent-hover); }
 .market-load { margin-bottom: var(--space-6); }
 .market-load .hint { margin-top: var(--space-2); }
 .market-attribution { margin-top: var(--space-4); }
+.market-truncated { margin-bottom: var(--space-2); }
 
 /* Market map (ADR 0020): map on top on the phone, next to the lists on wide screens. */
 .markets-layout { display: grid; gap: var(--space-6); }
@@ -1083,13 +1084,26 @@ a:hover { color: var(--color-accent-hover); }
     box-shadow: var(--shadow-float);
     white-space: nowrap;
 }
+/* Pins: a 44 px tap target (Leaflet divIcon) around a dot; favourites filled. */
+.market-map .market-pin { display: flex; align-items: center; justify-content: center; background: none; border: 0; }
+.market-pin__dot {
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    border: 2px solid var(--color-accent);
+    box-shadow: var(--shadow-control);
+}
+.market-pin--fav .market-pin__dot { width: 1.25rem; height: 1.25rem; background: var(--color-accent); border-color: var(--color-surface); }
+.market-pin:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -6px; border-radius: var(--radius-pill); }
 .market-pop { display: flex; flex-direction: column; gap: var(--space-1); min-width: 11rem; font-family: inherit; }
 .market-pop__fav--on svg { fill: currentColor; }
 .market-pop__name { font-size: var(--text-md); color: var(--color-text); overflow-wrap: anywhere; }
 .market-pop__meta { font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
 .market-pop__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
 .market-pop__actions .btn { min-height: var(--tap-min); padding-inline: var(--space-3); }
-.market-map .market-pop__route { min-height: var(--tap-min); display: inline-flex; align-items: center; color: var(--color-accent); }
+.market-map .market-pop__route { min-height: var(--tap-min); display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent); }
+.market-pop__route .icon { width: 1rem; height: 1rem; }
 .market-map .leaflet-popup-content-wrapper,
 .market-map .leaflet-popup-tip { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-float); }
 .market-map .leaflet-popup-content-wrapper { border-radius: var(--radius-md); }

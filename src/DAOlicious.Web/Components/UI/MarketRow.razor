@@ -5,13 +5,9 @@
 <div class="market" id="@DomId(Market.Id)">
     <div class="market__body">
         <span class="market__name">@Market.Name</span>
-        @if (Market.Address.Length > 0)
+        @if (MetaText(T, Market) is { Length: > 0 } meta)
         {
-            <span class="market__meta">@Market.Address · @Distance</span>
-        }
-        else
-        {
-            <span class="market__meta">@Distance</span>
+            <span class="market__meta">@meta</span>
         }
         @if (Market.OpeningHours.Length > 0)
         {
@@ -56,11 +52,17 @@
         ? T["Markets.HintKind.gluten"]
         : T["Markets.HintKind.lactose"];
 
-    private string Distance => DistanceText(T, Market);
-
-    /// <summary>Distance as shown ("0,9 km", "12 km").</summary>
-    public static string DistanceText(Texts t, Market market) => t["Markets.Distance",
-        (market.DistanceM / 1000.0).ToString(market.DistanceM < 10000 ? "0.0" : "0", t.Language.Culture)];
+    /// <summary>
+    /// Address and distance as shown ("Limmatstrasse 152 · 0,9 km"); the distance only when
+    /// it is measured from the person's location.
+    /// </summary>
+    public static string MetaText(Texts t, Market market)
+    {
+        var distance = market.DistanceM is { } m
+            ? t["Markets.Distance", (m / 1000.0).ToString(m < 10000 ? "0.0" : "0", t.Language.Culture)]
+            : "";
+        return string.Join(" · ", new[] { market.Address, distance }.Where(x => x.Length > 0));
+    }
 
     /// <summary>Element id of a market's row ("market-node-1"), the map links to it.</summary>
     public static string DomId(string marketId) => "market-" + marketId.Replace('/', '-');

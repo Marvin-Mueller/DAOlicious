@@ -22,7 +22,8 @@ public static class MarketEndpoints
             var radius = int.TryParse(form["radius"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var r)
                 ? r
                 : MarketRadius.DefaultM;
-            var loaded = await loader.LoadAsync(lat, lon, radius, ct).ConfigureAwait(false);
+            var fromMap = form["origin"] == MarketSnapshot.FromMap;
+            var loaded = await loader.LoadAsync(new MarketSearch(lat, lon, radius, fromMap), ct).ConfigureAwait(false);
             return Results.LocalRedirect(loaded ? PagePath : $"{PagePath}?fehler=laden");
         });
 
