@@ -164,6 +164,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ### Improved
 - Under "Settings" → "Help and tours" the bottom line shows which version of the app is
   running, and leads to "News".
+- On the recipe page, the total time now shows once, at the top. The line "Rated for" on
+  the recipe page and the list is gone: the "Cooking for" chips right below already say it.
 - In the cooking mode, the last step asks "Tolerated it?" for everyone under "Cooking for"
   who has not answered yet: one tap on Yes or No, and you land on the recipe page with the
   answer.
