@@ -45,7 +45,7 @@ from daolicious_ingest.rules_stamp import current_stamp
 from daolicious_ingest.score_bridge import score_recipes
 from daolicious_ingest.scrape_web import scrape_any
 from daolicious_ingest.trash import deleted_recipe_ids
-from daolicious_ingest.write_db import create_schema, upsert_recipe
+from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
 
 ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
 
@@ -170,7 +170,7 @@ def _translate_once(
     A backfill that runs out of its time budget does not count as done, so the next
     run (every start) continues with the recipes still missing a translation.
     """
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     try:
         row = conn.execute(
             "SELECT value FROM ingest_meta WHERE key = ?", (_TRANSLATIONS_KEY,)
@@ -185,7 +185,7 @@ def _translate_once(
     if getattr(effective, "budget_spent", False):
         return translated  # not done yet (e.g. a new language): continue on the next run
 
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     try:
         conn.execute(
             "INSERT OR REPLACE INTO ingest_meta (key, value) VALUES (?, ?)",
@@ -214,7 +214,7 @@ def rerate_stale(  # noqa: PLR0913 -- all keyword parameters are injection point
     effective_stamp = stamp if stamp is not None else current_stamp()
     effective_score = score_many if score_many is not None else score_recipes
 
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     try:
         create_schema(conn)
         _forget_old_failures(conn, effective_stamp)
@@ -293,7 +293,7 @@ def _backfill_servings(db_path: str) -> None:
     if not Path(db_path).exists():
         return
     deleted = deleted_recipe_ids(db_path)
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     try:
         create_schema(conn)
         found = servings.backfill(
