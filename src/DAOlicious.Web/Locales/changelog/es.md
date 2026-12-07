@@ -7,6 +7,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Supermercados abiertos ahora**: Los supermercados indican ahora «Abierto hasta las
+  20:00», «Cierra en 20 min» o «Cerrado, abre mañana a las 08:00» en lugar de solo el
+  horario en bruto, que sigue debajo. Para los cargados antes, toca una vez «Cargar
+  supermercados cercanos».
 - **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
   ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
   iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un

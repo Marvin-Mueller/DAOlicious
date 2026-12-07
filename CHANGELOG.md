@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Markets open now**: Markets now say "Open until 20:00", "Closes in 20 min" or
+  "Closed, opens tomorrow 08:00" instead of only the raw opening hours, which stay below.
+  Tap "Load markets nearby" once to get this for markets loaded earlier.
 - **Timers on the lock screen**: In cooking mode, every running timer now shows a ring that
   empties as time runs and closes with a check when it is done. On an iPhone, "Timers on
   the lock screen" (under "Help and tours" or next to a running timer) sets up a shortcut

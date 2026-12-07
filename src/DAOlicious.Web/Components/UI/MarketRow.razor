@@ -12,8 +12,13 @@
         }
         @if (StatusText(T, _status) is { } status)
         {
-            <span class="market__hours market__hours--@(IsOpen(_status) ? "open" : "closed")"><Icon Name="clock" />@status</span>
-            <span class="market__hours-raw">@Market.OpeningHours</span>
+            <span class="market__open">
+                <span class="market__hours market__hours--@(IsOpen(_status) ? "open" : "closed")"><Icon Name="clock" />@status</span>
+                @if (_status.State != OpeningState.AlwaysOpen)
+                {
+                    <span class="market__hours-raw">@Market.OpeningHours</span>
+                }
+            </span>
         }
         else if (Market.OpeningHours.Length > 0)
         {

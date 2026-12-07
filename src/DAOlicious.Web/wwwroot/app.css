@@ -1128,6 +1128,7 @@ a:hover { color: var(--color-accent-hover); }
 .market__meta, .market__hours, .market__hint { color: var(--color-text-2); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .market__hours, .market__hint { display: inline-flex; align-items: center; gap: var(--space-1); }
 .market__hint { align-items: flex-start; }
+.market__open { display: flex; flex-direction: column; }
 .market__hours--open { color: var(--color-text); }
 .market__hours-raw { color: var(--color-text-2); font-size: var(--text-xs); padding-left: calc(1rem + var(--space-1)); overflow-wrap: anywhere; }
 .market__hint svg { margin-top: 0.2em; }
