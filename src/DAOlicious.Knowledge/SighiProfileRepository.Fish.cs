@@ -70,7 +70,7 @@ public sealed partial class SighiProfileRepository
             ? word[..^cut.Length]
             : word;
         // "herings" → "hering", "forellen" → "forelle"; the head rule finds "thunfisch" in "gelbflossenthunfisch".
-        string[] forms = [stem, stem.EndsWith('s') || stem.EndsWith('n') ? stem[..^1] : stem];
+        string[] forms = [stem, stem.EndsWith('s', StringComparison.Ordinal) || stem.EndsWith('n', StringComparison.Ordinal) ? stem[..^1] : stem];
         return forms.Select(ResolveWithUmlautFallback).FirstOrDefault(IsFish)
             ?? forms.Select(CompoundHeadKey).FirstOrDefault(k => k is not null && IsFish(k));
     }
