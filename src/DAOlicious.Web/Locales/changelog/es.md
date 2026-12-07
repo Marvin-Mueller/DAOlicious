@@ -157,6 +157,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- La app se abre más rápido tras una pausa: en lugar de arrancar de cero, despierta donde se quedó dormida, y la revisión de valoraciones desactualizadas tras una actualización espera un minuto y deja pasar primero tus toques.
 - En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
   en marcha y lleva a «Novedades».
 - Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
