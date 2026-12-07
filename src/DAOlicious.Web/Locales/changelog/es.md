@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **¿Dónde compras?**: En la lista de la compra tus supermercados aparecen ahora primero
+  los abiertos y cercanos. Toca «Comprar aquí» y ese supermercado pasa arriba de la lista,
+  con vuestras notas, sus marcas propias y la ruta, para todo el hogar hasta vaciar la lista.
 - **Supermercados abiertos ahora**: Los supermercados indican ahora «Abierto hasta las
   20:00», «Cierra en 20 min» o «Cerrado, abre mañana a las 08:00» en lugar de solo el
   horario en bruto, que sigue debajo. Para los cargados antes, toca una vez «Cargar

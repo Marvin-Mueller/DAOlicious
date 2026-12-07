@@ -1,0 +1,22 @@
+/* "Where are you shopping?" (TripMarkets, TripMarketCard): the chosen market sits on top of
+   the shopping list as a soft card; "Shop here" sits next to the route link. */
+.market__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.market__trip { min-height: var(--tap-min); }
+
+.trip-market {
+    margin: var(--space-3) 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--color-accent-soft);
+}
+.trip-market__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    color: var(--color-accent);
+}
+.trip-market__title svg { width: 1rem; height: 1rem; flex: none; }
+.trip-market .market { padding-bottom: 0; }

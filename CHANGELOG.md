@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Where are you shopping?**: On the shopping list your markets now come open and near
+  first. Tap "Shop here" and that market moves on top of the list with its notes, its
+  own-brand lines and the route, for everyone in the household until the list is emptied.
 - **Markets open now**: Markets now say "Open until 20:00", "Closes in 20 min" or
   "Closed, opens tomorrow 08:00" instead of only the raw opening hours, which stay below.
   Tap "Load markets nearby" once to get this for markets loaded earlier.

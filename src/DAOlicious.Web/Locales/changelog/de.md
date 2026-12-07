@@ -7,6 +7,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Wo kaufst du ein?**: Auf der Einkaufsliste stehen deine Märkte jetzt offen und nah
+  zuerst. Tipp auf „Hier einkaufen“, dann steht dieser Markt oben auf der Liste, mit euren
+  Notizen, den Eigenmarken und dem Weg, für den ganzen Haushalt, bis die Liste geleert ist.
 - **Märkte offen jetzt**: Märkte zeigen jetzt „Offen bis 20:00“, „Schließt in 20 Min.“
   oder „Geschlossen, öffnet morgen 08:00“ statt nur der rohen Öffnungszeiten, die darunter
   stehen bleiben. Für früher geladene Märkte tippst du einmal auf „Märkte in der Nähe laden“.
