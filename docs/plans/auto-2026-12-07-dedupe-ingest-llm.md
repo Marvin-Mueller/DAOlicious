@@ -1,6 +1,6 @@
 # One LLM client in the ingest
 
-Status: in progress · Date: 2026-12-07 · Origin: automatic (backlog `dedupe-ingest-llm`, duplication sweep 2026-12-07)
+Status: done · Date: 2026-12-07 · Origin: automatic (backlog `dedupe-ingest-llm`, duplication sweep 2026-12-07)
 
 ## Problem and benefit
 
@@ -9,9 +9,20 @@ A fix to one (timeout, retry, model id) is easily missed in the other.
 
 ## Design
 
-Move the shared request/retry/JSON code into one helper module in
-`ingest/daolicious_ingest/`; both callers use it. Behaviour unchanged (same model, same
-timeouts, same cache), ingest only, never at runtime.
+New module `ingest/daolicious_ingest/llm_client.py`:
+- `SqliteAnswerCache`: the SQLite key/value file (table and column per helper, same schema
+  as before, so existing cache files keep working); `RoleCache` and `TranslationCache` only
+  parse and serialize.
+- `BudgetedClaude`: client, cache, model and time budget (`budget_spent`), plus
+  `_ask_json` for the one structured request (same parameters, same warnings with the
+  helper's own label).
+- `ClaudeOptions` + `setup_from_env`: off switch, API key, optional `anthropic` package,
+  cache path next to the DB, `<prefix>_MODEL` / `_BUDGET_S`; each helper keeps its own
+  environment names and defaults.
+- `import_recipes.py`: one `_ok_result` instead of two copied success results.
+
+Behaviour unchanged (same models, timeouts, retries, cache tables and files, env names),
+ingest only, never at runtime.
 
 ## Test strategy
 
