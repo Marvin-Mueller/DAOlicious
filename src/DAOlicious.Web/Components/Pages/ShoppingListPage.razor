@@ -39,6 +39,11 @@
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
 </form>
 
+@* js/offline.js shows this while lines ticked off without a connection wait to be sent. *@
+<div data-shop-pending hidden>
+    <Notice Kind="info" Title="@T["Shopping.Offline.Pending"]">@T["Shopping.Offline.Pending.Text"]</Notice>
+</div>
+
 @if (_lines.Count == 0)
 {
     <EmptyState Title="@T["Shopping.Empty"]" IconName="basket">
@@ -90,7 +95,7 @@ else
                 @foreach (var (id, title) in _recipes)
                 {
                     <li class="shop-recipe">
-                        <a href="/recipe/@id" class="shop-recipe__link">@title</a>
+                        <a href="/recipe/@id" class="shop-recipe__link" data-offline-keep>@title</a>
                         <form method="post" data-enhance action="/einkauf/rezept-entfernen">
                             <AntiforgeryToken />
                             <input type="hidden" name="recipeId" value="@id" />
@@ -247,7 +252,8 @@ else
             <AntiforgeryToken />
             <input type="hidden" name="key" value="@line.Key" />
             <button type="submit" class="shop-item @(line.Done ? "shop-item--done" : "")" aria-pressed="@(line.Done ? "true" : "false")">
-                <span class="shop-item__check" aria-hidden="true">@if (line.Done) { <Icon Name="check" /> }</span>
+                @* The mark is always there (hidden while open), so js/offline.js can tick off offline. *@
+                <span class="shop-item__check" aria-hidden="true"><Icon Name="check" /></span>
                 <span class="shop-item__body">
                     <span class="shop-item__name">@line.Name</span>
                     @if (line.Quantity.Length > 0)

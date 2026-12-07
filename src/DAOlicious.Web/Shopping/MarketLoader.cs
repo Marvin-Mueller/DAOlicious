@@ -19,7 +19,8 @@ public interface IMarketLoader
 public sealed partial class PythonMarketLoader(
     IOptions<RecipeImportOptions> options, MarketStore store, ILogger<PythonMarketLoader> log) : IMarketLoader
 {
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(45);
+    /// <summary>Above the module's own deadline (60 s over several Overpass instances).</summary>
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(70);
 
     /// <inheritdoc/>
     public async Task<bool> LoadAsync(double lat, double lon, CancellationToken ct)

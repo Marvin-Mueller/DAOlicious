@@ -54,6 +54,15 @@ public sealed class RecipeImportOptions
     public int RefreshTimeoutSeconds { get; set; } = 600;
 
     /// <summary>
+    /// Re-rate outdated recipes in the background after the app started (after an
+    /// update). Null = only in production, so tests and local runs stay quiet.
+    /// </summary>
+    public bool? ReevaluateOnStartup { get; set; }
+
+    /// <summary>Seconds to wait after start, so the request that woke the machine comes first.</summary>
+    public int ReevaluateDelaySeconds { get; set; } = 10;
+
+    /// <summary>
     /// Timeout for reading a photo, PDF or text with Claude (one request, up to 90 s,
     /// plus shrinking images and the oEmbed call).
     /// </summary>

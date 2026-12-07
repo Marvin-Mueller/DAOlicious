@@ -31,6 +31,13 @@ parties, no heavy new dependency without need.
   a parser and is a later idea.
 - The data gets outdated until someone reloads; the load date is in the file.
 - If Overpass fails, the page shows an understandable error; saved markets remain.
+- Amendment 2026-12-07: the main instance overpass-api.de is often "at capacity" (HTTP
+  502/504/406, or HTTP 200 with an error page) and made loading fail in production. The
+  module now tries several public instances in order (the Swiss instance overpass.osm.ch
+  first for a location in Switzerland, then overpass-api.de, maps.mail.ru,
+  overpass.private.coffee, overpass.kumi.systems), skips any that errors, times out or
+  answers incompletely, and stops after 60 s. The same rounded point goes to each
+  instance tried. A failed load can be retried after 10 s instead of 1 minute.
 
 ## Rejected alternatives
 - Leaflet with OSM tiles: privacy (IP on every request), new dependency, and the

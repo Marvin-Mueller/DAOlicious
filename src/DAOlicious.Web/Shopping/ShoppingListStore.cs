@@ -81,6 +81,40 @@ public sealed class ShoppingListStore(string filePath)
         });
     }
 
+    /// <summary>
+    /// Sets lines to an explicit state (ticked off or open again), as sent by a phone that
+    /// ticked them off without a connection (ADR 0017). Unlike <see cref="Toggle"/> this is
+    /// safe to replay: the last word per line wins, lines removed meanwhile are skipped.
+    /// </summary>
+    public void SetDone(IReadOnlyCollection<(string Key, bool Done)> changes)
+    {
+        ArgumentNullException.ThrowIfNull(changes);
+        var wanted = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var (key, done) in changes)
+        {
+            if (!string.IsNullOrEmpty(key))
+            {
+                wanted[key] = done;
+            }
+        }
+
+        if (wanted.Count == 0)
+        {
+            return;
+        }
+
+        Change(all =>
+        {
+            for (var i = 0; i < all.Count; i++)
+            {
+                if (wanted.TryGetValue(ShoppingList.KeyOf(all[i].Name), out var done))
+                {
+                    all[i] = all[i] with { Done = done };
+                }
+            }
+        });
+    }
+
     /// <summary>Removes every entry of one recipe.</summary>
     public void RemoveRecipe(string? recipeId) => Change(all => all.RemoveAll(e => e.RecipeId == recipeId));
 

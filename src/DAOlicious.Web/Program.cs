@@ -104,6 +104,8 @@ _ = builder.Services.AddSingleton(TimeProvider.System);
 _ = builder.Services.AddSingleton<ImportJobScheduler>();
 _ = builder.Services.AddSingleton<IImportJobScheduler>(sp => sp.GetRequiredService<ImportJobScheduler>());
 _ = builder.Services.AddHostedService<ImportJobWorker>();
+// After an update: re-rate recipes rated with older rules (from stored lines, no fetching).
+_ = builder.Services.AddHostedService<ReevaluateOnStartup>();
 
 // ---------------------------------------------------------------------------
 // DAOlicious: Verdict API options — set token via User Secrets or

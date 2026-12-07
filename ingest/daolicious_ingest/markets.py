@@ -17,16 +17,32 @@ import math
 import os
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+# Public Overpass instances, tried in order until one gives a complete answer. The main
+# instance is often "at capacity" (HTTP 502/504/429, or 200 with an error page), so one
+# instance alone fails too often. See ADR 0014.
+OVERPASS_URLS: tuple[str, ...] = (
+    "https://overpass-api.de/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+)
+# Swiss instance (only Swiss data, fast); first choice for a location in Switzerland.
+OVERPASS_CH_URL = "https://overpass.osm.ch/api/interpreter"
+CH_BOUNDS = (45.8, 47.85, 5.95, 10.5)  # lat min, lat max, lon min, lon max
 USER_AGENT = "DAOlicious/1.0 (private recipe tool; shopping list markets)"
-TIMEOUT_S = 30
+TIMEOUT_S = 25
+# Whole run stays below the web app's 70 s process timeout (PythonMarketLoader).
+DEADLINE_S = 60
+MIN_ATTEMPT_S = 5
 DEFAULT_RADIUS_M = 3000
 MAX_RADIUS_M = 10000
 MAX_MARKETS = 60
@@ -167,13 +183,58 @@ def is_complete(payload: object) -> bool:
     )
 
 
-def fetch(query: str) -> dict[str, Any]:
-    """One POST to Overpass with timeout and an identifying User-Agent."""
+def endpoints_for(lat: float, lon: float) -> list[str]:
+    """Instances to try for a location: the Swiss one first inside Switzerland."""
+    lat_min, lat_max, lon_min, lon_max = CH_BOUNDS
+    in_ch = lat_min <= lat <= lat_max and lon_min <= lon <= lon_max
+    return [OVERPASS_CH_URL, *OVERPASS_URLS] if in_ch else list(OVERPASS_URLS)
+
+
+def fetch_one(url: str, query: str, timeout: float) -> dict[str, Any]:
+    """One POST to one Overpass instance with timeout and an identifying User-Agent."""
     data = urllib.parse.urlencode({"data": query}).encode()
-    req = urllib.request.Request(OVERPASS_URL, data=data, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+    req = urllib.request.Request(url, data=data, headers=headers)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         payload: dict[str, Any] = json.loads(resp.read().decode("utf-8"))
         return payload
+
+
+class OverpassError(Exception):
+    """No instance gave a complete answer; the message lists why, per instance."""
+
+
+def fetch(
+    query: str,
+    endpoints: Sequence[str] = OVERPASS_URLS,
+    send: Callable[[str, str, float], dict[str, Any]] | None = None,
+    clock: Callable[[], float] = time.monotonic,
+) -> dict[str, Any]:
+    """First complete answer from the instances in order, within :data:`DEADLINE_S`.
+
+    An instance that errors, times out, answers with something other than JSON (Overpass
+    error pages come with HTTP 200) or with an incomplete answer is skipped."""
+    send = send or fetch_one
+    deadline = clock() + DEADLINE_S
+    failures: list[str] = []
+    for url in endpoints:
+        remaining = deadline - clock()
+        if remaining < MIN_ATTEMPT_S:
+            failures.append("deadline")
+            break
+        host = urllib.parse.urlsplit(url).hostname or url
+        try:
+            payload = send(url, query, min(TIMEOUT_S, remaining))
+        except urllib.error.HTTPError as exc:
+            failures.append(f"{host} HTTP {exc.code}")
+            continue
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            failures.append(f"{host} {type(exc).__name__}")
+            continue
+        if is_complete(payload):
+            return payload
+        failures.append(f"{host} incomplete")
+    raise OverpassError("; ".join(failures))
 
 
 def write_atomic(path: Path, content: dict[str, Any]) -> None:
@@ -200,13 +261,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     radius = max(500, min(args.radius, MAX_RADIUS_M))
     try:
-        payload = fetch(build_query(lat, lon, radius))
-    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
-        print(f"ERROR: overpass {type(exc).__name__}", file=sys.stderr)
-        return 3
-    if not is_complete(payload):
+        payload = fetch(build_query(lat, lon, radius), endpoints_for(lat, lon))
+    except OverpassError as exc:
         # Keep the last good markets.json instead of replacing it with an empty list.
-        print("ERROR: overpass incomplete answer", file=sys.stderr)
+        print(f"ERROR: overpass {exc}", file=sys.stderr)
         return 3
 
     markets = parse_markets(payload, lat, lon, load_hints())

@@ -16,6 +16,7 @@ import sqlite3
 from typing import Any
 
 from daolicious_ingest.categorize import suggest_tags
+from daolicious_ingest.rules_stamp import current_stamp
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -53,7 +54,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             origin              TEXT,
             ingested_at         TEXT NOT NULL,
             tags_json           TEXT,
-            first_ingested_at   TEXT
+            first_ingested_at   TEXT,
+            rules_stamp         TEXT
         )
     """)
     conn.execute("""
@@ -93,7 +95,15 @@ def create_schema(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE recipes ADD COLUMN tags_json TEXT")
     if "first_ingested_at" not in existing_columns:
         conn.execute("ALTER TABLE recipes ADD COLUMN first_ingested_at TEXT")
+    # rules_stamp: fingerprint of the rating inputs this row was rated with
+    # (rules_stamp.py); NULL = older row. "rerate" re-rates rows whose stamp differs.
+    if "rules_stamp" not in existing_columns:
+        conn.execute("ALTER TABLE recipes ADD COLUMN rules_stamp TEXT")
     _backfill_tags(conn)
+
+    # Ingest bookkeeping (key/value), e.g. which rules stamp the translations were
+    # last completed for (rerate.py). The app never reads it.
+    conn.execute("CREATE TABLE IF NOT EXISTS ingest_meta (key TEXT PRIMARY KEY, value TEXT)")
 
     # Translations of the recipe's own text (translate_recipes.py, ADR 0008 step 2).
     # One row per recipe and language; ingredients_json lines up with recipes.ingredients_json
@@ -150,9 +160,10 @@ def upsert_recipe(
             origin,
             ingested_at,
             tags_json,
-            first_ingested_at
+            first_ingested_at,
+            rules_stamp
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?))
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?)
         """,
         (
             enriched_recipe["id"],
@@ -174,6 +185,7 @@ def upsert_recipe(
             json.dumps(_tags(enriched_recipe), ensure_ascii=False),
             enriched_recipe["id"],
             ingested_at,
+            enriched_recipe.get("rules_stamp") or current_stamp(),
         ),
     )
 

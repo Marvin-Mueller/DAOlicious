@@ -199,6 +199,29 @@ oldest first. Marvin has approved that you decide on them yourself.
 5. Never merge Dependabot PRs that touch `fly.toml`, workflows or the cost cap
    unless the guardrails are green.
 
+## 2c. Security alerts (Dependabot, CodeQL)
+
+Dependabot alerts, Dependabot security updates and CodeQL default setup are on.
+Security beats the "three per run" limit of section 2b.
+
+1. **Dependabot alerts** (every run):
+   `gh api "repos/Marvin-Mueller/DAOlicious/dependabot/alerts?state=open&per_page=100"`.
+   - A Dependabot security update PR exists: review and merge it first, as in 2b.
+   - Fixed version exists but no PR (e.g. transitive dependency): open an issue with
+     labels `auto:backlog` and `dependencies` "Update <package> to <version>" (urgent, the
+     idea agent puts it at the top).
+   - No fix yet, or the vulnerable code path is not used: leave it open and mention it
+     in the final message. Never dismiss an alert yourself.
+2. **CodeQL in PRs:** the head commit has the check runs `Analyze (<language>)` and
+   `CodeQL`. A failing `CodeQL` check, or annotations on it
+   (`gh api repos/Marvin-Mueller/DAOlicious/check-runs/<id>/annotations`), are new
+   alerts introduced by the PR: finding "blocking", the developer fixes the code
+   (never by weakening the query or with a suppression comment without a reason).
+3. **Open CodeQL alerts on `master`:** the session token cannot read
+   `code-scanning/alerts` (HTTP 403). Do not work around that. Marvin sees them under
+   "Security and quality"; a thread that gets the list from him fixes real ones by PR
+   and dismisses false positives in the GitHub UI with a one-line reason.
+
 ## 3. Deploy check
 
 If you merged in this run, check the deploy run on `master` after a few minutes.
