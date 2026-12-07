@@ -1,6 +1,6 @@
 // DAOlicious service worker: offline reading and the offline shopping list (ADR 0017).
 //
-// - Pages worth keeping (recipe list, recipes, shopping list, offline page) are fetched
+// - Pages worth keeping (recipe list, recipes, shopping list, week plan, offline page) are fetched
 //   from the network first and stored; without a connection the stored copy is shown,
 //   with a slow connection (supermarket basement) after a few seconds as well.
 // - Static files (CSS, JS, fonts, icons, recipe photos) come from the cache and are
@@ -20,7 +20,7 @@ const MAX_ASSETS = 200;
 const MAX_KEEP = 30;
 const NETWORK_WAIT_MS = 6000;
 
-const keepPage = path => path === '/' || path === '/einkauf' || path === OFFLINE_URL || path.startsWith('/recipe/');
+const keepPage = path => path === '/' || path === '/einkauf' || path === '/woche' || path === OFFLINE_URL || path.startsWith('/recipe/');
 const pinned = path => path === '/' || path === '/einkauf' || path === OFFLINE_URL;
 const bypass = path => /^\/(_blazor|api|ops|healthz|teilen)(\/|$)/.test(path);
 const isAsset = path => /^\/(_framework|_content|css|js|fonts|icons|recipe-images|rezept\/foto)\//.test(path)
@@ -50,6 +50,24 @@ self.addEventListener('message', event => {
     if (data.type === 'clear') event.waitUntil(clearAll());
 });
 
+// A finished cooking timer (js/cooking.js): tapping its notification brings the person back
+// to the step that started it (data.url, a same-origin path).
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    const path = String(event.notification.data?.url ?? '/');
+    const target = new URL(path.startsWith('/') ? path : '/', self.location.origin);
+    event.waitUntil((async () => {
+        const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        const same = open.find(c => new URL(c.url).pathname === target.pathname);
+        if (same) return same.focus();
+        if (open.length) {
+            const client = await open[0].focus();
+            return client.navigate?.(target.href) ?? client;
+        }
+        return self.clients.openWindow(target.href);
+    })());
+});
+
 self.addEventListener('fetch', event => {
     const req = event.request;
     if (req.method !== 'GET') return;
@@ -68,7 +86,7 @@ async function page(event, req, url) {
         return res;
     });
     const cached = keepPage(url.pathname) ? await matchPage(url) : undefined;
-    if (!cached) return network.catch(offlinePage);
+    if (!cached) return network.catch(() => fallback(url));
     const slow = new Promise(resolve => setTimeout(() => resolve(cached), NETWORK_WAIT_MS));
     // A server error (machine starting, deploy) shows the stored copy as well.
     return Promise.race([network.then(res => (res.status >= 500 ? cached : res)), slow]).catch(() => cached);
@@ -79,8 +97,16 @@ const worthKeeping = (res, url) => res.ok && res.type === 'basic' && !res.redire
 
 async function matchPage(url) {
     const cache = await caches.open(PAGES);
-    // "/?filter=..." offline: the list as last seen is better than nothing.
-    return await cache.match(pageKey(url)) ?? (url.pathname === '/' ? cache.match('/', { ignoreSearch: true }) : undefined);
+    // "/?filter=..." or another week offline: the list or week as last seen is better than nothing.
+    const loose = url.pathname === '/' || url.pathname === '/woche';
+    return await cache.match(pageKey(url)) ?? (loose ? cache.match(url.pathname, { ignoreSearch: true }) : undefined);
+}
+
+// The cooking mode of a recipe that was read but never cooked offline: the stored recipe.
+async function fallback(url) {
+    const recipe = url.pathname.match(/^(\/recipe\/[^/]+)\/kochen$/)?.[1];
+    const stored = recipe ? await caches.open(PAGES).then(c => c.match(recipe + url.search)) : undefined;
+    return stored ?? offlinePage();
 }
 
 async function offlinePage() {
@@ -153,7 +179,8 @@ async function writeIndex(index) {
 // Title of a stored recipe for the list on /offline, as plain text from the page. "at"
 // is the last time the recipe was read; pre-stored favourites only get it once.
 async function remember(path, title) {
-    if (!path.startsWith('/recipe/') || typeof title !== 'string' || !title.trim()) return;
+    // Only the recipe itself is listed, not its cooking mode or edit page (/recipe/<id>/…).
+    if (!/^\/recipe\/[^/]+$/.test(path) || typeof title !== 'string' || !title.trim()) return;
     const index = await readIndex();
     index[path] = { title: title.trim().slice(0, 200), at: Date.now() };
     await writeIndex(index);

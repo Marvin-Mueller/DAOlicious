@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using System.Text;
+using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Security;
 using Microsoft.AspNetCore.Http;
 
@@ -15,7 +17,7 @@ public sealed class SitePasswordMiddlewareTests
         RunAsync(password, path, authHeader, new LoginThrottle(TimeProvider.System));
 
     private static async Task<(int Status, bool NextCalled)> RunAsync(
-        string password, string path, string? authHeader, LoginThrottle throttle)
+        string password, string path, string? authHeader, LoginThrottle throttle, Action<HttpContext>? setup = null, AccountStore? accounts = null)
     {
         var nextCalled = false;
         var middleware = new SitePasswordMiddleware(
@@ -25,7 +27,8 @@ public sealed class SitePasswordMiddlewareTests
                 return Task.CompletedTask;
             },
             new SitePasswordOptions { User = "dao", Password = password },
-            throttle);
+            throttle,
+            accounts ?? new AccountStore(Path.Combine(Path.GetTempPath(), "dao-gate-" + Guid.NewGuid().ToString("N"), AccountStore.FileName), TimeProvider.System));
 
         var context = new DefaultHttpContext();
         context.Request.Path = path;
@@ -34,6 +37,7 @@ public sealed class SitePasswordMiddlewareTests
             context.Request.Headers.Authorization = authHeader;
         }
 
+        setup?.Invoke(context);
         await middleware.InvokeAsync(context);
         return (context.Response.StatusCode, nextCalled);
     }
@@ -46,6 +50,69 @@ public sealed class SitePasswordMiddlewareTests
     {
         var (_, nextCalled) = await RunAsync(string.Empty, "/", authHeader: null);
         Assert.True(nextCalled);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task WithoutAPasswordAccountsStillNeedAPasskey(bool development, bool open)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dao-gate-" + Guid.NewGuid().ToString("N"));
+        var accounts = new AccountStore(Path.Combine(dir, AccountStore.FileName), TimeProvider.System);
+        Assert.True(accounts.TryCreate(new Account { Id = "a1", Name = "Alex" }));
+        try
+        {
+            var nextCalled = false;
+            var middleware = new SitePasswordMiddleware(
+                _ =>
+                {
+                    nextCalled = true;
+                    return Task.CompletedTask;
+                },
+                new SitePasswordOptions { IsDevelopment = development },
+                new LoginThrottle(TimeProvider.System),
+                accounts);
+            var context = new DefaultHttpContext();
+            context.Request.Path = "/einkauf";
+            await middleware.InvokeAsync(context);
+            Assert.Equal(open, nextCalled);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task TheRightButSwitchedOffPasswordIsNoGuess()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dao-gate-" + Guid.NewGuid().ToString("N"));
+        var accounts = new AccountStore(Path.Combine(dir, AccountStore.FileName), TimeProvider.System);
+        accounts.SetPasswordSignIn(false);
+        var throttle = new LoginThrottle(TimeProvider.System);
+        try
+        {
+            for (var i = 0; i <= LoginThrottle.MaxFailures; i++)
+            {
+                var (status, _) = await RunAsync("secret", "/einkauf", Basic("dao:secret"), throttle, accounts: accounts);
+                Assert.Equal(StatusCodes.Status401Unauthorized, status);
+            }
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task OnlyThePasswordPageMakesTheBrowserAsk()
+    {
+        HttpContext? seen = null;
+        _ = await RunAsync("secret", "/ops/status", authHeader: null, new LoginThrottle(TimeProvider.System), c => seen = c);
+        Assert.Equal(string.Empty, seen!.Response.Headers.WWWAuthenticate.ToString());
+
+        _ = await RunAsync("secret", AccountEndpoints.PasswordSignInPath, authHeader: null, new LoginThrottle(TimeProvider.System), c => seen = c);
+        Assert.StartsWith("Basic", seen!.Response.Headers.WWWAuthenticate.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -131,5 +198,69 @@ public sealed class SitePasswordMiddlewareTests
     {
         var (_, nextCalled) = await RunAsync("secret", path, authHeader: null);
         Assert.Equal(open, nextCalled);
+    }
+
+    [Fact]
+    public async Task APasskeySignInPassesWithoutThePassword()
+    {
+        var (_, nextCalled) = await RunAsync("secret", "/einkauf", authHeader: null, new LoginThrottle(TimeProvider.System),
+            ctx => ctx.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "Alex")], "Identity.Application")));
+        Assert.True(nextCalled);
+    }
+
+    [Fact]
+    public async Task APageRequestGoesToTheSignInPageAndComesBack()
+    {
+        var context = new DefaultHttpContext();
+        var (status, nextCalled) = await RunAsync("secret", "/einkauf", authHeader: null, new LoginThrottle(TimeProvider.System),
+            ctx =>
+            {
+                ctx.Request.Method = HttpMethods.Get;
+                ctx.Request.Headers.Accept = "text/html,application/xhtml+xml";
+                ctx.Request.QueryString = new QueryString("?x=1");
+                context = (DefaultHttpContext)ctx;
+            });
+        Assert.Equal(StatusCodes.Status302Found, status);
+        Assert.False(nextCalled);
+        Assert.Equal("/anmelden?zurueck=%2Feinkauf%3Fx%3D1", context.Response.Headers.Location.ToString());
+    }
+
+    [Fact]
+    public async Task ThePasswordPageAsksForThePasswordAndThenGoesHome()
+    {
+        const string path = AccountEndpoints.PasswordSignInPath;
+        var (asked, _) = await RunAsync("secret", path, authHeader: null);
+        Assert.Equal(StatusCodes.Status401Unauthorized, asked);
+
+        var (done, nextCalled) = await RunAsync("secret", path, Basic("dao:secret"));
+        Assert.Equal(StatusCodes.Status302Found, done);
+        Assert.False(nextCalled);
+    }
+
+    [Theory]
+    [InlineData("/", false)]
+    [InlineData("/api/recipe-verdict", true)]
+    [InlineData("/ops/status", true)]
+    public async Task WithThePasswordOffItOnlyOpensOps(string path, bool open)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dao-gate-" + Guid.NewGuid().ToString("N"));
+        var accounts = new AccountStore(Path.Combine(dir, AccountStore.FileName), TimeProvider.System);
+        accounts.SetPasswordSignIn(false);
+        try
+        {
+            var (status, nextCalled) = await RunAsync("secret", path, Basic("dao:secret"), new LoginThrottle(TimeProvider.System), accounts: accounts);
+            Assert.Equal(open, nextCalled);
+            if (!open)
+            {
+                Assert.Equal(StatusCodes.Status401Unauthorized, status);
+            }
+
+            var (redirect, _) = await RunAsync("secret", AccountEndpoints.PasswordSignInPath, authHeader: null, new LoginThrottle(TimeProvider.System), accounts: accounts);
+            Assert.Equal(StatusCodes.Status302Found, redirect);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
     }
 }

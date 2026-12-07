@@ -52,8 +52,16 @@ public static class Tours
         new("shop-share", new TextRef("Tour.ShopShare.Title"), new TextRef("Tour.ShopShare.Text"), "/einkauf"),
     ]);
 
+    /// <summary>Week plan: plan meals for their party, then shop the week in one tap.</summary>
+    public static readonly Tour Plan = new("woche", "/woche", new TextRef("Tour.Plan.Name"),
+    [
+        new("nav-plan", new TextRef("Tour.Plan.Title"), new TextRef("Tour.Plan.Text"), "/woche"),
+        new("plan-add", new TextRef("Tour.PlanAdd.Title"), new TextRef("Tour.PlanAdd.Text"), "/woche"),
+        new("plan-shop", new TextRef("Tour.PlanShop.Title"), new TextRef("Tour.PlanShop.Text"), "/woche"),
+    ]);
+
     /// <summary>All tours.</summary>
-    public static IReadOnlyList<Tour> All { get; } = [Start, Audience, Shopping];
+    public static IReadOnlyList<Tour> All { get; } = [Start, Audience, Shopping, Plan];
 
     /// <summary>The tour with this id, or null.</summary>
     public static Tour? Find(string? id) => All.FirstOrDefault(t => t.Id == id);

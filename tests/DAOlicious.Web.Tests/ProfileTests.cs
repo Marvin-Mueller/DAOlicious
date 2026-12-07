@@ -206,6 +206,7 @@ public sealed class ProfileEndpointsTests : IDisposable
             new("diet", "Vegetarian"),
             new("avoid", "Gluten"),
             new("avoid", "Sesame"),
+            new("avoid", "Fructose"),
             new("avoid", "Unicorn"),
             new("allowRennet", "true"),
         ]);
@@ -214,11 +215,40 @@ public sealed class ProfileEndpointsTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         var mia = Assert.Single(_store.GetAll(), p => p.Name == "Mia").Settings;
         Assert.Equal(Diet.Vegetarian, mia.Diet);
-        Assert.Equal(FoodTraits.Gluten | FoodTraits.Sesame, mia.Avoid);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Sesame | FoodTraits.Fructose, mia.Avoid);
         Assert.True(mia.AllowAnimalRennet);
         Assert.False(mia.EffectiveAvoid.HasFlag(FoodTraits.AnimalRennet));
         Assert.True(mia.EffectiveAvoid.HasFlag(FoodTraits.Meat));
         Assert.Contains("\"Vegetarian\"", await File.ReadAllTextAsync(Path.Combine(_dir, "profiles.json")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SaveProfile_Vegan_DropsHiddenRennetSwitch_AndDietOnlyTraits()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var html = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        const string marker = "name=\"__RequestVerificationToken\" value=\"";
+        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+
+        using var form = new FormUrlEncodedContent(
+        [
+            new("__RequestVerificationToken", token),
+            new("id", ""),
+            new("name", "Vero"),
+            new("diet", "Vegan"),
+            new("avoid", "Gluten"),
+            new("avoid", "Meat"),
+            new("avoid", "AnimalRennet"),
+            new("allowRennet", "true"),
+        ]);
+        using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        var vero = Assert.Single(_store.GetAll(), p => p.Name == "Vero").Settings;
+        Assert.False(vero.AllowAnimalRennet);
+        Assert.Equal(FoodTraits.Gluten, vero.Avoid);
+        Assert.True(vero.EffectiveAvoid.HasFlag(FoodTraits.AnimalRennet));
     }
 
     [Fact]
@@ -242,6 +272,8 @@ public sealed class ProfileEndpointsTests : IDisposable
         Assert.Contains("name=\"diet\" value=\"Vegan\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Gluten\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Lupin\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"avoid\" value=\"Fructose\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"avoid\" value=\"Sorbitol\"", html, StringComparison.Ordinal);
         Assert.Contains("Milcheiweiß", html, StringComparison.Ordinal);
     }
 

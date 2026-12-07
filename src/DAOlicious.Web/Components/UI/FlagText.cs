@@ -155,6 +155,8 @@ public static class FlagText
             FoodTraits.Honey => t["Trait.Honey"],
             FoodTraits.AnimalRennet => t["Trait.AnimalRennet"],
             FoodTraits.Alcohol => t["Trait.Alcohol"],
+            FoodTraits.Fructose => t["Trait.Fructose"],
+            FoodTraits.Sorbitol => t["Trait.Sorbitol"],
             FoodTraits.None => "",
             _ => trait.ToString(),
         };

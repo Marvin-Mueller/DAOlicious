@@ -30,6 +30,15 @@
     </nav>
 </div>
 
+@if (DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is { } pick)
+{
+    @* Came from "+" on a day of the week plan: the recipe page then offers that day first. *@
+    <Notice Kind="info" Class="plan-pick">
+        <span>@T["Plan.Picking", DAOlicious.Web.Planning.PlanDates.Relative(pick.Day, Audiences.Today(), T, inline: true), DAOlicious.Web.Planning.PlanDates.Meal(pick.Meal, T)]</span>
+        <a href="/woche/waehlen" class="notice__action btn btn--quiet">@T["Common.Cancel"]</a>
+    </Notice>
+}
+
 <RecipeFinder View="_view" Categories="_categories" />
 
 <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />

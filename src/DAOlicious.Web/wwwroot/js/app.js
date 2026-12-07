@@ -12,7 +12,10 @@
 //    photos in an input[data-resize] are shrunk in the browser first;
 //    data-busy-timeout gives slow uploads more time before "failed" shows;
 //  - share boxes ([data-share-from]) offer the system share sheet and copying where the
-//    browser has them; a sheet marked data-open opens after the page loads.
+//    browser has them; a sheet marked data-open opens after the page loads;
+//  - a page marked data-live follows a version stream (Server-Sent Events) and re-renders in
+//    place when someone else changed it; never while text is typed, a sheet is open or a form
+//    is busy; it lets go after 10 minutes without use so idle tabs do not keep the server awake.
 (() => {
     if (!window.Blazor) return; // blazor.web.js missing: plain page loads, nothing to smooth
 
@@ -249,7 +252,94 @@
         }
     });
 
+    // A redirect after a form post loses its #fragment in enhanced navigation; the page marks
+    // where the person should land instead (e.g. their own settings after "that's me").
+    const scrollToMarked = () => document.querySelector('[data-scroll-here]')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+
     const openMarkedSheet = () => document.querySelector('[popover][data-open]:not(:popover-open)')?.showPopover();
+
+    // Live pages: the stream sends the current version; a different one means someone else
+    // changed the data. Only while the page is visible and someone used it in the last
+    // minutes: an open connection keeps the Fly machine awake (ADR 0003), so an idle tab lets go
+    // and picks up again (with one version check) on the next tap, key or focus.
+    const liveIdleMs = 10 * 60 * 1000;
+    let source = null;
+    let liveTimer;
+    let idleTimer;
+    let lastUse = Date.now();
+    const liveEl = () => document.querySelector('[data-live]');
+    const sheetOpen = () => {
+        try { return document.querySelector(':popover-open') !== null; } catch { return false; } // no popover support
+    };
+    // Typed text counts even without focus (a closed phone keyboard blurs the field).
+    const typedSomewhere = () => [...document.querySelectorAll('main textarea, main input:not([type]), main input[type="text"], main input[type="search"], main input[type="number"], main input[type="url"], main input[type="email"]')]
+        .some(el => el.value !== el.defaultValue);
+    const busyHere = () => typedSomewhere() || sheetOpen() || document.querySelector('[aria-busy="true"]') !== null;
+    // Open <details> (done items, "clear list") are not in the server HTML: reopen them after
+    // a live re-render, matched by class and position.
+    let openDetails = null;
+    const detailsKey = d => d.className + '#' + [...document.querySelectorAll('main details')].filter(o => o.className === d.className).indexOf(d);
+    const keepDetails = () => {
+        if (openDetails === null) return;
+        document.querySelectorAll('main details').forEach(d => { if (openDetails.has(detailsKey(d))) d.open = true; });
+        openDetails = null;
+    };
+    const liveCheck = latest => {
+        clearTimeout(liveTimer);
+        // A short delay lets our own post's re-render land first: then nothing is left to do.
+        liveTimer = setTimeout(() => {
+            const el = liveEl();
+            if (!el || latest === el.dataset.liveVersion) return;
+            if (busyHere()) { liveCheck(latest); return; }
+            openDetails = new Set([...document.querySelectorAll('main details[open]')].map(detailsKey));
+            remember();
+            Blazor.navigateTo(location.pathname, { replaceHistoryEntry: true });
+        }, busyHere() ? 2000 : 400);
+    };
+    // An HTTP error on reconnect (a deploy's 502, a 401) closes an EventSource for good:
+    // reopen it ourselves, waiting a little longer each time.
+    let retryTimer;
+    let retryDelay = 5000;
+    const armLive = () => {
+        clearTimeout(retryTimer);
+        clearTimeout(idleTimer);
+        const el = liveEl();
+        const idleFor = Date.now() - lastUse;
+        // Offline: no stream and no reconnects (each try is a failed request); "online" reopens it.
+        const url = el && navigator.onLine && document.visibilityState === 'visible' && idleFor < liveIdleMs ? el.dataset.live : null;
+        if (url) idleTimer = setTimeout(armLive, liveIdleMs - idleFor);
+        if (source && source.readyState !== EventSource.CLOSED && source.url.endsWith(url ?? '\u0000')) return;
+        source?.close();
+        source = null;
+        clearTimeout(liveTimer);
+        if (!url || typeof EventSource !== 'function') return;
+        const live = source = new EventSource(url);
+        live.onopen = () => { retryDelay = 5000; };
+        live.onmessage = e => liveCheck(e.data);
+        live.onerror = () => {
+            if (live !== source || live.readyState !== EventSource.CLOSED) return; // browser retries itself
+            retryTimer = setTimeout(armLive, retryDelay);
+            retryDelay = Math.min(retryDelay * 2, 60000);
+        };
+    };
+    const used = () => {
+        const wasIdle = Date.now() - lastUse >= liveIdleMs;
+        lastUse = Date.now();
+        if (wasIdle || (!source && liveEl())) armLive();
+    };
+    ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, used, { capture: true, passive: true }));
+    window.addEventListener('focus', used);
+    window.addEventListener('offline', armLive);
+    // Back online: ticks made offline go to the server first (js/offline.js), so the stream's
+    // version check sees the merged list and not the stale one.
+    window.addEventListener('online', () => {
+        if (window.dao.pendingSync?.()) window.addEventListener('dao:synced', armLive, { once: true });
+        else armLive();
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') lastUse = Date.now(); // coming back counts as use
+        armLive();
+    });
 
     // A failed enhanced fetch surfaces as an unhandled rejection: unlock and tell the person.
     window.addEventListener('unhandledrejection', failed);
@@ -273,6 +363,7 @@
             window.scrollTo({ top: origin.y, behavior: 'instant' });
         }
         origin = null;
+        scrollToMarked();
         // Enhanced form posts patch the page in place; close any open sheet afterwards.
         document.querySelectorAll(':popover-open').forEach(p => p.hidePopover());
         armShare();
@@ -282,7 +373,9 @@
             el.getAnimations().forEach(a => { a.cancel(); a.play(); });
         });
         keepTyped();
+        keepDetails();
         armAutoRefresh();
+        armLive();
     });
 
     // Back/forward cache: never show a page frozen in its busy state.
@@ -290,5 +383,7 @@
 
     armShare();
     openMarkedSheet();
+    scrollToMarked();
     armAutoRefresh();
+    armLive();
 })();

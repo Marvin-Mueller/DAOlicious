@@ -6,6 +6,31 @@
 ## 2026.12.07
 
 ### Neu
+- **Kochmodus**: Auf der Rezeptseite zeigt „Schritt für Schritt kochen“ einen Schritt pro
+  Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
+  eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen
+  an, auch offline.
+- **Anmelden mit Passkey**: Jede Person meldet sich jetzt mit dem eigenen Passkey an
+  (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
+  „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und
+  fügst weitere Geräte hinzu. Dort sagst du auch, welche Person du bist, damit „Heute
+  für“ bei dir beginnt, erstellst deinen eigenen Schlüssel für die Browser-Erweiterung und
+  schaltest das gemeinsame Passwort aus. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
+  Wer neu dabei ist, landet direkt bei den eigenen Einstellungen zu Unverträglichkeiten.
+- **Wochenplan**: Der neue Tab „Woche“ zeigt deine Woche Tag für Tag. Tippe bei einem Tag
+  auf „+ Rezept“ oder auf einer Rezeptseite auf „In den Wochenplan“; jedes Gericht behält
+  die Leute aus „Heute für“ und zeigt ihre Ampel. „Woche auf die Einkaufsliste“ legt alles
+  ab heute mit einem Tipp auf die Liste, mit Ersatz und zusammengezählten Mengen. <!-- tour:woche -->
+- **Teilen einrichten**: Unter „Rezept importieren“ → „Aus Instagram, TikTok & Co. teilen“
+  und in „Hilfe und Rundgänge“ zeigt dir eine bebilderte Anleitung für dein Handy Schritt
+  für Schritt, wie du DAOlicious auf den Home-Bildschirm holst und Rezepte aus anderen Apps
+  hinschickst. Auf dem iPhone mit dem schnellen Weg über den kopierten Link und einem
+  Kurzbefehl fürs Teilen-Menü.
+- **Einkaufsliste live**: Hakt jemand im Laden etwas ab oder ergänzt die Liste, siehst du es
+  auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz.
+- **Fruktose und Sorbit**: In den Einstellungen wählst du pro Person unter „Allergien und mehr“
+  jetzt auch Fruktose und Sorbit. Rezepte mit Apfel, Birne, Mango, Honig, Steinobst oder
+  Trockenobst zeigen es dann an, und für Honig gibt es Ahornsirup als Ersatz.
 - **Vertragen?**: Unten auf der Rezeptseite hältst du nach dem Kochen pro Person fest, ob sie
   das Gericht vertragen hat, auf Wunsch mit kurzer Notiz („halbe Portion ging gut“). Die
   Antwort bleibt beim Rezept; die Ampel bleibt gleich.
@@ -154,6 +179,8 @@
   nicht passt. Wirkt nach „Alle neu bewerten“.
 
 ### Behoben
+- Vegan bleibt vegan: War „Käse mit tierischem Lab ist ok“ von einer früheren vegetarischen
+  Einstellung noch an, gelten Rezepte mit tierischem Lab nicht mehr als passend.
 - Unter „Einkaufsliste“ → „Märkte wählen“ klappt „Märkte in der Nähe laden“ wieder: Ist
   der Kartendienst überlastet, fragt die App andere Server statt aufzugeben.
 - Auf der Rezeptseite zeigt die Bewertung pro Person wieder die richtige Farbe des Punkts.

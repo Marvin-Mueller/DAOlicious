@@ -1,0 +1,296 @@
+// Cooking mode (/recipe/<id>/kochen, ADR 0021) on top of the static page:
+//  - one step per screen: back/next anchors, swipe, arrow keys; the step sits in the URL hash;
+//  - durations in a step start a timer; timers live in localStorage (they survive a reload),
+//    ring with sound, vibration and a notification (when allowed) and show on top;
+//  - the screen stays on (Screen Wake Lock) while the page is open and visible;
+//  - ingredients on the first screen can be ticked off (sessionStorage, per recipe).
+// Without it the page is a long list of steps. Timers ring on any page of the app.
+(() => {
+    const timersKey = 'dao-cook-timers';
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+    const root = () => $('[data-cook]');
+
+    // Steps ---------------------------------------------------------------------------
+    const steps = () => $$('[data-step]', root() ?? document);
+    let current = 0;
+
+    const show = (index, push = true) => {
+        const all = steps();
+        if (!all.length) return;
+        current = Math.max(0, Math.min(index, all.length - 1));
+        all.forEach((step, i) => step.classList.toggle('is-current', i === current));
+        const bar = $('[data-cook-bar]');
+        if (bar) bar.style.width = `${all.length > 1 ? (current / (all.length - 1)) * 100 : 100}%`;
+        const hash = `#schritt-${current}`;
+        // replaceState: "back" leaves the cooking mode instead of walking through every step.
+        if (push && location.hash !== hash) history.replaceState(history.state, '', location.pathname + location.search + hash);
+        window.scrollTo({ top: 0 });
+    };
+
+    const fromHash = () => {
+        const n = Number.parseInt((location.hash.match(/^#schritt-(\d+)$/) ?? [])[1] ?? '0', 10);
+        return Number.isNaN(n) ? 0 : n;
+    };
+
+    // Swipe: a mostly horizontal move of at least 60px pages; vertical scrolling stays.
+    let touch = null;
+    const onTouchStart = e => { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
+    const onTouchEnd = e => {
+        if (!touch) return;
+        const dx = e.changedTouches[0].clientX - touch.x;
+        const dy = e.changedTouches[0].clientY - touch.y;
+        touch = null;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        show(current + (dx < 0 ? 1 : -1));
+    };
+
+    const onKey = e => {
+        if (!root() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select')) return;
+        if (e.key === 'ArrowRight') show(current + 1);
+        else if (e.key === 'ArrowLeft') show(current - 1);
+    };
+
+    // Ingredients ticked off ------------------------------------------------------------
+    const checksKey = () => `dao-cook-checks:${root()?.dataset.cook ?? ''}`;
+    const readChecks = () => { try { return JSON.parse(sessionStorage.getItem(checksKey()) ?? '[]'); } catch { return []; } };
+    const applyChecks = () => {
+        const done = new Set(readChecks());
+        for (const button of $$('[data-cook-check]')) {
+            const on = done.has(button.dataset.cookCheck);
+            button.classList.toggle('shop-item--done', on);
+            button.setAttribute('aria-pressed', String(on));
+        }
+    };
+    const toggleCheck = button => {
+        const done = new Set(readChecks());
+        const key = button.dataset.cookCheck;
+        if (!done.delete(key)) done.add(key);
+        try { sessionStorage.setItem(checksKey(), JSON.stringify([...done])); } catch { /* blocked: on screen only */ }
+        applyChecks();
+    };
+
+    // Timers ----------------------------------------------------------------------------
+    // A finished timer stays until dismissed, at most an hour.
+    let memory = [];
+    const timers = () => {
+        try {
+            const list = JSON.parse(localStorage.getItem(timersKey) ?? '[]');
+            return Array.isArray(list) ? list.filter(t => Date.now() - t.end < 3600_000) : [];
+        } catch {
+            return memory; // storage blocked: timers live on this page only
+        }
+    };
+    const writeTimers = list => {
+        memory = list;
+        try {
+            if (list.length) localStorage.setItem(timersKey, JSON.stringify(list));
+            else localStorage.removeItem(timersKey);
+        } catch { /* see timers() */ }
+    };
+
+    const texts = () => root()?.dataset ?? {};
+
+    // Sound may only start after a tap: the context is created or woken on every tap on the
+    // cooking page, so timers that survived a reload ring as well.
+    let audio = null;
+    const wakeAudio = () => {
+        try {
+            audio ??= new (window.AudioContext || window.webkitAudioContext)();
+            if (audio.state === 'suspended') audio.resume().catch(() => {});
+        } catch { audio = null; }
+    };
+
+    const startTimer = chip => {
+        const seconds = Number(chip.dataset.timer);
+        if (!(seconds > 0)) return;
+        wakeAudio();
+        if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+        const list = timers();
+        // url: the step that started it, for the notification (sw.js).
+        const step = chip.closest('[data-step]')?.id ?? '';
+        list.push({
+            id: `${Date.now()}`, label: chip.dataset.label ?? chip.textContent.trim(), end: Date.now() + seconds * 1000,
+            rung: false, url: location.pathname + location.search + (step ? `#${step}` : ''),
+        });
+        writeTimers(list);
+        render();
+    };
+
+    const removeTimer = id => { writeTimers(timers().filter(t => t.id !== id)); render(); };
+
+    const format = ms => {
+        const s = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const pad = n => String(n).padStart(2, '0');
+        return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
+    };
+
+    // One row per timer, built once; each second only the time left changes. The button is
+    // only replaced when the timer finishes (cancel -> OK), so a tap is never lost.
+    const row = t => {
+        const el = document.createElement('div');
+        el.className = 'cook-timer';
+        el.dataset.timerId = t.id;
+        const label = document.createElement('span');
+        label.className = 'cook-timer__label';
+        label.textContent = t.label;
+        const left = document.createElement('span');
+        left.className = 'cook-timer__left';
+        el.append(label, left);
+        return el;
+    };
+
+    const button = (t, done) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.cookTimerOff = t.id;
+        if (done) {
+            b.className = 'btn btn--sm';
+            b.textContent = texts().textDismiss ?? 'OK';
+            return b;
+        }
+        b.className = 'icon-btn';
+        b.setAttribute('aria-label', texts().textCancel ?? '');
+        b.title = texts().textCancel ?? '';
+        b.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>';
+        return b;
+    };
+
+    const render = () => {
+        const box = $('[data-cook-timers]');
+        if (!box) return;
+        const list = timers();
+        box.hidden = list.length === 0;
+        const now = Date.now();
+        const rows = new Map([...box.children].map(el => [el.dataset.timerId, el]));
+        list.forEach((t, i) => {
+            const done = now >= t.end;
+            const el = rows.get(t.id) ?? row(t);
+            rows.delete(t.id);
+            if (box.children[i] !== el) box.insertBefore(el, box.children[i] ?? null);
+            const left = el.querySelector('.cook-timer__left');
+            const text = done ? texts().textDone ?? '' : format(t.end - now);
+            if (left.textContent !== text) left.textContent = text;
+            if (el.dataset.done !== String(done) || !el.querySelector('button')) {
+                el.dataset.done = String(done);
+                el.classList.toggle('cook-timer--done', done);
+                el.querySelector('button')?.remove();
+                el.append(button(t, done));
+            }
+        });
+        rows.forEach(el => el.remove());
+    };
+
+    const announce = text => {
+        const live = $('[data-cook-announce]');
+        if (live) live.textContent = text;
+    };
+
+    const beep = () => {
+        if (!audio) return;
+        try {
+            if (audio.state === 'suspended') audio.resume().catch(() => {});
+            const at = audio.currentTime + 0.05;
+            for (let i = 0; i < 3; i++) {
+                const osc = audio.createOscillator();
+                const gain = audio.createGain();
+                osc.frequency.value = 880;
+                gain.gain.setValueAtTime(0.0001, at + i * 0.4);
+                gain.gain.exponentialRampToValueAtTime(0.4, at + i * 0.4 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, at + i * 0.4 + 0.3);
+                osc.connect(gain).connect(audio.destination);
+                osc.start(at + i * 0.4);
+                osc.stop(at + i * 0.4 + 0.32);
+            }
+        } catch { /* no sound: vibration and the screen still show it */ }
+    };
+
+    const notify = async t => {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const title = texts().textNotify || t.label;
+        const options = { body: t.label, tag: 'dao-cook-timer', renotify: true, icon: '/icons/icon-192.png', data: { url: t.url ?? '/' } };
+        try {
+            // Android only shows notifications through the service worker.
+            const reg = await navigator.serviceWorker?.getRegistration();
+            if (reg) await reg.showNotification(title, options);
+            else new Notification(title, options);
+        } catch { /* not allowed here: sound and screen are enough */ }
+    };
+
+    // Rings each finished timer once (three beeps, again after 5 and 10 seconds).
+    const ring = t => {
+        beep();
+        setTimeout(beep, 5000);
+        setTimeout(beep, 10000);
+        navigator.vibrate?.([400, 200, 400, 200, 400]);
+        announce(`${texts().textNotify ?? ''}: ${t.label}`);
+        notify(t);
+    };
+
+    const tick = () => {
+        const list = timers();
+        if (!list.length) return;
+        let changed = false;
+        for (const t of list) {
+            if (!t.rung && Date.now() >= t.end) {
+                t.rung = true;
+                changed = true;
+                ring(t);
+            }
+        }
+        if (changed) writeTimers(list);
+        render();
+    };
+    setInterval(tick, 1000);
+
+    // Screen stays on -------------------------------------------------------------------
+    let lock = null;
+    const keepAwake = async () => {
+        const awake = $('[data-cook-awake]');
+        if (!root() || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+        if (lock && !lock.released) return;
+        try {
+            lock = await navigator.wakeLock.request('screen');
+            if (awake) awake.hidden = false;
+            lock.addEventListener('release', () => { const el = $('[data-cook-awake]'); if (el) el.hidden = true; });
+        } catch { if (awake) awake.hidden = true; }
+    };
+    const letSleep = () => { lock?.release().catch(() => {}); lock = null; };
+
+    // Wiring ----------------------------------------------------------------------------
+    document.addEventListener('click', e => {
+        if (!root()) return;
+        const go = e.target.closest?.('[data-cook-go]');
+        const chip = e.target.closest?.('[data-timer]');
+        const check = e.target.closest?.('[data-cook-check]');
+        const off = e.target.closest?.('[data-cook-timer-off]');
+        if (!go && !chip && !check && !off) return;
+        // Before Blazor's enhanced navigation sees the anchor.
+        e.preventDefault();
+        e.stopPropagation();
+        if (go) show(Number(go.dataset.cookGo));
+        else if (chip) startTimer(chip);
+        else if (check) toggleCheck(check);
+        else removeTimer(off.dataset.cookTimerOff);
+    }, true);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', () => { if (root()) wakeAudio(); }, { passive: true });
+    document.addEventListener('touchstart', e => { if (e.target.closest?.('.cook__steps')) onTouchStart(e); }, { passive: true });
+    document.addEventListener('touchend', e => { if (touch) onTouchEnd(e); }, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });
+
+    const init = () => {
+        const cook = root();
+        if (!cook) { letSleep(); return; }
+        show(fromHash(), false);
+        applyChecks();
+        render();
+        keepAwake();
+    };
+
+    window.addEventListener('pageshow', init);
+    window.Blazor?.addEventListener('enhancedload', init);
+    init();
+})();

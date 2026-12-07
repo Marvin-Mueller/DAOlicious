@@ -7,6 +7,7 @@
 | EUK | Commission Notice 2017/C 428/01 | interpretation of allergen labelling |
 | DZG | Deutsche Zöliakie Gesellschaft (German Celiac Society), cereal list | gluten-free: buckwheat, millet, corn, rice, quinoa, amaranth, teff; baking powder rarely with wheat starch |
 | PV | ProVeg / Vegetarierbund (German vegetarian society) | animal rennet, gelatin, hidden animal ingredients |
+| FM | Monash University FODMAP research (food groups "excess fructose" and "sorbitol"); DGE and clinic patient leaflets on fructose malabsorption | fructose and sorbitol: only clearly high sources (apple, pear, mango, watermelon, cherries, figs, dates, raisins, asparagus, honey, agave; sorbitol in apple, pear, stone fruit, blackberries, avocado, E 420). Balanced fruit (banana, berries, citrus) stays unflagged |
 | PDO | PDO product specifications (g.U./AOP) | calf rennet mandatory: Parmigiano Reggiano, Grana Padano (additionally lysozyme from egg), Pecorino Romano, Gruyère, Sbrinz |
 
 ## Rules for new entries (`traits.json`)

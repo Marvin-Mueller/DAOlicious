@@ -23,7 +23,15 @@
 
     @foreach (var p in _profiles)
     {
-        <div class="group" role="group" aria-label="@p.Name">
+        <div class="group" role="group" aria-label="@p.Name" id="person-@p.Id" data-scroll-here="@(p.Id == _myPerson && (Welcome || JustLinked))">
+            @if (p.Id == _myPerson)
+            {
+                @if (Welcome)
+                {
+                    <Notice Kind="info">@T["People.Welcome"]</Notice>
+                }
+                <p class="group__title">@T["People.You"]</p>
+            }
             <form method="post" data-enhance action="/profile/speichern">
                 <AntiforgeryToken />
                 <input type="hidden" name="id" value="@p.Id" />
@@ -59,6 +67,8 @@
 
 <GroupSettings EmptyRejectedFor="@(GroupEmpty ? RejectedGroup ?? "neu" : null)" RejectedName="@RejectedName" />
 
+<DAOlicious.Web.Components.Access.AccessSettings />
+
 <LanguageSettings />
 
 <section class="section" aria-labelledby="theme-heading">
@@ -90,6 +100,13 @@
     [SupplyParameterFromQuery(Name = "gruppe")] private string? GroupSavedParam { get; set; }
     [SupplyParameterFromQuery(Name = "fuer")] private string? RejectedGroup { get; set; }
     [SupplyParameterFromQuery(Name = "name")] private string? RejectedName { get; set; }
+    [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "person")] private string? LinkedParam { get; set; }
+
+    private bool Welcome => WelcomeParam == "1";
+    private bool JustLinked => LinkedParam == "1";
+    private string? _myPerson;
 
     private bool Saved => SavedParam == "1";
     private bool Deleted => DeletedParam == "1";
@@ -108,6 +125,7 @@
     protected override void OnInitialized()
     {
         _profiles = Store.GetAll();
+        _myPerson = DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
         _theme = ThemePreference.Resolve(HttpContext);
     }
 

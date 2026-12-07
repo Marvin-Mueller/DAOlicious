@@ -1,0 +1,51 @@
+@page "/anmelden"
+@layout AuthLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Components.Access
+@using DAOlicious.Web.Security
+@using Microsoft.Extensions.Options
+
+<PageTitle>@T["Page.Title", T["SignIn.Title"]]</PageTitle>
+
+<div class="narrow auth">
+    <header class="page-header">
+        <h1 class="page-title">@T["SignIn.Title"]</h1>
+        <p class="page-subtitle">@T["SignIn.Lead"]</p>
+    </header>
+
+    @if (Failed)
+    {
+        <Notice Kind="error">@T["SignIn.Failed"]</Notice>
+    }
+
+    @if (HttpContext?.User.Identity?.IsAuthenticated == true)
+    {
+        <p>@T["SignIn.Already"]</p>
+        <a class="btn btn--primary btn--block" href="@(Back ?? "/")">@T["Common.ToRecipes"]</a>
+    }
+    else
+    {
+        <PasskeyForm Mode="get" Back="@Back" Class="auth__form">
+            <button type="submit" class="btn btn--primary btn--block"><Icon Name="key" />@T["SignIn.WithPasskey"]</button>
+        </PasskeyForm>
+        <p class="hint">@T["SignIn.NoAccess"]</p>
+        @if (PasswordOffered)
+        {
+            <p class="auth__alt"><a href="@AccountEndpoints.PasswordSignInPath">@T["SignIn.WithPassword"]</a></p>
+        }
+    }
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    [SupplyParameterFromQuery(Name = "zurueck")] private string? BackParam { get; set; }
+    [SupplyParameterFromQuery(Name = "fehler")] private string? Error { get; set; }
+
+    private bool Failed => Error is not null;
+    private string? Back => AccountEndpoints.LocalPath(BackParam);
+
+    private bool PasswordOffered => HttpContext is { } ctx
+        && SiteCredentials.IsEnabled(ctx.RequestServices.GetRequiredService<IOptions<SitePasswordOptions>>().Value)
+        && ctx.RequestServices.GetRequiredService<AccountStore>().PasswordSignIn;
+}

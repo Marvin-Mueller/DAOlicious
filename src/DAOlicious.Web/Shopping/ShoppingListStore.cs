@@ -6,6 +6,8 @@ namespace DAOlicious.Web.Shopping;
 /// <summary>
 /// The household's shopping list in <c>shopping-list.json</c> next to the DB. User state like
 /// the profiles; a missing or empty file means an empty list. All changes are serialised.
+/// Every change bumps <see cref="Version"/> and wakes <see cref="WaitForChangeAsync"/>, so open
+/// lists can follow along live (<see cref="ShoppingLiveEndpoints"/>).
 /// </summary>
 public sealed class ShoppingListStore(string filePath)
 {
@@ -15,8 +17,23 @@ public sealed class ShoppingListStore(string filePath)
     private readonly Lock _gate = new();
     private readonly JsonListFile<ShoppingEntry> _file = new(filePath);
 
+    /// <summary>
+    /// A fresh prefix per process: after a restart every open page reloads once instead of
+    /// missing a change made while it was disconnected.
+    /// </summary>
+    private static readonly string Boot = Guid.NewGuid().ToString("N")[..8];
+
+    private long _changes;
+    private TaskCompletionSource _changed = NewSignal();
+
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
+
+    /// <summary>Changes with every write that changes something; opaque to callers, only compared for equality.</summary>
+    public string Version => $"{Boot}.{Interlocked.Read(ref _changes)}";
+
+    /// <summary>Completes with the next change, or when <paramref name="cancel"/> fires (then it throws).</summary>
+    public Task WaitForChangeAsync(CancellationToken cancel) => Volatile.Read(ref _changed).Task.WaitAsync(cancel);
 
     /// <summary>All entries in insertion order.</summary>
     public IReadOnlyList<ShoppingEntry> GetAll()
@@ -31,19 +48,35 @@ public sealed class ShoppingListStore(string filePath)
     /// Puts a recipe on the list; entries it already had there are replaced (no doubles).
     /// Lines that were already ticked off stay ticked off when the same name comes back.
     /// </summary>
-    public void SetRecipe(string recipeId, IReadOnlyList<ShoppingEntry> entries) =>
+    public void SetRecipe(string recipeId, IReadOnlyList<ShoppingEntry> entries) => SetRecipe(recipeId, entries, null);
+
+    /// <summary>
+    /// Puts a recipe on the list for one origin (<see cref="ShoppingEntry.Batch"/>). A single
+    /// recipe (null) replaces only its own earlier single entries; a week of the plan replaces
+    /// the single entries and its own earlier entries, but never another week's, so shopping
+    /// next week does not wipe this week's amounts of the same dish.
+    /// </summary>
+    public void SetRecipe(string recipeId, IReadOnlyList<ShoppingEntry> entries, string? batch) =>
         Change(all =>
         {
+            bool Replaced(ShoppingEntry e)
+            {
+                return e.RecipeId == recipeId && (e.Batch is null || e.Batch == batch);
+            }
+
             var done = all
-                .Where(e => e.RecipeId == recipeId && e.Done)
+                .Where(e => Replaced(e) && e.Done)
                 .Select(e => ShoppingList.KeyOf(e.Name))
                 .ToHashSet(StringComparer.Ordinal);
-            _ = all.RemoveAll(e => e.RecipeId == recipeId);
-            all.AddRange(entries.Select(e => done.Contains(ShoppingList.KeyOf(e.Name)) ? e with { Done = true } : e));
+            _ = all.RemoveAll(Replaced);
+            all.AddRange(entries.Select(e => e with { Batch = batch, Done = e.Done || done.Contains(ShoppingList.KeyOf(e.Name)) }));
         });
 
-    /// <summary>Adds an own entry (trimmed, max <see cref="MaxNameLength"/>). Returns false for empty input.</summary>
-    public bool AddOwn(string? name)
+    /// <summary>
+    /// Adds an own entry (trimmed, max <see cref="MaxNameLength"/>), with the name of the account
+    /// that added it. Returns false for empty input.
+    /// </summary>
+    public bool AddOwn(string? name, string? addedBy = null)
     {
         var clean = name?.Trim() ?? "";
         if (clean.Length == 0)
@@ -52,7 +85,7 @@ public sealed class ShoppingListStore(string filePath)
         }
 
         clean = clean.Length > MaxNameLength ? clean[..MaxNameLength] : clean;
-        Change(all => all.Add(new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false)));
+        Change(all => all.Add(new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false, AddedBy: addedBy)));
         return true;
     }
 
@@ -104,7 +137,7 @@ public sealed class ShoppingListStore(string filePath)
         {
             for (var i = 0; i < all.Count; i++)
             {
-                if (wanted.TryGetValue(ShoppingList.KeyOf(all[i].Name), out var done))
+                if (wanted.TryGetValue(ShoppingList.KeyOf(all[i].Name), out var done) && all[i].Done != done)
                 {
                     all[i] = all[i] with { Done = done };
                 }
@@ -125,11 +158,24 @@ public sealed class ShoppingListStore(string filePath)
     {
         lock (_gate)
         {
-            var all = Load().ToList();
+            var before = Load();
+            var all = before.ToList();
             change(all);
+            // Entries are records replaced via `with`, so a change always leaves a new instance or
+            // a different count. Nothing changed: no write, no version bump, no needless re-render.
+            if (all.Count == before.Count && all.Zip(before).All(p => ReferenceEquals(p.First, p.Second)))
+            {
+                return;
+            }
+
             _file.Save(all);
+            _ = Interlocked.Increment(ref _changes);
+            _ = Interlocked.Exchange(ref _changed, NewSignal()).TrySetResult();
         }
     }
+
+    /// <summary>Continuations run off the writer's thread, so a waiting stream never runs inside the lock.</summary>
+    private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private List<ShoppingEntry> Load() =>
         _file.Load(e => !string.IsNullOrWhiteSpace(e.Id) && !string.IsNullOrWhiteSpace(e.Name))

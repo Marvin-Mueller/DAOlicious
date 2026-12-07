@@ -163,4 +163,42 @@ public class TraitVerdictTests
         Assert.Equal(FoodTraits.Milk, combined.Contains);
         Assert.Equal(FoodTraits.Soy, combined.MayContain);
     }
+
+    [Fact]
+    public void Fructose_AppleCake_IsRedOnlyForWhoAvoidsFructose()
+    {
+        var apple = Flag("Apfel", contains: FoodTraits.Fructose | FoodTraits.Sorbitol, role: StructuralRole.Defining);
+        var fructose = Nothing with { Avoid = FoodTraits.Fructose };
+
+        Assert.Equal(Verdict.Red, VerdictRule.Evaluate([apple], fructose).Verdict);
+        Assert.Equal(Verdict.Red, VerdictRule.Evaluate([apple], Nothing with { Avoid = FoodTraits.Sorbitol }).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([apple], Celiac).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([apple], IntoleranceSettings.Default).Verdict);
+    }
+
+    [Fact]
+    public void Fructose_HoneyWithMapleSyrup_IsYellow_AndNamesTheConcern()
+    {
+        var honey = Flag("Honig", contains: FoodTraits.Honey | FoodTraits.Fructose, role: StructuralRole.Supporting,
+            alternatives: Sub("Ahornsirup", Load()));
+        var fructose = Nothing with { Avoid = FoodTraits.Fructose };
+
+        var result = VerdictRule.Evaluate([honey], fructose);
+
+        Assert.Equal(Verdict.Yellow, result.Verdict);
+        Assert.Equal("Ahornsirup", result.Flags[0].SuggestedSubstitution?.ToDisplay);
+        Assert.Equal(FoodTraits.Fructose, VerdictRule.ConcernsFor(honey.Load, [fructose]).Traits);
+    }
+
+    [Fact]
+    public void AllowAnimalRennet_LeftOnFromVegetarian_DoesNotLiftVeganBlock()
+    {
+        var vegan = Vegan with { AllowAnimalRennet = true };
+        var rennet = Flag("Lab", contains: FoodTraits.AnimalRennet, role: StructuralRole.Defining);
+
+        Assert.False(vegan.RennetAllowed);
+        Assert.True(vegan.EffectiveAvoid.HasFlag(FoodTraits.AnimalRennet));
+        Assert.Equal(Verdict.Red, VerdictRule.Evaluate([rennet], vegan).Verdict);
+        Assert.True((Nothing with { Diet = Diet.Pescetarian, AllowAnimalRennet = true }).RennetAllowed);
+    }
 }
