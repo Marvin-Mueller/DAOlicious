@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Escribir tu propia receta**: En «Importar receta», «Escribir tu propia receta» abre una página
+  vacía para una receta familiar o algo que cocinas de memoria. Escribe el título, los
+  ingredientes y los pasos; se valora como cualquier otra receta. Funciona también sin leer fotos.
 - **Privacidad**: En «Ajustes» → «Ayuda y recorridos» una página breve explica qué guarda
   la app, qué queda en tu navegador, adónde van los datos (por ejemplo a Claude al importar)
   y cómo borrarlos. Sin publicidad ni seguimiento.
