@@ -6,6 +6,11 @@
 ## 2026.12.07
 
 ### Neu
+- **Timer auf dem Sperrbildschirm**: Im Kochmodus zeigt jeder laufende Timer jetzt einen
+  Ring, der mit der Zeit kleiner wird und sich am Ende mit einem Haken schließt. Auf dem
+  iPhone richtest du unter „Timer auf dem Sperrbildschirm“ (in „Hilfe und Rundgänge“ oder
+  neben einem laufenden Timer) einmal einen Kurzbefehl ein; danach starten Timer in der
+  Uhr-App und erscheinen auf dem Sperrbildschirm.
 - **Geschmack in der Liste**: In der Rezeptliste steht unter einem Rezept leise, wer am
   Tisch etwas darin nicht mag („Robin mag Oliven nicht“). Der neue Filter „Schmeckt allen“
   zeigt nur Rezepte ohne solche Zutaten. Die Ampel bleibt gleich.

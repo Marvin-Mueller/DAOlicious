@@ -97,6 +97,10 @@ body:has(.cook) .tabbar { display: none; }
     transition: transform var(--dur-fast) var(--ease);
 }
 .timer-chip:active { transform: scale(0.96); }
+/* Started: a short pop under the finger; while it runs the chip stays filled. */
+.timer-chip.is-running { background: var(--color-accent); color: var(--color-on-accent); }
+.timer-chip--started { animation: timer-chip-pop var(--dur-slow) var(--ease-spring); }
+@keyframes timer-chip-pop { 40% { transform: scale(1.08); } }
 .timer-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .timer-chip .icon { width: 1em; height: 1em; align-self: center; }
 
@@ -122,23 +126,61 @@ body:has(.cook) .tabbar { display: none; }
     align-items: center;
     gap: var(--space-3);
     min-height: var(--tap-min);
-    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
     border-radius: var(--radius-md);
     background: var(--color-surface-2);
+    transition: background-color var(--dur-slow) var(--ease), color var(--dur-slow) var(--ease);
 }
+/* Just started: the row rises into the tray (answers the tap on the chip). */
+.cook-timer--new { animation: cook-timer-in var(--dur-slow) var(--ease-out); }
+@keyframes cook-timer-in { from { opacity: 0; transform: translateY(0.75rem); } }
+
 .cook-timer__label { flex: 1; min-width: 0; font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
+.cook-timer__where { display: block; font-size: var(--text-xs); }
 .cook-timer__left { font-size: var(--text-lg); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
 .cook-timer .icon-btn { width: var(--tap-min); height: var(--tap-min); background: transparent; }
-.cook-timer--done { background: var(--color-accent); color: var(--color-on-accent); animation: cook-ring var(--dur-slow) var(--ease) 6 alternate; }
+
+/* The ring: the accent arc is the time left and shrinks with every second. */
+.cook-timer__ring { flex-shrink: 0; width: 2.25rem; height: 2.25rem; transform: rotate(-90deg); fill: none; stroke-linecap: round; }
+.cook-timer__track { stroke: var(--color-line); stroke-width: 3; }
+.cook-timer__arc {
+    stroke: var(--color-accent);
+    stroke-width: 3;
+    stroke-dasharray: 100 100;
+    transition: stroke-dashoffset var(--dur-tick) linear, stroke var(--dur-slow) var(--ease);
+}
+.cook-timer__tick {
+    stroke: var(--color-on-accent);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-dasharray: 100 100;
+    stroke-dashoffset: 100;
+    transform: rotate(90deg);
+    transform-origin: 18px 18px;
+}
+
+/* Done: the row turns to the accent, the ring closes and a check is drawn into it, then
+   the row breathes three times. Nothing keeps moving after that; sound and vibration ring. */
+.cook-timer--done { background: var(--color-accent); color: var(--color-on-accent); animation: cook-timer-breathe var(--dur-slow) var(--ease) 6 alternate; }
 .cook-timer--done .cook-timer__label { color: var(--color-on-accent); }
+.cook-timer--done .cook-timer__track { stroke: var(--color-on-accent); opacity: 0.35; }
+.cook-timer--done .cook-timer__arc { stroke: transparent; }
+.cook-timer--done .cook-timer__tick { stroke-dashoffset: 0; transition: stroke-dashoffset var(--dur-slow) var(--ease-out) var(--dur); }
 .cook-timer--done .btn { background: var(--color-on-accent); color: var(--color-accent); }
-@keyframes cook-ring { to { transform: scale(1.02); } }
+@keyframes cook-timer-breathe { to { transform: scale(1.015); } }
+
+/* iPhone only (js/cooking.js): the way to the Clock app and the lock screen. */
+.cook__clock { justify-self: start; font-size: var(--text-sm); }
+.cook__clock[hidden] { display: none; }
 
 /* With JavaScript (js/cooking.js): one step per screen, back/next fixed at the thumb.
    The server marks the first step current, so nothing jumps while the page loads. */
 @media (scripting: enabled) {
     .cook__steps { touch-action: pan-y; }
     .cook-step:not(.is-current) { display: none; }
+    /* The next step slides in from the side it comes from; reduced motion: no movement. */
+    .cook[data-dir="next"] .cook-step.is-entering { animation: cook-step-next var(--dur-slow) var(--ease-out); }
+    .cook[data-dir="prev"] .cook-step.is-entering { animation: cook-step-prev var(--dur-slow) var(--ease-out); }
     .cook-step__nav {
         position: fixed;
         inset: auto 0 0 0;
@@ -173,3 +215,6 @@ body:has(.cook) .tabbar { display: none; }
     .cook-step__nav { justify-content: center; }
     .cook-step__nav .btn { flex: 0 1 16rem; }
 }
+
+@keyframes cook-step-next { from { opacity: 0; transform: translateX(2rem); } }
+@keyframes cook-step-prev { from { opacity: 0; transform: translateX(-2rem); } }

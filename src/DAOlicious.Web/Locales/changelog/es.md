@@ -7,6 +7,11 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
+  ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
+  iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un
+  temporizador) configura un atajo una vez; después los temporizadores se inician en la app
+  Reloj y aparecen en la pantalla bloqueada.
 - **Gustos en la lista**: En la lista de recetas, una nota discreta bajo una receta dice a
   quién de la mesa no le gusta algo de ella («A Robin no le gusta: aceitunas»). El nuevo
   filtro «A todos les gusta» muestra solo recetas sin esos ingredientes. El semáforo no cambia.
