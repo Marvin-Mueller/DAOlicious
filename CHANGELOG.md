@@ -25,6 +25,12 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Set up sharing**: Under "Import recipe" → "Share from Instagram, TikTok & co." and in
+  "Help and tours", an illustrated guide for your phone shows step by step how to add
+  DAOlicious to the home screen and send recipes to it from other apps. On iPhone it shows
+  the quick way with a copied link and a shortcut for the share menu.
+- **Live shopping list**: When someone ticks something off in the shop or adds to the list,
+  you see it on your phone right away, without reloading. While you type, the list waits.
 - **Tolerated it?**: At the bottom of the recipe page you note after cooking whether each
   person tolerated the dish, with a short note if you like ("half a portion was fine").
   The answer stays with the recipe; the traffic light stays the same.
@@ -181,6 +187,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Setup guide for sharing at `/anleitung/teilen` (`ShareGuide`, `GuideArt`, `css/guide.css`):
+  device from `?geraet=` or the user agent, drawn SVG steps, no screenshots or logos.
 - Service worker and offline sync (ADR 0017); criteria for native apps (ADR 0018).
 - Repository presentation for the public repo: README with screenshots and badges,
   contributing guide, security policy, code of conduct, issue and pull request templates;

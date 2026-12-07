@@ -1,3 +1,4 @@
+@using DAOlicious.Web.Import
 @using DAOlicious.Web.News
 
 @* Tours and news on the help page (/hilfe): news, every tour at any time, the hint
@@ -11,6 +12,15 @@
                 <span class="row__body">
                     <span class="row__title">@T["News.Title"]</span>
                     <span class="row__meta">@T["Help.News.Meta"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+        <li>
+            <a href="@($"{ShareGuide.Path}?von=hilfe")" class="row row--compact">
+                <span class="row__body">
+                    <span class="row__title">@T["Guide.Title"]</span>
+                    <span class="row__meta">@T["Guide.Meta"]</span>
                 </span>
                 <Icon Name="chevron-right" Class="row__chevron" />
             </a>
