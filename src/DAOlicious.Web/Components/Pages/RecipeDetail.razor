@@ -191,9 +191,9 @@ else
             </Notice>
         }
 
-        @if (!string.IsNullOrWhiteSpace(_recipe.SourceUrl) && _recipe.SourceUrl != "manual")
-        {
-            <div class="actions">
+        <div class="actions">
+            @if (HasSource)
+            {
                 <a href="@_recipe.SourceUrl" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
                     <Icon Name="external" />@T["Recipe.Original"]
                 </a>
@@ -210,8 +210,10 @@ else
                         <button type="submit" class="btn btn--quiet"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
                     </form>
                 }
-            </div>
-        }
+            }
+            @* Shown by js/print.js; without script the browser menu prints the same view (css/print.css). *@
+            <button type="button" class="btn btn--quiet" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
+        </div>
 
         </div>
         @if (_recipe.Ingredients.Any())
@@ -235,6 +237,8 @@ else
                                 <span class="ingredients__dot" aria-hidden="true"></span>
                                 <span>
                                     @Line(ing)
+                                    @* On paper the dot has no colour: the number points to the reason under "Why?". *@
+                                    <sup class="print-only">@(flags.IndexOf(flag) + 1)</sup>
                                     <span class="ingredients__action">
                                         @if (FlagText.HasSwap(flag))
                                         {
@@ -317,6 +321,15 @@ else
             </div>
         }
         </div>
+
+        @* Only on paper: where the recipe comes from and the rating caveat. *@
+        <footer class="print-only recipe__print-foot">
+            @if (HasSource)
+            {
+                <p>@T["Recipe.Print.Source", _recipe.SourceUrl]</p>
+            }
+            <p>@T["About.Disclaimer"]</p>
+        </footer>
     </article>
 }
 
@@ -362,6 +375,9 @@ else
     private bool _loadError;
 
     private bool IsEdited => _recipe?.Origin == "edited";
+
+    // Imported from a page (not typed in by hand): link to the original, print its address.
+    private bool HasSource => _recipe?.SourceUrl is { } url && !string.IsNullOrWhiteSpace(url) && url != "manual";
 
     // Portions the amounts are for: the household's correction, else the imported number.
     private int? _servings;

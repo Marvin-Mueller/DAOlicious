@@ -7,6 +7,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Imprimir una receta**: En la página de la receta, «Imprimir o guardar como PDF» da una
+  página limpia sin botones: la valoración con sus motivos como notas numeradas, los
+  ingredientes con el sustituto para «Hoy para», los pasos y de dónde viene la receta. En
+  el móvil, elige «Guardar como PDF» en el diálogo de impresión.
 - **Cantidades para tu mesa**: La página de la receta y la lista de la compra calculan ahora
   las cantidades para todos en «Hoy para», invitados incluidos: los sumas con + y −, sin
   crear a nadie. Si la receta no indica raciones, las pones una vez en su página. Las

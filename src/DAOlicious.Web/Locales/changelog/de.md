@@ -6,6 +6,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Rezept drucken**: Auf der Rezeptseite gibt „Drucken oder als PDF“ eine ruhige Seite
+  ohne Knöpfe: die Bewertung mit ihren Gründen als nummerierte Hinweise, die Zutaten mit dem
+  Ersatz für „Heute für“, die Schritte und woher das Rezept stammt. Auf dem Handy wählst du
+  im Druckdialog „Als PDF sichern“.
 - **Mengen für deinen Tisch**: Rezeptseite und Einkaufsliste rechnen die Mengen jetzt für
   alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
   Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.

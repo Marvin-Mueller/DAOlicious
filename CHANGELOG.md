@@ -25,6 +25,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Print a recipe**: On the recipe page, "Print or save as PDF" gives a clean page
+  without buttons: the rating with its reasons as numbered notes, the ingredients with the
+  substitute for "Cooking for", the steps, and where the recipe comes from. On the phone,
+  choose "Save as PDF" in the print dialog.
 - **Amounts for your table**: The recipe page and the shopping list now give the amounts
   for everyone under "Cooking for", guests included: count guests in with + and −, no
   person needed. Without servings on the recipe you set them once on the recipe page.

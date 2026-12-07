@@ -455,6 +455,8 @@
   "Recipe.OriginalShown": "Originalrezäpt.",
   "Recipe.PerPerson": "Bewärtig pro Person",
   "Recipe.Photo": "Foti: {0}",
+  "Recipe.Print": "Drucke oder als PDF",
+  "Recipe.Print.Source": "Quelle: {0}",
   "Recipe.Refresh": "Neu bewärte",
   "Recipe.ShoppingAdd": "Uf d Iichaufsliste",
   "Recipe.ShoppingAdded.one": "{0} Zuetat isch uf de Iichaufsliste, passend für {1}.",

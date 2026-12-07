@@ -116,7 +116,8 @@
 }
 
 /* ---- Color: dark, automatic (keep identical to the block below) ------- */
-@media (prefers-color-scheme: dark) {
+/* Dark is a screen theme: paper is always printed light (print view, css/print.css). */
+@media screen and (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
         color-scheme: dark;
         --color-bg:          #141311;
@@ -151,36 +152,38 @@
 }
 
 /* ---- Color: dark, chosen explicitly (keep identical to the block above) */
-:root[data-theme="dark"] {
-    color-scheme: dark;
-    --color-bg:          #141311;
-    --color-surface:     #1D1B18;
-    --color-surface-2:   #26231F;
-    --color-text:        #EFE9DF;
-    --color-text-2:      #ABA294;
-    --color-line:        #2E2A25;
-    --color-line-strong: #423D36;
-    --color-accent:      #79B791;
-    --color-accent-hover:#8FC7A4;
-    --color-on-accent:   #0F1A13;
-    --color-accent-soft: #1E2B23;
-    --color-focus:       #8FC7A4;
-    --color-overlay:     rgba(239, 233, 223, 0.06);
-    --color-scrim:       rgba(0, 0, 0, 0.55);
-    --color-control-on:  #3D3832;
-    --color-switch-off:  #776E62;
-    --shadow-bar:        0 1px 0 var(--color-line);
-    --shadow-float:      0 6px 24px rgba(0, 0, 0, 0.45); /* toast floating above content */
-    --color-ok:        #86C79A;
-    --color-ok-bg:     #18271D;
-    --color-ok-dot:    #5FAE79;
-    --color-warn:      #E7B65A;
-    --color-warn-bg:   #2B2414;
-    --color-warn-dot:  #E0A93C;
-    --color-stop:      #EE8F78;
-    --color-stop-bg:   #2F1B16;
-    --color-stop-dot:  #E2694F;
-    --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); /* dark map from the light tiles */
+@media screen {
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --color-bg:          #141311;
+        --color-surface:     #1D1B18;
+        --color-surface-2:   #26231F;
+        --color-text:        #EFE9DF;
+        --color-text-2:      #ABA294;
+        --color-line:        #2E2A25;
+        --color-line-strong: #423D36;
+        --color-accent:      #79B791;
+        --color-accent-hover:#8FC7A4;
+        --color-on-accent:   #0F1A13;
+        --color-accent-soft: #1E2B23;
+        --color-focus:       #8FC7A4;
+        --color-overlay:     rgba(239, 233, 223, 0.06);
+        --color-scrim:       rgba(0, 0, 0, 0.55);
+        --color-control-on:  #3D3832;
+        --color-switch-off:  #776E62;
+        --shadow-bar:        0 1px 0 var(--color-line);
+        --shadow-float:      0 6px 24px rgba(0, 0, 0, 0.45); /* toast floating above content */
+        --color-ok:        #86C79A;
+        --color-ok-bg:     #18271D;
+        --color-ok-dot:    #5FAE79;
+        --color-warn:      #E7B65A;
+        --color-warn-bg:   #2B2414;
+        --color-warn-dot:  #E0A93C;
+        --color-stop:      #EE8F78;
+        --color-stop-bg:   #2F1B16;
+        --color-stop-dot:  #E2694F;
+        --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); /* dark map from the light tiles */
+    }
 }
 
 @media (min-width: 48rem) {
