@@ -135,6 +135,14 @@ jobs:
           version=$(curl --fail --silent --max-time 30 --user "dao:$SITE_PASSWORD" "$url/ops/status" | jq -r .version)
           [ "$version" = "$GITHUB_SHA" ] || { echo "::error::Live is running $version instead of $GITHUB_SHA"; exit 1; }
           echo "Live app healthy, sign-in page 200, version $version."
+          # Response time after the start (the first requests also warm up the JIT). A slow
+          # warm sign-in page means the machine is starved (e.g. a background job): warn only,
+          # the 6-hourly ops check reports slow pages from real use (/ops/status timings).
+          for i in 1 2 3; do
+            t=$(curl --silent --output /dev/null --write-out '%{time_total}' --max-time 30 "$url/anmelden")
+            echo "Sign-in page, request $i: ${t}s"
+          done
+          awk -v t="$t" 'BEGIN { exit !(t > 1.5) }' && echo "::warning::Sign-in page still takes ${t}s after warm-up (budget 1.5 s)" || true
 
       - name: Roll back to the previous image
         if: >-

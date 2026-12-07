@@ -10,6 +10,9 @@
 - **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
   Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
   Sie stehen auch auf der Einkaufsliste beim Markt.
+- **Datenschutz**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ erklärt eine kurze Seite,
+  was die App speichert, was in deinem Browser bleibt, wohin Daten gehen (etwa beim Import
+  an Claude) und wie du sie löschst. Keine Werbung, kein Tracking.
 - **Timer auf dem Sperrbildschirm**: Im Kochmodus zeigt jeder laufende Timer jetzt einen
   Ring, der mit der Zeit kleiner wird und sich am Ende mit einem Haken schließt. Auf dem
   iPhone richtest du unter „Timer auf dem Sperrbildschirm“ (in „Hilfe und Rundgänge“ oder
@@ -169,6 +172,7 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Die App öffnet nach einer Pause schneller: Statt neu zu starten, wacht sie dort auf, wo sie eingeschlafen ist, und die Prüfung auf veraltete Bewertungen nach einem Update wartet eine Minute und lässt deinen Klicks den Vortritt.
 - Auf der Seite „Entwicklung“ zeigt „Geplant“ jetzt alle Ideen: die besten acht offen, den Rest hinter „weitere Ideen“.
 - Unter „Einstellungen“ → „Hilfe und Rundgänge“ zeigt die letzte Zeile, welche Version der
   App läuft, und führt zu „Neuigkeiten“.
