@@ -854,6 +854,7 @@
   "Why.ListedUncertainFresh": "según la lista, es dudoso y solo se tolera muy fresco",
   "Why.MayContain": "puede contener {0}",
   "Why.Personal": "no se tolera por experiencia propia",
+  "Why.Partial": "{0} sirve para {1}, para {2} sigue siendo un problema.",
   "Why.Tolerated": "Según la lista hay que evitarlo; tolerado por experiencia propia.",
   "Why.Releases": "libera histamina",
   "Why.Short.Label": "Revisar la etiqueta",

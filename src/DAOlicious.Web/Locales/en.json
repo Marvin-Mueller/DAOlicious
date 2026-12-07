@@ -854,6 +854,7 @@
   "Why.ListedUncertainFresh": "is uncertain on the list, only tolerated very fresh",
   "Why.MayContain": "may contain {0}",
   "Why.Personal": "not tolerated from own experience",
+  "Why.Partial": "{0} works for {1}, it stays a problem for {2}.",
   "Why.Tolerated": "To avoid on the list, tolerated from own experience.",
   "Why.Releases": "releases histamine",
   "Why.Short.Label": "Check the label",

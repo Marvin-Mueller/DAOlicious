@@ -854,6 +854,7 @@
   "Why.ListedUncertainFresh": "isch laut Lischte unsicher, nume ganz frisch verträglich",
   "Why.MayContain": "cha {0} drin ha",
   "Why.Personal": "nach eigeter Erfahrig unverträglich",
+  "Why.Partial": "Für {1} geit {0}, für {2} blibts es Problem.",
   "Why.Tolerated": "Laut Lischte z meide, nach eigeter Erfahrig verträglich.",
   "Why.Releases": "setzt Histamin frei",
   "Why.Short.Label": "Etikette aaluege",
