@@ -27,7 +27,8 @@ a.diary-item__title { text-decoration: none; }
 a.diary-item__title:hover { text-decoration: underline; }
 .diary-item__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
 
-.diary-strength {
+.diary-strength,
+.diary-item__test {
     font-size: var(--text-xs);
     font-weight: var(--weight-strong);
     border-radius: var(--radius-pill);
@@ -44,3 +45,72 @@ a.diary-item__title:hover { text-decoration: underline; }
 
 .tried__diary { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3); font-size: var(--text-sm); }
 .tried__diary .icon { width: 1rem; height: 1rem; }
+
+/* The page is one column like the other narrow pages; with the hints beside it on wide screens. */
+.diary { max-width: var(--content-max); }
+@media (min-width: 64rem) {
+    .diary { max-width: calc(var(--content-max) + 24rem); }
+}
+
+/* Hints: beside the timeline on wide screens, above it on phones. */
+.diary__layout { display: grid; gap: var(--space-6); }
+@media (min-width: 64rem) {
+    .diary__layout { grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem); align-items: start; }
+    .diary__timeline { grid-row: 1; grid-column: 1; }
+    .diary-hints { grid-column: 2; position: sticky; top: var(--space-6); }
+}
+/* Frame shared with "Check ingredient" (ingredient-check.css). */
+.diary-hints { display: grid; gap: var(--space-3); }
+.diary .diary-hints { margin-block: 0; }
+.diary-hints .section__title { margin: 0; }
+.diary-hints__title { font-size: var(--text-sm); font-weight: var(--weight-strong); margin-top: var(--space-2); }
+.diary-hints__base { font-size: var(--text-sm); }
+.diary-hints__list { list-style: none; display: grid; gap: var(--space-1); }
+.diary-hint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); font-size: var(--text-sm); }
+.diary-hint__name { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.diary-hint__count { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.diary-hints__learn { display: grid; gap: var(--space-2); justify-items: start; }
+.diary-hints__learn fieldset { display: grid; gap: var(--space-2); }
+.diary-hints__how { font-size: var(--text-xs); }
+.diary-hints__more { display: grid; gap: var(--space-3); }
+.diary-hints__summary { cursor: pointer; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-accent); min-height: var(--tap-min); display: flex; align-items: center; }
+.diary-hints__more[open] > .diary-hints__summary { margin-bottom: var(--space-2); }
+
+/* Elimination diet (stage 4): a quiet offer while unused, a framed card with the day while running. */
+.diary-phase { display: grid; gap: var(--space-3); margin-bottom: var(--space-6); }
+.diary-phase__summary { cursor: pointer; display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); font-weight: var(--weight-medium); color: var(--color-accent); }
+.diary-phase__summary .icon { width: 1rem; height: 1rem; transition: transform var(--dur) var(--ease); }
+.diary-phase[open] > .diary-phase__summary .icon { transform: rotate(180deg); }
+.diary-phase__steps { display: grid; gap: var(--space-2); padding-left: var(--space-5); font-size: var(--text-sm); }
+.diary-phase__steps strong { font-weight: var(--weight-strong); }
+.diary-phase--active { padding: var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface); }
+.diary-phase__title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); font-size: var(--text-lg); margin: 0; }
+.diary-phase__day { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.diary-phase__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.diary-phase__form { display: contents; }
+.diary-item--phase .diary-item__title { color: var(--color-accent); }
+.diary-item__test { border-color: transparent; background: var(--color-accent-soft); color: var(--color-accent); }
+
+/* Report for the doctor (/tagebuch/bericht): readable on screen, plain on paper. */
+.diary__actions .diary__report { flex-basis: 100%; justify-content: flex-start; }
+@media (min-width: 48rem) {
+    .diary__actions .diary__report { flex-basis: auto; margin-left: auto; }
+}
+.diary-report { display: grid; gap: var(--space-4); }
+.diary-report__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.diary-report__note { font-size: var(--text-sm); color: var(--color-text-2); }
+.diary-report__facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-4); font-size: var(--text-sm); }
+.diary-report__facts dt { color: var(--color-text-2); }
+.diary-report__facts dd { margin: 0; overflow-wrap: anywhere; }
+.diary-report__table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.diary-report__table th { text-align: left; font-weight: var(--weight-strong); color: var(--color-text-2); padding: var(--space-1) var(--space-2) var(--space-1) 0; border-bottom: 1px solid var(--color-line-strong); }
+.diary-report__table td { padding: var(--space-2) var(--space-2) var(--space-2) 0; border-bottom: 1px solid var(--color-line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.diary-report__table td:last-child { overflow-wrap: anywhere; }
+.diary-report__entry-note { display: block; color: var(--color-text-2); }
+
+@media print {
+    .diary-report .back-link, .diary-report__tools { display: none !important; }
+    .diary-report .diary-hints { border: 0; padding: 0; background: none; }
+    .diary-report .diary-hints__summary { display: none; }
+    .diary-report__table tr { break-inside: avoid; }
+}

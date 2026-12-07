@@ -1,0 +1,68 @@
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Recipes;
+
+namespace DAOlicious.Web.Diary;
+
+/// <summary>
+/// Gathers what the pattern hints count for one person (ADR 0025): the diary's meals with
+/// their complaints, plus "Tolerated it?" answers for recipes that are not in the diary that
+/// day. Free-text meals count through names the collection or the diary already knows.
+/// Only reads stored data; the counting itself is <see cref="DiaryPatterns"/>.
+/// </summary>
+public static class DiaryHints
+{
+    /// <summary>The meals to count for a person.</summary>
+    /// <param name="entries">The person's diary entries.</param>
+    /// <param name="tried">The person's "Tolerated it?" answers by recipe id.</param>
+    /// <param name="recipes">Recipe read path (stored lines and flags).</param>
+    /// <param name="localDate">Date of a moment in the household's zone.</param>
+    public static IReadOnlyList<CountedMeal> Meals(
+        IReadOnlyList<DiaryEntry> entries,
+        IReadOnlyList<(string RecipeId, TriedEntry Answer)> tried,
+        IRecipeQuery recipes,
+        Func<DateTimeOffset, DateOnly> localDate)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(tried);
+        ArgumentNullException.ThrowIfNull(recipes);
+        ArgumentNullException.ThrowIfNull(localDate);
+
+        var known = new Dictionary<string, FoodLoads>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in recipes.IngredientNames())
+        {
+            _ = known.TryAdd(name, FoodLoads.None);
+        }
+
+        foreach (var food in entries.SelectMany(e => e.Foods ?? []))
+        {
+            known[food.Name] = known.GetValueOrDefault(food.Name) | food.Loads;
+        }
+
+        var meals = DiaryPatterns.FromEntries(entries, text => DiaryPatterns.FoodsOfText(text, known)).ToList();
+        foreach (var (recipeId, answer) in tried)
+        {
+            var logged = entries.Any(e => e.RecipeId == recipeId && localDate(e.At) == answer.On);
+            if (!logged && recipes.GetById(recipeId) is { } recipe)
+            {
+                var foods = DiaryFoods.Snapshot(recipe.Ingredients.Select(i => i.CanonicalName), recipe.Flags.Select(RecipeEvaluation.ToDomain));
+                meals.Add(new CountedMeal(foods, !answer.Tolerated));
+            }
+        }
+
+        return meals;
+    }
+
+    /// <summary>The person's "Tolerated it?" answers from the recipe extras.</summary>
+    public static IReadOnlyList<(string RecipeId, TriedEntry Answer)> TriedBy(IReadOnlyDictionary<string, RecipeExtras> extras, string personId)
+    {
+        ArgumentNullException.ThrowIfNull(extras);
+        return
+        [
+            .. extras
+                .Select(kv => (kv.Key, Answer: kv.Value.Tried?.FirstOrDefault(t => t.PersonId == personId)))
+                .Where(x => x.Answer is not null)
+                .Select(x => (x.Key, x.Answer!)),
+        ];
+    }
+}
