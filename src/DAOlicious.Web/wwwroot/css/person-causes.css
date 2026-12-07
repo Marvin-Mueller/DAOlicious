@@ -1,0 +1,23 @@
+/* "What didn't agree with you?" on the person page (PersonCommonCauses): a warm tint like
+   the yellow traffic light, since it is about recipes that did not agree with someone. */
+.causes {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--color-warn-bg);
+}
+.causes__title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-strong); }
+.causes__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.causes__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-line);
+}
+.causes__what { display: grid; gap: var(--space-1); }
+.causes__count { font-size: var(--text-sm); color: var(--color-text-2); }

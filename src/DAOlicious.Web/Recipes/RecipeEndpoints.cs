@@ -128,6 +128,30 @@ public static class RecipeEndpoints
             return Results.LocalRedirect($"{RecipePath(id)}?gemerkt={Uri.EscapeDataString(person.Id)}#vertragen");
         });
 
+        // "What didn't agree with you?" on the person page: one tap notes an ingredient that keeps
+        // coming back in "No" recipes. Only words the person page offers right now are taken.
+        _ = app.MapPost(CommonCausePath, (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras, ProfileStore people) =>
+        {
+            if (people.Find(form["personId"].ToString()) is not { } person)
+            {
+                return Results.LocalRedirect("/profile");
+            }
+
+            var posted = form["word"].ToString();
+            var offered = TriedCommonCauses.For(person, extras.GetAll(), id => recipes.GetById(id));
+            if (offered.FirstOrDefault(c => string.Equals(c.CanonicalName, posted, StringComparison.OrdinalIgnoreCase)) is not { } cause)
+            {
+                return Results.LocalRedirect(PersonPath(person.Id));
+            }
+
+            // Read and write under the store lock, so two quick taps or a parallel save from
+            // another device do not drop a change (lost update); a rename in between wins.
+            var saved = people.SaveIf(all => all.Any(p => p.Id == person.Id && p.Name == person.Name), person.Id, person.Name, settings => ToleranceSuspects.Note(settings, [cause.CanonicalName]));
+            return saved is null
+                ? Results.LocalRedirect(PersonPath(person.Id))
+                : Results.LocalRedirect($"{PersonPath(person.Id)}?ursache={Uri.EscapeDataString(cause.CanonicalName)}&name={Uri.EscapeDataString(cause.DisplayName)}#ursachen");
+        });
+
         // Delete with undo (ADR 0013): hidden at once, gone for good after RecipeTrash.KeepDays.
         _ = app.MapPost("/rezept/loeschen", (IFormCollection form, IRecipeQuery recipes, RecipeTrash trash) =>
         {
@@ -154,6 +178,12 @@ public static class RecipeEndpoints
 
     /// <summary>Query parameter on the list after a delete: the id, for the undo toast.</summary>
     public const string DeletedParam = "geloescht";
+
+    /// <summary>Form target of "What didn't agree with you?" on the person page.</summary>
+    public const string CommonCausePath = "/profile/ursache/merken";
+
+    /// <summary>Path of a person's settings page.</summary>
+    public static string PersonPath(string id) => $"/profile/person/{Uri.EscapeDataString(id)}";
 
     /// <summary>Path of a recipe page.</summary>
     public static string RecipePath(string id) => $"/recipe/{Uri.EscapeDataString(id)}";
