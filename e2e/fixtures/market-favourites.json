@@ -1,0 +1,12 @@
+[
+  {
+    "id": "node/e2e-1",
+    "chain": "demo",
+    "name": "Quartiermarkt Demo",
+    "address": "Beispielweg 1, 8000 Zürich",
+    "openingHours": "Mo-Sa 07:00-21:00",
+    "lat": 47.38,
+    "lon": 8.54,
+    "distanceM": null
+  }
+]

@@ -886,5 +886,12 @@
   "Shopping.Trip.Choose": "Da poschte",
   "Shopping.Trip.ChooseLabel": "Hüt bi {0} poschte",
   "Shopping.Trip.Here": "Du poschtisch da",
-  "Shopping.Trip.End": "Nöd meh da"
+  "Shopping.Trip.End": "Nöd meh da",
+  "Shopping.Walk.Open": "Laufwääg",
+  "Shopping.Walk.OpenLabel": "Laufwääg bi {0} aapasse",
+  "Shopping.Walk.Title": "Eue Laufwääg bi {0}",
+  "Shopping.Walk.Hint": "Tue d Abteiligä i d Reihefolg, wo ihr dur dä Lade gönd. D Iichaufsliste folgt ere, wänn immer ihr da iichaufed.",
+  "Shopping.Walk.Up": "{0} ufe",
+  "Shopping.Walk.Down": "{0} abe",
+  "Shopping.Walk.Reset": "Üblichi Reihefolg"
 }

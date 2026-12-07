@@ -205,17 +205,33 @@ public static class ShoppingList
     }
 
     /// <summary>
-    /// Lines grouped by store department in the default walking order; empty groups are left out.
-    /// Keeps the order of <paramref name="lines"/> inside each group.
+    /// Lines grouped by store department in the walking order (the household's own one for the
+    /// chosen market, else the default); empty groups are left out. Keeps the order of
+    /// <paramref name="lines"/> inside each group.
     /// </summary>
-    public static IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> ByDepartment(IEnumerable<ShoppingLine> lines)
+    public static IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> ByDepartment(
+        IEnumerable<ShoppingLine> lines, IReadOnlyList<string>? walkingOrder = null)
     {
         ArgumentNullException.ThrowIfNull(lines);
 
+        var order = ShoppingDepartments.Complete(walkingOrder);
         return [.. lines
             .GroupBy(l => ShoppingDepartments.Normalize(l.Department))
-            .OrderBy(g => ShoppingDepartments.Rank(g.Key))
+            .OrderBy(g => ShoppingDepartments.Rank(g.Key, order))
             .Select(g => (g.Key, (IReadOnlyList<ShoppingLine>)[.. g]))];
+    }
+
+    /// <summary>
+    /// Lines in the walking order of the chosen market: open lines first, then by department in
+    /// <paramref name="walkingOrder"/>, keeping the order of <paramref name="lines"/> otherwise
+    /// (so shared text follows the same walk as the page).
+    /// </summary>
+    public static IReadOnlyList<ShoppingLine> InWalkingOrder(IEnumerable<ShoppingLine> lines, IReadOnlyList<string>? walkingOrder)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+
+        var order = ShoppingDepartments.Complete(walkingOrder);
+        return [.. lines.OrderBy(l => l.Done).ThenBy(l => ShoppingDepartments.Rank(l.Department, order))];
     }
 
     /// <summary>Most frequent known department of merged entries (first seen on a tie), else "other".</summary>

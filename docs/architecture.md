@@ -67,7 +67,7 @@ page in the same PR.
 |---|---|---|
 | `recipes.db` (SQLite) | Python ingest; runtime only deletes (trash) | recipes, flags, translations; contract above |
 | `llm-role-cache.sqlite` | ingest | cache of borderline role decisions |
-| JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `markets.json`, `market-favourites.json`, `accounts.json` | the web app (one store class each, atomic write-then-move, lock per store) | household state; one household; all listed in `DataFiles` and in the daily backup |
+| JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `markets.json`, `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`, `accounts.json` | the web app (one store class each, atomic write-then-move, lock per store) | household state; one household; all listed in `DataFiles` and in the daily backup |
 | `recipe-images/`, own photos | ingest / web app | photos only in the backup with `?bilder=1`; Fly volume snapshots cover them |
 | `ops/` (`errors.jsonl`, feedback) | web app | operations, ADR 0009 |
 
