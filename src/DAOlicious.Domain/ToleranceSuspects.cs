@@ -25,16 +25,23 @@ public static class ToleranceSuspects
     /// <param name="settings">The person's settings.</param>
     /// <param name="verdict">The recipe's verdict for this person.</param>
     public static IReadOnlyList<ToleranceSuspect> For(
+        IEnumerable<FlaggedIngredient>? flags, IntoleranceSettings settings, Verdict verdict) =>
+        [.. Candidates(flags, settings, verdict).Take(Max)];
+
+    /// <summary>
+    /// All suspects of <see cref="For"/> without the cap: flags with a load, in recipe order, once
+    /// per canonical name, without those already noted; none for a red verdict.
+    /// </summary>
+    public static IEnumerable<ToleranceSuspect> Candidates(
         IEnumerable<FlaggedIngredient>? flags, IntoleranceSettings settings, Verdict verdict)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        if (verdict == Verdict.Red || flags is null)
-        {
-            return [];
-        }
+        return verdict == Verdict.Red || flags is null ? [] : Loaded(flags, settings);
+    }
 
+    private static IEnumerable<ToleranceSuspect> Loaded(IEnumerable<FlaggedIngredient> flags, IntoleranceSettings settings)
+    {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var result = new List<ToleranceSuspect>();
         foreach (var flag in flags)
         {
             if (flag.CanonicalName is not { Length: > 0 } name
@@ -45,14 +52,8 @@ public static class ToleranceSuspects
                 continue;
             }
 
-            result.Add(new(name, string.IsNullOrWhiteSpace(flag.DisplayName) ? name : flag.DisplayName));
-            if (result.Count == Max)
-            {
-                break;
-            }
+            yield return new(name, string.IsNullOrWhiteSpace(flag.DisplayName) ? name : flag.DisplayName);
         }
-
-        return result;
     }
 
     /// <summary>

@@ -128,6 +128,26 @@ public static class RecipeEndpoints
             return Results.LocalRedirect($"{RecipePath(id)}?gemerkt={Uri.EscapeDataString(person.Id)}#vertragen");
         });
 
+        // "What didn't agree with you?" on the person page: one tap notes an ingredient that keeps
+        // coming back in "No" recipes. Only words the person page offers right now are taken.
+        _ = app.MapPost(CommonCausePath, (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras, ProfileStore people) =>
+        {
+            if (people.Find(form["personId"].ToString()) is not { } person)
+            {
+                return Results.LocalRedirect("/profile");
+            }
+
+            var word = form["word"].ToString();
+            var offered = TriedCommonCauses.For(person, extras.GetAll(), id => recipes.GetById(id));
+            if (!offered.Any(c => string.Equals(c.CanonicalName, word, StringComparison.OrdinalIgnoreCase)))
+            {
+                return Results.LocalRedirect(PersonPath(person.Id));
+            }
+
+            _ = people.Save(person.Id, person.Name, ToleranceSuspects.Note(person.Settings, [word]));
+            return Results.LocalRedirect($"{PersonPath(person.Id)}?ursache={Uri.EscapeDataString(word)}#ursachen");
+        });
+
         // Delete with undo (ADR 0013): hidden at once, gone for good after RecipeTrash.KeepDays.
         _ = app.MapPost("/rezept/loeschen", (IFormCollection form, IRecipeQuery recipes, RecipeTrash trash) =>
         {
@@ -154,6 +174,12 @@ public static class RecipeEndpoints
 
     /// <summary>Query parameter on the list after a delete: the id, for the undo toast.</summary>
     public const string DeletedParam = "geloescht";
+
+    /// <summary>Form target of "What didn't agree with you?" on the person page.</summary>
+    public const string CommonCausePath = "/profile/ursache/merken";
+
+    /// <summary>Path of a person's settings page.</summary>
+    public static string PersonPath(string id) => $"/profile/person/{Uri.EscapeDataString(id)}";
 
     /// <summary>Path of a recipe page.</summary>
     public static string RecipePath(string id) => $"/recipe/{Uri.EscapeDataString(id)}";

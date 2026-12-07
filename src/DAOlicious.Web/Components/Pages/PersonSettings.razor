@@ -2,6 +2,7 @@
 @using DAOlicious.Data
 @inject ProfileStore Store
 @inject IRecipeQuery Recipes
+@inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 
 @* One person on a page of their own (opened from the settings overview); "neu" adds one.
    Saving goes back to the overview. *@
@@ -25,6 +26,10 @@
 {
     <Notice Kind="success" Toast>@T["Common.Saved"]</Notice>
 }
+@if (NotedCause is { Length: > 0 } noted)
+{
+    <Notice Kind="success" Toast>@T["People.Causes.Noted", noted]</Notice>
+}
 
 @if (_person is null && !IsNew)
 {
@@ -34,6 +39,10 @@
 }
 else
 {
+    @if (_person is not null)
+    {
+        <PersonCommonCauses Person="_person" Causes="_causes" />
+    }
     <form method="post" data-enhance action="/profile/speichern" class="person-form">
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_person?.Id" />
@@ -66,6 +75,11 @@ else
     /// <summary>The account was just linked to this person under "Zugang".</summary>
     [SupplyParameterFromQuery(Name = "person")] private string? LinkedParam { get; set; }
 
+    /// <summary>"What didn't agree with you?": the word that was just noted (confirmation).</summary>
+    [SupplyParameterFromQuery(Name = "ursache")] private string? NotedCause { get; set; }
+
+    private IReadOnlyList<CommonCause> _causes = [];
+
     private bool Welcome => WelcomeParam == "1";
     private bool Linked => LinkedParam == "1";
     private bool IsMe => _person is not null && _person.Id == DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
@@ -82,6 +96,7 @@ else
         _person = IsNew ? null : all.FirstOrDefault(p => p.Id == Id);
         _title = IsNew ? T["People.Add"] : _person?.Name ?? T["People.NotFound"];
         _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
+        _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
     }
 
     // Labels describe the person ("hat Histaminintoleranz"), not what the app does with it.
