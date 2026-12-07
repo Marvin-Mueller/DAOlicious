@@ -169,10 +169,29 @@ public static class RecipeEvaluation
     }
 
     internal static SubstitutionDto? ChosenSubstitution(
-        FlaggedIngredientDto dto, FlaggedIngredient domain, IReadOnlyList<IntoleranceSettings> audience)
+        FlaggedIngredientDto dto, FlaggedIngredient domain, IReadOnlyList<IntoleranceSettings> audience) =>
+        StoredCandidate(dto, domain, VerdictRule.ChooseSubstitution(domain, audience));
+
+    /// <summary>
+    /// When no stored substitution works for everyone: the one that helps the most people at the
+    /// table, with the positions in the audience it helps and those it does not
+    /// (<see cref="PartialSubstitution.Choose"/>). Never changes the verdict.
+    /// </summary>
+    public static (SubstitutionDto Substitution, IReadOnlyList<int> Helped, IReadOnlyList<int> StillAffected)? PartialSubstitutionFor(
+        FlaggedIngredientDto dto, IReadOnlyList<IntoleranceSettings> audience)
     {
-        var chosen = VerdictRule.ChooseSubstitution(domain, audience);
-        var index = chosen is null ? -1 : domain.Candidates.ToList().IndexOf(chosen);
+        ArgumentNullException.ThrowIfNull(dto);
+        var domain = ToDomain(dto);
+        return PartialSubstitution.Choose(domain, audience) is { } partial
+            && StoredCandidate(dto, domain, partial.Substitution) is { } stored
+            ? (stored, partial.Helped, partial.StillAffected)
+            : null;
+    }
+
+    /// <summary>The stored candidate behind a domain candidate (same position in the list).</summary>
+    private static SubstitutionDto? StoredCandidate(FlaggedIngredientDto dto, FlaggedIngredient domain, Substitution? candidate)
+    {
+        var index = candidate is null ? -1 : domain.Candidates.ToList().IndexOf(candidate);
         var candidates = dto.Alternatives is { Count: > 0 } all ? all : Single(dto.SuggestedSubstitution);
         return index >= 0 ? candidates[index] : null;
     }

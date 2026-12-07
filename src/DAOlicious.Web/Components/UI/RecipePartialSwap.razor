@@ -1,0 +1,27 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+
+@* When no substitute works for everyone at the table: the one that helps the most people,
+   with who it helps and for whom the ingredient stays a problem. Information only, the
+   traffic light stays the strictest one of the table. *@
+@if (Partial is { } partial)
+{
+    <p class="partial-swap">
+        <Icon Name="users" />
+        <span>@T["Why.Partial", partial.Substitution.ToDisplay, Names(partial.Helped), Names(partial.StillAffected)]</span>
+    </p>
+}
+
+@code {
+    [Parameter, EditorRequired] public FlaggedIngredientDto Flag { get; set; } = null!;
+
+    /// <summary>The people at the table, in the same order as the settings the recipe was rated for.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    private (SubstitutionDto Substitution, IReadOnlyList<int> Helped, IReadOnlyList<int> StillAffected)? Partial =>
+        Flag.SuggestedSubstitution is null
+            ? RecipeEvaluation.PartialSubstitutionFor(Flag, [.. People.Select(p => p.Settings)])
+            : null;
+
+    private string Names(IReadOnlyList<int> positions) => string.Join(", ", positions.Select(i => People[i].Name));
+}

@@ -88,7 +88,7 @@ else
 
         <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" />
 
-        <section class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]">
+        <section class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
             <p class="verdict-panel__label">
                 <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict)
             </p>
@@ -116,6 +116,7 @@ else
                                 @T.Reason(flag, RecipeEvaluation.ConcernsFor(flag, _audience.Settings))
                                 @T.WithoutSwap(flag)
                             </p>
+                            <RecipePartialSwap Flag="flag" People="_audience.People" />
                             @if (flag.SuggestedSubstitution is { Note.Length: > 0 } noted)
                             {
                                 <p class="why__note">@noted.Note</p>

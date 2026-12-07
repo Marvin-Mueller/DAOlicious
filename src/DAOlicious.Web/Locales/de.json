@@ -849,6 +849,7 @@
   "Why.ListedUncertainFresh": "ist laut Liste unsicher, nur ganz frisch verträglich",
   "Why.MayContain": "kann {0} enthalten",
   "Why.Personal": "nach eigener Erfahrung unverträglich",
+  "Why.Partial": "Für {1} geht {0}, für {2} bleibt es ein Problem.",
   "Why.Tolerated": "Laut Liste zu meiden, nach eigener Erfahrung verträglich.",
   "Why.Releases": "setzt Histamin frei",
   "Why.Short.Label": "Etikett prüfen",
