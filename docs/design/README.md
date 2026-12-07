@@ -90,7 +90,7 @@ relative luminance) and writes the result into the PR.
 | Favorite | `.icon-btn.fav-btn` with `aria-pressed`, heart filled when on; in the list `.row__fav` | one tap on the recipe page; the list only displays it |
 | Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
-| Empty state | `<EmptyState>` | no data, error, not found: says what's going on + next step |
+| Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, bowl, basket, map; picked from `IconName`/`Error`), what's going on + next step |
 | Icon | `<Icon Name="…">` | line icons 24px, 1.75 stroke; add new icons only there |
 | Progress | `progress.progress` | import running |
 | What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
@@ -134,6 +134,19 @@ Motion answers something the person just did; it never decorates.
 - Transitions instead of keyframes where the state can already be there on load, so a
   page never animates just by being rendered. Durations only from the tokens; with
   `prefers-reduced-motion` they are 0.
+
+## Character
+
+Marvin (2026-12-07): the app should have more character. Character comes from small,
+consistent things, not from decoration (the anti-slop rules still hold):
+
+- **Drawings, not stock art:** empty and error states show a kitchen thing drawn like the
+  icons (round line ends, the accent for one detail, a soft tint, a soft shadow below),
+  `<EmptyArt>`. Static. New scenes only in that component and in `/design`.
+- **Things feel physical:** what lands (a check box, a switch knob, a started timer chip)
+  uses `--ease-spring`, a small overshoot; what leaves or fades uses `--ease`.
+- **Time is visible:** a running timer is a ring that empties (`--dur-tick`).
+- Words stay plain; character is not jokes in labels.
 
 ## Widths (responsive)
 

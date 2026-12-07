@@ -177,6 +177,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   debajo ya lo dicen.
 - En el modo cocina, el último paso pregunta «¿Te sentó bien?» a todos en «Hoy para» que aún
   no han respondido: un toque en Sí o No y vuelves a la página de la receta con la respuesta.
+- Las páginas vacías y los mensajes de error muestran un pequeño dibujo (una olla, un bol,
+  una cesta, un mapa), y marcar algo o mover un interruptor ahora encaja con un suave rebote.
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»
   significa tolerable según la lista y que tu propio límite lo compruebas tú. «Entendido»
   lo oculta para siempre; sigue en «Cómo valoramos» junto al semáforo.
