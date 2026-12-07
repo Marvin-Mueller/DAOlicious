@@ -139,6 +139,9 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Im Kochmodus fragt der letzte Schritt „Vertragen?“ für alle unter „Heute für“, die noch
+  nicht geantwortet haben: einmal Ja oder Nein antippen, und du landest mit der Antwort auf
+  der Rezeptseite.
 - Unter „Neuigkeiten“ stehen Neuerungen mit Rundgang jetzt zuoberst, „Zeigen“ ist also gleich oben.
 - Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
   erstellt die App unterwegs.

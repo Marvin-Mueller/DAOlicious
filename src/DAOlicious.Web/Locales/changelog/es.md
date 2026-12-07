@@ -137,6 +137,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En el modo cocina, el último paso pregunta «¿Te sentó bien?» a todos en «Hoy para» que aún
+  no han respondido: un toque en Sí o No y vuelves a la página de la receta con la respuesta.
 - En "Novedades", las funciones con recorrido aparecen ahora primero, así "Muéstramelo" queda arriba del todo.
 - En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
   secreto se crea por el camino.

@@ -151,6 +151,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- In the cooking mode, the last step asks "Tolerated it?" for everyone under "Cooking for"
+  who has not answered yet: one tap on Yes or No, and you land on the recipe page with the
+  answer.
 - Under "News", features with a tour now come first, so "Show me" is right at the top.
 - On the shopping list, "Open in Bring!" now works with a single tap; the secret link is
   created on the way.

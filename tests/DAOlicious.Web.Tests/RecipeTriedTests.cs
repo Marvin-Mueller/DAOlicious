@@ -1,3 +1,4 @@
+using DAOlicious.Domain;
 using System.Net;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
@@ -49,6 +50,20 @@ public sealed class RecipeTriedStoreTests : IDisposable
     }
 
     [Fact]
+    public void Open_IsTodaysPartyWithoutAnAnswer_InPartyOrder()
+    {
+        var kim = new PersonProfile("kim", "Kim", IntoleranceSettings.Default);
+        var robin = new PersonProfile("robin", "Robin", IntoleranceSettings.Default);
+        var alex = new PersonProfile("alex", "Alex", IntoleranceSettings.Default);
+        TriedEntry[] tried = [new("robin", false, Day), new("other", true, Day)];
+
+        Assert.Equal([kim, alex], TriedOpen.For(tried, [kim, robin, alex]));
+        Assert.Equal([kim], TriedOpen.For(null, [kim]));
+        Assert.Empty(TriedOpen.For(tried, [robin]));
+        Assert.Empty(TriedOpen.For(tried, []));
+    }
+
+    [Fact]
     public void Note_IsCutToTheLimit() =>
         Assert.Equal(TriedEntry.MaxNoteLength, TriedEntry.CleanNote(new string('x', TriedEntry.MaxNoteLength + 50))!.Length);
 }
@@ -90,6 +105,25 @@ public sealed class RecipeTriedEndpointTests : IDisposable
         _ = await _host.PostAsync("/rezept/vertragen", token,
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("delete", "true"));
         Assert.Null(_host.Extras.Get("gratin").Tried);
+    }
+
+    [Fact]
+    public async Task CookingMode_AsksWhoHasNotAnswered_UntilEveryoneDid()
+    {
+        var cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/kochen", UriKind.Relative));
+
+        Assert.Contains("id=\"vertragen-jetzt\"", cook, StringComparison.Ordinal);
+        Assert.Contains("action=\"/rezept/vertragen\"", cook, StringComparison.Ordinal);
+        Assert.Contains($"name=\"personId\" value=\"{ProfileStore.DefaultId}\"", cook, StringComparison.Ordinal);
+
+        var token = await _host.TokenAsync("/recipe/gratin/kochen");
+        var resp = await _host.PostAsync("/rezept/vertragen", token,
+            ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("tolerated", "true"));
+        Assert.Equal("/recipe/gratin#vertragen", resp.Headers.Location?.OriginalString);
+
+        cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/kochen", UriKind.Relative));
+        Assert.DoesNotContain("vertragen-jetzt", cook, StringComparison.Ordinal);
+        Assert.Contains("data-cook=", cook, StringComparison.Ordinal);
     }
 
     [Theory]

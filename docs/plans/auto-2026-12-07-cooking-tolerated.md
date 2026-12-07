@@ -1,6 +1,6 @@
 # Ask "Tolerated it?" at the end of the cooking mode
 
-Status: in progress · Date: 2026-12-07 · Origin: automatic (backlog `cooking-tolerated`, idea from #24)
+Status: built · Date: 2026-12-07 · Origin: automatic (backlog `cooking-tolerated`, idea from #24)
 
 ## Problem and benefit
 
