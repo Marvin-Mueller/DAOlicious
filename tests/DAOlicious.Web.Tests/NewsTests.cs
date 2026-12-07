@@ -311,7 +311,7 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public async Task AfterAnUpdate_ShowMeStartsTheToursOfTheNewFeatures_AndLinksAllNews()
     {
-        var html = await Get("/", $"{NewsPreference.SeenCookie}=2026.01.01");
+        var html = await Get("/", $"{Confirmed}; {NewsPreference.SeenCookie}=2026.01.01");
         var href = Tours.NewsHref(NewsCatalog.Shared.Unseen(UiLanguage.German, SeenMarker.Parse("2026.01.01")!).Select(e => e.Tour));
 
         Assert.NotNull(href);

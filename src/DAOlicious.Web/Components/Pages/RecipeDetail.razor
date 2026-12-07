@@ -187,17 +187,25 @@ else
         <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
 
         @* Ratings follow rule updates on their own (ReevaluateOnStartup). Only a recipe the
-           automatic update could not handle still needs a manual fetch from its page. *@
+           automatic update could not handle still needs a manual fetch from its page.
+           The named form renders whenever the recipe can be fetched, not only with the
+           notice: SSR binds a POST only to a form that renders again, and the rating can
+           turn current between GET and POST (startup update, "Today for" in another tab). *@
+        @if (CanRefetch)
+        {
+            <form id="refresh-form" method="post" data-enhance @formname="@($"refresh-form-{Id}")" @onsubmit="HandleRefresh" hidden>
+                <AntiforgeryToken />
+            </form>
+        }
         @if (_recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(_audience.Settings))
         {
             <Notice Kind="warn" Title="@T["Recipe.Legacy"]">
                 @T["Recipe.Legacy.Text"]
                 @if (CanRefetch)
                 {
-                    <form method="post" data-enhance @formname="@($"refresh-form-{Id}")" @onsubmit="HandleRefresh" class="notice__action">
-                        <AntiforgeryToken />
-                        <button type="submit" class="btn btn--secondary"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
-                    </form>
+                    <div class="notice__action">
+                        <button type="submit" form="refresh-form" class="btn btn--secondary"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
+                    </div>
                 }
             </Notice>
         }
@@ -367,7 +375,7 @@ else
 
     // Posts and drafts cannot be fetched again; only recipe pages can. Fetching an edited
     // recipe would throw the household's changes away.
-    private bool CanRefetch => _recipe is { SourceUrl: { Length: > 0 } url } && url != "manual"
+    private bool CanRefetch => _recipe is { SourceUrl: var url } && !string.IsNullOrWhiteSpace(url) && url != "manual"
         && !IsEdited && !DAOlicious.Web.Import.DraftEndpoints.IsSocial(url);
 
     // Portions the amounts are for: the household's correction, else the imported number.

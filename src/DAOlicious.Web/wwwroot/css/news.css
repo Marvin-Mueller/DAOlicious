@@ -105,7 +105,7 @@
 .tour-tip__title { margin-top: var(--space-1); font-weight: var(--weight-strong); font-size: var(--text-lg); line-height: var(--leading-snug); }
 .tour-tip__text { margin-top: var(--space-1); line-height: var(--leading-body); }
 .tour-tip__actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
-/* A new step rises a little into place, so the eye follows it. */
+/* The tip rises a little into place when it appears on a page, so the eye finds it. */
 @keyframes tour-in { from { opacity: 0; transform: translateY(var(--space-1)); } }
 @media (prefers-reduced-motion: reduce) {
     .tour-spot { transition: none; }
