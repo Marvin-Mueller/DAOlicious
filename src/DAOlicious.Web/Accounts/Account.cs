@@ -23,6 +23,15 @@ public sealed class Account
     /// <summary>The account's passkeys, one per device or password manager.</summary>
     public IReadOnlyList<StoredPasskey> Passkeys { get; set; } = [];
 
+    /// <summary>The person in <c>profiles.json</c> this account is ("that's me"), or null.</summary>
+    public string? ProfileId { get; set; }
+
+    /// <summary>SHA-256 (hex) of the personal token for the browser extension, or null.</summary>
+    public string? ApiTokenHash { get; set; }
+
+    /// <summary>When the extension token was created.</summary>
+    public DateTimeOffset? ApiTokenCreatedAt { get; set; }
+
     /// <summary>An independent copy (the store never hands out its own instances).</summary>
     public Account Copy() => new()
     {
@@ -31,6 +40,9 @@ public sealed class Account
         SecurityStamp = SecurityStamp,
         CreatedAt = CreatedAt,
         Passkeys = [.. Passkeys],
+        ProfileId = ProfileId,
+        ApiTokenHash = ApiTokenHash,
+        ApiTokenCreatedAt = ApiTokenCreatedAt,
     };
 }
 

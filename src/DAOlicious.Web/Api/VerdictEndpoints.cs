@@ -51,10 +51,11 @@ public static partial class VerdictEndpoints
             IOptions<ApiTokenOptions> tokenOpts,
             IOptions<SitePasswordOptions> siteOpts,
             LoginThrottle throttle,
+            Accounts.AccountStore accounts,
             ILogger<Program> logger,
             CancellationToken ct) =>
         {
-            var tokenCheck = RequireToken(ctx, tokenOpts.Value, siteOpts.Value, throttle, logger);
+            var tokenCheck = RequireToken(ctx, tokenOpts.Value, siteOpts.Value, throttle, logger, accounts);
             if (tokenCheck is not null)
             {
                 return tokenCheck;
@@ -113,9 +114,10 @@ public static partial class VerdictEndpoints
             IOptions<ApiTokenOptions> tokenOpts,
             IOptions<SitePasswordOptions> siteOpts,
             LoginThrottle throttle,
+            Accounts.AccountStore accounts,
             ILogger<Program> logger) =>
         {
-            var tokenCheck = RequireToken(ctx, tokenOpts.Value, siteOpts.Value, throttle, logger);
+            var tokenCheck = RequireToken(ctx, tokenOpts.Value, siteOpts.Value, throttle, logger, accounts);
             if (tokenCheck is not null)
             {
                 return tokenCheck;
@@ -186,11 +188,12 @@ public static partial class VerdictEndpoints
         ApiTokenOptions opts,
         SitePasswordOptions siteOpts,
         LoginThrottle throttle,
-        ILogger logger)
+        ILogger logger,
+        Accounts.AccountStore? accounts = null)
     {
         var tokenEnabled = !string.IsNullOrEmpty(opts.Token);
         var siteEnabled = SiteCredentials.IsEnabled(siteOpts);
-        if (!tokenEnabled && !siteEnabled)
+        if (!tokenEnabled && !siteEnabled && accounts is null)
         {
             LogNoTokenConfigured(logger);
             return Unauthorized();
@@ -213,7 +216,10 @@ public static partial class VerdictEndpoints
             && CryptographicOperations.FixedTimeEquals(
                 Encoding.UTF8.GetBytes(opts.Token), Encoding.UTF8.GetBytes(providedHeader));
 
-        if (tokenOk || SiteCredentials.Matches(authorization, siteOpts))
+        // Personal extension tokens (ADR 0015); the site password only while it still signs people in.
+        var accountOk = accounts?.FindByApiToken(providedHeader) is not null;
+        var passwordOk = (accounts?.PasswordSignIn ?? true) && SiteCredentials.Matches(authorization, siteOpts);
+        if (tokenOk || accountOk || passwordOk)
         {
             throttle.RecordSuccess(client);
             return null; // auth ok

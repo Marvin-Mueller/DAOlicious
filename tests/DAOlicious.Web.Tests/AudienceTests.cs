@@ -156,6 +156,21 @@ public sealed class AudienceResolverTests : IDisposable
 
         Assert.Equal(DateTimeOffset.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), resolver.NextReset());
     }
+    [Fact]
+    public void WithoutAChoiceItStartsWithTheSignedInPerson()
+    {
+        // No default group: me alone instead of everyone together.
+        Assert.Equal([_robin.Id], _resolver.Resolve(null, _robin.Id).People.Select(p => p.Id));
+        Assert.Equal(3, _resolver.Resolve(null, null).People.Count);
+
+        // A default group I belong to wins; one without me does not.
+        var household = _groups.Save(null, "Haushalt", [_marvin.Id, _robin.Id], isDefault: true);
+        Assert.Equal(household.Id, _resolver.Resolve(null, _robin.Id).GroupId);
+        Assert.Equal([_guest.Id], _resolver.Resolve(null, _guest.Id).People.Select(p => p.Id));
+
+        // Today's choice always wins.
+        Assert.Equal([_marvin.Id], _resolver.Resolve(_marvin.Id, _guest.Id).People.Select(p => p.Id));
+    }
 }
 
 /// <summary>Integration tests: "Today for" chips, group forms and the API with groups.</summary>
@@ -343,4 +358,5 @@ public sealed class AudienceEndpointsTests : IDisposable
         var body = JsonSerializer.Deserialize<JsonElement>(await resp.Content.ReadAsStringAsync());
         Assert.Equal("Green", body.GetProperty("verdicts").GetProperty(TestData.ValidId).GetString());
     }
+
 }

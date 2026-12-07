@@ -24,6 +24,7 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// The recipe had an old rating (flags without line link or without per-person data) when it
 /// was added: substitutes can be missing or a line can appear twice until it is re-rated.
 /// </param>
+/// <param name="AddedBy">Name of the signed-in account that put it on the list (display only, ADR 0015).</param>
 public sealed record ShoppingEntry(
     string Id,
     string Name,
@@ -35,7 +36,8 @@ public sealed record ShoppingEntry(
     string? RecipeId,
     string? RecipeTitle,
     bool Done,
-    bool FromOldRating = false);
+    bool FromOldRating = false,
+    string? AddedBy = null);
 
 /// <summary>Entries with the same name merged into one line of the list.</summary>
 /// <param name="Key">Merge key (normalised name), used to tick the line off.</param>
@@ -46,6 +48,7 @@ public sealed record ShoppingEntry(
 /// <param name="NoSubstituteKnown">At least one entry has no known substitute.</param>
 /// <param name="Recipes">Titles of the recipes the line comes from.</param>
 /// <param name="Done">All merged entries are ticked off.</param>
+/// <param name="AddedBy">Who put the entries on the list (accounts, display only).</param>
 public sealed record ShoppingLine(
     string Key,
     string Name,
@@ -54,7 +57,8 @@ public sealed record ShoppingLine(
     IReadOnlyList<string> ForPeople,
     bool NoSubstituteKnown,
     IReadOnlyList<string> Recipes,
-    bool Done);
+    bool Done,
+    IReadOnlyList<string>? AddedBy = null);
 
 /// <summary>
 /// Pure shopping-list logic on the runtime path: turns a stored recipe into list entries for
@@ -147,7 +151,8 @@ public static class ShoppingList
                 Distinct(g.SelectMany(e => e.ForPeople)),
                 g.Any(e => e.NoSubstituteKnown),
                 Distinct(g.Select(e => e.RecipeTitle)),
-                g.All(e => e.Done)))
+                g.All(e => e.Done),
+                Distinct(g.Select(e => e.AddedBy))))
             .OrderBy(l => l.Done)
             .ThenBy(l => l.Name, StringComparer.Create(CultureInfo.GetCultureInfo("de-CH"), ignoreCase: true))];
     }

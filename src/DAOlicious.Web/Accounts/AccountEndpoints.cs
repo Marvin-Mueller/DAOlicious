@@ -103,8 +103,24 @@ public static class AccountEndpoints
         return $"{scheme}://{request.Host}";
     }
 
+    /// <summary>
+    /// A new account whose name matches a person in the settings who has no account yet
+    /// becomes that person ("Robin" → Robin), so "Today for" starts right. Changeable later.
+    /// </summary>
+    private static void LinkPersonByName(AccountStore store, Profiles.ProfileStore people, Account account)
+    {
+        var taken = store.All().Select(a => a.ProfileId).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var match = people.GetAll().Where(p => !taken.Contains(p.Id)
+            && string.Equals(p.Name.Trim(), account.Name.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+        if (match.Count == 1)
+        {
+            store.SetPerson(account.Id, match[0].Id);
+        }
+    }
+
     private static async Task<IResult> SavePasskeyAsync(
-        HttpContext ctx, IFormCollection form, AccountStore store, SignInManager<Account> signIn, IOptions<SitePasswordOptions> site)
+        HttpContext ctx, IFormCollection form, AccountStore store, SignInManager<Account> signIn, IOptions<SitePasswordOptions> site,
+        Profiles.ProfileStore people)
     {
         var back = LocalPath(form["zurueck"]) ?? SettingsPath;
         var failed = Results.LocalRedirect(back + (back.Contains('?', StringComparison.Ordinal) ? "&" : "?") + "fehler=passkey");
@@ -163,6 +179,11 @@ public static class AccountEndpoints
         if (target.Invitation is { } used)
         {
             _ = store.RemoveInvitation(used.Id);
+        }
+
+        if (target.IsNew)
+        {
+            LinkPersonByName(store, people, account);
         }
 
         await signIn.SignInAsync(account, isPersistent: true).ConfigureAwait(false);

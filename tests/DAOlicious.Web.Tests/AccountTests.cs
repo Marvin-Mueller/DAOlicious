@@ -1,6 +1,7 @@
 using System.Net;
 using DAOlicious.Web.Accounts;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -130,6 +131,95 @@ public sealed partial class AccountTests : IDisposable
         // A removed account does not come back through a late update.
         _ = store.Delete("a1");
         Assert.False((await users.UpdateAsync(owner!, default)).Succeeded);
+    }
+
+    [Fact]
+    public void APersonBelongsToOneAccountAtMost()
+    {
+        var store = new AccountStore(FilePath, _time);
+        store.Save(NewAccount("a1", "Alex"));
+        store.Save(NewAccount("a2", "Sam"));
+
+        store.SetPerson("a1", "p1");
+        store.SetPerson("a2", "p1");
+
+        Assert.Null(store.Find("a1")!.ProfileId);
+        Assert.Equal("p1", store.Find("a2")!.ProfileId);
+        store.SetPerson("a2", null);
+        Assert.Null(store.Find("a2")!.ProfileId);
+    }
+
+    [Fact]
+    public void ExtensionTokensAreStoredAsHashAndReplaced()
+    {
+        var store = new AccountStore(FilePath, _time);
+        store.Save(NewAccount("a1", "Alex"));
+        Assert.Null(store.CreateApiToken("missing"));
+
+        var first = store.CreateApiToken("a1")!;
+        Assert.StartsWith(AccountStore.ApiTokenPrefix, first, StringComparison.Ordinal);
+        Assert.DoesNotContain(first, File.ReadAllText(FilePath), StringComparison.Ordinal);
+        Assert.Equal("a1", store.FindByApiToken(first)?.Id);
+
+        var second = store.CreateApiToken("a1")!;
+        Assert.Null(store.FindByApiToken(first));
+        Assert.Equal("a1", store.FindByApiToken(second)?.Id);
+        Assert.Null(store.FindByApiToken("geheim"));
+
+        store.RevokeApiToken("a1");
+        Assert.Null(store.FindByApiToken(second));
+    }
+
+    [Fact]
+    public void ThePasswordSwitchIsStoredAndTheMachineCanTurnItBackOn()
+    {
+        var store = new AccountStore(FilePath, _time);
+        Assert.True(store.PasswordSignIn);
+        store.SetPasswordSignIn(false);
+        Assert.False(new AccountStore(FilePath, _time).PasswordSignIn);
+
+        using var output = new StringWriter();
+        Assert.True(AccountCommands.TryRun(["password-on"], new AccountStore(FilePath, _time), output, null));
+        File.SetLastWriteTimeUtc(FilePath, DateTime.UtcNow.AddSeconds(5));
+        Assert.True(store.PasswordSignIn);
+    }
+
+    [Fact]
+    public async Task TheVerdictApiTakesPersonalTokensAndThePasswordOnlyWhileItIsOn()
+    {
+        var store = new AccountStore(FilePath, _time);
+        store.Save(NewAccount("a1", "Alex"));
+        var token = store.CreateApiToken("a1");
+        var site = new DAOlicious.Web.Security.SitePasswordOptions { Password = "geheim" };
+        var none = new DAOlicious.Web.Api.ApiTokenOptions();
+        var basic = "Basic " + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("dao:geheim"));
+
+        IResult? Check(string? header, string? auth)
+        {
+            var ctx = new DefaultHttpContext();
+            if (header is not null)
+            {
+                ctx.Request.Headers["X-DAO-Token"] = header;
+            }
+
+            if (auth is not null)
+            {
+                ctx.Request.Headers.Authorization = auth;
+            }
+
+            return DAOlicious.Web.Api.VerdictEndpoints.RequireToken(
+                ctx, none, site, new DAOlicious.Web.Security.LoginThrottle(_time),
+                Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, store);
+        }
+
+        Assert.Null(Check(token, null));
+        Assert.Null(Check(null, basic));
+        Assert.NotNull(Check("dao_falsch", null));
+
+        store.SetPasswordSignIn(false);
+        Assert.NotNull(Check(null, basic));
+        Assert.Null(Check(token, basic));
+        await Task.CompletedTask;
     }
 
     [Theory]

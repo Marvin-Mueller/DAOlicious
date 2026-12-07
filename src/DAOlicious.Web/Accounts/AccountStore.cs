@@ -16,6 +16,9 @@ public sealed class AccountStore
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "accounts.json";
 
+    /// <summary>Start of every extension token, so it is recognisable (and never a site password).</summary>
+    public const string ApiTokenPrefix = "dao_";
+
     /// <summary>How long an invitation link works.</summary>
     public static readonly TimeSpan InvitationLifetime = TimeSpan.FromDays(7);
 
@@ -55,6 +58,90 @@ public sealed class AccountStore
         }
     }
 
+    /// <summary>
+    /// Whether the shared site password still signs in browsers and the extension (ADR 0015,
+    /// transition). Off: only passkeys and personal tokens; the password then only opens
+    /// <c>/ops</c> for the scheduled ops check and the deploy.
+    /// </summary>
+    public bool PasswordSignIn
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return Current().PasswordSignIn ?? true;
+            }
+        }
+    }
+
+    /// <summary>Turns the shared password on or off for people (see <see cref="PasswordSignIn"/>).</summary>
+    public void SetPasswordSignIn(bool on)
+    {
+        lock (_lock)
+        {
+            Write(Current() with { PasswordSignIn = on });
+        }
+    }
+
+    /// <summary>
+    /// Creates a new personal token for the browser extension and returns it (shown once; only
+    /// its hash is stored). Replaces the previous one. Null when the account does not exist.
+    /// </summary>
+    public string? CreateApiToken(string accountId)
+    {
+        var token = ApiTokenPrefix + EncodeId(RandomNumberGenerator.GetBytes(32));
+        lock (_lock)
+        {
+            var data = Current();
+            if (data.Accounts.FirstOrDefault(a => a.Id == accountId) is not { } account)
+            {
+                return null;
+            }
+
+            var changed = account.Copy();
+            changed.ApiTokenHash = Hash(token);
+            changed.ApiTokenCreatedAt = _time.GetUtcNow();
+            Write(data with { Accounts = [.. data.Accounts.Select(a => a.Id == accountId ? changed : a)] });
+        }
+
+        return token;
+    }
+
+    /// <summary>Removes the account's extension token (nothing happens when it has none).</summary>
+    public void RevokeApiToken(string accountId)
+    {
+        lock (_lock)
+        {
+            var data = Current();
+            if (data.Accounts.FirstOrDefault(a => a.Id == accountId) is not { ApiTokenHash: not null } account)
+            {
+                return;
+            }
+
+            var changed = account.Copy();
+            changed.ApiTokenHash = null;
+            changed.ApiTokenCreatedAt = null;
+            Write(data with { Accounts = [.. data.Accounts.Select(a => a.Id == accountId ? changed : a)] });
+        }
+    }
+
+    /// <summary>The account whose extension token is <paramref name="token"/>, or null.</summary>
+    public Account? FindByApiToken(string? token)
+    {
+        if (string.IsNullOrEmpty(token) || !token.StartsWith(ApiTokenPrefix, StringComparison.Ordinal) || token.Length > 100)
+        {
+            return null;
+        }
+
+        var hash = Encoding.ASCII.GetBytes(Hash(token));
+        lock (_lock)
+        {
+            return Current().Accounts.FirstOrDefault(a =>
+                a.ApiTokenHash is { } stored
+                && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(stored), hash))?.Copy();
+        }
+    }
+
     /// <summary>All accounts, oldest first (copies).</summary>
     public IReadOnlyList<Account> All()
     {
@@ -91,6 +178,36 @@ public sealed class AccountStore
         {
             var data = Current();
             var accounts = data.Accounts.Where(a => a.Id != account.Id).Append(account.Copy()).ToList();
+            Write(data with { Accounts = accounts });
+        }
+    }
+
+    /// <summary>
+    /// Links an account to a person ("that's me"); null unlinks. A person belongs to at most
+    /// one account: another account linked to the same person loses the link.
+    /// </summary>
+    public void SetPerson(string accountId, string? profileId)
+    {
+        lock (_lock)
+        {
+            var data = Current();
+            if (data.Accounts.All(a => a.Id != accountId))
+            {
+                return;
+            }
+
+            var accounts = data.Accounts.ConvertAll(a =>
+            {
+                var link = a.Id == accountId ? profileId : KeepUnlessTaken(a.ProfileId, profileId);
+                if (link == a.ProfileId)
+                {
+                    return a;
+                }
+
+                var changed = a.Copy();
+                changed.ProfileId = link;
+                return changed;
+            });
             Write(data with { Accounts = accounts });
         }
     }
@@ -192,6 +309,9 @@ public sealed class AccountStore
     /// <summary>Decodes Base64url (with or without padding).</summary>
     public static byte[] DecodeId(string value) => System.Buffers.Text.Base64Url.DecodeFromChars(value);
 
+    private static string? KeepUnlessTaken(string? current, string? taken) =>
+        current is not null && current == taken ? null : current;
+
     private static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
     private AccountsFile Current()
@@ -246,7 +366,7 @@ public sealed class AccountStore
         _stamp = File.GetLastWriteTimeUtc(FilePath);
     }
 
-    private sealed record AccountsFile(List<Account> Accounts, List<Invitation> Invitations)
+    private sealed record AccountsFile(List<Account> Accounts, List<Invitation> Invitations, bool? PasswordSignIn = null)
     {
         public static readonly AccountsFile Empty = new([], []);
     }

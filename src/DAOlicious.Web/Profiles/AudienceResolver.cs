@@ -48,11 +48,19 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     /// <summary>All saved groups in display order.</summary>
     public IReadOnlyList<CookingGroup> Groups => groups.GetAll();
 
-    /// <summary>Resolves the audience for the current request (cookie).</summary>
-    public ActiveAudience Resolve(HttpContext? context) => Resolve(context?.Request.Cookies[CookieName]);
+    /// <summary>
+    /// Resolves the audience for the current request: today's choice (cookie), otherwise it
+    /// starts with the signed-in person (ADR 0015).
+    /// </summary>
+    public ActiveAudience Resolve(HttpContext? context) =>
+        Resolve(context?.Request.Cookies[CookieName], Accounts.SignedIn.PersonId(context));
 
-    /// <summary>Resolves the audience for a selection key.</summary>
-    public ActiveAudience Resolve(string? key)
+    /// <summary>
+    /// Resolves the audience for a selection key. Without a valid choice: the default group
+    /// (when <paramref name="ownPersonId"/> is in it or unknown), else that person alone, else
+    /// everyone together.
+    /// </summary>
+    public ActiveAudience Resolve(string? key, string? ownPersonId = null)
     {
         var all = people.GetAll();
         var allGroups = groups.GetAll();
@@ -79,10 +87,19 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
         }
 
         var selected = all.Where(p => selectedIds.Contains(p.Id)).ToList();
-        if (selected.Count == 0 && allGroups.FirstOrDefault(g => g.IsDefault) is { } fallback)
+        var me = all.FirstOrDefault(p => p.Id == ownPersonId);
+        if (selected.Count == 0
+            && allGroups.FirstOrDefault(g => g.IsDefault) is { } fallback
+            && (me is null || fallback.MemberIds.Contains(me.Id)))
         {
             chosenGroup = fallback;
             selected = [.. all.Where(p => fallback.MemberIds.Contains(p.Id))];
+        }
+
+        if (selected.Count == 0 && me is not null)
+        {
+            chosenGroup = null;
+            selected = [me];
         }
 
         if (selected.Count == 0)

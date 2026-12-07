@@ -30,14 +30,15 @@ public static class ShoppingEndpoints
             }
 
             var people = audiences.Resolve(ctx).People.Select(p => new ShoppingPerson(p.Name, p.Settings)).ToList();
-            var entries = ShoppingList.FromRecipe(recipe, people, StoreText.NewId);
+            var by = Accounts.SignedIn.Account(ctx)?.Name;
+            var entries = ShoppingList.FromRecipe(recipe, people, StoreText.NewId).Select(e => e with { AddedBy = by }).ToList();
             list.SetRecipe(recipe.Id, entries);
             return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?einkauf={entries.Count}");
         });
 
-        _ = app.MapPost("/einkauf/eigener", (IFormCollection form, ShoppingListStore list) =>
+        _ = app.MapPost("/einkauf/eigener", (IFormCollection form, HttpContext ctx, ShoppingListStore list) =>
         {
-            _ = list.AddOwn(form["name"].ToString());
+            _ = list.AddOwn(form["name"].ToString(), Accounts.SignedIn.Account(ctx)?.Name);
             return Results.LocalRedirect(PagePath);
         });
 

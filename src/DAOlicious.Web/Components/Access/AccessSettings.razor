@@ -1,6 +1,7 @@
 @using DAOlicious.Web.Accounts
 @using Microsoft.AspNetCore.Identity
 @inject AccountStore Accounts
+@inject ProfileStore People
 @* Settings → "Zugang" (access, ADR 0015): my passkeys, people in the household,
    invitations, sign out. Plain form posts; only creating a passkey needs js/passkey.js. *@
 <section class="section" id="zugang" aria-labelledby="access-heading">
@@ -9,6 +10,14 @@
     @if (PasskeyAdded)
     {
         <Notice Kind="success" Toast>@T["Access.Passkey.Added"]</Notice>
+    }
+    @if (PersonSaved)
+    {
+        <Notice Kind="success" Toast>@T["Common.Saved"]</Notice>
+    }
+    @if (Removed)
+    {
+        <Notice Kind="success" Toast>@T["Access.Removed"]</Notice>
     }
     @if (Failed)
     {
@@ -54,6 +63,21 @@
 
         <div class="group">
             <p class="group__title">@T["Access.Me", _me.Name]</p>
+            <form method="post" data-enhance action="/konto/person" class="form access-person">
+                <AntiforgeryToken />
+                <div class="field">
+                    <label for="access-person" class="field__label">@T["Access.Person"]</label>
+                    <select id="access-person" name="profil" class="input select" aria-describedby="access-person-hint">
+                        <option value="" selected="@(_me.ProfileId is null)">@T["Access.Person.None"]</option>
+                        @foreach (var p in People.GetAll())
+                        {
+                            <option value="@p.Id" selected="@(p.Id == _me.ProfileId)">@p.Name</option>
+                        }
+                    </select>
+                    <p id="access-person-hint" class="field__hint">@T["Access.Person.Hint"]</p>
+                </div>
+                <button type="submit" class="btn btn--secondary btn--sm">@T["Common.Save"]</button>
+            </form>
             <ul class="list">
                 @foreach (var p in _me.Passkeys)
                 {
@@ -95,6 +119,17 @@
                             <span class="row__title">@(a.Id == _me.Id ? T["Access.You", a.Name] : a.Name)</span>
                             <span class="row__meta">@T.Plural("Access.Devices", a.Passkeys.Count)</span>
                         </div>
+                        @if (a.Id != _me.Id)
+                        {
+                            <details class="confirm">
+                                <summary class="btn btn--quiet btn--danger btn--sm">@T["Access.Passkey.Remove"]</summary>
+                                <form method="post" data-enhance action="/konto/entfernen">
+                                    <AntiforgeryToken />
+                                    <input type="hidden" name="id" value="@a.Id" />
+                                    <button type="submit" class="btn btn--secondary btn--danger btn--sm">@T["Access.Remove.Confirm", a.Name]</button>
+                                </form>
+                            </details>
+                        }
                     </li>
                 }
                 @foreach (var i in _invitations)
@@ -126,6 +161,8 @@
             </details>
         </div>
 
+        <AccessManage Me="_me" />
+
         <form method="post" data-enhance action="/konto/abmelden">
             <AntiforgeryToken />
             <button type="submit" class="btn btn--quiet">@T["Access.SignOut"]</button>
@@ -140,6 +177,8 @@
     [SupplyParameterFromQuery(Name = "einladung")] private string? NewToken { get; set; }
     [SupplyParameterFromQuery(Name = "passkey")] private string? PasskeyParam { get; set; }
     [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
+    [SupplyParameterFromQuery(Name = "entfernt")] private string? RemovedParam { get; set; }
+    [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
 
     private Account? _me;
     private IReadOnlyList<Account> _accounts = [];
@@ -147,6 +186,8 @@
 
     private bool PasskeyAdded => PasskeyParam == "neu";
     private bool Failed => ErrorParam == "passkey";
+    private bool Removed => RemovedParam == "1";
+    private bool PersonSaved => PersonParam == "1";
 
     // Only shown while it is still open (a reload after it was used shows nothing).
     private string? NewLink => NewToken is not null && Accounts.FindInvitation(NewToken) is not null && HttpContext is { } ctx

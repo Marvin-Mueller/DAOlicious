@@ -135,6 +135,7 @@ else
     private IReadOnlyList<Market> _markets = [];
     private bool _shareActive;
     private bool _hasSubstitutes;
+    private bool _showAddedBy;
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
@@ -157,6 +158,8 @@ else
             .Distinct()];
         _text = T["Shopping.Title"] + "\n" + T.ShoppingShareText(_lines);
         _markets = Markets.Favourites();
+        // "Added by" only helps when several people sign in (ADR 0015).
+        _showAddedBy = HttpContext?.RequestServices.GetService<DAOlicious.Web.Accounts.AccountStore>()?.All().Count > 1;
         // Own-brand lines only matter while something on the list is a substitute.
         _hasSubstitutes = _open.Any(l => l.Replaces.Count > 0);
         var share = Share.Current();
@@ -262,6 +265,10 @@ else
                         <span class="shop-item__note shop-item__note--warn">
                             <Icon Name="alert" />@T.ShoppingHint(line)
                         </span>
+                    }
+                    @if (_showAddedBy && line.AddedBy is { Count: > 0 } by)
+                    {
+                        <span class="shop-item__by">@T["Shopping.AddedBy", string.Join(", ", by)]</span>
                     }
                 </span>
             </button>

@@ -13,6 +13,8 @@ internal static class AccessEndpoints
     /// <summary>Maps the routes.</summary>
     public static void MapAccessEndpoints(this IEndpointRouteBuilder app)
     {
+        MapManageEndpoints(app);
+
         // Invite a person: the link (secret token) is shown once on the settings page.
         _ = app.MapPost("/konto/einladen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
@@ -67,6 +69,77 @@ internal static class AccessEndpoints
                 await signIn.RefreshSignInAsync(me).ConfigureAwait(false);
             }
 
+            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
+        });
+    }
+
+    /// <summary>Maps removing accounts, extension tokens and the password switch (stage 2).</summary>
+    private static void MapManageEndpoints(IEndpointRouteBuilder app)
+    {
+        // Remove someone else from the household; their devices are signed out within minutes
+        // (the security stamp check no longer finds the account). Yourself: sign out instead.
+        _ = app.MapPost("/konto/entfernen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        {
+            if (Me(ctx, store, users) is not { } me)
+            {
+                return Results.Forbid();
+            }
+
+            var id = form["id"].ToString();
+            if (id != me.Id)
+            {
+                _ = store.Delete(id);
+            }
+
+            return Results.LocalRedirect(AccountEndpoints.SettingsPath + "?entfernt=1" + Section);
+        });
+
+        // "That's me": which person in the settings this account is (stage 3).
+        _ = app.MapPost("/konto/person", (
+            IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users, Profiles.ProfileStore people) =>
+        {
+            if (Me(ctx, store, users) is not { } me)
+            {
+                return Results.Forbid();
+            }
+
+            var id = form["profil"].ToString();
+            store.SetPerson(me.Id, people.GetAll().Any(p => p.Id == id) ? id : null);
+            return Results.LocalRedirect(AccountEndpoints.SettingsPath + "?person=1" + Section);
+        });
+
+        // Personal token for the browser extension, shown once on the settings page.
+        _ = app.MapPost("/konto/token", (IFormCollection _, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        {
+            if (Me(ctx, store, users) is not { } me || store.CreateApiToken(me.Id) is not { } token)
+            {
+                return Results.Forbid();
+            }
+
+            OneTimeSecret.Put(ctx, token, AccountEndpoints.SettingsPath);
+            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
+        });
+
+        _ = app.MapPost("/konto/token-entfernen", (IFormCollection _, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        {
+            if (Me(ctx, store, users) is not { } me)
+            {
+                return Results.Forbid();
+            }
+
+            store.RevokeApiToken(me.Id);
+            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
+        });
+
+        // The shared password: off once everyone has a passkey; on again if needed.
+        _ = app.MapPost("/konto/passwort", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        {
+            if (Me(ctx, store, users) is not { Passkeys.Count: > 0 })
+            {
+                return Results.Forbid();
+            }
+
+            store.SetPasswordSignIn(form["an"] == "1");
             return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
         });
     }

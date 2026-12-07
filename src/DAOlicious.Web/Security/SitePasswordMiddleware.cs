@@ -32,15 +32,19 @@ public sealed class SitePasswordMiddleware
     private readonly RequestDelegate _next;
     private readonly SitePasswordOptions _options;
     private readonly LoginThrottle _throttle;
+    private readonly Accounts.AccountStore _accounts;
 
     /// <summary>Creates the middleware with the configured credentials.</summary>
-    public SitePasswordMiddleware(RequestDelegate next, SitePasswordOptions options, LoginThrottle throttle)
+    public SitePasswordMiddleware(
+        RequestDelegate next, SitePasswordOptions options, LoginThrottle throttle, Accounts.AccountStore accounts)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(throttle);
+        ArgumentNullException.ThrowIfNull(accounts);
         _next = next;
         _options = options;
         _throttle = throttle;
+        _accounts = accounts;
     }
 
     /// <summary>
@@ -73,8 +77,17 @@ public sealed class SitePasswordMiddleware
         }
 
         var passwordPage = path.Equals(Accounts.AccountEndpoints.PasswordSignInPath, StringComparison.OrdinalIgnoreCase);
+
+        // Shared password switched off: it only opens /ops (scheduled ops check, deploy).
+        var passwordAllowed = _accounts.PasswordSignIn || path.StartsWithSegments("/ops", StringComparison.OrdinalIgnoreCase);
+        if (!passwordAllowed && passwordPage)
+        {
+            context.Response.Redirect(Accounts.AccountEndpoints.SignInPath);
+            return Task.CompletedTask;
+        }
+
         var header = context.Request.Headers.Authorization.ToString();
-        if (SiteCredentials.Matches(header, _options))
+        if (passwordAllowed && SiteCredentials.Matches(header, _options))
         {
             _throttle.RecordSuccess(client);
             if (passwordPage)
@@ -100,7 +113,11 @@ public sealed class SitePasswordMiddleware
 
         // The password page sits at the root, so the browser then sends the password for every path.
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        context.Response.Headers.WWWAuthenticate = "Basic realm=\"DAOlicious\", charset=\"UTF-8\"";
+        if (passwordAllowed)
+        {
+            context.Response.Headers.WWWAuthenticate = "Basic realm=\"DAOlicious\", charset=\"UTF-8\"";
+        }
+
         return Task.CompletedTask;
     }
 
