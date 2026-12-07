@@ -84,7 +84,7 @@ other gaps).
 | Rating per person (profiles) | ✅ | `/profile` |
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
 | Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; ADR 0007, `docs/plans/diets-allergens.md` |
-| Fructose and sorbitol | ⬜ M | own load like lactose, stage 3 in the plan |
+| Fructose and sorbitol | ✅ M | food traits like the allergens, chips under "Allergies and more"; plan `auto-2026-12-07-fructose-sorbitol.md` |
 | **Tastes** per person (doesn't like olives) | 🟡 M | stage 1: dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); stage 2: note per row on the list and filter "Everyone likes it" (plan `auto-2026-12-07-tastes-list.md`) |
 | Add guests quickly (just for today, no settings page) | ✅ | "+ Guest" under "Today for" |
 | Override your own tolerance per ingredient ("I do tolerate it") | ⬜ | profile setting, runtime stays a comparison |
@@ -113,7 +113,7 @@ other gaps).
 | Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; in-app map rejected |
 | Hints per chain where to find substitute products (own brands lactose/gluten-free) | ✅ M | stage 4, `docs/plans/auto-2026-12-07-shopping-stage-4.md`, maintained by hand in ingest |
 | Own prices ("last paid") per item | ⬜ | split off from stage 4 |
-| Cooking mode (screen stays on, tick off ingredients, step by step) | ⬜ | in progress (#24) |
+| Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021) |
 
 ### Sharing and access
 | Feature | Status | Note |
