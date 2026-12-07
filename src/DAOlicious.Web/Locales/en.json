@@ -283,7 +283,7 @@
   "Layout.UnexpectedError": "An unexpected error occurred.",
   "Markets.Chains": "Chains",
   "Markets.Chains.All": "All",
-  "Markets.Chains.Hint": "“Your markets” always stay visible. The choice applies on this device.",
+  "Markets.Chains.Hint": "Showing {0} of {1} markets. “Your markets” always stay visible; the choice applies on this device.",
   "Markets.Title": "Markets",
   "Markets.Intro": "Find supermarkets near you or anywhere on the map and mark your favourite markets. They then appear on the shopping list, with opening hours and directions.",
   "Markets.Load": "Load markets nearby",

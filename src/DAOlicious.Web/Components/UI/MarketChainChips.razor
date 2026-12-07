@@ -15,7 +15,7 @@
     </div>
     @if (Active.Count > 0)
     {
-        <p class="hint">@T["Markets.Chains.Hint"]</p>
+        <p class="hint">@T["Markets.Chains.Hint", Shown, Total]</p>
     }
 </form>
 
@@ -25,6 +25,12 @@
 
     /// <summary>The chosen chains among them; empty = all.</summary>
     [Parameter, EditorRequired] public IReadOnlySet<string> Active { get; set; } = new HashSet<string>();
+
+    /// <summary>Nearby markets shown with the choice.</summary>
+    [Parameter] public int Shown { get; set; }
+
+    /// <summary>All nearby markets.</summary>
+    [Parameter] public int Total { get; set; }
 
     /// <summary>Back from a tap: scroll the chips into view again.</summary>
     [Parameter] public bool ScrollHere { get; set; }
