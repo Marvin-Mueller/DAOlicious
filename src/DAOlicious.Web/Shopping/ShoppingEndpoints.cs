@@ -56,9 +56,10 @@ public static class ShoppingEndpoints
             return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?einkauf={entries.Count}");
         });
 
-        _ = app.MapPost("/einkauf/eigener", (IFormCollection form, HttpContext ctx, ShoppingListStore list) =>
+        _ = app.MapPost("/einkauf/eigener", (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments) =>
         {
-            _ = list.AddOwn(form["name"].ToString(), Accounts.SignedIn.Account(ctx)?.Name);
+            var name = form["name"].ToString();
+            _ = list.AddOwn(name, Accounts.SignedIn.Account(ctx)?.Name, departments.For(form["department"].ToString(), name));
             return Results.LocalRedirect(PagePath);
         });
 
@@ -72,7 +73,7 @@ public static class ShoppingEndpoints
         // flaky connection does not flip back, and own lines typed in offline (ownId[i] ->
         // ownName[i]) with an id from the device, so they are added once. Called by script,
         // therefore no redirect.
-        _ = app.MapPost(SyncPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list) =>
+        _ = app.MapPost(SyncPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments) =>
         {
             var keys = form["key"];
             var done = form["done"];
@@ -84,7 +85,8 @@ public static class ShoppingEndpoints
             }
 
             list.AddOwnOffline(
-                [.. ownIds.Zip(ownNames, (id, name) => (id ?? "", name ?? ""))], Accounts.SignedIn.Account(ctx)?.Name);
+                [.. ownIds.Zip(ownNames, (id, name) => (id ?? "", name ?? ""))], Accounts.SignedIn.Account(ctx)?.Name,
+                name => departments.For(null, name));
             list.SetDone([.. keys.Zip(done, (k, d) => (k ?? "", string.Equals(d, "true", StringComparison.Ordinal)))]);
             return Results.NoContent();
         });

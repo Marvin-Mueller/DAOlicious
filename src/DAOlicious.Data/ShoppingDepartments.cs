@@ -60,6 +60,40 @@ public static class ShoppingDepartments
         return order;
     }
 
+    /// <summary>
+    /// Plain guess of the department of an own entry ("Bio-Tomaten" -> produce) from the
+    /// departments the ingest stored for ingredient names (<paramref name="known"/>: name ->
+    /// key). A word of the entry that equals a known name, or starts with one of at least four
+    /// letters (plural, compounds), counts; the longest name wins. No knowledge base, no
+    /// scoring: only stored names. <see cref="Other"/> when nothing matches.
+    /// </summary>
+    public static string Guess(string? name, IReadOnlyDictionary<string, string> known)
+    {
+        ArgumentNullException.ThrowIfNull(known);
+        if (string.IsNullOrWhiteSpace(name) || known.Count == 0)
+        {
+            return Other;
+        }
+
+        if (known.TryGetValue(name.Trim(), out var exact))
+        {
+            return Normalize(exact);
+        }
+
+        var words = name.Split([' ', '-', ',', '/', '(', ')'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var best = known
+            .Where(k => k.Key.Length >= MinGuessLength && Normalize(k.Value) != Other
+                && words.Any(w => w.StartsWith(k.Key, StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(k => k.Key.Length)
+            .ThenBy(k => k.Key, StringComparer.Ordinal)
+            .Select(k => k.Value)
+            .FirstOrDefault();
+        return Normalize(best);
+    }
+
+    /// <summary>Shortest stored name a word may start with ("Ei" would match "Eis").</summary>
+    private const int MinGuessLength = 4;
+
     /// <summary>Whether a walking order is the default one (nothing to show or to reset).</summary>
     public static bool IsDefault(IEnumerable<string>? walkingOrder) =>
         Complete(walkingOrder).SequenceEqual(Order, StringComparer.Ordinal);

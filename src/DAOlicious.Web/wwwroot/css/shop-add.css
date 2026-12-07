@@ -1,0 +1,5 @@
+/* Department picker next to the own-entry field on the shopping list (plan
+   docs/plans/auto-2026-12-07-own-entry-department.md). The text field keeps most of the
+   row; the picker takes what its longest option needs, up to a third of the row. */
+.shop-add .input:first-of-type { min-width: 0; flex: 1 1 auto; }
+.shop-add__dept { flex: 0 1 auto; width: auto; max-width: 34%; min-height: 3rem; }
