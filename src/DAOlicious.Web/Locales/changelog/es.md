@@ -7,6 +7,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Supermercados abiertos ahora**: Los supermercados indican ahora «Abierto hasta las
+  20:00», «Cierra en 20 min» o «Cerrado, abre mañana a las 08:00» en lugar de solo el
+  horario en bruto, que sigue debajo. Para los cargados antes, toca una vez «Cargar
+  supermercados cercanos».
 - **Color de acento**: En «Ajustes» → «Apariencia» eliges el color de acento de la app
   además de claro y oscuro: Salvia (el verde de siempre), Arándano, Ciruela o Remolacha.
   El semáforo mantiene sus colores.
