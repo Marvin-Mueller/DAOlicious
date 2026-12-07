@@ -75,6 +75,9 @@ evaluation helpers. No new dependency, no schema change, no ADR needed.
 - The default list (no audience chosen, stored verdict) ignores personal lists, as it
   already ignores all personal settings; as soon as people are chosen they count.
 
+- Like dislikes, each list keeps at most 20 entries of 40 characters; more are dropped
+  without a notice (a visible notice would be a form-wide change).
+
 ## Acceptance criteria
 
 - A person can enter both lists in the settings; they are saved and shown again.
