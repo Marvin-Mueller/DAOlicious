@@ -1,5 +1,4 @@
 @using DAOlicious.Web.News
-@inject NavigationManager Nav
 @inject DAOlicious.Web.Profiles.ProfileStore People
 
 @* Quiet card on the recipe list, rendered on the server from cookies (no pop-in):
@@ -67,7 +66,8 @@ else if (_mode == Mode.News)
     private int _more;
     private string? _tourHref;
 
-    private string Here => "/" + Nav.ToBaseRelativePath(Nav.Uri);
+    // Without the tour query: closing the card during a tour must not start it over.
+    private string Here => ReturnUrl.Without(HttpContext, ["tour", "neu"]);
 
     private static string Seen(string returnUrl) => $"/neuigkeiten/gesehen?returnUrl={Uri.EscapeDataString(returnUrl)}";
 

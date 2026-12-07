@@ -25,8 +25,8 @@
     };
     const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // The page the state belongs to goes along, so a reload of that page (e.g. after a
-    // form post the step asked for) resumes the tour instead of ending it.
+    // The page the state belongs to goes along, so an enhanced load of that page (e.g.
+    // after a form post the step asked for) resumes the tour instead of ending it.
     const save = s => { try { sessionStorage.setItem(stateKey, JSON.stringify({ ...s, page: location.pathname })); } catch { /* private mode */ } };
     const load = () => { try { return JSON.parse(sessionStorage.getItem(stateKey) || 'null'); } catch { return null; } };
     const clear = () => { try { sessionStorage.removeItem(stateKey); } catch { /* private mode */ } };
@@ -201,7 +201,9 @@
     };
 
     // ?tour=<id> starts a tour; a tour in progress resumes after its own navigation.
-    const check = () => {
+    // enhanced: called after an enhanced page load (not a full load such as F5 or Back
+    // from another site, which ends a tour quietly like before).
+    const check = enhanced => {
         const url = new URL(location.href);
         const requested = url.searchParams.get('tour');
         if (requested) {
@@ -216,7 +218,7 @@
         }
         const saved = load();
         // Same page again (the person did what the step said, the form reloaded it): stay.
-        if (saved && (navigating || saved.page === location.pathname)) {
+        if (saved && (navigating || (enhanced && saved.page === location.pathname))) {
             navigating = false;
             seen = Array.isArray(saved.seen) ? saved.seen : [];
             show(saved.id, saved.step, saved.news);
@@ -225,7 +227,7 @@
         }
     };
 
-    if (window.Blazor) Blazor.addEventListener('enhancedload', check);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check);
-    else check();
+    if (window.Blazor) Blazor.addEventListener('enhancedload', () => check(true));
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => check(false));
+    else check(false);
 })();
