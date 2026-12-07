@@ -14,6 +14,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   creas tu propia clave para la extensión del navegador y desactivas la contraseña
   compartida. La lista de la compra muestra quién añadió cada cosa.
   Quien se une llega directamente a sus propios ajustes para indicar qué tolera.
+- **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
+  más» y en «Ayuda y recorridos», una guía ilustrada para tu móvil te enseña paso a paso
+  cómo poner DAOlicious en la pantalla de inicio y enviarle recetas desde otras apps. En el
+  iPhone, con el camino rápido del enlace copiado y un atajo para el menú de compartir.
 - **Lista de la compra en vivo**: Si alguien marca algo en la tienda o añade algo a la lista,
   lo ves al momento en tu móvil, sin recargar. Mientras escribes, la lista espera.
 - **¿Te sentó bien?**: Al final de la receta anotas después de cocinar si a cada persona le
