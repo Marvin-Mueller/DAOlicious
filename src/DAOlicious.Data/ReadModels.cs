@@ -74,7 +74,9 @@ public sealed record RecipeIngredientDto(
     string? Unit,
     string Role,
     /// <summary>What to buy, without amount and unit, in the shown language; null = derive from <paramref name="RawText"/>.</summary>
-    string? Item = null);
+    string? Item = null,
+    /// <summary>Store department set by the ingest (<see cref="ShoppingDepartments"/>); null = rated before departments existed.</summary>
+    string? Department = null);
 
 /// <summary>
 /// Processed flag from flags_json — contains everything for the "why?" view.
@@ -117,7 +119,9 @@ public sealed record SubstitutionDto(
     /// <summary>Substitute name in other languages (code → text); null = German only.</summary>
     IReadOnlyDictionary<string, string>? ToDisplayNames = null,
     /// <summary>Note in other languages (code → text); null = German only.</summary>
-    IReadOnlyDictionary<string, string>? NoteNames = null);
+    IReadOnlyDictionary<string, string>? NoteNames = null,
+    /// <summary>Store department of the substitute, set by the ingest; null = unknown.</summary>
+    string? Department = null);
 
 /// <summary>Persisted load of a substitute (flags_version 4).</summary>
 public sealed record LoadDto(

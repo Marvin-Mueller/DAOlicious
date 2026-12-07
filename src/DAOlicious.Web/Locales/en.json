@@ -815,5 +815,15 @@
   "Privacy.Out.Feedback": "Your message is filed as a private note for the developers on GitHub, without your name.",
   "Privacy.Delete": "Deleting",
   "Privacy.Delete.InApp.Title": "In the app",
-  "Privacy.Delete.InApp": "You delete recipes, people, notes and answers yourself. Deleted recipes leave the app after 7 days and the backups about 14 days later. For anything else, such as your account, write via feedback and say which account or person it is about."
+  "Privacy.Delete.InApp": "You delete recipes, people, notes and answers yourself. Deleted recipes leave the app after 7 days and the backups about 14 days later. For anything else, such as your account, write via feedback and say which account or person it is about.",
+  "Shopping.Dept.Produce": "Fruit & vegetables",
+  "Shopping.Dept.Bakery": "Bread & bakery",
+  "Shopping.Dept.MeatFish": "Meat & fish",
+  "Shopping.Dept.Dairy": "Dairy & eggs",
+  "Shopping.Dept.Chilled": "Chilled",
+  "Shopping.Dept.Frozen": "Frozen",
+  "Shopping.Dept.Pantry": "Pantry",
+  "Shopping.Dept.Spices": "Spices",
+  "Shopping.Dept.Drinks": "Drinks",
+  "Shopping.Dept.Other": "Other"
 }

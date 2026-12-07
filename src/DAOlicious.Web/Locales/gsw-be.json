@@ -815,5 +815,15 @@
   "Privacy.Out.Feedback": "Dini Nachricht wird als privati Notiz für d Entwicklig bi GitHub abgleit, ohni di Name.",
   "Privacy.Delete": "Lösche",
   "Privacy.Delete.InApp.Title": "I dr App",
-  "Privacy.Delete.InApp": "Rezept, Persone, Notize u Antworte löschisch du sälber. Glöschti Rezept verschwinde nach 7 Täg us dr App u öppe 14 Täg speter us de Sicherige. Für alls angere, zum Bispiu dys Konto, schryb über Feedback u säg, um weles Konto oder weli Person dass es geit."
+  "Privacy.Delete.InApp": "Rezept, Persone, Notize u Antworte löschisch du sälber. Glöschti Rezept verschwinde nach 7 Täg us dr App u öppe 14 Täg speter us de Sicherige. Für alls angere, zum Bispiu dys Konto, schryb über Feedback u säg, um weles Konto oder weli Person dass es geit.",
+  "Shopping.Dept.Produce": "Früchte & Gmües",
+  "Shopping.Dept.Bakery": "Brot & Bachware",
+  "Shopping.Dept.MeatFish": "Fleisch & Fisch",
+  "Shopping.Dept.Dairy": "Milchprodukt & Eier",
+  "Shopping.Dept.Chilled": "Chüeuregau",
+  "Shopping.Dept.Frozen": "Tiefchüeu",
+  "Shopping.Dept.Pantry": "Vorrat",
+  "Shopping.Dept.Spices": "Gwürz",
+  "Shopping.Dept.Drinks": "Getränk",
+  "Shopping.Dept.Other": "Wiiters"
 }

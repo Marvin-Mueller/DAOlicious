@@ -86,7 +86,25 @@
 }
 else
 {
-    @if (_open.Count > 0)
+    @if (_open.Count > 0 && _groups.Count > 1)
+    {
+        @* In the store's walking order: one short heading per department (ADR 0023). *@
+        <div class="shop-groups">
+            @foreach (var (department, lines) in _groups)
+            {
+                <section class="shop-group" aria-labelledby="shop-dept-@department">
+                    <h2 id="shop-dept-@department" class="shop-group__title">@T.DepartmentName(department)</h2>
+                    <ul class="list shop-list">
+                        @foreach (var line in lines)
+                        {
+                            <li>@LineRow(line)</li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+    }
+    else if (_open.Count > 0)
     {
         <ul class="list shop-list" aria-label="@T["Shopping.ToBuy"]">
             @foreach (var line in _open)
@@ -141,6 +159,7 @@ else
     private IReadOnlyList<ShoppingLine> _lines = [];
     private List<ShoppingLine> _open = [];
     private List<ShoppingLine> _done = [];
+    private IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> _groups = [];
     private List<(string Id, string Title, int? Portions)> _recipes = [];
     private List<string> _oldRated = [];
     private string _text = "";
@@ -164,6 +183,8 @@ else
         _lines = ShoppingList.Merge(entries);
         _open = [.. _lines.Where(l => !l.Done)];
         _done = [.. _lines.Where(l => l.Done)];
+        // Headings only help when the list spans more than one department.
+        _groups = ShoppingList.ByDepartment(_open);
         _recipes = [.. entries
             .Where(e => e.RecipeId is not null)
             .GroupBy(e => e.RecipeId!)
