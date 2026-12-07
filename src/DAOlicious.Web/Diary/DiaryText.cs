@@ -44,7 +44,37 @@ public static class DiaryText
     public static string Label(DiaryEntry entry, Texts t)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        return entry.Kind == DiaryKind.Complaint ? ComplaintList(entry.Complaints, t) : entry.Title ?? "";
+        ArgumentNullException.ThrowIfNull(t);
+        return entry.Kind switch
+        {
+            DiaryKind.Complaint => ComplaintList(entry.Complaints, t),
+            DiaryKind.Phase => entry.Phase == DietPhase.None ? t["Diary.Phase.Ended"] : Phase(entry.Phase, t),
+            DiaryKind.Meal or _ => entry.Title ?? "",
+        };
+    }
+
+    /// <summary>Name of an elimination diet phase.</summary>
+    public static string Phase(DietPhase phase, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return phase switch
+        {
+            DietPhase.Avoidance => t["Diary.Phase.Avoidance"],
+            DietPhase.Testing => t["Diary.Phase.Testing"],
+            DietPhase.LongTerm or DietPhase.None or _ => t["Diary.Phase.LongTerm"],
+        };
+    }
+
+    /// <summary>What to do in a phase.</summary>
+    public static string PhaseText(DietPhase phase, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return phase switch
+        {
+            DietPhase.Avoidance => t["Diary.Phase.Avoidance.Text"],
+            DietPhase.Testing => t["Diary.Phase.Testing.Text"],
+            DietPhase.LongTerm or DietPhase.None or _ => t["Diary.Phase.LongTerm.Text"],
+        };
     }
 
     /// <summary>How many foods of a meal carry a histamine or lactose load.</summary>
@@ -53,4 +83,24 @@ public static class DiaryText
         ArgumentNullException.ThrowIfNull(entry);
         return entry.Foods?.Count(f => f.Loads != FoodLoads.None) ?? 0;
     }
+
+    /// <summary>Name of a load class in the hints.</summary>
+    public static string Load(FoodLoads load, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return load switch
+        {
+            FoodLoads.Histamine => t["Diary.Load.Histamine"],
+            FoodLoads.Amines => t["Diary.Load.Amines"],
+            FoodLoads.Liberator => t["Diary.Load.Liberator"],
+            FoodLoads.DaoBlocker => t["Diary.Load.DaoBlocker"],
+            FoodLoads.Freshness => t["Diary.Load.Freshness"],
+            FoodLoads.Lactose => t["Diary.Load.Lactose"],
+            FoodLoads.None or _ => t["Diary.Load.Histamine"],
+        };
+    }
+
+    /// <summary>A canonical food name as shown: first letter upper case (German nouns; older rows store lower case).</summary>
+    public static string FoodName(string name) =>
+        string.IsNullOrEmpty(name) ? "" : string.Concat(name[..1].ToUpper(System.Globalization.CultureInfo.GetCultureInfo("de-CH")), name.AsSpan(1));
 }

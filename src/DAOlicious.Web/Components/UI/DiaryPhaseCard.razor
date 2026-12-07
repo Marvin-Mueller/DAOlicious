@@ -1,0 +1,89 @@
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Planning
+
+@* Elimination diet in phases (ADR 0025, stage 4): avoid, test one food at a time, long-term
+   diet. Guidance and a day counter only; the traffic light stays what the list says. Without
+   a phase it is a collapsed offer, so people who know their intolerance are not bothered. *@
+@if (Current is null)
+{
+    <details class="diary-phase" data-tour="diary-phase">
+        <summary class="diary-phase__summary">@T["Diary.Phase.Start"]<Icon Name="chevron-down" /></summary>
+        <p class="hint">@T["Diary.Phase.Intro"]</p>
+        <ol class="diary-phase__steps">
+            @foreach (var phase in Steps)
+            {
+                <li><strong>@DiaryText.Phase(phase, T)</strong> @DiaryText.PhaseText(phase, T)</li>
+            }
+        </ol>
+        @PhaseButton(DietPhase.Avoidance, T["Diary.Phase.Begin.Avoidance"], "btn--secondary")
+    </details>
+}
+else
+{
+    <section class="diary-phase diary-phase--active" aria-labelledby="diary-phase-title" data-tour="diary-phase">
+        <h2 id="diary-phase-title" class="diary-phase__title">
+            @DiaryText.Phase(Current.Phase, T)
+            <span class="diary-phase__day">@(Current.Phase == DietPhase.LongTerm
+                ? T["Diary.Phase.Since", PlanDates.Date(LocalDate(Current.Since), T)]
+                : T["Diary.Phase.Day", Current.Day(Today, LocalDate)])</span>
+        </h2>
+        <p class="hint">@DiaryText.PhaseText(Current.Phase, T)</p>
+        @if (Current.Phase == DietPhase.Avoidance)
+        {
+            <p class="hint">@T["Diary.Phase.AvoidanceDays", DiaryPhases.AvoidanceDays.From, DiaryPhases.AvoidanceDays.To]</p>
+        }
+        @if (Tests.Count > 0)
+        {
+            <h3 class="diary-hints__title">@T["Diary.Phase.Tests"]</h3>
+            <ul class="diary-hints__list">
+                @foreach (var test in Tests)
+                {
+                    <li class="diary-hint">
+                        <span class="diary-hint__name">@test.Food</span>
+                        <span class="diary-hint__count">@T["Diary.Phase.TestResult", test.Tests, test.WithComplaints]</span>
+                    </li>
+                }
+            </ul>
+        }
+        <div class="diary-phase__actions">
+            @if (Current.Phase == DietPhase.Avoidance)
+            {
+                @PhaseButton(DietPhase.Testing, T["Diary.Phase.Begin.Testing"], Current.Day(Today, LocalDate) >= DiaryPhases.AvoidanceDays.From ? "btn--primary" : "btn--secondary")
+            }
+            else if (Current.Phase == DietPhase.Testing)
+            {
+                @PhaseButton(DietPhase.LongTerm, T["Diary.Phase.Begin.LongTerm"], "btn--secondary")
+            }
+            @PhaseButton(DietPhase.None, T["Diary.Phase.End"], "btn--quiet")
+        </div>
+    </section>
+}
+
+@code {
+    private static readonly DietPhase[] Steps = [DietPhase.Avoidance, DietPhase.Testing, DietPhase.LongTerm];
+
+    /// <summary>The running phase, or null.</summary>
+    [Parameter] public CurrentPhase? Current { get; set; }
+
+    /// <summary>Test meals and what followed.</summary>
+    [Parameter] public IReadOnlyList<TestResult> Tests { get; set; } = [];
+
+    /// <summary>Today in the household's zone.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>Date of a moment in the household's zone.</summary>
+    [Parameter, EditorRequired] public Func<DateTimeOffset, DateOnly> LocalDate { get; set; } = _ => default;
+
+    /// <summary>Whose diary it is.</summary>
+    [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+
+    private RenderFragment PhaseButton(DietPhase phase, string label, string style) => __builder =>
+    {
+        <form method="post" action="/tagebuch/phase" data-enhance class="diary-phase__form">
+            <AntiforgeryToken />
+            <input type="hidden" name="personId" value="@PersonId" />
+            <input type="hidden" name="phase" value="@phase" />
+            <button type="submit" class="btn @style">@label</button>
+        </form>
+    };
+}
