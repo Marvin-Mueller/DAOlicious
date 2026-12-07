@@ -27,7 +27,7 @@ store distribution.
 - **Node.js** >= 18 (LTS) to build the extension
 - A reachable backend:
   - **Online app** (default): https://daolicious.fly.dev, you need your personal
-    token from the app (Settings → „Zugang“ → „Browser-Erweiterung“).
+    token from the app (Settings → your person → „Zugang“ → „Browser-Erweiterung“).
   - **or local**: `DAOlicious.Web` with the .NET SDK, see below.
 
 ---
@@ -36,7 +36,7 @@ store distribution.
 
 ### Online app (default)
 
-Create your personal token in the app under Settings → „Zugang“ → „Browser-Erweiterung“
+Create your personal token in the app under Settings → your person → „Zugang“ → „Browser-Erweiterung“
 (`dao_…`, shown once) and enter it on the extension's options page.
 
 Note: the online app sleeps when idle (Fly.io). The first request can take a
@@ -146,7 +146,7 @@ token has been entered. On the options page:
 | Field | Value |
 |------|------|
 | **Backend-URL** (backend URL) | `https://daolicious.fly.dev` (default). For local: `http://localhost:5241` (quick-pick links below the field) |
-| **Token** | Online: your personal token from Settings → „Zugang“. Local: the secret from `dotnet user-secrets` |
+| **Token** | Online: your personal token from Settings → your person → „Zugang“. Local: the secret from `dotnet user-secrets` |
 
 After filling in, click **Speichern** (Save), then **Verbindung testen** (Test connection). On success
 the message "Verbindung erfolgreich. Backend antwortet." ("Connection successful.
@@ -256,7 +256,7 @@ After loading and configuring:
 ### 401 Unauthorized
 
 - Token entered and saved on the options page?
-- Online app: is the token still active (Settings → „Zugang“ → „Browser-Erweiterung“)? A renewed token replaces the old one.
+- Online app: is the token still active (Settings → your person → „Zugang“ → „Browser-Erweiterung“)? A renewed token replaces the old one.
 - Local: does the token match the value from `dotnet user-secrets` (`Daolicious:Api:Token`)?
 - Click "Verbindung testen" (Test connection) on the options page — the test sends an empty
   batch request and shows the exact error message.

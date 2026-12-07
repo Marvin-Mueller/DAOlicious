@@ -204,9 +204,9 @@ public sealed class ShoppingListStore(string filePath)
         lock (_gate)
         {
             Change(all => all.Clear());
-            if (TripMarketId() is not null)
+            if (TripMarketId() is { } ended)
             {
-                _trip.Save([]);
+                _trip.Save([new ShoppingTrip("", LastMarketId: ended)]);
                 Bump();
             }
         }
@@ -217,7 +217,21 @@ public sealed class ShoppingListStore(string filePath)
     {
         lock (_gate)
         {
-            return _trip.Load(t => t is { MarketId.Length: > 0 })?.FirstOrDefault()?.MarketId;
+            // An ended trip keeps only the last market (LastTripMarketId) and an empty id.
+            return _trip.Load(t => t is not null)?.FirstOrDefault()?.MarketId is { Length: > 0 } id ? id : null;
+        }
+    }
+
+    /// <summary>
+    /// The market of the current trip, else the one of the last trip (remembered when the
+    /// trip ended), so the next shop can suggest it first; null when there was none.
+    /// </summary>
+    public string? LastTripMarketId()
+    {
+        lock (_gate)
+        {
+            var trip = _trip.Load(t => t is not null)?.FirstOrDefault();
+            return trip?.MarketId is { Length: > 0 } current ? current : trip?.LastMarketId;
         }
     }
 
@@ -237,7 +251,8 @@ public sealed class ShoppingListStore(string filePath)
                 return;
             }
 
-            _trip.Save(next is null ? [] : [new ShoppingTrip(next)]);
+            // Ending the choice remembers the market for the next trip (LastTripMarketId).
+            _trip.Save([next is null ? new ShoppingTrip("", LastMarketId: current) : new ShoppingTrip(next)]);
             Bump();
         }
     }
@@ -280,4 +295,4 @@ public sealed class ShoppingListStore(string filePath)
 
 /// <summary>The market the household shops at on this trip (<c>shopping-trip.json</c>).</summary>
 /// <param name="MarketId">OSM id of the market ("node/123").</param>
-public sealed record ShoppingTrip(string MarketId);
+public sealed record ShoppingTrip(string MarketId, string? LastMarketId = null);

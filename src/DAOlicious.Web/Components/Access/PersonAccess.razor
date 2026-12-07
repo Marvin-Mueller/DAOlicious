@@ -1,0 +1,130 @@
+@using DAOlicious.Web.Accounts
+@using Microsoft.AspNetCore.Identity
+@inject AccountStore Accounts
+@* "Zugang" on a person's page (ADR 0015; 2026-12-07, Marvin: people, household and access
+   are one thing): your own passkeys, devices, extension token and sign out on your page;
+   on someone else's page whether they sign in themselves, or an invitation just for them.
+   Shown only to signed-in accounts. Plain form posts that come back here (zurueck). *@
+@if (_me is not null)
+{
+    <section class="section person-access" id="zugang" aria-labelledby="access-heading">
+        <h2 id="access-heading" class="section__title">@T["Access.Title"]</h2>
+
+        <AccessNotices />
+        @if (_newLink is not null)
+        {
+            <div class="group access-link">
+                <p class="group__title">@T["Access.Link.Title"]</p>
+                <p class="hint">@T["Access.Link.Hint"]</p>
+                <label for="access-link" class="visually-hidden">@T["Access.Link.Title"]</label>
+                <input id="access-link" class="input" readonly value="@_newLink" />
+                <div class="sheet__actions" data-share-from="access-link" data-share-title="@T["Access.Link.Title"]">
+                    <button type="button" class="btn btn--secondary" data-share hidden><Icon Name="share" />@T["Access.Link.Share"]</button>
+                    <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Access.Link.Copy"]</button>
+                    <p class="hint" role="status" data-copy-status="@T["Access.Link.Copied"]"></p>
+                </div>
+            </div>
+        }
+
+        @if (_account is not null && _account.Id == _me.Id)
+        {
+            <OwnAccess Me="_me" Back="@Here" Invitations="_invitations" />
+        }
+        else if (_account is not null)
+        {
+            <ul class="list">
+                <li class="row row--compact">
+                    <div class="row__body">
+                        <span class="row__title">@T["Access.Self", Person.Name]</span>
+                        <span class="row__meta">@T.Plural("Access.Devices", _account.Passkeys.Count)</span>
+                    </div>
+                    <RemoveAccess Account="_account" Back="@Here" />
+                </li>
+                @foreach (var i in _invitations)
+                {
+                    <InvitationRow Invitation="i" Back="@Here" Title="@InvitationTitle(i)" />
+                }
+            </ul>
+        }
+        else
+        {
+            @if (_invitations.Count > 0)
+            {
+                <ul class="list">
+                    @foreach (var i in _invitations)
+                    {
+                        <InvitationRow Invitation="i" Back="@Here" Title="@InvitationTitle(i)" />
+                    }
+                </ul>
+            }
+            <p class="hint">@T["Access.Invite.Person.Hint", Person.Name]</p>
+            <div class="actions">
+                @* One open invitation per person is enough; "Beenden" above ends it. *@
+                @if (_invitations.Count == 0)
+                {
+                    <form method="post" data-enhance action="/konto/einladen">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="zurueck" value="@Here" />
+                        <input type="hidden" name="person" value="@Person.Id" />
+                        <button type="submit" class="btn btn--secondary">@T["Access.Invite.Person", Person.Name]</button>
+                    </form>
+                }
+                @if (!_meLinked)
+                {
+                    @* An account without a person yet can say "that's me" right here. *@
+                    <form method="post" data-enhance action="/konto/person">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="profil" value="@Person.Id" />
+                        <button type="submit" class="btn btn--quiet">@T["Access.Person"]</button>
+                    </form>
+                }
+            </div>
+        }
+    </section>
+}
+
+@code {
+    /// <summary>The person whose page this is.</summary>
+    [Parameter, EditorRequired] public PersonProfile Person { get; set; } = null!;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string Here => AccountEndpoints.MinePath(Person.Id);
+
+    private Account? _me;
+    private Account? _account;
+
+    // Whether your own account belongs to an existing person (a deleted one does not count).
+    private bool _meLinked;
+    private IReadOnlyList<Invitation> _invitations = [];
+
+    // Shown once, right after it was created (never in the address bar or history).
+    private string? _newLink;
+
+    protected override void OnParametersSet()
+    {
+        if (HttpContext is not { } ctx)
+        {
+            return;
+        }
+
+        _me = AccessEndpoints.Me(ctx, Accounts, ctx.RequestServices.GetRequiredService<UserManager<Account>>());
+        if (_me is null)
+        {
+            return;
+        }
+
+        _account = Accounts.All().FirstOrDefault(a => a.ProfileId == Person.Id);
+        _meLinked = _me.ProfileId is { } mine && ctx.RequestServices.GetRequiredService<ProfileStore>().GetAll().Any(p => p.Id == mine);
+        // Everything open for this person: invitations made for them and device links of their account.
+        _invitations = [.. Accounts.OpenInvitations().Where(i =>
+            i.ForProfileId == Person.Id || (_account is { } a && i.ForAccountId == a.Id))];
+        _newLink = OneTimeSecret.Take(ctx, OneTimeSecret.InvitationLink, AccountEndpoints.SettingsPath) is { } token
+            && Accounts.FindInvitation(token) is not null
+                ? $"{AccountEndpoints.Origin(ctx.Request)}{AccountEndpoints.InvitationPath}/{token}"
+                : null;
+    }
+
+    private string InvitationTitle(Invitation i) =>
+        i.ForAccountId is null ? T["Access.Invitation.Open"] : T["Access.Invitation.Device", Person.Name];
+}

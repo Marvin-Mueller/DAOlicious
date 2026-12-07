@@ -9,9 +9,10 @@ public sealed partial class AccountStore
     /// <summary>
     /// Creates a one-time invitation and returns the secret token for the link (shown once,
     /// only its hash is stored). <paramref name="forAccountId"/> makes it a link that adds a
-    /// device to that account.
+    /// device to that account; <paramref name="forProfileId"/> links the new account to that
+    /// person.
     /// </summary>
-    public string Invite(string createdBy, string? name = null, string? forAccountId = null)
+    public string Invite(string createdBy, string? name = null, string? forAccountId = null, string? forProfileId = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(createdBy);
         var token = EncodeId(RandomNumberGenerator.GetBytes(32));
@@ -23,7 +24,8 @@ public sealed partial class AccountStore
             forAccountId,
             createdBy,
             now,
-            now + InvitationLifetime);
+            now + InvitationLifetime,
+            forAccountId is null ? forProfileId : null);
         lock (_lock)
         {
             using var guard = LockFile();

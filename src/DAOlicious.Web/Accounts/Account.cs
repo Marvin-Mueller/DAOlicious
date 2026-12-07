@@ -96,6 +96,7 @@ public sealed record StoredPasskey(
 /// <param name="CreatedBy">Account id of the inviter, or <c>setup</c> for the machine command.</param>
 /// <param name="CreatedAt">When the link was created.</param>
 /// <param name="ExpiresAt">When the link stops working.</param>
+/// <param name="ForProfileId">Person in the settings the new account becomes (invited from their page).</param>
 public sealed record Invitation(
     string Id,
     string TokenHash,
@@ -103,4 +104,5 @@ public sealed record Invitation(
     string? ForAccountId,
     string CreatedBy,
     DateTimeOffset CreatedAt,
-    DateTimeOffset ExpiresAt);
+    DateTimeOffset ExpiresAt,
+    string? ForProfileId = null);

@@ -3,8 +3,9 @@ using Microsoft.AspNetCore.Identity;
 namespace DAOlicious.Web.Accounts;
 
 /// <summary>
-/// Settings → "Zugang" (access): invite people, add devices, end invitations and remove
-/// passkeys. Only for signed-in accounts; all accounts of the household are equal.
+/// Access on a person's page in the settings: invite that person, add devices, end
+/// invitations, remove passkeys or someone's access. Only for signed-in accounts; all
+/// accounts of the household are equal. Every action goes back to the page it came from.
 /// </summary>
 internal static class AccessEndpoints
 {
@@ -17,7 +18,8 @@ internal static class AccessEndpoints
     {
         MapManageEndpoints(app);
 
-        // Invite a person: the link (secret token) is shown once on the settings page.
+        // Invite a person from their page: the link (secret token) is shown once there, and
+        // the new account becomes that person.
         _ = app.MapPost("/konto/einladen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me)
@@ -25,14 +27,16 @@ internal static class AccessEndpoints
                 return Results.Forbid();
             }
 
-            var name = form["name"].ToString().Trim();
-            var token = store.Invite(me.Id, name.Length <= PasskeyTarget.MaxNameLength ? name : null);
+            var people = ctx.RequestServices.GetRequiredService<Profiles.ProfileStore>();
+            var person = people.GetAll().FirstOrDefault(p => p.Id == form["person"].ToString());
+            var name = (person?.Name ?? form["name"].ToString()).Trim();
+            var token = store.Invite(me.Id, name.Length <= PasskeyTarget.MaxNameLength ? name : null, forProfileId: person?.Id);
             OneTimeSecret.Put(ctx, OneTimeSecret.InvitationLink, token, AccountEndpoints.SettingsPath);
-            return Results.LocalRedirect(AccountEndpoints.AccessPath);
+            return Results.LocalRedirect(Back(form, me));
         });
 
         // A link for another device of my own (e.g. the iPad when the passkey is on the iPhone).
-        _ = app.MapPost("/konto/geraet-link", (IFormCollection _, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/konto/geraet-link", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me)
             {
@@ -41,18 +45,18 @@ internal static class AccessEndpoints
 
             var token = store.Invite(me.Id, forAccountId: me.Id);
             OneTimeSecret.Put(ctx, OneTimeSecret.InvitationLink, token, AccountEndpoints.SettingsPath);
-            return Results.LocalRedirect(AccountEndpoints.AccessPath);
+            return Results.LocalRedirect(Back(form, me));
         });
 
         _ = app.MapPost("/konto/einladung-beenden", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
-            if (Me(ctx, store, users) is null)
+            if (Me(ctx, store, users) is not { } me)
             {
                 return Results.Forbid();
             }
 
             _ = store.RemoveInvitation(form["id"].ToString());
-            return Results.LocalRedirect(AccountEndpoints.AccessPath);
+            return Results.LocalRedirect(Back(form, me));
         });
 
         // Remove one of my passkeys (lost phone). The last one stays, otherwise I could not
@@ -73,7 +77,7 @@ internal static class AccessEndpoints
                 await signIn.RefreshSignInAsync(me).ConfigureAwait(false);
             }
 
-            return Results.LocalRedirect(AccountEndpoints.AccessPath);
+            return Results.LocalRedirect(Back(form, me));
         });
     }
 
@@ -95,7 +99,7 @@ internal static class AccessEndpoints
                 _ = store.Delete(id);
             }
 
-            return Results.LocalRedirect(AccountEndpoints.AccessPath + "?entfernt=1");
+            return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "entfernt=1"));
         });
 
         // "That's me": which person in the settings this account is (stage 3).
@@ -116,13 +120,11 @@ internal static class AccessEndpoints
 
             var person = people.GetAll().Any(p => p.Id == id) ? id : null;
             store.SetPerson(me.Id, person);
-            return Results.LocalRedirect(person is null
-                ? AccountEndpoints.AccessPath + "?person=1"
-                : $"{AccountEndpoints.SettingsPath}/person/{person}?person=1");
+            return Results.LocalRedirect(AccountEndpoints.WithQuery(AccountEndpoints.MinePath(person), "person=1"));
         });
 
         // Personal token for the browser extension, shown once on the settings page.
-        _ = app.MapPost("/konto/token", (IFormCollection _, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/konto/token", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me || store.CreateApiToken(me.Id) is not { } token)
             {
@@ -130,10 +132,10 @@ internal static class AccessEndpoints
             }
 
             OneTimeSecret.Put(ctx, OneTimeSecret.ExtensionToken, token, AccountEndpoints.SettingsPath);
-            return Results.LocalRedirect(AccountEndpoints.AccessPath);
+            return Results.LocalRedirect(Back(form, me));
         });
 
-        _ = app.MapPost("/konto/token-entfernen", (IFormCollection _, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/konto/token-entfernen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me)
             {
@@ -141,9 +143,13 @@ internal static class AccessEndpoints
             }
 
             store.RevokeApiToken(me.Id);
-            return Results.LocalRedirect(AccountEndpoints.AccessPath);
+            return Results.LocalRedirect(Back(form, me));
         });
     }
+
+    /// <summary>The page the form came from (hidden field <c>zurueck</c>), else your own page.</summary>
+    private static string Back(IFormCollection form, Account me) =>
+        AccountEndpoints.LocalPath(form["zurueck"].ToString()) ?? AccountEndpoints.MinePath(me.ProfileId);
 
     /// <summary>The signed-in account, or null (not signed in, or removed meanwhile).</summary>
     public static Account? Me(HttpContext ctx, AccountStore store, UserManager<Account> users) =>
