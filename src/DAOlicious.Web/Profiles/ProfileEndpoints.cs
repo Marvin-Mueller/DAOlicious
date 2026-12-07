@@ -97,7 +97,12 @@ public static class ProfileEndpoints
                 Avoid: ParseTraits(form["avoid"]),
                 // The switch is only shown for pescetarian and vegetarian (CSS :has), but the
                 // browser still posts it when hidden: store it only where it applies.
-                AllowAnimalRennet: (diet is Diet.Pescetarian or Diet.Vegetarian) && IsChecked(form, "allowRennet"));
+                AllowAnimalRennet: (diet is Diet.Pescetarian or Diet.Vegetarian) && IsChecked(form, "allowRennet"))
+            {
+                // Own experience per ingredient, cleaned like dislikes; none is not written at all.
+                Tolerated = NoneAsNull(TasteRule.Clean(form["tolerated"].ToString())),
+                NotTolerated = NoneAsNull(TasteRule.Clean(form["notTolerated"].ToString())),
+            };
             _ = store.Save(form["id"].ToString(), form["name"].ToString(), settings, TasteRule.Clean(form["dislikes"].ToString()));
             return Results.LocalRedirect("/profile?gespeichert=1");
         });
@@ -133,6 +138,8 @@ public static class ProfileEndpoints
         Secure = ctx.Request.IsHttps,
         Expires = audiences.NextReset(),
     };
+
+    private static IReadOnlyList<string>? NoneAsNull(IReadOnlyList<string> words) => words.Count == 0 ? null : words;
 
     /// <summary>A guest only states the two big switches; details stay at the defaults.</summary>
     private static IntoleranceSettings GuestSettings(IFormCollection form) =>

@@ -13,6 +13,9 @@
     <!-- "News": CHANGELOG.md is the English changelog; German (the source of keys) and Spanish live next to the UI texts. -->
     <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="DAOlicious.Web.News.en.md" WithCulture="false" />
     <EmbeddedResource Include="Locales\changelog\*.md" LogicalName="DAOlicious.Web.News.%(Filename).md" WithCulture="false" />
+    <!-- One file per change (ADR 0023), merged into the changelogs above at startup; released.txt is written by the deploy. -->
+    <EmbeddedResource Include="..\..\changelog.d\*.md" Exclude="..\..\changelog.d\README.md" LogicalName="DAOlicious.Web.News.fragment.%(Filename).md" WithCulture="false" />
+    <EmbeddedResource Include="..\..\changelog.d\released.txt" Condition="Exists('..\..\changelog.d\released.txt')" LogicalName="DAOlicious.Web.News.released.txt" WithCulture="false" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -181,8 +181,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
-- En la lista de la compra ahora también puedes añadir artículos sin conexión: esperan en tu
-  móvil, marcados como «Añadido sin conexión», y pasan a la lista en cuanto vuelvas a estar en línea.
+- Con letra muy grande (hasta 200 % en el móvil), las páginas ya no se desplazan de lado:
+  botones, interruptores y las pestañas de «Ajustes» y «Hoja de ruta» pasan a la línea siguiente.
+  En modo oscuro el crédito del mapa en «Supermercados» vuelve a leerse, y los lectores de
+  pantalla leen las entradas de la hoja de ruta tal como aparecen.
 - Mientras la app se actualiza, tus toques ya no se pierden: los enlaces y botones esperan y luego se envían, y una línea fina arriba muestra que algo está en camino. Las actualizaciones además esperan a una pausa en tu uso.
 - En el modo cocina, los pasos largos se dividen en partes cortas de una o dos frases, cada
   una en su propia pantalla («Paso 4 de 4 · parte 2 de 3»). Comentarios como «Nota: salen
@@ -263,6 +265,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- «Muéstramelo» en el aviso de novedades ahora siempre te guía por las funciones
+  nuevas, un paso por cada una, en vez de solo abrir las novedades.
 - En la hoja «¿Quién come hoy?», + y − (y los demás toques dentro) ya no cierran la hoja.
 - Cerrar la tarjeta «Nuevo» durante un recorrido ya no lo reinicia, y recargar la página
   termina el recorrido sin más en lugar de traerlo de vuelta.

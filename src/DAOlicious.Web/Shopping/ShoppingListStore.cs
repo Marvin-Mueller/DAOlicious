@@ -7,18 +7,24 @@ namespace DAOlicious.Web.Shopping;
 /// The household's shopping list in <c>shopping-list.json</c> next to the DB. User state like
 /// the profiles; a missing or empty file means an empty list. All changes are serialised.
 /// Every change bumps <see cref="Version"/> and wakes <see cref="WaitForChangeAsync"/>, so open
-/// lists can follow along live (<see cref="ShoppingLiveEndpoints"/>).
+/// lists can follow along live (<see cref="ShoppingLiveEndpoints"/>). The market chosen for
+/// this trip lives next to it in <c>shopping-trip.json</c>: shared like the list, and cleared
+/// when the list is emptied.
 /// </summary>
 public sealed class ShoppingListStore(string filePath)
 {
     /// <summary>File name next to the profiles (also in the backup, <see cref="Operations.DataFiles"/>).</summary>
     public const string FileName = "shopping-list.json";
 
+    /// <summary>The market chosen for this trip, next to the list (also in the backup).</summary>
+    public const string TripFileName = "shopping-trip.json";
+
     /// <summary>Maximum length of an own entry.</summary>
     public const int MaxNameLength = 80;
 
     private readonly Lock _gate = new();
     private readonly JsonListFile<ShoppingEntry> _file = new(filePath);
+    private readonly JsonListFile<ShoppingTrip> _trip = new(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(filePath))!, TripFileName));
 
     /// <summary>
     /// A fresh prefix per process: after a restart every open page reloads once instead of
@@ -192,8 +198,49 @@ public sealed class ShoppingListStore(string filePath)
     /// <summary>Removes all ticked-off entries.</summary>
     public void RemoveDone() => Change(all => all.RemoveAll(e => e.Done));
 
-    /// <summary>Empties the list.</summary>
-    public void Clear() => Change(all => all.Clear());
+    /// <summary>Empties the list and ends the trip: the next shop starts without a chosen market.</summary>
+    public void Clear()
+    {
+        lock (_gate)
+        {
+            Change(all => all.Clear());
+            if (TripMarketId() is not null)
+            {
+                _trip.Save([]);
+                Bump();
+            }
+        }
+    }
+
+    /// <summary>Id of the market chosen for this trip, or null when none is chosen.</summary>
+    public string? TripMarketId()
+    {
+        lock (_gate)
+        {
+            return _trip.Load(t => t is { MarketId.Length: > 0 })?.FirstOrDefault()?.MarketId;
+        }
+    }
+
+    /// <summary>
+    /// Chooses the market for this trip; the market already chosen, an empty id or null ends
+    /// the choice instead. Whether the id is one of the household's markets is the caller's
+    /// check (the page only offers favourites).
+    /// </summary>
+    public void ChooseTrip(string? marketId)
+    {
+        lock (_gate)
+        {
+            var current = TripMarketId();
+            var next = string.IsNullOrWhiteSpace(marketId) || marketId == current ? null : marketId.Trim();
+            if (next == current)
+            {
+                return;
+            }
+
+            _trip.Save(next is null ? [] : [new ShoppingTrip(next)]);
+            Bump();
+        }
+    }
 
     private void Change(Action<List<ShoppingEntry>> change)
     {
@@ -210,9 +257,15 @@ public sealed class ShoppingListStore(string filePath)
             }
 
             _file.Save(all);
-            _ = Interlocked.Increment(ref _changes);
-            _ = Interlocked.Exchange(ref _changed, NewSignal()).TrySetResult();
+            Bump();
         }
+    }
+
+    /// <summary>Tells open lists that something changed (call inside the lock).</summary>
+    private void Bump()
+    {
+        _ = Interlocked.Increment(ref _changes);
+        _ = Interlocked.Exchange(ref _changed, NewSignal()).TrySetResult();
     }
 
     /// <summary>Continuations run off the writer's thread, so a waiting stream never runs inside the lock.</summary>
@@ -224,3 +277,7 @@ public sealed class ShoppingListStore(string filePath)
             .ToList()
         ?? [];
 }
+
+/// <summary>The market the household shops at on this trip (<c>shopping-trip.json</c>).</summary>
+/// <param name="MarketId">OSM id of the market ("node/123").</param>
+public sealed record ShoppingTrip(string MarketId);
