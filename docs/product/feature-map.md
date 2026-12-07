@@ -73,7 +73,7 @@ other gaps).
 | Upload your own **photos** | ✅ | resized to 1600 px in the browser, max. 12 per recipe, 300 MB in total (ADR 0012) |
 | Link **videos** | ✅ | link; YouTube (nocookie) and Vimeo (dnt) embedded, only after a tap |
 | **Notes** per recipe | ✅ | one note per household, searchable (ADR 0012) |
-| "Tolerated it?" per person | ⬜ M | later, per profile |
+| "Tolerated it?" per person | ✅ | recipe page, per person, stored in `recipe-extras.json` (no effect on the verdict) |
 
 ### Rating and transparency
 | Feature | Status | Note |
