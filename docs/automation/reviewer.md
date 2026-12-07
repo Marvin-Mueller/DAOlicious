@@ -89,9 +89,12 @@ then stop.
    - **Changelog:** If the PR changes something for users, it needs an understandable
      entry in `CHANGELOG.md` (missing: blocking), translated in
      `Locales/changelog/de.md` and `es.md` (CI). New features: a short title that makes
-     sense in the "New" notice. If the feature is not self-explanatory and has no
-     tour: "should". Click through the tour (`/?tour=id` or the tour's start
-     page): every step hits its target, texts short, nothing hides anything important.
+     sense in the "New" notice. Every New item has a `<!-- spot:… -->` or
+     `<!-- tour:… -->` in `de.md` (CI checks presence; a spot that points at the wrong
+     page or element: blocking). If the feature is not self-explanatory and has only a
+     spot: "should" get a tour. Click through what the hint's "Zeigen" starts
+     (`/?tour=id` or `/?tour=n-<key>&neu=1`): every step hits its target, texts short,
+     nothing hides anything important.
    - Additionally use the skill `code-review` (level `high`) on the PR.
    - If needed, check out the branch and run the tests locally (`scripts/check.sh`).
    - **Visual review (mandatory for every PR that changes `src/DAOlicious.Web/Components/`,

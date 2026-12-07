@@ -18,9 +18,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   this file only.
 - The app shows these files under "News" and as a hint after an update (never
   **Technical**). Items under **New** start with a short title
-  (`- **Shopping list**: …`) that the hint lists. If a new feature needs explaining, it
-  gets a tour (`<!-- tour:id -->` on the item here and in `de.md`, which the app takes
-  it from; see `docs/design/README.md`, "News and tours").
+  (`- **Shopping list**: …`) that the hint lists. Every item under **New** names where
+  it lives with `<!-- spot:/path target -->`, or gets a tour (`<!-- tour:id -->`) if it
+  needs explaining; on the item in `de.md`, which the app takes them from (CI checks it;
+  see `docs/design/README.md`, "News and tours").
 
 ## 2026.12.07
 
@@ -256,6 +257,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- "Show me" in the note about what's new now always walks you through the new features,
+  one step each, instead of only opening the news.
 - Closing the "New" card during a tour no longer starts the tour over, and reloading the
   page ends a tour quietly instead of bringing it back.
 - The shopping list now names the same substitute as the recipe page: one that works for

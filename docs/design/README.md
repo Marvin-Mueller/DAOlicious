@@ -104,10 +104,12 @@ relative luminance) and writes the result into the PR.
 ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions and keys), `CHANGELOG.md` (English) and `Locales/changelog/es.md`.
 
 - **Hint:** subtle, once, only on the recipe list. Lists at most three new
-  features by title, the rest as a number. When new features have a tour, „Zeigen“
-  ("Show me") starts them one after another (`Tours.NewsHref`, `?tour=a,b&neu=1`), and
-  „Alle Neuigkeiten“ ("All news") sits in the hint and at the top of every step;
-  otherwise „Ansehen“ ("View") opens the news page. A tap on either or ✕ hides it.
+  features by title, the rest as a number. „Zeigen“ ("Show me") walks through what is
+  new (`Tours.NewsHref`, `?tour=a,n-1f2e3d&neu=1`, at most six changes, new features
+  first, grouped by page): a change with a tour adds its tour, one with a spot a single
+  step with the change's own title and text, so every new feature can be shown.
+  „Alle Neuigkeiten“ ("All news") sits in the hint and at the top of every step. Only
+  when no unseen change has either, „Ansehen“ ("View") opens the news page. A tap on either or ✕ hides it.
   Never as a modal, never start a tour automatically (2026-12-07: people open the app
   to cook; one tap is little, an uninvited spotlight is in the way).
 - **Tour** only for features you wouldn't find or understand on your own (e.g.
@@ -115,6 +117,11 @@ ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions 
   steps, per step one title (2 to 4 words) and at most two short sentences from
   the person's point of view. Mark targets with `data-tour`, not via CSS classes. A target
   that can be missing (no recipes, empty list) is skipped.
+- **Spot** (every item under New that has no tour): `<!-- spot:/path target -->` on the
+  item in `de.md` (translations take it from there). `target` is an optional `data-tour`
+  name; without it, or when the element is missing (empty list), the step points at the
+  page title. `/recipe/*` opens the first recipe from the list. Tests check that every
+  new feature has a tour or spot and that pages and targets exist.
 - **Adding a new tour:** steps in `News/Tours.cs` (`Tour` with name, start page,
   steps), texts `Tour.*` in all languages, `data-tour` on the targets,
   `<!-- tour:id -->` on the changelog item. It then appears under „Neuigkeiten“ ("News") and

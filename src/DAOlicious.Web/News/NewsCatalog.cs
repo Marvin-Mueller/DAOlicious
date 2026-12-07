@@ -104,7 +104,7 @@ public sealed class NewsCatalog
                 var source = de.Of(kind).ToList();
                 var target = tr.Of(kind).ToList();
                 entries.AddRange(source.Count == target.Count
-                    ? source.Zip(target, (s, t) => t with { Key = s.Key, Tour = s.Tour })
+                    ? source.Zip(target, (s, t) => t with { Key = s.Key, Tour = s.Tour, Spot = s.Spot })
                     : source);
             }
 

@@ -2,7 +2,7 @@
 
 @* Quiet card on the recipe list, rendered on the server from cookies (no pop-in):
    first visit → offer the five-step tour; after an update → what is new since the last
-   visit, and "Show me" starts a tour through the new features that have one (all news
+   visit, and "Show me" starts a tour through what is new (Tours.NewsHref) (all news
    one tap away, in the card and in every step). Nothing starts on its own: people open
    the app to cook, not to be interrupted. Both disappear for good with one tap (link that sets the "seen" cookie and
    returns here; enhanced navigation patches the page in place). Off in the settings. *@
@@ -92,7 +92,7 @@ else if (_mode == Mode.News)
 
         _titles = [.. unseen.Where(e => e.Kind == ChangeKind.New && e.Title is not null).Select(e => e.Title!).Take(MaxTitles)];
         _more = unseen.Count - _titles.Count;
-        _tourHref = Tours.NewsHref(unseen.Select(e => e.Tour));
+        _tourHref = Tours.NewsHref(unseen);
         _mode = Mode.News;
     }
 }

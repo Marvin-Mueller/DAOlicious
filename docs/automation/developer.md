@@ -173,10 +173,14 @@ The app shows the changelog as "News", so the **definition of done** includes:
 - Items under **New** start with a short title (`- **Shopping list**: …`).
 - The same item at the same position in `src/DAOlicious.Web/Locales/changelog/de.md` and
   `es.md` (CI: `NewsTests`).
-- If the function is not self-explanatory, it gets a short tour (`News/Tours.cs`,
-  `data-tour` on the targets, `<!-- tour:id -->` on the changelog item; instructions in
-  `docs/design/README.md`, "News and tours"). If a PR changes an element a tour points to,
-  update the tour too.
+- **Every item under New can be shown** (Marvin, 2026-12-07: "What's new" must start a
+  tour, not just open the changelog; CI: `EveryNewFeature_HasATourOrASpot`). Either
+  `<!-- spot:/path target -->` on the item in `de.md` (the page, optionally a `data-tour`
+  element; `/recipe/*` for the recipe page): the hint then shows one step with the
+  item's own title and text. Or, if the function is not self-explanatory, a short tour
+  (`News/Tours.cs`, `data-tour` on the targets, `<!-- tour:id -->` on the item).
+  Instructions in `docs/design/README.md`, "News and tours". If a PR changes an element
+  a tour or spot points to, update it too.
 
 ## 5. Finish the PR
 

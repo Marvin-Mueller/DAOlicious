@@ -66,18 +66,53 @@ public static class Tours
     /// <summary>The tour with this id, or null.</summary>
     public static Tour? Find(string? id) => All.FirstOrDefault(t => t.Id == id);
 
-    /// <summary>
-    /// Link that shows the tours of several new features one after another
-    /// (<c>?tour=a,b&amp;neu=1</c>); every step then also links to all news. Null when no
-    /// id is a known tour. Starts on the page of the first tour.
-    /// </summary>
-    public static string? NewsHref(IEnumerable<string?> ids)
+    /// <summary>At most this many changes go into one "What's new" tour; the rest is one tap away under "All news".</summary>
+    public const int MaxNewsItems = 6;
+
+    /// <summary>Tour id of a change's own one-step tour (its <see cref="ChangeSpot"/>).</summary>
+    public static string SpotId(ChangeEntry entry)
     {
-        ArgumentNullException.ThrowIfNull(ids);
-        List<Tour> tours = [.. ids.Select(Find).OfType<Tour>().DistinctBy(t => t.Id)];
-        return tours is [var first, ..]
-            ? $"{first.StartPath}?tour={string.Join(',', tours.Select(t => t.Id))}&neu=1"
-            : null;
+        ArgumentNullException.ThrowIfNull(entry);
+        return $"n-{entry.Key}";
+    }
+
+    /// <summary>
+    /// Link that walks through the changes the person has not seen yet (<c>?tour=a,b&amp;neu=1</c>):
+    /// a change with a tour adds that tour, one with a spot a single step with its own title
+    /// and text. New features first, at most <see cref="MaxNewsItems"/>, grouped by page so
+    /// the tour does not jump back and forth. Every step also links to all news. Null when
+    /// no change has a tour or spot.
+    /// </summary>
+    public static string? NewsHref(IEnumerable<ChangeEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        List<(string Id, string Path)> items = [.. entries
+            .OrderBy(e => e.Kind)
+            .Select(NewsStop)
+            .OfType<(string Id, string Path)>()
+            .DistinctBy(x => x.Id)
+            .Take(MaxNewsItems)
+            .GroupBy(x => x.Path)
+            .SelectMany(g => g)];
+        if (items is not [var first, ..])
+        {
+            return null;
+        }
+
+        // "/recipe/*": start on the list, js/tour.js opens the first recipe from there.
+        var start = first.Path.EndsWith("/*", StringComparison.Ordinal) ? "/" : first.Path;
+        return $"{start}?tour={string.Join(',', items.Select(x => x.Id))}&neu=1";
+    }
+
+    /// <summary>Where a change starts in a "What's new" tour: its own tour, else its spot.</summary>
+    private static (string Id, string Path)? NewsStop(ChangeEntry e)
+    {
+        if (Find(e.Tour) is { } tour)
+        {
+            return (tour.Id, tour.StartPath);
+        }
+
+        return e.Spot is { } spot ? (SpotId(e), spot.Path) : null;
     }
 
     /// <summary>
@@ -97,12 +132,32 @@ public static class Tours
                 step = t["Tour.Step"],
                 news = t["News.All"],
             },
-            tours = All.ToDictionary(
-                tour => tour.Id,
-                tour => tour.Steps.Select(s => new { path = s.Path, target = s.Target, title = t.Text(s.Title), text = t.Text(s.Text) })),
+            tours = All
+                .Select(tour => (tour.Id, Steps: tour.Steps.Select(s => new TourStepJson(s.Path, s.Target, t.Text(s.Title), t.Text(s.Text), Page: false)).ToList()))
+                .Concat(SpotSteps(t))
+                .ToDictionary(x => x.Id, x => x.Steps),
         };
 
         // Default encoder escapes <, > and & (safe inside a <script> element).
         return JsonSerializer.Serialize(payload);
     }
+
+    /// <summary>
+    /// One-step tours of the changes with a spot, in the reader's language. Always all of
+    /// them: the "seen" cookie is already set when the tour page loads. "page": when the
+    /// target is missing (e.g. empty list) the step points at the page title instead.
+    /// </summary>
+    private static IEnumerable<(string Id, List<TourStepJson> Steps)> SpotSteps(Texts t) =>
+        NewsCatalog.Shared.Versions(t.Language)
+            .SelectMany(v => v.Entries)
+            .Where(e => e is { Spot: not null, Tour: null } && e.Key.Length > 0)
+            .DistinctBy(SpotId)
+            .Select(e => (SpotId(e), new List<TourStepJson> { new(e.Spot!.Path, e.Spot.Target, e.Title ?? "", e.Text, Page: true) }));
+
+    private sealed record TourStepJson(
+        [property: System.Text.Json.Serialization.JsonPropertyName("path")] string? Path,
+        [property: System.Text.Json.Serialization.JsonPropertyName("target")] string? Target,
+        [property: System.Text.Json.Serialization.JsonPropertyName("title")] string Title,
+        [property: System.Text.Json.Serialization.JsonPropertyName("text")] string Text,
+        [property: System.Text.Json.Serialization.JsonPropertyName("page")] bool Page);
 }
