@@ -10,7 +10,7 @@
 }
 <p>@T["SignIn.Text"]</p>
 
-<form method="post" action="/konto/anmelden" data-passkey="get" data-options="/konto/anmelden/optionen" class="form">
+<form method="post" data-enhance action="/konto/anmelden" data-passkey="get" data-options="/konto/anmelden/optionen" class="form">
     <AntiforgeryToken />
     <input type="hidden" name="credential" />
     <p data-passkey-error hidden=@(!Failed) role="alert" class="field__error">@T["SignIn.Failed"]</p>

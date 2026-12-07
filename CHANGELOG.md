@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Own sign-in**: Under "Settings" → "Access" you invite people with a link; each of them
+  signs in with their own passkey (face, fingerprint or screen lock) instead of the shared
+  password, and you can remove access per person. The shared password keeps working for now.
 - **Favourite markets**: Under "Shopping list" → "Choose markets" you load Migros, Coop,
   Denner, Aldi, Lidl and other supermarkets near you and mark your markets with the heart.
   They then appear on the shopping list with opening hours and a link for directions in

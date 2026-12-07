@@ -16,7 +16,7 @@ else
 {
     <h1 class="page-title">@T["Invitation.Title"]</h1>
     <p>@T["Invitation.Text"]</p>
-    <form method="post" action="@($"/konto/einladung/{Uri.EscapeDataString(Token)}")" data-passkey="create"
+    <form method="post" data-enhance action="@($"/konto/einladung/{Uri.EscapeDataString(Token)}")" data-passkey="create"
           data-options="@($"/konto/einladung/{Uri.EscapeDataString(Token)}/optionen")" class="form">
         <AntiforgeryToken />
         <input type="hidden" name="credential" />

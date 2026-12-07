@@ -33,7 +33,7 @@ ls -1t "$BACKUP_DIR"/recipes-*.db 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) |
 # People, groups, shopping list, markets and favourite markets, own recipe notes, LLM cache:
 # only when in the package; keep the old version next to it.
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
-for f in profiles.json groups.json shopping-list.json markets.json market-favourites.json recipe-extras.json llm-role-cache.sqlite; do
+for f in profiles.json groups.json shopping-list.json markets.json market-favourites.json recipe-extras.json llm-role-cache.sqlite accounts.db; do
     [ -f "$WORK/$f" ] || continue
     [ -f "$DATA_DIR/$f" ] && cp "$DATA_DIR/$f" "$BACKUP_DIR/$f.$STAMP"
     mv "$WORK/$f" "$DATA_DIR/$f"

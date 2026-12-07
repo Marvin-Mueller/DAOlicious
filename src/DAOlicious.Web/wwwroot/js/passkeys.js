@@ -87,11 +87,11 @@
         ? await navigator.credentials.create({ publicKey: parseCreate(options) })
         : await navigator.credentials.get({ publicKey: parseGet(options) });
       field.value = JSON.stringify(toJson(credential));
-      form.submit();
+      form.submit(); // plain post (fires no submit event): the sign-in cookie needs a full load
     } catch {
       showError(form);
     }
-  });
+  }, true); // capture: runs before Blazor's enhanced form handling, which skips prevented submits
 
   // Without WebAuthn the forms cannot work: say so right away.
   if (!window.PublicKeyCredential) {

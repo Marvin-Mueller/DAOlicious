@@ -1,6 +1,6 @@
 # 0015. Multiple accounts with passkeys instead of a shared site password
 
-- Status: proposed
+- Status: accepted (2026-12-07, implemented in stage 1, `docs/plans/auto-2026-12-07-accounts-passkeys.md`)
 - Date: 2026-12-07
 
 ## Context

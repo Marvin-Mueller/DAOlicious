@@ -6,6 +6,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Eigene Anmeldung**: Unter „Einstellungen“ → „Zugang“ lädst du Leute per Link ein; jede
+  Person meldet sich mit ihrem eigenen Passkey an (Gesicht, Fingerabdruck oder
+  Bildschirmsperre) statt mit dem gemeinsamen Passwort, und du kannst den Zugang pro Person
+  entfernen. Das gemeinsame Passwort funktioniert vorerst weiter.
 - **Lieblingsmärkte**: Unter „Einkaufsliste“ → „Märkte wählen“ lädst du Migros, Coop,
   Denner, Aldi, Lidl und weitere Supermärkte in deiner Nähe und markierst deine Märkte mit
   dem Herz. Auf der Einkaufsliste stehen sie dann mit Öffnungszeiten und einem Link für

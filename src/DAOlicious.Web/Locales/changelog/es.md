@@ -7,6 +7,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Acceso propio**: En "Ajustes" → "Acceso" invitas a otras personas con un enlace; cada
+  una entra con su propia llave de acceso (cara, huella o bloqueo de pantalla) en lugar de
+  la contraseña compartida, y puedes quitar el acceso a cada persona. La contraseña
+  compartida sigue funcionando por ahora.
 - **Supermercados favoritos**: En «Lista de la compra» → «Elegir supermercados» cargas
   Migros, Coop, Denner, Aldi, Lidl y otros supermercados cercanos y marcas los tuyos con el
   corazón. Aparecen en la lista de la compra con su horario y un enlace para llegar en tu
