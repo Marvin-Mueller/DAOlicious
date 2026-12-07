@@ -107,9 +107,16 @@ public static class ProfileEndpoints
             return Results.LocalRedirect("/profile?gespeichert=1");
         });
 
-        _ = app.MapPost("/profile/loeschen", (IFormCollection form, ProfileStore store) =>
+        _ = app.MapPost("/profile/loeschen", (IFormCollection form, ProfileStore store, Diary.DiaryStore diary, TimeProvider time) =>
         {
-            var deleted = store.Delete(form["id"].ToString());
+            var id = form["id"].ToString();
+            var deleted = store.Delete(id);
+            if (deleted)
+            {
+                // The person's health diary goes with the person (ADR 0025).
+                diary.RemovePerson(id, time.GetUtcNow());
+            }
+
             return Results.LocalRedirect(deleted ? "/profile?geloescht=1" : "/profile");
         });
 
