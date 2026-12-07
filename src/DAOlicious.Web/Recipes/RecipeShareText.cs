@@ -16,8 +16,11 @@ public static class RecipeShareText
     /// Builds the share text; <paramref name="audience"/> is the rendered party label.
     /// <paramref name="legacy"/> is true when the page shows the old-rating warning; the
     /// text then carries the same caveat, because it leaves the app without that warning.
+    /// <paramref name="line"/> renders an ingredient line as the page shows it (amounts
+    /// scaled to the portions); without it the imported text is used.
     /// </summary>
-    public static string RecipeShare(this Texts t, RecipeDetail recipe, string audience, bool legacy = false)
+    public static string RecipeShare(this Texts t, RecipeDetail recipe, string audience, bool legacy = false,
+        Func<RecipeIngredientDto, string>? line = null)
     {
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(recipe);
@@ -37,11 +40,12 @@ public static class RecipeShareText
         // Same all-or-nothing matching as the page. Every flag that marks no line (all of them
         // when matching fails, or a second flag with the same name) follows in its own block,
         // so nothing problematic drops out unseen.
+        line ??= ing => ing.RawText;
         var marks = IngredientMarks.Match(recipe.Ingredients, recipe.Flags);
         if (recipe.Ingredients.Count > 0)
         {
             lines.AddRange(["", t["Recipe.Ingredients"]]);
-            lines.AddRange(recipe.Ingredients.Zip(marks, (ing, flag) => "- " + ing.RawText + Action(t, flag)));
+            lines.AddRange(recipe.Ingredients.Zip(marks, (ing, flag) => "- " + line(ing) + Action(t, flag)));
         }
 
         var unmatched = recipe.Flags.Where(f => !marks.Any(m => ReferenceEquals(m, f))).ToList();

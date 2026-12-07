@@ -142,4 +142,15 @@ public sealed class RecipeShareTextTests
 
         Assert.Contains("Original: https://example.org/käsespätzle", text, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Share_UsesTheLinesAsThePageRendersThem()
+    {
+        var recipe = Recipe([Line("200 ml Rahm", "rahm")], [Flag("Rahm", "main", new("Laktosefreier Rahm", "", "Equivalent", ""), "rahm")]);
+
+        var text = German.RecipeShare(recipe, "Person A", line: _ => "400 ml Rahm");
+
+        Assert.Contains("- 400 ml Rahm → Laktosefreier Rahm", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("200 ml", text, StringComparison.Ordinal);
+    }
 }
