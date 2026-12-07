@@ -162,8 +162,9 @@
             </div>
         </fieldset>
         @* Taste is a second axis (ADR 0006): it never changes the traffic light. *@
-        <div class="group__row">
-            <label for="dislikes-@key" class="field__label">@T["People.Dislikes"]</label>
+        @* Styled like the fieldsets above (a label, since it names a single field). *@
+        <div class="group__set">
+            <label for="dislikes-@key" class="group__legend">@T["People.Dislikes"]</label>
             <input id="dislikes-@key" name="dislikes" value="@string.Join(", ", dislikes ?? [])" maxlength="400" class="input"
                    placeholder="@T["People.Dislikes.Placeholder"]" autocomplete="off" aria-describedby="dislikes-hint-@key" />
             <p id="dislikes-hint-@key" class="hint">@T["People.Dislikes.Hint"]</p>
