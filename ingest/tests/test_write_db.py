@@ -11,7 +11,7 @@ import sqlite3
 
 import pytest
 
-from daolicious_ingest.write_db import create_schema, upsert_recipe
+from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -460,3 +460,23 @@ class TestTagsAndFirstIngested:
         row = db_conn.execute("SELECT tags_json, first_ingested_at FROM recipes").fetchone()
         assert "suppe" in json.loads(row[0])
         assert row[1] == SAMPLE_INGESTED_AT
+
+
+def test_connect_switches_to_wal_and_readers_see_committed_rows_during_a_write(tmp_path) -> None:
+    """A reader is never blocked by an open write transaction (sqlite-wal)."""
+    db = str(tmp_path / "recipes.db")
+    writer = connect(db)
+    create_schema(writer)
+    writer.commit()
+    assert writer.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+
+    writer.execute("BEGIN EXCLUSIVE")
+    writer.execute("INSERT INTO ingest_meta (key, value) VALUES ('k', 'v')")
+    # Rollback journal: an exclusive writer locks every reader out ("database is
+    # locked"); with WAL the reader gets the last committed state right away.
+    reader = sqlite3.connect(db, timeout=0)
+    assert reader.execute("SELECT COUNT(*) FROM ingest_meta WHERE key = 'k'").fetchone()[0] == 0
+    writer.commit()
+    assert reader.execute("SELECT COUNT(*) FROM ingest_meta WHERE key = 'k'").fetchone()[0] == 1
+    reader.close()
+    writer.close()
