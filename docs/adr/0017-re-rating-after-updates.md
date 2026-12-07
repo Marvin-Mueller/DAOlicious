@@ -28,7 +28,15 @@ do on every start. The machine on Fly starts often (it sleeps without traffic, A
    about borderline cases never seen before (with a time budget). Missing translations are
    filled at most once per new stamp (`ingest_meta`). Commit per batch: if Fly stops the
    machine midway, the next start continues.
-4. "Re-rate all" stays as the manual way that additionally reloads from the source.
+4. **Broken rows are not retried on every start**: a row that cannot be re-rated (no
+   title or lines, scorer error) keeps its old stamp and gets a marker
+   `rerate_failed:<id>` = stamp in `ingest_meta`. It is retried (and reported) only after
+   the next rule change, so `/import` does not show a failed job after every start.
+5. **Stable stamp across deploys**: the scorer projects build with `Deterministic` and
+   without the source revision in the informational version. Two clean publishes of the
+   same commit gave byte-identical `DAOlicious.*.dll` (checked 2026-12-07), so a deploy
+   without rule changes does not re-rate.
+6. "Re-rate all" stays as the manual way that additionally reloads from the source.
 
 ## Consequences
 - PRs that change the rating need to do nothing and need not ask Marvin to tap anything.

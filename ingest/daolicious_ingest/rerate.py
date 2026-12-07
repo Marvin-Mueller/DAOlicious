@@ -49,6 +49,9 @@ _COLUMNS = (
     + ", ".join(_TIME_KEYS)
 )
 _TRANSLATIONS_KEY = "translations_stamp"
+#: ``ingest_meta`` key prefix: a row that failed to re-rate under a stamp is not retried
+#: (nor reported again) until the stamp changes.
+_FAILED_PREFIX = "rerate_failed:"
 BATCH_SIZE = 25
 
 
@@ -62,12 +65,34 @@ class RerateSummary:
 
 
 def stale_ids(conn: sqlite3.Connection, stamp: str) -> list[str]:
-    """Ids of rows rated with other rules than *stamp* (or before stamps existed)."""
+    """Ids of rows rated with other rules than *stamp* (or before stamps existed).
+
+    Rows that already failed under *stamp* are left out: they are retried only after
+    the next rule change, so a broken row is not reported as failed on every start.
+    """
     rows = conn.execute(
-        "SELECT id FROM recipes WHERE rules_stamp IS NULL OR rules_stamp <> ? ORDER BY id",
-        (stamp,),
+        "SELECT r.id FROM recipes r LEFT JOIN ingest_meta m ON m.key = ? || r.id "
+        "WHERE (r.rules_stamp IS NULL OR r.rules_stamp <> ?) "
+        "AND (m.value IS NULL OR m.value <> ?) ORDER BY r.id",
+        (_FAILED_PREFIX, stamp, stamp),
     ).fetchall()
     return [str(r[0]) for r in rows]
+
+
+def _forget_old_failures(conn: sqlite3.Connection, stamp: str) -> None:
+    """Drop failure markers of earlier stamps: those rows get a new attempt."""
+    conn.execute(
+        "DELETE FROM ingest_meta WHERE key LIKE ? AND value <> ?",
+        (_FAILED_PREFIX + "%", stamp),
+    )
+
+
+def _mark_failed(conn: sqlite3.Connection, recipe_id: str, stamp: str, reason: object) -> None:
+    _warn(f"{recipe_id}: {reason}")
+    conn.execute(
+        "INSERT OR REPLACE INTO ingest_meta (key, value) VALUES (?, ?)",
+        (_FAILED_PREFIX + recipe_id, stamp),
+    )
 
 
 def _stored(conn: sqlite3.Connection, recipe_id: str) -> dict[str, Any] | None:
@@ -179,6 +204,7 @@ def rerate_stale(  # noqa: PLR0913 -- all keyword parameters are injection point
     conn = sqlite3.connect(db_path)
     try:
         create_schema(conn)
+        _forget_old_failures(conn, effective_stamp)
         conn.commit()
         ids = stale_ids(conn, effective_stamp)
         rerated, failed = _rerate_ids(
@@ -229,13 +255,13 @@ def _rerate_ids(  # noqa: PLR0913 -- internal helper, keyword-only
                 batch.append((row, _scorer_input(row, classifier)))
             except (ValueError, TypeError, json.JSONDecodeError) as exc:
                 failed += 1
-                _warn(f"{recipe_id}: {exc}")
+                _mark_failed(conn, recipe_id, stamp, exc)
 
         scored = _score_batch([scorer_in for _, scorer_in in batch], score_many)
         for (row, scorer_in), enriched in zip(batch, scored, strict=True):
             if isinstance(enriched, Exception):
                 failed += 1
-                _warn(f"{row['id']}: {enriched}")
+                _mark_failed(conn, str(row["id"]), stamp, enriched)
                 continue
             _merge(row, scorer_in, enriched)
             enriched["rules_stamp"] = stamp

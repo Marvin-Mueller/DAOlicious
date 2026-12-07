@@ -193,7 +193,25 @@ def test_one_broken_recipe_does_not_stop_the_others(tmp_path: Path) -> None:
     summary = _run(db, _Scorer(fail_on="a"))
 
     assert (summary.rerated, summary.failed) == (1, 1)
-    assert stale_ids(sqlite3.connect(db), "new") == ["a"]  # retried on the next start
+    assert _row(db, "a")["rules_stamp"] == "old"
+
+
+def test_failed_row_is_retried_only_after_the_next_rule_change(tmp_path: Path) -> None:
+    db = str(tmp_path / "recipes.db")
+    _store(db, "a", stamp="old")
+    _run(db, _Scorer(fail_on="a"))
+
+    again = _run(db, _Scorer(fail_on="a"))  # next start, same rules
+    assert (again.rerated, again.failed) == (0, 0)
+    assert stale_ids(sqlite3.connect(db), "new") == []
+
+    newer = rerate_stale(
+        db, now_fn=lambda: LATER, stamp="newer", score_many=_Scorer(), role_classifier=_NoRoles()
+    )
+    assert (newer.rerated, newer.failed) == (1, 0)
+    conn = sqlite3.connect(db)
+    markers = conn.execute("SELECT COUNT(*) FROM ingest_meta WHERE key LIKE 'rerate_failed:%'")
+    assert markers.fetchone()[0] == 0
 
 
 def test_batches_are_committed_separately(tmp_path: Path) -> None:

@@ -346,7 +346,7 @@
   "Recipe.Verdict": "Bewertung",
   "Recipe.Why": "Warum diese Bewertung?",
   "Refresh.All": "Alle neu bewerten",
-  "Refresh.All.Hint": "Nach Updates bewertet die App von selbst neu. Hier lädst du zusätzlich alle Rezepte frisch von ihrer Quelle.",
+  "Refresh.All.Hint": "Lädt alle Rezepte frisch von ihrer Quelle und bewertet sie neu.",
   "Refresh.Failed": "Neu bewerten hat nicht geklappt",
   "Share.Android": "Android:",
   "Share.Android.Text": "Installiere DAOlicious („Zum Startbildschirm hinzufügen“). Dann erscheint es beim Teilen als Ziel.",

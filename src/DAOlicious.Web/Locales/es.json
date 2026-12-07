@@ -346,7 +346,7 @@
   "Recipe.Verdict": "Valoración",
   "Recipe.Why": "¿Por qué esta valoración?",
   "Refresh.All": "Revalorar todas",
-  "Refresh.All.Hint": "Tras las actualizaciones la app vuelve a valorar sola. Esto además recarga todas las recetas desde su origen.",
+  "Refresh.All.Hint": "Vuelve a cargar todas las recetas desde su origen y las valora de nuevo.",
   "Refresh.Failed": "La revaloración no ha funcionado",
   "Share.Android": "Android:",
   "Share.Android.Text": "Instala DAOlicious («Añadir a pantalla de inicio»). Después aparece como destino al compartir.",

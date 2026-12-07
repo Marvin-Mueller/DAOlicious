@@ -346,7 +346,7 @@
   "Recipe.Verdict": "Rating",
   "Recipe.Why": "Why this rating?",
   "Refresh.All": "Re-rate all",
-  "Refresh.All.Hint": "After updates the app re-rates on its own. This also reloads every recipe from its source.",
+  "Refresh.All.Hint": "Loads every recipe fresh from its source and rates it again.",
   "Refresh.Failed": "Re-rating didn’t work",
   "Share.Android": "Android:",
   "Share.Android.Text": "Install DAOlicious (\"Add to Home Screen\"). It then shows up as a target when you share.",

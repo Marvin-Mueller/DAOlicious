@@ -13,4 +13,10 @@
     <AssemblyName>DAOlicious.Ingest.Cli</AssemblyName>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <!-- Reproducible scorer assemblies: their hash is the re-rating stamp (ADR 0017). -->
+    <Deterministic>true</Deterministic>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
 </Project>
