@@ -10,14 +10,17 @@ public static class MarketTrip
     /// <summary>
     /// Favourites for the shopping list: open ones first, then those whose hours are
     /// unknown, then closed ones; within each group the nearest first (markets without a
-    /// distance after those with one), then by name.
+    /// distance after those with one), then by name. The market of the last trip leads its
+    /// group ("same market again"), but an open one still comes before it while it is closed.
     /// </summary>
     /// <param name="markets">The household's markets.</param>
     /// <param name="now">Local time in the household's zone.</param>
-    public static IReadOnlyList<Market> Order(IEnumerable<Market> markets, DateTime now) =>
+    /// <param name="lastMarketId">Market of the last trip, if any.</param>
+    public static IReadOnlyList<Market> Order(IEnumerable<Market> markets, DateTime now, string? lastMarketId = null) =>
         [.. markets
             .Select(m => (Market: m, Rank: Rank(OpeningStatus.Of(m.Hours, m.HoursComplete, now).State)))
             .OrderBy(x => x.Rank)
+            .ThenBy(x => x.Market.Id == lastMarketId ? 0 : 1)
             .ThenBy(x => x.Market.DistanceM ?? int.MaxValue)
             .ThenBy(x => x.Market.Name, StringComparer.CurrentCulture)
             .Select(x => x.Market)];
