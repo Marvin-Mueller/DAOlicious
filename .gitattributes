@@ -1,0 +1,4 @@
+# Append-only lists: a local `git merge origin/master` keeps both sides' new lines instead
+# of stopping on a conflict (ADR 0023). Only for files where every change is a new line.
+docs/adr/README.md merge=union
+docs/product/rejected.md merge=union
