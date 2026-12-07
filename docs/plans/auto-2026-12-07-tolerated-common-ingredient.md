@@ -56,6 +56,12 @@ reads through `IRecipeQuery` and the extras store, no SQLite in the page. No new
 ## Risks
 
 - The person notes too much: the list stays editable in the same page; opt-in per word.
+- Once a noted word turns a "No" recipe red, that recipe no longer counts for the other
+  causes either ("of 2" can become "of 0"). Intended: a red recipe has a known reason, so it
+  says nothing about the other ingredients any more.
+- The card is its own form above the person form; edits in the person form that were not
+  saved yet are lost when "Note it" is tapped. Accepted for now: the card sits above the
+  form, so people meet it before they start editing.
 - Many recipe lookups for a person with many answers: one `GetById` per "No" recipe, a
   household has a few dozen at most.
 

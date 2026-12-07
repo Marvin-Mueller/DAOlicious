@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /profile/person/*
+spot: /profile people-list
 ---
 
 ## en

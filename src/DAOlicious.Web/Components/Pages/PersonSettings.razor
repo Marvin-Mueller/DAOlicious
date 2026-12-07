@@ -26,7 +26,7 @@
 {
     <Notice Kind="success" Toast>@T["Common.Saved"]</Notice>
 }
-@if (NotedCause is { Length: > 0 } noted)
+@if (NotedName is { } noted)
 {
     <Notice Kind="success" Toast>@T["People.Causes.Noted", noted]</Notice>
 }
@@ -77,6 +77,19 @@ else
 
     /// <summary>"What didn't agree with you?": the word that was just noted (confirmation).</summary>
     [SupplyParameterFromQuery(Name = "ursache")] private string? NotedCause { get; set; }
+
+    /// <summary>The name the card showed for <see cref="NotedCause"/>.</summary>
+    [SupplyParameterFromQuery(Name = "name")] private string? NotedDisplay { get; set; }
+
+    /// <summary>
+    /// Name for the "noted" toast: only when the word really stands in the person's
+    /// "does not tolerate" list (nothing for a stale or made-up link).
+    /// </summary>
+    private string? NotedName =>
+        NotedCause is { Length: > 0 } word
+        && _person?.Settings.NotTolerated?.Contains(word, StringComparer.OrdinalIgnoreCase) == true
+            ? (string.IsNullOrWhiteSpace(NotedDisplay) ? word : NotedDisplay)
+            : null;
 
     private IReadOnlyList<CommonCause> _causes = [];
 

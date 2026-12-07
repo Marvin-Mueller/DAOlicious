@@ -82,15 +82,37 @@ public sealed class TriedCommonCausesTests : IDisposable
         var token = await _host.TokenAsync(PersonPage);
 
         var resp = await _host.PostAsync("/profile/ursache/merken", token,
-            ("personId", ProfileStore.DefaultId), ("word", "knoblauch"));
+            ("personId", ProfileStore.DefaultId), ("word", "KNOBLAUCH"));
 
+        // The canonical word is stored, not the posted spelling.
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal($"{PersonPage}?ursache=knoblauch#ursachen", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{PersonPage}?ursache=knoblauch&name=Knoblauch#ursachen", resp.Headers.Location?.OriginalString);
         Assert.Equal(["knoblauch"], People.Find(ProfileStore.DefaultId)?.Settings.NotTolerated);
 
-        var page = await _host.Client.GetStringAsync(new Uri($"{PersonPage}?ursache=knoblauch", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri($"{PersonPage}?ursache=knoblauch&name=Knoblauch", UriKind.Relative));
         Assert.Contains("notice--success", page, StringComparison.Ordinal);
+        Assert.Contains("Knoblauch steht jetzt", page, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"word\" value=\"knoblauch\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task PersonPage_ConfirmsOnlyAWordThatWasReallyNoted()
+    {
+        var page = await _host.Client.GetStringAsync(new Uri($"{PersonPage}?ursache=spinat&name=Spinat", UriKind.Relative));
+
+        Assert.DoesNotContain("steht jetzt", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Post_KeepsAChangeSavedInTheMeantime()
+    {
+        No("suppe", "pasta", "curry");
+        var token = await _host.TokenAsync(PersonPage);
+
+        _ = await _host.PostAsync("/profile/ursache/merken", token, ("personId", ProfileStore.DefaultId), ("word", "knoblauch"));
+        _ = await _host.PostAsync("/profile/ursache/merken", token, ("personId", ProfileStore.DefaultId), ("word", "spinat"));
+
+        Assert.Equal(["knoblauch", "spinat"], People.Find(ProfileStore.DefaultId)?.Settings.NotTolerated);
     }
 
     [Fact]

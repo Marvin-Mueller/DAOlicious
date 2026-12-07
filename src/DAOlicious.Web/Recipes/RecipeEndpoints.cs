@@ -137,15 +137,19 @@ public static class RecipeEndpoints
                 return Results.LocalRedirect("/profile");
             }
 
-            var word = form["word"].ToString();
+            var posted = form["word"].ToString();
             var offered = TriedCommonCauses.For(person, extras.GetAll(), id => recipes.GetById(id));
-            if (!offered.Any(c => string.Equals(c.CanonicalName, word, StringComparison.OrdinalIgnoreCase)))
+            if (offered.FirstOrDefault(c => string.Equals(c.CanonicalName, posted, StringComparison.OrdinalIgnoreCase)) is not { } cause)
             {
                 return Results.LocalRedirect(PersonPath(person.Id));
             }
 
-            _ = people.Save(person.Id, person.Name, ToleranceSuspects.Note(person.Settings, [word]));
-            return Results.LocalRedirect($"{PersonPath(person.Id)}?ursache={Uri.EscapeDataString(word)}#ursachen");
+            // Read and write under the store lock, so two quick taps or a parallel save from
+            // another device do not drop a change (lost update); a rename in between wins.
+            var saved = people.SaveIf(all => all.Any(p => p.Id == person.Id && p.Name == person.Name), person.Id, person.Name, settings => ToleranceSuspects.Note(settings, [cause.CanonicalName]));
+            return saved is null
+                ? Results.LocalRedirect(PersonPath(person.Id))
+                : Results.LocalRedirect($"{PersonPath(person.Id)}?ursache={Uri.EscapeDataString(cause.CanonicalName)}&name={Uri.EscapeDataString(cause.DisplayName)}#ursachen");
         });
 
         // Delete with undo (ADR 0013): hidden at once, gone for good after RecipeTrash.KeepDays.
