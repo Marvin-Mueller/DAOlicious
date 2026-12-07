@@ -137,7 +137,10 @@
       "cilantro",
       "zitronensaft",
       "schote",
-      "paprikaschote"
+      "paprikaschote",
+      "gemuese",
+      "obst",
+      "frucht"
     ],
     "bakery": [
       "brot",
@@ -395,7 +398,10 @@
       "nuts",
       "chocolate",
       "nuesse",
-      "bruehwuerfel"
+      "bruehwuerfel",
+      "teigware",
+      "glasnudel",
+      "reisnudel"
     ],
     "spices": [
       "salz",
