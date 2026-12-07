@@ -32,6 +32,11 @@
                                 {
                                     <span class="row__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
                                 }
+                                @* Taste is a second axis (ADR 0006): the same quiet note as on the list. *@
+                                @if (RecipeListView.Tastes(recipe, Audience.People) is { Count: > 0 } tastes)
+                                {
+                                    <span class="row__taste"><Icon Name="info" />@string.Join(", ", tastes.Select(n => T["Recipe.Taste.Line", n.Person, n.Dislike].ToString()))</span>
+                                }
                             </span>
                         </span>
                         <Icon Name="chevron-right" Class="row__chevron" />
@@ -64,7 +69,8 @@
         try
         {
             var filter = new RecipeFilter(HideRed: true, Audience: Audience.Settings, Language: T.Language.Content);
-            _alternatives = RecipeAlternatives.Pick(Recipe.Id, Tags, RecipeQuery.Query(filter), Extras.GetAll(), Audience.People);
+            _alternatives = RecipeAlternatives.Pick(Recipe.Id, Tags, RecipeQuery.Query(filter), Extras.GetAll(), Audience.People,
+                needsFullFlags: RecipeEvaluation.NeedsFullFlags(Audience.Settings));
         }
         catch (Exception ex)
         {

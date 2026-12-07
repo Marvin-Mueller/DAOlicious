@@ -21,7 +21,9 @@ public static class RecipeAlternatives
     /// Picks the alternatives for <paramref name="recipeId"/> with the categories
     /// <paramref name="tags"/> from <paramref name="evaluated"/> (green for the party).
     /// Left out: the recipe itself, deleted ones, ones someone at the table answered
-    /// "not tolerated", and ones without a shared category. Order: nobody at the table
+    /// "not tolerated", ones without a shared category, and, when the party needs the full
+    /// flags (<paramref name="needsFullFlags"/>), rows rated before those were stored: their
+    /// green may only hold for the default profile. Order: nobody at the table
     /// dislikes anything in it, then most shared categories, favourites, title A to Z.
     /// </summary>
     public static IReadOnlyList<RecipeListItem> Pick(
@@ -30,6 +32,7 @@ public static class RecipeAlternatives
         IEnumerable<RecipeListItem> evaluated,
         IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlyList<PersonProfile>? people,
+        bool needsFullFlags = false,
         int max = MaxCount)
     {
         ArgumentNullException.ThrowIfNull(tags);
@@ -42,7 +45,9 @@ public static class RecipeAlternatives
 
         var table = people?.Select(p => p.Id).ToHashSet(StringComparer.Ordinal) ?? [];
         return [.. evaluated
-            .Where(r => r.Verdict == Verdict.Green && !string.Equals(r.Id, recipeId, StringComparison.Ordinal))
+            .Where(r => r.Verdict == Verdict.Green
+                && !string.Equals(r.Id, recipeId, StringComparison.Ordinal)
+                && !(needsFullFlags && r.HasLegacyFlags))
             .Select(r => (Recipe: r, Extras: extras.GetValueOrDefault(r.Id)))
             .Where(c => c.Extras?.DeletedAt is null && !NotTolerated(c.Extras, table))
             .Select(c => (c.Recipe, c.Extras, Shared: Shared(tags, RecipeTags.Effective(c.Recipe.Tags, c.Extras))))
@@ -50,7 +55,7 @@ public static class RecipeAlternatives
             .OrderBy(c => RecipeListView.Tastes(c.Recipe, people).Count > 0)
             .ThenByDescending(c => c.Shared)
             .ThenByDescending(c => c.Extras?.Favorite == true)
-            .ThenBy(c => c.Recipe.Title, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(c => c.Recipe.Title, StringComparer.InvariantCultureIgnoreCase)
             .ThenBy(c => c.Recipe.Id, StringComparer.Ordinal)
             .Take(max)
             .Select(c => c.Recipe)];

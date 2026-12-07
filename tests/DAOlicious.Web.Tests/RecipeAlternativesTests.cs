@@ -85,6 +85,15 @@ public sealed class RecipeAlternativesTests : IDisposable
         Assert.Equal(["kuchen", "curry", "pasta"], Ids(picked));
     }
 
+    [Fact]
+    public void Pick_SkipsLegacyRows_WhenThePartyNeedsTheFullFlags()
+    {
+        RecipeListItem[] recipes = [Item("dal", "Linsen-Dal", Verdict.Green, Main) with { HasLegacyFlags = true }, Recipes[2]];
+
+        Assert.Equal(["risotto"], Ids(RecipeAlternatives.Pick("shakshuka", Main, recipes, NoExtras, [], needsFullFlags: true)));
+        Assert.Equal(["risotto", "dal"], Ids(RecipeAlternatives.Pick("shakshuka", Main, recipes, NoExtras, [])));
+    }
+
     // --- Recipe page ---------------------------------------------------------------------
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-alternatives-" + Guid.NewGuid().ToString("N"));
@@ -94,6 +103,7 @@ public sealed class RecipeAlternativesTests : IDisposable
     public RecipeAlternativesTests()
     {
         var store = new ProfileStore(Path.Combine(_dir, "profiles.json"));
+        _ = store.Save(null, "Kim", IntoleranceSettings.Default, ["Koriander"]);
         _query.Items.AddRange(Recipes);
         _query.Setup("shakshuka", new RecipeDetail(
             "shakshuka", "Shakshuka", "manual", Verdict.Red, true,
@@ -125,6 +135,17 @@ public sealed class RecipeAlternativesTests : IDisposable
         Assert.Contains("alternatives-heading", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/recipe/risotto\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/recipe/gratin\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RedRecipePage_ShowsTheTasteNote_LikeTheList()
+    {
+        _ = _query.Items.RemoveAll(r => r.Id is "dal" or "risotto" or "pasta");
+        using var client = _factory.CreateClient();
+        var html = await client.GetStringAsync(new Uri("/recipe/shakshuka", UriKind.Relative));
+
+        Assert.Contains("href=\"/recipe/curry\"", html, StringComparison.Ordinal);
+        Assert.Contains("row__taste", html, StringComparison.Ordinal);
     }
 
     [Fact]
