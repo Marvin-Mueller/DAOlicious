@@ -73,7 +73,7 @@ public sealed partial class DiaryEndpointTests
 
         Assert.EndsWith("eingetragen=rezepte-fehlen", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative)));
-        Assert.Contains("Nichts gespeichert: Die Rezepte sind gerade nicht erreichbar", page, StringComparison.Ordinal);
+        Assert.Contains("Nichts gespeichert: Die Lebensmittel lassen sich gerade nicht prüfen", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Wähl ein Rezept", page, StringComparison.Ordinal);
     }
 
