@@ -4,6 +4,7 @@
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
+@inject ILoggerFactory Logs
 
 @* Cooking mode (ADR 0021): one step per screen, timers from the step text, the screen stays
    on. Static page: without JavaScript all steps are listed below each other and the arrows
@@ -217,7 +218,7 @@ else
         {
             _recipe = null;
             _loadError = true;
-            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Loading recipe '{Id}' for cooking failed: {ex}");
+            Logs.CreateLogger<CookingMode>().LogError(ex, "Loading recipe {RecipeId} for cooking failed", Id);
         }
     }
 

@@ -41,11 +41,14 @@ from daolicious_ingest import servings
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.import_recipes import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
+from daolicious_ingest.logs import get_logger
 from daolicious_ingest.rules_stamp import current_stamp
 from daolicious_ingest.score_bridge import score_recipes
 from daolicious_ingest.scrape_web import scrape_any
 from daolicious_ingest.trash import deleted_recipe_ids
 from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
+
+_log = get_logger(__name__)
 
 ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
 
@@ -285,7 +288,7 @@ def _rerate_ids(  # noqa: PLR0913 -- internal helper, keyword-only
 
 
 def _warn(message: str) -> None:
-    print(f"rerate: {message}", file=sys.stderr)
+    _log.warning(message)
 
 
 def _backfill_servings(db_path: str) -> None:
