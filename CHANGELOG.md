@@ -157,6 +157,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Repository presentation for the public repo: README with screenshots and badges,
+  contributing guide, security policy, code of conduct, issue and pull request templates;
+  hosting details moved to `docs/hosting.md`.
 - The review agent turns on GitHub auto-merge for approved PRs whose checks are still
   running, instead of waiting for them.
 - CI runs in full on every push and pull request, drafts included, on standard runners
