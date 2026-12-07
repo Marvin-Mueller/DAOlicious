@@ -373,13 +373,24 @@
       "alternatives": [
         { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bindet in Saucen, kocht nicht aus." },
         { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack." },
+        // Plant cooking creams also bake (gratin, casserole): without these a vegan gratin turned red (#69).
+        { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
         { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Histamine"], "note": "Leicht kokosig." } ] },
     { "key": "sahnesteif",  "match": "part" },
     { "key": "kokossahne",  "match": "part" },
     { "key": "sojasahne",   "match": "part",   "contains": ["Soy"] },
     { "key": "hafersahne",  "match": "part",   "contains": ["Gluten"] },
     { "key": "pflanzensahne","match": "part" },
-    { "key": "rahm",        "match": "part",   "contains": ["Milk"], "lactose": "High" },
+    // "Rahm" is the Swiss word for cream: same plant alternatives as "sahne".
+    { "key": "rahm",        "match": "part",   "contains": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bindet in Saucen, kocht nicht aus." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack." },
+        // Plant cooking creams also bake (gratin, casserole): without these a vegan gratin turned red (#69).
+        { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
+        { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Histamine"], "note": "Leicht kokosig." } ] },
     { "key": "schmand",     "match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "creme fraiche","match": "word",  "contains": ["Milk"], "lactose": "High" },
     { "key": "creme double","match": "word",   "contains": ["Milk"], "lactose": "High" },
