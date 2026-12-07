@@ -700,7 +700,7 @@
   "Trait.TreeNuts": "tree nuts",
   "Verdict.Green": "Suits",
   "Verdict.Green.Explanation": "Suits according to the list, as it is.",
-  "Verdict.Green.Own": "Fits from your own experience, even if the list advises otherwise.",
+  "Verdict.Green.Own": "Suits from your own experience, even if the list advises otherwise.",
   "Verdict.Red": "Doesn't suit",
   "Verdict.Red.Explanation": "A key ingredient doesn't suit and can't be swapped.",
   "Verdict.Yellow": "With changes",
