@@ -11,6 +11,11 @@ able to read existing files. Never recreate tables or delete data.
 
 ## Places involved (adjust all of them together)
 
+0. **Contract:** `data/recipes-db-contract.json` (and the version table in
+   `docs/data-contract.md`, ADR 0026). A new table or column raises `schemaVersion` there,
+   `SCHEMA_VERSION` in `write_db.py` and `RecipeDbSchema.KnownVersion` in C#; the contract
+   tests on both sides fail until all three agree.
+
 1. **Write:** `ingest/daolicious_ingest/write_db.py`
    - add the column to `CREATE TABLE IF NOT EXISTS` **and**
    - the migration below it: `ALTER TABLE ... ADD COLUMN` if it is missing from
@@ -26,7 +31,8 @@ able to read existing files. Never recreate tables or delete data.
 ## Scoring version (`flags_version`)
 
 If what is stored in `flags_json`, or how it is read, changes:
-increase `RecipeOutputDto.CurrentFlagsVersion` (and `CurrentFlagsVersion` in `SqliteRecipeQuery`).
+increase `flagsVersion` in the contract, `RecipeOutputDto.CurrentFlagsVersion` and
+`RecipeDbSchema.FlagsVersion` (the reader's constant follows it).
 Re-scoring happens **automatically** on the first start after the deploy (ADR 0019):
 the fingerprint of the rules (`rules_stamp.py`) changes with every change to the scorer,
 knowledge base or ingest, and `daolicious_ingest.rerate` re-scores the affected rows from

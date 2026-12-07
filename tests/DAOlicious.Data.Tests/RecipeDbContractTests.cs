@@ -1,0 +1,100 @@
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+
+namespace DAOlicious.Data.Tests;
+
+/// <summary>
+/// The recipes.db contract (<c>data/recipes-db-contract.json</c>) seen from the read side.
+/// The ingest checks the same file (<c>ingest/tests/test_db_contract.py</c>), so a column or
+/// version changed on one side only fails one of the two suites.
+/// </summary>
+public sealed class RecipeDbContractTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("dao-contract-").FullName;
+    private string Db => Path.Combine(_dir, "recipes.db");
+
+    /// <inheritdoc/>
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    [Fact]
+    public void KnownVersions_MatchTheContract()
+    {
+        using var contract = Contract();
+        Assert.Equal(RecipeDbSchema.KnownVersion, contract.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(RecipeDbSchema.FlagsVersion, contract.RootElement.GetProperty("flagsVersion").GetInt32());
+    }
+
+    [Fact]
+    public void ReadSide_ReadsADatabaseBuiltFromTheContract()
+    {
+        using var contract = Contract();
+        CreateFromContract(contract);
+
+        var query = new SqliteRecipeQuery($"Data Source={Db};Pooling=False");
+        var row = Assert.Single(query.Query(new RecipeFilter(HideRed: false)));
+        Assert.Equal("Gratin", row.Title);
+        var detail = query.GetById("a");
+        Assert.Equal("Gratin", detail?.Title);
+        Assert.False(detail?.HasLegacyFlags);
+        Assert.Equal(RecipeDbSchema.KnownVersion, RecipeDbSchema.ReadVersion(Db));
+    }
+
+    [Fact]
+    public void ReadVersion_IsZeroForAFileFromBeforeTheVersion()
+    {
+        using (var conn = Open())
+        {
+            conn.Execute("CREATE TABLE recipes (id TEXT PRIMARY KEY, title TEXT NOT NULL)");
+        }
+
+        Assert.Equal(0, RecipeDbSchema.ReadVersion(Db));
+    }
+
+    [Fact]
+    public void ReadVersion_IsNullWithoutAReadableFile()
+    {
+        Assert.Null(RecipeDbSchema.ReadVersion(Db));
+
+        File.WriteAllText(Db, "not a database");
+        Assert.Null(RecipeDbSchema.ReadVersion(Db));
+    }
+
+    private SqliteConnection Open()
+    {
+        var conn = new SqliteConnection($"Data Source={Db};Pooling=False");
+        conn.Open();
+        return conn;
+    }
+
+    private void CreateFromContract(JsonDocument contract)
+    {
+        using var conn = Open();
+        foreach (var table in contract.RootElement.GetProperty("tables").EnumerateObject())
+        {
+            var columns = table.Value.EnumerateArray().Select(c => $"{c.GetProperty("name").GetString()} {c.GetProperty("type").GetString()}");
+            conn.Execute($"CREATE TABLE {table.Name} ({string.Join(", ", columns)})");
+        }
+
+        conn.Execute($"PRAGMA user_version = {contract.RootElement.GetProperty("schemaVersion").GetInt32()}");
+        conn.Execute($"""
+            INSERT INTO recipes (id, title, source_url, verdict, has_unfixable_core, ingredients_json, flags_json,
+                instructions_json, flags_version, origin, ingested_at, tags_json, first_ingested_at, servings)
+            VALUES ('a', 'Gratin', 'manual', 0, 0, '[]', '[]', '["Backen."]', {RecipeDbSchema.FlagsVersion}, 'text',
+                '2026-12-07T10:00:00', '[]', '2026-12-07T10:00:00', 4)
+            """);
+    }
+
+    private static JsonDocument Contract()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var file = Path.Combine(dir.FullName, "data", "recipes-db-contract.json");
+            if (File.Exists(file))
+            {
+                return JsonDocument.Parse(File.ReadAllText(file));
+            }
+        }
+
+        throw new InvalidOperationException("data/recipes-db-contract.json not found above the test binaries.");
+    }
+}

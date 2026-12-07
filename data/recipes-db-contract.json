@@ -1,0 +1,41 @@
+{
+  "$comment": "Contract of recipes.db between the Python ingest (writes, write_db.py) and the C# runtime (reads, DAOlicious.Data). Tested on both sides (test_write_db.py, RecipeDbContractTests, FlagsVersionContractTests). Change it only together with both sides: docs/data-contract.md, skill change-schema.",
+  "schemaVersion": 1,
+  "flagsVersion": 4,
+  "tables": {
+    "recipes": [
+      { "name": "id", "type": "TEXT" },
+      { "name": "title", "type": "TEXT" },
+      { "name": "source_url", "type": "TEXT" },
+      { "name": "verdict", "type": "INTEGER" },
+      { "name": "has_unfixable_core", "type": "INTEGER" },
+      { "name": "ingredients_json", "type": "TEXT" },
+      { "name": "flags_json", "type": "TEXT" },
+      { "name": "instructions_json", "type": "TEXT" },
+      { "name": "prep_time_minutes", "type": "INTEGER" },
+      { "name": "cook_time_minutes", "type": "INTEGER" },
+      { "name": "rest_time_minutes", "type": "INTEGER" },
+      { "name": "total_time_minutes", "type": "INTEGER" },
+      { "name": "image_path", "type": "TEXT" },
+      { "name": "flags_version", "type": "INTEGER" },
+      { "name": "origin", "type": "TEXT" },
+      { "name": "ingested_at", "type": "TEXT" },
+      { "name": "tags_json", "type": "TEXT" },
+      { "name": "first_ingested_at", "type": "TEXT" },
+      { "name": "rules_stamp", "type": "TEXT" },
+      { "name": "servings", "type": "INTEGER" }
+    ],
+    "recipe_translations": [
+      { "name": "recipe_id", "type": "TEXT" },
+      { "name": "lang", "type": "TEXT" },
+      { "name": "title", "type": "TEXT" },
+      { "name": "ingredients_json", "type": "TEXT" },
+      { "name": "instructions_json", "type": "TEXT" },
+      { "name": "source_hash", "type": "TEXT" }
+    ],
+    "ingest_meta": [
+      { "name": "key", "type": "TEXT" },
+      { "name": "value", "type": "TEXT" }
+    ]
+  }
+}

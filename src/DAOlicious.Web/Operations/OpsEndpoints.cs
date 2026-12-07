@@ -44,6 +44,8 @@ public static class OpsEndpoints
                 // Server time of the last page requests per area, slowest first (RequestTimings).
                 timings = new { lastRequestAt = timings.LastRequestAt, areas = timings.Areas(), slow = timings.Slow() },
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
+                // Schema version stamped by the ingest vs. the newest one this app reads (docs/data-contract.md).
+                schema = new { db = Data.RecipeDbSchema.ReadVersion(paths.DbPath), app = Data.RecipeDbSchema.KnownVersion },
             });
         });
 
