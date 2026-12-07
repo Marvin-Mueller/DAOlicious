@@ -402,13 +402,6 @@ else
     private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
     private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{(ShowOriginal ? "?original=1" : "")}";
 
-    // True when a part of the time is known; the total already sits in the header.
-    private bool HasPrepTimes =>
-        _recipe is not null
-        && (_recipe.PrepTimeMinutes is not null
-            || _recipe.CookTimeMinutes is not null
-            || _recipe.RestTimeMinutes is not null);
-
     protected override void OnParametersSet()
     {
         try

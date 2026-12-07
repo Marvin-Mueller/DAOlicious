@@ -15,14 +15,13 @@ public partial class RecipeDetail
         && !IsEdited && !DAOlicious.Web.Import.DraftEndpoints.IsSocial(url);
 
     /// <summary>
-    /// True when at least one preparation-time value is present.
+    /// True when a part of the time is known; the total already sits in the header.
     /// </summary>
     private bool HasPrepTimes =>
         _recipe is not null
         && (_recipe.PrepTimeMinutes is not null
             || _recipe.CookTimeMinutes is not null
-            || _recipe.RestTimeMinutes is not null
-            || _recipe.TotalTimeMinutes is not null);
+            || _recipe.RestTimeMinutes is not null);
 
     /// <summary>
     /// Only compares the people's dislikes with the canonical names stored at import (no lookup);
