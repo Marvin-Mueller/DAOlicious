@@ -155,6 +155,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- On the recipe page, the total time now shows once, at the top, and "Rated for" only
+  appears when there are no "Cooking for" chips that already say it.
 - On your first visit, the recipe list and recipe page show once that "Suits" means tolerated
   according to the list and you test your own threshold. "Got it" hides it for good; it stays
   under "How we rate" next to the traffic light.
