@@ -41,6 +41,7 @@ public sealed class DiaryStore(string filePath)
             Title = DiaryEntry.Clean(entry.Title),
             Note = DiaryEntry.Clean(entry.Note),
             Foods = entry.Kind == DiaryKind.Meal && entry.Foods is { Count: > 0 } foods ? foods : null,
+            IsTest = entry.Kind == DiaryKind.Meal && entry.IsTest,
         };
         if (!clean.IsValid)
         {

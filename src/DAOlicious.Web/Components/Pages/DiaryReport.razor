@@ -43,6 +43,16 @@
     <dl class="diary-report__facts">
         <dt>@T["People.Intolerances"]</dt>
         <dd>@Intolerances()</dd>
+        @if (_phase is { } phase)
+        {
+            <dt>@T["Diary.Phase.Label"]</dt>
+            <dd>@DiaryText.Phase(phase.Phase, T), @T["Diary.Phase.Since", PlanDates.Date(Audiences.LocalDate(phase.Since), T)]</dd>
+        }
+        @foreach (var test in _tests)
+        {
+            <dt>@T["Diary.Meal.Test.Badge"]: @test.Food</dt>
+            <dd>@T["Diary.Phase.TestResult", test.Tests, test.WithComplaints]</dd>
+        }
         @if (_person.Settings.NotTolerated is { Count: > 0 } not)
         {
             <dt>@T["People.NotTolerated"]</dt>
@@ -99,9 +109,17 @@
                             {
                                 <strong>@DiaryText.ComplaintList(entry.Complaints, T)</strong>@($" ({DiaryText.Strength(entry.Strength, T)})")
                             }
+                            else if (entry.Kind == DiaryKind.Phase)
+                            {
+                                <em>@DiaryText.Label(entry, T)</em>
+                            }
                             else
                             {
                                 @entry.Title
+                                @if (entry.IsTest)
+                                {
+                                    @($" ({T["Diary.Meal.Test.Badge"]})")
+                                }
                             }
                             @if (entry.Note is { Length: > 0 } note)
                             {
@@ -135,6 +153,8 @@
     private List<DiaryEntry> _entries = [];
     private List<(Complaints Kind, int Count, int Strong)> _byKind = [];
     private DiaryPatternResult _hints = null!;
+    private CurrentPhase? _phase;
+    private IReadOnlyList<TestResult> _tests = [];
 
     protected override void OnParametersSet()
     {
@@ -149,6 +169,9 @@
         _today = Audiences.Today();
         _from = _today.AddDays(-7 * _weeks + 1);
         _entries = [.. Diary.For(_person.Id).Where(e => Audiences.LocalDate(e.At) >= _from)];
+        var all = Diary.For(_person.Id);
+        _phase = DiaryPhases.Current(all);
+        _tests = DiaryPhases.Tests(_entries);
         var complaints = _entries.Where(e => e.Kind == DiaryKind.Complaint).ToList();
         _byKind = [.. DiaryEntry.ComplaintKinds
             .Select(k => (k, complaints.Count(c => c.Complaints.HasFlag(k)), complaints.Count(c => c.Complaints.HasFlag(k) && c.Strength == 3)))

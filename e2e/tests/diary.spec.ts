@@ -4,6 +4,23 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // lands in today's list without a reload, and its x deletes it again. Unique texts per
 // project, because phone and desktop share the demo app.
 
+type Page = import('@playwright/test').Page;
+
+// A person of its own for tests that change state other tests would see; delete it in finally.
+async function ownPerson(page: Page, name: string) {
+  const token = async () => {
+    await page.goto('/tagebuch');
+    return page.locator('input[name="__RequestVerificationToken"]').first().inputValue();
+  };
+  const post = async (url: string, fields: Record<string, string>) =>
+    page.request.post(url, { form: { __RequestVerificationToken: await token(), ...fields }, maxRedirects: 0 });
+  await post('/profile/speichern', { id: '', name });
+  await page.goto('/tagebuch');
+  const href = await page.locator('.diary__people a', { hasText: name }).getAttribute('href') ?? '';
+  const personId = new URL(href, 'http://x').searchParams.get('person')!;
+  return { personId, post };
+}
+
 test('Diary: log a meal and complaints, then delete them', async ({ page }, testInfo) => {
   const meal = `Testbrot ${testInfo.project.name}`;
   const note = `Testnotiz ${testInfo.project.name}`;
@@ -49,17 +66,7 @@ test('Diary: reachable from the settings', async ({ page }) => {
 
 test('Diary: hints offer suspects and note them in the profile', async ({ page }, testInfo) => {
   // A person of its own, so the noted ingredient changes nobody else's traffic light.
-  const name = `Tagebuch ${testInfo.project.name}`;
-  const token = async () => {
-    await page.goto('/tagebuch');
-    return page.locator('input[name="__RequestVerificationToken"]').first().inputValue();
-  };
-  const post = async (url: string, fields: Record<string, string>) =>
-    page.request.post(url, { form: { __RequestVerificationToken: await token(), ...fields }, maxRedirects: 0 });
-
-  await post('/profile/speichern', { id: '', name });
-  await page.goto('/tagebuch');
-  const personId = new URL(await page.locator('.diary__people a', { hasText: name }).getAttribute('href') ?? '', 'http://x').searchParams.get('person')!;
+  const { personId, post } = await ownPerson(page, `Tagebuch ${testInfo.project.name}`);
   try {
     const at = (daysAgo: number, hour: number) => {
       const d = new Date(Date.now() - daysAgo * 86_400_000);
@@ -100,4 +107,33 @@ test('Diary: the report for the doctor opens, switches period and offers printin
   await expect(page.locator('.diary-report__tools a[aria-current="page"]')).toHaveText('12 Wochen');
   await expect(page.locator('[data-print]')).toBeVisible();
   await expectNoHorizontalScroll(page);
+});
+
+test('Diary: the elimination diet starts, moves to testing, marks a test food and ends', async ({ page }, testInfo) => {
+  const { personId, post } = await ownPerson(page, `Auslass ${testInfo.project.name}`);
+  try {
+    await page.goto(`/tagebuch?person=${personId}`);
+    const phase = page.locator('[data-tour="diary-phase"]');
+    await phase.locator('summary').click();
+    await phase.getByRole('button', { name: 'Karenzphase beginnen' }).click();
+    await expect(phase).toContainText('Tag 1');
+
+    await phase.getByRole('button', { name: 'Weiter zur Testphase' }).click();
+    await expect(phase.locator('h2')).toContainText('Testphase');
+
+    await page.getByRole('button', { name: 'Mahlzeit', exact: true }).click();
+    const sheet = page.locator('#diary-meal');
+    await sheet.getByLabel('Was hast du gegessen?').fill('Tomate');
+    await sheet.getByRole('switch', { name: /Testlebensmittel/ }).check();
+    await sheet.getByRole('button', { name: 'Eintragen' }).click();
+    await expect(page.locator('.diary-item', { hasText: 'Tomate' }).locator('.diary-item__test')).toBeVisible();
+    await expect(phase).toContainText('1-mal getestet');
+    await expectNoHorizontalScroll(page);
+
+    await phase.getByRole('button', { name: 'Auslassdiät beenden' }).click();
+    await expect(page.locator('.diary-item--phase', { hasText: 'Auslassdiät beendet' })).toBeVisible();
+    await expect(page.locator('details[data-tour="diary-phase"]')).toBeVisible();
+  } finally {
+    await post('/profile/loeschen', { id: personId });
+  }
 });

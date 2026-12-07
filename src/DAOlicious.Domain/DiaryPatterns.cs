@@ -72,13 +72,21 @@ public static class DiaryPatterns
     {
         ArgumentNullException.ThrowIfNull(entries);
         var all = entries.ToList();
-        var complaints = all.Where(e => e.Kind == DiaryKind.Complaint).Select(e => e.At).ToList();
+        var followed = ComplaintsAfter(all);
         return
         [
             .. all.Where(e => e.Kind == DiaryKind.Meal).Select(meal => new CountedMeal(
                 meal.Foods ?? (foodsOfText is not null && meal.Title is { } text ? foodsOfText(text) : []),
-                complaints.Any(c => c >= meal.At && c <= meal.At + Window))),
+                followed(meal.At))),
         ];
+    }
+
+    /// <summary>Whether complaints were logged within <see cref="Window"/> after a moment (same minute counts).</summary>
+    public static Func<DateTimeOffset, bool> ComplaintsAfter(IEnumerable<DiaryEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        var complaints = entries.Where(e => e.Kind == DiaryKind.Complaint).Select(e => e.At).ToList();
+        return at => complaints.Exists(c => c >= at && c <= at + Window);
     }
 
     /// <summary>Counts the meals and returns the hints.</summary>

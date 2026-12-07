@@ -33,7 +33,7 @@ public static class DiaryEndpoints
             var language = services.GetRequiredService<Localization.Texts>().Language.Content;
             var meal = MealFrom(form["recipeId"].ToString(), form["what"].ToString(), services.GetRequiredService<IRecipeQuery>(), language);
             return meal is not null
-                && services.GetRequiredService<DiaryStore>().Add(meal with { PersonId = person.Id, At = at, Note = form["note"].ToString() }, now)
+                && services.GetRequiredService<DiaryStore>().Add(meal with { PersonId = person.Id, At = at, Note = form["note"].ToString(), IsTest = form["test"] == "true" }, now)
                 ? "mahlzeit"
                 : "fehlt";
         });
@@ -59,6 +59,16 @@ public static class DiaryEndpoints
         {
             ctx.RequestServices.GetRequiredService<DiaryStore>().Remove(form["id"].ToString(), person.Id, now);
             return "geloescht";
+        });
+
+        // Elimination diet: start a phase or end the diet (ADR 0025, stage 4).
+        MapPost(app, "/tagebuch/phase", (ctx, form, person, now) =>
+        {
+            var phase = Enum.TryParse<DietPhase>(form["phase"].ToString(), out var p) && Enum.IsDefined(p) ? p : (DietPhase?)null;
+            return phase is { } chosen
+                && ctx.RequestServices.GetRequiredService<DiaryStore>().Add(new DiaryEntry("", person.Id, now, DiaryKind.Phase, Phase: chosen), now)
+                ? "phase"
+                : "fehlt";
         });
 
         // "Avoid any of these?": suspects from the hints go onto the person's "does not

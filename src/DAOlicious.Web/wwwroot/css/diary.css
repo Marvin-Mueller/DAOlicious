@@ -27,7 +27,8 @@ a.diary-item__title { text-decoration: none; }
 a.diary-item__title:hover { text-decoration: underline; }
 .diary-item__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
 
-.diary-strength {
+.diary-strength,
+.diary-item__test {
     font-size: var(--text-xs);
     font-weight: var(--weight-strong);
     border-radius: var(--radius-pill);
@@ -74,6 +75,21 @@ a.diary-item__title:hover { text-decoration: underline; }
 .diary-hints__more { display: grid; gap: var(--space-3); }
 .diary-hints__summary { cursor: pointer; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-accent); min-height: var(--tap-min); display: flex; align-items: center; }
 .diary-hints__more[open] > .diary-hints__summary { margin-bottom: var(--space-2); }
+
+/* Elimination diet (stage 4): a quiet offer while unused, a framed card with the day while running. */
+.diary-phase { display: grid; gap: var(--space-3); margin-bottom: var(--space-6); }
+.diary-phase__summary { cursor: pointer; display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); font-weight: var(--weight-medium); color: var(--color-accent); }
+.diary-phase__summary .icon { width: 1rem; height: 1rem; transition: transform var(--dur) var(--ease); }
+.diary-phase[open] > .diary-phase__summary .icon { transform: rotate(180deg); }
+.diary-phase__steps { display: grid; gap: var(--space-2); padding-left: var(--space-5); font-size: var(--text-sm); }
+.diary-phase__steps strong { font-weight: var(--weight-strong); }
+.diary-phase--active { padding: var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface); }
+.diary-phase__title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); font-size: var(--text-lg); margin: 0; }
+.diary-phase__day { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.diary-phase__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.diary-phase__form { display: contents; }
+.diary-item--phase .diary-item__title { color: var(--color-accent); }
+.diary-item__test { border-color: transparent; background: var(--color-accent-soft); color: var(--color-accent); }
 
 /* Report for the doctor (/tagebuch/bericht): readable on screen, plain on paper. */
 .diary__actions .diary__report { flex-basis: 100%; justify-content: flex-start; }
