@@ -7,7 +7,11 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
-- **Sin conexión**: Las recetas que ya abriste, tus favoritas y la lista de la compra
+-- **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
+  más» y en «Ayuda y recorridos», una guía ilustrada para tu móvil te enseña paso a paso
+  cómo poner DAOlicious en la pantalla de inicio y enviarle recetas desde otras apps. En el
+  iPhone, con el camino rápido del enlace copiado y un atajo para el menú de compartir.
+ **Sin conexión**: Las recetas que ya abriste, tus favoritas y la lista de la compra
   ahora se abren también sin conexión. En la tienda marcas artículos sin cobertura; la app
   sincroniza en cuanto vuelvas a estar en línea.
 - **Supermercados favoritos**: En «Lista de la compra» → «Elegir supermercados» cargas

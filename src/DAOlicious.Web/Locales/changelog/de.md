@@ -6,7 +6,12 @@
 ## 2026.12.07
 
 ### Neu
-- **Offline**: Rezepte, die du schon geöffnet hast, deine Favoriten und die Einkaufsliste
+-- **Teilen einrichten**: Unter „Rezept importieren“ → „Aus Instagram, TikTok & Co. teilen“
+  und in „Hilfe und Rundgänge“ zeigt dir eine bebilderte Anleitung für dein Handy Schritt
+  für Schritt, wie du DAOlicious auf den Home-Bildschirm holst und Rezepte aus anderen Apps
+  hinschickst. Auf dem iPhone mit dem schnellen Weg über den kopierten Link und einem
+  Kurzbefehl fürs Teilen-Menü.
+ **Offline**: Rezepte, die du schon geöffnet hast, deine Favoriten und die Einkaufsliste
   gehen jetzt auch ohne Verbindung. Im Laden hakst du ohne Empfang ab, die App gleicht ab,
   sobald du wieder online bist.
 - **Lieblingsmärkte**: Unter „Einkaufsliste“ → „Märkte wählen“ lädst du Migros, Coop,

@@ -25,7 +25,11 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
-- **Offline**: Recipes you have opened, your favourites and the shopping list now also
+-- **Set up sharing**: Under "Import recipe" → "Share from Instagram, TikTok & co." and in
+  "Help and tours", an illustrated guide for your phone shows step by step how to add
+  DAOlicious to the home screen and send recipes to it from other apps. On iPhone it shows
+  the quick way with a copied link and a shortcut for the share menu.
+ **Offline**: Recipes you have opened, your favourites and the shopping list now also
   open without a connection. In the shop you tick items off without reception; the app
   syncs as soon as you are back online.
 - **Favourite markets**: Under "Shopping list" → "Choose markets" you load Migros, Coop,
@@ -162,6 +166,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Setup guide for sharing at `/anleitung/teilen` (`ShareGuide`, `GuideArt`, `css/guide.css`):
+  device from `?geraet=` or the user agent, drawn SVG steps, no screenshots or logos.
 - Service worker and offline sync (ADR 0017); criteria for native apps (ADR 0018).
 - Repository presentation for the public repo: README with screenshots and badges,
   contributing guide, security policy, code of conduct, issue and pull request templates;
