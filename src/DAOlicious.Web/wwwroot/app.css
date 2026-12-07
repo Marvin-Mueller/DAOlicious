@@ -686,7 +686,7 @@ a:hover { color: var(--color-accent-hover); }
         background: var(--color-surface);
         border: 1px solid var(--color-line);
     }
-    .recipe__aside .ingredients__item { padding: var(--space-2) 0; }
+    .recipe__aside .ingredients__item > .check { padding: var(--space-2) 0; }
 }
 
 .recipe__header { padding: var(--space-5) 0 var(--space-4); }
@@ -794,8 +794,9 @@ a:hover { color: var(--color-accent-hover); }
 .why__reason, .why__note { font-size: var(--text-sm); color: var(--color-text-2); }
 
 /* Ingredient list: problematic lines carry a dot and the short action. */
-.ingredients__item { padding: var(--space-3) 0; }
-.ingredients__item--warn, .ingredients__item--stop { display: flex; gap: var(--space-2); }
+/* The padding sits on the tick-off line so the whole row is the tap target. */
+.ingredients__item > .check { padding: var(--space-3) 0; }
+.check.ingredients__line { display: flex; gap: var(--space-2); }
 .ingredients__dot {
     flex-shrink: 0;
     width: 0.5rem;
@@ -837,6 +838,26 @@ a:hover { color: var(--color-accent-hover); }
     line-height: 1.1;
     color: var(--color-accent);
 }
+
+/* Ticking off while cooking (CheckLine): the whole line is the tap target, the browser
+   keeps the state only while the page is open. Done lines fade and are struck through;
+   a done step shows a tick instead of its number. */
+.check { display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.check:has(.check__box:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+.check:has(.check__box:checked) {
+    color: var(--color-text-2);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-text-2);
+}
+.check:has(.check__box:checked) .ingredients__dot { opacity: 0.4; }
+.check:has(.check__box:checked) .ingredients__action { color: var(--color-text-2); }
+.steps__item:has(.check__box:checked)::before { content: '✓'; color: var(--color-text-2); }
+.check-hint { margin-bottom: var(--space-2); }
+.check { transition: color var(--dur-fast) var(--ease); }
 
 /* ---------------------------------------------------------------------------
    Import status

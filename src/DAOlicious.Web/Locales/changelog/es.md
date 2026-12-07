@@ -114,6 +114,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   otra persona que cuenta al instante.
 - **Modo oscuro**: La app sigue el ajuste de tu móvil; en «Ajustes» también puedes fijar
   claro u oscuro.
+- **Tachar mientras cocinas**: En la página de la receta, toca un ingrediente o un paso
+  para tacharlo; así ves por dónde vas. Las marcas se quedan solo en tu dispositivo y
+  desaparecen al salir de la receta.
 
 ### Mejorado
 - En "Novedades", las funciones con recorrido aparecen ahora primero, así "Muéstramelo" queda arriba del todo.

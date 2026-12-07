@@ -116,6 +116,9 @@
   Person an, die sofort mitzählt.
 - **Dunkelmodus**: Die App folgt automatisch der Einstellung deines Handys; unter
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
+- **Abhaken beim Kochen**: Auf der Rezeptseite tippst du eine Zutat oder einen Schritt an,
+  um sie abzuhaken; sie wird durchgestrichen, so siehst du, wo du stehst. Die Häkchen
+  bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
 - Unter „Neuigkeiten“ stehen Neuerungen mit Rundgang jetzt zuoberst, „Zeigen“ ist also gleich oben.

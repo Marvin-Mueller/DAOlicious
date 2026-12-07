@@ -218,17 +218,19 @@ else
         {
             <aside class="section recipe__aside" aria-labelledby="ingredients-heading">
                 <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
+                <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
                 <ul class="list ingredients">
                     @* RawText already contains the amount (e.g. "200 g Creme fraiche"). *@
                     @foreach (var (ing, flag) in _recipe.Ingredients.Zip(IngredientMarks.Match(_recipe.Ingredients, _recipe.Flags)))
                     {
                         @if (flag is null)
                         {
-                            <li class="ingredients__item">@ing.RawText</li>
+                            <li class="ingredients__item"><CheckLine>@ing.RawText</CheckLine></li>
                         }
                         else
                         {
                             <li class="ingredients__item ingredients__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
+                                <CheckLine Class="ingredients__line">
                                 <span class="ingredients__dot" aria-hidden="true"></span>
                                 <span>
                                     @ing.RawText
@@ -241,6 +243,7 @@ else
                                         @T.ShortAction(flag)
                                     </span>
                                 </span>
+                                </CheckLine>
                             </li>
                         }
                     }
@@ -275,10 +278,14 @@ else
 
             @if (_recipe.Instructions.Count > 0)
             {
+                @if (!_recipe.Ingredients.Any())
+                {
+                    <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
+                }
                 <ol class="steps">
                     @foreach (var step in _recipe.Instructions)
                     {
-                        <li class="steps__item">@step</li>
+                        <li class="steps__item"><CheckLine>@step</CheckLine></li>
                     }
                 </ol>
             }
