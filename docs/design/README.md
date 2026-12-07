@@ -145,7 +145,11 @@ consistent things, not from decoration (the anti-slop rules still hold):
   `<EmptyArt>`. Static. New scenes only in that component and in `/design`.
 - **Things feel physical:** what lands (a check box, a switch knob, a started timer chip)
   uses `--ease-spring`, a small overshoot; what leaves or fades uses `--ease`.
-- **Time is visible:** a running timer is a ring that empties (`--dur-tick`).
+- **Time is visible:** a running timer is a ring that empties (`--dur-tick`). Tapped, started
+  or finished, it opens large (`.timer-hero`, js/timer-hero.js): a ring across the screen with
+  the time in Fraunces digits, readable from across the kitchen. In the last minute the ring
+  turns warm (`--color-warn-dot`) and breathes, the one loop we allow, because it says "soon";
+  at the end it closes, a check is drawn and steam rises three times, then it rests.
 - Words stay plain; character is not jokes in labels.
 
 ## Widths (responsive)

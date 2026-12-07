@@ -60,7 +60,7 @@
     };
 
     const onKey = e => {
-        if (!root() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select')) return;
+        if (!root() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, dialog')) return;
         if (e.key === 'ArrowRight') show(current + 1);
         else if (e.key === 'ArrowLeft') show(current - 1);
     };
@@ -160,7 +160,20 @@
         chip.classList.remove('timer-chip--started');
         void chip.offsetWidth;
         chip.classList.add('timer-chip--started');
+        window.daoTimerHero?.open(id);
         if (clock) toClock(seconds);
+    };
+
+    // +1 minute from the large view; a timer in the Clock app cannot be changed from here.
+    const extendTimer = (id, seconds) => {
+        const list = timers();
+        const t = list.find(x => x.id === id);
+        if (!t || t.clock) return;
+        const now = Date.now();
+        if (now >= t.end) { t.start = now; t.end = now; t.rung = false; }
+        t.end += seconds * 1000;
+        writeTimers(list);
+        render();
     };
 
     const removeTimer = id => { writeTimers(timers().filter(t => t.id !== id)); render(); };
@@ -204,7 +217,14 @@
         }
         const left = document.createElement('span');
         left.className = 'cook-timer__left';
-        el.append(ring(), label, left);
+        // Tapping the timer opens it large (js/timer-hero.js).
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'cook-timer__open';
+        open.dataset.timerOpen = t.id;
+        open.setAttribute('aria-label', `${texts().textOpen ?? ''}: ${t.label}`);
+        open.append(ring(), label, left);
+        el.append(open);
         return el;
     };
 
@@ -245,10 +265,11 @@
             const left = el.querySelector('.cook-timer__left');
             const text = done ? texts().textDone ?? '' : format(t.end - now);
             if (left.textContent !== text) left.textContent = text;
-            if (el.dataset.done !== String(done) || !el.querySelector('button')) {
+            el.classList.toggle('cook-timer--ending', !done && t.end - now <= 60_000);
+            if (el.dataset.done !== String(done) || !el.querySelector('[data-cook-timer-off]')) {
                 el.dataset.done = String(done);
                 el.classList.toggle('cook-timer--done', done);
-                el.querySelector('button')?.remove();
+                el.querySelector('[data-cook-timer-off]')?.remove();
                 el.append(button(t, done));
             }
         });
@@ -308,6 +329,7 @@
 
     // Rings each finished timer once (three beeps, again after 5 and 10 seconds).
     const ringOut = t => {
+        window.daoTimerHero?.open(t.id); // the finish is worth seeing large
         if (t.clock) { announce(`${texts().textNotify ?? ''}: ${t.label}`); return; } // the Clock app rings
         beep();
         setTimeout(beep, 5000);
@@ -333,6 +355,9 @@
     };
     setInterval(tick, 1000);
 
+    // For the large view (js/timer-hero.js): same timers, same storage.
+    window.daoCook = { timers, removeTimer, extendTimer, format, share, texts };
+
     // Screen stays on -------------------------------------------------------------------
     let lock = null;
     const keepAwake = async () => {
@@ -354,14 +379,16 @@
         const chip = e.target.closest?.('[data-timer]');
         const check = e.target.closest?.('[data-cook-check]');
         const off = e.target.closest?.('[data-cook-timer-off]');
-        if (!go && !chip && !check && !off) return;
+        const big = e.target.closest?.('[data-timer-open]');
+        if (!go && !chip && !check && !off && !big) return;
         // Before Blazor's enhanced navigation sees the anchor.
         e.preventDefault();
         e.stopPropagation();
         if (go) show(Number(go.dataset.cookGo));
         else if (chip) startTimer(chip);
         else if (check) toggleCheck(check);
-        else removeTimer(off.dataset.cookTimerOff);
+        else if (off) removeTimer(off.dataset.cookTimerOff);
+        else window.daoTimerHero?.open(big.dataset.timerOpen);
     }, true);
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', () => { if (root()) wakeAudio(); }, { passive: true });

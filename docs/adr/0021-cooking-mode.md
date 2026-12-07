@@ -41,7 +41,11 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    person allowed it (asked on the first timer); tapping it returns to the step. Only the
    finished timer is announced to screen readers, not the countdown. No server state, no push: a phone that freezes the page in the background rings
    when it comes back, which the kept-on screen makes rare.
-5. **Lock screen through the Clock app (2026-12-07).** A web app cannot show a running timer
+5. **Large timer (2026-12-07).** Marvin found the small ring in the tray "not that exciting".
+   A timer opens full screen when it starts, when it finishes and when its row is tapped
+   (`<dialog>`, js/timer-hero.js reading the same timers through `window.daoCook`): big
+   digits, +1 min, other timers as small rings. Only display; ringing stays in cooking.js.
+6. **Lock screen through the Clock app (2026-12-07).** A web app cannot show a running timer
    on the lock screen (iOS Live Activities and Android's ongoing chronometer notification
    need native code, ADR 0018). On an iPhone a one-time Shortcut named „DAOlicious Timer“
    (action "Start Timer", duration = shortcut input in seconds) takes over: with the switch

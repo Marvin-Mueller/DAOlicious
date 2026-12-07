@@ -186,6 +186,10 @@
 - Im Kochmodus fragt der letzte Schritt „Vertragen?“ für alle unter „Heute für“, die noch
   nicht geantwortet haben: einmal Ja oder Nein antippen, und du landest mit der Antwort auf
   der Rezeptseite.
+- Im Kochmodus öffnet sich ein Timer jetzt groß, wenn er startet oder wenn du ihn antippst:
+  ein großer Ring mit der Zeit in der Mitte, lesbar quer durch die Küche, +1 Minute und
+  deine anderen Timer darunter. In der letzten Minute wird er warm, am Ende schließt er sich
+  mit einem Haken und ein wenig Dampf.
 - Leere Seiten und Fehlermeldungen zeigen eine kleine Zeichnung (Topf, Schüssel, Korb,
   Karte), und Abhaken oder ein Schalter landet jetzt mit einem sanften kleinen Federn.
 - Beim ersten Besuch zeigen Rezeptliste und Rezeptseite einmal, dass „Passt“ laut Liste
