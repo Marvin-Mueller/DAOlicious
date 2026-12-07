@@ -6,6 +6,7 @@
 @inject DiaryStore Diary
 @inject AudienceResolver Audiences
 @inject IRecipeQuery RecipeQuery
+@inject ILoggerFactory Logs
 @inject RecipeExtrasStore Extras
 
 <PageTitle>@T["Page.Title", T["Diary.Report"]]</PageTitle>
@@ -37,6 +38,11 @@
 </div>
 
 <p class="diary-report__note">@T["Diary.Report.Note"]</p>
+
+@if (_recipesFailed)
+{
+    <Notice Kind="error" Title="@T["Diary.LoadError"]"><span>@T["Diary.LoadError.Text"]</span></Notice>
+}
 
 <section class="section" aria-labelledby="report-person">
     <h2 id="report-person" class="section__title">@T["Diary.Report.Person"]</h2>
@@ -153,6 +159,7 @@
     private List<DiaryEntry> _entries = [];
     private List<(Complaints Kind, int Count, int Strong)> _byKind = [];
     private DiaryPatternResult _hints = null!;
+    private bool _recipesFailed;
     private CurrentPhase? _phase;
     private IReadOnlyList<TestResult> _tests = [];
 
@@ -177,7 +184,9 @@
             .Select(k => (k, complaints.Count(c => c.Complaints.HasFlag(k)), complaints.Count(c => c.Complaints.HasFlag(k) && c.Strength == 3)))
             .Where(x => x.Item2 > 0)];
         var tried = DiaryHints.TriedBy(Extras.GetAll(), _person.Id).Where(t => t.Answer.On >= _from).ToList();
-        _hints = DiaryPatterns.Count(DiaryHints.Meals(_entries, tried, RecipeQuery, Audiences.LocalDate));
+        var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<DiaryReport>());
+        _hints = DiaryPatterns.Count(DiaryHints.Meals(_entries, tried, recipes, Audiences.LocalDate));
+        _recipesFailed = recipes.Failed;
     }
 
     private string Intolerances()

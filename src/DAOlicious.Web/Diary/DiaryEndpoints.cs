@@ -2,6 +2,7 @@ using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Diary;
 
@@ -31,7 +32,7 @@ public static class DiaryEndpoints
             var services = ctx.RequestServices;
             var at = ParseTime(form["at"].ToString(), services.GetRequiredService<AudienceResolver>(), now);
             var language = services.GetRequiredService<Localization.Texts>().Language.Content;
-            var meal = MealFrom(form["recipeId"].ToString(), form["what"].ToString(), services.GetRequiredService<IRecipeQuery>(), language);
+            var meal = MealFrom(form["recipeId"].ToString(), form["what"].ToString(), Recipes(services), language);
             return meal is not null
                 && services.GetRequiredService<DiaryStore>().Add(meal with { PersonId = person.Id, At = at, Note = form["note"].ToString(), IsTest = form["test"] == "true" }, now)
                 ? "mahlzeit"
@@ -76,7 +77,7 @@ public static class DiaryEndpoints
         MapPost(app, "/tagebuch/merken", (ctx, form, person, _) =>
         {
             var services = ctx.RequestServices;
-            var known = services.GetRequiredService<IRecipeQuery>().IngredientNames()
+            var known = Recipes(services).IngredientNames()
                 .Concat(services.GetRequiredService<DiaryStore>().For(person.Id).SelectMany(e => e.Foods ?? []).Select(f => f.Name))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
             var chosen = form["word"].Where(w => w is not null && known.Contains(w)).ToList();
@@ -91,6 +92,11 @@ public static class DiaryEndpoints
 
         return app;
     }
+
+    /// <summary>The recipes for a diary post: an unreadable recipe DB never loses the entry (a meal stays free text).</summary>
+    private static FailSafeRecipeQuery Recipes(IServiceProvider services) => new(
+        services.GetRequiredService<IRecipeQuery>(),
+        services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DiaryEndpoints)));
 
     /// <summary>Every diary post: the person must be visible to the request (ADR 0025); the handler returns the confirmation for the page.</summary>
     private static void MapPost(IEndpointRouteBuilder app, string path, Func<HttpContext, IFormCollection, PersonProfile, DateTimeOffset, string> handle) =>

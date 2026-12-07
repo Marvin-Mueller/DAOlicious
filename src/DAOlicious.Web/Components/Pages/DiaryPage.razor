@@ -7,6 +7,7 @@
 @inject AudienceResolver Audiences
 @inject MealPlanStore Plan
 @inject IRecipeQuery RecipeQuery
+@inject ILoggerFactory Logs
 @inject RecipeExtrasStore Extras
 
 <PageTitle>@T["Page.Title", T["Diary.Title"]]</PageTitle>
@@ -48,6 +49,12 @@
         break;
 }
 
+@if (_recipesFailed)
+{
+    @* The diary is its own JSON file and still shows; only what comes from the recipes is missing. *@
+    <Notice Kind="error" Title="@T["Diary.LoadError"]"><span>@T["Diary.LoadError.Text"]</span></Notice>
+}
+
 @if (_visible.Count > 1)
 {
     <nav class="segmented diary__people" aria-label="@T["Diary.Whose"]">
@@ -71,7 +78,7 @@
         <h2 id="diary-meal-title" class="sheet__title">@T["Diary.Meal.Title"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="diary-meal" popovertargetaction="hide">@T["Common.Cancel"]</button>
     </div>
-    @if (_planned.Count > 0)
+    @if (_planned.Count > 0 && !_recipesFailed)
     {
         <fieldset class="field">
             <legend class="field__label">@T["Diary.Meal.Planned"]</legend>
@@ -276,6 +283,7 @@ else
     private bool _hasOlder;
     private List<(string Id, string Title)> _planned = [];
     private List<string> _titles = [];
+    private bool _recipesFailed;
     private string _now = "";
     private DiaryPatternResult _hints = null!;
     private List<string> _learnable = [];
@@ -295,6 +303,7 @@ else
         _today = Audiences.Today();
         _now = Audiences.LocalNow().ToString(DiaryEndpoints.TimeFormat, System.Globalization.CultureInfo.InvariantCulture);
         var language = T.Language.Content;
+        var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<DiaryPage>());
         var since = AllParam == "1" ? DateOnly.MinValue : _today.AddDays(-RecentDays);
 
         var items = new List<(DateOnly Day, Item Item)>();
@@ -309,7 +318,7 @@ else
         var triedBy = DiaryHints.TriedBy(Extras.GetAll(), _person.Id);
         foreach (var (recipeId, tried) in triedBy)
         {
-            if (RecipeQuery.GetById(recipeId, language)?.Title is { } title)
+            if (recipes.GetById(recipeId, language)?.Title is { } title)
             {
                 items.Add((tried.On, new Item(null, null, tried, recipeId, title)));
             }
@@ -317,7 +326,7 @@ else
 
         _phase = DiaryPhases.Current(entries);
         _tests = DiaryPhases.Tests(entries);
-        _hints = DiaryPatterns.Count(DiaryHints.Meals(entries, triedBy, RecipeQuery, Audiences.LocalDate));
+        _hints = DiaryPatterns.Count(DiaryHints.Meals(entries, triedBy, recipes, Audiences.LocalDate));
         _learnable = [.. _hints.Suspects
             .Select(h => h.Food)
             .OfType<string>()
@@ -332,12 +341,13 @@ else
 
         _planned = [.. Plan.GetAll()
             .Where(m => m.Day == _today)
-            .Select(m => (m.RecipeId, RecipeQuery.GetById(m.RecipeId, language)?.Title ?? m.RecipeTitle))
+            .Select(m => (m.RecipeId, recipes.GetById(m.RecipeId, language)?.Title ?? m.RecipeTitle))
             .DistinctBy(m => m.RecipeId)];
-        _titles = [.. RecipeQuery.Query(new RecipeFilter(HideRed: false, Language: language))
+        _titles = [.. recipes.Query(new RecipeFilter(HideRed: false, Language: language))
             .Select(r => r.Title)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Order(StringComparer.CurrentCulture)];
+        _recipesFailed = recipes.Failed;
     }
 
     // Time of the entry; "now" by default, never in the future.
