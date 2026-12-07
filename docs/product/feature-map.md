@@ -121,7 +121,7 @@ other gaps).
 |---|---|---|
 | Sign-in with passkeys, invitations, own token for the extension (ADR 0015; site password only for `/ops`) | ✅ | |
 | Browser extension for chefkoch.de | ✅ | |
-| Share a recipe (link, export as PDF/text) | ⬜ | |
+| Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | link and PDF export still open (`print-recipe`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |
 

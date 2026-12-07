@@ -32,6 +32,9 @@
   für“ bei dir beginnt, und erstellst dein eigenes Token für die Browser-Erweiterung. Das
   gemeinsame Passwort gibt es nicht mehr. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
   Wer neu dabei ist, landet direkt bei den eigenen Einstellungen zu Unverträglichkeiten.
+- **Rezept teilen**: Auf der Rezeptseite schickt der Teilen-Knopf neben dem Herz das Rezept
+  als Text an WhatsApp, Nachrichten oder Notizen oder kopiert es. Bei den Zutaten steht der
+  Ersatz für die Leute, für die du kochst, gleich dabei, oben die Ampel.
 - **Wochenplan**: Der neue Tab „Woche“ zeigt deine Woche Tag für Tag. Tippe bei einem Tag
   auf „+ Rezept“ oder auf einer Rezeptseite auf „In den Wochenplan“; jedes Gericht behält
   die Leute aus „Heute für“ und zeigt ihre Ampel. „Woche auf die Einkaufsliste“ legt alles

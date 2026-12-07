@@ -32,6 +32,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   y creas tu propio token para la extensión del navegador. La contraseña compartida ya no
   existe. La lista de la compra muestra quién añadió cada cosa.
   Quien se une llega directamente a sus propios ajustes para indicar qué tolera.
+- **Compartir receta**: En la página de la receta, el botón de compartir junto al corazón
+  envía la receta como texto a WhatsApp, Mensajes o Notas, o la copia. Los ingredientes ya
+  llevan los sustitutos para las personas para las que cocinas, y arriba aparece el semáforo.
 - **Plan semanal**: La nueva pestaña «Semana» muestra tu semana día a día. Toca «+ Receta»
   en un día o «Añadir al plan semanal» en una receta; cada plato guarda las personas de
   «Hoy para» y muestra su semáforo. «Añadir la semana a la lista» pone todo desde hoy en la

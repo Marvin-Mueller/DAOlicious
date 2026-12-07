@@ -48,6 +48,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   you are, so "Cooking for" starts with you, and create your own token for the browser
   extension. The shared password is gone. The shopping list shows who added what. Someone
   new lands right on their own settings to set what they can eat.
+- **Share recipe**: On the recipe page, the share button next to the heart sends the recipe
+  as text to WhatsApp, Messages or Notes, or copies it. The ingredients already carry the
+  substitutes for the people you cook for, and the traffic light is named at the top.
 - **Week plan**: The new "Week" tab shows the week day by day. Tap "+ Recipe" on a day or
   "Add to week plan" on a recipe page; each dish keeps the people chosen under "Today for"
   and shows their traffic light. "Add the week to the shopping list" puts everything from

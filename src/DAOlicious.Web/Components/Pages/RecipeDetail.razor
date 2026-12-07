@@ -56,15 +56,18 @@ else
         <header class="recipe__header">
             <div class="recipe__title-row">
                 <h1 class="recipe__title">@_recipe.Title</h1>
-                <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="recipeId" value="@_recipe.Id" />
-                    <input type="hidden" name="favorite" value="@(_extras.Favorite ? "false" : "true")" />
-                    <button type="submit" class="icon-btn fav-btn" aria-pressed="@(_extras.Favorite ? "true" : "false")"
-                            aria-label="@T["Recipe.Favorite"]" title="@T["Recipe.Favorite"]">
-                        <Icon Name="heart" />
-                    </button>
-                </form>
+                <div class="recipe__tools">
+                    <RecipeShare Title="@_recipe.Title" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line)" />
+                    <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="recipeId" value="@_recipe.Id" />
+                        <input type="hidden" name="favorite" value="@(_extras.Favorite ? "false" : "true")" />
+                        <button type="submit" class="icon-btn fav-btn" aria-pressed="@(_extras.Favorite ? "true" : "false")"
+                                aria-label="@T["Recipe.Favorite"]" title="@T["Recipe.Favorite"]">
+                            <Icon Name="heart" />
+                        </button>
+                    </form>
+                </div>
             </div>
             @if (_recipe.TotalTimeMinutes is { } total)
             {
@@ -186,7 +189,7 @@ else
 
         <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
 
-        @if (_recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(_audience.Settings))
+        @if (ShowsLegacyWarning)
         {
             <Notice Kind="warn" Title="@T["Recipe.Legacy"]">
                 @T["Recipe.Legacy.Text"]
@@ -364,6 +367,10 @@ else
     private bool _loadError;
 
     private bool IsEdited => _recipe?.Origin == "edited";
+
+    // The old-rating warning; the share text carries the same caveat.
+    private bool ShowsLegacyWarning =>
+        _recipe is { HasLegacyFlags: true } && RecipeEvaluation.NeedsFullFlags(_audience.Settings);
 
     // Portions the amounts are for: the household's correction, else the imported number.
     private int? _servings;
