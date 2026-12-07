@@ -1,0 +1,119 @@
+"""departments.py -- Store department per ingredient line (ADR 0024, plan shopping-aisles).
+
+Ingest-side, deterministic and offline: the ingredient's canonical name (or its raw text
+when there is none) is matched against the hand-kept vocabulary in ``departments.json``.
+A stem matches at the end of a word, so the head of a German compound decides
+("Schlagsahne" -> dairy, "Kokosmilch" -> pantry because the longer stem wins), with the
+usual plural endings. Stems of one or two letters match whole words only ("Ei"). Frozen
+markers ("TK", "tiefgekühlt") win over everything and also match at the start of a word.
+Unknown ingredients land in ``other``.
+
+``annotate`` writes the result into the enriched recipe before it is stored: every
+ingredient line gets ``department``, every substitute (suggestion and alternatives) gets
+its own, so the shopping list can sort a swapped line by what is really bought. The
+runtime only reads these fields; it never matches names itself.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+OTHER = "other"
+FROZEN = "frozen"
+#: Stems this short match whole words only ("ei" must not catch "Brei").
+_WHOLE_WORD_MAX = 2
+_VOCABULARY = Path(__file__).with_name("departments.json")
+_PLURAL_ENDINGS = ("", "n", "en", "e", "s", "es", "er", "nen")
+_FREE_ADJECTIVE = re.compile(r"frei(e|er|es|en|em)?$")
+_FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
+
+
+@cache
+def _vocabulary() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    data = json.loads(_VOCABULARY.read_text(encoding="utf-8"))
+    order = tuple(data["order"])
+    stems = tuple(
+        (stem, department) for department, words in data["stems"].items() for stem in words
+    )
+    for _, department in stems:
+        if department not in order:
+            raise ValueError(f"departments.json: '{department}' is not in 'order'")
+    return order, stems
+
+
+def departments() -> tuple[str, ...]:
+    """All department keys in the default walking order (last: ``other``)."""
+    return _vocabulary()[0]
+
+
+def normalize(text: str) -> str:
+    """Lower case, umlauts folded, other accents dropped, only letters and single spaces."""
+    folded = text.lower().translate(_FOLD)
+    plain = "".join(
+        c for c in unicodedata.normalize("NFKD", folded) if not unicodedata.combining(c)
+    )
+    return " ".join(re.findall(r"[a-z]+", plain))
+
+
+def _word_matches(word: str, stem: str, department: str) -> bool:
+    if len(stem) <= _WHOLE_WORD_MAX:
+        return word == stem
+    if department == FROZEN and word.startswith(stem):
+        return True
+    return any(word.endswith(stem + ending) for ending in _PLURAL_ENDINGS)
+
+
+def department_of(name: str | None) -> str:
+    """Department key for an ingredient name; ``other`` when nothing matches."""
+    text = normalize(name or "")
+    if not text:
+        return OTHER
+    # "-frei" adjectives ("glutenfreier Reis") say what is missing, not what is bought;
+    # "freier" must not reach the stem "eier".
+    words = [word for word in text.split(" ") if not _FREE_ADJECTIVE.search(word)]
+    if not words:
+        return OTHER
+    text = " ".join(words)
+    padded = f" {text} "
+    best: tuple[int, str] | None = None
+    for stem, department in _vocabulary()[1]:
+        if " " in stem:
+            hit = any(f" {stem}{ending} " in padded for ending in _PLURAL_ENDINGS)
+        else:
+            hit = any(_word_matches(word, stem, department) for word in words)
+        if hit and department == FROZEN:
+            return FROZEN
+        if hit and (best is None or len(stem) > best[0]):
+            best = (len(stem), department)
+    return best[1] if best else OTHER
+
+
+def _line_department(line: dict[str, Any]) -> str:
+    department = department_of(line.get("canonical_name"))
+    if department == OTHER:
+        department = department_of(line.get("raw"))
+    return department
+
+
+def _substitution_department(substitution: object) -> None:
+    if isinstance(substitution, dict) and substitution.get("to_display"):
+        substitution["department"] = department_of(substitution["to_display"])
+
+
+def annotate(enriched_recipe: dict[str, Any]) -> dict[str, Any]:
+    """Add ``department`` to every ingredient line and substitute (in place, idempotent)."""
+    for line in enriched_recipe.get("ingredients") or []:
+        if isinstance(line, dict):
+            line["department"] = _line_department(line)
+    for flag in enriched_recipe.get("flags") or []:
+        if not isinstance(flag, dict):
+            continue
+        _substitution_department(flag.get("suggested_substitution"))
+        for alternative in flag.get("alternatives") or []:
+            _substitution_department(alternative)
+    return enriched_recipe
