@@ -6,6 +6,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Kochmodus**: Auf der Rezeptseite zeigt „Schritt für Schritt kochen“ einen Schritt pro
+  Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
+  eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen
+  an, auch offline.
 - **Anmelden mit Passkey**: Jede Person meldet sich jetzt mit dem eigenen Passkey an
   (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
   „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und

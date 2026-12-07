@@ -7,6 +7,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Modo cocina**: En la página de la receta, «Cocinar paso a paso» muestra un paso por
+  pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
+  como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
+  cocinas, también sin conexión.
 - **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
   de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
   «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más
