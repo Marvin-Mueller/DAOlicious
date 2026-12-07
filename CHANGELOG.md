@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Tastes**: Under "Settings" you note per person what they don't like, e.g. olives or
+  coriander. The recipe page then shows "Robin doesn't like olives" with the line from the
+  recipe; the traffic light stays the same.
 - **Offline**: Recipes you have opened, your favourites and the shopping list now also
   open without a connection. In the shop you tick items off without reception; the app
   syncs as soon as you are back online.

@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Geschmack**: Unter „Einstellungen“ hältst du pro Person fest, was sie nicht mag, etwa
+  Oliven oder Koriander. Die Rezeptseite zeigt dann „Robin mag Oliven nicht“ mit der Zeile
+  aus dem Rezept; die Ampel bleibt gleich.
 - **Offline**: Rezepte, die du schon geöffnet hast, deine Favoriten und die Einkaufsliste
   gehen jetzt auch ohne Verbindung. Im Laden hakst du ohne Empfang ab, die App gleicht ab,
   sobald du wieder online bist.

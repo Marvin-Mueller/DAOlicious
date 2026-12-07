@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Gustos**: En «Ajustes» anotas por persona lo que no le gusta, p. ej. aceitunas o
+  cilantro. La página de la receta muestra entonces «A Robin no le gusta: Oliven» con la
+  línea de la receta; el semáforo no cambia.
 - **Sin conexión**: Las recetas que ya abriste, tus favoritas y la lista de la compra
   ahora se abren también sin conexión. En la tienda marcas artículos sin cobertura; la app
   sincroniza en cuanto vuelvas a estar en línea.
