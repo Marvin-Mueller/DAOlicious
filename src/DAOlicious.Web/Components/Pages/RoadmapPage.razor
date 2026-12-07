@@ -75,8 +75,10 @@
                         <a href="@work.Url" class="roadmap-item roadmap-item--link" target="_blank" rel="noopener"
                            aria-label="@T["Roadmap.Pull.Label", work.Title, work.Number]">
                             <span class="roadmap-item__title">@work.Title</span>
-                            <span class="roadmap-tag @TagClass(work.Status)">@StatusText(work.Status)</span>
-                            <span class="roadmap-item__ref">#@work.Number</span>
+                            <span class="roadmap-item__meta">
+                                <span class="roadmap-tag @TagClass(work.Status)">@StatusText(work.Status)</span>
+                                <span class="roadmap-item__ref">#@work.Number</span>
+                            </span>
                         </a>
                     </li>
                 }

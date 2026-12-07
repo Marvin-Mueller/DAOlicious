@@ -27,9 +27,8 @@
 /* One feature per row: title, then the tag and the reference at the end. */
 .roadmap-item {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1) var(--space-2);
+    gap: var(--space-3);
     min-height: var(--tap-min);
     padding: var(--space-3) 0;
     color: var(--color-text);
@@ -38,22 +37,37 @@
 .roadmap-item--link:hover { color: var(--color-text); }
 .roadmap-item--link:active { background: var(--color-overlay); }
 .roadmap-item__title {
-    flex: 1 1 12rem;
+    flex: 1;
     min-width: 0;
     font-weight: var(--weight-medium);
     line-height: var(--leading-snug);
     overflow-wrap: anywhere;
 }
+.roadmap-item__meta {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+}
 .roadmap-item__ref {
+    flex: none;
+    white-space: nowrap;
     color: var(--color-text-2);
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
 }
-.roadmap-item--link .roadmap-item__ref { color: var(--color-accent); }
+.roadmap-item--link .roadmap-item__meta {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+}
+.roadmap-item__ref { color: var(--color-accent); }
 
 /* Status tag: quiet by default; "needs you" in the accent, "being fixed" in warn. */
 .roadmap-tag {
     flex: none;
+    white-space: nowrap;
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
     background: var(--color-surface-2);
