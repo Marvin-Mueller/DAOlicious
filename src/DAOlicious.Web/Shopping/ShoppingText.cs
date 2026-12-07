@@ -29,6 +29,26 @@ public static class ShoppingText
         };
     }
 
+    /// <summary>Heading of a store department on the list ("Obst &amp; Gemüse"); unknown keys read as "Other".</summary>
+    public static string DepartmentName(this Texts t, string department)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+
+        return ShoppingDepartments.Normalize(department) switch
+        {
+            "produce" => t["Shopping.Dept.Produce"],
+            "bakery" => t["Shopping.Dept.Bakery"],
+            "meat-fish" => t["Shopping.Dept.MeatFish"],
+            "dairy" => t["Shopping.Dept.Dairy"],
+            "chilled" => t["Shopping.Dept.Chilled"],
+            "frozen" => t["Shopping.Dept.Frozen"],
+            "pantry" => t["Shopping.Dept.Pantry"],
+            "spices" => t["Shopping.Dept.Spices"],
+            "drinks" => t["Shopping.Dept.Drinks"],
+            _ => t["Shopping.Dept.Other"],
+        };
+    }
+
     /// <summary>
     /// Plain text for sharing (open lines only), with the same hints as the page:
     /// "- Oat milk 200 ml (instead of milk, for Robin)".

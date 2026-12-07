@@ -47,3 +47,12 @@ html.dao-pending::before {
 @media print {
     html::before, .reconnect-bar { display: none; }
 }
+
+/* Own lines typed in without a connection (js/offline.js): shown until the sync takes them. */
+.shop-queued { margin-bottom: var(--space-2); }
+/* Queued own lines are the start of the list: "nothing on the list yet" would contradict them. */
+.shop-queued:not([hidden]) + [data-shop-empty] { display: none; }
+.shop-item--queued { cursor: default; }
+.shop-item--queued:active { background: transparent; }
+.shop-item--queued .shop-item__check { border-style: dashed; }
+.shop-item--queued .shop-item__note { color: var(--color-text-2); }
