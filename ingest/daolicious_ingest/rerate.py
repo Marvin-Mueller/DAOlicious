@@ -39,7 +39,7 @@ from typing import Any
 
 from daolicious_ingest import servings
 from daolicious_ingest import translate_recipes as translation
-from daolicious_ingest.import_recipes import _build_recipe_dict
+from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.rules_stamp import current_stamp
