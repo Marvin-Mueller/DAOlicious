@@ -31,7 +31,7 @@ public static class MealPlanEndpoints
     /// <summary>Address of the week that contains <paramref name="day"/>.</summary>
 #pragma warning disable CA1055 // relative URL for href attributes and redirects
     public static string WeekUrl(DateOnly day) =>
-        $"{PagePath}?{WeekParam}={MealPlan.WeekStart(day).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
+        $"{PagePath}?{WeekParam}={Iso(MealPlan.WeekStart(day))}";
 #pragma warning restore CA1055
 
     /// <summary>Reads a date in ISO form ("2026-12-08"); null when malformed.</summary>
@@ -42,12 +42,23 @@ public static class MealPlanEndpoints
     public static MealSlot? ParseMeal(string? value) =>
         Enum.TryParse<MealSlot>(value, ignoreCase: false, out var meal) && Enum.IsDefined(meal) && !int.TryParse(value, out _) ? meal : null;
 
-    /// <summary>The day and meal the household is currently picking a recipe for, if any.</summary>
-    public static (DateOnly Day, MealSlot Meal)? Pick(HttpContext? ctx)
+    /// <summary>
+    /// The day and meal the household is currently picking a recipe for, if any. A pick for
+    /// a day that can no longer be planned (past midnight, too far ahead) counts as none.
+    /// </summary>
+    public static (DateOnly Day, MealSlot Meal)? Pick(HttpContext? ctx, DateOnly today)
     {
         var parts = (ctx?.Request.Cookies[PickCookie] ?? "").Split('|');
-        return parts.Length == 2 && ParseDay(parts[0]) is { } day && ParseMeal(parts[1]) is { } meal ? (day, meal) : null;
+        return parts.Length == 2 && ParseDay(parts[0]) is { } day && ParseMeal(parts[1]) is { } meal && CanPlan(day, today)
+            ? (day, meal)
+            : null;
     }
+
+    /// <summary>Whether a day can be planned: today up to <see cref="DaysAhead"/> days ahead.</summary>
+    public static bool CanPlan(DateOnly day, DateOnly today) => day >= today && day <= today.AddDays(DaysAhead);
+
+    /// <summary>ISO form of a day for URLs and form values ("2026-12-08").</summary>
+    public static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     /// <summary>Maps the week-plan routes.</summary>
     public static IEndpointRouteBuilder MapMealPlanEndpoints(this IEndpointRouteBuilder app)
@@ -61,7 +72,7 @@ public static class MealPlanEndpoints
                 return Results.LocalRedirect(WeekUrl(audiences.Today()));
             }
 
-            ctx.Response.Cookies.Append(PickCookie, $"{tag}|{meal}", new CookieOptions
+            ctx.Response.Cookies.Append(PickCookie, $"{Iso(day)}|{meal}", new CookieOptions
             {
                 HttpOnly = true,
                 IsEssential = true,
@@ -84,8 +95,7 @@ public static class MealPlanEndpoints
             }
 
             var recipeUrl = $"/recipe/{Uri.EscapeDataString(recipe.Id)}";
-            if (ParseDay(form["day"]) is not { } day || ParseMeal(form["meal"]) is not { } meal
-                || day < today || day > today.AddDays(DaysAhead))
+            if (ParseDay(form["day"]) is not { } day || ParseMeal(form["meal"]) is not { } meal || !CanPlan(day, today))
             {
                 return Results.LocalRedirect(recipeUrl);
             }
@@ -97,13 +107,13 @@ public static class MealPlanEndpoints
             }
 
             // Picked from the week: back to the week; otherwise stay on the recipe with a notice.
-            if (Pick(ctx) is not null)
+            if (Pick(ctx, today) is not null)
             {
                 ctx.Response.Cookies.Delete(PickCookie);
                 return Results.LocalRedirect(WeekUrl(day));
             }
 
-            return Results.LocalRedirect($"{recipeUrl}?{PlannedParam}={day:yyyy-MM-dd}");
+            return Results.LocalRedirect($"{recipeUrl}?{PlannedParam}={Iso(day)}");
         });
 
         _ = app.MapPost("/woche/entfernen", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
@@ -132,7 +142,7 @@ public static class MealPlanEndpoints
             var byRecipe = MealPlan.ShoppingEntries(meals, StoreText.NewId);
             foreach (var (recipeId, entries) in byRecipe)
             {
-                list.SetRecipe(recipeId, entries);
+                list.SetRecipe(recipeId, entries, $"week:{Iso(weekStart)}");
             }
 
             return Results.LocalRedirect($"{WeekUrl(weekStart)}&einkauf={byRecipe.Count}");

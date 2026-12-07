@@ -50,6 +50,15 @@ public sealed class MealPlanStoreTests : IDisposable
     }
 
     [Fact]
+    public void Add_SameDishForAnotherParty_MovesItToThatParty()
+    {
+        _ = _store.Add(Today, MealSlot.Dinner, "gratin", "Gratin", "robin", Today);
+        Assert.True(_store.Add(Today, MealSlot.Dinner, "gratin", "Gratin", "g-haushalt", Today));
+
+        Assert.Equal("g-haushalt", Assert.Single(_store.GetAll()).AudienceKey);
+    }
+
+    [Fact]
     public void Add_FullDay_IsRefused()
     {
         for (var i = 0; i < MealPlan.MaxPerDay; i++)
@@ -188,6 +197,23 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         var lines = ShoppingList.Merge(_list.GetAll());
         Assert.Contains(lines, l => l.Name == "Kartoffeln" && l.Quantity == "1600 g");
         Assert.Contains(lines, l => l.Name == "Laktosefreie Sahne" && l.Quantity == "400 ml");
+    }
+
+    [Fact]
+    public async Task ShoppingNextWeek_KeepsThisWeeksAmounts_AndReplacesItsOwnAndSingleEntries()
+    {
+        var nextWeek = MealPlan.WeekStart(_today).AddDays(7);
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", ProfileStore.DefaultId, _today);
+        _ = _plan.Add(nextWeek, MealSlot.Dinner, "gratin", "Kartoffelgratin", ProfileStore.DefaultId, _today);
+        _ = await PostAsync("/recipe/gratin", "/einkauf/rezept", new() { ["recipeId"] = "gratin" });
+
+        _ = await PostAsync("/woche", "/woche/einkauf", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
+        _ = await PostAsync("/woche", "/woche/einkauf", new() { [MealPlanEndpoints.WeekParam] = Iso(nextWeek) });
+        _ = await PostAsync("/woche", "/woche/einkauf", new() { [MealPlanEndpoints.WeekParam] = Iso(nextWeek) });
+
+        // The single add was taken over by this week; each week counts once, however often it is sent.
+        var potatoes = Assert.Single(ShoppingList.Merge(_list.GetAll()), l => l.Name == "Kartoffeln");
+        Assert.Equal("1600 g", potatoes.Quantity);
     }
 
     [Fact]

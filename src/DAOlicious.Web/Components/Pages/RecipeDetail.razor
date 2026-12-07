@@ -329,7 +329,7 @@ else
     private string? PlannedRaw { get; set; }
 
     // Choosing a recipe for a day of the week plan: planning is the main action then.
-    private bool Picking => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext) is not null;
+    private bool Picking => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is not null;
 
     private DateOnly? PlannedDay => DAOlicious.Web.Planning.MealPlanEndpoints.ParseDay(PlannedRaw);
 

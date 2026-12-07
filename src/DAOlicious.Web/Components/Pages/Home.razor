@@ -30,7 +30,7 @@
     </nav>
 </div>
 
-@if (DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext) is { } pick)
+@if (DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is { } pick)
 {
     @* Came from "+" on a day of the week plan: the recipe page then offers that day first. *@
     <Notice Kind="info" Class="plan-pick">

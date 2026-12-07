@@ -79,8 +79,9 @@ const worthKeeping = (res, url) => res.ok && res.type === 'basic' && !res.redire
 
 async function matchPage(url) {
     const cache = await caches.open(PAGES);
-    // "/?filter=..." offline: the list as last seen is better than nothing.
-    return await cache.match(pageKey(url)) ?? (url.pathname === '/' ? cache.match('/', { ignoreSearch: true }) : undefined);
+    // "/?filter=..." or another week offline: the list or week as last seen is better than nothing.
+    const loose = url.pathname === '/' || url.pathname === '/woche';
+    return await cache.match(pageKey(url)) ?? (loose ? cache.match(url.pathname, { ignoreSearch: true }) : undefined);
 }
 
 async function offlinePage() {

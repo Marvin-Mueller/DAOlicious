@@ -28,7 +28,7 @@ else if (DayFull)
                 <select name="day" class="input select">
                     @foreach (var day in Enumerable.Range(0, MealPlanEndpoints.DaysAhead + 1).Select(_today.AddDays))
                     {
-                        <option value="@day.ToString("yyyy-MM-dd")" selected="@(day == _day)">@PlanDates.Relative(day, _today, T, brief: true)</option>
+                        <option value="@MealPlanEndpoints.Iso(day)" selected="@(day == _day)">@PlanDates.Relative(day, _today, T, brief: true)</option>
                     }
                 </select>
             </label>
@@ -67,11 +67,7 @@ else if (DayFull)
     protected override void OnParametersSet()
     {
         _today = Audiences.Today();
-        _pick = MealPlanEndpoints.Pick(HttpContext);
-        if (_pick is { } pick && (pick.Day < _today || pick.Day > _today.AddDays(MealPlanEndpoints.DaysAhead)))
-        {
-            _pick = null;
-        }
+        _pick = MealPlanEndpoints.Pick(HttpContext, _today);
 
         _day = _pick?.Day ?? _today;
         _meal = _pick?.Meal ?? MealSlot.Dinner;

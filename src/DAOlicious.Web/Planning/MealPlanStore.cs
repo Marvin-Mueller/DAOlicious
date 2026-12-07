@@ -32,7 +32,8 @@ public sealed class MealPlanStore(string filePath)
     }
 
     /// <summary>
-    /// Plans a recipe for a day and meal. The same recipe on the same meal is kept once.
+    /// Plans a recipe for a day and meal. The same recipe on the same meal is kept once;
+    /// planning it again for another party moves it to that party (the latest choice wins).
     /// Returns false when the day is full (<see cref="MealPlan.MaxPerDay"/>) or input is missing.
     /// </summary>
     public bool Add(DateOnly day, MealSlot meal, string recipeId, string recipeTitle, string audienceKey, DateOnly today)
@@ -45,8 +46,10 @@ public sealed class MealPlanStore(string filePath)
         var added = false;
         Change(today, all =>
         {
-            if (all.Any(e => e.Day == day && e.Meal == meal && e.RecipeId == recipeId))
+            var existing = all.FindIndex(e => e.Day == day && e.Meal == meal && e.RecipeId == recipeId);
+            if (existing >= 0)
             {
+                all[existing] = all[existing] with { AudienceKey = audienceKey ?? "", RecipeTitle = recipeTitle.Trim() };
                 added = true;
                 return;
             }

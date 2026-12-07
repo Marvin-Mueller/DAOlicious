@@ -30,8 +30,10 @@ one tap. Flow: recipe → plan → shop → cook.
 - **Week onto the shopping list** (`week-plan-shopping`): one button for the shown week,
   days from today on. Each dish is converted with `ShoppingList.FromRecipe` for its own
   party (substitute instead of original); a recipe planned twice is bought twice, and the
-  list's merge adds up the amounts per unit. Per recipe the list entries are replaced, as
-  when adding a single recipe.
+  list's merge adds up the amounts per unit. Entries carry their origin (`Batch`:
+  null for a single recipe, `week:<monday>` for a week): sending a week again replaces its
+  own entries and single-recipe entries of the same dish, never another week's.
+- Planning the same dish on the same meal again for another party moves it to that party.
 - **Offline** (ADR 0017): `/woche` is a stored page; planned recipes of today and later
   are prefetched (`data-offline-keep`). Changing the plan needs a connection, like adding
   to the shopping list. The offline page links to the plan.

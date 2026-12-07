@@ -242,6 +242,7 @@ app.MapNewsEndpoints();
 app.MapShoppingEndpoints();
 app.MapMealPlanEndpoints();
 app.MapShoppingShareEndpoints();
+app.MapShoppingLiveEndpoints();
 app.MapMarketEndpoints();
 app.MapRefreshEndpoints();
 app.MapRecipeEndpoints();

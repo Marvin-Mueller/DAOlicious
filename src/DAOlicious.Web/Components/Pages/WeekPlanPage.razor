@@ -35,7 +35,7 @@
 {
     <form method="post" data-enhance action="/woche/einkauf" class="plan-shop" data-tour="plan-shop">
         <AntiforgeryToken />
-        <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@_weekStart.ToString("yyyy-MM-dd")" />
+        <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
         <button type="submit" class="btn btn--primary btn--block"><Icon Name="basket" />@T["Plan.ToShopping"]</button>
         <p class="hint">@T.Plural("Plan.ToShopping.Hint", _upcoming)</p>
     </form>
@@ -46,8 +46,8 @@
     {
         var meals = _meals.Where(m => m.Entry.Day == day).ToList();
         var past = day < _today;
-        <section class="plan-day @(day == _today ? "plan-day--today" : "") @(past ? "plan-day--past" : "")" aria-labelledby="day-@day.ToString("yyyyMMdd")">
-            <h2 id="day-@day.ToString("yyyyMMdd")" class="plan-day__title">
+        <section class="plan-day @(day == _today ? "plan-day--today" : "") @(past ? "plan-day--past" : "")" aria-labelledby="day-@day.DayNumber">
+            <h2 id="day-@day.DayNumber" class="plan-day__title">
                 <span>@PlanDates.Weekday(day, T)</span>
                 <span class="plan-day__date">@PlanDates.Date(day, T)</span>
                 @if (day == _today)
@@ -63,7 +63,7 @@
                         <li class="plan-meal">
                             <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="plan-meal__link" data-offline-keep="@(past ? null : "")">
                                 <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
-                                <span class="plan-meal__title">@meal.Title</span>
+                                <span class="plan-meal__title row__title">@meal.Title</span>
                                 <span class="plan-meal__meta">
                                     @if (meal.Verdict is { } verdict)
                                     {
@@ -82,16 +82,16 @@
                             <form method="post" data-enhance action="/woche/entfernen">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="id" value="@meal.Entry.Id" />
-                                <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@_weekStart.ToString("yyyy-MM-dd")" />
+                                <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
                                 <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Plan.Remove", meal.Title]"><Icon Name="x" /></button>
                             </form>
                         </li>
                     }
                 </ul>
             }
-            @if (!past && day <= _today.AddDays(MealPlanEndpoints.DaysAhead) && meals.Count < MealPlan.MaxPerDay)
+            @if (MealPlanEndpoints.CanPlan(day, _today) && meals.Count < MealPlan.MaxPerDay)
             {
-                <a href="@($"/woche/waehlen?tag={day:yyyy-MM-dd}&mahlzeit={DefaultMeal(meals)}")" class="btn btn--quiet btn--sm plan-day__add"
+                <a href="@($"/woche/waehlen?tag={MealPlanEndpoints.Iso(day)}&mahlzeit={DefaultMeal(meals)}")" class="btn btn--quiet btn--sm plan-day__add"
                    data-tour="@(day == _today ? "plan-add" : null)"><Icon Name="plus" />@T["Plan.Add"]</a>
             }
         </section>

@@ -11,6 +11,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   en un día o «Añadir al plan semanal» en una receta; cada plato guarda las personas de
   «Hoy para» y muestra su semáforo. «Añadir la semana a la lista» pone todo desde hoy en la
   lista de la compra con un toque, con sustitutos y cantidades sumadas.
+- **Lista de la compra en vivo**: Si alguien marca algo en la tienda o añade algo a la lista,
+  lo ves al momento en tu móvil, sin recargar. Mientras escribes, la lista espera.
 - **¿Te sentó bien?**: Al final de la receta anotas después de cocinar si a cada persona le
   sentó bien el plato, con una nota breve si quieres («media ración fue bien»). La respuesta
   se queda con la receta; el semáforo no cambia.
