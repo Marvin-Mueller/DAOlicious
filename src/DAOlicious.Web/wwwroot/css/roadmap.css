@@ -85,6 +85,14 @@
 }
 .roadmap__more .icon { width: 1rem; height: 1rem; }
 
+/* The rest of the backlog behind "N more ideas" (native details). */
+.roadmap__all > summary { list-style: none; cursor: pointer; color: var(--color-accent); }
+.roadmap__all > summary::-webkit-details-marker { display: none; }
+.roadmap__all > summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.roadmap__chevron { transition: transform var(--dur) var(--ease); }
+.roadmap__all[open] > summary .roadmap__chevron { transform: rotate(180deg); }
+.roadmap__all[open] > summary { margin-bottom: var(--space-2); }
+
 @media (min-width: 64rem) {
     .roadmap__switch { display: none; }
     .roadmap__board {

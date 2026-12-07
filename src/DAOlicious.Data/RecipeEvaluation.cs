@@ -94,14 +94,30 @@ public static class RecipeEvaluation
                 continue;
             }
 
-            // The substitution that works for everyone (same choice as VerdictRule.Evaluate).
-            var chosen = VerdictRule.ChooseSubstitution(domain[i], audience);
-            var index = chosen is null ? -1 : domain[i].Candidates.ToList().IndexOf(chosen);
-            var candidates = flags[i].Alternatives is { Count: > 0 } all ? all : Single(flags[i].SuggestedSubstitution);
-            relevant.Add(flags[i] with { SuggestedSubstitution = index >= 0 ? candidates[index] : null });
+            relevant.Add(flags[i] with { SuggestedSubstitution = ChosenSubstitution(flags[i], domain[i], audience) });
         }
 
         return (assessment.Verdict, assessment.HasUnfixableCore, relevant);
+    }
+
+    /// <summary>
+    /// The stored substitution that solves the problem for everyone in the audience, or null
+    /// (same choice as <see cref="VerdictRule.ChooseSubstitution"/>, so the recipe page and the
+    /// shopping list always name the same substitute).
+    /// </summary>
+    public static SubstitutionDto? ChosenSubstitution(FlaggedIngredientDto dto, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        return ChosenSubstitution(dto, ToDomain(dto), audience);
+    }
+
+    internal static SubstitutionDto? ChosenSubstitution(
+        FlaggedIngredientDto dto, FlaggedIngredient domain, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        var chosen = VerdictRule.ChooseSubstitution(domain, audience);
+        var index = chosen is null ? -1 : domain.Candidates.ToList().IndexOf(chosen);
+        var candidates = dto.Alternatives is { Count: > 0 } all ? all : Single(dto.SuggestedSubstitution);
+        return index >= 0 ? candidates[index] : null;
     }
 
     /// <summary>Returns the detail with verdict and flags evaluated for the audience.</summary>

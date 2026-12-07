@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Privacy**: Under "Settings" → "Help and tours" a short page explains what the app
+  stores, what stays in your browser, where data goes (for example to Claude when you
+  import) and how to delete it. No ads, no tracking.
 - **Timers on the lock screen**: In cooking mode, every running timer now shows a ring that
   empties as time runs and closes with a check when it is done. On an iPhone, "Timers on
   the lock screen" (under "Help and tours" or next to a running timer) sets up a shortcut
@@ -175,6 +178,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- The app opens faster after a pause: instead of starting from scratch it now wakes up where it fell asleep, and the check for outdated ratings after an update waits a minute and gives way to your taps.
+- On the "Roadmap" page, "Planned" now lists every idea: the best eight open, the rest behind "more ideas".
 - Under "Settings" → "Help and tours" the bottom line shows which version of the app is
   running, and leads to "News".
 - After an update, "Show me" in the note on the recipe list walks you straight through the
@@ -238,6 +243,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- The shopping list now names the same substitute as the recipe page: one that works for
+  everyone under "Cooking for". Lactose-free cream no longer lands on the list for someone
+  with a milk allergy, and the note "for …" names only people the substitute really helps.
 - Tours keep going when you do what a step says: tapping a "Today for" chip during the tour
   no longer starts it over from the first step. And after the first tour, started from the
   settings, the recipe list shows what's new again after the next update.
@@ -261,6 +269,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- `/ops/status` reports server time per page area (median, p95, max, slow requests); the 6-hourly ops check flags areas with p95 over 3 s and the deploy smoke test times the sign-in page.
 - Food trait names (allergens, diet traits) are defined in one place (`TraitText`); a test
   makes sure every trait has a word in every UI language.
 - Recipes store their number of portions (`servings` column from schema.org `recipeYield`

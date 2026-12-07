@@ -17,8 +17,6 @@ public sealed class RoadmapOptions
     /// <summary>Web address of the repository.</summary>
     public Uri RepositoryUrl => new($"https://github.com/{Repository}");
 
-    /// <summary>Web address of the backlog file.</summary>
-    public Uri BacklogUrl => new($"https://github.com/{Repository}/blob/{Branch}/docs/automation/ideas.md");
 }
 
 /// <summary>
