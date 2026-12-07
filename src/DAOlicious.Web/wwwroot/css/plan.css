@@ -22,7 +22,6 @@
 }
 
 .plan-day { display: grid; gap: var(--space-2); align-content: start; }
-.plan-day--past { opacity: 0.6; }
 .plan-day__title {
     display: flex;
     flex-wrap: wrap;
@@ -43,6 +42,11 @@
     padding: 0 var(--space-2);
 }
 .plan-day--today .plan-day__title { border-bottom-color: var(--color-accent); }
+/* Past days step back through colour, not opacity: opacity dimmed the secondary text
+   below AA contrast (axe failed /woche on every day after Monday). */
+.plan-day--past .plan-day__title,
+.plan-day--past .plan-meal__link { color: var(--color-text-2); }
+.plan-day--past .plan-day__title { border-bottom-color: var(--color-line); }
 .plan-day__add { justify-self: start; }
 
 .plan-meal { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); }
