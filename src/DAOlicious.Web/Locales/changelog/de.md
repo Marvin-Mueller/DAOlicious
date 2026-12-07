@@ -155,6 +155,8 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Unter „Einstellungen“ → „Hilfe und Rundgänge“ zeigt die letzte Zeile, welche Version der
+  App läuft, und führt zu „Neuigkeiten“.
 - Nach einem Update führt dich „Zeigen“ im Hinweis auf der Rezeptliste direkt durch die
   neuen Funktionen; „Alle Neuigkeiten“ ist im Hinweis und in jedem Schritt einen Tipp entfernt.
 - Auf großen Bildschirmen nutzt die Rezeptliste die Breite und zeigt mehr Rezepte nebeneinander.

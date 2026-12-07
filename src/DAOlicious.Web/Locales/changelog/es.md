@@ -150,6 +150,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
+  en marcha y lleva a «Novedades».
 - Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
   directamente por las novedades; «Todas las novedades» está a un toque en el aviso y en cada paso.
 - En pantallas grandes, la lista de recetas aprovecha el ancho y muestra más recetas a la vez.
