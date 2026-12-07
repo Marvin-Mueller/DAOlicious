@@ -122,7 +122,9 @@ else
         _title = IsNew ? T["People.Add"] : _person?.Name ?? T["People.NotFound"];
         _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
         _inHousehold = _person is null || Groups.InHousehold(_person.Id);
-        _lastInHousehold = _person is not null && Groups.Default?.MemberIds is [var only] && only == _person.Id;
+        // Alone in the household: the only member of the default group, or the only person at all.
+        _lastInHousehold = _person is not null
+            && (Groups.Default is { } home ? home.MemberIds is [var only] && only == _person.Id : all.Count == 1);
         _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
     }
 
