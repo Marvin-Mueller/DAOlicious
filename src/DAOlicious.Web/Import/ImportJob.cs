@@ -6,8 +6,7 @@ public enum ImportJobKind
     /// <summary>Import (or re-import) a single recipe URL.</summary>
     Recipe = 0,
 
-    /// <summary>Re-import every recipe stored in the database.</summary>
-    RefreshAll = 1,
+    // 1 was "re-import every recipe" (button removed, docs/product/rejected.md).
 
     /// <summary>Read a photo, PDF, text or social post into a draft (Claude, ADR 0011).</summary>
     ExtractDraft = 2,
@@ -56,7 +55,7 @@ public sealed record ImportJob(
 {
     /// <summary>
     /// Stable recipe ID derived from <see cref="Url"/> (for example
-    /// <c>chefkoch-123</c>), or null for refresh-all jobs.
+    /// <c>chefkoch-123</c>), or null for jobs without a URL.
     /// </summary>
     public string? RecipeId => Outcome?.RecipeId ?? RecipeImportHelper.RecipeIdFromAddress(Url);
 

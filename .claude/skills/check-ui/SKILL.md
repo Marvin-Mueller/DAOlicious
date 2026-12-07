@@ -46,7 +46,7 @@ NODE_PATH=$(npm root -g) node .claude/skills/check-ui/interaction.cjs
 ```
 
 Clicks through the most important flows (filter, recipe, tabs, theme, save, "Today for",
-re-score, status) and reports per flow whether the page did a full reload
+status) and reports per flow whether the page did a full reload
 (`fullReload`), the scroll position afterwards and the layout shift (`cls`). Target:
 `fullReload=false`, `cls=0`. Add new flows there.
 

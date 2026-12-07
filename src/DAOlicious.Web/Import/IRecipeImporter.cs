@@ -22,20 +22,6 @@ public interface IRecipeImporter
     Task<ImportOutcome> ImportAsync(string url, IProgress<ImportProgress>? progress, CancellationToken ct);
 
     /// <summary>
-    /// Re-imports all recipes already stored in the database by invoking the Python
-    /// pipeline with <c>--refresh-all</c>. This is an on-demand ingest event — it
-    /// delegates entirely to the Python strand; the Web project contains no scraping
-    /// or scoring logic (CLAUDE.md invariant).
-    /// </summary>
-    /// <param name="progress">Optional receiver for per-recipe progress reported by the pipeline.</param>
-    /// <param name="ct">Cancellation token; also respected as a timeout signal.</param>
-    /// <returns>
-    /// An <see cref="ImportOutcome"/> that is never null. Expected failures (process
-    /// error, timeout) are represented as result values, not exceptions.
-    /// </returns>
-    Task<ImportOutcome> RefreshAllAsync(IProgress<ImportProgress>? progress, CancellationToken ct);
-
-    /// <summary>
     /// Re-rates the stored recipes whose rating is older than the installed rules via
     /// <c>daolicious_ingest.rerate</c>: from the stored lines, no recipe is fetched again. Cheap
     /// when nothing changed (one query), so the app runs it after every start. On such a quiet
