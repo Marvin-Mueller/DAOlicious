@@ -39,6 +39,17 @@ else
         }
     </section>
 }
+@if (SignedIn)
+{
+    @* Data portability: the household's own data as a ZIP (DataExport), only for those who can open the app. *@
+    <section class="section" aria-labelledby="privacy-export">
+        <h2 id="privacy-export" class="section__title">@T["Privacy.Export"]</h2>
+        <p class="hint">@T["Privacy.Export.Text"]</p>
+        <a href="@DAOlicious.Web.Operations.DataExportEndpoints.Path" class="btn btn--secondary" download data-enhance-nav="false">
+            <Icon Name="import" />@T["Privacy.Export.Button"]
+        </a>
+    </section>
+}
 </div>
 
 @code {

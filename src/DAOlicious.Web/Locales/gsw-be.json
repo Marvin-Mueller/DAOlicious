@@ -821,5 +821,8 @@
   "Privacy.Out.Feedback": "Dini Nachricht wird als privati Notiz für d Entwicklig bi GitHub abgleit, ohni di Name.",
   "Privacy.Delete": "Lösche",
   "Privacy.Delete.InApp.Title": "I dr App",
-  "Privacy.Delete.InApp": "Rezept, Persone, Notize u Antworte löschisch du sälber. Glöschti Rezept verschwinde nach 7 Täg us dr App u öppe 14 Täg speter us de Sicherige. Für alls angere, zum Bispiu dys Konto, schryb über Feedback u säg, um weles Konto oder weli Person dass es geit."
+  "Privacy.Delete.InApp": "Rezept, Persone, Notize u Antworte löschisch du sälber. Glöschti Rezept verschwinde nach 7 Täg us dr App u öppe 14 Täg speter us de Sicherige. Für alls angere, zum Bispiu dys Konto, schryb über Feedback u säg, um weles Konto oder weli Person dass es geit.",
+  "Privacy.Export": "Mitnä",
+  "Privacy.Export.Text": "Lad aues aus ZIP abe: Persone, Gruppe, Ychoufsliste, Wucheplan, Märit, Notize u aui Rezept aus JSON. Ohni Bilder u ohni Amäudedate.",
+  "Privacy.Export.Button": "Aues abelade"
 }
