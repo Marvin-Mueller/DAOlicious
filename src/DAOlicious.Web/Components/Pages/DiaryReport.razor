@@ -41,7 +41,9 @@
 
 @if (_recipesFailed)
 {
-    <Notice Kind="error" Title="@T["Diary.LoadError"]"><span>@T["Diary.LoadError.Text"]</span></Notice>
+    @* Hints from partial data would mislead on paper: they are left out, and the printout says so. *@
+    <Notice Kind="error" Title="@T["Diary.LoadError"]"><span>@T["Diary.Report.LoadError.Text"]</span></Notice>
+    <p class="diary-report__note print-only">@T["Diary.Report.LoadError.Text"]</p>
 }
 
 <section class="section" aria-labelledby="report-person">
@@ -89,7 +91,10 @@
     }
 </section>
 
-<DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open />
+@if (!_recipesFailed)
+{
+    <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open />
+}
 
 <section class="section" aria-labelledby="report-entries">
     <h2 id="report-entries" class="section__title">@T["Diary.Report.Entries"]</h2>

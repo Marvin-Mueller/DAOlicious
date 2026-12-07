@@ -32,6 +32,9 @@
     case "mahlzeit":
         <Notice Kind="success" Toast>@T["Diary.Saved.Meal"]</Notice>
         break;
+    case "mahlzeit-text":
+        <Notice Kind="warn">@T["Diary.Saved.MealText"]</Notice>
+        break;
     case "beschwerden":
         <Notice Kind="success" Toast>@T["Diary.Saved.Complaint"]</Notice>
         break;
@@ -46,6 +49,9 @@
         break;
     case "fehlt":
         <Notice Kind="warn">@T["Diary.Missing"]</Notice>
+        break;
+    case "rezepte-fehlen":
+        <Notice Kind="error">@T["Diary.Hints.Unavailable"]</Notice>
         break;
 }
 

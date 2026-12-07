@@ -2,6 +2,7 @@ using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,6 +30,9 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("popovertarget=\"diary-meal\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("database is locked", page, StringComparison.Ordinal);
         Assert.Contains("Rezepte gerade nicht erreichbar", report, StringComparison.Ordinal);
+        Assert.Contains("Die Hinweise fehlen in diesem Bericht", report, StringComparison.Ordinal);
+        Assert.Contains("print-only", report, StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"diary-hints\"", report, StringComparison.Ordinal);
         Assert.Contains("Shakshuka", report, StringComparison.Ordinal);
     }
 
@@ -39,9 +43,38 @@ public sealed partial class DiaryEndpointTests
 
         var resp = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("what", "Shakshuka"));
 
-        Assert.EndsWith("eingetragen=mahlzeit", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("eingetragen=mahlzeit-text", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var meal = Assert.Single(Diary.For(ProfileStore.DefaultId));
         Assert.Equal(("Shakshuka", null), (meal.Title, meal.RecipeId));
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative)));
+        Assert.Contains("Mahlzeit als Text eingetragen.", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RecipeDbFailsAfterRender_APlannedChip_IsLoggedWithThePlannedTitle()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        Assert.True(_factory.Services.GetRequiredService<MealPlanStore>().Add(today, MealSlot.Dinner, "shak", "Shakshuka", "alle", today));
+        _query.Failure = new InvalidOperationException("database is locked");
+
+        var resp = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("recipeId", "shak"), ("what", ""));
+
+        Assert.EndsWith("eingetragen=mahlzeit-text", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        var meal = Assert.Single(Diary.For(ProfileStore.DefaultId));
+        Assert.Equal(("Shakshuka", null), (meal.Title, meal.RecipeId));
+    }
+
+    [Fact]
+    public async Task RecipeDbUnreadable_NotingASuspect_SaysTheRecipesAreMissing()
+    {
+        _query.Failure = new InvalidOperationException("database is locked");
+
+        var resp = await PostAsync("/tagebuch/merken", ("personId", ProfileStore.DefaultId), ("word", "Tomate"));
+
+        Assert.EndsWith("eingetragen=rezepte-fehlen", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative)));
+        Assert.Contains("Nichts gespeichert: Die Rezepte sind gerade nicht erreichbar", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Wähl ein Rezept", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -78,12 +111,45 @@ public sealed class FailSafeRecipeQueryTests
         Assert.False(safe.Failed);
     }
 
-    private sealed class Broken : IRecipeQuery
+    [Fact]
+    public void AfterTheFirstFailure_TheDbIsNotAskedAgain()
     {
-        public RecipeDetail? GetById(string id, ContentLanguage? language = null) => throw new InvalidOperationException("broken");
+        var inner = new Broken();
+        var safe = new FailSafeRecipeQuery(inner, NullLogger.Instance);
 
-        public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => throw new InvalidOperationException("broken");
+        _ = safe.IngredientNames();
+        _ = safe.GetById("shak");
+        _ = safe.GetById("pasta");
+        _ = safe.Query(new RecipeFilter());
 
-        public IReadOnlyList<string> IngredientNames(int max = 800) => throw new InvalidOperationException("broken");
+        Assert.Equal(1, inner.Calls);
+    }
+
+    [Fact]
+    public void CancellationAndProgrammingErrors_StillThrow()
+    {
+        var cancelled = new FailSafeRecipeQuery(new Broken(new OperationCanceledException()), NullLogger.Instance);
+        var bug = new FailSafeRecipeQuery(new Broken(new ArgumentException("bug")), NullLogger.Instance);
+
+        _ = Assert.Throws<OperationCanceledException>(() => cancelled.GetById("shak"));
+        _ = Assert.Throws<ArgumentException>(() => bug.Query(new RecipeFilter()));
+        Assert.False(cancelled.Failed);
+    }
+
+    private sealed class Broken(Exception? failure = null) : IRecipeQuery
+    {
+        public int Calls { get; private set; }
+
+        public RecipeDetail? GetById(string id, ContentLanguage? language = null) => Throw<RecipeDetail?>();
+
+        public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Throw<IReadOnlyList<RecipeListItem>>();
+
+        public IReadOnlyList<string> IngredientNames(int max = 800) => Throw<IReadOnlyList<string>>();
+
+        private T Throw<T>()
+        {
+            Calls++;
+            throw failure ?? new InvalidOperationException("database is locked");
+        }
     }
 }

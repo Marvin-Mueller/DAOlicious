@@ -1,3 +1,4 @@
+using System.Data.Common;
 using DAOlicious.Data;
 
 namespace DAOlicious.Web.Recipes;
@@ -6,8 +7,10 @@ namespace DAOlicious.Web.Recipes;
 /// Read path for pages whose own data lives elsewhere (the diary in its JSON file): when the
 /// recipe DB cannot be read (missing, locked, broken), every call answers as if the recipe
 /// were unknown instead of throwing, and <see cref="Failed"/> says so, so the page can keep
-/// its own data on screen with a calm notice. Logs the first failure only; one instance per
-/// request.
+/// its own data on screen with a calm notice. After the first failure it stops asking the DB
+/// (a locked file would otherwise wait for the command timeout on every call). Logs the first
+/// failure only; one instance per request. Only DB and file errors count as an outage;
+/// cancellation and programming errors still throw.
 /// </summary>
 public sealed partial class FailSafeRecipeQuery(IRecipeQuery inner, ILogger logger) : IRecipeQuery
 {
@@ -25,21 +28,29 @@ public sealed partial class FailSafeRecipeQuery(IRecipeQuery inner, ILogger logg
 
     private T Guard<T>(Func<T> read, T fallback)
     {
+        if (Failed)
+        {
+            return fallback;
+        }
+
         try
         {
             return read();
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
+        catch (Exception ex) when (IsOutage(ex))
         {
-            if (!Failed)
-            {
-                LogFailed(logger, ex);
-            }
-
+            LogFailed(logger, ex);
             Failed = true;
             return fallback;
         }
     }
+
+    /// <summary>
+    /// SqliteException is a DbException; a missing or locked file can also surface as
+    /// IOException or InvalidOperationException (connection could not be opened).
+    /// </summary>
+    private static bool IsOutage(Exception ex) =>
+        ex is DbException or IOException or (InvalidOperationException and not ObjectDisposedException);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Reading the recipe DB failed; showing stored data only")]
     private static partial void LogFailed(ILogger logger, Exception exception);

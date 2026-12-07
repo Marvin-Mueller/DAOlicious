@@ -1,6 +1,7 @@
 using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 
@@ -32,11 +33,18 @@ public static class DiaryEndpoints
             var services = ctx.RequestServices;
             var at = ParseTime(form["at"].ToString(), services.GetRequiredService<AudienceResolver>(), now);
             var language = services.GetRequiredService<Localization.Texts>().Language.Content;
-            var meal = MealFrom(form["recipeId"].ToString(), form["what"].ToString(), Recipes(services), language);
-            return meal is not null
-                && services.GetRequiredService<DiaryStore>().Add(meal with { PersonId = person.Id, At = at, Note = form["note"].ToString(), IsTest = form["test"] == "true" }, now)
-                ? "mahlzeit"
-                : "fehlt";
+            var recipes = Recipes(services);
+            var recipeId = form["recipeId"].ToString();
+            var meal = MealFrom(recipeId, form["what"].ToString(), recipes, language)
+                ?? (recipes.Failed ? PlannedFallback(recipeId, services.GetRequiredService<MealPlanStore>()) : null);
+            if (meal is null
+                || !services.GetRequiredService<DiaryStore>().Add(meal with { PersonId = person.Id, At = at, Note = form["note"].ToString(), IsTest = form["test"] == "true" }, now))
+            {
+                return "fehlt";
+            }
+
+            // Logged, but without the recipe's foods: say so instead of the plain confirmation.
+            return recipes.Failed && meal.RecipeId is null ? "mahlzeit-text" : "mahlzeit";
         });
 
         MapPost(app, "/tagebuch/beschwerden", (ctx, form, person, now) =>
@@ -77,13 +85,15 @@ public static class DiaryEndpoints
         MapPost(app, "/tagebuch/merken", (ctx, form, person, _) =>
         {
             var services = ctx.RequestServices;
-            var known = Recipes(services).IngredientNames()
+            var recipes = Recipes(services);
+            var known = recipes.IngredientNames()
                 .Concat(services.GetRequiredService<DiaryStore>().For(person.Id).SelectMany(e => e.Foods ?? []).Select(f => f.Name))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
             var chosen = form["word"].Where(w => w is not null && known.Contains(w)).ToList();
             if (chosen.Count == 0)
             {
-                return "fehlt";
+                // Without the recipe DB the names cannot be checked: an outage, not a missing choice.
+                return recipes.Failed ? "rezepte-fehlen" : "fehlt";
             }
 
             var saved = services.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, ToleranceSuspects.Note(person.Settings, chosen), person.Dislikes);
@@ -97,6 +107,18 @@ public static class DiaryEndpoints
     private static FailSafeRecipeQuery Recipes(IServiceProvider services) => new(
         services.GetRequiredService<IRecipeQuery>(),
         services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DiaryEndpoints)));
+
+    /// <summary>
+    /// A planned-meal chip tapped while the recipe DB fails: the chip posts only the recipe id,
+    /// so the title comes from the week plan and the meal is stored as free text.
+    /// </summary>
+    private static DiaryEntry? PlannedFallback(string? recipeId, MealPlanStore plan)
+    {
+        var title = string.IsNullOrWhiteSpace(recipeId)
+            ? null
+            : DiaryEntry.Clean(plan.GetAll().LastOrDefault(m => m.RecipeId == recipeId)?.RecipeTitle);
+        return title is null ? null : new DiaryEntry("", "", default, DiaryKind.Meal, Title: title);
+    }
 
     /// <summary>Every diary post: the person must be visible to the request (ADR 0025); the handler returns the confirmation for the page.</summary>
     private static void MapPost(IEndpointRouteBuilder app, string path, Func<HttpContext, IFormCollection, PersonProfile, DateTimeOffset, string> handle) =>
