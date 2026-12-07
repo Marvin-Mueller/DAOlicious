@@ -187,6 +187,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- In cooking mode, long steps are split into short parts of one or two sentences, each on
+  its own screen ("Step 4 of 4 · part 2 of 3"). Remarks such as "Note: makes 12 pieces"
+  move into a small note below the step.
 - One kind of guest: "Add guest" under "Cooking for" counts a guest for the amounts. If
   the guest has an intolerance, an allergy or a diet such as vegetarian, add it in the same
   sheet; a name is optional.

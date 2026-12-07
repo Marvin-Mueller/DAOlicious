@@ -36,6 +36,7 @@
   "Cook.Finish": "Fertig",
   "Cook.Nav": "Schritte",
   "Cook.Next": "Wiiter",
+  "Cook.Part": "Teil {0} vo {1}",
   "Cook.Prepare": "Zuetate parat lege",
   "Cook.Prepare.Hint": "Tipp aa, was parat isch.",
   "Cook.Step": "Schritt {0} vo {1}",

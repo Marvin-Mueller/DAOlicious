@@ -36,6 +36,7 @@
   "Cook.Finish": "Fertig",
   "Cook.Nav": "Schritte",
   "Cook.Next": "Weiter",
+  "Cook.Part": "Teil {0} von {1}",
   "Cook.Prepare": "Zutaten bereitlegen",
   "Cook.Prepare.Hint": "Tippe an, was bereitliegt.",
   "Cook.Step": "Schritt {0} von {1}",
