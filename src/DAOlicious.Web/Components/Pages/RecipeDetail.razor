@@ -124,11 +124,7 @@ else
                 </ul>
             }
             <p class="verdict-panel__audience">
-                @* With several people the "Today for" chips below already show who it is rated for. *@
-                @if (Audiences.People.Count == 1)
-                {
-                    @T["Audience.RatedFor"] <strong>@T.Text(_audience.Label)</strong>
-                }
+                @* The "Today for" chips right below already show who it is rated for. *@
                 <a href="/profile#bewertung" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
             </p>
             @if (_perPerson.Count > 1)

@@ -143,8 +143,8 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
-- Auf der Rezeptseite steht die Gesamtzeit nur noch einmal, oben, und „Bewertet für“ nur
-  noch, wenn keine „Heute für“-Chips es schon zeigen.
+- Auf der Rezeptseite steht die Gesamtzeit nur noch einmal, oben. Die Zeile „Bewertet für“
+  auf Rezeptseite und Liste ist weg: Die „Heute für“-Chips direkt darunter zeigen es schon.
 - Beim ersten Besuch zeigen Rezeptliste und Rezeptseite einmal, dass „Passt“ laut Liste
   verträglich heißt und du deine Grenze selbst testest. „Verstanden“ blendet es für immer
   aus; es bleibt unter „So bewerten wir“ neben der Ampel.

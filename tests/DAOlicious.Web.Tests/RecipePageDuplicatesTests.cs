@@ -42,25 +42,26 @@ public sealed class RecipePageDuplicatesTests : IDisposable
     private Task<string> PageAsync(string id) =>
         _client.GetStringAsync(new Uri($"/recipe/{id}", UriKind.Relative));
 
-    [Fact]
-    public async Task OnePerson_SaysWhoItIsRatedFor()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task WhoItIsRatedFor_IsLeftToTheChips_ButTheInfoLinkStays(int people)
     {
-        var html = await PageAsync(TestData.ValidId);
+        if (people > 1)
+        {
+            _ = _people.Save(null, "Nur Laktose", new IntoleranceSettings(false, true, true));
+        }
 
-        Assert.Contains("Bewertet für:", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/profile#bewertung\"", html, StringComparison.Ordinal);
-    }
+        var page = await PageAsync(TestData.ValidId);
+        var list = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
 
-    [Fact]
-    public async Task SeveralPeople_LeaveItToTheChips_ButKeepTheInfoLink()
-    {
-        _ = _people.Save(null, "Nur Laktose", new IntoleranceSettings(false, true, true));
+        foreach (var html in new[] { page, list })
+        {
+            Assert.DoesNotContain("Bewertet für", html, StringComparison.Ordinal);
+            Assert.Contains("Heute für", html, StringComparison.Ordinal);
+        }
 
-        var html = await PageAsync(TestData.ValidId);
-
-        Assert.DoesNotContain("Bewertet für:", html, StringComparison.Ordinal);
-        Assert.Contains("Heute für", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/profile#bewertung\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/profile#bewertung\"", page, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -140,8 +140,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
-- En la página de la receta, el tiempo total aparece solo una vez, arriba, y «Valorado
-  para» solo cuando no hay chips de «Hoy para» que ya lo digan.
+- En la página de la receta, el tiempo total aparece solo una vez, arriba. La línea
+  «Valorado para» de la receta y de la lista ya no está: los chips de «Hoy para» justo
+  debajo ya lo dicen.
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»
   significa tolerable según la lista y que tu propio límite lo compruebas tú. «Entendido»
   lo oculta para siempre; sigue en «Cómo valoramos» junto al semáforo.

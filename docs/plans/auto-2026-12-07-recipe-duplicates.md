@@ -9,8 +9,8 @@ above the "Today for" chips, which show the same choice with pressed chips. The 
 stood in the header and again in the times list above the preparation. Every repeated line
 pushes the ingredients further down on a phone.
 
-The recipe list already shows "Rated for" only when there is a single person (no chips
-to choose from); that part of the backlog entry was done before and needs nothing.
+The recipe list showed "Rated for" only with a single person, but the "Today for" chips
+are there with a single person too (the person's chip plus "+ Guest"), so it repeated as well.
 
 ## Alternatives considered
 
@@ -22,9 +22,10 @@ to choose from); that part of the backlog entry was done before and needs nothin
 
 ## Design
 
-- `RecipeDetail.razor`: the "Rated for" text appears only when there is one person (same
-  rule as `Home.razor`); the "How we rate" info link stays always (it leads to the
-  disclaimer). The times list no longer has a "Total" row and only appears when a part of
+- `RecipeDetail.razor` and `Home.razor`: the "Rated for" text is gone (the chips always
+  render on both pages and show the pressed choice); the key `Audience.RatedFor` is
+  removed from all five locales. The "How we rate" info link in the traffic light box
+  stays (it leads to the disclaimer). The times list no longer has a "Total" row and only appears when a part of
   the time is known. The edit page keeps its "Total" field.
 - `app.css`: the info link loses its left margin when it stands alone.
 
@@ -34,8 +35,8 @@ Web project only (one Razor page, one CSS rule). No domain, data or ingest chang
 
 ## Test strategy
 
-`RecipePageDuplicatesTests`: one person shows "Rated for", several people do not (chips
-and info link still there), total time only in the header, no times list with only a
+`RecipePageDuplicatesTests`: with one and with two people neither page says "Rated for",
+the chips and the info link are there, total time only in the header, no times list with only a
 total.
 
 ## Risks
@@ -44,7 +45,7 @@ Low. Someone used to "Total" in the list finds it at the top instead.
 
 ## Acceptance criteria
 
-- No repeated "Rated for" next to the chips; info link stays.
+- No "Rated for" next to the chips on list and recipe page; info link stays.
 - Total time once per recipe page.
 
 ## Out of scope
