@@ -2,6 +2,7 @@
 @using DAOlicious.Data
 @inject ProfileStore Store
 @inject IRecipeQuery Recipes
+@inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 
 @* One person on a page of their own (opened from the settings overview); "neu" adds one.
    Saving goes back to the overview. *@
@@ -25,6 +26,10 @@
 {
     <Notice Kind="success" Toast>@T["Common.Saved"]</Notice>
 }
+@if (NotedName is { } noted)
+{
+    <Notice Kind="success" Toast>@T["People.Causes.Noted", noted]</Notice>
+}
 
 @if (_person is null && !IsNew)
 {
@@ -34,6 +39,10 @@
 }
 else
 {
+    @if (_person is not null)
+    {
+        <PersonCommonCauses Person="_person" Causes="_causes" />
+    }
     <form method="post" data-enhance action="/profile/speichern" class="person-form">
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_person?.Id" />
@@ -66,6 +75,24 @@ else
     /// <summary>The account was just linked to this person under "Zugang".</summary>
     [SupplyParameterFromQuery(Name = "person")] private string? LinkedParam { get; set; }
 
+    /// <summary>"What didn't agree with you?": the word that was just noted (confirmation).</summary>
+    [SupplyParameterFromQuery(Name = "ursache")] private string? NotedCause { get; set; }
+
+    /// <summary>The name the card showed for <see cref="NotedCause"/>.</summary>
+    [SupplyParameterFromQuery(Name = "name")] private string? NotedDisplay { get; set; }
+
+    /// <summary>
+    /// Name for the "noted" toast: only when the word really stands in the person's
+    /// "does not tolerate" list (nothing for a stale or made-up link).
+    /// </summary>
+    private string? NotedName =>
+        NotedCause is { Length: > 0 } word
+        && _person?.Settings.NotTolerated?.Contains(word, StringComparer.OrdinalIgnoreCase) == true
+            ? (string.IsNullOrWhiteSpace(NotedDisplay) ? word : NotedDisplay)
+            : null;
+
+    private IReadOnlyList<CommonCause> _causes = [];
+
     private bool Welcome => WelcomeParam == "1";
     private bool Linked => LinkedParam == "1";
     private bool IsMe => _person is not null && _person.Id == DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
@@ -75,6 +102,9 @@ else
     private string _title = "";
     private IReadOnlyList<string> _suggestions = [];
 
+    /// <summary>One list of ingredient names for all chip fields of the form.</summary>
+    private const string SuggestionsId = "ingredient-suggestions";
+
     protected override void OnParametersSet()
     {
         var all = Store.GetAll();
@@ -82,6 +112,7 @@ else
         _person = IsNew ? null : all.FirstOrDefault(p => p.Id == Id);
         _title = IsNew ? T["People.Add"] : _person?.Name ?? T["People.NotFound"];
         _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
+        _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
     }
 
     // Labels describe the person ("hat Histaminintoleranz"), not what the app does with it.
@@ -110,16 +141,10 @@ else
         <fieldset class="group__set group__set--rows">
             <legend class="group__legend">@T["People.Own"]</legend>
             <p class="hint">@T["People.Own.Hint"]</p>
-            <div class="group__row">
-                <label for="tolerated" class="field__label">@T["People.Tolerated"]</label>
-                <input id="tolerated" name="tolerated" value="@string.Join(", ", s.Tolerated ?? [])" maxlength="400" class="input"
-                       placeholder="@T["People.Tolerated.Placeholder"]" autocomplete="off" />
-            </div>
-            <div class="group__row">
-                <label for="not-tolerated" class="field__label">@T["People.NotTolerated"]</label>
-                <input id="not-tolerated" name="notTolerated" value="@string.Join(", ", s.NotTolerated ?? [])" maxlength="400" class="input"
-                       placeholder="@T["People.NotTolerated.Placeholder"]" autocomplete="off" />
-            </div>
+            <ChipInput Field="tolerated" Small Label="@T["People.Tolerated"]" Placeholder="@T["People.Tolerated.Placeholder"]"
+                       Values="s.Tolerated ?? []" SuggestionsId="@SuggestionsId" />
+            <ChipInput Field="notTolerated" Small Label="@T["People.NotTolerated"]" Placeholder="@T["People.NotTolerated.Placeholder"]"
+                       Values="s.NotTolerated ?? []" SuggestionsId="@SuggestionsId" />
         </fieldset>
         <TraitFields Avoid="s.Avoid" Diet="s.Diet">
             <DietExtra>
@@ -129,7 +154,11 @@ else
                 </div>
             </DietExtra>
         </TraitFields>
-        <DislikesInput Dislikes="dislikes" Suggestions="_suggestions" />
+        <div class="group__set">
+            <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
+                       Hint="@T["People.Dislikes.Hint"]" Values="dislikes" SuggestionsId="@SuggestionsId" />
+        </div>
+        <IngredientSuggestions Id="@SuggestionsId" Names="_suggestions" />
     };
 
     private static RenderFragment Toggle(string field, bool on, string label, string? hint, bool master = false) => __builder =>

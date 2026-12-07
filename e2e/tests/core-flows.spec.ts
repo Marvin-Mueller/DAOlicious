@@ -51,15 +51,41 @@ test('Settings: a person opens on their own page, saving goes back to the overvi
 
 test('Settings: "Mag nicht" turns typed words into chips', async ({ page }) => {
   await page.goto('/profile/person/neu');
-  const input = page.locator('[data-dislikes-input]');
+  const input = page.locator('#dislikes-input');
   await input.fill('Oliven');
   await input.press('Enter');
   await expect(page).toHaveURL(/\/profile\/person\/neu/);
-  const chip = page.locator('.dislikes__chip', { hasText: 'Oliven' });
+  const chip = page.locator('.chip-input__chip', { hasText: 'Oliven' });
   await expect(chip).toBeVisible();
   await expect(input).toHaveValue('');
   await chip.click();
   await expect(chip).toHaveCount(0);
+});
+
+test('Settings: own tolerance is entered as chips and saved', async ({ page }, info) => {
+  const name = `Chips ${info.project.name}`;
+  await page.goto('/profile/person/neu');
+  await page.fill('#name', name);
+  const tolerated = page.locator('#tolerated-input');
+  await tolerated.fill('Tomate, Spinat');
+  await tolerated.press('Enter');
+  await expect(page.locator('[data-chip-input]:has(#tolerated-input) .chip-input__chip')).toHaveCount(2);
+  const notTolerated = page.locator('#notTolerated-input');
+  await notTolerated.fill('Knoblauch');
+  await notTolerated.press('Enter');
+  const garlic = page.locator('.chip-input__chip', { hasText: 'Knoblauch' });
+  await expect(garlic).toBeVisible();
+  await expect(notTolerated).toHaveValue('');
+  await page.locator('.chip-input__chip', { hasText: 'Spinat' }).click();
+  await expect(page.locator('.chip-input__chip', { hasText: 'Spinat' })).toHaveCount(0);
+  await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await page.locator('a.row', { hasText: name }).first().click();
+  await expect(page.locator('[data-chip-input]:has(#tolerated-input) .chip-input__chip')).toHaveText(['Tomate']);
+  await expect(page.locator('[data-chip-input]:has(#notTolerated-input) .chip-input__chip')).toHaveText(['Knoblauch']);
+  // Leave the shared demo household as it was.
+  await page.locator('.person-form__danger button').click();
+  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
 });
 
 test('Import page is reachable', async ({ page }) => {

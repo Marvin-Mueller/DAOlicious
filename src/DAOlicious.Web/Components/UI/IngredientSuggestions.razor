@@ -1,0 +1,14 @@
+@* Ingredient names of the recipes as a native <datalist>, rendered once per page and shared by
+   every ChipInput on it (the list can hold hundreds of names). *@
+<datalist id="@Id">
+    @foreach (var name in Names)
+    {
+        <option value="@name"></option>
+    }
+</datalist>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    [Parameter] public IReadOnlyList<string> Names { get; set; } = [];
+}

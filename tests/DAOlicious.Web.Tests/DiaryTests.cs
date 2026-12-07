@@ -1,0 +1,304 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Diary;
+using DAOlicious.Web.Planning;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>The food diary's store and visibility rule (ADR 0025).</summary>
+public sealed class DiaryStoreTests : IDisposable
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 7, 19, 0, 0, TimeSpan.FromHours(1));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-diary-" + Guid.NewGuid().ToString("N"));
+
+    private string FilePath => Path.Combine(_dir, DiaryStore.FileName);
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    private static DiaryEntry Meal(string person, DateTimeOffset at, string title = "Käsebrot") => new("", person, at, DiaryKind.Meal, Title: title);
+
+    [Fact]
+    public void Entries_ArePerPerson_NewestFirst_AndSurviveReload()
+    {
+        var store = new DiaryStore(FilePath);
+        Assert.True(store.Add(Meal("kim", Now.AddHours(-3), "Frühstück"), Now));
+        Assert.True(store.Add(new DiaryEntry("", "kim", Now.AddHours(-1), DiaryKind.Complaint, Complaints: Complaints.Headache | Complaints.Skin, Strength: 3, Note: " stark\n"), Now));
+        Assert.True(store.Add(Meal("robin", Now), Now));
+
+        var kim = new DiaryStore(FilePath).For("kim");
+
+        Assert.Equal([DiaryKind.Complaint, DiaryKind.Meal], kim.Select(e => e.Kind));
+        Assert.Equal((Complaints.Headache | Complaints.Skin, 3, "stark"), (kim[0].Complaints, kim[0].Strength, kim[0].Note));
+        Assert.All(kim, e => Assert.False(string.IsNullOrEmpty(e.Id)));
+        _ = Assert.Single(new DiaryStore(FilePath).For("robin"));
+    }
+
+    [Fact]
+    public void IncompleteEntries_AreRefused()
+    {
+        var store = new DiaryStore(FilePath);
+
+        Assert.False(store.Add(Meal("kim", Now, "  "), Now));
+        Assert.False(store.Add(new DiaryEntry("", "kim", Now, DiaryKind.Complaint, Strength: 2), Now));
+        Assert.Empty(store.For("kim"));
+    }
+
+    [Fact]
+    public void Remove_TakesOnlyThePersonsOwnEntry_AndRemovePersonTakesAll()
+    {
+        var store = new DiaryStore(FilePath);
+        _ = store.Add(Meal("kim", Now), Now);
+        _ = store.Add(Meal("kim", Now.AddHours(-1)), Now);
+        _ = store.Add(Meal("robin", Now), Now);
+        var id = store.For("kim")[0].Id;
+
+        store.Remove(id, "robin", Now);
+        Assert.Equal(2, store.For("kim").Count);
+        store.Remove(id, "kim", Now);
+        _ = Assert.Single(store.For("kim"));
+
+        store.RemovePerson("kim", Now);
+        Assert.Empty(store.For("kim"));
+        _ = Assert.Single(store.For("robin"));
+    }
+
+    [Fact]
+    public void OldEntries_AreDroppedOnTheNextChange()
+    {
+        var store = new DiaryStore(FilePath);
+        _ = store.Add(Meal("kim", Now.AddDays(-DiaryStore.KeepDays - 1)), Now.AddDays(-DiaryStore.KeepDays - 1));
+        _ = store.Add(Meal("kim", Now), Now);
+
+        _ = Assert.Single(store.For("kim"));
+    }
+
+    [Fact]
+    public void Visible_IsTheOwnPersonAndPeopleWithoutAccount()
+    {
+        PersonProfile[] people = [new("kim", "Kim", IntoleranceSettings.Default), new("robin", "Robin", IntoleranceSettings.Default), new("kid", "Kid", IntoleranceSettings.Default)];
+        var kim = new Account { Id = "a1", ProfileId = "kim" };
+        var robin = new Account { Id = "a2", ProfileId = "robin" };
+        var guest = new Account { Id = "a3" };
+
+        Assert.Equal(["kim", "kid"], DiaryAccess.Visible(people, [kim, robin, guest], kim).Select(p => p.Id));
+        Assert.Equal(["robin", "kid"], DiaryAccess.Visible(people, [kim, robin, guest], robin).Select(p => p.Id));
+        Assert.Equal(["kid"], DiaryAccess.Visible(people, [kim, robin, guest], guest).Select(p => p.Id));
+        Assert.Equal(["kim", "robin", "kid"], DiaryAccess.Visible(people, [kim, robin], null).Select(p => p.Id));
+    }
+}
+
+/// <summary>The diary page and its form posts.</summary>
+public sealed partial class DiaryEndpointTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-diary-web-" + Guid.NewGuid().ToString("N"));
+    private readonly FakeQuery _query = new();
+    private readonly DiaryFactory _factory;
+    private readonly HttpClient _client;
+
+    public DiaryEndpointTests()
+    {
+        _query.Add(new RecipeDetail("shak", "Shakshuka", "manual", Verdict.Red, true,
+            [new("4 Tomaten", "Tomate", 4, null, "Defining"), new("2 Eier", "Ei", 2, null, "Defining")],
+            [new("Tomate", "Defining", "Avoid", ["HistamineLiberator"], false, "None", null, CanonicalName: "Tomate")], []));
+        _query.Add(new RecipeDetail("pasta", "Pasta mit Zucchini", "manual", Verdict.Green, false,
+            [new("1 Zucchini", "Zucchini", 1, null, "Defining")], [], []));
+        _factory = new DiaryFactory(_dir, _query);
+        _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _client.Dispose();
+        _factory.Dispose();
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    private DiaryStore Diary => _factory.Services.GetRequiredService<DiaryStore>();
+
+    private async Task<string> TokenAsync() =>
+        TokenPattern().Match(await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative))).Groups[1].Value;
+
+    private async Task<HttpResponseMessage> PostAsync(string url, params (string Key, string Value)[] fields)
+    {
+        var token = await TokenAsync();
+        using var form = new FormUrlEncodedContent(
+            [new("__RequestVerificationToken", token), .. fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))]);
+        return await _client.PostAsync(new Uri(url, UriKind.Relative), form);
+    }
+
+    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
+    private static partial Regex TokenPattern();
+
+    [Fact]
+    public async Task EmptyPage_OffersBothSheets_AndTheRecipeTitles()
+    {
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+
+        Assert.Contains("popovertarget=\"diary-meal\"", page, StringComparison.Ordinal);
+        Assert.Contains("popovertarget=\"diary-complaint\"", page, StringComparison.Ordinal);
+        Assert.Contains("<option value=\"Shakshuka\">", page, StringComparison.Ordinal);
+        Assert.Contains("Noch keine Einträge", page, StringComparison.Ordinal);
+        Assert.Contains("data-tour=\"diary-add\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Meal_ByTitle_StoresTheRecipeWithItsFoods_AndShowsIt()
+    {
+        var resp = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("what", " shakshuka "), ("at", ""));
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal($"/tagebuch?person={ProfileStore.DefaultId}&eingetragen=mahlzeit", resp.Headers.Location?.OriginalString);
+        var meal = Assert.Single(Diary.For(ProfileStore.DefaultId));
+        Assert.Equal(("shak", "Shakshuka"), (meal.RecipeId, meal.Title));
+        Assert.Equal([new DiaryFood("Tomate", FoodLoads.Liberator), new DiaryFood("Ei")], meal.Foods);
+
+        var page = await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative));
+        Assert.Contains("href=\"/recipe/shak\"", page, StringComparison.Ordinal);
+        Assert.Contains("1 Zutat mit Histamin oder Laktose", page, StringComparison.Ordinal);
+        Assert.Contains("Mahlzeit eingetragen", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Meal_FreeText_And_PlannedChip()
+    {
+        _ = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("what", "Käsebrot"), ("at", "2026-01-01T08:15"));
+        _ = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("recipeId", "pasta"));
+
+        var meals = Diary.For(ProfileStore.DefaultId);
+        Assert.Equal(2, meals.Count);
+        Assert.Contains(meals, m => m is { Title: "Käsebrot", RecipeId: null, Foods: null });
+        Assert.Contains(meals, m => m is { RecipeId: "pasta", Title: "Pasta mit Zucchini" });
+    }
+
+    [Fact]
+    public async Task Complaint_IsStored_WithKindsStrengthAndNote()
+    {
+        var resp = await PostAsync("/tagebuch/beschwerden",
+            ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("complaint", "Skin"), ("complaint", "None"), ("strength", "3"), ("note", "Flush"));
+
+        Assert.Equal($"/tagebuch?person={ProfileStore.DefaultId}&eingetragen=beschwerden", resp.Headers.Location?.OriginalString);
+        var entry = Assert.Single(Diary.For(ProfileStore.DefaultId));
+        Assert.Equal((Complaints.Headache | Complaints.Skin, 3, "Flush"), (entry.Complaints, entry.Strength, entry.Note));
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+        Assert.Contains("Kopfschmerzen, Haut: Rötung, Juckreiz", page, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/tagebuch/beschwerden", "strength", "2")]
+    [InlineData("/tagebuch/mahlzeit", "what", " ")]
+    public async Task Nothing_Chosen_SaysSo(string url, string key, string value)
+    {
+        var resp = await PostAsync(url, ("personId", ProfileStore.DefaultId), (key, value));
+
+        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Empty(Diary.For(ProfileStore.DefaultId));
+    }
+
+    [Fact]
+    public async Task UnknownPerson_StoresNothing()
+    {
+        var resp = await PostAsync("/tagebuch/mahlzeit", ("personId", "nobody"), ("what", "Käsebrot"));
+
+        Assert.Equal(DiaryEndpoints.PagePath, resp.Headers.Location?.OriginalString);
+        Assert.Empty(Diary.For("nobody"));
+    }
+
+    [Fact]
+    public async Task Delete_RemovesTheEntry()
+    {
+        _ = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("what", "Käsebrot"));
+        var id = Diary.For(ProfileStore.DefaultId)[0].Id;
+
+        var resp = await PostAsync("/tagebuch/loeschen", ("personId", ProfileStore.DefaultId), ("id", id));
+
+        Assert.EndsWith("eingetragen=geloescht", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Empty(Diary.For(ProfileStore.DefaultId));
+    }
+
+    [Fact]
+    public async Task TriedAnswers_ShowOnTheirDay()
+    {
+        _factory.Services.GetRequiredService<RecipeExtrasStore>().SetTried("pasta", ProfileStore.DefaultId, false, "Bauchweh",
+            _factory.Services.GetRequiredService<AudienceResolver>().Today());
+
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+
+        Assert.Contains("href=\"/recipe/pasta#vertragen\"", page, StringComparison.Ordinal);
+        Assert.Contains("Nicht vertragen", page, StringComparison.Ordinal);
+        Assert.Contains("Bauchweh", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DeletingThePerson_DeletesTheirDiary()
+    {
+        var people = _factory.Services.GetRequiredService<ProfileStore>();
+        var other = people.Save(null, "Robin", IntoleranceSettings.Default);
+        _ = await PostAsync("/tagebuch/mahlzeit", ("personId", other.Id), ("what", "Käsebrot"));
+        _ = Assert.Single(Diary.For(other.Id));
+
+        _ = await PostAsync("/profile/loeschen", ("id", other.Id));
+
+        Assert.Empty(Diary.For(other.Id));
+    }
+
+    [Fact]
+    public async Task SettingsAndManifest_LinkTheDiary()
+    {
+        var settings = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var manifest = await _client.GetStringAsync(new Uri("/manifest.webmanifest", UriKind.Relative));
+
+        Assert.Contains("href=\"/tagebuch\"", settings, StringComparison.Ordinal);
+        Assert.Contains("\"/tagebuch\"", manifest, StringComparison.Ordinal);
+    }
+
+    private sealed class FakeQuery : IRecipeQuery
+    {
+        private readonly Dictionary<string, RecipeDetail> _db = [with(StringComparer.Ordinal)];
+
+        public void Add(RecipeDetail detail) => _db[detail.Id] = detail;
+
+        public RecipeDetail? GetById(string id, ContentLanguage? language = null) => _db.GetValueOrDefault(id);
+
+        public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) =>
+            [.. _db.Values.Where(d => !filter.HideRed || d.Verdict != Verdict.Red)
+                .Select(d => new RecipeListItem(d.Id, d.Title, d.SourceUrl, d.Verdict, d.HasUnfixableCore, []))];
+    }
+
+    private sealed class DiaryFactory(string dir, IRecipeQuery query) : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            _ = builder.ConfigureAppConfiguration((_, config) =>
+                config.AddInMemoryCollection(new Dictionary<string, string?> { ["Daolicious:DbPath"] = ":memory:" }));
+            _ = builder.ConfigureServices(services =>
+            {
+                _ = services.RemoveAll<ProfileStore>().AddSingleton(new ProfileStore(Path.Combine(dir, "profiles.json")));
+                _ = services.RemoveAll<DiaryStore>().AddSingleton(new DiaryStore(Path.Combine(dir, DiaryStore.FileName)));
+                _ = services.RemoveAll<RecipeExtrasStore>().AddSingleton(new RecipeExtrasStore(Path.Combine(dir, RecipeExtrasStore.FileName)));
+                _ = services.RemoveAll<MealPlanStore>().AddSingleton(new MealPlanStore(Path.Combine(dir, MealPlanStore.FileName)));
+                _ = services.RemoveAll<IRecipeQuery>().AddSingleton(query);
+            });
+        }
+    }
+}
