@@ -120,6 +120,40 @@ public sealed class RoadmapTests : IDisposable
     }
 
     [Fact]
+    public void Board_WithoutABacklog_SaysPlannedIsUnknown()
+    {
+        var board = RoadmapBoard.Build(null, Pulls, Repo);
+
+        Assert.False(board.BacklogRead);
+        Assert.Empty(board.Planned);
+        Assert.True(RoadmapBoard.Build(Ideas, null, Repo).BacklogRead);
+    }
+
+    [Fact]
+    public void Board_TreatsAnAdoptedBranchAsReserved()
+    {
+        PullRequestInfo adopted = new(40, "Adopted", false, new Uri("https://github.com/owner/app/pull/40"), "auto/adopt-39-fructose", []);
+
+        var board = RoadmapBoard.Build(Ideas, [adopted], Repo);
+
+        Assert.DoesNotContain(board.Planned, p => p.Slug == "fructose");
+    }
+
+    [Fact]
+    public async Task Page_ShowsOfflineInPlanned_WhenOnlyTheBacklogFails()
+    {
+        await using var baseFactory = new ProfileTestFactory(new FakeRecipeQuery(), new ProfileStore(Path.Combine(_dir, "profiles.json")));
+        await using var factory = baseFactory.WithWebHostBuilder(b => b.ConfigureServices(s =>
+                s.AddHttpClient(RoadmapSource.ClientName).ConfigurePrimaryHttpMessageHandler(() => new FakeGitHub { BacklogDown = true })));
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        var planned = await client.GetStringAsync(new Uri("/entwicklung?zeige=geplant", UriKind.Relative));
+
+        Assert.Contains("GitHub ist gerade nicht erreichbar", planned, StringComparison.Ordinal);
+        Assert.Contains("#29", planned, StringComparison.Ordinal); // in progress still read
+    }
+
+    [Fact]
     public void Board_WithoutPullRequests_FallsBackToTheBacklogsList()
     {
         var board = RoadmapBoard.Build(Ideas, null, Repo);
@@ -253,7 +287,7 @@ public sealed class RoadmapTests : IDisposable
 
         Assert.Contains("roadmap__col roadmap__col--active\" aria-labelledby=\"col-working\"", html, StringComparison.Ordinal);
         Assert.Contains("Fructose and sorbitol", html, StringComparison.Ordinal);
-        Assert.Contains("Braucht dich", html, StringComparison.Ordinal);
+        Assert.Contains("Wartet auf Entscheidung", html, StringComparison.Ordinal);
         Assert.Contains("#29", html, StringComparison.Ordinal);
 
         var planned = await client.GetStringAsync(new Uri("/entwicklung?zeige=geplant", UriKind.Relative));
@@ -288,6 +322,8 @@ public sealed class RoadmapTests : IDisposable
     {
         public bool Down { get; set; }
 
+        public bool BacklogDown { get; set; }
+
         public int Calls { get; private set; }
 
         public string PullsAnswer { get; set; } = """
@@ -303,6 +339,11 @@ public sealed class RoadmapTests : IDisposable
             if (Down)
             {
                 throw new HttpRequestException("offline");
+            }
+
+            if (BacklogDown && request.RequestUri!.Host == "raw.githubusercontent.com")
+            {
+                throw new HttpRequestException("backlog offline");
             }
 
             var body = request.RequestUri!.Host == "raw.githubusercontent.com"

@@ -71,18 +71,18 @@ public sealed partial class RoadmapSource(
 
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
-        var http = clients.CreateClient(ClientName);
-        var ideasTask = http.GetStringAsync(
-            new Uri($"https://raw.githubusercontent.com/{options.Repository}/{options.Branch}/docs/automation/ideas.md"),
-            cancellationToken);
-        var pullsTask = http.GetStringAsync(
-            new Uri($"https://api.github.com/repos/{options.Repository}/pulls?state=open&per_page=100"),
-            cancellationToken);
-
         string? ideas = null;
         IReadOnlyList<PullRequestInfo>? pulls = null;
         try
         {
+            var http = clients.CreateClient(ClientName);
+            var ideasTask = http.GetStringAsync(
+                new Uri($"https://raw.githubusercontent.com/{options.Repository}/{options.Branch}/docs/automation/ideas.md"),
+                cancellationToken);
+            var pullsTask = http.GetStringAsync(
+                new Uri($"https://api.github.com/repos/{options.Repository}/pulls?state=open&per_page=100"),
+                cancellationToken);
+
             try
             {
                 ideas = await ideasTask.ConfigureAwait(false);

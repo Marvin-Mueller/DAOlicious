@@ -27,9 +27,13 @@
 <div class="roadmap__board">
     <section class="roadmap__col @Active(Planned)" aria-labelledby="col-planned">
         <h2 id="col-planned" class="section__title roadmap__title">@T["Roadmap.Planned"]<span class="roadmap__count">@PlannedCount</span></h2>
-        @if (_board is null)
+        @if (_board is not { BacklogRead: true })
         {
             <EmptyState Title="@T["Roadmap.Offline"]" IconName="cloud-off">@T["Common.TryLater"]</EmptyState>
+        }
+        else if (_board.Planned.Count == 0)
+        {
+            <EmptyState Title="@T["Roadmap.Planned.Empty"]" IconName="clock" />
         }
         else
         {
@@ -114,7 +118,7 @@
     private RoadmapBoard? _board;
     private List<(DateOnly Date, string Title)> _live = [];
 
-    private string PlannedCount => _board is null ? "" : (_board.Planned.Count + _board.MoreIdeas).ToString(T.Language.Culture);
+    private string PlannedCount => _board is not { BacklogRead: true } ? "" : (_board.Planned.Count + _board.MoreIdeas).ToString(T.Language.Culture);
     private string WorkingCount => _board?.InProgress.Count.ToString(T.Language.Culture) ?? "";
 
     private (string Id, string Label, string Count)[] Columns() =>

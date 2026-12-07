@@ -23,7 +23,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
   cocinas, también sin conexión.
 - **Hoja de ruta**: En «Ajustes» → «Ayuda y recorridos» ves de un vistazo qué funciones
-  están previstas, en construcción y ya disponibles, con una etiqueta donde algo te espera.
+  están previstas, en construcción y ya disponibles, con una etiqueta donde algo espera una decisión.
 - **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
   de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
   «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más

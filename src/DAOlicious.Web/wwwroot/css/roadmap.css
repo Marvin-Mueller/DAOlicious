@@ -56,15 +56,9 @@
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
 }
-.roadmap-item--link .roadmap-item__meta {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--space-2);
-}
-.roadmap-item__ref { color: var(--color-accent); }
+.roadmap-item--link .roadmap-item__ref { color: var(--color-accent); }
 
-/* Status tag: quiet by default; "needs you" in the accent, "being fixed" in warn. */
+/* Status tag: quiet by default; "needs a decision" in the accent, "being fixed" in warn. */
 .roadmap-tag {
     flex: none;
     white-space: nowrap;

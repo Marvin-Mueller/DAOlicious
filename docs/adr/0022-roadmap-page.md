@@ -20,8 +20,9 @@ the public repository from the app.
 1. **Page `/entwicklung`** ("Entwicklung" / "Roadmap") in the app, linked from Settings →
    "Help and tours". Three columns: planned, in progress, live. Phones show one column
    at a time via a segmented control (links, no JS; "in progress" first); from 64rem all
-   three sit side by side. Titles only, a tag where it matters ("Your wish", "Needs you",
-   "Being fixed"), the PR number as the link. Behind the same login as every other page.
+   three sit side by side. Titles only, a tag where it matters ("Wish", "Needs a decision",
+   "Being fixed"), the PR number as the link. Behind the same login as every other page;
+   every signed-in person sees it, so the tags are worded for any reader, not for Marvin.
 2. **Planned**: Marvin's wishes, "Needs Marvin" and the eight best "Ready" ideas from
    `ideas.md` on master, read from `raw.githubusercontent.com`. Entries whose slug has an
    open PR on `auto/<slug>` count as in progress. Ideas carry a short bold title
