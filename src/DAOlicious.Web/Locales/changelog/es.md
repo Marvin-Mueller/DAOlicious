@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Gustos en la lista**: En la lista de recetas, una nota discreta bajo una receta dice a
+  quién de la mesa no le gusta algo de ella («A Robin no le gusta: aceitunas»). El nuevo
+  filtro «A todos les gusta» muestra solo recetas sin esos ingredientes. El semáforo no cambia.
 - **Modo cocina**: En la página de la receta, «Cocinar paso a paso» muestra un paso por
   pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras

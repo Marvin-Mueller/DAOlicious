@@ -505,6 +505,8 @@ a:hover { color: var(--color-accent-hover); }
     font-size: var(--text-sm);
 }
 .row__flags { flex-basis: 100%; color: var(--color-text-2); }
+.row__taste { flex-basis: 100%; display: inline-flex; align-items: baseline; gap: var(--space-1); color: var(--color-text-2); }
+.row__taste .icon { width: 0.875rem; height: 0.875rem; flex: none; align-self: center; }
 .row__chevron { color: var(--color-text-2); width: 1.125rem; height: 1.125rem; }
 .row__check { color: var(--color-accent); width: 1.25rem; height: 1.25rem; flex: none; }
 

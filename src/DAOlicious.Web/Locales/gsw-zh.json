@@ -185,6 +185,8 @@
   "Home.Filter.Count.other": "Filter, {0} aktiv",
   "Home.Filter.Diet": "Ernährig",
   "Home.Filter.Favorites": "Favorite",
+  "Home.Filter.Liked": "Schmöckt allne",
+  "Home.Filter.Liked.Hint": "Ohni das, wo öpper am Tisch nöd mag",
   "Home.Filter.Remove": "{0} wäg",
   "Home.Filter.Reset": "Filter zruggsetze",
   "Home.Filter.Time": "Ziit",

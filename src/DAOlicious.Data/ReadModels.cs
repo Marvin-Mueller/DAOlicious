@@ -30,7 +30,9 @@ public sealed record RecipeListItem(
     /// <summary>When the recipe first came in (ISO 8601, for "newest first"); null when unknown.</summary>
     string? AddedAt = null,
     /// <summary>Traits the recipe contains as written (meat, milk, egg, …; ADR 0007), for the diet filter; null for older rows without them.</summary>
-    FoodTraits? Traits = null);
+    FoodTraits? Traits = null,
+    /// <summary>Canonical ingredient names stored at import, for tastes (ADR 0006); empty when none were recognized.</summary>
+    IReadOnlyList<string>? CanonicalNames = null);
 
 /// <summary>
 /// Detail view: fully deserialised flags for the "why yellow/red?" explanation.
