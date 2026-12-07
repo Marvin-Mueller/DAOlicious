@@ -153,7 +153,7 @@ other gaps).
 | Onboarding on the first visit (pick a profile, explain the traffic light) | ✅ | the recipe list first asks for name and intolerances while only "Standard" exists (#60), then offers the five-step tour |
 | Well-designed empty, loading and error states on all pages | 🟡 | recipe list and drawn empty states (#68); remaining pages: `empty-states-rest` |
 | Accessibility pass (contrast, screen reader, keyboard, font size) | ✅ S | axe (WCAG 2.1 AA) clean on 16 pages light/dark, 200 % text without sideways scrolling, every focus stop has a ring (`docs/plans/auto-2026-12-07-a11y-pass.md`) |
-| Data backup and export (JSON/ZIP) to download | 🟡 | complete daily backup (#39); ZIP download in progress (`data-export`, #86) |
+| Data backup and export (JSON/ZIP) to download | ✅ S | "Download everything" on `/datenschutz`: household files + recipes as JSON, no images, no sign-in data (`docs/plans/auto-2026-12-07-data-export.md`); daily ops backup separately |
 | Privacy note (what is stored, no sharing) | ✅ | `/datenschutz`, Settings → Help (#54) |
 
 ## Where new ideas come from
