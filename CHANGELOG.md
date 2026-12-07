@@ -25,6 +25,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Suits instead**: A red or yellow recipe now suggests up to three recipes of the same
+  category that suit everyone under "Today for". Red is no longer a dead end.
 - **Tolerated it? on the list**: On the recipe list, each recipe shows who of the people
   under "Today for" tolerated it (name with a check) or not (with a cross). In the filter,
   "Tolerated by everyone" keeps only the recipes everyone at the table has had and
@@ -48,6 +50,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   you are, so "Cooking for" starts with you, and create your own token for the browser
   extension. The shared password is gone. The shopping list shows who added what. Someone
   new lands right on their own settings to set what they can eat.
+- **Share recipe**: On the recipe page, the share button next to the heart sends the recipe
+  as text to WhatsApp, Messages or Notes, or copies it. The ingredients already carry the
+  substitutes for the people you cook for, and the traffic light is named at the top.
 - **Week plan**: The new "Week" tab shows the week day by day. Tap "+ Recipe" on a day or
   "Add to week plan" on a recipe page; each dish keeps the people chosen under "Today for"
   and shows their traffic light. "Add the week to the shopping list" puts everything from
@@ -157,6 +162,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ### Improved
 - On the recipe page, the total time now shows once, at the top. The line "Rated for" on
   the recipe page and the list is gone: the "Cooking for" chips right below already say it.
+- In the cooking mode, the last step asks "Tolerated it?" for everyone under "Cooking for"
+  who has not answered yet: one tap on Yes or No, and you land on the recipe page with the
+  answer.
 - On your first visit, the recipe list and recipe page show once that "Suits" means tolerated
   according to the list and you test your own threshold. "Got it" hides it for good; it stays
   under "How we rate" next to the traffic light.
