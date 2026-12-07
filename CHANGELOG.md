@@ -182,6 +182,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   after "Re-rate all".
 
 ### Fixed
+- The shared link that opens the shopping list in Bring! now survives a restore from the
+  daily backup, so it keeps working for everyone who already uses it.
 - Vegan stays vegan: if "cheese with animal rennet is OK" was still on from an earlier
   vegetarian setting, recipes with animal rennet no longer count as fitting.
 - Under "Shopping list" → "Choose markets", "Load markets nearby" works again: when
@@ -196,6 +198,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- The backup and the restore script read the data files from one central list; a test
+  makes sure every new file store is in it.
 - Setup guide for sharing at `/anleitung/teilen` (`ShareGuide`, `GuideArt`, `css/guide.css`):
   device from `?geraet=` or the user agent, drawn SVG steps, no screenshots or logos.
 - Service worker and offline sync (ADR 0017); criteria for native apps (ADR 0018).

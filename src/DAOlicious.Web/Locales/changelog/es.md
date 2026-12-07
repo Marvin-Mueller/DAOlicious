@@ -168,6 +168,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- El enlace compartido que abre la lista de la compra en Bring! ahora sobrevive a una
+  restauración desde la copia diaria y sigue funcionando para todos.
 - Vegano sigue siendo vegano: si «el queso con cuajo animal está bien» seguía activado de
   un ajuste vegetariano anterior, las recetas con cuajo animal ya no cuentan como aptas.
 - En «Lista de la compra» → «Elegir supermercados», «Cargar supermercados cercanos» vuelve a
