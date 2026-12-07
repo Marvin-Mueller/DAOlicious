@@ -1,6 +1,6 @@
 # Shared test setup for verdict endpoints
 
-Status: in progress · Date: 2026-12-07 · Origin: automatic (backlog `dedupe-verdict-tests`, duplication sweep 2026-12-07)
+Status: done · Date: 2026-12-07 · Origin: automatic (backlog `dedupe-verdict-tests`, duplication sweep 2026-12-07)
 
 ## Problem and benefit
 
