@@ -470,6 +470,8 @@
   "Recipe.OriginalShown": "Originalrezäpt.",
   "Recipe.PerPerson": "Bewärtig pro Person",
   "Recipe.Photo": "Foti: {0}",
+  "Recipe.Print": "Drucke oder als PDF",
+  "Recipe.Print.Source": "Quelle: {0}",
   "Recipe.Refresh": "Nöi bewärte",
   "Recipe.ShoppingAdd": "Uf d Ichoufsliste",
   "Recipe.ShoppingAdded.one": "{0} Zuetat isch uf dr Ichoufsliste, passend für {1}.",
