@@ -22,7 +22,10 @@
 }
 
 .plan-day { display: grid; gap: var(--space-2); align-content: start; }
-.plan-day--past { opacity: 0.6; }
+/* Past days step back through colour, not opacity: opacity also fades the day title and
+   date below AA contrast (a11y gate, every day after Monday). Text-2 passes AA on every
+   surface; the meals stay readable as they are. */
+.plan-day--past .plan-day__title { color: var(--color-text-2); border-bottom-color: var(--color-line); }
 .plan-day__title {
     display: flex;
     flex-wrap: wrap;
