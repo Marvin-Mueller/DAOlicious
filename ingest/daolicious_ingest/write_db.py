@@ -146,7 +146,7 @@ def upsert_recipe(
         ISO-8601 string of the ingest timestamp.
         MUST be supplied by the caller/pipeline -- no datetime.now() here.
     """
-    # Store department per line and substitute (ADR 0023): set here, so import, re-rating
+    # Store department per line and substitute (ADR 0024): set here, so import, re-rating
     # and the demo seed all store it, and the rules stamp re-rates old rows on its own.
     departments.annotate(enriched_recipe)
     conn.execute(

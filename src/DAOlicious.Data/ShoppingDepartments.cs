@@ -1,7 +1,7 @@
 namespace DAOlicious.Data;
 
 /// <summary>
-/// Store departments of the shopping list (ADR 0023). The ingest sets one per ingredient line
+/// Store departments of the shopping list (ADR 0024). The ingest sets one per ingredient line
 /// and substitute (<c>ingest/daolicious_ingest/departments.json</c>); the runtime only reads the
 /// stored key and sorts by the default walking order below, without matching names itself.
 /// </summary>

@@ -1,4 +1,4 @@
-"""departments.py -- Store department per ingredient line (ADR 0023, plan shopping-aisles).
+"""departments.py -- Store department per ingredient line (ADR 0024, plan shopping-aisles).
 
 Ingest-side, deterministic and offline: the ingredient's canonical name (or its raw text
 when there is none) is matched against the hand-kept vocabulary in ``departments.json``.

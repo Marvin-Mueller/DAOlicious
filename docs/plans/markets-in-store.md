@@ -59,7 +59,7 @@ value has to come from data we have (OSM) and from what the household knows.
   it and a guessed order would mislead.
 - Needs an ADR (new persisted field, ingest knowledge file).
 - Status: department per line and the grouped list built in
-  `auto-2026-12-07-shopping-aisles.md` (ADR 0023); the walking order per market and
+  `auto-2026-12-07-shopping-aisles.md` (ADR 0024); the walking order per market and
   choosing a department for own entries are still open.
 
 ## Alternatives considered

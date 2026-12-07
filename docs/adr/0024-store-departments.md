@@ -1,4 +1,4 @@
-# 0023. Store department per ingredient, set by the ingest
+# 0024. Store department per ingredient, set by the ingest
 
 - Status: accepted
 - Date: 2026-12-07

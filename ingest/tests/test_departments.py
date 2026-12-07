@@ -1,4 +1,4 @@
-"""test_departments.py -- store department per ingredient line (ADR 0023)."""
+"""test_departments.py -- store department per ingredient line (ADR 0024)."""
 
 from __future__ import annotations
 

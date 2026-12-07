@@ -41,7 +41,7 @@ substitute belongs where it is bought: oat cream is in the chilled shelf, not wi
 
 ## Architecture
 
-Ingest computes, runtime reads (ADR 0001, ADR 0023). `DAOlicious.Data` stays pure; the Web
+Ingest computes, runtime reads (ADR 0001, ADR 0024). `DAOlicious.Data` stays pure; the Web
 project only renders. No new dependency, no new data file, no network.
 
 ## Test strategy

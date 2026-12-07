@@ -1,5 +1,5 @@
 {
-  "_comment": "Store department per ingredient (ADR 0023). Stems are matched at the end of a word (head of a German compound), plural endings allowed; the longest matching stem wins. Frozen markers win over everything and also match at the start of a word ('TK-Erbsen', 'Tiefkuehlspinat'). Lower case, umlauts folded (ae, oe, ue, ss). Unknown ingredients land in 'other'.",
+  "_comment": "Store department per ingredient (ADR 0024). Stems are matched at the end of a word (head of a German compound), plural endings allowed; the longest matching stem wins. Frozen markers win over everything and also match at the start of a word ('TK-Erbsen', 'Tiefkuehlspinat'). Lower case, umlauts folded (ae, oe, ue, ss). Unknown ingredients land in 'other'.",
   "order": [
     "produce",
     "bakery",

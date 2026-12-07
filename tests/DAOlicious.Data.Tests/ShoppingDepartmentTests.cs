@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Store departments on the shopping list (ADR 0023): read from the DB, carried to the list, sorted.</summary>
+/// <summary>Store departments on the shopping list (ADR 0024): read from the DB, carried to the list, sorted.</summary>
 public sealed class ShoppingDepartmentTests : IDisposable
 {
     private const string Db = "Data Source=test_departments;Mode=Memory;Cache=Shared";
