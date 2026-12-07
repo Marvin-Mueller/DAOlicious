@@ -6,6 +6,8 @@
 ## 2026.12.07
 
 ### Neu
+- **Kurzbefehle am App-Symbol**: Hast du DAOlicious auf Android oder dem Computer installiert,
+  öffnet langes Drücken (oder Rechtsklick) auf das Symbol direkt die Einkaufsliste, den Wochenplan oder den Rezept-Import.
 - **Woche füllen**: Im Wochenplan plant „Woche füllen“ für jeden freien Abend ein grünes
   Rezept, passend für alle unter „Heute für“. Hauptgerichte kommen zuerst, und nichts aus
   dieser oder der letzten Woche kommt wieder. Was du nicht willst, entfernst du mit dem x.

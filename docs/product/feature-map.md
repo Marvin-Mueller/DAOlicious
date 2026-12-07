@@ -131,7 +131,7 @@ other gaps).
 |---|---|---|
 | Mobile-friendly layout | ✅ | |
 | **Dark mode** with "Auto" (system) as default, switchable | ✅ M | Settings → Appearance |
-| Installable as an app (PWA) | ✅ | manifest + icons |
+| Installable as an app (PWA) | ✅ | manifest + icons; shortcuts on the app icon (shopping list, week plan, import) in the UI language, manifest served per language (`Pwa/AppManifest.cs`) |
 | Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
 | Shopping list offline (tick off, sync later) | ✅ | ADR 0017 |
 | Native apps (App Store, Play Store) | ⬜ | only on the criteria of ADR 0018 |

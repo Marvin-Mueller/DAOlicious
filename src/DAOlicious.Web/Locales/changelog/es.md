@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Atajos en el icono de la app**: Si instalaste DAOlicious en Android o en el ordenador, al
+  mantener pulsado su icono (o con clic derecho) abres directamente la lista de la compra, el plan semanal o la
+  importación de recetas.
 - **Llenar la semana**: En el plan semanal, «Llenar la semana» planifica una receta verde
   para cada noche libre, adecuada para todos en «Hoy para». Primero los platos principales,
   y nada de esta semana ni de la anterior se repite. Quita con la x lo que no quieras.
