@@ -11,6 +11,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   20:00», «Cierra en 20 min» o «Cerrado, abre mañana a las 08:00» en lugar de solo el
   horario en bruto, que sigue debajo. Para los cargados antes, toca una vez «Cargar
   supermercados cercanos».
+- **Escribir tu propia receta**: En «Importar receta», «Escribir tu propia receta» abre una página
+  vacía para una receta familiar o algo que cocinas de memoria. Escribe el título, los
+  ingredientes y los pasos; se valora como cualquier otra receta. Funciona también sin leer fotos.
 - **Privacidad**: En «Ajustes» → «Ayuda y recorridos» una página breve explica qué guarda
   la app, qué queda en tu navegador, adónde van los datos (por ejemplo a Claude al importar)
   y cómo borrarlos. Sin publicidad ni seguimiento.
@@ -169,6 +172,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- La app se abre más rápido tras una pausa: en lugar de arrancar de cero, despierta donde se quedó dormida, y la revisión de valoraciones desactualizadas tras una actualización espera un minuto y deja pasar primero tus toques.
 - En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
 - En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
   en marcha y lleva a «Novedades».

@@ -14,7 +14,12 @@ enforces this.
 
 ## Consequences
 - SQLite is enough, writes run serially (one import at a time).
-- The first request after a pause takes a few seconds.
+- The first request after a pause takes a few seconds with `stop`. Since 2026-12-07 the
+  machine is **suspended** instead (`auto_stop_machines = "suspend"`): it keeps a memory
+  snapshot and wakes in a few hundred milliseconds, at the same cost as a stopped machine
+  (rootfs and volume only, no CPU/RAM). A cold start remains after a deploy or a host
+  migration. Suspend needs ≤ 2 GB memory and no swap; outbound connections may be stale
+  after a resume (HTTP clients reconnect).
 - Storage for photos/videos is tight: limit uploads, link videos.
 - Growing only with Marvin's consent (cost).
 
