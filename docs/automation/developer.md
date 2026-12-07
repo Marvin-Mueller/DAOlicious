@@ -177,6 +177,12 @@ The app shows the changelog as "News", so the **definition of done** includes:
   `data-tour` on the targets, `<!-- tour:id -->` on the changelog item; instructions in
   `docs/design/README.md`, "News and tours"). If a PR changes an element a tour points to,
   update the tour too.
+- Every new or changed **interactive control** (button, chip, stepper, sheet, form that
+  patches the page in place) ships with a Playwright interaction test in `e2e/tests/` that
+  runs on the phone profile (`handy`): tap it like a person and assert what they would see
+  afterwards (value changed, sheet still open, focus and scroll kept, no console error).
+  Unit tests on the server response alone do not count. Sheets are covered generically by
+  `e2e/tests/sheets.spec.ts`; add a new page with sheets to its page list.
 
 ## 5. Finish the PR
 

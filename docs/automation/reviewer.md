@@ -92,6 +92,11 @@ then stop.
      sense in the "New" notice. If the feature is not self-explanatory and has no
      tour: "should". Click through the tour (`/?tour=id` or the tour's start
      page): every step hits its target, texts short, nothing hides anything important.
+   - **Interaction tests:** A new or changed interactive control (button, chip, stepper,
+     sheet, enhanced form) without a Playwright test in `e2e/tests/` that taps it on the
+     phone profile and checks the result the person sees: blocking. In the visual review,
+     use every new control yourself (tap, then check the state: value, open sheet, focus,
+     scroll), not only screenshots of the initial state.
    - Additionally use the skill `code-review` (level `high`) on the PR.
    - If needed, check out the branch and run the tests locally (`scripts/check.sh`).
    - **Visual review (mandatory for every PR that changes `src/DAOlicious.Web/Components/`,
