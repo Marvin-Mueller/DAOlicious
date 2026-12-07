@@ -74,8 +74,15 @@
             <span class="audience__divider" aria-hidden="true"></span>
             <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Marvin</button>
             <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Robin</button>
-            <button type="button" class="chip" aria-pressed="false">Gast</button>
-            <button type="button" class="chip chip--quiet" popovertarget="ds-sheet"><Icon Name="plus" />Gast</button>
+            <button type="button" class="chip chip--quiet" popovertarget="ds-sheet"><Icon Name="plus" />Weitere</button>
+        </div>
+        <div class="audience__guests">
+            <span id="ds-guests" class="audience__guests-label">Gäste</span>
+            <div class="stepper" role="group" aria-labelledby="ds-guests">
+                <button type="button" class="stepper__btn" aria-label="Ein Gast weniger" disabled><Icon Name="minus" /></button>
+                <output class="stepper__value">0</output>
+                <button type="button" class="stepper__btn" aria-label="Ein Gast mehr"><Icon Name="plus" /></button>
+            </div>
         </div>
     </div>
     <div id="ds-sheet" popover class="sheet" aria-labelledby="ds-sheet-title">

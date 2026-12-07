@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 namespace DAOlicious.Web.Security;
 
 /// <summary>
-/// Slows down password guessing against the site password and the Verdict API.
+/// Slows down guessing against the site password (/ops) and the Verdict API tokens.
 /// After <see cref="MaxFailures"/> wrong attempts from one client within
 /// <see cref="Window"/>, that client gets <c>429 Too Many Requests</c> until the
 /// window ends, even with the right password. A successful login clears the count.

@@ -223,9 +223,13 @@ def parse_ingredient(line: str) -> ParsedIngredient:
         r"^\s*([½⅓⅔¼¾⅛⅜⅝⅞])",
         remainder,
     )
+    slash_match = re.match(r"^(\d+)/(\d+)(?!\d)", remainder)
     if frac_match:
         amount = _VULGAR_FRACTIONS[frac_match.group(1)]
         remainder = remainder[frac_match.end() :].strip()
+    elif slash_match and int(slash_match.group(2)) > 0:
+        amount = int(slash_match.group(1)) / int(slash_match.group(2))
+        remainder = remainder[slash_match.end() :].strip()
     else:
         # The EN DASH (U+2013) inside the regex is intentional: German recipes use it
         # in amount ranges like "200-300 g". The noqa: RUF001 suppresses the
@@ -238,6 +242,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
             amount_str = num_match.group(1).replace(",", ".")
             amount = float(amount_str)
             remainder = remainder[num_match.end() :].strip()
+            amount, remainder = _mixed_number(amount, remainder)
 
     # 2. Extract optional unit
     unit: str | None = None
@@ -260,6 +265,20 @@ def parse_ingredient(line: str) -> ParsedIngredient:
 
 
 # --- Helpers -----------------------------------------------------------------
+
+
+def _mixed_number(whole: float, remainder: str) -> tuple[float, str]:
+    """ "1 ½ EL" and "1 1/2 TL": the fraction after the whole number belongs to the amount."""
+    if not whole.is_integer():
+        return whole, remainder
+    vulgar = re.match(r"^([½⅓⅔¼¾⅛⅜⅝⅞])", remainder)
+    if vulgar:
+        return whole + _VULGAR_FRACTIONS[vulgar.group(1)], remainder[vulgar.end() :].strip()
+    slash = re.match(r"^(\d+)/(\d+)(?!\d)", remainder)
+    if slash and 0 < int(slash.group(1)) < int(slash.group(2)):
+        fraction = int(slash.group(1)) / int(slash.group(2))
+        return whole + fraction, remainder[slash.end() :].strip()
+    return whole, remainder
 
 
 def _strip_leading_noise(text: str) -> str:

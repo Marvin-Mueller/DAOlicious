@@ -10,6 +10,8 @@ apply to the following third-party material; the stated terms apply there.
 | Histamine rating of individual ingredients from the food list of SIGHI (Swiss Interest Group Histamine Intolerance) | `data/sighi-demo.json` (13 entries for the demo recipes) | Excerpt for demo and tests. The full list is not part of this repo (ADR 0016) and is not under an open license. |
 | Food photos in the README screenshots and social preview (Wikimedia Commons) | `docs/assets/screenshots.png`, `docs/assets/social-preview.png` | CC0 1.0, authors listed in `docs/assets/README.md` |
 | Supermarket branch data (© OpenStreetMap contributors) | loaded at runtime via Overpass, not in the repo | ODbL 1.0, attribution in the app (ADR 0014) |
+| Leaflet 1.9.4 (© Volodymyr Agafonkin, CloudMade) | `src/DAOlicious.Web/wwwroot/lib/leaflet/` | BSD 2-Clause, see `LICENSE.txt` alongside |
+| Map tiles (© OpenStreetMap contributors) | loaded by the browser from tile.openstreetmap.org on the markets page, not in the repo | ODbL 1.0 data, attribution on the map (ADR 0020) |
 
 NuGet, npm and PyPI dependencies are fetched at build time and are under their
 own licenses (see the respective package information).

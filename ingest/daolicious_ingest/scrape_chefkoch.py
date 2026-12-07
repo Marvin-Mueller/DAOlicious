@@ -27,6 +27,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from daolicious_ingest.categorize import source_categories
+from daolicious_ingest.servings import servings_from_scraper
 
 # Defensive import: recipe-scrapers may break on future Python minor versions.
 try:
@@ -276,6 +277,7 @@ class ChefkochScraper:
             "instructions": instructions,
             "image_url": _safe_image(scraper),
             "source_categories": source_categories(scraper),
+            "servings": servings_from_scraper(scraper),
             **times,
         }
 
