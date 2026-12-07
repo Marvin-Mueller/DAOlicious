@@ -301,7 +301,8 @@
         clearTimeout(idleTimer);
         const el = liveEl();
         const idleFor = Date.now() - lastUse;
-        const url = el && document.visibilityState === 'visible' && idleFor < liveIdleMs ? el.dataset.live : null;
+        // Offline: no stream and no reconnects (each try is a failed request); "online" reopens it.
+        const url = el && navigator.onLine && document.visibilityState === 'visible' && idleFor < liveIdleMs ? el.dataset.live : null;
         if (url) idleTimer = setTimeout(armLive, liveIdleMs - idleFor);
         if (source && source.readyState !== EventSource.CLOSED && source.url.endsWith(url ?? '\u0000')) return;
         source?.close();
@@ -324,6 +325,13 @@
     };
     ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, used, { capture: true, passive: true }));
     window.addEventListener('focus', used);
+    window.addEventListener('offline', armLive);
+    // Back online: ticks made offline go to the server first (js/offline.js), so the stream's
+    // version check sees the merged list and not the stale one.
+    window.addEventListener('online', () => {
+        if (window.dao.pendingSync?.()) window.addEventListener('dao:synced', armLive, { once: true });
+        else armLive();
+    });
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') lastUse = Date.now(); // coming back counts as use
         armLive();
