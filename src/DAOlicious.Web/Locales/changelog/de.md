@@ -6,9 +6,17 @@
 ## 2026.12.07
 
 ### Neu
+- **Mengen für deinen Tisch**: Rezeptseite und Einkaufsliste rechnen die Mengen jetzt für
+  alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
+  Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.
+  Personen außerhalb des Haushalts warten jetzt unter „Weitere“. <!-- tour:heute-fuer -->
 - **Geschmack in der Liste**: In der Rezeptliste steht unter einem Rezept leise, wer am
   Tisch etwas darin nicht mag („Robin mag Oliven nicht“). Der neue Filter „Schmeckt allen“
   zeigt nur Rezepte ohne solche Zutaten. Die Ampel bleibt gleich.
+- **Märkte auf der Karte**: Unter „Einkaufsliste“ → „Märkte wählen“ zeigt eine Karte die
+  Märkte. Verschiebe sie irgendwohin, tippe auf „In diesem Bereich suchen“ und markiere einen
+  Markt direkt an seiner Nadel. Auch Kaufland, Penny, Netto, Norma, Globus, Manor, Landi und
+  weitere Ketten werden gefunden.
 - **Kochmodus**: Auf der Rezeptseite zeigt „Schritt für Schritt kochen“ einen Schritt pro
   Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
   eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen
@@ -17,8 +25,8 @@
   (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
   „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und
   fügst weitere Geräte hinzu. Dort sagst du auch, welche Person du bist, damit „Heute
-  für“ bei dir beginnt, erstellst deinen eigenen Schlüssel für die Browser-Erweiterung und
-  schaltest das gemeinsame Passwort aus. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
+  für“ bei dir beginnt, und erstellst dein eigenes Token für die Browser-Erweiterung. Das
+  gemeinsame Passwort gibt es nicht mehr. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
   Wer neu dabei ist, landet direkt bei den eigenen Einstellungen zu Unverträglichkeiten.
 - **Wochenplan**: Der neue Tab „Woche“ zeigt deine Woche Tag für Tag. Tippe bei einem Tag
   auf „+ Rezept“ oder auf einer Rezeptseite auf „In den Wochenplan“; jedes Gericht behält

@@ -144,21 +144,9 @@ internal static class AccessEndpoints
             store.RevokeApiToken(me.Id);
             return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
         });
-
-        // The shared password: off once everyone has a passkey; on again if needed.
-        _ = app.MapPost("/konto/passwort", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
-        {
-            if (Me(ctx, store, users) is not { Passkeys.Count: > 0 })
-            {
-                return Results.Forbid();
-            }
-
-            store.SetPasswordSignIn(form["an"] == "1");
-            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
-        });
     }
 
-    /// <summary>The signed-in account, or null (site password only, or removed meanwhile).</summary>
+    /// <summary>The signed-in account, or null (not signed in, or removed meanwhile).</summary>
     public static Account? Me(HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         ctx.User.Identity?.IsAuthenticated == true ? store.Find(users.GetUserId(ctx.User)) : null;
 }

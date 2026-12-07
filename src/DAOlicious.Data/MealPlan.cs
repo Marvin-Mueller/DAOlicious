@@ -73,17 +73,21 @@ public static class MealPlan
     /// <summary>
     /// Shopping entries per recipe for the given meals. A recipe planned twice is bought
     /// twice: its entries appear once per meal, so <see cref="ShoppingList.Merge"/> adds the
-    /// amounts up. Each meal is swapped for its own party.
+    /// amounts up. Each meal is swapped for its own party and scaled to its head count
+    /// (<see cref="Portions"/>); <paramref name="servingsOf"/> gives the household's own number
+    /// of portions for a recipe, if set.
     /// </summary>
     public static IReadOnlyDictionary<string, IReadOnlyList<ShoppingEntry>> ShoppingEntries(
         IEnumerable<PlannedCooking> meals,
-        Func<string> newId)
+        Func<string> newId,
+        Func<string, int?>? servingsOf = null)
     {
         ArgumentNullException.ThrowIfNull(meals);
         ArgumentNullException.ThrowIfNull(newId);
 
+        var planned = meals.ToList();
         var byRecipe = new Dictionary<string, List<ShoppingEntry>>(StringComparer.Ordinal);
-        foreach (var meal in meals)
+        foreach (var meal in planned)
         {
             if (!byRecipe.TryGetValue(meal.Recipe.Id, out var list))
             {
@@ -91,9 +95,18 @@ public static class MealPlan
                 byRecipe[meal.Recipe.Id] = list;
             }
 
-            list.AddRange(ShoppingList.FromRecipe(meal.Recipe, meal.People, newId));
+            list.AddRange(ShoppingList.FromRecipe(
+                meal.Recipe, meal.People, newId, meal.People.Count, servingsOf?.Invoke(meal.Recipe.Id)));
         }
 
-        return byRecipe.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<ShoppingEntry>)kv.Value, StringComparer.Ordinal);
+        // A recipe planned twice is bought for both meals: "for 4 people", not "for 2".
+        return byRecipe.ToDictionary(
+            kv => kv.Key,
+            kv => (IReadOnlyList<ShoppingEntry>)TotalPortions(
+                kv.Value, planned.Where(m => m.Recipe.Id == kv.Key).Sum(m => m.People.Count)),
+            StringComparer.Ordinal);
     }
+
+    private static List<ShoppingEntry> TotalPortions(List<ShoppingEntry> entries, int total) =>
+        entries.Any(e => e.Portions is null) ? entries : [.. entries.Select(e => e with { Portions = total })];
 }

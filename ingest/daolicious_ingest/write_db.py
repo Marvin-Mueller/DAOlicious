@@ -55,7 +55,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             ingested_at         TEXT NOT NULL,
             tags_json           TEXT,
             first_ingested_at   TEXT,
-            rules_stamp         TEXT
+            rules_stamp         TEXT,
+            servings            INTEGER
         )
     """)
     conn.execute("""
@@ -99,6 +100,10 @@ def create_schema(conn: sqlite3.Connection) -> None:
     # (rules_stamp.py); NULL = older row. "rerate" re-rates rows whose stamp differs.
     if "rules_stamp" not in existing_columns:
         conn.execute("ALTER TABLE recipes ADD COLUMN rules_stamp TEXT")
+    # servings: portions the amounts are for (servings.py); NULL = unknown or a yield in
+    # pieces, the app then shows the amounts as written.
+    if "servings" not in existing_columns:
+        conn.execute("ALTER TABLE recipes ADD COLUMN servings INTEGER")
     _backfill_tags(conn)
 
     # Ingest bookkeeping (key/value), e.g. which rules stamp the translations were
@@ -161,9 +166,10 @@ def upsert_recipe(
             ingested_at,
             tags_json,
             first_ingested_at,
-            rules_stamp
+            rules_stamp,
+            servings
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?)
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -186,6 +192,7 @@ def upsert_recipe(
             enriched_recipe["id"],
             ingested_at,
             enriched_recipe.get("rules_stamp") or current_stamp(),
+            enriched_recipe.get("servings"),
         ),
     )
 

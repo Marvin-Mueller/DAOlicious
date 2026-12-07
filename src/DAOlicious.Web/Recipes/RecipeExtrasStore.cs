@@ -1,3 +1,4 @@
+using DAOlicious.Data;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
@@ -23,13 +24,14 @@ public sealed record RecipeExtras(
     IReadOnlyList<string>? Photos = null,
     IReadOnlyList<string>? Videos = null,
     DateTimeOffset? DeletedAt = null,
-    IReadOnlyList<TriedEntry>? Tried = null)
+    IReadOnlyList<TriedEntry>? Tried = null,
+    int? Servings = null)
 {
     /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty =>
         !Favorite && Tags is null && string.IsNullOrWhiteSpace(Note) && (Photos?.Count ?? 0) == 0 && (Videos?.Count ?? 0) == 0
-        && DeletedAt is null && (Tried?.Count ?? 0) == 0;
+        && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null;
 
     /// <summary>Longest note that is kept.</summary>
     public const int MaxNoteLength = 2000;
@@ -66,6 +68,13 @@ public sealed class RecipeExtrasStore(string filePath)
     /// <summary>Marks or unmarks a recipe as favourite.</summary>
     public void SetFavorite(string recipeId, bool favorite) =>
         Change(recipeId, e => e with { Favorite = favorite });
+
+    /// <summary>
+    /// The household's number of portions for a recipe whose page states none or a wrong one;
+    /// null (or the recipe's own number) goes back to the imported value.
+    /// </summary>
+    public void SetServings(string recipeId, int? servings) =>
+        Change(recipeId, e => e with { Servings = servings is >= 1 and <= Portions.MaxServings ? servings : null });
 
     /// <summary>Stores the household's categories; null goes back to the import's suggestion.</summary>
     public void SetTags(string recipeId, IReadOnlyList<string>? tags) =>

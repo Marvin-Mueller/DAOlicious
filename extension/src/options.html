@@ -223,32 +223,20 @@
     </div>
 
     <div class="field">
-      <label for="token">Passwort bzw. API-Token</label>
+      <label for="token">Token</label>
       <input
         type="password"
         id="token"
         name="token"
-        placeholder="Passwort der Online-App"
+        placeholder="dao_…"
         autocomplete="off"
       />
       <p class="hint">
-        Online-App: dasselbe Passwort wie beim Login im Browser.
+        Online-App: dein eigenes Token aus „Einstellungen“ → „Zugang“ → „Browser-Erweiterung“.
         Lokal: der Wert von <code>Daolicious:Api:Token</code> aus den User-Secrets.
       </p>
     </div>
 
-    <div class="field">
-      <label for="user">Benutzername (nur Online-App)</label>
-      <input
-        type="text"
-        id="user"
-        name="user"
-        placeholder="dao"
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <p class="hint">Standard: <code>dao</code>. Nur ändern, wenn der Login anders heisst.</p>
-    </div>
 
     <div class="actions">
       <button id="saveButton" type="button">Speichern</button>
@@ -259,7 +247,7 @@
   </div>
 
   <footer>
-    Passwort und URL werden lokal im Browser gespeichert und nur an das eingetragene Backend geschickt.
+    Token und URL werden lokal im Browser gespeichert und nur an das eingetragene Backend geschickt.
   </footer>
 
   <script src="options.js" type="module"></script>

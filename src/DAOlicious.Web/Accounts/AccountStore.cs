@@ -48,7 +48,7 @@ public sealed partial class AccountStore
     /// <summary>Path of the JSON file.</summary>
     public string FilePath { get; }
 
-    /// <summary>True as long as no account exists (the first one is set up behind the site password).</summary>
+    /// <summary>True as long as no account exists (the first one comes from the machine command, in development from the settings).</summary>
     public bool IsEmpty
     {
         get
@@ -58,33 +58,6 @@ public sealed partial class AccountStore
                 var data = Current();
                 return data.Accounts.Count == 0 && !data.Unreadable;
             }
-        }
-    }
-
-    /// <summary>
-    /// Whether the shared site password still signs in browsers and the extension (ADR 0015,
-    /// transition). Off: only passkeys and personal tokens; the password then only opens
-    /// <c>/ops</c> for the scheduled ops check and the deploy.
-    /// </summary>
-    public bool PasswordSignIn
-    {
-        get
-        {
-            lock (_lock)
-            {
-                var data = Current();
-                return !data.Unreadable && (data.PasswordSignIn ?? true);
-            }
-        }
-    }
-
-    /// <summary>Turns the shared password on or off for people (see <see cref="PasswordSignIn"/>).</summary>
-    public void SetPasswordSignIn(bool on)
-    {
-        lock (_lock)
-        {
-            using var guard = LockFile();
-            Write(Fresh() with { PasswordSignIn = on });
         }
     }
 
@@ -299,8 +272,8 @@ public sealed partial class AccountStore
         catch (Exception ex) when (ex is JsonException or NotSupportedException or IOException)
         {
             // Keep the unreadable file for a human and fail closed: the last good state stays,
-            // or (right after a start) no first-account setup and no shared password for
-            // people. The machine command repairs it (invite, password-on).
+            // or (right after a start) no first-account setup. The machine command (invite)
+            // writes a fresh file.
             TryBackup();
             return _readOnce ? _data : AccountsFile.Broken;
         }
@@ -328,7 +301,7 @@ public sealed partial class AccountStore
         _stamp = File.GetLastWriteTimeUtc(FilePath);
     }
 
-    private sealed record AccountsFile(List<Account> Accounts, List<Invitation> Invitations, bool? PasswordSignIn = null)
+    private sealed record AccountsFile(List<Account> Accounts, List<Invitation> Invitations)
     {
         public static readonly AccountsFile Empty = new([], []);
 
