@@ -273,6 +273,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Golden set of verdicts: example recipes with the expected traffic light and reasons for
+  ten audiences, from ingest through the stored flags to the runtime rule.
 - `/ops/status` reports server time per page area (median, p95, max, slow requests); the 6-hourly ops check flags areas with p95 over 3 s and the deploy smoke test times the sign-in page.
 - Food trait names (allergens, diet traits) are defined in one place (`TraitText`); a test
   makes sure every trait has a word in every UI language.
