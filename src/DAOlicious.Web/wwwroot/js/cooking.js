@@ -387,6 +387,7 @@
         keepAwake();
     };
 
+    window.addEventListener('hashchange', () => { if (root()) show(fromHash(), false); });
     window.addEventListener('pageshow', init);
     window.Blazor?.addEventListener('enhancedload', init);
     init();

@@ -181,6 +181,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- In cooking mode, long steps are split into short parts of one or two sentences, each on
+  its own screen ("Step 4 of 4 · part 2 of 3"). Remarks such as "Note: makes 12 pieces"
+  move into a small note below the step.
 - The app opens faster after a pause: instead of starting from scratch it now wakes up where it fell asleep, and the check for outdated ratings after an update waits a minute and gives way to your taps.
 - On the "Roadmap" page, "Planned" now lists every idea: the best eight open, the rest behind "more ideas".
 - Under "Settings" → "Help and tours" the bottom line shows which version of the app is
