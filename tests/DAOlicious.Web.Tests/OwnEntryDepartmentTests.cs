@@ -53,7 +53,7 @@ public sealed partial class ShoppingEndpointsTests
     {
         var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
 
-        Assert.Matches("<select id=\"shop-add-dept\" name=\"department\"[^>]*>\\s*<option value=\"\" selected>Automatisch</option>", html);
+        Assert.Matches("<select id=\"shop-add-dept\" name=\"department\"[^>]*>\\s*<option value=\"\" selected>Abteilung: automatisch</option>", html);
         var start = html.IndexOf("id=\"shop-add-dept\"", StringComparison.Ordinal);
         var picker = html[start..html.IndexOf("</select>", start, StringComparison.Ordinal)];
         Assert.Equal(ShoppingDepartments.Order.Count + 1, picker.Split("<option ").Length - 1);
