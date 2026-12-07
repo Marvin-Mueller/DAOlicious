@@ -10,6 +10,11 @@
   auf „+ Rezept“ oder auf einer Rezeptseite auf „In den Wochenplan“; jedes Gericht behält
   die Leute aus „Heute für“ und zeigt ihre Ampel. „Woche auf die Einkaufsliste“ legt alles
   ab heute mit einem Tipp auf die Liste, mit Ersatz und zusammengezählten Mengen. <!-- tour:woche -->
+- **Teilen einrichten**: Unter „Rezept importieren“ → „Aus Instagram, TikTok & Co. teilen“
+  und in „Hilfe und Rundgänge“ zeigt dir eine bebilderte Anleitung für dein Handy Schritt
+  für Schritt, wie du DAOlicious auf den Home-Bildschirm holst und Rezepte aus anderen Apps
+  hinschickst. Auf dem iPhone mit dem schnellen Weg über den kopierten Link und einem
+  Kurzbefehl fürs Teilen-Menü.
 - **Einkaufsliste live**: Hakt jemand im Laden etwas ab oder ergänzt die Liste, siehst du es
   auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz.
 - **Vertragen?**: Unten auf der Rezeptseite hältst du nach dem Kochen pro Person fest, ob sie
