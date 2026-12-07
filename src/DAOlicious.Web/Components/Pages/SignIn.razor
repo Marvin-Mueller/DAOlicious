@@ -12,6 +12,10 @@
         <p class="page-subtitle">@T["SignIn.Lead"]</p>
     </header>
 
+    @if (Deleted == "1")
+    {
+        <Notice Kind="success">@T["SignIn.Deleted"]</Notice>
+    }
     @if (Failed)
     {
         <Notice Kind="error">@T["SignIn.Failed"]</Notice>
@@ -36,6 +40,7 @@
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
     [SupplyParameterFromQuery(Name = "zurueck")] private string? BackParam { get; set; }
     [SupplyParameterFromQuery(Name = "fehler")] private string? Error { get; set; }
+    [SupplyParameterFromQuery(Name = "geloescht")] private string? Deleted { get; set; }
 
     private bool Failed => Error is not null;
     private string? Back => AccountEndpoints.LocalPath(BackParam);

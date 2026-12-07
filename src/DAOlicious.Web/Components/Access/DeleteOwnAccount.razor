@@ -1,0 +1,30 @@
+@using DAOlicious.Web.Accounts
+@inject AccountStore Store
+@* "Delete my account" with a confirm step (ADR 0015): your passkeys, device links and token
+   go, the household data stays. The last account cannot delete itself, so the app never
+   falls back to the first setup for whoever comes next. *@
+<div class="delete-account" data-tour="delete-account">
+    @if (CanDelete)
+    {
+        <details class="confirm">
+            <summary class="btn btn--quiet btn--danger btn--sm">@T["Access.Delete"]</summary>
+            <p class="hint">@T["Access.Delete.Hint"]</p>
+            <form method="post" action="/konto/loeschen">
+                <AntiforgeryToken />
+                <input type="hidden" name="zurueck" value="@Back" />
+                <button type="submit" class="btn btn--secondary btn--danger btn--sm">@T["Access.Delete.Confirm"]</button>
+            </form>
+        </details>
+    }
+    else
+    {
+        <p class="hint">@T["Access.Delete.Last"]</p>
+    }
+</div>
+
+@code {
+    /// <summary>The page to come back to when deleting is refused.</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "";
+
+    private bool CanDelete => AccessEndpoints.CanDeleteSelf(Store);
+}
