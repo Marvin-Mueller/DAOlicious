@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Privacidad**: En «Ajustes» → «Ayuda y recorridos» una página breve explica qué guarda
+  la app, qué queda en tu navegador, adónde van los datos (por ejemplo a Claude al importar)
+  y cómo borrarlos. Sin publicidad ni seguimiento.
 - **¿Lo toleró? en la lista**: En la lista de recetas ves en cada receta quién de «Hoy
   para» la toleró (nombre con una marca) y quién no (con una cruz). En el filtro, «Tolerado
   por todos» muestra solo las recetas que todos en la mesa ya han comido y tolerado.

@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Datenschutz**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ erklärt eine kurze Seite,
+  was die App speichert, was in deinem Browser bleibt, wohin Daten gehen (etwa beim Import
+  an Claude) und wie du sie löschst. Keine Werbung, kein Tracking.
 - **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von
   „Heute für“ es vertragen hat (Name mit Häkchen) und wer nicht (mit Kreuz). Im Filter
   zeigt „Von allen vertragen“ nur noch Rezepte, die alle am Tisch schon gegessen und

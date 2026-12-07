@@ -1,0 +1,63 @@
+@page "/datenschutz"
+
+<PageTitle>@T["Page.Title", T["Privacy.Title"]]</PageTitle>
+
+@* Privacy notice (Settings → Help and tours): what the app stores, what stays in the
+   browser, where data leaves the app and how to delete it. Plain text from the
+   Locales; keep it in step with docs/architecture.md when a data file or an outside
+   service is added. *@
+<div class="narrow">
+<a href="/profile#hilfe" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["Privacy.Title"]</h1>
+    <p class="privacy__lead">@T["Privacy.Intro"]</p>
+</header>
+
+@foreach (var (id, heading, items, note) in Sections())
+{
+    <section class="section" aria-labelledby="@id">
+        <h2 id="@id" class="section__title">@heading</h2>
+        <ul class="list news-list">
+            @foreach (var (title, text) in items)
+            {
+                <li class="news-item">
+                    <p><strong class="news-item__title">@title</strong> @text</p>
+                </li>
+            }
+        </ul>
+        @if (note is not null)
+        {
+            <p class="hint">@note</p>
+        }
+    </section>
+}
+</div>
+
+@code {
+    private (string Id, string Heading, (string Title, string Text)[] Items, string? Note)[] Sections() =>
+    [
+        ("privacy-stored", T["Privacy.Stored"],
+        [
+            (T["Privacy.Stored.Recipes.Title"], T["Privacy.Stored.Recipes"]),
+            (T["Privacy.Stored.People.Title"], T["Privacy.Stored.People"]),
+            (T["Privacy.Stored.Plans.Title"], T["Privacy.Stored.Plans"]),
+            (T["Privacy.Stored.Accounts.Title"], T["Privacy.Stored.Accounts"]),
+        ], T["Privacy.Stored.Where"]),
+        ("privacy-browser", T["Privacy.Browser"],
+        [
+            (T["Privacy.Browser.Cookies.Title"], T["Privacy.Browser.Cookies"]),
+        ], null),
+        ("privacy-out", T["Privacy.Out"],
+        [
+            (T["Privacy.Out.Import.Title"], T["Privacy.Out.Import"]),
+            (T["Privacy.Out.Markets.Title"], T["Privacy.Out.Markets"]),
+            (T["Privacy.Out.Videos.Title"], T["Privacy.Out.Videos"]),
+            (T["Privacy.Out.Bring.Title"], T["Privacy.Out.Bring"]),
+            (T["Privacy.Out.Feedback.Title"], T["Privacy.Out.Feedback"]),
+        ], null),
+        ("privacy-delete", T["Privacy.Delete"],
+        [
+            (T["Privacy.Delete.InApp.Title"], T["Privacy.Delete.InApp"]),
+        ], null),
+    ];
+}
