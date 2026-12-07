@@ -3,10 +3,10 @@ kind: fixed
 ---
 
 ## en
-Past days in the week plan stay easy to read: they now step back in colour instead of fading out.
+Week plan: the "Back to this week" link is now underlined, so it stands out without relying on colour.
 
 ## de
-Vergangene Tage im Wochenplan bleiben gut lesbar: Sie treten jetzt farblich zurück, statt zu verblassen.
+Wochenplan: Der Link „Zu dieser Woche“ ist jetzt unterstrichen und so auch ohne Farbe erkennbar.
 
 ## es
-Los días pasados del plan semanal siguen siendo fáciles de leer: ahora pasan a un segundo plano con el color en lugar de desvanecerse.
+Plan semanal: el enlace «Volver a esta semana» ahora está subrayado, así se reconoce también sin el color.
