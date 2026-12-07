@@ -11,6 +11,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   20:00», «Cierra en 20 min» o «Cerrado, abre mañana a las 08:00» en lugar de solo el
   horario en bruto, que sigue debajo. Para los cargados antes, toca una vez «Cargar
   supermercados cercanos».
+- **Notas por supermercado**: En «Supermercados», cada uno de tus supermercados tiene ahora
+  notas para toda la casa («nata sin lactosa: nevera del fondo a la izquierda»), con quién
+  las escribió y cuándo. También aparecen en la lista de la compra junto al supermercado.
 - **Escribir tu propia receta**: En «Importar receta», «Escribir tu propia receta» abre una página
   vacía para una receta familiar o algo que cocinas de memoria. Escribe el título, los
   ingredientes y los pasos; se valora como cualquier otra receta. Funciona también sin leer fotos.
@@ -189,6 +192,12 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   debajo ya lo dicen.
 - En el modo cocina, el último paso pregunta «¿Te sentó bien?» a todos en «Hoy para» que aún
   no han respondido: un toque en Sí o No y vuelves a la página de la receta con la respuesta.
+- En el modo cocina, un temporizador se abre ahora en grande al iniciarse o al tocarlo: un
+  gran anillo con el tiempo en el centro, legible desde toda la cocina, +1 minuto y tus otros
+  temporizadores debajo. En el último minuto se vuelve cálido; al terminar se cierra con una
+  marca y un poco de vapor.
+- Las páginas vacías y los mensajes de error muestran un pequeño dibujo (una olla, un bol,
+  una cesta, un mapa), y marcar algo o mover un interruptor ahora encaja con un suave rebote.
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»
   significa tolerable según la lista y que tu propio límite lo compruebas tú. «Entendido»
   lo oculta para siempre; sigue en «Cómo valoramos» junto al semáforo.
@@ -239,6 +248,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- Cerrar la tarjeta «Nuevo» durante un recorrido ya no lo reinicia, y recargar la página
+  termina el recorrido sin más en lugar de traerlo de vuelta.
 - La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que
   sirve para todos en «Hoy para». La nata sin lactosa ya no aparece en la lista para alguien
   con alergia a la leche, y la nota «para …» nombra solo a quien el sustituto ayuda de verdad.

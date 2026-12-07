@@ -10,6 +10,9 @@
 - **Märkte offen jetzt**: Märkte zeigen jetzt „Offen bis 20:00“, „Schließt in 20 Min.“
   oder „Geschlossen, öffnet morgen 08:00“ statt nur der rohen Öffnungszeiten, die darunter
   stehen bleiben. Für früher geladene Märkte tippst du einmal auf „Märkte in der Nähe laden“.
+- **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
+  Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
+  Sie stehen auch auf der Einkaufsliste beim Markt.
 - **Eigenes Rezept schreiben**: Unter „Rezept importieren“ öffnet „Eigenes Rezept schreiben“ eine
   leere Seite für ein Familienrezept oder etwas, das du auswendig kochst. Tipp Titel, Zutaten
   und Schritte ein; es wird bewertet wie jedes andere Rezept. Das geht auch ohne Fotos auslesen.
@@ -192,6 +195,12 @@
 - Im Kochmodus fragt der letzte Schritt „Vertragen?“ für alle unter „Heute für“, die noch
   nicht geantwortet haben: einmal Ja oder Nein antippen, und du landest mit der Antwort auf
   der Rezeptseite.
+- Im Kochmodus öffnet sich ein Timer jetzt groß, wenn er startet oder wenn du ihn antippst:
+  ein großer Ring mit der Zeit in der Mitte, lesbar quer durch die Küche, +1 Minute und
+  deine anderen Timer darunter. In der letzten Minute wird er warm, am Ende schließt er sich
+  mit einem Haken und ein wenig Dampf.
+- Leere Seiten und Fehlermeldungen zeigen eine kleine Zeichnung (Topf, Schüssel, Korb,
+  Karte), und Abhaken oder ein Schalter landet jetzt mit einem sanften kleinen Federn.
 - Beim ersten Besuch zeigen Rezeptliste und Rezeptseite einmal, dass „Passt“ laut Liste
   verträglich heißt und du deine Grenze selbst testest. „Verstanden“ blendet es für immer
   aus; es bleibt unter „So bewerten wir“ neben der Ampel.
@@ -239,6 +248,8 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Schließt du während eines Rundgangs die „Neu“-Karte, beginnt der Rundgang nicht mehr von
+  vorn, und Neuladen der Seite beendet einen Rundgang leise, statt ihn zurückzuholen.
 - Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle
   unter „Heute für“ passt. Laktosefreier Rahm landet nicht mehr für jemanden mit
   Milchallergie auf der Liste, und der Hinweis „für …“ nennt nur, wem der Ersatz wirklich hilft.
