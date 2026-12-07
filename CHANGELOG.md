@@ -240,6 +240,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- The shopping list now names the same substitute as the recipe page: one that works for
+  everyone under "Cooking for". Lactose-free cream no longer lands on the list for someone
+  with a milk allergy, and the note "for …" names only people the substitute really helps.
 - Tours keep going when you do what a step says: tapping a "Today for" chip during the tour
   no longer starts it over from the first step. And after the first tour, started from the
   settings, the recipe list shows what's new again after the next update.
