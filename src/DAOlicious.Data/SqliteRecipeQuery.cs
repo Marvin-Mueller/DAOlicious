@@ -70,7 +70,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
             results.Add(new RecipeListItem(
                 id, title, sourceUrl, verdict, hasUnfixableCore, flagSummary, legacy, imagePath, totalTime, ingredientNames,
                 tags, addedAt, legacy ? null : ContainedTraits(DeserializeFlags(flagsJson)), canonicalNames,
-                MainNames(ingredients)));
+                MainIngredients: MainNames(ingredients)));
         }
 
         return Localize(results, language);
@@ -92,7 +92,9 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
             .Select(r => r with
             {
                 Title = titles.GetValueOrDefault(r.Id) ?? language.Spell(r.Title),
-                Ingredients = [.. r.Ingredients ?? [], r.Title, .. terms.GetValueOrDefault(r.Id) ?? []],
+                Ingredients = [.. r.Ingredients ?? [], r.Title, .. terms.GetValueOrDefault(r.Id)?.Titles ?? [],
+                    .. terms.GetValueOrDefault(r.Id)?.Items ?? []],
+                TranslatedNames = terms.GetValueOrDefault(r.Id)?.Items,
             })
             .OrderBy(r => r.Verdict)
             .ThenBy(r => r.Title, StringComparer.CurrentCulture)];
@@ -206,7 +208,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
                 reader.IsDBNull(11) ? null : reader.GetString(11),
                 IsLegacy(reader, 4) ? null : ContainedTraits(flags),
                 canonicalNames,
-                MainNames(ingredients)));
+                MainIngredients: MainNames(ingredients)));
         }
 
         return [.. results

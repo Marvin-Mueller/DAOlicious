@@ -95,6 +95,7 @@ other gaps).
 |---|---|---|
 | Show/hide red recipes | ✅ | |
 | Search (title, ingredient), typo-tolerant, while typing | ✅ | ADR 0012; multilingual with `recipe_translations` |
+| Check an ingredient (load, substitute and verdict per person of "Today for") | ✅ | in the recipe search, from the flags stored at import, no lookup at runtime (`docs/plans/auto-2026-12-07-look-up-ingredient.md`) |
 | Filter by time, favourites; sorting (best match, A–Z, quickest) | ✅ | filter sheet above the list |
 | Categories: suggested at import, editable, custom | ✅ | ADR 0012 item 5; chips on the recipe page |
 | Filter by category; sort "Newest" | ✅ | filter sheet, a chip on the recipe page leads to the filtered list |

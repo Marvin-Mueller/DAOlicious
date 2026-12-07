@@ -94,20 +94,40 @@ public static class TasteRule
     }
 
     /// <summary>
-    /// One note per person and dislike that occurs in the recipe, in the order of the people
-    /// and their dislikes; the first matching recipe line is named.
+    /// Strict match against an ingredient name translated at import ("olives", "aceitunas"): the
+    /// whole name and the dislike are the same word once both are in the singular. Single words
+    /// of a translated name do not count, because the head of a phrase sits at the end in English
+    /// and at the start in Spanish ("olive oil", "aceite de oliva" are not olives).
     /// </summary>
-    public static IReadOnlyList<TasteNote> Find(IEnumerable<PersonProfile> people, IEnumerable<string?> canonicalNames)
+    public static bool MatchesTranslated(string dislike, string? translatedName)
+    {
+        var forms = Forms(Normalize(dislike), otherLanguages: true);
+        return forms.Count > 0 && Forms(Normalize(translatedName), otherLanguages: true).Any(forms.Contains);
+    }
+
+    /// <summary>
+    /// One note per person and dislike that occurs in the recipe, in the order of the people
+    /// and their dislikes; the first matching recipe line is named. Canonical (German) names
+    /// are matched broadly (<see cref="Matches"/>), names translated at import strictly
+    /// (<see cref="MatchesTranslated"/>), so a dislike typed in English or Spanish is found too.
+    /// </summary>
+    public static IReadOnlyList<TasteNote> Find(
+        IEnumerable<PersonProfile> people,
+        IEnumerable<string?> canonicalNames,
+        IEnumerable<string?>? translatedNames = null)
     {
         ArgumentNullException.ThrowIfNull(people);
         ArgumentNullException.ThrowIfNull(canonicalNames);
-        var names = canonicalNames.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n?.Trim() ?? "").ToList();
+        var names = NonEmpty(canonicalNames);
+        var translated = NonEmpty(translatedNames ?? []);
         List<TasteNote> notes = [];
         foreach (var person in people)
         {
             foreach (var dislike in person.Dislikes ?? [])
             {
-                if (names.FirstOrDefault(n => Matches(dislike, n)) is { } hit)
+                var hit = names.FirstOrDefault(n => Matches(dislike, n))
+                    ?? translated.FirstOrDefault(n => MatchesTranslated(dislike, n));
+                if (hit is not null)
                 {
                     notes.Add(new TasteNote(person.Name, dislike, hit));
                 }
@@ -117,12 +137,19 @@ public static class TasteRule
         return notes;
     }
 
+    private static List<string> NonEmpty(IEnumerable<string?> names) =>
+        [.. names.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n?.Trim() ?? "")];
+
 #pragma warning disable CA1308 // comparison key only, never shown
     private static string Normalize(string? text) => (text ?? "").Trim().ToLower(CultureInfo.InvariantCulture);
 #pragma warning restore CA1308
 
-    /// <summary>The word and its likely singulars (German plural endings), each long enough.</summary>
-    private static List<string> Forms(string word)
+    /// <summary>
+    /// The word and its likely singulars (German plural endings), each long enough. With
+    /// <paramref name="otherLanguages"/> also English and Spanish ones, which stay out of the
+    /// German matching (and of <see cref="MatchesWhole"/>, which lifts a load).
+    /// </summary>
+    private static List<string> Forms(string word, bool otherLanguages = false)
     {
         if (word.Length < MinLength)
         {
@@ -130,12 +157,19 @@ public static class TasteRule
         }
 
         List<string> forms = [word];
-        foreach (var ending in (string[])["en", "n", "e", "s"])
+        // German "en", "n", "e", "s"; English and Spanish also "es" ("tomatoes", "limones").
+        foreach (var ending in otherLanguages ? (string[])["en", "es", "n", "e", "s"] : ["en", "n", "e", "s"])
         {
             if (word.EndsWith(ending, StringComparison.Ordinal) && word.Length - ending.Length >= 3)
             {
                 forms.Add(word[..^ending.Length]);
             }
+        }
+
+        // English "ies" ("berries" → "berry").
+        if (otherLanguages && word.EndsWith("ies", StringComparison.Ordinal) && word.Length >= 6)
+        {
+            forms.Add(word[..^3] + "y");
         }
 
         return forms;
