@@ -190,6 +190,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- One kind of guest: "Add guest" under "Cooking for" counts a guest for the amounts. If
+  the guest has an intolerance, an allergy or a diet such as vegetarian, add it in the same
+  sheet; a name is optional.
 - The app opens faster after a pause: instead of starting from scratch it now wakes up where it fell asleep, and the check for outdated ratings after an update waits a minute and gives way to your taps.
 - On the "Roadmap" page, "Planned" now lists every idea: the best eight open, the rest behind "more ideas".
 - Under "Settings" → "Help and tours" the bottom line shows which version of the app is

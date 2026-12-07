@@ -1059,6 +1059,12 @@ a:hover { color: var(--color-accent-hover); }
 .sheet::backdrop { background: var(--color-scrim); }
 .sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .sheet__title { font-size: var(--text-lg); font-weight: var(--weight-strong); }
+.sheet:has(.audience__guest) { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
+.audience__chips + .audience__guest { border-top: 1px solid var(--color-line); padding-top: var(--space-4); }
+.audience__guest > * + * { margin-top: var(--space-3); }
+.audience__guest .audience__new { border-top: 0; padding-top: 0; }
+.audience__new[open] > .field { margin-top: var(--space-2); }
+.audience__guest .btn .icon { width: 1.125rem; height: 1.125rem; }
 .verdict-panel + .audience { margin-top: var(--space-5); }
 
 /* ---------------------------------------------------------------------------
