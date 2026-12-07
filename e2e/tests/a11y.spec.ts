@@ -27,6 +27,16 @@ for (const scheme of schemes) {
     });
   }
 
+  // A week in the past renders every day as "past", so the gate does not depend on the
+  // weekday the CI runs on (past days broke contrast only from Tuesday on).
+  test(`No serious a11y violation on a past week (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await page.goto('/woche?ab=2026-01-05');
+    await expect(page.locator('.plan-day--past').first()).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
   test(`No serious a11y violation on a recipe page (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     await page.goto('/');

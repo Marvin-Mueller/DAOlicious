@@ -30,17 +30,18 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
-import sqlite3
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
-from daolicious_ingest.logs import get_logger
-
-_log = get_logger(__name__)
+from daolicious_ingest.llm_client import (
+    BudgetedClaude,
+    ClaudeOptions,
+    SqliteAnswerCache,
+    setup_from_env,
+    warn,
+)
 
 if TYPE_CHECKING:
     import anthropic
@@ -63,6 +64,17 @@ _MAX_RETRIES = 0
 # refresh-all (300 s timeout): once spent, the remaining recipes keep their
 # heuristic roles and get classified on a later refresh (answers are cached).
 DEFAULT_TIME_BUDGET_S = 90.0
+
+_OPTIONS = ClaudeOptions(
+    switch="DAOLICIOUS_LLM_ROLES",
+    prefix="DAOLICIOUS_LLM",
+    cache_file_name=_CACHE_FILE_NAME,
+    default_model=DEFAULT_MODEL,
+    default_budget_s=DEFAULT_TIME_BUDGET_S,
+    timeout_s=_REQUEST_TIMEOUT_S,
+    max_retries=_MAX_RETRIES,
+    without_package="heuristic only",
+)
 
 _SYSTEM_PROMPT = """\
 You classify the structural role of ingredients in a recipe. The result feeds a \
@@ -132,54 +144,21 @@ class RoleClassifier(Protocol):
 # ─── Cache ────────────────────────────────────────────────────────────────────
 
 
-class RoleCache:
-    """Tiny SQLite key/value store for classifier answers.
-
-    Kept in its own file (not in recipes.db) so the runtime database stays a
-    pure read model and the cache survives a rebuilt recipe DB.
-    """
+class RoleCache(SqliteAnswerCache):
+    """Classifier answers (role per ingredient), see :class:`SqliteAnswerCache`."""
 
     def __init__(self, path: str) -> None:
-        self._path = path
-
-    def _connect(self) -> sqlite3.Connection:
-        Path(self._path).parent.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(self._path)
-        conn.execute(
-            "CREATE TABLE IF NOT EXISTS role_cache (key TEXT PRIMARY KEY, roles TEXT NOT NULL)"
-        )
-        return conn
+        super().__init__(path, "role_cache", "roles")
 
     def get(self, key: str) -> dict[str, str] | None:
         """Return the cached answer, or None on a miss or any cache problem."""
-        try:
-            conn = self._connect()
-            try:
-                row = conn.execute("SELECT roles FROM role_cache WHERE key = ?", (key,)).fetchone()
-            finally:
-                conn.close()
-            if row is None:
-                return None
-            loaded = json.loads(row[0])
-            return {str(k): str(v) for k, v in loaded.items()}
-        except (sqlite3.Error, OSError, ValueError, AttributeError) as exc:
-            _warn(f"Cache not readable, ignored: {exc}")
-            return None
+        return self._get_text(
+            key, lambda text: {str(k): str(v) for k, v in json.loads(text).items()}
+        )
 
     def put(self, key: str, roles: Mapping[str, str]) -> None:
         """Store an answer; a cache problem is reported and otherwise ignored."""
-        try:
-            conn = self._connect()
-            try:
-                conn.execute(
-                    "INSERT OR REPLACE INTO role_cache (key, roles) VALUES (?, ?)",
-                    (key, json.dumps(dict(roles), sort_keys=True, ensure_ascii=False)),
-                )
-                conn.commit()
-            finally:
-                conn.close()
-        except (sqlite3.Error, OSError) as exc:
-            _warn(f"Cache not writable, answer not stored: {exc}")
+        self._put_text(key, json.dumps(dict(roles), sort_keys=True, ensure_ascii=False))
 
 
 def cache_key(model: str, recipe: RecipeContext, names: Sequence[str]) -> str:
@@ -228,7 +207,7 @@ def parse_roles(text: str, names: Sequence[str]) -> dict[str, str]:
     return result
 
 
-class ClaudeRoleClassifier:
+class ClaudeRoleClassifier(BudgetedClaude[RoleCache]):
     """Asks Claude (one request per recipe) and caches the answer."""
 
     def __init__(
@@ -239,11 +218,7 @@ class ClaudeRoleClassifier:
         time_budget_s: float = DEFAULT_TIME_BUDGET_S,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
-        self._client = client
-        self._cache = cache
-        self._model = model
-        self._budget_left = time_budget_s
-        self._clock = clock
+        super().__init__(client, cache, model, time_budget_s, clock)
 
     def classify(self, recipe: RecipeContext, names: Sequence[str]) -> dict[str, str]:
         if not names:
@@ -270,30 +245,15 @@ class ClaudeRoleClassifier:
         return roles
 
     def _ask(self, recipe: RecipeContext, names: Sequence[str]) -> dict[str, str] | None:
-        import anthropic  # noqa: PLC0415 -- only needed when a key is configured
-
-        try:
-            response = self._client.beta.messages.create(
-                model=self._model,
-                max_tokens=4096,
-                system=_SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": build_prompt(recipe, names)}],
-                output_config={
-                    "effort": "low",
-                    "format": {"type": "json_schema", "schema": _OUTPUT_SCHEMA},
-                },
-                betas=["server-side-fallback-2026-07-01"],
-                fallbacks="default",
-            )
-        except anthropic.APIError as exc:
-            _warn(f"LLM role classification failed ({type(exc).__name__}): {exc}")
+        text = self._ask_json(
+            what="LLM role classification",
+            system=_SYSTEM_PROMPT,
+            prompt=build_prompt(recipe, names),
+            schema=_OUTPUT_SCHEMA,
+            max_tokens=4096,
+        )
+        if text is None:
             return None
-
-        if response.stop_reason != "end_turn":
-            _warn(f"LLM role classification without result (stop_reason={response.stop_reason}).")
-            return None
-
-        text = next((b.text for b in response.content if b.type == "text"), "")
         try:
             return parse_roles(text, names)
         except (json.JSONDecodeError, AttributeError, TypeError) as exc:
@@ -313,31 +273,16 @@ def default_role_classifier(
     Never raises: a missing key, ``DAOLICIOUS_LLM_ROLES=off`` or a missing
     ``anthropic`` package all mean "heuristic only".
     """
-    environ = os.environ if env is None else env
-    if environ.get("DAOLICIOUS_LLM_ROLES", "").strip().lower() in {"off", "0", "false", "no"}:
+    setup = setup_from_env(env, db_path, _OPTIONS)
+    if setup is None:
         return None
-    api_key = environ.get("ANTHROPIC_API_KEY", "").strip()
-    if not api_key:
-        return None
-    try:
-        import anthropic  # noqa: PLC0415 -- optional at runtime
-    except ImportError:
-        _warn("ANTHROPIC_API_KEY set, but package 'anthropic' is missing; heuristic only.")
-        return None
-
-    cache_path = environ.get("DAOLICIOUS_LLM_CACHE") or str(
-        Path(db_path or "data/recipes.db").parent / _CACHE_FILE_NAME
+    return ClaudeRoleClassifier(
+        setup.client,
+        RoleCache(setup.cache_path),
+        model=setup.model,
+        time_budget_s=setup.time_budget_s,
     )
-    client = anthropic.Anthropic(
-        api_key=api_key, timeout=_REQUEST_TIMEOUT_S, max_retries=_MAX_RETRIES
-    )
-    model = environ.get("DAOLICIOUS_LLM_MODEL", "").strip() or DEFAULT_MODEL
-    try:
-        budget = float(environ.get("DAOLICIOUS_LLM_BUDGET_S", "") or DEFAULT_TIME_BUDGET_S)
-    except ValueError:
-        budget = DEFAULT_TIME_BUDGET_S
-    return ClaudeRoleClassifier(client, RoleCache(cache_path), model=model, time_budget_s=budget)
 
 
 def _warn(message: str) -> None:
-    _log.warning(message)
+    warn(message)
