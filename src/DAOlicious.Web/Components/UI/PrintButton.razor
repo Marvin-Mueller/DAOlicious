@@ -1,0 +1,12 @@
+@* The quiet printer button in a page header (shopping list, week plan): js/print.js reveals it
+   and opens the print dialog, css/print-lists.css shapes the paper. Hidden without script,
+   because only a script can open the dialog; the browser menu prints the same view. *@
+<button type="button" class="icon-btn" data-print hidden data-tour="@Tour"
+        aria-label="@T["Recipe.Print"]" title="@T["Recipe.Print"]">
+    <Icon Name="printer" />
+</button>
+
+@code {
+    /// <summary>The <c>data-tour</c> target, so "Show me" in the news can point at it.</summary>
+    [Parameter] public string? Tour { get; set; }
+}

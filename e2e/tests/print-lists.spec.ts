@@ -1,0 +1,82 @@
+import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import type { Page } from '@playwright/test';
+
+// The printer button on the shopping list and the week plan: tapping it opens the print
+// dialog (stubbed here), and the print view keeps the lines but drops every control.
+// Both lists are shared server state, so only the phone run taps through it.
+
+async function afterPost(page: Page, action: () => Promise<void>): Promise<void> {
+  const done = page.evaluate(() => new Promise<void>(resolve => {
+    (window as unknown as { Blazor: { addEventListener: (e: string, f: () => void) => void } })
+      .Blazor.addEventListener('enhancedload', () => resolve());
+  }));
+  await action();
+  await done;
+}
+
+async function stubPrint(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as unknown as { printed: number; print: () => void };
+    w.printed = 0;
+    w.print = () => { w.printed++; };
+  });
+}
+
+const printed = (page: Page) => page.evaluate(() => (window as unknown as { printed: number }).printed);
+
+test('Shopping list: print button opens the dialog, paper shows only the lines', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared shopping list, phone run only');
+
+  await page.goto('/einkauf');
+  const own = `Druck-Test ${Date.now()}`;
+  await page.locator('#shop-add-name').fill(own);
+  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+
+  const print = page.getByRole('button', { name: 'Drucken oder als PDF' });
+  await expect(print).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await stubPrint(page);
+  await print.click();
+  expect(await printed(page)).toBe(1);
+
+  await page.emulateMedia({ media: 'print' });
+  const line = page.locator('.shop-item', { hasText: own });
+  await expect(line).toBeVisible();
+  await expect(page.locator('#shop-add-name')).toBeHidden();
+  await expect(print).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+
+  // Tidy up: tick the line off and clear the ticked lines.
+  await afterPost(page, () => line.click());
+  await page.locator('.shop-done__summary').click();
+  await afterPost(page, () => page.locator('form[action="/einkauf/erledigte-entfernen"] button').click());
+  await expect(page.locator('.shop-item', { hasText: own })).toHaveCount(0);
+});
+
+test('Week plan: print button opens the dialog, paper shows the meals without controls', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared week plan, phone run only');
+
+  await page.goto('/recipe/yellow-kartoffelgratin');
+  await page.locator('.plan-cta > summary').click();
+  await afterPost(page, () => page.locator('form[action="/woche/planen"] button[type=submit]').click());
+  await page.locator('.notice a[href^="/woche"]').first().click();
+  await expect(page).toHaveURL(/\/woche/);
+
+  const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
+  await expect(meal).toBeVisible();
+  const print = page.getByRole('button', { name: 'Drucken oder als PDF' });
+  await expect(print).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await stubPrint(page);
+  await print.click();
+  expect(await printed(page)).toBe(1);
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(meal.locator('.plan-meal__title')).toBeVisible();
+  await expect(meal.locator('form')).toBeHidden();
+  await expect(print).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+
+  // Tidy up: remove the dish again.
+  await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').click());
+});
