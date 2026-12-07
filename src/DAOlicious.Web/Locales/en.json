@@ -396,6 +396,8 @@
   "Portions.Recipe.other": "Recipe: {0} servings",
   "Portions.Set": "Set servings",
   "Portions.Set.Hint": "Amounts then follow “Cooking for”.",
+  "Recipe.Alternatives": "Suits instead",
+  "Recipe.Alternatives.Hint": "Suits “{0}”, from the same category.",
   "Recipe.Categories": "Categories",
   "Recipe.Cook": "Cook step by step",
   "Recipe.Categories.Add": "Category",
