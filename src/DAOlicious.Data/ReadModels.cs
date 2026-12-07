@@ -130,7 +130,11 @@ public sealed record SubstitutionDto(
     /// <summary>Note in other languages (code → text); null = German only.</summary>
     IReadOnlyDictionary<string, string>? NoteNames = null,
     /// <summary>Store department of the substitute, set by the ingest; null = unknown.</summary>
-    string? Department = null);
+    string? Department = null,
+    /// <summary>What to look for when buying the substitute (knowledge base); null = no hint.</summary>
+    string? Product = null,
+    /// <summary>Product hint in other languages (code → text); null = German only.</summary>
+    IReadOnlyDictionary<string, string>? ProductNames = null);
 
 /// <summary>Persisted load of a substitute (flags_version 4).</summary>
 public sealed record LoadDto(

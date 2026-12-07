@@ -160,7 +160,9 @@ public sealed class IngestProcessor(
                 : null,
             LabelCheck: sub.LabelCheck,
             ToDisplayNames: Translate(sub.ToDisplay),
-            NoteNames: Translate(sub.Note));
+            NoteNames: Translate(sub.Note),
+            Product: sub.Product,
+            ProductNames: sub.Product is { } product ? Translate(product) : null);
 
     /// <summary>Names of the set trait flags (stable contract: enum names).</summary>
     internal static List<string> TraitNames(FoodTraits traits) =>
