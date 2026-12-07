@@ -14,6 +14,10 @@
 {
     <Notice Kind="error" Title="@T["Markets.Error.Load"]">@T["Markets.Error.Load.Text"]</Notice>
 }
+else if (ErrorCode == "warten")
+{
+    <Notice Kind="info" Title="@T["Markets.Error.Wait"]">@T["Markets.Error.Wait.Text"]</Notice>
+}
 else if (ErrorCode == "ort")
 {
     <Notice Kind="warn" Title="@T["Markets.GeoError"]">@T["Markets.GeoError.Text"]</Notice>
@@ -24,7 +28,7 @@ else if (ErrorCode == "ort")
 
     <div class="markets-layout__list">
         <form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-load" data-geolocate
-              data-geo-error="@T["Markets.GeoError"]" data-geo-hint="@T["Markets.GeoError.Text"]" data-busy-timeout="100000">
+              data-geo-error="@T["Markets.GeoError"]" data-geo-hint="@T["Markets.GeoError.Text"]" data-busy-timeout="95000">
             <AntiforgeryToken />
             <input type="hidden" name="lat" value="" />
             <input type="hidden" name="lon" value="" />

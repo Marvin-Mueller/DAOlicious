@@ -261,6 +261,8 @@
   "Markets.GeoError.Text": "Erlaube den Standort für diese Seite im Browser und versuche es nochmals.",
   "Markets.Error.Load": "Märkte konnten nicht geladen werden",
   "Markets.Error.Load.Text": "Der Kartendienst antwortet gerade nicht. Versuche es in ein paar Minuten nochmals.",
+  "Markets.Error.Wait": "Einen Moment",
+  "Markets.Error.Wait.Text": "Zwischen zwei Suchen braucht der Kartendienst kurz Pause. Versuche es in ein paar Sekunden nochmals.",
   "Markets.Empty": "Noch keine Märkte geladen",
   "Markets.Empty.Text": "Tippe auf „Märkte in der Nähe laden“ oder verschiebe die Karte und suche dort. Gesucht werden Migros, Coop, Denner, Aldi, Lidl, Kaufland und weitere Ketten.",
   "Markets.None": "Keine Märkte gefunden",

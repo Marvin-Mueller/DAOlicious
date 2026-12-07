@@ -12,7 +12,7 @@
      data-text-route="@T["Markets.Route"]" data-text-tiles="@T["Markets.Map.Tiles"]"
      data-max-radius="@MarketRadius.MaxM">
     <div class="market-map__canvas" role="region" aria-label="@T["Markets.Map.Label"]"></div>
-    <form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-map__search" data-busy-timeout="100000" hidden>
+    <form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-map__search" data-busy-timeout="95000" hidden>
         <AntiforgeryToken />
         <input type="hidden" name="lat" value="" />
         <input type="hidden" name="lon" value="" />
@@ -39,6 +39,7 @@
         get
         {
             var favIds = Favourites.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+            var foundIds = Markets.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
             var all = Favourites.Concat(Markets.Where(m => !favIds.Contains(m.Id)));
             return JsonSerializer.Serialize(all.Select(m => new
             {
@@ -48,6 +49,8 @@
                 m.Lat,
                 m.Lon,
                 Fav = favIds.Contains(m.Id),
+                Found = foundIds.Contains(m.Id), // part of the last search: the map fits these
+
                 Row = MarketRow.DomId(m.Id),
             }), JsonOptions);
         }

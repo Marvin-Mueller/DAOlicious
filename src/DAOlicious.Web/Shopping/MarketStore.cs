@@ -133,7 +133,8 @@ public sealed class MarketStore(string marketsPath, string favouritesPath)
                     return;
                 }
 
-                favourites.Add(loaded);
+                // The copy keeps no distance: it would read as "from here" long after this search.
+                favourites.Add(loaded with { DistanceM = null });
             }
 
             _favourites.Save(favourites);
@@ -141,7 +142,7 @@ public sealed class MarketStore(string marketsPath, string favouritesPath)
     }
 
     private List<Market> LoadFavourites() =>
-        [.. (_favourites.Load(m => m is { Id.Length: > 0, Name.Length: > 0 }) ?? []).Select(Normalize)];
+        [.. (_favourites.Load(m => m is { Id.Length: > 0, Name.Length: > 0 }) ?? []).Select(m => Normalize(m) with { DistanceM = null })];
 
     /// <summary>
     /// Missing or null text fields (backup, hand edit, older ingest) become empty strings,

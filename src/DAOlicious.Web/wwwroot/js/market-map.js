@@ -63,7 +63,7 @@
         const el = document.querySelector('[data-market-map]');
         if (!el) return;
         let L;
-        try { L = await load(el); } catch { return; } // no map: the lists still work
+        try { L = await load(el); } catch { el.classList.add('market-map--failed'); return; } // the lists still work
         if (!el.isConnected || map) return;
 
         const canvas = el.querySelector('.market-map__canvas');
@@ -85,10 +85,12 @@
             iconAnchor: [22, 22],
             popupAnchor: [0, -12],
         });
+        const found = [];
         const points = markets.map(m => {
             L.marker([m.lat, m.lon], { icon: pin(m.fav), title: m.name, keyboard: true, zIndexOffset: m.fav ? 1000 : 0 })
                 .bindPopup(() => popup(el, m), { closeButton: false, maxWidth: 240, autoPanPaddingTopLeft: [56, 24] })
                 .addTo(map);
+            if (m.found) found.push([m.lat, m.lon]);
             return [m.lat, m.lon];
         });
 
@@ -96,7 +98,7 @@
         const loadedAt = el.dataset.loadedAt ?? '';
         const view = savedView();
         if (view && view.loadedAt === loadedAt) map.setView(view.center, view.zoom);
-        else if (points.length) map.fitBounds(points, { padding: [24, 24], maxZoom: 15 });
+        else if (found.length || points.length) map.fitBounds(found.length ? found : points, { padding: [24, 24], maxZoom: 15 });
         else map.fitBounds(SWISS);
 
         // An open popup covers the search button's place: hide it meanwhile.
@@ -114,14 +116,14 @@
             const c = map.getCenter();
             sessionStorage.setItem(VIEW_KEY, JSON.stringify({ loadedAt, center: [c.lat, c.lng], zoom: map.getZoom() }));
             if (byPerson) form.hidden = false;
+            byPerson = false; // a later auto-pan does not count
         });
         form.addEventListener('submit', () => {
-            const c = map.getCenter();
+            const c = map.getCenter().wrap(); // after panning across the date line
             const max = Number(el.dataset.maxRadius) || 25000;
             form.elements.lat.value = c.lat.toFixed(2);
             form.elements.lon.value = c.lng.toFixed(2);
             form.elements.radius.value = String(Math.min(max, Math.round(c.distanceTo(map.getBounds().getNorthEast()))));
-            sessionStorage.removeItem(VIEW_KEY); // the results decide the next view
         }, true);
     };
 

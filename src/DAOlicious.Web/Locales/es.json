@@ -261,6 +261,8 @@
   "Markets.GeoError.Text": "Permite la ubicación para esta página en el navegador e inténtalo de nuevo.",
   "Markets.Error.Load": "No se pudieron cargar los supermercados",
   "Markets.Error.Load.Text": "El servicio de mapas no responde ahora mismo. Inténtalo de nuevo en unos minutos.",
+  "Markets.Error.Wait": "Un momento",
+  "Markets.Error.Wait.Text": "El servicio de mapas necesita una pausa breve entre dos búsquedas. Vuelve a intentarlo en unos segundos.",
   "Markets.Empty": "Aún no hay supermercados",
   "Markets.Empty.Text": "Toca «Cargar supermercados cercanos» o mueve el mapa y busca allí. Se buscan Migros, Coop, Denner, Aldi, Lidl, Kaufland y otras cadenas.",
   "Markets.None": "No se encontraron supermercados",

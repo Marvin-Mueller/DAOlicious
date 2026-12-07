@@ -1078,6 +1078,7 @@ a:hover { color: var(--color-accent-hover); }
     z-index: 1;
 }
 .market-map__search[hidden], .market-map--popup .market-map__search { display: none; }
+.market-map--failed { display: none; } /* Leaflet did not load: the lists are the page */
 .market-map__search-btn {
     min-height: var(--tap-min);
     background: var(--color-surface);
@@ -1100,7 +1101,7 @@ a:hover { color: var(--color-accent-hover); }
 .market-pop__fav--on svg { fill: currentColor; }
 .market-pop__name { font-size: var(--text-md); color: var(--color-text); overflow-wrap: anywhere; }
 .market-pop__meta { font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
-.market-pop__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+.market-pop__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
 .market-pop__actions .btn { min-height: var(--tap-min); padding-inline: var(--space-3); }
 .market-map .market-pop__route { min-height: var(--tap-min); display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent); }
 .market-pop__route .icon { width: 1rem; height: 1rem; }

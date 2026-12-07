@@ -261,6 +261,8 @@
   "Markets.GeoError.Text": "Erlaub de Standort für die Siite im Browser und probier's nomal.",
   "Markets.Error.Load": "Lädä händ nöd chöne glade werde",
   "Markets.Error.Load.Text": "De Chartedienscht antwortet grad nöd. Probier's i es paar Minute nomal.",
+  "Markets.Error.Wait": "Än Moment",
+  "Markets.Error.Wait.Text": "Zwüsche zwei Suechene bruucht de Kartedienscht churz Pause. Probier's i es paar Sekunde nomal.",
   "Markets.Empty": "No kei Lädä glade",
   "Markets.Empty.Text": "Tipp uf „Lädä i de Nöchi lade“ oder verschieb d Charte und suech det. Gsuecht wärded Migros, Coop, Denner, Aldi, Lidl, Kaufland und anderi Kette.",
   "Markets.None": "Kei Lädä gfunde",

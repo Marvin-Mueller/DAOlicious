@@ -23,8 +23,13 @@ public static class MarketEndpoints
                 ? r
                 : MarketRadius.DefaultM;
             var fromMap = form["origin"] == MarketSnapshot.FromMap;
-            var loaded = await loader.LoadAsync(new MarketSearch(lat, lon, radius, fromMap), ct).ConfigureAwait(false);
-            return Results.LocalRedirect(loaded ? PagePath : $"{PagePath}?fehler=laden");
+            var result = await loader.LoadAsync(new MarketSearch(lat, lon, radius, fromMap), ct).ConfigureAwait(false);
+            return Results.LocalRedirect(result switch
+            {
+                MarketLoad.Loaded => PagePath,
+                MarketLoad.TooSoon => $"{PagePath}?fehler=warten",
+                MarketLoad.Failed or _ => $"{PagePath}?fehler=laden",
+            });
         });
 
         _ = app.MapPost($"{PagePath}/favorit", (IFormCollection form, MarketStore markets) =>

@@ -8,8 +8,21 @@ namespace DAOlicious.Web.Shopping;
 /// <summary>Loads supermarkets near a location into <see cref="MarketStore.MarketsPath"/>.</summary>
 public interface IMarketLoader
 {
-    /// <summary>Loads the markets of a search; false when the location is invalid or loading failed.</summary>
-    Task<bool> LoadAsync(MarketSearch search, CancellationToken ct);
+    /// <summary>Loads the markets of a search.</summary>
+    Task<MarketLoad> LoadAsync(MarketSearch search, CancellationToken ct);
+}
+
+/// <summary>Outcome of a load.</summary>
+public enum MarketLoad
+{
+    /// <summary>The markets file was written.</summary>
+    Loaded = 0,
+
+    /// <summary>Invalid location, or no Overpass instance answered.</summary>
+    Failed = 1,
+
+    /// <summary>Too soon after the last request (or one is running): try again shortly.</summary>
+    TooSoon = 2,
 }
 
 /// <summary>A search for markets.</summary>
@@ -55,12 +68,12 @@ public sealed partial class PythonMarketLoader(
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(85);
 
     /// <inheritdoc/>
-    public async Task<bool> LoadAsync(MarketSearch search, CancellationToken ct)
+    public async Task<MarketLoad> LoadAsync(MarketSearch search, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(search);
         if (!IsValidLocation(search.Lat, search.Lon))
         {
-            return false;
+            return MarketLoad.Failed;
         }
 
         var (pythonPath, workingDir, _) = PythonRecipeImporter.ResolvePaths(options.Value);
@@ -87,18 +100,18 @@ public sealed partial class PythonMarketLoader(
             await process.WaitForExitAsync(cts.Token).ConfigureAwait(false);
             if (process.ExitCode == 0)
             {
-                return true;
+                return MarketLoad.Loaded;
             }
 
             LogFailed(log, process.ExitCode, (await stderr.ConfigureAwait(false)).Trim());
-            return false;
+            return MarketLoad.Failed;
         }
         catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             // A late write to markets.json after the page already showed the error would be confusing.
             Stop(process);
             LogError(log, ex);
-            return false;
+            return MarketLoad.Failed;
         }
         finally
         {

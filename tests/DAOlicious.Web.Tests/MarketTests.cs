@@ -117,18 +117,18 @@ public sealed class MarketStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task Throttle_AsksOverpassOnlyOncePerMinute()
+    public async Task Throttle_AsksOverpassOnlyOncePerMinute_ForTheSameSearch()
     {
         var clock = new ManualTimeProvider();
         var inner = new CountingLoader();
-        using var loader = Throttled(inner, clock);
+        using var loader = new ThrottledMarketLoader(inner, clock);
 
-        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
-        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
+        Assert.Equal(MarketLoad.Loaded, await loader.LoadAsync(new MarketSearch(47.3, 8.5), CancellationToken.None));
+        Assert.Equal(MarketLoad.Loaded, await loader.LoadAsync(new MarketSearch(47.301, 8.499), CancellationToken.None));
         Assert.Equal(1, inner.Calls);
 
         clock.Advance(ThrottledMarketLoader.MinInterval);
-        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
+        Assert.Equal(MarketLoad.Loaded, await loader.LoadAsync(new MarketSearch(47.3, 8.5), CancellationToken.None));
         Assert.Equal(2, inner.Calls);
     }
 
@@ -136,71 +136,80 @@ public sealed class MarketStoreTests : IDisposable
     public async Task Throttle_AllowsANewAttemptSoonAfterAFailure()
     {
         var clock = new ManualTimeProvider();
-        var inner = new CountingLoader { Result = false };
-        using var loader = Throttled(inner, clock);
+        var inner = new CountingLoader { Result = MarketLoad.Failed };
+        using var loader = new ThrottledMarketLoader(inner, clock);
 
-        Assert.False(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
-        Assert.False(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
+        Assert.Equal(MarketLoad.Failed, await loader.LoadAsync(new MarketSearch(47.3, 8.5), CancellationToken.None));
+        Assert.Equal(MarketLoad.Failed, await loader.LoadAsync(new MarketSearch(47.3, 8.5), CancellationToken.None));
         Assert.Equal(1, inner.Calls);
 
-        inner.Result = true;
-        clock.Advance(ThrottledMarketLoader.RetryInterval);
-        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
+        inner.Result = MarketLoad.Loaded;
+        clock.Advance(ThrottledMarketLoader.MinGap);
+        Assert.Equal(MarketLoad.Loaded, await loader.LoadAsync(new MarketSearch(47.3, 8.5), CancellationToken.None));
         Assert.Equal(2, inner.Calls);
     }
 
     [Fact]
-    public async Task Throttle_ASearchSomewhereElseIsNotReused()
+    public async Task Throttle_ASearchSomewhereElse_WaitsForTheGap_ThenGoesThrough()
     {
         var clock = new ManualTimeProvider();
         var inner = new CountingLoader();
-        using var loader = Throttled(inner, clock);
+        using var loader = new ThrottledMarketLoader(inner, clock);
 
-        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5, 3000), CancellationToken.None));
-        Assert.True(await loader.LoadAsync(new MarketSearch(47.301, 8.499, 3000), CancellationToken.None));
+        Assert.Equal(MarketLoad.Loaded, await loader.LoadAsync(new MarketSearch(47.3, 8.5), CancellationToken.None));
+        clock.Advance(TimeSpan.FromSeconds(4));
+        Assert.Equal(MarketLoad.TooSoon, await loader.LoadAsync(new MarketSearch(46.9, 7.4), CancellationToken.None));
         Assert.Equal(1, inner.Calls);
-        Assert.True(await loader.LoadAsync(new MarketSearch(47.05, 8.31, 3000), CancellationToken.None));
-        Assert.True(await loader.LoadAsync(new MarketSearch(47.05, 8.31, 12000), CancellationToken.None));
-        Assert.True(await loader.LoadAsync(new MarketSearch(47.05, 8.31, 12000, FromMap: true), CancellationToken.None));
+
+        clock.Advance(ThrottledMarketLoader.MinGap);
+        Assert.Equal(MarketLoad.Loaded, await loader.LoadAsync(new MarketSearch(46.9, 7.4), CancellationToken.None));
+        clock.Advance(ThrottledMarketLoader.MinGap);
+        Assert.Equal(MarketLoad.Loaded, await loader.LoadAsync(new MarketSearch(46.9, 7.4, 12000), CancellationToken.None));
+        clock.Advance(ThrottledMarketLoader.MinGap);
+        Assert.Equal(MarketLoad.Loaded, await loader.LoadAsync(new MarketSearch(46.9, 7.4, 12000, FromMap: true), CancellationToken.None));
         Assert.Equal(4, inner.Calls);
     }
 
     [Fact]
-    public async Task Throttle_KeepsAGapBetweenAnyTwoRequests()
+    public async Task Throttle_AnswersTooSoon_WhileALoadRuns()
     {
-        var clock = new ManualTimeProvider();
-        var inner = new CountingLoader();
-        var waits = new List<TimeSpan>();
-        using var loader = Throttled(inner, clock, waits);
+        var inner = new CountingLoader { Gate = new TaskCompletionSource() };
+        using var loader = new ThrottledMarketLoader(inner, new ManualTimeProvider());
 
-        Assert.True(await loader.LoadAsync(new MarketSearch(47.3, 8.5), CancellationToken.None));
-        clock.Advance(TimeSpan.FromSeconds(4));
-        Assert.True(await loader.LoadAsync(new MarketSearch(46.9, 7.4), CancellationToken.None));
-        clock.Advance(ThrottledMarketLoader.MinGap);
-        Assert.True(await loader.LoadAsync(new MarketSearch(47.05, 8.31), CancellationToken.None));
-
-        Assert.Equal(3, inner.Calls);
-        Assert.Equal([TimeSpan.FromSeconds(11)], waits);
+        var first = loader.LoadAsync(new MarketSearch(47.3, 8.5), CancellationToken.None);
+        Assert.Equal(MarketLoad.TooSoon, await loader.LoadAsync(new MarketSearch(46.9, 7.4), CancellationToken.None));
+        inner.Gate.SetResult();
+        Assert.Equal(MarketLoad.Loaded, await first);
     }
 
-    private static ThrottledMarketLoader Throttled(IMarketLoader inner, ManualTimeProvider clock, List<TimeSpan>? waits = null) =>
-        new(inner, clock, (wait, _) =>
-        {
-            waits?.Add(wait);
-            clock.Advance(wait);
-            return Task.CompletedTask;
-        });
+    [Fact]
+    public void Favourites_KeepNoDistance()
+    {
+        File.WriteAllText(_store.MarketsPath, SampleJson);
+        _store.ToggleFavourite("node/1");
+        File.WriteAllText(_store.MarketsPath, """{"radiusM":3000,"markets":[]}""");
+        File.SetLastWriteTimeUtc(_store.MarketsPath, DateTime.UtcNow.AddMinutes(1));
+
+        Assert.Null(Assert.Single(_store.Favourites()).DistanceM);
+    }
 
     private sealed class CountingLoader : IMarketLoader
     {
         public int Calls { get; private set; }
 
-        public bool Result { get; set; } = true;
+        public MarketLoad Result { get; set; } = MarketLoad.Loaded;
 
-        public Task<bool> LoadAsync(MarketSearch search, CancellationToken ct)
+        public TaskCompletionSource? Gate { get; init; }
+
+        public async Task<MarketLoad> LoadAsync(MarketSearch search, CancellationToken ct)
         {
             Calls++;
-            return Task.FromResult(Result);
+            if (Gate is not null)
+            {
+                await Gate.Task;
+            }
+
+            return Result;
         }
     }
 
@@ -268,6 +277,17 @@ public sealed partial class MarketEndpointsTests : IDisposable
 
         Assert.Contains("Noch keine Märkte geladen", html, StringComparison.Ordinal);
         Assert.Contains("data-geolocate", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Load_TooSoon_AsksToWaitAMoment()
+    {
+        _loader.TooSoon = true;
+
+        var resp = await PostAsync("/einkauf/maerkte/laden", new() { ["lat"] = "47.38", ["lon"] = "8.54" });
+
+        Assert.Equal($"{MarketEndpoints.PagePath}?fehler=warten", resp.Headers.Location?.OriginalString);
+        Assert.Contains("Einen Moment", await PageAsync($"{MarketEndpoints.PagePath}?fehler=warten"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -408,18 +428,25 @@ public sealed partial class MarketEndpointsTests : IDisposable
 
         public bool Fail { get; set; }
 
-        public async Task<bool> LoadAsync(MarketSearch search, CancellationToken ct)
+        public async Task<MarketLoad> LoadAsync(MarketSearch search, CancellationToken ct)
         {
             Last = (search.Lat, search.Lon);
             LastRadius = search.RadiusM;
             LastFromMap = search.FromMap;
-            if (!Fail)
+            if (!Fail && !TooSoon)
             {
                 await File.WriteAllTextAsync(store.MarketsPath, MarketStoreTests.SampleJson, ct);
             }
 
-            return !Fail;
+            return (TooSoon, Fail) switch
+            {
+                (true, _) => MarketLoad.TooSoon,
+                (_, true) => MarketLoad.Failed,
+                _ => MarketLoad.Loaded,
+            };
         }
+
+        public bool TooSoon { get; set; }
     }
 
     private sealed class MarketFactory(string dir, MarketStore markets, IMarketLoader loader, ShoppingListStore list)
