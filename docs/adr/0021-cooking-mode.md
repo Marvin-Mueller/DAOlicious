@@ -50,7 +50,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    app runs and rings the timer on the lock screen, and the page keeps showing it without
    ringing twice. iOS always shows the Shortcuts app while it runs; in Safari the call uses
    `shortcuts://x-callback-url/run-shortcut` with `x-success` pointing back to the step, an
-   app on the home screen cannot be addressed by a URL, so there iOS's "◀ DAOlicious" link
+   app on the home screen cannot be addressed by a URL, so there iOS's "‹ DAOlicious" link
    leads back. Android browsers cannot start the Clock app (Chrome only opens activities
    marked BROWSABLE, the Clock's set-timer activity is not), so there the in-app timer stays.
 
