@@ -34,6 +34,7 @@ public enum RecipeSort
 /// <param name="Category">Only recipes in this category (fixed key or own word).</param>
 /// <param name="Diet">Only recipes that fit this diet as written (no meat for vegetarian, …).</param>
 /// <param name="OnlyTriedByAll">Only recipes everyone of the party answered "Tolerated it?" with yes.</param>
+/// <param name="OnlyLiked">Only recipes without anything a person of the party does not like (tastes, ADR 0006).</param>
 public sealed record RecipeListView(
     string? Query = null,
     bool ShowRed = false,
@@ -42,6 +43,7 @@ public sealed record RecipeListView(
     RecipeSort Sort = RecipeSort.Fit,
     string? Category = null,
     Diet? Diet = null,
+    bool OnlyLiked = false,
     bool OnlyTriedByAll = false)
 {
     /// <summary>Diets offered in the filter sheet with their URL value and text key.</summary>
@@ -63,11 +65,11 @@ public sealed record RecipeListView(
 
     /// <summary>Number of active filters besides the search and the verdict segment (for the filter button).</summary>
     public int FilterCount =>
-        (MaxMinutes is null ? 0 : 1) + (OnlyFavorites ? 1 : 0) + (Category is null ? 0 : 1) + (Diet is null ? 0 : 1) + (OnlyTriedByAll ? 1 : 0);
+        (MaxMinutes is null ? 0 : 1) + (OnlyFavorites ? 1 : 0) + (Category is null ? 0 : 1) + (Diet is null ? 0 : 1) + (OnlyLiked ? 1 : 0) + (OnlyTriedByAll ? 1 : 0);
 
     /// <summary>The same view without filters and with the default order (search and segment stay).</summary>
     public RecipeListView WithoutFilters() =>
-        this with { MaxMinutes = null, OnlyFavorites = false, Category = null, Diet = null, OnlyTriedByAll = false, Sort = RecipeSort.Fit };
+        this with { MaxMinutes = null, OnlyFavorites = false, Category = null, Diet = null, OnlyLiked = false, OnlyTriedByAll = false, Sort = RecipeSort.Fit };
 
     /// <summary>true when a search text is set.</summary>
     public bool HasQuery => !string.IsNullOrWhiteSpace(Query);
@@ -107,6 +109,7 @@ public sealed record RecipeListView(
             sort,
             category.Length is 0 or > RecipeTags.MaxLength ? null : category,
             DietOptions.Where(o => o.Value == diet).Select(o => (Diet?)o.Diet).FirstOrDefault(),
+            query["schmeckt"] == "1",
             query["vertragen"] == "1");
     }
 
@@ -133,6 +136,11 @@ public sealed record RecipeListView(
         if (OnlyFavorites)
         {
             parameters["favoriten"] = "1";
+        }
+
+        if (OnlyLiked)
+        {
+            parameters["schmeckt"] = "1";
         }
 
         if (OnlyTriedByAll)
@@ -169,6 +177,16 @@ public sealed record RecipeListView(
     public static bool Fits(RecipeListItem recipe, Diet? diet) =>
         diet is not { } d || (recipe?.Traits is { } traits && (traits & DietRules.Excludes(d)) == FoodTraits.None);
 
+    /// <summary>
+    /// What the people of the party do not like in the recipe, one note per person and dislike.
+    /// Only compares their words with the canonical names stored at import (ADR 0006): no lookup,
+    /// never part of the verdict.
+    /// </summary>
+    public static IReadOnlyList<TasteNote> Tastes(RecipeListItem recipe, IReadOnlyList<PersonProfile>? people) =>
+        people is null || recipe?.CanonicalNames is not { Count: > 0 } names || !people.Any(p => p.Dislikes is { Count: > 0 })
+            ? []
+            : TasteRule.Find(people, names);
+
     /// <summary>The <c>sort</c> parameter value; null for the default order.</summary>
     public string? SortValue => Sort switch
     {
@@ -191,7 +209,7 @@ public sealed record RecipeListView(
     /// </summary>
     /// <param name="recipes">The evaluated list.</param>
     /// <param name="extras">The household's own favourites, notes, categories and answers.</param>
-    /// <param name="people">The party, for <see cref="OnlyTriedByAll"/>; null keeps nothing under that filter.</param>
+    /// <param name="people">The party, for <see cref="OnlyLiked"/> and <see cref="OnlyTriedByAll"/>; null ignores tastes and keeps nothing under "tolerated by everyone".</param>
     public IReadOnlyList<RecipeListItem> Apply(
         IEnumerable<RecipeListItem> recipes,
         IReadOnlyDictionary<string, RecipeExtras> extras,
@@ -206,6 +224,7 @@ public sealed record RecipeListView(
                 && (MaxMinutes is null || r.TotalTimeMinutes <= MaxMinutes)
                 && Fits(r, Diet)
                 && (!OnlyTriedByAll || RecipeTriedList.ByEveryone(extras.GetValueOrDefault(r.Id), people))
+                && (!OnlyLiked || Tastes(r, people).Count == 0)
                 && (Category is null || RecipeTags.Has(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)), Category)))
             .Select(r => (Recipe: r, Score: search.Score(r.Title, SearchTerms(r, extras))))
             .Where(x => x.Score > 0);

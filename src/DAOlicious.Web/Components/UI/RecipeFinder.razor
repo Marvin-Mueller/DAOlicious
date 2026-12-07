@@ -79,6 +79,14 @@
             </div>
         </fieldset>
 
+        @if (OffersTastes || View.OnlyLiked)
+        {
+            <label class="toggle" for="filter-liked">
+                <span class="toggle__text"><span>@T["Home.Filter.Liked"]</span><span class="toggle__hint">@T["Home.Filter.Liked.Hint"]</span></span>
+                <input type="checkbox" role="switch" class="switch" id="filter-liked" name="schmeckt" value="1" checked="@View.OnlyLiked" />
+            </label>
+        }
+
         <label class="toggle" for="filter-favorites">
             <span class="toggle__text"><span>@T["Home.Filter.Favorites"]</span></span>
             <input type="checkbox" role="switch" class="switch" id="filter-favorites" name="favoriten" value="1" checked="@View.OnlyFavorites" />
@@ -143,6 +151,14 @@
                 </a>
             </li>
         }
+        @if (View.OnlyLiked)
+        {
+            <li>
+                <a class="chip chip--remove" href="@((View with { OnlyLiked = false }).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.Liked"]]">
+                    @T["Home.Filter.Liked"]<Icon Name="x" />
+                </a>
+            </li>
+        }
         @if (View.OnlyFavorites)
         {
             <li>
@@ -171,6 +187,9 @@
 
     /// <summary>Offer "Tolerated by everyone": someone of the party has answered "Tolerated it?" somewhere.</summary>
     [Parameter] public bool OffersTried { get; set; }
+
+    /// <summary>Someone in the party has dislikes: offer "only what everyone likes".</summary>
+    [Parameter] public bool OffersTastes { get; set; }
 
     private string FilterLabel => View.FilterCount > 0
         ? T.Plural("Home.Filter.Count", View.FilterCount)

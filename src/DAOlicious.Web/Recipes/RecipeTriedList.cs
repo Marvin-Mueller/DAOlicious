@@ -1,3 +1,4 @@
+using DAOlicious.Data;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Web.Recipes;
@@ -33,7 +34,14 @@ public static class RecipeTriedList
         people is { Count: > 0 } && Marks(extras, people) is var marks
         && marks.Count == people.Count && marks.All(m => m.Tolerated);
 
-    /// <summary>true when any recipe has an answer of someone in the party, so the filter is worth offering.</summary>
-    public static bool AnyAnswer(IReadOnlyDictionary<string, RecipeExtras> extras, IReadOnlyList<PersonProfile>? people) =>
-        extras?.Values.Any(e => Marks(e, people).Count > 0) == true;
+    /// <summary>
+    /// true when one of the given recipes has an answer of someone in the party, so the filter
+    /// is worth offering. Pass the evaluated list: answers on deleted recipes do not count.
+    /// </summary>
+    public static bool AnyAnswer(
+        IEnumerable<RecipeListItem> recipes,
+        IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlyList<PersonProfile>? people) =>
+        recipes is not null && extras is not null
+        && recipes.Any(r => Marks(extras.GetValueOrDefault(r.Id), people).Count > 0);
 }

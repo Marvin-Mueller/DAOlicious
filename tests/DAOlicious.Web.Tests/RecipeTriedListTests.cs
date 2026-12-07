@@ -72,6 +72,18 @@ public sealed class RecipeTriedListTests
     }
 
     [Fact]
+    public void Filter_CombinesWithEveryoneLikesIt()
+    {
+        var view = RecipeListView.From(new QueryCollection(Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery("?schmeckt=1&vertragen=1")));
+
+        Assert.True(view.OnlyLiked);
+        Assert.True(view.OnlyTriedByAll);
+        Assert.Equal(2, view.FilterCount);
+        Assert.Equal(view, RecipeListView.From(new QueryCollection(Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(view.Url()[1..]))));
+        Assert.Equal(["gratin"], view.Apply(Recipes, Extras, [Kim, Robin]).Select(r => r.Id));
+    }
+
+    [Fact]
     public void Filter_KeepsOnlyWhatEveryoneTolerated()
     {
         var view = new RecipeListView(OnlyTriedByAll: true);
@@ -84,8 +96,16 @@ public sealed class RecipeTriedListTests
     [Fact]
     public void AnyAnswer_OnlyCountsThePartysPeople()
     {
-        Assert.True(RecipeTriedList.AnyAnswer(Extras, [Robin]));
-        Assert.False(RecipeTriedList.AnyAnswer(Extras, [new PersonProfile("other", "Other", IntoleranceSettings.Default)]));
+        Assert.True(RecipeTriedList.AnyAnswer(Recipes, Extras, [Robin]));
+        Assert.False(RecipeTriedList.AnyAnswer(Recipes, Extras, [new PersonProfile("other", "Other", IntoleranceSettings.Default)]));
+    }
+
+    [Fact]
+    public void AnyAnswer_IgnoresAnswersOnRecipesNoLongerInTheList()
+    {
+        // Robin answered only on "gratin" and "pasta"; once those are gone (trash, removed), the filter would find nothing.
+        Assert.False(RecipeTriedList.AnyAnswer(Recipes.Where(r => r.Id == "huhn"), Extras, [Robin]));
+        Assert.True(RecipeTriedList.AnyAnswer(Recipes.Where(r => r.Id == "huhn"), Extras, [Kim]));
     }
 }
 
