@@ -1,0 +1,18 @@
+@using DAOlicious.Web.Roadmap
+
+@* One planned feature on the roadmap page: title, and a tag for wishes and decisions. *@
+<li class="roadmap-item">
+    <span class="roadmap-item__title">@Item.Title</span>
+    @if (Item.Tag == PlanTag.Wish)
+    {
+        <span class="roadmap-tag roadmap-tag--wish">@T["Roadmap.Tag.Wish"]</span>
+    }
+    else if (Item.Tag == PlanTag.NeedsYou)
+    {
+        <span class="roadmap-tag roadmap-tag--you">@T["Roadmap.Tag.NeedsYou"]</span>
+    }
+</li>
+
+@code {
+    [Parameter, EditorRequired] public PlannedItem Item { get; set; } = null!;
+}
