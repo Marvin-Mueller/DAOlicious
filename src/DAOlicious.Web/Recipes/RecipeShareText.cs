@@ -12,21 +12,31 @@ namespace DAOlicious.Web.Recipes;
 /// </summary>
 public static class RecipeShareText
 {
-    /// <summary>Builds the share text; <paramref name="audience"/> is the rendered party label.</summary>
-    public static string RecipeShare(this Texts t, RecipeDetail recipe, string audience)
+    /// <summary>
+    /// Builds the share text; <paramref name="audience"/> is the rendered party label.
+    /// <paramref name="legacy"/> is true when the page shows the old-rating warning; the
+    /// text then carries the same caveat, because it leaves the app without that warning.
+    /// </summary>
+    public static string RecipeShare(this Texts t, RecipeDetail recipe, string audience, bool legacy = false)
     {
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(audience);
 
         List<string> lines = [recipe.Title, t["Recipe.Share.Verdict", t.Label(recipe.Verdict), audience]];
+        if (legacy)
+        {
+            lines.Add(t["Recipe.Legacy"]);
+        }
+
         if (recipe.TotalTimeMinutes is { } total)
         {
             lines.Add(t["Recipe.Share.Time", t.Minutes(total)]);
         }
 
-        // Same all-or-nothing matching as the page: if a flag finds no line, none is marked
-        // and every flag follows in its own block, so nothing problematic drops out unseen.
+        // Same all-or-nothing matching as the page. Every flag that marks no line (all of them
+        // when matching fails, or a second flag with the same name) follows in its own block,
+        // so nothing problematic drops out unseen.
         var marks = IngredientMarks.Match(recipe.Ingredients, recipe.Flags);
         if (recipe.Ingredients.Count > 0)
         {
@@ -34,10 +44,11 @@ public static class RecipeShareText
             lines.AddRange(recipe.Ingredients.Zip(marks, (ing, flag) => "- " + ing.RawText + Action(t, flag)));
         }
 
-        if (recipe.Flags.Count > 0 && marks.All(m => m is null))
+        var unmatched = recipe.Flags.Where(f => !marks.Any(m => ReferenceEquals(m, f))).ToList();
+        if (unmatched.Count > 0)
         {
             lines.AddRange(["", t["Recipe.Share.Note"]]);
-            lines.AddRange(recipe.Flags.Select(f => "- " + f.DisplayName + Action(t, f)));
+            lines.AddRange(unmatched.Select(f => "- " + f.DisplayName + Action(t, f)));
         }
 
         if (recipe.Instructions.Count > 0)
@@ -48,17 +59,23 @@ public static class RecipeShareText
 
         if (Uri.TryCreate(recipe.SourceUrl, UriKind.Absolute, out var source) && source.Scheme is "http" or "https")
         {
-            lines.AddRange(["", t["Recipe.Share.Source", source.AbsoluteUri]]);
+            // Validated, but written as stored: AbsoluteUri would percent-encode umlauts.
+            lines.AddRange(["", t["Recipe.Share.Source", recipe.SourceUrl]]);
         }
 
+        lines.AddRange(["", t["Recipe.Share.Disclaimer"]]);
         return string.Join('\n', lines);
     }
 
-    /// <summary>" → Laktosefreier Rahm" for a real substitute, otherwise " (Weglassen)" and the like.</summary>
+    /// <summary>
+    /// " → Laktosefreier Rahm" for a real substitute (with its caveat in brackets, as on the
+    /// page), otherwise " (Weglassen)" and the like.
+    /// </summary>
     private static string Action(Texts t, FlaggedIngredientDto? flag) => flag switch
     {
         null => "",
-        _ when FlagText.HasSwap(flag) => " → " + t.ShortAction(flag),
+        { SuggestedSubstitution: { } sub } when FlagText.HasSwap(flag) =>
+            " → " + t.ShortAction(flag) + (t.SwapDetail(sub) is { } detail ? $" ({detail})" : ""),
         _ => $" ({t.ShortAction(flag)})",
     };
 }

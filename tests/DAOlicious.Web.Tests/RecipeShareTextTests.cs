@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Recipes;
 
@@ -31,12 +32,12 @@ public sealed class RecipeShareTextTests
                 Flag("Essig", "garnish", null, "essig"),
             ]);
 
-        var text = German.RecipeShare(recipe, "Marvin und Robin");
+        var text = German.RecipeShare(recipe, "Person A und Person B");
 
         Assert.Equal(
             """
             Rahmschnitzel
-            Mit Anpassung (bewertet für Marvin und Robin)
+            Mit Anpassung (bewertet für Person A und Person B)
             Zeit: 35 Min.
 
             Zutaten
@@ -49,6 +50,8 @@ public sealed class RecipeShareTextTests
             2. Rahm dazu.
 
             Original: https://example.org/rahmschnitzel
+
+            Bewertet von DAOlicious nach der Liste. Teste deine eigene Grenze.
             """.ReplaceLineEndings("\n"),
             text);
     }
@@ -70,7 +73,7 @@ public sealed class RecipeShareTextTests
             [Line("2 Eier", "ei"), Line("Salz", "salz")],
             [Flag("Eier (Huhn)", "main", null, null)]);
 
-        var text = German.RecipeShare(recipe, "Robin");
+        var text = German.RecipeShare(recipe, "Person A");
 
         Assert.Contains("- 2 Eier\n- Salz\n\nAchtung\n- Eier (Huhn) (Weglassen oder sparsam)", text, StringComparison.Ordinal);
     }
@@ -78,18 +81,65 @@ public sealed class RecipeShareTextTests
     [Fact]
     public void Share_ManualRecipeHasNoSourceLine()
     {
-        var text = German.RecipeShare(Recipe([Line("1 Apfel", "apfel")], [], source: "manual", verdict: Verdict.Green), "Robin");
+        var text = German.RecipeShare(Recipe([Line("1 Apfel", "apfel")], [], source: "manual", verdict: Verdict.Green), "Person A");
 
         Assert.DoesNotContain("Original", text, StringComparison.Ordinal);
-        Assert.StartsWith("Rahmschnitzel\nPasst (bewertet für Robin)", text, StringComparison.Ordinal);
+        Assert.StartsWith("Rahmschnitzel\nPasst (bewertet für Person A)", text, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Share_FollowsLanguage()
     {
-        var text = Texts.For(UiLanguage.English).RecipeShare(Recipe([Line("1 Apfel", "apfel")], []), "Robin");
+        var text = Texts.For(UiLanguage.English).RecipeShare(Recipe([Line("1 Apfel", "apfel")], []), "Person A");
 
-        Assert.Contains("With changes (rated for Robin)", text, StringComparison.Ordinal);
+        Assert.Contains("With changes (rated for Person A)", text, StringComparison.Ordinal);
         Assert.Contains("\nMethod\n1. Anbraten.", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_OldRating_CarriesTheCaveat()
+    {
+        var recipe = Recipe([Line("1 Apfel", "apfel")], []);
+
+        Assert.StartsWith("Rahmschnitzel\nMit Anpassung (bewertet für Person A)\nAlte Bewertung\n", German.RecipeShare(recipe, "Person A", legacy: true), StringComparison.Ordinal);
+        Assert.DoesNotContain("Alte Bewertung", German.RecipeShare(recipe, "Person A"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_SecondFlagWithSameName_IsNotLost()
+    {
+        var recipe = Recipe(
+            [Line("100 g Käse", "käse"), Line("1 Zwiebel", "zwiebel")],
+            [
+                Flag("Käse (Hart)", "main", new("Laktosefreier Käse", "", "Equivalent", ""), null),
+                Flag("Käse (Weich)", "garnish", null, null),
+            ]);
+
+        var text = German.RecipeShare(recipe, "Person A");
+
+        Assert.Contains("- 100 g Käse → Laktosefreier Käse\n- 1 Zwiebel\n\nAchtung\n- Käse (Weich) (Weglassen)\n", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("- Käse (Hart)", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_SubstituteCaveatFollowsInBrackets()
+    {
+        var recipe = Recipe(
+            [Line("50 g Butter", "butter")],
+            [Flag("Butter", "main", new("Laktosefreie Butter", "Baking", "Noticeable", ""), "butter")]);
+
+        var text = German.RecipeShare(recipe, "Person A");
+        var detail = German.SwapDetail(recipe.Flags[0].SuggestedSubstitution!);
+
+        Assert.NotNull(detail);
+        Assert.Contains($"- 50 g Butter → Laktosefreie Butter ({detail})", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_SourceLinkStaysAsStored()
+    {
+        var text = German.RecipeShare(Recipe([Line("1 Apfel", "apfel")], [], source: "https://example.org/käsespätzle"), "Person A");
+
+        Assert.Contains("Original: https://example.org/käsespätzle", text, StringComparison.Ordinal);
     }
 }

@@ -30,24 +30,33 @@ what DAOlicious knows.
 
   ```
   Rahmschnitzel
-  Mit Anpassung · für Marvin und Robin
-  Total 35 Min.
+  Mit Anpassung (bewertet für Person A und Person B)
+  Zeit: 35 Min.
 
   Zutaten
   - 200 ml Rahm → Laktosefreier Rahm
   - 1 Zwiebel
+  - 1 EL Essig (Weglassen)
 
   Zubereitung
-  1. …
+  1. Anbraten.
+  2. Rahm dazu.
 
-  Original: https://…
+  Original: https://example.org/rahmschnitzel
+
+  Bewertet von DAOlicious nach der Liste. Teste deine eigene Grenze.
   ```
+
+  If the page shows the old-rating warning, "Alte Bewertung" follows the verdict line.
+  A substitute's caveat (cooking context, "taste differs") follows in brackets, as on the
+  page. The source link is written as stored (no percent-encoding).
 
   Flagged lines carry the same short action as the ingredient list on the page
   (`FlagText.ShortAction`: substitute, "check the label", "leave out", "no substitute"),
   matched by `IngredientMarks.Match`. When not every flag finds its line, no line is
-  marked (same all-or-nothing rule as the page) and the flagged ingredients follow as
-  a "Note" block so nothing problematic is silently dropped.
+  marked (same all-or-nothing rule as the page). Every flag that marks no line (all of
+  them in that case, or a second flag with the same name) follows in a "Watch out" block,
+  so nothing problematic is silently dropped.
 - No new data, no schema change, no endpoint: the text is rendered with the page.
 
 ## Architecture
