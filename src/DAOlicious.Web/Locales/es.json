@@ -753,5 +753,6 @@
   "Groups.NotFound": "No se encontró el grupo",
   "Groups.Summary.Default": "{0} · Predeterminado",
   "People.Dislikes.Add": "Añadir",
-  "Access.Row.Meta": "Llaves de acceso, invitaciones, cerrar sesión"
+  "Access.Row.Meta": "Llaves de acceso, invitaciones, cerrar sesión",
+  "People.Dislikes.Remove": "Toca para quitar"
 }

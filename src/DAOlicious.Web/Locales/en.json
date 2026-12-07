@@ -753,5 +753,6 @@
   "Groups.NotFound": "Group not found",
   "Groups.Summary.Default": "{0} · Default",
   "People.Dislikes.Add": "Add",
-  "Access.Row.Meta": "Passkeys, invitations, sign out"
+  "Access.Row.Meta": "Passkeys, invitations, sign out",
+  "People.Dislikes.Remove": "Tap to remove"
 }

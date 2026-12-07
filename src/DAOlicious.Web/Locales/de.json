@@ -753,5 +753,6 @@
   "Groups.NotFound": "Gruppe nicht gefunden",
   "Groups.Summary.Default": "{0} · Standard",
   "People.Dislikes.Add": "Hinzufügen",
-  "Access.Row.Meta": "Passkeys, Einladungen, Abmelden"
+  "Access.Row.Meta": "Passkeys, Einladungen, Abmelden",
+  "People.Dislikes.Remove": "Antippen zum Entfernen"
 }

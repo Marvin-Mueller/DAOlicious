@@ -753,5 +753,6 @@
   "Groups.NotFound": "Gruppe nöd gfunde",
   "Groups.Summary.Default": "{0} · Standard",
   "People.Dislikes.Add": "Dezuetue",
-  "Access.Row.Meta": "Passkeys, Iiladige, Abmälde"
+  "Access.Row.Meta": "Passkeys, Iiladige, Abmälde",
+  "People.Dislikes.Remove": "Aatippe zum Wegnäh"
 }

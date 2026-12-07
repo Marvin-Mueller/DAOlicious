@@ -49,7 +49,7 @@
     document.addEventListener('input', e => {
         const input = e.target;
         if (!input.matches?.('[data-dislikes-input]') || !input.list) return;
-        const picked = e.inputType === 'insertReplacementText' || e.inputType === undefined;
+        const picked = e.inputType === 'insertReplacementText';
         if (picked && [...input.list.options].some(o => o.value === input.value)) add(box(input));
     });
 

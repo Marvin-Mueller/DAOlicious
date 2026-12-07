@@ -8,11 +8,13 @@
    the typed word is added (the server also splits at commas). *@
 <div class="group__set dislikes" data-dislikes data-max="@TasteRule.MaxDislikes">
     <p id="dislikes-label" class="group__legend">@T["People.Dislikes"]</p>
+    @* Screen readers hear "Oliven, checkbox, checked" plus this: unticking removes it. *@
+    <span id="dislikes-remove" class="visually-hidden">@T["People.Dislikes.Remove"]</span>
     <div class="chip-choices dislikes__chips" role="group" aria-labelledby="dislikes-label" data-dislikes-chips>
         @foreach (var d in Dislikes)
         {
             <label class="chip dislikes__chip">
-                <input type="checkbox" name="dislikes" value="@d" checked class="visually-hidden" />
+                <input type="checkbox" name="dislikes" value="@d" checked class="visually-hidden" aria-describedby="dislikes-remove" />
                 <span>@d</span><Icon Name="x" Class="dislikes__x" />
             </label>
         }
@@ -26,7 +28,7 @@
     </div>
     <template data-dislikes-template>
         <label class="chip dislikes__chip">
-            <input type="checkbox" name="dislikes" value="" checked class="visually-hidden" />
+            <input type="checkbox" name="dislikes" value="" checked class="visually-hidden" aria-describedby="dislikes-remove" />
             <span></span><Icon Name="x" Class="dislikes__x" />
         </label>
     </template>

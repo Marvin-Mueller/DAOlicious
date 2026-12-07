@@ -40,6 +40,17 @@ public sealed class IngredientNamesTests : IDisposable
         Assert.Equal(["zwiebel"], names);
     }
 
+    [Fact]
+    public void IngredientNames_AreCached_UntilARecipeIsAdded()
+    {
+        var query = new SqliteRecipeQuery(Db);
+        Assert.Same(query.IngredientNames(), query.IngredientNames());
+
+        Insert("c", ("Kapern", "kaper"));
+
+        Assert.Contains("kaper", query.IngredientNames());
+    }
+
     private void Insert(string id, params (string Raw, string Canonical)[] lines)
     {
         var json = JsonSerializer.Serialize(lines.Select(l => new { raw = l.Raw, canonical_name = l.Canonical, role = "Supporting" }));
