@@ -391,6 +391,20 @@ public sealed class NewsTests : IDisposable
     }
 
     /// <summary>
+    /// From changelog fragments on, improvements need a tour or a spot as well: an update
+    /// with only improvements would otherwise leave the hint without a tour to start.
+    /// </summary>
+    [Fact]
+    public void EveryNewOrImprovedFragment_HasATourOrASpot()
+    {
+        var bare = NewsCatalog.EmbeddedFragments
+            .Where(f => f.Kind is "new" or "improved" && f.Tour is null && f.Spot is null)
+            .Select(f => f.Name);
+
+        Assert.Empty(bare);
+    }
+
+    /// <summary>
     /// Each spot's page exists and its target is on that page: in the page file or in a
     /// component the page uses directly (one level, enough for RecipeFinder and the like).
     /// </summary>
