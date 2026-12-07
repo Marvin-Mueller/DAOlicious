@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Privacidad**: En «Ajustes» → «Ayuda y recorridos» una página breve explica qué guarda
+  la app, qué queda en tu navegador, adónde van los datos (por ejemplo a Claude al importar)
+  y cómo borrarlos. Sin publicidad ni seguimiento.
 - **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
   ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
   iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un
@@ -228,6 +231,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que
+  sirve para todos en «Hoy para». La nata sin lactosa ya no aparece en la lista para alguien
+  con alergia a la leche, y la nota «para …» nombra solo a quien el sustituto ayuda de verdad.
 - Los recorridos siguen cuando haces lo que dice un paso: tocar una ficha de «Hoy para»
   durante el recorrido ya no lo reinicia desde el primer paso. Y tras el primer recorrido,
   iniciado desde los ajustes, la lista de recetas vuelve a mostrar las novedades después de

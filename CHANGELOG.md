@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Privacy**: Under "Settings" → "Help and tours" a short page explains what the app
+  stores, what stays in your browser, where data goes (for example to Claude when you
+  import) and how to delete it. No ads, no tracking.
 - **Timers on the lock screen**: In cooking mode, every running timer now shows a ring that
   empties as time runs and closes with a check when it is done. On an iPhone, "Timers on
   the lock screen" (under "Help and tours" or next to a running timer) sets up a shortcut
@@ -237,6 +240,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- The shopping list now names the same substitute as the recipe page: one that works for
+  everyone under "Cooking for". Lactose-free cream no longer lands on the list for someone
+  with a milk allergy, and the note "for …" names only people the substitute really helps.
 - Tours keep going when you do what a step says: tapping a "Today for" chip during the tour
   no longer starts it over from the first step. And after the first tour, started from the
   settings, the recipe list shows what's new again after the next update.
