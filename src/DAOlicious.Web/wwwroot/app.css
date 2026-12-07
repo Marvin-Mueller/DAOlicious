@@ -1477,7 +1477,7 @@ a:hover { color: var(--color-accent-hover); }
     border-top: 1px solid var(--color-line);
 }
 .tried__learn fieldset { display: grid; gap: var(--space-2); }
-.tried__learn-title { font-weight: var(--weight-strong); }
+.tried__learn-title { padding: 0; font-weight: var(--weight-strong); }
 .tried__noted { flex-basis: 100%; display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--text-sm); color: var(--color-text-2); }
 .tried__noted .icon { width: 1rem; height: 1rem; color: var(--color-ok); }
 
