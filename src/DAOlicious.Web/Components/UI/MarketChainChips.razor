@@ -1,0 +1,33 @@
+@* Chain chips above the nearby markets: tap the chains you shop at, "All" clears the choice.
+   Each tap is a form post that stores the choice in a cookie on this device and comes back
+   to the chips (data-scroll-here). *@
+
+<form method="post" data-enhance action="@($"{MarketEndpoints.PagePath}/ketten")" class="market-chains"
+      data-tour="market-chains" data-scroll-here="@(ScrollHere ? "" : null)">
+    <AntiforgeryToken />
+    <p id="market-chains-label" class="market-chains__label">@T["Markets.Chains"]</p>
+    <div class="chip-choices" role="group" aria-labelledby="market-chains-label">
+        <button type="submit" name="alle" value="1" class="chip" aria-pressed="@Pressed(Active.Count == 0)">@T["Markets.Chains.All"]</button>
+        @foreach (var chain in Chains)
+        {
+            <button type="submit" name="kette" value="@chain" class="chip" aria-pressed="@Pressed(Active.Contains(chain))">@MarketChains.Name(chain)</button>
+        }
+    </div>
+    @if (Active.Count > 0)
+    {
+        <p class="hint">@T["Markets.Chains.Hint"]</p>
+    }
+</form>
+
+@code {
+    /// <summary>Chain keys found nearby, most markets first.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Chains { get; set; } = [];
+
+    /// <summary>The chosen chains among them; empty = all.</summary>
+    [Parameter, EditorRequired] public IReadOnlySet<string> Active { get; set; } = new HashSet<string>();
+
+    /// <summary>Back from a tap: scroll the chips into view again.</summary>
+    [Parameter] public bool ScrollHere { get; set; }
+
+    private static string Pressed(bool on) => on ? "true" : "false";
+}

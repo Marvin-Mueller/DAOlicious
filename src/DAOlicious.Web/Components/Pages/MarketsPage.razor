@@ -25,7 +25,7 @@ else if (ErrorCode == "ort")
 }
 
 <div class="markets-layout">
-    <MarketMap Markets="@(_snapshot?.Markets ?? [])" Favourites="_favourites" LoadedAt="_snapshot?.LoadedAt" />
+    <MarketMap Markets="_mapMarkets" Favourites="_favourites" LoadedAt="_snapshot?.LoadedAt" />
 
     <div class="markets-layout__list">
         <form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-load" data-geolocate
@@ -62,6 +62,10 @@ else if (ErrorCode == "ort")
         {
             <section class="section" aria-labelledby="markets-near-heading">
                 <h2 id="markets-near-heading" class="section__title">@T.Plural("Markets.Found", _others.Count)</h2>
+                @if (_chains.Count > 1)
+                {
+                    <MarketChainChips Chains="_chains" Active="_activeChains" ScrollHere="@(ChainsBack is not null)" />
+                }
                 @if (_snapshot?.Truncated == true)
                 {
                     <p class="hint market-truncated">@T["Markets.Truncated"]</p>
@@ -89,10 +93,15 @@ else if (ErrorCode == "ort")
     [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorCode { get; set; }
     [SupplyParameterFromQuery(Name = MarketEndpoints.NotesParam)] private string? OpenNotesFor { get; set; }
     [SupplyParameterFromQuery(Name = MarketEndpoints.MarketParam)] private string? ScrollTo { get; set; }
+    [SupplyParameterFromQuery(Name = MarketEndpoints.ChainsParam)] private string? ChainsBack { get; set; }
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private MarketSnapshot? _snapshot;
     private List<Market> _favourites = [];
     private List<Market> _others = [];
+    private IReadOnlyList<Market> _mapMarkets = [];
+    private IReadOnlyList<string> _chains = [];
+    private IReadOnlySet<string> _activeChains = new HashSet<string>();
     private IReadOnlyDictionary<string, IReadOnlyList<MarketNote>> _notes = new Dictionary<string, IReadOnlyList<MarketNote>>();
 
     private IReadOnlyList<MarketNote> NotesOf(Market market) => _notes.GetValueOrDefault(market.Id) ?? [];
@@ -103,6 +112,11 @@ else if (ErrorCode == "ort")
         _favourites = [.. Markets.Favourites()];
         _notes = MarketNotes.ByMarket();
         var ids = _favourites.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
-        _others = [.. _snapshot?.Markets.Where(m => !ids.Contains(m.Id)) ?? []];
+        var nearby = _snapshot?.Markets.Where(m => !ids.Contains(m.Id)).ToList() ?? [];
+        // Chain chips narrow the nearby markets and the map; favourites always stay.
+        _chains = MarketChains.Available(nearby);
+        _activeChains = MarketChains.Active(MarketChains.Parse(HttpContext?.Request.Cookies[MarketChains.Cookie]), _chains);
+        _others = [.. MarketChains.Filter(nearby, _activeChains)];
+        _mapMarkets = [.. _snapshot?.Markets.Where(m => ids.Contains(m.Id) || _others.Contains(m)) ?? []];
     }
 }
