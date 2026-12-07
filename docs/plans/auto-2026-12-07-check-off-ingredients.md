@@ -46,7 +46,9 @@ unchanged (no network, no LLM).
 
 ## Risks
 
-- Cooking mode (#24) builds its own step view; it does not use these lines, no overlap.
+- The cooking mode (#24, merged) has its own step view and does not use these lines; the
+  "Cook step by step" button stays above the steps, the tick-off lines are for cooking
+  straight from the recipe page.
 
 ## Acceptance criteria
 
