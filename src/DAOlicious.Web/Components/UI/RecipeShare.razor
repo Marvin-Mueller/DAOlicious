@@ -1,0 +1,30 @@
+@* "Share recipe": an icon button in the title row and a sheet with the recipe as text.
+   Share with an app and copy run through js/app.js ([data-share-from], as on the shopping
+   list); without either the read-only text field stays as the fallback. *@
+
+<button type="button" class="icon-btn share-btn" popovertarget="recipe-share"
+        aria-label="@T["Recipe.Share"]" title="@T["Recipe.Share"]">
+    <Icon Name="share" />
+</button>
+<div id="recipe-share" popover class="sheet share-sheet" aria-labelledby="recipe-share-title">
+    <div class="sheet__head">
+        <h2 id="recipe-share-title" class="sheet__title">@T["Recipe.Share"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="recipe-share" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <p class="hint">@T["Recipe.Share.Hint"]</p>
+    <div class="sheet__actions" data-share-from="recipe-share-text" data-share-title="@Title">
+        <button type="button" class="btn btn--primary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
+        <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Shopping.Share.Copy"]</button>
+        <p class="hint shop-share__status" role="status" data-copy-status="@T["Shopping.Share.Copied"]"></p>
+    </div>
+    <label for="recipe-share-text" class="visually-hidden">@T["Recipe.Share.Label"]</label>
+    <textarea id="recipe-share-text" class="input shop-text" readonly rows="8">@Text</textarea>
+</div>
+
+@code {
+    /// <summary>Recipe title, also the title handed to the system share sheet.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The full share text (<see cref="DAOlicious.Web.Recipes.RecipeShareText"/>).</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+}

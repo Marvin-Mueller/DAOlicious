@@ -29,7 +29,8 @@ test('Recipe shows verdict and reasoning', async ({ page }) => {
   await expect(page.locator('h1')).toContainText(/shakshuka/i);
   // Transparency rule (CLAUDE.md): every verdict carries its reasons.
   await expect(page.locator('.verdict-panel')).toBeVisible();
-  await expect(page.getByText(/tomate/i).first()).toBeVisible();
+  // The hidden share text also names the ingredient; check the visible reasons only.
+  await expect(page.getByText(/tomate/i).filter({ visible: true }).first()).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
 
