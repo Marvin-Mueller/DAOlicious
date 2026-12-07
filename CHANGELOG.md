@@ -25,6 +25,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Timers on the lock screen**: In cooking mode, every running timer now shows a ring that
+  empties as time runs and closes with a check when it is done. On an iPhone, "Timers on
+  the lock screen" (under "Help and tours" or next to a running timer) sets up a shortcut
+  once; after that, timers start in the Clock app and show on the lock screen.
 - **Print a recipe**: On the recipe page, "Print or save as PDF" gives a clean page
   without buttons: the rating with its reasons as numbered notes, the ingredients with the
   substitute for "Cooking for", the steps, and where the recipe comes from. On the phone,
@@ -171,6 +175,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- On the "Roadmap" page, "Planned" now lists every idea: the best eight open, the rest behind "more ideas".
 - Under "Settings" → "Help and tours" the bottom line shows which version of the app is
   running, and leads to "News".
 - After an update, "Show me" in the note on the recipe list walks you straight through the
@@ -232,6 +237,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- The shopping list now names the same substitute as the recipe page: one that works for
+  everyone under "Cooking for". Lactose-free cream no longer lands on the list for someone
+  with a milk allergy, and the note "for …" names only people the substitute really helps.
 - Tours keep going when you do what a step says: tapping a "Today for" chip during the tour
   no longer starts it over from the first step. And after the first tour, started from the
   settings, the recipe list shows what's new again after the next update.

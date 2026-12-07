@@ -7,6 +7,11 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
+  ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
+  iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un
+  temporizador) configura un atajo una vez; después los temporizadores se inician en la app
+  Reloj y aparecen en la pantalla bloqueada.
 - **Imprimir una receta**: En la página de la receta, «Imprimir o guardar como PDF» da una
   página limpia sin botones: la valoración con sus motivos como notas numeradas, los
   ingredientes con el sustituto para «Hoy para», los pasos y de dónde viene la receta. En
@@ -157,6 +162,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
 - En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
   en marcha y lleva a «Novedades».
 - Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
@@ -222,6 +228,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que
+  sirve para todos en «Hoy para». La nata sin lactosa ya no aparece en la lista para alguien
+  con alergia a la leche, y la nota «para …» nombra solo a quien el sustituto ayuda de verdad.
 - Los recorridos siguen cuando haces lo que dice un paso: tocar una ficha de «Hoy para»
   durante el recorrido ya no lo reinicia desde el primer paso. Y tras el primer recorrido,
   iniciado desde los ajustes, la lista de recetas vuelve a mostrar las novedades después de
