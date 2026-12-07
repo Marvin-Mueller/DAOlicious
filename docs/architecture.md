@@ -22,7 +22,7 @@ reasons: [`docs/adr/`](adr/README.md). Product picture: [`docs/product/feature-m
  └──────────────────────────┬──────────────────────────┘                    │
                             ▼                                               │
                  SQLite  data/recipes.db  ◄─────────────────────────────────┘
-                 (+ recipe-images/, profiles.json, groups.json, shopping-list.json, meal-plan.json, markets.json, recipe-extras.json, llm-role-cache.sqlite)
+                 (+ recipe-images/, profiles.json, groups.json, shopping-list.json, meal-plan.json, markets.json, recipe-extras.json, accounts.json, llm-role-cache.sqlite)
 ```
 
 Import from the app (`/import`, extension) starts the Python ingest as a
@@ -38,7 +38,7 @@ The app loads nearby markets the same way at the push of a button via the ingest
 | `DAOlicious.Knowledge` | load the knowledge base (SIGHI cache, lactose, traits/allergens, substitutes; ADR 0007) | Domain |
 | `DAOlicious.Ingest.Cli` | rating in the ingest (JSON in/out) | Domain, Knowledge |
 | `DAOlicious.Data` | SQLite read path, verdict per profile at runtime, search (ADR 0012) | Domain |
-| `DAOlicious.Web` | UI, API, import jobs, profiles, operations (`/ops`, ADR 0009) | Domain, Data |
+| `DAOlicious.Web` | UI, API, import jobs, profiles, accounts (`Accounts/`, ASP.NET Core Identity with passkeys, ADR 0015), operations (`/ops`, ADR 0009) | Domain, Data |
 | `ingest/` (Python) | scraping, parsing, roles, writing the DB | Ingest.Cli as a process |
 | `extension/` (TS) | traffic light on chefkoch.de | verdict API |
 
@@ -64,6 +64,14 @@ A CI test checks for missing keys and hard-coded texts.
 The ingest translates recipe contents and knowledge base names (Claude or `names.json`) and
 stores them (`recipe_translations`, `display_names` in `flags_json`); `ContentLanguage`
 only selects at runtime.
+
+## Access
+
+Every page sits behind `SitePasswordMiddleware`: a passkey sign-in (cookie `dao-auth`,
+Identity with an own store on `accounts.json`, [ADR 0015](adr/0015-accounts-with-passkeys.md))
+or, during the transition, the shared site password. Endpoints marked `AllowAnonymous`
+(sign-in, invitation links, passkey steps, static files) and `/api`, `/healthz`,
+`/teilen/…` stay open; they check for themselves.
 
 ## Operations
 

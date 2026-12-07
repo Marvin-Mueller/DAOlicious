@@ -19,7 +19,6 @@ As of 2026-12-07. One auto PR each, score for information only.
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
 | 0a | `shopping-live` | **Shopping list live for everyone** (server-sent events, stage 3 in `docs/plans/multiple-logins.md`): changes by the others appear without reloading (in progress, #1) | |
-| 0b | `accounts-passkeys` | **Multiple logins** with passkeys and an invitation link, stages 1–2 in `docs/plans/multiple-logins.md`; first set ADR 0015 to "accepted" (new dependency EF Core). #8 waits for Marvin, manual thread #10 covers stages 1–3 | |
 | 1 | `week-plan` | **Week plan** with days, meals, party per dish and "whole week onto the shopping list", plan `docs/plans/week-plan.md` (stage 1 in #26; later ideas listed there) | |
 | 2 | `fructose-sorbitol` | **Fructose and sorbitol** as a load of their own like lactose, stage 3 in `docs/plans/diets-allergens.md` (from the feature map, M; knowledge base and ingest, skill `change-schema`) | |
 
