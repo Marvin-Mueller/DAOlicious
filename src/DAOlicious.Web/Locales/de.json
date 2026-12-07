@@ -839,5 +839,11 @@
   "Privacy.Out.Feedback": "Deine Nachricht wird als private Notiz für die Entwicklung bei GitHub abgelegt, ohne deinen Namen.",
   "Privacy.Delete": "Löschen",
   "Privacy.Delete.InApp.Title": "In der App",
-  "Privacy.Delete.InApp": "Rezepte, Personen, Notizen und Antworten löschst du selbst. Gelöschte Rezepte verschwinden nach 7 Tagen aus der App und etwa 14 Tage später aus den Sicherungen. Für alles andere, etwa dein Konto, schreib über Feedback und nenn darin das Konto oder die Person."
+  "Privacy.Delete.InApp": "Rezepte, Personen, Notizen und Antworten löschst du selbst. Gelöschte Rezepte verschwinden nach 7 Tagen aus der App und etwa 14 Tage später aus den Sicherungen. Für alles andere, etwa dein Konto, schreib über Feedback und nenn darin das Konto oder die Person.",
+  "Shopping.Trip.Title": "Wo kaufst du ein?",
+  "Shopping.Trip.Other": "Lieber woanders?",
+  "Shopping.Trip.Choose": "Hier einkaufen",
+  "Shopping.Trip.ChooseLabel": "Heute bei {0} einkaufen",
+  "Shopping.Trip.Here": "Du kaufst hier ein",
+  "Shopping.Trip.End": "Nicht mehr hier"
 }

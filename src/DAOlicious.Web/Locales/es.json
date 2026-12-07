@@ -839,5 +839,11 @@
   "Privacy.Out.Feedback": "Tu mensaje se guarda como nota privada para el desarrollo en GitHub, sin tu nombre.",
   "Privacy.Delete": "Borrar",
   "Privacy.Delete.InApp.Title": "En la app",
-  "Privacy.Delete.InApp": "Recetas, personas, notas y respuestas las borras tú. Las recetas borradas salen de la app a los 7 días y de las copias de seguridad unos 14 días después. Para todo lo demás, como tu cuenta, escribe en comentarios e indica de qué cuenta o persona se trata."
+  "Privacy.Delete.InApp": "Recetas, personas, notas y respuestas las borras tú. Las recetas borradas salen de la app a los 7 días y de las copias de seguridad unos 14 días después. Para todo lo demás, como tu cuenta, escribe en comentarios e indica de qué cuenta o persona se trata.",
+  "Shopping.Trip.Title": "¿Dónde compras?",
+  "Shopping.Trip.Other": "¿Mejor en otro sitio?",
+  "Shopping.Trip.Choose": "Comprar aquí",
+  "Shopping.Trip.ChooseLabel": "Comprar hoy en {0}",
+  "Shopping.Trip.Here": "Compras aquí",
+  "Shopping.Trip.End": "Ya no compro aquí"
 }

@@ -90,8 +90,11 @@
                 }
             </div>
         }
-        <a class="market__route" href="@RouteUrl" target="_blank" rel="noopener noreferrer"
-           aria-label="@T["Markets.RouteLabel", Market.Name]">@T["Markets.Route"]<Icon Name="external" /></a>
+        <div class="market__actions">
+            @Actions
+            <a class="market__route" href="@RouteUrl" target="_blank" rel="noopener noreferrer"
+               aria-label="@T["Markets.RouteLabel", Market.Name]">@T["Markets.Route"]<Icon Name="external" /></a>
+        </div>
     </div>
     <form method="post" data-enhance action="/einkauf/maerkte/favorit">
         <AntiforgeryToken />
@@ -126,6 +129,9 @@
 
     /// <summary>Whether the page scrolls to this row (after adding a note).</summary>
     [Parameter] public bool ScrollHere { get; set; }
+
+    /// <summary>Extra buttons next to the route link ("Shop here" on the shopping list).</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
 
     /// <summary>Page to return to after toggling the favourite.</summary>
     [Parameter] public string Back { get; set; } = MarketEndpoints.PagePath;
