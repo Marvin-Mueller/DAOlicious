@@ -60,7 +60,7 @@ language stay; ranges ("2-3") scale both ends; lines without an amount ("Salz") 
 
 ## Open (later stages)
 
-- Week plan (PR 26): pass the head count of each dish's party to `ShoppingList.FromRecipe`
-  (parameters `portions`, `servings`); guests per dish.
+- Week plan: each dish is already scaled to its party's people (a recipe planned twice
+  shows the portions added up); guests per dish are still open.
 - Cooking mode (PR 24): show the scaled amounts per step too.
 - Per-person portion sizes (child = ½) only if Marvin asks; today everyone is one portion.

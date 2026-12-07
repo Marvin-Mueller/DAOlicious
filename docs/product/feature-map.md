@@ -64,7 +64,7 @@ other gaps).
 | Import any recipe page by link (schema.org/Recipe) | ✅ M | robots.txt is checked, `docs/plans/import-sources.md` |
 | Import by **photo, camera or PDF** (handwritten/printed), with a review page | ✅ M | Claude reads it, ADR 0011 |
 | Import from **Instagram/TikTok** (post caption) and pasted text | ✅ M | oEmbed or shared text, no scraping |
-| **Share → DAOlicious** from other apps | ✅ M | Android: installed app as share target; iPhone via Shortcut |
+| **Share → DAOlicious** from other apps | ✅ M | Android: installed app as share target; iPhone via copied link or Shortcut. Illustrated setup guide per phone at `/anleitung/teilen` (import page, "Help and tours") |
 
 ### Media and notes
 | Feature | Status | Note |
@@ -85,9 +85,9 @@ other gaps).
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
 | Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; ADR 0007, `docs/plans/diets-allergens.md` |
 | Fructose and sorbitol | ⬜ M | own load like lactose, stage 3 in the plan |
-| **Tastes** per person (doesn't like olives) | 🟡 M | stage 1: dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); list badge/filter open |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
+| **Tastes** per person (doesn't like olives) | 🟡 M | stage 1: dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); list badge/filter: backlog `tastes-list` |
 | Override your own tolerance per ingredient ("I do tolerate it") | ⬜ | profile setting, runtime stays a comparison |
 | Disclaimer / note "test your individual threshold" | 🟡 | only on the profile page; backlog `disclaimer-once` |
 
@@ -106,7 +106,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Scale servings to "Today for" (people + guests), recipe page and shopping list | ✅ M | `servings` column from schema.org `recipeYield`, backfill at startup, household correction; `docs/plans/portions.md` |
-| Weekly plan | ⬜ | backlog: `week-plan`, `week-plan-shopping` |
+| Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche`, stage 1 in `docs/plans/week-plan.md` |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf`, stage 1 in `docs/plans/shopping-list.md` |
 | Shopping list sorted by aisle | ⬜ | mapping in ingest (knowledge base) |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
@@ -114,7 +114,7 @@ other gaps).
 | Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; in-app map rejected |
 | Hints per chain where to find substitute products (own brands lactose/gluten-free) | ✅ M | stage 4, `docs/plans/auto-2026-12-07-shopping-stage-4.md`, maintained by hand in ingest |
 | Own prices ("last paid") per item | ⬜ | split off from stage 4 |
-| Cooking mode (screen stays on, tick off ingredients, step by step) | ⬜ | |
+| Cooking mode (screen stays on, tick off ingredients, step by step) | ⬜ | in progress (#24) |
 
 ### Sharing and access
 | Feature | Status | Note |
@@ -123,7 +123,7 @@ other gaps).
 | Browser extension for chefkoch.de | ✅ | |
 | Share a recipe (link, export as PDF/text) | ⬜ | |
 | Multiple logins (own accounts per person, household) | ⬜ M | plan `docs/plans/multiple-logins.md`, ADR 0015 (draft); possible without a third-party account |
-| Edit the shopping list together (live for everyone in the household) | ⬜ M | builds on multiple logins, plan `docs/plans/multiple-logins.md` |
+| Edit the shopping list together (live for everyone in the household) | 🟡 M | live without reloading (stage 3, `docs/plans/auto-2026-12-07-shopping-live.md`); own logins follow (`docs/plans/multiple-logins.md`) |
 
 ### Usability and accessibility
 | Feature | Status | Note |

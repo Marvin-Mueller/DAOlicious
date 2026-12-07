@@ -11,6 +11,16 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   las cantidades para todos en «Hoy para», invitados incluidos: los sumas con + y −, sin
   crear a nadie. Si la receta no indica raciones, las pones una vez en su página. Las
   personas de fuera de tu hogar esperan ahora en «Más».
+- **Plan semanal**: La nueva pestaña «Semana» muestra tu semana día a día. Toca «+ Receta»
+  en un día o «Añadir al plan semanal» en una receta; cada plato guarda las personas de
+  «Hoy para» y muestra su semáforo. «Añadir la semana a la lista» pone todo desde hoy en la
+  lista de la compra con un toque, con sustitutos y cantidades sumadas.
+- **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
+  más» y en «Ayuda y recorridos», una guía ilustrada para tu móvil te enseña paso a paso
+  cómo poner DAOlicious en la pantalla de inicio y enviarle recetas desde otras apps. En el
+  iPhone, con el camino rápido del enlace copiado y un atajo para el menú de compartir.
+- **Lista de la compra en vivo**: Si alguien marca algo en la tienda o añade algo a la lista,
+  lo ves al momento en tu móvil, sin recargar. Mientras escribes, la lista espera.
 - **¿Te sentó bien?**: Al final de la receta anotas después de cocinar si a cada persona le
   sentó bien el plato, con una nota breve si quieres («media ración fue bien»). La respuesta
   se queda con la receta; el semáforo no cambia.
@@ -152,6 +162,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- Vegano sigue siendo vegano: si «el queso con cuajo animal está bien» seguía activado de
+  un ajuste vegetariano anterior, las recetas con cuajo animal ya no cuentan como aptas.
 - En «Lista de la compra» → «Elegir supermercados», «Cargar supermercados cercanos» vuelve a
   funcionar: si el servicio de mapas está saturado, la app pregunta a otros servidores en
   vez de rendirse.

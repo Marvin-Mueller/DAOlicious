@@ -1,4 +1,4 @@
-/* Import sources: photo/PDF upload, pasted text, share help and the draft review (ADR 0011). */
+/* Import sources: photo/PDF upload, pasted text, and the draft review (ADR 0011). */
 
 .import-more { display: grid; gap: var(--space-3); }
 .import-source { margin: 0; }
@@ -23,10 +23,6 @@
     resize: vertical;
 }
 
-.share-help { display: grid; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-text-2); }
-.share-help strong { color: var(--color-text); }
-.share-help__steps { display: grid; gap: var(--space-2); padding-left: var(--space-5); list-style: decimal; }
-.share-help__steps li { overflow-wrap: anywhere; }
 
 .draft-uncertain { margin-top: var(--space-2); padding-left: var(--space-5); list-style: disc; }
 .draft-uncertain li + li { margin-top: var(--space-1); }
