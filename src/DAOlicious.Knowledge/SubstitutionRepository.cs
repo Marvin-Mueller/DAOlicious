@@ -16,11 +16,12 @@ public sealed record SubstitutionEntry(
     CookingContext ParsedContext,
     SubstitutionQuality ParsedQuality,
     string Note,
-    SubstitutionFixes? Fixes = null)
+    SubstitutionFixes? Fixes = null,
+    string? Product = null)
 {
     /// <summary>Converts this entry to the domain <see cref="Substitution"/> record.</summary>
     public Substitution ToDomain() =>
-        new(FromCanonical, ToDisplay, ParsedContext, ParsedQuality, Note) { Fixes = Fixes };
+        new(FromCanonical, ToDisplay, ParsedContext, ParsedQuality, Note) { Fixes = Fixes, Product = Product };
 }
 
 /// <summary>
@@ -157,7 +158,8 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
                 context,
                 quality,
                 raw.Note ?? string.Empty,
-                ParseFixes(raw.Fixes, raw.ToCanonical, toDisplay, from)));
+                ParseFixes(raw.Fixes, raw.ToCanonical, toDisplay, from),
+                string.IsNullOrWhiteSpace(raw.Product) ? null : raw.Product.Trim()));
         }
 
         return result;
@@ -219,5 +221,6 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
         [property: JsonPropertyName("quality")] string? Quality,
         [property: JsonPropertyName("note")] string? Note,
         [property: JsonPropertyName("fixes")] List<string>? Fixes = null,
-        [property: JsonPropertyName("toCanonical")] string? ToCanonical = null);
+        [property: JsonPropertyName("toCanonical")] string? ToCanonical = null,
+        [property: JsonPropertyName("product")] string? Product = null);
 }

@@ -147,7 +147,9 @@ public sealed partial class SqliteRecipeQuery
                 s.LabelCheck,
                 s.ToDisplayNames,
                 s.NoteNames,
-                s.Department);
+                s.Department,
+                string.IsNullOrWhiteSpace(s.Product) ? null : s.Product,
+                s.ProductNames);
 
     // -----------------------------------------------------------------------
     // Private JSON helper types (snake_case, contract from flags_json column)
@@ -190,6 +192,8 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("to_display_names")] public Dictionary<string, string>? ToDisplayNames { get; set; }
         [JsonPropertyName("note_names")] public Dictionary<string, string>? NoteNames { get; set; }
         [JsonPropertyName("department")] public string? Department { get; set; }
+        [JsonPropertyName("product")] public string? Product { get; set; }
+        [JsonPropertyName("product_names")] public Dictionary<string, string>? ProductNames { get; set; }
     }
 
     private sealed class LoadJson

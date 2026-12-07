@@ -34,7 +34,8 @@ public sealed partial class NameTranslationsTests
     {
         var json = File.ReadAllText(Path.Combine(RepoRoot, "src", "DAOlicious.Knowledge", "data", "substitutions.json"));
         var missing = SubstitutionRepository.LoadFromJson(json)
-            .SelectMany(s => new[] { s.ToDisplay, s.Note })
+            .SelectMany(s => new[] { s.ToDisplay, s.Note, s.Product })
+            .OfType<string>()
             .Where(text => !Complete(text))
             .Distinct(StringComparer.Ordinal)
             .ToList();

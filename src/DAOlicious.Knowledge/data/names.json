@@ -1370,5 +1370,29 @@
   "Überreife Früchte": {
     "en": "Overripe fruit",
     "es": "Fruta demasiado madura"
+  },
+  "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.": {
+    "en": "In the chiller next to the regular product, often in the store brand's lactose-free range.",
+    "es": "En la nevera junto al producto normal, a menudo en la línea sin lactosa de la marca propia."
+  },
+  "In der Dose mit mindestens 15 % Fett und ohne Verdickungsmittel, nicht der Kokosdrink aus dem Getränkeregal.": {
+    "en": "Canned, at least 15 % fat and without thickeners; not the coconut drink from the drinks aisle.",
+    "es": "En lata, con al menos un 15 % de grasa y sin espesantes; no la bebida de coco del pasillo de bebidas."
+  },
+  "Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut.": {
+    "en": "Sold fresh in the chiller and as long-life milk; both work equally well for cooking and baking.",
+    "es": "Se vende fresca en la nevera y como leche de larga duración; para cocinar y hornear sirven igual."
+  },
+  "Zum Anbraten raffiniertes Öl nehmen; kaltgepresstes verträgt die hohe Hitze nicht.": {
+    "en": "Use refined oil for searing; cold-pressed oil does not take the high heat.",
+    "es": "Para dorar, aceite refinado; el prensado en frío no aguanta el calor fuerte."
+  },
+  "Auf der Zutatenliste darf keine Milch, Molke oder Buttermilch stehen: viele Margarinen enthalten Milchbestandteile.": {
+    "en": "The ingredient list must not name milk, whey or buttermilk: many margarines contain milk.",
+    "es": "En la lista de ingredientes no debe figurar leche, suero ni suero de mantequilla: muchas margarinas llevan leche."
+  },
+  "Roter Direktsaft ohne Zuckerzusatz; auf dem Etikett keine Schwefelzusätze (E 220 bis E 228).": {
+    "en": "Red not-from-concentrate juice without added sugar; no sulphites (E 220 to E 228) on the label.",
+    "es": "Zumo tinto exprimido sin azúcar añadido; sin sulfitos (E 220 a E 228) en la etiqueta."
   }
 }

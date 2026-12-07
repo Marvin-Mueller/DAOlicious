@@ -140,7 +140,18 @@ public static class MealPlanEndpoints
             IReadOnlyList<RecipeListItem> evaluated = [.. recipes.Query(filter)
                 .Where(r => !(all.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))];
 
-            var filled = WeekFill.Suggest(evaluated, all, plan.GetAll(), weekStart, today)
+            // Planned neighbours outside the list (red for this party) still count for variety.
+            var meals = plan.GetAll();
+            var known = evaluated.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+            var missing = meals
+                .Where(m => m.Day >= weekStart.AddDays(-1) && m.Day <= weekStart.AddDays(7) && !known.Contains(m.RecipeId))
+                .Select(m => m.RecipeId)
+                .ToHashSet(StringComparer.Ordinal);
+            IReadOnlyList<RecipeListItem> planned = missing.Count == 0
+                ? []
+                : [.. recipes.Query(filter with { HideRed = false }).Where(r => missing.Contains(r.Id))];
+
+            var filled = WeekFill.Suggest(evaluated, all, meals, weekStart, today, planned)
                 .Count(s => plan.Add(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
             return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}");
         });

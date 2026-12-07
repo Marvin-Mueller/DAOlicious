@@ -647,6 +647,7 @@
   "Shopping.RemoveDone": "Remove done items",
   "Shopping.RemoveRecipe": "Remove {0} from the list",
   "Shopping.Replaces": "instead of {0}",
+  "Shopping.ProductHint": "When buying: ",
   "Shopping.Share": "Share shopping list",
   "Shopping.Share.Apps": "Share to an app",
   "Shopping.Share.Copied": "Copied. Now paste it into WhatsApp, Notes or another app.",

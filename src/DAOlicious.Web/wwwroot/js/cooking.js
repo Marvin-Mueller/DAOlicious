@@ -3,7 +3,8 @@
 //  - durations in a step start a timer; timers live in localStorage (they survive a reload),
 //    ring with sound, vibration and a notification (when allowed) and show on top;
 //  - the screen stays on (Screen Wake Lock) while the page is open and visible;
-//  - ingredients on the first screen can be ticked off (sessionStorage, per recipe);
+//  - ingredients can be ticked off on the first screen and in every step (sessionStorage,
+//    per recipe, shared with the recipe page: js/recipe-checks.js);
 //  - on an iPhone a timer can go to the Clock app through a one-time Shortcut
 //    (/anleitung/timer), so it runs on the lock screen; a web app cannot show one there.
 // Without it the page is a long list of steps. Timers ring on any page of the app.
