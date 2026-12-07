@@ -53,17 +53,18 @@ public static class RecipeTranslations
 
     /// <summary>
     /// Search terms in the chosen language by recipe id: translated titles and the items of
-    /// every translated ingredient line, for every language of the chain (ADR 0012).
+    /// every translated ingredient line, for every language of the chain (ADR 0012). The items
+    /// also serve tastes, so a dislike typed in that language is found.
     /// </summary>
-    public static Dictionary<string, List<string>> ReadSearchTerms(SqliteConnection connection, ContentLanguage language)
+    public static Dictionary<string, TranslatedTerms> ReadSearchTerms(SqliteConnection connection, ContentLanguage language)
     {
         ArgumentNullException.ThrowIfNull(connection);
         ArgumentNullException.ThrowIfNull(language);
 
-        var terms = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        var terms = new Dictionary<string, (List<string> Titles, List<string> Items)>(StringComparer.Ordinal);
         if (language.Chain.Count == 0 || !TableExists(connection))
         {
-            return terms;
+            return [with(StringComparer.Ordinal)];
         }
 
         foreach (var code in language.Chain)
@@ -74,21 +75,21 @@ public static class RecipeTranslations
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
-                if (!terms.TryGetValue(reader.GetString(0), out var list))
+                if (!terms.TryGetValue(reader.GetString(0), out var found))
                 {
-                    list = [];
-                    terms[reader.GetString(0)] = list;
+                    found = ([], []);
+                    terms[reader.GetString(0)] = found;
                 }
 
-                list.Add(reader.GetString(1));
+                found.Titles.Add(reader.GetString(1));
                 if (Parse(reader.GetString(1), reader.GetString(2), "[]") is { } parsed)
                 {
-                    list.AddRange(parsed.Ingredients.Select(l => l.Item).Where(i => i.Length > 0));
+                    found.Items.AddRange(parsed.Ingredients.Select(l => l.Item).Where(i => i.Length > 0));
                 }
             }
         }
 
-        return terms;
+        return terms.ToDictionary(t => t.Key, t => new TranslatedTerms(t.Value.Titles, t.Value.Items), StringComparer.Ordinal);
     }
 
     /// <summary>The stored translation of one recipe along the chain, or null.</summary>
@@ -201,3 +202,6 @@ public static class RecipeTranslations
         [JsonPropertyName("item")] public string? Item { get; set; }
     }
 }
+
+/// <summary>Translated titles and ingredient items of one recipe, along the language chain.</summary>
+public sealed record TranslatedTerms(IReadOnlyList<string> Titles, IReadOnlyList<string> Items);

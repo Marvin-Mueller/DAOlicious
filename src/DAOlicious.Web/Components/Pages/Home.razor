@@ -6,6 +6,7 @@
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
+@inject ILoggerFactory Logs
 
 <PageTitle>@T["Page.Title", T["Nav.Recipes"]]</PageTitle>
 
@@ -55,6 +56,7 @@
 <DisclaimerHint DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 <SetupHint DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 <NewsHint />
+<IngredientCheck Query="@_view.Query" Audience="_audience" />
 
 @if (LegacyCount > 0)
 {
@@ -74,10 +76,6 @@ else if (_dietUnknown > 0)
 {
     <EmptyState Title="@T["Home.LoadError"]" Error="true">
         <p>@T["Common.TryLater"]</p>
-        @if (_errorMessage is not null)
-        {
-            <p class="empty__detail"><code>@_errorMessage</code></p>
-        }
     </EmptyState>
 }
 else if (!_recipes.Any())
@@ -214,7 +212,6 @@ else
     private int _dietUnknown;
     private bool _dbMissing;
     private bool _loadError;
-    private string? _errorMessage;
     private List<RecipeListItem> _recipes = new();
     private bool _offersTried;
     private Dictionary<string, IReadOnlyList<TasteNote>> _tastes = [];
@@ -250,22 +247,19 @@ else
             _categories = RecipeTags.InUse(evaluated, _extras);
             _dbMissing  = false;
             _loadError  = false;
-            _errorMessage = null;
         }
         catch (SqliteException ex) when (IsDbOpenError(ex))
         {
             _recipes     = new List<RecipeListItem>();
             _dbMissing   = true;
             _loadError   = false;
-            _errorMessage = null;
         }
         catch (Exception ex)
         {
             _recipes     = new List<RecipeListItem>();
             _dbMissing   = false;
             _loadError   = true;
-            _errorMessage = ex.Message;
-            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Loading recipes failed: {ex}");
+            Logs.CreateLogger<Home>().LogError(ex, "Loading recipes failed");
         }
     }
 
