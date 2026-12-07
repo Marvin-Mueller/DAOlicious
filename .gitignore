@@ -44,6 +44,8 @@ data/ops/
 data/shopping-list.json
 data/recipe-extras.json
 data/groups.json
+data/accounts.json*
+data/food-diary.json
 data/recipe-photos/
 data/import-drafts/
 
