@@ -7,10 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
-- **Tu propia tolerancia**: En los ajustes, cada persona puede anotar ingredientes que tolera
-  de todos modos y otros que no tolera. El semáforo sigue esa experiencia: un ingrediente
-  tolerado ya no cuenta para la histamina ni la lactosa, uno que no se tolera cuenta siempre,
-  y la página de la receta dice por qué. Las dietas y alergias siguen contando.
+- **Configurar en la primera visita**: Al empezar, la lista de recetas te pregunta tu
+  nombre y qué no toleras, para que la valoración te encaje desde el principio. Solo
+  después se ofrece el recorrido.
 - **Supermercados abiertos ahora**: Los supermercados indican ahora «Abierto hasta las
   20:00», «Cierra en 20 min» o «Cerrado, abre mañana a las 08:00» en lugar de solo el
   horario en bruto, que sigue debajo. Para los cargados antes, toca una vez «Cargar

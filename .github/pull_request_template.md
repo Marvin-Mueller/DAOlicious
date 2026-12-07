@@ -16,6 +16,6 @@
 
 - [ ] `scripts/check.sh` passes locally
 - [ ] Runtime stays read-only: no scraping, scoring or LLM calls outside the ingest
-- [ ] User-visible change: entry in `CHANGELOG.md` and `Locales/changelog/de.md`, `es.md`
+- [ ] User-visible change: a new changelog fragment in `changelog.d/` (en, de, es)
 - [ ] New UI texts only in `src/DAOlicious.Web/Locales/*.json`
 - [ ] No third-party recipe texts or images, no real names or health data, no SIGHI list

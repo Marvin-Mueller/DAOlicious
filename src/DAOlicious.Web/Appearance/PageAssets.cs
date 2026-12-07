@@ -1,0 +1,48 @@
+using Microsoft.Extensions.FileProviders;
+
+namespace DAOlicious.Web.Appearance;
+
+/// <summary>
+/// Stylesheets and scripts every page loads, found in wwwroot instead of listed by hand in
+/// App.razor, so a feature adds its own <c>css/x.css</c> or <c>js/x.js</c> without editing a
+/// shared file (ADR 0023). Fixed frame: tokens and the base styles first, print last;
+/// <c>js/app.js</c> (defines <c>window.dao</c>) before the feature scripts. The rest in name order.
+/// Read once at startup.
+/// </summary>
+public static class PageAssets
+{
+    private static readonly string[] FirstStyles = ["css/tokens.css", "app.css"];
+    private const string LastStyle = "css/print.css";
+    private const string FirstScript = "js/app.js";
+
+    private static readonly Lock Gate = new();
+    private static (IReadOnlyList<string> Styles, IReadOnlyList<string> Scripts)? _cached;
+
+    /// <summary>Stylesheets in load order (paths relative to wwwroot).</summary>
+    public static IReadOnlyList<string> Styles(IFileProvider webRoot) => Load(webRoot).Styles;
+
+    /// <summary>Scripts in load order, after blazor.web.js (paths relative to wwwroot).</summary>
+    public static IReadOnlyList<string> Scripts(IFileProvider webRoot) => Load(webRoot).Scripts;
+
+    /// <summary>Orders the files of css/ and js/ (pure, for tests).</summary>
+    public static (IReadOnlyList<string> Styles, IReadOnlyList<string> Scripts) Order(IEnumerable<string> css, IEnumerable<string> js)
+    {
+        var styles = css.Select(n => "css/" + n).Where(p => !FirstStyles.Contains(p) && p != LastStyle).Order(StringComparer.Ordinal);
+        var scripts = js.Select(n => "js/" + n).Where(p => p != FirstScript).Order(StringComparer.Ordinal);
+        return ([.. FirstStyles, .. styles, LastStyle], [FirstScript, .. scripts]);
+    }
+
+    private static (IReadOnlyList<string> Styles, IReadOnlyList<string> Scripts) Load(IFileProvider webRoot)
+    {
+        ArgumentNullException.ThrowIfNull(webRoot);
+        lock (Gate)
+        {
+            return _cached ??= Order(Names(webRoot, "css", ".css"), Names(webRoot, "js", ".js"));
+        }
+    }
+
+    private static List<string> Names(IFileProvider webRoot, string folder, string extension) =>
+        [.. webRoot.GetDirectoryContents(folder)
+            .Where(f => !f.IsDirectory && f.Name.EndsWith(extension, StringComparison.Ordinal))
+            .Select(f => f.Name)];
+}
