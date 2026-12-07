@@ -56,7 +56,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Import by Chefkoch URL, in the background with progress | ✅ | `/import` |
-| Re-rate all recipes ("Update all") | ✅ | additionally reloads from the source |
+| Re-rate a single recipe | ✅ | reloads it from the source; on the recipe page next to "Original". "Re-rate all" removed (ADR 0019 addendum) |
 | Re-rate automatically after updates | ✅ | at startup, only outdated rows, without reloading (ADR 0019) |
 | **Edit** a recipe (title, ingredients, steps, times) | ✅ | `/recipe/<id>/bearbeiten`, draft with recipe id → ingest re-rates, origin `edited` |
 | **Delete** a recipe | ✅ | with "Undo", final after 7 days including image and photos (ADR 0013) |
@@ -89,7 +89,7 @@ other gaps).
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | 🟡 M | stage 1: dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); stage 2: note per row on the list and filter "Everyone likes it" (plan `auto-2026-12-07-tastes-list.md`) |
 | Override your own tolerance per ingredient ("I do tolerate it") | ⬜ | profile setting, runtime stays a comparison |
-| Disclaimer / note "test your individual threshold" | 🟡 | only on the profile page; backlog `disclaimer-once` |
+| Disclaimer / note "test your individual threshold" | ✅ | once on the first visit (list or recipe page), then behind "How we rate" next to the traffic light (#40) |
 
 ### Search and filters
 | Feature | Status | Note |
@@ -99,7 +99,7 @@ other gaps).
 | Filter by time, favourites; sorting (best match, A–Z, quickest) | ✅ | filter sheet above the list |
 | Categories: suggested at import, editable, custom | ✅ | ADR 0012 item 5; chips on the recipe page |
 | Filter by category; sort "Newest" | ✅ | filter sheet, a chip on the recipe page leads to the filtered list |
-| Filter by diet | ✅ | pescatarian/vegetarian/vegan from the traits (ADR 0007), recipe as written; old rows only after "Re-rate all" |
+| Filter by diet | ✅ | pescatarian/vegetarian/vegan from the traits (ADR 0007), recipe as written; old rows after the next re-rating |
 | Favourites | ✅ | heart on the recipe page, filter "Favourites" |
 
 ### Planning and shopping
@@ -111,7 +111,7 @@ other gaps).
 | Shopping list sorted by aisle | ⬜ | mapping in ingest (knowledge base) |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
 | Send the shopping list to Bring! (official deep link, token link) | ✅ M | stage 2, `docs/plans/auto-2026-12-07-shopping-stage-2.md` |
-| Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; in-app map rejected |
+| Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; map with "Search this area" up to 25 km and more chains, ADR 0020 |
 | Hints per chain where to find substitute products (own brands lactose/gluten-free) | ✅ M | stage 4, `docs/plans/auto-2026-12-07-shopping-stage-4.md`, maintained by hand in ingest |
 | Own prices ("last paid") per item | ⬜ | split off from stage 4 |
 | Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021) |

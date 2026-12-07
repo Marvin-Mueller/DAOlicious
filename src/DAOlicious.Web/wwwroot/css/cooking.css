@@ -157,7 +157,7 @@ body:has(.cook) .tabbar { display: none; }
 }
 
 @media (min-width: 64rem) {
-    .cook { max-width: var(--page-max); }
+    .cook { max-width: var(--detail-max); margin-inline: auto; }
     .cook__steps { padding-top: var(--space-10); }
     /* Step on the left, what it needs on the right. */
     .cook-step {

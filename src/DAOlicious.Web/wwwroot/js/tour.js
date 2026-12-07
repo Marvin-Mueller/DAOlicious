@@ -27,9 +27,15 @@
     const load = () => { try { return JSON.parse(sessionStorage.getItem(stateKey) || 'null'); } catch { return null; } };
     const clear = () => { try { sessionStorage.removeItem(stateKey); } catch { /* private mode */ } };
 
+    // Only ids of tours the server knows: the id comes from the URL.
+    const known = id => {
+        const { tours = {} } = data();
+        return id.split(',').filter(t => Object.hasOwn(tours, t));
+    };
+
     const remember = id => {
         const done = new Set((document.cookie.match(/(?:^|; )dao-tours=([^;]*)/)?.[1] ?? '').split('.').filter(Boolean));
-        id.split(',').forEach(t => done.add(t));
+        known(id).forEach(t => done.add(t));
         const secure = location.protocol === 'https:' ? '; Secure' : '';
         document.cookie = `dao-tours=${[...done].join('.')}; Path=/; Max-Age=34560000; SameSite=Lax${secure}`;
     };
@@ -104,7 +110,7 @@
 
     const show = (id, index, news) => {
         const { tours = {}, labels = {} } = data();
-        const steps = id.split(',').flatMap(t => tours[t] ?? []);
+        const steps = known(id).flatMap(t => tours[t]);
         if (!steps.length) { close(false); return; }
 
         // Skip steps whose element is not on this page (e.g. no recipes yet).
@@ -148,7 +154,14 @@
             all.className = 'tour-tip__link';
             all.href = '/neuigkeiten';
             all.textContent = labels.news;
-            all.addEventListener('click', () => close(true));
+            // A modified click opens a new tab and keeps this one; otherwise navigate here,
+            // because close() removes the link before its default action would run.
+            all.addEventListener('click', e => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) { setTimeout(() => close(true)); return; }
+                e.preventDefault();
+                close(true);
+                Blazor.navigateTo(all.getAttribute('href'));
+            });
             head.append(all);
         }
         const title = document.createElement('p');

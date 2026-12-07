@@ -193,8 +193,12 @@ test('Edit recipe and re-score', async ({ page }, testInfo) => {
   await expect(page.locator('h1')).toHaveText(changed);
 });
 
-test('First visit: tour can be clicked through and does not come back', async ({ page }) => {
+test('First visit: "no medical promise" once, then the tour, neither comes back', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('.disclaimer-hint')).toBeVisible();
+  await expect(page.locator('a[href*="tour%3Dstart"]')).toHaveCount(0);
+  await page.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
+  await expect(page.locator('.disclaimer-hint')).toHaveCount(0);
   await page.locator('.news-hint a[href*="tour%3Dstart"]').click();
   const tip = page.locator('.tour-tip');
   await expect(tip).toBeVisible();

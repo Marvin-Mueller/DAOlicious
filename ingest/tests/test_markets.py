@@ -84,7 +84,7 @@ def test_chain_of_reads_brand_then_name():
 def test_main_writes_file_with_rounded_location(tmp_path, monkeypatch):
     seen = {}
 
-    def fake_fetch(query, endpoints):
+    def fake_fetch(query, endpoints, **_kwargs):
         seen["query"] = query
         seen["endpoints"] = endpoints
         return PAYLOAD
@@ -219,3 +219,57 @@ def test_load_hints_skips_unknown_chains_kinds_and_broken_files(tmp_path):
     path.write_text("{kaputt", encoding="utf-8")
     assert markets.load_hints(path) == {}
     assert markets.load_hints(tmp_path / "missing.json") == {}
+
+
+def test_more_chains_are_recognised():
+    assert markets.chain_of({"brand": "Kaufland"}) == "kaufland"
+    assert markets.chain_of({"name": "PENNY Markt"}) == "penny"
+    assert markets.chain_of({"brand": "Netto Marken-Discount"}) == "netto"
+    assert "kaufland" in markets.build_query(47.38, 8.54, 3000)
+
+
+def test_map_search_leaves_out_distances_and_marks_truncation(tmp_path, monkeypatch):
+    many = {
+        "elements": [
+            {
+                "type": "node",
+                "id": i,
+                "lat": 47.0 + i / 10000,
+                "lon": 8.0,
+                "tags": {"brand": "Coop"},
+            }
+            for i in range(markets.MAX_MARKETS + 5)
+        ]
+    }
+    seen = {}
+
+    def fake_fetch(query, _endpoints, attempt_s):
+        seen["query"], seen["attempt_s"] = query, attempt_s
+        return many
+
+    monkeypatch.setattr(markets, "fetch", fake_fetch)
+    out = tmp_path / "markets.json"
+    args = ["--lat", "47", "--lon", "8", "--radius", "25000", "--origin", "map", "--out", str(out)]
+
+    assert markets.main(args) == 0
+
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["origin"] == "map"
+    assert data["truncated"] is True
+    assert len(data["markets"]) == markets.MAX_MARKETS
+    assert all(m["distanceM"] is None for m in data["markets"])
+    assert "[timeout:45]" in seen["query"]
+    assert seen["attempt_s"] == 50
+
+
+def test_location_search_keeps_distances(tmp_path, monkeypatch):
+    monkeypatch.setattr(markets, "fetch", lambda _q, _e, **_k: PAYLOAD)
+    out = tmp_path / "markets.json"
+
+    assert markets.main(["--lat", "47.37", "--lon", "8.54", "--out", str(out)]) == 0
+
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["origin"] == "location"
+    assert data["truncated"] is False
+    assert all(isinstance(m["distanceM"], int) for m in data["markets"])
+    assert "[timeout:25]" in markets.build_query(47.37, 8.54, 3000)

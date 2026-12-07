@@ -57,3 +57,14 @@ robots.txt via the scrapers. Only the `servings` column changes. A row is marked
 `servings_tried:<id>` once its page answered or is gone; network trouble (offline, timeout,
 429/5xx) leaves it for a later start. So a deploy that re-rates gives the job's time to
 the re-rating, and an import queued after a quiet start waits at most about a minute.
+
+## Addendum 2026-12-07: "Re-rate all" removed
+
+Decision 6 is reversed. Since the automatic re-rating has run on every start, the button
+"Re-rate all" (list notices and settings), `POST /neu-bewerten` and the job kind
+`RefreshAll` only cost time and requests to the recipe sites, so they are gone (enum
+value 1 stays reserved; `docs/product/rejected.md`). The manual way for a single recipe
+stays: "Re-rate" on the recipe page reloads that one recipe from its source, prominent in
+the "old rating" notice and otherwise quietly next to "Original". It covers rows the
+automatic re-rating could not handle (`rerate_failed:<id>`) and installs where the startup
+job is off. Admins keep `import_recipes --refresh-all` on the command line.

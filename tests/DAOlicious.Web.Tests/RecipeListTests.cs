@@ -125,6 +125,9 @@ public sealed partial class RecipeListEndpointTests : IDisposable
     /// <summary>Client without auto-redirect, for other endpoint tests on the same fake recipes.</summary>
     internal HttpClient Client { get; }
 
+    /// <summary>Adds a fake recipe for a single test.</summary>
+    internal void AddRecipe(RecipeDetail detail) => _query.Setup(detail.Id, detail);
+
     public RecipeListEndpointTests()
     {
         Extras = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));

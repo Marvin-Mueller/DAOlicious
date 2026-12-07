@@ -81,6 +81,8 @@ else
             <RecipeCategories RecipeId="@_recipe.Id" Tags="RecipeTags.Effective(_recipe.Tags, _extras)" Changed="_extras.Tags is not null" />
         </header>
 
+        <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" />
+
         <section class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]">
             <p class="verdict-panel__label">
                 <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict)
@@ -184,13 +186,13 @@ else
 
         <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
 
-        @* Ratings follow rule updates on their own (ReevaluateOnStartup). Only a recipe the
-           automatic update could not handle still needs a manual fetch from its page. *@
-
-        @if (_recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(_audience.Settings))
+        @* Ratings follow rule updates on their own (ReevaluateOnStartup). "Re-rate" stays as
+           the manual way for a single recipe: prominent in the old-rating notice, otherwise
+           quiet next to the original (e.g. when the automatic update could not handle it). *@
+        @if (ShowLegacyNotice)
         {
             <Notice Kind="warn" Title="@T["Recipe.Legacy"]">
-                @T["Recipe.Legacy.Text"]
+                <p>@T["Recipe.Legacy.Text"]</p>
                 @if (CanRefetch)
                 {
                     <form method="post" data-enhance @formname="@($"refresh-form-{Id}")" @onsubmit="HandleRefresh" class="notice__action">
@@ -200,7 +202,7 @@ else
                 }
                 else
                 {
-                    @T["Recipe.Legacy.NoRefetch"]
+                    <p>@T["Recipe.Legacy.NoRefetch"]</p>
                 }
             </Notice>
         }
@@ -214,6 +216,13 @@ else
                 @if (IsEdited)
                 {
                     <span class="recipe__edited">@T["Recipe.Edited"]</span>
+                }
+                @if (CanRefetch && !ShowLegacyNotice)
+                {
+                    <form method="post" data-enhance @formname="@($"refresh-form-{Id}")" @onsubmit="HandleRefresh">
+                        <AntiforgeryToken />
+                        <button type="submit" class="btn btn--quiet"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
+                    </form>
                 }
             </div>
         }
@@ -367,6 +376,8 @@ else
     private bool _loadError;
 
     private bool IsEdited => _recipe?.Origin == "edited";
+
+    private bool ShowLegacyNotice => _recipe is { HasLegacyFlags: true } && RecipeEvaluation.NeedsFullFlags(_audience.Settings);
 
     // Posts and drafts cannot be fetched again; only recipe pages can. Fetching an edited
     // recipe would throw the household's changes away.
