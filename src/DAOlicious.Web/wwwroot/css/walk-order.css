@@ -1,0 +1,23 @@
+/* "Our walking order" (WalkOrderSheet): departments of the chosen market, each with up and
+   down, numbered so the walk reads at a glance. */
+.walk-order__open { min-height: var(--tap-min); }
+.walk-order__list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-1); }
+.walk-order__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--color-line);
+}
+.walk-order__row:last-child { border-bottom: 0; }
+.walk-order__pos {
+    flex: none;
+    width: 1.75rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-2);
+}
+.walk-order__name { flex: 1; min-width: 0; }
+.walk-order__move { min-width: var(--tap-min); min-height: var(--tap-min); padding: 0; justify-content: center; }
+.walk-order__move:disabled { opacity: 0.35; }
+.walk-order__move svg { width: 1.25rem; height: 1.25rem; }

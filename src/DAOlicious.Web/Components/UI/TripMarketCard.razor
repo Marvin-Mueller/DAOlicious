@@ -1,5 +1,5 @@
 @* The market chosen for this trip, on top of the shopping list: status, own-brand lines,
-   the household's notes and the route, so the list reads as "what to get here". *@
+   the household's notes, the route and the walking order, so the list reads as "what to get here". *@
 <section class="trip-market" aria-labelledby="trip-market-heading">
     <h2 id="trip-market-heading" class="trip-market__title"><Icon Name="basket" />@T["Shopping.Trip.Here"]</h2>
     <MarketRow Market="Market" IsFavourite="true" ShowHints="@ShowHints" Notes="@Notes" Back="@ShoppingEndpoints.PagePath">
@@ -9,6 +9,7 @@
                 <input type="hidden" name="id" value="@Market.Id" />
                 <button type="submit" class="btn btn--quiet btn--sm market__trip">@T["Shopping.Trip.End"]</button>
             </form>
+            <WalkOrderSheet Market="Market" Order="WalkOrder" />
         </Actions>
     </MarketRow>
 </section>
@@ -19,6 +20,9 @@
 
     /// <summary>The household's notes on it, oldest first.</summary>
     [Parameter] public IReadOnlyList<MarketNote> Notes { get; set; } = [];
+
+    /// <summary>The household's walking order through this market; null for the default order.</summary>
+    [Parameter] public IReadOnlyList<string>? WalkOrder { get; set; }
 
     /// <summary>Whether to show own-brand lines (only while something on the list is a substitute).</summary>
     [Parameter] public bool ShowHints { get; set; }

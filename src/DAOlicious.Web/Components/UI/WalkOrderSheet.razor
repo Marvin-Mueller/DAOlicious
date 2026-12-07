@@ -1,0 +1,63 @@
+@using DAOlicious.Data
+@* "Our walking order" for the chosen market (stage 4 of docs/plans/markets-in-store.md):
+   the departments with up and down, stored per market for the household. Each move patches
+   the page in place and the sheet stays open (js/app.js), so a few taps put the whole walk
+   in order; the list behind it follows right away. *@
+<button type="button" class="btn btn--quiet btn--sm walk-order__open" popovertarget="walk-order"
+        aria-label="@T["Shopping.Walk.OpenLabel", Market.Name]">
+    <Icon Name="swap" />@T["Shopping.Walk.Open"]
+</button>
+<div id="walk-order" popover class="sheet walk-order" aria-labelledby="walk-order-title">
+    <div class="sheet__head">
+        <h2 id="walk-order-title" class="sheet__title">@T["Shopping.Walk.Title", Market.Name]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="walk-order" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <p class="hint">@T["Shopping.Walk.Hint"]</p>
+    <ol class="walk-order__list">
+        @for (var i = 0; i < _order.Count; i++)
+        {
+            var department = _order[i];
+            var name = T.DepartmentName(department);
+            <li class="walk-order__row" data-department="@department">
+                <span class="walk-order__pos" aria-hidden="true">@(i + 1)</span>
+                <span class="walk-order__name">@name</span>
+                @MoveButton(department, name, up: true, disabled: i == 0)
+                @MoveButton(department, name, up: false, disabled: i == _order.Count - 1)
+            </li>
+        }
+    </ol>
+    @if (Order is not null)
+    {
+        <form method="post" data-enhance action="@ShoppingEndpoints.WalkResetPath" class="sheet__actions">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@Market.Id" />
+            <button type="submit" class="btn btn--quiet">@T["Shopping.Walk.Reset"]</button>
+        </form>
+    }
+</div>
+
+@code {
+    /// <summary>The market chosen for this trip.</summary>
+    [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+
+    /// <summary>The household's order for it; null while it walks the default order.</summary>
+    [Parameter] public IReadOnlyList<string>? Order { get; set; }
+
+    private IReadOnlyList<string> _order = [];
+
+    protected override void OnParametersSet() => _order = ShoppingDepartments.Complete(Order);
+
+    private RenderFragment MoveButton(string department, string name, bool up, bool disabled) => __builder =>
+    {
+        <form method="post" data-enhance action="@ShoppingEndpoints.WalkPath">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@Market.Id" />
+            <input type="hidden" name="department" value="@department" />
+            <input type="hidden" name="direction" value="@(up ? "up" : "down")" />
+            <button type="submit" class="btn btn--quiet walk-order__move" disabled="@disabled"
+                    aria-label="@(up ? T["Shopping.Walk.Up", name] : T["Shopping.Walk.Down", name])">
+                <Icon Name="@(up ? "chevron-up" : "chevron-down")" />
+            </button>
+        </form>
+    };
+}

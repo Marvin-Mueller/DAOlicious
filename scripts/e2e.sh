@@ -13,6 +13,8 @@ py="$root/ingest/.venv/bin/python"
 [ -x "$py" ] || py=python3
 
 "$py" ingest/seed_demo.py --db "$data/recipes.db" >/dev/null
+# One made-up favourite market, so the trip and its walking order can be tapped through.
+cp e2e/fixtures/market-favourites.json "$data/market-favourites.json"
 
 # Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) edits and
 # imports are scored with the demo excerpt, like the seed.
