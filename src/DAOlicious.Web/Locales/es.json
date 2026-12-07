@@ -166,6 +166,8 @@
   "Home.Filter.Count.other": "Filtros, {0} activos",
   "Home.Filter.Diet": "Dieta",
   "Home.Filter.Favorites": "Favoritas",
+  "Home.Filter.Liked": "A todos les gusta",
+  "Home.Filter.Liked.Hint": "Sin nada que no le guste a alguien en la mesa",
   "Home.Filter.Remove": "Quitar {0}",
   "Home.Filter.Reset": "Restablecer filtros",
   "Home.Filter.Time": "Tiempo",

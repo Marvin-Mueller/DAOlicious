@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Geschmack in der Liste**: In der Rezeptliste steht unter einem Rezept leise, wer am
+  Tisch etwas darin nicht mag („Robin mag Oliven nicht“). Der neue Filter „Schmeckt allen“
+  zeigt nur Rezepte ohne solche Zutaten. Die Ampel bleibt gleich.
 - **Wochenplan**: Der neue Tab „Woche“ zeigt deine Woche Tag für Tag. Tippe bei einem Tag
   auf „+ Rezept“ oder auf einer Rezeptseite auf „In den Wochenplan“; jedes Gericht behält
   die Leute aus „Heute für“ und zeigt ihre Ampel. „Woche auf die Einkaufsliste“ legt alles

@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Tastes on the list**: On the recipe list, a quiet note under a recipe says who at the
+  table doesn't like something in it ("Robin doesn't like olives"). The new filter
+  "Everyone likes it" shows only recipes without them. The traffic light stays the same.
 - **Week plan**: The new "Week" tab shows the week day by day. Tap "+ Recipe" on a day or
   "Add to week plan" on a recipe page; each dish keeps the people chosen under "Today for"
   and shows their traffic light. "Add the week to the shopping list" puts everything from

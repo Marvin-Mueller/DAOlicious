@@ -166,6 +166,8 @@
   "Home.Filter.Count.other": "Filter, {0} active",
   "Home.Filter.Diet": "Diet",
   "Home.Filter.Favorites": "Favourites",
+  "Home.Filter.Liked": "Everyone likes it",
+  "Home.Filter.Liked.Hint": "Without anything someone at the table doesn't like",
   "Home.Filter.Remove": "Remove {0}",
   "Home.Filter.Reset": "Reset filters",
   "Home.Filter.Time": "Time",

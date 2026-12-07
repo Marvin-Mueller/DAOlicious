@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Gustos en la lista**: En la lista de recetas, una nota discreta bajo una receta dice a
+  quién de la mesa no le gusta algo de ella («A Robin no le gusta: aceitunas»). El nuevo
+  filtro «A todos les gusta» muestra solo recetas sin esos ingredientes. El semáforo no cambia.
 - **Plan semanal**: La nueva pestaña «Semana» muestra tu semana día a día. Toca «+ Receta»
   en un día o «Añadir al plan semanal» en una receta; cada plato guarda las personas de
   «Hoy para» y muestra su semáforo. «Añadir la semana a la lista» pone todo desde hoy en la
