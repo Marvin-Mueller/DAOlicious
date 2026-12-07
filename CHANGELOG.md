@@ -25,6 +25,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Set up on the first visit**: On a fresh start, the recipe list asks for your name and
+  what you don't tolerate, so the rating fits you right away. Only then the tour is offered.
 - **Markets open now**: Markets now say "Open until 20:00", "Closes in 20 min" or
   "Closed, opens tomorrow 08:00" instead of only the raw opening hours, which stay below.
   Tap "Load markets nearby" once to get this for markets loaded earlier.
