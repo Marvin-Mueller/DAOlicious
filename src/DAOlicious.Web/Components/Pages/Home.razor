@@ -55,6 +55,7 @@
 <DisclaimerHint DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 <SetupHint DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 <NewsHint />
+<IngredientCheck Query="@_view.Query" Audience="_audience" />
 
 @if (LegacyCount > 0)
 {

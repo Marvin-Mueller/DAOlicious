@@ -1,0 +1,93 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@inject IIngredientCatalog Catalog
+@inject ILoggerFactory Logs
+
+@* "Check ingredient": when the recipe search names an ingredient the recipes know, what it
+   means for each person of "Today for", from the flags stored at import (no lookup, no
+   scoring). Hooks into the search instead of a page of its own: one place to type. *@
+@if (_ingredient is { } ingredient)
+{
+    <section class="ingredient-check" aria-labelledby="ingredient-check-title" data-tour="ingredient-check">
+        <h2 id="ingredient-check-title" class="ingredient-check__title">
+            <Icon Name="search" Class="ingredient-check__icon" />@T["Ingredient.Title", ingredient.DisplayName]
+        </h2>
+        <ul class="why ingredient-check__people">
+            @foreach (var (person, advice) in _advice)
+            {
+                <li class="why__item why__item--@VerdictText.Tone(advice.Verdict)">
+                    <p class="why__head">
+                        <strong>@person.Name</strong>
+                        <span aria-hidden="true">·</span>
+                        @if (advice.Substitution is { LabelCheck: false } sub)
+                        {
+                            <span>@T["Swap.ReplaceWith"]</span>
+                            <strong>@sub.ToDisplay</strong>
+                            @if (T.SwapDetail(sub) is { } detail)
+                            {
+                                <span class="why__detail">@detail</span>
+                            }
+                        }
+                        else
+                        {
+                            <span>@Headline(advice)</span>
+                        }
+                    </p>
+                    <p class="why__reason">@Reason(advice)</p>
+                </li>
+            }
+        </ul>
+        <p class="hint ingredient-check__hint">@T["Ingredient.Hint"]</p>
+    </section>
+}
+
+@code {
+    /// <summary>Text of the recipe search.</summary>
+    [Parameter] public string? Query { get; set; }
+
+    [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
+
+    private IngredientInfo? _ingredient;
+    private IReadOnlyList<(PersonProfile Person, IngredientAdvice Advice)> _advice = [];
+
+    protected override void OnParametersSet()
+    {
+        _ingredient = null;
+        _advice = [];
+        if (string.IsNullOrWhiteSpace(Query) || Audience.People.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            _ingredient = Catalog.FindIngredient(Query, T.Language.Content);
+            _advice = _ingredient is { } found
+                ? [.. Audience.People.Select(p => (p, IngredientCatalog.AdviceFor(found, p.Settings)))]
+                : [];
+        }
+        catch (Exception ex)
+        {
+            // Only an addition to the search: the list stays usable without it (also without a DB).
+            _ingredient = null;
+            Logs.CreateLogger<IngredientCheck>().LogWarning(ex, "Checking an ingredient failed");
+        }
+    }
+
+    private string Headline(IngredientAdvice advice) => advice switch
+    {
+        { Verdict: Verdict.Green } => T.Label(Verdict.Green),
+        { Substitution.LabelCheck: true } => T["Why.Short.Label"],
+        _ => T["Why.Short.NoSwap"],
+    };
+
+    private string Reason(IngredientAdvice advice) => advice switch
+    {
+        { Verdict: Verdict.Green, OwnExperience: true } => T["Why.Tolerated"],
+        { Verdict: Verdict.Green } => T["Ingredient.Fine"],
+        { Concerns: { } concerns } when advice.Verdict == Verdict.Red =>
+            $"{T.Reason(advice.Flag, concerns)} {T["Ingredient.NoSwap"]}",
+        { Concerns: { } concerns } => T.Reason(advice.Flag, concerns),
+        _ => "",
+    };
+}

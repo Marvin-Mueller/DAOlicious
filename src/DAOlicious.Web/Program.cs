@@ -32,6 +32,8 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
 
 _ = builder.Services.AddSingleton<IRecipeQuery>(_ =>
     new SqliteRecipeQuery($"Data Source={dbAbsPath}"));
+_ = builder.Services.AddSingleton<IIngredientCatalog>(_ =>
+    new SqliteRecipeQuery($"Data Source={dbAbsPath}"));
 
 // ---------------------------------------------------------------------------
 // DAOlicious: person profiles (intolerance settings per person) in a JSON file

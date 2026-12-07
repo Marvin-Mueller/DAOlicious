@@ -1,0 +1,113 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Data.Tests;
+
+/// <summary>"Check ingredient": index over stored flags, matching and the advice per person.</summary>
+public sealed class IngredientCatalogTests
+{
+    private static readonly IntoleranceSettings Histamine = new(true, false, true);
+    private static readonly IntoleranceSettings Lactose = new(false, true, true);
+
+    private static readonly SubstitutionDto LactoseFreeCream = new(
+        "Laktosefreie Sahne", "Any", "Equivalent", "",
+        new LoadDto("Uncertain", false, "None", [], []),
+        ToDisplayNames: new Dictionary<string, string> { ["en"] = "Lactose-free cream" });
+
+    private static readonly FlaggedIngredientDto Cream = new(
+        "Sahne", "Supporting", "Uncertain", ["HistamineLiberator"], false, "High", LactoseFreeCream,
+        Alternatives: [LactoseFreeCream], CanonicalName: "sahne",
+        DisplayNames: new Dictionary<string, string> { ["en"] = "Cream" });
+
+    private static readonly FlaggedIngredientDto Tomato = new(
+        "Tomate", "Defining", "Avoid", ["HighHistamineContent"], false, "None", null, CanonicalName: "tomate");
+
+    private static RecipeIngredientDto Line(string canonical) => new(canonical, canonical, null, null, "Supporting");
+
+    private static readonly IReadOnlyList<IngredientInfo> Index = IngredientCatalog.Build(
+    [
+        ([Cream], [Line("sahne"), Line("lachs")]),
+        ([Tomato], [Line("tomate"), Line("ei")]),
+        ([Tomato with { CanonicalName = null }], [Line("tomate"), Line("tomatenmark")]),
+        ([], [Line("ei"), Line("reis")]),
+    ]);
+
+    [Fact]
+    public void Build_CountsRecipesPerIngredient_AndKeepsTheRichestFlag()
+    {
+        Assert.Equal(2, Index.Single(i => i.CanonicalName == "ei").RecipeCount);
+        var tomato = Index.Single(i => i.CanonicalName == "tomate");
+        Assert.Equal(2, tomato.RecipeCount);
+        Assert.Equal("tomate", tomato.Flag!.CanonicalName);
+        Assert.Null(Index.Single(i => i.CanonicalName == "reis").Flag);
+        Assert.Equal("Reis", Index.Single(i => i.CanonicalName == "reis").DisplayName);
+    }
+
+    [Theory]
+    [InlineData("Sahne", "sahne")]
+    [InlineData("  sahne ", "sahne")]
+    [InlineData("Cream", "sahne")]
+    [InlineData("Tomaten", "tomate")]
+    [InlineData("toma", "tomate")]
+    [InlineData("rei", "reis")]
+    public void Find_MatchesNameTranslationPrefixAndPlural(string typed, string expected) =>
+        Assert.Equal(expected, IngredientCatalog.Find(Index, typed)!.CanonicalName);
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("ei")]
+    [InlineData("Schokolade")]
+    public void Find_TooShortOrUnknown_IsNull(string? typed) =>
+        Assert.Null(IngredientCatalog.Find(Index, typed));
+
+    [Fact]
+    public void Find_InAnotherLanguage_ShowsTranslatedNames()
+    {
+        var english = new ContentLanguage(["en"]);
+        var cream = IngredientCatalog.Find(Index, "sahne", english)!;
+
+        Assert.Equal("Cream", cream.DisplayName);
+        Assert.Equal("Lactose-free cream", cream.Flag!.SuggestedSubstitution!.ToDisplay);
+    }
+
+    [Fact]
+    public void Advice_SubstituteSolvesLactose_IsYellowWithIt()
+    {
+        var advice = IngredientCatalog.AdviceFor(IngredientCatalog.Find(Index, "sahne")!, Lactose);
+
+        Assert.Equal(Verdict.Yellow, advice.Verdict);
+        Assert.Equal("Laktosefreie Sahne", advice.Substitution!.ToDisplay);
+        Assert.True(advice.Concerns!.Lactose);
+    }
+
+    [Fact]
+    public void Advice_SubstituteStillProblematic_IsRedWithoutSubstitute()
+    {
+        // Lactose-free cream is still "uncertain" on the histamine list.
+        var advice = IngredientCatalog.AdviceFor(IngredientCatalog.Find(Index, "sahne")!, Histamine);
+
+        Assert.Equal(Verdict.Red, advice.Verdict);
+        Assert.Null(advice.Substitution);
+        Assert.True(advice.Concerns!.Histamine);
+    }
+
+    [Fact]
+    public void Advice_NotOnTheListForThisPerson_IsGreen()
+    {
+        Assert.Equal(Verdict.Green, IngredientCatalog.AdviceFor(IngredientCatalog.Find(Index, "tomate")!, Lactose).Verdict);
+        Assert.Equal(Verdict.Green, IngredientCatalog.AdviceFor(IngredientCatalog.Find(Index, "reis")!, Histamine).Verdict);
+    }
+
+    [Fact]
+    public void Advice_OwnExperienceComesFirst()
+    {
+        var tomato = IngredientCatalog.Find(Index, "tomate")!;
+        var tolerates = IngredientCatalog.AdviceFor(tomato, Histamine with { Tolerated = ["tomate"] });
+        Assert.Equal(Verdict.Green, tolerates.Verdict);
+        Assert.True(tolerates.OwnExperience);
+
+        var rice = IngredientCatalog.AdviceFor(IngredientCatalog.Find(Index, "reis")!, Histamine with { NotTolerated = ["reis"] });
+        Assert.Equal(Verdict.Red, rice.Verdict);
+        Assert.True(rice.OwnExperience);
+        Assert.True(rice.Concerns!.Personal);
+    }
+}
