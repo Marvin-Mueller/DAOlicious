@@ -10,7 +10,7 @@
 ### Neu
 - **Einrichten beim ersten Besuch**: Beim ersten Start fragt die Rezeptliste nach deinem
   Namen und danach, was du nicht verträgst. So passt die Ampel sofort zu dir. Erst danach
-  kommt der Rundgang.
+  kommt der Rundgang. <!-- spot:/profile -->
 - **Märkte offen jetzt**: Märkte zeigen jetzt „Offen bis 20:00“, „Schließt in 20 Min.“
   oder „Geschlossen, öffnet morgen 08:00“ statt nur der rohen Öffnungszeiten, die darunter
   stehen bleiben. Für früher geladene Märkte tippst du einmal auf „Märkte in der Nähe laden“. <!-- spot:/einkauf/maerkte -->

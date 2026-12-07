@@ -189,6 +189,17 @@ public sealed class NewsTests : IDisposable
         Assert.Equal("**Frisch**: Erste Zeile und zweite.", f.Text["de"]);
     }
 
+    [Fact]
+    public void Fragment_WithSpot_BecomesASpotEntry()
+    {
+        var f = ChangelogFragment.Parse("spot", Fragment.Replace("tour: start", "spot: /woche plan-fill", StringComparison.Ordinal));
+        var de = ChangelogParser.Parse(ChangelogFragment.Merge("# DE\n", "de", [f], new DateOnly(2026, 12, 8)));
+
+        var entry = Assert.Single(de.Single().Entries);
+        Assert.Null(entry.Tour);
+        Assert.Equal(new ChangeSpot("/woche", "plan-fill"), entry.Spot);
+    }
+
     [Theory]
     [InlineData("---\nkind: shiny\n---\n## en\nx")]
     [InlineData("---\nkind: new\n---\n## en\n**A**: x\n## de\n**B**: y")]
