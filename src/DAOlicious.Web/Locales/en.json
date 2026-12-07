@@ -327,7 +327,6 @@
   "Markets.Open.OpensOn": "Closed, opens {0} {1}",
   "Markets.Open.Closed": "Closed",
   "Markets.Notes.Label": "Notes on {0}",
-  "Markets.Notes.Open": "Edit notes on {0}",
   "Markets.Notes.Add": "Add a note",
   "Markets.Notes.Edit": "Notes",
   "Markets.Notes.Title": "Notes on {0}",
