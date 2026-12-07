@@ -244,6 +244,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- Cerrar la tarjeta «Nuevo» durante un recorrido ya no lo reinicia, y recargar la página
+  termina el recorrido sin más en lugar de traerlo de vuelta.
 - La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que
   sirve para todos en «Hoy para». La nata sin lactosa ya no aparece en la lista para alguien
   con alergia a la leche, y la nota «para …» nombra solo a quien el sustituto ayuda de verdad.

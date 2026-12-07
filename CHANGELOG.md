@@ -253,6 +253,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- Closing the "New" card during a tour no longer starts the tour over, and reloading the
+  page ends a tour quietly instead of bringing it back.
 - The shopping list now names the same substitute as the recipe page: one that works for
   everyone under "Cooking for". Lactose-free cream no longer lands on the list for someone
   with a milk allergy, and the note "for …" names only people the substitute really helps.
