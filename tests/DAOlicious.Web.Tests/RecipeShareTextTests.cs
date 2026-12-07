@@ -1,0 +1,156 @@
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.Recipes;
+
+namespace DAOlicious.Web.Tests;
+
+public sealed class RecipeShareTextTests
+{
+    private static readonly Texts German = Texts.For(UiLanguage.German);
+
+    private static RecipeIngredientDto Line(string raw, string canonical) => new(raw, canonical, null, null, "Main");
+
+    private static FlaggedIngredientDto Flag(string name, string role, SubstitutionDto? sub, string? canonical) =>
+        new(name, role, "Avoid", ["HighHistamineContent"], false, "None", sub, CanonicalName: canonical);
+
+    private static RecipeDetail Recipe(
+        IReadOnlyList<RecipeIngredientDto> ingredients,
+        IReadOnlyList<FlaggedIngredientDto> flags,
+        string source = "https://example.org/rahmschnitzel",
+        Verdict verdict = Verdict.Yellow) =>
+        new("r1", "Rahmschnitzel", source, verdict, false, ingredients, flags, ["Anbraten.", "Rahm dazu."], TotalTimeMinutes: 35);
+
+    [Fact]
+    public void Share_PutsSubstituteAndActionIntoTheLines()
+    {
+        var recipe = Recipe(
+            [Line("200 ml Rahm", "rahm"), Line("1 Zwiebel", "zwiebel"), Line("1 EL Essig", "essig")],
+            [
+                Flag("Rahm", "main", new("Laktosefreier Rahm", "", "Equivalent", ""), "rahm"),
+                Flag("Essig", "garnish", null, "essig"),
+            ]);
+
+        var text = German.RecipeShare(recipe, "Person A und Person B");
+
+        Assert.Equal(
+            """
+            Rahmschnitzel
+            Mit Anpassung (bewertet für Person A und Person B)
+            Zeit: 35 Min.
+
+            Zutaten
+            - 200 ml Rahm → Laktosefreier Rahm
+            - 1 Zwiebel
+            - 1 EL Essig (Weglassen)
+
+            Zubereitung
+            1. Anbraten.
+            2. Rahm dazu.
+
+            Original: https://example.org/rahmschnitzel
+
+            Bewertet von DAOlicious nach der Liste. Teste deine eigene Grenze.
+            """.ReplaceLineEndings("\n"),
+            text);
+    }
+
+    [Fact]
+    public void Share_LabelCheckIsNotShownAsSubstitute()
+    {
+        var recipe = Recipe(
+            [Line("1 Würfel Bouillon", "bouillon")],
+            [Flag("Bouillon", "main", new("Bouillon", "", "Equivalent", "", LabelCheck: true), "bouillon")]);
+
+        Assert.Contains("- 1 Würfel Bouillon (Etikett prüfen)", German.RecipeShare(recipe, "Alle"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_UnmatchedFlags_FollowAsNoteSoNothingLooksSafe()
+    {
+        var recipe = Recipe(
+            [Line("2 Eier", "ei"), Line("Salz", "salz")],
+            [Flag("Eier (Huhn)", "main", null, null)]);
+
+        var text = German.RecipeShare(recipe, "Person A");
+
+        Assert.Contains("- 2 Eier\n- Salz\n\nAchtung\n- Eier (Huhn) (Weglassen oder sparsam)", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_ManualRecipeHasNoSourceLine()
+    {
+        var text = German.RecipeShare(Recipe([Line("1 Apfel", "apfel")], [], source: "manual", verdict: Verdict.Green), "Person A");
+
+        Assert.DoesNotContain("Original", text, StringComparison.Ordinal);
+        Assert.StartsWith("Rahmschnitzel\nPasst (bewertet für Person A)", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_FollowsLanguage()
+    {
+        var text = Texts.For(UiLanguage.English).RecipeShare(Recipe([Line("1 Apfel", "apfel")], []), "Person A");
+
+        Assert.Contains("With changes (rated for Person A)", text, StringComparison.Ordinal);
+        Assert.Contains("\nMethod\n1. Anbraten.", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_OldRating_CarriesTheCaveat()
+    {
+        var recipe = Recipe([Line("1 Apfel", "apfel")], []);
+
+        Assert.StartsWith("Rahmschnitzel\nMit Anpassung (bewertet für Person A)\nAlte Bewertung\n", German.RecipeShare(recipe, "Person A", legacy: true), StringComparison.Ordinal);
+        Assert.DoesNotContain("Alte Bewertung", German.RecipeShare(recipe, "Person A"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_SecondFlagWithSameName_IsNotLost()
+    {
+        var recipe = Recipe(
+            [Line("100 g Käse", "käse"), Line("1 Zwiebel", "zwiebel")],
+            [
+                Flag("Käse (Hart)", "main", new("Laktosefreier Käse", "", "Equivalent", ""), null),
+                Flag("Käse (Weich)", "garnish", null, null),
+            ]);
+
+        var text = German.RecipeShare(recipe, "Person A");
+
+        Assert.Contains("- 100 g Käse → Laktosefreier Käse\n- 1 Zwiebel\n\nAchtung\n- Käse (Weich) (Weglassen)\n", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("- Käse (Hart)", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_SubstituteCaveatFollowsInBrackets()
+    {
+        var recipe = Recipe(
+            [Line("50 g Butter", "butter")],
+            [Flag("Butter", "main", new("Laktosefreie Butter", "Baking", "Noticeable", ""), "butter")]);
+
+        var text = German.RecipeShare(recipe, "Person A");
+        var detail = German.SwapDetail(recipe.Flags[0].SuggestedSubstitution!);
+
+        Assert.NotNull(detail);
+        Assert.Contains($"- 50 g Butter → Laktosefreie Butter ({detail})", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_SourceLinkStaysAsStored()
+    {
+        var text = German.RecipeShare(Recipe([Line("1 Apfel", "apfel")], [], source: "https://example.org/käsespätzle"), "Person A");
+
+        Assert.Contains("Original: https://example.org/käsespätzle", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Share_UsesTheLinesAsThePageRendersThem()
+    {
+        var recipe = Recipe([Line("200 ml Rahm", "rahm")], [Flag("Rahm", "main", new("Laktosefreier Rahm", "", "Equivalent", ""), "rahm")]);
+
+        var text = German.RecipeShare(recipe, "Person A", line: _ => "400 ml Rahm");
+
+        Assert.Contains("- 400 ml Rahm → Laktosefreier Rahm", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("200 ml", text, StringComparison.Ordinal);
+    }
+}

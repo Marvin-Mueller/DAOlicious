@@ -7,6 +7,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Apta en su lugar**: Una receta roja o amarilla propone ahora hasta tres recetas de la
+  misma categoría aptas para todos en «Hoy para». El rojo ya no es un callejón sin salida.
 - **¿Lo toleró? en la lista**: En la lista de recetas ves en cada receta quién de «Hoy
   para» la toleró (nombre con una marca) y quién no (con una cruz). En el filtro, «Tolerado
   por todos» muestra solo las recetas que todos en la mesa ya han comido y tolerado.
@@ -25,6 +27,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
   cocinas, también sin conexión.
+- **Hoja de ruta**: En «Ajustes» → «Ayuda y recorridos» ves de un vistazo qué funciones
+  están previstas, en construcción y ya disponibles, con una etiqueta donde algo espera una decisión.
 - **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
   de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
   «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más
@@ -32,6 +36,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   y creas tu propio token para la extensión del navegador. La contraseña compartida ya no
   existe. La lista de la compra muestra quién añadió cada cosa.
   Quien se une llega directamente a sus propios ajustes para indicar qué tolera.
+- **Compartir receta**: En la página de la receta, el botón de compartir junto al corazón
+  envía la receta como texto a WhatsApp, Mensajes o Notas, o la copia. Los ingredientes ya
+  llevan los sustitutos para las personas para las que cocinas, y arriba aparece el semáforo.
 - **Plan semanal**: La nueva pestaña «Semana» muestra tu semana día a día. Toca «+ Receta»
   en un día o «Añadir al plan semanal» en una receta; cada plato guarda las personas de
   «Hoy para» y muestra su semáforo. «Añadir la semana a la lista» pone todo desde hoy en la
@@ -140,6 +147,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En el modo cocina, el último paso pregunta «¿Te sentó bien?» a todos en «Hoy para» que aún
+  no han respondido: un toque en Sí o No y vuelves a la página de la receta con la respuesta.
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»
   significa tolerable según la lista y que tu propio límite lo compruebas tú. «Entendido»
   lo oculta para siempre; sigue en «Cómo valoramos» junto al semáforo.
