@@ -59,21 +59,23 @@ review slots any more. Three roles, each as its own cloud session:
 | Label | Meaning |
 |---|---|
 | `auto` | PR goes through the automation (branch `auto/...` or handed over to review by a thread) |
-| Draft PR | in progress; reserves the idea, CI does not run yet (saves Actions minutes) |
+| Draft PR | in progress; reserves the idea, CI already runs on every push |
 | `auto:review-requested` | "ready", waiting for the reviewer |
 | `auto:changes-requested` | reviewer has findings or there is a conflict, the developer is on it |
 | `auto:in-progress` | a developer run is working on it right now (lock, expires after 2 h) |
 | `auto:stacked` | stacked PR, its base is another open PR |
 | `auto:needs-human` | the automation is stuck (e.g. > 4 rounds), Marvin decides |
 
-At most **5 open auto PRs** at once (drafts included). The reason is the limits below,
-not the technology; Marvin can raise the number here.
+At most **10 open auto PRs** at once (drafts included; raised from 5 on 2026-12-07).
+The reason is review capacity and Claude usage, not the technology; Marvin can change
+the number here.
 
 ## Limits (honestly)
 
-- **GitHub Actions minutes:** the included minutes per month are limited; once used up,
-  GitHub blocks CI (and with it merge and deploy). Therefore: drafts without CI, local
-  `scripts/check.sh` before "ready", CI only on "ready" PRs and `master`.
+- **GitHub Actions minutes:** free on standard runners since the repo is public, so CI runs
+  in full on every push, drafts included. Still run `scripts/check.sh` locally before
+  "ready": it is faster than waiting for CI. The private repo `DAOlicious-data` still has
+  limited minutes (see operations.md).
 - **Claude usage:** every run uses quota from Marvin's Claude plan. Empty runs end after a
   few steps. When the quota is used up, runs are skipped until it renews; nothing is
   lost, the next run carries on.
