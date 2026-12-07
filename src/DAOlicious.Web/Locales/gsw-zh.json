@@ -21,6 +21,7 @@
   "Client.Failed.Hint": "Prüef d Verbindig und probier s nomal.",
   "Client.Offline": "Kei Verbindig",
   "Client.Offline.Hint": "Es isch nüt gschickt worde. Probier s grad nomal.",
+  "Client.Reconnecting": "Verbinde neu, d App wird grad aktualisiert …",
   "Common.Cancel": "Abbräche",
   "Common.Done": "Fertig",
   "Common.ListLast": "{0} und {1}",

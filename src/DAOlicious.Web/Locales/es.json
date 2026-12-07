@@ -21,6 +21,7 @@
   "Client.Failed.Hint": "Comprueba la conexión e inténtalo de nuevo.",
   "Client.Offline": "Sin conexión",
   "Client.Offline.Hint": "No se ha enviado nada. Vuelve a intentarlo en un momento.",
+  "Client.Reconnecting": "Reconectando, la app se está actualizando …",
   "Common.Cancel": "Cancelar",
   "Common.Done": "Listo",
   "Common.ListLast": "{0} y {1}",

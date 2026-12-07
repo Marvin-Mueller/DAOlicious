@@ -6,7 +6,12 @@
 // - Static files (CSS, JS, fonts, icons, recipe photos) come from the cache and are
 //   refreshed in the background; fingerprinted files never change and are not refreshed.
 // - A page that was never stored falls back to /offline, which lists the stored recipes.
-// - Nothing else is touched: POSTs, /api, /ops, the Blazor circuit and other origins go
+// - While the server restarts (a deploy swaps the single machine, about half a minute), the
+//   proxy answers 502/503/504: pages and form posts are retried for up to RESTART_WAIT_MS
+//   instead of failing, and open pages get a 'restarting' message (js/app.js shows
+//   "Reconnecting…"). A post is only repeated after such an answer, which means it never
+//   reached the app.
+// - Nothing else is touched: /api, /ops, the Blazor circuit and other origins go
 //   straight to the network. Ticking off the shopping list offline lives in js/offline.js.
 // The device keeps its own copy only: sign-out clears it ('clear' message below).
 
@@ -19,6 +24,8 @@ const MAX_PAGES = 80;
 const MAX_ASSETS = 200;
 const MAX_KEEP = 30;
 const NETWORK_WAIT_MS = 6000;
+const RESTART_WAIT_MS = 45000;
+const RESTART_CODES = [502, 503, 504];
 
 const keepPage = path => path === '/' || path === '/einkauf' || path === '/woche' || path === OFFLINE_URL || path.startsWith('/recipe/');
 const pinned = path => path === '/' || path === '/einkauf' || path === OFFLINE_URL;
@@ -70,9 +77,13 @@ self.addEventListener('notificationclick', event => {
 
 self.addEventListener('fetch', event => {
     const req = event.request;
-    if (req.method !== 'GET') return;
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
+    if (req.method === 'POST') {
+        if (isFormPost(req, url)) event.respondWith(throughRestart(req));
+        return;
+    }
+    if (req.method !== 'GET') return;
     if (url.pathname === INDEX_URL) { event.respondWith(readIndexResponse()); return; }
     if (bypass(url.pathname)) return;
     const html = req.mode === 'navigate' || (req.headers.get('accept') ?? '').includes('text/html');
@@ -80,15 +91,55 @@ self.addEventListener('fetch', event => {
     else if (isAsset(url.pathname)) event.respondWith(asset(event, req, url));
 });
 
+// A plain form post from a page (a full submit or Blazor's enhanced form fetch). Uploads
+// (multipart) are left alone: their body is large and they have a longer busy time.
+const isFormPost = (req, url) => !bypass(url.pathname)
+    && (req.headers.get('content-type') ?? '').startsWith('application/x-www-form-urlencoded');
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function tell(type) {
+    for (const client of await self.clients.matchAll({ type: 'window' })) client.postMessage({ type });
+}
+
+// fetch, but through a server restart: on 502/503/504 wait and try again (1 s, 2 s, then
+// every 3 s) until RESTART_WAIT_MS have passed. Network errors (offline) are not retried.
+async function throughRestart(req, state = {}) {
+    const started = Date.now();
+    const body = req.method === 'GET' ? undefined : await req.clone().arrayBuffer();
+    for (let attempt = 0; ; attempt++) {
+        const res = await fetch(body === undefined ? req : again(req, body));
+        if (!RESTART_CODES.includes(res.status) || Date.now() - started > RESTART_WAIT_MS) {
+            if (state.restarting) await tell('restarted');
+            return res;
+        }
+        if (!state.restarting) {
+            state.restarting = true;
+            await tell('restarting');
+        }
+        await sleep(Math.min(1000 * (attempt + 1), 3000));
+    }
+}
+
+// A copy of a post that can be sent again. A navigation's mode cannot be copied; the
+// redirect mode is kept, so a full-page submit still gets its redirect as it expects.
+const again = (req, body) => new Request(req.url, {
+    method: req.method, headers: req.headers, body, credentials: req.credentials,
+    redirect: req.redirect, referrer: req.referrer,
+});
+
 async function page(event, req, url) {
-    const network = fetch(req).then(res => {
+    const state = {};
+    const network = throughRestart(req, state).then(res => {
         if (worthKeeping(res, url)) event.waitUntil(savePage(url, res.clone()));
         return res;
     });
     const cached = keepPage(url.pathname) ? await matchPage(url) : undefined;
     if (!cached) return network.catch(() => fallback(url));
-    const slow = new Promise(resolve => setTimeout(() => resolve(cached), NETWORK_WAIT_MS));
-    // A server error (machine starting, deploy) shows the stored copy as well.
+    // A slow connection shows the stored copy after a few seconds; a restarting server is
+    // waited for instead (the copy would hide that a tap did nothing).
+    const slow = new Promise(resolve => setTimeout(() => { if (!state.restarting) resolve(cached); }, NETWORK_WAIT_MS));
+    // A server error that outlasts the wait shows the stored copy as well.
     return Promise.race([network.then(res => (res.status >= 500 ? cached : res)), slow]).catch(() => cached);
 }
 

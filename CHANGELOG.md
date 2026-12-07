@@ -190,6 +190,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- While the app is being updated, your taps are no longer lost: links and buttons wait for it and then go through, and a thin line at the top shows that something is on its way. Updates now also wait for a pause in your use.
 - In cooking mode, long steps are split into short parts of one or two sentences, each on
   its own screen ("Step 4 of 4 · part 2 of 3"). Remarks such as "Note: makes 12 pieces"
   move into a small note below the step.
@@ -295,6 +296,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Deploys build the image first, then wait for 2 minutes without page use (at most 15, `/ops/status` `timings.lastRequestAt`) and skip when master has moved on; the service worker retries pages and form posts on 502/503/504 for up to 45 s.
 - Golden set of verdicts: example recipes with the expected traffic light and reasons for
   ten audiences, from ingest through the stored flags to the runtime rule.
 - `/ops/status` reports server time per page area (median, p95, max, slow requests); the 6-hourly ops check flags areas with p95 over 3 s and the deploy smoke test times the sign-in page.

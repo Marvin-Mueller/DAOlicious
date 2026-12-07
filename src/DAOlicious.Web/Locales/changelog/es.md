@@ -178,6 +178,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- Mientras la app se actualiza, tus toques ya no se pierden: los enlaces y botones esperan y luego se envían, y una línea fina arriba muestra que algo está en camino. Las actualizaciones además esperan a una pausa en tu uso.
 - En el modo cocina, los pasos largos se dividen en partes cortas de una o dos frases, cada
   una en su propia pantalla («Paso 4 de 4 · parte 2 de 3»). Comentarios como «Nota: salen
   12 porciones» pasan a una pequeña nota bajo el paso.

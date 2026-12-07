@@ -37,6 +37,14 @@
 
     let lastButton = null;
 
+    // The server is restarting and the service worker retries (js/connection.js): give the
+    // busy form more time before "failed" shows.
+    window.dao.holdBusy = ms => {
+        if (!document.querySelector('[aria-busy="true"]')) return;
+        clearTimeout(busyTimer);
+        busyTimer = setTimeout(failed, ms);
+    };
+
     // Error next to the button the person just pressed (it stays visible for the retry);
     // without a button it floats as a toast.
     // Texts come from the server in the reader's language (#dao-texts in MainLayout.razor).
