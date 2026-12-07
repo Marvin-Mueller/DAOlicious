@@ -37,6 +37,9 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     public ImportJob EnqueueRefreshAll() => Enqueue(ImportJobKind.RefreshAll, url: null);
 
     /// <inheritdoc />
+    public ImportJob EnqueueReevaluate() => Enqueue(ImportJobKind.Reevaluate, url: null);
+
+    /// <inheritdoc />
     public ImportJob EnqueueExtractDraft(string draftId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);

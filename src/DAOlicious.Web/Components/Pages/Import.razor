@@ -156,7 +156,8 @@
     protected override void OnInitialized()
     {
         Url ??= SocialUrl is null ? Prefill : null;
-        _recent = Jobs.Recent(5);
+        // The check after each start shows up only when it actually re-rated something.
+        _recent = [.. Jobs.Recent(6).Where(j => j.Kind != ImportJobKind.Reevaluate || j.Progress is not null).Take(5)];
     }
 
     private async Task HandleImport()
@@ -198,6 +199,7 @@
     private string JobTitle(ImportJob job) => job.Kind switch
     {
         ImportJobKind.RefreshAll => T["Import.RefreshAllJob"],
+        ImportJobKind.Reevaluate => T["Import.ReevaluateJob"],
         ImportJobKind.ExtractDraft => T["Draft.Job.Read"],
         ImportJobKind.SaveDraft => T["Draft.Job.Save"],
         _ => ShortUrl(job.Url),

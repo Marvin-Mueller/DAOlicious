@@ -8,6 +8,15 @@
 ### Neu
 - **Einkaufsliste live**: Hakt jemand im Laden etwas ab oder ergänzt die Liste, siehst du es
   auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz.
+- **Rezepte auf Züri- und Berndeutsch**: Spricht die App Züritüütsch oder Bärndüütsch,
+  stehen jetzt auch Titel, Zutaten und Zubereitung im Dialekt, mit Schweizer Begriffen wie
+  Rahm oder Rüebli. „Original anzeigen“ auf der Rezeptseite zeigt den Ausgangstext.
+- **Geschmack**: Unter „Einstellungen“ hältst du pro Person fest, was sie nicht mag, etwa
+  Oliven oder Koriander. Die Rezeptseite zeigt dann „Robin mag Oliven nicht“ mit der Zeile
+  aus dem Rezept; die Ampel bleibt gleich.
+- **Offline**: Rezepte, die du schon geöffnet hast, deine Favoriten und die Einkaufsliste
+  gehen jetzt auch ohne Verbindung. Im Laden hakst du ohne Empfang ab, die App gleicht ab,
+  sobald du wieder online bist.
 - **Lieblingsmärkte**: Unter „Einkaufsliste“ → „Märkte wählen“ lädst du Migros, Coop,
   Denner, Aldi, Lidl und weitere Supermärkte in deiner Nähe und markierst deine Märkte mit
   dem Herz. Auf der Einkaufsliste stehen sie dann mit Öffnungszeiten und einem Link für
@@ -90,8 +99,12 @@
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
 
 ### Verbessert
+- Unter „Neuigkeiten“ stehen Neuerungen mit Rundgang jetzt zuoberst, „Zeigen“ ist also gleich oben.
 - Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
   erstellt die App unterwegs.
+- Nach einem Update bewertet die App gespeicherte Rezepte von selbst neu, wenn sich
+  Wissen oder Regeln geändert haben. „Alle neu bewerten“ unter „Einstellungen“ brauchst du
+  dafür nicht mehr, es lädt die Rezepte zusätzlich frisch von ihrer Quelle.
 - Auf der Rezeptseite ist „Auf die Einkaufsliste“ bei nicht passenden (roten) Rezepten
   kein Hauptknopf mehr, sondern ein ruhiger Knopf: Er bleibt da, lädt aber nicht zum Kochen ein.
 - Auf der Rezeptseite steht im Ampel-Kasten pro heikler Zutat nur noch eine Zeile:

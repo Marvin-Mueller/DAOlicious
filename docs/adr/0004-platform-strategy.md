@@ -15,8 +15,8 @@ that now?
 2. **Prepared, not anticipated:** pages consist of small
    Razor components without direct DB access (data via interfaces such as
    `IRecipeQuery`). Then they can be moved later without a rebuild.
-3. **Only on concrete need** (e.g. camera, push, offline editing that
-   a PWA cannot do): move UI components into a Razor Class Library
+3. **Only on concrete need** (criteria in [ADR 0018](0018-when-native-apps.md); offline
+   use is covered by the PWA, [ADR 0017](0017-offline-mode.md)): move UI components into a Razor Class Library
    (`DAOlicious.UI`) and add a MAUI Blazor Hybrid app that talks to the server via
    the existing API. A new ADR for that.
 

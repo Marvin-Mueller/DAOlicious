@@ -167,7 +167,11 @@ public sealed record IntoleranceSettings(
 }
 
 /// <summary>A person with their own intolerance settings (e.g. one of the two household members).</summary>
-public sealed record PersonProfile(string Id, string Name, IntoleranceSettings Settings);
+/// <param name="Dislikes">
+/// Ingredients the person does not like (taste, ADR 0006): a second axis next to the traffic light
+/// that never changes the verdict (<see cref="TasteRule"/>). null or empty = none.
+/// </param>
+public sealed record PersonProfile(string Id, string Name, IntoleranceSettings Settings, IReadOnlyList<string>? Dislikes = null);
 
 /// <summary>Look up intolerance profiles from the knowledge base.</summary>
 public interface IIntoleranceProfileLookup

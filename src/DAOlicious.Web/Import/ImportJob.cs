@@ -14,6 +14,12 @@ public enum ImportJobKind
 
     /// <summary>Rate and store a draft the person has checked.</summary>
     SaveDraft = 3,
+
+    /// <summary>
+    /// Bring stored ratings up to date after an update: re-rates only rows rated with
+    /// older rules, from their stored lines (no fetching). Started by the app itself.
+    /// </summary>
+    Reevaluate = 4,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>

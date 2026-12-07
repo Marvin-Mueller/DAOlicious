@@ -27,6 +27,15 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ### New
 - **Live shopping list**: When someone ticks something off in the shop or adds to the list,
   you see it on your phone right away, without reloading. While you type, the list waits.
+- **Recipes in Zurich and Bernese German**: If the app speaks Züritüütsch or Bärndüütsch,
+  title, ingredients and method are now in your dialect too, with Swiss terms such as Rahm
+  or Rüebli. "Show original" on the recipe page brings back the source text.
+- **Tastes**: Under "Settings" you note per person what they don't like, e.g. olives or
+  coriander. The recipe page then shows "Robin doesn't like olives" with the line from the
+  recipe; the traffic light stays the same.
+- **Offline**: Recipes you have opened, your favourites and the shopping list now also
+  open without a connection. In the shop you tick items off without reception; the app
+  syncs as soon as you are back online.
 - **Favourite markets**: Under "Shopping list" → "Choose markets" you load Migros, Coop,
   Denner, Aldi, Lidl and other supermarkets near you and mark your markets with the heart.
   They then appear on the shopping list with opening hours and a link for directions in
@@ -106,8 +115,12 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   pick light or dark for good.
 
 ### Improved
+- Under "News", features with a tour now come first, so "Show me" is right at the top.
 - On the shopping list, "Open in Bring!" now works with a single tap; the secret link is
   created on the way.
+- After an update the app re-rates stored recipes on its own when knowledge or rules
+  changed. You no longer need "Re-rate all" under "Settings" for this; it additionally
+  reloads the recipes from their source.
 - On the recipe page, "Add to shopping list" is no longer the main button for recipes that
   don't fit (red): it stays there as a quiet button instead of inviting you to cook.
 - On the recipe page, the traffic-light box now shows one line per problem ingredient:
@@ -161,11 +174,14 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Service worker and offline sync (ADR 0017); criteria for native apps (ADR 0018).
 - Repository presentation for the public repo: README with screenshots and badges,
   contributing guide, security policy, code of conduct, issue and pull request templates;
   hosting details moved to `docs/hosting.md`.
 - The review agent turns on GitHub auto-merge for approved PRs whose checks are still
   running, instead of waiting for them.
+- Re-rating after updates: fingerprint of the rating rules per row (`rules_stamp`),
+  `daolicious_ingest.rerate` at startup (ADR 0019).
 - CI runs in full on every push and pull request, drafts included, on standard runners
   (free now that the repo is public); up to 10 open automation PRs at once.
 - The rating knows diets and allergies (14 EU allergens, meat, pork, alcohol), not yet

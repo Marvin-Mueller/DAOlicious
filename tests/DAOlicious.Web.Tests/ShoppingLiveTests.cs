@@ -54,6 +54,7 @@ public sealed class ShoppingLiveTests : IDisposable
         _list.RemoveRecipe("not-on-the-list");
         _list.RemoveDone();
         _list.Toggle(null);
+        _list.SetDone([(ShoppingList.KeyOf("Brot"), false)]); // offline sync replaying the current state
 
         Assert.Equal(before, _list.Version);
         Assert.False(waiting.IsCompleted);
