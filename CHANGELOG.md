@@ -9,9 +9,10 @@ This file is the English changelog. The German one is
 Spanish one `src/DAOlicious.Web/Locales/changelog/es.md`.
 
 Rules (see `docs/automation/README.md`, section "Releases"):
-- Every PR that changes something for users adds an entry here, in English, under the
-  version of the day (create the heading if it does not exist yet), and the same entry in
-  `Locales/changelog/de.md` and `es.md` at the same position (CI checks it).
+- **New entries do not go into this file.** Every PR adds one file per change to
+  [`changelog.d/`](changelog.d/README.md) with the text in English, German and Spanish;
+  the app merges them in under the day they reached `master` (ADR 0023). This file and
+  the translations keep the history; parallel PRs no longer conflict here.
 - Groups: **New**, **Improved**, **Fixed**. One sentence per item, in the app's own
   wording, with the place in the app ("On the recipe page …").
 - Purely technical changes (tests, CI, refactoring) go under **Technical**, briefly, in
@@ -25,8 +26,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
-- **Download everything**: On the "Privacy" page, "Download everything" saves people, groups,
-  shopping list, week plan, markets, notes and all recipes as one ZIP file, for your own records or to take along.
+- **Set up on the first visit**: On a fresh start, the recipe list asks for your name and
+  what you don't tolerate, so the rating fits you right away. Only then the tour is offered.
 - **Markets open now**: Markets now say "Open until 20:00", "Closes in 20 min" or
   "Closed, opens tomorrow 08:00" instead of only the raw opening hours, which stay below.
   Tap "Load markets nearby" once to get this for markets loaded earlier.

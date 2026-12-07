@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Globalization;
 using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.News;
@@ -121,10 +122,41 @@ public sealed class NewsCatalog
         })],
     };
 
-    /// <summary>The embedded changelog of a language as written (for checks and tests).</summary>
+    /// <summary>
+    /// The embedded changelog of a language with the entries of <c>changelog.d/</c> merged in
+    /// (ADR 0023). Unreleased fragments count as today (UTC).
+    /// </summary>
     public static string? ReadEmbedded(string code)
     {
-        using var stream = typeof(NewsCatalog).Assembly.GetManifestResourceStream($"DAOlicious.Web.News.{code}.md");
+        var file = ReadResource($"DAOlicious.Web.News.{code}.md");
+        return file is null ? null : ChangelogFragment.Merge(file, code, Fragments.Value, DateOnly.FromDateTime(DateTime.UtcNow));
+    }
+
+    /// <summary>The changelog fragments built into the app (changelog.d/*.md).</summary>
+    public static IReadOnlyList<ChangelogFragment> EmbeddedFragments => Fragments.Value;
+
+    private static readonly Lazy<IReadOnlyList<ChangelogFragment>> Fragments = new(LoadFragments);
+
+    private const string FragmentPrefix = "DAOlicious.Web.News.fragment.";
+
+    private static List<ChangelogFragment> LoadFragments()
+    {
+        // changelog.d/released.txt (written by the deploy from git): "<name> <ISO time>" per line.
+        var released = (ReadResource("DAOlicious.Web.News.released.txt") ?? "")
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(l => l.Split(' ', 2, StringSplitOptions.TrimEntries))
+            .Where(p => p.Length == 2 && DateTimeOffset.TryParse(p[1], CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+            .ToDictionary(p => p[0], p => DateTimeOffset.Parse(p[1], CultureInfo.InvariantCulture), StringComparer.Ordinal);
+        return [.. typeof(NewsCatalog).Assembly.GetManifestResourceNames()
+            .Where(n => n.StartsWith(FragmentPrefix, StringComparison.Ordinal) && n.EndsWith(".md", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .Select(n => n[FragmentPrefix.Length..^3])
+            .Select(name => ChangelogFragment.Parse(name, ReadResource($"{FragmentPrefix}{name}.md")!, released.TryGetValue(name, out var at) ? at : null))];
+    }
+
+    private static string? ReadResource(string name)
+    {
+        using var stream = typeof(NewsCatalog).Assembly.GetManifestResourceStream(name);
         if (stream is null)
         {
             return null;

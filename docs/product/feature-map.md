@@ -149,7 +149,7 @@ other gaps).
 | "What's new" hint after an update (can be turned off) | ✅ M | `/neuigkeiten`, ADR 0010 |
 | Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "Help and tours" |
 | Roadmap: planned, in progress, live at a glance | ✅ M | `/entwicklung` under "Help and tours", ADR 0022 |
-| Onboarding on the first visit (pick a profile, explain the traffic light) | 🟡 | five-step tour; the first person is still called "Default", naming at first start is missing |
+| Onboarding on the first visit (pick a profile, explain the traffic light) | ✅ | the recipe list first asks for name and intolerances while only "Standard" exists (#60), then offers the five-step tour |
 | Well-designed empty, loading and error states on all pages | 🟡 | home page has them, check the rest |
 | Accessibility pass (contrast, screen reader, keyboard, font size) | 🟡 | |
 | Data backup and export (JSON/ZIP) to download | ✅ S | "Download everything" on `/datenschutz`: household files + recipes as JSON, no images, no sign-in data (`docs/plans/auto-2026-12-07-data-export.md`); daily ops backup separately |
