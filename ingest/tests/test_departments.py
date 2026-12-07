@@ -36,6 +36,14 @@ from daolicious_ingest.write_db import create_schema, upsert_recipe
         ("Erbsen, tiefgekühlt", "frozen"),
         ("Weißwein", "drinks"),
         ("Baguette", "bakery"),
+        ("Hafer-Kochcreme", "chilled"),  # the knowledge base's oat cream substitute
+        ("Hafermilch", "chilled"),  # like "Haferdrink", not next to the milk
+        ("Glutenfreier Reis", "pantry"),  # "-freier" must not reach the stem "eier"
+        ("Laktosefreier Tofu", "chilled"),
+        ("Laktosefreie Sahne", "dairy"),
+        ("Pfefferkörner", "spices"),
+        ("Knoblauchzehen", "produce"),
+        ("Zitronenschale", "produce"),
     ],
 )
 def test_department_of_known_ingredients(name: str, expected: str) -> None:
@@ -119,3 +127,30 @@ def test_order_matches_the_runtime_list() -> None:
     block = block[: block.index("];")]
     keys = re.findall(r'"([a-z-]+)"', block)
     assert (*keys, OTHER) == departments.departments()
+
+
+def _display_names(node: object) -> set[str]:
+    if isinstance(node, dict):
+        names = set()
+        for key, value in node.items():
+            if key in ("toDisplay", "to_display") and isinstance(value, str):
+                names.add(value)
+            else:
+                names |= _display_names(value)
+        return names
+    if isinstance(node, list):
+        return set().union(*(_display_names(item) for item in node)) if node else set()
+    return set()
+
+
+def test_every_substitute_in_the_knowledge_base_has_a_department() -> None:
+    # A substitute in "Other" would move a swapped line away from its shelf; a new
+    # substitute needs a stem in departments.json.
+    data = Path(__file__).resolve().parents[2] / "src" / "DAOlicious.Knowledge" / "data"
+    names: set[str] = set()
+    for file in ("substitutions.json", "traits.json"):
+        text = (data / file).read_text(encoding="utf-8")
+        text = re.sub(r"^\s*//.*$", "", text, flags=re.MULTILINE)  # the files carry comments
+        names |= _display_names(json.loads(text))
+    assert names
+    assert sorted(n for n in names if department_of(n) == OTHER) == []

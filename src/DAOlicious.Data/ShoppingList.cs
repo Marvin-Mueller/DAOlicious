@@ -168,8 +168,11 @@ public static class ShoppingList
                 Name = substitute.Trim(),
                 Replaces = dto.DisplayName.Trim(),
                 ForPeople = affected,
-                // What is bought decides the shelf (oat cream is not next to the cream).
-                Department = chosen!.Department ?? entry.Department,
+                // What is bought decides the shelf (oat cream is not next to the cream); a
+                // substitute the ingest could not place keeps the original line's shelf.
+                Department = ShoppingDepartments.Normalize(chosen!.Department) is var bought && bought != ShoppingDepartments.Other
+                    ? bought
+                    : entry.Department,
             };
     }
 

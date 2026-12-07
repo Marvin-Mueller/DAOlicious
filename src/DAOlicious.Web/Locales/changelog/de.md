@@ -8,11 +8,6 @@
 ## 2026.12.07
 
 ### Neu
-- **Einkaufsliste nach Abteilung**: Auf der Einkaufsliste steht, was du noch brauchst, jetzt
-  in der Reihenfolge, in der du durch den Laden gehst: Obst und Gemüse, Brot, Fleisch und
-  Fisch, Milchprodukte und so weiter, jeweils mit kurzer Überschrift. Ein Ersatz steht dort,
-  wo du ihn findest (Hafersahne im Kühlregal, nicht bei der Sahne). Eigene Einträge und was
-  schon vor dem Update auf der Liste war, stehen unter „Weiteres“.
 - **Einrichten beim ersten Besuch**: Beim ersten Start fragt die Rezeptliste nach deinem
   Namen und danach, was du nicht verträgst. So passt die Ampel sofort zu dir. Erst danach
   kommt der Rundgang.

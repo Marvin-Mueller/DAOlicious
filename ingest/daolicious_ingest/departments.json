@@ -140,7 +140,11 @@
       "paprikaschote",
       "gemuese",
       "obst",
-      "frucht"
+      "frucht",
+      "knoblauchzehe",
+      "zitronenschale",
+      "zitronenabrieb",
+      "orangenschale"
     ],
     "bakery": [
       "brot",
@@ -261,7 +265,9 @@
       "cream",
       "cheese",
       "yogurt",
-      "egg"
+      "egg",
+      "molke",
+      "kefir"
     ],
     "chilled": [
       "tofu",
@@ -284,7 +290,13 @@
       "gnocchi",
       "frische pasta",
       "hummus",
-      "pesto"
+      "pesto",
+      "kochcreme",
+      "hafermilch",
+      "sojamilch",
+      "mandelmilch",
+      "reismilch",
+      "pflanzenmilch"
     ],
     "frozen": [
       "tiefkuehl",
@@ -401,7 +413,13 @@
       "bruehwuerfel",
       "teigware",
       "glasnudel",
-      "reisnudel"
+      "reisnudel",
+      "agar",
+      "mehlmischung",
+      "sojaschnetzel",
+      "tamari",
+      "aufstrich",
+      "brotaufstrich"
     ],
     "spices": [
       "salz",
@@ -447,7 +465,8 @@
       "nutmeg",
       "cumin",
       "paprika powder",
-      "spice"
+      "spice",
+      "pfefferkoerner"
     ],
     "drinks": [
       "wein",

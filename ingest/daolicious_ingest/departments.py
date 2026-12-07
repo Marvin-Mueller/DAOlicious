@@ -29,6 +29,7 @@ FROZEN = "frozen"
 _WHOLE_WORD_MAX = 2
 _VOCABULARY = Path(__file__).with_name("departments.json")
 _PLURAL_ENDINGS = ("", "n", "en", "e", "s", "es", "er", "nen")
+_FREE_ADJECTIVE = re.compile(r"frei(e|er|es|en|em)?$")
 _FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 
 
@@ -72,7 +73,12 @@ def department_of(name: str | None) -> str:
     text = normalize(name or "")
     if not text:
         return OTHER
-    words = text.split(" ")
+    # "-frei" adjectives ("glutenfreier Reis") say what is missing, not what is bought;
+    # "freier" must not reach the stem "eier".
+    words = [word for word in text.split(" ") if not _FREE_ADJECTIVE.search(word)]
+    if not words:
+        return OTHER
+    text = " ".join(words)
     padded = f" {text} "
     best: tuple[int, str] | None = None
     for stem, department in _vocabulary()[1]:

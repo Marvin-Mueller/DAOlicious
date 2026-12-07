@@ -89,7 +89,7 @@ else
     @if (_open.Count > 0 && _groups.Count > 1)
     {
         @* In the store's walking order: one short heading per department (ADR 0024). *@
-        <div class="shop-groups">
+        <div class="shop-groups" role="group" aria-label="@T["Shopping.ToBuy"]">
             @foreach (var (department, lines) in _groups)
             {
                 <section class="shop-group" aria-labelledby="shop-dept-@department">

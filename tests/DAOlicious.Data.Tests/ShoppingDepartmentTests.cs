@@ -92,6 +92,16 @@ public sealed class ShoppingDepartmentTests : IDisposable
     }
 
     [Fact]
+    public void SwappedLine_WhoseSubstituteHasNoKnownDepartment_KeepsTheOriginalShelf()
+    {
+        var recipe = Store(Lines, CreamFlag.Replace("\"department\": \"chilled\"", "\"department\": \"other\"", StringComparison.Ordinal));
+
+        var entries = ShoppingList.FromRecipe(recipe, [LactoseOnly], NewId);
+
+        Assert.Equal("dairy", Assert.Single(entries, e => e.Name == "Hafersahne").Department);
+    }
+
+    [Fact]
     public void Merge_SortsOpenLinesByWalkingOrder_ThenName()
     {
         var lines = ShoppingList.Merge(

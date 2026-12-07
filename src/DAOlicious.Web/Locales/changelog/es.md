@@ -7,11 +7,6 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
-- **Lista de la compra por secciones**: En la lista de la compra, lo que aún te falta aparece
-  ahora en el orden en que recorres la tienda: frutas y verduras, pan, carne y pescado,
-  lácteos, etc., cada sección con un título breve. Un sustituto está donde lo encuentras
-  (nata de avena en refrigerados, no junto a la nata). Tus propias entradas y lo que ya
-  estaba en la lista antes de esta actualización aparecen en «Otros».
 - **Configurar en la primera visita**: Al empezar, la lista de recetas te pregunta tu
   nombre y qué no toleras, para que la valoración te encaje desde el principio. Solo
   después se ofrece el recorrido.
