@@ -176,6 +176,9 @@
 
 ### Verbessert
 - Während die App aktualisiert wird, gehen deine Klicks nicht mehr verloren: Links und Knöpfe warten kurz und kommen dann durch, und eine feine Linie oben zeigt, dass etwas unterwegs ist. Updates warten außerdem auf eine Pause in deiner Nutzung.
+- Ein Gast ist jetzt einfach ein Gast: „Gast hinzufügen“ unter „Heute für“ zählt ihn für
+  die Mengen. Hat er eine Unverträglichkeit, eine Allergie oder isst er zum Beispiel
+  vegetarisch, gibst du das im selben Fenster an; der Name ist freiwillig.
 - Die App öffnet nach einer Pause schneller: Statt neu zu starten, wacht sie dort auf, wo sie eingeschlafen ist, und die Prüfung auf veraltete Bewertungen nach einem Update wartet eine Minute und lässt deinen Klicks den Vortritt.
 - Auf der Seite „Entwicklung“ zeigt „Geplant“ jetzt alle Ideen: die besten acht offen, den Rest hinter „weitere Ideen“.
 - Unter „Einstellungen“ → „Hilfe und Rundgänge“ zeigt die letzte Zeile, welche Version der

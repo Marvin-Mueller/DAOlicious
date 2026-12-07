@@ -5,8 +5,8 @@
    so a tap works without JavaScript; with blazor.web.js the form is enhanced (data-enhance)
    and the page is patched in place instead of reloading. Only the household (default group)
    is shown; everyone else waits behind "Weitere" in a native popover sheet, together with
-   adding a visitor who has an intolerance. Guests without one are just a number: they scale
-   the amounts, never the verdict. *@
+   adding a guest. A guest without details is just a number: it scales the amounts, never
+   the verdict. *@
 <div class="audience" data-tour="audience">
     <p id="@LabelId" class="audience__label">@T["Audience.Today"]</p>
     <form method="get" action="/fuer/waehlen" data-enhance class="audience__form">
@@ -45,18 +45,7 @@
         @if (ShowGuests)
         {
         <div class="audience__guests">
-            <span id="@($"{LabelId}-guests")" class="audience__guests-label">@T["Audience.Guests"]</span>
-            <div class="stepper" role="group" aria-labelledby="@($"{LabelId}-guests")">
-                <button type="submit" name="gaeste" value="minus" class="stepper__btn"
-                        aria-label="@T["Audience.Guests.Less"]" disabled="@(_audience.Guests == 0)">
-                    <Icon Name="minus" />
-                </button>
-                <output class="stepper__value" aria-live="polite">@_audience.Guests</output>
-                <button type="submit" name="gaeste" value="plus" class="stepper__btn"
-                        aria-label="@T["Audience.Guests.More"]" disabled="@(_audience.Guests >= Portions.MaxGuests)">
-                    <Icon Name="plus" />
-                </button>
-            </div>
+            @GuestStepper($"{LabelId}-guests")
         </div>
         }
     </form>
@@ -76,30 +65,44 @@
                 }
             </form>
         }
-        <details class="audience__new" open="@(_more.Count == 0)">
-            <summary class="audience__new-summary">@T["Audience.Guest.New"]<Icon Name="chevron-down" Class="audience__new-chevron" /></summary>
+        @* One kind of guest: "Gast hinzufügen" without details only counts for the amounts; with
+           a name, an intolerance, an allergy or a diet the guest is saved and counts for the
+           traffic light too (POST /fuer/gast). *@
+        <section class="audience__guest" aria-label="@T["Audience.Guest"]">
+            @if (_audience.Guests > 0)
+            {
+                <form method="get" action="/fuer/waehlen" data-enhance class="audience__guests">
+                    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+                    @GuestStepper($"{SheetId}-count")
+                </form>
+            }
             <form method="post" action="/fuer/gast" data-enhance class="form">
                 <AntiforgeryToken />
                 <input type="hidden" name="returnUrl" value="@ReturnUrl" />
-                <div class="field">
-                    <label for="@($"{SheetId}-name")" class="field__label">@T["Common.Name"]</label>
-                    <input id="@($"{SheetId}-name")" name="name" maxlength="40" required class="input"
-                           autocomplete="off" autocapitalize="words" placeholder="@T["Audience.Guest.Placeholder"]" />
-                </div>
-                <div>
-                    <label class="toggle" for="@($"{SheetId}-histamine")">
-                        <span class="toggle__text"><span>@T["Audience.Guest.Histamine"]</span></span>
-                        <input type="checkbox" role="switch" class="switch" id="@($"{SheetId}-histamine")" name="histamine" value="true" />
-                    </label>
-                    <label class="toggle" for="@($"{SheetId}-lactose")">
-                        <span class="toggle__text"><span>@T["Audience.Guest.Lactose"]</span></span>
-                        <input type="checkbox" role="switch" class="switch" id="@($"{SheetId}-lactose")" name="lactose" value="true" />
-                    </label>
-                </div>
+                <details class="audience__new">
+                    <summary class="audience__new-summary">@T["Audience.Guest.Details"]<Icon Name="chevron-down" Class="audience__new-chevron" /></summary>
+                    <div class="field">
+                        <label for="@($"{SheetId}-name")" class="field__label">@T["Audience.Guest.Name"]</label>
+                        <input id="@($"{SheetId}-name")" name="name" maxlength="40" class="input"
+                               autocomplete="off" autocapitalize="words" placeholder="@T["Audience.Guest.Placeholder"]" />
+                    </div>
+                    <fieldset class="group__set">
+                        <legend class="group__legend">@T["People.Intolerances"]</legend>
+                        <label class="toggle" for="@($"{SheetId}-histamine")">
+                            <span class="toggle__text"><span>@T["People.Histamine"]</span></span>
+                            <input type="checkbox" role="switch" class="switch" id="@($"{SheetId}-histamine")" name="histamine" value="true" />
+                        </label>
+                        <label class="toggle" for="@($"{SheetId}-lactose")">
+                            <span class="toggle__text"><span>@T["People.Lactose"]</span></span>
+                            <input type="checkbox" role="switch" class="switch" id="@($"{SheetId}-lactose")" name="lactose" value="true" />
+                        </label>
+                    </fieldset>
+                    <TraitFields />
+                </details>
                 <p class="hint">@T["Audience.Guest.Hint"]</p>
-                <button type="submit" class="btn btn--primary btn--block">@T["Audience.Guest.Add"]</button>
+                <button type="submit" class="btn btn--primary btn--block"><Icon Name="plus" />@T["Audience.Guest.Add"]</button>
             </form>
-        </details>
+        </section>
     </div>
 </div>
 
@@ -158,5 +161,21 @@
             }
             @p.Name
         </button>
+    };
+
+    private RenderFragment GuestStepper(string id) => __builder =>
+    {
+        <span id="@id" class="audience__guests-label">@T["Audience.Guests"]</span>
+        <div class="stepper" role="group" aria-labelledby="@id">
+            <button type="submit" name="gaeste" value="minus" class="stepper__btn"
+                    aria-label="@T["Audience.Guests.Less"]" disabled="@(_audience.Guests == 0)">
+                <Icon Name="minus" />
+            </button>
+            <output class="stepper__value" aria-live="polite">@_audience.Guests</output>
+            <button type="submit" name="gaeste" value="plus" class="stepper__btn"
+                    aria-label="@T["Audience.Guests.More"]" disabled="@(_audience.Guests >= Portions.MaxGuests)">
+                <Icon Name="plus" />
+            </button>
+        </div>
     };
 }
