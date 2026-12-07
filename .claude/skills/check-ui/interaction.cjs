@@ -1,7 +1,8 @@
 // Flicker check: clicks the main paths and reports per path whether the page did a
 // full reload (should not), where the scroll ended and the layout shift (CLS, should be 0).
 // Usage: NODE_PATH=$(npm root -g) node .claude/skills/check-ui/interaction.cjs [baseUrl]
-// Needs the demo app (skill check-ui, step 1) with at least two people for "Today for" ("Heute für").
+// Needs the demo app (skill check-ui, step 1) on a fresh seed: the setup paths expect one person,
+// the group paths at the end add a second one themselves.
 const { chromium } = require('playwright');
 
 const base = process.argv[2] || 'http://localhost:5241';
@@ -17,7 +18,6 @@ const paths = [
   // "Mag nicht": Enter turns the word into a chip without a request, then save.
   ['Dislike chip', '/profile/person/neu', p => p.locator('.dislikes__chip').first(), async p => { await p.fill('[data-dislikes-input]', 'Oliven'); await p.press('[data-dislikes-input]', 'Enter'); }],
   ['Save person', '/profile', p => p.locator('form[action="/profile/speichern"] .person-form__footer button'), async p => { await p.locator('a.row[href^="/profile/person/"]').first().click(); await p.waitForURL(/person/); await p.locator('.person-form__footer button').waitFor(); }],
-  ['Open group', '/profile', p => p.locator('a.row[href^="/profile/gruppe/"]').first()],
   ['Help button', '/', p => p.locator('a.topbar__help')],
   ['Accent plum', '/profile', p => p.locator('a.accent-picker__item', { hasText: 'Pflaume' })],
   ['Today for', '/', p => p.locator('.audience button.chip').last()],
@@ -61,6 +61,19 @@ const paths = [
   ['Cook next', '/recipe/yellow-kartoffelgratin/kochen', p => p.locator('.cook-step.is-current a.btn--primary')],
   ['Cook timer', '/recipe/yellow-kartoffelgratin/kochen#schritt-6', p => p.locator('.cook-step.is-current .timer-chip')],
   ['Clear list', '/einkauf', p => p.locator('form[action="/einkauf/leeren"] button'), p => p.locator('summary', { hasText: 'Liste leeren' }).click()],
+  // Groups need two people, and the first-visit setup above needs exactly one, so these come
+  // last: add a second person, add a group with both, then open and save it from the overview.
+  ['Add person', '/profile/person/neu', p => p.locator('form[action="/profile/speichern"] .person-form__footer button'), p => p.fill('#name', 'Robin')],
+  ['Add group', '/profile/gruppe/neu', p => p.locator('form[action="/gruppen/speichern"] .person-form__footer button'), async p => {
+    await p.fill('#group-name', 'Abendessen');
+    for (const member of await p.locator('input[name="member"]').all()) await member.check();
+  }],
+  ['Open group', '/profile', p => p.locator('a.row[href^="/profile/gruppe/"]').first()],
+  ['Save group', '/profile', p => p.locator('form[action="/gruppen/speichern"] .person-form__footer button'), async p => {
+    await p.locator('a.row[href^="/profile/gruppe/"]').first().click();
+    await p.waitForURL(/gruppe/);
+    await p.locator('.person-form__footer button').first().waitFor();
+  }],
 ];
 
 (async () => {

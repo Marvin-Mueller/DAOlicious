@@ -299,6 +299,7 @@ app.MapVerdictApi();
 
 // Machine-readable status and backups for the scheduled ops check.
 app.MapOpsEndpoints();
+app.MapDataExportEndpoints();
 app.MapFeedbackEndpoints();
 
 app.Run();
