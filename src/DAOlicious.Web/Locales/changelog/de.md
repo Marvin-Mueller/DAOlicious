@@ -10,6 +10,9 @@
 - **Einrichten beim ersten Besuch**: Beim ersten Start fragt die Rezeptliste nach deinem
   Namen und danach, was du nicht verträgst. So passt die Ampel sofort zu dir. Erst danach
   kommt der Rundgang.
+- **Akzentfarbe**: Unter „Einstellungen“ → „Darstellung“ wählst du neben Hell und Dunkel
+  die Akzentfarbe der App: Salbei (das bekannte Grün), Heidelbeere, Pflaume oder Rote Bete.
+  Die Ampel behält ihre Farben.
 - **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
   Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
   Sie stehen auch auf der Einkaufsliste beim Markt.

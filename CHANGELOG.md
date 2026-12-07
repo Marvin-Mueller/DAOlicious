@@ -27,6 +27,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ### New
 - **Set up on the first visit**: On a fresh start, the recipe list asks for your name and
   what you don't tolerate, so the rating fits you right away. Only then the tour is offered.
+- **Accent color**: Under "Settings" → "Appearance" you pick the app's accent color next to
+  light and dark: Sage (the familiar green), Blueberry, Plum or Beetroot. The traffic light
+  keeps its colors.
 - **Notes per market**: Under Markets, each of your markets now has notes for the whole
   household ("lactose-free cream: back left in the fridge"), with who wrote them and when.
   They also show on the shopping list next to the market.

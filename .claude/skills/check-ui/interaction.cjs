@@ -13,6 +13,7 @@ const paths = [
   ['Open recipe', '/', p => p.locator('.list a').first()],
   ['Tab settings', '/', p => p.locator('.tabbar a[href="/profile"]')],
   ['Theme dark', '/profile', p => p.locator('a.segmented__item', { hasText: 'Dunkel' })],
+  ['Accent plum', '/profile', p => p.locator('a.accent-picker__item', { hasText: 'Pflaume' })],
   ['Save person', '/profile', p => p.locator('form[action="/profile/speichern"] button[type=submit]').first()],
   ['Save group', '/profile', p => p.locator('form[action="/gruppen/speichern"] button[type=submit]').first()],
   ['Today for', '/', p => p.locator('.audience button.chip').last()],
