@@ -43,3 +43,35 @@ test('Recipe and shopping list work offline, ticks sync when back online', async
   await expect(row).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-offline-bar]')).toBeHidden();
 });
+
+test('Own items typed in offline wait on the phone and land on the list once back online', async ({ page, context }, testInfo) => {
+  const item = `Offline-Hafermilch ${testInfo.project.name}`;
+
+  await page.goto('/einkauf');
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  // Reload under the service worker and let the page settle before the connection drops.
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(500);
+
+  await context.setOffline(true);
+  await page.locator('#shop-add-name').fill(item);
+  await page.locator('form[action="/einkauf/eigener"] button[type=submit]').click();
+
+  const queued = page.locator('[data-shop-queued] li', { hasText: item });
+  await expect(queued).toBeVisible();
+  // The empty state (if the list was empty) must not contradict the queued line.
+  await expect(page.locator('[data-shop-empty]')).toBeHidden();
+  await expect(page.locator('#shop-add-name')).toHaveValue('');
+  await expect(page.locator('[data-shop-pending]')).toBeVisible();
+
+  await context.setOffline(false);
+  await expect(page.locator('[data-shop-pending]')).toBeHidden();
+  const row = page.locator('form[action="/einkauf/abhaken"] button', { hasText: item });
+  await expect(row).toHaveCount(1);
+  await expect(page.locator('[data-shop-queued]')).toBeHidden();
+
+  // Added exactly once, also after a reload.
+  await page.reload();
+  await expect(row).toHaveCount(1);
+});

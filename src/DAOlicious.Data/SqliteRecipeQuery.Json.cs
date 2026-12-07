@@ -67,7 +67,8 @@ public sealed partial class SqliteRecipeQuery
                     r.CanonicalName ?? "",
                     r.Amount,
                     r.Unit,
-                    r.Role ?? "Supporting"))];
+                    r.Role ?? "Supporting",
+                    Department: r.Department))];
         }
         catch (JsonException ex)
         {
@@ -145,7 +146,8 @@ public sealed partial class SqliteRecipeQuery
                     : null,
                 s.LabelCheck,
                 s.ToDisplayNames,
-                s.NoteNames);
+                s.NoteNames,
+                s.Department);
 
     // -----------------------------------------------------------------------
     // Private JSON helper types (snake_case, contract from flags_json column)
@@ -158,6 +160,7 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("amount")] public double? Amount { get; set; }
         [JsonPropertyName("unit")] public string? Unit { get; set; }
         [JsonPropertyName("role")] public string? Role { get; set; }
+        [JsonPropertyName("department")] public string? Department { get; set; }
     }
 
     private sealed class FlaggedIngredientJson
@@ -186,6 +189,7 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("label_check")] public bool LabelCheck { get; set; }
         [JsonPropertyName("to_display_names")] public Dictionary<string, string>? ToDisplayNames { get; set; }
         [JsonPropertyName("note_names")] public Dictionary<string, string>? NoteNames { get; set; }
+        [JsonPropertyName("department")] public string? Department { get; set; }
     }
 
     private sealed class LoadJson
