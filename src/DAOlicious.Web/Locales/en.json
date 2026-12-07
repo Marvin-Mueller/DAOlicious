@@ -36,6 +36,7 @@
   "Cook.Finish": "Done",
   "Cook.Nav": "Steps",
   "Cook.Next": "Next",
+  "Cook.Part": "part {0} of {1}",
   "Cook.Prepare": "Get your ingredients ready",
   "Cook.Prepare.Hint": "Tap what's ready.",
   "Cook.Step": "Step {0} of {1}",

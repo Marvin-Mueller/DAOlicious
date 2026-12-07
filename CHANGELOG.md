@@ -189,6 +189,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- In cooking mode, long steps are split into short parts of one or two sentences, each on
+  its own screen ("Step 4 of 4 · part 2 of 3"). Remarks such as "Note: makes 12 pieces"
+  move into a small note below the step.
 - One kind of guest: "Add guest" under "Cooking for" counts a guest for the amounts. If
   the guest has an intolerance, an allergy or a diet such as vegetarian, add it in the same
   sheet; a name is optional.
@@ -261,6 +264,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- In the "Who else is eating today?" sheet, + and − (and the other taps inside it) no
+  longer close the sheet.
 - Closing the "New" card during a tour no longer starts the tour over, and reloading the
   page ends a tour quietly instead of bringing it back.
 - The shopping list now names the same substitute as the recipe page: one that works for

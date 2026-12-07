@@ -181,6 +181,9 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Im Kochmodus werden lange Schritte in kurze Teile mit ein, zwei Sätzen aufgeteilt, jeder
+  auf einem eigenen Bildschirm („Schritt 4 von 4 · Teil 2 von 3“). Bemerkungen wie
+  „Anmerkung: ergibt 12 Stücke“ stehen als kleine Notiz unter dem Schritt.
 - Ein Gast ist jetzt einfach ein Gast: „Gast hinzufügen“ unter „Heute für“ zählt ihn für
   die Mengen. Hat er eine Unverträglichkeit, eine Allergie oder isst er zum Beispiel
   vegetarisch, gibst du das im selben Fenster an; der Name ist freiwillig.
@@ -254,6 +257,8 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Im Fenster „Wer isst heute mit?“ schließen + und − (und die anderen Tipps darin) das
+  Fenster nicht mehr.
 - Schließt du während eines Rundgangs die „Neu“-Karte, beginnt der Rundgang nicht mehr von
   vorn, und Neuladen der Seite beendet einen Rundgang leise, statt ihn zurückzuholen.
 - Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle
