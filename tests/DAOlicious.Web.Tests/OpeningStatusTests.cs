@@ -88,4 +88,24 @@ public sealed class OpeningStatusTests
         Assert.Equal(OpeningState.Unknown, OpeningStatus.Of(null, true, Monday).State);
         Assert.Equal(OpeningState.Unknown, At([new MarketHours(0, "8 Uhr", "20:00")], Monday).State);
     }
+
+    [Fact]
+    public void OpenForDays_SaysItDoesNotCloseTonight()
+    {
+        MarketHours[] moSa = [.. Enumerable.Range(0, 6).Select(d => new MarketHours(d, "00:00", "24:00"))];
+        var s = At(moSa, Monday.AddHours(10));
+        Assert.Equal(OpeningState.OpenUntil, s.State);
+        Assert.False(s.ClosesWithinADay);
+        Assert.Equal(Monday.AddDays(6), s.At);
+
+        Assert.True(At(MoSa8To20, Monday.AddHours(10)).ClosesWithinADay);
+    }
+
+    [Fact]
+    public void OnlyOnMondays_AfterClosing_OpensNextWeek()
+    {
+        var s = At([new MarketHours(0, "08:00", "12:00")], Monday.AddHours(13));
+        Assert.Equal(OpeningState.Opens, s.State);
+        Assert.Equal(7, s.DaysAhead);
+    }
 }

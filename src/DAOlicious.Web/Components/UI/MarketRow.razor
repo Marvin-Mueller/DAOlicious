@@ -68,21 +68,24 @@
     private static bool IsOpen(OpeningStatus s) => s.State is OpeningState.AlwaysOpen or OpeningState.OpenUntil or OpeningState.ClosingSoon;
 
     /// <summary>
-    /// The status as shown ("Offen bis 20:00", "Öffnet morgen 08:00"); null when the hours
+    /// The status as shown (texts <c>Markets.Open.*</c>); null when the hours
     /// could not be read, then the raw OSM text is shown instead.
     /// </summary>
     public static string? StatusText(Texts t, OpeningStatus s)
     {
         var culture = t.Language.Culture;
         var time = s.At.ToString("t", culture);
+        string Day(DateTime d) => culture.DateTimeFormat.GetDayName(d.DayOfWeek);
         return s.State switch
         {
             OpeningState.AlwaysOpen => t["Markets.Open.Always"],
-            OpeningState.OpenUntil => t["Markets.Open.Until", time],
+            OpeningState.OpenUntil when s.ClosesWithinADay => t["Markets.Open.Until", time],
+            OpeningState.OpenUntil => t["Markets.Open.UntilDay", Day(s.At), time],
             OpeningState.ClosingSoon => t["Markets.Open.ClosingSoon", s.MinutesLeft.ToString(culture)],
             OpeningState.Opens when s.DaysAhead == 0 => t["Markets.Open.OpensToday", time],
             OpeningState.Opens when s.DaysAhead == 1 => t["Markets.Open.OpensTomorrow", time],
-            OpeningState.Opens => t["Markets.Open.OpensOn", culture.DateTimeFormat.GetDayName(s.At.DayOfWeek), time],
+            OpeningState.Opens when s.DaysAhead >= 7 => t["Markets.Open.OpensNextWeek", Day(s.At), time],
+            OpeningState.Opens => t["Markets.Open.OpensOn", Day(s.At), time],
             OpeningState.Closed => t["Markets.Open.Closed"],
             _ => null,
         };

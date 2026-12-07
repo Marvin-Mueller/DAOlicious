@@ -303,6 +303,8 @@
   "Markets.HintKind.gluten": "glutefrei",
   "Markets.Open.Always": "Rund um d Uhr offe",
   "Markets.Open.Until": "Offe bis {0}",
+  "Markets.Open.UntilDay": "Offe bis {0} am {1}",
+  "Markets.Open.OpensNextWeek": "Zue, geit nächschte {0} am {1} uf",
   "Markets.Open.ClosingSoon": "Schliesst i {0} Min.",
   "Markets.Open.OpensToday": "Zue, geit um {0} uf",
   "Markets.Open.OpensTomorrow": "Zue, geit morn am {0} uf",

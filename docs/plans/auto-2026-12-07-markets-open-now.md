@@ -59,6 +59,12 @@ is a side file written by the ingest (ADR 0014). No new ADR needed.
 - Public holidays are not modelled: on a holiday a market may say "open" while it is
   closed. The raw text shows `PH off`.
 
+- Times are compared as local wall-clock times: on the two daylight-saving nights a status
+  can be an hour off. Markets found via the map in another time zone use the household's
+  zone.
+- Text made of holiday rules only (`PH off`) counts as incomplete (raw text); a dropped
+  broken entry in `markets.json` makes the hours incomplete too, never "closed".
+
 ## Acceptance criteria
 
 - A market with readable hours shows "Offen bis 20:00", "Schließt in 20 Min.",

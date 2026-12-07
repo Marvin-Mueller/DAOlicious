@@ -47,6 +47,9 @@ public sealed record OpeningStatus(OpeningState State, DateTime At = default, Da
     /// <summary>Minutes until closing (for <see cref="OpeningState.ClosingSoon"/>), at least 1.</summary>
     public int MinutesLeft => Math.Max(1, (int)Math.Ceiling((At - Now).TotalMinutes));
 
+    /// <summary>Whether it closes within 24 hours (then the time alone is clear, also past midnight).</summary>
+    public bool ClosesWithinADay => (At - Now).TotalHours < 24;
+
     /// <summary>Days from today to the opening (0 today, 1 tomorrow, …).</summary>
     public int DaysAhead => (At.Date - Now.Date).Days;
 

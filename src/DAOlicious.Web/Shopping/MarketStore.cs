@@ -163,12 +163,16 @@ public sealed class MarketStore(string marketsPath, string favouritesPath)
         Chain = m.Chain ?? "",
         Address = m.Address ?? "",
         OpeningHours = m.OpeningHours ?? "",
-        Hours = [.. (m.Hours ?? []).Where(h => h is { Day: >= 0 and <= 6, From: not null, To: not null })],
+        Hours = [.. (m.Hours ?? []).Where(ValidHours)],
+        // A dropped entry would silently read as "closed that day": fall back to the raw text.
+        HoursComplete = m.HoursComplete && (m.Hours ?? []).All(ValidHours),
         Hints = [.. (m.Hints ?? [])
             .Where(h => h is { Line.Length: > 0 })
             .Select(h => h with { Kinds = [.. (h.Kinds ?? []).Where(MarketHint.KnownKinds.Contains)] })
             .Where(h => h.Kinds.Count > 0)],
     };
+
+    private static bool ValidHours(MarketHours? h) => h is { Day: >= 0 and <= 6, From: not null, To: not null };
 
     private MarketSnapshot? Read()
     {

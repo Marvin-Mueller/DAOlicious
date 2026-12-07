@@ -52,6 +52,8 @@ def test_parse_reads_common_forms(text, expected, complete):
         "Mo-Fr 08:00-20:00, Sa 08:00-17:00",
         "Xx 08:00-12:00",
         "Mo-Fr",
+        "PH off",
+        "PH 10:00-12:00",
     ],
 )
 def test_parse_marks_unreadable_rules_incomplete(text):

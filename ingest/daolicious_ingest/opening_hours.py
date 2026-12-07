@@ -117,6 +117,9 @@ def parse(text: str | None) -> tuple[Hours, bool]:
         days, spans = parsed  # Holiday-only rules have no days: the raw text keeps them.
         for day in days:
             week[day] = list(spans)
+    if not week:
+        # Only holiday rules ("PH off"): nothing known about a normal week.
+        complete = False
     hours: Hours = [
         {"day": day, "from": _clock(start), "to": _clock(end)}
         for day in sorted(week)
