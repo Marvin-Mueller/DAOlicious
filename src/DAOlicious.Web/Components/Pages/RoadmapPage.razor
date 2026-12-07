@@ -2,7 +2,6 @@
 @using DAOlicious.Web.News
 @using DAOlicious.Web.Roadmap
 @inject RoadmapSource Roadmap
-@inject RoadmapOptions RoadmapSettings
 
 <PageTitle>@T["Page.Title", T["Roadmap.Title"]]</PageTitle>
 
@@ -38,24 +37,23 @@
         else
         {
             <ul class="list">
-                @foreach (var item in _board.Planned)
+                @foreach (var item in _board.Planned.Take(_board.Planned.Count - _board.MoreIdeas))
                 {
-                    <li class="roadmap-item">
-                        <span class="roadmap-item__title">@item.Title</span>
-                        @if (item.Tag == PlanTag.Wish)
-                        {
-                            <span class="roadmap-tag roadmap-tag--wish">@T["Roadmap.Tag.Wish"]</span>
-                        }
-                        else if (item.Tag == PlanTag.NeedsYou)
-                        {
-                            <span class="roadmap-tag roadmap-tag--you">@T["Roadmap.Tag.NeedsYou"]</span>
-                        }
-                    </li>
+                    <PlannedRow Item="item" />
                 }
             </ul>
             @if (_board.MoreIdeas > 0)
             {
-                <a href="@RoadmapSettings.BacklogUrl" class="roadmap__more" target="_blank" rel="noopener">@T.Plural("Roadmap.MoreIdeas", _board.MoreIdeas)<Icon Name="external" /></a>
+                @* The rest of the backlog folded away (native details, no JS). *@
+                <details class="roadmap__all">
+                    <summary class="roadmap__more">@T.Plural("Roadmap.MoreIdeas", _board.MoreIdeas)<Icon Name="chevron-down" Class="roadmap__chevron" /></summary>
+                    <ul class="list">
+                        @foreach (var item in _board.Planned.Skip(_board.Planned.Count - _board.MoreIdeas))
+                        {
+                            <PlannedRow Item="item" />
+                        }
+                    </ul>
+                </details>
             }
         }
     </section>
@@ -118,7 +116,7 @@
     private RoadmapBoard? _board;
     private List<(DateOnly Date, string Title)> _live = [];
 
-    private string PlannedCount => _board is not { BacklogRead: true } ? "" : (_board.Planned.Count + _board.MoreIdeas).ToString(T.Language.Culture);
+    private string PlannedCount => _board is not { BacklogRead: true } ? "" : _board.Planned.Count.ToString(T.Language.Culture);
     private string WorkingCount => _board?.InProgress.Count.ToString(T.Language.Culture) ?? "";
 
     private (string Id, string Label, string Count)[] Columns() =>

@@ -39,7 +39,8 @@ else
 
     <div class="cook" data-cook="@_recipe.Id"
          data-text-done="@T["Cook.Timer.Done"]" data-text-cancel="@T["Cook.Timer.Cancel"]"
-         data-text-dismiss="@T["Cook.Timer.Dismiss"]" data-text-notify="@T["Cook.Timer.Notify"]">
+         data-text-dismiss="@T["Cook.Timer.Dismiss"]" data-text-notify="@T["Cook.Timer.Notify"]"
+         data-text-clock="@T["Cook.Timer.InClock"]" data-page-title="@T["Page.Title", T["Cook.Title", _recipe.Title]]">
         @* Bar and progress stay on top while the steps change below. *@
         <div class="cook__top">
             <header class="cook__bar">
@@ -127,7 +128,10 @@ else
         </ol>
 
         @* Running timers, filled by js/cooking.js; fixed above back/next, so nothing moves. *@
-        <section class="cook__timers" data-cook-timers aria-label="@T["Cook.Timers"]" hidden></section>
+        <section class="cook__timers" data-cook-timers aria-label="@T["Cook.Timers"]" hidden>
+            @* iPhone only, until set up (js/cooking.js): run timers in the Clock app, on the lock screen. *@
+            <a href="@TimerGuide.Address(cookUrl)" class="cook__clock" data-cook-clock hidden>@T["Cook.Timer.ToClock"]</a>
+        </section>
         @* Only a finished timer is announced, not the countdown. *@
         <p class="visually-hidden" data-cook-announce aria-live="assertive"></p>
 

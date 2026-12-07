@@ -44,13 +44,13 @@ public sealed record PullRequestInfo(int Number, string Title, bool Draft, Uri U
 /// "Planned" and "In progress" of the roadmap page. "Live" comes from the changelog
 /// (<see cref="News.NewsCatalog"/>), which ships with the app.
 /// </summary>
-/// <param name="Planned">Wishes and decisions first, then the best-scored ideas.</param>
-/// <param name="MoreIdeas">Ideas in the backlog beyond <paramref name="Planned"/>.</param>
+/// <param name="Planned">Everything planned: decisions and wishes first, then every free idea by score.</param>
+/// <param name="MoreIdeas">How many of the last <paramref name="Planned"/> items the page folds away behind "show all".</param>
 /// <param name="InProgress">Open pull requests, the ones that need the owner first.</param>
 /// <param name="BacklogRead">False while the backlog has never been read: "Planned" is unknown, not empty.</param>
 public sealed partial record RoadmapBoard(IReadOnlyList<PlannedItem> Planned, int MoreIdeas, IReadOnlyList<WorkItem> InProgress, bool BacklogRead = true)
 {
-    /// <summary>How many ready ideas the board shows; the rest is a link to the backlog.</summary>
+    /// <summary>How many ready ideas the board shows open; the rest is folded away.</summary>
     public const int IdeasShown = 8;
 
     /// <summary>
@@ -79,7 +79,7 @@ public sealed partial record RoadmapBoard(IReadOnlyList<PlannedItem> Planned, in
         [
             .. backlog.Decisions,
             .. backlog.Wishes.Where(Free),
-            .. ideas.Take(IdeasShown),
+            .. ideas,
         ];
 
         var work = pulls is null

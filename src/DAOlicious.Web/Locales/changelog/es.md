@@ -7,6 +7,11 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
+  ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
+  iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un
+  temporizador) configura un atajo una vez; después los temporizadores se inician en la app
+  Reloj y aparecen en la pantalla bloqueada.
 - **Imprimir una receta**: En la página de la receta, «Imprimir o guardar como PDF» da una
   página limpia sin botones: la valoración con sus motivos como notas numeradas, los
   ingredientes con el sustituto para «Hoy para», los pasos y de dónde viene la receta. En
@@ -163,6 +168,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   sugerencia de las recetas o pulsa Intro; toca una etiqueta para quitarla.
 - La ayuda, los recorridos, las novedades y los comentarios están ahora en el signo de
   interrogación de arriba a la derecha, ya no en «Ajustes».
+- En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
 - En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
   en marcha y lleva a «Novedades».
 - Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
