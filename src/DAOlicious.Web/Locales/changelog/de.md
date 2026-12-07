@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Woche füllen**: Im Wochenplan plant „Woche füllen“ für jeden freien Abend ein grünes
+  Rezept, passend für alle unter „Heute für“. Hauptgerichte kommen zuerst, und nichts aus
+  dieser oder der letzten Woche kommt wieder. Was du nicht willst, entfernst du mit dem x.
 - **Mengen für deinen Tisch**: Rezeptseite und Einkaufsliste rechnen die Mengen jetzt für
   alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
   Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.

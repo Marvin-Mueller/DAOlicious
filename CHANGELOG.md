@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Fill the week**: In the week plan, "Fill the week" plans a green recipe for every free
+  evening, suitable for everyone under "Cooking for". Main dishes come first, and nothing
+  from this week or last week comes back. Remove any dish you don't want with its x.
 - **Amounts for your table**: The recipe page and the shopping list now give the amounts
   for everyone under "Cooking for", guests included: count guests in with + and −, no
   person needed. Without servings on the recipe you set them once on the recipe page.

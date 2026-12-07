@@ -26,6 +26,9 @@ public static class MealPlanEndpoints
     /// <summary>Query parameter on the recipe page after planning it.</summary>
     public const string PlannedParam = "geplant";
 
+    /// <summary>Query parameter on the week after "Fill the week": how many dinners were planned.</summary>
+    public const string FilledParam = "gefuellt";
+
     /// <summary>How far ahead a recipe can be planned.</summary>
     public const int DaysAhead = 28;
 
@@ -122,6 +125,24 @@ public static class MealPlanEndpoints
             var today = audiences.Today();
             plan.Remove(form["id"].ToString(), today);
             return Results.LocalRedirect(WeekUrl(ParseDay(form[WeekParam]) ?? today));
+        });
+
+        // "Fill the week": a green dinner for every open evening, for the party under "Today for".
+        _ = app.MapPost("/woche/fuellen", (
+            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
+            MealPlanStore plan, RecipeExtrasStore extras) =>
+        {
+            var today = audiences.Today();
+            var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
+            var audience = audiences.Resolve(ctx);
+            var all = extras.GetAll();
+            var filter = new RecipeFilter(Audience: audience.Settings, Language: LanguagePreference.Resolve(ctx).Content);
+            IReadOnlyList<RecipeListItem> evaluated = [.. recipes.Query(filter)
+                .Where(r => !(all.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))];
+
+            var filled = WeekFill.Suggest(evaluated, all, plan.GetAll(), weekStart, today)
+                .Count(s => plan.Add(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
+            return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}");
         });
 
         // The rest of the shown week (from today) onto the shopping list, each meal for its party.
