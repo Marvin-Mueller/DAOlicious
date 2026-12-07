@@ -1,0 +1,43 @@
+@* Accent color choice under Settings → Darstellung. Plain links that set the dao-accent cookie
+   (/darstellung?akzent=…); App.razor writes data-accent onto <html>, so the first paint of every
+   page already has the chosen color (no flash). Each swatch shows its color in the current
+   theme; the chosen one carries a check mark, a ring and aria-current. *@
+<div class="accent-picker">
+    <p id="accent-heading" class="accent-picker__label">@T["Theme.Accent"]</p>
+    <nav class="accent-picker__options" aria-labelledby="accent-heading">
+        @foreach (var accent in AccentPreference.All)
+        {
+            var chosen = accent == _chosen;
+            <a href="@($"/darstellung?akzent={AccentPreference.Key(accent)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
+               class="accent-picker__item" aria-current="@(chosen ? "page" : null)">
+                <span class="accent-picker__swatch accent-picker__swatch--@AccentPreference.TokenName(accent)" aria-hidden="true">
+                    @if (chosen)
+                    {
+                        <Icon Name="check" />
+                    }
+                </span>
+                <span class="accent-picker__name">@Name(accent)</span>
+            </a>
+        }
+    </nav>
+</div>
+
+@code {
+    /// <summary>Page to come back to after the choice.</summary>
+    [Parameter] public string ReturnUrl { get; set; } = "/profile";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private AccentColor _chosen;
+
+    protected override void OnInitialized() => _chosen = AccentPreference.Resolve(HttpContext);
+
+    private string Name(AccentColor accent) => accent switch
+    {
+        AccentColor.Blueberry => T["Theme.Accent.Blueberry"],
+        AccentColor.Plum => T["Theme.Accent.Plum"],
+        AccentColor.Beetroot => T["Theme.Accent.Beetroot"],
+        AccentColor.Sage => T["Theme.Accent.Sage"],
+        _ => T["Theme.Accent.Sage"],
+    };
+}

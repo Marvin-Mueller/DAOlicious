@@ -2,34 +2,48 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Appearance;
 
-/// <summary>GET endpoint that stores the theme choice and goes back (static SSR, no JS).</summary>
+/// <summary>GET endpoint that stores the theme or accent choice and goes back (static SSR, no JS).</summary>
 public static class ThemeEndpoints
 {
-    /// <summary>Maps <c>/darstellung?modus=auto|hell|dunkel&amp;returnUrl=…</c>.</summary>
+    /// <summary>
+    /// Maps <c>/darstellung?modus=auto|hell|dunkel&amp;returnUrl=…</c> and
+    /// <c>/darstellung?akzent=salbei|heidelbeere|pflaume|rande&amp;returnUrl=…</c>.
+    /// </summary>
     public static IEndpointRouteBuilder MapThemeEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapGet("/darstellung", (HttpContext ctx, string? modus, string? returnUrl) =>
+        _ = app.MapGet("/darstellung", (HttpContext ctx, string? modus, string? akzent, string? returnUrl) =>
         {
-            var mode = ThemePreference.Parse(modus);
-            if (mode == ThemeMode.Auto)
+            if (akzent is not null)
             {
-                ctx.Response.Cookies.Delete(ThemePreference.CookieName);
-            }
-            else
-            {
-                ctx.Response.Cookies.Append(ThemePreference.CookieName, ThemePreference.Key(mode), new CookieOptions
-                {
-                    HttpOnly = true,
-                    IsEssential = true,
-                    SameSite = SameSiteMode.Lax,
-                    Secure = ctx.Request.IsHttps,
-                    MaxAge = TimeSpan.FromDays(365),
-                });
+                var accent = AccentPreference.Parse(akzent);
+                Store(ctx, AccentPreference.CookieName, accent == AccentColor.Sage ? null : AccentPreference.Key(accent));
+                return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
             }
 
+            var mode = ThemePreference.Parse(modus);
+            Store(ctx, ThemePreference.CookieName, mode == ThemeMode.Auto ? null : ThemePreference.Key(mode));
             return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
         });
 
         return app;
+    }
+
+    /// <summary>Stores a choice; a default choice (null) removes the cookie, so it never outlives a change of the default.</summary>
+    private static void Store(HttpContext ctx, string cookie, string? value)
+    {
+        if (value is null)
+        {
+            ctx.Response.Cookies.Delete(cookie);
+            return;
+        }
+
+        ctx.Response.Cookies.Append(cookie, value, new CookieOptions
+        {
+            HttpOnly = true,
+            IsEssential = true,
+            SameSite = SameSiteMode.Lax,
+            Secure = ctx.Request.IsHttps,
+            MaxAge = TimeSpan.FromDays(365),
+        });
     }
 }

@@ -23,6 +23,9 @@
 @* Guided tours in the reader's language for js/tour.js (a few KB, no extra request). *@
 <script type="application/json" id="dao-tours">@((MarkupString)DAOlicious.Web.News.Tours.Json(T))</script>
 
+@* Shown by js/connection.js while the server restarts and the service worker retries. *@
+<p class="reconnect-bar" role="status" data-reconnect-bar hidden>@T["Client.Reconnecting"]</p>
+
 <main id="main" class="main">
     @* Shown by js/offline.js while the device has no connection (ADR 0017). *@
     <p class="offline-bar" role="status" data-offline-bar hidden><Icon Name="cloud-off" />@T["Offline.Bar"]</p>
