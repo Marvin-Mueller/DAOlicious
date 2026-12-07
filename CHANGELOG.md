@@ -154,6 +154,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - In the cooking mode, the last step asks "Tolerated it?" for everyone under "Cooking for"
   who has not answered yet: one tap on Yes or No, and you land on the recipe page with the
   answer.
+- On your first visit, the recipe list and recipe page show once that "Suits" means tolerated
+  according to the list and you test your own threshold. "Got it" hides it for good; it stays
+  under "How we rate" next to the traffic light.
 - Under "News", features with a tour now come first, so "Show me" is right at the top.
 - On the shopping list, "Open in Bring!" now works with a single tap; the secret link is
   created on the way.

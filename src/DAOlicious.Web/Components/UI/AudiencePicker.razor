@@ -123,21 +123,7 @@
     private IReadOnlyList<CookingGroup> _groups = [];
     private ActiveAudience _audience = null!;
 
-    private string ReturnUrl
-    {
-        get
-        {
-            if (HttpContext is null)
-            {
-                return "/";
-            }
-
-            var query = HttpContext.Request.Query
-                .Where(q => !DropFromReturnUrl.Contains(q.Key, StringComparer.OrdinalIgnoreCase))
-                .SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v)));
-            return $"{HttpContext.Request.Path}{QueryString.Create(query)}";
-        }
-    }
+    private string ReturnUrl => UI.ReturnUrl.Without(HttpContext, DropFromReturnUrl);
 
     protected override void OnInitialized()
     {
