@@ -16,6 +16,8 @@ namespace DAOlicious.Web.Shopping;
 /// around a map centre, where a distance would mislead.
 /// </param>
 /// <param name="Hints">Own-brand lines of the chain for substitutes (hand-maintained in the ingest).</param>
+/// <param name="Hours">Opening hours as weekly intervals, parsed by the ingest; null in files from before.</param>
+/// <param name="HoursComplete">Whether the ingest could read every rule of <paramref name="OpeningHours"/>.</param>
 public sealed record Market(
     string Id,
     string Chain,
@@ -25,7 +27,9 @@ public sealed record Market(
     double Lat,
     double Lon,
     int? DistanceM,
-    IReadOnlyList<MarketHint>? Hints = null);
+    IReadOnlyList<MarketHint>? Hints = null,
+    IReadOnlyList<MarketHours>? Hours = null,
+    bool HoursComplete = false);
 
 /// <summary>An own-brand line of a chain where substitutes are found ("aha!" at Migros).</summary>
 /// <param name="Line">Name of the line, a proper noun (not translated).</param>
@@ -159,6 +163,7 @@ public sealed class MarketStore(string marketsPath, string favouritesPath)
         Chain = m.Chain ?? "",
         Address = m.Address ?? "",
         OpeningHours = m.OpeningHours ?? "",
+        Hours = [.. (m.Hours ?? []).Where(h => h is { Day: >= 0 and <= 6, From: not null, To: not null })],
         Hints = [.. (m.Hints ?? [])
             .Where(h => h is { Line.Length: > 0 })
             .Select(h => h with { Kinds = [.. (h.Kinds ?? []).Where(MarketHint.KnownKinds.Contains)] })

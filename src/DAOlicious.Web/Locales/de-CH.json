@@ -1,3 +1,4 @@
 {
-  "Status.Retry": "Nochmals versuchen"
+  "Status.Retry": "Nochmals versuchen",
+  "Markets.Open.ClosingSoon": "Schliesst in {0} Min."
 }

@@ -1,4 +1,5 @@
 @using System.Globalization
+@inject AudienceResolver Audience
 
 @* One market: name, address, distance, opening hours, own-brand lines for substitutes,
    route link and the favourite switch. *@
@@ -9,7 +10,12 @@
         {
             <span class="market__meta">@meta</span>
         }
-        @if (Market.OpeningHours.Length > 0)
+        @if (StatusText(T, _status) is { } status)
+        {
+            <span class="market__hours market__hours--@(IsOpen(_status) ? "open" : "closed")"><Icon Name="clock" />@status</span>
+            <span class="market__hours-raw">@Market.OpeningHours</span>
+        }
+        else if (Market.OpeningHours.Length > 0)
         {
             <span class="market__hours"><Icon Name="clock" />@Market.OpeningHours</span>
         }
@@ -47,6 +53,35 @@
 
     /// <summary>Page to return to after toggling the favourite.</summary>
     [Parameter] public string Back { get; set; } = MarketEndpoints.PagePath;
+
+    private OpeningStatus _status = new(OpeningState.Unknown);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() =>
+        _status = OpeningStatus.Of(Market.Hours, Market.HoursComplete, Audience.LocalNow());
+
+    private static bool IsOpen(OpeningStatus s) => s.State is OpeningState.AlwaysOpen or OpeningState.OpenUntil or OpeningState.ClosingSoon;
+
+    /// <summary>
+    /// The status as shown ("Offen bis 20:00", "Öffnet morgen 08:00"); null when the hours
+    /// could not be read, then the raw OSM text is shown instead.
+    /// </summary>
+    public static string? StatusText(Texts t, OpeningStatus s)
+    {
+        var culture = t.Language.Culture;
+        var time = s.At.ToString("t", culture);
+        return s.State switch
+        {
+            OpeningState.AlwaysOpen => t["Markets.Open.Always"],
+            OpeningState.OpenUntil => t["Markets.Open.Until", time],
+            OpeningState.ClosingSoon => t["Markets.Open.ClosingSoon", s.MinutesLeft.ToString(culture)],
+            OpeningState.Opens when s.DaysAhead == 0 => t["Markets.Open.OpensToday", time],
+            OpeningState.Opens when s.DaysAhead == 1 => t["Markets.Open.OpensTomorrow", time],
+            OpeningState.Opens => t["Markets.Open.OpensOn", culture.DateTimeFormat.GetDayName(s.At.DayOfWeek), time],
+            OpeningState.Closed => t["Markets.Open.Closed"],
+            _ => null,
+        };
+    }
 
     private string KindText(string kind) => kind == MarketHint.Gluten
         ? T["Markets.HintKind.gluten"]

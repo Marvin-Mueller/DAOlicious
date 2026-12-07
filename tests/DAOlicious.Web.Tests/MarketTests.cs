@@ -19,6 +19,7 @@ public sealed class MarketStoreTests : IDisposable
         {"loadedAt":"2026-12-07T08:00:00+00:00","radiusM":3000,"markets":[
           {"id":"node/1","chain":"migros","name":"Migros Limmatplatz","address":"Limmatstrasse 152, 8005 Zürich",
            "openingHours":"Mo-Sa 08:00-20:00","lat":47.384,"lon":8.531,"distanceM":850,
+           "hours":[{"day":0,"from":"08:00","to":"20:00"},{"day":5,"from":"08:00","to":"20:00"}],"hoursComplete":true,
            "hints":[{"line":"aha!","kinds":["lactose","gluten"]}]},
           {"id":"way/2","chain":"coop","name":"Coop City","address":"","openingHours":"","lat":47.38,"lon":8.54,"distanceM":1200}
         ]}
@@ -59,6 +60,11 @@ public sealed class MarketStoreTests : IDisposable
         var snapshot = Assert.IsType<MarketSnapshot>(_store.Snapshot());
         Assert.Equal(["node/1", "way/2"], snapshot.Markets.Select(m => m.Id));
         Assert.Equal("Mo-Sa 08:00-20:00", snapshot.Markets[0].OpeningHours);
+        Assert.True(snapshot.Markets[0].HoursComplete);
+        Assert.Equal(new MarketHours(5, "08:00", "20:00"), snapshot.Markets[0].Hours![1]);
+        // Files from before "open now" have no intervals: the page falls back to the raw text.
+        Assert.False(snapshot.Markets[1].HoursComplete);
+        Assert.Empty(snapshot.Markets[1].Hours!);
 
         _store.ToggleFavourite("way/2");
         _store.ToggleFavourite("node/999");
@@ -349,6 +355,8 @@ public sealed partial class MarketEndpointsTests : IDisposable
         Assert.Contains("0,9 km", page, StringComparison.Ordinal);
         Assert.Contains("maps.apple.com/?daddr=47.384,8.531", page, StringComparison.Ordinal);
         Assert.Contains("OpenStreetMap", page, StringComparison.Ordinal);
+        // Readable hours give a status ("Offen bis …" / "Geschlossen, öffnet …"), the raw text stays below.
+        Assert.Matches("market__hours--(open|closed)\"[^>]*>.*(Offen bis|Schliesst in|Geschlossen, öffnet)", page);
 
         resp = await PostAsync("/einkauf/maerkte/favorit", new() { ["id"] = "node/1", ["zurueck"] = "/einkauf" });
 
