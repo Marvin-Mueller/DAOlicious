@@ -126,7 +126,7 @@ relative luminance) and writes the result into the PR.
 
 ## News and tours
 
-ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions and keys), `CHANGELOG.md` (English) and `Locales/changelog/es.md`.
+ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions and keys), `CHANGELOG.md` (English) and `Locales/changelog/es.md`, plus one file per new entry in `changelog.d/` (ADR 0023; `tour: <id>` there links a tour).
 
 - **Hint:** subtle, once, only on the recipe list. Lists at most three new
   features by title, the rest as a number. „Zeigen“ ("Show me") walks through what is
