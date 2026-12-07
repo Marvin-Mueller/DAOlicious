@@ -10,6 +10,7 @@ using DAOlicious.Web.News;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
+using DAOlicious.Web.Roadmap;
 using DAOlicious.Web.Security;
 using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.DataProtection;
@@ -62,6 +63,19 @@ _ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader
 _ = builder.Services.AddSingleton(sp => new ShoppingShareStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "shopping-share.json"),
     sp.GetRequiredService<TimeProvider>()));
+
+// Roadmap page: backlog and open pull requests of the public repository, read
+// anonymously and cached (ADR 0022). Never on the rating path.
+var roadmapOptions = new RoadmapOptions();
+builder.Configuration.GetSection("Daolicious:Roadmap").Bind(roadmapOptions);
+_ = builder.Services.AddSingleton(roadmapOptions);
+_ = builder.Services.AddHttpClient(RoadmapSource.ClientName, c =>
+{
+    c.Timeout = TimeSpan.FromSeconds(5);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("DAOlicious-roadmap");
+    c.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+});
+_ = builder.Services.AddSingleton<RoadmapSource>();
 
 // What the household adds to recipes (favourites, later notes, tags, photos): next to the
 // profiles, outside recipes.db, so re-evaluating a recipe keeps it (ADR 0012).

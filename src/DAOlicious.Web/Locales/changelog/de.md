@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Entwicklung**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ siehst du auf einen Blick,
+  welche Funktionen geplant sind, gerade gebaut werden und schon live sind, mit einem
+  Hinweis, wo etwas auf dich wartet.
 - **Teilen einrichten**: Unter „Rezept importieren“ → „Aus Instagram, TikTok & Co. teilen“
   und in „Hilfe und Rundgänge“ zeigt dir eine bebilderte Anleitung für dein Handy Schritt
   für Schritt, wie du DAOlicious auf den Home-Bildschirm holst und Rezepte aus anderen Apps

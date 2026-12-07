@@ -1,0 +1,98 @@
+/* ---------------------------------------------------------------------------
+   Roadmap (/entwicklung, ADR 0022): planned, in progress, live.
+   Phone: one column at a time (segmented control). From 64rem: three columns.
+   Tokens only, like app.css.
+--------------------------------------------------------------------------- */
+
+.roadmap__switch { margin-bottom: var(--space-5); }
+.roadmap__count {
+    margin-left: var(--space-2);
+    color: var(--color-text-2);
+    font-weight: var(--weight-regular);
+    font-variant-numeric: tabular-nums;
+}
+.roadmap__count:empty { display: none; }
+
+/* Phones: only the picked column; its title repeats the segment, so it is hidden. */
+.roadmap__col { display: none; }
+.roadmap__col--active { display: block; }
+.roadmap__title {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* One feature per row: title, then the tag and the reference at the end. */
+.roadmap-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    min-height: var(--tap-min);
+    padding: var(--space-3) 0;
+    color: var(--color-text);
+    text-decoration: none;
+}
+.roadmap-item--link:hover { color: var(--color-text); }
+.roadmap-item--link:active { background: var(--color-overlay); }
+.roadmap-item__title {
+    flex: 1 1 12rem;
+    min-width: 0;
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-snug);
+    overflow-wrap: anywhere;
+}
+.roadmap-item__ref {
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+}
+.roadmap-item--link .roadmap-item__ref { color: var(--color-accent); }
+
+/* Status tag: quiet by default; "needs you" in the accent, "being fixed" in warn. */
+.roadmap-tag {
+    flex: none;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+    line-height: 1.6;
+}
+.roadmap-tag--wish,
+.roadmap-tag--you { background: var(--color-accent-soft); color: var(--color-accent); }
+.roadmap-tag--rework { background: var(--color-warn-bg); color: var(--color-warn); }
+
+.roadmap__more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+}
+.roadmap__more .icon { width: 1rem; height: 1rem; }
+
+@media (min-width: 64rem) {
+    .roadmap__switch { display: none; }
+    .roadmap__board {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-8);
+        align-items: start;
+    }
+    .roadmap__col { display: block; }
+    .roadmap__title {
+        position: static;
+        width: auto; height: auto;
+        overflow: visible;
+        clip: auto;
+        padding-bottom: var(--space-2);
+        border-bottom: 1px solid var(--color-line-strong);
+    }
+    .roadmap__col .empty { padding-top: var(--space-6); }
+}

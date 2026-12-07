@@ -25,6 +25,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Roadmap**: Under "Settings" → "Help and tours" you see at a glance which features are
+  planned, being built and already live, with a tag where something waits for you.
 - **Set up sharing**: Under "Import recipe" → "Share from Instagram, TikTok & co." and in
   "Help and tours", an illustrated guide for your phone shows step by step how to add
   DAOlicious to the home screen and send recipes to it from other apps. On iPhone it shows

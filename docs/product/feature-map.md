@@ -146,6 +146,7 @@ other gaps).
 | Version shown in the app (footer, linked to the changelog) | ⬜ | bake the version in at Docker build |
 | "What's new" hint after an update (can be turned off) | ✅ M | `/neuigkeiten`, ADR 0010 |
 | Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "Help and tours" |
+| Roadmap: planned, in progress, live at a glance | ✅ M | `/entwicklung` under "Help and tours", ADR 0022 |
 | Onboarding on the first visit (pick a profile, explain the traffic light) | 🟡 | five-step tour; the first person is still called "Default", naming at first start is missing |
 | Well-designed empty, loading and error states on all pages | 🟡 | home page has them, check the rest |
 | Accessibility pass (contrast, screen reader, keyboard, font size) | 🟡 | |

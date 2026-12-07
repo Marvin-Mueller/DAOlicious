@@ -7,6 +7,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Hoja de ruta**: En «Ajustes» → «Ayuda y recorridos» ves de un vistazo qué funciones
+  están previstas, en construcción y ya disponibles, con una etiqueta donde algo te espera.
 - **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
   más» y en «Ayuda y recorridos», una guía ilustrada para tu móvil te enseña paso a paso
   cómo poner DAOlicious en la pantalla de inicio y enviarle recetas desde otras apps. En el

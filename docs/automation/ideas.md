@@ -34,53 +34,53 @@ As of 2026-12-07. One auto PR each, score for information only.
 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
-| `diet-rennet-fix` | Findings from the review of #69 (issue #70): with vegan, "rennet allowed" is saved along and lifts the vegan block for animal rennet; `ParseTraits` accepts only selectable traits; clean up comments/`TraitNames`. Wrong green for vegan, with a test | 3 | 2 | 1 | 0 | 5.0 | |
-| `share-recipe` | Share a recipe as text (Web Share, otherwise copy), ingredients with substitute instead of original for the chosen party | 3 | 1 | 1 | 0 | 4.0 | |
-| `tastes-list` | Tastes on the recipe list: small note "without olives for Robin" per row for the chosen party and a filter "only what everyone likes"; plain comparison with the profile like `VerdictRule` (idea from #18, feature map 🟡) | 3 | 1 | 1 | 0 | 4.0 |  |
-| `tolerated-in-list` | "Tolerated it?" on the recipe list: marker per person ("Kim ✗") and a filter "only what everyone tolerated", read from `recipe-extras.json` (idea from #25) | 3 | 1 | 1 | 0 | 4.0 |  |
-| `tolerated-suggest-own` | When someone answers "No" on a yellow or green recipe, offer to note the flagged ingredients as "I don't tolerate it" in the profile (idea from #25) | 2 | 2 | 1 | 0 | 4.0 | `own-tolerance` |
-| `check-off-ingredients` | On the recipe page, tap ingredients and steps to check them off (struck through, browser only, reset on leaving): while cooking you see where you are | 3 | 0 | 1 | 0 | 3.0 | |
-| `backup-complete` | Make the daily backup complete: `shopping-share.json` (#77) is missing, new files next to the DB (e.g. markets from #75) otherwise silently drop out. One central list of the data files, the backup reads it, a test checks that every file store class is in it (principles/quality, note from #74) | 3 | 0 | 1 | 0 | 3.0 | |
-| `disclaimer-once` | Show the note "no medical promise, test your own threshold" once on the first visit (dismissable, remembered in the browser) and behind an info icon next to the traffic light explanation; today it only sits on the profile page. Marvin's principle "disclaimer once + info icon", needed now that the code is public | 2 | 1 | 1 | 0 | 3.0 | |
-| `print-recipe` | Print view of the recipe page (print CSS: no navigation, chips or media buttons; ingredients with the substitute for the chosen party, reasons as footnotes), also gives "Save as PDF" on the phone (feature map: export as PDF) | 2 | 1 | 1 | 0 | 3.0 | |
-| `cooking-tolerated` | Ask "Tolerated it?" on the last screen of the cooking mode (idea from #24) | 2 | 1 | 1 | 0 | 3.0 | #24 |
-| `similar-tolerable` | On yellow and red recipes "Tolerable alternatives": up to three green recipes of the same category for the chosen party. Plain DB query, `VerdictRule` as in the list; red is otherwise a dead end | 3 | 2 | 2 | 0 | 2.5 | |
-| `week-plan-fill` | Week plan: "Fill the week" suggests green recipes for the empty days and the day's party, plain DB query (idea from #26) | 3 | 2 | 2 | 0 | 2.5 | #26 |
-| `tour-fixes` | Two findings from the review of #49 (issue #53): the "New" notice stays off forever after a tour from the settings; the tour ends when you do what it says on the same page. Take the small things from the issue along | 2 | 0 | 1 | 0 | 2.0 | |
-| `recipe-duplicates` | Remove duplicates on the list and recipe page: "Rated for: …" sits right above the "Today for" chips, which show the same; total time is in the header and again above the preparation (UX walkthrough) | 2 | 0 | 1 | 0 | 2.0 | |
-| `fish-fillet` | "Lachsfilet" is not recognized as fish (head "Filet"): head rule for "-filet" with a fish modifier, important for fish allergy, pescetarian and histamine (from #62) | 2 | 2 | 1 | 1 | 2.0 | |
-| `look-up-ingredient` | Search field "Check ingredient" (the core of histamine apps): shows per person of the party the load, substitute and verdict of an ingredient from the flags stored at import (`canonical_name`); an unknown ingredient is "not in any recipe yet", no knowledge base lookup at runtime | 4 | 2 | 2 | 1 | 2.0 | |
-| `merge-trait-texts` | Merge `FlagText.Trait` and `TraitText.TraitName`, clearly separate keys for chip (capitalized) and sentence (lowercase) (review note #65) | 1 | 1 | 1 | 0 | 2.0 | |
-| `privacy` | Privacy notice under Settings → Help (what is stored, where feedback goes, no sharing with others); mandatory as soon as the repo/app is public (#43) | 2 | 0 | 1 | 0 | 2.0 | |
-| `version-in-app` | Bake date/commit in at Docker build, show it in the footer, linked to "What's new" | 2 | 0 | 1 | 0 | 2.0 | |
-| `onboarding` | First visit: the only person is called "Standard" and has both intolerances. A card leads to "What's your name, what don't you tolerate?" (name, switches), only then the tour | 3 | 1 | 2 | 0 | 2.0 | |
-| `app-shortcuts` | Shortcuts of the installed app (`shortcuts` in the manifest): long press on the icon opens the shopping list, import or the recipes directly; texts via the Locales | 2 | 0 | 1 | 0 | 2.0 | |
-| `bring-quantities` | Pass quantities to Bring! (`specification` per entry) once servings are stored (idea from #74) | 2 | 0 | 1 | 0 | 2.0 | `store-servings` |
-| `offline-sign-out-clear` | Sign-out clears the offline copy on the device (`Clear-Site-Data: "cache", "storage"`): shared phones must not keep another person's data (idea from #13) | 2 | 0 | 1 | 0 | 2.0 | `accounts-passkeys` |
-| `shopping-substitute-per-axis` | A substitute names only the people whose problem it really solves (review #26, note 11) | 3 | 2 | 2 | 1 | 1.7 | |
-| `substitute-product-hint` | Per substitute ingredient a concrete product hint ("laktosefreier Rahm, z. B. Eigenmarke"), as a field in `substitutions.json`, written into the flags by ingest, shown on the shopping list and recipe page; no lookup at runtime (idea from #76) | 3 | 2 | 2 | 1 | 1.7 | `shopping-stage-4` |
-| `structure-settings` | Settings are about seven screens long on the phone (people, groups, language, appearance, help, rating, feedback, soon diet): overview with sections as subpages of their own, "People" on top (breadth with guidance) | 3 | 0 | 2 | 0 | 1.5 | |
-| `golden-set` | UI tests of the Razor pages in phone size and a golden set "recipe → expected traffic light" as regression protection | 2 | 1 | 2 | 0 | 1.5 | |
-| `own-tolerance` | Per person "I do tolerate it" / "I don't tolerate it" for single ingredients; ingest stores flags per ingredient, `VerdictRule` only compares with the list in the profile (an individual threshold is the norm with HIT) | 4 | 2 | 3 | 1 | 1.5 | |
-| `own-recipes` | Create a recipe by hand (without a source), uses the edit page (#63) and the ingest | 3 | 1 | 2 | 1 | 1.3 | |
-| `data-export` | Download everything as a ZIP (people, groups, shopping list, notes, recipes as JSON) under settings; Fly snapshots are short-lived | 3 | 0 | 2 | 1 | 1.0 | |
-| `a11y-pass` | Accessibility pass of all pages: 200 % font size on the phone, keyboard order and focus ring, names of icon-only buttons, contrast of the traffic light colours in dark mode; fix the findings, note the rest (feature map 🟡) | 2 | 0 | 2 | 0 | 1.0 | |
-| `logging` | Python `logging` instead of `print`, more `ILogger` in import and endpoints | 2 | 0 | 2 | 0 | 1.0 | |
-| `docs-cleanup` | Archive `BRIEF.md`, screenshots to `docs/images/` | 1 | 0 | 1 | 0 | 1.0 | |
-| `shopping-aisles` | Shopping list sorted by aisles; the aisle is set by ingest from the knowledge base (SIGHI category as a start) | 3 | 0 | 2 | 1 | 1.0 | |
-| `scale-servings` | Scale servings on the recipe page, quantities in ingredients and shopping list follow | 3 | 0 | 2 | 1 | 1.0 | `store-servings` |
-| `more-portals` | Import from more portals via schema.org/Recipe, check ToS/robots.txt per portal and enable it | 3 | 1 | 3 | 1 | 1.0 | |
-| `markets-chain-choice` | Favourite markets: pick chains and set the radius (idea from #75) | 2 | 0 | 2 | 0 | 1.0 | `shopping-stage-3` |
-| `ui-check-group-flow` | `check-ui/interaction.cjs`: the flow "Save group" is skipped since "Add group" is collapsed (#67); open the section first so the flicker check covers groups again (UX walkthrough) | 1 | 0 | 1 | 0 | 1.0 |  |
-| `offline-own-lines` | Add own lines to the shopping list offline (queue them like ticks, ADR 0017; idea from #13) | 2 | 0 | 1 | 1 | 1.0 |  |
-| `tastes-languages` | Match dislikes typed in English or Spanish against the stored display names (idea from #18) | 1 | 0 | 1 | 0 | 1.0 |  |
-| `data-contract` | Schema version via `PRAGMA user_version`, contract in `docs/`, shared contract test | 1 | 1 | 2 | 1 | 0.7 | |
-| `store-servings` | Store servings at import (`yields` from schema.org) and show them on the recipe page (schema change, skill `change-schema`) | 2 | 0 | 2 | 1 | 0.7 | |
-| `markets-open-now` | Favourite markets: "open now" / "closes at 20:00" from `opening_hours`; parser in ingest, at runtime only a comparison with the time of day (idea from #75) | 2 | 0 | 2 | 1 | 0.7 | `shopping-stage-3` |
-| `split-import` | Split `import_recipes.py` into modules | 1 | 0 | 2 | 0 | 0.5 | |
-| `slim-bootstrap` | Slim Bootstrap down to the files in use | 1 | 0 | 1 | 1 | 0.5 | |
-| `shopping-own-prices` | Shopping list: "last paid" per entry by hand (idea from #76; little relation to intolerances) | 1 | 0 | 2 | 0 | 0.5 | `shopping-stage-4` |
-| `cli-path` | `score_bridge.py` path to the CLI via an environment variable instead of `bin/Debug/net11.0` | 1 | 0 | 2 | 1 | 0.3 | |
+| `diet-rennet-fix` | **Vegan stays vegan with rennet**: Findings from the review of #69 (issue #70): with vegan, "rennet allowed" is saved along and lifts the vegan block for animal rennet; `ParseTraits` accepts only selectable traits; clean up comments/`TraitNames`. Wrong green for vegan, with a test | 3 | 2 | 1 | 0 | 5.0 | |
+| `share-recipe` | **Share a recipe**: Share a recipe as text (Web Share, otherwise copy), ingredients with substitute instead of original for the chosen party | 3 | 1 | 1 | 0 | 4.0 | |
+| `tastes-list` | **Tastes on the recipe list**: small note "without olives for Robin" per row for the chosen party and a filter "only what everyone likes"; plain comparison with the profile like `VerdictRule` (idea from #18, feature map 🟡) | 3 | 1 | 1 | 0 | 4.0 |  |
+| `tolerated-in-list` | **"Tolerated it?" on the list**: "Tolerated it?" on the recipe list: marker per person ("Kim ✗") and a filter "only what everyone tolerated", read from `recipe-extras.json` (idea from #25) | 3 | 1 | 1 | 0 | 4.0 |  |
+| `tolerated-suggest-own` | **Learn from "not tolerated"**: When someone answers "No" on a yellow or green recipe, offer to note the flagged ingredients as "I don't tolerate it" in the profile (idea from #25) | 2 | 2 | 1 | 0 | 4.0 | `own-tolerance` |
+| `check-off-ingredients` | **Check off ingredients and steps**: On the recipe page, tap ingredients and steps to check them off (struck through, browser only, reset on leaving): while cooking you see where you are | 3 | 0 | 1 | 0 | 3.0 | |
+| `backup-complete` | **Complete daily backup**: Make the daily backup complete: `shopping-share.json` (#77) is missing, new files next to the DB (e.g. markets from #75) otherwise silently drop out. One central list of the data files, the backup reads it, a test checks that every file store class is in it (principles/quality, note from #74) | 3 | 0 | 1 | 0 | 3.0 | |
+| `disclaimer-once` | **Disclaimer once, then info icon**: Show the note "no medical promise, test your own threshold" once on the first visit (dismissable, remembered in the browser) and behind an info icon next to the traffic light explanation; today it only sits on the profile page. Marvin's principle "disclaimer once + info icon", needed now that the code is public | 2 | 1 | 1 | 0 | 3.0 | |
+| `print-recipe` | **Print and PDF view**: Print view of the recipe page (print CSS: no navigation, chips or media buttons; ingredients with the substitute for the chosen party, reasons as footnotes), also gives "Save as PDF" on the phone (feature map: export as PDF) | 2 | 1 | 1 | 0 | 3.0 | |
+| `cooking-tolerated` | **"Tolerated it?" after cooking**: Ask "Tolerated it?" on the last screen of the cooking mode (idea from #24) | 2 | 1 | 1 | 0 | 3.0 | #24 |
+| `similar-tolerable` | **Tolerable alternatives**: On yellow and red recipes "Tolerable alternatives": up to three green recipes of the same category for the chosen party. Plain DB query, `VerdictRule` as in the list; red is otherwise a dead end | 3 | 2 | 2 | 0 | 2.5 | |
+| `week-plan-fill` | **Fill the week**: Week plan: "Fill the week" suggests green recipes for the empty days and the day's party, plain DB query (idea from #26) | 3 | 2 | 2 | 0 | 2.5 | #26 |
+| `tour-fixes` | **Tour fixes**: Two findings from the review of #49 (issue #53): the "New" notice stays off forever after a tour from the settings; the tour ends when you do what it says on the same page. Take the small things from the issue along | 2 | 0 | 1 | 0 | 2.0 | |
+| `recipe-duplicates` | **Less duplication on recipe pages**: Remove duplicates on the list and recipe page: "Rated for: …" sits right above the "Today for" chips, which show the same; total time is in the header and again above the preparation (UX walkthrough) | 2 | 0 | 1 | 0 | 2.0 | |
+| `fish-fillet` | **Recognize fish fillets**: "Lachsfilet" is not recognized as fish (head "Filet"): head rule for "-filet" with a fish modifier, important for fish allergy, pescetarian and histamine (from #62) | 2 | 2 | 1 | 1 | 2.0 | |
+| `look-up-ingredient` | **Check an ingredient**: Search field "Check ingredient" (the core of histamine apps): shows per person of the party the load, substitute and verdict of an ingredient from the flags stored at import (`canonical_name`); an unknown ingredient is "not in any recipe yet", no knowledge base lookup at runtime | 4 | 2 | 2 | 1 | 2.0 | |
+| `merge-trait-texts` | **Tidy diet texts**: Merge `FlagText.Trait` and `TraitText.TraitName`, clearly separate keys for chip (capitalized) and sentence (lowercase) (review note #65) | 1 | 1 | 1 | 0 | 2.0 | |
+| `privacy` | **Privacy notice**: Privacy notice under Settings → Help (what is stored, where feedback goes, no sharing with others); mandatory as soon as the repo/app is public (#43) | 2 | 0 | 1 | 0 | 2.0 | |
+| `version-in-app` | **Version in the app**: Bake date/commit in at Docker build, show it in the footer, linked to "What's new" | 2 | 0 | 1 | 0 | 2.0 | |
+| `onboarding` | **First-visit setup**: First visit: the only person is called "Standard" and has both intolerances. A card leads to "What's your name, what don't you tolerate?" (name, switches), only then the tour | 3 | 1 | 2 | 0 | 2.0 | |
+| `app-shortcuts` | **App icon shortcuts**: Shortcuts of the installed app (`shortcuts` in the manifest): long press on the icon opens the shopping list, import or the recipes directly; texts via the Locales | 2 | 0 | 1 | 0 | 2.0 | |
+| `bring-quantities` | **Quantities to Bring!**: Pass quantities to Bring! (`specification` per entry) once servings are stored (idea from #74) | 2 | 0 | 1 | 0 | 2.0 | `store-servings` |
+| `offline-sign-out-clear` | **Sign-out clears offline data**: Sign-out clears the offline copy on the device (`Clear-Site-Data: "cache", "storage"`): shared phones must not keep another person's data (idea from #13) | 2 | 0 | 1 | 0 | 2.0 | `accounts-passkeys` |
+| `shopping-substitute-per-axis` | **Substitutes name the right people**: A substitute names only the people whose problem it really solves (review #26, note 11) | 3 | 2 | 2 | 1 | 1.7 | |
+| `substitute-product-hint` | **Product hints for substitutes**: Per substitute ingredient a concrete product hint ("laktosefreier Rahm, z. B. Eigenmarke"), as a field in `substitutions.json`, written into the flags by ingest, shown on the shopping list and recipe page; no lookup at runtime (idea from #76) | 3 | 2 | 2 | 1 | 1.7 | `shopping-stage-4` |
+| `structure-settings` | **Settings in sections**: Settings are about seven screens long on the phone (people, groups, language, appearance, help, rating, feedback, soon diet): overview with sections as subpages of their own, "People" on top (breadth with guidance) | 3 | 0 | 2 | 0 | 1.5 | |
+| `golden-set` | **Golden set of verdicts**: UI tests of the Razor pages in phone size and a golden set "recipe → expected traffic light" as regression protection | 2 | 1 | 2 | 0 | 1.5 | |
+| `own-tolerance` | **Own tolerance per ingredient**: Per person "I do tolerate it" / "I don't tolerate it" for single ingredients; ingest stores flags per ingredient, `VerdictRule` only compares with the list in the profile (an individual threshold is the norm with HIT) | 4 | 2 | 3 | 1 | 1.5 | |
+| `own-recipes` | **Write your own recipes**: Create a recipe by hand (without a source), uses the edit page (#63) and the ingest | 3 | 1 | 2 | 1 | 1.3 | |
+| `data-export` | **Export everything as ZIP**: Download everything as a ZIP (people, groups, shopping list, notes, recipes as JSON) under settings; Fly snapshots are short-lived | 3 | 0 | 2 | 1 | 1.0 | |
+| `a11y-pass` | **Accessibility pass**: Accessibility pass of all pages: 200 % font size on the phone, keyboard order and focus ring, names of icon-only buttons, contrast of the traffic light colours in dark mode; fix the findings, note the rest (feature map 🟡) | 2 | 0 | 2 | 0 | 1.0 | |
+| `logging` | **Better logging**: Python `logging` instead of `print`, more `ILogger` in import and endpoints | 2 | 0 | 2 | 0 | 1.0 | |
+| `docs-cleanup` | **Docs cleanup**: Archive `BRIEF.md`, screenshots to `docs/images/` | 1 | 0 | 1 | 0 | 1.0 | |
+| `shopping-aisles` | **Shopping list by aisle**: Shopping list sorted by aisles; the aisle is set by ingest from the knowledge base (SIGHI category as a start) | 3 | 0 | 2 | 1 | 1.0 | |
+| `scale-servings` | **Scale servings**: Scale servings on the recipe page, quantities in ingredients and shopping list follow | 3 | 0 | 2 | 1 | 1.0 | `store-servings` |
+| `more-portals` | **More recipe portals**: Import from more portals via schema.org/Recipe, check ToS/robots.txt per portal and enable it | 3 | 1 | 3 | 1 | 1.0 | |
+| `markets-chain-choice` | **Choose market chains**: Favourite markets: pick chains and set the radius (idea from #75) | 2 | 0 | 2 | 0 | 1.0 | `shopping-stage-3` |
+| `ui-check-group-flow` | **UI check covers groups**: `check-ui/interaction.cjs`: the flow "Save group" is skipped since "Add group" is collapsed (#67); open the section first so the flicker check covers groups again (UX walkthrough) | 1 | 0 | 1 | 0 | 1.0 |  |
+| `offline-own-lines` | **Add items offline**: Add own lines to the shopping list offline (queue them like ticks, ADR 0017; idea from #13) | 2 | 0 | 1 | 1 | 1.0 |  |
+| `tastes-languages` | **Dislikes in every language**: Match dislikes typed in English or Spanish against the stored display names (idea from #18) | 1 | 0 | 1 | 0 | 1.0 |  |
+| `data-contract` | **Data contract with version**: Schema version via `PRAGMA user_version`, contract in `docs/`, shared contract test | 1 | 1 | 2 | 1 | 0.7 | |
+| `store-servings` | **Store servings**: Store servings at import (`yields` from schema.org) and show them on the recipe page (schema change, skill `change-schema`) | 2 | 0 | 2 | 1 | 0.7 | |
+| `markets-open-now` | **"Open now" for markets**: Favourite markets: "open now" / "closes at 20:00" from `opening_hours`; parser in ingest, at runtime only a comparison with the time of day (idea from #75) | 2 | 0 | 2 | 1 | 0.7 | `shopping-stage-3` |
+| `split-import` | **Split the import module**: Split `import_recipes.py` into modules | 1 | 0 | 2 | 0 | 0.5 | |
+| `slim-bootstrap` | **Slim Bootstrap**: Slim Bootstrap down to the files in use | 1 | 0 | 1 | 1 | 0.5 | |
+| `shopping-own-prices` | **Last paid prices**: Shopping list: "last paid" per entry by hand (idea from #76; little relation to intolerances) | 1 | 0 | 2 | 0 | 0.5 | `shopping-stage-4` |
+| `cli-path` | **Configurable CLI path**: `score_bridge.py` path to the CLI via an environment variable instead of `bin/Debug/net11.0` | 1 | 0 | 2 | 1 | 0.3 | |
 
 ## Recent idea runs
 
@@ -101,7 +101,7 @@ As of 2026-12-07. One auto PR each, score for information only.
 
 ## Needs Marvin
 
-- 2026-12-06 · **Login per person** via Google/Apple: new account/secret. Since 2026-12-07 replaced by `accounts-passkeys` (without a third-party account, see wishes).
+Nothing open. (Login via Google/Apple was replaced by `accounts-passkeys` on 2026-12-07.)
 
 ## Done
 
