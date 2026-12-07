@@ -7,6 +7,8 @@
 ## 2026.12.07
 
 ### Neu
+- **Alles herunterladen**: Auf der Seite „Datenschutz“ speichert „Alles herunterladen“ Personen, Gruppen, Einkaufsliste, Wochenplan, Märkte, Notizen
+  und alle Rezepte als eine ZIP-Datei, für deine Unterlagen oder zum Mitnehmen.
 - **Akzentfarbe**: Unter „Einstellungen“ → „Darstellung“ wählst du neben Hell und Dunkel
   die Akzentfarbe der App: Salbei (das bekannte Grün), Heidelbeere, Pflaume oder Rote Bete.
   Die Ampel behält ihre Farben.

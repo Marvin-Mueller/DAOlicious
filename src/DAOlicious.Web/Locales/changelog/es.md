@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Descargar todo**: En la página «Privacidad», «Descargar todo» guarda personas, grupos, lista de la compra, plan semanal,
+  supermercados, notas y todas las recetas en un único archivo ZIP, para tus registros o para
+  llevártelo.
 - **Color de acento**: En «Ajustes» → «Apariencia» eliges el color de acento de la app
   además de claro y oscuro: Salvia (el verde de siempre), Arándano, Ciruela o Remolacha.
   El semáforo mantiene sus colores.

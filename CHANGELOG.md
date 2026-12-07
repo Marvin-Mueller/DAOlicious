@@ -25,6 +25,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Download everything**: On the "Privacy" page, "Download everything" saves people, groups, shopping list, week plan, markets, notes and
+  all recipes as one ZIP file, for your own records or to take along.
 - **Accent color**: Under "Settings" → "Appearance" you pick the app's accent color next to
   light and dark: Sage (the familiar green), Blueberry, Plum or Beetroot. The traffic light
   keeps its colors.

@@ -152,7 +152,7 @@ other gaps).
 | Onboarding on the first visit (pick a profile, explain the traffic light) | 🟡 | five-step tour; the first person is still called "Default", naming at first start is missing |
 | Well-designed empty, loading and error states on all pages | 🟡 | home page has them, check the rest |
 | Accessibility pass (contrast, screen reader, keyboard, font size) | 🟡 | |
-| Data backup and export (JSON/ZIP) to download | ⬜ | the Fly volume only has short snapshots |
+| Data backup and export (JSON/ZIP) to download | ✅ S | "Download everything" on `/datenschutz`: household files + recipes as JSON, no images, no sign-in data (`docs/plans/auto-2026-12-07-data-export.md`); daily ops backup separately |
 | Privacy note (what is stored, no sharing) | ✅ | `/datenschutz`, Settings → Help (#54) |
 
 ## Where new ideas come from
