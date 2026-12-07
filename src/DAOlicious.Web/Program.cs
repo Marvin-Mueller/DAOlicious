@@ -115,7 +115,8 @@ _ = builder.Services.Configure<ApiTokenOptions>(
 // The Verdict API also accepts the site password (Basic auth), so the browser
 // extension can talk to the hosted instance without a second secret.
 _ = builder.Services.Configure<SitePasswordOptions>(
-    builder.Configuration.GetSection("Daolicious:Auth"));
+    builder.Configuration.GetSection("Daolicious:Auth"))
+    .PostConfigure<SitePasswordOptions>(o => o.IsDevelopment = builder.Environment.IsDevelopment());
 
 // Brakes password guessing on the site gate and the Verdict API (429 after repeated failures).
 _ = builder.Services.AddSingleton<LoginThrottle>();
@@ -216,6 +217,7 @@ _ = app.MapHealthChecks("/healthz");
 _ = app.UseAuthentication();
 var sitePassword = new SitePasswordOptions();
 app.Configuration.GetSection("Daolicious:Auth").Bind(sitePassword);
+sitePassword.IsDevelopment = app.Environment.IsDevelopment();
 _ = app.UseMiddleware<SitePasswordMiddleware>(sitePassword);
 _ = app.UseAuthorization();
 

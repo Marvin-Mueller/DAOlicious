@@ -35,16 +35,19 @@ public static class AccountEndpoints
             IFormCollection form, SignInManager<Account> signIn, UserManager<Account> users) =>
         {
             var back = LocalPath(form["zurueck"]) ?? "/";
+            var failed = Results.LocalRedirect(back == "/"
+                ? SignInPath + "?fehler=1"
+                : $"{SignInPath}?fehler=1&zurueck={Uri.EscapeDataString(back)}");
             var credential = form["credential"].ToString();
             if (string.IsNullOrEmpty(credential))
             {
-                return Results.LocalRedirect(SignInPath + "?fehler=1");
+                return failed;
             }
 
             var result = await signIn.PerformPasskeyAssertionAsync(credential).ConfigureAwait(false);
             if (!result.Succeeded)
             {
-                return Results.LocalRedirect(SignInPath + "?fehler=1");
+                return failed;
             }
 
             // Like SignInManager.PasskeySignInAsync, but persistent: the app stays signed in.
@@ -53,9 +56,11 @@ public static class AccountEndpoints
             return Results.LocalRedirect(back);
         }).AllowAnonymous();
 
-        _ = app.MapPost("/konto/abmelden", async (IFormCollection _, SignInManager<Account> signIn) =>
+        _ = app.MapPost("/konto/abmelden", async (IFormCollection _, HttpContext ctx, SignInManager<Account> signIn) =>
         {
             await signIn.SignOutAsync().ConfigureAwait(false);
+            // A shared device keeps no household pages in the offline cache (ADR 0017).
+            ctx.Response.Headers["Clear-Site-Data"] = "\"cache\", \"storage\"";
             return Results.LocalRedirect(SignInPath);
         }).AllowAnonymous();
 
@@ -85,12 +90,23 @@ public static class AccountEndpoints
 
     /// <summary>
     /// Path for a redirect after an action, only when it stays on this site
-    /// (<c>/x</c>, not <c>//evil</c> or <c>/\evil</c>).
+    /// (<c>/x</c>, not <c>//evil</c>, <c>/\evil</c> or <c>/\t/evil</c>: browsers drop tabs and
+    /// line breaks from addresses and read a backslash like a slash).
     /// </summary>
     public static string? LocalPath(string? value) =>
-        value is { Length: > 0 } v && v[0] == '/' && (v.Length == 1 || (v[1] != '/' && v[1] != '\\'))
+        value is { Length: > 0 } v && v[0] == '/' && (v.Length == 1 || v[1] != '/')
+        && !v.Any(c => c == '\\' || char.IsControl(c) || char.IsWhiteSpace(c))
             ? v
             : null;
+
+    /// <summary>Adds <paramref name="query"/> (<c>key=value</c>) to a local path, before any <c>#fragment</c>.</summary>
+    public static string WithQuery(string path, string query)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        var hash = path.IndexOf('#', StringComparison.Ordinal);
+        var (head, fragment) = hash < 0 ? (path, string.Empty) : (path[..hash], path[hash..]);
+        return head + (head.Contains('?', StringComparison.Ordinal) ? "&" : "?") + query + fragment;
+    }
 
     /// <summary>
     /// The site's address as the browser sees it. Fly.io ends TLS at its edge and forwards
@@ -123,7 +139,7 @@ public static class AccountEndpoints
         Profiles.ProfileStore people)
     {
         var back = LocalPath(form["zurueck"]) ?? SettingsPath;
-        var failed = Results.LocalRedirect(back + (back.Contains('?', StringComparison.Ordinal) ? "&" : "?") + "fehler=passkey");
+        var failed = Results.LocalRedirect(WithQuery(back, "fehler=passkey"));
         var credential = form["credential"].ToString();
         if (string.IsNullOrEmpty(credential)
             || PasskeyTarget.Resolve(ctx, form, store, signIn.UserManager, site.Value) is not { } target)
@@ -139,46 +155,43 @@ public static class AccountEndpoints
 
         // The account comes from the options step (kept by Identity), never from this form.
         var entity = attestation.UserEntity;
+        if (!target.IsNew && entity.Id != target.AccountId)
+        {
+            return failed;
+        }
+
+        // An invitation lets in exactly one passkey: taken before anything is saved.
+        if (target.Invitation is { } used && !store.RemoveInvitation(used.Id))
+        {
+            return failed;
+        }
+
+        var passkey = attestation.Passkey;
+        passkey.Name = DeviceName.From(ctx.Request.Headers.UserAgent.ToString());
         Account? account;
         if (target.IsNew)
         {
-            if (store.Find(entity.Id) is not null)
-            {
-                return failed;
-            }
-
+            // Created together with its passkey: there is never an account nobody can sign in to.
             account = new Account
             {
                 Id = entity.Id,
                 Name = entity.Name,
                 CreatedAt = DateTimeOffset.UtcNow,
+                Passkeys = [AccountUserStore.ToStored(passkey)],
             };
-            var created = await signIn.UserManager.CreateAsync(account).ConfigureAwait(false);
-            if (!created.Succeeded)
+            if (!(await signIn.UserManager.CreateAsync(account).ConfigureAwait(false)).Succeeded)
             {
                 return failed;
             }
         }
         else
         {
-            account = entity.Id == target.AccountId ? await signIn.UserManager.FindByIdAsync(entity.Id).ConfigureAwait(false) : null;
-            if (account is null)
+            account = await signIn.UserManager.FindByIdAsync(entity.Id).ConfigureAwait(false);
+            if (account is null
+                || !(await signIn.UserManager.AddOrUpdatePasskeyAsync(account, passkey).ConfigureAwait(false)).Succeeded)
             {
                 return failed;
             }
-        }
-
-        var passkey = attestation.Passkey;
-        passkey.Name = DeviceName.From(ctx.Request.Headers.UserAgent.ToString());
-        var added = await signIn.UserManager.AddOrUpdatePasskeyAsync(account, passkey).ConfigureAwait(false);
-        if (!added.Succeeded)
-        {
-            return failed;
-        }
-
-        if (target.Invitation is { } used)
-        {
-            _ = store.RemoveInvitation(used.Id);
         }
 
         if (target.IsNew)
@@ -199,7 +212,7 @@ public static class AccountEndpoints
 /// <param name="AccountId">Existing account id, or a fresh one for a new account.</param>
 /// <param name="Name">Account name (for a new account from the form).</param>
 /// <param name="IsNew">Whether a new account is created.</param>
-/// <param name="Invitation">The invitation used, consumed once the passkey is saved.</param>
+/// <param name="Invitation">The invitation used, consumed right before the passkey is saved.</param>
 internal sealed record PasskeyTarget(string AccountId, string Name, bool IsNew, Invitation? Invitation)
 {
     /// <summary>Longest account name.</summary>
@@ -220,9 +233,11 @@ internal sealed record PasskeyTarget(string AccountId, string Name, bool IsNew, 
             return store.Find(users.GetUserId(ctx.User)) is { } me ? new(me.Id, me.Name, IsNew: false, null) : null;
         }
 
-        // First account: whoever can open the site today (site password) sets it up.
-        var behindPassword = !SiteCredentials.IsEnabled(site)
-            || SiteCredentials.Matches(ctx.Request.Headers.Authorization.ToString(), site);
+        // First account: whoever can open the site today (site password) sets it up; without a
+        // password only in local development (elsewhere the machine command invites the first).
+        var behindPassword = SiteCredentials.IsEnabled(site)
+            ? SiteCredentials.Matches(ctx.Request.Headers.Authorization.ToString(), site)
+            : site.IsDevelopment;
         return store.IsEmpty && behindPassword ? NewAccount(form, null) : null;
     }
 

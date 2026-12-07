@@ -10,7 +10,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
   de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
   «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más
-  dispositivos.
+  dispositivos. Allí también indicas qué persona eres, para que «Hoy para» empiece contigo,
+  creas tu propia clave para la extensión del navegador y desactivas la contraseña
+  compartida. La lista de la compra muestra quién añadió cada cosa.
 - **Supermercados favoritos**: En «Lista de la compra» → «Elegir supermercados» cargas
   Migros, Coop, Denner, Aldi, Lidl y otros supermercados cercanos y marcas los tuyos con el
   corazón. Aparecen en la lista de la compra con su horario y un enlace para llegar en tu

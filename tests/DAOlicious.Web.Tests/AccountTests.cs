@@ -39,7 +39,7 @@ public sealed partial class AccountTests : IDisposable
     {
         var store = new AccountStore(FilePath, _time);
         Assert.True(store.IsEmpty);
-        store.Save(NewAccount("a1", "Alex"));
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
 
         var copy = store.Find("a1")!;
         copy.Name = "geändert";
@@ -79,7 +79,7 @@ public sealed partial class AccountTests : IDisposable
     public void RemovingAnAccountEndsItsDeviceLinks()
     {
         var store = new AccountStore(FilePath, _time);
-        store.Save(NewAccount("a1", "Alex"));
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
         var device = store.Invite("a1", forAccountId: "a1");
         var person = store.Invite("a1", "Robin");
 
@@ -93,7 +93,7 @@ public sealed partial class AccountTests : IDisposable
     public void AChangeByTheMachineCommandIsNotOverwritten()
     {
         var app = new AccountStore(FilePath, _time);
-        app.Save(NewAccount("a1", "Alex"));
+        Assert.True(app.TryCreate(NewAccount("a1", "Alex")));
 
         using var output = new StringWriter();
         Assert.True(AccountCommands.TryRun(["invite", "Robin"], new AccountStore(FilePath, _time), output, "example.fly.dev"));
@@ -103,7 +103,7 @@ public sealed partial class AccountTests : IDisposable
 
         // The running app sees the new invitation and keeps it when it writes next.
         File.SetLastWriteTimeUtc(FilePath, DateTime.UtcNow.AddSeconds(5));
-        app.Save(NewAccount("a2", "Sam"));
+        Assert.True(app.TryCreate(NewAccount("a2", "Sam")));
         Assert.NotNull(app.FindInvitation(link[(link.LastIndexOf('/', StringComparison.Ordinal) + 1)..]));
     }
 
@@ -111,7 +111,7 @@ public sealed partial class AccountTests : IDisposable
     public async Task ThePasskeyAdapterStoresAndFindsPasskeys()
     {
         var store = new AccountStore(FilePath, _time);
-        store.Save(NewAccount("a1", "Alex"));
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
         using var users = new AccountUserStore(store);
         var account = (await users.FindByIdAsync("a1", default))!;
         var passkey = new UserPasskeyInfo([1, 2, 3], [4, 5], DateTimeOffset.UnixEpoch, 0, ["internal"], true, true, true, [6], [7]) { Name = "iPhone" };
@@ -137,8 +137,8 @@ public sealed partial class AccountTests : IDisposable
     public void APersonBelongsToOneAccountAtMost()
     {
         var store = new AccountStore(FilePath, _time);
-        store.Save(NewAccount("a1", "Alex"));
-        store.Save(NewAccount("a2", "Sam"));
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
+        Assert.True(store.TryCreate(NewAccount("a2", "Sam")));
 
         store.SetPerson("a1", "p1");
         store.SetPerson("a2", "p1");
@@ -153,7 +153,7 @@ public sealed partial class AccountTests : IDisposable
     public void ExtensionTokensAreStoredAsHashAndReplaced()
     {
         var store = new AccountStore(FilePath, _time);
-        store.Save(NewAccount("a1", "Alex"));
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
         Assert.Null(store.CreateApiToken("missing"));
 
         var first = store.CreateApiToken("a1")!;
@@ -188,7 +188,7 @@ public sealed partial class AccountTests : IDisposable
     public async Task TheVerdictApiTakesPersonalTokensAndThePasswordOnlyWhileItIsOn()
     {
         var store = new AccountStore(FilePath, _time);
-        store.Save(NewAccount("a1", "Alex"));
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
         var token = store.CreateApiToken("a1");
         var site = new DAOlicious.Web.Security.SitePasswordOptions { Password = "geheim" };
         var none = new DAOlicious.Web.Api.ApiTokenOptions();
@@ -228,9 +228,54 @@ public sealed partial class AccountTests : IDisposable
     [InlineData("//evil.example", null)]
     [InlineData("/\\evil.example", null)]
     [InlineData("https://evil.example", null)]
+    [InlineData("/\t/evil.example", null)]
+    [InlineData("/\n/evil.example", null)]
+    [InlineData("/\r/evil.example", null)]
+    [InlineData("/ /evil.example", null)]
+    [InlineData("/x\\y", null)]
     [InlineData("", null)]
     public void RedirectsStayOnTheSite(string value, string? expected) =>
         Assert.Equal(expected, AccountEndpoints.LocalPath(value));
+
+    [Theory]
+    [InlineData("/profile#zugang", "/profile?fehler=passkey#zugang")]
+    [InlineData("/profile?a=1#zugang", "/profile?a=1&fehler=passkey#zugang")]
+    [InlineData("/einkauf", "/einkauf?fehler=passkey")]
+    public void TheQueryGoesBeforeTheFragment(string path, string expected) =>
+        Assert.Equal(expected, AccountEndpoints.WithQuery(path, "fehler=passkey"));
+
+    [Fact]
+    public async Task AnUpdateFromAnOlderCopyIsRefused()
+    {
+        var store = new AccountStore(FilePath, _time);
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
+        store.SetPerson("a1", "p1");
+        using var users = new AccountUserStore(store);
+        var phone = (await users.FindByIdAsync("a1", default))!;
+        var laptop = (await users.FindByIdAsync("a1", default))!;
+
+        phone.SecurityStamp = "phone";
+        Assert.True((await users.UpdateAsync(phone, default)).Succeeded);
+        Assert.True((await users.UpdateAsync(phone, default)).Succeeded);
+        laptop.SecurityStamp = "laptop";
+        Assert.False((await users.UpdateAsync(laptop, default)).Succeeded);
+
+        var stored = store.Find("a1")!;
+        Assert.Equal("phone", stored.SecurityStamp);
+        Assert.Equal("p1", stored.ProfileId);
+        Assert.False(store.TryCreate(NewAccount("a1", "Again")));
+    }
+
+    [Fact]
+    public void AnInvitationIsTakenOnlyOnce()
+    {
+        var store = new AccountStore(FilePath, _time);
+        var invitation = store.FindInvitation(store.Invite("setup", "Robin"))!;
+        var other = new AccountStore(FilePath, _time);
+
+        Assert.True(store.RemoveInvitation(invitation.Id));
+        Assert.False(other.RemoveInvitation(invitation.Id));
+    }
 
     [Theory]
     [InlineData("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", "iPhone")]
@@ -266,7 +311,7 @@ public sealed partial class AccountTests : IDisposable
     [Fact]
     public async Task StrangersGetNoPasskeyOptionsOnceAnAccountExists()
     {
-        new AccountStore(Path.Combine(_dir, AccountStore.FileName), _time).Save(NewAccount("a1", "Alex"));
+        Assert.True(new AccountStore(Path.Combine(_dir, AccountStore.FileName), _time).TryCreate(NewAccount("a1", "Alex")));
         await using var factory = new HostedFactory(_dir);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 

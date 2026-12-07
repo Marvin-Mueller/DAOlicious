@@ -9,7 +9,8 @@ namespace DAOlicious.Web.Accounts;
 /// Accounts and open invitations of the household in <c>accounts.json</c> next to the
 /// profiles (ADR 0015). A handful of entries, so the whole file is read and written at
 /// once, atomically. The file is read again when another process changed it (the machine
-/// command <c>invite</c>), so the running app never overwrites such a change.
+/// command <c>invite</c>), and every change holds a lock file, so the running app never
+/// overwrites such a change.
 /// </summary>
 public sealed class AccountStore
 {
@@ -79,7 +80,8 @@ public sealed class AccountStore
     {
         lock (_lock)
         {
-            Write(Current() with { PasswordSignIn = on });
+            using var guard = LockFile();
+            Write(Fresh() with { PasswordSignIn = on });
         }
     }
 
@@ -92,7 +94,8 @@ public sealed class AccountStore
         var token = ApiTokenPrefix + EncodeId(RandomNumberGenerator.GetBytes(32));
         lock (_lock)
         {
-            var data = Current();
+            using var guard = LockFile();
+            var data = Fresh();
             if (data.Accounts.FirstOrDefault(a => a.Id == accountId) is not { } account)
             {
                 return null;
@@ -112,7 +115,8 @@ public sealed class AccountStore
     {
         lock (_lock)
         {
-            var data = Current();
+            using var guard = LockFile();
+            var data = Fresh();
             if (data.Accounts.FirstOrDefault(a => a.Id == accountId) is not { ApiTokenHash: not null } account)
             {
                 return;
@@ -170,15 +174,52 @@ public sealed class AccountStore
         }
     }
 
-    /// <summary>Adds or replaces an account (matched by id).</summary>
-    public void Save(Account account)
+    /// <summary>Adds a new account. False when the id is taken.</summary>
+    public bool TryCreate(Account account)
     {
         ArgumentNullException.ThrowIfNull(account);
         lock (_lock)
         {
-            var data = Current();
-            var accounts = data.Accounts.Where(a => a.Id != account.Id).Append(account.Copy()).ToList();
-            Write(data with { Accounts = accounts });
+            using var guard = LockFile();
+            var data = Fresh();
+            if (data.Accounts.Any(a => a.Id == account.Id))
+            {
+                return false;
+            }
+
+            var created = account.Copy();
+            created.Version = 1;
+            Write(data with { Accounts = [.. data.Accounts, created] });
+            account.Version = created.Version;
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Saves name, passkeys and stamp of an account (what Identity changes). False when the
+    /// account is gone or changed since <paramref name="account"/> was read (its
+    /// <see cref="Account.Version"/>); person link and extension token stay as stored.
+    /// </summary>
+    public bool TryUpdate(Account account)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        lock (_lock)
+        {
+            using var guard = LockFile();
+            var data = Fresh();
+            if (data.Accounts.FirstOrDefault(a => a.Id == account.Id) is not { } stored || stored.Version != account.Version)
+            {
+                return false;
+            }
+
+            var changed = stored.Copy();
+            changed.Name = account.Name;
+            changed.SecurityStamp = account.SecurityStamp;
+            changed.Passkeys = [.. account.Passkeys];
+            changed.Version = stored.Version + 1;
+            Write(data with { Accounts = data.Accounts.ConvertAll(a => a.Id == account.Id ? changed : a) });
+            account.Version = changed.Version;
+            return true;
         }
     }
 
@@ -190,7 +231,8 @@ public sealed class AccountStore
     {
         lock (_lock)
         {
-            var data = Current();
+            using var guard = LockFile();
+            var data = Fresh();
             if (data.Accounts.All(a => a.Id != accountId))
             {
                 return;
@@ -217,7 +259,8 @@ public sealed class AccountStore
     {
         lock (_lock)
         {
-            var data = Current();
+            using var guard = LockFile();
+            var data = Fresh();
             if (data.Accounts.All(a => a.Id != id))
             {
                 return false;
@@ -252,7 +295,8 @@ public sealed class AccountStore
             now + InvitationLifetime);
         lock (_lock)
         {
-            var data = Current();
+            using var guard = LockFile();
+            var data = Fresh();
             Write(data with { Invitations = [.. data.Invitations.Where(i => i.ExpiresAt > now), invitation] });
         }
 
@@ -292,7 +336,8 @@ public sealed class AccountStore
     {
         lock (_lock)
         {
-            var data = Current();
+            using var guard = LockFile();
+            var data = Fresh();
             if (data.Invitations.All(i => i.Id != id))
             {
                 return false;
@@ -326,6 +371,39 @@ public sealed class AccountStore
         return _data;
     }
 
+    /// <summary>Reads the file again (under the file lock, before a change).</summary>
+    private AccountsFile Fresh()
+    {
+        _data = Read();
+        _stamp = File.Exists(FilePath) ? File.GetLastWriteTimeUtc(FilePath) : DateTime.MinValue;
+        return _data;
+    }
+
+    /// <summary>
+    /// Holds <c>accounts.json.lock</c> while a change is read, made and written, so the app and
+    /// the machine command (another process) never overwrite each other's change.
+    /// </summary>
+    private FileStream LockFile()
+    {
+        var dir = Path.GetDirectoryName(FilePath);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            _ = Directory.CreateDirectory(dir);
+        }
+
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return new FileStream(FilePath + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
+            catch (IOException) when (attempt < 100)
+            {
+                Thread.Sleep(20);
+            }
+        }
+    }
+
     private AccountsFile Read()
     {
         if (!File.Exists(FilePath))
@@ -353,13 +431,7 @@ public sealed class AccountStore
 
     private void Write(AccountsFile data)
     {
-        var dir = Path.GetDirectoryName(FilePath);
-        if (!string.IsNullOrEmpty(dir))
-        {
-            _ = Directory.CreateDirectory(dir);
-        }
-
-        var tmp = FilePath + ".tmp";
+        var tmp = $"{FilePath}.{Guid.NewGuid():N}.tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(data, JsonOptions));
         File.Move(tmp, FilePath, overwrite: true);
         _data = data;

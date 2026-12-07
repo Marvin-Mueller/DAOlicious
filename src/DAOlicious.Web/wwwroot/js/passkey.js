@@ -23,33 +23,42 @@
     ? PublicKeyCredential.parseRequestOptionsFromJSON(o)
     : { ...o, challenge: toBuffer(o.challenge), allowCredentials: withIds(o.allowCredentials) };
 
-  // Some password managers implement toJSON wrongly ("Illegal invocation"): build it by hand then.
-  const credentialJson = (credential) => {
-    try {
-      return JSON.stringify(credential);
-    } catch {
-      const r = credential.response;
-      const response = { clientDataJSON: toText(r.clientDataJSON) };
-      if (r.attestationObject) {
-        response.attestationObject = toText(r.attestationObject);
-        response.authenticatorData = r.getAuthenticatorData ? toText(r.getAuthenticatorData()) : undefined;
-        response.publicKey = r.getPublicKey && r.getPublicKey() ? toText(r.getPublicKey()) : undefined;
-        response.publicKeyAlgorithm = r.getPublicKeyAlgorithm ? r.getPublicKeyAlgorithm() : undefined;
-        response.transports = r.getTransports ? r.getTransports() : [];
-      } else {
-        response.authenticatorData = toText(r.authenticatorData);
-        response.signature = toText(r.signature);
-        response.userHandle = r.userHandle ? toText(r.userHandle) : null;
-      }
-      return JSON.stringify({
-        id: credential.id,
-        rawId: toText(credential.rawId),
-        type: credential.type,
-        authenticatorAttachment: credential.authenticatorAttachment ?? null,
-        clientExtensionResults: credential.getClientExtensionResults ? credential.getClientExtensionResults() : {},
-        response,
-      });
+  // JSON.stringify uses credential.toJSON (WebAuthn level 3). Older browsers lack it and some
+  // password managers implement it wrongly: build the JSON by hand then.
+  const manualJson = (credential) => {
+    const r = credential.response;
+    const response = { clientDataJSON: toText(r.clientDataJSON) };
+    if (r.attestationObject) {
+      response.attestationObject = toText(r.attestationObject);
+      if (r.getAuthenticatorData) response.authenticatorData = toText(r.getAuthenticatorData());
+      const publicKey = r.getPublicKey ? r.getPublicKey() : null;
+      if (publicKey) response.publicKey = toText(publicKey);
+      if (r.getPublicKeyAlgorithm) response.publicKeyAlgorithm = r.getPublicKeyAlgorithm();
+      response.transports = r.getTransports ? r.getTransports() : [];
+    } else {
+      response.authenticatorData = toText(r.authenticatorData);
+      response.signature = toText(r.signature);
+      response.userHandle = r.userHandle ? toText(r.userHandle) : null;
     }
+    return JSON.stringify({
+      id: credential.id,
+      rawId: toText(credential.rawId),
+      type: credential.type,
+      authenticatorAttachment: credential.authenticatorAttachment ?? null,
+      clientExtensionResults: credential.getClientExtensionResults ? credential.getClientExtensionResults() : {},
+      response,
+    });
+  };
+  const credentialJson = (credential) => {
+    if (typeof credential.toJSON === 'function') {
+      try {
+        const json = JSON.stringify(credential);
+        if (JSON.parse(json).id) return json;
+      } catch {
+        // fall through to the manual path
+      }
+    }
+    return manualJson(credential);
   };
 
   const showStatus = (form, text) => {

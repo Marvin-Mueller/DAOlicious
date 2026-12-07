@@ -32,6 +32,12 @@ public sealed class Account
     /// <summary>When the extension token was created.</summary>
     public DateTimeOffset? ApiTokenCreatedAt { get; set; }
 
+    /// <summary>
+    /// Counts saved changes to name, passkeys and stamp. A change made from an older copy is
+    /// refused, so two devices signing in at once never undo each other's passkey update.
+    /// </summary>
+    public int Version { get; set; }
+
     /// <summary>An independent copy (the store never hands out its own instances).</summary>
     public Account Copy() => new()
     {
@@ -43,6 +49,7 @@ public sealed class Account
         ProfileId = ProfileId,
         ApiTokenHash = ApiTokenHash,
         ApiTokenCreatedAt = ApiTokenCreatedAt,
+        Version = Version,
     };
 }
 

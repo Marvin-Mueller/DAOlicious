@@ -29,7 +29,7 @@
         @if (_accounts.Count == 0)
         {
             <p class="hint">@T["Access.Setup.Hint"]</p>
-            <PasskeyForm Mode="create" Back="@Here" Class="form">
+            <PasskeyForm Mode="create" Back="@Here" Class="form access-setup">
                 <div class="field">
                     <label for="setup-name" class="field__label">@T["Invite.Name"]</label>
                     <input id="setup-name" name="name" class="input" required autocomplete="name" maxlength="@PasskeyTarget.MaxNameLength" />

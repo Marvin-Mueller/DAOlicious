@@ -9,7 +9,9 @@
 - **Anmelden mit Passkey**: Jede Person meldet sich jetzt mit dem eigenen Passkey an
   (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
   „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und
-  fügst weitere Geräte hinzu.
+  fügst weitere Geräte hinzu. Dort sagst du auch, welche Person du bist, damit „Heute
+  für“ bei dir beginnt, erstellst deinen eigenen Schlüssel für die Browser-Erweiterung und
+  schaltest das gemeinsame Passwort aus. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
 - **Lieblingsmärkte**: Unter „Einkaufsliste“ → „Märkte wählen“ lädst du Migros, Coop,
   Denner, Aldi, Lidl und weitere Supermärkte in deiner Nähe und markierst deine Märkte mit
   dem Herz. Auf der Einkaufsliste stehen sie dann mit Öffnungszeiten und einem Link für

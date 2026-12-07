@@ -32,9 +32,17 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   expect(link).toContain('/einladung/');
 
   const guestContext = await browser.newContext();
+  // The guest plays an older browser without the WebAuthn JSON helpers (manual path in passkey.js).
+  await guestContext.addInitScript(() => {
+    const pkc = window.PublicKeyCredential as unknown as Record<string, unknown> & { prototype: Record<string, unknown> };
+    delete pkc.prototype.toJSON;
+    delete pkc.parseCreationOptionsFromJSON;
+    delete pkc.parseRequestOptionsFromJSON;
+  });
   const guest = await guestContext.newPage();
   await virtualAuthenticator(guest);
   await guest.goto(link);
+  expect(await guest.evaluate(() => typeof PublicKeyCredential.prototype.toJSON)).toBe('undefined');
   await expect(guest.locator('#invite-name')).toHaveValue('Robin');
   await guest.locator('form[data-passkey="create"] button[type="submit"]').click();
   await expect(guest).toHaveURL(/\/$/);

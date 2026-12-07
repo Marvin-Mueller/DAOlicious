@@ -1,6 +1,6 @@
 # Plan: multiple logins and a shared shopping list
 
-Status: stages 1–3 in progress (2026-12-07), Marvin's wish (high priority) · Date: 2026-12-07 · ADR: [0015](../adr/0015-accounts-with-passkeys.md)
+Status: stages 1–3 built (2026-12-07, PR #10), stage 4 separate, 5–6 later, Marvin's wish (high priority) · Date: 2026-12-07 · ADR: [0015](../adr/0015-accounts-with-passkeys.md)
 
 ## Wish
 

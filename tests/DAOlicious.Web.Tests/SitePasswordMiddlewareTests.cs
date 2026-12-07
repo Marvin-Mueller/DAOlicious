@@ -52,6 +52,48 @@ public sealed class SitePasswordMiddlewareTests
         Assert.True(nextCalled);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task WithoutAPasswordAccountsStillNeedAPasskey(bool development, bool open)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dao-gate-" + Guid.NewGuid().ToString("N"));
+        var accounts = new AccountStore(Path.Combine(dir, AccountStore.FileName), TimeProvider.System);
+        Assert.True(accounts.TryCreate(new Account { Id = "a1", Name = "Alex" }));
+        try
+        {
+            var nextCalled = false;
+            var middleware = new SitePasswordMiddleware(
+                _ =>
+                {
+                    nextCalled = true;
+                    return Task.CompletedTask;
+                },
+                new SitePasswordOptions { IsDevelopment = development },
+                new LoginThrottle(TimeProvider.System),
+                accounts);
+            var context = new DefaultHttpContext();
+            context.Request.Path = "/einkauf";
+            await middleware.InvokeAsync(context);
+            Assert.Equal(open, nextCalled);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task OnlyThePasswordPageMakesTheBrowserAsk()
+    {
+        HttpContext? seen = null;
+        _ = await RunAsync("secret", "/ops/status", authHeader: null, new LoginThrottle(TimeProvider.System), c => seen = c);
+        Assert.Equal(string.Empty, seen!.Response.Headers.WWWAuthenticate.ToString());
+
+        _ = await RunAsync("secret", AccountEndpoints.PasswordSignInPath, authHeader: null, new LoginThrottle(TimeProvider.System), c => seen = c);
+        Assert.StartsWith("Basic", seen!.Response.Headers.WWWAuthenticate.ToString(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task MissingHeaderIsRejected()
     {

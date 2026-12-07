@@ -17,6 +17,13 @@ public sealed class SitePasswordOptions
 
     /// <summary>Password expected in the Basic auth header. Empty disables the check.</summary>
     public string Password { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Local development (set from the host environment): without a password the app stays
+    /// open even when accounts exist, and anyone may set up the first account. Elsewhere an
+    /// instance without a password still needs a passkey once accounts exist.
+    /// </summary>
+    public bool IsDevelopment { get; set; }
 }
 
 /// <summary>
@@ -57,7 +64,7 @@ public sealed class SitePasswordMiddleware
         ArgumentNullException.ThrowIfNull(context);
 
         var path = context.Request.Path;
-        if (!SiteCredentials.IsEnabled(_options)
+        if ((!SiteCredentials.IsEnabled(_options) && (_options.IsDevelopment || _accounts.IsEmpty))
             || path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
             || path.Equals("/healthz", StringComparison.OrdinalIgnoreCase)
             || IsInstallAsset(path)
@@ -111,9 +118,10 @@ public sealed class SitePasswordMiddleware
             return Task.CompletedTask;
         }
 
-        // The password page sits at the root, so the browser then sends the password for every path.
+        // Only the password page asks the browser for the password. It sits at the root, so the
+        // browser then sends it for every path; other requests just get 401 (no browser prompt).
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        if (passwordAllowed)
+        if (passwordPage && SiteCredentials.IsEnabled(_options))
         {
             context.Response.Headers.WWWAuthenticate = "Basic realm=\"DAOlicious\", charset=\"UTF-8\"";
         }

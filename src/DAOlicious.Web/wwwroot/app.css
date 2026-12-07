@@ -1347,3 +1347,4 @@ a:hover { color: var(--color-accent-hover); }
 .confirm > form { margin-top: var(--space-2); }
 .shop-item__by { display: block; font-size: var(--text-xs); color: var(--color-text-2); }
 .access-person { margin-bottom: var(--space-4); }
+.access-setup { margin-block: var(--space-4) var(--space-3); }

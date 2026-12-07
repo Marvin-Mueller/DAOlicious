@@ -48,27 +48,19 @@ public sealed class AccountUserStore(AccountStore store) :
     public Task<IdentityResult> CreateAsync(Account user, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(user);
-        if (store.Find(user.Id) is not null)
-        {
-            return Task.FromResult(IdentityResult.Failed(new IdentityError { Code = "DuplicateId" }));
-        }
-
-        store.Save(user);
-        return Task.FromResult(IdentityResult.Success);
+        return Task.FromResult(store.TryCreate(user)
+            ? IdentityResult.Success
+            : IdentityResult.Failed(new IdentityError { Code = "DuplicateId", Description = "Account exists." }));
     }
 
     /// <inheritdoc />
     public Task<IdentityResult> UpdateAsync(Account user, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(user);
-        if (store.Find(user.Id) is null)
-        {
-            // Removed meanwhile (another device revoked it): do not bring it back.
-            return Task.FromResult(IdentityResult.Failed(new IdentityError { Code = "Missing" }));
-        }
-
-        store.Save(user);
-        return Task.FromResult(IdentityResult.Success);
+        // Fails when the account was removed meanwhile (never brought back) or changed since it was read.
+        return Task.FromResult(store.TryUpdate(user)
+            ? IdentityResult.Success
+            : IdentityResult.Failed(new IdentityErrorDescriber().ConcurrencyFailure()));
     }
 
     /// <inheritdoc />
@@ -150,7 +142,7 @@ public sealed class AccountUserStore(AccountStore store) :
         // Nothing to release: the store is a singleton.
     }
 
-    private static StoredPasskey ToStored(UserPasskeyInfo p) => new(
+    internal static StoredPasskey ToStored(UserPasskeyInfo p) => new(
         AccountStore.EncodeId(p.CredentialId),
         AccountStore.EncodeId(p.PublicKey),
         p.CreatedAt,

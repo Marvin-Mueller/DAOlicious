@@ -35,9 +35,21 @@ them. Plan: `docs/plans/multiple-logins.md`.
    household files, through an own `IUserStore`/`IUserPasskeyStore` for Identity. It holds
    names, public passkey keys and invitation hashes, nothing that signs anyone in. It is
    part of the daily backup. `recipes.db` stays solely the business of the ingest (ADR 0001).
+   Every change holds a lock file (the app and the machine command are separate
+   processes); Identity's updates carry a version, so a stale copy cannot undo a newer
+   change. An unreadable file is kept as `accounts.json.defekt` and the store starts empty:
+   passkeys stop working, the site password (if still on) and the machine command still do.
 7. **Transition**: the site password keeps working next to passkeys. Strangers land on
    `/anmelden`, which also offers "sign in with the shared password" (a Basic auth
-   challenge at the root). It is switched off once everyone has a passkey (plan, stage 2).
+   challenge at the root; only that page asks the browser for it). A signed-in account with
+   a passkey switches it off in the settings once everyone has a passkey; the switch lives
+   in `accounts.json` (machine command `password-on` turns it back on). While off, the
+   password only opens `/ops/*` (scheduled ops check, backups) and the extension uses a
+   personal token per account (`X-DAO-Token`, `dao_…`, only its hash stored). Afterwards
+   the secret `SITE_PASSWORD` should be rotated, since the household knows it. An instance
+   without a site password stays open only while no account exists (or in development);
+   then it needs a passkey too, and only development sets up the first account without
+   the password.
    Exceptions as today: `/api` (own token), `/healthz`, installation files, `/teilen/…`;
    new: endpoints marked `AllowAnonymous` (sign-in, invitations, passkey steps, static files).
 
