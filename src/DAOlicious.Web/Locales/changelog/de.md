@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Rezepte auf Züri- und Berndeutsch**: Spricht die App Züritüütsch oder Bärndüütsch,
+  stehen jetzt auch Titel, Zutaten und Zubereitung im Dialekt, mit Schweizer Begriffen wie
+  Rahm oder Rüebli. „Original anzeigen“ auf der Rezeptseite zeigt den Ausgangstext.
 - **Geschmack**: Unter „Einstellungen“ hältst du pro Person fest, was sie nicht mag, etwa
   Oliven oder Koriander. Die Rezeptseite zeigt dann „Robin mag Oliven nicht“ mit der Zeile
   aus dem Rezept; die Ampel bleibt gleich.

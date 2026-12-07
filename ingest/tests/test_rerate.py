@@ -239,6 +239,23 @@ def test_translations_are_filled_once_per_stamp(tmp_path: Path) -> None:
     assert translator.calls == first  # same stamp: no second attempt
 
 
+class _SpentTranslator(_CountingTranslator):
+    budget_spent = True
+
+
+def test_backfill_that_ran_out_of_time_continues_on_the_next_run(tmp_path: Path) -> None:
+    db = str(tmp_path / "recipes.db")
+    _store(db, "old", stamp="old")
+    translator = _SpentTranslator()
+
+    _run(db, _Scorer(), translator=translator)
+    first = translator.calls
+    _run(db, _Scorer(), translator=translator)
+
+    assert first > 0
+    assert translator.calls > first  # budget ran out: not marked as done
+
+
 def test_missing_database_is_a_no_op(tmp_path: Path) -> None:
     summary = _run(str(tmp_path / "none.db"), _Scorer())
     assert summary == rerate_module.RerateSummary(0, 0, 0)

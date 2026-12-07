@@ -58,8 +58,12 @@ agents work on pages in parallel; every new line of text must be translatable wi
    are never sent again, time budget per run. Without `ANTHROPIC_API_KEY` or with
    `DAOLICIOUS_TRANSLATE=off` the text stays German. "Re-rate all" also translates
    all recipes that still lack something. The recipe page shows "Translated" and
-   "Show original" (`?original=1`). Swiss variants show the German original
-   with ss instead of ß. The traffic light never depends on a translation: flags and roles stay
+   "Show original" (`?original=1`). Since 2026-12-07 (Marvin's request) the dialects
+   gsw-zh and gsw-be get their own recipe text too (written dialect, Swiss shopping
+   terms such as Rahm or Rüebli, German units kept); the one-time backfill runs on
+   every start until it is done, because a run that spends its time budget does not
+   count as finished. Swiss Standard German (de-CH) shows the German original with ss
+   instead of ß. Knowledge-base names in the dialects fall back to the de-CH names. The traffic light never depends on a translation: flags and roles stay
    German, the translation is display only.
 - The browser extension runs on chefkoch.de and stays German for now.
 
