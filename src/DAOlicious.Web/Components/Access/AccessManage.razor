@@ -1,7 +1,7 @@
 @using DAOlicious.Web.Accounts
 @inject AccountStore Accounts
-@* Settings → "Zugang", second part (ADR 0015, stage 2): the personal token for the browser
-   extension. *@
+@* Your own access, second part (ADR 0015, stage 2): the personal token for the browser
+   extension, on your own person page. *@
 <div class="group">
     <p class="group__title">@T["Access.Extension.Title"]</p>
     @if (_newToken is not null)
@@ -25,12 +25,14 @@
     <div class="actions">
         <form method="post" data-enhance action="/konto/token">
             <AntiforgeryToken />
+            <input type="hidden" name="zurueck" value="@Back" />
             <button type="submit" class="btn btn--secondary">@(Me.ApiTokenHash is null ? T["Access.Extension.Create"] : T["Access.Extension.Renew"])</button>
         </form>
         @if (Me.ApiTokenHash is not null)
         {
             <form method="post" data-enhance action="/konto/token-entfernen">
                 <AntiforgeryToken />
+                <input type="hidden" name="zurueck" value="@Back" />
                 <button type="submit" class="btn btn--quiet btn--danger">@T["Access.Extension.Revoke"]</button>
             </form>
         }
@@ -40,6 +42,9 @@
 
 @code {
     [Parameter, EditorRequired] public Account Me { get; set; } = null!;
+
+    /// <summary>The page the forms come back to.</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "";
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private string? _newToken;

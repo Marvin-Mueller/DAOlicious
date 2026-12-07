@@ -27,6 +27,15 @@
 .settings .list + .hint { margin-top: var(--space-2); }
 .settings__theme { margin-top: var(--space-4); display: grid; gap: var(--space-2); }
 .settings__label { font-weight: var(--weight-strong); }
+/* Household heading with "Bearbeiten" (opens the default group). */
+.settings__heading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.settings__heading .btn { min-height: 44px; }
+/* Key next to a person who signs in themselves. */
+.settings__key { display: inline-flex; color: var(--color-text-2); }
+.settings__key .icon { width: 1rem; height: 1rem; }
+/* Access on a person page: below the form, above "delete". */
+.person-access .actions { margin-top: var(--space-3); }
+.person-access > form { margin-top: var(--space-3); }
 @media (min-width: 64rem) {
     .settings {
         max-width: none;
@@ -61,3 +70,6 @@
 .chip-input__chip:has(input:not(:checked)) .chip-input__x { display: none; }
 .chip-input__add { display: flex; align-items: center; gap: var(--space-2); }
 .chip-input__add .input { flex: 1; min-width: 0; }
+
+/* A switch that shows a state but cannot change it (last person in the household). */
+.switch:disabled { opacity: 0.5; cursor: not-allowed; }

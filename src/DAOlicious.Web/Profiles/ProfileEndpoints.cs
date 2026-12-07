@@ -84,7 +84,7 @@ public static class ProfileEndpoints
             return Results.LocalRedirect("/profile");
         });
 
-        _ = app.MapPost("/profile/speichern", (IFormCollection form, ProfileStore store) =>
+        _ = app.MapPost("/profile/speichern", (IFormCollection form, ProfileStore store, GroupStore groups, Localization.Texts texts) =>
         {
             var diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var parsed) && Enum.IsDefined(parsed) ? parsed : Diet.Omnivore;
             var settings = new IntoleranceSettings(
@@ -103,11 +103,19 @@ public static class ProfileEndpoints
                 Tolerated = NoneAsNull(Words(form, "tolerated")),
                 NotTolerated = NoneAsNull(Words(form, "notTolerated")),
             };
-            _ = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Words(form, "dislikes"));
+            var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Words(form, "dislikes"));
+            // The household switch on the person page (absent in older forms: membership stays).
+            if (IsChecked(form, "householdShown"))
+            {
+                groups.SetInHousehold(
+                    saved.Id, IsChecked(form, "household"), store.GetAll().Select(p => p.Id), texts["Groups.DefaultName"]);
+            }
+
             return Results.LocalRedirect("/profile?gespeichert=1");
         });
 
-        _ = app.MapPost("/profile/loeschen", (IFormCollection form, ProfileStore store, Diary.DiaryStore diary, TimeProvider time) =>
+        _ = app.MapPost("/profile/loeschen", (
+            IFormCollection form, ProfileStore store, Accounts.AccountStore accounts, Diary.DiaryStore diary, TimeProvider time) =>
         {
             var id = form["id"].ToString();
             var deleted = store.Delete(id);
@@ -115,6 +123,11 @@ public static class ProfileEndpoints
             {
                 // The person's health diary goes with the person (ADR 0025).
                 diary.RemovePerson(id, time.GetUtcNow());
+                // An account of a deleted person has no person any more ("that's me" again).
+                foreach (var account in accounts.All().Where(a => a.ProfileId == id))
+                {
+                    accounts.SetPerson(account.Id, null);
+                }
             }
 
             return Results.LocalRedirect(deleted ? "/profile?geloescht=1" : "/profile");

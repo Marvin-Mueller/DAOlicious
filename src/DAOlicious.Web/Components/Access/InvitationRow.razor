@@ -1,0 +1,24 @@
+@using DAOlicious.Web.Accounts
+@* One open invitation or device link as a row: what it is for, until when, and "Beenden". *@
+<li class="row row--compact">
+    <div class="row__body">
+        <span class="row__title">@Title</span>
+        <span class="row__meta">@T["Access.Invitation.Until", Invitation.ExpiresAt.ToString("d", T.Language.Culture)]</span>
+    </div>
+    <form method="post" data-enhance action="/konto/einladung-beenden">
+        <AntiforgeryToken />
+        <input type="hidden" name="zurueck" value="@Back" />
+        <input type="hidden" name="id" value="@Invitation.Id" />
+        <button type="submit" class="btn btn--quiet btn--sm">@T["Access.Invitation.End"]</button>
+    </form>
+</li>
+
+@code {
+    [Parameter, EditorRequired] public Invitation Invitation { get; set; } = null!;
+
+    /// <summary>What the link is for ("Einladung", "Gerät für Robin").</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The page to come back to.</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "";
+}

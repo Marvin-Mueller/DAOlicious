@@ -1,11 +1,14 @@
+@using DAOlicious.Web.Components.Access
 @page "/profile/person/{Id}"
 @using DAOlicious.Data
 @inject ProfileStore Store
 @inject IRecipeQuery Recipes
+@inject GroupStore Groups
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 
 @* One person on a page of their own (opened from the settings overview); "neu" adds one.
-   Saving goes back to the overview. *@
+   Everything about the person in one place: what they eat, whether they belong to the
+   household, and their access (PersonAccess). Saving goes back to the overview. *@
 <PageTitle>@T["Page.Title", _title]</PageTitle>
 
 <div class="narrow">
@@ -51,6 +54,10 @@ else
             <button type="submit" class="btn btn--primary">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
         </div>
     </form>
+    @if (_person is not null)
+    {
+        <PersonAccess Person="_person" />
+    }
     @if (_person is not null && _count > 1)
     {
         <form method="post" data-enhance action="/profile/loeschen" class="person-form__danger">
@@ -101,6 +108,8 @@ else
     private int _count;
     private string _title = "";
     private IReadOnlyList<string> _suggestions = [];
+    private bool _inHousehold = true;
+    private bool _lastInHousehold;
 
     /// <summary>One list of ingredient names for all chip fields of the form.</summary>
     private const string SuggestionsId = "ingredient-suggestions";
@@ -112,6 +121,10 @@ else
         _person = IsNew ? null : all.FirstOrDefault(p => p.Id == Id);
         _title = IsNew ? T["People.Add"] : _person?.Name ?? T["People.NotFound"];
         _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
+        _inHousehold = _person is null || Groups.InHousehold(_person.Id);
+        // Alone in the household: the only member of the default group, or the only person at all.
+        _lastInHousehold = _person is not null
+            && (Groups.Default is { } home ? home.MemberIds is [var only] && only == _person.Id : all.Count == 1);
         _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
     }
 
@@ -122,6 +135,16 @@ else
         <div class="field">
             <label for="name" class="field__label">@T["Common.Name"]</label>
             <input id="name" name="name" value="@name" maxlength="40" required class="input" placeholder="@T["People.Placeholder"]" autocomplete="off" />
+        </div>
+        @* Household = default group: always offered under "Today for"; the others under "More". *@
+        @* The last one in the household cannot leave it (it never ends up empty): shown, not changeable. *@
+        @if (!_lastInHousehold)
+        {
+            <input type="hidden" name="householdShown" value="true" />
+        }
+        <div class="group__set">
+            @Toggle("household", _inHousehold, T["People.Household"],
+                _lastInHousehold ? T["People.Household.Last"] : T["People.Household.Hint"], master: true, disabled: _lastInHousehold)
         </div>
         <fieldset class="group__set">
             <legend class="group__legend">@T["People.Intolerances"]</legend>
@@ -161,7 +184,7 @@ else
         <IngredientSuggestions Id="@SuggestionsId" Names="_suggestions" />
     };
 
-    private static RenderFragment Toggle(string field, bool on, string label, string? hint, bool master = false) => __builder =>
+    private static RenderFragment Toggle(string field, bool on, string label, string? hint, bool master = false, bool disabled = false) => __builder =>
     {
         <label class="toggle @(master ? "toggle--master" : "toggle--sub")" for="@field">
             <span class="toggle__text">
@@ -171,7 +194,7 @@ else
                     <span class="toggle__hint">@hint</span>
                 }
             </span>
-            <input type="checkbox" role="switch" class="switch" id="@field" name="@field" value="true" checked="@on" />
+            <input type="checkbox" role="switch" class="switch" id="@field" name="@field" value="true" checked="@on" disabled="@disabled" />
         </label>
     };
 }
