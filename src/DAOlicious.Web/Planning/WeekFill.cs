@@ -29,7 +29,9 @@ public static class WeekFill
     /// One recipe per open evening, in day order. Only green recipes, main dishes first (then
     /// untagged ones, soups and salads; sides, desserts and the like never), none that is
     /// already planned this week or the week before, none twice. Fewer suitable recipes than
-    /// evenings leave the rest open.
+    /// evenings leave the rest open. For variety, an evening skips recipes that share a main
+    /// ingredient (<see cref="RecipeListItem.MainIngredients"/>) with a meal of the day before
+    /// or after; only when every remaining recipe does, the best of them is taken anyway.
     /// </summary>
     /// <param name="evaluated">The recipe list, evaluated for the party (deleted ones already left out).</param>
     /// <param name="extras">Household changes per recipe id (own categories).</param>
@@ -60,10 +62,51 @@ public static class WeekFill
             .OrderBy(c => c.Rank)
             .ThenBy(c => Shuffle(seed, c.Recipe.Id))
             .ThenBy(c => c.Recipe.Id, StringComparer.Ordinal)
-            .Select(c => c.Recipe);
+            .Select(c => c.Recipe)
+            .ToList();
 
-        return [.. OpenEvenings(plan, weekStart, today).Zip(candidates)];
+        // Main ingredients per day around the week, from what is planned already.
+        var mains = evaluated
+            .GroupBy(r => r.Id, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => MainsOf(g.First()), StringComparer.Ordinal);
+        var byDay = plan
+            .Where(m => m.Day >= weekStart.AddDays(-1) && m.Day <= weekStart.AddDays(7))
+            .GroupBy(m => m.Day)
+            .ToDictionary(
+                g => g.Key,
+                g => g.SelectMany(m => mains.GetValueOrDefault(m.RecipeId) ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase));
+
+        var picks = new List<(DateOnly Day, RecipeListItem Recipe)>();
+        foreach (var day in OpenEvenings(plan, weekStart, today))
+        {
+            if (candidates.Count == 0)
+            {
+                break;
+            }
+
+            HashSet<string> neighbours = [with(StringComparer.OrdinalIgnoreCase), .. byDay.GetValueOrDefault(day.AddDays(-1)) ?? [], .. byDay.GetValueOrDefault(day.AddDays(1)) ?? []];
+            var pick = candidates.FirstOrDefault(r => !MainsOf(r).Overlaps(neighbours)) ?? candidates[0];
+            _ = candidates.Remove(pick);
+            picks.Add((day, pick));
+            if (!byDay.TryGetValue(day, out var taken))
+            {
+                byDay[day] = taken = [with(StringComparer.OrdinalIgnoreCase)];
+            }
+
+            taken.UnionWith(MainsOf(pick));
+        }
+
+        return picks;
     }
+
+    /// <summary>
+    /// Main ingredients that count for variety. Catch-all names of the knowledge base
+    /// ("gemüse allgemein", "Pilze (allgemein)") say nothing about the dish and are left out.
+    /// </summary>
+    private static HashSet<string> MainsOf(RecipeListItem recipe) =>
+        [with(StringComparer.OrdinalIgnoreCase), .. (recipe.MainIngredients ?? [])
+            .Where(n => !string.IsNullOrWhiteSpace(n) && !n.Contains("allgemein", StringComparison.OrdinalIgnoreCase))
+            .Select(n => n.Trim())];
 
     /// <summary>0 = main dish, 1 = no category, 2 = light dinner, null = not a dinner.</summary>
     private static int? Rank(IReadOnlyList<string> tags) => tags switch

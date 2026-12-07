@@ -168,6 +168,8 @@ public sealed class SqliteRecipeQueryTests : IDisposable
             Assert.Equal(515, pasta.TotalTimeMinutes);
             Assert.Equal(["lachs", "sahne", "spaghetti"], pasta.Ingredients);
             Assert.Equal(["lachs", "sahne", "spaghetti"], pasta.CanonicalNames);
+            Assert.Equal(["lachs"], pasta.MainIngredients);
+            Assert.Equal(["tomate"], Assert.Single(results, r => r.Id == "red-1").MainIngredients);
             Assert.Null(Assert.Single(results, r => r.Id == "red-1").TotalTimeMinutes);
         }
     }

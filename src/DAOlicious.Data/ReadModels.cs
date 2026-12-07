@@ -32,7 +32,9 @@ public sealed record RecipeListItem(
     /// <summary>Traits the recipe contains as written (meat, milk, egg, …; ADR 0007), for the diet filter; null for older rows without them.</summary>
     FoodTraits? Traits = null,
     /// <summary>Canonical ingredient names stored at import, for tastes (ADR 0006); empty when none were recognized.</summary>
-    IReadOnlyList<string>? CanonicalNames = null);
+    IReadOnlyList<string>? CanonicalNames = null,
+    /// <summary>Canonical names of the lines that define the dish (ingest role "Defining"), for a varied week; empty when unknown.</summary>
+    IReadOnlyList<string>? MainIngredients = null);
 
 /// <summary>
 /// Detail view: fully deserialised flags for the "why yellow/red?" explanation.
