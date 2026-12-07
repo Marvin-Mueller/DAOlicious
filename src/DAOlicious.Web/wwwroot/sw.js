@@ -1,6 +1,6 @@
 // DAOlicious service worker: offline reading and the offline shopping list (ADR 0017).
 //
-// - Pages worth keeping (recipe list, recipes, shopping list, offline page) are fetched
+// - Pages worth keeping (recipe list, recipes, shopping list, week plan, offline page) are fetched
 //   from the network first and stored; without a connection the stored copy is shown,
 //   with a slow connection (supermarket basement) after a few seconds as well.
 // - Static files (CSS, JS, fonts, icons, recipe photos) come from the cache and are
@@ -20,7 +20,7 @@ const MAX_ASSETS = 200;
 const MAX_KEEP = 30;
 const NETWORK_WAIT_MS = 6000;
 
-const keepPage = path => path === '/' || path === '/einkauf' || path === OFFLINE_URL || path.startsWith('/recipe/');
+const keepPage = path => path === '/' || path === '/einkauf' || path === '/woche' || path === OFFLINE_URL || path.startsWith('/recipe/');
 const pinned = path => path === '/' || path === '/einkauf' || path === OFFLINE_URL;
 const bypass = path => /^\/(_blazor|api|ops|healthz|teilen)(\/|$)/.test(path);
 const isAsset = path => /^\/(_framework|_content|css|js|fonts|icons|recipe-images|rezept\/foto)\//.test(path)

@@ -22,18 +22,18 @@ As of 2026-12-07. One auto PR each, score for information only.
 | 0b | `accounts-passkeys` | **Multiple logins** with passkeys and an invitation link, stages 1–2 in `docs/plans/multiple-logins.md`; first set ADR 0015 to "accepted" (new dependency EF Core) | |
 | 2 | `tastes` | **Tastes** per person (doesn't like olives): an axis of its own next to the traffic light, split as in ADR 0006 (from the feature map, M) |  |
 | 3 | `tolerated-it` | **"Tolerated it?"** per person after cooking (yes/no, short note), visible on the recipe page; file next to the DB like `recipe-extras.json`, no rating at runtime (from the feature map, M) | |
+| 1 | `week-plan` | **Week plan** with days, meals, party per dish and "whole week onto the shopping list", plan `docs/plans/week-plan.md` (stage 1 built in a manual thread, 2026-12-07; later ideas listed there) | |
 | 4 | `fructose-sorbitol` | **Fructose and sorbitol** as a load of their own like lactose, stage 3 in `docs/plans/diets-allergens.md` (from the feature map, M; knowledge base and ingest, skill `change-schema`) | |
 
 ## In progress (manual threads, do not duplicate)
 
-- none
+- `week-plan`, `week-plan-shopping`: thread "Build weekly meal plan" (branch `claude/project-thread-9p9m3y`)
 
 ## Ready (sorted by score)
 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
 | `diet-rennet-fix` | Findings from the review of #69 (issue #70): with vegan, "rennet allowed" is saved along and lifts the vegan block for animal rennet; `ParseTraits` accepts only selectable traits; clean up comments/`TraitNames`. Wrong green for vegan, with a test | 3 | 2 | 1 | 0 | 5.0 | |
-| `week-plan-shopping` | Button "Whole week onto the shopping list" in the week plan, substitute instead of original as for single recipes | 3 | 1 | 1 | 0 | 4.0 | `week-plan` |
 | `cooking-mode-awake` | Button "Keep screen on" on the recipe page (Wake Lock API, hidden without support): the phone does not turn off while cooking | 4 | 0 | 1 | 0 | 4.0 | |
 | `share-recipe` | Share a recipe as text (Web Share, otherwise copy), ingredients with substitute instead of original for the chosen party | 3 | 1 | 1 | 0 | 4.0 | |
 | `step-timer` | Times in the steps ("10 Minuten köcheln") tappable: starts a countdown with sound/vibration, browser only; common in recipe apps (app comparison) | 3 | 0 | 1 | 0 | 3.0 | |
@@ -54,7 +54,6 @@ As of 2026-12-07. One auto PR each, score for information only.
 | `app-shortcuts` | Shortcuts of the installed app (`shortcuts` in the manifest): long press on the icon opens the shopping list, import or the recipes directly; texts via the Locales | 2 | 0 | 1 | 0 | 2.0 | |
 | `bring-quantities` | Pass quantities to Bring! (`specification` per entry) once servings are stored (idea from #74) | 2 | 0 | 1 | 0 | 2.0 | `store-servings` |
 | `shopping-substitute-per-axis` | A substitute names only the people whose problem it really solves (review #26, note 11) | 3 | 2 | 2 | 1 | 1.7 | |
-| `week-plan` | Week plan stage 1: put recipes on days (file next to the DB like the shopping list), week with traffic light for the day's party, as a list on the phone (feature map ⬜, app comparison) | 4 | 1 | 2 | 1 | 1.7 | |
 | `substitute-product-hint` | Per substitute ingredient a concrete product hint ("laktosefreier Rahm, z. B. Eigenmarke"), as a field in `substitutions.json`, written into the flags by ingest, shown on the shopping list and recipe page; no lookup at runtime (idea from #76) | 3 | 2 | 2 | 1 | 1.7 | `shopping-stage-4` |
 | `structure-settings` | Settings are about seven screens long on the phone (people, groups, language, appearance, help, rating, feedback, soon diet): overview with sections as subpages of their own, "People" on top (breadth with guidance) | 3 | 0 | 2 | 0 | 1.5 | |
 | `golden-set` | UI tests of the Razor pages in phone size and a golden set "recipe → expected traffic light" as regression protection | 2 | 1 | 2 | 0 | 1.5 | |

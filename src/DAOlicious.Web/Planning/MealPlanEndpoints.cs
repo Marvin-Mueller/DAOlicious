@@ -1,0 +1,143 @@
+using System.Globalization;
+using DAOlicious.Data;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Shopping;
+
+namespace DAOlicious.Web.Planning;
+
+/// <summary>
+/// Form posts of the week plan (static SSR, antiforgery-validated by <c>UseAntiforgery()</c>).
+/// Planning stores only ids and the "Today for" key; putting the week on the shopping list
+/// reads stored flags and compares them with each meal's party, like a single recipe.
+/// </summary>
+public static class MealPlanEndpoints
+{
+    /// <summary>Page of the week plan.</summary>
+    public const string PagePath = "/woche";
+
+    /// <summary>Query parameter with the Monday of the shown week.</summary>
+    public const string WeekParam = "ab";
+
+    /// <summary>Cookie with the day and meal being filled from the week ("pick a recipe for Tuesday").</summary>
+    public const string PickCookie = "dao-plan";
+
+    /// <summary>Query parameter on the recipe page after planning it.</summary>
+    public const string PlannedParam = "geplant";
+
+    /// <summary>How far ahead a recipe can be planned.</summary>
+    public const int DaysAhead = 28;
+
+    /// <summary>Address of the week that contains <paramref name="day"/>.</summary>
+#pragma warning disable CA1055 // relative URL for href attributes and redirects
+    public static string WeekUrl(DateOnly day) =>
+        $"{PagePath}?{WeekParam}={MealPlan.WeekStart(day).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
+#pragma warning restore CA1055
+
+    /// <summary>Reads a date in ISO form ("2026-12-08"); null when malformed.</summary>
+    public static DateOnly? ParseDay(string? value) =>
+        DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null;
+
+    /// <summary>Reads a meal by name; null when unknown.</summary>
+    public static MealSlot? ParseMeal(string? value) =>
+        Enum.TryParse<MealSlot>(value, ignoreCase: false, out var meal) && Enum.IsDefined(meal) && !int.TryParse(value, out _) ? meal : null;
+
+    /// <summary>The day and meal the household is currently picking a recipe for, if any.</summary>
+    public static (DateOnly Day, MealSlot Meal)? Pick(HttpContext? ctx)
+    {
+        var parts = (ctx?.Request.Cookies[PickCookie] ?? "").Split('|');
+        return parts.Length == 2 && ParseDay(parts[0]) is { } day && ParseMeal(parts[1]) is { } meal ? (day, meal) : null;
+    }
+
+    /// <summary>Maps the week-plan routes.</summary>
+    public static IEndpointRouteBuilder MapMealPlanEndpoints(this IEndpointRouteBuilder app)
+    {
+        // "+" on a day: remember day and meal, then choose the recipe from the list.
+        _ = app.MapGet("/woche/waehlen", (HttpContext ctx, string? tag, string? mahlzeit, AudienceResolver audiences) =>
+        {
+            if (ParseDay(tag) is not { } day || ParseMeal(mahlzeit) is not { } meal)
+            {
+                ctx.Response.Cookies.Delete(PickCookie);
+                return Results.LocalRedirect(WeekUrl(audiences.Today()));
+            }
+
+            ctx.Response.Cookies.Append(PickCookie, $"{tag}|{meal}", new CookieOptions
+            {
+                HttpOnly = true,
+                IsEssential = true,
+                SameSite = SameSiteMode.Lax,
+                Secure = ctx.Request.IsHttps,
+                MaxAge = TimeSpan.FromHours(1),
+            });
+            return Results.LocalRedirect("/");
+        });
+
+        _ = app.MapPost("/woche/planen", (
+            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, MealPlanStore plan) =>
+        {
+            var id = form["recipeId"].ToString();
+            var recipe = string.IsNullOrWhiteSpace(id) ? null : recipes.GetById(id, LanguagePreference.Resolve(ctx).Content);
+            var today = audiences.Today();
+            if (recipe is null)
+            {
+                return Results.LocalRedirect(WeekUrl(today));
+            }
+
+            var recipeUrl = $"/recipe/{Uri.EscapeDataString(recipe.Id)}";
+            if (ParseDay(form["day"]) is not { } day || ParseMeal(form["meal"]) is not { } meal
+                || day < today || day > today.AddDays(DaysAhead))
+            {
+                return Results.LocalRedirect(recipeUrl);
+            }
+
+            var added = plan.Add(day, meal, recipe.Id, recipe.Title, audiences.Resolve(ctx).Key, today);
+            if (!added)
+            {
+                return Results.LocalRedirect($"{recipeUrl}?{PlannedParam}=voll");
+            }
+
+            // Picked from the week: back to the week; otherwise stay on the recipe with a notice.
+            if (Pick(ctx) is not null)
+            {
+                ctx.Response.Cookies.Delete(PickCookie);
+                return Results.LocalRedirect(WeekUrl(day));
+            }
+
+            return Results.LocalRedirect($"{recipeUrl}?{PlannedParam}={day:yyyy-MM-dd}");
+        });
+
+        _ = app.MapPost("/woche/entfernen", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
+        {
+            var today = audiences.Today();
+            plan.Remove(form["id"].ToString(), today);
+            return Results.LocalRedirect(WeekUrl(ParseDay(form[WeekParam]) ?? today));
+        });
+
+        // The rest of the shown week (from today) onto the shopping list, each meal for its party.
+        _ = app.MapPost("/woche/einkauf", (
+            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
+            MealPlanStore plan, ShoppingListStore list) =>
+        {
+            var today = audiences.Today();
+            var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
+            var language = LanguagePreference.Resolve(ctx).Content;
+            var meals = MealPlan.InWeek(plan.GetAll(), weekStart)
+                .Where(m => m.Day >= today)
+                .Select(m => (Meal: m, Recipe: recipes.GetById(m.RecipeId, language)))
+                .Where(m => m.Recipe is not null)
+                .Select(m => new PlannedCooking(m.Recipe!, [.. audiences.Resolve(m.Meal.AudienceKey).People
+                    .Select(p => new ShoppingPerson(p.Name, p.Settings))]))
+                .ToList();
+
+            var byRecipe = MealPlan.ShoppingEntries(meals, StoreText.NewId);
+            foreach (var (recipeId, entries) in byRecipe)
+            {
+                list.SetRecipe(recipeId, entries);
+            }
+
+            return Results.LocalRedirect($"{WeekUrl(weekStart)}&einkauf={byRecipe.Count}");
+        });
+
+        return app;
+    }
+}

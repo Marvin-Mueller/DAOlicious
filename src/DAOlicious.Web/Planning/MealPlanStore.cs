@@ -1,0 +1,84 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Planning;
+
+/// <summary>
+/// The household's week plan in <c>meal-plan.json</c> next to the DB, like the shopping list.
+/// A missing or empty file means an empty plan. All changes are serialised. Days that lie
+/// more than <see cref="KeepDays"/> in the past are dropped on the next change.
+/// </summary>
+public sealed class MealPlanStore(string filePath)
+{
+    /// <summary>File name next to the profiles.</summary>
+    public const string FileName = "meal-plan.json";
+
+    /// <summary>How long past days stay in the file.</summary>
+    public const int KeepDays = 28;
+
+    private readonly Lock _gate = new();
+    private readonly JsonListFile<PlannedMeal> _file = new(filePath);
+
+    /// <summary>Path of the JSON file.</summary>
+    public string FilePath => _file.FilePath;
+
+    /// <summary>All entries in insertion order.</summary>
+    public IReadOnlyList<PlannedMeal> GetAll()
+    {
+        lock (_gate)
+        {
+            return Load();
+        }
+    }
+
+    /// <summary>
+    /// Plans a recipe for a day and meal. The same recipe on the same meal is kept once.
+    /// Returns false when the day is full (<see cref="MealPlan.MaxPerDay"/>) or input is missing.
+    /// </summary>
+    public bool Add(DateOnly day, MealSlot meal, string recipeId, string recipeTitle, string audienceKey, DateOnly today)
+    {
+        if (string.IsNullOrWhiteSpace(recipeId) || !Enum.IsDefined(meal))
+        {
+            return false;
+        }
+
+        var added = false;
+        Change(today, all =>
+        {
+            if (all.Any(e => e.Day == day && e.Meal == meal && e.RecipeId == recipeId))
+            {
+                added = true;
+                return;
+            }
+
+            if (all.Count(e => e.Day == day) >= MealPlan.MaxPerDay)
+            {
+                return;
+            }
+
+            all.Add(new PlannedMeal(StoreText.NewId(), day, meal, recipeId, recipeTitle.Trim(), audienceKey ?? ""));
+            added = true;
+        });
+        return added;
+    }
+
+    /// <summary>Removes one entry.</summary>
+    public void Remove(string? id, DateOnly today) => Change(today, all => all.RemoveAll(e => e.Id == id));
+
+    private void Change(DateOnly today, Action<List<PlannedMeal>> change)
+    {
+        lock (_gate)
+        {
+            var all = Load().ToList();
+            change(all);
+            _ = all.RemoveAll(e => e.Day < today.AddDays(-KeepDays));
+            _file.Save(all);
+        }
+    }
+
+    private List<PlannedMeal> Load() =>
+        _file.Load(e => !string.IsNullOrWhiteSpace(e.Id) && !string.IsNullOrWhiteSpace(e.RecipeId))
+            ?.Select(e => e with { RecipeTitle = e.RecipeTitle ?? "", AudienceKey = e.AudienceKey ?? "" })
+            .ToList()
+        ?? [];
+}
