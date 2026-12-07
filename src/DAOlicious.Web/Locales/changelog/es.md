@@ -11,6 +11,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   de todos modos y otros que no tolera. El semáforo sigue esa experiencia: un ingrediente
   tolerado ya no cuenta para la histamina ni la lactosa, uno que no se tolera cuenta siempre,
   y la página de la receta dice por qué. Las dietas y alergias siguen contando.
+- **Aprender de «no lo toleró»**: Si alguien responde «No» en «¿Te sentó bien?» en una receta verde
+  o amarilla, la página de la receta muestra ahora sus ingredientes con histamina o lactosa y
+  pregunta cuál pudo ser. Tócalos y «Guardar en el perfil» los añade a «No lo tolera» de esa
+  persona, y desde entonces cuentan para el semáforo.
 - **Notas por supermercado**: En «Supermercados», cada uno de tus supermercados tiene ahora
   notas para toda la casa («nata sin lactosa: nevera del fondo a la izquierda»), con quién
   las escribió y cuándo. También aparecen en la lista de la compra junto al supermercado.

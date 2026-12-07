@@ -344,7 +344,7 @@ else
 
         <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
 
-        <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" />
+        <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Suspects="_suspects" />
 
         <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
 
@@ -401,6 +401,7 @@ else
     private ActiveAudience _audience = null!;
     private List<(string Name, Verdict Verdict)> _perPerson = [];
     private List<(TasteNote Note, string Line)> _tastes = [];
+    private IReadOnlyDictionary<string, IReadOnlyList<ToleranceSuspect>>? _suspects;
 
     private DAOlicious.Data.RecipeDetail? _recipe;
     private RecipeExtras _extras = new("");
@@ -434,6 +435,7 @@ else
                 ? []
                 : [.. Audiences.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings]).Verdict))];
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
+            _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Headcount);
             _loadError = false;

@@ -149,6 +149,9 @@ public sealed partial class RecipeListEndpointTests : IDisposable
         }
     }
 
+    /// <summary>Services of the app under test (e.g. the profile store).</summary>
+    internal IServiceProvider Services => _factory.Services;
+
     /// <summary>Adds or replaces a fake recipe.</summary>
     internal void Setup(RecipeDetail detail) => _query.Setup(detail.Id, detail);
 

@@ -11,6 +11,10 @@
   die sie trotzdem verträgt, und solche, die sie nicht verträgt. Die Ampel folgt dieser
   Erfahrung: Eine vertragene Zutat zählt nicht mehr für Histamin oder Laktose, eine
   unverträgliche immer, und die Rezeptseite sagt warum. Diäten und Allergien gelten weiter.
+- **Aus „nicht vertragen“ lernen**: Antwortet jemand bei „Vertragen?“ auf einem grünen oder
+  gelben Rezept mit „Nein“, zeigt die Rezeptseite jetzt dessen Zutaten mit Histamin oder
+  Laktose und fragt, woran es gelegen haben könnte. Antippen und „Im Profil merken“ trägt sie
+  bei der Person unter „Verträgt nicht“ ein, ab dann zählen sie für die Ampel.
 - **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
   Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
   Sie stehen auch auf der Einkaufsliste beim Markt.

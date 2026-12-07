@@ -1468,6 +1468,18 @@ a:hover { color: var(--color-accent-hover); }
 .tried__date { font-size: var(--text-sm); color: var(--color-text-2); }
 .tried__note { flex-basis: 100%; font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
 .tried__quick { display: flex; gap: var(--space-2); }
+.tried__learn {
+    flex-basis: 100%;
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-line);
+}
+.tried__learn fieldset { display: grid; gap: var(--space-2); }
+.tried__learn-title { font-weight: var(--weight-strong); }
+.tried__noted { flex-basis: 100%; display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--text-sm); color: var(--color-text-2); }
+.tried__noted .icon { width: 1rem; height: 1rem; color: var(--color-ok); }
 
 .recipe__manage {
     display: flex;
