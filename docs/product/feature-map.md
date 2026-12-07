@@ -124,13 +124,14 @@ other gaps).
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | link and PDF export still open (`print-recipe`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |
+| Print a recipe or save it as PDF (ingredients with the substitute for the chosen party, reasons as numbered notes) | ✅ M | print view, `docs/plans/auto-2026-12-07-print-recipe.md` |
 
 ### Usability and accessibility
 | Feature | Status | Note |
 |---|---|---|
 | Mobile-friendly layout | ✅ | |
 | **Dark mode** with "Auto" (system) as default, switchable | ✅ M | Settings → Appearance |
-| Installable as an app (PWA) | ✅ | manifest + icons |
+| Installable as an app (PWA) | ✅ | manifest + icons; shortcuts on the app icon (shopping list, week plan, import) in the UI language, manifest served per language (`Pwa/AppManifest.cs`) |
 | Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
 | Shopping list offline (tick off, sync later) | ✅ | ADR 0017 |
 | Native apps (App Store, Play Store) | ⬜ | only on the criteria of ADR 0018 |

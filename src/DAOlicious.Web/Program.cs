@@ -10,6 +10,7 @@ using DAOlicious.Web.Localization;
 using DAOlicious.Web.News;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Pwa;
 using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Roadmap;
 using DAOlicious.Web.Security;
@@ -246,6 +247,7 @@ _ = app.UseBareStatusCodesForShare();
 _ = app.UseHttpsRedirection();
 
 _ = app.UseUiLanguage();
+_ = app.UseNewsBaseline();
 _ = app.UseAntiforgery();
 
 // CSS, scripts and fonts are open: the sign-in page needs them, they hold no data.
@@ -270,6 +272,7 @@ _ = app.MapRazorComponents<App>();
 app.MapProfileEndpoints();
 app.MapThemeEndpoints();
 app.MapLanguageEndpoints();
+app.MapAppManifest();
 app.MapNewsEndpoints();
 app.MapDisclaimerEndpoints();
 app.MapShoppingEndpoints();

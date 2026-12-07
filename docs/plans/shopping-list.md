@@ -95,6 +95,11 @@ Own, hand-maintained knowledge of where typical substitute products can be found
 file in the ingest. Optionally own prices ("last paid") per item.
 - Implemented (stage 4, without own prices): `docs/plans/auto-2026-12-07-shopping-stage-4.md`.
 
+### Next: markets that help while shopping
+
+Open now, household notes per market, choosing the market for a trip and a list in
+your walking order: `docs/plans/markets-in-store.md`.
+
 ## Out of scope (rejected, see `docs/product/rejected.md`)
 
 - Live prices and availability per branch from retailer shops.
