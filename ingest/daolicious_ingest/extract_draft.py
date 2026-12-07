@@ -35,8 +35,11 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.llm_role import DEFAULT_MODEL
+from daolicious_ingest.logs import get_logger
 from daolicious_ingest.servings import parse_servings
 from daolicious_ingest.social_caption import SocialPost, caption_is_usable, fetch_social_post
+
+_log = get_logger(__name__)
 
 MAX_FILES = 6
 MAX_FILE_BYTES = 15 * 1024 * 1024
@@ -252,7 +255,7 @@ def extract(
         try:
             post = (fetch_post if fetch_post is not None else fetch_social_post)(url)
         except OSError as exc:  # private post, short link oEmbed does not know, network
-            print(f"[extract_draft] oEmbed failed: {exc}", file=sys.stderr)
+            _log.warning("oEmbed failed: %s", exc)
             post = SocialPost(url=url, caption="")
         if not caption_is_usable(post.caption) and not text and not inputs:
             raise DraftError("no_caption")
@@ -293,11 +296,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         extract(Path(args.dir), client=default_client(), model=model)
     except DraftError as exc:
-        print(f"[extract_draft] {exc}", file=sys.stderr)
+        _log.error("%s", exc)
         print(f"Error-Code: {exc.code}", flush=True)
         return 1
     except OSError as exc:  # network trouble with oEmbed, unreadable files
-        print(f"[extract_draft] {exc}", file=sys.stderr)
+        _log.error("%s", exc)
         print("Error-Code: unreachable", flush=True)
         return 1
     print("Draft: ok", flush=True)

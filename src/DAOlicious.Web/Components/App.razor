@@ -28,7 +28,8 @@
         <link rel="stylesheet" href="@Assets[css]" />
     }
     <link rel="stylesheet" href="@Assets["DAOlicious.Web.styles.css"]" />
-    <ImportMap />
+    @* The import map is the only inline script: it carries this response's CSP nonce. *@
+    <ImportMap nonce="@(HttpContext is null ? null : DAOlicious.Web.Security.SecurityHeaders.Nonce(HttpContext))" />
     <link rel="icon" type="image/png" href="@Assets["favicon.png"]" />
     @* Installable as an app (ADR 0004). use-credentials: the hosted site sits behind Basic auth. *@
     <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials" />
