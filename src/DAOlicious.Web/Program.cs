@@ -226,6 +226,9 @@ catch (Microsoft.Data.Sqlite.SqliteException)
 // Server time per page area for /ops/status (first, so it covers the whole pipeline).
 _ = app.UseRequestTimings();
 
+// nosniff, no framing, referrer and permissions policy, CSP (report-only first) on every response.
+_ = app.UseSecurityHeaders();
+
 if (!app.Environment.IsDevelopment())
 {
     _ = app.UseExceptionHandler("/Error", createScopeForErrors: true);
@@ -296,6 +299,7 @@ app.MapVerdictApi();
 
 // Machine-readable status and backups for the scheduled ops check.
 app.MapOpsEndpoints();
+app.MapDataExportEndpoints();
 app.MapFeedbackEndpoints();
 
 app.Run();

@@ -1,0 +1,8 @@
+{
+  "path": ["src", "ingest/daolicious_ingest", "extension/src"],
+  "format": ["csharp", "razor", "css", "javascript", "typescript", "python"],
+  "ignore": ["**/bin/**", "**/obj/**", "**/node_modules/**", "**/dist/**", "**/*.min.*", "**/Migrations/**", "**/Locales/**"],
+  "minTokens": 50,
+  "minLines": 5,
+  "reporters": ["console"]
+}
