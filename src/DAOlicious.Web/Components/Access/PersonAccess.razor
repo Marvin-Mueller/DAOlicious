@@ -10,18 +10,7 @@
     <section class="section person-access" id="zugang" aria-labelledby="access-heading">
         <h2 id="access-heading" class="section__title">@T["Access.Title"]</h2>
 
-        @if (PasskeyAdded)
-        {
-            <Notice Kind="success" Toast>@T["Access.Passkey.Added"]</Notice>
-        }
-        @if (Removed)
-        {
-            <Notice Kind="success" Toast>@T["Access.Removed"]</Notice>
-        }
-        @if (Failed)
-        {
-            <Notice Kind="error">@T["Passkey.SaveFailed"]</Notice>
-        }
+        <AccessNotices />
         @if (_newLink is not null)
         {
             <div class="group access-link">
@@ -99,13 +88,7 @@
     [Parameter, EditorRequired] public PersonProfile Person { get; set; } = null!;
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
-    [SupplyParameterFromQuery(Name = "passkey")] private string? PasskeyParam { get; set; }
-    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
-    [SupplyParameterFromQuery(Name = "entfernt")] private string? RemovedParam { get; set; }
 
-    private bool PasskeyAdded => PasskeyParam == "neu";
-    private bool Failed => ErrorParam == "passkey";
-    private bool Removed => RemovedParam == "1";
 
     private string Here => AccountEndpoints.MinePath(Person.Id);
 

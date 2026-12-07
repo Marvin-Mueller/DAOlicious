@@ -7,22 +7,7 @@
    passkeys, token and sign out so they are never out of reach, or access that belongs to no
    person (removed person, old invitation). Everything else about access lives on each
    person's page (PersonAccess). The notices of actions that come back here show regardless. *@
-@if (PasskeyAdded)
-{
-    <Notice Kind="success" Toast>@T["Access.Passkey.Added"]</Notice>
-}
-@if (PersonSaved)
-{
-    <Notice Kind="success" Toast>@T["Common.Saved"]</Notice>
-}
-@if (Removed)
-{
-    <Notice Kind="success" Toast>@T["Access.Removed"]</Notice>
-}
-@if (Failed)
-{
-    <Notice Kind="error">@T["Passkey.SaveFailed"]</Notice>
-}
+<AccessNotices WithLinked />
 @if (Visible)
 {
     <section class="section person-access" id="zugang" aria-labelledby="access-overview-heading" data-scroll-here="@Welcome">
@@ -105,16 +90,7 @@
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
     [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
 
-    [SupplyParameterFromQuery(Name = "passkey")] private string? PasskeyParam { get; set; }
-    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
-    [SupplyParameterFromQuery(Name = "entfernt")] private string? RemovedParam { get; set; }
-    [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
-
     private bool Welcome => WelcomeParam == "1";
-    private bool PasskeyAdded => PasskeyParam == "neu";
-    private bool Failed => ErrorParam == "passkey";
-    private bool Removed => RemovedParam == "1";
-    private bool PersonSaved => PersonParam == "1";
 
     private Account? _me;
     private IReadOnlyList<Account> _accounts = [];
