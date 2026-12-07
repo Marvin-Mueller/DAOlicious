@@ -33,6 +33,7 @@ public enum RecipeSort
 /// <param name="Sort">Order of the list.</param>
 /// <param name="Category">Only recipes in this category (fixed key or own word).</param>
 /// <param name="Diet">Only recipes that fit this diet as written (no meat for vegetarian, …).</param>
+/// <param name="OnlyTriedByAll">Only recipes everyone of the party answered "Tolerated it?" with yes.</param>
 public sealed record RecipeListView(
     string? Query = null,
     bool ShowRed = false,
@@ -40,7 +41,8 @@ public sealed record RecipeListView(
     bool OnlyFavorites = false,
     RecipeSort Sort = RecipeSort.Fit,
     string? Category = null,
-    Diet? Diet = null)
+    Diet? Diet = null,
+    bool OnlyTriedByAll = false)
 {
     /// <summary>Diets offered in the filter sheet with their URL value and text key.</summary>
     public static readonly IReadOnlyList<(Diet Diet, string Value, TextRef Label)> DietOptions =
@@ -61,11 +63,11 @@ public sealed record RecipeListView(
 
     /// <summary>Number of active filters besides the search and the verdict segment (for the filter button).</summary>
     public int FilterCount =>
-        (MaxMinutes is null ? 0 : 1) + (OnlyFavorites ? 1 : 0) + (Category is null ? 0 : 1) + (Diet is null ? 0 : 1);
+        (MaxMinutes is null ? 0 : 1) + (OnlyFavorites ? 1 : 0) + (Category is null ? 0 : 1) + (Diet is null ? 0 : 1) + (OnlyTriedByAll ? 1 : 0);
 
     /// <summary>The same view without filters and with the default order (search and segment stay).</summary>
     public RecipeListView WithoutFilters() =>
-        this with { MaxMinutes = null, OnlyFavorites = false, Category = null, Diet = null, Sort = RecipeSort.Fit };
+        this with { MaxMinutes = null, OnlyFavorites = false, Category = null, Diet = null, OnlyTriedByAll = false, Sort = RecipeSort.Fit };
 
     /// <summary>true when a search text is set.</summary>
     public bool HasQuery => !string.IsNullOrWhiteSpace(Query);
@@ -104,7 +106,8 @@ public sealed record RecipeListView(
             query["favoriten"] == "1",
             sort,
             category.Length is 0 or > RecipeTags.MaxLength ? null : category,
-            DietOptions.Where(o => o.Value == diet).Select(o => (Diet?)o.Diet).FirstOrDefault());
+            DietOptions.Where(o => o.Value == diet).Select(o => (Diet?)o.Diet).FirstOrDefault(),
+            query["vertragen"] == "1");
     }
 
     /// <summary>URL of this view on the recipe list (only non-default values appear).</summary>
@@ -130,6 +133,11 @@ public sealed record RecipeListView(
         if (OnlyFavorites)
         {
             parameters["favoriten"] = "1";
+        }
+
+        if (OnlyTriedByAll)
+        {
+            parameters["vertragen"] = "1";
         }
 
         if (Category is not null)
@@ -181,8 +189,13 @@ public sealed record RecipeListView(
     /// Applies search, filters and order to the evaluated list. Cheap and deterministic:
     /// a comparison per recipe over stored fields (ADR 0001, ADR 0012).
     /// </summary>
+    /// <param name="recipes">The evaluated list.</param>
+    /// <param name="extras">The household's own favourites, notes, categories and answers.</param>
+    /// <param name="people">The party, for <see cref="OnlyTriedByAll"/>; null keeps nothing under that filter.</param>
     public IReadOnlyList<RecipeListItem> Apply(
-        IEnumerable<RecipeListItem> recipes, IReadOnlyDictionary<string, RecipeExtras> extras)
+        IEnumerable<RecipeListItem> recipes,
+        IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlyList<PersonProfile>? people = null)
     {
         ArgumentNullException.ThrowIfNull(recipes);
         ArgumentNullException.ThrowIfNull(extras);
@@ -192,6 +205,7 @@ public sealed record RecipeListView(
             .Where(r => (!OnlyFavorites || (extras.TryGetValue(r.Id, out var e) && e.Favorite))
                 && (MaxMinutes is null || r.TotalTimeMinutes <= MaxMinutes)
                 && Fits(r, Diet)
+                && (!OnlyTriedByAll || RecipeTriedList.ByEveryone(extras.GetValueOrDefault(r.Id), people))
                 && (Category is null || RecipeTags.Has(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)), Category)))
             .Select(r => (Recipe: r, Score: search.Score(r.Title, SearchTerms(r, extras))))
             .Where(x => x.Score > 0);

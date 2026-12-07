@@ -6,6 +6,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von
+  „Heute für“ es vertragen hat (Name mit Häkchen) und wer nicht (mit Kreuz). Im Filter
+  zeigt „Von allen vertragen“ nur noch Rezepte, die alle am Tisch schon gegessen und
+  vertragen haben.
 - **Anmelden mit Passkey**: Jede Person meldet sich jetzt mit dem eigenen Passkey an
   (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
   „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und

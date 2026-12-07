@@ -25,6 +25,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Tolerated it? on the list**: On the recipe list, each recipe shows who of the people
+  under "Today for" tolerated it (name with a check) or not (with a cross). In the filter,
+  "Tolerated by everyone" keeps only the recipes everyone at the table has had and
+  tolerated.
 - **Passkey sign-in**: Everyone now signs in with their own passkey (Face ID, fingerprint
   or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
   account, invite others with a link and add more devices. There you also say which person

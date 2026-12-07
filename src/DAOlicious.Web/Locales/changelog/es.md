@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **¿Lo toleró? en la lista**: En la lista de recetas ves en cada receta quién de «Hoy
+  para» la toleró (nombre con una marca) y quién no (con una cruz). En el filtro, «Tolerado
+  por todos» muestra solo las recetas que todos en la mesa ya han comido y tolerado.
 - **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
   de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
   «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más

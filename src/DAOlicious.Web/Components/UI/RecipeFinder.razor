@@ -84,6 +84,17 @@
             <input type="checkbox" role="switch" class="switch" id="filter-favorites" name="favoriten" value="1" checked="@View.OnlyFavorites" />
         </label>
 
+        @if (OffersTried)
+        {
+            <label class="toggle" for="filter-tried">
+                <span class="toggle__text">
+                    <span>@T["Home.Filter.TriedByAll"]</span>
+                    <span class="toggle__hint">@T["Home.Filter.TriedByAll.Hint"]</span>
+                </span>
+                <input type="checkbox" role="switch" class="switch" id="filter-tried" name="vertragen" value="1" checked="@View.OnlyTriedByAll" />
+            </label>
+        }
+
         <div class="field">
             <label for="filter-sort" class="field__label">@T["Home.Sort"]</label>
             <select id="filter-sort" name="sort" class="input select">
@@ -140,6 +151,14 @@
                 </a>
             </li>
         }
+        @if (View.OnlyTriedByAll)
+        {
+            <li>
+                <a class="chip chip--remove" href="@((View with { OnlyTriedByAll = false }).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.TriedByAll"]]">
+                    @T["Home.Filter.TriedByAll"]<Icon Name="x" />
+                </a>
+            </li>
+        }
     </ul>
 }
 
@@ -149,6 +168,9 @@
 
     /// <summary>Categories that occur in the list, offered as a filter (fixed keys first).</summary>
     [Parameter] public IReadOnlyList<string> Categories { get; set; } = [];
+
+    /// <summary>Offer "Tolerated by everyone": someone of the party has answered "Tolerated it?" somewhere.</summary>
+    [Parameter] public bool OffersTried { get; set; }
 
     private string FilterLabel => View.FilterCount > 0
         ? T.Plural("Home.Filter.Count", View.FilterCount)
