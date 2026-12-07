@@ -32,6 +32,9 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
 
 _ = builder.Services.AddSingleton<IRecipeQuery>(_ =>
     new SqliteRecipeQuery($"Data Source={dbAbsPath}"));
+// The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.
+_ = builder.Services.AddSingleton<IIngredientCatalog>(sp =>
+    sp.GetRequiredService<IRecipeQuery>() as IIngredientCatalog ?? NoIngredientCatalog.Instance);
 
 // ---------------------------------------------------------------------------
 // DAOlicious: person profiles (intolerance settings per person) in a JSON file
