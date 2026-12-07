@@ -42,15 +42,7 @@ else
         <input type="hidden" name="Form.Sent" value="1" />
         <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.Ingredients)" Steps="@(Form?.Steps)" />
 
-        <fieldset class="field edit-times" aria-describedby="edit-times-hint">
-            <legend class="field__label">@T["Recipe.Times"]</legend>
-            <div class="edit-times__row">
-                <TimeInput Name="Form.Prep" Label="@T["Recipe.Time.Prep"]" Value="@(Form?.Prep)" />
-                <TimeInput Name="Form.Cook" Label="@T["Recipe.Time.Cook"]" Value="@(Form?.Cook)" />
-                <TimeInput Name="Form.Total" Label="@T["Recipe.Time.Total"]" Value="@(Form?.Total)" />
-            </div>
-            <p id="edit-times-hint" class="field__hint">@T["Edit.Times.Hint"]</p>
-        </fieldset>
+        <RecipeTimesFields Prefix="Form." Prep="@(Form?.Prep)" Cook="@(Form?.Cook)" Total="@(Form?.Total)" />
 
         <div class="actions">
             <button type="submit" class="btn btn--primary">@T["Draft.Save"]</button>
@@ -61,9 +53,6 @@ else
 </div>
 
 @code {
-    /// <summary>Upper bound for a time field: two days covers long rests and ferments.</summary>
-    private const int MaxMinutes = 2880;
-
     [Parameter] public string Id { get; set; } = string.Empty;
 
     [SupplyParameterFromForm(FormName = "recipe-edit")]
@@ -83,9 +72,9 @@ else
             Form.Title = _recipe.Title;
             Form.Ingredients = string.Join('\n', _recipe.Ingredients.Select(i => i.RawText));
             Form.Steps = string.Join('\n', _recipe.Instructions);
-            Form.Prep = Minutes(_recipe.PrepTimeMinutes);
-            Form.Cook = Minutes(_recipe.CookTimeMinutes);
-            Form.Total = Minutes(_recipe.TotalTimeMinutes);
+            Form.Prep = RecipeFormNumbers.Format(_recipe.PrepTimeMinutes);
+            Form.Cook = RecipeFormNumbers.Format(_recipe.CookTimeMinutes);
+            Form.Total = RecipeFormNumbers.Format(_recipe.TotalTimeMinutes);
         }
     }
 
@@ -96,59 +85,22 @@ else
             return;
         }
 
-        var ingredients = Lines(Form.Ingredients);
-        if (string.IsNullOrWhiteSpace(Form.Title) || ingredients.Count == 0)
+        // Servings are not on this form (the recipe page changes them), so they stay as stored.
+        if (Form.Check(out var numbers) is { } problem)
         {
-            _error = new TextRef("Draft.Error.Missing");
-            return;
-        }
-
-        if (!TryMinutes(Form.Prep, out var prep) || !TryMinutes(Form.Cook, out var cook) || !TryMinutes(Form.Total, out var total))
-        {
-            _error = new TextRef("Edit.Error.Time");
+            _error = problem;
             return;
         }
 
         var draftId = Drafts.CreateEdit(new RecipeEdit(
-            _recipe.Id, Form.Title, ingredients, Lines(Form.Steps),
-            prep, cook, _recipe.RestTimeMinutes, total, _recipe.SourceUrl, _recipe.Servings));
+            _recipe.Id, Form.Title!, Form.IngredientLines, Form.StepLines, numbers.PrepTimeMinutes, numbers.CookTimeMinutes,
+            _recipe.RestTimeMinutes, numbers.TotalTimeMinutes, _recipe.SourceUrl, _recipe.Servings));
         // The status page goes back to the recipe once it is rated again.
         Nav.NavigateTo($"/import/status/{Jobs.EnqueueSaveDraft(draftId).Id}");
     }
 
-    private static List<string> Lines(string? text) =>
-        [.. (text ?? string.Empty).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
-
-    private static string? Minutes(int? value) =>
-        value?.ToString(System.Globalization.CultureInfo.InvariantCulture);
-
-    // Empty = unknown; otherwise whole minutes in a sane range.
-    private static bool TryMinutes(string? text, out int? minutes)
+    private sealed class EditForm : RecipeFormInput
     {
-        minutes = null;
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return true;
-        }
-
-        if (int.TryParse(text.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value)
-            && value <= MaxMinutes)
-        {
-            minutes = value;
-            return true;
-        }
-
-        return false;
-    }
-
-    private sealed class EditForm
-    {
-        public string? Title { get; set; }
-        public string? Ingredients { get; set; }
-        public string? Steps { get; set; }
-        public string? Prep { get; set; }
-        public string? Cook { get; set; }
-        public string? Total { get; set; }
         public string? Sent { get; set; }
     }
 }

@@ -14,7 +14,8 @@ public sealed record RecipeDraft(
     IReadOnlyList<string> Uncertain,
     string SourceKind,
     string? SourceUrl,
-    bool Blank = false);
+    bool Blank = false,
+    RecipeNumbers? Numbers = null);
 
 /// <summary>
 /// A stored recipe as changed on the edit page. Saved as a draft with the recipe id, so the
@@ -169,14 +170,19 @@ public sealed class DraftStore(string root, TimeProvider time)
                 Lines(json["uncertain"]),
                 (string?)json["source_kind"] ?? "text",
                 (string?)json["source_url"],
-                (bool?)json["blank"] ?? false);
+                (bool?)json["blank"] ?? false,
+                new RecipeNumbers(
+                    (int?)json["prep_time_minutes"], (int?)json["cook_time_minutes"],
+                    (int?)json["total_time_minutes"], (int?)json["servings"]));
     }
 
     /// <summary>
-    /// Stores the corrected title, ingredients and steps; keeps all other fields the
-    /// ingest wrote (times, source, image).
+    /// Stores the corrected title, ingredients and steps and, when given, the corrected times
+    /// and servings; keeps all other fields the ingest wrote (rest time, source, image).
     /// </summary>
-    public void SaveCorrections(string id, string title, IEnumerable<string> ingredients, IEnumerable<string> instructions)
+    public void SaveCorrections(
+        string id, string title, IEnumerable<string> ingredients, IEnumerable<string> instructions,
+        RecipeNumbers? numbers = null)
     {
         ArgumentNullException.ThrowIfNull(title);
         var path = DraftFileOf(id);
@@ -184,6 +190,14 @@ public sealed class DraftStore(string root, TimeProvider time)
         json["title"] = title.Trim();
         json["ingredients"] = ToArray(ingredients);
         json["instructions"] = ToArray(instructions);
+        if (numbers is not null)
+        {
+            json["prep_time_minutes"] = numbers.PrepTimeMinutes;
+            json["cook_time_minutes"] = numbers.CookTimeMinutes;
+            json["total_time_minutes"] = numbers.TotalTimeMinutes;
+            json["servings"] = numbers.Servings;
+        }
+
         File.WriteAllText(path, json.ToJsonString(Indented));
     }
 
