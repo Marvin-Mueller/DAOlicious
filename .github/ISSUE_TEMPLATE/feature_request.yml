@@ -1,0 +1,26 @@
+name: Idea or feature request
+description: Suggest an improvement or a new feature.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [feature map](https://github.com/Marvin-Mueller/DAOlicious/blob/master/docs/product/feature-map.md)
+        and the list of [rejected ideas](https://github.com/Marvin-Mueller/DAOlicious/blob/master/docs/product/rejected.md) first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+      description: Describe the situation from the cook's point of view.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

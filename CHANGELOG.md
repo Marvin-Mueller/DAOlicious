@@ -155,6 +155,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Repository presentation for the public repo: README with screenshots and badges,
+  contributing guide, security policy, code of conduct, issue and pull request templates;
+  hosting details moved to `docs/hosting.md`.
 - The rating knows diets and allergies (14 EU allergens, meat, pork, alcohol), not yet
   configurable in the app (ADR 0007, rating version 4).
 - Preparation for a public repo: the full SIGHI list comes from a private data repo at

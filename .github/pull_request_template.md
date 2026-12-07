@@ -1,0 +1,19 @@
+## What and why
+
+<!-- What does this change, and which problem does it solve? Link the issue: "Closes #123". -->
+
+## How it was checked
+
+<!-- Tests added or run, scripts/check.sh, manual checks. -->
+
+## Visual check
+
+<!-- UI changes only: phone screenshots in light and dark mode. Otherwise delete this section. -->
+
+## Checklist
+
+- [ ] `scripts/check.sh` passes locally
+- [ ] Runtime stays read-only: no scraping, scoring or LLM calls outside the ingest
+- [ ] User-visible change: entry in `CHANGELOG.md` and `Locales/changelog/de.md`, `es.md`
+- [ ] New UI texts only in `src/DAOlicious.Web/Locales/*.json`
+- [ ] No third-party recipe texts or images, no real names or health data, no SIGHI list

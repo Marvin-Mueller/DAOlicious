@@ -1,128 +1,147 @@
-# DAOlicious
+<p align="center">
+  <img src="docs/assets/logo.png" width="80" height="80" alt="DAOlicious logo">
+</p>
 
-Assesses and filters recipes by whether they are tolerable with **histamine**
-and **lactose intolerance**, as they are or with labeled substitute
-ingredients (traffic light Green / Yellow / Red). Domain rules are in
-[`CLAUDE.md`](CLAUDE.md), the structure in [`docs/architecture.md`](docs/architecture.md),
-what's new in [`CHANGELOG.md`](CHANGELOG.md).
+<h1 align="center">DAOlicious</h1>
+
+<p align="center">
+  <strong>Recipes rated for histamine and lactose intolerance, per person, with clear substitutions.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Marvin-Mueller/DAOlicious/actions/workflows/ci.yml"><img src="https://github.com/Marvin-Mueller/DAOlicious/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <a href="https://github.com/Marvin-Mueller/DAOlicious/actions/workflows/deploy.yml"><img src="https://github.com/Marvin-Mueller/DAOlicious/actions/workflows/deploy.yml/badge.svg?branch=master" alt="Deploy"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Marvin-Mueller/DAOlicious?color=2F6B4A" alt="License: AGPL-3.0"></a>
+  <img src="https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white" alt=".NET 11">
+  <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
+</p>
+
+<p align="center">
+  <img src="docs/assets/screenshots.jpg" alt="DAOlicious on the phone: recipe list and recipe page, light and dark" width="100%">
+</p>
+
+DAOlicious is a recipe app for households where people live with **histamine
+intolerance**, **lactose intolerance**, allergies or diets. You import recipes from
+the web, and every recipe gets a traffic light for exactly the people you cook for
+today, together with the reason and what to swap.
+
+The name comes from **DAO** (diamine oxidase), the enzyme that breaks down histamine
+and that is often lacking in histamine intolerance.
+
+## Features
+
+- **Traffic light per person.** 🟢 *Suits* as written, 🟡 *With changes* using clearly
+  marked substitutes, 🔴 *Doesn't suit* when a load-bearing ingredient is the problem
+  (tomato in shakshuka) and cannot sensibly be replaced.
+- **Every verdict explains itself.** Each problematic ingredient is listed with the
+  reason and a substitute ("Cream → lactose-free cream: whips and works in sauces the
+  same way"). No black box.
+- **Load and role are separate.** How problematic an ingredient is (its intrinsic load)
+  and how much the dish depends on it (its structural role in the recipe) are two
+  independent axes. A high load that can be swapped is yellow, not red.
+- **Cooking for.** Profiles with their own intolerances, diets (vegetarian, vegan,
+  pescatarian) and the 14 EU allergens. Pick who is eating today, add a guest in one
+  tap, and the list shows the strictest verdict for everyone at the table.
+- **Import from anywhere.** Any recipe page with schema.org markup, a photo or PDF of a
+  printed or handwritten recipe, pasted text, Instagram/TikTok captions, the share
+  sheet on the phone, and a browser extension for chefkoch.de.
+- **Shopping list** that follows "Cooking for", lists the substitute instead of the
+  original, can be sent to Bring! and shows nearby markets (OpenStreetMap).
+- **Your collection.** Search while typing, filters, categories, favourites, notes,
+  your own photos and videos, editing with re-rating.
+- **Made for the phone.** Installable PWA, light and dark mode, multilingual UI
+  (English, German, Spanish, Swiss German variants).
+
+> **No medical advice.** "Suits" means tolerable according to the underlying food
+> lists. Individual thresholds differ: test what works for you.
+
+## How it works
+
+**Ingest is expensive and offline. Runtime is cheap and read-only.**
+
+```
+ recipe URL / photo / text
+          │
+          ▼
+ INGEST (Python + C#, once per recipe)            RUNTIME (C#, every request)
+ scrape → parse ingredients → structural role  →  SQLite  →  compare flags with the
+ → score against the knowledge base → flags                  people at the table → verdict
+```
+
+The ingest pipeline does the heavy lifting once per recipe: it reads schema.org/Recipe
+data, parses ingredient lines, decides which ingredients carry the dish (heuristics,
+and an LLM only for borderline cases) and stores every potentially problematic
+ingredient as a flag with its load, role and substitute. At runtime the web app only
+compares these flags with each person's settings: no network, no LLM, deterministic.
 
 | Part | Location | Technology |
 |---|---|---|
-| Domain, knowledge base, web app | `src/`, `tests/` | .NET 11, Blazor SSR, SQLite |
-| Ingest pipeline (scraping, parsing) | `ingest/` | Python 3.12+ |
-| Browser extension for chefkoch.de | `extension/` | TypeScript |
+| Domain, knowledge base, rating rules | `src/DAOlicious.Domain`, `src/DAOlicious.Knowledge` | C# / .NET 11, pure and unit-tested |
+| Web app and verdict API | `src/DAOlicious.Web`, `src/DAOlicious.Data` | Blazor SSR, SQLite |
+| Ingest pipeline | `ingest/` | Python 3.12+, `recipe-scrapers` |
+| Browser extension for chefkoch.de | `extension/` | TypeScript (Chromium, Firefox, Safari) |
 
-## App on the phone
+More: [architecture overview](docs/architecture.md),
+[architecture decision records](docs/adr/README.md),
+[design system](docs/design/README.md),
+[feature map](docs/product/feature-map.md),
+[what's new](CHANGELOG.md).
 
-The app runs at **https://daolicious.fly.dev** (user `dao`,
-password = repo secret `SITE_PASSWORD`). Every push to `master` is
-deployed automatically.
+## Quick start
 
-## Way of working (cloud first)
-
-- Changes go through branches and pull requests against `master`.
-- **CI** (`.github/workflows/ci.yml`) checks every PR: .NET build and tests,
-  Python (ruff, mypy, pytest), extension (typecheck, tests, build) and the
-  Docker build.
-- **Deploy** (`.github/workflows/deploy.yml`) builds the image on Fly.io after
-  the merge to `master` and restarts the app. Can be triggered manually under
-  *Actions → Deploy (Fly.io) → Run workflow*.
-
-- **Automated development:** agents design, build, review and merge
-  features on their own, see [`docs/automation/`](docs/automation/README.md).
-
-## Hosting (Fly.io)
-
-- One `shared-cpu-1x` machine with 512 MB in Frankfurt, sleeps when idle
-  and wakes up within a few seconds on the first request.
-- The SQLite DB and the recipe images live on a 1 GB volume under `/data`.
-  On the very first start the DB is created with the demo recipes; recipes added
-  via *Import* are kept.
-- Cost: deliberately below the free allowance ($5/month). Fly.io has no hard
-  cost limit, so the size and number of machines are fixed (`fly.toml`,
-  `--ha=false`). Do not scale up without re-checking the cost.
-
-### One-time setup
-
-1. Create an account on [fly.io](https://fly.io) (free plan, card required).
-2. In the dashboard, create the app `daolicious` (empty) and create a deploy
-   token there under *Tokens* (valid only for this app).
-3. In the repo under *Settings → Secrets and variables → Actions*, add:
-   - `FLY_API_TOKEN`: the token
-   - `SITE_PASSWORD`: password for website access
-   - optionally `ANTHROPIC_API_KEY`: Claude API key for structural-role edge
-     cases during import (see below)
-4. Start *Actions → Deploy (Fly.io) → Run workflow*. The workflow creates the
-   volume itself on the first run.
-
-If the secrets are missing, the deploy workflow skips the run with a warning.
-
-## Developing locally
+Requirements: [.NET 11 SDK](https://dotnet.microsoft.com/download), Python 3.12+,
+Node.js 22+ (only for the extension).
 
 ```bash
-# Check everything like the CI
-scripts/check.sh
+git clone https://github.com/Marvin-Mueller/DAOlicious.git
+cd DAOlicious
 
-# .NET
-dotnet test DAOlicious.slnx
-dotnet run --project src/DAOlicious.Web
-
-# Python ingest
+# Ingest: set up and create a demo database with a few sample recipes
 cd ingest && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/pytest
-.venv/bin/python seed_demo.py        # demo recipes into data/recipes.db
+.venv/bin/python seed_demo.py           # writes data/recipes.db
+cd ..
 
-# Extension
-cd extension && npm ci && npm test
+# Web app on http://localhost:5241
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/DAOlicious.Web --urls http://localhost:5241
 ```
 
-By default the extension talks to the online app and signs in with the
-website password. The local backend can be set in the options
-(see `extension/README.md`).
+Without a password configured, the local app runs without a login.
 
-## LLM for edge cases during import
-
-Whether an ingredient carries a dish (`defining`) is first decided by a
-heuristic. Only when its score is close to the `defining` threshold does the
-import ask Claude once per recipe (`ingest/daolicious_ingest/llm_role.py`).
-The answers end up in `llm-role-cache.sqlite` next to the recipe DB (on Fly in
-the volume), so re-imports cost nothing. There are no LLM calls at runtime.
-
-- Without `ANTHROPIC_API_KEY` everything stays purely heuristic.
-- `DAOLICIOUS_LLM_ROLES=off` turns it off despite a key.
-- Per import run, the import waits at most 90 s in total for Claude
-  (`DAOLICIOUS_LLM_BUDGET_S`); anything after that stays heuristic until the
-  next run. That way even „Alle aktualisieren“ ("Update all") fits within the
-  web app's time limit.
-- Deleting the secret in GitHub and redeploying also removes the key on Fly.
-- `DAOLICIOUS_LLM_MODEL` selects a different model (default `claude-opus-5-5`,
-  cheaper e.g. `claude-haiku-5-5`).
-- API errors or unusable answers are reported on stderr; the heuristic then
-  still applies and the import runs through.
-
-## Data that does not belong in the repo
-
-`data/recipes.db`, `data/recipe-images/` and the SIGHI PDF are excluded via
-`.gitignore` (copyright / license, see `CLAUDE.md`).
-The full SIGHI list (`data/sighi-cache.json`) lives in the private repo
-`DAOlicious-data` (ADR 0016). Deploy and cloud setup fetch it automatically;
-without it, demo and tests run with the small excerpt `data/sighi-demo.json`.
-
-### Uploading the local recipe DB to Fly.io
+Run all checks the way CI does:
 
 ```bash
-brew install flyctl && fly auth login   # one time
-scripts/upload-data.sh
+scripts/check.sh                 # everything
+scripts/check.sh dotnet python   # or only some parts: dotnet, python, extension, guardrails
 ```
 
-The script packs `data/recipes.db` (consistent snapshot) and
-`data/recipe-images/`, uploads the package to the volume via `fly ssh sftp` and
-restores it there with `deploy/restore-data.sh`. The DB on the server is
-replaced; the previous version is kept under `/data/backups` (the last five).
-Images are only added. Then the one machine restarts.
+### About the histamine data
+
+Histamine ratings are based on the food list of the Swiss Interest Group Histamine
+Intolerance (SIGHI). That list is not openly licensed, so this repository only contains
+a small excerpt for the demo recipes and tests (`data/sighi-demo.json`). The full list
+lives in a private data repository ([ADR 0016](docs/adr/0016-public-code-private-data.md)).
+Ingredients that are not in your data are treated as unknown.
+
+## Hosting
+
+There is **no public demo**. The instance at https://daolicious.fly.dev is a private,
+password-protected installation that is deployed on every merge to `master`. How it is
+hosted on a single Fly.io machine, and how to run your own:
+[docs/hosting.md](docs/hosting.md).
+
+## How this project is developed
+
+Most changes are planned, built, reviewed and merged by AI agents under fixed
+guardrails (cost caps, protected files, mandatory CI and review), with Marvin setting
+direction. Details: [docs/automation](docs/automation/README.md).
+
+## Contributing
+
+Issues and ideas are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first, and
+report security issues privately as described in [SECURITY.md](SECURITY.md). This
+project follows a [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-Code under the [AGPL-3.0](LICENSE). Fonts and the SIGHI demo excerpt have their own
-terms, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The full SIGHI list
-is not part of the repo.
+Code under the [GNU AGPL-3.0](LICENSE). Fonts and the SIGHI demo excerpt have their own
+terms, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
