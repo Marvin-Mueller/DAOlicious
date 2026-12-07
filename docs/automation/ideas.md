@@ -18,17 +18,15 @@ As of 2026-12-07. One auto PR each, score for information only.
 
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
-| 0a | `shopping-live` | **Shopping list live for everyone** (server-sent events, stage 3 in `docs/plans/multiple-logins.md`): changes by the others appear without reloading | |
+| 0a | `shopping-live` | **Shopping list live for everyone** (server-sent events, stage 3 in `docs/plans/multiple-logins.md`): changes by the others appear without reloading (in progress, #1) | |
 | 0b | `accounts-passkeys` | **Multiple logins** with passkeys and an invitation link, stages 1–2 in `docs/plans/multiple-logins.md`; first set ADR 0015 to "accepted" (new dependency EF Core) | |
-| 2 | `shopping-stage-3` | Shopping list stage 3 (needs an ADR first; in progress, #75) | |
-| 3 | `shopping-stage-4` | Shopping list stage 4 (in progress, #76) | `shopping-stage-3` |
-| 4 | `tastes` | **Tastes** per person (doesn't like olives): an axis of its own next to the traffic light, split as in ADR 0006 (from the feature map, M) |  |
-| 5 | `tolerated-it` | **"Tolerated it?"** per person after cooking (yes/no, short note), visible on the recipe page; file next to the DB like `recipe-extras.json`, no rating at runtime (from the feature map, M) | |
-| 6 | `fructose-sorbitol` | **Fructose and sorbitol** as a load of their own like lactose, stage 3 in `docs/plans/diets-allergens.md` (from the feature map, M; knowledge base and ingest, skill `change-schema`) | |
+| 2 | `tastes` | **Tastes** per person (doesn't like olives): an axis of its own next to the traffic light, split as in ADR 0006 (from the feature map, M) |  |
+| 3 | `tolerated-it` | **"Tolerated it?"** per person after cooking (yes/no, short note), visible on the recipe page; file next to the DB like `recipe-extras.json`, no rating at runtime (from the feature map, M) | |
+| 4 | `fructose-sorbitol` | **Fructose and sorbitol** as a load of their own like lactose, stage 3 in `docs/plans/diets-allergens.md` (from the feature map, M; knowledge base and ingest, skill `change-schema`) | |
 
 ## In progress (manual threads, do not duplicate)
 
-- Prepare the public repo (#43, waiting for Marvin)
+- none
 
 ## Ready (sorted by score)
 
@@ -41,6 +39,8 @@ As of 2026-12-07. One auto PR each, score for information only.
 | `step-timer` | Times in the steps ("10 Minuten köcheln") tappable: starts a countdown with sound/vibration, browser only; common in recipe apps (app comparison) | 3 | 0 | 1 | 0 | 3.0 | |
 | `check-off-ingredients` | On the recipe page, tap ingredients and steps to check them off (struck through, browser only, reset on leaving): while cooking you see where you are | 3 | 0 | 1 | 0 | 3.0 | |
 | `backup-complete` | Make the daily backup complete: `shopping-share.json` (#77) is missing, new files next to the DB (e.g. markets from #75) otherwise silently drop out. One central list of the data files, the backup reads it, a test checks that every file store class is in it (principles/quality, note from #74) | 3 | 0 | 1 | 0 | 3.0 | |
+| `disclaimer-once` | Show the note "no medical promise, test your own threshold" once on the first visit (dismissable, remembered in the browser) and behind an info icon next to the traffic light explanation; today it only sits on the profile page. Marvin's principle "disclaimer once + info icon", needed now that the code is public | 2 | 1 | 1 | 0 | 3.0 | |
+| `print-recipe` | Print view of the recipe page (print CSS: no navigation, chips or media buttons; ingredients with the substitute for the chosen party, reasons as footnotes), also gives "Save as PDF" on the phone (feature map: export as PDF) | 2 | 1 | 1 | 0 | 3.0 | |
 | `similar-tolerable` | On yellow and red recipes "Tolerable alternatives": up to three green recipes of the same category for the chosen party. Plain DB query, `VerdictRule` as in the list; red is otherwise a dead end | 3 | 2 | 2 | 0 | 2.5 | |
 | `tour-fixes` | Two findings from the review of #49 (issue #53): the "New" notice stays off forever after a tour from the settings; the tour ends when you do what it says on the same page. Take the small things from the issue along | 2 | 0 | 1 | 0 | 2.0 | |
 | `recipe-duplicates` | Remove duplicates on the list and recipe page: "Rated for: …" sits right above the "Today for" chips, which show the same; total time is in the header and again above the preparation (UX walkthrough) | 2 | 0 | 1 | 0 | 2.0 | |
@@ -62,6 +62,7 @@ As of 2026-12-07. One auto PR each, score for information only.
 | `offline-reading` | Service worker: read recently opened recipes and the shopping list offline (installable since #50), ADR 0004 | 4 | 0 | 2 | 1 | 1.3 | |
 | `own-recipes` | Create a recipe by hand (without a source), uses the edit page (#63) and the ingest | 3 | 1 | 2 | 1 | 1.3 | |
 | `data-export` | Download everything as a ZIP (people, groups, shopping list, notes, recipes as JSON) under settings; Fly snapshots are short-lived | 3 | 0 | 2 | 1 | 1.0 | |
+| `a11y-pass` | Accessibility pass of all pages: 200 % font size on the phone, keyboard order and focus ring, names of icon-only buttons, contrast of the traffic light colours in dark mode; fix the findings, note the rest (feature map 🟡) | 2 | 0 | 2 | 0 | 1.0 | |
 | `logging` | Python `logging` instead of `print`, more `ILogger` in import and endpoints | 2 | 0 | 2 | 0 | 1.0 | |
 | `docs-cleanup` | Archive `BRIEF.md`, screenshots to `docs/images/` | 1 | 0 | 1 | 0 | 1.0 | |
 | `shopping-aisles` | Shopping list sorted by aisles; the aisle is set by ingest from the knowledge base (SIGHI category as a start) | 3 | 0 | 2 | 1 | 1.0 | |
@@ -80,6 +81,7 @@ As of 2026-12-07. One auto PR each, score for information only.
 
 | Date | Source | New entries |
 |---|---|---|
+| 2026-12-07 | Feature map gaps (new public repo: wishes stage 3/4 to Done, `shopping-live` in progress #1; disclaimer only on the profile page, PDF export, a11y 🟡) | 3 |
 | 2026-12-07 | Principles and quality (backup, PWA, a11y, error pages checked: a11y and error pages fine); ideas for later from #74, #75, #76; #74, #77 to Done | 7 |
 | 2026-12-07 | Comparison with recipe, planner and histamine apps (web search); issue #70, review note #65; #52, #65, #69 to Done | 7 |
 | 2026-12-07 | UX walkthrough (demo data, phone, all flows calm) plus issue #53, ideas from #62; M rows "Tolerated it?" and fructose/sorbitol added; 12 entries to Done | 9 |
@@ -123,3 +125,5 @@ As of 2026-12-07. One auto PR each, score for information only.
 - Settings: "Add group" collapsed (#67)
 - Shopping list stage 2: hand-over to Bring! (#74)
 - Share the shopping list via an icon, plan for multiple logins (#77)
+- Shopping list stage 3: favourite markets (#75) and stage 4: hints per chain (#76)
+- Public repo with private data repo (#43; numbers up to here are from the archived repo)

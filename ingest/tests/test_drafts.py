@@ -219,6 +219,18 @@ def test_html_to_text_drops_scripts() -> None:
     assert html_to_text("<p>A</p><script>x()</script><p>B</p>") == "A\nB"
 
 
+def test_html_to_text_drops_scripts_with_unusual_end_tags() -> None:
+    assert html_to_text("<p>A</p><SCRIPT>x()</script ><p>B</p>") == "A\nB"
+    assert html_to_text("<p>A</p><script>x()</script\n bar><p>B</p>") == "A\nB"
+    assert html_to_text("<p>A</p><style>p{}</style><p>B</p>") == "A\nB"
+
+
+def test_html_to_text_keeps_breaks_and_entities() -> None:
+    assert html_to_text("Erdbeer&shy;kuchen &amp; Rahm<br/>200 g Mehl<br>  1 Ei") == (
+        "Erdbeer\u00adkuchen & Rahm\n200 g Mehl\n1 Ei"
+    )
+
+
 # --- import_draft ---------------------------------------------------------------------
 
 

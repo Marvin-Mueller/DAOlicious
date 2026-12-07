@@ -87,7 +87,7 @@ other gaps).
 | **Tastes** per person (doesn't like olives) | ⬜ M | own axis next to the traffic light, split in ADR 0006 |
 | Add guests quickly (just for today, no settings page) | ✅ | "+ Guest" under "Today for" |
 | Override your own tolerance per ingredient ("I do tolerate it") | ⬜ | profile setting, runtime stays a comparison |
-| Disclaimer / note "test your individual threshold" | 🟡 | mandatory once public |
+| Disclaimer / note "test your individual threshold" | 🟡 | only on the profile page; backlog `disclaimer-once` |
 
 ### Search and filters
 | Feature | Status | Note |
@@ -104,7 +104,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Scale servings | ⬜ | |
-| Weekly plan | ⬜ | backlog: `weekly-plan`, `weekly-plan-shopping` |
+| Weekly plan | ⬜ | backlog: `week-plan`, `week-plan-shopping` |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf`, stage 1 in `docs/plans/shopping-list.md` |
 | Shopping list sorted by aisle | ⬜ | mapping in ingest (knowledge base) |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |

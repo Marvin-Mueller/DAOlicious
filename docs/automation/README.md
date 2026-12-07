@@ -42,12 +42,17 @@ review slots any more. Three roles, each as its own cloud session:
   triggers a fresh review session (fire the scheduled task right away, otherwise a review
   subagent with an empty context). The hourly review run is only the safety net for
   anything left behind. The reviewer writes no code and merges only with a verdict for
-  exactly the current commit and green CI.
+  exactly the current commit and green CI; while CI is still running it turns on GitHub
+  auto-merge instead of waiting (reviewer.md step 4). Whoever pushes to a PR with
+  auto-merge on turns it off first.
 - **Parallel without chaos:** the developer resolves conflicts by merging `master` in (no
   force push). If a feature depends on an open PR, it is opened as a **stacked PR** on
   that PR's branch and re-targeted to `master` only after that PR is merged.
 - **Dependencies:** Dependabot opens update PRs weekly; the reviewer checks and merges
   them itself ([reviewer.md](reviewer.md), section 2b).
+- **Security alerts:** Dependabot alerts and security updates plus CodeQL default setup
+  run on GitHub; the reviewer works them off and blocks PRs that add CodeQL alerts
+  ([reviewer.md](reviewer.md), section 2c).
 - **Nothing gets stuck:** in every run the reviewer goes through all open PRs (PR hygiene,
   [reviewer.md](reviewer.md), section 2a), but only PRs from the trusted circle (see "Whom
   the automation trusts").
@@ -59,28 +64,30 @@ review slots any more. Three roles, each as its own cloud session:
 | Label | Meaning |
 |---|---|
 | `auto` | PR goes through the automation (branch `auto/...` or handed over to review by a thread) |
-| Draft PR | in progress; reserves the idea, CI does not run yet (saves Actions minutes) |
+| Draft PR | in progress; reserves the idea, CI already runs on every push |
 | `auto:review-requested` | "ready", waiting for the reviewer |
 | `auto:changes-requested` | reviewer has findings or there is a conflict, the developer is on it |
 | `auto:in-progress` | a developer run is working on it right now (lock, expires after 2 h) |
 | `auto:stacked` | stacked PR, its base is another open PR |
 | `auto:needs-human` | the automation is stuck (e.g. > 4 rounds), Marvin decides |
 
-At most **5 open auto PRs** at once (drafts included). The reason is the limits below,
-not the technology; Marvin can raise the number here.
+At most **10 open auto PRs** at once (drafts included; raised from 5 on 2026-12-07).
+The reason is review capacity and Claude usage, not the technology; Marvin can change
+the number here.
 
 ## Limits (honestly)
 
-- **GitHub Actions minutes:** the included minutes per month are limited; once used up,
-  GitHub blocks CI (and with it merge and deploy). Therefore: drafts without CI, local
-  `scripts/check.sh` before "ready", CI only on "ready" PRs and `master`.
+- **GitHub Actions minutes:** free on standard runners since the repo is public, so CI runs
+  in full on every push, drafts included. Still run `scripts/check.sh` locally before
+  "ready": it is faster than waiting for CI. The private repo `DAOlicious-data` still has
+  limited minutes (see operations.md).
 - **Claude usage:** every run uses quota from Marvin's Claude plan. Empty runs end after a
   few steps. When the quota is used up, runs are skipped until it renews; nothing is
   lost, the next run carries on.
 - **Schedules:** scheduled tasks run at most hourly. Faster only through firing right away
   (review trigger).
-- **Deleting branches** after the merge is refused by the cloud proxy (403); orphaned
-  `auto/` branches do no harm.
+- **Branches** are deleted by GitHub after the merge ("Automatically delete head
+  branches"); the cloud proxy refuses branch deletion by agents (403).
 
 ## Releases
 
@@ -128,6 +135,9 @@ not the technology; Marvin can raise the number here.
 When the repo is public, anyone can open PRs, issues and comments. The agents therefore
 only act on work from the trusted circle:
 
+- **Pull requests only from collaborators:** the repo setting *Pull requests →
+  Collaborators only* is on, outsiders contribute through issues (`CONTRIBUTING.md`).
+  The checks below stay as a second line of defence.
 - **Trusted PRs:** head branch is in `Marvin-Mueller/DAOlicious` itself (no fork) **and**
   the author is `Marvin-Mueller` or `dependabot[bot]`. Claude threads and agents work with
   Marvin's account, so their PRs count.

@@ -90,6 +90,8 @@
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
 
 ### Verbessert
+- Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
+  erstellt die App unterwegs.
 - Auf der Rezeptseite ist „Auf die Einkaufsliste“ bei nicht passenden (roten) Rezepten
   kein Hauptknopf mehr, sondern ein ruhiger Knopf: Er bleibt da, lädt aber nicht zum Kochen ein.
 - Auf der Rezeptseite steht im Ampel-Kasten pro heikler Zutat nur noch eine Zeile:
@@ -131,6 +133,8 @@
   nicht passt. Wirkt nach „Alle neu bewerten“.
 
 ### Behoben
+- Unter „Einkaufsliste“ → „Märkte wählen“ klappt „Märkte in der Nähe laden“ wieder: Ist
+  der Kartendienst überlastet, fragt die App andere Server statt aufzugeben.
 - Auf der Rezeptseite zeigt die Bewertung pro Person wieder die richtige Farbe des Punkts.
 - Mehr Schutz für das Passwort: Nach zehn falschen Versuchen in 15 Minuten nimmt die
   App von diesem Gerät eine Viertelstunde lang keine weiteren an (auch die Extension).

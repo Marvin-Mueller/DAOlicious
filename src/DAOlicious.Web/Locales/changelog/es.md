@@ -89,6 +89,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   claro u oscuro.
 
 ### Mejorado
+- En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
+  secreto se crea por el camino.
 - En la página de la receta, «Añadir a la lista de la compra» ya no es el botón principal en
   recetas no compatibles (rojas): sigue ahí como botón discreto y no invita a cocinarlas.
 - En la página de la receta, el recuadro del semáforo muestra una sola línea por ingrediente
@@ -132,6 +134,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- En «Lista de la compra» → «Elegir supermercados», «Cargar supermercados cercanos» vuelve a
+  funcionar: si el servicio de mapas está saturado, la app pregunta a otros servidores en
+  vez de rendirse.
 - En la página de la receta, la valoración por persona vuelve a mostrar el punto del color correcto.
 - Más protección para la contraseña: tras diez intentos fallidos en 15 minutos, la app
   no acepta más desde ese dispositivo durante un cuarto de hora (la extensión tampoco).

@@ -12,12 +12,12 @@ network.
 
 from __future__ import annotations
 
-import html
 import json
 import re
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
+from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import quote, urlsplit
 
@@ -29,8 +29,6 @@ INSTAGRAM_OEMBED = "https://graph.facebook.com/v25.0/instagram_oembed?url="
 #: Shorter captions cannot hold a recipe ("Rezept in den Kommentaren 👇").
 MIN_CAPTION_CHARS = 60
 
-_TAG_RE = re.compile(r"<[^>]+>")
-_BR_RE = re.compile(r"<br\s*/?>|</p>", re.IGNORECASE)
 _SPACES_RE = re.compile(r"[ \t]+")
 
 
@@ -51,11 +49,48 @@ def _default_fetch_json(url: str) -> dict[str, Any]:
     return data
 
 
+class _TextExtractor(HTMLParser):
+    """Collects text; ``<br>`` and ``</p>`` become line breaks, script and style are dropped.
+
+    A real HTML parser instead of regexes: it handles end tags like ``</script >``
+    and unclosed scripts the way browsers do.
+    """
+
+    _SKIP = frozenset({"script", "style"})
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self._skip_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in self._SKIP:
+            self._skip_depth += 1
+        elif tag == "br":
+            self.parts.append("\n")
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "br":
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self._SKIP:
+            self._skip_depth = max(0, self._skip_depth - 1)
+        elif tag == "p":
+            self.parts.append("\n")
+
+    def handle_data(self, data: str) -> None:
+        if not self._skip_depth:
+            self.parts.append(data)
+
+
 def html_to_text(markup: str) -> str:
     """Plain text of an embed snippet: line breaks kept, tags and scripts dropped."""
-    without_script = re.sub(r"<script.*?</script>", "", markup, flags=re.IGNORECASE | re.DOTALL)
-    text = _TAG_RE.sub("", _BR_RE.sub("\n", without_script))
-    lines = [_SPACES_RE.sub(" ", html.unescape(line)).strip() for line in text.splitlines()]
+    parser = _TextExtractor()
+    parser.feed(markup)
+    parser.close()
+    text = "".join(parser.parts)
+    lines = [_SPACES_RE.sub(" ", line).strip() for line in text.splitlines()]
     return "\n".join(line for line in lines if line)
 
 

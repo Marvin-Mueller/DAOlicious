@@ -8,6 +8,7 @@ apply to the following third-party material; the stated terms apply there.
 | Font Fraunces (© The Fraunces Project Authors) | `src/DAOlicious.Web/wwwroot/fonts/fraunces-*` | SIL Open Font License 1.1, see `OFL-Fraunces.txt` alongside |
 | Font Hanken Grotesk (© The Hanken Grotesk Project Authors) | `src/DAOlicious.Web/wwwroot/fonts/hankengrotesk-*` | SIL Open Font License 1.1, see `OFL-HankenGrotesk.txt` alongside |
 | Histamine rating of individual ingredients from the food list of SIGHI (Swiss Interest Group Histamine Intolerance) | `data/sighi-demo.json` (13 entries for the demo recipes) | Excerpt for demo and tests. The full list is not part of this repo (ADR 0016) and is not under an open license. |
+| Food photos in the README screenshots and social preview (Wikimedia Commons) | `docs/assets/screenshots.png`, `docs/assets/social-preview.png` | CC0 1.0, authors listed in `docs/assets/README.md` |
 | Supermarket branch data (© OpenStreetMap contributors) | loaded at runtime via Overpass, not in the repo | ODbL 1.0, attribution in the app (ADR 0014) |
 
 NuGet, npm and PyPI dependencies are fetched at build time and are under their

@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please do not include health data, real names or full
+        recipe texts from other sites. A link to a public recipe is fine.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Tap …
+        3. See …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Rating / traffic light
+        - Recipe import
+        - Recipe list, search, filters
+        - Recipe page
+        - Shopping list
+        - Profiles, "Cooking for"
+        - Browser extension
+        - Self-hosting / deploy
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Device and browser
+      placeholder: e.g. iPhone 15, Safari 26 / Windows 11, Firefox 150
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, logs, anything else
