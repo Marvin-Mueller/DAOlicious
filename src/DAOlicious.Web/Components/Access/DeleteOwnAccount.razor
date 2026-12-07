@@ -9,7 +9,7 @@
         <details class="confirm">
             <summary class="btn btn--quiet btn--danger btn--sm">@T["Access.Delete"]</summary>
             <p class="hint">@T["Access.Delete.Hint"]</p>
-            <form method="post" action="/konto/loeschen">
+            <form method="post" data-enhance action="/konto/loeschen">
                 <AntiforgeryToken />
                 <input type="hidden" name="zurueck" value="@Back" />
                 <button type="submit" class="btn btn--secondary btn--danger btn--sm">@T["Access.Delete.Confirm"]</button>
