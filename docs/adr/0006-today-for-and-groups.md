@@ -37,7 +37,7 @@ preselection (group) including a default. Later, tastes should count too.
   fetch, follows the redirect and patches the page. Without JS it stays a
   normal form.
 
-## Tastes (prepared, not built)
+## Tastes (stage 1 built 2026-12-07)
 Tastes belong, like intolerances, to the **person** (`PersonProfile`), not to the
 group; a selection unites them like the intolerances. Planned split that
 keeps the basic rule from ADR 0001:
@@ -48,6 +48,11 @@ keeps the basic rule from ADR 0001:
   ("Robin doesn't like olives", with a substitute if known), **separate from the
   traffic light**. The traffic light stays a statement about tolerability, taste is a
   second axis and does not mix with it.
+
+Stage 1 (plan `docs/plans/auto-2026-12-07-tastes.md`): `PersonProfile.Dislikes` (the
+person's own words) and the pure `TasteRule` in the domain. The canonical names were already
+stored per recipe line (`ingredients_json`), so the ingest did not change. Diet went into
+`IntoleranceSettings` instead (ADR 0007), because it does change the verdict.
 
 ## Consequences
 - The recipe DB stays unchanged; no re-ingest needed.

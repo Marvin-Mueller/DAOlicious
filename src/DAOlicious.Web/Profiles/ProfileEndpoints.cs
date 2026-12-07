@@ -78,7 +78,7 @@ public static class ProfileEndpoints
                 Diet: Enum.TryParse<Diet>(form["diet"].ToString(), out var diet) && Enum.IsDefined(diet) ? diet : Diet.Omnivore,
                 Avoid: ParseTraits(form["avoid"]),
                 AllowAnimalRennet: IsChecked(form, "allowRennet"));
-            _ = store.Save(form["id"].ToString(), form["name"].ToString(), settings);
+            _ = store.Save(form["id"].ToString(), form["name"].ToString(), settings, TasteRule.Clean(form["dislikes"].ToString()));
             return Results.LocalRedirect("/profile?gespeichert=1");
         });
 

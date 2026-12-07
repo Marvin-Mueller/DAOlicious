@@ -33,8 +33,11 @@ public sealed class ProfileStore(string filePath)
             ? null
             : GetAll().FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.Ordinal));
 
-    /// <summary>Creates (empty id) or updates a profile. Returns the stored profile.</summary>
-    public PersonProfile Save(string? id, string name, IntoleranceSettings settings)
+    /// <summary>
+    /// Creates (empty id) or updates a profile. Returns the stored profile. <paramref name="dislikes"/>
+    /// null keeps the stored ones (callers that do not edit tastes, e.g. adding a guest).
+    /// </summary>
+    public PersonProfile Save(string? id, string name, IntoleranceSettings settings, IReadOnlyList<string>? dislikes = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         var cleanName = StoreText.CleanName(name);
@@ -49,12 +52,17 @@ public sealed class ProfileStore(string filePath)
             PersonProfile stored;
             if (index >= 0)
             {
-                stored = all[index] with { Name = cleanName, Settings = settings };
+                stored = all[index] with
+                {
+                    Name = cleanName,
+                    Settings = settings,
+                    Dislikes = dislikes is null ? all[index].Dislikes : NoneAsNull(TasteRule.Clean(dislikes)),
+                };
                 all[index] = stored;
             }
             else
             {
-                stored = new PersonProfile(StoreText.NewId(), cleanName, settings);
+                stored = new PersonProfile(StoreText.NewId(), cleanName, settings, NoneAsNull(TasteRule.Clean(dislikes)));
                 all.Add(stored);
             }
 
@@ -85,6 +93,9 @@ public sealed class ProfileStore(string filePath)
             return true;
         }
     }
+
+    /// <summary>No dislikes are not written at all: profiles.json stays as before for most people.</summary>
+    private static IReadOnlyList<string>? NoneAsNull(IReadOnlyList<string> dislikes) => dislikes.Count == 0 ? null : dislikes;
 
     private List<PersonProfile> Load() =>
         _file.Load(p => !string.IsNullOrWhiteSpace(p.Id) && p.Settings is not null)

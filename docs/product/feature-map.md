@@ -85,7 +85,7 @@ other gaps).
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
 | Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; ADR 0007, `docs/plans/diets-allergens.md` |
 | Fructose and sorbitol | ⬜ M | own load like lactose, stage 3 in the plan |
-| **Tastes** per person (doesn't like olives) | ⬜ M | own axis next to the traffic light, split in ADR 0006 |
+| **Tastes** per person (doesn't like olives) | 🟡 M | stage 1: dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); list badge/filter open |
 | Add guests quickly (just for today, no settings page) | ✅ | "+ Guest" under "Today for" |
 | Override your own tolerance per ingredient ("I do tolerate it") | ⬜ | profile setting, runtime stays a comparison |
 | Disclaimer / note "test your individual threshold" | 🟡 | only on the profile page; backlog `disclaimer-once` |

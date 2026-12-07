@@ -284,6 +284,9 @@
   "People.Placeholder": "e.g. Marvin",
   "People.Rennet": "Cheese with animal rennet is fine",
   "People.Rennet.Hint": "Many hard cheeses such as Parmesan are made with calf rennet.",
+  "People.Dislikes": "Doesn't like",
+  "People.Dislikes.Hint": "Separate ingredients with commas, in German like the recipe sources. Does not change the traffic light: the recipe only shows a note.",
+  "People.Dislikes.Placeholder": "e.g. Oliven, Koriander",
   "People.Title": "People",
   "Recipe.Categories": "Categories",
   "Recipe.Categories.Add": "Category",
@@ -519,5 +522,9 @@
   "Why.Short.Omit": "Leave out",
   "Why.Short.Sparingly": "Leave out or use sparingly",
   "Why.Sparingly": "Leave it out or use sparingly.",
-  "Why.TasteDiffers": "tastes different"
+  "Why.TasteDiffers": "tastes different",
+  "Recipe.Taste": "Taste",
+  "Recipe.Taste.Line": "{0} doesn't like {1}",
+  "Recipe.Taste.InRecipe": "In the recipe: {0}",
+  "Recipe.Taste.Hint": "Just so you know, the traffic light stays the same."
 }
