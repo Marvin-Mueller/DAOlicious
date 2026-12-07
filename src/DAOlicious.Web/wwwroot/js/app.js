@@ -37,6 +37,14 @@
 
     let lastButton = null;
 
+    // The server is restarting and the service worker retries (js/connection.js): give the
+    // busy form more time before "failed" shows.
+    window.dao.holdBusy = ms => {
+        if (!document.querySelector('[aria-busy="true"]')) return;
+        clearTimeout(busyTimer);
+        busyTimer = setTimeout(failed, ms);
+    };
+
     // Error next to the button the person just pressed (it stays visible for the retry);
     // without a button it floats as a toast.
     // Texts come from the server in the reader's language (#dao-texts in MainLayout.razor).
@@ -258,6 +266,26 @@
 
     const openMarkedSheet = () => document.querySelector('[popover][data-open]:not(:popover-open)')?.showPopover();
 
+    // A form inside an open sheet (a chip, the guest stepper, a note) changes something and the
+    // person goes on in the same sheet: it stays open after the enhanced re-render. A form that
+    // is the sheet itself is its "Save" and closes it, as does data-close-sheet.
+    let keepSheet = null;
+    document.addEventListener('submit', e => {
+        const form = e.target;
+        const sheet = form instanceof HTMLFormElement ? form.parentElement?.closest('[popover]') : null;
+        let open = false;
+        try { open = sheet?.matches(':popover-open') ?? false; } catch { /* no popover support */ }
+        keepSheet = open && sheet.id && !form.matches('[popover], [data-close-sheet]') ? sheet.id : null;
+    }, true);
+    const closeSheets = () => {
+        let open = [];
+        try { open = [...document.querySelectorAll(':popover-open')]; } catch { return; } // no popover support
+        open.filter(p => p.id !== keepSheet).forEach(p => p.hidePopover());
+        const kept = keepSheet ? document.getElementById(keepSheet) : null;
+        keepSheet = null;
+        if (kept?.matches('[popover]:not(:popover-open)')) kept.showPopover();
+    };
+
     // Live pages: the stream sends the current version; a different one means someone else
     // changed the data. Only while the page is visible and someone used it in the last
     // minutes: an open connection keeps the Fly machine awake (ADR 0003), so an idle tab lets go
@@ -364,8 +392,9 @@
         }
         origin = null;
         scrollToMarked();
-        // Enhanced form posts patch the page in place; close any open sheet afterwards.
-        document.querySelectorAll(':popover-open').forEach(p => p.hidePopover());
+        // Enhanced form posts patch the page in place; close the sheets, except the one the
+        // person is still working in.
+        closeSheets();
         armShare();
         openMarkedSheet();
         // A repeated action (save twice) keeps the same toast element: play it again.
