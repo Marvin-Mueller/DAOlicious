@@ -217,6 +217,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   after "Re-rate all".
 
 ### Fixed
+- Fish is now rated as fish: a salmon or cod fillet no longer counts as a meat fillet. Tuna,
+  mackerel and herring stay high in histamine whatever the cut, smoked, salted and pickled fish
+  (smoked salmon, matjes, rollmops, anchovies) count as high, and fresh fish without its own
+  entry counts as "depends on freshness".
 - The shared link that opens the shopping list in Bring! now survives a restore from the
   daily backup, so it keeps working for everyone who already uses it.
 - Vegan stays vegan: if "cheese with animal rennet is OK" was still on from an earlier

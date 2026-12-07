@@ -206,6 +206,11 @@
   nicht passt. Wirkt nach „Alle neu bewerten“.
 
 ### Behoben
+- Fisch wird jetzt als Fisch bewertet: Ein Lachs- oder Kabeljaufilet zählt nicht mehr als
+  Fleischfilet. Thunfisch, Makrele und Hering bleiben histaminreich, egal welches Stück,
+  geräucherter, gesalzener und eingelegter Fisch (Räucherlachs, Matjes, Rollmops, Sardellen)
+  zählt als histaminreich, und frischer Fisch ohne eigenen Eintrag als „hängt von der
+  Frische ab“.
 - Der geteilte Link, der die Einkaufsliste in Bring! öffnet, übersteht jetzt auch das
   Wiederherstellen aus der täglichen Sicherung und funktioniert für alle weiter.
 - Vegan bleibt vegan: War „Käse mit tierischem Lab ist ok“ von einer früheren vegetarischen
