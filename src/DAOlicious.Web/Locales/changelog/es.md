@@ -7,6 +7,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Plan semanal**: La nueva pestaña «Semana» muestra tu semana día a día. Toca «+ Receta»
+  en un día o «Añadir al plan semanal» en una receta; cada plato guarda las personas de
+  «Hoy para» y muestra su semáforo. «Añadir la semana a la lista» pone todo desde hoy en la
+  lista de la compra con un toque, con sustitutos y cantidades sumadas.
 - **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
   más» y en «Ayuda y recorridos», una guía ilustrada para tu móvil te enseña paso a paso
   cómo poner DAOlicious en la pantalla de inicio y enviarle recetas desde otras apps. En el

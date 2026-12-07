@@ -1,0 +1,143 @@
+@page "/woche"
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+@inject MealPlanStore Plan
+@inject IRecipeQuery RecipeQuery
+@inject AudienceResolver Audiences
+
+<PageTitle>@T["Page.Title", T["Plan.Title"]]</PageTitle>
+
+<header class="page-header">
+    <div class="page-header__row">
+        <h1 class="page-title">@T["Plan.Title"]</h1>
+        <div class="plan-nav">
+            <a href="@MealPlanEndpoints.WeekUrl(_weekStart.AddDays(-7))" class="icon-btn" aria-label="@T["Plan.Previous"]" title="@T["Plan.Previous"]"><Icon Name="chevron-left" /></a>
+            <a href="@MealPlanEndpoints.WeekUrl(_weekStart.AddDays(7))" class="icon-btn" aria-label="@T["Plan.Next"]" title="@T["Plan.Next"]"><Icon Name="chevron-right" /></a>
+        </div>
+    </div>
+    <p class="page-subtitle">
+        @PlanDates.Week(_weekStart, T)
+        @if (_weekStart != MealPlan.WeekStart(_today))
+        {
+            <a href="@MealPlanEndpoints.WeekUrl(_today)" class="plan-nav__now">@T["Plan.ThisWeek"]</a>
+        }
+    </p>
+</header>
+
+@if (AddedRecipes is { } added)
+{
+    <Notice Kind="success">
+        <span>@T.Plural("Plan.ShoppingAdded", added) <a href="@ShoppingEndpoints.PagePath">@T["Recipe.ShoppingOpen"]</a></span>
+    </Notice>
+}
+
+@if (_upcoming > 0)
+{
+    <form method="post" data-enhance action="/woche/einkauf" class="plan-shop" data-tour="plan-shop">
+        <AntiforgeryToken />
+        <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
+        <button type="submit" class="btn btn--primary btn--block"><Icon Name="basket" />@T["Plan.ToShopping"]</button>
+        <p class="hint">@T.Plural("Plan.ToShopping.Hint", _upcoming)</p>
+    </form>
+}
+
+<div class="plan-week">
+    @foreach (var day in MealPlan.Days(_weekStart))
+    {
+        var meals = _meals.Where(m => m.Entry.Day == day).ToList();
+        var past = day < _today;
+        <section class="plan-day @(day == _today ? "plan-day--today" : "") @(past ? "plan-day--past" : "")" aria-labelledby="day-@day.DayNumber">
+            <h2 id="day-@day.DayNumber" class="plan-day__title">
+                <span>@PlanDates.Weekday(day, T)</span>
+                <span class="plan-day__date">@PlanDates.Date(day, T)</span>
+                @if (day == _today)
+                {
+                    <span class="plan-day__badge">@T["Plan.Today"]</span>
+                }
+            </h2>
+            @if (meals.Count > 0)
+            {
+                <ul class="list plan-day__list">
+                    @foreach (var meal in meals)
+                    {
+                        <li class="plan-meal">
+                            <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="plan-meal__link" data-offline-keep="@(past ? null : "")">
+                                <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
+                                <span class="plan-meal__title row__title">@meal.Title</span>
+                                <span class="plan-meal__meta">
+                                    @if (meal.Verdict is { } verdict)
+                                    {
+                                        <VerdictBadge Verdict="verdict" />
+                                    }
+                                    else
+                                    {
+                                        <span class="hint">@T["Plan.Gone"]</span>
+                                    }
+                                    @if (Audiences.People.Count > 1)
+                                    {
+                                        <span class="plan-meal__party"><Icon Name="users" />@T.Text(meal.Party)</span>
+                                    }
+                                </span>
+                            </a>
+                            <form method="post" data-enhance action="/woche/entfernen">
+                                <AntiforgeryToken />
+                                <input type="hidden" name="id" value="@meal.Entry.Id" />
+                                <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
+                                <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Plan.Remove", meal.Title]"><Icon Name="x" /></button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+            @if (MealPlanEndpoints.CanPlan(day, _today) && meals.Count < MealPlan.MaxPerDay)
+            {
+                <a href="@($"/woche/waehlen?tag={MealPlanEndpoints.Iso(day)}&mahlzeit={DefaultMeal(meals)}")" class="btn btn--quiet btn--sm plan-day__add"
+                   data-tour="@(day == _today ? "plan-add" : null)"><Icon Name="plus" />@T["Plan.Add"]</a>
+            }
+        </section>
+    }
+</div>
+
+@if (_meals.Count == 0)
+{
+    <p class="hint plan-empty">@T["Plan.Empty.Text"]</p>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = MealPlanEndpoints.WeekParam)] private string? WeekRaw { get; set; }
+
+    // Bound as string: a malformed value must not fail the page.
+    [SupplyParameterFromQuery(Name = "einkauf")] private string? AddedRaw { get; set; }
+
+    private int? AddedRecipes => int.TryParse(AddedRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
+
+    private sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party);
+
+    private DateOnly _today;
+    private DateOnly _weekStart;
+    private List<ShownMeal> _meals = [];
+    private int _upcoming;
+
+    protected override void OnParametersSet()
+    {
+        _today = Audiences.Today();
+        _weekStart = MealPlan.WeekStart(MealPlanEndpoints.ParseDay(WeekRaw) ?? _today);
+        var language = T.Language.Content;
+        // Each meal is evaluated for its own party with the runtime rule only (no scoring).
+        _meals = [.. MealPlan.InWeek(Plan.GetAll(), _weekStart).Select(entry =>
+        {
+            var party = Audiences.Resolve(entry.AudienceKey);
+            var recipe = RecipeQuery.GetById(entry.RecipeId, language);
+            return recipe is null
+                ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label)
+                : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label);
+        })];
+        _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null);
+    }
+
+    // Fill the day in the natural order: dinner first, then lunch, then breakfast.
+    private static MealSlot DefaultMeal(List<ShownMeal> meals) =>
+        new[] { MealSlot.Dinner, MealSlot.Lunch, MealSlot.Breakfast }.FirstOrDefault(s => meals.All(m => m.Entry.Meal != s), MealSlot.Dinner);
+}
