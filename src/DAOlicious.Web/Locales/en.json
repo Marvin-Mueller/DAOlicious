@@ -165,6 +165,7 @@
   "Help.Roadmap.Meta": "Planned, in progress, live",
   "Help.Title": "Help and tours",
   "Help.Tour": "Tour",
+  "Help.Version": "Version {0} · {1}",
   "Help.Verdict.A": "“Suits” works as it is. “With changes” works if you swap or leave out the ingredients named. “Doesn't suit”: a key ingredient doesn't suit and can't be swapped.",
   "Help.Verdict.Q": "What does the rating mean?",
   "Home.Count.one": "{0} recipe",
