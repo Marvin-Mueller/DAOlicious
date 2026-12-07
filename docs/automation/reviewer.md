@@ -126,14 +126,22 @@ then stop.
    - *Changes needed:* remove label `auto:review-requested`,
      set `auto:changes-requested`. From round 5 on set `auto:needs-human` instead.
    - *Approval:* continue with step 4.
-4. **Merge**, only if all of this applies (checks still running: wait up to 20 min,
-   check every 60 s; after that the next run takes over, your verdict for this SHA
-   stays valid and is not repeated): verdict `approve` for exactly the current
-   head SHA, all check runs `success` (or `skipped`), PR `mergeable`.
-   `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/merge -f merge_method=squash -f sha=<head-sha>`,
-   then delete the branch (`-X DELETE .../git/refs/heads/<branch>`; if the
-   proxy rejects that with 403, just carry on). The merge
-   deploys automatically to https://daolicious.fly.dev. If the PR is not mergeable
+4. **Merge**, only with verdict `approve` for exactly the current head SHA (re-read
+   `head.sha` right before acting) and PR `mergeable`:
+   - **All check runs already `success` (or `skipped`):** merge directly, SHA-pinned:
+     `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/merge -f merge_method=squash -f sha=<head-sha>`.
+   - **Checks still running:** do not wait. Turn on auto-merge:
+     `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/ccr/auto_merge -f merge_method=squash`,
+     then re-read `head.sha`: if it is no longer the approved SHA, turn auto-merge off
+     again (`gh api -X DELETE .../pulls/<n>/ccr/auto_merge`) and treat the PR as
+     unreviewed. GitHub merges once the required checks of the `master` ruleset pass;
+     red checks keep it open (the developer agent picks it up). Add a line
+     `Auto-merge on for <head-sha>.` to your verdict comment.
+   - If auto-merge cannot be turned on (setting off, API error): fall back to waiting up
+     to 20 min for the checks (every 60 s), then merge directly as above; after that
+     the next run takes over, your verdict for this SHA stays valid and is not repeated.
+   GitHub deletes the head branch after the merge ("Automatically delete head
+   branches"). The merge deploys automatically to https://daolicious.fly.dev. If the PR is not mergeable
    (conflict, e.g. because a parallel PR was just merged): your verdict stays
    as a comment, finding "Conflict with master, please merge master in" and
    `auto:changes-requested`. The developer resolves it and triggers you again; if
@@ -156,6 +164,10 @@ No open PR may be left lying around. Go through **all** open PRs:
 - Auto drafts without activity for 24 h: label `auto:changes-requested` with the comment
   "left behind", so the next developer run takes it over.
 - `auto:in-progress` older than 2 h without activity: remove the label (expired lock).
+- **Auto-merge guard:** every open PR with auto-merge on (`auto_merge` is not null in
+  `GET .../pulls/<n>`) must have an `approve` verdict for exactly its current head SHA.
+  If not (someone pushed after your verdict): turn auto-merge off
+  (`gh api -X DELETE .../pulls/<n>/ccr/auto_merge`) and review it again.
 
 
 

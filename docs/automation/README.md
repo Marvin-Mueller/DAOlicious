@@ -42,7 +42,9 @@ review slots any more. Three roles, each as its own cloud session:
   triggers a fresh review session (fire the scheduled task right away, otherwise a review
   subagent with an empty context). The hourly review run is only the safety net for
   anything left behind. The reviewer writes no code and merges only with a verdict for
-  exactly the current commit and green CI.
+  exactly the current commit and green CI; while CI is still running it turns on GitHub
+  auto-merge instead of waiting (reviewer.md step 4). Whoever pushes to a PR with
+  auto-merge on turns it off first.
 - **Parallel without chaos:** the developer resolves conflicts by merging `master` in (no
   force push). If a feature depends on an open PR, it is opened as a **stacked PR** on
   that PR's branch and re-targeted to `master` only after that PR is merged.
@@ -81,8 +83,8 @@ the number here.
   lost, the next run carries on.
 - **Schedules:** scheduled tasks run at most hourly. Faster only through firing right away
   (review trigger).
-- **Deleting branches** after the merge is refused by the cloud proxy (403); orphaned
-  `auto/` branches do no harm.
+- **Branches** are deleted by GitHub after the merge ("Automatically delete head
+  branches"); the cloud proxy refuses branch deletion by agents (403).
 
 ## Releases
 
