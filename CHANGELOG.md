@@ -29,6 +29,12 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   for everyone under "Cooking for", guests included: count guests in with + and −, no
   person needed. Without servings on the recipe you set them once on the recipe page.
   People outside your household now wait behind "More". <!-- tour:heute-fuer -->
+- **Passkey sign-in**: Everyone now signs in with their own passkey (Face ID, fingerprint
+  or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
+  account, invite others with a link and add more devices. There you also say which person
+  you are, so "Cooking for" starts with you, create your own token for the browser
+  extension and switch off the shared password. The shopping list shows who added what. Someone new lands
+  right on their own settings to set what they can eat.
 - **Week plan**: The new "Week" tab shows the week day by day. Tap "+ Recipe" on a day or
   "Add to week plan" on a recipe page; each dish keeps the people chosen under "Today for"
   and shows their traffic light. "Add the week to the shopping list" puts everything from

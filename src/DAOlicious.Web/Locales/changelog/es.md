@@ -11,6 +11,13 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   las cantidades para todos en «Hoy para», invitados incluidos: los sumas con + y −, sin
   crear a nadie. Si la receta no indica raciones, las pones una vez en su página. Las
   personas de fuera de tu hogar esperan ahora en «Más».
+- **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
+  de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
+  «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más
+  dispositivos. Allí también indicas qué persona eres, para que «Hoy para» empiece contigo,
+  creas tu propia clave para la extensión del navegador y desactivas la contraseña
+  compartida. La lista de la compra muestra quién añadió cada cosa.
+  Quien se une llega directamente a sus propios ajustes para indicar qué tolera.
 - **Plan semanal**: La nueva pestaña «Semana» muestra tu semana día a día. Toca «+ Receta»
   en un día o «Añadir al plan semanal» en una receta; cada plato guarda las personas de
   «Hoy para» y muestra su semáforo. «Añadir la semana a la lista» pone todo desde hoy en la

@@ -39,15 +39,17 @@ public static class ShoppingEndpoints
 
             var audience = audiences.Resolve(ctx);
             var people = audience.People.Select(p => new ShoppingPerson(p.Name, p.Settings)).ToList();
+            var by = Accounts.SignedIn.Account(ctx)?.Name;
             var entries = ShoppingList.FromRecipe(
-                recipe, people, StoreText.NewId, audience.Headcount, extras.Get(recipe.Id).Servings);
+                    recipe, people, StoreText.NewId, audience.Headcount, extras.Get(recipe.Id).Servings)
+                .Select(e => e with { AddedBy = by }).ToList();
             list.SetRecipe(recipe.Id, entries);
             return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?einkauf={entries.Count}");
         });
 
-        _ = app.MapPost("/einkauf/eigener", (IFormCollection form, ShoppingListStore list) =>
+        _ = app.MapPost("/einkauf/eigener", (IFormCollection form, HttpContext ctx, ShoppingListStore list) =>
         {
-            _ = list.AddOwn(form["name"].ToString());
+            _ = list.AddOwn(form["name"].ToString(), Accounts.SignedIn.Account(ctx)?.Name);
             return Results.LocalRedirect(PagePath);
         });
 

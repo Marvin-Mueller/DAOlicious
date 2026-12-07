@@ -28,6 +28,7 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// The recipe had an old rating (flags without line link or without per-person data) when it
 /// was added: substitutes can be missing or a line can appear twice until it is re-rated.
 /// </param>
+/// <param name="AddedBy">Name of the signed-in account that put it on the list (display only, ADR 0015).</param>
 /// <param name="Portions">
 /// Portions the amounts were scaled to when the recipe was added (people + guests); null when
 /// the recipe's portions are unknown and its own amounts were taken.
@@ -44,6 +45,7 @@ public sealed record ShoppingEntry(
     string? RecipeTitle,
     bool Done,
     bool FromOldRating = false,
+    string? AddedBy = null,
     string? Batch = null,
     int? Portions = null);
 
@@ -56,6 +58,7 @@ public sealed record ShoppingEntry(
 /// <param name="NoSubstituteKnown">At least one entry has no known substitute.</param>
 /// <param name="Recipes">Titles of the recipes the line comes from.</param>
 /// <param name="Done">All merged entries are ticked off.</param>
+/// <param name="AddedBy">Who put the entries on the list (accounts, display only).</param>
 public sealed record ShoppingLine(
     string Key,
     string Name,
@@ -64,7 +67,8 @@ public sealed record ShoppingLine(
     IReadOnlyList<string> ForPeople,
     bool NoSubstituteKnown,
     IReadOnlyList<string> Recipes,
-    bool Done);
+    bool Done,
+    IReadOnlyList<string>? AddedBy = null);
 
 /// <summary>
 /// Pure shopping-list logic on the runtime path: turns a stored recipe into list entries for
@@ -165,7 +169,8 @@ public static class ShoppingList
                 Distinct(g.SelectMany(e => e.ForPeople)),
                 g.Any(e => e.NoSubstituteKnown),
                 Distinct(g.Select(e => e.RecipeTitle)),
-                g.All(e => e.Done)))
+                g.All(e => e.Done),
+                Distinct(g.Select(e => e.AddedBy))))
             .OrderBy(l => l.Done)
             .ThenBy(l => l.Name, StringComparer.Create(CultureInfo.GetCultureInfo("de-CH"), ignoreCase: true))];
     }

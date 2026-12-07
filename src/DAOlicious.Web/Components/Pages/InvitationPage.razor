@@ -1,0 +1,77 @@
+@page "/einladung/{Token}"
+@layout AuthLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Components.Access
+@inject AccountStore Accounts
+
+<PageTitle>@T["Page.Title", T["Invite.Title"]]</PageTitle>
+<HeadContent><meta name="robots" content="noindex, nofollow" /><meta name="referrer" content="no-referrer" /></HeadContent>
+
+<div class="narrow auth">
+    @if (_invitation is null)
+    {
+        <header class="page-header">
+            <h1 class="page-title">@T["Invite.Title"]</h1>
+        </header>
+        <Notice Kind="warn">@T["Invite.Invalid"]</Notice>
+        <p class="auth__alt"><a href="@AccountEndpoints.SignInPath">@T["Invite.ToSignIn"]</a></p>
+    }
+    else if (_owner is not null)
+    {
+        <header class="page-header">
+            <h1 class="page-title">@T["Invite.Device.Title"]</h1>
+            <p class="page-subtitle">@T["Invite.Device.Lead", _owner.Name]</p>
+        </header>
+        @Error()
+        <PasskeyForm Mode="create" Invitation="@Token" Back="@Here" Class="auth__form">
+            <button type="submit" class="btn btn--primary btn--block"><Icon Name="key" />@T["Invite.Device.Button"]</button>
+        </PasskeyForm>
+        <p class="hint">@T["Passkey.Explain"]</p>
+    }
+    else
+    {
+        <header class="page-header">
+            <h1 class="page-title">@T["Invite.Title"]</h1>
+            <p class="page-subtitle">@T["Invite.Lead"]</p>
+        </header>
+        @Error()
+        <PasskeyForm Mode="create" Invitation="@Token" Back="@Here" Class="form auth__form">
+            <div class="field">
+                <label for="invite-name" class="field__label">@T["Invite.Name"]</label>
+                <input id="invite-name" name="name" class="input" required autocomplete="name"
+                       maxlength="@PasskeyTarget.MaxNameLength" value="@_invitation.Name" />
+            </div>
+            <button type="submit" class="btn btn--primary btn--block"><Icon Name="key" />@T["Invite.Button"]</button>
+        </PasskeyForm>
+        <p class="hint">@T["Passkey.Explain"]</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
+
+    private Invitation? _invitation;
+    private Account? _owner;
+
+    private string Here => $"{AccountEndpoints.InvitationPath}/{Token}";
+
+    protected override void OnParametersSet()
+    {
+        _invitation = Accounts.FindInvitation(Token);
+        _owner = _invitation?.ForAccountId is { } id ? Accounts.Find(id) : null;
+        if (_invitation?.ForAccountId is not null && _owner is null)
+        {
+            _invitation = null; // device link for an account that was removed meanwhile
+        }
+    }
+
+    private RenderFragment Error() => __builder =>
+    {
+        if (ErrorParam is not null)
+        {
+            <Notice Kind="error">@T["Passkey.SaveFailed"]</Notice>
+        }
+    };
+}

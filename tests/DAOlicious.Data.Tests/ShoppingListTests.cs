@@ -199,8 +199,8 @@ public sealed class ShoppingListTests
     {
         ShoppingEntry[] entries =
         [
-            new("1", "Kartoffel", 800, "g", null, [], false, "a", "Gratin", false),
-            new("2", "kartoffel ", 200, "g", null, [], false, "b", "Rösti", false),
+            new("1", "Kartoffel", 800, "g", null, [], false, "a", "Gratin", false, AddedBy: "Alex"),
+            new("2", "kartoffel ", 200, "g", null, [], false, "b", "Rösti", false, AddedBy: "Sam"),
             new("3", "Kartoffel", 2, "Stück", null, [], false, "b", "Rösti", false),
         ];
 
@@ -208,6 +208,7 @@ public sealed class ShoppingListTests
 
         Assert.Equal("1000 g + 2 Stück", line.Quantity);
         Assert.Equal(["Gratin", "Rösti"], line.Recipes);
+        Assert.Equal(["Alex", "Sam"], line.AddedBy);
         Assert.False(line.Done);
     }
 
