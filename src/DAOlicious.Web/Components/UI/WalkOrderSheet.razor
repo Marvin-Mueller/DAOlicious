@@ -55,7 +55,7 @@
             <input type="hidden" name="department" value="@department" />
             <input type="hidden" name="direction" value="@(up ? "up" : "down")" />
             <button type="submit" class="btn btn--quiet walk-order__move" disabled="@disabled"
-                    aria-label="@T[up ? "Shopping.Walk.Up" : "Shopping.Walk.Down", name]">
+                    aria-label="@(up ? T["Shopping.Walk.Up", name] : T["Shopping.Walk.Down", name])">
                 <Icon Name="@(up ? "chevron-up" : "chevron-down")" />
             </button>
         </form>
