@@ -494,6 +494,7 @@ a:hover { color: var(--color-accent-hover); }
 .group--add[open] > .group__summary { border-bottom: 1px solid var(--color-line); }
 .group--add > :not(summary) { padding: var(--space-3) var(--space-4) var(--space-4); }
 .group__set { margin-top: var(--space-5); }
+.group__set--rows .group__row { margin-top: var(--space-3); }
 .group__legend {
     margin-bottom: var(--space-1);
     font-size: var(--text-xs);
@@ -842,6 +843,7 @@ a:hover { color: var(--color-accent-hover); }
     background: var(--color-warn-dot);
 }
 .why__item--stop::before { background: var(--color-stop-dot); }
+.why__item--ok::before { background: var(--color-ok-dot); }
 .why__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); }
 .why__arrow, .ingredients__arrow { width: 1rem; height: 1rem; vertical-align: -0.15em; }
 .why__arrow { color: var(--color-text-2); }

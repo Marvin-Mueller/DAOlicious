@@ -47,6 +47,11 @@ public static class FlagText
             clauses.Insert(0, t["Why.Contains", TextRef.List(contains)]);
         }
 
+        if (concerns.Personal)
+        {
+            clauses.Add(t["Why.Personal"]);
+        }
+
         // Commas between clauses once one of them has its own "and" ("histamine and gluten").
         var nested = contains.Count > 1 || uncertain.Count > 1;
         var text = clauses.Count switch

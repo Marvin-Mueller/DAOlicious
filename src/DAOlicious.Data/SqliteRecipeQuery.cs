@@ -179,7 +179,8 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
         while (reader.Read())
         {
             var flags = DeserializeFlags(reader.GetString(3));
-            var (verdict, unfixable, relevant) = RecipeEvaluation.Evaluate(flags, audience);
+            var ingredients = reader.IsDBNull(9) ? [] : DeserializeIngredients(reader.GetString(9));
+            var (verdict, unfixable, relevant) = RecipeEvaluation.Evaluate(flags, ingredients, audience);
 
             if ((filter.HideRed && verdict == Verdict.Red)
                 || (filter.OnlyVerdict.HasValue && verdict != filter.OnlyVerdict.Value)
@@ -192,7 +193,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
                 .Where(f => !string.IsNullOrWhiteSpace(f.DisplayName))
                 .Select(f => RecipeTranslations.Localize(f, filter.Language ?? ContentLanguage.Original).DisplayName)
                 .ToList();
-            var (ingredientNames, canonicalNames) = ReadIngredientNames(reader, 9);
+            var (ingredientNames, canonicalNames) = IngredientNames(ingredients);
             results.Add(new RecipeListItem(
                 reader.GetString(0), reader.GetString(1), reader.GetString(2), verdict, unfixable, summary,
                 IsLegacy(reader, 4),
@@ -264,20 +265,14 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
     /// Ingredient names for search (canonical name, else the raw line) and the canonical names
     /// alone, for tastes.
     /// </summary>
-    private static (string[] Search, string[] Canonical) ReadIngredientNames(SqliteDataReader reader, int ordinal)
-    {
-        if (reader.IsDBNull(ordinal))
-        {
-            return ([], []);
-        }
+    private static (string[] Search, string[] Canonical) ReadIngredientNames(SqliteDataReader reader, int ordinal) =>
+        IngredientNames(reader.IsDBNull(ordinal) ? [] : DeserializeIngredients(reader.GetString(ordinal)));
 
-        var ingredients = DeserializeIngredients(reader.GetString(ordinal));
-        return (
-            [.. ingredients
-                .Select(i => string.IsNullOrWhiteSpace(i.CanonicalName) ? i.RawText : i.CanonicalName)
-                .Where(n => !string.IsNullOrWhiteSpace(n))],
-            [.. ingredients.Select(i => i.CanonicalName ?? "").Where(n => !string.IsNullOrWhiteSpace(n))]);
-    }
+    private static (string[] Search, string[] Canonical) IngredientNames(RecipeIngredientDto[] ingredients) => (
+        [.. ingredients
+            .Select(i => string.IsNullOrWhiteSpace(i.CanonicalName) ? i.RawText : i.CanonicalName)
+            .Where(n => !string.IsNullOrWhiteSpace(n))],
+        [.. ingredients.Select(i => i.CanonicalName ?? "").Where(n => !string.IsNullOrWhiteSpace(n))]);
 
     private static bool IsLegacy(SqliteDataReader reader, int ordinal) =>
         reader.IsDBNull(ordinal) || reader.GetInt32(ordinal) < CurrentFlagsVersion;
