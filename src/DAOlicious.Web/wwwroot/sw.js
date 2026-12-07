@@ -50,13 +50,21 @@ self.addEventListener('message', event => {
     if (data.type === 'clear') event.waitUntil(clearAll());
 });
 
-// A finished cooking timer (js/cooking.js): tapping its notification brings the app back.
+// A finished cooking timer (js/cooking.js): tapping its notification brings the person back
+// to the step that started it (data.url, a same-origin path).
 self.addEventListener('notificationclick', event => {
     event.notification.close();
+    const path = String(event.notification.data?.url ?? '/');
+    const target = new URL(path.startsWith('/') ? path : '/', self.location.origin);
     event.waitUntil((async () => {
         const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        if (open.length) return open[0].focus();
-        return self.clients.openWindow('/');
+        const same = open.find(c => new URL(c.url).pathname === target.pathname);
+        if (same) return same.focus();
+        if (open.length) {
+            const client = await open[0].focus();
+            return client.navigate?.(target.href) ?? client;
+        }
+        return self.clients.openWindow(target.href);
     })());
 });
 
@@ -78,7 +86,7 @@ async function page(event, req, url) {
         return res;
     });
     const cached = keepPage(url.pathname) ? await matchPage(url) : undefined;
-    if (!cached) return network.catch(offlinePage);
+    if (!cached) return network.catch(() => fallback(url));
     const slow = new Promise(resolve => setTimeout(() => resolve(cached), NETWORK_WAIT_MS));
     // A server error (machine starting, deploy) shows the stored copy as well.
     return Promise.race([network.then(res => (res.status >= 500 ? cached : res)), slow]).catch(() => cached);
@@ -91,6 +99,13 @@ async function matchPage(url) {
     const cache = await caches.open(PAGES);
     // "/?filter=..." offline: the list as last seen is better than nothing.
     return await cache.match(pageKey(url)) ?? (url.pathname === '/' ? cache.match('/', { ignoreSearch: true }) : undefined);
+}
+
+// The cooking mode of a recipe that was read but never cooked offline: the stored recipe.
+async function fallback(url) {
+    const recipe = url.pathname.match(/^(\/recipe\/[^/]+)\/kochen$/)?.[1];
+    const stored = recipe ? await caches.open(PAGES).then(c => c.match(recipe + url.search)) : undefined;
+    return stored ?? offlinePage();
 }
 
 async function offlinePage() {

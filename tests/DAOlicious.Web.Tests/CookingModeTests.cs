@@ -55,6 +55,13 @@ public sealed class CookingModeTests : IDisposable
     [InlineData("Cocina de 5 a 10 minutos.", "5 a 10 minutos", 300)]
     [InlineData("Deja reposar una hora.", "una hora", 3600)]
     [InlineData("Hornear 45 min a 180 °C.", "45 min", 2700)]
+    [InlineData("1/4 Stunde backen", "1/4 Stunde", 900)]
+    [InlineData("3/4 Stunde ruhen lassen", "3/4 Stunde", 2700)]
+    [InlineData("1 1/2 Stunden schmoren", "1 1/2 Stunden", 5400)]
+    [InlineData("Simmer for 2 ½ hours.", "2 ½ hours", 9000)]
+    [InlineData("¾ Stunde ziehen lassen", "¾ Stunde", 2700)]
+    [InlineData("zwei bis drei Stunden marinieren", "zwei bis drei Stunden", 7200)]
+    [InlineData("Braise for two to three hours.", "two to three hours", 7200)]
     public void Durations_BecomeTimers(string step, string text, int seconds)
     {
         var timer = Assert.Single(StepTimers.Split(step), p => p.Seconds is not null);
@@ -86,6 +93,41 @@ public sealed class CookingModeTests : IDisposable
     [InlineData("Alles gut verrühren.", new int[0])]
     public void Step_NamesItsIngredients(string step, int[] expected) =>
         Assert.Equal(expected, StepIngredients.For(step, Lines));
+
+    [Fact]
+    public void ExactName_WinsOverPrefix()
+    {
+        RecipeIngredientDto[] lines = [new("4 Tomaten", "tomate", 4, null, "Defining", "Tomaten"),
+            new("2 EL Tomatenmark", "tomatenmark", 2, "EL", "Supporting", "Tomatenmark")];
+        Assert.Equal([1], StepIngredients.For("Tomatenmark kurz anrösten.", lines));
+        Assert.Equal([0, 1], StepIngredients.For("Tomaten und Tomatenmark dazugeben.", lines));
+    }
+
+    [Fact]
+    public async Task FlagsWithoutTheirLine_AreListedOnTheFirstScreen()
+    {
+        // "Eier (Huhn)" finds no line, so IngredientMarks marks nothing: the flags must still show.
+        _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Yellow, ["sahne", "Eier (Huhn)"]) with
+        {
+            Ingredients = Lines,
+            Instructions = ["Alles verrühren."],
+        });
+        using var client = _factory.CreateClient();
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/kochen", UriKind.Relative)));
+
+        Assert.Contains("Darauf achten", html, StringComparison.Ordinal);
+        Assert.Contains("Eier (Huhn)", html, StringComparison.Ordinal);
+        Assert.Contains("verdict--warn", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AllFlagsOnTheirLines_NoExtraList()
+    {
+        using var client = _factory.CreateClient();
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/kochen", UriKind.Relative)));
+
+        Assert.DoesNotContain("Darauf achten", html, StringComparison.Ordinal);
+    }
 
     [Fact]
     public void Step_MatchesWithoutAccents_AndPlurals()

@@ -17,24 +17,32 @@ public static class StepIngredients
     /// <summary>Shortest name that may match as the start of a longer word ("Ei" must not match "Eis").</summary>
     private const int MinStemLength = 4;
 
-    /// <summary>Indexes into <paramref name="ingredients"/> of the lines the step mentions, in list order.</summary>
+    /// <summary>
+    /// Indexes into <paramref name="ingredients"/> of the lines the step mentions, in list order.
+    /// A word that names one line exactly ("TOMATENMARK") does not also count as the start of
+    /// another line's name ("TOMATEN"); only words without an exact match fall back to prefixes.
+    /// </summary>
     public static IReadOnlyList<int> For(string step, IReadOnlyList<RecipeIngredientDto> ingredients)
     {
         ArgumentNullException.ThrowIfNull(step);
         ArgumentNullException.ThrowIfNull(ingredients);
 
-        var words = Words(step);
-        var found = new List<int>();
-        for (var i = 0; i < ingredients.Count; i++)
+        var heads = ingredients.Select(line => Names(line).Select(Head).OfType<string>().ToList()).ToList();
+        var found = new SortedSet<int>();
+        foreach (var word in Words(step))
         {
-            if (Names(ingredients[i]).Any(name => Mentions(words, name)))
-            {
-                found.Add(i);
-            }
+            var exact = Matching(heads, head => word == head || word == Stem(head));
+            var hits = exact.Count > 0
+                ? exact
+                : Matching(heads, head => Stem(head) is { Length: >= MinStemLength } stem && word.StartsWith(stem, StringComparison.Ordinal));
+            found.UnionWith(hits);
         }
 
-        return found;
+        return [.. found];
     }
+
+    private static List<int> Matching(List<List<string>> heads, Func<string, bool> test) =>
+        [.. heads.Select((names, i) => (names, i)).Where(x => x.names.Any(test)).Select(x => x.i)];
 
     private static IEnumerable<string> Names(RecipeIngredientDto line)
     {
@@ -49,22 +57,11 @@ public static class StepIngredients
         }
     }
 
-    /// <summary>
-    /// The name's last word is its head ("frische Petersilie" → "PETERSILIE"): a step mentions
-    /// the line when one of its words is the head or starts with the head's stem.
-    /// </summary>
-    private static bool Mentions(IReadOnlyList<string> stepWords, string name)
+    /// <summary>The name's last word is its head ("frische Petersilie" → "PETERSILIE"); null for an empty name.</summary>
+    private static string? Head(string name)
     {
-        var nameWords = Words(IngredientMarks.Normalize(name));
-        if (nameWords.Count == 0)
-        {
-            return false;
-        }
-
-        var head = nameWords[^1];
-        var stem = Stem(head);
-        return stepWords.Any(word => word == head
-            || (stem.Length >= MinStemLength && word.StartsWith(stem, StringComparison.Ordinal)));
+        var words = Words(IngredientMarks.Normalize(name));
+        return words.Count == 0 ? null : words[^1];
     }
 
     /// <summary>Drops a plural or case ending: "ZWIEBELN" → "ZWIEBEL", "TOMATOES" → "TOMATO", "CEBOLLAS" → "CEBOLLA".</summary>

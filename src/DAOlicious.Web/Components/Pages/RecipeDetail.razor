@@ -273,8 +273,8 @@ else
 
             @if (_recipe.Instructions.Count > 0)
             {
-                @* data-offline-keep: the cooking mode is stored with the recipe (js/offline.js, sw.js). *@
-                <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta" data-offline-keep><Icon Name="play" />@T["Recipe.Cook"]</a>
+                @* Stored for offline use once opened; offline without a copy, sw.js shows the stored recipe instead. *@
+                <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta"><Icon Name="play" />@T["Recipe.Cook"]</a>
                 <ol class="steps">
                     @foreach (var step in _recipe.Instructions)
                     {

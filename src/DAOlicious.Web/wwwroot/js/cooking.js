@@ -90,16 +90,29 @@
     };
 
     const texts = () => root()?.dataset ?? {};
+
+    // Sound may only start after a tap: the context is created or woken on every tap on the
+    // cooking page, so timers that survived a reload ring as well.
     let audio = null;
+    const wakeAudio = () => {
+        try {
+            audio ??= new (window.AudioContext || window.webkitAudioContext)();
+            if (audio.state === 'suspended') audio.resume().catch(() => {});
+        } catch { audio = null; }
+    };
 
     const startTimer = chip => {
         const seconds = Number(chip.dataset.timer);
         if (!(seconds > 0)) return;
-        // Sound needs a tap to be allowed later: prepare it now.
-        try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch { audio = null; }
+        wakeAudio();
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
         const list = timers();
-        list.push({ id: `${Date.now()}`, label: chip.dataset.label ?? chip.textContent.trim(), end: Date.now() + seconds * 1000, rung: false });
+        // url: the step that started it, for the notification (sw.js).
+        const step = chip.closest('[data-step]')?.id ?? '';
+        list.push({
+            id: `${Date.now()}`, label: chip.dataset.label ?? chip.textContent.trim(), end: Date.now() + seconds * 1000,
+            rung: false, url: location.pathname + location.search + (step ? `#${step}` : ''),
+        });
         writeTimers(list);
         render();
     };
@@ -114,43 +127,72 @@
         return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
     };
 
+    // One row per timer, built once; each second only the time left changes. The button is
+    // only replaced when the timer finishes (cancel -> OK), so a tap is never lost.
+    const row = t => {
+        const el = document.createElement('div');
+        el.className = 'cook-timer';
+        el.dataset.timerId = t.id;
+        const label = document.createElement('span');
+        label.className = 'cook-timer__label';
+        label.textContent = t.label;
+        const left = document.createElement('span');
+        left.className = 'cook-timer__left';
+        el.append(label, left);
+        return el;
+    };
+
+    const button = (t, done) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.cookTimerOff = t.id;
+        if (done) {
+            b.className = 'btn btn--sm';
+            b.textContent = texts().textDismiss ?? 'OK';
+            return b;
+        }
+        b.className = 'icon-btn';
+        b.setAttribute('aria-label', texts().textCancel ?? '');
+        b.title = texts().textCancel ?? '';
+        b.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>';
+        return b;
+    };
+
     const render = () => {
         const box = $('[data-cook-timers]');
         if (!box) return;
         const list = timers();
         box.hidden = list.length === 0;
         const now = Date.now();
-        box.replaceChildren(...list.map(t => {
+        const rows = new Map([...box.children].map(el => [el.dataset.timerId, el]));
+        list.forEach((t, i) => {
             const done = now >= t.end;
-            const row = document.createElement('div');
-            row.className = done ? 'cook-timer cook-timer--done' : 'cook-timer';
-            const label = document.createElement('span');
-            label.className = 'cook-timer__label';
-            label.textContent = t.label;
-            const left = document.createElement('span');
-            left.className = 'cook-timer__left';
-            left.textContent = done ? texts().textDone ?? '' : format(t.end - now);
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.dataset.cookTimerOff = t.id;
-            if (done) {
-                button.className = 'btn btn--sm';
-                button.textContent = texts().textDismiss ?? 'OK';
-            } else {
-                button.className = 'icon-btn';
-                button.setAttribute('aria-label', texts().textCancel ?? '');
-                button.title = texts().textCancel ?? '';
-                button.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>';
+            const el = rows.get(t.id) ?? row(t);
+            rows.delete(t.id);
+            if (box.children[i] !== el) box.insertBefore(el, box.children[i] ?? null);
+            const left = el.querySelector('.cook-timer__left');
+            const text = done ? texts().textDone ?? '' : format(t.end - now);
+            if (left.textContent !== text) left.textContent = text;
+            if (el.dataset.done !== String(done) || !el.querySelector('button')) {
+                el.dataset.done = String(done);
+                el.classList.toggle('cook-timer--done', done);
+                el.querySelector('button')?.remove();
+                el.append(button(t, done));
             }
-            row.append(label, left, button);
-            return row;
-        }));
+        });
+        rows.forEach(el => el.remove());
+    };
+
+    const announce = text => {
+        const live = $('[data-cook-announce]');
+        if (live) live.textContent = text;
     };
 
     const beep = () => {
         if (!audio) return;
         try {
-            const at = audio.currentTime;
+            if (audio.state === 'suspended') audio.resume().catch(() => {});
+            const at = audio.currentTime + 0.05;
             for (let i = 0; i < 3; i++) {
                 const osc = audio.createOscillator();
                 const gain = audio.createGain();
@@ -165,10 +207,10 @@
         } catch { /* no sound: vibration and the screen still show it */ }
     };
 
-    const notify = async label => {
+    const notify = async t => {
         if (!('Notification' in window) || Notification.permission !== 'granted') return;
-        const title = texts().textNotify || label;
-        const options = { body: label, tag: 'dao-cook-timer', renotify: true, icon: '/icons/icon-192.png' };
+        const title = texts().textNotify || t.label;
+        const options = { body: t.label, tag: 'dao-cook-timer', renotify: true, icon: '/icons/icon-192.png', data: { url: t.url ?? '/' } };
         try {
             // Android only shows notifications through the service worker.
             const reg = await navigator.serviceWorker?.getRegistration();
@@ -183,7 +225,8 @@
         setTimeout(beep, 5000);
         setTimeout(beep, 10000);
         navigator.vibrate?.([400, 200, 400, 200, 400]);
-        notify(t.label);
+        announce(`${texts().textNotify ?? ''}: ${t.label}`);
+        notify(t);
     };
 
     const tick = () => {
@@ -233,6 +276,7 @@
         else removeTimer(off.dataset.cookTimerOff);
     }, true);
     document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', () => { if (root()) wakeAudio(); }, { passive: true });
     document.addEventListener('touchstart', e => { if (e.target.closest?.('.cook__steps')) onTouchStart(e); }, { passive: true });
     document.addEventListener('touchend', e => { if (touch) onTouchEnd(e); }, { passive: true });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });

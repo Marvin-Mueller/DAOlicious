@@ -11,7 +11,15 @@
 
 <PageTitle>@T["Page.Title", _recipe is null ? T["Recipe.NotFound"] : T["Cook.Title", _recipe.Title]]</PageTitle>
 
-@if (_recipe is null)
+@if (_loadError)
+{
+    <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+    <EmptyState Title="@T["Recipe.LoadError"]" Error="true">
+        <ChildContent><p>@T["Common.TryLater"]</p></ChildContent>
+        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
+    </EmptyState>
+}
+else if (_recipe is null)
 {
     <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
     <EmptyState Title="@T["Recipe.NotFound"]">
@@ -46,6 +54,19 @@ else
         <ol class="cook__steps">
             <li class="cook-step is-current" id="schritt-0" data-step>
                 <p class="cook-step__label">@T["Cook.Prepare"]</p>
+                <p class="cook-step__verdict"><VerdictBadge Verdict="_recipe.Verdict" /></p>
+                @* Lines carry their substitute only when every flag found its line (IngredientMarks);
+                   otherwise the flags are listed here, so no substitute gets lost while cooking. *@
+                @if (_recipe.Flags.Count > 0 && marks.All(m => m is null))
+                {
+                    <p class="cook-step__sub">@T["Cook.WatchOut"]</p>
+                    <ul class="list cook-step__list cook-step__watch">
+                        @foreach (var flag in _recipe.Flags.OrderByDescending(FlagText.Blocks))
+                        {
+                            <li><div class="shop-item cook-step__line">@LineBody(flag.DisplayName, flag)</div></li>
+                        }
+                    </ul>
+                }
                 @if (_recipe.Ingredients.Count > 0)
                 {
                     <p class="hint">@T["Cook.Prepare.Hint"]</p>
@@ -97,7 +118,9 @@ else
         </ol>
 
         @* Running timers, filled by js/cooking.js; fixed above back/next, so nothing moves. *@
-        <section class="cook__timers" data-cook-timers aria-label="@T["Cook.Timers"]" aria-live="polite" hidden></section>
+        <section class="cook__timers" data-cook-timers aria-label="@T["Cook.Timers"]" hidden></section>
+        @* Only a finished timer is announced, not the countdown. *@
+        <p class="visually-hidden" data-cook-announce aria-live="assertive"></p>
 
         @if (last == 0)
         {
@@ -117,13 +140,24 @@ else
     private bool ShowOriginal => OriginalRaw == "1";
 
     private DAOlicious.Data.RecipeDetail? _recipe;
+    private bool _loadError;
 
     protected override void OnParametersSet()
     {
-        var audience = Audiences.Resolve(HttpContext);
-        var stored = RecipeQuery.GetById(Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content);
-        // Substitutes for the chosen people, as on the recipe page (no scoring).
-        _recipe = stored?.EvaluatedFor(audience.Settings);
+        try
+        {
+            var audience = Audiences.Resolve(HttpContext);
+            var stored = RecipeQuery.GetById(Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content);
+            // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
+            _recipe = stored?.EvaluatedFor(audience.Settings);
+            _loadError = false;
+        }
+        catch (Exception ex)
+        {
+            _recipe = null;
+            _loadError = true;
+            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Loading recipe '{Id}' for cooking failed: {ex}");
+        }
     }
 
     /// <summary>An ingredient line; on the first screen it can be ticked off (check = index).</summary>
@@ -133,20 +167,20 @@ else
         {
             <button type="button" class="shop-item" aria-pressed="false" data-cook-check="@index">
                 <span class="shop-item__check" aria-hidden="true"><Icon Name="check" /></span>
-                @LineBody(ing, flag)
+                @LineBody(ing.RawText, flag)
             </button>
         }
         else
         {
-            <div class="shop-item cook-step__line">@LineBody(ing, flag)</div>
+            <div class="shop-item cook-step__line">@LineBody(ing.RawText, flag)</div>
         }
     };
 
     /// <summary>The line as written and, for a tricky ingredient, what to use instead (same words as the recipe page).</summary>
-    private RenderFragment LineBody(RecipeIngredientDto ing, FlaggedIngredientDto? flag) => __builder =>
+    private RenderFragment LineBody(string text, FlaggedIngredientDto? flag) => __builder =>
     {
         <span class="shop-item__body">
-            <span class="shop-item__name">@ing.RawText</span>
+            <span class="shop-item__name">@text</span>
             @if (flag is not null)
             {
                 <span class="shop-item__note @(FlagText.Blocks(flag) ? "shop-item__note--warn" : "shop-item__note--swap")">
