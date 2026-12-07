@@ -219,9 +219,9 @@ else
             </Notice>
         }
 
-        @if (!string.IsNullOrWhiteSpace(_recipe.SourceUrl) && _recipe.SourceUrl != "manual")
-        {
-            <div class="actions">
+        <div class="actions">
+            @if (HasSource)
+            {
                 <a href="@_recipe.SourceUrl" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
                     <Icon Name="external" />@T["Recipe.Original"]
                 </a>
@@ -235,8 +235,10 @@ else
                 {
                     <span class="recipe__edited">@T["Recipe.Edited"]</span>
                 }
-            </div>
-        }
+            }
+            @* Shown by js/print.js; without script the browser menu prints the same view (css/print.css). *@
+            <button type="button" class="btn btn--quiet" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
+        </div>
 
         </div>
         @if (_recipe.Ingredients.Any())
@@ -260,6 +262,7 @@ else
                                 <span class="ingredients__dot" aria-hidden="true"></span>
                                 <span>
                                     @Line(ing)
+                                    <sup class="print-only">@(flags.IndexOf(flag) + 1)</sup> @* on paper: number of the reason under "Why?" *@
                                     <span class="ingredients__action">
                                         @if (FlagText.HasSwap(flag))
                                         {
@@ -344,6 +347,7 @@ else
             </div>
         }
         </div>
+        <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" />
     </article>
 }
 
@@ -391,6 +395,7 @@ else
 
     private bool IsEdited => _recipe?.Origin == "edited";
 
+    private bool HasSource => _recipe?.SourceUrl is { } url && !string.IsNullOrWhiteSpace(url) && url != "manual";
     // The old-rating warning; the share text carries the same caveat.
     private bool ShowsLegacyWarning =>
         _recipe is { HasLegacyFlags: true } && RecipeEvaluation.NeedsFullFlags(_audience.Settings);

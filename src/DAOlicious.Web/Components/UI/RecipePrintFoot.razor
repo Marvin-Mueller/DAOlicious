@@ -1,0 +1,14 @@
+@* Only on paper (css/print.css): where the recipe comes from and the rating caveat. *@
+
+<footer class="print-only recipe__print-foot">
+    @if (SourceUrl is not null)
+    {
+        <p>@T["Recipe.Print.Source", SourceUrl]</p>
+    }
+    <p>@T["About.Disclaimer"]</p>
+</footer>
+
+@code {
+    /// <summary>Address of the imported original; null for recipes typed in by hand.</summary>
+    [Parameter] public string? SourceUrl { get; set; }
+}
