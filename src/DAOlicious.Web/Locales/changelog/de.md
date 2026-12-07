@@ -7,6 +7,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Märkte offen jetzt**: Märkte zeigen jetzt „Offen bis 20:00“, „Schließt in 20 Min.“
+  oder „Geschlossen, öffnet morgen 08:00“ statt nur der rohen Öffnungszeiten, die darunter
+  stehen bleiben. Für früher geladene Märkte tippst du einmal auf „Märkte in der Nähe laden“. <!-- spot:/einkauf/maerkte -->
 - **Akzentfarbe**: Unter „Einstellungen“ → „Darstellung“ wählst du neben Hell und Dunkel
   die Akzentfarbe der App: Salbei (das bekannte Grün), Heidelbeere, Pflaume oder Rote Bete.
   Die Ampel behält ihre Farben. <!-- spot:/profile -->
@@ -27,12 +30,12 @@
 - **Rezept drucken**: Auf der Rezeptseite gibt „Drucken oder als PDF“ eine ruhige Seite
   ohne Knöpfe: die Bewertung mit ihren Gründen als nummerierte Hinweise, die Zutaten mit dem
   Ersatz für „Heute für“, die Schritte und woher das Rezept stammt. Auf dem Handy wählst du
-  im Druckdialog „Als PDF sichern“. <!-- spot:/recipe/* -->
+  im Druckdialog „Als PDF sichern“. <!-- spot:/recipe/* print -->
 - **Kurzbefehle am App-Symbol**: Hast du DAOlicious auf Android oder dem Computer installiert,
   öffnet langes Drücken (oder Rechtsklick) auf das Symbol direkt die Einkaufsliste, den Wochenplan oder den Rezept-Import. <!-- spot:/ -->
 - **Woche füllen**: Im Wochenplan plant „Woche füllen“ für jeden freien Abend ein grünes
   Rezept, passend für alle unter „Heute für“. Hauptgerichte kommen zuerst, und nichts aus
-  dieser oder der letzten Woche kommt wieder. Was du nicht willst, entfernst du mit dem x. <!-- spot:/woche plan -->
+  dieser oder der letzten Woche kommt wieder. Was du nicht willst, entfernst du mit dem x. <!-- spot:/woche plan-fill -->
 - **Das passt stattdessen**: Ein rotes oder gelbes Rezept schlägt jetzt bis zu drei Rezepte
   derselben Kategorie vor, die allen unter „Heute für“ passen. Rot ist so keine Sackgasse mehr. <!-- spot:/recipe/* -->
 - **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von
@@ -178,6 +181,7 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt. <!-- spot:/recipe/* -->
 
 ### Verbessert
+- Während die App aktualisiert wird, gehen deine Klicks nicht mehr verloren: Links und Knöpfe warten kurz und kommen dann durch, und eine feine Linie oben zeigt, dass etwas unterwegs ist. Updates warten außerdem auf eine Pause in deiner Nutzung.
 - Im Kochmodus werden lange Schritte in kurze Teile mit ein, zwei Sätzen aufgeteilt, jeder
   auf einem eigenen Bildschirm („Schritt 4 von 4 · Teil 2 von 3“). Bemerkungen wie
   „Anmerkung: ergibt 12 Stücke“ stehen als kleine Notiz unter dem Schritt.

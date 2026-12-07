@@ -117,11 +117,13 @@ public static class Tours
 
     /// <summary>
     /// Tours and button labels in the reader's language, as JSON for js/tour.js. Rendered
-    /// into the layout (a few KB), so a tour starts without another request.
+    /// into the layout (a few KB: the feature tours plus the one-step news tours the page's
+    /// <c>?tour=</c> asks for), so a tour starts without another request.
     /// </summary>
-    public static string Json(Texts t)
+    public static string Json(Texts t, string? requested = null)
     {
         ArgumentNullException.ThrowIfNull(t);
+        var wanted = (requested ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.Ordinal);
         var payload = new
         {
             labels = new
@@ -134,7 +136,7 @@ public static class Tours
             },
             tours = All
                 .Select(tour => (tour.Id, Steps: tour.Steps.Select(s => new TourStepJson(s.Path, s.Target, t.Text(s.Title), t.Text(s.Text), Page: false)).ToList()))
-                .Concat(SpotSteps(t))
+                .Concat(SpotSteps(t, wanted))
                 .ToDictionary(x => x.Id, x => x.Steps),
         };
 
@@ -143,14 +145,16 @@ public static class Tours
     }
 
     /// <summary>
-    /// One-step tours of the changes with a spot, in the reader's language. Always all of
-    /// them: the "seen" cookie is already set when the tour page loads. "page": when the
-    /// target is missing (e.g. empty list) the step points at the page title instead.
+    /// One-step tours of the changes with a spot, in the reader's language: only those the
+    /// page's <c>?tour=</c> asks for, so the JSON stays small. js/tour.js keeps the steps of
+    /// a running tour in sessionStorage, so later pages without the query still have them.
+    /// "page": when the target is missing (e.g. empty list) the step points at the page
+    /// title instead.
     /// </summary>
-    private static IEnumerable<(string Id, List<TourStepJson> Steps)> SpotSteps(Texts t) =>
-        NewsCatalog.Shared.Versions(t.Language)
+    private static IEnumerable<(string Id, List<TourStepJson> Steps)> SpotSteps(Texts t, HashSet<string> wanted) =>
+        wanted.Count == 0 ? [] : NewsCatalog.Shared.Versions(t.Language)
             .SelectMany(v => v.Entries)
-            .Where(e => e is { Spot: not null, Tour: null } && e.Key.Length > 0)
+            .Where(e => e is { Spot: not null, Tour: null } && e.Key.Length > 0 && wanted.Contains(SpotId(e)))
             .DistinctBy(SpotId)
             .Select(e => (SpotId(e), new List<TourStepJson> { new(e.Spot!.Path, e.Spot.Target, e.Title ?? "", e.Text, Page: true) }));
 

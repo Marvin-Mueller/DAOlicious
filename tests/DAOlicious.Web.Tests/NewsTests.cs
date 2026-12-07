@@ -300,21 +300,51 @@ public sealed class NewsTests : IDisposable
         Assert.Empty(bare);
     }
 
+    /// <summary>
+    /// Each spot's page exists and its target is on that page: in the page file or in a
+    /// component the page uses directly (one level, enough for RecipeFinder and the like).
+    /// </summary>
     [Fact]
     public void Spots_PointAtExistingPagesAndTargets()
     {
         var web = Path.Combine(FindRoot(), "src", "DAOlicious.Web", "Components");
-        var markup = string.Join('\n', Directory.EnumerateFiles(web, "*.razor", SearchOption.AllDirectories).Select(File.ReadAllText));
-        var spots = NewsCatalog.Shared.Versions(UiLanguage.German).SelectMany(v => v.Entries).Select(e => e.Spot).OfType<ChangeSpot>().Distinct().ToList();
+        var files = Directory.EnumerateFiles(web, "*.razor", SearchOption.AllDirectories)
+            .ToDictionary(f => Path.GetFileNameWithoutExtension(f), File.ReadAllText, StringComparer.Ordinal);
+        var spots = NewsCatalog.Shared.Versions(UiLanguage.German).SelectMany(v => v.Entries).Select(e => e.Spot).OfType<ChangeSpot>().Distinct();
 
-        // "/recipe/*" needs a route with one parameter below it; any other path its own @page.
-        var pages = spots.Where(s => !markup.Contains(s.Path.EndsWith("/*", StringComparison.Ordinal)
-            ? $"@page \"{s.Path[..^1]}{{"
-            : $"@page \"{s.Path}\"", StringComparison.Ordinal));
-        var targets = spots.Where(s => s.Target is not null && !markup.Contains($"\"{s.Target}\"", StringComparison.Ordinal));
+        var problems = new List<string>();
+        foreach (var spot in spots)
+        {
+            // "/recipe/*" needs a route with one parameter below it; any other path its own @page.
+            var route = spot.Path.EndsWith("/*", StringComparison.Ordinal)
+                ? new System.Text.RegularExpressions.Regex($"@page \"{System.Text.RegularExpressions.Regex.Escape(spot.Path[..^1])}\\{{[^}}/]+\\}}\"")
+                : new System.Text.RegularExpressions.Regex($"@page \"{System.Text.RegularExpressions.Regex.Escape(spot.Path)}\"");
+            var page = files.Values.FirstOrDefault(route.IsMatch);
+            if (page is null)
+            {
+                problems.Add($"no page for {spot.Path}");
+                continue;
+            }
 
-        Assert.Empty(pages);
-        Assert.Empty(targets);
+            var markup = page + string.Concat(files.Where(f => page.Contains($"<{f.Key}", StringComparison.Ordinal)).Select(f => f.Value));
+            if (spot.Target is { } target && !markup.Contains($"\"{target}\"", StringComparison.Ordinal))
+            {
+                problems.Add($"{target} not on {spot.Path}");
+            }
+        }
+
+        Assert.Empty(problems);
+    }
+
+    [Fact]
+    public void ToursJson_HasSpotStepsOnlyWhenAsked()
+    {
+        var spotted = NewsCatalog.Shared.Versions(UiLanguage.German).SelectMany(v => v.Entries).First(e => e is { Spot: not null, Tour: null });
+        var id = Tours.SpotId(spotted);
+        var t = Texts.For(UiLanguage.German);
+
+        Assert.DoesNotContain($"\"{id}\"", Tours.Json(t), StringComparison.Ordinal);
+        Assert.Contains($"\"{id}\"", Tours.Json(t, $"einkauf,{id}"), StringComparison.Ordinal);
     }
 
     [Fact]
