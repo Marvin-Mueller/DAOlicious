@@ -47,18 +47,21 @@ public sealed partial class SqliteRecipeQuery
     private sealed record RowsSnapshot(FileStamp Stamp, IReadOnlyList<ListRow> Rows);
 
     /// <summary>
-    /// Size, last write time and SQLite header counters of the database file and its WAL. Every
-    /// commit in rollback mode bumps the file change counter (header bytes 24..27); in WAL mode
-    /// it appends frames to the -wal file, and a WAL restart changes its checkpoint sequence and
-    /// salts (WAL header bytes 12..23). Replacing the file (restore) changes the main file's
-    /// stamp. A missing and an empty WAL count the same: SQLite creates and deletes an empty one
-    /// as connections open and close. Read per request: two stat calls and two tiny reads, no SQL.
-    /// <c>PRAGMA data_version</c> was the alternative, but it only compares within one connection
-    /// that would have to stay open and does not notice a file that was swapped by a rename.
+    /// Size and last write time of the database file and its WAL, taken with <c>stat</c> only.
+    /// Every commit writes the main file (rollback mode) or appends to or rewrites the -wal file
+    /// (WAL mode), so one of the two write times moves; a write in the same coarse kernel tick
+    /// as the stamp is covered by the racy-clean rule (<see cref="RacyWindow"/>). Replacing the
+    /// file (restore) changes the main file's stamp. A missing and an empty WAL count the same:
+    /// SQLite creates and deletes an empty one as connections open and close.
+    /// Never open the database files themselves here (e.g. to read the header change counter):
+    /// on POSIX, closing any descriptor of a file drops every lock this process holds on it,
+    /// SQLite's included, so a parallel ingest process could checkpoint and reset the WAL under
+    /// the app's open connections, which then keep serving the old state (recipe page showed
+    /// the title from before an edit in CI). <c>PRAGMA data_version</c> was the alternative, but
+    /// it only compares within one connection that would have to stay open and does not notice
+    /// a file that was swapped by a rename.
     /// </summary>
-    private readonly record struct FileStamp(
-        long Length, DateTime Written, uint ChangeCounter,
-        long WalLength, DateTime WalWritten, UInt128 WalHeader)
+    private readonly record struct FileStamp(long Length, DateTime Written, long WalLength, DateTime WalWritten)
     {
         public DateTime Newest => Written > WalWritten ? Written : WalWritten;
     }
@@ -99,42 +102,10 @@ public sealed partial class SqliteRecipeQuery
             return null;
         }
 
-        try
-        {
-            var counter = (uint)ReadHeader(file, 24, 4, db.Length);
-            var wal = new FileInfo(file + "-wal");
-            return wal.Exists && wal.Length > 0
-                ? new FileStamp(db.Length, db.LastWriteTimeUtc, counter,
-                    wal.Length, wal.LastWriteTimeUtc, ReadHeader(wal.FullName, 12, 12, wal.Length))
-                : new FileStamp(db.Length, db.LastWriteTimeUtc, counter, 0, default, 0);
-        }
-        catch (IOException)
-        {
-            // The file vanished or is being swapped right now: no stamp, read without caching.
-            return null;
-        }
-    }
-
-    /// <summary>Up to 16 header bytes at <paramref name="offset"/> as one number; 0 if the file is shorter.</summary>
-    private static UInt128 ReadHeader(string path, int offset, int count, long length)
-    {
-        if (length < offset + count)
-        {
-            return 0;
-        }
-
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
-            FileShare.ReadWrite | FileShare.Delete);
-        Span<byte> buffer = stackalloc byte[count];
-        stream.Position = offset;
-        stream.ReadExactly(buffer);
-        UInt128 value = 0;
-        foreach (var b in buffer)
-        {
-            value = (value << 8) | b;
-        }
-
-        return value;
+        var wal = new FileInfo(file + "-wal");
+        return wal.Exists && wal.Length > 0
+            ? new FileStamp(db.Length, db.LastWriteTimeUtc, wal.Length, wal.LastWriteTimeUtc)
+            : new FileStamp(db.Length, db.LastWriteTimeUtc, 0, default);
     }
 
     /// <summary>The database file behind a connection string; null for in-memory databases.</summary>

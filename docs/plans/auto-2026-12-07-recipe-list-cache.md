@@ -30,9 +30,13 @@ most visited page, and "Today for" makes the per-party path the normal one.
   flags, search and canonical names, tags, traits, times). `ListRows()` returns the
   cached rows while the file stamp is unchanged, otherwise reads them again outside any lock
   and swaps the snapshot in.
-- File stamp: length and last write time of the database file and of its `-wal` file, plus
-  the file change counter (main header bytes 24..27) and the WAL checkpoint sequence and
-  salts (WAL header bytes 12..23). A missing and an empty WAL count the same.
+- File stamp: length and last write time of the database file and of its `-wal` file, via
+  `stat` only. A missing and an empty WAL count the same. Review round 4: an earlier version
+  also read the SQLite header counters by opening the files; on POSIX, closing that
+  descriptor drops every lock the process holds on the file, SQLite's included, so the
+  ingest process could reset the WAL under the app's connections and the recipe page kept
+  showing the state before an edit (E2E "Edit recipe and re-score" in CI). The racy-clean
+  rule below already covers two writes in one tick, so the counters were dropped.
 - Racily clean (review round 1): file times move in coarse ticks, so rows read while the
   newest write time is less than 2 s old are served but not kept.
   Every commit writes one of them (rollback journal: the main file; WAL mode, see #92: the

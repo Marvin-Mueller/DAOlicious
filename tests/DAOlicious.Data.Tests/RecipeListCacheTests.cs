@@ -68,18 +68,19 @@ public sealed class RecipeListCacheTests : IDisposable
     }
 
     [Fact]
-    public void A_write_that_keeps_size_and_write_time_still_shows_up()
+    public void A_write_in_the_same_tick_as_the_stamp_still_shows_up()
     {
-        Age();
-        var written = File.GetLastWriteTimeUtc(Db);
+        // Both states carry the same size and the same (recent) write time, as two commits
+        // in one coarse kernel tick would: a racily clean stamp is never kept, so the second
+        // state is read again.
+        var tick = DateTime.UtcNow;
+        File.SetLastWriteTimeUtc(Db, tick);
         var length = new FileInfo(Db).Length;
         var query = new SqliteRecipeQuery(ConnectionString);
         _ = Assert.Single(query.Query(RecipeFilter.Default));
 
-        // Same length title in place: the page count stays, and the write time is reset to
-        // the old tick, so only the header change counter tells the two states apart.
         Execute(Db, "UPDATE recipes SET title = 'Apfelstrudel' WHERE id = 'a'");
-        File.SetLastWriteTimeUtc(Db, written);
+        File.SetLastWriteTimeUtc(Db, tick);
         Assert.Equal(length, new FileInfo(Db).Length);
 
         Assert.Equal("Apfelstrudel", Assert.Single(query.Query(RecipeFilter.Default)).Title);
