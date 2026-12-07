@@ -39,7 +39,7 @@
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
 </form>
 
-@* js/app.js shows this while lines ticked off without a connection wait to be sent. *@
+@* js/offline.js shows this while lines ticked off without a connection wait to be sent. *@
 <div data-shop-pending hidden>
     <Notice Kind="info" Title="@T["Shopping.Offline.Pending"]">@T["Shopping.Offline.Pending.Text"]</Notice>
 </div>
@@ -249,7 +249,7 @@ else
             <AntiforgeryToken />
             <input type="hidden" name="key" value="@line.Key" />
             <button type="submit" class="shop-item @(line.Done ? "shop-item--done" : "")" aria-pressed="@(line.Done ? "true" : "false")">
-                @* The mark is always there (hidden while open), so js/app.js can tick off offline. *@
+                @* The mark is always there (hidden while open), so js/offline.js can tick off offline. *@
                 <span class="shop-item__check" aria-hidden="true"><Icon Name="check" /></span>
                 <span class="shop-item__body">
                     <span class="shop-item__name">@line.Name</span>

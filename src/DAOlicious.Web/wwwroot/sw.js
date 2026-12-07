@@ -7,7 +7,7 @@
 //   refreshed in the background; fingerprinted files never change and are not refreshed.
 // - A page that was never stored falls back to /offline, which lists the stored recipes.
 // - Nothing else is touched: POSTs, /api, /ops, the Blazor circuit and other origins go
-//   straight to the network. Ticking off the shopping list offline lives in js/app.js.
+//   straight to the network. Ticking off the shopping list offline lives in js/offline.js.
 // The device keeps its own copy only: sign-out clears it ('clear' message below).
 
 const PAGES = 'dao-pages-v1';
@@ -128,7 +128,7 @@ async function keep(links) {
         if (!await cache.match(pageKey(url))) {
             try { await storePage(url); } catch { return; } // connection gone: try again next time
         }
-        await remember(url.pathname, title);
+        if (!(url.pathname in await readIndex())) await remember(url.pathname, title);
     }
 }
 
@@ -150,7 +150,8 @@ async function writeIndex(index) {
     await cache.put(INDEX_URL, new Response(JSON.stringify(index), { headers: { 'content-type': 'application/json' } }));
 }
 
-// Title of a stored recipe for the list on /offline, as plain text from the page.
+// Title of a stored recipe for the list on /offline, as plain text from the page. "at"
+// is the last time the recipe was read; pre-stored favourites only get it once.
 async function remember(path, title) {
     if (!path.startsWith('/recipe/') || typeof title !== 'string' || !title.trim()) return;
     const index = await readIndex();

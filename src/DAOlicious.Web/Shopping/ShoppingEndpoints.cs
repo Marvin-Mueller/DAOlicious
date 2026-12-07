@@ -13,7 +13,7 @@ public static class ShoppingEndpoints
     /// <summary>Page of the shopping list.</summary>
     public const string PagePath = "/einkauf";
 
-    /// <summary>Where js/app.js sends lines ticked off without a connection (ADR 0017).</summary>
+    /// <summary>Where js/offline.js sends lines ticked off without a connection (ADR 0017).</summary>
     public const string SyncPath = "/einkauf/abgleich";
 
     /// <summary>Most lines one sync may change (a long list, with room to spare).</summary>
