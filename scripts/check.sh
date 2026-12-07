@@ -2,14 +2,14 @@
 # Runs the same checks as the CI (.github/workflows/ci.yml).
 #   scripts/check.sh                 everything
 #   scripts/check.sh dotnet python   only selected parts
-# Parts: guardrails, dotnet, e2e, python, extension, docker (docker only on request,
-# needs a Docker daemon). e2e needs a prior dotnet build.
+# Parts: guardrails, duplication, dotnet, e2e, python, extension, docker (docker only
+# on request, needs a Docker daemon). e2e needs a prior dotnet build.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$(pwd)
 
 parts=("$@")
-[ ${#parts[@]} -gt 0 ] || parts=(guardrails dotnet e2e python extension)
+[ ${#parts[@]} -gt 0 ] || parts=(guardrails duplication dotnet e2e python extension)
 
 step() { printf '\n==> %s\n' "$*"; }
 
@@ -18,6 +18,10 @@ for part in "${parts[@]}"; do
     guardrails)
       step "Guardrails"
       bash scripts/guardrails.sh
+      ;;
+    duplication)
+      step "Duplication: no new copy-pasted code (jscpd)"
+      bash scripts/duplication.sh
       ;;
     dotnet)
       step ".NET: Build + Tests"
@@ -45,7 +49,7 @@ for part in "${parts[@]}"; do
       docker build -t daolicious:check .
       ;;
     *)
-      echo "Unknown part: $part (guardrails|dotnet|e2e|python|extension|docker)"; exit 2
+      echo "Unknown part: $part (guardrails|duplication|dotnet|e2e|python|extension|docker)"; exit 2
       ;;
   esac
 done

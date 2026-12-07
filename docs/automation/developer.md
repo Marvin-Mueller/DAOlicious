@@ -286,7 +286,8 @@ does not apply, justify briefly as "n/a" in the PR body.
   runtime path stays without network and LLM (`CLAUDE.md`).
 - **Compatibility:** the verdict API stays backward compatible for the installed extension.
 - **Structure:** code where `docs/architecture.md` puts it; files under 450 lines, rather a
-  new module than a growing file; no duplicates, reuse existing building blocks; Razor
+  new module than a growing file; no duplicates, reuse existing building blocks (CI
+  blocks new copy-paste, `scripts/check.sh duplication`); Razor
   pages get data through interfaces, not directly from SQLite (keeps the way to native apps
   open, ADR 0004). A new project, data store or contract change updates
   `docs/architecture.md` in the same PR.

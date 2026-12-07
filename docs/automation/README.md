@@ -129,6 +129,23 @@ the number here.
 - The architecture rules from `CLAUDE.md` apply unchanged (ingest expensive/offline,
   runtime cheap/read-only, no LLM calls at runtime).
 
+## Duplication
+
+With many agents working in parallel, copy-paste is the main risk to code quality. Two
+mechanisms keep it in check, both free (no extra Claude runs):
+
+- **Gate:** the CI job Guardrails runs `scripts/duplication.sh` on every PR
+  ([jscpd](https://github.com/kucherenko/jscpd), config `.jscpd.json`: C#, Razor, CSS,
+  JS, TS and Python of the production code, at least 50 tokens and 5 lines). It compares
+  the PR with its base and fails only on **new** clones; existing duplication and moved
+  code never fail. Fix: extract a shared helper, component or CSS class. Intentional
+  duplication (rare, e.g. a deliberately frozen copy) is wrapped in
+  `jscpd:ignore-start` / `jscpd:ignore-end` comments with the reason; the reviewer
+  checks that reason. Locally: `scripts/check.sh duplication`.
+- **Weekly cleanup:** the idea agent turns the existing duplication (tests included,
+  `scripts/duplication.sh report`) into small backlog rows once a week
+  ([idea-finder.md](idea-finder.md), source 6); developers build them like any other row.
+
 ## Language and attribution
 
 - Everything the agents write into this repository is **English**: code, comments, docs,
