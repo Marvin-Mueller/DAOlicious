@@ -33,7 +33,7 @@
     // The recipe being read gets its title in the list on /offline (stored by sw.js).
     const nameRecipe = async () => {
         const title = $('h1')?.textContent.trim();
-        if (!sw || !title || !location.pathname.startsWith('/recipe/') || location.search) return;
+        if (!sw || !title || !/^\/recipe\/[^/]+$/.test(location.pathname) || location.search) return;
         const reg = await sw.ready;
         reg.active?.postMessage({ type: 'title', path: location.pathname, title });
     };

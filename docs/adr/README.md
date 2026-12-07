@@ -51,3 +51,4 @@ Briefly, with a reason.
 - [0017 Offline mode: stored pages and a shopping list that syncs later](0017-offline-mode.md)
 - [0018 When a native app becomes worth it](0018-when-native-apps.md)
 - [0019 Re-rate automatically after updates, via a fingerprint of the rules](0019-re-rating-after-updates.md)
+- [0021 Cooking mode: own page, step text read at display time, timers in the browser](0021-cooking-mode.md)
