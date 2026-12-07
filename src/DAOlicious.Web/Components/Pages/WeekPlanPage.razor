@@ -12,6 +12,10 @@
     <div class="page-header__row">
         <h1 class="page-title">@T["Plan.Title"]</h1>
         <div class="plan-nav">
+            @if (_meals.Count > 0)
+            {
+                <PrintButton Tour="plan-print" />
+            }
             <a href="@MealPlanEndpoints.WeekUrl(_weekStart.AddDays(-7))" class="icon-btn" aria-label="@T["Plan.Previous"]" title="@T["Plan.Previous"]"><Icon Name="chevron-left" /></a>
             <a href="@MealPlanEndpoints.WeekUrl(_weekStart.AddDays(7))" class="icon-btn" aria-label="@T["Plan.Next"]" title="@T["Plan.Next"]"><Icon Name="chevron-right" /></a>
         </div>

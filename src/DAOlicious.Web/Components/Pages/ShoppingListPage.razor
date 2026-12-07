@@ -15,10 +15,16 @@
         @* One share button instead of several at the bottom: apps, copy and Bring! live in its sheet. *@
         @if (_open.Count > 0 || _shareActive)
         {
-            <button type="button" class="icon-btn" popovertarget="share" data-tour="shop-share"
-                    aria-label="@T["Shopping.Share"]" title="@T["Shopping.Share"]">
-                <Icon Name="share" />
-            </button>
+            <div class="page-header__tools">
+                @if (_open.Count > 0)
+                {
+                    <PrintButton Tour="shop-print" />
+                }
+                <button type="button" class="icon-btn" popovertarget="share" data-tour="shop-share"
+                        aria-label="@T["Shopping.Share"]" title="@T["Shopping.Share"]">
+                    <Icon Name="share" />
+                </button>
+            </div>
         }
     </div>
     @if (_open.Count > 0)
