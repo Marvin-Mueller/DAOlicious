@@ -1,5 +1,6 @@
 using System.Globalization;
 using DAOlicious.Data;
+using DAOlicious.Domain;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
@@ -99,6 +100,32 @@ public static class RecipeEndpoints
             }
 
             return Results.LocalRedirect(RecipePath(id) + "#vertragen");
+        });
+
+        // Learning from "not tolerated": the ticked suspects go onto the person's "does not
+        // tolerate" list (own experience, #70). Only words the recipe offers are taken.
+        _ = app.MapPost("/rezept/vertragen/merken", (IFormCollection form, IRecipeQuery recipes, ProfileStore people) =>
+        {
+            var id = form["recipeId"].ToString();
+            if (recipes.GetById(id) is not { } recipe)
+            {
+                return Results.LocalRedirect("/");
+            }
+
+            if (people.Find(form["personId"].ToString()) is not { } person)
+            {
+                return Results.LocalRedirect(RecipePath(id) + "#vertragen");
+            }
+
+            var offered = recipe.Flags.Select(f => f.CanonicalName).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var chosen = form["word"].Where(w => w is not null && offered.Contains(w)).ToList();
+            if (chosen.Count == 0)
+            {
+                return Results.LocalRedirect(RecipePath(id) + "#vertragen");
+            }
+
+            _ = people.Save(person.Id, person.Name, ToleranceSuspects.Note(person.Settings, chosen));
+            return Results.LocalRedirect($"{RecipePath(id)}?gemerkt={Uri.EscapeDataString(person.Id)}#vertragen");
         });
 
         // Delete with undo (ADR 0013): hidden at once, gone for good after RecipeTrash.KeepDays.

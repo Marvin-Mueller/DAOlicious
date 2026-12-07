@@ -1,0 +1,89 @@
+namespace DAOlicious.Domain.Tests;
+
+/// <summary>Learning from "not tolerated": which flagged ingredients are offered and how they are noted.</summary>
+public class ToleranceSuspectsTests
+{
+    private static FlaggedIngredient Flag(
+        string canonical,
+        ToleranceClass histamine = ToleranceClass.WellTolerated,
+        LactoseLoad lactose = LactoseLoad.None,
+        FoodTraits contains = FoodTraits.None) =>
+        new(char.ToUpperInvariant(canonical[0]) + canonical[1..], StructuralRole.Supporting, histamine, HistamineMechanisms.None,
+            false, lactose, null, contains, CanonicalName: canonical);
+
+    [Fact]
+    public void For_OffersFlagsWithALoad_InRecipeOrder_OncePerName()
+    {
+        IReadOnlyList<FlaggedIngredient> flags =
+        [
+            Flag("spinat", ToleranceClass.Avoid),
+            Flag("weizenmehl", contains: FoodTraits.Gluten),
+            Flag("rahm", lactose: LactoseLoad.High),
+            Flag("spinat", ToleranceClass.Avoid),
+            Flag("parmesan", lactose: LactoseLoad.Low),
+        ];
+
+        var suspects = ToleranceSuspects.For(flags, IntoleranceSettings.Default, Verdict.Yellow);
+
+        Assert.Equal(["spinat", "rahm", "parmesan"], suspects.Select(s => s.CanonicalName));
+        Assert.Equal("Spinat", suspects[0].DisplayName);
+    }
+
+    [Fact]
+    public void For_IncludesWhatTheListCallsFine_ForThisPerson()
+    {
+        // Lactose is off for this person, yet the cream may still be the cause: the list is a guess.
+        var settings = IntoleranceSettings.Default with { LactoseActive = false };
+
+        var suspects = ToleranceSuspects.For([Flag("rahm", lactose: LactoseLoad.High)], settings, Verdict.Green);
+
+        Assert.Equal("rahm", Assert.Single(suspects).CanonicalName);
+    }
+
+    [Fact]
+    public void For_LeavesOutWhatIsAlreadyNoted_AndFlagsWithoutName()
+    {
+        var settings = IntoleranceSettings.Default with { NotTolerated = ["Spinat"] };
+        IReadOnlyList<FlaggedIngredient> flags =
+        [
+            Flag("spinat", ToleranceClass.Avoid),
+            Flag("rahm", lactose: LactoseLoad.High) with { CanonicalName = null },
+        ];
+
+        Assert.Empty(ToleranceSuspects.For(flags, settings, Verdict.Yellow));
+    }
+
+    [Fact]
+    public void For_IsEmpty_WhenRed()
+    {
+        Assert.Empty(ToleranceSuspects.For([Flag("tomate", ToleranceClass.Avoid)], IntoleranceSettings.Default, Verdict.Red));
+    }
+
+    [Fact]
+    public void For_IsCapped()
+    {
+        var flags = Enumerable.Range(0, 10).Select(i => Flag($"zutat{i}", ToleranceClass.Uncertain));
+
+        Assert.Equal(ToleranceSuspects.Max, ToleranceSuspects.For(flags, IntoleranceSettings.Default, Verdict.Yellow).Count);
+    }
+
+    [Fact]
+    public void Note_AppendsWithoutDuplicates_AndTakesTheWordOffTheToleratedList()
+    {
+        var settings = IntoleranceSettings.Default with { NotTolerated = ["Knoblauch"], Tolerated = ["spinat", "Tomate"] };
+
+        var noted = ToleranceSuspects.Note(settings, ["spinat", "knoblauch", " ", null]);
+
+        Assert.Equal(["Knoblauch", "spinat"], noted.NotTolerated);
+        Assert.Equal(["Tomate"], noted.Tolerated);
+        Assert.True(noted.DoesNotTolerate("spinat"));
+    }
+
+    [Fact]
+    public void Note_WithNothingChosen_KeepsTheSettings()
+    {
+        var settings = IntoleranceSettings.Default with { Tolerated = ["Tomate"] };
+
+        Assert.Same(settings, ToleranceSuspects.Note(settings, []));
+    }
+}
