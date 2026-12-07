@@ -88,6 +88,7 @@ relative luminance) and writes the result into the PR.
 | Photos and videos | `<RecipeMedia>`: `.media__photos` (square tiles, remove button top right), `.media__videos` (`details.media__player` loads the player only when opened, otherwise `.media__link`), upload as `.upload` with `input[data-resize]` | recipe page below the note |
 | Undo toast | `<Notice Toast Class="notice--undo">` with a `.notice__action` form | after deleting: tappable, stays 10 s; replaces confirmation dialogs |
 | Favorite | `.icon-btn.fav-btn` with `aria-pressed`, heart filled when on; in the list `.row__fav` | one tap on the recipe page; the list only displays it |
+| Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
 | Empty state | `<EmptyState>` | no data, error, not found: says what's going on + next step |
 | Icon | `<Icon Name="…">` | line icons 24px, 1.75 stroke; add new icons only there |

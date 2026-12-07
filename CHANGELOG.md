@@ -32,6 +32,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Tastes on the list**: On the recipe list, a quiet note under a recipe says who at the
   table doesn't like something in it ("Robin doesn't like olives"). The new filter
   "Everyone likes it" shows only recipes without them. The traffic light stays the same.
+- **Markets on the map**: Under "Shopping list" → "Choose markets" a map shows the
+  markets. Move it anywhere, tap "Search this area" and mark a market right from its pin.
+  Kaufland, Penny, Netto, Norma, Globus, Manor, Landi and other chains are found too.
 - **Cooking mode**: On the recipe page, "Cook step by step" shows one step per screen in
   large type, with what the step needs and its substitute. Tap a time like "10 minutes" to
   start a timer; the screen stays on while you cook, also offline.

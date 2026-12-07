@@ -13,6 +13,10 @@
 - **Geschmack in der Liste**: In der Rezeptliste steht unter einem Rezept leise, wer am
   Tisch etwas darin nicht mag („Robin mag Oliven nicht“). Der neue Filter „Schmeckt allen“
   zeigt nur Rezepte ohne solche Zutaten. Die Ampel bleibt gleich.
+- **Märkte auf der Karte**: Unter „Einkaufsliste“ → „Märkte wählen“ zeigt eine Karte die
+  Märkte. Verschiebe sie irgendwohin, tippe auf „In diesem Bereich suchen“ und markiere einen
+  Markt direkt an seiner Nadel. Auch Kaufland, Penny, Netto, Norma, Globus, Manor, Landi und
+  weitere Ketten werden gefunden.
 - **Kochmodus**: Auf der Rezeptseite zeigt „Schritt für Schritt kochen“ einen Schritt pro
   Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
   eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen

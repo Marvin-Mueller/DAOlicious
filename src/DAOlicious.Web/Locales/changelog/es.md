@@ -14,6 +14,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - **Gustos en la lista**: En la lista de recetas, una nota discreta bajo una receta dice a
   quién de la mesa no le gusta algo de ella («A Robin no le gusta: aceitunas»). El nuevo
   filtro «A todos les gusta» muestra solo recetas sin esos ingredientes. El semáforo no cambia.
+- **Supermercados en el mapa**: En «Lista de la compra» → «Elegir supermercados» un mapa
+  muestra los supermercados. Muévelo a donde quieras, toca «Buscar en esta zona» y marca un
+  supermercado directamente en su chincheta. También se encuentran Kaufland, Penny, Netto,
+  Norma, Globus, Manor, Landi y otras cadenas.
 - **Modo cocina**: En la página de la receta, «Cocinar paso a paso» muestra un paso por
   pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras

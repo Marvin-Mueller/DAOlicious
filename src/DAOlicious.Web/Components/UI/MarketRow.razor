@@ -2,16 +2,12 @@
 
 @* One market: name, address, distance, opening hours, own-brand lines for substitutes,
    route link and the favourite switch. *@
-<div class="market">
+<div class="market" id="@DomId(Market.Id)">
     <div class="market__body">
         <span class="market__name">@Market.Name</span>
-        @if (Market.Address.Length > 0)
+        @if (MetaText(T, Market) is { Length: > 0 } meta)
         {
-            <span class="market__meta">@Market.Address · @Distance</span>
-        }
-        else
-        {
-            <span class="market__meta">@Distance</span>
+            <span class="market__meta">@meta</span>
         }
         @if (Market.OpeningHours.Length > 0)
         {
@@ -56,8 +52,20 @@
         ? T["Markets.HintKind.gluten"]
         : T["Markets.HintKind.lactose"];
 
-    private string Distance => T["Markets.Distance",
-        (Market.DistanceM / 1000.0).ToString(Market.DistanceM < 10000 ? "0.0" : "0", T.Language.Culture)];
+    /// <summary>
+    /// Address and distance as shown ("Limmatstrasse 152 · 0,9 km"); the distance only when
+    /// it is measured from the person's location.
+    /// </summary>
+    public static string MetaText(Texts t, Market market)
+    {
+        var distance = market.DistanceM is { } m
+            ? t["Markets.Distance", (m / 1000.0).ToString(m < 10000 ? "0.0" : "0", t.Language.Culture)]
+            : "";
+        return string.Join(" · ", new[] { market.Address, distance }.Where(x => x.Length > 0));
+    }
+
+    /// <summary>Element id of a market's row ("market-node-1"), the map links to it.</summary>
+    public static string DomId(string marketId) => "market-" + marketId.Replace('/', '-');
 
     // Opens the phone's map app (Apple Maps on iOS; elsewhere the web map hands over to Google Maps).
     private string RouteUrl => string.Create(CultureInfo.InvariantCulture,
