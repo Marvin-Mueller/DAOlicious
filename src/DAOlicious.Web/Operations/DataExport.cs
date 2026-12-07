@@ -1,5 +1,7 @@
 using System.IO.Compression;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Unicode;
 using DAOlicious.Data;
 using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Recipes;
@@ -25,7 +27,12 @@ public static class DataExport
     /// </summary>
     public static IReadOnlyList<string> Excluded { get; } = [AccountStore.FileName, ShoppingShareStore.FileName];
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true,
+        // Umlauts and °C as written, so the file reads like the recipe (HTML-sensitive characters stay escaped).
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
+    };
 
     /// <summary>Writes the ZIP and returns the number of recipes in it.</summary>
     public static int Write(OpsPaths paths, IRecipeQuery recipes, IReadOnlyDictionary<string, RecipeExtras> extras, Stream output, DateTimeOffset now)
@@ -112,7 +119,7 @@ public sealed record RecipeExport(
         return new(
             r.Id,
             r.Title,
-            string.IsNullOrWhiteSpace(r.SourceUrl) ? null : r.SourceUrl,
+            string.IsNullOrWhiteSpace(r.SourceUrl) || r.SourceUrl == "manual" ? null : r.SourceUrl,
             r.Origin,
             r.Servings,
             r.PrepTimeMinutes,
