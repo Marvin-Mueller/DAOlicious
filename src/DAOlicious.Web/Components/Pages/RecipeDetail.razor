@@ -81,6 +81,8 @@ else
             <RecipeCategories RecipeId="@_recipe.Id" Tags="RecipeTags.Effective(_recipe.Tags, _extras)" Changed="_extras.Tags is not null" />
         </header>
 
+        <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" />
+
         <section class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]">
             <p class="verdict-panel__label">
                 <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict)

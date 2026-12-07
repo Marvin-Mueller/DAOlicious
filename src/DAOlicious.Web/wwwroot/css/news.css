@@ -108,3 +108,9 @@
     .tour-spot { transition: none; }
     .tour-tip { animation: none; }
 }
+
+/* "No medical promise" once (DisclaimerHint): same card, no close icon in the corner. */
+.disclaimer-hint { padding-right: var(--space-4); }
+.disclaimer-hint .news-hint__title { display: flex; align-items: center; gap: var(--space-2); }
+.disclaimer-hint__icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--color-accent); }
+.disclaimer-hint__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
