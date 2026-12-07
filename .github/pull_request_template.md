@@ -1,3 +1,5 @@
+<!-- Pull requests are limited to maintainers (see CONTRIBUTING.md). Contributors: please open an issue instead. -->
+
 ## What and why
 
 <!-- What does this change, and which problem does it solve? Link the issue: "Closes #123". -->

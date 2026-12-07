@@ -137,8 +137,10 @@ direction. Details: [docs/automation](docs/automation/README.md).
 
 ## Contributing
 
-Issues and ideas are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first, and
-report security issues privately as described in [SECURITY.md](SECURITY.md). This
+Bug reports and ideas are welcome as [issues](https://github.com/Marvin-Mueller/DAOlicious/issues/new/choose).
+Pull requests are limited to maintainers, because AI agents build and review most
+changes; see [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as
+described in [SECURITY.md](SECURITY.md). This
 project follows a [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License

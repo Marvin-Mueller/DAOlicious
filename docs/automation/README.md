@@ -128,6 +128,9 @@ not the technology; Marvin can raise the number here.
 When the repo is public, anyone can open PRs, issues and comments. The agents therefore
 only act on work from the trusted circle:
 
+- **Pull requests only from collaborators:** the repo setting *Pull requests →
+  Collaborators only* is on, outsiders contribute through issues (`CONTRIBUTING.md`).
+  The checks below stay as a second line of defence.
 - **Trusted PRs:** head branch is in `Marvin-Mueller/DAOlicious` itself (no fork) **and**
   the author is `Marvin-Mueller` or `dependabot[bot]`. Claude threads and agents work with
   Marvin's account, so their PRs count.

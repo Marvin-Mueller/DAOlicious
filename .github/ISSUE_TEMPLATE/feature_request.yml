@@ -24,3 +24,8 @@ body:
     id: alternatives
     attributes:
       label: Alternatives you considered
+  - type: textarea
+    id: sketch
+    attributes:
+      label: Implementation sketch (optional)
+      description: Pull requests are limited to maintainers. If you have a fix or design in mind, describe it or paste a snippet here.
