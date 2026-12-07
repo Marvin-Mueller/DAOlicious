@@ -153,7 +153,7 @@ other gaps).
 | Well-designed empty, loading and error states on all pages | 🟡 | home page has them, check the rest |
 | Accessibility pass (contrast, screen reader, keyboard, font size) | 🟡 | |
 | Data backup and export (JSON/ZIP) to download | ⬜ | the Fly volume only has short snapshots |
-| Privacy note (what is stored, no sharing) | ⬜ | mandatory once public |
+| Privacy note (what is stored, no sharing) | ✅ | `/datenschutz`, Settings → Help (#54) |
 
 ## Where new ideas come from
 
