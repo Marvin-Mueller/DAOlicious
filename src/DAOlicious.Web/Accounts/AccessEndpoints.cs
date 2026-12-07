@@ -8,7 +8,6 @@ namespace DAOlicious.Web.Accounts;
 /// </summary>
 internal static class AccessEndpoints
 {
-    private const string Section = "#zugang";
 
     /// <summary>Form value of "that's me" for a new person.</summary>
     internal const string NewPerson = "neu";
@@ -29,7 +28,7 @@ internal static class AccessEndpoints
             var name = form["name"].ToString().Trim();
             var token = store.Invite(me.Id, name.Length <= PasskeyTarget.MaxNameLength ? name : null);
             OneTimeSecret.Put(ctx, OneTimeSecret.InvitationLink, token, AccountEndpoints.SettingsPath);
-            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
+            return Results.LocalRedirect(AccountEndpoints.AccessPath);
         });
 
         // A link for another device of my own (e.g. the iPad when the passkey is on the iPhone).
@@ -42,7 +41,7 @@ internal static class AccessEndpoints
 
             var token = store.Invite(me.Id, forAccountId: me.Id);
             OneTimeSecret.Put(ctx, OneTimeSecret.InvitationLink, token, AccountEndpoints.SettingsPath);
-            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
+            return Results.LocalRedirect(AccountEndpoints.AccessPath);
         });
 
         _ = app.MapPost("/konto/einladung-beenden", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
@@ -53,7 +52,7 @@ internal static class AccessEndpoints
             }
 
             _ = store.RemoveInvitation(form["id"].ToString());
-            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
+            return Results.LocalRedirect(AccountEndpoints.AccessPath);
         });
 
         // Remove one of my passkeys (lost phone). The last one stays, otherwise I could not
@@ -74,7 +73,7 @@ internal static class AccessEndpoints
                 await signIn.RefreshSignInAsync(me).ConfigureAwait(false);
             }
 
-            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
+            return Results.LocalRedirect(AccountEndpoints.AccessPath);
         });
     }
 
@@ -96,7 +95,7 @@ internal static class AccessEndpoints
                 _ = store.Delete(id);
             }
 
-            return Results.LocalRedirect(AccountEndpoints.SettingsPath + "?entfernt=1" + Section);
+            return Results.LocalRedirect(AccountEndpoints.AccessPath + "?entfernt=1");
         });
 
         // "That's me": which person in the settings this account is (stage 3).
@@ -118,8 +117,8 @@ internal static class AccessEndpoints
             var person = people.GetAll().Any(p => p.Id == id) ? id : null;
             store.SetPerson(me.Id, person);
             return Results.LocalRedirect(person is null
-                ? AccountEndpoints.SettingsPath + "?person=1" + Section
-                : $"{AccountEndpoints.SettingsPath}?person=1#person-{person}");
+                ? AccountEndpoints.AccessPath + "?person=1"
+                : $"{AccountEndpoints.SettingsPath}/person/{person}?person=1");
         });
 
         // Personal token for the browser extension, shown once on the settings page.
@@ -131,7 +130,7 @@ internal static class AccessEndpoints
             }
 
             OneTimeSecret.Put(ctx, OneTimeSecret.ExtensionToken, token, AccountEndpoints.SettingsPath);
-            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
+            return Results.LocalRedirect(AccountEndpoints.AccessPath);
         });
 
         _ = app.MapPost("/konto/token-entfernen", (IFormCollection _, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
@@ -142,7 +141,7 @@ internal static class AccessEndpoints
             }
 
             store.RevokeApiToken(me.Id);
-            return Results.LocalRedirect(AccountEndpoints.SettingsPath + Section);
+            return Results.LocalRedirect(AccountEndpoints.AccessPath);
         });
     }
 

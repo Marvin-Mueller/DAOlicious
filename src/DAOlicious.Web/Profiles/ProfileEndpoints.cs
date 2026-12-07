@@ -71,7 +71,7 @@ public static class ProfileEndpoints
                 // Back to the same card: the warning is shown there and the typed name is kept.
                 var key = string.IsNullOrEmpty(form["id"]) ? "neu" : form["id"].ToString();
                 return Results.LocalRedirect(
-                    $"/profile?gruppe=leer&fuer={Uri.EscapeDataString(key)}&name={Uri.EscapeDataString(form["name"].ToString())}");
+                    $"/profile/gruppe/{Uri.EscapeDataString(key)}?leer=1&name={Uri.EscapeDataString(form["name"].ToString())}");
             }
 
             _ = groups.Save(form["id"].ToString(), form["name"].ToString(), members, IsChecked(form, "isDefault"));
@@ -103,7 +103,7 @@ public static class ProfileEndpoints
                 Tolerated = NoneAsNull(TasteRule.Clean(form["tolerated"].ToString())),
                 NotTolerated = NoneAsNull(TasteRule.Clean(form["notTolerated"].ToString())),
             };
-            _ = store.Save(form["id"].ToString(), form["name"].ToString(), settings, TasteRule.Clean(form["dislikes"].ToString()));
+            _ = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Dislikes(form));
             return Results.LocalRedirect("/profile?gespeichert=1");
         });
 
@@ -171,6 +171,13 @@ public static class ProfileEndpoints
     internal static FoodTraits ParseTraits(IEnumerable<string?> names) =>
         names.Aggregate(FoodTraits.None, (all, name) =>
             Enum.TryParse<FoodTraits>(name, out var t) && Enum.IsDefined(t) && (TraitText.Selectable & t) == t ? all | t : all);
+
+    /// <summary>
+    /// The ticked chips plus whatever is still in the field (one value each; a typed or pasted
+    /// "Oliven, Koriander" is split as well), cleaned like before.
+    /// </summary>
+    private static IReadOnlyList<string> Dislikes(IFormCollection form) =>
+        TasteRule.Clean(string.Join('\n', form["dislikes"].Select(v => v ?? "")));
 
     private static bool IsChecked(IFormCollection form, string name) =>
         string.Equals(form[name].ToString(), "true", StringComparison.OrdinalIgnoreCase);
