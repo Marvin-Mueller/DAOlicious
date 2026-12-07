@@ -246,6 +246,19 @@ public sealed class NewsTests : IDisposable
         Assert.Contains("\"einkauf\"", json, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void NewsHref_ChainsKnownTours_FromTheFirstTourPage()
+    {
+        Assert.Equal("/einkauf?tour=einkauf,heute-fuer&neu=1", Tours.NewsHref(["einkauf", null, "unbekannt", "heute-fuer", "einkauf"]));
+        Assert.Null(Tours.NewsHref([null, "unbekannt"]));
+    }
+
+    [Fact]
+    public void ToursJson_HasTheAllNewsLabel()
+    {
+        Assert.Contains("\"news\":\"All news\"", Tours.Json(Texts.For(UiLanguage.English)), StringComparison.Ordinal);
+    }
+
     // ---- Endpoints and rendering ---------------------------------------------------
 
     [Fact]
@@ -295,6 +308,17 @@ public sealed class NewsTests : IDisposable
         Assert.Contains(NewsCatalog.Shared.Versions(UiLanguage.German)[0].Of(ChangeKind.New).First().Title!, html, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task AfterAnUpdate_ShowMeStartsTheToursOfTheNewFeatures_AndLinksAllNews()
+    {
+        var html = await Get("/", $"{Confirmed}; {NewsPreference.SeenCookie}=2026.01.01");
+        var href = Tours.NewsHref(NewsCatalog.Shared.Unseen(UiLanguage.German, SeenMarker.Parse("2026.01.01")!).Select(e => e.Tour));
+
+        Assert.NotNull(href);
+        Assert.Contains(Uri.EscapeDataString(href), html, StringComparison.Ordinal);
+        Assert.Contains("news-hint__all", html, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]
@@ -330,6 +354,15 @@ public sealed class NewsTests : IDisposable
         Assert.All(Tours.All, t => Assert.Contains($"href=\"{t.StartPath}?tour={t.Id}\"", html, StringComparison.Ordinal));
         Assert.Contains("id=\"news-hint-toggle\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"dao-tours\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Settings_ShowTheRunningVersion_LinkedToNews()
+    {
+        var html = await Get("/profile", "dao-lang=en");
+
+        var expected = $"<a href=\"/neuigkeiten\">Version {NewsCatalog.Shared.Latest} · dev</a>";
+        Assert.Contains(expected, html, StringComparison.Ordinal);
     }
 
     private async Task<string> Get(string url, string? cookie)

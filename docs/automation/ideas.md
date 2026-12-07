@@ -24,6 +24,10 @@ As of 2026-12-07. One auto PR each, score for information only.
 | 0a | `shopping-live` | **Shopping list live for everyone** (server-sent events, stage 3 in `docs/plans/multiple-logins.md`): changes by the others appear without reloading (in progress, #1) | |
 | 1 | `week-plan` | **Week plan** with days, meals, party per dish and "whole week onto the shopping list", plan `docs/plans/week-plan.md` (stage 1 in #26; later ideas listed there) | |
 | 2 | `fructose-sorbitol` | **Fructose and sorbitol** as a load of their own like lactose, stage 3 in `docs/plans/diets-allergens.md` (from the feature map, M; knowledge base and ingest, skill `change-schema`) | |
+| 3 | `markets-open-now` | **Markets open now**: "Offen bis 20:00" / "Öffnet morgen 08:00" instead of the raw OSM text; ingest parses `opening_hours` into weekly intervals, runtime only compares times; stage 1 in `docs/plans/markets-in-store.md` | |
+| 4 | `market-notes` | **Household notes per market**: shared free-text notes per favourite market ("laktosefreier Rahm: Kühlregal hinten links"), `market-notes.json` in `DataFiles`; stage 2 in `docs/plans/markets-in-store.md` | |
+| 5 | `market-trip` | **Where are you shopping?**: on the shopping list favourites open and near first, tap one for this trip, its notes and own-brand lines on top; stage 3 in `docs/plans/markets-in-store.md` | `markets-open-now`, `market-notes` |
+| 6 | `shopping-aisles` | **List in your walking order**: department per ingredient set by ingest (schema change, backfill, ADR), list grouped by department, order adjustable per chosen market; stage 4 in `docs/plans/markets-in-store.md` | `market-trip` |
 
 ## In progress (manual threads, do not duplicate)
 
@@ -70,7 +74,6 @@ As of 2026-12-07. One auto PR each, score for information only.
 | `a11y-pass` | **Accessibility pass**: Accessibility pass of all pages: 200 % font size on the phone, keyboard order and focus ring, names of icon-only buttons, contrast of the traffic light colours in dark mode; fix the findings, note the rest (feature map 🟡) | 2 | 0 | 2 | 0 | 1.0 | |
 | `logging` | **Better logging**: Python `logging` instead of `print`, more `ILogger` in import and endpoints | 2 | 0 | 2 | 0 | 1.0 | |
 | `docs-cleanup` | **Docs cleanup**: Archive `BRIEF.md`, screenshots to `docs/images/` | 1 | 0 | 1 | 0 | 1.0 | |
-| `shopping-aisles` | **Shopping list by aisle**: Shopping list sorted by aisles; the aisle is set by ingest from the knowledge base (SIGHI category as a start) | 3 | 0 | 2 | 1 | 1.0 | |
 | `scale-servings` | **Scale servings**: Scale servings on the recipe page, quantities in ingredients and shopping list follow | 3 | 0 | 2 | 1 | 1.0 | `store-servings` |
 | `more-portals` | **More recipe portals**: Import from more portals via schema.org/Recipe, check ToS/robots.txt per portal and enable it | 3 | 1 | 3 | 1 | 1.0 | |
 | `markets-chain-choice` | **Choose market chains**: Favourite markets: pick chains and set the radius (idea from #75) | 2 | 0 | 2 | 0 | 1.0 | `shopping-stage-3` |
@@ -79,7 +82,6 @@ As of 2026-12-07. One auto PR each, score for information only.
 | `tastes-languages` | **Dislikes in every language**: Match dislikes typed in English or Spanish against the stored display names (idea from #18) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `data-contract` | **Data contract with version**: Schema version via `PRAGMA user_version`, contract in `docs/`, shared contract test | 1 | 1 | 2 | 1 | 0.7 | |
 | `store-servings` | **Store servings**: Store servings at import (`yields` from schema.org) and show them on the recipe page (schema change, skill `change-schema`) | 2 | 0 | 2 | 1 | 0.7 | |
-| `markets-open-now` | **"Open now" for markets**: Favourite markets: "open now" / "closes at 20:00" from `opening_hours`; parser in ingest, at runtime only a comparison with the time of day (idea from #75) | 2 | 0 | 2 | 1 | 0.7 | `shopping-stage-3` |
 | `split-import` | **Split the import module**: Split `import_recipes.py` into modules | 1 | 0 | 2 | 0 | 0.5 | |
 | `slim-bootstrap` | **Slim Bootstrap**: Slim Bootstrap down to the files in use | 1 | 0 | 1 | 1 | 0.5 | |
 | `shopping-own-prices` | **Last paid prices**: Shopping list: "last paid" per entry by hand (idea from #76; little relation to intolerances) | 1 | 0 | 2 | 0 | 0.5 | `shopping-stage-4` |

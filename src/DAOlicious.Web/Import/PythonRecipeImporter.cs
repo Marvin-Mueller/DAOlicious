@@ -61,23 +61,6 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc />
-    public async Task<ImportOutcome> RefreshAllAsync(
-        IProgress<ImportProgress>? progress, CancellationToken ct)
-    {
-        var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
-        var argList = BuildRefreshAllArgumentList(_options.Module, dbPath);
-
-        return await RunPipelineAsync(
-            pythonPath,
-            workingDir,
-            argList,
-            timeoutSeconds: _options.RefreshTimeoutSeconds,
-            successFallback: new TextRef("Import.RefreshDone"),
-            progress,
-            ct).ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
     public async Task<ImportOutcome> ReevaluateAsync(
         IProgress<ImportProgress>? progress, CancellationToken ct)
     {
@@ -130,7 +113,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     /// <see cref="ImportOutcome"/>.
     ///
     /// This is the single place where a process is actually started — both
-    /// <see cref="ImportAsync"/> and <see cref="RefreshAllAsync"/> delegate here.
+    /// <see cref="ImportAsync"/> and <see cref="ReevaluateAsync"/> delegate here.
     /// </summary>
     private static async Task<ImportOutcome> RunPipelineAsync(
         string pythonPath,
@@ -288,16 +271,6 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     internal static IReadOnlyList<string> BuildArgumentList(
         string module, string url, string dbPath) =>
         ["-m", module, url, "--db", dbPath];
-
-    /// <summary>
-    /// Builds the argument list for the refresh-all batch subprocess.
-    /// Returns the list in the order: <c>-m, module, --refresh-all, --db, dbPath</c>.
-    /// No URL argument — the pipeline reads all stored recipes from the DB.
-    /// Internal for testability — call without starting a real process.
-    /// </summary>
-    internal static IReadOnlyList<string> BuildRefreshAllArgumentList(
-        string module, string dbPath) =>
-        ["-m", module, "--refresh-all", "--db", dbPath];
 
     /// <summary>Argument list for re-rating outdated rows: <c>-m daolicious_ingest.rerate --db dbPath</c>.</summary>
     internal static IReadOnlyList<string> BuildReevaluateArgumentList(string dbPath) =>

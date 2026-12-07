@@ -1,8 +1,10 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.News
+@using DAOlicious.Web.Operations
+@inject OpsPaths Ops
 
 @* "Help and tours" on the settings page: news, the roadmap, every tour at any time, the hint
-   switch and a few short answers (native <details>, no JS). The switch sends its GET
+   switch, a few short answers (native <details>, no JS) and the running version. The switch sends its GET
    form on change (js/app.js, data-autosubmit); the redirect comes back here in place. *@
 <section class="section" id="hilfe" aria-labelledby="help-heading">
     <h2 id="help-heading" class="section__title">@T["Help.Title"]</h2>
@@ -83,6 +85,11 @@
             </details>
         }
     </div>
+
+    @* Which version runs: the release date from "News" and the commit, e.g. for a bug report. *@
+    <p class="help-version">
+        <a href="/neuigkeiten">@T["Help.Version", NewsCatalog.Shared.Latest ?? "–", AppVersion.ShortCommit(Ops.Version)]</a>
+    </p>
 </section>
 
 @code {

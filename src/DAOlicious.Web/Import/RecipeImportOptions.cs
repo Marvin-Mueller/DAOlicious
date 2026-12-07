@@ -47,8 +47,8 @@ public sealed class RecipeImportOptions
     public int TimeoutSeconds { get; set; } = 120;
 
     /// <summary>
-    /// Maximum time in seconds to wait for the refresh-all batch subprocess to complete.
-    /// Default: 600 seconds (batch may re-scrape, re-score and translate many recipes;
+    /// Maximum time in seconds to wait for the re-rating batch subprocess to complete.
+    /// Default: 600 seconds (batch may re-score and translate many recipes;
     /// role and translation requests stop at their own time budgets well before).
     /// </summary>
     public int RefreshTimeoutSeconds { get; set; } = 600;
