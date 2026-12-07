@@ -1,0 +1,40 @@
+# 0025. Food and symptom diary: own store per person, hints from counting
+
+- Status: accepted
+- Date: 2026-12-07
+
+## Context
+
+Marvin asked whether the app can help find out if someone has a histamine intolerance.
+It cannot diagnose (no reliable single test exists; diagnosis goes through a guided
+elimination diet and re-tests). A diary of meals and complaints can show patterns and give
+the doctor an overview (plan: `docs/plans/food-diary.md`). This is health data of a single
+person, and so far all household state was shared by every account.
+
+## Decision
+
+1. **Own store `food-diary.json`** next to the profiles, one list of entries with the
+   person's id, listed in `DataFiles` (backup, export). Entries of a deleted person are
+   removed with the person. Entries older than two years are dropped on the next change.
+2. **First visibility rule per person.** A diary is visible to the account linked to the
+   person ("That's me"). People without a linked account are visible to every account of
+   the household. Without any account (local runs) everything is visible. The rule lives
+   in one place (`DiaryAccess`) and every diary endpoint and page goes through it.
+3. **Meal snapshot at logging time.** A meal from a recipe stores the recipe's ingredient
+   names and their histamine/lactose load classes as they are stored in the DB at that
+   moment (a read, no rating). Later edits, re-ratings or deleting the recipe do not
+   change what was eaten.
+4. **"Tolerated it?" stays the single source** for those answers (`recipe-extras.json`);
+   the diary reads and shows them, it does not copy them.
+5. **Hints are counting, not judging.** Patterns are a pure, deterministic count in the
+   domain (meals followed by complaints within a time window versus all meals, per
+   ingredient and per load class) with minimum numbers before anything is shown. No LLM,
+   no probabilities, no diagnosis wording; texts say "came up before complaints more
+   often", never "causes".
+
+## Consequences
+
+- The runtime rule of ADR 0001 holds: storing input and counting stored fields.
+- Free-text meals count only through words that match canonical ingredient names already
+  in the collection; anything else is visible to the person and the doctor, not counted.
+- If more household state becomes personal later, `DiaryAccess` is the pattern to follow.
