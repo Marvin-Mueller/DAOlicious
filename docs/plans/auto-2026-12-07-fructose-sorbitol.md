@@ -40,9 +40,13 @@ a honey dressing. Picking "fructose" or "sorbitol" per person makes the traffic 
     currants, asparagus, honey, agave, fructose/"Fruchtzucker".
   - Sorbitol: apple, pear, cherries, plums/damsons, apricots (incl. dried), peaches,
     nectarines, blackberries, avocado, sorbitol (E 420).
-  - Dried fruit mixes: "depends on the product" for both.
+  - Dried fruit mixes and trail mix: "contains" (no label shows a sugar-free dried fruit
+    mix); muesli "depends on the product" for fructose.
   - Counterexamples without traits: Apfelessig, Apfelsine, Granatapfel, Erdapfel, Mangold,
-    Kirschtomate, Datteltomate, Pflaumentomate; Kirschwasser stays alcohol only.
+    Kirschtomate, Datteltomate, Pflaumentomate, Kirschpaprika, fruit oils, Apfelminze,
+    Apfelbalsamessig; fruit spirits (Kirschwasser, bare "Kirsch", Zwetschgenwasser, Birnenbrand ...)
+    are alcohol only, distillates carry no sugar.
+  - Qualifiers "fructosefrei", "fruktosefrei", "fruchtzuckerfrei" and "sorbitfrei" remove the trait.
   - Substitutes: honey and agave → maple syrup, fructose → dextrose. Fruit gets none: it
     carries the dish, so a Defining apple stays Red (honest).
 - Web: both chips in the first row of "Allergies and more" (`TraitText.Common`), texts
