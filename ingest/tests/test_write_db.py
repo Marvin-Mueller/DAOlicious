@@ -117,6 +117,7 @@ class TestCreateSchema:
             "ingested_at",
             "tags_json",
             "first_ingested_at",
+            "rules_stamp",
         }
         assert expected == columns, f"Fehlende/extra Spalten: {columns ^ expected}"
 

@@ -26,9 +26,13 @@ able to read existing files. Never recreate tables or delete data.
 ## Scoring version (`flags_version`)
 
 If what is stored in `flags_json`, or how it is read, changes:
-increase `RecipeOutputDto.CurrentFlagsVersion`. Older rows then count as an
-"old rating" and the start page asks for "Update all"
-(`IsLegacy` in `SqliteRecipeQuery`). The runtime never re-scores on its own.
+increase `RecipeOutputDto.CurrentFlagsVersion` (and `CurrentFlagsVersion` in `SqliteRecipeQuery`).
+Re-scoring happens **automatically** on the first start after the deploy (ADR 0019):
+the fingerprint of the rules (`rules_stamp.py`) changes with every change to the scorer,
+knowledge base or ingest, and `daolicious_ingest.rerate` re-scores the affected rows from
+their stored lines. Do not ask Marvin to tap "Re-rate all". Only when something relevant to
+the rating changes outside the hashed files: increase `EPOCH`.
+The runtime never re-scores on its own.
 
 ## Architecture boundary
 
@@ -45,4 +49,6 @@ no LLM.
 - `scripts/check.sh dotnet python`.
 
 In the PR body, describe what happens to existing data on Fly (migration on the
-next import, is the "Update all" hint needed?).
+next import, automatic re-scoring at startup per ADR 0019). `rerate.py` reads
+the columns a re-scoring must keep (`_COLUMNS`, `_merge`): add any new column that
+does not come from the scorer there.

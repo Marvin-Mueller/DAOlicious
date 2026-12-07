@@ -91,6 +91,7 @@
     private string Title => _job?.Kind switch
     {
         ImportJobKind.RefreshAll => T["Refresh.All"],
+        ImportJobKind.Reevaluate => T["Import.ReevaluateJob"],
         ImportJobKind.ExtractDraft => T["Draft.Job.Read"],
         ImportJobKind.SaveDraft => T["Draft.Job.Save"],
         _ => T["Import.Title"],
@@ -98,7 +99,7 @@
 
     private string FailedTitle => _job?.Kind switch
     {
-        ImportJobKind.RefreshAll => T["Refresh.Failed"],
+        ImportJobKind.RefreshAll or ImportJobKind.Reevaluate => T["Refresh.Failed"],
         ImportJobKind.ExtractDraft => T["Draft.Failed"],
         _ => T["Import.Failed"],
     };
