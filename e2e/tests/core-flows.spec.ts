@@ -255,6 +255,10 @@ test('Tours: doing what a step says on the same page keeps the tour', async ({ p
   await loaded;
   await expect(tip).toBeVisible();
   await expect(tip.locator('.tour-tip__title')).toHaveText(title ?? '');
+  // A full reload is not a step's action: the tour ends quietly.
+  await page.reload();
+  await expect(page.locator('form.audience__form').first()).toBeVisible();
+  await expect(tip).toHaveCount(0);
 });
 
 test('Sending feedback stays on settings and confirms', async ({ page }) => {
