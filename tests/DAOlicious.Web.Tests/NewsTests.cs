@@ -356,6 +356,15 @@ public sealed class NewsTests : IDisposable
         Assert.Contains("id=\"dao-tours\"", html, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task HelpPage_ShowsTheRunningVersion_LinkedToNews()
+    {
+        var html = await Get("/hilfe", "dao-lang=en");
+
+        var expected = $"<a href=\"/neuigkeiten\">Version {NewsCatalog.Shared.Latest} · dev</a>";
+        Assert.Contains(expected, html, StringComparison.Ordinal);
+    }
+
     private async Task<string> Get(string url, string? cookie)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
