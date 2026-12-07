@@ -54,6 +54,12 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
 
     /// <summary>What <see cref="Query"/> returns, whatever the filter (empty by default).</summary>
     public List<RecipeListItem> Items { get; } = [];
+
+    /// <summary>What <see cref="IngredientDepartments"/> returns (empty by default); throws <see cref="Failure"/> when set.</summary>
+    public Dictionary<string, string> Departments { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+
+    /// <inheritdoc/>
+    public IReadOnlyDictionary<string, string> IngredientDepartments() => Failure is { } f ? throw f : Departments;
 }
 
 /// <summary>
@@ -278,6 +284,33 @@ public sealed class VerdictEndpointsTests : IDisposable
         return JsonSerializer.Deserialize<JsonElement>(json);
     }
 
+    /// <summary>Asserts the status and the <c>error</c> code of an error response.</summary>
+    private static async Task AssertErrorAsync(HttpResponseMessage resp, HttpStatusCode status, string error)
+    {
+        Assert.Equal(status, resp.StatusCode);
+        var body = await ParseJsonAsync(resp);
+        Assert.Equal(error, body.GetProperty("error").GetString());
+    }
+
+    /// <summary>POSTs <paramref name="body"/> to the single verdict route, with the test token unless told otherwise.</summary>
+    private static Task<HttpResponseMessage> PostVerdictAsync(HttpClient client, object body, string? token = TestData.ApiToken) =>
+        PostAsync(client, "/api/recipe-verdict", body, token);
+
+    /// <summary>POSTs <paramref name="body"/> to the batch route, with the test token unless told otherwise.</summary>
+    private static Task<HttpResponseMessage> PostBatchAsync(HttpClient client, object body, string? token = TestData.ApiToken) =>
+        PostAsync(client, "/api/verdicts/batch", body, token);
+
+    private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string path, object body, string? token)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body) };
+        if (token is not null)
+        {
+            req.Headers.Add("X-DAO-Token", token);
+        }
+
+        return await client.SendAsync(req);
+    }
+
     // -----------------------------------------------------------------------
     // Token checks — /api/recipe-verdict
     // -----------------------------------------------------------------------
@@ -285,28 +318,15 @@ public sealed class VerdictEndpointsTests : IDisposable
     [Fact]
     public async Task RecipeVerdict_MissingToken_Returns401()
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/recipe-verdict")
-        {
-            Content = JsonContent.Create(new { url = TestData.ValidUrl }),
-        };
+        var resp = await PostVerdictAsync(_client, new { url = TestData.ValidUrl }, token: null);
 
-        var resp = await _client.SendAsync(req);
-
-        Assert.Equal(HttpStatusCode.Unauthorized, resp.StatusCode);
-        var body = await ParseJsonAsync(resp);
-        Assert.Equal("unauthorized", body.GetProperty("error").GetString());
+        await AssertErrorAsync(resp, HttpStatusCode.Unauthorized, "unauthorized");
     }
 
     [Fact]
     public async Task RecipeVerdict_WrongToken_Returns401()
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/recipe-verdict")
-        {
-            Headers = { { "X-DAO-Token", "wrong-token" } },
-            Content = JsonContent.Create(new { url = TestData.ValidUrl }),
-        };
-
-        var resp = await _client.SendAsync(req);
+        var resp = await PostVerdictAsync(_client, new { url = TestData.ValidUrl }, token: "wrong-token");
 
         Assert.Equal(HttpStatusCode.Unauthorized, resp.StatusCode);
     }
@@ -318,28 +338,15 @@ public sealed class VerdictEndpointsTests : IDisposable
     [Fact]
     public async Task Batch_MissingToken_Returns401()
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/verdicts/batch")
-        {
-            Content = JsonContent.Create(new { ids = new[] { TestData.ValidId } }),
-        };
+        var resp = await PostBatchAsync(_client, new { ids = new[] { TestData.ValidId } }, token: null);
 
-        var resp = await _client.SendAsync(req);
-
-        Assert.Equal(HttpStatusCode.Unauthorized, resp.StatusCode);
-        var body = await ParseJsonAsync(resp);
-        Assert.Equal("unauthorized", body.GetProperty("error").GetString());
+        await AssertErrorAsync(resp, HttpStatusCode.Unauthorized, "unauthorized");
     }
 
     [Fact]
     public async Task Batch_WrongToken_Returns401()
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/verdicts/batch")
-        {
-            Headers = { { "X-DAO-Token", "wrong" } },
-            Content = JsonContent.Create(new { ids = new[] { TestData.ValidId } }),
-        };
-
-        var resp = await _client.SendAsync(req);
+        var resp = await PostBatchAsync(_client, new { ids = new[] { TestData.ValidId } }, token: "wrong");
 
         Assert.Equal(HttpStatusCode.Unauthorized, resp.StatusCode);
     }
@@ -351,30 +358,16 @@ public sealed class VerdictEndpointsTests : IDisposable
     [Fact]
     public async Task RecipeVerdict_InvalidUrl_Returns400_ImporterNotCalled()
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/recipe-verdict")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { url = "https://www.google.com/not-a-recipe" }),
-        };
+        var resp = await PostVerdictAsync(_client, new { url = "https://www.google.com/not-a-recipe" });
 
-        var resp = await _client.SendAsync(req);
-
-        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
-        var body = await ParseJsonAsync(resp);
-        Assert.Equal("invalid_url", body.GetProperty("error").GetString());
+        await AssertErrorAsync(resp, HttpStatusCode.BadRequest, "invalid_url");
         Assert.Equal(0, _importer.ImportCallCount);
     }
 
     [Fact]
     public async Task RecipeVerdict_NullUrl_Returns400_ImporterNotCalled()
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/recipe-verdict")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { url = (string?)null }),
-        };
-
-        var resp = await _client.SendAsync(req);
+        var resp = await PostVerdictAsync(_client, new { url = (string?)null });
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.Equal(0, _importer.ImportCallCount);
@@ -390,12 +383,7 @@ public sealed class VerdictEndpointsTests : IDisposable
         _query.Setup(TestData.ValidId,
             TestData.MakeDetail(TestData.ValidId, Verdict.Yellow, ["Tomate (Histamin)", "Sahne (Laktose)"]));
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/recipe-verdict")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { url = TestData.ValidUrl }),
-        };
-        var resp = await _client.SendAsync(req);
+        var resp = await PostVerdictAsync(_client, new { url = TestData.ValidUrl });
 
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var body = await ParseJsonAsync(resp);
@@ -412,12 +400,7 @@ public sealed class VerdictEndpointsTests : IDisposable
         _query.Setup(TestData.ValidId,
             TestData.MakeDetail(TestData.ValidId, Verdict.Red, ["Tomate (Histamin)", "Parmesan (Laktose)"]));
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/recipe-verdict")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { url = TestData.ValidUrl }),
-        };
-        var resp = await _client.SendAsync(req);
+        var resp = await PostVerdictAsync(_client, new { url = TestData.ValidUrl });
 
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var body = await ParseJsonAsync(resp);
@@ -442,12 +425,7 @@ public sealed class VerdictEndpointsTests : IDisposable
         await using var factory = new VerdictTestFactory(twoPhase, _importer, TestData.ApiToken);
         using var client = factory.CreateClient();
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/recipe-verdict")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { url = TestData.ValidUrl }),
-        };
-        var resp = await client.SendAsync(req);
+        var resp = await PostVerdictAsync(client, new { url = TestData.ValidUrl });
 
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var body = await ParseJsonAsync(resp);
@@ -466,17 +444,10 @@ public sealed class VerdictEndpointsTests : IDisposable
     {
         _importer.SetupOutcome(ImportOutcome.Invalid("URL rejected by server"));
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/recipe-verdict")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { url = TestData.ValidUrl }),
-        };
-        var resp = await _client.SendAsync(req);
+        var resp = await PostVerdictAsync(_client, new { url = TestData.ValidUrl });
 
-        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
-        var body = await ParseJsonAsync(resp);
-        Assert.Equal("invalid_url", body.GetProperty("error").GetString());
-        Assert.Equal("URL rejected by server", body.GetProperty("detail").GetString());
+        await AssertErrorAsync(resp, HttpStatusCode.BadRequest, "invalid_url");
+        Assert.Equal("URL rejected by server", (await ParseJsonAsync(resp)).GetProperty("detail").GetString());
     }
 
     [Fact]
@@ -484,17 +455,10 @@ public sealed class VerdictEndpointsTests : IDisposable
     {
         _importer.SetupOutcome(ImportOutcome.Failed("Python process crashed"));
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/recipe-verdict")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { url = TestData.ValidUrl }),
-        };
-        var resp = await _client.SendAsync(req);
+        var resp = await PostVerdictAsync(_client, new { url = TestData.ValidUrl });
 
-        Assert.Equal(HttpStatusCode.BadGateway, resp.StatusCode);
-        var body = await ParseJsonAsync(resp);
-        Assert.Equal("import_failed", body.GetProperty("error").GetString());
-        Assert.Equal("Python process crashed", body.GetProperty("detail").GetString());
+        await AssertErrorAsync(resp, HttpStatusCode.BadGateway, "import_failed");
+        Assert.Equal("Python process crashed", (await ParseJsonAsync(resp)).GetProperty("detail").GetString());
     }
 
     [Fact]
@@ -503,16 +467,9 @@ public sealed class VerdictEndpointsTests : IDisposable
         await using var factory = new VerdictTestFactory(new AlwaysMissingQuery(), _importer, TestData.ApiToken);
         using var client = factory.CreateClient();
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/recipe-verdict")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { url = TestData.ValidUrl }),
-        };
-        var resp = await client.SendAsync(req);
+        var resp = await PostVerdictAsync(client, new { url = TestData.ValidUrl });
 
-        Assert.Equal(HttpStatusCode.BadGateway, resp.StatusCode);
-        var body = await ParseJsonAsync(resp);
-        Assert.Equal("import_inconsistent", body.GetProperty("error").GetString());
+        await AssertErrorAsync(resp, HttpStatusCode.BadGateway, "import_inconsistent");
     }
 
     // -----------------------------------------------------------------------
@@ -527,12 +484,7 @@ public sealed class VerdictEndpointsTests : IDisposable
     {
         _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, verdict));
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/recipe-verdict")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { url = TestData.ValidUrl }),
-        };
-        var resp = await _client.SendAsync(req);
+        var resp = await PostVerdictAsync(_client, new { url = TestData.ValidUrl });
 
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var body = await ParseJsonAsync(resp);
@@ -547,12 +499,7 @@ public sealed class VerdictEndpointsTests : IDisposable
     [Fact]
     public async Task Batch_EmptyList_Returns200_EmptyMap()
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/verdicts/batch")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { ids = Array.Empty<string>() }),
-        };
-        var resp = await _client.SendAsync(req);
+        var resp = await PostBatchAsync(_client, new { ids = Array.Empty<string>() });
 
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var body = await ParseJsonAsync(resp);
@@ -570,16 +517,9 @@ public sealed class VerdictEndpointsTests : IDisposable
     {
         var ids = Enumerable.Range(1, 101).Select(static i => $"chefkoch-{i}").ToArray();
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/verdicts/batch")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { ids }),
-        };
-        var resp = await _client.SendAsync(req);
+        var resp = await PostBatchAsync(_client, new { ids });
 
-        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
-        var body = await ParseJsonAsync(resp);
-        Assert.Equal("bad_request", body.GetProperty("error").GetString());
+        await AssertErrorAsync(resp, HttpStatusCode.BadRequest, "bad_request");
     }
 
     // -----------------------------------------------------------------------
@@ -592,12 +532,7 @@ public sealed class VerdictEndpointsTests : IDisposable
         const string validId = "chefkoch-123";
         _query.Setup(validId, TestData.MakeDetail(validId, Verdict.Green));
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/verdicts/batch")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { ids = InvalidAndValidIds }),
-        };
-        var resp = await _client.SendAsync(req);
+        var resp = await PostBatchAsync(_client, new { ids = InvalidAndValidIds });
 
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var body = await ParseJsonAsync(resp);
@@ -616,12 +551,7 @@ public sealed class VerdictEndpointsTests : IDisposable
         _query.Setup("chefkoch-100", TestData.MakeDetail("chefkoch-100", Verdict.Green));
         _query.Setup("chefkoch-200", TestData.MakeDetail("chefkoch-200", Verdict.Red));
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/verdicts/batch")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { ids = ThreeMixedIds }),
-        };
-        var resp = await _client.SendAsync(req);
+        var resp = await PostBatchAsync(_client, new { ids = ThreeMixedIds });
 
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var body = await ParseJsonAsync(resp);
@@ -640,12 +570,7 @@ public sealed class VerdictEndpointsTests : IDisposable
     [Fact]
     public async Task Batch_AllUnknown_ReturnsEmptyMap_ImporterNeverCalled()
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/verdicts/batch")
-        {
-            Headers = { { "X-DAO-Token", TestData.ApiToken } },
-            Content = JsonContent.Create(new { ids = ThreeKnownIds }),
-        };
-        var resp = await _client.SendAsync(req);
+        var resp = await PostBatchAsync(_client, new { ids = ThreeKnownIds });
 
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var body = await ParseJsonAsync(resp);

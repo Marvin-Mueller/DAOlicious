@@ -15,32 +15,8 @@
             @foreach (var recipe in _alternatives)
             {
                 <li>
-                    <a href="/recipe/@Uri.EscapeDataString(recipe.Id)" class="row">
-                        @if (!string.IsNullOrWhiteSpace(recipe.ImagePath))
-                        {
-                            <img class="row__thumb" src="@recipe.ImagePath" alt="" loading="lazy" width="56" height="56" />
-                        }
-                        else
-                        {
-                            <span class="row__thumb row__thumb--empty" aria-hidden="true">@Initial(recipe.Title)</span>
-                        }
-                        <span class="row__body">
-                            <span class="row__title">@recipe.Title</span>
-                            <span class="row__meta">
-                                <VerdictBadge Verdict="recipe.Verdict" />
-                                @if (recipe.TotalTimeMinutes is { } minutes)
-                                {
-                                    <span class="row__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
-                                }
-                                @* Taste is a second axis (ADR 0006): the same quiet note as on the list. *@
-                                @if (RecipeListView.Tastes(recipe, Audience.People) is { Count: > 0 } tastes)
-                                {
-                                    <span class="row__taste"><Icon Name="info" />@string.Join(", ", tastes.Select(n => T["Recipe.Taste.Line", n.Person, n.Dislike].ToString()))</span>
-                                }
-                            </span>
-                        </span>
-                        <Icon Name="chevron-right" Class="row__chevron" />
-                    </a>
+                    @* Taste is a second axis (ADR 0006): the same quiet note as on the list. *@
+                    <RecipeRow Recipe="recipe" Tastes="RecipeListView.Tastes(recipe, Audience.People)" />
                 </li>
             }
         </ul>
@@ -79,7 +55,4 @@
             Logs.CreateLogger<TolerableAlternatives>().LogWarning(ex, "Loading alternatives for {RecipeId} failed", Recipe.Id);
         }
     }
-
-    private static string Initial(string title) =>
-        title.FirstOrDefault(char.IsLetter) is var c and not '\0' ? char.ToUpperInvariant(c).ToString() : "·";
 }

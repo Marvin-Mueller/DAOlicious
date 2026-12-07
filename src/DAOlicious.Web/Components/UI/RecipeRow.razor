@@ -1,0 +1,53 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+
+@* One recipe as a row of a list (the recipe list, the tolerable alternatives): picture or
+   initial, title, traffic light and time, then what the list adds (ChildContent: favourite,
+   flags, "Tolerated it?"), and the taste note, which is a second axis (ADR 0006) and never
+   part of the badge. *@
+<a href="/recipe/@Uri.EscapeDataString(Recipe.Id)" class="row" data-offline-keep="@(OfflineKeep ? "" : null)">
+    @if (!string.IsNullOrWhiteSpace(Recipe.ImagePath))
+    {
+        <img class="row__thumb" src="@Recipe.ImagePath" alt="" loading="lazy" width="56" height="56" />
+    }
+    else
+    {
+        <span class="row__thumb row__thumb--empty" aria-hidden="true">@Initial(Recipe.Title)</span>
+    }
+    <span class="row__body">
+        <span class="row__title">@Recipe.Title</span>
+        <span class="row__meta" data-tour="@MetaTour">
+            <VerdictBadge Verdict="Recipe.Verdict" />
+            @if (Recipe.TotalTimeMinutes is { } minutes)
+            {
+                <span class="row__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
+            }
+            @ChildContent
+            @if (Tastes is { Count: > 0 } tastes)
+            {
+                <span class="row__taste"><Icon Name="info" />@string.Join(", ", tastes.Select(n => T["Recipe.Taste.Line", n.Person, n.Dislike].ToString()))</span>
+            }
+        </span>
+    </span>
+    <Icon Name="chevron-right" Class="row__chevron" />
+</a>
+
+@code {
+    /// <summary>The recipe as listed.</summary>
+    [Parameter, EditorRequired] public RecipeListItem Recipe { get; set; } = null!;
+
+    /// <summary>Taste notes for the chosen party; empty = none shown.</summary>
+    [Parameter] public IReadOnlyList<TasteNote>? Tastes { get; set; }
+
+    /// <summary>What the list adds to the meta line after the time.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Keep the recipe for offline use (favourites, js/offline.js).</summary>
+    [Parameter] public bool OfflineKeep { get; set; }
+
+    /// <summary>The <c>data-tour</c> target on the meta line (first row of the list only).</summary>
+    [Parameter] public string? MetaTour { get; set; }
+
+    private static string Initial(string title) =>
+        title.FirstOrDefault(char.IsLetter) is var c and not '\0' ? char.ToUpperInvariant(c).ToString() : "·";
+}

@@ -6,6 +6,7 @@ public sealed partial class SqliteRecipeQuery
 {
     private readonly Lock _namesLock = new();
     private (string Key, int Max, IReadOnlyList<string> Names)? _names;
+    private (string Key, Dictionary<string, string> Map)? _departments;
 
     /// <inheritdoc />
     public IReadOnlyList<string> IngredientNames(int max = 800)
@@ -31,6 +32,57 @@ public sealed partial class SqliteRecipeQuery
         }
 
         return names;
+    }
+
+    /// <inheritdoc/>
+    public IReadOnlyDictionary<string, string> IngredientDepartments()
+    {
+        // Same cache rule as the names: read again only after an import or a delete.
+        using var conn = OpenConnection();
+        var key = Stamp(conn);
+        lock (_namesLock)
+        {
+            if (_departments is { } cached && cached.Key == key)
+            {
+                return cached.Map;
+            }
+        }
+
+        var map = ReadDepartments(conn);
+        lock (_namesLock)
+        {
+            _departments = (key, map);
+        }
+
+        return map;
+    }
+
+    private static Dictionary<string, string> ReadDepartments(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT ingredients_json FROM recipes WHERE ingredients_json IS NOT NULL";
+
+        var counts = new Dictionary<string, Dictionary<string, int>>(StringComparer.OrdinalIgnoreCase);
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            foreach (var line in DeserializeIngredients(reader.GetString(0)))
+            {
+                var name = line.CanonicalName.Trim();
+                var department = ShoppingDepartments.Normalize(line.Department);
+                if (name.Length > 0 && department != ShoppingDepartments.Other)
+                {
+                    var perName = counts.TryGetValue(name, out var found) ? found : counts[name] = [with(StringComparer.Ordinal)];
+                    perName[department] = perName.GetValueOrDefault(department) + 1;
+                }
+            }
+        }
+
+        // The most frequent department per name; on a tie the earlier one in the walking order.
+        return counts.ToDictionary(
+            c => c.Key,
+            c => c.Value.OrderByDescending(d => d.Value).ThenBy(d => ShoppingDepartments.Rank(d.Key)).First().Key,
+            StringComparer.OrdinalIgnoreCase);
     }
 
     private static string Stamp(Microsoft.Data.Sqlite.SqliteConnection conn)
