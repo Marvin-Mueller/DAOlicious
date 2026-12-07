@@ -275,6 +275,8 @@ else
 
             @if (_recipe.Instructions.Count > 0)
             {
+                @* Stored for offline use once opened; offline without a copy, sw.js shows the stored recipe instead. *@
+                <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta"><Icon Name="play" />@T["Recipe.Cook"]</a>
                 <ol class="steps">
                     @foreach (var step in _recipe.Instructions)
                     {
@@ -352,6 +354,8 @@ else
     private bool _loadError;
 
     private bool IsEdited => _recipe?.Origin == "edited";
+
+    private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{(ShowOriginal ? "?original=1" : "")}";
 
     // True when at least one preparation-time value is present.
     private bool HasPrepTimes =>

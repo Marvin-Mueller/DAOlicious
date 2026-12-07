@@ -35,6 +35,11 @@ const paths = [
   ['Add to list again', '/recipe/red-shakshuka', p => p.locator('form[action="/einkauf/rezept"] button')],
   // Markets: favourite from the list (the map stays, no reload).
   ['Market favourite', '/einkauf/maerkte', p => p.locator('.market__fav').first()],
+  // Cooking mode: open it, page forward, tick off, start a timer (all without a reload).
+  ['Cooking mode', '/recipe/yellow-kartoffelgratin', p => p.locator('a.cook-cta')],
+  ['Cook tick off', '/recipe/yellow-kartoffelgratin/kochen', p => p.locator('.cook-step.is-current [data-cook-check]').first()],
+  ['Cook next', '/recipe/yellow-kartoffelgratin/kochen', p => p.locator('.cook-step.is-current a.btn--primary')],
+  ['Cook timer', '/recipe/yellow-kartoffelgratin/kochen#schritt-5', p => p.locator('.cook-step.is-current .timer-chip')],
   ['Clear list', '/einkauf', p => p.locator('form[action="/einkauf/leeren"] button'), p => p.locator('summary', { hasText: 'Liste leeren' }).click()],
 ];
 

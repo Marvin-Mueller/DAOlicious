@@ -28,6 +28,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Markets on the map**: Under "Shopping list" → "Choose markets" a map shows the
   markets. Move it anywhere, tap "Search this area" and mark a market right from its pin.
   Kaufland, Penny, Netto, Norma, Globus, Manor, Landi and other chains are found too.
+- **Cooking mode**: On the recipe page, "Cook step by step" shows one step per screen in
+  large type, with what the step needs and its substitute. Tap a time like "10 minutes" to
+  start a timer; the screen stays on while you cook, also offline.
 - **Passkey sign-in**: Everyone now signs in with their own passkey (Face ID, fingerprint
   or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
   account, invite others with a link and add more devices. There you also say which person
@@ -44,6 +47,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   the quick way with a copied link and a shortcut for the share menu.
 - **Live shopping list**: When someone ticks something off in the shop or adds to the list,
   you see it on your phone right away, without reloading. While you type, the list waits.
+- **Fructose and sorbitol**: In the settings each person can now also pick fructose and
+  sorbitol under "Allergies and more". Recipes with apple, pear, mango, honey, stone fruit or
+  dried fruit then show it, and honey gets maple syrup as a substitute.
 - **Tolerated it?**: At the bottom of the recipe page you note after cooking whether each
   person tolerated the dish, with a short note if you like ("half a portion was fine").
   The answer stays with the recipe; the traffic light stays the same.
