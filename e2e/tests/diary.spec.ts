@@ -46,3 +46,45 @@ test('Diary: reachable from the settings', async ({ page }) => {
   await expect(page).toHaveURL(/\/tagebuch$/);
   await expect(page.locator('[data-tour="diary-add"]')).toBeVisible();
 });
+
+test('Diary: hints offer suspects and note them in the profile', async ({ page }, testInfo) => {
+  // A person of its own, so the noted ingredient changes nobody else's traffic light.
+  const name = `Tagebuch ${testInfo.project.name}`;
+  const token = async () => {
+    await page.goto('/tagebuch');
+    return page.locator('input[name="__RequestVerificationToken"]').first().inputValue();
+  };
+  const post = async (url: string, fields: Record<string, string>) =>
+    page.request.post(url, { form: { __RequestVerificationToken: await token(), ...fields }, maxRedirects: 0 });
+
+  await post('/profile/speichern', { id: '', name });
+  await page.goto('/tagebuch');
+  const personId = new URL(await page.locator('.diary__people a', { hasText: name }).getAttribute('href') ?? '', 'http://x').searchParams.get('person')!;
+  try {
+    const at = (daysAgo: number, hour: number) => {
+      const d = new Date(Date.now() - daysAgo * 86_400_000);
+      return `${d.toISOString().slice(0, 10)}T${String(hour).padStart(2, '0')}:00`;
+    };
+    for (let i = 1; i <= 10; i++) {
+      await post('/tagebuch/mahlzeit', i <= 4
+        ? { personId, recipeId: 'yellow-kartoffelgratin', at: at(i, 12) }
+        : { personId, what: 'Reis', at: at(i, 12) });
+      if (i <= 3) {
+        await post('/tagebuch/beschwerden', { personId, complaint: 'Stomach', strength: '2', at: at(i, 14) });
+      }
+    }
+
+    await page.goto(`/tagebuch?person=${personId}`);
+    const hints = page.locator('[data-tour="diary-hints"]');
+    await expect(hints).toContainText('Vor Beschwerden öfter dabei');
+    const chip = hints.locator('.diary-hints__learn label.chip').first();
+    const word = (await chip.innerText()).trim();
+    await chip.click();
+    await hints.getByRole('button', { name: 'Im Profil merken' }).click();
+    await expect(page.getByText('Im Profil gemerkt.')).toBeVisible();
+    await expect(hints.locator('.diary-hints__learn label.chip', { hasText: word })).toHaveCount(0);
+    await expectNoHorizontalScroll(page);
+  } finally {
+    await post('/profile/loeschen', { id: personId });
+  }
+});

@@ -1,0 +1,85 @@
+@using DAOlicious.Web.Diary
+
+@* Pattern hints of the food diary (ADR 0025): what came up before complaints more often
+   than otherwise, and what was eaten often without any. Counting only, phrased as hints;
+   the person decides what goes onto their "does not tolerate" list. *@
+<section class="diary-hints" aria-labelledby="diary-hints-title" data-tour="diary-hints">
+    <h2 id="diary-hints-title" class="section__title">@T["Diary.Hints"]</h2>
+    @if (!Result.Enough)
+    {
+        <p class="hint">@T["Diary.Hints.NotYet", DiaryPatterns.MinMeals, DiaryPatterns.MinMealsWithComplaints, Result.Meals, Result.MealsWithComplaints]</p>
+    }
+    else
+    {
+        <p class="diary-hints__base">@T["Diary.Hints.Base", Result.MealsWithComplaints, Result.Meals]</p>
+        <h3 class="diary-hints__title">@T["Diary.Hints.Suspects"]</h3>
+        @if (Result.Suspects.Count == 0)
+        {
+            <p class="hint">@T["Diary.Hints.None"]</p>
+        }
+        else
+        {
+            <ul class="diary-hints__list">
+                @foreach (var hint in Result.Suspects)
+                {
+                    <li class="diary-hint">
+                        <span class="diary-hint__name">@(hint.Food is { } food ? DiaryText.FoodName(food) : DiaryText.Load(hint.Load, T))</span>
+                        <span class="diary-hint__count">@T["Diary.Hints.Count", hint.WithComplaints, hint.Meals]</span>
+                    </li>
+                }
+            </ul>
+        }
+        @if (Learnable.Count > 0 || Result.Fine.Count > 0)
+        {
+        <details class="diary-hints__more">
+            <summary class="diary-hints__summary">@T["Diary.Hints.More"]</summary>
+        @if (Learnable.Count > 0)
+        {
+            <form class="diary-hints__learn" method="post" action="/tagebuch/merken" data-enhance>
+                <AntiforgeryToken />
+                <input type="hidden" name="personId" value="@PersonId" />
+                <fieldset aria-describedby="diary-learn-hint">
+                    <legend class="diary-hints__title">@T["Diary.Hints.Learn"]</legend>
+                    <p id="diary-learn-hint" class="hint">@T["Diary.Hints.Learn.Hint"]</p>
+                    <div class="chip-choices">
+                        @foreach (var name in Learnable)
+                        {
+                            <label class="chip">
+                                <input type="checkbox" name="word" value="@name" class="visually-hidden" />
+                                <Icon Name="check" Class="chip__check" />@DiaryText.FoodName(name)
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <button type="submit" class="btn btn--secondary">@T["Recipe.Tried.Suspects.Save"]</button>
+            </form>
+        }
+        @if (Result.Fine.Count > 0)
+        {
+            <h3 class="diary-hints__title">@T["Diary.Hints.Fine"]</h3>
+            <ul class="diary-hints__list">
+                @foreach (var hint in Result.Fine)
+                {
+                    <li class="diary-hint">
+                        <span class="diary-hint__name">@DiaryText.FoodName(hint.Food ?? "")</span>
+                        <span class="diary-hint__count">@T.Plural("Diary.Hints.FineCount", hint.Meals)</span>
+                    </li>
+                }
+            </ul>
+        }
+        </details>
+        }
+    }
+    <p class="hint diary-hints__how">@T["Diary.Hints.How", (int)DiaryPatterns.Window.TotalHours]</p>
+</section>
+
+@code {
+    /// <summary>What the counting found.</summary>
+    [Parameter, EditorRequired] public DiaryPatternResult Result { get; set; } = null!;
+
+    /// <summary>Whose diary it is.</summary>
+    [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+
+    /// <summary>Suspected foods the person has not noted as "does not tolerate" yet.</summary>
+    [Parameter] public IReadOnlyList<string> Learnable { get; set; } = [];
+}

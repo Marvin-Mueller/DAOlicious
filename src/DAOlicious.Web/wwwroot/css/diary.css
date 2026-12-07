@@ -44,3 +44,38 @@ a.diary-item__title:hover { text-decoration: underline; }
 
 .tried__diary { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3); font-size: var(--text-sm); }
 .tried__diary .icon { width: 1rem; height: 1rem; }
+
+/* The page is one column like the other narrow pages; with the hints beside it on wide screens. */
+.diary { max-width: var(--content-max); }
+@media (min-width: 64rem) {
+    .diary { max-width: calc(var(--content-max) + 24rem); }
+}
+
+/* Hints: beside the timeline on wide screens, above it on phones. */
+.diary__layout { display: grid; gap: var(--space-6); }
+@media (min-width: 64rem) {
+    .diary__layout { grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem); align-items: start; }
+    .diary__timeline { grid-row: 1; grid-column: 1; }
+    .diary-hints { grid-column: 2; position: sticky; top: var(--space-6); }
+}
+.diary-hints {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+.diary-hints .section__title { margin: 0; }
+.diary-hints__title { font-size: var(--text-sm); font-weight: var(--weight-strong); margin-top: var(--space-2); }
+.diary-hints__base { font-size: var(--text-sm); }
+.diary-hints__list { list-style: none; display: grid; gap: var(--space-1); }
+.diary-hint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); font-size: var(--text-sm); }
+.diary-hint__name { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.diary-hint__count { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.diary-hints__learn { display: grid; gap: var(--space-2); justify-items: start; }
+.diary-hints__learn fieldset { display: grid; gap: var(--space-2); }
+.diary-hints__how { font-size: var(--text-xs); }
+.diary-hints__more { display: grid; gap: var(--space-3); }
+.diary-hints__summary { cursor: pointer; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-accent); min-height: var(--tap-min); display: flex; align-items: center; }
+.diary-hints__more[open] > .diary-hints__summary { margin-bottom: var(--space-2); }

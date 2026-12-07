@@ -1,6 +1,6 @@
 # Plan: food and symptom diary
 
-Status: stage 1 in progress · Date: 2026-12-07 · Origin: Marvin (project chat, 2026-12-07:
+Status: stages 1–2 built · Date: 2026-12-07 · Origin: Marvin (project chat, 2026-12-07:
 "can the app help find out whether someone has a histamine intolerance?")
 
 ## Problem and benefit

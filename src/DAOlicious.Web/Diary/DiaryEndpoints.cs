@@ -61,6 +61,24 @@ public static class DiaryEndpoints
             return "geloescht";
         });
 
+        // "Avoid any of these?": suspects from the hints go onto the person's "does not
+        // tolerate" list (own experience, #70). Only names the collection or the diary knows.
+        MapPost(app, "/tagebuch/merken", (ctx, form, person, _) =>
+        {
+            var services = ctx.RequestServices;
+            var known = services.GetRequiredService<IRecipeQuery>().IngredientNames()
+                .Concat(services.GetRequiredService<DiaryStore>().For(person.Id).SelectMany(e => e.Foods ?? []).Select(f => f.Name))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var chosen = form["word"].Where(w => w is not null && known.Contains(w)).ToList();
+            if (chosen.Count == 0)
+            {
+                return "fehlt";
+            }
+
+            var saved = services.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, ToleranceSuspects.Note(person.Settings, chosen), person.Dislikes);
+            return saved.Id == person.Id ? "gemerkt" : "fehlt";
+        });
+
         return app;
     }
 
