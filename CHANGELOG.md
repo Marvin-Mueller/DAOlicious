@@ -104,6 +104,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   pick light or dark for good.
 
 ### Improved
+- On the shopping list, "Open in Bring!" now works with a single tap; the secret link is
+  created on the way.
 - On the recipe page, "Add to shopping list" is no longer the main button for recipes that
   don't fit (red): it stays there as a quiet button instead of inviting you to cook.
 - On the recipe page, the traffic-light box now shows one line per problem ingredient:

@@ -95,6 +95,15 @@
 
     document.addEventListener('submit', e => {
         const form = e.target;
+        // A form that opens in a new tab (Bring!) leaves this page as it is: no busy state,
+        // only a quiet reload to data-after once the other tab has done its work.
+        if (form.target === '_blank') {
+            if (form.dataset.after) setTimeout(() => {
+                remember();
+                Blazor.navigateTo(form.dataset.after, { replaceHistoryEntry: true });
+            }, 1500);
+            return;
+        }
         if (form.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; } // double tap
         if (!navigator.onLine) {
             e.preventDefault();

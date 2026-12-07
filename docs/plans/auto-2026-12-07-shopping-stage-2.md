@@ -38,6 +38,11 @@ of the original, to Bring!.
   erstellen“ ("Create link"). With a link: „In Bring! öffnen“ ("Open in Bring!", deep link
   `api.getbring.com/rest/bringrecipes/deeplink?url=…&source=web`, new tab) and „Link
   beenden“. Two steps, so nobody creates a public link by accident.
+- Update 2026-12-07 (Marvin: "why do I have to tap twice?"): the share sheet now has one
+  button „In Bring! öffnen“. It posts to `/einkauf/bring` in a new tab, which creates the
+  link if needed and redirects straight to the Bring! deep link; the list page reloads to
+  show „Link beenden“. The hint under the button says that the first tap creates the
+  secret link, so it stays a conscious step.
 - Public address: scheme from `X-Forwarded-Proto` (Fly.io terminates TLS), otherwise that
   of the request.
 

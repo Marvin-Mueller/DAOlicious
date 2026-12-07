@@ -10,17 +10,22 @@ namespace DAOlicious.Web.Shopping;
 /// </summary>
 public static class ShoppingShareEndpoints
 {
+    /// <summary>Form post that sends the list to Bring! in one tap (creates the link when needed).</summary>
+    public const string BringPath = "/einkauf/bring";
+
     /// <summary>Back to the list with the share sheet open again (a fragment would not survive the redirect).</summary>
-    private const string ShareSheetPath = $"{ShoppingEndpoints.PagePath}?{ShoppingEndpoints.ShareParam}=1";
+    public const string ShareSheetPath = $"{ShoppingEndpoints.PagePath}?{ShoppingEndpoints.ShareParam}=1";
 
     /// <summary>Maps the share routes.</summary>
     public static IEndpointRouteBuilder MapShoppingShareEndpoints(this IEndpointRouteBuilder app)
     {
         // The unused form parameter makes the endpoints antiforgery-validated like the others.
-        _ = app.MapPost("/einkauf/link", (IFormCollection _, HttpContext ctx, ShoppingShareStore share) =>
+        // Opened in a new tab: makes sure the secret link exists and hands it to Bring! right away.
+        _ = app.MapPost(BringPath, (IFormCollection _, HttpContext ctx, ShoppingShareStore share) =>
         {
-            share.Enable(LanguagePreference.Resolve(ctx).Code);
-            return Results.LocalRedirect(ShareSheetPath);
+            var token = share.Ensure(LanguagePreference.Resolve(ctx).Code).Token;
+            var bring = ShoppingSharePage.BringUrl(ShoppingSharePage.PublicUrl(ctx.Request, token));
+            return Results.Redirect(bring.AbsoluteUri);
         });
 
         _ = app.MapPost("/einkauf/link-beenden", (IFormCollection _, ShoppingShareStore share) =>

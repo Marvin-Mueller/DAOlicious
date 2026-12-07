@@ -66,9 +66,6 @@ public sealed class ShoppingShareStore(string filePath, TimeProvider clock)
         }
     }
 
-    /// <summary>Turns sharing on (keeps an existing link) in the given UI language.</summary>
-    public void Enable(string? language = null) => _ = Ensure(language);
-
     /// <summary>Turns sharing off: the old link no longer opens anything.</summary>
     public void Revoke()
     {
