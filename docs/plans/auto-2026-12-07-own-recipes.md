@@ -1,6 +1,6 @@
 # Write your own recipes
 
-- Status: in progress
+- Status: built (PR #71)
 - Date: 2026-12-07
 - Origin: automatic (backlog entry `own-recipes`)
 
