@@ -469,6 +469,8 @@
   "Recipe.OriginalShown": "Originalrezept.",
   "Recipe.PerPerson": "Bewertung pro Person",
   "Recipe.Photo": "Foto: {0}",
+  "Recipe.Print": "Drucken oder als PDF",
+  "Recipe.Print.Source": "Quelle: {0}",
   "Recipe.Refresh": "Neu bewerten",
   "Recipe.ShoppingAdd": "Auf die Einkaufsliste",
   "Recipe.ShoppingAdded.one": "{0} Zutat ist auf der Einkaufsliste, passend für {1}.",

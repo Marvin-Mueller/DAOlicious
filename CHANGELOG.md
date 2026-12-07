@@ -25,6 +25,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Print a recipe**: On the recipe page, "Print or save as PDF" gives a clean page
+  without buttons: the rating with its reasons as numbered notes, the ingredients with the
+  substitute for "Cooking for", the steps, and where the recipe comes from. On the phone,
+  choose "Save as PDF" in the print dialog.
 - **Shortcuts on the app icon**: If you installed DAOlicious on Android or a computer, a
   long press (or right click) on its icon opens the shopping list, the week plan or the recipe import directly.
 - **Fill the week**: In the week plan, "Fill the week" plans a green recipe for every free
@@ -234,6 +238,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- Tours keep going when you do what a step says: tapping a "Today for" chip during the tour
+  no longer starts it over from the first step. And after the first tour, started from the
+  settings, the recipe list shows what's new again after the next update.
 - Fish is now rated as fish: a salmon or cod fillet no longer counts as a meat fillet. Tuna,
   mackerel and herring stay high in histamine whatever the cut, smoked, salted and pickled fish
   (smoked salmon, matjes, rollmops, anchovies) count as high, and fresh fish without its own

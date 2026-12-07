@@ -7,6 +7,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Rezept drucken**: Auf der Rezeptseite gibt „Drucken oder als PDF“ eine ruhige Seite
+  ohne Knöpfe: die Bewertung mit ihren Gründen als nummerierte Hinweise, die Zutaten mit dem
+  Ersatz für „Heute für“, die Schritte und woher das Rezept stammt. Auf dem Handy wählst du
+  im Druckdialog „Als PDF sichern“.
 - **Kurzbefehle am App-Symbol**: Hast du DAOlicious auf Android oder dem Computer installiert,
   öffnet langes Drücken (oder Rechtsklick) auf das Symbol direkt die Einkaufsliste, den Wochenplan oder den Rezept-Import.
 - **Woche füllen**: Im Wochenplan plant „Woche füllen“ für jeden freien Abend ein grünes
@@ -225,6 +229,9 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Rundgänge laufen weiter, wenn du tust, was ein Schritt sagt: Ein Tipp auf einen „Heute
+  für“-Chip startet den Rundgang nicht mehr von vorn. Und nach dem ersten Rundgang aus den
+  Einstellungen zeigt die Rezeptliste nach dem nächsten Update wieder, was neu ist.
 - Fisch wird jetzt als Fisch bewertet: Ein Lachs- oder Kabeljaufilet zählt nicht mehr als
   Fleischfilet. Thunfisch, Makrele und Hering bleiben histaminreich, egal welches Stück,
   geräucherter, gesalzener und eingelegter Fisch (Räucherlachs, Matjes, Rollmops, Sardellen)

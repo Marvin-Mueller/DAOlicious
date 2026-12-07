@@ -152,13 +152,39 @@ public static class ProfileEndpoints
     private static bool IsChecked(IFormCollection form, string name) =>
         string.Equals(form[name].ToString(), "true", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Only local, rooted paths ("/…", not "//…") are allowed as redirect target.</summary>
-    internal static string SafeReturnUrl(string? returnUrl) =>
-        !string.IsNullOrEmpty(returnUrl)
-        && returnUrl.StartsWith('/', StringComparison.Ordinal)
-        && !returnUrl.StartsWith("//", StringComparison.Ordinal)
-        && !returnUrl.StartsWith("/\\", StringComparison.Ordinal)
-        && !returnUrl.Any(char.IsControl)
-            ? returnUrl
-            : "/";
+    /// <summary>
+    /// Only local, rooted paths ("/…", not "//…") are allowed as redirect target. A tour
+    /// link (<c>?tour=…&amp;neu=1</c>) loses its tour query unless <paramref name="keepTour"/>:
+    /// forms render the page's own address as return URL, and a form posted during a tour
+    /// would otherwise start that tour again from its first step (js/tour.js).
+    /// </summary>
+    internal static string SafeReturnUrl(string? returnUrl, bool keepTour = false)
+    {
+        var safe = !string.IsNullOrEmpty(returnUrl)
+            && returnUrl.StartsWith('/', StringComparison.Ordinal)
+            && !returnUrl.StartsWith("//", StringComparison.Ordinal)
+            && !returnUrl.StartsWith("/\\", StringComparison.Ordinal)
+            && !returnUrl.Any(char.IsControl);
+        var target = safe ? returnUrl! : "/";
+        return keepTour ? target : WithoutTour(target);
+    }
+
+    private static readonly string[] TourKeys = ["tour", "neu"];
+
+    private static string WithoutTour(string url)
+    {
+        var hash = url.IndexOf('#', StringComparison.Ordinal);
+        var fragment = hash < 0 ? "" : url[hash..];
+        var path = hash < 0 ? url : url[..hash];
+        var q = path.IndexOf('?', StringComparison.Ordinal);
+        if (q < 0)
+        {
+            return url;
+        }
+
+        var kept = path[(q + 1)..].Split('&', StringSplitOptions.RemoveEmptyEntries)
+            .Where(p => !TourKeys.Contains(p.Split('=', 2)[0], StringComparer.OrdinalIgnoreCase))
+            .ToList();
+        return path[..q] + (kept.Count > 0 ? "?" + string.Join('&', kept) : "") + fragment;
+    }
 }
