@@ -192,6 +192,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- On the shopping list you can now add items without a connection too: they wait on your phone,
+  marked "Added without a connection", and land on the list as soon as you are back online.
 - While the app is being updated, your taps are no longer lost: links and buttons wait for it and then go through, and a thin line at the top shows that something is on its way. Updates now also wait for a pause in your use.
 - In cooking mode, long steps are split into short parts of one or two sentences, each on
   its own screen ("Step 4 of 4 · part 2 of 3"). Remarks such as "Note: makes 12 pieces"

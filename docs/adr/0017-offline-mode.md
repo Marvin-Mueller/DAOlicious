@@ -33,8 +33,12 @@ script cover both cases in the browser and in the installed app on iOS and Andro
    antiforgery token gets a fresh one once. Without script the old form post still works.
 3. **Conflicts**: explicit states instead of "toggle", so a change sent twice after a
    flaky connection never flips back. The last word per line wins; lines that someone
-   else removed meanwhile are skipped. For a household list this is enough; adding and
-   removing lines offline is not offered (needs a connection, the form says so).
+   else removed meanwhile are skipped. For a household list this is enough. Removing lines
+   offline is not offered (needs a connection, the form says so).
+   *Amended 2026-12-07:* own lines typed in offline wait in `localStorage`
+   (`dao-shop-own`) with an id made on the device (`ownId[i]`/`ownName[i]` in the same
+   sync post). The server stores them as `o-<id>` and skips ids it already has, so a
+   replay adds each line once. They show as quiet, not yet tickable rows until synced.
 4. **Privacy**: stored pages stay on the device. Signing out must clear them
    (`Clear-Site-Data: "cache", "storage"` on the sign-out response, or the service
    worker message `{ type: 'clear' }`), so a shared device does not keep a household's
