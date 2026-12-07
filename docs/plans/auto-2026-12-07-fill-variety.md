@@ -28,10 +28,18 @@ makes people edit the plan by hand.
 - `WeekFill.Suggest` (Web, pure): after ranking the candidates as before, the open evenings
   are filled in day order. For each evening it takes the best candidate whose main
   ingredients do not overlap with any meal planned or just suggested on the day before or
-  after. If every remaining candidate overlaps, it takes the best one anyway: a repeat is
-  better than an empty evening. Catch-all names of the knowledge base ("gemüse allgemein",
-  "Pilze (allgemein)") are ignored, they say nothing about the dish. Comparison is
-  case-insensitive.
+  after, first within the best remaining category. Only when that whole category overlaps,
+  an untagged recipe with known main ingredients may step in; a soup, salad or recipe
+  without stored roles never replaces a main dish just for variety. If nothing varied is
+  left, it takes the best one anyway: a repeat is better than an empty evening. Planned
+  neighbours that are not candidates (red for this party, planned for another one) are
+  looked up with a second list query without the red filter, only when such meals exist.
+  Comparison is case-insensitive.
+- Known limit: catch-all names of the knowledge base (e.g. "gemüse allgemein") count as a
+  main ingredient like any other, so two such vegetable dishes are not planned in a row.
+  Telling them apart needs a catch-all marker in the knowledge base that the ingest skips
+  when it writes roles (a contract change, left for later); the runtime must not hard-wire
+  knowledge base names.
 - No UI change: the button, hint and result message stay the same.
 
 ## Architecture
@@ -43,8 +51,8 @@ decides; `WeekFill` stays a pure static function.
 ## Tests
 
 - `WeekFillTests`: no main ingredient on two evenings in a row (three different weeks);
-  meals planned the day before and after count; repeat instead of an empty evening;
-  catch-all names ignored.
+  meals planned the day before and after count, also when they are not candidates; repeat
+  instead of an empty evening; variety stays within the category order.
 - `SqliteRecipeQueryTests`: list items carry the `Defining` canonical names.
 
 ## Risks
