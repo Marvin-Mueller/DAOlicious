@@ -22,7 +22,7 @@ The disclaimer rule stays as it is (once under Settings → "How we rate" plus t
    text, time) and complaints (kind, strength, time, note) in a few taps; a timeline by
    day; "Tolerated it?" answers show up in it; delete entries. Reachable from the settings,
    the "Tolerated it?" section and an app-icon shortcut. Stored in `food-diary.json`,
-   included in backup, export ZIP (#86) and deleted with the person. ADR 0025.
+   included in the backup, in the export ZIP (#86) only with the diaries the downloader may see, and deleted with the person. ADR 0025.
 2. **Hints**: pure domain counting (`DiaryPatterns`): which ingredients and which load
    classes (histamine-rich, liberator, DAO blocker, lactose) come up before complaints
    noticeably more often than otherwise, and which seem fine. Only after enough entries;
@@ -76,7 +76,7 @@ The disclaimer rule stays as it is (once under Settings → "How we rate" plus t
 
 Runtime stores user input and reads stored fields (like favourites, notes and "Tolerated
 it?"), no scoring, no knowledge base, no network. A new data store and a new visibility
-rule → ADR 0025. File listed in `DataFiles` (backup, export).
+rule → ADR 0025. File listed in `DataFiles` (ops backup); the export ZIP carries only the visible diaries.
 
 ## Tests
 

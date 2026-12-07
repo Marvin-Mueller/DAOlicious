@@ -14,7 +14,9 @@ person, and so far all household state was shared by every account.
 ## Decision
 
 1. **Own store `food-diary.json`** next to the profiles, one list of entries with the
-   person's id, listed in `DataFiles` (backup, export). Entries of a deleted person are
+   person's id, listed in `DataFiles` (ops backup and restore). The household export ZIP
+   leaves the file out and writes only the entries the downloading account may see
+   (rule 2). Entries of a deleted person are
    removed with the person. Entries older than two years are dropped on the next change.
 2. **First visibility rule per person.** A diary is visible to the account linked to the
    person ("That's me"). People without a linked account are visible to every account of

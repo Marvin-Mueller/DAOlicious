@@ -3,12 +3,16 @@ using System.Net;
 using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using System.Security.Claims;
 using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Diary;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -119,13 +123,43 @@ public sealed class DataExportTests : IDisposable
         Assert.Contains($"href=\"{DataExportEndpoints.Path}\"", html, StringComparison.Ordinal);
     }
 
-    private byte[] Export(Dictionary<string, RecipeExtras> extras)
+    [Fact]
+    public void Diary_OnlyTheVisibleEntries_NeverTheWholeFile()
+    {
+        var store = new DiaryStore(Path.Combine(_dir, DiaryStore.FileName));
+        _ = store.Add(new DiaryEntry("", "kim", Now, DiaryKind.Meal, Title: "Kims Geheimnis"), Now);
+        _ = store.Add(new DiaryEntry("", "robin", Now, DiaryKind.Complaint, Complaints: Complaints.Headache, Strength: 2), Now);
+        PersonProfile[] people = [new("kim", "Kim", IntoleranceSettings.Default), new("robin", "Robin", IntoleranceSettings.Default)];
+        var accounts = new AccountStore(Path.Combine(_dir, AccountStore.FileName), TimeProvider.System);
+        Assert.True(accounts.TryCreate(new Account { Id = "a1", Name = "Kim", ProfileId = "kim", SecurityStamp = "s" }));
+        Assert.True(accounts.TryCreate(new Account { Id = "a2", Name = "Robin", ProfileId = "robin", SecurityStamp = "s" }));
+        var services = new ServiceCollection().AddSingleton(accounts).BuildServiceProvider();
+        var asRobin = new DefaultHttpContext
+        {
+            RequestServices = services,
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "a2")], "test")),
+        };
+
+        var visible = DiaryAccess.Visible(asRobin, people).SelectMany(p => store.For(p.Id)).ToList();
+        var bytes = Export([], visible);
+
+        using var zip = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read);
+        var entry = Assert.Single(zip.Entries, e => e.FullName == DiaryStore.FileName);
+        using var reader = new StreamReader(entry.Open());
+        var json = reader.ReadToEnd();
+        Assert.Contains("robin", json, StringComparison.Ordinal);
+        Assert.Contains("Headache", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("Kim", json, StringComparison.Ordinal);
+        Assert.DoesNotContain(DiaryStore.FileName, Entries(Export([])));
+    }
+
+    private byte[] Export(Dictionary<string, RecipeExtras> extras, IReadOnlyList<DiaryEntry>? diary = null)
     {
         var paths = new OpsPaths(
             Path.Combine(_dir, "recipes.db"), Path.Combine(_dir, "profiles.json"), Path.Combine(_dir, "groups.json"),
             Path.Combine(_dir, "recipe-images"), "test", Now);
         using var output = new MemoryStream();
-        _ = DataExport.Write(paths, _query, extras, output, Now);
+        _ = DataExport.Write(paths, _query, extras, output, Now, diary);
         return output.ToArray();
     }
 

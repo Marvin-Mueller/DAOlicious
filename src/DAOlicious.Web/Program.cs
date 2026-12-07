@@ -63,9 +63,10 @@ _ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment
 // The household's shopping list, also next to the profiles.
 _ = builder.Services.AddSingleton(new ShoppingListStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, ShoppingListStore.FileName)));
-// The week plan (recipes per day and meal with their party), next to the list.
+// The food and symptom diary, per person (ADR 0025).
 _ = builder.Services.AddSingleton(new DiaryStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, DiaryStore.FileName)));
+// The week plan (recipes per day and meal with their party), next to the list.
 _ = builder.Services.AddSingleton(new MealPlanStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MealPlanStore.FileName)));
 // Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.
