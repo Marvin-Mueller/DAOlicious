@@ -4,6 +4,7 @@
 @inject ShoppingShareStore Share
 @inject MarketStore Markets
 @inject MarketNoteStore MarketNotes
+@inject MarketWalkOrderStore WalkOrders
 @inject AudienceResolver Audiences
 
 <PageTitle>@T["Page.Title", T["Shopping.Title"]]</PageTitle>
@@ -174,6 +175,7 @@ else
     private string _text = "";
     private IReadOnlyList<Market> _markets = [];
     private Market? _trip;
+    private IReadOnlyList<string>? _walkOrder;
     private IReadOnlyDictionary<string, IReadOnlyList<MarketNote>> _marketNotes = new Dictionary<string, IReadOnlyList<MarketNote>>();
     private bool _shareActive;
     private string _version = "";
@@ -191,10 +193,15 @@ else
         _version = Store.Version; // before reading: a change in between only costs one extra reload
         var entries = Store.GetAll();
         _lines = ShoppingList.Merge(entries);
+        _markets = MarketTrip.Order(Markets.Favourites(), Audiences.LocalNow());
+        _trip = MarketTrip.Chosen(_markets, Store.TripMarketId());
+        // At the chosen market the list follows the household's walk through it.
+        _walkOrder = WalkOrders.For(_trip?.Id);
+        _lines = ShoppingList.InWalkingOrder(_lines, _walkOrder);
         _open = [.. _lines.Where(l => !l.Done)];
         _done = [.. _lines.Where(l => l.Done)];
         // Headings only help when the list spans more than one department.
-        _groups = ShoppingList.ByDepartment(_open);
+        _groups = ShoppingList.ByDepartment(_open, _walkOrder);
         _recipes = [.. entries
             .Where(e => e.RecipeId is not null)
             .GroupBy(e => e.RecipeId!)
@@ -204,8 +211,6 @@ else
             .Select(e => e.RecipeTitle ?? e.RecipeId!)
             .Distinct()];
         _text = T["Shopping.Title"] + "\n" + T.ShoppingShareText(_lines);
-        _markets = MarketTrip.Order(Markets.Favourites(), Audiences.LocalNow());
-        _trip = MarketTrip.Chosen(_markets, Store.TripMarketId());
         _marketNotes = MarketNotes.ByMarket();
         // "Added by" only helps when several people sign in (ADR 0015).
         _showAddedBy = HttpContext?.RequestServices.GetService<DAOlicious.Web.Accounts.AccountStore>()?.All().Count > 1;
@@ -225,7 +230,7 @@ else
     {
         @if (_trip is not null)
         {
-            <TripMarketCard Market="_trip" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" />
+            <TripMarketCard Market="_trip" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" />
         }
     };
 

@@ -65,4 +65,46 @@ public sealed class TasteRuleTests
     [Fact]
     public void Find_NoDislikes_NoNotes() =>
         Assert.Empty(TasteRule.Find([new PersonProfile("a", "Robin", IntoleranceSettings.Default)], ["olive"]));
+
+    [Theory]
+    [InlineData("olives", "olives")]
+    [InlineData("Olive", "olives")]
+    [InlineData("tomato", "tomatoes")]
+    [InlineData("berries", "berry")]
+    [InlineData("aceitunas", "aceituna")]
+    [InlineData("limones", "limones")]
+    [InlineData("Cilantro", "cilantro")]
+    public void MatchesTranslated_WholeNameInTheSingular(string dislike, string translated) =>
+        Assert.True(TasteRule.MatchesTranslated(dislike, translated));
+
+    [Theory]
+    [InlineData("olive", "olive oil")]       // English head at the end
+    [InlineData("aceituna", "aceite de oliva")]
+    [InlineData("oliva", "aceite de oliva")] // Spanish head at the start
+    [InlineData("rice", "rice vinegar")]
+    [InlineData("olive", "")]
+    [InlineData("", "olive")]
+    public void MatchesTranslated_NotPhrasesWithAnotherHead(string dislike, string translated) =>
+        Assert.False(TasteRule.MatchesTranslated(dislike, translated));
+
+    [Fact]
+    public void Find_DislikeTypedInEnglish_MatchesTheTranslatedName()
+    {
+        PersonProfile[] people = [new("a", "Robin", IntoleranceSettings.Default, ["olive", "Koriander"])];
+
+        var notes = TasteRule.Find(people, ["olive", "koriander"], ["olives", "coriander"]);
+        var english = TasteRule.Find([people[0] with { Dislikes = ["olives", "coriander"] }], ["tomate", "olivenöl"], ["tomatoes", "olive oil"]);
+
+        Assert.Equal([new TasteNote("Robin", "olive", "olive"), new TasteNote("Robin", "Koriander", "koriander")], notes);
+        Assert.Empty(english);
+    }
+
+    [Fact]
+    public void German_matching_keeps_its_own_plural_endings()
+    {
+        // "es" is an English and Spanish plural only: it must not widen the German or the
+        // strict own-tolerance match, which lifts a load.
+        Assert.False(TasteRule.MatchesWhole("Tomates", "tomat"));
+        Assert.False(TasteRule.Matches("berries", "berry"));
+    }
 }
