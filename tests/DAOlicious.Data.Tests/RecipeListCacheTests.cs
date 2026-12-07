@@ -6,7 +6,8 @@ namespace DAOlicious.Data.Tests;
 /// <summary>
 /// The list keeps its parsed rows in memory until the database file changes
 /// (<c>SqliteRecipeQuery.Rows.cs</c>): reused while unchanged, read again after every write,
-/// in WAL mode too, and after the file was swapped by a restore.
+/// in WAL mode too, and after the file was swapped by a restore. Files written in the last
+/// two seconds are "racily clean" and never cached, so tests that expect reuse age the files.
 /// </summary>
 public sealed class RecipeListCacheTests : IDisposable
 {
@@ -29,6 +30,7 @@ public sealed class RecipeListCacheTests : IDisposable
     [Fact]
     public void Unchanged_file_reuses_the_parsed_rows()
     {
+        Age();
         var query = new SqliteRecipeQuery(ConnectionString);
 
         var first = query.Query(RecipeFilter.Default);
@@ -39,8 +41,54 @@ public sealed class RecipeListCacheTests : IDisposable
     }
 
     [Fact]
+    public void Unchanged_file_in_wal_mode_reuses_the_parsed_rows()
+    {
+        Execute(Db, "PRAGMA journal_mode=WAL");
+        var query = new SqliteRecipeQuery(ConnectionString);
+        _ = query.Query(RecipeFilter.Default);
+        Age();
+
+        var first = query.Query(RecipeFilter.Default);
+        // The pooled connection closing deletes the (empty) WAL: missing and empty count the same.
+        SqliteConnection.ClearAllPools();
+        var second = query.Query(RecipeFilter.Default);
+
+        Assert.Same(Assert.Single(first).Ingredients, Assert.Single(second).Ingredients);
+    }
+
+    [Fact]
+    public void A_freshly_written_file_is_read_again_until_it_settles()
+    {
+        var query = new SqliteRecipeQuery(ConnectionString);
+
+        var first = query.Query(RecipeFilter.Default);
+        var second = query.Query(RecipeFilter.Default);
+
+        Assert.NotSame(Assert.Single(first).Ingredients, Assert.Single(second).Ingredients);
+    }
+
+    [Fact]
+    public void A_write_that_keeps_size_and_write_time_still_shows_up()
+    {
+        Age();
+        var written = File.GetLastWriteTimeUtc(Db);
+        var length = new FileInfo(Db).Length;
+        var query = new SqliteRecipeQuery(ConnectionString);
+        _ = Assert.Single(query.Query(RecipeFilter.Default));
+
+        // Same length title in place: the page count stays, and the write time is reset to
+        // the old tick, so only the header change counter tells the two states apart.
+        Execute(Db, "UPDATE recipes SET title = 'Apfelstrudel' WHERE id = 'a'");
+        File.SetLastWriteTimeUtc(Db, written);
+        Assert.Equal(length, new FileInfo(Db).Length);
+
+        Assert.Equal("Apfelstrudel", Assert.Single(query.Query(RecipeFilter.Default)).Title);
+    }
+
+    [Fact]
     public void A_write_by_another_connection_shows_up_on_the_next_request()
     {
+        Age();
         var query = new SqliteRecipeQuery(ConnectionString);
         _ = Assert.Single(query.Query(RecipeFilter.Default));
 
@@ -53,6 +101,7 @@ public sealed class RecipeListCacheTests : IDisposable
     public void Writes_in_wal_mode_show_up_too()
     {
         Execute(Db, "PRAGMA journal_mode=WAL");
+        Age();
         var query = new SqliteRecipeQuery(ConnectionString);
         _ = Assert.Single(query.Query(RecipeFilter.Default));
 
@@ -91,6 +140,16 @@ public sealed class RecipeListCacheTests : IDisposable
         // Per party the flags decide, not the stored verdict: no flags means green for everyone.
         var forParty = query.Query(new RecipeFilter(HideRed: false, Audience: [IntoleranceSettings.Default]));
         Assert.All(forParty, r => Assert.Equal(Verdict.Green, r.Verdict));
+    }
+
+    /// <summary>Moves the write times of the database and its WAL an hour back, out of the racy window.</summary>
+    private void Age()
+    {
+        var past = DateTime.UtcNow.AddHours(-1);
+        foreach (var file in new[] { Db, Db + "-wal" }.Where(File.Exists))
+        {
+            File.SetLastWriteTimeUtc(file, past);
+        }
     }
 
     private static void Create(string db) => Execute(db, """

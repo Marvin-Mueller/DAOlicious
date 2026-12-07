@@ -12,10 +12,20 @@ namespace DAOlicious.Data;
 /// </summary>
 public sealed partial class SqliteRecipeQuery
 {
-    private readonly Lock _rowsGate = new();
+    /// <summary>
+    /// A file written less than this before its stamp was taken is "racily clean": file times
+    /// move in coarse kernel ticks, so a second commit in the same tick could leave the stamp
+    /// as it was. Rows read from such a state are served but not kept.
+    /// </summary>
+    private static readonly TimeSpan RacyWindow = TimeSpan.FromSeconds(2);
+
     private RowsSnapshot? _rows;
 
-    /// <summary>One recipe as the list needs it, parsed once (fixed for a given database state).</summary>
+    /// <summary>
+    /// One recipe as the list needs it, parsed once (fixed for a given database state). The
+    /// cached rows, including the arrays <see cref="SearchNames"/>, <see cref="CanonicalNames"/>
+    /// and <see cref="Tags"/>, are shared by every request: never change them.
+    /// </summary>
     private sealed record ListRow(
         string Id,
         string Title,
@@ -34,37 +44,46 @@ public sealed partial class SqliteRecipeQuery
         string? AddedAt,
         FoodTraits? Traits);
 
-    private sealed record RowsSnapshot(FileStamp? Stamp, IReadOnlyList<ListRow> Rows);
+    private sealed record RowsSnapshot(FileStamp Stamp, IReadOnlyList<ListRow> Rows);
 
     /// <summary>
-    /// Size and last write time of the database file and its WAL. Every commit writes one of the
-    /// two (rollback journal: the main file; WAL mode: the -wal file), and replacing the file
-    /// (restore) changes the main file's stamp. Read per request: two stat calls, no SQL.
+    /// Size, last write time and SQLite header counters of the database file and its WAL. Every
+    /// commit in rollback mode bumps the file change counter (header bytes 24..27); in WAL mode
+    /// it appends frames to the -wal file, and a WAL restart changes its checkpoint sequence and
+    /// salts (WAL header bytes 12..23). Replacing the file (restore) changes the main file's
+    /// stamp. A missing and an empty WAL count the same: SQLite creates and deletes an empty one
+    /// as connections open and close. Read per request: two stat calls and two tiny reads, no SQL.
     /// <c>PRAGMA data_version</c> was the alternative, but it only compares within one connection
     /// that would have to stay open and does not notice a file that was swapped by a rename.
     /// </summary>
-    private readonly record struct FileStamp(long Length, DateTime Written, long WalLength, DateTime WalWritten);
+    private readonly record struct FileStamp(
+        long Length, DateTime Written, uint ChangeCounter,
+        long WalLength, DateTime WalWritten, UInt128 WalHeader)
+    {
+        public DateTime Newest => Written > WalWritten ? Written : WalWritten;
+    }
 
     /// <summary>
     /// The parsed rows, from memory while the file is unchanged. Databases without a file
-    /// (in-memory, as in some tests) are read every time, since they have no stamp.
+    /// (in-memory, as in some tests) are read every time, since they have no stamp. The read
+    /// runs outside any lock: two parallel re-reads are cheaper than a queue of waiting requests.
     /// </summary>
     private IReadOnlyList<ListRow> ListRows()
     {
+        var takenAt = DateTime.UtcNow;
         var stamp = StampOf(_databaseFile);
-        lock (_rowsGate)
+        if (stamp is { } current && Volatile.Read(ref _rows) is { } cached && cached.Stamp == current)
         {
-            if (stamp is not null && _rows is { } cached && cached.Stamp == stamp)
-            {
-                return cached.Rows;
-            }
-
-            // Stamp taken before reading: a write during the read gives a newer stamp, so the
-            // next request reads again instead of keeping a half-old list.
-            var rows = ReadListRows();
-            _rows = new RowsSnapshot(stamp, rows);
-            return rows;
+            return cached.Rows;
         }
+
+        // Stamp taken before reading: a write during the read gives a newer stamp, so the
+        // next request reads again instead of keeping a half-old list.
+        var rows = ReadListRows();
+        Volatile.Write(ref _rows, stamp is { } s && s.Newest < takenAt - RacyWindow
+            ? new RowsSnapshot(s, rows)
+            : null);
+        return rows;
     }
 
     private static FileStamp? StampOf(string? file)
@@ -80,10 +99,42 @@ public sealed partial class SqliteRecipeQuery
             return null;
         }
 
-        var wal = new FileInfo(file + "-wal");
-        return wal.Exists
-            ? new FileStamp(db.Length, db.LastWriteTimeUtc, wal.Length, wal.LastWriteTimeUtc)
-            : new FileStamp(db.Length, db.LastWriteTimeUtc, -1, default);
+        try
+        {
+            var counter = (uint)ReadHeader(file, 24, 4, db.Length);
+            var wal = new FileInfo(file + "-wal");
+            return wal.Exists && wal.Length > 0
+                ? new FileStamp(db.Length, db.LastWriteTimeUtc, counter,
+                    wal.Length, wal.LastWriteTimeUtc, ReadHeader(wal.FullName, 12, 12, wal.Length))
+                : new FileStamp(db.Length, db.LastWriteTimeUtc, counter, 0, default, 0);
+        }
+        catch (IOException)
+        {
+            // The file vanished or is being swapped right now: no stamp, read without caching.
+            return null;
+        }
+    }
+
+    /// <summary>Up to 16 header bytes at <paramref name="offset"/> as one number; 0 if the file is shorter.</summary>
+    private static UInt128 ReadHeader(string path, int offset, int count, long length)
+    {
+        if (length < offset + count)
+        {
+            return 0;
+        }
+
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
+            FileShare.ReadWrite | FileShare.Delete);
+        Span<byte> buffer = stackalloc byte[count];
+        stream.Position = offset;
+        stream.ReadExactly(buffer);
+        UInt128 value = 0;
+        foreach (var b in buffer)
+        {
+            value = (value << 8) | b;
+        }
+
+        return value;
     }
 
     /// <summary>The database file behind a connection string; null for in-memory databases.</summary>

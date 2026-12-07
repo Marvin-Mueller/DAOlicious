@@ -28,8 +28,13 @@ most visited page, and "Today for" makes the per-party path the normal one.
 - New partial `src/DAOlicious.Data/SqliteRecipeQuery.Rows.cs`: `ListRow` holds one recipe
   as the list needs it (parsed flags, parsed ingredients, the default-profile relevant
   flags, search and canonical names, tags, traits, times). `ListRows()` returns the
-  cached rows while the file stamp is unchanged, otherwise reads them again under a lock.
-- File stamp: length and last write time of the database file and of its `-wal` file.
+  cached rows while the file stamp is unchanged, otherwise reads them again outside any lock
+  and swaps the snapshot in.
+- File stamp: length and last write time of the database file and of its `-wal` file, plus
+  the file change counter (main header bytes 24..27) and the WAL checkpoint sequence and
+  salts (WAL header bytes 12..23). A missing and an empty WAL count the same.
+- Racily clean (review round 1): file times move in coarse ticks, so rows read while the
+  newest write time is less than 2 s old are served but not kept.
   Every commit writes one of them (rollback journal: the main file; WAL mode, see #92: the
   WAL), a restore replaces the main file. Two `stat` calls per request, no SQL.
 - In-memory databases (some tests) have no file and are read on every request, as before.
