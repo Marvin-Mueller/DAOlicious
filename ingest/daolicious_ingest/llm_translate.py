@@ -10,18 +10,19 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
-import sqlite3
 import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
-from daolicious_ingest.logs import get_logger
-
-_log = get_logger(__name__)
+from daolicious_ingest.llm_client import (
+    BudgetedClaude,
+    ClaudeOptions,
+    SqliteAnswerCache,
+    setup_from_env,
+    warn,
+)
 
 if TYPE_CHECKING:
     import anthropic
@@ -40,6 +41,17 @@ _CACHE_FILE_NAME = "llm-translation-cache.sqlite"
 _REQUEST_TIMEOUT_S = 45.0
 _MAX_RETRIES = 0
 DEFAULT_TIME_BUDGET_S = 120.0
+
+_OPTIONS = ClaudeOptions(
+    switch="DAOLICIOUS_TRANSLATE",
+    prefix="DAOLICIOUS_TRANSLATE",
+    cache_file_name=_CACHE_FILE_NAME,
+    default_model=DEFAULT_MODEL,
+    default_budget_s=DEFAULT_TIME_BUDGET_S,
+    timeout_s=_REQUEST_TIMEOUT_S,
+    max_retries=_MAX_RETRIES,
+    without_package="no translation",
+)
 
 _LANGUAGE_NAMES = {
     "en": "British English",
@@ -184,48 +196,19 @@ def _to_json(translation: Translation) -> str:
 # ─── Cache ────────────────────────────────────────────────────────────────────
 
 
-class TranslationCache:
-    """SQLite key/value store for answers, in its own file next to the DB."""
+class TranslationCache(SqliteAnswerCache):
+    """Translations per recipe and language, see :class:`SqliteAnswerCache`."""
 
     def __init__(self, path: str) -> None:
-        self._path = path
-
-    def _connect(self) -> sqlite3.Connection:
-        Path(self._path).parent.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(self._path)
-        conn.execute(
-            "CREATE TABLE IF NOT EXISTS translation_cache"
-            " (key TEXT PRIMARY KEY, answer TEXT NOT NULL)"
-        )
-        return conn
+        super().__init__(path, "translation_cache", "answer")
 
     def get(self, key: str, source: RecipeSource) -> Translation | None:
-        try:
-            conn = self._connect()
-            try:
-                row = conn.execute(
-                    "SELECT answer FROM translation_cache WHERE key = ?", (key,)
-                ).fetchone()
-            finally:
-                conn.close()
-            return None if row is None else parse_translation(row[0], source)
-        except (sqlite3.Error, OSError, ValueError, AttributeError) as exc:
-            _warn(f"Cache not readable, ignored: {exc}")
-            return None
+        """The cached translation, or None on a miss or any cache problem."""
+        return self._get_text(key, lambda text: parse_translation(text, source))
 
     def put(self, key: str, translation: Translation) -> None:
-        try:
-            conn = self._connect()
-            try:
-                conn.execute(
-                    "INSERT OR REPLACE INTO translation_cache (key, answer) VALUES (?, ?)",
-                    (key, _to_json(translation)),
-                )
-                conn.commit()
-            finally:
-                conn.close()
-        except (sqlite3.Error, OSError) as exc:
-            _warn(f"Cache not writable: {exc}")
+        """Store a translation; a cache problem is reported and otherwise ignored."""
+        self._put_text(key, _to_json(translation))
 
 
 def cache_key(model: str, source: RecipeSource, language: str) -> str:
@@ -240,7 +223,7 @@ def cache_key(model: str, source: RecipeSource, language: str) -> str:
 # ─── Claude translator ────────────────────────────────────────────────────────
 
 
-class ClaudeRecipeTranslator:
+class ClaudeRecipeTranslator(BudgetedClaude[TranslationCache]):
     """One request per language (in parallel), cached, within a time budget."""
 
     def __init__(
@@ -251,16 +234,7 @@ class ClaudeRecipeTranslator:
         time_budget_s: float = DEFAULT_TIME_BUDGET_S,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
-        self._client = client
-        self._cache = cache
-        self._model = model
-        self._budget_left = time_budget_s
-        self._clock = clock
-
-    @property
-    def budget_spent(self) -> bool:
-        """True once the time budget is used up: recipes left over wait for a later run."""
-        return self._budget_left <= 0
+        super().__init__(client, cache, model, time_budget_s, clock)
 
     def translate(self, source: RecipeSource, languages: Sequence[str]) -> dict[str, Translation]:
         result: dict[str, Translation] = {}
@@ -287,30 +261,15 @@ class ClaudeRecipeTranslator:
         return result
 
     def _ask(self, source: RecipeSource, language: str) -> Translation | None:
-        import anthropic  # noqa: PLC0415 -- only needed when a key is configured
-
-        try:
-            response = self._client.beta.messages.create(
-                model=self._model,
-                max_tokens=16000,
-                system=_SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": build_prompt(source, language)}],
-                output_config={
-                    "effort": "low",
-                    "format": {"type": "json_schema", "schema": _OUTPUT_SCHEMA},
-                },
-                betas=["server-side-fallback-2026-07-01"],
-                fallbacks="default",
-            )
-        except anthropic.APIError as exc:
-            _warn(f"Translation ({language}) failed ({type(exc).__name__}): {exc}")
+        text = self._ask_json(
+            what=f"Translation ({language})",
+            system=_SYSTEM_PROMPT,
+            prompt=build_prompt(source, language),
+            schema=_OUTPUT_SCHEMA,
+            max_tokens=16000,
+        )
+        if text is None:
             return None
-
-        if response.stop_reason != "end_turn":
-            _warn(f"Translation ({language}) without result (stop_reason={response.stop_reason}).")
-            return None
-
-        text = next((b.text for b in response.content if b.type == "text"), "")
         try:
             translation = parse_translation(text, source)
         except (json.JSONDecodeError, AttributeError, TypeError) as exc:
@@ -326,31 +285,14 @@ def default_translator(
     env: Mapping[str, str] | None = None,
 ) -> RecipeTranslator | None:
     """Create the Claude translator if configured, else return None. Never raises."""
-    environ = os.environ if env is None else env
-    if environ.get("DAOLICIOUS_TRANSLATE", "").strip().lower() in {"off", "0", "false", "no"}:
+    setup = setup_from_env(env, db_path, _OPTIONS)
+    if setup is None:
         return None
-    api_key = environ.get("ANTHROPIC_API_KEY", "").strip()
-    if not api_key:
-        return None
-    try:
-        import anthropic  # noqa: PLC0415 -- optional at runtime
-    except ImportError:
-        _warn("ANTHROPIC_API_KEY set, but package 'anthropic' is missing; no translation.")
-        return None
-
-    cache_path = environ.get("DAOLICIOUS_TRANSLATE_CACHE") or str(
-        Path(db_path or "data/recipes.db").parent / _CACHE_FILE_NAME
-    )
-    client = anthropic.Anthropic(
-        api_key=api_key, timeout=_REQUEST_TIMEOUT_S, max_retries=_MAX_RETRIES
-    )
-    model = environ.get("DAOLICIOUS_TRANSLATE_MODEL", "").strip() or DEFAULT_MODEL
-    try:
-        budget = float(environ.get("DAOLICIOUS_TRANSLATE_BUDGET_S", "") or DEFAULT_TIME_BUDGET_S)
-    except ValueError:
-        budget = DEFAULT_TIME_BUDGET_S
     return ClaudeRecipeTranslator(
-        client, TranslationCache(cache_path), model=model, time_budget_s=budget
+        setup.client,
+        TranslationCache(setup.cache_path),
+        model=setup.model,
+        time_budget_s=setup.time_budget_s,
     )
 
 
@@ -360,4 +302,4 @@ def resolve(translator: RecipeTranslator | None, db_path: str | None) -> RecipeT
 
 
 def _warn(message: str) -> None:
-    _log.warning(message)
+    warn(message)

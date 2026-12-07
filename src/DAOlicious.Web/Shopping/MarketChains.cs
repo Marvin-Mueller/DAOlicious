@@ -1,0 +1,96 @@
+namespace DAOlicious.Web.Shopping;
+
+/// <summary>
+/// The chains a device shops at: chips on the markets page narrow the nearby markets (and
+/// the map) to them. Kept in a cookie per device, like the theme; favourites always stay.
+/// Pure helpers, no I/O.
+/// </summary>
+public static class MarketChains
+{
+    /// <summary>Cookie with the chosen chain keys, comma-separated ("migros,coop").</summary>
+    public const string Cookie = "maerkte-ketten";
+
+    /// <summary>More keys than any search finds are noise from a hand-edited cookie.</summary>
+    public const int MaxChosen = 30;
+
+    /// <summary>Brand spellings that are not just a capital first letter.</summary>
+    private static readonly Dictionary<string, string> Spellings = new(StringComparer.Ordinal)
+    {
+        ["edeka"] = "EDEKA",
+        ["rewe"] = "REWE",
+        ["spar"] = "SPAR",
+        ["mpreis"] = "MPREIS",
+        ["landi"] = "LANDI",
+    };
+
+    /// <summary>The chains among <paramref name="markets"/>, most markets first, then by key.</summary>
+    public static IReadOnlyList<string> Available(IEnumerable<Market> markets)
+    {
+        ArgumentNullException.ThrowIfNull(markets);
+        return [.. markets
+            .Where(m => m.Chain.Length > 0)
+            .GroupBy(m => m.Chain, StringComparer.Ordinal)
+            .OrderByDescending(g => g.Count())
+            .ThenBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => g.Key)];
+    }
+
+    /// <summary>Chain keys from the cookie value: trimmed, plain lower-case keys only, no duplicates.</summary>
+    public static IReadOnlySet<string> Parse(string? value) =>
+        (value ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(IsKey)
+            .Take(MaxChosen)
+            .ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>Cookie value for a choice; null when nothing is chosen (all chains).</summary>
+    public static string? Format(IEnumerable<string> chosen)
+    {
+        ArgumentNullException.ThrowIfNull(chosen);
+        var keys = chosen.Where(IsKey).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Take(MaxChosen).ToList();
+        return keys.Count == 0 ? null : string.Join(',', keys);
+    }
+
+    /// <summary>The choice with <paramref name="chain"/> switched on or off.</summary>
+    public static IReadOnlySet<string> Toggle(IReadOnlySet<string> chosen, string? chain)
+    {
+        ArgumentNullException.ThrowIfNull(chosen);
+        var next = chosen.ToHashSet(StringComparer.Ordinal);
+        var key = (chain ?? "").Trim();
+        if (IsKey(key) && !next.Remove(key))
+        {
+            _ = next.Add(key);
+        }
+
+        return next;
+    }
+
+    /// <summary>
+    /// The chosen chains that the search found. Empty means "all": a choice made elsewhere
+    /// whose chains are not here must not hide every market.
+    /// </summary>
+    public static IReadOnlySet<string> Active(IReadOnlySet<string> chosen, IReadOnlyList<string> available)
+    {
+        ArgumentNullException.ThrowIfNull(chosen);
+        ArgumentNullException.ThrowIfNull(available);
+        return available.Where(chosen.Contains).ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>The markets of the active chains; all of them when none is active.</summary>
+    public static IReadOnlyList<Market> Filter(IEnumerable<Market> markets, IReadOnlySet<string> active)
+    {
+        ArgumentNullException.ThrowIfNull(markets);
+        ArgumentNullException.ThrowIfNull(active);
+        return [.. active.Count == 0 ? markets : markets.Where(m => active.Contains(m.Chain))];
+    }
+
+    /// <summary>Display name of a chain key: the brand's own spelling ("Migros", "REWE").</summary>
+    public static string Name(string chain)
+    {
+        ArgumentNullException.ThrowIfNull(chain);
+        var plain = chain.Length == 0 ? chain : string.Concat(char.ToUpperInvariant(chain[0]).ToString(), chain[1..]);
+        return Spellings.GetValueOrDefault(chain, plain);
+    }
+
+    private static bool IsKey(string key) => key.Length is > 0 and <= 30 && key.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');
+}

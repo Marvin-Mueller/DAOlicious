@@ -197,8 +197,11 @@ test('Upload own photo (shrunk in the browser) and remove it', async ({ page }, 
   const photo = page.locator('.media__photo img');
   await expect(photo).toHaveCount(1);
   await expect(photo).toHaveAttribute('src', /\/rezept\/foto\/[0-9a-f]{32}\.jpg$/);
-  const size = await photo.evaluate(img => (img as HTMLImageElement).complete ? (img as HTMLImageElement).naturalWidth : -1);
-  expect(size === -1 || size <= 1600).toBeTruthy();
+  // Wait until the (lazy) image has loaded before removing it: otherwise its request can
+  // arrive after the file is gone and log a 404 console error (CI flake on desktop).
+  await photo.scrollIntoViewIfNeeded();
+  await expect.poll(() => photo.evaluate(img => (img as HTMLImageElement).complete ? (img as HTMLImageElement).naturalWidth : 0)).toBeGreaterThan(0);
+  expect(await photo.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeLessThanOrEqual(1600);
 
   await page.locator('.media__photo .media__remove button').click();
   await expect(photo).toHaveCount(0);
