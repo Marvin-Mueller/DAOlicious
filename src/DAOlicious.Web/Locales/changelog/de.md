@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Woche füllen**: Im Wochenplan plant „Woche füllen“ für jeden freien Abend ein grünes
+  Rezept, passend für alle unter „Heute für“. Hauptgerichte kommen zuerst, und nichts aus
+  dieser oder der letzten Woche kommt wieder. Was du nicht willst, entfernst du mit dem x.
 - **Das passt stattdessen**: Ein rotes oder gelbes Rezept schlägt jetzt bis zu drei Rezepte
   derselben Kategorie vor, die allen unter „Heute für“ passen. Rot ist so keine Sackgasse mehr.
 - **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von

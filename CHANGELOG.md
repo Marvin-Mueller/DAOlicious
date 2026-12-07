@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Fill the week**: In the week plan, "Fill the week" plans a green recipe for every free
+  evening, suitable for everyone under "Cooking for". Main dishes come first, and nothing
+  from this week or last week comes back. Remove any dish you don't want with its x.
 - **Suits instead**: A red or yellow recipe now suggests up to three recipes of the same
   category that suit everyone under "Today for". Red is no longer a dead end.
 - **Tolerated it? on the list**: On the recipe list, each recipe shows who of the people
