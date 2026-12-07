@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
 
@@ -8,7 +9,7 @@ namespace DAOlicious.Web.Recipes;
 /// </summary>
 public static class RecipeEndpoints
 {
-    /// <summary>Maps <c>POST /rezept/favorit</c> and <c>POST /rezept/kategorien</c>, <c>POST /rezept/notiz</c>,
+    /// <summary>Maps <c>POST /rezept/favorit</c> and <c>POST /rezept/kategorien</c>, <c>POST /rezept/notiz</c>, <c>POST /rezept/vertragen</c>,
     /// delete/restore and the media endpoints.</summary>
     public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder app)
     {
@@ -51,6 +52,31 @@ public static class RecipeEndpoints
 
             extras.SetNote(id, form["delete"] == "true" ? null : form["note"].ToString());
             return Results.LocalRedirect(RecipePath(id) + "#notiz");
+        });
+
+        // "Tolerated it?" per person after cooking: only stored and shown, never rated.
+        _ = app.MapPost("/rezept/vertragen", (IFormCollection form, IRecipeQuery recipes, ProfileStore people, RecipeExtrasStore extras, TimeProvider time) =>
+        {
+            var id = form["recipeId"].ToString();
+            if (recipes.GetById(id) is null)
+            {
+                return Results.LocalRedirect("/");
+            }
+
+            if (people.Find(form["personId"].ToString()) is { } person)
+            {
+                if (form["delete"] == "true")
+                {
+                    extras.RemoveTried(id, person.Id);
+                }
+                else if (form["tolerated"].ToString() is "true" or "false")
+                {
+                    var on = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+                    extras.SetTried(id, person.Id, form["tolerated"] == "true", form["note"].ToString(), on);
+                }
+            }
+
+            return Results.LocalRedirect(RecipePath(id) + "#vertragen");
         });
 
         // Delete with undo (ADR 0013): hidden at once, gone for good after RecipeTrash.KeepDays.

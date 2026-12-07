@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Vertragen?**: Unten auf der Rezeptseite hältst du nach dem Kochen pro Person fest, ob sie
+  das Gericht vertragen hat, auf Wunsch mit kurzer Notiz („halbe Portion ging gut“). Die
+  Antwort bleibt beim Rezept; die Ampel bleibt gleich.
 - **Rezepte auf Züri- und Berndeutsch**: Spricht die App Züritüütsch oder Bärndüütsch,
   stehen jetzt auch Titel, Zutaten und Zubereitung im Dialekt, mit Schweizer Begriffen wie
   Rahm oder Rüebli. „Original anzeigen“ auf der Rezeptseite zeigt den Ausgangstext.
