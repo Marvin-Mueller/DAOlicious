@@ -29,19 +29,27 @@ public static class ProfileEndpoints
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
         });
 
-        // Add a visitor from the "Today for" sheet and select them right away.
-        _ = app.MapPost("/fuer/gast", (HttpContext ctx, IFormCollection form, ProfileStore people, AudienceResolver audiences) =>
+        // Add a guest from the "Today for" sheet. Without details the guest is only counted
+        // (amounts); with a name, intolerance, allergy or diet they are saved and selected, so
+        // the traffic light takes them into account.
+        _ = app.MapPost("/fuer/gast", (HttpContext ctx, IFormCollection form, ProfileStore people, AudienceResolver audiences, Localization.Texts texts) =>
         {
             var returnUrl = SafeReturnUrl(form["returnUrl"].ToString());
-            if (string.IsNullOrWhiteSpace(form["name"].ToString()))
+            var name = form["name"].ToString().Trim();
+            var settings = GuestSettings(form);
+            if (name.Length == 0 && !settings.HistamineActive && !settings.LactoseActive
+                && settings.Diet == Diet.Omnivore && settings.Avoid == FoodTraits.None)
             {
+                var guests = AudienceResolver.NextGuests(AudienceResolver.GuestsOf(ctx), "plus");
+                ctx.Response.Cookies.Append(
+                    AudienceResolver.GuestCookieName, guests.ToString(CultureInfo.InvariantCulture), CookieFor(ctx, audiences));
                 return Results.LocalRedirect(returnUrl);
             }
 
-            // A second tap or a returning visitor reuses the person instead of creating a duplicate.
-            var name = form["name"].ToString().Trim();
-            var guest = people.GetAll().FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase))
-                ?? people.Save(null, name, GuestSettings(form));
+            // A typed name that exists is the returning visitor; an unnamed guest gets "Gast 2" etc.
+            var all = people.GetAll();
+            var guest = (name.Length > 0 ? all.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)) : null)
+                ?? people.Save(null, name.Length > 0 ? name : UnusedGuestName(texts["Audience.Guest"], all), settings);
             Remember(ctx, audiences, audiences.Toggle(audiences.Resolve(ctx), guest.Id));
             return Results.LocalRedirect(returnUrl);
         });
@@ -132,7 +140,22 @@ public static class ProfileEndpoints
         {
             HistamineActive = IsChecked(form, "histamine"),
             LactoseActive = IsChecked(form, "lactose"),
+            Diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var diet) && Enum.IsDefined(diet) ? diet : Diet.Omnivore,
+            Avoid = ParseTraits(form["avoid"]),
         };
+
+    /// <summary>"Gast", then "Gast 2", "Gast 3" … whichever is still free.</summary>
+    internal static string UnusedGuestName(string word, IReadOnlyCollection<PersonProfile> people)
+    {
+        var taken = people.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var n = 1;
+        while (taken.Contains(n == 1 ? word : $"{word} {n}"))
+        {
+            n++;
+        }
+
+        return n == 1 ? word : $"{word} {n}";
+    }
 
     /// <summary>
     /// Ticked traits. Only those offered as chips count: unknown names (old forms) and traits

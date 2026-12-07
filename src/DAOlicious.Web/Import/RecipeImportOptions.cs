@@ -59,8 +59,11 @@ public sealed class RecipeImportOptions
     /// </summary>
     public bool? ReevaluateOnStartup { get; set; }
 
-    /// <summary>Seconds to wait after start, so the request that woke the machine comes first.</summary>
-    public int ReevaluateDelaySeconds { get; set; } = 10;
+    /// <summary>
+    /// Seconds to wait after start, so the first minute of use (the request that woke the
+    /// machine and the pages opened right after it) does not share the CPU with the job.
+    /// </summary>
+    public int ReevaluateDelaySeconds { get; set; } = 60;
 
     /// <summary>
     /// Timeout for reading a photo, PDF or text with Claude (one request, up to 90 s,

@@ -7,6 +7,15 @@
 ## 2026.12.07
 
 ### Neu
+- **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
+  Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
+  Sie stehen auch auf der Einkaufsliste beim Markt.
+- **Eigenes Rezept schreiben**: Unter „Rezept importieren“ öffnet „Eigenes Rezept schreiben“ eine
+  leere Seite für ein Familienrezept oder etwas, das du auswendig kochst. Tipp Titel, Zutaten
+  und Schritte ein; es wird bewertet wie jedes andere Rezept. Das geht auch ohne Fotos auslesen.
+- **Datenschutz**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ erklärt eine kurze Seite,
+  was die App speichert, was in deinem Browser bleibt, wohin Daten gehen (etwa beim Import
+  an Claude) und wie du sie löschst. Keine Werbung, kein Tracking.
 - **Timer auf dem Sperrbildschirm**: Im Kochmodus zeigt jeder laufende Timer jetzt einen
   Ring, der mit der Zeit kleiner wird und sich am Ende mit einem Haken schließt. Auf dem
   iPhone richtest du unter „Timer auf dem Sperrbildschirm“ (in „Hilfe und Rundgänge“ oder
@@ -172,6 +181,10 @@
   wählen oder Enter drücken; ein Tipp auf den Chip entfernt ihn.
 - Hilfe, Rundgänge, Neuigkeiten und Feedback findest du jetzt oben rechts beim
   Fragezeichen statt in den Einstellungen.
+- Ein Gast ist jetzt einfach ein Gast: „Gast hinzufügen“ unter „Heute für“ zählt ihn für
+  die Mengen. Hat er eine Unverträglichkeit, eine Allergie oder isst er zum Beispiel
+  vegetarisch, gibst du das im selben Fenster an; der Name ist freiwillig.
+- Die App öffnet nach einer Pause schneller: Statt neu zu starten, wacht sie dort auf, wo sie eingeschlafen ist, und die Prüfung auf veraltete Bewertungen nach einem Update wartet eine Minute und lässt deinen Klicks den Vortritt.
 - Auf der Seite „Entwicklung“ zeigt „Geplant“ jetzt alle Ideen: die besten acht offen, den Rest hinter „weitere Ideen“.
 - Unter „Einstellungen“ → „Hilfe und Rundgänge“ zeigt die letzte Zeile, welche Version der
   App läuft, und führt zu „Neuigkeiten“.
@@ -188,6 +201,12 @@
 - Im Kochmodus fragt der letzte Schritt „Vertragen?“ für alle unter „Heute für“, die noch
   nicht geantwortet haben: einmal Ja oder Nein antippen, und du landest mit der Antwort auf
   der Rezeptseite.
+- Im Kochmodus öffnet sich ein Timer jetzt groß, wenn er startet oder wenn du ihn antippst:
+  ein großer Ring mit der Zeit in der Mitte, lesbar quer durch die Küche, +1 Minute und
+  deine anderen Timer darunter. In der letzten Minute wird er warm, am Ende schließt er sich
+  mit einem Haken und ein wenig Dampf.
+- Leere Seiten und Fehlermeldungen zeigen eine kleine Zeichnung (Topf, Schüssel, Korb,
+  Karte), und Abhaken oder ein Schalter landet jetzt mit einem sanften kleinen Federn.
 - Beim ersten Besuch zeigen Rezeptliste und Rezeptseite einmal, dass „Passt“ laut Liste
   verträglich heißt und du deine Grenze selbst testest. „Verstanden“ blendet es für immer
   aus; es bleibt unter „So bewerten wir“ neben der Ampel.
@@ -235,6 +254,11 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Schließt du während eines Rundgangs die „Neu“-Karte, beginnt der Rundgang nicht mehr von
+  vorn, und Neuladen der Seite beendet einen Rundgang leise, statt ihn zurückzuholen.
+- Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle
+  unter „Heute für“ passt. Laktosefreier Rahm landet nicht mehr für jemanden mit
+  Milchallergie auf der Liste, und der Hinweis „für …“ nennt nur, wem der Ersatz wirklich hilft.
 - Rundgänge laufen weiter, wenn du tust, was ein Schritt sagt: Ein Tipp auf einen „Heute
   für“-Chip startet den Rundgang nicht mehr von vorn. Und nach dem ersten Rundgang aus den
   Einstellungen zeigt die Rezeptliste nach dem nächsten Update wieder, was neu ist.

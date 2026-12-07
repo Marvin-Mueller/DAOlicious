@@ -111,7 +111,7 @@ other gaps).
 | Shopping list sorted by aisle | ⬜ | mapping in ingest (knowledge base) |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
 | Send the shopping list to Bring! (official deep link, token link) | ✅ M | stage 2, `docs/plans/auto-2026-12-07-shopping-stage-2.md` |
-| Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; map with "Search this area" up to 25 km and more chains, ADR 0020 |
+| Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; map with "Search this area" up to 25 km and more chains, ADR 0020; household notes per favourite market (`market-notes.json`) |
 | Hints per chain where to find substitute products (own brands lactose/gluten-free) | ✅ M | stage 4, `docs/plans/auto-2026-12-07-shopping-stage-4.md`, maintained by hand in ingest |
 | Own prices ("last paid") per item | ⬜ | split off from stage 4 |
 | Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021); the last step asks "Tolerated it?" for people who have not answered |
@@ -153,7 +153,7 @@ other gaps).
 | Well-designed empty, loading and error states on all pages | 🟡 | home page has them, check the rest |
 | Accessibility pass (contrast, screen reader, keyboard, font size) | 🟡 | |
 | Data backup and export (JSON/ZIP) to download | ⬜ | the Fly volume only has short snapshots |
-| Privacy note (what is stored, no sharing) | ⬜ | mandatory once public |
+| Privacy note (what is stored, no sharing) | ✅ | `/datenschutz`, Settings → Help (#54) |
 
 ## Where new ideas come from
 

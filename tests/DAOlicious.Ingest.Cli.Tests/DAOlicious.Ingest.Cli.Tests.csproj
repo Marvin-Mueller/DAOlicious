@@ -21,6 +21,11 @@
     <ProjectReference Include="..\..\src\DAOlicious.Ingest.Cli\DAOlicious.Ingest.Cli.csproj" />
     <ProjectReference Include="..\..\src\DAOlicious.Domain\DAOlicious.Domain.csproj" />
     <ProjectReference Include="..\..\src\DAOlicious.Knowledge\DAOlicious.Knowledge.csproj" />
+    <ProjectReference Include="..\..\src\DAOlicious.Data\DAOlicious.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Golden\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
