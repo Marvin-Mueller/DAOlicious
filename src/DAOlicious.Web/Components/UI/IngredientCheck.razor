@@ -23,11 +23,7 @@
                         @if (advice.Substitution is { LabelCheck: false } sub)
                         {
                             <span>@T["Swap.ReplaceWith"]</span>
-                            <strong>@sub.ToDisplay</strong>
-                            @if (T.SwapDetail(sub) is { } detail)
-                            {
-                                <span class="why__detail">@detail</span>
-                            }
+                            <SwapTarget Sub="sub" />
                         }
                         else
                         {
