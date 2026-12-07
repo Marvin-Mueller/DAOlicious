@@ -246,6 +246,7 @@ _ = app.UseBareStatusCodesForShare();
 _ = app.UseHttpsRedirection();
 
 _ = app.UseUiLanguage();
+_ = app.UseNewsBaseline();
 _ = app.UseAntiforgery();
 
 // CSS, scripts and fonts are open: the sign-in page needs them, they hold no data.

@@ -215,6 +215,9 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Rundgänge laufen weiter, wenn du tust, was ein Schritt sagt: Ein Tipp auf einen „Heute
+  für“-Chip startet den Rundgang nicht mehr von vorn. Und nach dem ersten Rundgang aus den
+  Einstellungen zeigt die Rezeptliste nach dem nächsten Update wieder, was neu ist.
 - Fisch wird jetzt als Fisch bewertet: Ein Lachs- oder Kabeljaufilet zählt nicht mehr als
   Fleischfilet. Thunfisch, Makrele und Hering bleiben histaminreich, egal welches Stück,
   geräucherter, gesalzener und eingelegter Fisch (Räucherlachs, Matjes, Rollmops, Sardellen)
