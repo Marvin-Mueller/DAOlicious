@@ -83,4 +83,106 @@ public sealed class WeekFillTests
         Assert.Equal(7, Picks(Monday).Distinct().Count());
         Assert.NotEqual(Picks(Monday), Picks(Monday.AddDays(7)));
     }
+
+    private static RecipeListItem Dish(string id, string main, params string[] tags) =>
+        new(id, id, "manual", Verdict.Green, false, [], Tags: tags, MainIngredients: [main]);
+
+    [Fact]
+    public void Suggest_NoMainIngredientOnTwoEveningsInARow()
+    {
+        RecipeListItem[] recipes = [.. Enumerable.Range(0, 14).Select(i => Dish($"r{i}", i % 2 == 0 ? "huhn" : "lachs", "hauptgericht"))];
+
+        foreach (var week in new[] { Monday, Monday.AddDays(7), Monday.AddDays(14) })
+        {
+            var picks = WeekFill.Suggest(recipes, NoExtras, [], week, week);
+
+            Assert.Equal(7, picks.Count);
+            Assert.All(picks.Zip(picks.Skip(1)), pair =>
+                Assert.NotEqual(pair.First.Recipe.MainIngredients, pair.Second.Recipe.MainIngredients));
+        }
+    }
+
+    [Fact]
+    public void Suggest_LooksAtMealsPlannedTheDayBeforeAndAfter()
+    {
+        RecipeListItem[] recipes =
+        [
+            Dish("planned-chicken", "huhn", "hauptgericht"),
+            Dish("planned-salmon", "lachs", "hauptgericht"),
+            Dish("chicken", "huhn", "hauptgericht"),
+            Dish("salmon", "Lachs", "hauptgericht"),
+            Dish("tofu", "tofu"),
+        ];
+        // Tuesday (past) chicken, Thursday salmon; Wednesday is the only open evening before Friday.
+        PlannedMeal[] plan = [Meal(Today.AddDays(-1), "planned-chicken"), Meal(Today.AddDays(1), "planned-salmon")];
+
+        var picks = WeekFill.Suggest(recipes, NoExtras, plan, Monday, Today);
+
+        // Wednesday skips both main dishes for the untagged tofu dish; Friday may have chicken
+        // again (salmon was on Thursday), Saturday then takes salmon.
+        Assert.Equal(["tofu", "chicken", "salmon"], picks.Select(p => p.Recipe.Id));
+    }
+
+    [Fact]
+    public void Suggest_RepeatsAMainIngredient_RatherThanLeaveAnEveningEmpty()
+    {
+        RecipeListItem[] recipes = [.. Enumerable.Range(0, 5).Select(i => Dish($"r{i}", "huhn", "hauptgericht"))];
+
+        Assert.Equal(5, WeekFill.Suggest(recipes, NoExtras, [], Monday, Today).Count);
+    }
+
+    [Fact]
+    public void Suggest_CountsPlannedNeighboursOutsideTheCandidates()
+    {
+        // Thursday's chicken is planned for another party and red for this one: not a candidate,
+        // but its main ingredient still keeps chicken off Wednesday and Friday.
+        RecipeListItem[] recipes =
+        [
+            Dish("chicken-1", "huhn", "hauptgericht"),
+            Dish("chicken-2", "huhn", "hauptgericht"),
+            Dish("salmon", "lachs", "hauptgericht"),
+            Dish("beef", "rind", "hauptgericht"),
+        ];
+        RecipeListItem[] planned = [Dish("planned-chicken", "huhn", "hauptgericht") with { Verdict = Verdict.Red }];
+        PlannedMeal[] plan = [Meal(Today.AddDays(1), "planned-chicken")];
+
+        var picks = WeekFill.Suggest(recipes, NoExtras, plan, Monday, Today, planned);
+
+        Assert.DoesNotContain(picks, p => p.Day == Today && p.Recipe.Id.StartsWith("chicken", StringComparison.Ordinal));
+        Assert.DoesNotContain(picks, p => p.Day == Today.AddDays(2) && p.Recipe.Id.StartsWith("chicken", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Suggest_VarietyNeverSwapsAMainDishForASoupOrAnUnknownDish()
+    {
+        RecipeListItem[] recipes =
+        [
+            Dish("chicken", "huhn", "hauptgericht"),
+            Dish("soup", "kürbis", "suppe"),
+            Recipe("unknown"),
+        ];
+        PlannedMeal[] plan = [Meal(Today.AddDays(-1), "chicken-before")];
+        RecipeListItem[] planned = [Dish("chicken-before", "huhn", "hauptgericht")];
+
+        var picks = WeekFill.Suggest(recipes, NoExtras, plan, Monday, Today, planned);
+
+        Assert.Equal("chicken", picks[0].Recipe.Id);
+    }
+
+    [Fact]
+    public void Suggest_PrefersAVariedMainDish_WithinTheBestCategory()
+    {
+        RecipeListItem[] recipes =
+        [
+            Dish("chicken", "huhn", "hauptgericht"),
+            Dish("salmon", "lachs", "hauptgericht"),
+            Dish("tofu", "tofu"),
+        ];
+        PlannedMeal[] plan = [Meal(Today.AddDays(-1), "chicken-before")];
+        RecipeListItem[] planned = [Dish("chicken-before", "huhn", "hauptgericht")];
+
+        var picks = WeekFill.Suggest(recipes, NoExtras, plan, Monday, Today, planned);
+
+        Assert.Equal("salmon", picks[0].Recipe.Id);
+    }
 }

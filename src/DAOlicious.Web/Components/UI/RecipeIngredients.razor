@@ -9,18 +9,19 @@
     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
     <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Headcount="Headcount" />
     <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
-    <ul class="list ingredients">
+    @* Ticks are kept per recipe for the session and shared with the cooking mode (data-checks). *@
+    <ul class="list ingredients" data-checks="@Recipe.Id" data-tour="ingredients">
         @* RawText already contains the amount (e.g. "200 g Creme fraiche"). *@
-        @foreach (var (ing, flag) in Recipe.Ingredients.Zip(IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags)))
+        @foreach (var (index, ing, flag) in Recipe.Ingredients.Zip(IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags)).Select((l, i) => (i, l.First, l.Second)))
         {
             @if (flag is null)
             {
-                <li class="ingredients__item"><CheckLine>@Line(ing)</CheckLine></li>
+                <li class="ingredients__item"><CheckLine CheckKey="index">@Line(ing)</CheckLine></li>
             }
             else
             {
                 <li class="ingredients__item ingredients__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
-                    <CheckLine Class="ingredients__line">
+                    <CheckLine Class="ingredients__line" CheckKey="index">
                     <span class="ingredients__dot" aria-hidden="true"></span>
                     <span>
                         @Line(ing)

@@ -14,7 +14,7 @@
 @* Food and symptom diary (ADR 0025): per person, only for the accounts allowed to see it.
    Two sheets to log a meal or complaints in a few taps, a timeline by day below. Hints,
    never a diagnosis. Plain form posts with data-enhance. *@
-<div class="narrow diary">
+<div class="diary">
 <header class="page-header">
     <h1 class="page-title">@T["Diary.Title"]</h1>
     <p class="page-subtitle">@T["Diary.Lead"]</p>
@@ -37,6 +37,12 @@
     case "geloescht":
         <Notice Kind="success" Toast>@T["Diary.Deleted"]</Notice>
         break;
+    case "phase":
+        <Notice Kind="success" Toast>@T["Diary.Saved.Phase"]</Notice>
+        break;
+    case "gemerkt":
+        <Notice Kind="success" Toast>@T["Diary.Hints.Noted"]</Notice>
+        break;
     case "fehlt":
         <Notice Kind="warn">@T["Diary.Missing"]</Notice>
         break;
@@ -55,6 +61,7 @@
 <div class="diary__actions" data-tour="diary-add">
     <button type="button" class="btn btn--primary" popovertarget="diary-meal"><Icon Name="plus" />@T["Diary.Meal"]</button>
     <button type="button" class="btn btn--secondary" popovertarget="diary-complaint"><Icon Name="plus" />@T["Diary.Complaint"]</button>
+    <a class="btn btn--quiet diary__report" href="@($"{DiaryReport.ReportPath}?person={Uri.EscapeDataString(_person.Id)}")" data-tour="diary-report"><Icon Name="printer" />@T["Diary.Report"]</a>
 </div>
 
 <form id="diary-meal" popover class="sheet" method="post" action="/tagebuch/mahlzeit" data-enhance aria-labelledby="diary-meal-title">
@@ -89,6 +96,13 @@
         <p id="diary-what-hint" class="hint">@T["Diary.Meal.What.Hint"]</p>
     </div>
     @When("diary-meal-at")
+    @if (_phase?.Phase == DietPhase.Testing)
+    {
+        <label class="toggle" for="diary-test">
+            <span class="toggle__text"><span>@T["Diary.Meal.Test"]</span><span class="hint">@T["Diary.Meal.Test.Hint"]</span></span>
+            <input type="checkbox" role="switch" class="switch" id="diary-test" name="test" value="true" />
+        </label>
+    }
     <div class="sheet__actions">
         <button type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
     </div>
@@ -135,6 +149,11 @@
     </div>
 </form>
 
+<DiaryPhaseCard Current="_phase" Tests="_tests" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" />
+
+<div class="diary__layout">
+<DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Learnable="_learnable" />
+<div class="diary__timeline">
 @if (_days.Count == 0)
 {
     <EmptyState Title="@T["Diary.Empty.Title"]" IconName="info">@T["Diary.Empty.Text"]</EmptyState>
@@ -149,7 +168,7 @@ else
                 <ul class="list diary-day__list">
                     @foreach (var item in day.Items)
                     {
-                        <li class="diary-item @(item.Entry?.Kind == DiaryKind.Complaint ? "diary-item--complaint" : "")">
+                        <li class="diary-item @(item.Entry?.Kind switch { DiaryKind.Complaint => "diary-item--complaint", DiaryKind.Phase => "diary-item--phase", _ => "" })">
                             <span class="diary-item__time">@(item.Time?.ToString("t", T.Language.Culture) ?? "")</span>
                             <span class="diary-item__body">
                                 @if (item.Entry is { Kind: DiaryKind.Complaint } c)
@@ -163,6 +182,11 @@ else
                                         }
                                     </span>
                                 }
+                                else if (item.Entry is { Kind: DiaryKind.Phase } phase)
+                                {
+                                    <span class="diary-item__title">@DiaryText.Label(phase, T)</span>
+                                    <span class="diary-item__meta">@T["Diary.Phase.Label"]</span>
+                                }
                                 else if (item.Entry is { } meal)
                                 {
                                     @if (meal.RecipeId is { } id)
@@ -173,9 +197,18 @@ else
                                     {
                                         <span class="diary-item__title">@meal.Title</span>
                                     }
-                                    @if (DiaryText.LoadedCount(meal) is > 0 and var loaded)
+                                    @if (meal.IsTest || DiaryText.LoadedCount(meal) > 0)
                                     {
-                                        <span class="diary-item__meta">@T.Plural("Diary.Meal.Loaded", loaded)</span>
+                                        <span class="diary-item__meta">
+                                            @if (meal.IsTest)
+                                            {
+                                                <span class="diary-item__test">@T["Diary.Meal.Test.Badge"]</span>
+                                            }
+                                            @if (DiaryText.LoadedCount(meal) is > 0 and var loaded)
+                                            {
+                                                <span>@T.Plural("Diary.Meal.Loaded", loaded)</span>
+                                            }
+                                        </span>
                                     }
                                 }
                                 else if (item.Tried is { } tried)
@@ -213,6 +246,9 @@ else
     }
 }
 
+</div>
+</div>
+
 <p class="hint diary__visibility"><Icon Name="info" />@(_private ? T["Diary.Visible.Private"] : T["Diary.Visible.Household", _person.Name])</p>
 </div>
 
@@ -241,6 +277,10 @@ else
     private List<(string Id, string Title)> _planned = [];
     private List<string> _titles = [];
     private string _now = "";
+    private DiaryPatternResult _hints = null!;
+    private List<string> _learnable = [];
+    private CurrentPhase? _phase;
+    private IReadOnlyList<TestResult> _tests = [];
 
     protected override void OnParametersSet()
     {
@@ -258,24 +298,30 @@ else
         var since = AllParam == "1" ? DateOnly.MinValue : _today.AddDays(-RecentDays);
 
         var items = new List<(DateOnly Day, Item Item)>();
-        foreach (var entry in Diary.For(_person.Id))
+        var entries = Diary.For(_person.Id);
+        foreach (var entry in entries)
         {
             var local = Audiences.ToLocal(entry.At);
             items.Add((DateOnly.FromDateTime(local), new Item(local, entry)));
         }
 
         // "Tolerated it?" answers stay in the recipe extras (one source) and show on their day.
-        foreach (var (recipeId, extras) in Extras.GetAll())
+        var triedBy = DiaryHints.TriedBy(Extras.GetAll(), _person.Id);
+        foreach (var (recipeId, tried) in triedBy)
         {
-            if (extras.Tried?.FirstOrDefault(t => t.PersonId == _person.Id) is { } tried)
+            if (RecipeQuery.GetById(recipeId, language)?.Title is { } title)
             {
-                var title = RecipeQuery.GetById(recipeId, language)?.Title;
-                if (title is not null)
-                {
-                    items.Add((tried.On, new Item(null, null, tried, recipeId, title)));
-                }
+                items.Add((tried.On, new Item(null, null, tried, recipeId, title)));
             }
         }
+
+        _phase = DiaryPhases.Current(entries);
+        _tests = DiaryPhases.Tests(entries);
+        _hints = DiaryPatterns.Count(DiaryHints.Meals(entries, triedBy, RecipeQuery, Audiences.LocalDate));
+        _learnable = [.. _hints.Suspects
+            .Select(h => h.Food)
+            .OfType<string>()
+            .Where(f => !_person.Settings.DoesNotTolerate(f))];
 
         _hasOlder = items.Any(i => i.Day < since);
         _days = [.. items

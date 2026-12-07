@@ -263,6 +263,72 @@ public sealed partial class DiaryEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task Hints_ShowSuspects_AndNotingPutsThemIntoTheProfile()
+    {
+        var now = DateTimeOffset.UtcNow;
+        for (var i = 1; i <= 10; i++)
+        {
+            var at = now.AddDays(-i);
+            var tomato = i <= 4;
+            _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, at, DiaryKind.Meal, Title: tomato ? "Shakshuka" : "Reis",
+                Foods: [tomato ? new DiaryFood("Tomate", FoodLoads.Liberator) : new DiaryFood("Reis")]), now);
+            if (i <= 3)
+            {
+                _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, at.AddHours(2), DiaryKind.Complaint, Complaints: Complaints.Headache, Strength: 2), now);
+            }
+        }
+
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+        Assert.Contains("Vor Beschwerden öfter dabei", page, StringComparison.Ordinal);
+        Assert.Contains("Setzt Histamin frei", page, StringComparison.Ordinal);
+        Assert.Contains("bei 3 von 4 Mahlzeiten", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"word\" value=\"Tomate\"", page, StringComparison.Ordinal);
+        Assert.Contains("6 Mahlzeiten, nie Beschwerden", page, StringComparison.Ordinal);
+
+        var resp = await PostAsync("/tagebuch/merken", ("personId", ProfileStore.DefaultId), ("word", "Tomate"), ("word", "Unbekannt"));
+
+        Assert.EndsWith("eingetragen=gemerkt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        var settings = _factory.Services.GetRequiredService<ProfileStore>().Find(ProfileStore.DefaultId)!.Settings;
+        Assert.Equal(["Tomate"], settings.NotTolerated);
+        page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+        Assert.DoesNotContain("name=\"word\" value=\"Tomate\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Hints_WithFewEntries_SayHowManyAreNeeded()
+    {
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+
+        Assert.Contains("Hinweise gibt es ab 10 Mahlzeiten", page, StringComparison.Ordinal);
+        Assert.Contains("keine Diagnose", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Report_ListsThePeriod_WithCountsAndTheNote()
+    {
+        _ = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("what", "Shakshuka"));
+        _ = await PostAsync("/tagebuch/beschwerden", ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "3"), ("note", "Flush"));
+        var now = DateTimeOffset.UtcNow;
+        _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, now.AddDays(-20), DiaryKind.Meal, Title: "Alter Eintrag"), now);
+
+        var diary = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+        Assert.Contains($"href=\"/tagebuch/bericht?person={ProfileStore.DefaultId}\"", diary, StringComparison.Ordinal);
+
+        var report = await _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}&wochen=2", UriKind.Relative));
+        Assert.Contains("Bericht fürs Arztgespräch", report, StringComparison.Ordinal);
+        Assert.Contains("keine Diagnose", report, StringComparison.Ordinal);
+        Assert.Contains("1 Mahlzeiten und 1-mal Beschwerden eingetragen.", report, StringComparison.Ordinal);
+        Assert.Contains("1-mal, davon 1-mal stark", report, StringComparison.Ordinal);
+        Assert.Contains("Shakshuka", report, StringComparison.Ordinal);
+        Assert.Contains("Flush", report, StringComparison.Ordinal);
+        Assert.DoesNotContain("Alter Eintrag", report, StringComparison.Ordinal);
+        Assert.Contains("data-print", report, StringComparison.Ordinal);
+
+        var month = await _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}&wochen=4", UriKind.Relative));
+        Assert.Contains("Alter Eintrag", month, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task SettingsAndManifest_LinkTheDiary()
     {
         var settings = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
@@ -300,5 +366,34 @@ public sealed partial class DiaryEndpointTests : IDisposable
                 _ = services.RemoveAll<IRecipeQuery>().AddSingleton(query);
             });
         }
+    }
+}
+
+/// <summary>The hints on the diary page and "Avoid any of these?".</summary>
+public sealed class DiaryHintsTests
+{
+    [Fact]
+    public void Meals_AddTriedAnswers_OnlyWhenNotLoggedThatDay()
+    {
+        var day = new DateOnly(2026, 12, 7);
+        var at = new DateTimeOffset(2026, 12, 7, 19, 0, 0, TimeSpan.FromHours(1));
+        var query = new OneRecipe(new RecipeDetail("shak", "Shakshuka", "manual", Verdict.Red, true,
+            [new("4 Tomaten", "Tomate", 4, null, "Defining")], [], []));
+        DiaryEntry[] entries = [new("1", "kim", at, DiaryKind.Meal, "shak", "Shakshuka", [new("Tomate")])];
+
+        var logged = DiaryHints.Meals(entries, [("shak", new TriedEntry("kim", false, day))], query, a => DateOnly.FromDateTime(a.DateTime));
+        var notLogged = DiaryHints.Meals([], [("shak", new TriedEntry("kim", false, day))], query, a => DateOnly.FromDateTime(a.DateTime));
+
+        _ = Assert.Single(logged);
+        var meal = Assert.Single(notLogged);
+        Assert.True(meal.FollowedByComplaints);
+        Assert.Equal([new DiaryFood("Tomate")], meal.Foods);
+    }
+
+    private sealed class OneRecipe(RecipeDetail recipe) : IRecipeQuery
+    {
+        public RecipeDetail? GetById(string id, ContentLanguage? language = null) => id == recipe.Id ? recipe : null;
+
+        public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => [];
     }
 }

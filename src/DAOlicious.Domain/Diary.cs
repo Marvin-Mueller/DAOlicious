@@ -73,6 +73,29 @@ public enum DiaryKind
 
     /// <summary>Complaints felt.</summary>
     Complaint = 1,
+
+    /// <summary>A phase of the elimination diet starts (or the diet ends).</summary>
+    Phase = 2,
+}
+
+/// <summary>
+/// Phases of a guided elimination diet, after the published three-step approach for
+/// histamine intolerance (avoid, test, long-term diet). Guidance only: the traffic light
+/// stays what the list and the profile say.
+/// </summary>
+public enum DietPhase
+{
+    /// <summary>No phase (the diet was ended).</summary>
+    None = 0,
+
+    /// <summary>Strict avoidance, about 10 to 14 days.</summary>
+    Avoidance = 1,
+
+    /// <summary>Re-introduce one food at a time, up to about six weeks.</summary>
+    Testing = 2,
+
+    /// <summary>Long-term diet after the tests.</summary>
+    LongTerm = 3,
 }
 
 /// <summary>One food of a logged meal: canonical name as stored by the ingest and its loads.</summary>
@@ -94,6 +117,8 @@ public sealed record DiaryFood(string Name, FoodLoads Loads = FoodLoads.None);
 /// <param name="Complaints">Kinds of complaints (complaint entries only).</param>
 /// <param name="Strength">1 mild, 2 medium, 3 strong (complaint entries only).</param>
 /// <param name="Note">Short note.</param>
+/// <param name="Phase">The phase that starts (phase entries only; <see cref="DietPhase.None"/> ends the diet).</param>
+/// <param name="IsTest">The meal tests one food in the test phase (meal entries only).</param>
 public sealed record DiaryEntry(
     string Id,
     string PersonId,
@@ -104,7 +129,9 @@ public sealed record DiaryEntry(
     IReadOnlyList<DiaryFood>? Foods = null,
     Complaints Complaints = Complaints.None,
     int Strength = 0,
-    string? Note = null)
+    string? Note = null,
+    DietPhase Phase = DietPhase.None,
+    bool IsTest = false)
 {
     /// <summary>Longest note and meal text that is kept.</summary>
     public const int MaxTextLength = 300;
@@ -126,6 +153,7 @@ public sealed record DiaryEntry(
         {
             DiaryKind.Meal => !string.IsNullOrWhiteSpace(Title),
             DiaryKind.Complaint => Complaints != Complaints.None && Strengths.Contains(Strength),
+            DiaryKind.Phase => Enum.IsDefined(Phase),
             _ => false,
         };
 

@@ -1,6 +1,7 @@
 /* "Check ingredient" above the recipe list: what the searched ingredient means per person.
-   Reuses the "why" rows of the verdict panel; only the frame lives here. */
-.ingredient-check {
+   Reuses the "why" rows of the verdict panel; only the frame lives here (shared with the
+   diary's hints, diary.css). */
+.ingredient-check, .diary-hints {
     margin-block: var(--space-4);
     padding: var(--space-4);
     border: 1px solid var(--color-line);
