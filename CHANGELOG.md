@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Write your own recipe**: Under "Import recipe", "Write your own recipe" opens an empty page
+  for a family recipe or something you cook from memory. Type the title, ingredients and
+  steps; it is rated like every other recipe. This also works without reading photos.
 - **Privacy**: Under "Settings" → "Help and tours" a short page explains what the app
   stores, what stays in your browser, where data goes (for example to Claude when you
   import) and how to delete it. No ads, no tracking.

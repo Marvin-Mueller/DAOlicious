@@ -7,6 +7,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Eigenes Rezept schreiben**: Unter „Rezept importieren“ öffnet „Eigenes Rezept schreiben“ eine
+  leere Seite für ein Familienrezept oder etwas, das du auswendig kochst. Tipp Titel, Zutaten
+  und Schritte ein; es wird bewertet wie jedes andere Rezept. Das geht auch ohne Fotos auslesen.
 - **Datenschutz**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ erklärt eine kurze Seite,
   was die App speichert, was in deinem Browser bleibt, wohin Daten gehen (etwa beim Import
   an Claude) und wie du sie löschst. Keine Werbung, kein Tracking.
