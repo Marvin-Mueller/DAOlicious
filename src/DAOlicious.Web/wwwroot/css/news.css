@@ -130,6 +130,3 @@
     color: var(--color-text-2);
     line-height: var(--leading-body);
 }
-
-/* "Take it with you": the download sits under its short explanation, not glued to it. */
-.privacy__export { margin-top: var(--space-4); }
