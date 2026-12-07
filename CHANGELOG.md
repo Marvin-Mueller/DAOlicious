@@ -9,9 +9,10 @@ This file is the English changelog. The German one is
 Spanish one `src/DAOlicious.Web/Locales/changelog/es.md`.
 
 Rules (see `docs/automation/README.md`, section "Releases"):
-- Every PR that changes something for users adds an entry here, in English, under the
-  version of the day (create the heading if it does not exist yet), and the same entry in
-  `Locales/changelog/de.md` and `es.md` at the same position (CI checks it).
+- **New entries do not go into this file.** Every PR adds one file per change to
+  [`changelog.d/`](changelog.d/README.md) with the text in English, German and Spanish;
+  the app merges them in under the day they reached `master` (ADR 0023). This file and
+  the translations keep the history; parallel PRs no longer conflict here.
 - Groups: **New**, **Improved**, **Fixed**. One sentence per item, in the app's own
   wording, with the place in the app ("On the recipe page …").
 - Purely technical changes (tests, CI, refactoring) go under **Technical**, briefly, in

@@ -2,7 +2,8 @@
 
 <!-- German user changelog shown on the app's "News" page. Source of versions and entry keys;
      CHANGELOG.md (English) and es.md follow it entry by entry (CI checks it). No "Technical" group here:
-     purely technical changes are listed under "Technical" in CHANGELOG.md only. -->
+     purely technical changes are listed under "Technical" in CHANGELOG.md only.
+     New entries go into changelog.d/ (one file per change, ADR 0023), not here. -->
 
 ## 2026.12.07
 
