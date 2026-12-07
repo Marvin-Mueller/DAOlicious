@@ -10,8 +10,20 @@ name: Deploy (Fly.io)
 on:
   push:
     branches: [master]
+    # Pushes that cannot change the image do not deploy (docs, tests, E2E and the
+    # extension are not part of it, see .dockerignore and the Dockerfile).
+    paths:
+      - "**"
+      - "!docs/**"
+      - "!tests/**"
+      - "!e2e/**"
+      - "!extension/**"
+      - "!.claude/**"
   workflow_dispatch:
 
+# One deploy at a time, and a running deploy is never cancelled (no half rollouts).
+# GitHub keeps at most one pending run per group: a newer push replaces the waiting one,
+# so after a burst of merges only the newest master is deployed, with everything in it.
 concurrency:
   group: deploy
   cancel-in-progress: false
