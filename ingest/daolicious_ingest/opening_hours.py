@@ -69,10 +69,33 @@ def _spans(text: str) -> list[tuple[int, int]] | None:
     for part in text.split(","):
         start_text, sep, end_text = part.strip().partition("-")
         start, end = _minutes(start_text), _minutes(end_text)
-        if not sep or start is None or end is None or start == 24 * 60 or start == end:
+        if not sep or start is None or end is None or start in {24 * 60, end}:
             return None
         spans.append((start, end))
     return spans
+
+
+def _rule(rule: str) -> tuple[list[int], list[tuple[int, int]]] | None:
+    """Days and spans of one rule (``Mo-Fr 08:00-12:00``, ``Su off``, ``24/7``); no days for
+    a holiday-only rule; None when the rule cannot be read."""
+    if rule == "24/7":
+        return list(ALL_DAYS), [(0, 24 * 60)]
+    selector, _, rest = rule.partition(" ")
+    if _SELECTOR.match(selector) and selector.lower() not in OFF_WORDS:
+        parsed = _days(selector)
+        if parsed is None:
+            return None
+        days, body = parsed[0], rest.strip()
+    elif _TIME.match(selector.partition("-")[0]) or selector.lower() in OFF_WORDS:
+        days, body = list(ALL_DAYS), rule
+    else:
+        return None
+    if body.lower() in OFF_WORDS:
+        return days, []
+    if body == "24/7":
+        return days, [(0, 24 * 60)]
+    spans = _spans(body.replace(" ", "")) if body else None
+    return None if spans is None else (days, spans)
 
 
 def parse(text: str | None) -> tuple[Hours, bool]:
@@ -80,42 +103,18 @@ def parse(text: str | None) -> tuple[Hours, bool]:
 
     An empty text gives ``([], False)``: nothing known, the app shows nothing."""
     raw = (text or "").strip()
-    if not raw:
-        return [], False
-    if "||" in raw or '"' in raw:
+    if not raw or "||" in raw or '"' in raw:
         return [], False
     week: dict[int, list[tuple[int, int]]] = {}
     complete = True
     for rule in (r.strip() for r in raw.split(";")):
         if not rule:
             continue
-        if rule == "24/7":
-            week = {d: [(0, 24 * 60)] for d in ALL_DAYS}
-            continue
-        selector, _, rest = rule.partition(" ")
-        if _SELECTOR.match(selector) and selector.lower() not in OFF_WORDS:
-            parsed = _days(selector)
-            if parsed is None:
-                complete = False
-                continue
-            days, _holidays = parsed
-            body = rest.strip()
-        elif _TIME.match(selector.partition("-")[0]) or selector.lower() in OFF_WORDS:
-            days, body = list(ALL_DAYS), rule
-        else:
+        parsed = _rule(rule)
+        if parsed is None:
             complete = False
             continue
-        if not days:
-            continue  # Holidays only: not modelled, the raw text keeps them.
-        if body.lower() in OFF_WORDS:
-            spans: list[tuple[int, int]] | None = []
-        elif body == "24/7" or body == "":
-            spans = [(0, 24 * 60)] if body else None
-        else:
-            spans = _spans(body.replace(" ", ""))
-        if spans is None:
-            complete = False
-            continue
+        days, spans = parsed  # Holiday-only rules have no days: the raw text keeps them.
         for day in days:
             week[day] = list(spans)
     hours: Hours = [
