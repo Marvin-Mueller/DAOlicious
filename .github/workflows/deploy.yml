@@ -110,19 +110,19 @@ jobs:
         id: smoke
         if: steps.check.outputs.ready == 'true' && steps.deploy.outcome == 'success'
         continue-on-error: true
-        # Wakes the machine, checks health, the start page (with password) and that
+        # Wakes the machine, checks health, the sign-in page and that
         # the new version is really running.
         run: |
           url="https://${FLY_APP}.fly.dev"
           curl --fail --silent --show-error --retry 6 --retry-delay 10 --retry-all-errors \
             --max-time 30 "$url/healthz"
           echo
-          status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 \
-            --user "dao:$SITE_PASSWORD" "$url/")
-          [ "$status" = "200" ] || { echo "::error::Start page responds with $status"; exit 1; }
+          # The sign-in page renders without credentials (the shared password may be off, ADR 0015).
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "$url/anmelden")
+          [ "$status" = "200" ] || { echo "::error::Sign-in page responds with $status"; exit 1; }
           version=$(curl --fail --silent --max-time 30 --user "dao:$SITE_PASSWORD" "$url/ops/status" | jq -r .version)
           [ "$version" = "$GITHUB_SHA" ] || { echo "::error::Live is running $version instead of $GITHUB_SHA"; exit 1; }
-          echo "Live app healthy, start page 200, version $version."
+          echo "Live app healthy, sign-in page 200, version $version."
 
       - name: Roll back to the previous image
         if: >-
