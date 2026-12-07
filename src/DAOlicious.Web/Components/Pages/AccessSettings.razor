@@ -1,0 +1,96 @@
+@using DAOlicious.Web.Accounts
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@inject UserManager<IdentityUser> Users
+@inject InvitationService Invitations
+@* Settings → "Zugang": accounts with passkeys, invitation links, sign out (ADR 0015).
+   Plain form posts, no JS except sharing/copying the new link. *@
+<section class="section" id="zugang" aria-labelledby="access-heading">
+    <h2 id="access-heading" class="section__title">@T["Access.Title"]</h2>
+    <p class="hint">@T["Access.Hint"]</p>
+
+    @if (_link is not null)
+    {
+        <div class="group" role="group" aria-labelledby="invite-new">
+            <p id="invite-new"><strong>@T["Access.Invite.Created"]</strong></p>
+            <p class="hint">@T["Access.Invite.CreatedHint"]</p>
+            <div class="sheet__actions" data-share-from="invite-link" data-share-title="DAOlicious">
+                <button type="button" class="btn btn--primary" data-share hidden><Icon Name="share" />@T["Access.Invite.Share"]</button>
+                <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Access.Invite.Copy"]</button>
+                <p class="hint" role="status" data-copy-status="@T["Access.Invite.Copied"]"></p>
+            </div>
+            <label for="invite-link" class="field__label">@T["Access.Invite.Link"]</label>
+            <input id="invite-link" class="input" readonly value="@_link" />
+        </div>
+    }
+
+    @if (_accounts.Count == 0)
+    {
+        <p>@T["Access.None"]</p>
+    }
+    else
+    {
+        <ul class="access-list">
+            @foreach (var account in _accounts)
+            {
+                <li class="access-list__item">
+                    <span>@account.UserName @(account.Id == _me ? T["Access.You"] : "")</span>
+                    @if (account.Id != _me)
+                    {
+                        <details class="access-list__remove">
+                            <summary class="btn btn--quiet btn--danger">@T["Access.Remove"]</summary>
+                            <form method="post" action="/konto/@account.Id/entfernen">
+                                <AntiforgeryToken />
+                                <p class="hint">@T["Access.Remove.Confirm", account.UserName ?? ""]</p>
+                                <button type="submit" class="btn btn--danger">@T["Access.Remove.Button"]</button>
+                            </form>
+                        </details>
+                    }
+                </li>
+            }
+        </ul>
+    }
+
+    @foreach (var invitation in _open)
+    {
+        <form method="post" action="/konto/einladungen/@invitation.Id/zurueckziehen" class="access-list__item">
+            <AntiforgeryToken />
+            <span class="hint">@T["Access.Invite.Open", invitation.ExpiresAt.ToLocalTime().ToString("d", T.Language.Culture)]</span>
+            <button type="submit" class="btn btn--quiet">@T["Access.Invite.Revoke"]</button>
+        </form>
+    }
+
+    <form method="post" action="/konto/einladungen">
+        <AntiforgeryToken />
+        <button type="submit" class="btn btn--secondary"><Icon Name="plus" />@T["Access.Invite"]</button>
+    </form>
+
+    @if (_me is not null)
+    {
+        <form method="post" action="/konto/abmelden">
+            <AntiforgeryToken />
+            <button type="submit" class="btn btn--quiet">@T["Access.SignOut"]</button>
+        </form>
+    }
+</section>
+
+@code {
+    [CascadingParameter] private HttpContext? Context { get; set; }
+    [SupplyParameterFromQuery(Name = "einladung")] private string? NewToken { get; set; }
+
+    private List<IdentityUser> _accounts = [];
+    private IReadOnlyList<Invitation> _open = [];
+    private string? _me;
+    private string? _link;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _accounts = await Users.Users.OrderBy(u => u.UserName).ToListAsync();
+        _open = await Invitations.OpenAsync();
+        _me = Context?.User.Identity?.IsAuthenticated == true ? Users.GetUserId(Context.User) : null;
+        if (Context is not null && await Invitations.FindOpenAsync(NewToken) is not null)
+        {
+            _link = $"{Context.Request.Scheme}://{Context.Request.Host}/einladung/{NewToken}";
+        }
+    }
+}

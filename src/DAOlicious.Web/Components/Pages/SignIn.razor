@@ -1,0 +1,28 @@
+@page "/anmelden"
+@layout DAOlicious.Web.Components.Layout.GateLayout
+
+<PageTitle>@T["Page.Title", T["SignIn.Title"]]</PageTitle>
+
+<h1 class="page-title">@T["SignIn.Title"]</h1>
+@if (SignedOut)
+{
+    <Notice Kind="success">@T["SignIn.SignedOut"]</Notice>
+}
+<p>@T["SignIn.Text"]</p>
+
+<form method="post" action="/konto/anmelden" data-passkey="get" data-options="/konto/anmelden/optionen" class="form">
+    <AntiforgeryToken />
+    <input type="hidden" name="credential" />
+    <p data-passkey-error hidden=@(!Failed) role="alert" class="field__error">@T["SignIn.Failed"]</p>
+    <p data-passkey-unsupported hidden class="field__error">@T["Passkey.Unsupported"]</p>
+    <button type="submit" class="btn btn--primary btn--block"><Icon Name="key" />@T["SignIn.Button"]</button>
+</form>
+<p class="hint">@T["SignIn.NoAccount"]</p>
+
+@code {
+    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
+    [SupplyParameterFromQuery(Name = "abgemeldet")] private string? SignedOutParam { get; set; }
+
+    private bool Failed => ErrorParam is not null;
+    private bool SignedOut => SignedOutParam == "1";
+}

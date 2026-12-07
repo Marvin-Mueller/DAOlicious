@@ -17,6 +17,12 @@ public sealed class SitePasswordOptions
 
     /// <summary>Password expected in the Basic auth header. Empty disables the check.</summary>
     public string Password { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Whether the site password still opens the app next to the accounts (ADR 0015).
+    /// Off: only signed-in accounts get in, everyone else is sent to <c>/anmelden</c>.
+    /// </summary>
+    public bool BasicAuth { get; set; } = true;
 }
 
 /// <summary>
@@ -52,9 +58,26 @@ public sealed class SitePasswordMiddleware
             || context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
             || context.Request.Path.Equals("/healthz", StringComparison.OrdinalIgnoreCase)
             || IsInstallAsset(context.Request.Path)
-            || IsPublicShare(context.Request.Path))
+            || IsPublicShare(context.Request.Path)
+            || context.User.Identity?.IsAuthenticated == true
+            || Accounts.AccountEndpoints.IsPublic(context.Request.Path)
+            || IsPageAsset(context.Request.Path))
         {
             return _next(context);
+        }
+
+        if (!_options.BasicAuth)
+        {
+            if (HttpMethods.IsGet(context.Request.Method))
+            {
+                context.Response.Redirect("/anmelden");
+            }
+            else
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            }
+
+            return Task.CompletedTask;
         }
 
         var client = LoginThrottle.ClientKey(context);
@@ -90,6 +113,19 @@ public sealed class SitePasswordMiddleware
     internal static bool IsInstallAsset(PathString path) =>
         path.Equals("/manifest.webmanifest", StringComparison.OrdinalIgnoreCase)
         || path.StartsWithSegments("/icons", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Styles, fonts and scripts of the sign-in and invitation pages. They are the public
+    /// files of this open-source repository and hold no household data.
+    /// </summary>
+    internal static bool IsPageAsset(PathString path) =>
+        path.StartsWithSegments("/css", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWithSegments("/js", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWithSegments("/fonts", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWithSegments("/_framework", StringComparison.OrdinalIgnoreCase)
+        || (path.Value is { } value && !value[1..].Contains('/', StringComparison.Ordinal)
+            && (value.EndsWith(".css", StringComparison.OrdinalIgnoreCase)
+                || value.Equals("/favicon.png", StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>
     /// The shared shopping list for Bring! (<c>/teilen/einkauf/&lt;token&gt;</c>): Bring!'s

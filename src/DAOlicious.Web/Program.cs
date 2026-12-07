@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using DAOlicious.Data;
+using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Api;
 using DAOlicious.Web.Appearance;
 using DAOlicious.Web.Components;
@@ -112,6 +113,12 @@ _ = builder.Services.Configure<ApiTokenOptions>(
 _ = builder.Services.Configure<SitePasswordOptions>(
     builder.Configuration.GetSection("Daolicious:Auth"));
 
+// Accounts with passkeys and invitations (ADR 0015) in accounts.db next to the DB.
+var accountsPath = builder.Configuration["Daolicious:AccountsDbPath"] is { Length: > 0 } accountsConfigured
+    ? accountsConfigured
+    : Path.Combine(Path.GetDirectoryName(dbAbsPath)!, AccountsSetup.FileName);
+_ = builder.Services.AddAccounts(accountsPath);
+
 // Brakes password guessing on the site gate and the Verdict API (429 after repeated failures).
 _ = builder.Services.AddSingleton<LoginThrottle>();
 
@@ -175,6 +182,7 @@ _ = builder.Services.ConfigureHttpJsonOptions(opts =>
     opts.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
+app.Services.EnsureAccountsStore();
 
 // Recipes deleted more than a week ago go for good (ADR 0013); also after every delete.
 try
@@ -202,6 +210,7 @@ _ = app.MapHealthChecks("/healthz");
 // ---------------------------------------------------------------------------
 var sitePassword = new SitePasswordOptions();
 app.Configuration.GetSection("Daolicious:Auth").Bind(sitePassword);
+_ = app.UseAuthentication();
 _ = app.UseMiddleware<SitePasswordMiddleware>(sitePassword);
 
 _ = app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
@@ -239,6 +248,7 @@ app.MapMarketEndpoints();
 app.MapRefreshEndpoints();
 app.MapRecipeEndpoints();
 app.MapDraftEndpoints();
+app.MapAccountEndpoints();
 
 // Verdict API — extension/browser-facing endpoints.
 app.MapVerdictApi();

@@ -1,0 +1,46 @@
+@page "/einladung/{Token}"
+@layout DAOlicious.Web.Components.Layout.GateLayout
+@using DAOlicious.Web.Accounts
+@inject InvitationService Invitations
+
+<PageTitle>@T["Page.Title", T["Invitation.Title"]]</PageTitle>
+
+@if (!_open)
+{
+    <EmptyState Title="@T["Invitation.Invalid"]" IconName="info">
+        <ChildContent><p>@T["Invitation.Invalid.Text"]</p></ChildContent>
+        <Actions><a href="/anmelden" class="btn btn--secondary">@T["SignIn.Title"]</a></Actions>
+    </EmptyState>
+}
+else
+{
+    <h1 class="page-title">@T["Invitation.Title"]</h1>
+    <p>@T["Invitation.Text"]</p>
+    <form method="post" action="@($"/konto/einladung/{Uri.EscapeDataString(Token)}")" data-passkey="create"
+          data-options="@($"/konto/einladung/{Uri.EscapeDataString(Token)}/optionen")" class="form">
+        <AntiforgeryToken />
+        <input type="hidden" name="credential" />
+        <div class="field">
+            <label for="account-name" class="field__label">@T["Invitation.Name"]</label>
+            <input id="account-name" name="name" class="input" required maxlength="@AccountNames.MaxLength"
+                   autocomplete="name" aria-describedby="account-name-hint" />
+            <p id="account-name-hint" class="field__hint">@T["Invitation.Name.Hint"]</p>
+        </div>
+        <p data-passkey-error hidden=@(Error is null) role="alert" class="field__error">
+            @(Error == "name" ? T["Invitation.NameTaken"] : T["Invitation.Failed"])
+        </p>
+        <p data-passkey-unsupported hidden class="field__error">@T["Passkey.Unsupported"]</p>
+        <button type="submit" class="btn btn--primary btn--block"><Icon Name="key" />@T["Invitation.Button"]</button>
+    </form>
+    <p class="hint">@T["Invitation.Passkey.Hint"]</p>
+}
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+    [SupplyParameterFromQuery(Name = "fehler")] private string? Error { get; set; }
+
+    private bool _open;
+
+    protected override async Task OnInitializedAsync() =>
+        _open = await Invitations.FindOpenAsync(Token) is not null;
+}

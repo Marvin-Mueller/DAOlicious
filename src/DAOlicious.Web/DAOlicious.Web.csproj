@@ -7,6 +7,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Accounts with passkeys (ADR 0015): Identity store in accounts.db, only in the Accounts folder. -->
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- UI texts per language (docs/adr/0008-multilingual-ui.md); explicit names, never satellite assemblies. -->
     <EmbeddedResource Include="Locales\*.json" LogicalName="DAOlicious.Web.Locales.%(Filename)%(Extension)" WithCulture="false" />
     <Content Remove="Locales\*.json" />

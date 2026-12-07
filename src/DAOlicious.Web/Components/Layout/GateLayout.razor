@@ -1,0 +1,18 @@
+@inherits LayoutComponentBase
+@* Layout of the pages reachable without signing in (/anmelden, /einladung/…): brand only,
+   no navigation, nothing from the household's data (ADR 0015). *@
+
+<header class="topbar">
+    <div class="topbar__inner">
+        <span class="brand">
+            <svg class="brand__logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <path fill-rule="evenodd" d="M14 10 H34 C49 10 56 19 56 32 C56 45 49 54 34 54 H14 Z M30 21 C22 27 22 37 30 43 C39 38 39 27 30 21 Z" />
+            </svg>
+            <span class="brand__name">DAOlicious</span>
+        </span>
+    </div>
+</header>
+
+<main id="main" class="main gate">
+    @Body
+</main>
