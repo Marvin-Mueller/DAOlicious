@@ -16,7 +16,7 @@ const paths = [
   ['Theme dark', '/profile', p => p.locator('a.segmented__item', { hasText: 'Dunkel' })],
   ['Open person', '/profile', p => p.locator('a.row[href^="/profile/person/"]').first()],
   // "Mag nicht": Enter turns the word into a chip without a request, then save.
-  ['Dislike chip', '/profile/person/neu', p => p.locator('.dislikes__chip').first(), async p => { await p.fill('[data-dislikes-input]', 'Oliven'); await p.press('[data-dislikes-input]', 'Enter'); }],
+  ['Dislike chip', '/profile/person/neu', p => p.locator('.chip-input__chip').first(), async p => { await p.fill('#dislikes-input', 'Oliven'); await p.press('#dislikes-input', 'Enter'); }],
   ['Save person', '/profile', p => p.locator('form[action="/profile/speichern"] .person-form__footer button'), async p => { await p.locator('a.row[href^="/profile/person/"]').first().click(); await p.waitForURL(/person/); await p.locator('.person-form__footer button').waitFor(); }],
   ['Help button', '/', p => p.locator('a.topbar__help')],
   ['Accent plum', '/profile', p => p.locator('a.accent-picker__item', { hasText: 'Pflaume' })],

@@ -167,6 +167,21 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     /// <summary>The date of a moment in the household's zone (when a note was written).</summary>
     public DateOnly LocalDate(DateTimeOffset at) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(at, zone).DateTime);
 
+    /// <summary>A local wall-clock time of the household's zone as a moment (diary entries); a time skipped by the clock change counts as an hour later.</summary>
+    public DateTimeOffset FromLocal(DateTime local)
+    {
+        var unspecified = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
+        if (zone.IsInvalidTime(unspecified))
+        {
+            unspecified = unspecified.AddHours(1);
+        }
+
+        return new DateTimeOffset(unspecified, zone.GetUtcOffset(unspecified));
+    }
+
+    /// <summary>A moment as local wall-clock time of the household's zone.</summary>
+    public DateTime ToLocal(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone).DateTime;
+
     /// <summary>When a selection made now expires: the next <see cref="ResetHour"/> o'clock local time.</summary>
     public DateTimeOffset NextReset()
     {

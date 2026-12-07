@@ -51,11 +51,13 @@
     border-top: 1px solid var(--color-line);
 }
 
-/* "Mag nicht": saved words as chips with an x, the field with "+" below them. */
-.dislikes__chips:empty { display: none; }
-.dislikes__chips { margin-bottom: var(--space-3); }
-.dislikes__x { color: currentColor; opacity: 0.7; }
-.dislikes__chip:has(input:not(:checked)) { text-decoration: line-through; color: var(--color-text-2); }
-.dislikes__chip:has(input:not(:checked)) .dislikes__x { display: none; }
-.dislikes__add { display: flex; align-items: center; gap: var(--space-2); }
-.dislikes__add .input { flex: 1; min-width: 0; }
+/* Chip lists ("Mag nicht", own tolerance): saved words as chips with an x, the field with "+" below them. */
+.chip-input + .chip-input { margin-top: var(--space-4); }
+.hint + .chip-input { margin-top: var(--space-3); }
+.chip-input__chips:empty { display: none; }
+.chip-input__chips { margin-bottom: var(--space-3); }
+.chip-input__x { color: currentColor; opacity: 0.7; }
+.chip-input__chip:has(input:not(:checked)) { text-decoration: line-through; color: var(--color-text-2); }
+.chip-input__chip:has(input:not(:checked)) .chip-input__x { display: none; }
+.chip-input__add { display: flex; align-items: center; gap: var(--space-2); }
+.chip-input__add .input { flex: 1; min-width: 0; }

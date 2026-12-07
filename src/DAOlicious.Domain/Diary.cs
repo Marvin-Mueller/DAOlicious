@@ -1,0 +1,230 @@
+namespace DAOlicious.Domain;
+
+/// <summary>
+/// What made a food worth noting in the diary, read from the stored flags when the meal is
+/// logged (ADR 0025). A food without any of these still counts as eaten (own thresholds:
+/// the list may call it fine).
+/// </summary>
+[Flags]
+public enum FoodLoads
+{
+    /// <summary>Nothing the list knows of.</summary>
+    None = 0,
+
+    /// <summary>Rich in histamine (or to avoid on the list for another histamine reason).</summary>
+    Histamine = 1 << 0,
+
+    /// <summary>Other biogenic amines.</summary>
+    Amines = 1 << 1,
+
+    /// <summary>Histamine liberator.</summary>
+    Liberator = 1 << 2,
+
+    /// <summary>Blocks the enzyme DAO.</summary>
+    DaoBlocker = 1 << 3,
+
+    /// <summary>Only fine when very fresh (fish, minced meat).</summary>
+    Freshness = 1 << 4,
+
+    /// <summary>Contains lactose (more than residual amounts).</summary>
+    Lactose = 1 << 5,
+}
+
+/// <summary>Kinds of complaints a person can note (several at once).</summary>
+[Flags]
+public enum Complaints
+{
+    /// <summary>None (a meal entry).</summary>
+    None = 0,
+
+    /// <summary>Headache or migraine.</summary>
+    Headache = 1 << 0,
+
+    /// <summary>Stomach ache, cramps, diarrhoea.</summary>
+    Stomach = 1 << 1,
+
+    /// <summary>Bloating, wind.</summary>
+    Bloating = 1 << 2,
+
+    /// <summary>Nausea.</summary>
+    Nausea = 1 << 3,
+
+    /// <summary>Skin: flush, itching, hives.</summary>
+    Skin = 1 << 4,
+
+    /// <summary>Runny or blocked nose, sneezing.</summary>
+    Nose = 1 << 5,
+
+    /// <summary>Racing heart, dizziness, low blood pressure.</summary>
+    Heart = 1 << 6,
+
+    /// <summary>Tiredness.</summary>
+    Tired = 1 << 7,
+
+    /// <summary>Anything else (described in the note).</summary>
+    Other = 1 << 8,
+}
+
+/// <summary>Kind of a diary entry.</summary>
+public enum DiaryKind
+{
+    /// <summary>Something eaten.</summary>
+    Meal = 0,
+
+    /// <summary>Complaints felt.</summary>
+    Complaint = 1,
+}
+
+/// <summary>One food of a logged meal: canonical name as stored by the ingest and its loads.</summary>
+/// <param name="Name">Canonical name (German, as in the recipe lines and the profile lists).</param>
+/// <param name="Loads">What the list says about it.</param>
+public sealed record DiaryFood(string Name, FoodLoads Loads = FoodLoads.None);
+
+/// <summary>
+/// One entry of a person's food and symptom diary (ADR 0025). A meal names a recipe (with a
+/// snapshot of its foods) or free text; complaints carry their kinds and a strength.
+/// </summary>
+/// <param name="Id">Short id.</param>
+/// <param name="PersonId">Person in <c>profiles.json</c>.</param>
+/// <param name="At">When it was eaten or felt (local time with offset).</param>
+/// <param name="Kind">Meal or complaint.</param>
+/// <param name="RecipeId">Recipe of the collection that was eaten; null for free text and complaints.</param>
+/// <param name="Title">What was eaten: the recipe title at logging time or the free text.</param>
+/// <param name="Foods">Foods of the recipe at logging time; null for free text and complaints.</param>
+/// <param name="Complaints">Kinds of complaints (complaint entries only).</param>
+/// <param name="Strength">1 mild, 2 medium, 3 strong (complaint entries only).</param>
+/// <param name="Note">Short note.</param>
+public sealed record DiaryEntry(
+    string Id,
+    string PersonId,
+    DateTimeOffset At,
+    DiaryKind Kind,
+    string? RecipeId = null,
+    string? Title = null,
+    IReadOnlyList<DiaryFood>? Foods = null,
+    Complaints Complaints = Complaints.None,
+    int Strength = 0,
+    string? Note = null)
+{
+    /// <summary>Longest note and meal text that is kept.</summary>
+    public const int MaxTextLength = 300;
+
+    /// <summary>Strength values: mild, medium, strong.</summary>
+    public static readonly IReadOnlyList<int> Strengths = [1, 2, 3];
+
+    /// <summary>Every single complaint kind, in display order.</summary>
+    public static readonly IReadOnlyList<Complaints> ComplaintKinds =
+    [
+        Complaints.Headache, Complaints.Stomach, Complaints.Bloating, Complaints.Nausea, Complaints.Skin,
+        Complaints.Nose, Complaints.Heart, Complaints.Tired, Complaints.Other,
+    ];
+
+    /// <summary>Whether the entry is complete enough to keep.</summary>
+    public bool IsValid =>
+        !string.IsNullOrWhiteSpace(Id) && !string.IsNullOrWhiteSpace(PersonId)
+        && Kind switch
+        {
+            DiaryKind.Meal => !string.IsNullOrWhiteSpace(Title),
+            DiaryKind.Complaint => Complaints != Complaints.None && Strengths.Contains(Strength),
+            _ => false,
+        };
+
+    /// <summary>Trims text, folds line breaks into spaces and cuts it to <see cref="MaxTextLength"/>; empty is null.</summary>
+    public static string? Clean(string? text)
+    {
+        var value = string.Join(' ', (text ?? "").Split(['\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).Trim();
+        if (value.Length > MaxTextLength)
+        {
+            value = value[..MaxTextLength].TrimEnd();
+        }
+
+        return value.Length == 0 ? null : value;
+    }
+}
+
+/// <summary>Turns a recipe's stored lines and flags into the foods of a meal (pure, no knowledge base).</summary>
+public static class DiaryFoods
+{
+    /// <summary>
+    /// One food per canonical name, in recipe order: every line, with the loads of the flags
+    /// on that name; flags whose name is on no line (older rows) are added at the end.
+    /// </summary>
+    /// <param name="lineNames">Canonical names of the recipe lines.</param>
+    /// <param name="flags">Stored flags of the recipe (all of them, not evaluated for anyone).</param>
+    public static IReadOnlyList<DiaryFood> Snapshot(IEnumerable<string?> lineNames, IEnumerable<FlaggedIngredient> flags)
+    {
+        ArgumentNullException.ThrowIfNull(lineNames);
+        ArgumentNullException.ThrowIfNull(flags);
+        var loads = new Dictionary<string, FoodLoads>(StringComparer.OrdinalIgnoreCase);
+        var order = new List<string>();
+        foreach (var name in lineNames)
+        {
+            Add(name, FoodLoads.None);
+        }
+
+        foreach (var flag in flags)
+        {
+            Add(flag.CanonicalName, LoadsOf(flag));
+        }
+
+        return [.. order.Select(n => new DiaryFood(n, loads[n]))];
+
+        void Add(string? name, FoodLoads load)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return;
+            }
+
+            var key = name.Trim();
+            if (loads.TryGetValue(key, out var known))
+            {
+                loads[key] = known | load;
+                return;
+            }
+
+            loads[key] = load;
+            order.Add(key);
+        }
+    }
+
+    /// <summary>The loads of one flag; histamine counts when its class says to avoid it without a named mechanism.</summary>
+    public static FoodLoads LoadsOf(FlaggedIngredient flag)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        var loads = FoodLoads.None;
+        var m = flag.Mechanisms;
+        if (m.HasFlag(HistamineMechanisms.HighHistamineContent)
+            || (flag.HistamineClass == ToleranceClass.Avoid && (m & ~HistamineMechanisms.GutPermeability) == HistamineMechanisms.None && !flag.FreshnessDependent))
+        {
+            loads |= FoodLoads.Histamine;
+        }
+
+        if (m.HasFlag(HistamineMechanisms.OtherBiogenicAmines))
+        {
+            loads |= FoodLoads.Amines;
+        }
+
+        if (m.HasFlag(HistamineMechanisms.HistamineLiberator))
+        {
+            loads |= FoodLoads.Liberator;
+        }
+
+        if (m.HasFlag(HistamineMechanisms.DaoInhibitor))
+        {
+            loads |= FoodLoads.DaoBlocker;
+        }
+
+        if (flag.FreshnessDependent)
+        {
+            loads |= FoodLoads.Freshness;
+        }
+
+        if (flag.Lactose == LactoseLoad.High)
+        {
+            loads |= FoodLoads.Lactose;
+        }
+
+        return loads;
+    }
+}
