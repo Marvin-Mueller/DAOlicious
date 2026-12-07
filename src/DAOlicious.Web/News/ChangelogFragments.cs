@@ -11,6 +11,7 @@ namespace DAOlicious.Web.News;
 /// ---
 /// kind: new          (new | improved | fixed | technical)
 /// tour: heute-fuer   (optional)
+/// spot: /woche plan-fill   (optional, page and data-tour target, instead of a tour)
 /// ---
 ///
 /// ## en
@@ -25,7 +26,7 @@ namespace DAOlicious.Web.News;
 /// "technical" only needs <c>en</c>. <see cref="Released"/> is the merge time on master
 /// (written by the deploy from git); unmerged fragments (PRs, local runs) count as today.
 /// </summary>
-public sealed record ChangelogFragment(string Name, string Kind, string? Tour, IReadOnlyDictionary<string, string> Text, DateTimeOffset? Released)
+public sealed record ChangelogFragment(string Name, string Kind, string? Tour, IReadOnlyDictionary<string, string> Text, DateTimeOffset? Released, string? Spot = null)
 {
     /// <summary>Kinds and their group heading per changelog language (en = CHANGELOG.md).</summary>
     public static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Groups =
@@ -89,12 +90,14 @@ public sealed record ChangelogFragment(string Name, string Kind, string? Tour, I
         }
 
         var tour = meta.GetValueOrDefault("tour");
+        var spot = meta.GetValueOrDefault("spot");
         return new ChangelogFragment(
             name,
             kind,
             string.IsNullOrWhiteSpace(tour) ? null : tour,
             bodies.Where(b => b.Value.Length > 0).ToDictionary(b => b.Key, b => b.Value.ToString(), StringComparer.OrdinalIgnoreCase),
-            released);
+            released,
+            string.IsNullOrWhiteSpace(spot) ? null : spot);
     }
 
     /// <summary>
@@ -126,7 +129,13 @@ public sealed record ChangelogFragment(string Name, string Kind, string? Tour, I
 
     private static List<string> Item(ChangelogFragment f, string code)
     {
-        var text = f.Text[code] + (f.Tour is not null && code != "es" ? $" <!-- tour:{f.Tour} -->" : "");
+        var marker = f switch
+        {
+            { Tour: { } tour } => $" <!-- tour:{tour} -->",
+            { Spot: { } spot } => $" <!-- spot:{spot} -->",
+            _ => "",
+        };
+        var text = f.Text[code] + (code != "es" ? marker : "");
         return ["- " + text];
     }
 
