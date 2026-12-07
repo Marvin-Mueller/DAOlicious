@@ -157,9 +157,9 @@ def translate_all(
     languages: Sequence[str] = TARGET_LANGUAGES,
 ) -> int:
     """Translate every stored recipe that still needs it; return how many got new text."""
-    from daolicious_ingest.write_db import create_schema  # noqa: PLC0415 -- avoid import cycle
+    from daolicious_ingest.write_db import connect, create_schema  # noqa: PLC0415 -- avoid import cycle
 
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     try:
         create_schema(conn)
         ids = [row[0] for row in conn.execute("SELECT id FROM recipes ORDER BY ingested_at DESC")]

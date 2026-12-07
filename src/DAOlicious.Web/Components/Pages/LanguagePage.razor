@@ -1,9 +1,16 @@
-@* Language choice on the settings page. Plain links that set a cookie; enhanced navigation
+@page "/profile/sprache"
+
+@* Language choice, opened from the settings overview. Plain links that set a cookie; enhanced navigation
    follows the redirect and patches the page in the new language (js/app.js updates
    <html lang>). Each language is named in itself.
    German variants and Swiss dialects sit behind "Erweitert" (native <details>, no JS). *@
-<section class="section" id="sprache" aria-labelledby="language-heading">
-    <h2 id="language-heading" class="section__title">@T["Language.Title"]</h2>
+<PageTitle>@T["Page.Title", T["Language.Title"]]</PageTitle>
+
+<div class="narrow">
+<a href="/profile" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["Language.Title"]</h1>
+</header>
     <ul class="list">
         <li>@Option(null, T["Language.Auto"], T["Language.Auto.Detected", _detected.NativeName])</li>
         @foreach (var lang in UiLanguage.All.Where(l => !l.Extended))
@@ -21,7 +28,7 @@
             }
         </ul>
     </details>
-</section>
+</div>
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
@@ -39,7 +46,7 @@
     {
         var current = lang == _chosen;
         var code = lang?.Code ?? LanguagePreference.AutoCode;
-        <a href="@($"/sprache?code={code}&returnUrl=%2Fprofile%23sprache")"
+        <a href="@($"/sprache?code={code}&returnUrl=%2Fprofile%2Fsprache")"
            class="row row--compact" aria-current="@(current ? "true" : null)" lang="@lang?.HtmlLang">
             <span class="row__body">
                 <span class="row__title">@label</span>

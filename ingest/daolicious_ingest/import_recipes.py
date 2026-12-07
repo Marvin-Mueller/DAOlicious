@@ -47,7 +47,7 @@ from daolicious_ingest.structural_role import (
     is_borderline,
 )
 from daolicious_ingest.trash import deleted_recipe_ids
-from daolicious_ingest.write_db import create_schema, upsert_recipe
+from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
 
 # ---------------------------------------------------------------------------
 # TypedDicts for structured return values
@@ -364,7 +364,7 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
 
     effective_translator = translation.resolve(translator, db_path)
 
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     try:
         create_schema(conn)
         upsert_recipe(conn, enriched, ingested_at)
@@ -538,7 +538,7 @@ def read_source_urls(db_path: str) -> list[str]:
     if not Path(db_path).exists():
         return []
 
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     try:
         # Rows from photos, text, social posts or edits are re-rated from their
         # stored lines (import_draft.stored_drafts), never fetched again.

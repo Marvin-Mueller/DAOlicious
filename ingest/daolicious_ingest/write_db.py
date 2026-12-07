@@ -24,6 +24,24 @@ from daolicious_ingest.rules_stamp import current_stamp
 # ---------------------------------------------------------------------------
 
 
+# How long a connection waits for another writer (the app or a parallel import) before
+# it gives up with "database is locked", in seconds.
+BUSY_TIMEOUT_S = 30.0
+
+
+def connect(db_path: str) -> sqlite3.Connection:
+    """Open the recipe DB for the ingest: write-ahead log and a busy timeout.
+
+    WAL lets the app keep reading while an import or re-rating writes: readers no
+    longer wait for the writer (docs/plans/auto-2026-12-07-sqlite-wal.md). The journal
+    mode is stored in the file, so the first ingest run switches an existing DB once;
+    the C# side only reads (and deletes single rows) and needs no change.
+    """
+    conn = sqlite3.connect(db_path, timeout=BUSY_TIMEOUT_S)
+    conn.execute("PRAGMA journal_mode=WAL")
+    return conn
+
+
 def create_schema(conn: sqlite3.Connection) -> None:
     """Create the SQLite schema according to section 6.1.
 
