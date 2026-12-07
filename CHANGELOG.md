@@ -110,6 +110,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   pick light or dark for good.
 
 ### Improved
+- Under "News", features with a tour now come first, so "Show me" is right at the top.
 - On the shopping list, "Open in Bring!" now works with a single tap; the secret link is
   created on the way.
 - After an update the app re-rates stored recipes on its own when knowledge or rules

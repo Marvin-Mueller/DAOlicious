@@ -94,6 +94,7 @@
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
 
 ### Verbessert
+- Unter „Neuigkeiten“ stehen Neuerungen mit Rundgang jetzt zuoberst, „Zeigen“ ist also gleich oben.
 - Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
   erstellt die App unterwegs.
 - Nach einem Update bewertet die App gespeicherte Rezepte von selbst neu, wenn sich
