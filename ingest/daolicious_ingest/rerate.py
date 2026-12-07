@@ -1,0 +1,295 @@
+"""rerate.py -- Bring stored ratings up to date after an update, without fetching.
+
+The web app runs this once after every start (``ReevaluateOnStartup``). It re-rates
+only the rows whose ``rules_stamp`` differs from the installed rules
+(``rules_stamp.current_stamp``), so a start without a rating-relevant change costs a
+SQL query and nothing else.
+
+Re-rating works from the stored recipe lines, like "Re-rate all" does for
+photo and text recipes: no web page is fetched again, images, origin, categories and
+the first import time stay. Costs stay low:
+  - the C# scorer starts once per batch, not once per recipe;
+  - structural roles come from the LLM role cache; Claude is asked only about
+    borderline ingredients it has never seen (with the usual time budget);
+  - missing translations are filled at most once per new stamp, so a failing
+    translation is not retried on every start (the cache keeps finished ones).
+
+CLI::
+
+    python -m daolicious_ingest.rerate --db data/recipes.db
+
+Prints ``Progress: i/n <id>`` lines and ``Summary: N refreshed, 0 skipped, K failed.``
+like ``import_recipes --refresh-all``, so the web app reads both the same way.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+import sys
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from daolicious_ingest import translate_recipes as translation
+from daolicious_ingest.import_recipes import _build_recipe_dict
+from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
+from daolicious_ingest.rules_stamp import current_stamp
+from daolicious_ingest.score_bridge import score_recipes
+from daolicious_ingest.write_db import create_schema, upsert_recipe
+
+ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
+
+_TIME_KEYS = ("prep_time_minutes", "cook_time_minutes", "rest_time_minutes", "total_time_minutes")
+_COLUMNS = (
+    "id, title, source_url, ingredients_json, instructions_json, origin, image_path, tags_json, "
+    + ", ".join(_TIME_KEYS)
+)
+_TRANSLATIONS_KEY = "translations_stamp"
+#: ``ingest_meta`` key prefix: a row that failed to re-rate under a stamp is not retried
+#: (nor reported again) until the stamp changes.
+_FAILED_PREFIX = "rerate_failed:"
+BATCH_SIZE = 25
+
+
+@dataclass(frozen=True)
+class RerateSummary:
+    """What one run did."""
+
+    rerated: int
+    failed: int
+    translated: int
+
+
+def stale_ids(conn: sqlite3.Connection, stamp: str) -> list[str]:
+    """Ids of rows rated with other rules than *stamp* (or before stamps existed).
+
+    Rows that already failed under *stamp* are left out: they are retried only after
+    the next rule change, so a broken row is not reported as failed on every start.
+    """
+    rows = conn.execute(
+        "SELECT r.id FROM recipes r LEFT JOIN ingest_meta m ON m.key = ? || r.id "
+        "WHERE (r.rules_stamp IS NULL OR r.rules_stamp <> ?) "
+        "AND (m.value IS NULL OR m.value <> ?) ORDER BY r.id",
+        (_FAILED_PREFIX, stamp, stamp),
+    ).fetchall()
+    return [str(r[0]) for r in rows]
+
+
+def _forget_old_failures(conn: sqlite3.Connection, stamp: str) -> None:
+    """Drop failure markers of earlier stamps: those rows get a new attempt."""
+    conn.execute(
+        "DELETE FROM ingest_meta WHERE key LIKE ? AND value <> ?",
+        (_FAILED_PREFIX + "%", stamp),
+    )
+
+
+def _mark_failed(conn: sqlite3.Connection, recipe_id: str, stamp: str, reason: object) -> None:
+    _warn(f"{recipe_id}: {reason}")
+    conn.execute(
+        "INSERT OR REPLACE INTO ingest_meta (key, value) VALUES (?, ?)",
+        (_FAILED_PREFIX + recipe_id, stamp),
+    )
+
+
+def _stored(conn: sqlite3.Connection, recipe_id: str) -> dict[str, Any] | None:
+    conn.row_factory = sqlite3.Row
+    try:
+        row = conn.execute(f"SELECT {_COLUMNS} FROM recipes WHERE id = ?", (recipe_id,)).fetchone()
+    finally:
+        conn.row_factory = None
+    return dict(row) if row is not None else None
+
+
+def _scorer_input(row: dict[str, Any], classifier: RoleClassifier | None) -> dict[str, Any]:
+    """Rebuild the scorer input from the stored lines (same path as an import)."""
+    lines = [
+        str(item.get("raw", "")).strip()
+        for item in json.loads(row["ingredients_json"] or "[]")
+        if isinstance(item, dict)
+    ]
+    lines = [line for line in lines if line]
+    title = str(row["title"] or "").strip()
+    if not title or not lines:
+        raise ValueError("Stored recipe has no title or no ingredient lines.")
+    raw = {
+        "title": title,
+        "source_url": row["source_url"],
+        "ingredients": lines,
+        "instructions": json.loads(row["instructions_json"] or "[]"),
+        **{key: row[key] for key in _TIME_KEYS},
+    }
+    return _build_recipe_dict(str(row["source_url"]), str(row["id"]), raw, classifier)
+
+
+def _merge(row: dict[str, Any], scorer_in: dict[str, Any], enriched: dict[str, Any]) -> None:
+    """Keep what re-rating must not change: identity, text, image, origin, categories."""
+    enriched["id"] = row["id"]
+    enriched["title"] = row["title"]
+    enriched["source_url"] = row["source_url"]
+    enriched["origin"] = row["origin"]
+    enriched["image_path"] = row["image_path"]
+    enriched.setdefault("instructions", scorer_in["instructions"])
+    for key in _TIME_KEYS:
+        enriched.setdefault(key, row[key])
+    if row["tags_json"] is not None:
+        enriched["tags"] = json.loads(row["tags_json"])
+
+
+def _score_batch(
+    inputs: list[dict[str, Any]], score_many: ScoreMany
+) -> list[dict[str, Any] | Exception]:
+    """Score a batch at once; if that fails, one by one so one bad row stays alone."""
+    try:
+        return list(score_many(inputs))
+    except Exception:  # fall back to single scoring to find the culprit
+        results: list[dict[str, Any] | Exception] = []
+        for item in inputs:
+            try:
+                results.append(score_many([item])[0])
+            except Exception as exc:  # reported per row, never aborts
+                results.append(exc)
+        return results
+
+
+def _translate_once(
+    db_path: str, stamp: str, translator: translation.RecipeTranslator | None
+) -> int:
+    """Fill missing translations once per stamp (new language, failed earlier)."""
+    conn = sqlite3.connect(db_path)
+    try:
+        row = conn.execute(
+            "SELECT value FROM ingest_meta WHERE key = ?", (_TRANSLATIONS_KEY,)
+        ).fetchone()
+        if row is not None and row[0] == stamp:
+            return 0
+    finally:
+        conn.close()
+
+    effective = translation.resolve(translator, db_path)
+    translated = translation.translate_all(db_path, effective) if effective is not None else 0
+
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.execute(
+            "INSERT OR REPLACE INTO ingest_meta (key, value) VALUES (?, ?)",
+            (_TRANSLATIONS_KEY, stamp),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return translated
+
+
+def rerate_stale(  # noqa: PLR0913 -- all keyword parameters are injection points
+    db_path: str,
+    *,
+    now_fn: Callable[[], str],
+    stamp: str | None = None,
+    score_many: ScoreMany | None = None,
+    role_classifier: RoleClassifier | None = None,
+    translator: translation.RecipeTranslator | None = None,
+    progress_fn: Callable[[int, int, str], None] | None = None,
+    batch_size: int = BATCH_SIZE,
+) -> RerateSummary:
+    """Re-rate every row whose stamp differs from *stamp* (default: installed rules)."""
+    if not Path(db_path).exists():
+        return RerateSummary(0, 0, 0)
+    effective_stamp = stamp if stamp is not None else current_stamp()
+    effective_score = score_many if score_many is not None else score_recipes
+
+    conn = sqlite3.connect(db_path)
+    try:
+        create_schema(conn)
+        _forget_old_failures(conn, effective_stamp)
+        conn.commit()
+        ids = stale_ids(conn, effective_stamp)
+        rerated, failed = _rerate_ids(
+            conn,
+            ids,
+            stamp=effective_stamp,
+            now_fn=now_fn,
+            score_many=effective_score,
+            classifier=(
+                role_classifier
+                if role_classifier is not None
+                else default_role_classifier(db_path)
+                if ids
+                else None
+            ),
+            progress_fn=progress_fn,
+            batch_size=batch_size,
+        )
+    finally:
+        conn.close()
+
+    translated = _translate_once(db_path, effective_stamp, translator)
+    return RerateSummary(rerated, failed, translated)
+
+
+def _rerate_ids(  # noqa: PLR0913 -- internal helper, keyword-only
+    conn: sqlite3.Connection,
+    ids: Sequence[str],
+    *,
+    stamp: str,
+    now_fn: Callable[[], str],
+    score_many: ScoreMany,
+    classifier: RoleClassifier | None,
+    progress_fn: Callable[[int, int, str], None] | None,
+    batch_size: int,
+) -> tuple[int, int]:
+    rerated = failed = 0
+    total = len(ids)
+    for start in range(0, total, batch_size):
+        batch: list[tuple[dict[str, Any], dict[str, Any]]] = []
+        for offset, recipe_id in enumerate(ids[start : start + batch_size], start=start + 1):
+            if progress_fn is not None:
+                progress_fn(offset, total, recipe_id)
+            row = _stored(conn, recipe_id)
+            if row is None:
+                continue
+            try:
+                batch.append((row, _scorer_input(row, classifier)))
+            except (ValueError, TypeError, json.JSONDecodeError) as exc:
+                failed += 1
+                _mark_failed(conn, recipe_id, stamp, exc)
+
+        scored = _score_batch([scorer_in for _, scorer_in in batch], score_many)
+        for (row, scorer_in), enriched in zip(batch, scored, strict=True):
+            if isinstance(enriched, Exception):
+                failed += 1
+                _mark_failed(conn, str(row["id"]), stamp, enriched)
+                continue
+            _merge(row, scorer_in, enriched)
+            enriched["rules_stamp"] = stamp
+            upsert_recipe(conn, enriched, now_fn())
+            rerated += 1
+        conn.commit()  # per batch: a stopped machine resumes where it left off
+    return rerated, failed
+
+
+def _warn(message: str) -> None:
+    print(f"rerate: {message}", file=sys.stderr)
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    """CLI: re-rate the stored recipes whose rating is older than the installed rules."""
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser.add_argument("--db", default="data/recipes.db", help="Path to recipes.db")
+    args = parser.parse_args(argv)
+
+    summary = rerate_stale(
+        args.db,
+        now_fn=lambda: datetime.now(UTC).replace(microsecond=0).isoformat(),
+        progress_fn=lambda i, n, rid: print(f"Progress: {i}/{n} {rid}", flush=True),
+    )
+    print(f"Summary: {summary.rerated} refreshed, 0 skipped, {summary.failed} failed.")
+    if summary.failed:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

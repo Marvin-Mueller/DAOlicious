@@ -53,5 +53,5 @@ Keep the groups and comment headers in the files.
 5. Mention it in user-friendly words in `CHANGELOG.md` under **Improved** or **Fixed**
    ("Oat milk is now suggested as a substitute for milk") and in German in
    `src/DAOlicious.Web/Locales/changelog/de.md` under **Verbessert** or **Behoben**.
-6. Existing recipes on the server are only re-scored with "Update all".
-   Point this out in the PR body.
+6. Existing recipes on the server are re-scored automatically at startup after the
+   deploy (ADR 0019). No note to Marvin needed, nothing to tap.

@@ -56,7 +56,8 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Import by Chefkoch URL, in the background with progress | ✅ | `/import` |
-| Re-rate all recipes ("Update all") | ✅ | |
+| Re-rate all recipes ("Update all") | ✅ | additionally reloads from the source |
+| Re-rate automatically after updates | ✅ | at startup, only outdated rows, without reloading (ADR 0019) |
 | **Edit** a recipe (title, ingredients, steps, times) | ✅ | `/recipe/<id>/bearbeiten`, draft with recipe id → ingest re-rates, origin `edited` |
 | **Delete** a recipe | ✅ | with "Undo", final after 7 days including image and photos (ADR 0013) |
 | Create your own recipes by hand (no source) | ⬜ | |

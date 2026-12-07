@@ -78,6 +78,21 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc />
+    public async Task<ImportOutcome> ReevaluateAsync(
+        IProgress<ImportProgress>? progress, CancellationToken ct)
+    {
+        var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
+        return await RunPipelineAsync(
+            pythonPath,
+            workingDir,
+            BuildReevaluateArgumentList(dbPath),
+            timeoutSeconds: _options.RefreshTimeoutSeconds,
+            successFallback: new TextRef("Import.RefreshDone"),
+            progress,
+            ct).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
     public async Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct)
     {
         var (pythonPath, workingDir, _) = ResolvePaths(_options);
@@ -283,6 +298,10 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     internal static IReadOnlyList<string> BuildRefreshAllArgumentList(
         string module, string dbPath) =>
         ["-m", module, "--refresh-all", "--db", dbPath];
+
+    /// <summary>Argument list for re-rating outdated rows: <c>-m daolicious_ingest.rerate --db dbPath</c>.</summary>
+    internal static IReadOnlyList<string> BuildReevaluateArgumentList(string dbPath) =>
+        ["-m", "daolicious_ingest.rerate", "--db", dbPath];
 
     // ------------------------------------------------------------------
     // Private helpers

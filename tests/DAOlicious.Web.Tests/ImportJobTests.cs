@@ -39,6 +39,9 @@ internal sealed class BlockingImporter : IRecipeImporter
     public Task<ImportOutcome> RefreshAllAsync(
         IProgress<ImportProgress>? progress, CancellationToken ct) => RunAsync(progress, ct);
 
+    public Task<ImportOutcome> ReevaluateAsync(
+        IProgress<ImportProgress>? progress, CancellationToken ct) => RunAsync(progress, ct);
+
     public Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct) => RunAsync(null, ct);
 
     public Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct) => RunAsync(null, ct);
@@ -62,6 +65,10 @@ internal sealed class ThrowingImporter : IRecipeImporter
         throw new InvalidOperationException("kaputt");
 
     public Task<ImportOutcome> RefreshAllAsync(
+        IProgress<ImportProgress>? progress, CancellationToken ct) =>
+        throw new InvalidOperationException("kaputt");
+
+    public Task<ImportOutcome> ReevaluateAsync(
         IProgress<ImportProgress>? progress, CancellationToken ct) =>
         throw new InvalidOperationException("kaputt");
 
