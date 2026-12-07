@@ -229,6 +229,8 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Schliesst du während eines Rundgangs die „Neu“-Karte, beginnt der Rundgang nicht mehr von
+  vorn, und Neuladen der Seite beendet einen Rundgang leise, statt ihn zurückzuholen.
 - Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle
   unter „Heute für“ passt. Laktosefreier Rahm landet nicht mehr für jemanden mit
   Milchallergie auf der Liste, und der Hinweis „für …“ nennt nur, wem der Ersatz wirklich hilft.
