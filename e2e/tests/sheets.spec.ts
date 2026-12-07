@@ -52,13 +52,14 @@ for (const path of ['/', '/recipe/yellow-kartoffelgratin', '/einkauf']) {
     await page.goto(path);
     const ids = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('[popover]:not(form)')]
-        .filter(s => s.id && s.querySelector('form:not([data-close-sheet]) button[type="submit"]'))
+        // The walking-order sheet changes shared trip state: walk-order.spec.ts covers it.
+        .filter(s => s.id && s.id !== 'walk-order' && s.querySelector('form:not([data-close-sheet]) button[type="submit"]'))
         .map(s => s.id));
 
     for (const id of ids) {
       await page.evaluate(sheetId => document.getElementById(sheetId)?.showPopover(), id);
       // A submit button that needs no typing and deletes nothing.
-      const button = page.locator(`#${id} form:not([data-close-sheet]) button[type="submit"]:visible`)
+      const button = page.locator(`#${id} form:not([data-close-sheet]) button[type="submit"]:not([disabled]):visible`)
         .filter({ hasNot: page.locator('xpath=ancestor::form[.//input[@required]]') })
         .filter({ hasNot: page.locator('xpath=ancestor::form[contains(@action, "loeschen") or contains(@action, "beenden") or contains(@action, "entfernen")]') });
       if (await button.count() === 0) {
