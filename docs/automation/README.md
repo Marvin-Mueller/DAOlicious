@@ -56,7 +56,9 @@ review slots any more. Three roles, each as its own cloud session:
   ([reviewer.md](reviewer.md), section 2c).
 - **No waiting queue:** developer and reviewer fire each other right away (developer.md
   section 6, reviewer.md step 2.5) instead of waiting for the hourly run; a watchdog in
-  every review run flags anything that waited more than 30 minutes. PRs that a manual
+  every review run flags anything that waited more than 30 minutes, resolves conflicts on
+  approved PRs at once, releases orphaned or idle locks (30/60 min), picks up non-draft
+  PRs a thread forgot to hand over, and raises a stuck alert after 60 min (reviewer.md 2a). PRs that a manual
   thread handed over on a `claude/…` branch are adopted onto `auto/adopt-…` after 30
   minutes without movement (developer.md section 2), because agents may only push to
   `auto/…`. Threads that hand over a PR stay on it until it is merged. A hand-over needs both

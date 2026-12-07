@@ -170,18 +170,35 @@ then stop.
 No open PR may be left lying around. Go through **all** open PRs:
 - **Label repair:** any PR with an `auto:…` label but without `auto` gets `auto` added
   first, so no rule below skips it.
+- **Approved but conflicting (first, every run):** a PR with an `approve` verdict whose
+  `mergeable` is `false` (with or without auto-merge on) is resolved **in this run** as in
+  step 4: turn auto-merge off, merge `master` in on its `auto/*` branch (changelog
+  conflicts: take `master`'s files and move the PR's entry into `changelog.d/`), push,
+  review the delta, approve the new SHA and turn auto-merge on again. On 2026-12-07 #70 and
+  #74 sat approved with auto-merge on and a conflict, and nobody acted, because GitHub
+  never merges a conflicting PR and the guard below only looked at the SHA. Not `auto/*`
+  (a `claude/…` branch): fire the developer trigger, which adopts it.
 - **Watchdog (30 minutes):** a PR waits too long when it has `auto:changes-requested` or a
   conflict, no active lock and no change for 30 min, or `auto:review-requested` without a
   verdict for its head SHA for 30 min. Review the latter in this run; for the former fire
   the developer trigger (once per run). This also covers handed-over `claude/…` PRs: the
-  developer adopts them (developer.md section 2). Never report "Nichts Wichtiges." while
-  a PR has waited for more than 2 h; name it in your final message instead.
+  developer adopts them (developer.md section 2).
+- **Stale locks (30/60 minutes):** `auto:in-progress` without an unreleased
+  `<!-- auto-lock run=… -->` comment and without activity for 30 min, or with one but no
+  activity (commit, comment, label) for 60 min: remove the label, post one line
+  "Lock released: no activity since <time>", and fire the developer trigger (once per run).
+- **Stuck alert (60 minutes):** any open PR, draft or not, with no activity for 60 min that
+  no rule in this run moved forward: alert once per head SHA. Post a PR comment
+  `<!-- auto-watchdog stuck sha=<head-sha> -->` with one line on what it waits for (skip
+  if that marker for this SHA already exists), and name the PR with that line in your
+  final message (if you have the tool `message_coordinator`, send the same line there as
+  well). This is never "Nichts Wichtiges.".
 - With `auto` labels or from Dependabot: as in step 2 or 2b.
 - Foreign PRs (fork or other author): do not touch, mention in the final message.
-- Without a label (manual threads, trusted PRs only): do nothing as long as the PR was
-  updated in the last 24 h (a thread is working on it). Quiet for longer: check CI and
-  conflicts, then take it over like an auto PR, i.e. set the labels `auto` and
-  `auto:review-requested` and review it in the same run (step 2).
+- Without a label (manual threads, trusted PRs only): drafts are left to their thread.
+  A **non-draft** PR without labels and without activity for 30 min was forgotten to hand
+  over (#75 on 2026-12-07): set the labels `auto` and `auto:review-requested` and review it
+  in the same run (step 2). Drafts quiet for 24 h: the same.
 - Red CI, conflict or findings and no movement for 24 h: label `auto:changes-requested`
   (the developer agent works it off). After 7 days without movement and without prospect:
   close with a reason, name the idea in the closing comment as an "idea for later" (the
@@ -189,7 +206,6 @@ No open PR may be left lying around. Go through **all** open PRs:
 - `auto:needs-human` older than 7 days: mention it in the final message to Marvin.
 - Auto drafts without activity for 24 h: label `auto:changes-requested` with the comment
   "left behind", so the next developer run takes it over.
-- `auto:in-progress` older than 2 h without activity: remove the label (expired lock).
 - **Auto-merge guard:** every open PR with auto-merge on (`auto_merge` is not null in
   `GET .../pulls/<n>`) must have an `approve` verdict for exactly its current head SHA.
   If not (someone pushed after your verdict): turn auto-merge off
