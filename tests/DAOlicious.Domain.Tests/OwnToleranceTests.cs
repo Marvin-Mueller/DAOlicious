@@ -93,14 +93,14 @@ public class OwnToleranceTests
             LabelCheck = true,
             Remaining = new IngredientLoad(ToleranceClass.WellTolerated, false, LactoseLoad.None, FoodTraits.None, FoodTraits.None),
         };
-        var swap = new Substitution("joghurt", "Kokosjoghurt", CookingContext.Any, SubstitutionQuality.Acceptable, "")
+        var swap = new Substitution("joghurt", "Sojadessert", CookingContext.Any, SubstitutionQuality.Acceptable, "")
         {
             Remaining = new IngredientLoad(ToleranceClass.WellTolerated, false, LactoseLoad.None, FoodTraits.None, FoodTraits.None),
         };
         var flag = Flag("joghurt", alternatives: [label, swap]);
         var person = Strict with { NotTolerated = ["Joghurt"] };
 
-        Assert.Equal("Kokosjoghurt", VerdictRule.ChooseSubstitution(flag, [person])?.ToDisplay);
+        Assert.Equal("Sojadessert", VerdictRule.ChooseSubstitution(flag, [person])?.ToDisplay);
         Assert.Equal("Joghurt ohne Gelatine", VerdictRule.ChooseSubstitution(flag, [Strict])?.ToDisplay);
     }
 
@@ -123,10 +123,62 @@ public class OwnToleranceTests
     }
 
     [Fact]
-    public void LegacyFlagWithoutLine_MatchesDisplayName()
+    public void LegacyFlagWithoutLine_MatchesNothing()
     {
+        // Its display name may already be translated; it gets a line name with the next re-rating.
         var legacy = Flag("tomate", ToleranceClass.Avoid) with { CanonicalName = null };
 
-        Assert.False(VerdictRule.IsProblematic(legacy, Strict with { Tolerated = ["Tomate"] }));
+        Assert.True(VerdictRule.IsProblematic(legacy, Strict with { Tolerated = ["Tomate"] }));
+    }
+
+    [Theory]
+    [InlineData("Käse", "hartkäse")]
+    [InlineData("Käse", "fleischkäse")]
+    [InlineData("Fisch", "thunfisch")]
+    [InlineData("Wein", "rotwein")]
+    [InlineData("Milch", "buttermilch")]
+    [InlineData("Tomate", "getrocknete tomate")]
+    public void Tolerated_LiftsOnlyTheWholeName(string tolerated, string canonical)
+    {
+        ArgumentNullException.ThrowIfNull(canonical);
+        var person = Strict with { Tolerated = [tolerated] };
+
+        Assert.False(person.Tolerates(canonical));
+        Assert.True(VerdictRule.IsProblematic(Flag(canonical, ToleranceClass.Avoid), person));
+    }
+
+    [Fact]
+    public void Tolerated_AcceptsPlural()
+    {
+        Assert.True((Strict with { Tolerated = ["Tomaten"] }).Tolerates("tomate"));
+    }
+
+    [Fact]
+    public void NotTolerated_SubstituteOfTheSameKindIsSkipped()
+    {
+        var lactoseFree = new Substitution("sahne", "Laktosefreie Sahne", CookingContext.Any, SubstitutionQuality.Equivalent, "")
+        {
+            Remaining = new IngredientLoad(ToleranceClass.WellTolerated, false, LactoseLoad.None, FoodTraits.None, FoodTraits.None),
+        };
+        var oat = new Substitution("sahne", "Haferrahm", CookingContext.Any, SubstitutionQuality.Acceptable, "")
+        {
+            Remaining = new IngredientLoad(ToleranceClass.WellTolerated, false, LactoseLoad.None, FoodTraits.None, FoodTraits.None),
+        };
+        var person = Strict with { NotTolerated = ["Sahne"] };
+
+        Assert.Equal("Haferrahm", VerdictRule.ChooseSubstitution(Flag("sahne", alternatives: [lactoseFree, oat]), [person])?.ToDisplay);
+        Assert.Null(VerdictRule.ChooseSubstitution(Flag("sahne", alternatives: [lactoseFree]), [person]));
+    }
+
+    [Fact]
+    public void LiftedFlag_IsReported_OnlyWhenTheListWouldCountIt()
+    {
+        var tomato = Flag("tomate", ToleranceClass.Avoid);
+        var tolerant = Strict with { Tolerated = ["Tomate"] };
+
+        Assert.True(VerdictRule.IsLiftedByOwnExperience(tomato, [tolerant]));
+        Assert.False(VerdictRule.IsLiftedByOwnExperience(tomato, [Strict]));
+        Assert.False(VerdictRule.IsLiftedByOwnExperience(tomato, [tolerant, Strict]));
+        Assert.False(VerdictRule.IsLiftedByOwnExperience(tomato, [new IntoleranceSettings(false, true, true) { Tolerated = ["Tomate"] }]));
     }
 }

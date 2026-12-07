@@ -73,6 +73,11 @@ public sealed class OwnToleranceTests : IDisposable
         var html = await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}", UriKind.Relative));
 
         Assert.Contains("verdict-panel--ok", html, StringComparison.Ordinal);
+        // The reason stays: the spinach is named, and green does not claim "according to the list".
+        Assert.Contains("why__item--ok", html, StringComparison.Ordinal);
+        Assert.Contains("<strong>Spinat</strong>", html, StringComparison.Ordinal);
+        Assert.Contains("Passt nach eigener Erfahrung", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Passt laut Liste", html, StringComparison.Ordinal);
     }
 
     [Fact]

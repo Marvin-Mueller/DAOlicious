@@ -27,17 +27,26 @@ learn to ignore the traffic light, which is the opposite of what the app is for.
 ## Design
 
 - Domain (`IntoleranceSettings`): two optional lists, `Tolerated` and `NotTolerated`,
-  words as typed, matched like dislikes (`TasteRule.Matches`: whole word, singular, head
-  of a German compound; "Tomate" does not match "Tomatenmark"). `NotTolerated` wins.
+  words as typed. Lifting a load is strict (`TasteRule.MatchesWhole`: the whole canonical
+  name or its singular; "Käse" does not lift "Hartkäse", "Tomate" not "getrocknete Tomate").
+  Not tolerating is broad like dislikes (`TasteRule.Matches`), which errs on the safe side.
+  `NotTolerated` wins. Only flags with a canonical line name are compared (older flags may
+  carry a translated display name; they get the line name with the next re-rating).
 - `VerdictRule.IsProblematic(flag, settings)`: not tolerated → always problematic;
   tolerated → only an avoided trait (diet, allergy) still counts, never histamine or lactose;
   otherwise as before. `ChooseSubstitution` skips "check the label" candidates for someone
-  who does not tolerate the ingredient (same ingredient). `ConcernsFor(flag, audience)`
+  who does not tolerate the ingredient (same ingredient) and every substitute someone does
+  not tolerate either ("Laktosefreie Sahne" for "Sahne"). `ConcernsFor(flag, audience)`
   drops the histamine/lactose concern of tolerating people and sets `Concerns.Personal`.
 - Data (`RecipeEvaluation.WithOwnExperience`): for recipe lines nobody flagged at ingest
   but someone in the audience does not tolerate, a flag with the line's role and no load or
-  substitute. Defining → red, otherwise yellow ("leave it out or use sparingly"). Used by
+  substitute, one per line (a second, defining line makes it red). Defining → red,
+  otherwise yellow ("leave it out or use sparingly"). Used by
   the list for an audience, the recipe page/API (`EvaluatedFor`) and the shopping list.
+- Transparency: flags the list counts but someone's own tolerance lifts stay reasons
+  (`RecipeDetail.ToleratedFlags`): the recipe page lists them ("to avoid on the list,
+  tolerated from own experience") and a green panel says "fits from your own experience"
+  instead of "according to the list".
 - Web: settings form per person, section "Your own experience" with two text fields
   (comma separated, like dislikes); stored in `profiles.json` inside `settings`
   (missing in older files = none). "Why?" text: "not tolerated from own experience".

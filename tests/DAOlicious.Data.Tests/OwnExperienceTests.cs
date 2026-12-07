@@ -36,6 +36,44 @@ public sealed class OwnExperienceTests
     }
 
     [Fact]
+    public void EveryUnflaggedLineCounts_SoASecondDefiningLineMakesItRed()
+    {
+        RecipeIngredientDto[] lines =
+        [
+            new("1 Zehe Knoblauch", "knoblauch", 1, "Zehe", "Supporting"),
+            new("1 Knolle Knoblauch", "knoblauch", 1, "Knolle", "Defining"),
+        ];
+        var person = IntoleranceSettings.Default with { NotTolerated = ["Knoblauch"] };
+
+        var (verdict, _, relevant) = RecipeEvaluation.Evaluate([], lines, [person]);
+
+        Assert.Equal(Verdict.Red, verdict);
+        Assert.Equal(2, relevant.Count);
+    }
+
+    [Fact]
+    public void AddedFlag_UsesTheItemInTheShownLanguage()
+    {
+        RecipeIngredientDto[] lines = [new("2 cloves garlic", "knoblauch", 2, "cloves", "Supporting", Item: "garlic")];
+        var person = IntoleranceSettings.Default with { NotTolerated = ["Knoblauch"] };
+
+        Assert.Equal("garlic", Assert.Single(RecipeEvaluation.WithOwnExperience([], lines, [person])).DisplayName);
+    }
+
+    [Fact]
+    public void EvaluatedFor_KeepsLiftedFlagsAsReasons()
+    {
+        var detail = new RecipeDetail("r1", "Spinatsuppe", "https://example.com", Verdict.Red, true, Lines[1..], Flags, []);
+        var person = new IntoleranceSettings(true, false, true) { Tolerated = ["Spinat"] };
+
+        var evaluated = detail.EvaluatedFor([person]);
+
+        Assert.Equal(Verdict.Green, evaluated.Verdict);
+        Assert.Empty(evaluated.Flags);
+        Assert.Equal("Spinat", Assert.Single(evaluated.ToleratedFlags ?? []).DisplayName);
+    }
+
+    [Fact]
     public void Evaluate_OnlyForThePersonWhoReacts()
     {
         var lines = Lines[..1];

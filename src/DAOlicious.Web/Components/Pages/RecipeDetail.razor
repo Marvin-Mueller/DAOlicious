@@ -32,6 +32,7 @@ else
     var tone = VerdictText.Tone(_recipe.Verdict);
     @* Blocking ingredients first: they decide the red verdict. *@
     var flags = _recipe.Flags.OrderByDescending(FlagText.Blocks).ToList();
+    var tolerated = _recipe.ToleratedFlags ?? [];
 
     @if (_extras.DeletedAt is not null)
     {
@@ -92,7 +93,7 @@ else
             </p>
             @if (flags.Count == 0)
             {
-                <p class="verdict-panel__text">@T.Explanation(_recipe.Verdict)</p>
+                <p class="verdict-panel__text">@(tolerated.Count > 0 ? T["Verdict.Green.Own"] : T.Explanation(_recipe.Verdict))</p>
             }
             else
             {
@@ -122,6 +123,19 @@ else
                             {
                                 <p class="why__note">@noted.Note</p>
                             }
+                        </li>
+                    }
+                </ul>
+            }
+            @if (tolerated.Count > 0)
+            {
+                @* Lifted by own experience: still a reason, never silently dropped. *@
+                <ul class="why" aria-label="@T["Recipe.WhyOwn"]">
+                    @foreach (var flag in tolerated)
+                    {
+                        <li class="why__item why__item--ok">
+                            <p class="why__head"><strong>@flag.DisplayName</strong></p>
+                            <p class="why__reason">@T["Why.Tolerated"]</p>
                         </li>
                     }
                 </ul>

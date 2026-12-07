@@ -130,20 +130,21 @@ public static class RecipeEvaluation
             return flags;
         }
 
-        var covered = new HashSet<string>(
-            flags.SelectMany(f => (string?[])[f.CanonicalName, f.DisplayName]).OfType<string>(),
-            StringComparer.OrdinalIgnoreCase);
+        // Only lines ingest already flagged are covered; every other line counts on its own, so a
+        // second, defining line of the same ingredient still makes the recipe red.
+        var flagged = new HashSet<string>(flags.Select(f => f.CanonicalName).OfType<string>(), StringComparer.OrdinalIgnoreCase);
         List<FlaggedIngredientDto> added = [];
         foreach (var line in ingredients)
         {
             var name = line.CanonicalName?.Trim();
-            if (string.IsNullOrEmpty(name) || !covered.Add(name) || !audience.Any(s => s.DoesNotTolerate(name)))
+            if (string.IsNullOrEmpty(name) || flagged.Contains(name) || !audience.Any(s => s.DoesNotTolerate(name)))
             {
                 continue;
             }
 
             added.Add(new FlaggedIngredientDto(
-                DisplayName: char.ToUpperInvariant(name[0]) + name[1..],
+                // What to buy in the shown language when known, else the canonical (German) name.
+                DisplayName: string.IsNullOrWhiteSpace(line.Item) ? char.ToUpperInvariant(name[0]) + name[1..] : line.Item.Trim(),
                 Role: line.Role,
                 HistamineClass: nameof(ToleranceClass.WellTolerated),
                 Mechanisms: [],
@@ -181,7 +182,9 @@ public static class RecipeEvaluation
     {
         ArgumentNullException.ThrowIfNull(detail);
         var (verdict, unfixable, relevant) = Evaluate(detail.Flags, detail.Ingredients, audience);
-        return detail with { Verdict = verdict, HasUnfixableCore = unfixable, Flags = relevant };
+        IReadOnlyList<FlaggedIngredientDto> tolerated =
+            [.. detail.Flags.Where(f => VerdictRule.IsLiftedByOwnExperience(ToDomain(f), audience))];
+        return detail with { Verdict = verdict, HasUnfixableCore = unfixable, Flags = relevant, ToleratedFlags = tolerated };
     }
 
     /// <summary>

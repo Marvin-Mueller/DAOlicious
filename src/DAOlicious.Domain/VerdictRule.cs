@@ -98,11 +98,27 @@ public static class VerdictRule
                 : IsProblematic(flag.Load, settings));
     }
 
-    /// <summary>The name the person's own lists are compared with: the recipe line, else the display name.</summary>
+    /// <summary>
+    /// The name the person's own lists are compared with: the canonical name of the recipe line.
+    /// Older flags without it match nothing (their display name may already be translated, so
+    /// the list and the recipe page could disagree); they get it with the next re-rating.
+    /// </summary>
     public static string NameOf(FlaggedIngredient flag)
     {
         ArgumentNullException.ThrowIfNull(flag);
-        return string.IsNullOrWhiteSpace(flag.CanonicalName) ? flag.DisplayName : flag.CanonicalName;
+        return flag.CanonicalName ?? "";
+    }
+
+    /// <summary>
+    /// Whether the flag would count by the list for someone in the audience but does not,
+    /// because that person tolerates it by own experience (shown as a reason, never hidden).
+    /// </summary>
+    public static bool IsLiftedByOwnExperience(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(audience);
+        return !IsProblematicForAny(flag, audience)
+            && audience.Any(s => s.Tolerates(NameOf(flag)) && IsProblematic(flag.Load, s));
     }
 
     /// <summary>
@@ -114,10 +130,12 @@ public static class VerdictRule
     {
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(audience);
-        // "Check the label" keeps the same ingredient: no help for someone who does not tolerate it.
+        // "Check the label" keeps the same ingredient, and a substitute someone does not tolerate
+        // either ("Laktosefreie Sahne" for "Sahne") is no help for them.
         var personal = audience.Any(settings => settings.DoesNotTolerate(NameOf(flag)));
         return flag.Candidates.FirstOrDefault(s =>
             !(personal && s.LabelCheck)
+            && !audience.Any(settings => settings.DoesNotTolerate(s.ToDisplay))
             && (s.Remaining is null || !audience.Any(settings => IsProblematic(s.Remaining, settings))));
     }
 
