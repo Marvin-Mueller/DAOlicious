@@ -200,6 +200,12 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - In the cooking mode, the last step asks "Tolerated it?" for everyone under "Cooking for"
   who has not answered yet: one tap on Yes or No, and you land on the recipe page with the
   answer.
+- In cooking mode, a timer now opens large when it starts or when you tap it: a big ring
+  with the time in the middle, readable from across the kitchen, +1 minute, and your other
+  timers below. In the last minute it turns warm; when it's done it closes with a check and
+  a little steam.
+- Empty pages and error messages show a small drawing (a pot, a bowl, a basket, a map),
+  and ticking something off or flipping a switch now lands with a soft little bounce.
 - On your first visit, the recipe list and recipe page show once that "Suits" means tolerated
   according to the list and you test your own threshold. "Got it" hides it for good; it stays
   under "How we rate" next to the traffic light.

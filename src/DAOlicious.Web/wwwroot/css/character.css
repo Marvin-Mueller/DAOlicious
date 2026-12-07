@@ -1,0 +1,28 @@
+/* ---------------------------------------------------------------------------
+   Character (docs/design/README.md, "Character"; basics in css/motion.css): small drawings for empty
+   states and a few touches that make a change of state feel physical. Same rule as
+   css/motion.css: only as an answer to something the person did, never on page load,
+   nothing that loops. Durations from the tokens; with prefers-reduced-motion they are 0.
+--------------------------------------------------------------------------- */
+
+/* Empty and error states: a line drawing on a soft shadow instead of a lone icon. */
+.empty-art { width: 8.5rem; height: auto; margin-bottom: var(--space-2); color: var(--color-text-2); }
+.empty-art .ea-ground { fill: var(--color-surface-2); stroke: none; }
+.empty-art .ea-soft { fill: var(--color-accent-soft); }
+.empty-art .ea-line { stroke: currentColor; }
+.empty-art .ea-accent { stroke: var(--color-accent); }
+
+/* Ticking off (shopping list, ingredients, cooking mode): the box fills, the check lands
+   with a small overshoot, the line fades to done. Pressing gives a little. */
+.shop-item__check { transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease-spring); }
+.shop-item:active .shop-item__check { transform: scale(0.85); }
+.shop-item__check .icon { transform: scale(0.4); transition: transform var(--dur) var(--ease-spring), visibility 0s linear var(--dur); }
+.shop-item--done .shop-item__check .icon { transform: scale(1); transition: transform var(--dur) var(--ease-spring), visibility 0s; }
+.shop-item__name { transition: color var(--dur) var(--ease); }
+
+/* Switches: the knob lands with a little spring. */
+.switch::after { transition-timing-function: var(--ease-spring); }
+
+/* /design: every drawing side by side. */
+.ds-empty-art { display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: center; }
+.ds-empty-art figure { display: grid; justify-items: center; }
