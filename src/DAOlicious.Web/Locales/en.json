@@ -683,6 +683,8 @@
   "Share.Title": "Share from Instagram, TikTok & co.",
   "Shopping.Add": "Add",
   "Shopping.AddLabel": "Add your own item",
+  "Shopping.AddDept": "Department",
+  "Shopping.AddDept.Guess": "Department: automatic",
   "Shopping.AddPlaceholder": "Add something, e.g. bread",
   "Shopping.AllDone": "All done",
   "Shopping.AllDone.Text": "Everything is ticked off. You can remove done items below.",

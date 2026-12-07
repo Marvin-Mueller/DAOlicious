@@ -34,8 +34,9 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// the recipe's portions are unknown and its own amounts were taken.
 /// </param>
 /// <param name="Department">
-/// Store department of what is bought (<see cref="ShoppingDepartments"/>), from the ingest; null
-/// for own entries and entries added before departments existed (shown under "other").
+/// Store department of what is bought (<see cref="ShoppingDepartments"/>), from the ingest; for own
+/// entries the one picked or guessed when adding. Null for entries added before departments
+/// existed and own entries without a known one (shown under "other").
 /// </param>
 /// <param name="Hint">What to look for when buying the substitute (knowledge base); null = none.</param>
 public sealed record ShoppingEntry(

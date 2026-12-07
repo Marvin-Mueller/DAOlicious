@@ -26,4 +26,12 @@ public interface IRecipeQuery
     /// sorted alphabetically.
     /// </summary>
     IReadOnlyList<string> IngredientNames(int max = 800) => [];
+
+    /// <summary>
+    /// Store department the ingest stored per canonical ingredient name (the most frequent
+    /// known one per name, case ignored), for guessing the department of an own shopping list
+    /// entry (<see cref="ShoppingDepartments.Guess"/>). Names without a known department are
+    /// left out.
+    /// </summary>
+    IReadOnlyDictionary<string, string> IngredientDepartments() => new Dictionary<string, string>();
 }

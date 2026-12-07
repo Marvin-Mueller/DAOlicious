@@ -83,9 +83,10 @@ public sealed class ShoppingListStore(string filePath)
 
     /// <summary>
     /// Adds an own entry (trimmed, max <see cref="MaxNameLength"/>), with the name of the account
-    /// that added it. Returns false for empty input.
+    /// that added it, under <paramref name="department"/> (null or unknown: "other"). Returns
+    /// false for empty input.
     /// </summary>
-    public bool AddOwn(string? name, string? addedBy = null)
+    public bool AddOwn(string? name, string? addedBy = null, string? department = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -93,7 +94,8 @@ public sealed class ShoppingListStore(string filePath)
         }
 
         var clean = Clean(name);
-        Change(all => all.Add(new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false, AddedBy: addedBy)));
+        Change(all => all.Add(new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false,
+            AddedBy: addedBy, Department: KnownDepartment(department))));
         return true;
     }
 
@@ -104,8 +106,9 @@ public sealed class ShoppingListStore(string filePath)
     /// Adds own entries typed in on a phone without a connection (ADR 0017). Each carries an id
     /// made on the device, so a sync sent twice after a flaky connection adds it only once.
     /// Ids that are not 8 to 64 letters, digits or hyphens are skipped, like empty names.
+    /// <paramref name="department"/> gives the department per name (null: "other").
     /// </summary>
-    public void AddOwnOffline(IReadOnlyCollection<(string Id, string Name)> items, string? addedBy = null)
+    public void AddOwnOffline(IReadOnlyCollection<(string Id, string Name)> items, string? addedBy = null, Func<string, string?>? department = null)
     {
         ArgumentNullException.ThrowIfNull(items);
         var fresh = items
@@ -123,9 +126,14 @@ public sealed class ShoppingListStore(string filePath)
             var known = all.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
             all.AddRange(fresh
                 .Where(i => !known.Contains(i.Id))
-                .Select(i => new ShoppingEntry(i.Id, i.Name, null, null, null, [], false, null, null, false, AddedBy: addedBy)));
+                .Select(i => new ShoppingEntry(i.Id, i.Name, null, null, null, [], false, null, null, false,
+                    AddedBy: addedBy, Department: KnownDepartment(department?.Invoke(i.Name)))));
         });
     }
+
+    /// <summary>A known department key; "other" and anything unknown are stored as null, like before.</summary>
+    private static string? KnownDepartment(string? key) =>
+        ShoppingDepartments.Normalize(key) is var known && known != ShoppingDepartments.Other ? known : null;
 
     private static bool IsDeviceId(string? id) =>
         id is { Length: >= 8 and <= 64 } && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
