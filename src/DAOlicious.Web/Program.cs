@@ -235,6 +235,7 @@ app.MapLanguageEndpoints();
 app.MapNewsEndpoints();
 app.MapShoppingEndpoints();
 app.MapShoppingShareEndpoints();
+app.MapShoppingLiveEndpoints();
 app.MapMarketEndpoints();
 app.MapRefreshEndpoints();
 app.MapRecipeEndpoints();

@@ -25,6 +25,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Live shopping list**: When someone ticks something off in the shop or adds to the list,
+  you see it on your phone right away, without reloading. While you type, the list waits.
 - **Favourite markets**: Under "Shopping list" → "Choose markets" you load Migros, Coop,
   Denner, Aldi, Lidl and other supermarkets near you and mark your markets with the heart.
   They then appear on the shopping list with opening hours and a link for directions in

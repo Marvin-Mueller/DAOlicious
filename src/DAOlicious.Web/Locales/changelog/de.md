@@ -6,6 +6,8 @@
 ## 2026.12.07
 
 ### Neu
+- **Einkaufsliste live**: Hakt jemand im Laden etwas ab oder ergänzt die Liste, siehst du es
+  auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz.
 - **Lieblingsmärkte**: Unter „Einkaufsliste“ → „Märkte wählen“ lädst du Migros, Coop,
   Denner, Aldi, Lidl und weitere Supermärkte in deiner Nähe und markierst deine Märkte mit
   dem Herz. Auf der Einkaufsliste stehen sie dann mit Öffnungszeiten und einem Link für

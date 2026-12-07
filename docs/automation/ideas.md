@@ -18,7 +18,7 @@ As of 2026-12-07. One auto PR each, score for information only.
 
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
-| 0a | `einkauf-live` | **Shopping list live for everyone** (server-sent events, stage 3 in `docs/plans/multiple-logins.md`): changes by the others appear without reloading | |
+| 0a | `shopping-live` | **Shopping list live for everyone** (server-sent events, stage 3 in `docs/plans/multiple-logins.md`): changes by the others appear without reloading | |
 | 0b | `accounts-passkeys` | **Multiple logins** with passkeys and an invitation link, stages 1–2 in `docs/plans/multiple-logins.md`; first set ADR 0015 to "accepted" (new dependency EF Core) | |
 | 2 | `shopping-stage-3` | Shopping list stage 3 (needs an ADR first; in progress, #75) | |
 | 3 | `shopping-stage-4` | Shopping list stage 4 (in progress, #76) | `shopping-stage-3` |

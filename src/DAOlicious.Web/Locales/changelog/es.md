@@ -7,6 +7,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Lista de la compra en vivo**: Si alguien marca algo en la tienda o añade algo a la lista,
+  lo ves al momento en tu móvil, sin recargar. Mientras escribes, la lista espera.
 - **Supermercados favoritos**: En «Lista de la compra» → «Elegir supermercados» cargas
   Migros, Coop, Denner, Aldi, Lidl y otros supermercados cercanos y marcas los tuyos con el
   corazón. Aparecen en la lista de la compra con su horario y un enlace para llegar en tu

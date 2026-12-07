@@ -12,7 +12,9 @@
 //    photos in an input[data-resize] are shrunk in the browser first;
 //    data-busy-timeout gives slow uploads more time before "failed" shows;
 //  - share boxes ([data-share-from]) offer the system share sheet and copying where the
-//    browser has them; a sheet marked data-open opens after the page loads.
+//    browser has them; a sheet marked data-open opens after the page loads;
+//  - a page marked data-live follows a version stream (Server-Sent Events) and re-renders in
+//    place when someone else changed it; never while typing, a sheet is open or a form is busy.
 (() => {
     if (!window.Blazor) return; // blazor.web.js missing: plain page loads, nothing to smooth
 
@@ -234,6 +236,55 @@
 
     const openMarkedSheet = () => document.querySelector('[popover][data-open]:not(:popover-open)')?.showPopover();
 
+    // Live pages: the stream sends the current version; a different one means someone else
+    // changed the data. Only while the page is visible; the server ends streams after a while.
+    let source = null;
+    let liveTimer;
+    const liveEl = () => document.querySelector('[data-live]');
+    const sheetOpen = () => {
+        try { return document.querySelector(':popover-open') !== null; } catch { return false; } // no popover support
+    };
+    const busyHere = () => {
+        const active = document.activeElement;
+        const typing = active?.matches('textarea, input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"]')
+            && active.value !== '';
+        return typing || sheetOpen() || document.querySelector('[aria-busy="true"]') !== null;
+    };
+    const liveCheck = latest => {
+        clearTimeout(liveTimer);
+        // A short delay lets our own post's re-render land first: then nothing is left to do.
+        liveTimer = setTimeout(() => {
+            const el = liveEl();
+            if (!el || latest === el.dataset.liveVersion) return;
+            if (busyHere()) { liveCheck(latest); return; }
+            remember();
+            Blazor.navigateTo(location.pathname, { replaceHistoryEntry: true });
+        }, busyHere() ? 2000 : 400);
+    };
+    // An HTTP error on reconnect (a deploy's 502, a 401) closes an EventSource for good:
+    // reopen it ourselves, waiting a little longer each time.
+    let retryTimer;
+    let retryDelay = 5000;
+    const armLive = () => {
+        clearTimeout(retryTimer);
+        const el = liveEl();
+        const url = el && document.visibilityState === 'visible' ? el.dataset.live : null;
+        if (source && source.readyState !== EventSource.CLOSED && source.url.endsWith(url ?? '\u0000')) return;
+        source?.close();
+        source = null;
+        clearTimeout(liveTimer);
+        if (!url || typeof EventSource !== 'function') return;
+        const live = source = new EventSource(url);
+        live.onopen = () => { retryDelay = 5000; };
+        live.onmessage = e => liveCheck(e.data);
+        live.onerror = () => {
+            if (live !== source || live.readyState !== EventSource.CLOSED) return; // browser retries itself
+            retryTimer = setTimeout(armLive, retryDelay);
+            retryDelay = Math.min(retryDelay * 2, 60000);
+        };
+    };
+    document.addEventListener('visibilitychange', armLive);
+
     // A failed enhanced fetch surfaces as an unhandled rejection: unlock and tell the person.
     window.addEventListener('unhandledrejection', failed);
 
@@ -266,6 +317,7 @@
         });
         keepTyped();
         armAutoRefresh();
+        armLive();
     });
 
     // Back/forward cache: never show a page frozen in its busy state.
@@ -274,4 +326,5 @@
     armShare();
     openMarkedSheet();
     armAutoRefresh();
+    armLive();
 })();

@@ -6,6 +6,8 @@ namespace DAOlicious.Web.Shopping;
 /// <summary>
 /// The household's shopping list in <c>shopping-list.json</c> next to the DB. User state like
 /// the profiles; a missing or empty file means an empty list. All changes are serialised.
+/// Every change bumps <see cref="Version"/> and wakes <see cref="WaitForChangeAsync"/>, so open
+/// lists can follow along live (<see cref="ShoppingLiveEndpoints"/>).
 /// </summary>
 public sealed class ShoppingListStore(string filePath)
 {
@@ -15,8 +17,23 @@ public sealed class ShoppingListStore(string filePath)
     private readonly Lock _gate = new();
     private readonly JsonListFile<ShoppingEntry> _file = new(filePath);
 
+    /// <summary>
+    /// A fresh prefix per process: after a restart every open page reloads once instead of
+    /// missing a change made while it was disconnected.
+    /// </summary>
+    private static readonly string Boot = Guid.NewGuid().ToString("N")[..8];
+
+    private long _changes;
+    private TaskCompletionSource _changed = NewSignal();
+
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
+
+    /// <summary>Changes with every write; opaque to callers, only compared for equality.</summary>
+    public string Version => $"{Boot}.{Interlocked.Read(ref _changes)}";
+
+    /// <summary>Completes with the next change, or when <paramref name="cancel"/> fires (then it throws).</summary>
+    public Task WaitForChangeAsync(CancellationToken cancel) => Volatile.Read(ref _changed).Task.WaitAsync(cancel);
 
     /// <summary>All entries in insertion order.</summary>
     public IReadOnlyList<ShoppingEntry> GetAll()
@@ -94,8 +111,13 @@ public sealed class ShoppingListStore(string filePath)
             var all = Load().ToList();
             change(all);
             _file.Save(all);
+            _ = Interlocked.Increment(ref _changes);
+            _ = Interlocked.Exchange(ref _changed, NewSignal()).TrySetResult();
         }
     }
+
+    /// <summary>Continuations run off the writer's thread, so a waiting stream never runs inside the lock.</summary>
+    private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private List<ShoppingEntry> Load() =>
         _file.Load(e => !string.IsNullOrWhiteSpace(e.Id) && !string.IsNullOrWhiteSpace(e.Name))
