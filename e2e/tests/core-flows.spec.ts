@@ -215,16 +215,16 @@ test('Chained "what\'s new" tour crosses pages and marks every tour as done', as
   await page.goto('/einkauf?tour=einkauf,heute-fuer&neu=1');
   const tip = page.locator('.tour-tip');
   await expect(tip).toBeVisible();
-  // Walk on until the tour ends; one step moves from /einkauf to the start page.
-  for (let i = 0; i < 12 && (await tip.count()) > 0; i++) {
-    await tip.locator('.btn--primary').click();
-    // Give the page change (enhanced navigation) time to bring the next tip.
-    await page.waitForTimeout(500);
+  const done = async () => ((await context.cookies()).find(c => c.name === 'dao-tours')?.value ?? '').split('.');
+  // Walk on until the tour ends; one step moves from /einkauf to the start page, where
+  // the next tip appears after the page change (enhanced navigation).
+  for (let i = 0; i < 40 && !(await done()).includes('heute-fuer'); i++) {
+    if (await tip.isVisible()) await tip.locator('.btn--primary').click();
+    else await page.waitForTimeout(250);
   }
+  expect(await done()).toEqual(expect.arrayContaining(['einkauf', 'heute-fuer']));
   await expect(tip).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
-  const done = (await context.cookies()).find(c => c.name === 'dao-tours')?.value ?? '';
-  expect(done.split('.')).toEqual(expect.arrayContaining(['einkauf', 'heute-fuer']));
 });
 
 test('Sending feedback stays on settings and confirms', async ({ page }) => {
