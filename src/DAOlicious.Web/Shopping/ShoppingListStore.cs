@@ -72,8 +72,11 @@ public sealed class ShoppingListStore(string filePath)
             all.AddRange(entries.Select(e => e with { Batch = batch, Done = e.Done || done.Contains(ShoppingList.KeyOf(e.Name)) }));
         });
 
-    /// <summary>Adds an own entry (trimmed, max <see cref="MaxNameLength"/>). Returns false for empty input.</summary>
-    public bool AddOwn(string? name)
+    /// <summary>
+    /// Adds an own entry (trimmed, max <see cref="MaxNameLength"/>), with the name of the account
+    /// that added it. Returns false for empty input.
+    /// </summary>
+    public bool AddOwn(string? name, string? addedBy = null)
     {
         var clean = name?.Trim() ?? "";
         if (clean.Length == 0)
@@ -82,7 +85,7 @@ public sealed class ShoppingListStore(string filePath)
         }
 
         clean = clean.Length > MaxNameLength ? clean[..MaxNameLength] : clean;
-        Change(all => all.Add(new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false)));
+        Change(all => all.Add(new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false, AddedBy: addedBy)));
         return true;
     }
 

@@ -1,0 +1,30 @@
+@* A form that opens the passkey dialog (Face ID, fingerprint, device PIN) before it is sent
+   (js/passkey.js, ADR 0015). Mode "get" signs in, "create" makes a new passkey. *@
+<form method="post" data-enhance action="@Action" class="@Class" data-passkey="@Mode" data-passkey-options="@Options"
+      data-text-unsupported="@T["Passkey.Unsupported"]" data-text-cancelled="@T["Passkey.Cancelled"]"
+      data-text-failed="@T["Passkey.Failed"]">
+    <AntiforgeryToken />
+    <input type="hidden" name="credential" value="" />
+    @if (Back is not null)
+    {
+        <input type="hidden" name="zurueck" value="@Back" />
+    }
+    @if (Invitation is not null)
+    {
+        <input type="hidden" name="einladung" value="@Invitation" />
+    }
+    @ChildContent
+    <p class="field__hint passkey-status" data-passkey-status role="status" aria-live="polite" hidden></p>
+</form>
+
+@code {
+    /// <summary>get | create</summary>
+    [Parameter, EditorRequired] public string Mode { get; set; } = "get";
+    [Parameter] public string? Back { get; set; }
+    [Parameter] public string? Invitation { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string Action => Mode == "create" ? "/konto/passkey/speichern" : "/konto/anmelden";
+    private string Options => Mode == "create" ? "/konto/passkey/optionen" : "/konto/anmelden/optionen";
+}

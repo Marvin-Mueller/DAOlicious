@@ -1,0 +1,82 @@
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Security
+@using Microsoft.Extensions.Options
+@inject AccountStore Accounts
+@* Settings → "Zugang", second part (ADR 0015, stage 2): the personal token for the browser
+   extension and the switch for the shared password. *@
+<div class="group">
+    <p class="group__title">@T["Access.Extension.Title"]</p>
+    @if (_newToken is not null)
+    {
+        <p class="hint">@T["Access.Extension.New"]</p>
+        <label for="extension-token" class="visually-hidden">@T["Access.Extension.Title"]</label>
+        <input id="extension-token" class="input access-secret" readonly value="@_newToken" />
+        <div class="sheet__actions" data-share-from="extension-token" data-share-title="@T["Access.Extension.Title"]">
+            <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Access.Link.Copy"]</button>
+            <p class="hint" role="status" data-copy-status="@T["Access.Link.Copied"]"></p>
+        </div>
+    }
+    else if (Me.ApiTokenCreatedAt is { } since)
+    {
+        <p class="hint">@T["Access.Extension.Active", since.ToString("d", T.Language.Culture)]</p>
+    }
+    else
+    {
+        <p class="hint">@T["Access.Extension.Hint"]</p>
+    }
+    <div class="actions">
+        <form method="post" data-enhance action="/konto/token">
+            <AntiforgeryToken />
+            <button type="submit" class="btn btn--secondary">@(Me.ApiTokenHash is null ? T["Access.Extension.Create"] : T["Access.Extension.Renew"])</button>
+        </form>
+        @if (Me.ApiTokenHash is not null)
+        {
+            <form method="post" data-enhance action="/konto/token-entfernen">
+                <AntiforgeryToken />
+                <button type="submit" class="btn btn--quiet btn--danger">@T["Access.Extension.Revoke"]</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (PasswordConfigured)
+{
+    <div class="group">
+        <p class="group__title">@T["Access.Password.Title"]</p>
+        @if (Accounts.PasswordSignIn)
+        {
+            <p class="hint">@T["Access.Password.On"]</p>
+            <details class="confirm">
+                <summary class="btn btn--quiet btn--danger">@T["Access.Password.Off.Ask"]</summary>
+                <p class="hint">@T["Access.Password.Off.Confirm"]</p>
+                <form method="post" data-enhance action="/konto/passwort">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="an" value="0" />
+                    <button type="submit" class="btn btn--secondary btn--danger">@T["Access.Password.Off.Button"]</button>
+                </form>
+            </details>
+        }
+        else
+        {
+            <p class="hint">@T["Access.Password.Off"]</p>
+            <form method="post" data-enhance action="/konto/passwort">
+                <AntiforgeryToken />
+                <input type="hidden" name="an" value="1" />
+                <button type="submit" class="btn btn--quiet">@T["Access.Password.On.Button"]</button>
+            </form>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public Account Me { get; set; } = null!;
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string? _newToken;
+
+    private bool PasswordConfigured => HttpContext is { } ctx
+        && SiteCredentials.IsEnabled(ctx.RequestServices.GetRequiredService<IOptions<SitePasswordOptions>>().Value);
+
+    protected override void OnInitialized() =>
+        _newToken = HttpContext is { } ctx ? OneTimeSecret.Take(ctx, OneTimeSecret.ExtensionToken, AccountEndpoints.SettingsPath) : null;
+}
