@@ -238,6 +238,8 @@ def _build_recipe_dict(
         "cook_time_minutes": raw_recipe.get("cook_time_minutes"),
         "rest_time_minutes": raw_recipe.get("rest_time_minutes"),
         "total_time_minutes": raw_recipe.get("total_time_minutes"),
+        # Portions the amounts are for (servings.py); None = unknown, no scaling.
+        "servings": raw_recipe.get("servings"),
         # Source image URL; the actual download happens in import_url.
         "image_url": raw_recipe.get("image_url"),
     }
@@ -343,6 +345,7 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
         "cook_time_minutes",
         "rest_time_minutes",
         "total_time_minutes",
+        "servings",
     ):
         if time_key not in enriched:
             enriched[time_key] = recipe_dict.get(time_key)

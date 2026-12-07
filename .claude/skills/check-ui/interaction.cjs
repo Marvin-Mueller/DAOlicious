@@ -21,8 +21,12 @@ const paths = [
   ['Help button', '/', p => p.locator('a.topbar__help')],
   ['Today for', '/', p => p.locator('.audience button.chip').last()],
   ['Plus import', '/', p => p.locator('a.icon-btn[href="/import"]')],
-  // "What's new": first-visit card away, hint switch on the help page (no reload, same place).
-  ['Hide news hint', '/', p => p.locator('.news-hint__close')],
+  // "No medical promise" and "What's new": first-visit cards away, hint switch on the help page (no reload, same place).
+  ['Disclaimer got it', '/', p => p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]')],
+  ['Hide news hint', '/', p => p.locator('.news-hint__close'), async p => {
+    await p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
+    await p.locator('.news-hint__close').waitFor();
+  }],
   ['Hint switch', '/hilfe', p => p.locator('label[for="news-hint-toggle"]')],
   ['Start tour', '/hilfe', p => p.locator('a[href="/?tour=start"]')],
   ['Re-score all', '/profile', p => p.locator('button', { hasText: 'Alle neu bewerten' })],
@@ -37,6 +41,8 @@ const paths = [
   ['Remove done', '/einkauf', p => p.locator('form[action="/einkauf/erledigte-entfernen"] button'), p => p.locator('.shop-done__summary').click()],
   ['Remove recipe', '/einkauf', p => p.locator('.shop-recipe form button').first()],
   ['Add to list again', '/recipe/red-shakshuka', p => p.locator('form[action="/einkauf/rezept"] button')],
+  // Markets: favourite from the list (the map stays, no reload).
+  ['Market favourite', '/einkauf/maerkte', p => p.locator('.market__fav').first()],
   // Cooking mode: open it, page forward, tick off, start a timer (all without a reload).
   ['Cooking mode', '/recipe/yellow-kartoffelgratin', p => p.locator('a.cook-cta')],
   ['Cook tick off', '/recipe/yellow-kartoffelgratin/kochen', p => p.locator('.cook-step.is-current [data-cook-check]').first()],
@@ -59,7 +65,10 @@ const paths = [
     try {
       await page.goto(base + start);
       await page.waitForLoadState('networkidle');
-      if (prepare) await prepare(page);
+      if (prepare) {
+        await prepare(page);
+        await page.evaluate(() => { window.__cls = 0; }); // measure the flow, not its setup
+      }
       const el = target(page);
       if (await el.count() === 0) { console.log(`${name.padEnd(20)} skipped (element missing)`); continue; }
       await el.scrollIntoViewIfNeeded();

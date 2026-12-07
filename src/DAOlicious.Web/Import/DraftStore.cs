@@ -28,7 +28,8 @@ public sealed record RecipeEdit(
     int? CookTimeMinutes,
     int? RestTimeMinutes,
     int? TotalTimeMinutes,
-    string? SourceUrl);
+    string? SourceUrl,
+    int? Servings = null);
 
 /// <summary>An uploaded file for a draft: original name, declared type and content.</summary>
 public sealed record DraftFile(string FileName, string? ContentType, Stream Content);
@@ -107,6 +108,7 @@ public sealed class DraftStore(string root, TimeProvider time)
             ["cook_time_minutes"] = edit.CookTimeMinutes,
             ["rest_time_minutes"] = edit.RestTimeMinutes,
             ["total_time_minutes"] = edit.TotalTimeMinutes,
+            ["servings"] = edit.Servings,
             ["source_kind"] = "edited",
             ["source_url"] = edit.SourceUrl is { } url && url.StartsWith("http", StringComparison.Ordinal) ? url : null,
         };

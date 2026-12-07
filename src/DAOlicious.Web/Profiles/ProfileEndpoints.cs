@@ -1,3 +1,4 @@
+using System.Globalization;
 using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
 
@@ -15,9 +16,16 @@ public static class ProfileEndpoints
         // Today's selection: tap a person (toggle), a group, or everyone. Stored in a cookie
         // until the next morning, then the default group applies again.
         _ = app.MapGet("/fuer/waehlen", (
-            HttpContext ctx, AudienceResolver audiences, string? person, string? gruppe, string? alle, string? returnUrl) =>
+            HttpContext ctx, AudienceResolver audiences, string? person, string? gruppe, string? alle, string? gaeste, string? returnUrl) =>
         {
             Remember(ctx, audiences, NextKey(audiences, audiences.Resolve(ctx), person, gruppe, alle));
+            if (gaeste is not null)
+            {
+                var guests = AudienceResolver.NextGuests(AudienceResolver.GuestsOf(ctx), gaeste);
+                ctx.Response.Cookies.Append(
+                    AudienceResolver.GuestCookieName, guests.ToString(CultureInfo.InvariantCulture), CookieFor(ctx, audiences));
+            }
+
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
         });
 
@@ -106,14 +114,17 @@ public static class ProfileEndpoints
         };
 
     private static void Remember(HttpContext ctx, AudienceResolver audiences, string key) =>
-        ctx.Response.Cookies.Append(AudienceResolver.CookieName, key, new CookieOptions
-        {
-            HttpOnly = true,
-            IsEssential = true,
-            SameSite = SameSiteMode.Lax,
-            Secure = ctx.Request.IsHttps,
-            Expires = audiences.NextReset(),
-        });
+        ctx.Response.Cookies.Append(AudienceResolver.CookieName, key, CookieFor(ctx, audiences));
+
+    /// <summary>Today's choice lives until the nightly reset, like the selection itself.</summary>
+    private static CookieOptions CookieFor(HttpContext ctx, AudienceResolver audiences) => new()
+    {
+        HttpOnly = true,
+        IsEssential = true,
+        SameSite = SameSiteMode.Lax,
+        Secure = ctx.Request.IsHttps,
+        Expires = audiences.NextReset(),
+    };
 
     /// <summary>A guest only states the two big switches; details stay at the defaults.</summary>
     private static IntoleranceSettings GuestSettings(IFormCollection form) =>

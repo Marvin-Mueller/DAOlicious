@@ -39,21 +39,18 @@ them. Plan: `docs/plans/multiple-logins.md`.
    processes); Identity's updates carry a version, so a stale copy cannot undo a newer
    change. An unreadable file is kept as `accounts.json.defekt` (the first broken version) and the
    store fails closed: the running app keeps its last good state; right after a start no
-   first account can be set up and the shared password does not sign people in. The
-   machine command (`invite`, `password-on`) writes a fresh file.
-7. **Transition**: the site password keeps working next to passkeys. Strangers land on
-   `/anmelden`, which also offers "sign in with the shared password" (a Basic auth
-   challenge at the root; only that page asks the browser for it). A signed-in account with
-   a passkey switches it off in the settings once everyone has a passkey; the switch lives
-   in `accounts.json` (machine command `password-on` turns it back on). While off, the
-   password only opens `/ops/*` (scheduled ops check, backups) and the extension uses a
-   personal token per account (`X-DAO-Token`, `dao_…`, only its hash stored). Afterwards
-   the secret `SITE_PASSWORD` should be rotated, since the household knows it. An instance
-   without a site password stays open only while no account exists (or in development);
-   then it needs a passkey too, and only development sets up the first account without
-   the password.
-   Exceptions as today: `/api` (own token), `/healthz`, installation files, `/teilen/…`;
-   new: endpoints marked `AllowAnonymous` (sign-in, invitations, passkey steps, static files).
+   first account can be set up. The machine command `invite` writes a fresh file.
+7. **No shared password for people** (2026-12-07, after the transition): passkeys and the
+   site password ran side by side until Marvin's passkey worked on the phone; then the
+   shared password was removed completely (no sign-in page for it, no switch, no Basic
+   auth for pages or the Verdict API). The site password (`SITE_PASSWORD`) stays only as
+   machine access to `/ops/*` (deploy check, scheduled ops check, backups). The browser
+   extension uses a personal token per account (`X-DAO-Token`, `dao_…`, only its hash
+   stored). The very first account of an instance comes from the machine command
+   `invite` (in development from the settings). An instance without a site password stays
+   open only while no account exists (or in development).
+   Open without a sign-in: `/api` (own token), `/healthz`, installation files, `/teilen/…`,
+   and endpoints marked `AllowAnonymous` (sign-in, invitations, passkey steps, static files).
 
 ## Consequences
 - No new package: Identity core and cookies are part of the ASP.NET Core shared framework.

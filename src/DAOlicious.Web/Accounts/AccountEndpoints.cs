@@ -15,9 +15,6 @@ public static class AccountEndpoints
     /// <summary>The sign-in page.</summary>
     public const string SignInPath = "/anmelden";
 
-    /// <summary>Asks the browser for the site password (Basic auth) while it is still allowed.</summary>
-    public const string PasswordSignInPath = "/anmelden-mit-passwort";
-
     /// <summary>Invitation links: <c>/einladung/&lt;token&gt;</c>.</summary>
     public const string InvitationPath = "/einladung";
 
@@ -69,13 +66,11 @@ public static class AccountEndpoints
 
         // Antiforgery stays on: js/passkey.js sends the whole form, token included.
         _ = app.MapPost("/konto/passkey/optionen", async (
-            IFormCollection form, HttpContext ctx, AccountStore store, SignInManager<Account> signIn, IOptions<SitePasswordOptions> site,
-            LoginThrottle throttle) =>
+            IFormCollection form, HttpContext ctx, AccountStore store, SignInManager<Account> signIn, IOptions<SitePasswordOptions> site) =>
         {
-            var (target, throttled) = PasskeyTarget.Resolve(ctx, form, store, signIn.UserManager, site.Value, throttle);
-            if (target is null)
+            if (PasskeyTarget.Resolve(ctx, form, store, signIn.UserManager, site.Value) is not { } target)
             {
-                return Results.StatusCode(throttled ? StatusCodes.Status429TooManyRequests : StatusCodes.Status403Forbidden);
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             var json = await signIn.MakePasskeyCreationOptionsAsync(new PasskeyUserEntity
@@ -141,13 +136,13 @@ public static class AccountEndpoints
 
     private static async Task<IResult> SavePasskeyAsync(
         HttpContext ctx, IFormCollection form, AccountStore store, SignInManager<Account> signIn, IOptions<SitePasswordOptions> site,
-        Profiles.ProfileStore people, LoginThrottle throttle)
+        Profiles.ProfileStore people)
     {
         var back = LocalPath(form["zurueck"]) ?? SettingsPath;
         var failed = Results.LocalRedirect(WithQuery(back, "fehler=passkey"));
         var credential = form["credential"].ToString();
         if (string.IsNullOrEmpty(credential)
-            || PasskeyTarget.Resolve(ctx, form, store, signIn.UserManager, site.Value, throttle).Target is not { } target)
+            || PasskeyTarget.Resolve(ctx, form, store, signIn.UserManager, site.Value) is not { } target)
         {
             return failed;
         }
@@ -229,8 +224,8 @@ public static class AccountEndpoints
 
 /// <summary>
 /// For whom a new passkey is created: a new person with an invitation, a device for an
-/// existing account (device link or signed in), or the very first account (only behind
-/// the site password). Anything else gets no passkey.
+/// existing account (device link or signed in), or the very first account (only in local
+/// development). Anything else gets no passkey.
 /// </summary>
 /// <param name="AccountId">Existing account id, or a fresh one for a new account.</param>
 /// <param name="Name">Account name (for a new account from the form).</param>
@@ -241,59 +236,26 @@ internal sealed record PasskeyTarget(string AccountId, string Name, bool IsNew, 
     /// <summary>Longest account name.</summary>
     public const int MaxNameLength = 40;
 
-    /// <summary>
-    /// Resolves the target from the form and who is asking; Target is null when not allowed.
-    /// Throttled: too many wrong site passwords from this client (the first-account step
-    /// checks the password itself, so it brakes guessing like the site gate).
-    /// </summary>
-    public static (PasskeyTarget? Target, bool Throttled) Resolve(
-        HttpContext ctx, IFormCollection form, AccountStore store, UserManager<Account> users, SitePasswordOptions site,
-        LoginThrottle throttle)
+    /// <summary>Resolves the target from the form and who is asking, or null when not allowed.</summary>
+    public static PasskeyTarget? Resolve(
+        HttpContext ctx, IFormCollection form, AccountStore store, UserManager<Account> users, SitePasswordOptions site)
     {
         ArgumentNullException.ThrowIfNull(ctx);
-        ArgumentNullException.ThrowIfNull(throttle);
+        ArgumentNullException.ThrowIfNull(site);
         var token = form["einladung"].ToString();
         if (token.Length > 0)
         {
-            return (store.FindInvitation(token) is { } invitation ? FromInvitation(form, store, invitation) : null, false);
+            return store.FindInvitation(token) is { } invitation ? FromInvitation(form, store, invitation) : null;
         }
 
         if (ctx.User.Identity?.IsAuthenticated == true)
         {
-            return (store.Find(users.GetUserId(ctx.User)) is { } me ? new(me.Id, me.Name, IsNew: false, null) : null, false);
+            return store.Find(users.GetUserId(ctx.User)) is { } me ? new(me.Id, me.Name, IsNew: false, null) : null;
         }
 
-        if (!store.IsEmpty)
-        {
-            return (null, false);
-        }
-
-        // First account: whoever can open the site today (site password) sets it up; without a
-        // password only in local development (elsewhere the machine command invites the first).
-        if (!SiteCredentials.IsEnabled(site))
-        {
-            return (site.IsDevelopment ? NewAccount(form, null) : null, false);
-        }
-
-        var client = LoginThrottle.ClientKey(ctx);
-        if (throttle.RetryAfterSeconds(client) is not null)
-        {
-            return (null, true);
-        }
-
-        var header = ctx.Request.Headers.Authorization.ToString();
-        if (!SiteCredentials.Matches(header, site))
-        {
-            if (header.Length > 0)
-            {
-                throttle.RecordFailure(client);
-            }
-
-            return (null, false);
-        }
-
-        throttle.RecordSuccess(client);
-        return (NewAccount(form, null), false);
+        // First account: in local development from the settings; on the hosted instance the
+        // machine command `invite` prints its link (docs/automation/operations.md).
+        return store.IsEmpty && site.IsDevelopment ? NewAccount(form, null) : null;
     }
 
     private static PasskeyTarget? FromInvitation(IFormCollection form, AccountStore store, Invitation invitation)

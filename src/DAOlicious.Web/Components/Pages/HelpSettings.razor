@@ -1,7 +1,7 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.News
 
-@* Tours and news on the help page (/hilfe): news, every tour at any time, the hint
+@* Tours and news on the help page (/hilfe): news, the roadmap, every tour at any time, the hint
    switch and a few short answers (native <details>, no JS). The switch sends its GET
    form on change (js/app.js, data-autosubmit); the redirect comes back here in place. *@
 <section class="section" id="rundgaenge" aria-labelledby="tours-heading">
@@ -21,6 +21,15 @@
                 <span class="row__body">
                     <span class="row__title">@T["Guide.Title"]</span>
                     <span class="row__meta">@T["Guide.Meta"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+        <li>
+            <a href="/entwicklung" class="row row--compact">
+                <span class="row__body">
+                    <span class="row__title">@T["Roadmap.Title"]</span>
+                    <span class="row__meta">@T["Help.Roadmap.Meta"]</span>
                 </span>
                 <Icon Name="chevron-right" Class="row__chevron" />
             </a>

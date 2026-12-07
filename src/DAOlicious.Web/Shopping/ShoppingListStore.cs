@@ -11,6 +11,9 @@ namespace DAOlicious.Web.Shopping;
 /// </summary>
 public sealed class ShoppingListStore(string filePath)
 {
+    /// <summary>File name next to the profiles (also in the backup, <see cref="Operations.DataFiles"/>).</summary>
+    public const string FileName = "shopping-list.json";
+
     /// <summary>Maximum length of an own entry.</summary>
     public const int MaxNameLength = 80;
 

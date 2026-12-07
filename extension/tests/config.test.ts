@@ -29,14 +29,13 @@ describe("resolveConfig", () => {
     expect(resolveConfig({})).toEqual({
       backendUrl: DEFAULT_BACKEND_URL,
       token: "",
-      user: "dao",
     });
   });
 
   it("takes over stored values", () => {
     expect(
-      resolveConfig({ backendUrl: "http://localhost:5241/", token: "secret", user: "marvin" })
-    ).toEqual({ backendUrl: "http://localhost:5241", token: "secret", user: "marvin" });
+      resolveConfig({ backendUrl: "http://localhost:5241/", token: " secret " })
+    ).toEqual({ backendUrl: "http://localhost:5241", token: "secret" });
   });
 
   it("falls back to the online app on a broken URL", () => {
@@ -45,22 +44,14 @@ describe("resolveConfig", () => {
 });
 
 describe("authHeaders", () => {
-  it("sends token and Basic Auth with the same secret", () => {
-    const headers = authHeaders({ backendUrl: DEFAULT_BACKEND_URL, token: "secret", user: "dao" });
-    expect(headers["X-DAO-Token"]).toBe("secret");
-    expect(headers["Authorization"]).toBe(`Basic ${btoa("dao:secret")}`);
-  });
-
-  it("encodes umlauts as UTF-8", () => {
-    const headers = authHeaders({ backendUrl: DEFAULT_BACKEND_URL, token: "käse", user: "dao" });
-    const decoded = new TextDecoder().decode(
-      Uint8Array.from(atob(headers["Authorization"]!.slice(6)), (c) => c.charCodeAt(0))
-    );
-    expect(decoded).toBe("dao:käse");
+  it("sends only the token header", () => {
+    expect(authHeaders({ backendUrl: DEFAULT_BACKEND_URL, token: "dao_secret" })).toEqual({
+      "X-DAO-Token": "dao_secret",
+    });
   });
 
   it("no auth headers without a token", () => {
-    expect(authHeaders({ backendUrl: DEFAULT_BACKEND_URL, token: "", user: "dao" })).toEqual({});
+    expect(authHeaders({ backendUrl: DEFAULT_BACKEND_URL, token: "" })).toEqual({});
   });
 });
 

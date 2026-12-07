@@ -11,7 +11,10 @@ namespace DAOlicious.Web.Shopping;
 /// <param name="OpeningHours">OSM opening_hours as written there, may be empty.</param>
 /// <param name="Lat">Latitude.</param>
 /// <param name="Lon">Longitude.</param>
-/// <param name="DistanceM">Distance from the (rounded) search point in metres.</param>
+/// <param name="DistanceM">
+/// Distance from the person's (rounded) location in metres; null when the market was found
+/// around a map centre, where a distance would mislead.
+/// </param>
 /// <param name="Hints">Own-brand lines of the chain for substitutes (hand-maintained in the ingest).</param>
 public sealed record Market(
     string Id,
@@ -21,7 +24,7 @@ public sealed record Market(
     string OpeningHours,
     double Lat,
     double Lon,
-    int DistanceM,
+    int? DistanceM,
     IReadOnlyList<MarketHint>? Hints = null);
 
 /// <summary>An own-brand line of a chain where substitutes are found ("aha!" at Migros).</summary>
@@ -42,8 +45,18 @@ public sealed record MarketHint(string Line, IReadOnlyList<string> Kinds)
 /// <summary>The last loaded markets (<c>markets.json</c>, written by <c>daolicious_ingest.markets</c>).</summary>
 /// <param name="LoadedAt">When they were loaded.</param>
 /// <param name="RadiusM">Search radius in metres.</param>
-/// <param name="Markets">Markets, nearest first.</param>
-public sealed record MarketSnapshot(DateTimeOffset? LoadedAt, int RadiusM, IReadOnlyList<Market> Markets);
+/// <param name="Markets">Markets, nearest to the search point first.</param>
+/// <param name="Origin">Where the search was centred: <see cref="FromLocation"/> or <see cref="FromMap"/>.</param>
+/// <param name="Truncated">More markets were found than kept (zooming in shows the rest).</param>
+public sealed record MarketSnapshot(
+    DateTimeOffset? LoadedAt, int RadiusM, IReadOnlyList<Market> Markets, string? Origin = null, bool Truncated = false)
+{
+    /// <summary>Searched around the person's location.</summary>
+    public const string FromLocation = "location";
+
+    /// <summary>Searched around a map centre.</summary>
+    public const string FromMap = "map";
+}
 
 /// <summary>
 /// Reads the markets the ingest loaded and keeps the household's favourites in
@@ -53,6 +66,12 @@ public sealed record MarketSnapshot(DateTimeOffset? LoadedAt, int RadiusM, IRead
 /// </summary>
 public sealed class MarketStore(string marketsPath, string favouritesPath)
 {
+    /// <summary>Markets near the household, next to the profiles (also in the backup).</summary>
+    public const string FileName = "markets.json";
+
+    /// <summary>Favourite markets, next to the profiles (also in the backup).</summary>
+    public const string FavouritesFileName = "market-favourites.json";
+
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     private readonly Lock _gate = new();
@@ -83,8 +102,9 @@ public sealed class MarketStore(string marketsPath, string favouritesPath)
     public IReadOnlySet<string> FavouriteIds() => Favourites().Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
-    /// Favourite markets, nearest first. Markets in the loaded list come with their current
-    /// data; the others with the copy taken when they were marked.
+    /// Favourite markets by name (their distances may come from different searches, so they
+    /// are no common order). Markets in the loaded list come with their current data; the
+    /// others with the copy taken when they were marked.
     /// </summary>
     public IReadOnlyList<Market> Favourites()
     {
@@ -93,8 +113,7 @@ public sealed class MarketStore(string marketsPath, string favouritesPath)
         {
             return [.. LoadFavourites()
                 .Select(m => current.GetValueOrDefault(m.Id) ?? m)
-                .OrderBy(m => m.DistanceM)
-                .ThenBy(m => m.Name, StringComparer.CurrentCulture)];
+                .OrderBy(m => m.Name, StringComparer.CurrentCulture)];
         }
     }
 
@@ -120,7 +139,8 @@ public sealed class MarketStore(string marketsPath, string favouritesPath)
                     return;
                 }
 
-                favourites.Add(loaded);
+                // The copy keeps no distance: it would read as "from here" long after this search.
+                favourites.Add(loaded with { DistanceM = null });
             }
 
             _favourites.Save(favourites);
@@ -128,7 +148,7 @@ public sealed class MarketStore(string marketsPath, string favouritesPath)
     }
 
     private List<Market> LoadFavourites() =>
-        [.. (_favourites.Load(m => m is { Id.Length: > 0, Name.Length: > 0 }) ?? []).Select(Normalize)];
+        [.. (_favourites.Load(m => m is { Id.Length: > 0, Name.Length: > 0 }) ?? []).Select(m => Normalize(m) with { DistanceM = null })];
 
     /// <summary>
     /// Missing or null text fields (backup, hand edit, older ingest) become empty strings,

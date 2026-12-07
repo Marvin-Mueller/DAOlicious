@@ -142,9 +142,7 @@ describe("background.ts — handleMessage", () => {
       expect(url).toBe("http://localhost:5241/api/recipe-verdict");
       expect(options.method).toBe("POST");
       expect((options.headers as Record<string, string>)["X-DAO-Token"]).toBe("test-token-abc");
-      expect((options.headers as Record<string, string>)["Authorization"]).toBe(
-        `Basic ${btoa("dao:test-token-abc")}`
-      );
+      expect((options.headers as Record<string, string>)["Authorization"]).toBeUndefined();
       const bodyParsed = JSON.parse(options.body as string);
       expect(bodyParsed).toEqual({
         url: "https://www.chefkoch.de/rezepte/4432551781096876/Shakshuka.html",

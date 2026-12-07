@@ -30,7 +30,7 @@ public static partial class VerdictEndpoints
 
     // Source-generated LoggerMessage to satisfy CA1848.
     [LoggerMessage(Level = LogLevel.Warning,
-        Message = "No API credentials configured (Daolicious:Api:Token and Daolicious:Auth:Password are empty, no account exists). " +
+        Message = "No API credentials configured (Daolicious:Api:Token is empty and no account exists). " +
                   "All requests are rejected. Set the token via User Secrets or appsettings.Development.json, or create an account.")]
     private static partial void LogNoTokenConfigured(ILogger logger);
 
@@ -49,13 +49,12 @@ public static partial class VerdictEndpoints
             AudienceResolver audiences,
             string? profile,
             IOptions<ApiTokenOptions> tokenOpts,
-            IOptions<SitePasswordOptions> siteOpts,
             LoginThrottle throttle,
             Accounts.AccountStore accounts,
             ILogger<Program> logger,
             CancellationToken ct) =>
         {
-            var tokenCheck = RequireToken(ctx, tokenOpts.Value, siteOpts.Value, throttle, logger, accounts);
+            var tokenCheck = RequireToken(ctx, tokenOpts.Value, throttle, logger, accounts);
             if (tokenCheck is not null)
             {
                 return tokenCheck;
@@ -112,12 +111,11 @@ public static partial class VerdictEndpoints
             AudienceResolver audiences,
             string? profile,
             IOptions<ApiTokenOptions> tokenOpts,
-            IOptions<SitePasswordOptions> siteOpts,
             LoginThrottle throttle,
             Accounts.AccountStore accounts,
             ILogger<Program> logger) =>
         {
-            var tokenCheck = RequireToken(ctx, tokenOpts.Value, siteOpts.Value, throttle, logger, accounts);
+            var tokenCheck = RequireToken(ctx, tokenOpts.Value, throttle, logger, accounts);
             if (tokenCheck is not null)
             {
                 return tokenCheck;
@@ -171,9 +169,8 @@ public static partial class VerdictEndpoints
     /// <list type="bullet">
     ///   <item>the <c>X-DAO-Token</c> header matching <c>Daolicious:Api:Token</c>
     ///         (local backend), or</item>
-    ///   <item>an <c>Authorization: Basic</c> header matching the site password
-    ///         <c>Daolicious:Auth</c> (hosted instance, so the extension needs no
-    ///         second secret).</item>
+    ///   <item>a personal extension token (<c>dao_…</c>, ADR 0015) of an account
+    ///         in the same header (hosted instance).</item>
     /// </list>
     /// Returns a 401 <see cref="IResult"/> when auth fails, <see langword="null"/> when ok.
     ///
@@ -186,14 +183,12 @@ public static partial class VerdictEndpoints
     internal static IResult? RequireToken(
         HttpContext ctx,
         ApiTokenOptions opts,
-        SitePasswordOptions siteOpts,
         LoginThrottle throttle,
         ILogger logger,
         Accounts.AccountStore? accounts = null)
     {
         var tokenEnabled = !string.IsNullOrEmpty(opts.Token);
-        var siteEnabled = SiteCredentials.IsEnabled(siteOpts);
-        if (!tokenEnabled && !siteEnabled && accounts?.IsEmpty != false)
+        if (!tokenEnabled && accounts?.IsEmpty != false)
         {
             LogNoTokenConfigured(logger);
             return Unauthorized();
@@ -208,7 +203,6 @@ public static partial class VerdictEndpoints
         }
 
         var providedHeader = ctx.Request.Headers["X-DAO-Token"].FirstOrDefault();
-        var authorization = ctx.Request.Headers.Authorization.ToString();
 
         // Constant-time comparison to prevent timing attacks.
         var tokenOk = tokenEnabled
@@ -216,18 +210,15 @@ public static partial class VerdictEndpoints
             && CryptographicOperations.FixedTimeEquals(
                 Encoding.UTF8.GetBytes(opts.Token), Encoding.UTF8.GetBytes(providedHeader));
 
-        // Personal extension tokens (ADR 0015); the site password only while it still signs people in.
+        // Personal extension tokens (ADR 0015).
         var accountOk = accounts?.FindByApiToken(providedHeader) is not null;
-        var passwordMatches = SiteCredentials.Matches(authorization, siteOpts);
-        var passwordOk = (accounts?.PasswordSignIn ?? true) && passwordMatches;
-        if (tokenOk || accountOk || passwordOk)
+        if (tokenOk || accountOk)
         {
             throttle.RecordSuccess(client);
             return null; // auth ok
         }
 
-        // The right but switched-off password (an old extension setting) is no guess.
-        if (!string.IsNullOrEmpty(providedHeader) || (!string.IsNullOrEmpty(authorization) && !passwordMatches))
+        if (!string.IsNullOrEmpty(providedHeader))
         {
             throttle.RecordFailure(client);
         }

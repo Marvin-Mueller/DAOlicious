@@ -11,6 +11,7 @@ using DAOlicious.Web.News;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
+using DAOlicious.Web.Roadmap;
 using DAOlicious.Web.Security;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Shopping;
@@ -56,21 +57,34 @@ _ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment
 
 // The household's shopping list, also next to the profiles.
 _ = builder.Services.AddSingleton(new ShoppingListStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "shopping-list.json")));
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, ShoppingListStore.FileName)));
 // The week plan (recipes per day and meal with their party), next to the list.
 _ = builder.Services.AddSingleton(new MealPlanStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MealPlanStore.FileName)));
 // Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.
 _ = builder.Services.AddSingleton(new MarketStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "markets.json"),
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "market-favourites.json")));
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FileName),
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FavouritesFileName)));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
 _ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
     sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));
 // The shared link for Bring! (token only, no list data), next to the list.
 _ = builder.Services.AddSingleton(sp => new ShoppingShareStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "shopping-share.json"),
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, ShoppingShareStore.FileName),
     sp.GetRequiredService<TimeProvider>()));
+
+// Roadmap page: backlog and open pull requests of the public repository, read
+// anonymously and cached (ADR 0022). Never on the rating path.
+var roadmapOptions = new RoadmapOptions();
+builder.Configuration.GetSection("Daolicious:Roadmap").Bind(roadmapOptions);
+_ = builder.Services.AddSingleton(roadmapOptions);
+_ = builder.Services.AddHttpClient(RoadmapSource.ClientName, c =>
+{
+    c.Timeout = TimeSpan.FromSeconds(5);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("DAOlicious-roadmap");
+    c.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+});
+_ = builder.Services.AddSingleton<RoadmapSource>();
 
 // What the household adds to recipes (favourites, later notes, tags, photos): next to the
 // profiles, outside recipes.db, so re-evaluating a recipe keeps it (ADR 0012).
@@ -257,6 +271,7 @@ app.MapProfileEndpoints();
 app.MapThemeEndpoints();
 app.MapLanguageEndpoints();
 app.MapNewsEndpoints();
+app.MapDisclaimerEndpoints();
 app.MapShoppingEndpoints();
 app.MapMealPlanEndpoints();
 app.MapShoppingShareEndpoints();

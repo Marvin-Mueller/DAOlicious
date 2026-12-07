@@ -30,7 +30,9 @@ public sealed record RecipeListItem(
     /// <summary>When the recipe first came in (ISO 8601, for "newest first"); null when unknown.</summary>
     string? AddedAt = null,
     /// <summary>Traits the recipe contains as written (meat, milk, egg, …; ADR 0007), for the diet filter; null for older rows without them.</summary>
-    FoodTraits? Traits = null);
+    FoodTraits? Traits = null,
+    /// <summary>Canonical ingredient names stored at import, for tastes (ADR 0006); empty when none were recognized.</summary>
+    IReadOnlyList<string>? CanonicalNames = null);
 
 /// <summary>
 /// Detail view: fully deserialised flags for the "why yellow/red?" explanation.
@@ -58,7 +60,9 @@ public sealed record RecipeDetail(
     /// <summary>Category keys suggested at import (tags_json, ADR 0012); empty for older rows.</summary>
     IReadOnlyList<string>? Tags = null,
     /// <summary>Where the recipe came from (chefkoch, web, photo, text, social, edited); null for older rows.</summary>
-    string? Origin = null);
+    string? Origin = null,
+    /// <summary>Portions the amounts are for (schema.org recipeYield); null when unknown or given in pieces.</summary>
+    int? Servings = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).
