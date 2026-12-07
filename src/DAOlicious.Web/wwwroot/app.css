@@ -962,6 +962,60 @@ a:hover { color: var(--color-accent-hover); }
 .chip--quiet { border-style: dashed; color: var(--color-text-2); }
 .chip[aria-disabled="true"]:hover { background: var(--color-accent-soft); }
 
+/* Guests: a plain count next to the people, scales the amounts (never the verdict) */
+.audience__guests {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+.audience__guests-label { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.audience__new { border-top: 1px solid var(--color-line); padding-top: var(--space-3); }
+.audience__new-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--tap-min);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    list-style: none;
+}
+.audience__new-summary::-webkit-details-marker { display: none; }
+.audience__new-chevron { transition: transform var(--dur-fast) var(--ease); }
+.audience__new[open] .audience__new-chevron { transform: rotate(180deg); }
+.audience__new[open] > .form { margin-top: var(--space-3); }
+
+/* Stepper: minus, value, plus as one pill (native counter pattern) */
+.stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+}
+.stepper__btn {
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease);
+}
+.stepper__btn .icon { width: 1.125rem; height: 1.125rem; }
+.stepper__btn:hover:not(:disabled) { background: var(--color-overlay); }
+.stepper__btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.stepper__btn:disabled { color: var(--color-text-2); opacity: 0.45; cursor: default; }
+.stepper__value {
+    min-width: 1.5rem;
+    text-align: center;
+    font-size: var(--text-md);
+    font-weight: var(--weight-strong);
+    font-variant-numeric: tabular-nums;
+}
+
 /* Bottom sheet (native popover, no JS): add a guest */
 .sheet {
     position: fixed;
@@ -1074,8 +1128,60 @@ a:hover { color: var(--color-accent-hover); }
     }
 }
 .shop-text { min-height: 8rem; padding: var(--space-3); font-size: var(--text-md); line-height: var(--leading-body); resize: vertical; }
+.shop-recipes { margin-bottom: var(--space-5); }
+.shop-recipes__title {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+    color: var(--color-text-2);
+    margin-bottom: var(--space-1);
+}
 .shop-recipe { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--tap-min); }
-.shop-recipe__link { color: var(--color-text); text-decoration: none; overflow-wrap: anywhere; }
+.shop-recipe__link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+    color: var(--color-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.shop-recipe__portions { font-size: var(--text-sm); color: var(--color-text-2); }
+
+/* Recipe page: who the amounts are for, the recipe's own portions behind a disclosure */
+.portions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-3);
+    margin-bottom: var(--space-2);
+}
+.portions__for {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+}
+.portions__for .icon { width: 1rem; height: 1rem; color: var(--color-text-2); }
+.portions__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+    cursor: pointer;
+    list-style: none;
+}
+.portions__summary::-webkit-details-marker { display: none; }
+.portions__summary:hover { color: var(--color-text); }
+.portions__chevron { width: 1rem; height: 1rem; transition: transform var(--dur-fast) var(--ease); }
+.portions__edit[open] .portions__chevron { transform: rotate(180deg); }
+.portions__edit[open] { flex-basis: 100%; }
+.portions__form { padding-bottom: var(--space-3); }
+.portions__row { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
+.portions__input { width: 6rem; }
 /* ==========================================================================
    Calm interactions: no flicker, no double submits (see js/app.js)
    ========================================================================== */

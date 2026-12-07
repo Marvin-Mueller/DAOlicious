@@ -1,3 +1,5 @@
+using System.Globalization;
+using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Localization;
 
@@ -22,6 +24,15 @@ public sealed record ActiveAudience(
     /// <summary>Whether the given person is part of the selection.</summary>
     public bool Includes(string personId) =>
         People.Any(p => string.Equals(p.Id, personId, StringComparison.Ordinal));
+
+    /// <summary>
+    /// Extra people at the table who are not a profile ("+ 2 guests"). They count for the
+    /// amounts only, never for the verdict: nothing is known about what they tolerate.
+    /// </summary>
+    public int Guests { get; init; }
+
+    /// <summary>How many eat: the chosen people plus the guests (scales the amounts).</summary>
+    public int Headcount => People.Count + Guests;
 }
 
 /// <summary>
@@ -36,6 +47,9 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     /// <summary>Cookie holding today's selection key (expires at <see cref="ResetHour"/>).</summary>
     public const string CookieName = "dao-fuer";
 
+    /// <summary>Cookie holding today's number of guests (expires with the selection).</summary>
+    public const string GuestCookieName = "dao-gaeste";
+
     /// <summary>Key for "everyone together".</summary>
     public const string AllKey = "alle";
 
@@ -48,8 +62,23 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     /// <summary>All saved groups in display order.</summary>
     public IReadOnlyList<CookingGroup> Groups => groups.GetAll();
 
-    /// <summary>Resolves the audience for the current request (cookie).</summary>
-    public ActiveAudience Resolve(HttpContext? context) => Resolve(context?.Request.Cookies[CookieName]);
+    /// <summary>Resolves the audience for the current request (cookies), guests included.</summary>
+    public ActiveAudience Resolve(HttpContext? context) =>
+        Resolve(context?.Request.Cookies[CookieName]) with { Guests = GuestsOf(context) };
+
+    /// <summary>Today's number of guests from the cookie; 0 when none or malformed.</summary>
+    public static int GuestsOf(HttpContext? context) =>
+        int.TryParse(context?.Request.Cookies[GuestCookieName], NumberStyles.None, CultureInfo.InvariantCulture, out var n)
+            ? Math.Clamp(n, 0, Portions.MaxGuests)
+            : 0;
+
+    /// <summary>Guests after a tap on the stepper: "plus" or "minus", within 0..<see cref="Portions.MaxGuests"/>.</summary>
+    public static int NextGuests(int current, string? change) => change switch
+    {
+        "plus" => Math.Min(current + 1, Portions.MaxGuests),
+        "minus" => Math.Max(current - 1, 0),
+        _ => current,
+    };
 
     /// <summary>Resolves the audience for a selection key.</summary>
     public ActiveAudience Resolve(string? key)

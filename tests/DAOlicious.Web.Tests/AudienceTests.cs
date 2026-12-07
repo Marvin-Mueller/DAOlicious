@@ -318,6 +318,62 @@ public sealed class AudienceEndpointsTests : IDisposable
         Assert.Matches(@"action=""/fuer/waehlen""[^>]*data-enhance", html);
     }
 
+    [Theory]
+    [InlineData("2", "plus", "3")]
+    [InlineData("2", "minus", "1")]
+    [InlineData("0", "minus", "0")]
+    [InlineData("20", "plus", "20")]
+    [InlineData("x", "plus", "1")]
+    public async Task GuestStepper_CountsUntilMorning(string current, string change, string expected)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"/fuer/waehlen?gaeste={change}&returnUrl=%2F");
+        req.Headers.Add("Cookie", $"{AudienceResolver.GuestCookieName}={current}");
+
+        var resp = await _client.SendAsync(req);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"), c => c.StartsWith(AudienceResolver.GuestCookieName, StringComparison.Ordinal));
+        Assert.StartsWith($"{AudienceResolver.GuestCookieName}={expected};", cookie, StringComparison.Ordinal);
+        Assert.Contains("expires=", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task HomePage_ShowsTheHousehold_OthersBehindMore()
+    {
+        _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId], isDefault: true);
+
+        var html = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
+
+        // The other person is only a chip inside the sheet, not in the row of chips.
+        var sheet = html.IndexOf("popover class=\"sheet\"", StringComparison.Ordinal);
+        var other = html.IndexOf($"value=\"{_lactoseOnly.Id}\"", StringComparison.Ordinal);
+        Assert.True(sheet > 0 && other > sheet);
+        Assert.Contains("Weitere", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"gaeste\" value=\"plus\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RecipePage_ScalesAmounts_ToPeopleAndGuests()
+    {
+        var query = new FakeRecipeQuery();
+        query.Setup("gratin", TestData.MakeDetail("gratin", Verdict.Green) with
+        {
+            Ingredients = [new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")],
+            Servings = 4,
+        });
+        await using var factory = new ProfileTestFactory(query, _people);
+        using var client = factory.CreateClient();
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/recipe/gratin");
+        // One person chosen plus one guest: 2 of 4 portions.
+        req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={ProfileStore.DefaultId}; {AudienceResolver.GuestCookieName}=1");
+
+        var html = await (await client.SendAsync(req)).Content.ReadAsStringAsync();
+
+        Assert.Contains("400 g Kartoffeln", html, StringComparison.Ordinal);
+        Assert.Contains("Für 2 Personen", html, StringComparison.Ordinal);
+        Assert.Contains("Rezept: 4 Portionen", html, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task SettingsPage_OffersGroups()
     {

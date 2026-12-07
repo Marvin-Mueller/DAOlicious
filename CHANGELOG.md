@@ -25,6 +25,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Amounts for your table**: The recipe page and the shopping list now give the amounts
+  for everyone under "Cooking for", guests included: count guests in with + and −, no
+  person needed. Without servings on the recipe you set them once on the recipe page.
+  People outside your household now wait behind "More". <!-- tour:heute-fuer -->
 - **Tolerated it?**: At the bottom of the recipe page you note after cooking whether each
   person tolerated the dish, with a short note if you like ("half a portion was fine").
   The answer stays with the recipe; the traffic light stays the same.
@@ -175,6 +179,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Recipes store their number of portions (`servings` column from schema.org `recipeYield`
+  or the draft); older web recipes get it read in small batches at startup
+  (`daolicious_ingest.servings`, after the re-rating).
 - Service worker and offline sync (ADR 0017); criteria for native apps (ADR 0018).
 - Repository presentation for the public repo: README with screenshots and badges,
   contributing guide, security policy, code of conduct, issue and pull request templates;

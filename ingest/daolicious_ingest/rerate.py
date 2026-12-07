@@ -7,7 +7,9 @@ SQL query and nothing else.
 
 Re-rating works from the stored recipe lines, like "Re-rate all" does for
 photo and text recipes: no web page is fetched again, images, origin, categories and
-the first import time stay. Costs stay low:
+the first import time stay. The only fetching is the servings backfill
+(``servings.backfill``): a few older web recipes per run get their number of portions,
+each tried once, with a pause between pages. Costs stay low:
   - the C# scorer starts once per batch, not once per recipe;
   - structural roles come from the LLM role cache; Claude is asked only about
     borderline ingredients it has never seen (with the usual time budget);
@@ -28,17 +30,21 @@ import argparse
 import json
 import sqlite3
 import sys
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from daolicious_ingest import servings
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.import_recipes import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.rules_stamp import current_stamp
 from daolicious_ingest.score_bridge import score_recipes
+from daolicious_ingest.scrape_web import scrape_any
+from daolicious_ingest.trash import deleted_recipe_ids
 from daolicious_ingest.write_db import create_schema, upsert_recipe
 
 ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
@@ -46,7 +52,7 @@ ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
 _TIME_KEYS = ("prep_time_minutes", "cook_time_minutes", "rest_time_minutes", "total_time_minutes")
 _COLUMNS = (
     "id, title, source_url, ingredients_json, instructions_json, origin, image_path, tags_json, "
-    + ", ".join(_TIME_KEYS)
+    "servings, " + ", ".join(_TIME_KEYS)
 )
 _TRANSLATIONS_KEY = "translations_stamp"
 #: ``ingest_meta`` key prefix: a row that failed to re-rate under a stamp is not retried
@@ -132,6 +138,7 @@ def _merge(row: dict[str, Any], scorer_in: dict[str, Any], enriched: dict[str, A
     enriched["source_url"] = row["source_url"]
     enriched["origin"] = row["origin"]
     enriched["image_path"] = row["image_path"]
+    enriched["servings"] = row["servings"]
     enriched.setdefault("instructions", scorer_in["instructions"])
     for key in _TIME_KEYS:
         enriched.setdefault(key, row[key])
@@ -281,6 +288,28 @@ def _warn(message: str) -> None:
     print(f"rerate: {message}", file=sys.stderr)
 
 
+def _backfill_servings(db_path: str) -> None:
+    """Read the portions of a few older web recipes (servings.py); never fails the run."""
+    if not Path(db_path).exists():
+        return
+    deleted = deleted_recipe_ids(db_path)
+    conn = sqlite3.connect(db_path)
+    try:
+        create_schema(conn)
+        found = servings.backfill(
+            conn,
+            scrape_any,
+            skip=lambda rid: rid in deleted,
+            pause=lambda: time.sleep(servings.PAUSE_SECONDS),
+        )
+        if found:
+            print(f"Servings: {found} recipes got their number of portions.", flush=True)
+    except (sqlite3.Error, OSError) as exc:
+        _warn(f"servings backfill: {exc}")
+    finally:
+        conn.close()
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     """CLI: re-rate the stored recipes whose rating is older than the installed rules."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
@@ -293,6 +322,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         progress_fn=lambda i, n, rid: print(f"Progress: {i}/{n} {rid}", flush=True),
     )
     print(f"Summary: {summary.rerated} refreshed, 0 skipped, {summary.failed} failed.")
+    _backfill_servings(args.db)
     if summary.failed:
         sys.exit(1)
 

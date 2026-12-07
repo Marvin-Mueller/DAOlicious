@@ -71,6 +71,7 @@ relative luminance) and writes the result into the PR.
 | Icon button | `.icon-btn` (`--accent`) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
 | Segmented | `.segmented` (`--fill`) | 2–3 equivalent views/options, as links without JS |
 | Selection chips | `<AudiencePicker>`, `.chip` (`--group`, `--quiet`), `aria-pressed` | „Heute für“ ("Today for"): multi-select with one tap per chip, as submit buttons without JS; form with `data-enhance` so nothing reloads |
+| Stepper | `.stepper`, `.stepper__btn`, `.stepper__value` | small count with − and + as submit buttons (guests under "Today for"); minus disabled at 0 |
 | Bottom sheet | `[popover].sheet`, `.sheet__head`, `.sheet__title`, token `--color-scrim` | short input without a page change (e.g. adding a guest); open via `popovertarget`, after an enhanced submit `App.razor` closes it |
 | Switch | `.toggle` + `input.switch[role=switch]` | on/off settings |
 | Input | `.field`, `.input`, `.field__hint` | forms; font ≥ 16px (otherwise iOS zooms) |
@@ -168,6 +169,8 @@ The "Say" and "Don't say" columns are the German UI words.
 | Person | Profil, Nutzer, User | someone with their own intolerances |
 | Gruppe | Haushalt-Profil, Audience | saved selection of people (group) |
 | Heute für | Bewertet für (as a control) | "Today for": who is eating today |
+| Gäste | Besuch, Gast-Profil | guests: extra people at the table without their own settings, count for the amounts only |
+| Portionen, „Für 3 Personen“ | Servings, Ausbeute, Yield | portions: what the recipe's amounts are for; amounts are shown "for" the people under „Heute für“ |
 | Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
 | Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |

@@ -216,20 +216,54 @@ else
         {
             <aside class="section recipe__aside" aria-labelledby="ingredients-heading">
                 <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
+                @* Amounts follow "Today for" (people + guests); the recipe's portions can be corrected. *@
+                <div class="portions">
+                    <p class="portions__for">
+                        <Icon Name="users" />
+                        @if (_servings is null)
+                        {
+                            @T["Portions.AsWritten"]
+                        }
+                        else
+                        {
+                            @T.Plural("Portions.For", _audience.Headcount)
+                        }
+                    </p>
+                    <details class="portions__edit">
+                        <summary class="portions__summary">
+                            @(_servings is { } s ? T.Plural("Portions.Recipe", s) : T["Portions.Set"])
+                            <Icon Name="chevron-down" Class="portions__chevron" />
+                        </summary>
+                        <form method="post" action="/rezept/portionen" data-enhance class="portions__form">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="recipeId" value="@_recipe.Id" />
+                            <label for="portions-input" class="field__label">@T["Portions.Label"]</label>
+                            <div class="portions__row">
+                                <input id="portions-input" name="servings" type="number" inputmode="numeric" class="input portions__input"
+                                       min="1" max="@Portions.MaxServings" required value="@(_servings ?? _audience.Headcount)" />
+                                <button type="submit" class="btn btn--secondary">@T["Common.Save"]</button>
+                            </div>
+                            @if (_servings is null)
+                            {
+                                <p class="hint">@T["Portions.Set.Hint"]</p>
+                            }
+                        </form>
+                    </details>
+                </div>
                 <ul class="list ingredients">
                     @* RawText already contains the amount (e.g. "200 g Creme fraiche"). *@
                     @foreach (var (ing, flag) in _recipe.Ingredients.Zip(IngredientMarks.Match(_recipe.Ingredients, _recipe.Flags)))
                     {
                         @if (flag is null)
                         {
-                            <li class="ingredients__item">@ing.RawText</li>
+                            <li class="ingredients__item">@Line(ing)</li>
                         }
                         else
                         {
                             <li class="ingredients__item ingredients__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
                                 <span class="ingredients__dot" aria-hidden="true"></span>
                                 <span>
-                                    @ing.RawText
+                                    @Line(ing)
                                     <span class="ingredients__action">
                                         @if (FlagText.HasSwap(flag))
                                         {
@@ -342,6 +376,12 @@ else
 
     private bool IsEdited => _recipe?.Origin == "edited";
 
+    // Portions the amounts are for: the household's correction, else the imported number.
+    private int? _servings;
+    private double _factor = 1.0;
+
+    private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, _factor);
+
     // True when at least one preparation-time value is present.
     private bool HasPrepTimes =>
         _recipe is not null
@@ -363,6 +403,8 @@ else
                 ? []
                 : [.. Audiences.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings]).Verdict))];
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
+            _servings  = _extras.Servings ?? _recipe?.Servings;
+            _factor    = Portions.Factor(_servings, _audience.Headcount);
             _loadError = false;
         }
         catch (Exception ex)

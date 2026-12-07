@@ -7,6 +7,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Cantidades para tu mesa**: La página de la receta y la lista de la compra calculan ahora
+  las cantidades para todos en «Hoy para», invitados incluidos: los sumas con + y −, sin
+  crear a nadie. Si la receta no indica raciones, las pones una vez en su página. Las
+  personas de fuera de tu hogar esperan ahora en «Más».
 - **¿Te sentó bien?**: Al final de la receta anotas después de cocinar si a cada persona le
   sentó bien el plato, con una nota breve si quieres («media ración fue bien»). La respuesta
   se queda con la receta; el semáforo no cambia.

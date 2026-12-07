@@ -52,6 +52,37 @@ public sealed class ShoppingListTests
     }
 
     [Fact]
+    public void Portions_ScaleAmounts_AndAreRemembered()
+    {
+        var recipe = Gratin() with { Servings = 4 };
+
+        var entries = ShoppingList.FromRecipe(recipe, [Guest], NewId, portions: 2);
+
+        Assert.Equal(400, Assert.Single(entries, e => e.Name == "Kartoffeln").Amount);
+        Assert.Null(Assert.Single(entries, e => e.Name == "Prise Muskat").Amount);
+        Assert.All(entries, e => Assert.Equal(2, e.Portions));
+    }
+
+    [Fact]
+    public void Portions_HouseholdServingsOverrideTheImport()
+    {
+        var recipe = Gratin() with { Servings = 4 };
+
+        var entries = ShoppingList.FromRecipe(recipe, [Guest], NewId, portions: 3, servings: 2);
+
+        Assert.Equal(1200, Assert.Single(entries, e => e.Name == "Kartoffeln").Amount);
+    }
+
+    [Fact]
+    public void Portions_UnknownServings_KeepTheRecipeAmounts()
+    {
+        var entries = ShoppingList.FromRecipe(Gratin(), [Guest], NewId, portions: 3);
+
+        Assert.Equal(800, Assert.Single(entries, e => e.Name == "Kartoffeln").Amount);
+        Assert.All(entries, e => Assert.Null(e.Portions));
+    }
+
+    [Fact]
     public void NoProblemForAudience_KeepsOriginal()
     {
         var entries = ShoppingList.FromRecipe(Gratin(), [Guest], NewId);

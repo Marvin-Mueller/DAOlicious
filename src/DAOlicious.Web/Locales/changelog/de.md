@@ -6,6 +6,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Mengen für deinen Tisch**: Rezeptseite und Einkaufsliste rechnen die Mengen jetzt für
+  alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
+  Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.
+  Personen außerhalb des Haushalts warten jetzt unter „Weitere“. <!-- tour:heute-fuer -->
 - **Vertragen?**: Unten auf der Rezeptseite hältst du nach dem Kochen pro Person fest, ob sie
   das Gericht vertragen hat, auf Wunsch mit kurzer Notiz („halbe Portion ging gut“). Die
   Antwort bleibt beim Rezept; die Ampel bleibt gleich.

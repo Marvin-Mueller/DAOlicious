@@ -8,7 +8,8 @@ Draft contract (JSON)::
 
     {"title": str, "ingredients": [str], "instructions": [str],
      "prep_time_minutes": int|null, "cook_time_minutes": int|null,
-     "total_time_minutes": int|null, "source_kind": "photo"|"text"|"social"|"edited",
+     "total_time_minutes": int|null, "servings": int|null,
+     "source_kind": "photo"|"text"|"social"|"edited",
      "source_url": str, "image_url": str|null, "id": str (optional)}
 
 With ``id`` the existing row is replaced and keeps its image unless the draft
@@ -44,6 +45,7 @@ from daolicious_ingest.import_recipes import (
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_web import canonical_url
+from daolicious_ingest.servings import parse_servings
 from daolicious_ingest.trash import deleted_recipe_ids
 from daolicious_ingest.write_db import create_schema, upsert_recipe
 
@@ -130,6 +132,7 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     enriched = (score_fn if score_fn is not None else score_recipe)(recipe)
     enriched["id"] = recipe_id
     enriched["origin"] = origin
+    enriched["servings"] = parse_servings(draft.get("servings"))
     enriched.setdefault("instructions", recipe["instructions"])
     for key in _TIME_KEYS:
         enriched.setdefault(key, recipe.get(key))
@@ -173,14 +176,14 @@ def stored_drafts(db_path: str) -> list[tuple[str, dict[str, Any]]]:
         create_schema(conn)
         rows = conn.execute(
             "SELECT id, title, source_url, ingredients_json, instructions_json, origin,"
-            " prep_time_minutes, cook_time_minutes, rest_time_minutes, total_time_minutes"
+            " servings, prep_time_minutes, cook_time_minutes, rest_time_minutes, total_time_minutes"
             " FROM recipes WHERE origin IN ('photo', 'text', 'social', 'edited')"
         ).fetchall()
     finally:
         conn.close()
     deleted = deleted_recipe_ids(db_path)  # trash is not re-rated (ADR 0013)
     drafts = []
-    for rid, title, url, ingredients_json, instructions_json, origin, *times in rows:
+    for rid, title, url, ingredients_json, instructions_json, origin, servings, *times in rows:
         if rid in deleted:
             continue
         lines = [str(i.get("raw", "")) for i in json.loads(ingredients_json or "[]")]
@@ -194,6 +197,7 @@ def stored_drafts(db_path: str) -> list[tuple[str, dict[str, Any]]]:
                     "instructions": json.loads(instructions_json or "[]"),
                     "source_kind": origin,
                     "source_url": "" if url == "manual" else url,
+                    "servings": servings,
                     **dict(zip(_TIME_KEYS, times, strict=True)),
                 },
             )
