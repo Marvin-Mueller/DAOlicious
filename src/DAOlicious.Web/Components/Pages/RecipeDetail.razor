@@ -8,6 +8,7 @@
 @inject NavigationManager Nav
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
+@inject ILoggerFactory Logs
 
 <PageTitle>@T["Page.Title", _recipe?.Title ?? T["Recipe.NotFound"]]</PageTitle>
 
@@ -370,7 +371,7 @@ else
         {
             _recipe    = null;
             _loadError = true;
-            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Loading recipe '{Id}' failed: {ex}");
+            Logs.CreateLogger<RecipeDetail>().LogError(ex, "Loading recipe {RecipeId} failed", Id);
         }
     }
 }
