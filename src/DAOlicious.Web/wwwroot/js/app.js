@@ -14,7 +14,8 @@
 //  - share boxes ([data-share-from]) offer the system share sheet and copying where the
 //    browser has them; a sheet marked data-open opens after the page loads;
 //  - a page marked data-live follows a version stream (Server-Sent Events) and re-renders in
-//    place when someone else changed it; never while typing, a sheet is open or a form is busy.
+//    place when someone else changed it; never while text is typed, a sheet is open or a form
+//    is busy; it lets go after 10 minutes without use so idle tabs do not keep the server awake.
 (() => {
     if (!window.Blazor) return; // blazor.web.js missing: plain page loads, nothing to smooth
 
@@ -253,18 +254,30 @@
     const openMarkedSheet = () => document.querySelector('[popover][data-open]:not(:popover-open)')?.showPopover();
 
     // Live pages: the stream sends the current version; a different one means someone else
-    // changed the data. Only while the page is visible; the server ends streams after a while.
+    // changed the data. Only while the page is visible and someone used it in the last
+    // minutes: an open connection keeps the Fly machine awake (ADR 0003), so an idle tab lets go
+    // and picks up again (with one version check) on the next tap, key or focus.
+    const liveIdleMs = 10 * 60 * 1000;
     let source = null;
     let liveTimer;
+    let idleTimer;
+    let lastUse = Date.now();
     const liveEl = () => document.querySelector('[data-live]');
     const sheetOpen = () => {
         try { return document.querySelector(':popover-open') !== null; } catch { return false; } // no popover support
     };
-    const busyHere = () => {
-        const active = document.activeElement;
-        const typing = active?.matches('textarea, input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"]')
-            && active.value !== '';
-        return typing || sheetOpen() || document.querySelector('[aria-busy="true"]') !== null;
+    // Typed text counts even without focus (a closed phone keyboard blurs the field).
+    const typedSomewhere = () => [...document.querySelectorAll('main textarea, main input:not([type]), main input[type="text"], main input[type="search"], main input[type="number"], main input[type="url"], main input[type="email"]')]
+        .some(el => el.value !== el.defaultValue);
+    const busyHere = () => typedSomewhere() || sheetOpen() || document.querySelector('[aria-busy="true"]') !== null;
+    // Open <details> (done items, "clear list") are not in the server HTML: reopen them after
+    // a live re-render, matched by class and position.
+    let openDetails = null;
+    const detailsKey = d => d.className + '#' + [...document.querySelectorAll('main details')].filter(o => o.className === d.className).indexOf(d);
+    const keepDetails = () => {
+        if (openDetails === null) return;
+        document.querySelectorAll('main details').forEach(d => { if (openDetails.has(detailsKey(d))) d.open = true; });
+        openDetails = null;
     };
     const liveCheck = latest => {
         clearTimeout(liveTimer);
@@ -273,6 +286,7 @@
             const el = liveEl();
             if (!el || latest === el.dataset.liveVersion) return;
             if (busyHere()) { liveCheck(latest); return; }
+            openDetails = new Set([...document.querySelectorAll('main details[open]')].map(detailsKey));
             remember();
             Blazor.navigateTo(location.pathname, { replaceHistoryEntry: true });
         }, busyHere() ? 2000 : 400);
@@ -283,8 +297,11 @@
     let retryDelay = 5000;
     const armLive = () => {
         clearTimeout(retryTimer);
+        clearTimeout(idleTimer);
         const el = liveEl();
-        const url = el && document.visibilityState === 'visible' ? el.dataset.live : null;
+        const idleFor = Date.now() - lastUse;
+        const url = el && document.visibilityState === 'visible' && idleFor < liveIdleMs ? el.dataset.live : null;
+        if (url) idleTimer = setTimeout(armLive, liveIdleMs - idleFor);
         if (source && source.readyState !== EventSource.CLOSED && source.url.endsWith(url ?? '\u0000')) return;
         source?.close();
         source = null;
@@ -299,7 +316,17 @@
             retryDelay = Math.min(retryDelay * 2, 60000);
         };
     };
-    document.addEventListener('visibilitychange', armLive);
+    const used = () => {
+        const wasIdle = Date.now() - lastUse >= liveIdleMs;
+        lastUse = Date.now();
+        if (wasIdle || (!source && liveEl())) armLive();
+    };
+    ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, used, { capture: true, passive: true }));
+    window.addEventListener('focus', used);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') lastUse = Date.now(); // coming back counts as use
+        armLive();
+    });
 
     // A failed enhanced fetch surfaces as an unhandled rejection: unlock and tell the person.
     window.addEventListener('unhandledrejection', failed);
@@ -332,6 +359,7 @@
             el.getAnimations().forEach(a => { a.cancel(); a.play(); });
         });
         keepTyped();
+        keepDetails();
         armAutoRefresh();
         armLive();
     });

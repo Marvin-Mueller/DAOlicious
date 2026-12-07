@@ -31,9 +31,16 @@ right away.
   data in the stream.
 - Page `/einkauf`: `data-live` and `data-live-version` on the header. `js/app.js` (`armLive`)
   opens an `EventSource` only while the page is visible (`visibilitychange`) and reloads via
-  `Blazor.navigateTo` when the version differs. Not while typing (field with text), with a
-  sheet open or a form busy; then later. Your own actions trigger no extra reload (short
-  delay, after which the page's version already matches).
+  `Blazor.navigateTo` when the version differs. Not while a field holds typed text (focused
+  or not: a closed phone keyboard blurs the field), with a sheet open or a form busy; then
+  later. Open `<details>` (done items, "clear list") are reopened after the re-render. Your
+  own actions trigger no extra reload (short delay, after which the page's version already
+  matches).
+- Writes that change nothing (e.g. removing a recipe that is not on the list) neither save
+  nor bump the version. The stream only takes a new signal after one fired, so idle streams
+  do not pile up waiters.
+- Only list entries are live. Revoking the Bring! link or changing favourite markets does
+  not bump the version; the other lists show it on their next reload.
 
 ## Architecture
 
@@ -44,9 +51,12 @@ itself. No ADR needed, the multiple-logins plan set the course.
 
 ## Costs (Fly)
 
-An open connection keeps the machine awake. That is why the page closes the stream as soon
-as it is hidden, and the server ends every stream after 5 min (the browser only reconnects
-while the page is open). No additional machine, no scaling.
+An open connection keeps the machine awake (`auto_stop_machines`, ADR 0003). The server
+ending a stream after 5 min does not help on its own, because `EventSource` reconnects. So
+the page closes the stream when it is hidden **and** after 10 minutes without use (no tap,
+key or window focus), and opens it again on the next use, checking the version once. A
+desktop window or phone left on the list therefore lets the machine stop. No additional
+machine, no scaling.
 
 ## Tests
 
@@ -57,6 +67,10 @@ while the page is open). No additional machine, no scaling.
 - Page carries `data-live`/`data-live-version`.
 - Locally with Playwright, two browser contexts: adding in B appears in A without reloading;
   while typing in A the list waits; own action without an extra reload; no console errors.
+- Store: a write that changes nothing keeps the version and the signal.
+- Idle release (Playwright, manual): with `liveIdleMs` lowered, the `/einkauf/live` request
+  ends after the idle time and no new one starts until a tap; the tap reconnects and picks
+  up a change made in between.
 
 ## Risks
 

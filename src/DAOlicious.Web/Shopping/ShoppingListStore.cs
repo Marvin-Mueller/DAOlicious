@@ -29,7 +29,7 @@ public sealed class ShoppingListStore(string filePath)
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 
-    /// <summary>Changes with every write; opaque to callers, only compared for equality.</summary>
+    /// <summary>Changes with every write that changes something; opaque to callers, only compared for equality.</summary>
     public string Version => $"{Boot}.{Interlocked.Read(ref _changes)}";
 
     /// <summary>Completes with the next change, or when <paramref name="cancel"/> fires (then it throws).</summary>
@@ -108,8 +108,16 @@ public sealed class ShoppingListStore(string filePath)
     {
         lock (_gate)
         {
-            var all = Load().ToList();
+            var before = Load();
+            var all = before.ToList();
             change(all);
+            // Entries are records replaced via `with`, so a change always leaves a new instance or
+            // a different count. Nothing changed: no write, no version bump, no needless re-render.
+            if (all.Count == before.Count && all.Zip(before).All(p => ReferenceEquals(p.First, p.Second)))
+            {
+                return;
+            }
+
             _file.Save(all);
             _ = Interlocked.Increment(ref _changes);
             _ = Interlocked.Exchange(ref _changed, NewSignal()).TrySetResult();

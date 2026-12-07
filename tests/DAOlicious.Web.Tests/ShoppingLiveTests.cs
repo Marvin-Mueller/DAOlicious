@@ -45,6 +45,22 @@ public sealed class ShoppingLiveTests : IDisposable
     }
 
     [Fact]
+    public void Version_StaysWhenAWriteChangesNothing()
+    {
+        _ = _list.AddOwn("Brot");
+        var before = _list.Version;
+        var waiting = _list.WaitForChangeAsync(CancellationToken.None);
+
+        _list.RemoveRecipe("not-on-the-list");
+        _list.RemoveDone();
+        _list.Toggle(null);
+
+        Assert.Equal(before, _list.Version);
+        Assert.False(waiting.IsCompleted);
+        _ = Assert.Single(_list.GetAll());
+    }
+
+    [Fact]
     public async Task WaitForChange_CompletesOnWrite_AndHonoursCancel()
     {
         var waiting = _list.WaitForChangeAsync(CancellationToken.None);

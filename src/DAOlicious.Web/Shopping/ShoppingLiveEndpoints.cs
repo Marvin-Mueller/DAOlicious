@@ -21,8 +21,9 @@ public static class ShoppingLiveEndpoints
     internal static readonly TimeSpan PingInterval = TimeSpan.FromSeconds(25);
 
     /// <summary>
-    /// A stream ends after this long; the browser reconnects while the page is visible. Keeps
-    /// forgotten tabs from holding a connection (and the machine) forever.
+    /// A stream ends after this long and the browser reconnects (a fresh request every few
+    /// minutes keeps proxies happy). This alone does not let the Fly machine stop: the page
+    /// closes the stream itself after 10 minutes without use (<c>js/app.js</c>, <c>armLive</c>).
     /// </summary>
     internal static readonly TimeSpan MaxStream = TimeSpan.FromMinutes(5);
 
@@ -65,7 +66,13 @@ public static class ShoppingLiveEndpoints
                 yield break; // client gone or app stopping
             }
 
-            changed = list.WaitForChangeAsync(cancel);
+            if (woke == Wake.Changed)
+            {
+                // Only a fired signal is replaced: a pending one stays attached, so idle streams
+                // do not pile up waiters between writes.
+                changed = list.WaitForChangeAsync(cancel);
+            }
+
             var now = list.Version;
             if (now != sent)
             {
