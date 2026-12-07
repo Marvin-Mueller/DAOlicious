@@ -1,5 +1,6 @@
 @page "/einkauf/maerkte"
 @inject MarketStore Markets
+@inject MarketNoteStore MarketNotes
 
 <PageTitle>@T["Page.Title", T["Markets.Title"]]</PageTitle>
 
@@ -50,7 +51,7 @@ else if (ErrorCode == "ort")
                 <ul class="list">
                     @foreach (var market in _favourites)
                     {
-                        <li><MarketRow Market="market" IsFavourite="true" /></li>
+                        <li><MarketRow Market="market" IsFavourite="true" Notes="@NotesOf(market)" CanEditNotes="true" /></li>
                     }
                 </ul>
             </section>
@@ -89,11 +90,15 @@ else if (ErrorCode == "ort")
     private MarketSnapshot? _snapshot;
     private List<Market> _favourites = [];
     private List<Market> _others = [];
+    private IReadOnlyDictionary<string, IReadOnlyList<MarketNote>> _notes = new Dictionary<string, IReadOnlyList<MarketNote>>();
+
+    private IReadOnlyList<MarketNote> NotesOf(Market market) => _notes.GetValueOrDefault(market.Id) ?? [];
 
     protected override void OnInitialized()
     {
         _snapshot = Markets.Snapshot();
         _favourites = [.. Markets.Favourites()];
+        _notes = MarketNotes.ByMarket();
         var ids = _favourites.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
         _others = [.. _snapshot?.Markets.Where(m => !ids.Contains(m.Id)) ?? []];
     }

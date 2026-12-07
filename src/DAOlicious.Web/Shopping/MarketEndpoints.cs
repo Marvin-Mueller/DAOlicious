@@ -1,8 +1,9 @@
 using System.Globalization;
+using DAOlicious.Web.Accounts;
 
 namespace DAOlicious.Web.Shopping;
 
-/// <summary>Form posts of the markets page: load markets near the browser's location, mark favourites.</summary>
+/// <summary>Form posts of the markets page: load markets near the browser's location, mark favourites, keep notes.</summary>
 public static class MarketEndpoints
 {
     /// <summary>Page of the markets.</summary>
@@ -38,8 +39,36 @@ public static class MarketEndpoints
             return Results.LocalRedirect(form["zurueck"] == ShoppingEndpoints.PagePath ? ShoppingEndpoints.PagePath : PagePath);
         });
 
+        // Notes only for favourites: the household's own markets, which also show them.
+        _ = app.MapPost($"{PagePath}/notiz", (HttpContext ctx, IFormCollection form, MarketStore markets, MarketNoteStore notes, TimeProvider time) =>
+        {
+            var id = form["id"].ToString();
+            if (markets.FavouriteIds().Contains(id))
+            {
+                _ = notes.Add(id, form["text"], SignedIn.Account(ctx)?.Name, time.GetUtcNow());
+            }
+
+            return Results.LocalRedirect(NotesAnchor(id));
+        });
+
+        _ = app.MapPost($"{PagePath}/notiz/loeschen", (IFormCollection form, MarketNoteStore notes) =>
+        {
+            var id = form["id"].ToString();
+            notes.Remove(id, form["note"]);
+            return Results.LocalRedirect(NotesAnchor(id));
+        });
+
         return app;
     }
+
+    /// <summary>Back to the market's row; ids are OSM ids ("node/1"), anything else goes to the page top.</summary>
+    private static string NotesAnchor(string marketId) =>
+        marketId.Length is > 0 and <= 40 && marketId.All(c => char.IsAsciiLetterOrDigit(c) || c == '/')
+            ? $"{PagePath}#{RowId(marketId)}"
+            : PagePath;
+
+    /// <summary>Element id of a market's row ("market-node-1"); the map and the note forms link to it.</summary>
+    public static string RowId(string marketId) => "market-" + (marketId ?? "").Replace('/', '-');
 
     private static (double Lat, double Lon)? ParseLocation(IFormCollection form) =>
         TryParse(form["lat"], out var lat) && TryParse(form["lon"], out var lon) && PythonMarketLoader.IsValidLocation(lat, lon)

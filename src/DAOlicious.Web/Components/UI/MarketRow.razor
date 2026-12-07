@@ -1,7 +1,8 @@
 @using System.Globalization
+@inject AudienceResolver Audiences
 
 @* One market: name, address, distance, opening hours, own-brand lines for substitutes,
-   route link and the favourite switch. *@
+   the household's notes (favourites only), route link and the favourite switch. *@
 <div class="market" id="@DomId(Market.Id)">
     <div class="market__body">
         <span class="market__name">@Market.Name</span>
@@ -19,6 +20,65 @@
             {
                 <span class="market__hint"><Icon Name="swap" />@T["Markets.Hint", hint.Line, string.Join(", ", hint.Kinds.Select(KindText))]</span>
             }
+        }
+        @if (IsFavourite && Notes.Count > 0)
+        {
+            <ul class="market-notes" aria-label="@T["Markets.Notes.Label", Market.Name]">
+                @foreach (var note in Notes)
+                {
+                    <li class="market-note"><Icon Name="text" /><span>@note.Text<span class="market-note__meta">@NoteMeta(note)</span></span></li>
+                }
+            </ul>
+        }
+        @if (IsFavourite && CanEditNotes)
+        {
+            <button type="button" class="btn btn--quiet btn--sm market__note-btn" popovertarget="@SheetId"
+                    aria-label="@T["Markets.Notes.Open", Market.Name]">
+                <Icon Name="@(Notes.Count == 0 ? "plus" : "pencil")" />@(Notes.Count == 0 ? T["Markets.Notes.Add"] : T["Markets.Notes.Edit"])
+            </button>
+            <div id="@SheetId" popover class="sheet" aria-labelledby="@(SheetId)-title">
+                <div class="sheet__head">
+                    <h2 id="@(SheetId)-title" class="sheet__title">@T["Markets.Notes.Title", Market.Name]</h2>
+                    <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+                </div>
+                @if (Notes.Count > 0)
+                {
+                    <ul class="market-notes market-notes--edit">
+                        @foreach (var note in Notes)
+                        {
+                            <li class="market-note">
+                                <span>@note.Text<span class="market-note__meta">@NoteMeta(note)</span></span>
+                                <form method="post" data-enhance action="/einkauf/maerkte/notiz/loeschen">
+                                    <AntiforgeryToken />
+                                    <input type="hidden" name="id" value="@Market.Id" />
+                                    <input type="hidden" name="note" value="@note.Id" />
+                                    <button type="submit" class="btn btn--quiet market-note__delete" aria-label="@T["Markets.Notes.Delete", note.Text]"><Icon Name="trash" /></button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (Notes.Count < MarketNote.MaxPerMarket)
+                {
+                    <form method="post" data-enhance action="/einkauf/maerkte/notiz">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="id" value="@Market.Id" />
+                        <div class="field">
+                            <label for="@(SheetId)-text" class="field__label">@T["Markets.Notes.New"]</label>
+                            <textarea id="@(SheetId)-text" name="text" class="input input--area" rows="3" required
+                                      maxlength="@MarketNote.MaxLength" placeholder="@T["Markets.Notes.Placeholder"]"></textarea>
+                            <p class="field__hint">@T["Markets.Notes.Hint"]</p>
+                        </div>
+                        <div class="sheet__actions">
+                            <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <p class="hint">@T["Markets.Notes.Full"]</p>
+                }
+            </div>
         }
         <a class="market__route" href="@RouteUrl" target="_blank" rel="noopener noreferrer"
            aria-label="@T["Markets.RouteLabel", Market.Name]">@T["Markets.Route"]<Icon Name="external" /></a>
@@ -45,8 +105,23 @@
     /// <summary>Whether to show the chain's own-brand lines for substitutes.</summary>
     [Parameter] public bool ShowHints { get; set; } = true;
 
+    /// <summary>The household's notes on this market, oldest first (shown for favourites).</summary>
+    [Parameter] public IReadOnlyList<MarketNote> Notes { get; set; } = [];
+
+    /// <summary>Whether notes can be added and removed here (the markets page).</summary>
+    [Parameter] public bool CanEditNotes { get; set; }
+
     /// <summary>Page to return to after toggling the favourite.</summary>
     [Parameter] public string Back { get; set; } = MarketEndpoints.PagePath;
+
+    private string SheetId => "notes-" + DomId(Market.Id);
+
+    // "Kim · 7. Dezember", or only the date when nobody was signed in.
+    private string NoteMeta(MarketNote note)
+    {
+        var date = Audiences.LocalDate(note.At).ToString("M", T.Language.Culture);
+        return note.Author is { Length: > 0 } author ? T["Markets.Notes.By", author, date] : date;
+    }
 
     private string KindText(string kind) => kind == MarketHint.Gluten
         ? T["Markets.HintKind.gluten"]
@@ -65,7 +140,7 @@
     }
 
     /// <summary>Element id of a market's row ("market-node-1"), the map links to it.</summary>
-    public static string DomId(string marketId) => "market-" + marketId.Replace('/', '-');
+    public static string DomId(string marketId) => MarketEndpoints.RowId(marketId);
 
     // Opens the phone's map app (Apple Maps on iOS; elsewhere the web map hands over to Google Maps).
     private string RouteUrl => string.Create(CultureInfo.InvariantCulture,
