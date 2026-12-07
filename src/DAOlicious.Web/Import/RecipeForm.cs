@@ -1,0 +1,95 @@
+using System.Globalization;
+using DAOlicious.Data;
+using DAOlicious.Web.Localization;
+
+namespace DAOlicious.Web.Import;
+
+/// <summary>Times and servings typed into a recipe form, as the draft stores them.</summary>
+public sealed record RecipeNumbers(int? PrepTimeMinutes, int? CookTimeMinutes, int? TotalTimeMinutes, int? Servings);
+
+/// <summary>
+/// Reads and writes the number fields of the recipe forms (edit page, draft check page).
+/// Empty means unknown; anything else must be a whole number in a sane range.
+/// </summary>
+public static class RecipeFormNumbers
+{
+    /// <summary>Longest time accepted, in minutes (two days, e.g. a long fermentation).</summary>
+    public const int MaxMinutes = 2880;
+
+    /// <summary>A stored number as the field shows it (no grouping), or empty.</summary>
+    public static string? Format(int? value) => value?.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>Minutes from 0 to <see cref="MaxMinutes"/>; empty gives null.</summary>
+    public static bool TryMinutes(string? text, out int? minutes) => TryNumber(text, 0, MaxMinutes, out minutes);
+
+    /// <summary>Servings from 1 to <see cref="Portions.MaxServings"/>; empty gives null.</summary>
+    public static bool TryServings(string? text, out int? servings) =>
+        TryNumber(text, 1, Portions.MaxServings, out servings);
+
+    private static bool TryNumber(string? text, int min, int max, out int? number)
+    {
+        number = null;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return true;
+        }
+
+        if (int.TryParse(text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+            && value >= min && value <= max)
+        {
+            number = value;
+            return true;
+        }
+
+        return false;
+    }
+}
+
+/// <summary>
+/// The fields both recipe forms share (edit page, draft check page): title, one ingredient or
+/// step per line, times and servings. The pages derive their form class from it and check it
+/// with <see cref="Check"/> before anything is saved.
+/// </summary>
+public class RecipeFormInput
+{
+    public string? Title { get; set; }
+    public string? Ingredients { get; set; }
+    public string? Steps { get; set; }
+    public string? Prep { get; set; }
+    public string? Cook { get; set; }
+    public string? Total { get; set; }
+    public string? Servings { get; set; }
+
+    /// <summary>Ingredients, one per non-empty line.</summary>
+    public IReadOnlyList<string> IngredientLines => Lines(Ingredients);
+
+    /// <summary>Steps, one per non-empty line.</summary>
+    public IReadOnlyList<string> StepLines => Lines(Steps);
+
+    /// <summary>The first problem as a text, or null with the parsed numbers.</summary>
+    public TextRef? Check(out RecipeNumbers numbers)
+    {
+        numbers = new RecipeNumbers(null, null, null, null);
+        if (string.IsNullOrWhiteSpace(Title) || IngredientLines.Count == 0)
+        {
+            return new TextRef("Draft.Error.Missing");
+        }
+
+        if (!RecipeFormNumbers.TryMinutes(Prep, out var prep) || !RecipeFormNumbers.TryMinutes(Cook, out var cook)
+            || !RecipeFormNumbers.TryMinutes(Total, out var total))
+        {
+            return new TextRef("Edit.Error.Time");
+        }
+
+        if (!RecipeFormNumbers.TryServings(Servings, out var servings))
+        {
+            return new TextRef("Draft.Error.Servings");
+        }
+
+        numbers = new RecipeNumbers(prep, cook, total, servings);
+        return null;
+    }
+
+    private static List<string> Lines(string? text) =>
+        [.. (text ?? string.Empty).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
+}
