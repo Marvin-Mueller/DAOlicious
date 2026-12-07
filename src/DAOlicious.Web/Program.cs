@@ -33,6 +33,9 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
 
 _ = builder.Services.AddSingleton<IRecipeQuery>(_ =>
     new SqliteRecipeQuery($"Data Source={dbAbsPath}"));
+// The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.
+_ = builder.Services.AddSingleton<IIngredientCatalog>(sp =>
+    sp.GetRequiredService<IRecipeQuery>() as IIngredientCatalog ?? NoIngredientCatalog.Instance);
 
 // ---------------------------------------------------------------------------
 // DAOlicious: person profiles (intolerance settings per person) in a JSON file
@@ -71,6 +74,8 @@ _ = builder.Services.AddSingleton(new MarketStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FavouritesFileName)));
 _ = builder.Services.AddSingleton(new MarketNoteStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketNoteStore.FileName)));
+_ = builder.Services.AddSingleton(new MarketWalkOrderStore(
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketWalkOrderStore.FileName)));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
 _ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
     sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));

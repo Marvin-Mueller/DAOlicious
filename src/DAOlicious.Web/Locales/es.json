@@ -228,6 +228,10 @@
   "Home.Reset": "Borrar búsqueda",
   "Home.Search": "Buscar recetas",
   "Home.Search.Placeholder": "Receta o ingrediente",
+  "Ingredient.Title": "Ingrediente: {0}",
+  "Ingredient.Fine": "Apta según la lista.",
+  "Ingredient.NoSwap": "En una receta solo funciona si se puede omitir.",
+  "Ingredient.Hint": "Según la lista y vuestros ajustes. En una receta también cuenta lo importante que es el ingrediente.",
   "Home.ShowAll": "Ver todas",
   "Home.Sort": "Ordenar",
   "Home.Sort.Fit": "Más adecuadas primero",
@@ -928,5 +932,12 @@
   "Shopping.Trip.Choose": "Comprar aquí",
   "Shopping.Trip.ChooseLabel": "Comprar hoy en {0}",
   "Shopping.Trip.Here": "Compras aquí",
-  "Shopping.Trip.End": "Ya no compro aquí"
+  "Shopping.Trip.End": "Ya no compro aquí",
+  "Shopping.Walk.Open": "Recorrido",
+  "Shopping.Walk.OpenLabel": "Cambiar el recorrido en {0}",
+  "Shopping.Walk.Title": "Vuestro recorrido por {0}",
+  "Shopping.Walk.Hint": "Pon las secciones en el orden en que recorréis esta tienda. La lista de la compra lo sigue siempre que compréis aquí.",
+  "Shopping.Walk.Up": "Subir {0}",
+  "Shopping.Walk.Down": "Bajar {0}",
+  "Shopping.Walk.Reset": "Orden habitual"
 }
