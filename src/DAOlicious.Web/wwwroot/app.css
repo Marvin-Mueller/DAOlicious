@@ -625,7 +625,6 @@ a:hover { color: var(--color-accent-hover); }
     padding: var(--space-12) var(--space-4);
     text-align: center;
 }
-.empty__icon { width: 2rem; height: 2rem; color: var(--color-text-2); margin-bottom: var(--space-2); }
 .empty__title { font-size: var(--text-lg); font-weight: var(--weight-strong); }
 .empty__text { color: var(--color-text-2); max-width: 22rem; display: grid; gap: var(--space-2); }
 .empty__detail { font-size: var(--text-sm); }
@@ -1131,6 +1130,16 @@ a:hover { color: var(--color-accent-hover); }
 .market__hint svg { margin-top: 0.2em; }
 .market__hours svg, .market__hint svg, .market__route svg { width: 1rem; height: 1rem; flex: none; }
 .market__route { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap-min); align-self: flex-start; }
+.market-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.market-note { display: flex; align-items: flex-start; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text); overflow-wrap: anywhere; }
+.market-note__text { white-space: pre-line; }
+.market-note > svg { width: 1rem; height: 1rem; flex: none; margin-top: 0.2em; color: var(--color-text-2); }
+.market-note__meta { display: block; color: var(--color-text-2); font-size: var(--text-xs); }
+.market-notes--edit { gap: var(--space-2); }
+.market-notes--edit .market-note { justify-content: space-between; align-items: center; font-size: var(--text-md); }
+.market-note__delete { min-width: var(--tap-min); min-height: var(--tap-min); flex: none; color: var(--color-text-2); }
+.market-notes__form .sheet__actions { margin-top: var(--space-3); }
+.market__note-btn { align-self: flex-start; min-height: var(--tap-min); }
 .market__fav { min-width: var(--tap-min); min-height: var(--tap-min); color: var(--color-text-2); }
 .market__fav--on { color: var(--color-accent); }
 .market__fav--on svg { fill: currentColor; }
