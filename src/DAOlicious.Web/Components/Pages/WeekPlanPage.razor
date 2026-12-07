@@ -46,7 +46,7 @@
 @if (_openEvenings > 0)
 {
     @* Suggests, the household decides: every dish can be removed with its x. *@
-    <form method="post" data-enhance action="/woche/fuellen" class="plan-fill">
+    <form method="post" data-enhance action="/woche/fuellen" class="plan-fill" data-tour="plan-fill">
         <AntiforgeryToken />
         <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
         <button type="submit" class="btn btn--secondary btn--block"><Icon Name="calendar" />@T["Plan.Fill"]</button>

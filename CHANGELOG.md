@@ -19,9 +19,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   this file only.
 - The app shows these files under "News" and as a hint after an update (never
   **Technical**). Items under **New** start with a short title
-  (`- **Shopping list**: …`) that the hint lists. If a new feature needs explaining, it
-  gets a tour (`<!-- tour:id -->` on the item here and in `de.md`, which the app takes
-  it from; see `docs/design/README.md`, "News and tours").
+  (`- **Shopping list**: …`) that the hint lists. Every item under **New** names where
+  it lives with `<!-- spot:/path target -->`, or gets a tour (`<!-- tour:id -->`) if it
+  needs explaining; on the item in `de.md`, which the app takes them from (CI checks it;
+  see `docs/design/README.md`, "News and tours").
 
 ## 2026.12.07
 
@@ -193,6 +194,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- With very large text (font size up to 200 % on the phone), pages no longer scroll sideways:
+  buttons, switches and the tabs on "Settings" and "Roadmap" wrap instead. In dark mode the map
+  credit under Markets is readable again, and screen readers name roadmap entries as they appear.
 - While the app is being updated, your taps are no longer lost: links and buttons wait for it and then go through, and a thin line at the top shows that something is on its way. Updates now also wait for a pause in your use.
 - In cooking mode, long steps are split into short parts of one or two sentences, each on
   its own screen ("Step 4 of 4 · part 2 of 3"). Remarks such as "Note: makes 12 pieces"
@@ -269,6 +273,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- "Show me" in the note about what's new now always walks you through the new features,
+  one step each, instead of only opening the news.
 - In the "Who else is eating today?" sheet, + and − (and the other taps inside it) no
   longer close the sheet.
 - Closing the "New" card during a tour no longer starts the tour over, and reloading the

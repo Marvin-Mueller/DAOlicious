@@ -87,7 +87,7 @@ other gaps).
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | 🟡 M | stage 1: dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); stage 2: note per row on the list and filter "Everyone likes it" (plan `auto-2026-12-07-tastes-list.md`) |
-| Override your own tolerance per ingredient ("I do tolerate it") | ⬜ | profile setting, runtime stays a comparison |
+| Override your own tolerance per ingredient ("I do tolerate it") | ✅ | per person "tolerates anyway" / "does not tolerate" in the settings; runtime compares names with flags and recipe lines (#70) |
 | Disclaimer / note "test your individual threshold" | ✅ | once on the first visit (list or recipe page), then behind "How we rate" next to the traffic light (#40) |
 
 ### Search and filters
@@ -151,7 +151,7 @@ other gaps).
 | Roadmap: planned, in progress, live at a glance | ✅ M | `/entwicklung` under "Help and tours", ADR 0022 |
 | Onboarding on the first visit (pick a profile, explain the traffic light) | ✅ | the recipe list first asks for name and intolerances while only "Standard" exists (#60), then offers the five-step tour |
 | Well-designed empty, loading and error states on all pages | 🟡 | home page has them, check the rest |
-| Accessibility pass (contrast, screen reader, keyboard, font size) | 🟡 | |
+| Accessibility pass (contrast, screen reader, keyboard, font size) | ✅ S | axe (WCAG 2.1 AA) clean on 16 pages light/dark, 200 % text without sideways scrolling, every focus stop has a ring (`docs/plans/auto-2026-12-07-a11y-pass.md`) |
 | Data backup and export (JSON/ZIP) to download | ⬜ | the Fly volume only has short snapshots |
 | Privacy note (what is stored, no sharing) | ✅ | `/datenschutz`, Settings → Help (#54) |
 

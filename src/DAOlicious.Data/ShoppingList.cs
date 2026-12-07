@@ -108,7 +108,9 @@ public static class ShoppingList
         var recipeServings = servings ?? recipe.Servings;
         var scaledTo = portions is > 0 && recipeServings is > 0 ? portions : null;
         var factor = DAOlicious.Data.Portions.Factor(recipeServings, scaledTo ?? 0);
-        var unusedFlags = recipe.Flags.Select(f => (Dto: f, Domain: RecipeEvaluation.ToDomain(f))).ToList();
+        // Lines someone does not tolerate by own experience count like flags (no substitute known).
+        var flags = RecipeEvaluation.WithOwnExperience(recipe.Flags, recipe.Ingredients, [.. audience.Select(p => p.Settings)]);
+        var unusedFlags = flags.Select(f => (Dto: f, Domain: RecipeEvaluation.ToDomain(f))).ToList();
         var entries = new List<ShoppingEntry>();
 
         foreach (var line in recipe.Ingredients)

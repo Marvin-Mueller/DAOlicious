@@ -193,7 +193,7 @@ a:hover { color: var(--color-accent-hover); }
 .page-header {
     padding: var(--space-4) 0 var(--space-5);
 }
-.page-header__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.page-header__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 
 /* Round icon button for a page's primary action ("+" on the recipe list). */
 .icon-btn {
@@ -282,6 +282,9 @@ a:hover { color: var(--color-accent-hover); }
     text-decoration: none;
     cursor: pointer;
     transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+    /* Large text (200 %): the label wraps inside the button instead of pushing the page sideways. */
+    max-width: 100%;
+    text-align: center;
 }
 .btn:active { transform: scale(0.98); }
 .btn .icon { width: 1.125rem; height: 1.125rem; }
@@ -314,6 +317,8 @@ a:hover { color: var(--color-accent-hover); }
 --------------------------------------------------------------------------- */
 .segmented {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     padding: 3px;
     gap: 2px;
     border-radius: var(--radius-pill);
@@ -463,7 +468,7 @@ a:hover { color: var(--color-accent-hover); }
    (values are kept and still submitted, so switching back on restores them).
    Child combinators keep each master scoped to its own group, so nesting works. */
 .toggle-group:has(> .toggle--master .switch:not(:checked)) > :is(.toggle--sub, .toggle-group--nested) { display: none; }
-.toggle__text { display: grid; gap: 2px; }
+.toggle__text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .toggle__hint { font-size: var(--text-sm); color: var(--color-text-2); }
 
 /* Grouped settings block (one per profile) */
@@ -494,6 +499,7 @@ a:hover { color: var(--color-accent-hover); }
 .group--add[open] > .group__summary { border-bottom: 1px solid var(--color-line); }
 .group--add > :not(summary) { padding: var(--space-3) var(--space-4) var(--space-4); }
 .group__set { margin-top: var(--space-5); }
+.group__set--rows .group__row { margin-top: var(--space-3); }
 .group__legend {
     margin-bottom: var(--space-1);
     font-size: var(--text-xs);
@@ -842,6 +848,7 @@ a:hover { color: var(--color-accent-hover); }
     background: var(--color-warn-dot);
 }
 .why__item--stop::before { background: var(--color-stop-dot); }
+.why__item--ok::before { background: var(--color-ok-dot); }
 .why__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); }
 .why__arrow, .ingredients__arrow { width: 1rem; height: 1rem; vertical-align: -0.15em; }
 .why__arrow { color: var(--color-text-2); }
@@ -1259,7 +1266,8 @@ a:hover { color: var(--color-accent-hover); }
 .market-map .leaflet-popup-tip { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-float); }
 .market-map .leaflet-popup-content-wrapper { border-radius: var(--radius-md); }
 .market-map .leaflet-bar a { background: var(--color-surface); color: var(--color-text); border-color: var(--color-line); }
-.market-map .leaflet-control-attribution { background: var(--color-surface); color: var(--color-text-2); }
+/* Beats leaflet.css (.leaflet-container .leaflet-control-attribution), else the light default stays in dark mode. */
+.market-map .leaflet-container .leaflet-control-attribution { background: var(--color-surface); color: var(--color-text-2); }
 .market-map .leaflet-control-attribution a { color: var(--color-accent); }
 @media (min-width: 60rem) {
     .markets-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
@@ -1526,7 +1534,7 @@ a:hover { color: var(--color-accent-hover); }
 .tried__state--no { color: var(--color-stop); }
 .tried__date { font-size: var(--text-sm); color: var(--color-text-2); }
 .tried__note { flex-basis: 100%; font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
-.tried__quick { display: flex; gap: var(--space-2); }
+.tried__quick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 .recipe__manage {
     display: flex;

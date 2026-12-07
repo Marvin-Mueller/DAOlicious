@@ -23,7 +23,15 @@ public enum ChangeKind
 /// taken from the German line at the same position in Locales/changelog/de.md), so "seen"
 /// works across languages.
 /// </summary>
-public sealed record ChangeEntry(string Key, ChangeKind Kind, string? Title, string Text, string? Tour);
+public sealed record ChangeEntry(string Key, ChangeKind Kind, string? Title, string Text, string? Tour, ChangeSpot? Spot = null);
+
+/// <summary>
+/// Where a change lives in the app, from <c>&lt;!-- spot:/path target --&gt;</c>: the page and
+/// optionally the <c>data-tour</c> element. "What's new" turns it into a one-step tour with
+/// the entry's own title and text. A path ending in <c>/*</c> means "any page below", e.g.
+/// <c>/recipe/*</c> for the first recipe on the list.
+/// </summary>
+public sealed record ChangeSpot(string Path, string? Target);
 
 /// <summary>One released version (<c>YYYY.MM.DD</c> or <c>YYYY.MM.DD.n</c>) with its user-facing entries.</summary>
 public sealed record ChangeVersion(string Version, DateOnly Date, IReadOnlyList<ChangeEntry> Entries)
@@ -36,7 +44,8 @@ public sealed record ChangeVersion(string Version, DateOnly Date, IReadOnlyList<
 /// Reads the "News" markdown format of the changelogs (CHANGELOG.md in English,
 /// Locales/changelog/de.md and es.md): <c>## 2026.12.07</c>, then
 /// <c>### New|Improved|Fixed|Technical</c> (or the German/Spanish group names), then
-/// <c>- **Title**: Text &lt;!-- tour:id --&gt;</c> with indented continuation lines.
+/// <c>- **Title**: Text &lt;!-- tour:id --&gt;</c> (or <c>&lt;!-- spot:/path target --&gt;</c>) with
+/// indented continuation lines.
 /// Everything outside a version heading (intro, rules) is ignored, and so is "Technical".
 /// Pure and deterministic: parsed once at startup.
 /// </summary>
@@ -167,6 +176,14 @@ public static partial class ChangelogParser
             text = TourRegex().Replace(text, "");
         }
 
+        ChangeSpot? spot = null;
+        var place = SpotRegex().Match(text);
+        if (place.Success)
+        {
+            spot = new ChangeSpot(place.Groups["path"].Value, place.Groups["target"].Success ? place.Groups["target"].Value : null);
+            text = SpotRegex().Replace(text, "");
+        }
+
         text = text.Replace("`", "", StringComparison.Ordinal).Trim();
         string? title = null;
         var titled = TitleRegex().Match(text);
@@ -177,7 +194,7 @@ public static partial class ChangelogParser
         }
 
         text = text.Replace("**", "", StringComparison.Ordinal);
-        return new ChangeEntry("", kind, title, text, tour);
+        return new ChangeEntry("", kind, title, text, tour, spot);
     }
 
     /// <summary>Group of a heading, in German (source), English and Spanish.</summary>
@@ -194,6 +211,9 @@ public static partial class ChangelogParser
 
     [GeneratedRegex(@"\s*<!--\s*tour:\s*(?<id>[a-z0-9-]+)\s*-->\s*")]
     private static partial Regex TourRegex();
+
+    [GeneratedRegex(@"\s*<!--\s*spot:\s*(?<path>/[A-Za-z0-9/*_-]*)(?:\s+(?<target>[a-z0-9-]+))?\s*-->\s*")]
+    private static partial Regex SpotRegex();
 
     [GeneratedRegex(@"^\*\*(?<title>[^*]+)\*\*[:.]?\s*(?<rest>.*)$", RegexOptions.Singleline)]
     private static partial Regex TitleRegex();

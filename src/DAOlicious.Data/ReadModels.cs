@@ -62,7 +62,12 @@ public sealed record RecipeDetail(
     /// <summary>Where the recipe came from (chefkoch, web, photo, text, social, edited); null for older rows.</summary>
     string? Origin = null,
     /// <summary>Portions the amounts are for (schema.org recipeYield); null when unknown or given in pieces.</summary>
-    int? Servings = null);
+    int? Servings = null,
+    /// <summary>
+    /// After evaluation for an audience: flags the list counts but someone tolerates by own
+    /// experience, so they no longer count (kept as reasons: "why green?"); null before evaluation.
+    /// </summary>
+    IReadOnlyList<FlaggedIngredientDto>? ToleratedFlags = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).

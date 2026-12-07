@@ -152,6 +152,21 @@
                 @Toggle("avoidLowLactose", key, s.AvoidLowLactose, T["People.AvoidLowLactose"], T["People.AvoidLowLactose.Hint"])
             </div>
         </fieldset>
+        @* Own experience beats the list (individual threshold): plain words, strict for "tolerates", broad for "does not". *@
+        <fieldset class="group__set group__set--rows">
+            <legend class="group__legend">@T["People.Own"]</legend>
+            <p class="hint">@T["People.Own.Hint"]</p>
+            <div class="group__row">
+                <label for="tolerated-@key" class="field__label">@T["People.Tolerated"]</label>
+                <input id="tolerated-@key" name="tolerated" value="@string.Join(", ", s.Tolerated ?? [])" maxlength="400" class="input"
+                       placeholder="@T["People.Tolerated.Placeholder"]" autocomplete="off" />
+            </div>
+            <div class="group__row">
+                <label for="not-tolerated-@key" class="field__label">@T["People.NotTolerated"]</label>
+                <input id="not-tolerated-@key" name="notTolerated" value="@string.Join(", ", s.NotTolerated ?? [])" maxlength="400" class="input"
+                       placeholder="@T["People.NotTolerated.Placeholder"]" autocomplete="off" />
+            </div>
+        </fieldset>
         <TraitFields Avoid="s.Avoid" Diet="s.Diet">
             <DietExtra>
                 @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
