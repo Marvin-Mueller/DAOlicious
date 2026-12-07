@@ -125,6 +125,9 @@
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
 
 ### Verbessert
+- Beim ersten Besuch zeigen Rezeptliste und Rezeptseite einmal, dass „Passt“ laut Liste
+  verträglich heißt und du deine Grenze selbst testest. „Verstanden“ blendet es für immer
+  aus; es bleibt unter „So bewerten wir“ neben der Ampel.
 - Unter „Neuigkeiten“ stehen Neuerungen mit Rundgang jetzt zuoberst, „Zeigen“ ist also gleich oben.
 - Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
   erstellt die App unterwegs.

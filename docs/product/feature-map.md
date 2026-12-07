@@ -88,7 +88,7 @@ other gaps).
 | **Tastes** per person (doesn't like olives) | 🟡 M | stage 1: dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); list badge/filter: backlog `tastes-list` |
 | Add guests quickly (just for today, no settings page) | ✅ | "+ Guest" under "Today for" |
 | Override your own tolerance per ingredient ("I do tolerate it") | ⬜ | profile setting, runtime stays a comparison |
-| Disclaimer / note "test your individual threshold" | 🟡 | only on the profile page; backlog `disclaimer-once` |
+| Disclaimer / note "test your individual threshold" | ✅ | once on the first visit (list or recipe page), then behind "How we rate" next to the traffic light (#40) |
 
 ### Search and filters
 | Feature | Status | Note |

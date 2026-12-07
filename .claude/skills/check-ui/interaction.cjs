@@ -17,8 +17,12 @@ const paths = [
   ['Save group', '/profile', p => p.locator('form[action="/gruppen/speichern"] button[type=submit]').first()],
   ['Today for', '/', p => p.locator('.audience button.chip').last()],
   ['Plus import', '/', p => p.locator('a.icon-btn[href="/import"]')],
-  // "What's new": first-visit card away, hint switch in the settings (no reload, same place).
-  ['Hide news hint', '/', p => p.locator('.news-hint__close')],
+  // "No medical promise" and "What's new": first-visit cards away, hint switch in the settings (no reload, same place).
+  ['Disclaimer got it', '/', p => p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]')],
+  ['Hide news hint', '/', p => p.locator('.news-hint__close'), async p => {
+    await p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
+    await p.locator('.news-hint__close').waitFor();
+  }],
   ['Hint switch', '/profile', p => p.locator('label[for="news-hint-toggle"]')],
   ['Start tour', '/profile', p => p.locator('a[href="/?tour=start"]')],
   ['Re-score all', '/profile', p => p.locator('button', { hasText: 'Alle neu bewerten' })],

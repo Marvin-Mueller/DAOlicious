@@ -1,0 +1,25 @@
+@using DAOlicious.Web.News
+@inject NavigationManager Nav
+
+@* "No medical promise" once per browser, as a quiet card like NewsHint (same look, no
+   pop-in: rendered on the server from the cookie). "Got it" sets the cookie and returns
+   here; afterwards the note stays behind the info link next to the traffic light. *@
+@if (!DisclaimerPreference.Confirmed(HttpContext))
+{
+    <aside class="news-hint disclaimer-hint" aria-labelledby="disclaimer-title">
+        <div class="news-hint__body">
+            <p id="disclaimer-title" class="news-hint__title"><Icon Name="info" Class="disclaimer-hint__icon" />@T["Disclaimer.Title"]</p>
+            <p class="news-hint__meta">@T["About.Disclaimer"]</p>
+        </div>
+        <div class="news-hint__actions disclaimer-hint__actions">
+            <a href="@Confirm" class="btn btn--secondary">@T["Disclaimer.Ok"]</a>
+            <a href="/profile#bewertung" class="btn btn--quiet">@T["About.Title"]</a>
+        </div>
+    </aside>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string Confirm => $"/hinweis/verstanden?returnUrl={Uri.EscapeDataString("/" + Nav.ToBaseRelativePath(Nav.Uri))}";
+}
