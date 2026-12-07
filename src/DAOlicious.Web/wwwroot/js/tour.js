@@ -6,6 +6,7 @@
 // whose element is missing or hidden is skipped. A step on another page navigates there
 // first (enhanced navigation, no reload). Finished or skipped tours are remembered in the
 // cookie dao-tours, so the server can mark them and stop offering the first-visit tour.
+// Doing what a step says (a form post that reloads the same page) keeps the tour going.
 // "What's new" chains the tours of new features (?tour=a,b&neu=1); then every step also
 // links to all news, so the changelog is one tap away.
 (() => {
@@ -24,7 +25,9 @@
     };
     const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const save = s => { try { sessionStorage.setItem(stateKey, JSON.stringify(s)); } catch { /* private mode */ } };
+    // The page the state belongs to goes along, so a reload of that page (e.g. after a
+    // form post the step asked for) resumes the tour instead of ending it.
+    const save = s => { try { sessionStorage.setItem(stateKey, JSON.stringify({ ...s, page: location.pathname })); } catch { /* private mode */ } };
     const load = () => { try { return JSON.parse(sessionStorage.getItem(stateKey) || 'null'); } catch { return null; } };
     const clear = () => { try { sessionStorage.removeItem(stateKey); } catch { /* private mode */ } };
 
@@ -212,7 +215,8 @@
             return;
         }
         const saved = load();
-        if (saved && navigating) {
+        // Same page again (the person did what the step said, the form reloaded it): stay.
+        if (saved && (navigating || saved.page === location.pathname)) {
             navigating = false;
             seen = Array.isArray(saved.seen) ? saved.seen : [];
             show(saved.id, saved.step, saved.news);

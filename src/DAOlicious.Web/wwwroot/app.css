@@ -285,6 +285,9 @@ a:hover { color: var(--color-accent-hover); }
 }
 .btn:active { transform: scale(0.98); }
 .btn .icon { width: 1.125rem; height: 1.125rem; }
+/* `display` above beats the browser rule for [hidden]: keep hidden buttons hidden
+   (e.g. the print button, which only its script shows). */
+.btn[hidden] { display: none; }
 
 .btn--primary { background: var(--color-accent); color: var(--color-on-accent); }
 .btn--primary:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }

@@ -41,6 +41,15 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    person allowed it (asked on the first timer); tapping it returns to the step. Only the
    finished timer is announced to screen readers, not the countdown. No server state, no push: a phone that freezes the page in the background rings
    when it comes back, which the kept-on screen makes rare.
+5. **Lock screen through the Clock app (2026-12-07).** A web app cannot show a running timer
+   on the lock screen (iOS Live Activities and Android's ongoing chronometer notification
+   need native code, ADR 0018). On an iPhone a one-time Shortcut named „DAOlicious Timer“
+   (action "Start Timer", duration = shortcut input in seconds) takes over: with the switch
+   on `/anleitung/timer` turned on (per device, `localStorage`), a tapped time opens
+   `shortcuts://run-shortcut?name=DAOlicious%20Timer&input=text&text=<seconds>`, the Clock
+   app runs and rings the timer on the lock screen, and the page keeps showing it without
+   ringing twice. Android browsers cannot start the Clock app (Chrome only opens activities
+   marked BROWSABLE, the Clock's set-timer activity is not), so there the in-app timer stays.
 
 ## Consequences
 - Moving step parsing into the ingest would need a schema change and a re-rating of every

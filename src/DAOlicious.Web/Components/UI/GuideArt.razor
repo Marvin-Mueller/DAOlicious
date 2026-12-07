@@ -1,4 +1,4 @@
-@* Drawn illustrations for the setup guide (/anleitung/teilen): a schematic phone detail per
+@* Drawn illustrations for the setup guides (/anleitung/teilen, /anleitung/timer): a schematic phone detail per
    step, no screenshots and no third-party logos. Lines in currentColor, the spot to tap in
    the accent with a ring. Colors come from tokens via css/guide.css, so light and dark both
    work. Decorative: the step text says the same. *@
@@ -129,6 +129,38 @@
             <rect class="ga-accent" x="47" y="46.5" width="6" height="9" rx="1.5" />
             <path class="ga-accent" d="M58 51h26" />
             <circle class="ga-tap" cx="68" cy="51" r="11" />
+            break;
+        case "timer-action":
+            @* One action "Start Timer": its duration is the input variable (chip), unit seconds. *@
+            <rect class="ga-frame" x="18" y="4" width="84" height="98" rx="12" />
+            <path class="ga-line" d="M28 20h30" />
+            <rect class="ga-block" x="24" y="32" width="72" height="34" rx="5" />
+            <circle class="ga-accent" cx="34" cy="42" r="4.5" />
+            <path class="ga-accent" d="M34 39.5V42l1.5 1.5" />
+            <path class="ga-line" d="M42 42h24M30 56h10" />
+            <rect class="ga-hot" x="44" y="51" width="28" height="10" rx="5" />
+            <path class="ga-accent" d="M49 56h18" />
+            <path class="ga-line" d="M78 56h10" />
+            <circle class="ga-tap" cx="58" cy="56" r="11" />
+            break;
+        case "shortcut-name":
+            @* Shortcut details: the name field at the top marked. *@
+            <rect class="ga-frame" x="18" y="4" width="84" height="98" rx="12" />
+            <rect class="ga-hot" x="24" y="14" width="72" height="14" rx="4" />
+            <path class="ga-accent" d="M30 21h36" />
+            <path class="ga-line" d="M24 38h72M28 50h34M24 62h72M28 74h28" />
+            <circle class="ga-tap" cx="50" cy="21" r="11" />
+            break;
+        case "lock-timer":
+            @* Lock screen: the time, below it a running timer with its ring. *@
+            <rect class="ga-frame" x="18" y="4" width="84" height="98" rx="12" />
+            <path class="ga-line" d="M46 20h28" />
+            <path class="ga-line" d="M40 30h40" stroke-width="5" />
+            <rect class="ga-hot" x="24" y="48" width="72" height="22" rx="8" />
+            <circle class="ga-block" cx="36" cy="59" r="6" />
+            <path class="ga-accent" d="M36 53a6 6 0 1 1-5.2 3" />
+            <path class="ga-line" d="M48 59h16" />
+            <path class="ga-accent" d="M72 59h16" stroke-width="3" />
             break;
     }
 </svg>

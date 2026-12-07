@@ -10,6 +10,15 @@
 - **Einrichten beim ersten Besuch**: Beim ersten Start fragt die Rezeptliste nach deinem
   Namen und danach, was du nicht verträgst. So passt die Ampel sofort zu dir. Erst danach
   kommt der Rundgang.
+- **Timer auf dem Sperrbildschirm**: Im Kochmodus zeigt jeder laufende Timer jetzt einen
+  Ring, der mit der Zeit kleiner wird und sich am Ende mit einem Haken schließt. Auf dem
+  iPhone richtest du unter „Timer auf dem Sperrbildschirm“ (in „Hilfe und Rundgänge“ oder
+  neben einem laufenden Timer) einmal einen Kurzbefehl ein; danach starten Timer in der
+  Uhr-App und erscheinen auf dem Sperrbildschirm.
+- **Rezept drucken**: Auf der Rezeptseite gibt „Drucken oder als PDF“ eine ruhige Seite
+  ohne Knöpfe: die Bewertung mit ihren Gründen als nummerierte Hinweise, die Zutaten mit dem
+  Ersatz für „Heute für“, die Schritte und woher das Rezept stammt. Auf dem Handy wählst du
+  im Druckdialog „Als PDF sichern“.
 - **Kurzbefehle am App-Symbol**: Hast du DAOlicious auf Android oder dem Computer installiert,
   öffnet langes Drücken (oder Rechtsklick) auf das Symbol direkt die Einkaufsliste, den Wochenplan oder den Rezept-Import.
 - **Woche füllen**: Im Wochenplan plant „Woche füllen“ für jeden freien Abend ein grünes
@@ -222,6 +231,9 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Rundgänge laufen weiter, wenn du tust, was ein Schritt sagt: Ein Tipp auf einen „Heute
+  für“-Chip startet den Rundgang nicht mehr von vorn. Und nach dem ersten Rundgang aus den
+  Einstellungen zeigt die Rezeptliste nach dem nächsten Update wieder, was neu ist.
 - Fisch wird jetzt als Fisch bewertet: Ein Lachs- oder Kabeljaufilet zählt nicht mehr als
   Fleischfilet. Thunfisch, Makrele und Hering bleiben histaminreich, egal welches Stück,
   geräucherter, gesalzener und eingelegter Fisch (Räucherlachs, Matjes, Rollmops, Sardellen)

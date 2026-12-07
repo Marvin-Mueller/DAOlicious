@@ -10,6 +10,15 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - **Configurar en la primera visita**: Al empezar, la lista de recetas te pregunta tu
   nombre y qué no toleras, para que la valoración te encaje desde el principio. Solo
   después se ofrece el recorrido.
+- **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
+  ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
+  iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un
+  temporizador) configura un atajo una vez; después los temporizadores se inician en la app
+  Reloj y aparecen en la pantalla bloqueada.
+- **Imprimir una receta**: En la página de la receta, «Imprimir o guardar como PDF» da una
+  página limpia sin botones: la valoración con sus motivos como notas numeradas, los
+  ingredientes con el sustituto para «Hoy para», los pasos y de dónde viene la receta. En
+  el móvil, elige «Guardar como PDF» en el diálogo de impresión.
 - **Atajos en el icono de la app**: Si instalaste DAOlicious en Android o en el ordenador, al
   mantener pulsado su icono (o con clic derecho) abres directamente la lista de la compra, el plan semanal o la
   importación de recetas.
@@ -221,6 +230,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- Los recorridos siguen cuando haces lo que dice un paso: tocar una ficha de «Hoy para»
+  durante el recorrido ya no lo reinicia desde el primer paso. Y tras el primer recorrido,
+  iniciado desde los ajustes, la lista de recetas vuelve a mostrar las novedades después de
+  la siguiente actualización.
 - El pescado se valora ahora como pescado: un filete de salmón o de bacalao ya no cuenta como
   filete de carne. El atún, la caballa y el arenque siguen siendo ricos en histamina sea cual
   sea la pieza, el pescado ahumado, salado o en escabeche (salmón ahumado, matjes, rollmops,

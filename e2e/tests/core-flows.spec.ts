@@ -242,6 +242,29 @@ test('News: chained tours continue across pages and are remembered', async ({ pa
   expect(done).toEqual(expect.arrayContaining(['einkauf', 'heute-fuer']));
 });
 
+test('Tours: doing what a step says on the same page keeps the tour', async ({ page }) => {
+  await page.goto('/?tour=heute-fuer');
+  const tip = page.locator('.tour-tip');
+  await expect(tip).toBeVisible();
+  const first = await tip.locator('.tour-tip__title').textContent();
+  await tip.locator('.btn--primary').click();
+  await expect(tip.locator('.tour-tip__title')).not.toHaveText(first ?? '');
+  const title = await tip.locator('.tour-tip__title').textContent();
+  // Tap a "Today for" chip like the step suggests: an enhanced form post back to /.
+  const loaded = page.evaluate(() => new Promise<void>(resolve => {
+    const blazor = (window as unknown as { Blazor: { addEventListener(n: string, h: () => void): void; removeEventListener(n: string, h: () => void): void } }).Blazor;
+    const done = () => { blazor.removeEventListener('enhancedload', done); resolve(); };
+    blazor.addEventListener('enhancedload', done);
+  }));
+  await page.locator('form.audience__form').first().evaluate(form => {
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]:not([disabled])');
+    (form as HTMLFormElement).requestSubmit(button);
+  });
+  await loaded;
+  await expect(tip).toBeVisible();
+  await expect(tip.locator('.tour-tip__title')).toHaveText(title ?? '');
+});
+
 test('Sending feedback stays on settings and confirms', async ({ page }) => {
   await page.goto('/profile');
   const form = page.locator('form[action="/feedback"]');

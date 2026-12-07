@@ -42,13 +42,9 @@ public static class NewsPreference
     {
         _ = app.MapGet("/neuigkeiten/gesehen", (HttpContext ctx, string? returnUrl) =>
         {
-            var news = NewsCatalog.Shared;
-            if (news.Latest is { } latest)
-            {
-                Append(ctx, SeenCookie, new SeenMarker(latest, news.LatestKeys.ToHashSet(StringComparer.Ordinal)).Serialize());
-            }
-
-            return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
+            MarkAllSeen(ctx);
+            // The card's buttons lead into a tour (?tour=…), so the tour query stays.
+            return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl, keepTour: true));
         });
 
         _ = app.MapGet("/neuigkeiten/hinweis", (HttpContext ctx, string? an, string? returnUrl) =>
@@ -66,6 +62,39 @@ public static class NewsPreference
         });
 
         return app;
+    }
+
+    /// <summary>
+    /// True when this browser finished the first-visit tour but never got a "seen" marker:
+    /// the tour was started from the settings, not from the card. Without a marker the
+    /// card stays hidden for good (no intro after the tour, and no news after updates).
+    /// </summary>
+    public static bool NeedsBaseline(string? seenCookie, string? toursCookie) =>
+        SeenMarker.Parse(seenCookie) is null
+        && (toursCookie ?? "").Split('.', StringSplitOptions.RemoveEmptyEntries).Contains(Tours.Start.Id, StringComparer.Ordinal);
+
+    /// <summary>
+    /// Middleware: after the first-visit tour, everything up to now counts as seen, so the
+    /// card returns with the next update. Only reads cookies, sets one at most once.
+    /// </summary>
+    public static IApplicationBuilder UseNewsBaseline(this IApplicationBuilder app) =>
+        app.Use(async (ctx, next) =>
+        {
+            if (NeedsBaseline(ctx.Request.Cookies[SeenCookie], ctx.Request.Cookies[ToursCookie]))
+            {
+                MarkAllSeen(ctx);
+            }
+
+            await next(ctx).ConfigureAwait(false);
+        });
+
+    private static void MarkAllSeen(HttpContext ctx)
+    {
+        var news = NewsCatalog.Shared;
+        if (news.Latest is { } latest)
+        {
+            Append(ctx, SeenCookie, new SeenMarker(latest, news.LatestKeys.ToHashSet(StringComparer.Ordinal)).Serialize());
+        }
     }
 
     private static void Append(HttpContext ctx, string name, string value) =>
