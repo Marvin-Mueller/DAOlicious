@@ -399,25 +399,12 @@ else
     private bool ShowsLegacyWarning =>
         _recipe is { HasLegacyFlags: true } && RecipeEvaluation.NeedsFullFlags(_audience.Settings);
 
-    // Posts and drafts cannot be fetched again; only recipe pages can. Fetching an edited
-    // recipe would throw the household's changes away.
-    private bool CanRefetch => _recipe is { SourceUrl: var url } && !string.IsNullOrWhiteSpace(url) && url != "manual"
-        && !IsEdited && !DAOlicious.Web.Import.DraftEndpoints.IsSocial(url);
-
     // Portions the amounts are for: the household's correction, else the imported number.
     private int? _servings;
     private double _factor = 1.0;
 
     private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
     private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{(ShowOriginal ? "?original=1" : "")}";
-
-    // True when at least one preparation-time value is present.
-    private bool HasPrepTimes =>
-        _recipe is not null
-        && (_recipe.PrepTimeMinutes is not null
-            || _recipe.CookTimeMinutes is not null
-            || _recipe.RestTimeMinutes is not null
-            || _recipe.TotalTimeMinutes is not null);
 
     protected override void OnParametersSet()
     {
@@ -442,23 +429,5 @@ else
             _loadError = true;
             System.Diagnostics.Debug.WriteLine($"[DAOlicious] Loading recipe '{Id}' failed: {ex}");
         }
-    }
-
-    // Only compares the people's dislikes with the canonical names stored at import (no lookup);
-    // each note names the recipe's own line in the shown language.
-    private static List<(TasteNote, string)> TasteNotes(DAOlicious.Data.RecipeDetail recipe, IEnumerable<PersonProfile> people) =>
-        [.. TasteRule.Find(people, recipe.Ingredients.Select(i => i.CanonicalName)).Select(note => (note,
-            recipe.Ingredients.First(i => string.Equals(i.CanonicalName.Trim(), note.Ingredient, StringComparison.Ordinal)).RawText))];
-
-    private void HandleRefresh()
-    {
-        if (_recipe is null || IsEdited || string.IsNullOrWhiteSpace(_recipe.SourceUrl))
-        {
-            return;
-        }
-
-        // Runs in the background; the status page returns here when it is done.
-        var job = Jobs.EnqueueRecipe(_recipe.SourceUrl);
-        Nav.NavigateTo($"/import/status/{job.Id}");
     }
 }
