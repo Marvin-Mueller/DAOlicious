@@ -656,7 +656,7 @@ a:hover { color: var(--color-accent-hover); }
    Phone and tablet: one column at reading width. Desktop: ingredients move into a
    sticky right column (scrolls on its own when the list is long). */
 .recipe__layout { max-width: var(--content-max); }
-.recipe { max-width: var(--detail-max); }
+.recipe { max-width: var(--detail-max); margin-inline: auto; }
 
 @media (min-width: 64rem) {
     .recipe__layout {

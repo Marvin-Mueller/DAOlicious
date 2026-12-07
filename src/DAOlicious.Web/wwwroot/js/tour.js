@@ -16,6 +16,7 @@
     let tip = null;
     let current = null; // { id, step, target, news }
     let navigating = false;
+    let seen = [];      // step indexes already shown in this tour (kept across pages)
 
     const data = () => {
         try { return JSON.parse(document.getElementById('dao-tours')?.textContent || '{}'); }
@@ -107,7 +108,7 @@
         for (; index < steps.length; index++) {
             const step = steps[index];
             if (step.path && step.path !== location.pathname) {
-                save({ id, step: index, news });
+                save({ id, step: index, news, seen });
                 navigating = true;
                 Blazor.navigateTo(step.path);
                 return;
@@ -120,11 +121,23 @@
     };
 
     const render = (id, index, steps, target, labels, news) => {
-        if (!tip) build();
+        // Enhanced navigation patches <body> and drops the appended nodes, so a tour that
+        // moved to another page rebuilds them (and re-adds the listeners exactly once).
+        if (!tip?.isConnected) {
+            spot?.remove();
+            tip?.remove();
+            window.removeEventListener('resize', place);
+            document.removeEventListener('keydown', onKey);
+            build();
+        }
         current = { id, step: index, target, news };
-        save({ id, step: index, news });
-        // Steps that can still be shown: on another page, or with their element here.
-        const available = (s, i) => i === index || (s.path && s.path !== location.pathname) || findTarget(s.target);
+        if (!seen.includes(index)) seen = [...seen, index];
+        save({ id, step: index, news, seen });
+        // Earlier steps count only if they were shown; later ones if they are on another
+        // page or have their element here. Keeps "2 of 5" steady across pages.
+        const available = (s, i) => i <= index
+            ? seen.includes(i)
+            : (s.path && s.path !== location.pathname) || findTarget(s.target);
         const shown = steps.map((s, i) => [s, i]).filter(([s, i]) => available(s, i)).map(([, i]) => i);
         const last = shown[shown.length - 1] === index;
         const step = steps[index];
@@ -186,12 +199,14 @@
             url.searchParams.delete('neu');
             history.replaceState(history.state, '', url.pathname + url.search + url.hash);
             close(false);
+            seen = [];
             show(requested, 0, news);
             return;
         }
         const saved = load();
         if (saved && navigating) {
             navigating = false;
+            seen = Array.isArray(saved.seen) ? saved.seen : [];
             show(saved.id, saved.step, saved.news);
         } else if (current || saved) {
             close(false); // the person went elsewhere: end quietly, offer again later

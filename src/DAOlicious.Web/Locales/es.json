@@ -190,7 +190,7 @@
   "Home.Filter.Time": "Tiempo",
   "Home.Filter.Tolerated": "Aptas",
   "Home.Filter.UpTo": "hasta {0}",
-  "Home.Legacy.Text": "Puede ser demasiado permisiva para las personas elegidas. Abre la receta y toca «Revalorar».",
+  "Home.Legacy.Text": "Puede ser demasiado permisiva para las personas elegidas. Revisa estas recetas con más atención.",
   "Home.Legacy.one": "{0} receta con valoración antigua",
   "Home.Legacy.other": "{0} recetas con valoración antigua",
   "Home.List": "Lista de recetas",
