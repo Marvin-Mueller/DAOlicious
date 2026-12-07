@@ -1,0 +1,61 @@
+@using DAOlicious.Domain
+
+@* A list of words as chips ("Mag nicht", "Verträgt trotzdem", "Verträgt nicht"; 2026-12-07,
+   Marvin: comma-separated text felt cheap). Every word is a ticked chip; the field below adds
+   one, with suggestions from the ingredient names of the recipes (native <datalist> the page
+   renders once, so the phone's own suggestion bar shows them).
+   js/chip-input.js turns Enter, "+" or picking a suggestion into a new chip and removes a
+   chip on tap. Without JS the form still works: an unticked chip is dropped on save and the
+   typed word is added (the server also splits at commas). *@
+<div class="chip-input" data-chip-input data-max="@TasteRule.MaxDislikes">
+    <p id="@Field-label" class="@(Small ? "field__label" : "group__legend")">@Label</p>
+    @* Screen readers hear "Oliven, checkbox, checked" plus this: unticking removes it. *@
+    <span id="@Field-remove" class="visually-hidden">@T["People.Chips.Remove"]</span>
+    <div class="chip-choices chip-input__chips" role="group" aria-labelledby="@Field-label" data-chip-input-chips>
+        @foreach (var value in Values)
+        {
+            <label class="chip chip-input__chip">
+                <input type="checkbox" name="@Field" value="@value" checked class="visually-hidden" aria-describedby="@Field-remove" />
+                <span>@value</span><Icon Name="x" Class="chip-input__x" />
+            </label>
+        }
+    </div>
+    <div class="chip-input__add">
+        <input id="@Field-input" name="@Field" class="input" list="@SuggestionsId"
+               maxlength="@TasteRule.MaxLength" placeholder="@Placeholder"
+               autocomplete="off" autocapitalize="sentences" enterkeyhint="done"
+               aria-labelledby="@Field-label" aria-describedby="@(Hint is null ? null : $"{Field}-hint")" data-chip-input-field />
+        <button type="submit" class="icon-btn" aria-label="@T["People.Chips.Add"]" data-chip-input-add><Icon Name="plus" /></button>
+    </div>
+    <template data-chip-input-template>
+        <label class="chip chip-input__chip">
+            <input type="checkbox" name="@Field" value="" checked class="visually-hidden" aria-describedby="@Field-remove" />
+            <span></span><Icon Name="x" Class="chip-input__x" />
+        </label>
+    </template>
+    @if (Hint is not null)
+    {
+        <p id="@Field-hint" class="hint">@Hint</p>
+    }
+</div>
+
+@code {
+    /// <summary>Form field name; every chip and the text field post under it.</summary>
+    [Parameter, EditorRequired] public string Field { get; set; } = "";
+
+    /// <summary>Visible label of the list.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] public string? Placeholder { get; set; }
+
+    [Parameter] public string? Hint { get; set; }
+
+    /// <summary>A sub-list inside a fieldset: field label instead of a group heading.</summary>
+    [Parameter] public bool Small { get; set; }
+
+    /// <summary>The saved words, in the person's own words.</summary>
+    [Parameter] public IReadOnlyList<string> Values { get; set; } = [];
+
+    /// <summary>Id of the page's <c>&lt;datalist&gt;</c> with ingredient names.</summary>
+    [Parameter] public string? SuggestionsId { get; set; }
+}
