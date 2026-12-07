@@ -393,6 +393,8 @@
   "Portions.Recipe.other": "Receta: {0} raciones",
   "Portions.Set": "Indicar raciones",
   "Portions.Set.Hint": "Así las cantidades se ajustan a «Hoy para».",
+  "Recipe.Alternatives": "Apta en su lugar",
+  "Recipe.Alternatives.Hint": "Apta para «{0}», de la misma categoría.",
   "Recipe.Categories": "Categorías",
   "Recipe.Cook": "Cocinar paso a paso",
   "Recipe.Categories.Add": "Categoría",

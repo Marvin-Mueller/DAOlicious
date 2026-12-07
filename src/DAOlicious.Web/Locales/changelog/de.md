@@ -6,6 +6,8 @@
 ## 2026.12.07
 
 ### Neu
+- **Das passt stattdessen**: Ein rotes oder gelbes Rezept schlägt jetzt bis zu drei Rezepte
+  derselben Kategorie vor, die allen unter „Heute für“ passen. Rot ist so keine Sackgasse mehr.
 - **Mengen für deinen Tisch**: Rezeptseite und Einkaufsliste rechnen die Mengen jetzt für
   alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
   Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.

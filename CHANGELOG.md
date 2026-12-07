@@ -25,6 +25,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Suits instead**: A red or yellow recipe now suggests up to three recipes of the same
+  category that suit everyone under "Today for". Red is no longer a dead end.
 - **Amounts for your table**: The recipe page and the shopping list now give the amounts
   for everyone under "Cooking for", guests included: count guests in with + and −, no
   person needed. Without servings on the recipe you set them once on the recipe page.
