@@ -14,7 +14,7 @@ public static class ShoppingEndpoints
     /// <summary>Page of the shopping list.</summary>
     public const string PagePath = "/einkauf";
 
-    /// <summary>Where js/offline.js sends lines ticked off without a connection (ADR 0017).</summary>
+    /// <summary>Where js/offline.js sends lines ticked off or typed in without a connection (ADR 0017).</summary>
     public const string SyncPath = "/einkauf/abgleich";
 
     /// <summary>Chooses (or ends) the market for this trip.</summary>
@@ -63,16 +63,22 @@ public static class ShoppingEndpoints
         });
 
         // Explicit states (key[i] -> done[i] = "true"/"false"), so a change sent twice after a
-        // flaky connection does not flip back. Called by script, therefore no redirect.
-        _ = app.MapPost(SyncPath, (IFormCollection form, ShoppingListStore list) =>
+        // flaky connection does not flip back, and own lines typed in offline (ownId[i] ->
+        // ownName[i]) with an id from the device, so they are added once. Called by script,
+        // therefore no redirect.
+        _ = app.MapPost(SyncPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list) =>
         {
             var keys = form["key"];
             var done = form["done"];
-            if (keys.Count != done.Count || keys.Count > MaxSyncChanges)
+            var ownIds = form["ownId"];
+            var ownNames = form["ownName"];
+            if (keys.Count != done.Count || ownIds.Count != ownNames.Count || keys.Count + ownIds.Count > MaxSyncChanges)
             {
                 return Results.BadRequest();
             }
 
+            list.AddOwnOffline(
+                [.. ownIds.Zip(ownNames, (id, name) => (id ?? "", name ?? ""))], Accounts.SignedIn.Account(ctx)?.Name);
             list.SetDone([.. keys.Zip(done, (k, d) => (k ?? "", string.Equals(d, "true", StringComparison.Ordinal)))]);
             return Results.NoContent();
         });

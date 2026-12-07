@@ -6,7 +6,9 @@
 //  - on /offline lists the recipes stored on this device;
 //  - ticks off shopping list lines right away, also without a connection: changes wait in
 //    localStorage as explicit states (line -> done) and are sent to /einkauf/abgleich as
-//    soon as the server is reachable. The last word per line wins (replaying is harmless).
+//    soon as the server is reachable. The last word per line wins (replaying is harmless);
+//  - keeps own lines typed in without a connection (with an id made on the device, so a
+//    replay adds them once) and sends them along with the ticks.
 // Everything works without it: no service worker means the app simply needs a connection.
 (() => {
     const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
@@ -70,7 +72,10 @@
     // Shopping list: tick off now, send when possible ---------------------------------
     const tickPath = '/einkauf/abhaken';
     const syncPath = '/einkauf/abgleich';
+    const ownPath = '/einkauf/eigener';
     const storeKey = 'dao-shop-pending';
+    const ownKey = 'dao-shop-own';
+    const maxNameLength = 80; // ShoppingListStore.MaxNameLength
     const syncDelayMs = 400;
 
     const readPending = () => {
@@ -81,6 +86,52 @@
             if (Object.keys(pending).length) localStorage.setItem(storeKey, JSON.stringify(pending));
             else localStorage.removeItem(storeKey);
         } catch { /* storage full or blocked: the change stays on screen only */ }
+    };
+
+    const readOwn = () => {
+        try {
+            const own = JSON.parse(localStorage.getItem(ownKey) ?? '[]');
+            return Array.isArray(own) ? own.filter(o => o && typeof o.id === 'string' && typeof o.name === 'string') : [];
+        } catch { return []; }
+    };
+    const writeOwn = own => {
+        try {
+            if (own.length) localStorage.setItem(ownKey, JSON.stringify(own));
+            else localStorage.removeItem(ownKey);
+        } catch { /* storage full or blocked: the line is not kept */ }
+    };
+    const hasPending = () => Object.keys(readPending()).length > 0 || readOwn().length > 0;
+
+    const newId = () => crypto.randomUUID?.()
+        ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+
+    // Own lines waiting to be sent, as quiet rows above the list (not tickable yet).
+    const showOwn = () => {
+        const list = $('[data-shop-queued]');
+        if (!list) return;
+        const note = list.dataset.note ?? '';
+        const own = readOwn();
+        list.replaceChildren(...own.map(({ name }) => {
+            const li = document.createElement('li');
+            const row = document.createElement('div');
+            row.className = 'shop-item shop-item--queued';
+            const check = document.createElement('span');
+            check.className = 'shop-item__check';
+            check.setAttribute('aria-hidden', 'true');
+            const body = document.createElement('span');
+            body.className = 'shop-item__body';
+            const title = document.createElement('span');
+            title.className = 'shop-item__name';
+            title.textContent = name;
+            const hint = document.createElement('span');
+            hint.className = 'shop-item__note';
+            hint.textContent = note;
+            body.append(title, hint);
+            row.append(check, body);
+            li.append(row);
+            return li;
+        }));
+        list.hidden = own.length === 0;
     };
 
     const tickForms = () => $$(`form[action="${tickPath}"]`);
@@ -97,8 +148,9 @@
             button.classList.toggle('shop-item--done', done);
             button.setAttribute('aria-pressed', String(done));
         }
+        showOwn();
         const waiting = $('[data-shop-pending]');
-        if (waiting) waiting.hidden = Object.keys(pending).length === 0;
+        if (waiting) waiting.hidden = !hasPending();
     };
 
     const token = root => root.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
@@ -109,12 +161,16 @@
         return token(new DOMParser().parseFromString(await res.text(), 'text/html'));
     };
 
-    const send = (pending, antiforgery) => {
+    const send = (pending, own, antiforgery) => {
         const body = new FormData();
         body.append('__RequestVerificationToken', antiforgery);
         for (const [key, done] of Object.entries(pending)) {
             body.append('key', key);
             body.append('done', String(done));
+        }
+        for (const { id, name } of own) {
+            body.append('ownId', id);
+            body.append('ownName', name);
         }
         return fetch(syncPath, { method: 'POST', body, credentials: 'same-origin' });
     };
@@ -125,17 +181,20 @@
 
     const sync = async () => {
         const pending = readPending();
-        if (syncing || !navigator.onLine || !Object.keys(pending).length) return;
+        const own = readOwn();
+        if (syncing || !navigator.onLine || (!Object.keys(pending).length && !own.length)) return;
         syncing = true;
         let sent = false;
         try {
-            let res = await send(pending, token(document));
-            if (res.status === 400) res = await send(pending, await freshToken());
+            let res = await send(pending, own, token(document));
+            if (res.status === 400) res = await send(pending, own, await freshToken());
             if (res.ok) {
                 // Drop what was sent, unless the line was tapped again meanwhile.
                 const now = readPending();
                 for (const [key, done] of Object.entries(pending)) if (now[key] === done) delete now[key];
                 writePending(now);
+                const sentIds = new Set(own.map(o => o.id));
+                writeOwn(readOwn().filter(o => !sentIds.has(o.id)));
                 sent = true;
             }
         } catch {
@@ -144,7 +203,7 @@
             syncing = false;
         }
         if (!sent) return;
-        if (Object.keys(readPending()).length) { scheduleSync(); return; }
+        if (hasPending()) { scheduleSync(); return; }
         window.dispatchEvent(new Event('dao:synced')); // js/app.js reopens the live stream now
         // Show the server's list (sorted, other people's changes) once everything is through.
         if (location.pathname === '/einkauf' && window.Blazor) {
@@ -169,7 +228,21 @@
         scheduleSync();
     }, true);
 
-    if (window.dao) window.dao.pendingSync = () => Object.keys(readPending()).length > 0;
+    // Own lines typed in without a connection wait on the device instead of failing.
+    window.addEventListener('submit', e => {
+        const form = e.target;
+        if (navigator.onLine || !(form instanceof HTMLFormElement) || form.getAttribute('action') !== ownPath) return;
+        const input = form.elements.name;
+        const name = (input?.value ?? '').trim().slice(0, maxNameLength);
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!name) return;
+        writeOwn([...readOwn(), { id: newId(), name }]);
+        input.value = '';
+        applyPending();
+    }, true);
+
+    if (window.dao) window.dao.pendingSync = hasPending;
 
     const refresh = () => {
         showOnline();
