@@ -43,7 +43,7 @@ public sealed class PrivacyPageTests : IDisposable
         Assert.Contains("Claude (Anthropic)", html, StringComparison.Ordinal);
         Assert.Contains("OpenStreetMap", html, StringComparison.Ordinal);
         Assert.Contains("Overpass", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/hilfe\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/hilfe\" class=\"back-link\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class PrivacyPageTests : IDisposable
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("id=\"privacy-out\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/anmelden\"", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("href=\"/hilfe\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/hilfe\" class=\"back-link\"", html, StringComparison.Ordinal);
 
         var signIn = await client.GetStringAsync(new Uri("/anmelden", UriKind.Relative));
         Assert.Contains("href=\"/datenschutz\"", signIn, StringComparison.Ordinal);
@@ -70,7 +70,7 @@ public sealed class PrivacyPageTests : IDisposable
     [Fact]
     public async Task HelpSection_LinksToThePrivacyPage()
     {
-        var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/hilfe", UriKind.Relative));
 
         Assert.Contains("href=\"/datenschutz\"", html, StringComparison.Ordinal);
     }
