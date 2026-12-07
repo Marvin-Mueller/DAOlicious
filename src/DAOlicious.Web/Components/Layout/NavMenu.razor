@@ -21,9 +21,7 @@
         || Path.StartsWith("recipe/", StringComparison.Ordinal)
         || Path.StartsWith("import", StringComparison.Ordinal);
 
-    // "Neuigkeiten" is reached from the settings and belongs there.
-    private bool IsSettings => Path.StartsWith("profile", StringComparison.Ordinal)
-        || Path.StartsWith("neuigkeiten", StringComparison.Ordinal);
+    private bool IsSettings => Path.StartsWith("profile", StringComparison.Ordinal);
 
     // The exact page is "page"; a page below this tab (recipe, import) is "true".
     private string? AriaCurrent(string href, bool active) =>

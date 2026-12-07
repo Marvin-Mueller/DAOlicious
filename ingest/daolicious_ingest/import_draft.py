@@ -47,7 +47,7 @@ from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_web import canonical_url
 from daolicious_ingest.servings import parse_servings
 from daolicious_ingest.trash import deleted_recipe_ids
-from daolicious_ingest.write_db import create_schema, upsert_recipe
+from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
 
 #: Origins whose recipes are fetched again by "refresh all"; all others are re-rated
 #: from their stored lines.
@@ -81,7 +81,7 @@ def _lines(value: Any) -> list[str]:  # noqa: ANN401 -- JSON value
 def _existing_image(db_path: str, recipe_id: str) -> str | None:
     if not Path(db_path).exists():
         return None
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     try:
         row = conn.execute("SELECT image_path FROM recipes WHERE id = ?", (recipe_id,)).fetchone()
     except sqlite3.OperationalError:
@@ -150,7 +150,7 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     )
     enriched["image_path"] = new_image or _existing_image(db_path, recipe_id)
 
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     try:
         create_schema(conn)
         upsert_recipe(conn, enriched, ingested_at)
@@ -171,7 +171,7 @@ def stored_drafts(db_path: str) -> list[tuple[str, dict[str, Any]]]:
     """
     if not Path(db_path).exists():
         return []
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     try:
         create_schema(conn)
         rows = conn.execute(

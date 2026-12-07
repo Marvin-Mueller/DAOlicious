@@ -1,0 +1,107 @@
+@page "/profile/gruppe/{Id}"
+@inject AudienceResolver Audiences
+
+@* One saved group ("Haushalt") on a page of its own, opened from the settings overview;
+   "neu" creates one. Plain form posts, antiforgery-protected; saving goes back to the overview. *@
+<PageTitle>@T["Page.Title", _title]</PageTitle>
+
+<div class="narrow">
+<a href="/profile#gruppen" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+<header class="page-header">
+    <h1 class="page-title">@_title</h1>
+</header>
+
+@if (_group is null && !IsNew || IsNew && _people.Count < 2)
+{
+    <EmptyState Title="@(IsNew ? T["Groups.NeedTwo"] : T["Groups.NotFound"])" IconName="users">
+        <Actions><a href="/profile" class="btn btn--secondary">@T["Nav.Settings"]</a></Actions>
+    </EmptyState>
+}
+else
+{
+    <form method="post" data-enhance action="/gruppen/speichern" class="person-form">
+        <AntiforgeryToken />
+        <input type="hidden" name="id" value="@_group?.Id" />
+        @if (Rejected)
+        {
+            @* Show the form as it was sent: typed name, no members. *@
+            @Fields(RejectedName ?? "", [], _group?.IsDefault ?? _groups.Count == 0)
+            <Notice Kind="warn" Title="@T["Groups.NotSaved"]">@T["Groups.NeedsOne"]</Notice>
+        }
+        else if (_group is not null)
+        {
+            @Fields(_group.Name, _group.MemberIds, _group.IsDefault)
+        }
+        else
+        {
+            @Fields(_groups.Count == 0 ? T["Groups.DefaultName"] : "", [.. _people.Select(p => p.Id)], _groups.Count == 0)
+        }
+        <div class="person-form__footer">
+            <button type="submit" class="btn btn--primary">@(IsNew ? T["Groups.Add"] : T["Common.Save"])</button>
+        </div>
+    </form>
+    @if (_group is not null)
+    {
+        <form method="post" data-enhance action="/gruppen/loeschen" class="person-form__danger">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@_group.Id" />
+            <button type="submit" class="btn btn--quiet btn--danger">@T["Groups.Delete"]</button>
+        </form>
+    }
+}
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    /// <summary>The last save was rejected because no member was selected.</summary>
+    [SupplyParameterFromQuery(Name = "leer")] private string? EmptyParam { get; set; }
+
+    /// <summary>Name typed into the rejected form, so it is not lost.</summary>
+    [SupplyParameterFromQuery(Name = "name")] private string? RejectedName { get; set; }
+
+    private bool IsNew => Id == "neu";
+    private bool Rejected => EmptyParam == "1";
+
+    private IReadOnlyList<PersonProfile> _people = [];
+    private IReadOnlyList<CookingGroup> _groups = [];
+    private CookingGroup? _group;
+    private string _title = "";
+
+    protected override void OnParametersSet()
+    {
+        _people = Audiences.People;
+        _groups = Audiences.Groups;
+        _group = IsNew ? null : _groups.FirstOrDefault(g => g.Id == Id);
+        _title = IsNew ? T["Groups.Add"] : _group?.Name ?? T["Groups.NotFound"];
+    }
+
+    private RenderFragment Fields(string name, IReadOnlyList<string> members, bool isDefault) => __builder =>
+    {
+        <div class="field">
+            <label for="group-name" class="field__label">@T["Common.Name"]</label>
+            <input id="group-name" name="name" value="@name" maxlength="40" required class="input" placeholder="@T["Groups.Placeholder"]" />
+        </div>
+        <fieldset class="group__set">
+            <legend class="group__legend">@T["Groups.Members"]</legend>
+            @foreach (var p in _people)
+            {
+                <label class="toggle" for="@($"member-{p.Id}")">
+                    <span class="toggle__text"><span>@p.Name</span></span>
+                    <input type="checkbox" role="switch" class="switch" id="@($"member-{p.Id}")"
+                           name="member" value="@p.Id" checked="@members.Contains(p.Id)" />
+                </label>
+            }
+        </fieldset>
+        <fieldset class="group__set">
+            <legend class="visually-hidden">@T["Groups.DefaultLegend"]</legend>
+            <label class="toggle" for="default">
+                <span class="toggle__text">
+                    <span>@T["Groups.Default"]</span>
+                    <span class="toggle__hint">@T["Groups.Default.Hint"]</span>
+                </span>
+                <input type="checkbox" role="switch" class="switch" id="default" name="isDefault" value="true" checked="@isDefault" />
+            </label>
+        </fieldset>
+    };
+}
