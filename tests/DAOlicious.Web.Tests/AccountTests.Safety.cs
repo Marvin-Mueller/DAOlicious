@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using DAOlicious.Web.Accounts;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
@@ -10,23 +11,19 @@ namespace DAOlicious.Web.Tests;
 public sealed partial class AccountTests
 {
     [Fact]
-    public async Task GuessingThePasswordForTheFirstAccountIsBraked()
+    public async Task OnTheHostedInstanceTheFirstAccountComesOnlyFromTheMachine()
     {
         await using var factory = new HostedFactory(_dir);
-        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        await using var hosted = factory.WithWebHostBuilder(b => b.UseEnvironment("Production"));
+        using var client = hosted.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var antiforgery = await AntiforgeryTokenAsync(client, "/anmelden");
         client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes("dao:falsch")));
+            new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes("dao:geheim")));
 
-        var last = HttpStatusCode.OK;
-        for (var i = 0; i <= Security.LoginThrottle.MaxFailures; i++)
-        {
-            using var body = new FormUrlEncodedContent([new("name", "Mallory"), antiforgery]);
-            using var response = await client.PostAsync(new Uri("/konto/passkey/optionen", UriKind.Relative), body);
-            last = response.StatusCode;
-        }
-
-        Assert.Equal(HttpStatusCode.TooManyRequests, last);
+        // Even the right site password sets up no account: it only opens /ops for machines.
+        using var body = new FormUrlEncodedContent([new("name", "Mallory"), antiforgery]);
+        using var response = await client.PostAsync(new Uri("/konto/passkey/optionen", UriKind.Relative), body);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]
@@ -51,13 +48,12 @@ public sealed partial class AccountTests
         var store = new AccountStore(FilePath, _time);
 
         Assert.False(store.IsEmpty);
-        Assert.False(store.PasswordSignIn);
         Assert.True(File.Exists(FilePath + ".defekt"));
 
         // The machine command repairs it.
         using var output = new StringWriter();
-        Assert.True(AccountCommands.TryRun(["password-on"], new AccountStore(FilePath, _time), output, null));
-        Assert.True(new AccountStore(FilePath, _time).PasswordSignIn);
+        Assert.True(AccountCommands.TryRun(["invite", "Alex"], new AccountStore(FilePath, _time), output, null));
+        Assert.True(new AccountStore(FilePath, _time).IsEmpty);
     }
 
     [Fact]
@@ -69,7 +65,7 @@ public sealed partial class AccountTests
         File.SetLastWriteTimeUtc(FilePath, DateTime.UtcNow.AddSeconds(5));
 
         Assert.NotNull(store.Find("a1"));
-        Assert.True(store.PasswordSignIn);
+        Assert.False(store.IsEmpty);
     }
 
     [Fact]

@@ -24,6 +24,35 @@
     }
 </header>
 
+@* What the list is for comes first: the recipes, each with the people it was scaled to. *@
+@if (_recipes.Count > 0)
+{
+    <section class="shop-recipes" aria-labelledby="shop-recipes-heading">
+        <h2 id="shop-recipes-heading" class="shop-recipes__title">@T["Shopping.Recipes"]</h2>
+        <ul class="list">
+            @foreach (var (id, title, portions) in _recipes)
+            {
+                <li class="shop-recipe">
+                    <a href="/recipe/@id" class="shop-recipe__link" data-offline-keep>
+                        <span>@title</span>
+                        @if (portions is { } n)
+                        {
+                            <span class="shop-recipe__portions">@T.Plural("Portions.For", n)</span>
+                        }
+                    </a>
+                    <form method="post" data-enhance action="/einkauf/rezept-entfernen">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="recipeId" value="@id" />
+                        <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Shopping.RemoveRecipe", title]">
+                            <Icon Name="x" />
+                        </button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
 @if (_oldRated.Count > 0)
 {
     <Notice Kind="warn" Title="@T["Recipe.Legacy"]">
@@ -87,28 +116,6 @@ else
         </details>
     }
 
-    @if (_recipes.Count > 0)
-    {
-        <section class="section" aria-labelledby="shop-recipes-heading">
-            <h2 id="shop-recipes-heading" class="section__title">@T["Shopping.Recipes"]</h2>
-            <ul class="list">
-                @foreach (var (id, title) in _recipes)
-                {
-                    <li class="shop-recipe">
-                        <a href="/recipe/@id" class="shop-recipe__link" data-offline-keep>@title</a>
-                        <form method="post" data-enhance action="/einkauf/rezept-entfernen">
-                            <AntiforgeryToken />
-                            <input type="hidden" name="recipeId" value="@id" />
-                            <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Shopping.RemoveRecipe", title]">
-                                <Icon Name="x" />
-                            </button>
-                        </form>
-                    </li>
-                }
-            </ul>
-        </section>
-    }
-
     @MarketsSection()
 
     <section class="section" aria-labelledby="shop-more-heading">
@@ -133,7 +140,7 @@ else
     private IReadOnlyList<ShoppingLine> _lines = [];
     private List<ShoppingLine> _open = [];
     private List<ShoppingLine> _done = [];
-    private List<(string Id, string Title)> _recipes = [];
+    private List<(string Id, string Title, int? Portions)> _recipes = [];
     private List<string> _oldRated = [];
     private string _text = "";
     private IReadOnlyList<Market> _markets = [];
@@ -157,8 +164,8 @@ else
         _done = [.. _lines.Where(l => l.Done)];
         _recipes = [.. entries
             .Where(e => e.RecipeId is not null)
-            .Select(e => (e.RecipeId!, e.RecipeTitle ?? e.RecipeId!))
-            .Distinct()];
+            .GroupBy(e => e.RecipeId!)
+            .Select(g => (g.Key, g.First().RecipeTitle ?? g.Key, g.First().Portions))];
         _oldRated = [.. entries
             .Where(e => e.FromOldRating && e.RecipeId is not null)
             .Select(e => e.RecipeTitle ?? e.RecipeId!)

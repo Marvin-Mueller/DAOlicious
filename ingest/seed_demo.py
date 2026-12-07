@@ -106,6 +106,8 @@ def main() -> None:
                 recipe_input,
                 sighi_cache_path=sighi_arg,
             )
+            # Portions are not part of the scorer contract: carried like the import does.
+            enriched.setdefault("servings", recipe_input.get("servings"))
             upsert_recipe(conn, enriched, ingested_at=INGESTED_AT)
             if recipe_id in translations:
                 translate_recipe(conn, recipe_id, _StaticTranslator(translations[recipe_id]))

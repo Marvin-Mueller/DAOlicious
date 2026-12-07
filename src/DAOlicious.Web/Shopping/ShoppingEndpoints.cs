@@ -1,6 +1,7 @@
 using DAOlicious.Data;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Shopping;
 
@@ -26,7 +27,8 @@ public static class ShoppingEndpoints
     public static IEndpointRouteBuilder MapShoppingEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost("/einkauf/rezept", (
-            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, ShoppingListStore list) =>
+            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, ShoppingListStore list,
+            RecipeExtrasStore extras) =>
         {
             var id = form["recipeId"].ToString();
             var recipe = string.IsNullOrWhiteSpace(id) ? null : recipes.GetById(id, LanguagePreference.Resolve(ctx).Content);
@@ -35,9 +37,12 @@ public static class ShoppingEndpoints
                 return Results.LocalRedirect(PagePath);
             }
 
-            var people = audiences.Resolve(ctx).People.Select(p => new ShoppingPerson(p.Name, p.Settings)).ToList();
+            var audience = audiences.Resolve(ctx);
+            var people = audience.People.Select(p => new ShoppingPerson(p.Name, p.Settings)).ToList();
             var by = Accounts.SignedIn.Account(ctx)?.Name;
-            var entries = ShoppingList.FromRecipe(recipe, people, StoreText.NewId).Select(e => e with { AddedBy = by }).ToList();
+            var entries = ShoppingList.FromRecipe(
+                    recipe, people, StoreText.NewId, audience.Headcount, extras.Get(recipe.Id).Servings)
+                .Select(e => e with { AddedBy = by }).ToList();
             list.SetRecipe(recipe.Id, entries);
             return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?einkauf={entries.Count}");
         });

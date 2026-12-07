@@ -36,7 +36,11 @@ public sealed class OpsEndpointTests : IDisposable
         File.WriteAllText(Path.Combine(_dir, "profiles.json"), "[]");
         _ = Directory.CreateDirectory(Path.Combine(_dir, "ops"));
         File.WriteAllText(Path.Combine(_dir, "ops", "feedback.jsonl"), "{}\n");
-        File.WriteAllText(Path.Combine(_dir, "recipe-extras.json"), "[]");
+        foreach (var name in DataFiles.NextToProfiles)
+        {
+            File.WriteAllText(Path.Combine(_dir, name), "[]");
+        }
+
         File.WriteAllText(Path.Combine(_dir, "recipe-images", "a.jpg"), "jpg");
         _ = Directory.CreateDirectory(Path.Combine(_dir, "recipe-photos"));
         File.WriteAllText(Path.Combine(_dir, "recipe-photos", "0123456789abcdef0123456789abcdef.jpg"), "jpg");
@@ -101,7 +105,8 @@ public sealed class OpsEndpointTests : IDisposable
         Assert.Contains("recipes.db", entries);
         Assert.Contains("profiles.json", entries);
         Assert.Contains("ops/feedback.jsonl", entries);
-        Assert.Contains("recipe-extras.json", entries);
+        Assert.All(DataFiles.NextToProfiles, name => Assert.Contains(name, entries));
+        Assert.Contains("shopping-share.json", entries);
         Assert.Contains("recipe-images/a.jpg", entries);
         Assert.Contains("recipe-photos/0123456789abcdef0123456789abcdef.jpg", entries);
     }

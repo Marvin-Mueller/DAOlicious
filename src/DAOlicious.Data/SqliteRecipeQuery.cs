@@ -59,7 +59,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
             var legacy = IsLegacy(reader, 6);
             var imagePath = reader.IsDBNull(7) ? null : reader.GetString(7);
             var totalTime = ReadTotalTime(reader, 8);
-            var ingredientNames = ReadIngredientNames(reader, 11);
+            var (ingredientNames, canonicalNames) = ReadIngredientNames(reader, 11);
             var tags = ReadTags(reader, 12);
             var addedAt = reader.IsDBNull(13) ? null : reader.GetString(13);
 
@@ -68,7 +68,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
             var flagSummary = ExtractFlagSummary(flagsJson, language);
             results.Add(new RecipeListItem(
                 id, title, sourceUrl, verdict, hasUnfixableCore, flagSummary, legacy, imagePath, totalTime, ingredientNames,
-                tags, addedAt, legacy ? null : ContainedTraits(DeserializeFlags(flagsJson))));
+                tags, addedAt, legacy ? null : ContainedTraits(DeserializeFlags(flagsJson)), canonicalNames));
         }
 
         return Localize(results, language);
@@ -108,7 +108,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
                    ingredients_json, flags_json, instructions_json,
                    prep_time_minutes, cook_time_minutes, rest_time_minutes, total_time_minutes,
                    image_path, {FlagsVersionExpression(conn)}, {ColumnOrNull(conn, "tags_json")},
-                   {ColumnOrNull(conn, "origin")}
+                   {ColumnOrNull(conn, "origin")}, {ColumnOrNull(conn, "servings")}
             FROM   recipes
             WHERE  id = @id
             """;
@@ -140,6 +140,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
         var legacy = IsLegacy(reader, 13);
         var tags = ReadTags(reader, 14);
         var origin = reader.IsDBNull(15) ? null : reader.GetString(15);
+        int? servings = reader.IsDBNull(16) ? null : reader.GetInt32(16);
 
         var ingredients = DeserializeIngredients(ingredientsJson);
         var flags = DeserializeFlags(flagsJson);
@@ -147,7 +148,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
 
         var detail = new RecipeDetail(
             recipeId, title, sourceUrl, verdict, hasUnfixableCore, ingredients, flags, instructions,
-            prepTime, cookTime, restTime, totalTime, imagePath, legacy, Tags: tags, Origin: origin);
+            prepTime, cookTime, restTime, totalTime, imagePath, legacy, Tags: tags, Origin: origin, Servings: servings);
         reader.Close();
 
         var chosen = language ?? ContentLanguage.Original;
@@ -191,15 +192,17 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
                 .Where(f => !string.IsNullOrWhiteSpace(f.DisplayName))
                 .Select(f => RecipeTranslations.Localize(f, filter.Language ?? ContentLanguage.Original).DisplayName)
                 .ToList();
+            var (ingredientNames, canonicalNames) = ReadIngredientNames(reader, 9);
             results.Add(new RecipeListItem(
                 reader.GetString(0), reader.GetString(1), reader.GetString(2), verdict, unfixable, summary,
                 IsLegacy(reader, 4),
                 reader.IsDBNull(5) ? null : reader.GetString(5),
                 ReadTotalTime(reader, 6),
-                ReadIngredientNames(reader, 9),
+                ingredientNames,
                 ReadTags(reader, 10),
                 reader.IsDBNull(11) ? null : reader.GetString(11),
-                IsLegacy(reader, 4) ? null : ContainedTraits(flags)));
+                IsLegacy(reader, 4) ? null : ContainedTraits(flags),
+                canonicalNames));
         }
 
         return [.. results
@@ -257,13 +260,24 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
         return prep is null && cook is null ? null : (prep ?? 0) + (cook ?? 0);
     }
 
-    /// <summary>Ingredient names for search: canonical name, else the raw line.</summary>
-    private static string[] ReadIngredientNames(SqliteDataReader reader, int ordinal) =>
-        reader.IsDBNull(ordinal)
-            ? []
-            : [.. DeserializeIngredients(reader.GetString(ordinal))
+    /// <summary>
+    /// Ingredient names for search (canonical name, else the raw line) and the canonical names
+    /// alone, for tastes.
+    /// </summary>
+    private static (string[] Search, string[] Canonical) ReadIngredientNames(SqliteDataReader reader, int ordinal)
+    {
+        if (reader.IsDBNull(ordinal))
+        {
+            return ([], []);
+        }
+
+        var ingredients = DeserializeIngredients(reader.GetString(ordinal));
+        return (
+            [.. ingredients
                 .Select(i => string.IsNullOrWhiteSpace(i.CanonicalName) ? i.RawText : i.CanonicalName)
-                .Where(n => !string.IsNullOrWhiteSpace(n))];
+                .Where(n => !string.IsNullOrWhiteSpace(n))],
+            [.. ingredients.Select(i => i.CanonicalName ?? "").Where(n => !string.IsNullOrWhiteSpace(n))]);
+    }
 
     private static bool IsLegacy(SqliteDataReader reader, int ordinal) =>
         reader.IsDBNull(ordinal) || reader.GetInt32(ordinal) < CurrentFlagsVersion;

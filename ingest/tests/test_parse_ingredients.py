@@ -276,3 +276,18 @@ def test_chefkoch_noise_is_removed(line: str, name: str, unit: str | None) -> No
     assert parsed.name == name
     assert parsed.unit == unit
     assert parsed.raw == line
+
+
+@pytest.mark.parametrize(
+    ("line", "amount", "unit"),
+    [
+        ("1 ½ EL Öl", 1.5, "el"),
+        ("1 1/2 TL Salz", 1.5, "tl"),
+        ("1/2 TL Salz", 0.5, "tl"),
+        ("2 - 3 Zwiebeln", 2.0, None),
+    ],
+)
+def test_mixed_numbers_and_slash_fractions(line: str, amount: float, unit: str | None) -> None:
+    parsed = parse_ingredient(line)
+    assert parsed.amount == amount
+    assert parsed.unit == unit

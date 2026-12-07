@@ -171,26 +171,11 @@ public sealed partial class AccountTests : IDisposable
     }
 
     [Fact]
-    public void ThePasswordSwitchIsStoredAndTheMachineCanTurnItBackOn()
-    {
-        var store = new AccountStore(FilePath, _time);
-        Assert.True(store.PasswordSignIn);
-        store.SetPasswordSignIn(false);
-        Assert.False(new AccountStore(FilePath, _time).PasswordSignIn);
-
-        using var output = new StringWriter();
-        Assert.True(AccountCommands.TryRun(["password-on"], new AccountStore(FilePath, _time), output, null));
-        File.SetLastWriteTimeUtc(FilePath, DateTime.UtcNow.AddSeconds(5));
-        Assert.True(store.PasswordSignIn);
-    }
-
-    [Fact]
-    public async Task TheVerdictApiTakesPersonalTokensAndThePasswordOnlyWhileItIsOn()
+    public async Task TheVerdictApiTakesPersonalTokensButNoPassword()
     {
         var store = new AccountStore(FilePath, _time);
         Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
         var token = store.CreateApiToken("a1");
-        var site = new DAOlicious.Web.Security.SitePasswordOptions { Password = "geheim" };
         var none = new DAOlicious.Web.Api.ApiTokenOptions();
         var basic = "Basic " + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("dao:geheim"));
 
@@ -208,16 +193,13 @@ public sealed partial class AccountTests : IDisposable
             }
 
             return DAOlicious.Web.Api.VerdictEndpoints.RequireToken(
-                ctx, none, site, new DAOlicious.Web.Security.LoginThrottle(_time),
+                ctx, none, new DAOlicious.Web.Security.LoginThrottle(_time),
                 Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, store);
         }
 
         Assert.Null(Check(token, null));
-        Assert.Null(Check(null, basic));
-        Assert.NotNull(Check("dao_falsch", null));
-
-        store.SetPasswordSignIn(false);
         Assert.NotNull(Check(null, basic));
+        Assert.NotNull(Check("dao_falsch", null));
         Assert.Null(Check(token, basic));
         await Task.CompletedTask;
     }
@@ -302,10 +284,13 @@ public sealed partial class AccountTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/einladung/unbekannt", UriKind.Relative))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/js/passkey.js", UriKind.Relative))).StatusCode);
 
-        // The password page asks the browser for the site password.
-        using var challenge = await client.GetAsync(new Uri(AccountEndpoints.PasswordSignInPath, UriKind.Relative));
-        Assert.Equal(HttpStatusCode.Unauthorized, challenge.StatusCode);
-        Assert.Contains("Basic", challenge.Headers.WwwAuthenticate.ToString(), StringComparison.Ordinal);
+        // The site password no longer opens pages; only machines use it, on /ops.
+        using var withPassword = new HttpRequestMessage(HttpMethod.Get, "/einkauf");
+        withPassword.Headers.Accept.ParseAdd("text/html");
+        withPassword.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+            "Basic", Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("dao:geheim")));
+        using var stillRedirected = await client.SendAsync(withPassword);
+        Assert.Equal(HttpStatusCode.Redirect, stillRedirected.StatusCode);
     }
 
     [Fact]

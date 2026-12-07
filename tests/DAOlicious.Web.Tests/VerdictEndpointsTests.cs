@@ -42,7 +42,10 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     }
 
     /// <inheritdoc/>
-    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => [];
+    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Items;
+
+    /// <summary>What <see cref="Query"/> returns, whatever the filter (empty by default).</summary>
+    public List<RecipeListItem> Items { get; } = [];
 }
 
 /// <summary>
@@ -112,7 +115,10 @@ internal sealed class TwoPhaseQuery(RecipeDetail afterImport) : IRecipeQuery
     }
 
     /// <inheritdoc/>
-    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => [];
+    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Items;
+
+    /// <summary>What <see cref="Query"/> returns, whatever the filter (empty by default).</summary>
+    public List<RecipeListItem> Items { get; } = [];
 }
 
 /// <summary>Query that always returns null — for testing import_inconsistent.</summary>
@@ -122,7 +128,10 @@ internal sealed class AlwaysMissingQuery : IRecipeQuery
     public RecipeDetail? GetById(string id, ContentLanguage? language = null) => null;
 
     /// <inheritdoc/>
-    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => [];
+    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Items;
+
+    /// <summary>What <see cref="Query"/> returns, whatever the filter (empty by default).</summary>
+    public List<RecipeListItem> Items { get; } = [];
 }
 
 // ---------------------------------------------------------------------------
@@ -640,9 +649,8 @@ public sealed class VerdictEndpointsTests : IDisposable
 }
 
 /// <summary>
-/// API auth on the hosted instance: the Verdict API accepts the site password
-/// (Basic auth, user <c>dao</c>) as an alternative to <c>X-DAO-Token</c>, so
-/// the browser extension needs only one secret.
+/// API auth on the hosted instance: the Verdict API takes only <c>X-DAO-Token</c>
+/// (config token or a personal token, ADR 0015); the site password is for /ops.
 /// </summary>
 public sealed class VerdictEndpointsSiteAuthTests
 {
@@ -677,10 +685,10 @@ public sealed class VerdictEndpointsSiteAuthTests
     }
 
     [Fact]
-    public async Task SitePasswordAloneAuthorizesApi()
+    public async Task SitePasswordDoesNotAuthorizeApi()
     {
-        var status = await PostBatchAsync("", "geheim", token: null, Basic("dao:geheim"));
-        Assert.Equal(HttpStatusCode.OK, status);
+        var status = await PostBatchAsync("tok", "geheim", token: null, Basic("dao:geheim"));
+        Assert.Equal(HttpStatusCode.Unauthorized, status);
     }
 
     [Fact]
@@ -698,10 +706,10 @@ public sealed class VerdictEndpointsSiteAuthTests
     }
 
     [Fact]
-    public async Task WrongTokenButCorrectSitePasswordPasses()
+    public async Task WrongTokenWithCorrectSitePasswordIsRejected()
     {
         var status = await PostBatchAsync("tok", "geheim", token: "falsch", Basic("dao:geheim"));
-        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal(HttpStatusCode.Unauthorized, status);
     }
 
     [Fact]
