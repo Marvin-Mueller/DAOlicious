@@ -158,6 +158,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - Repository presentation for the public repo: README with screenshots and badges,
   contributing guide, security policy, code of conduct, issue and pull request templates;
   hosting details moved to `docs/hosting.md`.
+- The review agent turns on GitHub auto-merge for approved PRs whose checks are still
+  running, instead of waiting for them.
+- CI runs in full on every push and pull request, drafts included, on standard runners
+  (free now that the repo is public); up to 10 open automation PRs at once.
 - The rating knows diets and allergies (14 EU allergens, meat, pork, alcohol), not yet
   configurable in the app (ADR 0007, rating version 4).
 - Preparation for a public repo: the full SIGHI list comes from a private data repo at
