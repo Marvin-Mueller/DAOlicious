@@ -12,6 +12,10 @@
 {
     <Notice Kind="success" Toast>@T["Access.Removed"]</Notice>
 }
+@if (ErrorParam == "letztes")
+{
+    <Notice Kind="error">@T["Access.Delete.Last"]</Notice>
+}
 @if (ErrorParam == "passkey")
 {
     <Notice Kind="error">@T["Passkey.SaveFailed"]</Notice>

@@ -102,6 +102,28 @@ internal static class AccessEndpoints
             return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "entfernt=1"));
         });
 
+        // Delete your own account: passkeys, device links, extension token and the invitations you
+        // created go; the household data (people, recipes, lists) stays. Never the last account,
+        // or the next visitor could set the app up anew.
+        _ = app.MapPost("/konto/loeschen", async (
+            IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users, SignInManager<Account> signIn) =>
+        {
+            if (Me(ctx, store, users) is not { } me)
+            {
+                return Results.Forbid();
+            }
+
+            if (!CanDeleteSelf(store))
+            {
+                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "fehler=letztes"));
+            }
+
+            _ = store.Delete(me.Id);
+            await signIn.SignOutAsync().ConfigureAwait(false);
+            ctx.Response.Headers["Clear-Site-Data"] = "\"cache\", \"storage\"";
+            return Results.LocalRedirect(AccountEndpoints.SignInPath + "?geloescht=1");
+        });
+
         // "That's me": which person in the settings this account is (stage 3).
         _ = app.MapPost("/konto/person", (
             IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users, Profiles.ProfileStore people) =>
@@ -150,6 +172,13 @@ internal static class AccessEndpoints
     /// <summary>The page the form came from (hidden field <c>zurueck</c>), else your own page.</summary>
     private static string Back(IFormCollection form, Account me) =>
         AccountEndpoints.LocalPath(form["zurueck"].ToString()) ?? AccountEndpoints.MinePath(me.ProfileId);
+
+    /// <summary>Whether someone may delete their own account: only while another account keeps access.</summary>
+    public static bool CanDeleteSelf(AccountStore store)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        return store.All().Count > 1;
+    }
 
     /// <summary>The signed-in account, or null (not signed in, or removed meanwhile).</summary>
     public static Account? Me(HttpContext ctx, AccountStore store, UserManager<Account> users) =>

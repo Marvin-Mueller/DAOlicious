@@ -99,4 +99,18 @@ public sealed partial class AccountTests
     [InlineData("p1", "/profile/person/p1?willkommen=1")]
     public void ANewPersonLandsOnTheirOwnSettings(string? person, string expected) =>
         Assert.Equal(expected, AccountEndpoints.WelcomePath(person));
+
+    [Fact]
+    public void OnlyAnAccountThatIsNotTheLastCanDeleteItself()
+    {
+        var store = new AccountStore(FilePath, _time);
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
+        Assert.False(AccessEndpoints.CanDeleteSelf(store));
+
+        Assert.True(store.TryCreate(NewAccount("a2", "Robin")));
+        Assert.True(AccessEndpoints.CanDeleteSelf(store));
+
+        Assert.True(store.Delete("a2"));
+        Assert.False(AccessEndpoints.CanDeleteSelf(store));
+    }
 }

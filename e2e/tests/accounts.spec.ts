@@ -74,6 +74,14 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(guest).toHaveURL(/\/profile\/person\/[^/?]+\?willkommen=1/);
   await expect(guest.locator('input[name="name"]')).toHaveValue('Robin');
   await guest.locator('form[action="/profile/loeschen"] button').click(); // keep the shared demo data as it was
+  // Robin deletes their own account (two accounts, so it is allowed) after a confirm step.
+  await guest.goto('/profile');
+  const remove = guest.locator('#zugang .delete-account');
+  await expect(remove.locator('form[action="/konto/loeschen"]')).toBeHidden();
+  await remove.locator('summary').click();
+  await remove.locator('form[action="/konto/loeschen"] button').click();
+  await expect(guest).toHaveURL(/\/anmelden\?geloescht=1/);
+  await expect(guest.locator('.notice')).toBeVisible();
   await guest.goto(link);
   await expect(guest.locator('.notice')).toBeVisible(); // used once, then invalid
   await guestContext.close();
@@ -87,5 +95,8 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.goto('/profile/zugang'); // the old address forwards to your own person
   await expect(page).toHaveURL(/\/profile\/person\/standard$/);
   await expect(page.locator('form[action="/konto/abmelden"]')).toBeVisible();
+  // The last account cannot delete itself: a hint instead of the button.
+  await expect(page.locator('.delete-account .hint')).toBeVisible();
+  await expect(page.locator('form[action="/konto/loeschen"]')).toHaveCount(0);
   expect((await first.cdp.send('WebAuthn.getCredentials', { authenticatorId: first.authenticatorId })).credentials).toHaveLength(1);
 });
