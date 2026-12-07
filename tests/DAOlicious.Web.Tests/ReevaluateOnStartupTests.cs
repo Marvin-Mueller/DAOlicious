@@ -122,4 +122,29 @@ public sealed class ReevaluateOnStartupTests
         Assert.Equal(
             ["-m", "daolicious_ingest.rerate", "--db", "/data/recipes.db"],
             PythonRecipeImporter.BuildReevaluateArgumentList("/data/recipes.db"));
+
+    [Fact]
+    public void Defaults_WaitAMinuteAfterStart() =>
+        Assert.Equal(60, new RecipeImportOptions().ReevaluateDelaySeconds);
+
+    [Fact]
+    public void BackgroundJob_RunsBelowTheWebAppsPriority()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return; // the live machine runs Linux; nice values differ elsewhere
+        }
+
+        using var process = System.Diagnostics.Process.Start("sleep", "5");
+        try
+        {
+            PythonRecipeImporter.LowerPriority(process);
+            process.Refresh();
+            Assert.Equal(System.Diagnostics.ProcessPriorityClass.BelowNormal, process.PriorityClass);
+        }
+        finally
+        {
+            process.Kill();
+        }
+    }
 }
