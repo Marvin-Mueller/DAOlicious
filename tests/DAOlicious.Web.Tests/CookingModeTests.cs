@@ -153,6 +153,29 @@ public sealed class CookingModeTests : IDisposable
     }
 
     [Fact]
+    public async Task LongStep_HasOneScreenPerPart_AndTheRemarkAsNote()
+    {
+        _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Yellow, ["sahne"]) with
+        {
+            Ingredients = Lines,
+            Instructions =
+            [
+                "Die Zwiebeln schälen und in feine Würfel schneiden, dabei die Wurzel stehen lassen, damit nichts zerfällt. "
+                + "Die Sahne in einem kleinen Topf langsam erhitzen und 5 Minuten leicht köcheln lassen, bis sie etwas eindickt. "
+                + "Anmerkung: Ergibt vier Portionen.",
+            ],
+        });
+        using var client = _factory.CreateClient();
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/kochen", UriKind.Relative)));
+
+        Assert.Contains("Teil 1 von 2", html, StringComparison.Ordinal);
+        Assert.Contains("Teil 2 von 2", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"schritt-2\"", html, StringComparison.Ordinal);
+        Assert.Contains("cook-step__note", html, StringComparison.Ordinal);
+        Assert.Contains("Anmerkung: Ergibt vier Portionen.", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task RecipePage_LinksToCookingMode()
     {
         using var client = _factory.CreateClient();

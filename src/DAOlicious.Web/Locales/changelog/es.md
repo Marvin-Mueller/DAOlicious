@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Color de acento**: En «Ajustes» → «Apariencia» eliges el color de acento de la app
+  además de claro y oscuro: Salvia (el verde de siempre), Arándano, Ciruela o Remolacha.
+  El semáforo mantiene sus colores.
 - **Notas por supermercado**: En «Supermercados», cada uno de tus supermercados tiene ahora
   notas para toda la casa («nata sin lactosa: nevera del fondo a la izquierda»), con quién
   las escribió y cuándo. También aparecen en la lista de la compra junto al supermercado.
@@ -171,6 +174,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En el modo cocina, los pasos largos se dividen en partes cortas de una o dos frases, cada
+  una en su propia pantalla («Paso 4 de 4 · parte 2 de 3»). Comentarios como «Nota: salen
+  12 porciones» pasan a una pequeña nota bajo el paso.
 - Un invitado es solo un invitado: «Añadir invitado» en «Hoy para» lo cuenta para las
   cantidades. Si tiene una intolerancia, una alergia o una dieta como la vegetariana, lo
   indicas en la misma hoja; el nombre es opcional.
@@ -249,6 +255,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ### Corregido
 - «Muéstramelo» en el aviso de novedades ahora siempre te guía por las funciones
   nuevas, un paso por cada una, en vez de solo abrir las novedades.
+- En la hoja «¿Quién come hoy?», + y − (y los demás toques dentro) ya no cierran la hoja.
 - Cerrar la tarjeta «Nuevo» durante un recorrido ya no lo reinicia, y recargar la página
   termina el recorrido sin más en lugar de traerlo de vuelta.
 - La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que

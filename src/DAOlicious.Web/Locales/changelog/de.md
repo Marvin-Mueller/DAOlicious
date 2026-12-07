@@ -7,6 +7,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Akzentfarbe**: Unter „Einstellungen“ → „Darstellung“ wählst du neben Hell und Dunkel
+  die Akzentfarbe der App: Salbei (das bekannte Grün), Heidelbeere, Pflaume oder Rote Bete.
+  Die Ampel behält ihre Farben. <!-- spot:/profile -->
 - **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
   Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
   Sie stehen auch auf der Einkaufsliste beim Markt. <!-- spot:/einkauf/maerkte -->
@@ -175,6 +178,9 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt. <!-- spot:/recipe/* -->
 
 ### Verbessert
+- Im Kochmodus werden lange Schritte in kurze Teile mit ein, zwei Sätzen aufgeteilt, jeder
+  auf einem eigenen Bildschirm („Schritt 4 von 4 · Teil 2 von 3“). Bemerkungen wie
+  „Anmerkung: ergibt 12 Stücke“ stehen als kleine Notiz unter dem Schritt.
 - Ein Gast ist jetzt einfach ein Gast: „Gast hinzufügen“ unter „Heute für“ zählt ihn für
   die Mengen. Hat er eine Unverträglichkeit, eine Allergie oder isst er zum Beispiel
   vegetarisch, gibst du das im selben Fenster an; der Name ist freiwillig.
@@ -250,6 +256,8 @@
 ### Behoben
 - „Zeigen“ im Hinweis auf Neues führt jetzt immer durch die neuen Funktionen, einen
   Schritt pro Neuerung, statt nur die Neuigkeiten zu öffnen.
+- Im Fenster „Wer isst heute mit?“ schließen + und − (und die anderen Tipps darin) das
+  Fenster nicht mehr.
 - Schließt du während eines Rundgangs die „Neu“-Karte, beginnt der Rundgang nicht mehr von
   vorn, und Neuladen der Seite beendet einen Rundgang leise, statt ihn zurückzuholen.
 - Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle
