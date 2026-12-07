@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="@T.Language.HtmlLang" data-theme="@ThemePreference.DataAttribute(_theme)">
+<html lang="@T.Language.HtmlLang" data-theme="@ThemePreference.DataAttribute(_theme)"
+      data-accent="@AccentPreference.DataAttribute(_accent)">
 
 <head>
     <meta charset="utf-8" />
@@ -60,6 +61,11 @@
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private ThemeMode _theme;
+    private AccentColor _accent;
 
-    protected override void OnInitialized() => _theme = ThemePreference.Resolve(HttpContext);
+    protected override void OnInitialized()
+    {
+        _theme = ThemePreference.Resolve(HttpContext);
+        _accent = AccentPreference.Resolve(HttpContext);
+    }
 }
