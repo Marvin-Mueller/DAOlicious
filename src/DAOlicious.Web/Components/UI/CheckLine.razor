@@ -1,9 +1,10 @@
 @* A line the cook can tick off while cooking: the whole line is the tap target.
    A native checkbox keeps it keyboard and screen-reader friendly without any script;
-   the state lives only in the browser and is gone when the page is left (autocomplete
-   off stops browsers from restoring it). *@
+   the state lives only in the browser (autocomplete off stops browsers from restoring it).
+   Lines with a CheckKey (ingredients) keep their tick for the browser session and share it
+   with the cooking mode (js/recipe-checks.js); the others are gone when the page is left. *@
 <label class="@(Class is null ? "check" : $"check {Class}")">
-    <input type="checkbox" class="check__box visually-hidden" autocomplete="off" />
+    <input type="checkbox" class="check__box visually-hidden" autocomplete="off" data-check-key="@CheckKey" />
     @ChildContent
 </label>
 
@@ -12,4 +13,7 @@
 
     /// <summary>Extra CSS class for the layout of the line, e.g. the flagged ingredient row.</summary>
     [Parameter] public string? Class { get; set; }
+
+    /// <summary>Index of the ingredient line, shared with the cooking mode's ticks; null = not kept.</summary>
+    [Parameter] public int? CheckKey { get; set; }
 }
