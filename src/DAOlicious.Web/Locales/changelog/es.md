@@ -10,6 +10,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - **Privacidad**: En «Ajustes» → «Ayuda y recorridos» una página breve explica qué guarda
   la app, qué queda en tu navegador, adónde van los datos (por ejemplo a Claude al importar)
   y cómo borrarlos. Sin publicidad ni seguimiento.
+- **Apta en su lugar**: Una receta roja o amarilla propone ahora hasta tres recetas de la
+  misma categoría aptas para todos en «Hoy para». El rojo ya no es un callejón sin salida.
 - **¿Lo toleró? en la lista**: En la lista de recetas ves en cada receta quién de «Hoy
   para» la toleró (nombre con una marca) y quién no (con una cruz). En el filtro, «Tolerado
   por todos» muestra solo las recetas que todos en la mesa ya han comido y tolerado.
@@ -28,6 +30,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
   cocinas, también sin conexión.
+- **Hoja de ruta**: En «Ajustes» → «Ayuda y recorridos» ves de un vistazo qué funciones
+  están previstas, en construcción y ya disponibles, con una etiqueta donde algo espera una decisión.
 - **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
   de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
   «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más

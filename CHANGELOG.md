@@ -28,6 +28,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Privacy**: Under "Settings" → "Help and tours" a short page explains what the app
   stores, what stays in your browser, where data goes (for example to Claude when you
   import) and how to delete it. No ads, no tracking.
+- **Suits instead**: A red or yellow recipe now suggests up to three recipes of the same
+  category that suit everyone under "Today for". Red is no longer a dead end.
 - **Tolerated it? on the list**: On the recipe list, each recipe shows who of the people
   under "Today for" tolerated it (name with a check) or not (with a cross). In the filter,
   "Tolerated by everyone" keeps only the recipes everyone at the table has had and
@@ -45,6 +47,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Cooking mode**: On the recipe page, "Cook step by step" shows one step per screen in
   large type, with what the step needs and its substitute. Tap a time like "10 minutes" to
   start a timer; the screen stays on while you cook, also offline.
+- **Roadmap**: Under "Settings" → "Help and tours" you see at a glance which features are
+  planned, being built and already live, with a tag where something waits for a decision.
 - **Passkey sign-in**: Everyone now signs in with their own passkey (Face ID, fingerprint
   or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
   account, invite others with a link and add more devices. There you also say which person

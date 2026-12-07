@@ -9,6 +9,8 @@
 - **Datenschutz**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ erklärt eine kurze Seite,
   was die App speichert, was in deinem Browser bleibt, wohin Daten gehen (etwa beim Import
   an Claude) und wie du sie löschst. Keine Werbung, kein Tracking.
+- **Das passt stattdessen**: Ein rotes oder gelbes Rezept schlägt jetzt bis zu drei Rezepte
+  derselben Kategorie vor, die allen unter „Heute für“ passen. Rot ist so keine Sackgasse mehr.
 - **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von
   „Heute für“ es vertragen hat (Name mit Häkchen) und wer nicht (mit Kreuz). Im Filter
   zeigt „Von allen vertragen“ nur noch Rezepte, die alle am Tisch schon gegessen und
@@ -28,6 +30,9 @@
   Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
   eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen
   an, auch offline.
+- **Entwicklung**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ siehst du auf einen Blick,
+  welche Funktionen geplant sind, gerade gebaut werden und schon live sind, mit einem
+  Hinweis, wo etwas auf eine Entscheidung wartet.
 - **Anmelden mit Passkey**: Jede Person meldet sich jetzt mit dem eigenen Passkey an
   (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
   „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und

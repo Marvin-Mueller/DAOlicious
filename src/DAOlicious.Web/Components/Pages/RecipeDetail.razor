@@ -81,7 +81,7 @@ else
             {
                 <p class="recipe__meta"><Icon Name="languages" />@T["Recipe.OriginalShown"] <a href="/recipe/@Uri.EscapeDataString(Id)">@T["Recipe.ShowTranslation"]</a></p>
             }
-            <RecipeCategories RecipeId="@_recipe.Id" Tags="RecipeTags.Effective(_recipe.Tags, _extras)" Changed="_extras.Tags is not null" />
+            <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
         </header>
 
         <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" />
@@ -160,6 +160,12 @@ else
                 </ul>
                 <p class="hint">@T["Recipe.Taste.Hint"]</p>
             </section>
+        }
+
+        @* Red is a dead end without them: green recipes of the same category right under the verdict. *@
+        @if (_recipe.Verdict == Verdict.Red)
+        {
+            <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
         }
 
         @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
@@ -303,6 +309,12 @@ else
             }
         </section>
 
+        @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
+        @if (_recipe.Verdict == Verdict.Yellow)
+        {
+            <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
+        }
+
         <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
 
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" />
@@ -364,6 +376,7 @@ else
 
     private DAOlicious.Data.RecipeDetail? _recipe;
     private RecipeExtras _extras = new("");
+    private IReadOnlyList<string> EffectiveTags => RecipeTags.Effective(_recipe?.Tags, _extras);
     private bool _loadError;
 
     private bool IsEdited => _recipe?.Origin == "edited";
