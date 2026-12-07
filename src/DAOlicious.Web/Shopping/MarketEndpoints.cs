@@ -48,23 +48,33 @@ public static class MarketEndpoints
                 _ = notes.Add(id, form["text"], SignedIn.Account(ctx)?.Name, time.GetUtcNow());
             }
 
-            return Results.LocalRedirect(NotesAnchor(id));
+            return Results.LocalRedirect(BackTo(MarketParam, id));
         });
 
         _ = app.MapPost($"{PagePath}/notiz/loeschen", (IFormCollection form, MarketNoteStore notes) =>
         {
             var id = form["id"].ToString();
             notes.Remove(id, form["note"]);
-            return Results.LocalRedirect(NotesAnchor(id));
+            // The sheet opens again, so several notes can go in a row.
+            return Results.LocalRedirect(BackTo(NotesParam, id));
         });
 
         return app;
     }
 
-    /// <summary>Back to the market's row; ids are OSM ids ("node/1"), anything else goes to the page top.</summary>
-    private static string NotesAnchor(string marketId) =>
+    /// <summary>Query parameter: the market whose row the page scrolls to (after a new note).</summary>
+    public const string MarketParam = "markt";
+
+    /// <summary>Query parameter: the market whose notes sheet opens again (after a delete).</summary>
+    public const string NotesParam = "notizen";
+
+    /// <summary>
+    /// Back to the markets page, naming the market in <paramref name="param"/> (a fragment is
+    /// lost in enhanced navigation). Ids are OSM ids ("node/1"); anything else goes to the page top.
+    /// </summary>
+    private static string BackTo(string param, string marketId) =>
         marketId.Length is > 0 and <= 40 && marketId.All(c => char.IsAsciiLetterOrDigit(c) || c == '/')
-            ? $"{PagePath}#{RowId(marketId)}"
+            ? $"{PagePath}?{param}={Uri.EscapeDataString(marketId)}"
             : PagePath;
 
     /// <summary>Element id of a market's row ("market-node-1"); the map and the note forms link to it.</summary>

@@ -104,7 +104,14 @@ public sealed class MarketNoteStore(string filePath)
     public static string Clean(string? text)
     {
         var clean = (text ?? "").Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
-        return clean.Length > MarketNote.MaxLength ? clean[..MarketNote.MaxLength].TrimEnd() : clean;
+        if (clean.Length <= MarketNote.MaxLength)
+        {
+            return clean;
+        }
+
+        // Never split an emoji (a surrogate pair) at the cut.
+        var cut = char.IsHighSurrogate(clean[MarketNote.MaxLength - 1]) ? MarketNote.MaxLength - 1 : MarketNote.MaxLength;
+        return clean[..cut].TrimEnd();
     }
 
     private List<MarketNote> Load() =>

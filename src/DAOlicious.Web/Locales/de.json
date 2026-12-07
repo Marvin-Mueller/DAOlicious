@@ -310,7 +310,7 @@
   "Markets.Notes.New": "Neue Notiz",
   "Markets.Notes.Placeholder": "Laktosefreier Rahm: Kühlregal hinten links …",
   "Markets.Notes.Hint": "Alle im Haushalt sehen eure Notizen, hier und auf der Einkaufsliste.",
-  "Markets.Notes.Full": "Dieser Markt hat schon 20 Notizen. Lösche eine, bevor du eine neue schreibst.",
+  "Markets.Notes.Full": "Dieser Markt hat schon {0} Notizen. Lösche eine, bevor du eine neue schreibst.",
   "Markets.Notes.By": "{0} · {1}",
   "Nav.Main": "Hauptnavigation",
   "Nav.MainTop": "Hauptnavigation oben",

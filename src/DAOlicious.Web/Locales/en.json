@@ -310,7 +310,7 @@
   "Markets.Notes.New": "New note",
   "Markets.Notes.Placeholder": "Lactose-free cream: back left in the fridge …",
   "Markets.Notes.Hint": "Everyone in the household sees your notes, here and on the shopping list.",
-  "Markets.Notes.Full": "This market already has 20 notes. Delete one before you write a new one.",
+  "Markets.Notes.Full": "This market already has {0} notes. Delete one before you write a new one.",
   "Markets.Notes.By": "{0} · {1}",
   "Nav.Main": "Main navigation",
   "Nav.MainTop": "Main navigation (top)",

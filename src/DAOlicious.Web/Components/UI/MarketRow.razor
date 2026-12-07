@@ -3,7 +3,7 @@
 
 @* One market: name, address, distance, opening hours, own-brand lines for substitutes,
    the household's notes (favourites only), route link and the favourite switch. *@
-<div class="market" id="@DomId(Market.Id)">
+<div class="market" id="@DomId(Market.Id)" data-scroll-here="@(ScrollHere ? "" : null)">
     <div class="market__body">
         <span class="market__name">@Market.Name</span>
         @if (MetaText(T, Market) is { Length: > 0 } meta)
@@ -36,7 +36,7 @@
                     aria-label="@T["Markets.Notes.Open", Market.Name]">
                 <Icon Name="@(Notes.Count == 0 ? "plus" : "pencil")" />@(Notes.Count == 0 ? T["Markets.Notes.Add"] : T["Markets.Notes.Edit"])
             </button>
-            <div id="@SheetId" popover class="sheet" aria-labelledby="@(SheetId)-title">
+            <div id="@SheetId" popover class="sheet" aria-labelledby="@(SheetId)-title" data-open="@(OpenNotes ? "" : null)">
                 <div class="sheet__head">
                     <h2 id="@(SheetId)-title" class="sheet__title">@T["Markets.Notes.Title", Market.Name]</h2>
                     <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
@@ -60,7 +60,7 @@
                 }
                 @if (Notes.Count < MarketNote.MaxPerMarket)
                 {
-                    <form method="post" data-enhance action="/einkauf/maerkte/notiz">
+                    <form method="post" data-enhance action="/einkauf/maerkte/notiz" class="market-notes__form">
                         <AntiforgeryToken />
                         <input type="hidden" name="id" value="@Market.Id" />
                         <div class="field">
@@ -76,7 +76,7 @@
                 }
                 else
                 {
-                    <p class="hint">@T["Markets.Notes.Full"]</p>
+                    <p class="hint">@T["Markets.Notes.Full", MarketNote.MaxPerMarket]</p>
                 }
             </div>
         }
@@ -111,15 +111,23 @@
     /// <summary>Whether notes can be added and removed here (the markets page).</summary>
     [Parameter] public bool CanEditNotes { get; set; }
 
+    /// <summary>Whether the notes sheet opens with the page (after deleting a note).</summary>
+    [Parameter] public bool OpenNotes { get; set; }
+
+    /// <summary>Whether the page scrolls to this row (after adding a note).</summary>
+    [Parameter] public bool ScrollHere { get; set; }
+
     /// <summary>Page to return to after toggling the favourite.</summary>
     [Parameter] public string Back { get; set; } = MarketEndpoints.PagePath;
 
     private string SheetId => "notes-" + DomId(Market.Id);
 
-    // "Kim · 7. Dezember", or only the date when nobody was signed in.
+    // "Kim · 7. Dezember", or only the date when nobody was signed in; the year only when it
+    // is not this year, so an old note does not look current.
     private string NoteMeta(MarketNote note)
     {
-        var date = Audiences.LocalDate(note.At).ToString("M", T.Language.Culture);
+        var day = Audiences.LocalDate(note.At);
+        var date = day.ToString(day.Year == Audiences.Today().Year ? "M" : "d", T.Language.Culture);
         return note.Author is { Length: > 0 } author ? T["Markets.Notes.By", author, date] : date;
     }
 

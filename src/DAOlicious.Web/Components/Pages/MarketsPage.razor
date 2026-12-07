@@ -51,7 +51,8 @@ else if (ErrorCode == "ort")
                 <ul class="list">
                     @foreach (var market in _favourites)
                     {
-                        <li><MarketRow Market="market" IsFavourite="true" Notes="@NotesOf(market)" CanEditNotes="true" /></li>
+                        <li><MarketRow Market="market" IsFavourite="true" Notes="@NotesOf(market)" CanEditNotes="true"
+                                   OpenNotes="@(market.Id == OpenNotesFor)" ScrollHere="@(market.Id == ScrollTo)" /></li>
                     }
                 </ul>
             </section>
@@ -86,6 +87,8 @@ else if (ErrorCode == "ort")
 
 @code {
     [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorCode { get; set; }
+    [SupplyParameterFromQuery(Name = MarketEndpoints.NotesParam)] private string? OpenNotesFor { get; set; }
+    [SupplyParameterFromQuery(Name = MarketEndpoints.MarketParam)] private string? ScrollTo { get; set; }
 
     private MarketSnapshot? _snapshot;
     private List<Market> _favourites = [];

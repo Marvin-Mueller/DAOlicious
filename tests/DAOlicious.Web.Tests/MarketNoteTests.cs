@@ -85,6 +85,17 @@ public sealed class MarketNoteStoreTests : IDisposable
     }
 
     [Fact]
+    public void Cut_NeverSplitsAnEmoji()
+    {
+        var text = new string('a', MarketNote.MaxLength - 1) + "🥛 Milch";
+
+        var clean = MarketNoteStore.Clean(text);
+
+        Assert.Equal(MarketNote.MaxLength - 1, clean.Length);
+        Assert.False(char.IsHighSurrogate(clean[^1]));
+    }
+
+    [Fact]
     public void Remove_OnlyTheMatchingNoteOfThatMarket()
     {
         _ = _store.Add("node/1", "eins", null, Monday);
@@ -165,7 +176,7 @@ public sealed partial class MarketNoteEndpointsTests : IDisposable
         var resp = await PostAsync("/einkauf/maerkte/notiz", new() { ["id"] = "node/1", ["text"] = "Laktosefreier Rahm: Kühlregal hinten links" });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal($"{MarketEndpoints.PagePath}#market-node-1", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{MarketEndpoints.PagePath}?markt=node%2F1", resp.Headers.Location?.OriginalString);
         var note = Assert.Single(_notes.For("node/1"));
         Assert.Null(note.Author); // site password only: nobody signed in
         var page = await PageAsync(MarketEndpoints.PagePath);
@@ -209,6 +220,23 @@ public sealed partial class MarketNoteEndpointsTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Empty(_notes.ByMarket());
+        // The sheet opens again, so several notes can be deleted in a row.
+        Assert.Equal($"{MarketEndpoints.PagePath}?notizen=node%2F1", resp.Headers.Location?.OriginalString);
+        Assert.Contains("aria-labelledby=\"notes-market-node-1-title\" data-open", await PageAsync(resp.Headers.Location!.OriginalString), StringComparison.Ordinal);
+        Assert.DoesNotContain("data-open", await PageAsync(MarketEndpoints.PagePath), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OldNote_ShowsItsYear_ThisYearsNoteDoesNot()
+    {
+        _markets.ToggleFavourite("node/1");
+        _ = _notes.Add("node/1", "alt", null, new DateTimeOffset(2019, 3, 4, 12, 0, 0, TimeSpan.Zero));
+        _ = _notes.Add("node/1", "neu", null, DateTimeOffset.UtcNow);
+
+        var page = await PageAsync(MarketEndpoints.PagePath);
+
+        Assert.Contains("04.03.2019", page, StringComparison.Ordinal);
+        Assert.DoesNotContain($"{DateTime.UtcNow.Year}<", page, StringComparison.Ordinal);
     }
 
     [Fact]
