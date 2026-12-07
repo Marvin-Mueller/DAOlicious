@@ -51,6 +51,7 @@ list together (one person checks items off in the store, the other sees it immed
    per item (check off by key), so conflicts are rare; the store lock
    already exists. No websockets, no Blazor Server circuit, no additional service.
    Can also come **before** stage 1, because the list is already shared today.
+   Implemented: `docs/plans/auto-2026-12-07-shopping-live.md`.
 4. **Optional: check-off link for guests** without an account (e.g. someone shops for us): extends
    the secret link with "check-off allowed", only check off and add, expires after 24 h.
    Only build it if needed; the read-only variant already exists.

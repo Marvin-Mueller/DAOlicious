@@ -290,6 +290,8 @@ else
 
         <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
 
+        <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" />
+
         <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
 
         @if (_extras.DeletedAt is null)

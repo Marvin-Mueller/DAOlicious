@@ -6,7 +6,7 @@
 
 <PageTitle>@T["Page.Title", T["Shopping.Title"]]</PageTitle>
 
-<header class="page-header">
+<header class="page-header" data-live="@ShoppingLiveEndpoints.LivePath" data-live-version="@_version">
     <div class="page-header__row">
         <h1 class="page-title">@T["Shopping.Title"]</h1>
         @* One share button instead of several at the bottom: apps, copy and Bring! live in its sheet. *@
@@ -138,6 +138,7 @@ else
     private string _text = "";
     private IReadOnlyList<Market> _markets = [];
     private bool _shareActive;
+    private string _version = "";
     private string? _bringUrl;
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
@@ -148,6 +149,7 @@ else
 
     protected override void OnInitialized()
     {
+        _version = Store.Version; // before reading: a change in between only costs one extra reload
         var entries = Store.GetAll();
         _lines = ShoppingList.Merge(entries);
         _open = [.. _lines.Where(l => !l.Done)];
