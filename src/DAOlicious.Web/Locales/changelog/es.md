@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Sin conexión**: Las recetas que ya abriste, tus favoritas y la lista de la compra
+  ahora se abren también sin conexión. En la tienda marcas artículos sin cobertura; la app
+  sincroniza en cuanto vuelvas a estar en línea.
 - **Supermercados favoritos**: En «Lista de la compra» → «Elegir supermercados» cargas
   Migros, Coop, Denner, Aldi, Lidl y otros supermercados cercanos y marcas los tuyos con el
   corazón. Aparecen en la lista de la compra con su horario y un enlace para llegar en tu
@@ -87,6 +90,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   claro u oscuro.
 
 ### Mejorado
+- En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
+  secreto se crea por el camino.
 - Tras una actualización la app vuelve a valorar sola las recetas guardadas si cambiaron
   los conocimientos o las reglas. Ya no necesitas «Revalorar todas» en «Ajustes» para
   ello; además recarga las recetas desde su origen.
@@ -133,6 +138,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- En «Lista de la compra» → «Elegir supermercados», «Cargar supermercados cercanos» vuelve a
+  funcionar: si el servicio de mapas está saturado, la app pregunta a otros servidores en
+  vez de rendirse.
 - En la página de la receta, la valoración por persona vuelve a mostrar el punto del color correcto.
 - Más protección para la contraseña: tras diez intentos fallidos en 15 minutos, la app
   no acepta más desde ese dispositivo durante un cuarto de hora (la extensión tampoco).

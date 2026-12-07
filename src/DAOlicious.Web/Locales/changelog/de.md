@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Offline**: Rezepte, die du schon geöffnet hast, deine Favoriten und die Einkaufsliste
+  gehen jetzt auch ohne Verbindung. Im Laden hakst du ohne Empfang ab, die App gleicht ab,
+  sobald du wieder online bist.
 - **Lieblingsmärkte**: Unter „Einkaufsliste“ → „Märkte wählen“ lädst du Migros, Coop,
   Denner, Aldi, Lidl und weitere Supermärkte in deiner Nähe und markierst deine Märkte mit
   dem Herz. Auf der Einkaufsliste stehen sie dann mit Öffnungszeiten und einem Link für
@@ -88,6 +91,8 @@
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
 
 ### Verbessert
+- Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
+  erstellt die App unterwegs.
 - Nach einem Update bewertet die App gespeicherte Rezepte von selbst neu, wenn sich
   Wissen oder Regeln geändert haben. „Alle neu bewerten“ unter „Einstellungen“ brauchst du
   dafür nicht mehr, es lädt die Rezepte zusätzlich frisch von ihrer Quelle.
@@ -132,6 +137,8 @@
   nicht passt. Wirkt nach „Alle neu bewerten“.
 
 ### Behoben
+- Unter „Einkaufsliste“ → „Märkte wählen“ klappt „Märkte in der Nähe laden“ wieder: Ist
+  der Kartendienst überlastet, fragt die App andere Server statt aufzugeben.
 - Auf der Rezeptseite zeigt die Bewertung pro Person wieder die richtige Farbe des Punkts.
 - Mehr Schutz für das Passwort: Nach zehn falschen Versuchen in 15 Minuten nimmt die
   App von diesem Gerät eine Viertelstunde lang keine weiteren an (auch die Extension).

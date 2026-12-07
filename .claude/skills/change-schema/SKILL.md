@@ -27,7 +27,7 @@ able to read existing files. Never recreate tables or delete data.
 
 If what is stored in `flags_json`, or how it is read, changes:
 increase `RecipeOutputDto.CurrentFlagsVersion` (and `CurrentFlagsVersion` in `SqliteRecipeQuery`).
-Re-scoring happens **automatically** on the first start after the deploy (ADR 0017):
+Re-scoring happens **automatically** on the first start after the deploy (ADR 0019):
 the fingerprint of the rules (`rules_stamp.py`) changes with every change to the scorer,
 knowledge base or ingest, and `daolicious_ingest.rerate` re-scores the affected rows from
 their stored lines. Do not ask Marvin to tap "Re-rate all". Only when something relevant to
@@ -49,6 +49,6 @@ no LLM.
 - `scripts/check.sh dotnet python`.
 
 In the PR body, describe what happens to existing data on Fly (migration on the
-next import, automatic re-scoring at startup per ADR 0017). `rerate.py` reads
+next import, automatic re-scoring at startup per ADR 0019). `rerate.py` reads
 the columns a re-scoring must keep (`_COLUMNS`, `_merge`): add any new column that
 does not come from the scorer there.

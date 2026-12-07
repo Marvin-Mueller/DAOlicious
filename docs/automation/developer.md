@@ -23,7 +23,13 @@ First read `CLAUDE.md`, `docs/automation/README.md` and this document in full.
    English messages, **no trailers** (no `Co-Authored-By`, no `Claude-Session`), even if
    your session environment asks for them. PR bodies and comments carry no "Generated
    with Claude Code" line either.
-5. **Locks:** before you work on an existing PR, set the label `auto:in-progress` (only if
+5. **Auto-merge:** an approved PR may have auto-merge on, which would merge any later
+   push without review. Before you push to an existing PR, read `auto_merge` from
+   `GET .../pulls/<n>`; if it is not null, turn it off first
+   (`gh api -X DELETE repos/Marvin-Mueller/DAOlicious/pulls/<n>/ccr/auto_merge`). If that
+   fails, do not push: set `auto:needs-human` and explain. Only the reviewer turns
+   auto-merge on.
+6. **Locks:** before you work on an existing PR, set the label `auto:in-progress` (only if
    it is not there yet) and post a lock comment `<!-- auto-lock run=<random-id> -->`. Then
    read the comments: if there is another lock comment from the last 2 h, the PR belongs to
    the earlier one, take the next. Only lock comments that are not released count: when you
@@ -69,7 +75,7 @@ in the meantime. Take the oldest.
 
 ## 3. Auto draft left behind
 
-Draft PR on `auto/…`, not locked (see 0.5), either with `auto:changes-requested` or
+Draft PR on `auto/…`, not locked (see 0.6), either with `auto:changes-requested` or
 without activity for 2 h: set the lock, take over and finish it (sections 4c to 6). This
 also applies to drafts with `auto:changes-requested`: remove the label and bring the PR to
 "ready" via section 5. If a feature is not finished in one run, push the intermediate
@@ -240,7 +246,8 @@ does not apply, justify briefly as "n/a" in the PR body.
   pattern matching, `field`, extension members). Never set `LangVersion`: it follows the
   SDK from `Directory.Build.props`. No refactoring just for its own sake.
 - **Security:** forms with antiforgery, validate input, everything behind the password
-  except `/healthz` and the API with its own token.
+  except `/healthz` and the API with its own token. The `CodeQL` check on the PR must
+  stay free of new alerts; fix the code, never silence the query.
 - **Privacy:** no data to third parties, no passwords or tokens in logs.
 - **Data:** the existing DB on the volume must keep working (migration instead of
   rebuild), nothing irreversible. Destructive actions for users with a confirmation.

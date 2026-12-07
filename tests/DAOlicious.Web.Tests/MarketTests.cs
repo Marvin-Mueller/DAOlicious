@@ -132,14 +132,33 @@ public sealed class MarketStoreTests : IDisposable
         Assert.Equal(2, inner.Calls);
     }
 
+    [Fact]
+    public async Task Throttle_AllowsANewAttemptSoonAfterAFailure()
+    {
+        var clock = new ManualTimeProvider();
+        var inner = new CountingLoader { Result = false };
+        using var loader = new ThrottledMarketLoader(inner, clock);
+
+        Assert.False(await loader.LoadAsync(47.3, 8.5, CancellationToken.None));
+        Assert.False(await loader.LoadAsync(47.3, 8.5, CancellationToken.None));
+        Assert.Equal(1, inner.Calls);
+
+        inner.Result = true;
+        clock.Advance(ThrottledMarketLoader.RetryInterval);
+        Assert.True(await loader.LoadAsync(47.3, 8.5, CancellationToken.None));
+        Assert.Equal(2, inner.Calls);
+    }
+
     private sealed class CountingLoader : IMarketLoader
     {
         public int Calls { get; private set; }
 
+        public bool Result { get; set; } = true;
+
         public Task<bool> LoadAsync(double lat, double lon, CancellationToken ct)
         {
             Calls++;
-            return Task.FromResult(true);
+            return Task.FromResult(Result);
         }
     }
 

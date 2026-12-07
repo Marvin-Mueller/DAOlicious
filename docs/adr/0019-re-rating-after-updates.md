@@ -1,4 +1,4 @@
-# 0017. Re-rate automatically after updates, via a fingerprint of the rules
+# 0019. Re-rate automatically after updates, via a fingerprint of the rules
 
 - Status: accepted
 - Date: 2026-12-07

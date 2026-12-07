@@ -57,7 +57,7 @@ other gaps).
 |---|---|---|
 | Import by Chefkoch URL, in the background with progress | ✅ | `/import` |
 | Re-rate all recipes ("Update all") | ✅ | additionally reloads from the source |
-| Re-rate automatically after updates | ✅ | at startup, only outdated rows, without reloading (ADR 0017) |
+| Re-rate automatically after updates | ✅ | at startup, only outdated rows, without reloading (ADR 0019) |
 | **Edit** a recipe (title, ingredients, steps, times) | ✅ | `/recipe/<id>/bearbeiten`, draft with recipe id → ingest re-rates, origin `edited` |
 | **Delete** a recipe | ✅ | with "Undo", final after 7 days including image and photos (ADR 0013) |
 | Create your own recipes by hand (no source) | ⬜ | |
@@ -88,7 +88,7 @@ other gaps).
 | **Tastes** per person (doesn't like olives) | ⬜ M | own axis next to the traffic light, split in ADR 0006 |
 | Add guests quickly (just for today, no settings page) | ✅ | "+ Guest" under "Today for" |
 | Override your own tolerance per ingredient ("I do tolerate it") | ⬜ | profile setting, runtime stays a comparison |
-| Disclaimer / note "test your individual threshold" | 🟡 | mandatory once public |
+| Disclaimer / note "test your individual threshold" | 🟡 | only on the profile page; backlog `disclaimer-once` |
 
 ### Search and filters
 | Feature | Status | Note |
@@ -105,7 +105,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Scale servings | ⬜ | |
-| Weekly plan | ⬜ | backlog: `weekly-plan`, `weekly-plan-shopping` |
+| Weekly plan | ⬜ | backlog: `week-plan`, `week-plan-shopping` |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf`, stage 1 in `docs/plans/shopping-list.md` |
 | Shopping list sorted by aisle | ⬜ | mapping in ingest (knowledge base) |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
@@ -130,7 +130,9 @@ other gaps).
 | Mobile-friendly layout | ✅ | |
 | **Dark mode** with "Auto" (system) as default, switchable | ✅ M | Settings → Appearance |
 | Installable as an app (PWA) | ✅ | manifest + icons |
-| Offline reading (service worker) | ⬜ | ADR 0004 |
+| Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
+| Shopping list offline (tick off, sync later) | ✅ | ADR 0017 |
+| Native apps (App Store, Play Store) | ⬜ | only on the criteria of ADR 0018 |
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |

@@ -1,0 +1,21 @@
+@page "/offline"
+@* Shown by the service worker (wwwroot/sw.js, ADR 0017) for a page that was never stored
+   while there is no connection. js/offline.js fills the list with the recipes stored on this
+   device; the server knows nothing about them. *@
+
+<PageTitle>@T["Page.Title", T["Offline.Title"]]</PageTitle>
+
+<header class="page-header">
+    <h1 class="page-title">@T["Offline.Title"]</h1>
+    <p class="page-subtitle">@T["Offline.Text"]</p>
+</header>
+
+<a href="@ShoppingEndpoints.PagePath" class="btn btn--primary">
+    <Icon Name="basket" />@T["Offline.ToShopping"]
+</a>
+
+<section class="section" aria-labelledby="offline-recipes-heading">
+    <h2 id="offline-recipes-heading" class="section__title">@T["Offline.Recipes"]</h2>
+    <ul class="list" data-offline-recipes hidden></ul>
+    <p class="hint" data-offline-none>@T["Offline.Recipes.None"]</p>
+</section>

@@ -132,7 +132,7 @@ else
         @foreach (var (recipe, index) in _recipes.Select((r, i) => (r, i)))
         {
             <li>
-                <a href="/recipe/@recipe.Id" class="row">
+                <a href="/recipe/@recipe.Id" class="row" data-offline-keep="@(IsFavorite(recipe.Id) ? "" : null)">
                     @if (!string.IsNullOrWhiteSpace(recipe.ImagePath))
                     {
                         <img class="row__thumb" src="@recipe.ImagePath" alt="" loading="lazy" width="56" height="56" />

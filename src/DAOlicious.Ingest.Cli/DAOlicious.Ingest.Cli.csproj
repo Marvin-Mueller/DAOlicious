@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <!-- Reproducible scorer assemblies: their hash is the re-rating stamp (ADR 0017). -->
+    <!-- Reproducible scorer assemblies: their hash is the re-rating stamp (ADR 0019). -->
     <Deterministic>true</Deterministic>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>

@@ -50,7 +50,7 @@ These rules are checked by `tests/DAOlicious.Architecture.Tests` (layers) and
 The SQLite DB is the boundary between Python (writes) and C# (reads). Schema in
 `ingest/daolicious_ingest/write_db.py`, reading in `src/DAOlicious.Data/SqliteRecipeQuery.cs`,
 version of the flags in `flags_version`, fingerprint of the rating rules in `rules_stamp`
-(after updates the ingest re-rates outdated rows at startup, [ADR 0017](adr/0017-re-rating-after-updates.md)).
+(after updates the ingest re-rates outdated rows at startup, [ADR 0019](adr/0019-re-rating-after-updates.md)).
 Change them only together: skill
 `.claude/skills/change-schema`. The only exception: the runtime deletes rows permanently
 (`SqliteRecipeCommands`, after 7 days in the trash, ADR 0013).

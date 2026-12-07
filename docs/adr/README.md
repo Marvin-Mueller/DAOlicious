@@ -48,4 +48,6 @@ Briefly, with a reason.
 - [0014 Favourite markets from OpenStreetMap, without a map in the app](0014-markets-from-openstreetmap.md)
 - [0015 Multiple accounts with passkeys instead of a shared site password](0015-accounts-with-passkeys.md) (proposed)
 - [0016 Public code, private non-open data](0016-public-code-private-data.md)
-- [0017 Re-rate automatically after updates, via a fingerprint of the rules](0017-re-rating-after-updates.md)
+- [0017 Offline mode: stored pages and a shopping list that syncs later](0017-offline-mode.md)
+- [0018 When a native app becomes worth it](0018-when-native-apps.md)
+- [0019 Re-rate automatically after updates, via a fingerprint of the rules](0019-re-rating-after-updates.md)
