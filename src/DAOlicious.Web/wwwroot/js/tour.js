@@ -28,9 +28,15 @@
     const load = () => { try { return JSON.parse(sessionStorage.getItem(stateKey) || 'null'); } catch { return null; } };
     const clear = () => { try { sessionStorage.removeItem(stateKey); } catch { /* private mode */ } };
 
+    const known = id => {
+        const { tours = {} } = data();
+        return id.split(',').filter(t => /^[a-z0-9-]+$/.test(t) && Object.hasOwn(tours, t));
+    };
+
     const remember = id => {
         const done = new Set((document.cookie.match(/(?:^|; )dao-tours=([^;]*)/)?.[1] ?? '').split('.').filter(Boolean));
-        id.split(',').forEach(t => done.add(t));
+        // Only ids of known tours reach the cookie, never raw text from the URL.
+        known(id).forEach(t => done.add(t));
         const secure = location.protocol === 'https:' ? '; Secure' : '';
         document.cookie = `dao-tours=${[...done].join('.')}; Path=/; Max-Age=34560000; SameSite=Lax${secure}`;
     };
@@ -101,7 +107,8 @@
 
     const show = (id, index, news) => {
         const { tours = {}, labels = {} } = data();
-        const steps = id.split(',').flatMap(t => tours[t] ?? []);
+        id = known(id).join(',');
+        const steps = id ? id.split(',').flatMap(t => tours[t]) : [];
         if (!steps.length) { close(false); return; }
 
         // Skip steps whose element is not on this page (e.g. no recipes yet).
@@ -155,7 +162,8 @@
             all.className = 'tour-tip__link';
             all.href = '/neuigkeiten';
             all.textContent = labels.news;
-            all.addEventListener('click', () => close(true));
+            // A new tab (Ctrl/Cmd/Shift-click) leaves the tour running here.
+            all.addEventListener('click', e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) close(true); });
             head.append(all);
         }
         const title = document.createElement('p');

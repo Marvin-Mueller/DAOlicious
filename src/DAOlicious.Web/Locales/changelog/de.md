@@ -69,7 +69,7 @@
 - **Ernährung und Allergien**: Unter „Einstellungen“ wählst du pro Person, was sie isst
   (alles, pescetarisch, vegetarisch, vegan) und was sie nicht verträgt: Gluten,
   Milcheiweiß, Ei, Nüsse und alle weiteren Hauptallergene, auch Schweinefleisch oder
-  Alkohol. Ampel und Ersatzvorschläge richten sich danach. Wirkt nach „Alle neu bewerten“.
+  Alkohol. Ampel und Ersatzvorschläge richten sich danach. Wirkt nach dem nächsten Update.
 - **Feedback**: Unter „Einstellungen“ → „Feedback“ meldest du Fehler oder Ideen direkt aus
   der App. Sie landen automatisch in der Aufgabenliste der Entwicklung.
 - **Rezepte suchen**: Über der Liste findest du Rezepte nach Titel oder Zutat, schon beim
@@ -106,7 +106,7 @@
   deiner Sprache, ebenso Zutaten- und Ersatznamen bei „Warum diese Bewertung?“ und auf der
   Einkaufsliste. Auf der Rezeptseite zeigt „Original anzeigen“ das deutsche Rezept.
   In Schweizer Hochdeutsch und Dialekt heisst es Rahm statt Sahne. Neue Rezepte werden
-  beim Import übersetzt, bestehende mit „Einstellungen“ → „Alle neu bewerten“.
+  beim Import übersetzt, bestehende mit dem nächsten Update.
 - **Rezepte von fast jeder Seite**: Unter „Importieren“ nimmt die App jetzt Links von
   Chefkoch und den meisten anderen Rezeptseiten an. Findet sie auf einer Seite kein
   Rezept, sagt sie es.
@@ -124,7 +124,7 @@
   („Laktosefreie Sahne statt Sahne, für Robin“). Unter „Einkauf“ abhaken, Eigenes
   ergänzen und die Liste als Text in Bring!, WhatsApp oder die Supermarkt-App kopieren.
   Der Text behält die Hinweise („kein Ersatz bekannt, für Marvin“). Rezepte mit alter
-  Bewertung zeigen auf der Liste einen Hinweis; neu bewerten und die Liste aktualisieren.
+  Bewertung zeigen auf der Liste einen Hinweis; setz sie auf der Rezeptseite neu auf die Liste.
   <!-- tour:einkauf -->
 - **„Heute für“**: Über der Rezeptliste wählst du mit einem Tipp, wer heute mitisst.
   Ampel, Filter und Ersatzvorschläge richten sich nach genau diesen Personen. <!-- tour:heute-fuer -->
@@ -145,7 +145,8 @@
 - Eingeklappte Bereiche gleiten auf und zu, Chips und Symbol-Buttons geben beim Antippen
   leicht nach. Mit „Bewegung reduzieren“ bewegt sich nichts.
 - Bewertungen ziehen bei jedem Update von selbst nach, deshalb gibt es „Alle neu bewerten“
-  nicht mehr. „Neu bewerten“ erscheint nur noch bei einem Rezept mit alter Bewertung.
+  nicht mehr. „Neu bewerten“ lädt ein einzelnes Rezept frisch von seiner Quelle und steht
+  unauffällig neben „Original“.
 - Beim ersten Besuch zeigen Rezeptliste und Rezeptseite einmal, dass „Passt“ laut Liste
   verträglich heißt und du deine Grenze selbst testest. „Verstanden“ blendet es für immer
   aus; es bleibt unter „So bewerten wir“ neben der Ampel.
@@ -153,8 +154,7 @@
 - Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
   erstellt die App unterwegs.
 - Nach einem Update bewertet die App gespeicherte Rezepte von selbst neu, wenn sich
-  Wissen oder Regeln geändert haben. „Alle neu bewerten“ unter „Einstellungen“ brauchst du
-  dafür nicht mehr, es lädt die Rezepte zusätzlich frisch von ihrer Quelle.
+  Wissen oder Regeln geändert haben. Du musst dafür nichts mehr antippen.
 - Auf der Rezeptseite ist „Auf die Einkaufsliste“ bei nicht passenden (roten) Rezepten
   kein Hauptknopf mehr, sondern ein ruhiger Knopf: Er bleibt da, lädt aber nicht zum Kochen ein.
 - Auf der Rezeptseite steht im Ampel-Kasten pro heikler Zutat nur noch eine Zeile:
@@ -162,19 +162,17 @@
 - In der Zutatenliste sind heikle Zutaten markiert, mit Ersatz oder Hinweis direkt darunter.
 - In den Einstellungen ist „Gruppe hinzufügen“ wie „Person hinzufügen“ eingeklappt, bis du es brauchst.
 - Ersatzvorschläge gelten nur noch für das, was sie wirklich lösen: laktosefreie
-  Crème fraîche hilft bei Laktose, aber nicht bei Histamin. Wirkt nach „Neu bewerten“.
+  Crème fraîche hilft bei Laktose, aber nicht bei Histamin. Wirkt nach dem nächsten Update.
 - Milchprodukte werden auch in zusammengesetzten Namen erkannt (Magerquark,
   Butterschmalz, Kaffeesahne), ebenso Zeilen wie „2 TL, gestr. Hühnerbrühepulver“
-  oder „0,7 Liter Rotwein“. Wirkt nach „Neu bewerten“.
+  oder „0,7 Liter Rotwein“. Wirkt nach dem nächsten Update.
 - Histamin wird auch in zusammengesetzten Zutaten erkannt: Gemüsebrühe, Kirschtomaten,
-  Trockenhefe, Rotwein und andere alkoholische Zutaten. Wirkt nach „Neu bewerten“.
+  Trockenhefe, Rotwein und andere alkoholische Zutaten. Wirkt nach dem nächsten Update.
 - Gereifte Käse (Parmesan, Gouda, Feta, Camembert …), Tomatenmark, Erdnussbutter und
   Pflanzendrinks (Sojadrink, Haferdrink) bekommen jetzt ihre Histamin-Einstufung laut Liste.
-  Bei Rotwein schlägt die App Traubensaft vor. Wirkt nach „Neu bewerten“.
+  Bei Rotwein schlägt die App Traubensaft vor. Wirkt nach dem nächsten Update.
 - Rezepte importierst du jetzt mit dem „+“ oben in der Rezeptliste. Die Navigation zeigt
   nur noch Orte (Rezepte, Einkauf, Einstellungen) und bleibt auf Rezept- und Importseite aktiv.
-- „Alle neu bewerten“ steht nicht mehr dauerhaft unter der Liste, sondern direkt beim
-  Hinweis auf alte Bewertungen und unter „Einstellungen → So bewerten wir“.
 - Neues Aussehen wie eine Handy-App: Navigation unten, grosse Titel, ruhige Listen
   mit Rezeptbild und Ampel direkt unter dem Titel.
 - Die Ampel spricht Klartext („Passt“, „Mit Anpassung“, „Passt nicht“) und
@@ -193,7 +191,7 @@
 - Für Fleisch, Geflügel und Wurst gibt es jetzt Ersatzvorschläge: fester Tofu,
   Kichererbsen, Sojaschnetzel, Seitan oder vegetarische Würstchen. Trägt die Zutat das
   Gericht nicht, reicht Weglassen; bei Fisch sagt die App weiterhin offen, dass das Rezept
-  nicht passt. Wirkt nach „Alle neu bewerten“.
+  nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
 - Der geteilte Link, der die Einkaufsliste in Bring! öffnet, übersteht jetzt auch das

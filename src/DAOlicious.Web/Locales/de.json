@@ -174,7 +174,7 @@
   "Home.CountTolerated.other": "{0} Rezepte passen",
   "Home.Deleted": "„{0}“ gelöscht.",
   "Home.Deleted.Undo": "Rückgängig",
-  "Home.DietUnknown.Text": "Sie fehlen in diesem Filter, bis sie neu bewertet sind.",
+  "Home.DietUnknown.Text": "Sie fehlen in diesem Filter, bis das nächste Update sie neu bewertet.",
   "Home.DietUnknown.one": "{0} älteres Rezept ohne Angaben zur Ernährung",
   "Home.DietUnknown.other": "{0} ältere Rezepte ohne Angaben zur Ernährung",
   "Home.Empty": "Noch keine Rezepte",

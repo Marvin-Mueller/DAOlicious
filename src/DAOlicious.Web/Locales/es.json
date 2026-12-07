@@ -174,7 +174,7 @@
   "Home.CountTolerated.other": "{0} recetas aptas",
   "Home.Deleted": "«{0}» eliminada.",
   "Home.Deleted.Undo": "Deshacer",
-  "Home.DietUnknown.Text": "No aparecen en este filtro hasta que se vuelvan a valorar.",
+  "Home.DietUnknown.Text": "No aparecen en este filtro hasta que la próxima actualización las vuelva a valorar.",
   "Home.DietUnknown.one": "{0} receta antigua sin datos de dieta",
   "Home.DietUnknown.other": "{0} recetas antiguas sin datos de dieta",
   "Home.Empty": "Todavía no hay recetas",
