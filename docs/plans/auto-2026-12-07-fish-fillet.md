@@ -28,7 +28,10 @@ important foods for histamine intolerance, so this is a wrong green on the core 
 called by `KnowledgeBase.LookupProfile` after exact name, alias and alcohol, only when the
 trait match contains `Fish`:
 
-1. Preserved products by a part of the name → their generic SIGHI entry: matjes and caviar
+0. Fish stock (last word ends in "brühe", "bouillon", "fond", "fumet", "sud") → the broth
+   entry (avoid): a long-cooked stock is not fresh fish (review round 1).
+1. Preserved products by a part of the name (matched across words): canned ("konserve",
+   "dose") → canned fish, "in Essig"/"sauer eingelegt" → fish in vinegar, → their generic SIGHI entry: matjes and caviar
    → salted fish, rollmops/bismarck → marinated fish, stockfish/klippfish/bonito flakes/dashi
    → dried fish, fish fingers → frozen fish, anchovies → sardelle, worcester → fish sauce.
 2. Smoked ("Räucher…", "geräuchert…") → smoked fish.
@@ -36,7 +39,8 @@ trait match contains `Fish`:
    "loin(s)") and a plural or linking "s"/"n" stripped, also as compound head of a fish
    entry: "Makrelenfilets" → "makrele", "Heringsfilet" → "hering", "Thunfisch in Öl" →
    "thunfisch".
-4. Otherwise the entry for fresh fish from the shop shelf (uncertain, depends on
+4. Only if the compound head is missing or a cut filed under meat ("Fischfilet"): the
+   entry for fresh fish from the shop shelf (uncertain, depends on
    freshness): a recipe never says how fresh the fish is. With "assume fresh" (default)
    it stays green; without it, it is flagged, as SIGHI intends.
 

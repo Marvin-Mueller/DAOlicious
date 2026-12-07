@@ -22,6 +22,9 @@ public class FishHistamineTests
           { "name": "Tiefgekühlter Fisch", "canonical_name": "tiefgekühlter fisch", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Geräucherte Fische", "canonical_name": "geräucherte fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Gesalzene Fische", "canonical_name": "gesalzene fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Brühe", "canonical_name": "brühe", "category": "Spices", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Fischkonserven", "canonical_name": "fischkonserven", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Fische in Essig", "canonical_name": "fische in essig", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Marinierte Fische", "canonical_name": "marinierte fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false }
         ]
         """;
@@ -79,6 +82,40 @@ public class FishHistamineTests
     [InlineData("Anchovis")]
     public void PreservedFish_IsAvoid_AndNotRescuedByFreshness(string name) =>
         Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Theory]
+    [InlineData("Fischbrühe")]
+    [InlineData("Fischbouillon")]
+    [InlineData("Fischfond")]
+    [InlineData("Fischfumet")]
+    public void FishStock_TakesTheBrothEntry_NotFreshFish(string name)
+    {
+        var histamine = Histamine(name);
+        Assert.Equal(ToleranceClass.Avoid, histamine.Class);
+        Assert.False(histamine.FreshnessDependent);
+    }
+
+    [Fact]
+    public void FishStock_WithoutABrothEntry_IsNotRatedAsFreshFish()
+    {
+        var withoutBroth = SighiProfileRepository.LoadFromJsonStrings(
+            """[{ "name": "Frischfisch (Ladenregal)", "canonical_name": "frischfisch ladenregal", "category": "Fish", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true }]""",
+            LactoseFixtureJson);
+        Assert.Null(withoutBroth.HistamineOfFish("Fischfond"));
+        Assert.NotNull(withoutBroth.HistamineOfFish("Fischfilet"));
+    }
+
+    [Theory]
+    [InlineData("Fischkonserve")]
+    [InlineData("Lachs aus der Dose")]
+    [InlineData("Heringe in Essig")]
+    [InlineData("Lachs sauer eingelegt")]
+    public void CannedAndPickledFish_TakeTheirGenericEntry(string name)
+    {
+        var histamine = Histamine(name);
+        Assert.Equal(ToleranceClass.Avoid, histamine.Class);
+        Assert.False(histamine.FreshnessDependent);
+    }
 
     [Fact]
     public void FishFingers_AreFrozenFish() =>

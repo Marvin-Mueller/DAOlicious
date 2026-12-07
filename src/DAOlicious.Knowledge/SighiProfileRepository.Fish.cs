@@ -16,11 +16,25 @@ public sealed partial class SighiProfileRepository
     private static readonly string[] SmokedPrefixes = ["räucher", "raeucher", "geräuchert", "geraeuchert"];
 
     /// <summary>
-    /// Preserved fish products by a part of their name: salted, marinated, dried or frozen fish
-    /// is listed generically, a fermented anchovy sauce like fish sauce. First match wins.
+    /// Endings of a stock made from fish ("Fischbrühe", "Fischfond"): long cooked, so it goes by
+    /// the broth entry, never by fresh fish.
+    /// </summary>
+    private static readonly string[] StockEndings = ["brühe", "bruehe", "bouillon", "fond", "fumet", "sud"];
+
+    /// <summary>SIGHI entry for stock and broth.</summary>
+    private const string StockKey = "brühe";
+
+    /// <summary>
+    /// Preserved fish products by a part of their name: canned, pickled, salted, marinated, dried
+    /// or frozen fish is listed generically, a fermented anchovy sauce like fish sauce. Matched
+    /// against the whole name, so "in Essig" works across words. First match wins.
     /// </summary>
     private static readonly (string Part, string Key)[] PreservedFish =
     [
+        ("in essig", "fische in essig"),
+        ("sauer eingelegt", "fische in essig"),
+        ("konserve", "fischkonserven"),
+        ("dose", "fischkonserven"),
         ("matjes", "gesalzene fische"),
         ("kaviar", "gesalzene fische"),
         ("anchovi", "sardelle"),
@@ -42,10 +56,13 @@ public sealed partial class SighiProfileRepository
     private const string FreshFishKey = "frischfisch ladenregal";
 
     /// <summary>
-    /// Histamine profile of an ingredient that certainly contains fish: preserved products → their
-    /// generic entry ("Matjes" → salted fish), smoked fish → the smoked entry; otherwise the listed fish in the name, with the cut and plural or linking forms
-    /// stripped ("Makrelenfilets" → "Makrele"); otherwise the entry for fresh fish from the shop.
-    /// null when the list has none of these (e.g. the demo excerpt). Ingest only.
+    /// Histamine profile of an ingredient that certainly contains fish: fish stock → the broth
+    /// entry; preserved products → their generic entry ("Matjes" → salted fish, "Fischkonserve" →
+    /// canned fish); smoked fish → the smoked entry; otherwise the listed fish in the name, with
+    /// the cut and plural or linking forms stripped ("Makrelenfilets" → "Makrele"); otherwise, if
+    /// the head is a cut or unknown, the entry for fresh fish from the shop. null when none of
+    /// these applies or the list lacks the entry (e.g. the demo excerpt): the head rule decides.
+    /// Ingest only.
     /// </summary>
     public HistamineProfile? HistamineOfFish(string canonicalName)
     {
@@ -56,12 +73,24 @@ public sealed partial class SighiProfileRepository
             return null;
         }
 
-        var preserved = PreservedFish.FirstOrDefault(p => words.Any(w => w.Contains(p.Part, StringComparison.Ordinal))).Key;
-        var key = preserved ?? (words.Any(w => SmokedPrefixes.Any(p => w.StartsWith(p, StringComparison.Ordinal)))
-            ? SmokedFishKey
-            : words.Reverse().Select(ListedFishKey).FirstOrDefault(k => k is not null) ?? FreshFishKey);
-        return _sighiIndex.TryGetValue(key, out var entry) ? MapHistamine(entry) : null;
+        var name = string.Join(' ', words);
+        var key = StockEndings.Any(e => words[^1].EndsWith(e, StringComparison.Ordinal))
+            ? StockKey
+            : PreservedFish.FirstOrDefault(p => name.Contains(p.Part, StringComparison.Ordinal)).Key
+                ?? (words.Any(w => SmokedPrefixes.Any(p => w.StartsWith(p, StringComparison.Ordinal))) ? SmokedFishKey : null)
+                ?? words.Reverse().Select(ListedFishKey).FirstOrDefault(k => k is not null)
+                ?? (HeadIsCutOrUnknown(canonicalName) ? FreshFishKey : null);
+        return key is not null && _sighiIndex.TryGetValue(key, out var entry) ? MapHistamine(entry) : null;
     }
+
+    /// <summary>
+    /// True when the compound head is missing or is a cut filed under meat ("Fischfilet"): only
+    /// then the name means plain fresh fish. Any other listed head ("Fischgewürz") keeps the head
+    /// rule.
+    /// </summary>
+    private bool HeadIsCutOrUnknown(string canonicalName) =>
+        CompoundHeadKey(canonicalName) is not { } head
+        || (_sighiIndex.TryGetValue(head, out var entry) && entry.Category == SighiCategory.MeatEggs);
 
     /// <summary>The SIGHI key of the fish a single word names, or null.</summary>
     private string? ListedFishKey(string word)
