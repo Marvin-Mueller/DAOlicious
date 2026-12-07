@@ -104,6 +104,42 @@ public class KnowledgeBaseTests
     }
 
     [Fact]
+    public void Honey_MapleSyrupSolvesHoneyAndFructose()
+    {
+        var flag = FlagFor("2 EL Honig", "honig");
+        var maple = Assert.Single(flag.Candidates, c => c.ToDisplay == "Ahornsirup");
+
+        Assert.Equal(FoodTraits.Honey | FoodTraits.Fructose, flag.Contains);
+        Assert.Equal(FoodTraits.None, maple.Remaining!.AnyTraits);
+    }
+
+    [Fact]
+    public void AgaveSyrup_MapleSyrupSolvesFructose()
+    {
+        var flag = FlagFor("3 EL Agavendicksaft", "agavendicksaft");
+        var maple = Assert.Single(flag.Candidates, c => c.ToDisplay == "Ahornsirup");
+
+        Assert.Equal(FoodTraits.Fructose, flag.Contains);
+        Assert.Equal(FoodTraits.None, maple.Remaining!.AnyTraits);
+    }
+
+    [Fact]
+    public void Fructose_DextroseIsOffered()
+    {
+        var flag = FlagFor("50 g Fruktose", "fruktose");
+
+        _ = Assert.Single(flag.Candidates, c => c.ToDisplay == "Traubenzucker");
+    }
+
+    [Fact]
+    public void AppleSauce_AsSubstitute_BringsFructoseAndSorbitolAlong()
+    {
+        var own = Kb.LookupProfile("apfelmus", "Apfelmus")!;
+
+        Assert.Equal(FoodTraits.Fructose | FoodTraits.Sorbitol, own.Contains);
+    }
+
+    [Fact]
     public void MayContain_GetsLabelCheckCandidate()
     {
         var flag = FlagFor("1 TL Gemüsebrühe", "gemüsebrühe");
