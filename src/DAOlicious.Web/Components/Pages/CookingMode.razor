@@ -127,7 +127,7 @@ else
                             <ul class="list cook-step__list">
                                 @foreach (var i in used)
                                 {
-                                    <li>@Line(_recipe.Ingredients[i], marks[i], null)</li>
+                                    <li>@Line(_recipe.Ingredients[i], marks[i], i)</li>
                                 }
                             </ul>
                         </section>
@@ -222,20 +222,13 @@ else
         }
     }
 
-    /// <summary>An ingredient line; on the first screen it can be ticked off (check = index).</summary>
-    private RenderFragment Line(RecipeIngredientDto ing, FlaggedIngredientDto? flag, int? check) => __builder =>
+    /// <summary>An ingredient line that can be ticked off (check = line index, shared by every screen and the recipe page).</summary>
+    private RenderFragment Line(RecipeIngredientDto ing, FlaggedIngredientDto? flag, int check) => __builder =>
     {
-        if (check is { } index)
-        {
-            <button type="button" class="shop-item" aria-pressed="false" data-cook-check="@index">
-                <span class="shop-item__check" aria-hidden="true"><Icon Name="check" /></span>
-                @LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag)
-            </button>
-        }
-        else
-        {
-            <div class="shop-item cook-step__line">@LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag)</div>
-        }
+        <button type="button" class="shop-item" aria-pressed="false" data-cook-check="@check">
+            <span class="shop-item__check" aria-hidden="true"><Icon Name="check" /></span>
+            @LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag)
+        </button>
     };
 
     /// <summary>The line as written and, for a tricky ingredient, what to use instead (same words as the recipe page).</summary>
