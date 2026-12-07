@@ -280,7 +280,11 @@ def test_cli_prints_progress_and_summary(
     rerate_module.main(["--db", db])
 
     out = capsys.readouterr().out
-    assert "Servings: 1 recipes got their number of portions." in out
-    assert _row(db, "old")["servings"] == 4
     assert "Progress: 1/1 old" in out
+    # After a re-rating the job's time belongs to it; the next quiet start reads portions.
+    assert "Servings:" not in out
+    assert _row(db, "old")["servings"] is None
+    rerate_module.main(["--db", db])
+    assert "Servings: 1 recipes got their number of portions." in capsys.readouterr().out
+    assert _row(db, "old")["servings"] == 4
     assert "Summary: 1 refreshed, 0 skipped, 0 failed." in out

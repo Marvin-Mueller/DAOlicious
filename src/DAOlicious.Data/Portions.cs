@@ -26,7 +26,7 @@ public static class Portions
     /// number in the text that matches the stored amount is replaced, so the recipe's own
     /// wording, unit and language stay. Lines without a known amount ("Salz") stay as written.
     /// </summary>
-    public static string ScaleLine(string rawText, double? amount, double factor)
+    public static string ScaleLine(string rawText, double? amount, string? unit, double factor)
     {
         ArgumentNullException.ThrowIfNull(rawText);
         if (amount is not > 0 || Math.Abs(factor - 1.0) < 0.001)
@@ -37,7 +37,7 @@ public static class Portions
         var tokens = rawText.Split(' ');
         for (var i = 0; i < tokens.Length; i++)
         {
-            if (ScaleAt(tokens, i, amount.Value, factor) is { } scaled)
+            if (ScaleAt(tokens, i, amount.Value, unit, factor) is { } scaled)
             {
                 return scaled;
             }
@@ -47,27 +47,44 @@ public static class Portions
     }
 
     /// <summary>
-    /// Kitchen rounding: below 10 to quarters shown as fractions ("1 ½", "¾"), up to 100 to
-    /// whole numbers, above to steps of 5 ("333.3 g" → "335").
+    /// Amount rounded the way it is bought and measured: whole pieces (eggs, cloves, cans) are
+    /// rounded up; metric units keep decimals (steps of 5 from 100, whole from 10, one place
+    /// from 1, two below); spoons and the like go to quarters.
     /// </summary>
-    public static string FormatAmount(double value)
+    public static double Round(double value, string? unit)
     {
-        if (value <= 0)
+        return value <= 0
+            ? 0
+            : KindOf(unit) switch
+            {
+                UnitKind.Piece => Math.Max(1, Math.Ceiling(value - 0.01)),
+                UnitKind.Metric => value switch
+                {
+                    >= 100 => Math.Round(value / 5, MidpointRounding.AwayFromZero) * 5,
+                    >= 10 => Math.Round(value, MidpointRounding.AwayFromZero),
+                    >= 1 => Math.Round(value, 1, MidpointRounding.AwayFromZero),
+                    _ => Math.Max(0.01, Math.Round(value, 2, MidpointRounding.AwayFromZero)),
+                },
+                UnitKind.Measure => value >= 10
+                    ? Math.Round(value, MidpointRounding.AwayFromZero)
+                    : Math.Max(1, Math.Round(value * 4, MidpointRounding.AwayFromZero)) / 4,
+                _ => value,
+            };
+    }
+
+    /// <summary>
+    /// <see cref="Round"/> as text: quarters as fractions for spoons and the like ("1 ½ EL"),
+    /// decimals for metric units ("0.15 l"), whole numbers for pieces.
+    /// </summary>
+    public static string FormatAmount(double value, string? unit)
+    {
+        var rounded = Round(value, unit);
+        if (KindOf(unit) != UnitKind.Measure || rounded >= 10)
         {
-            return "0";
+            return rounded.ToString("0.##", Swiss);
         }
 
-        if (value >= 100)
-        {
-            return (Math.Round(value / 5, MidpointRounding.AwayFromZero) * 5).ToString("0", Swiss);
-        }
-
-        if (value >= 10)
-        {
-            return Math.Round(value, MidpointRounding.AwayFromZero).ToString("0", Swiss);
-        }
-
-        var quarters = Math.Max(1, (int)Math.Round(value * 4, MidpointRounding.AwayFromZero));
+        var quarters = (int)Math.Round(rounded * 4);
         var whole = quarters / 4;
         var fraction = (quarters % 4) switch
         {
@@ -84,46 +101,79 @@ public static class Portions
         };
     }
 
-    /// <summary>
-    /// Rounding for the shopping list: like <see cref="FormatAmount"/>, but below 10 as a
-    /// decimal with up to two places ("0.5 kg", "0.33 l"), which reads better on a list and in
-    /// other apps (Bring!, messages).
-    /// </summary>
-    public static string FormatDecimal(double value) =>
-        value is > 0 and < 10
-            ? value.ToString("0.##", Swiss)
-            : FormatAmount(value);
+    /// <summary>Amount scaled by the factor and rounded like <see cref="Round"/>; unchanged at factor 1.</summary>
+    public static double? Scale(double? amount, string? unit, double factor) =>
+        amount is { } a && Math.Abs(factor - 1.0) >= 0.001 ? Round(a * factor, unit) : amount;
 
-    /// <summary>Amount scaled by the factor, kept unrounded for the shopping list sums.</summary>
-    public static double? Scale(double? amount, double factor) =>
-        amount is { } a ? a * factor : null;
+    private enum UnitKind
+    {
+        Piece = 0,
+        Metric = 1,
+        Measure = 2,
+    }
+
+    private static readonly HashSet<string> MetricUnits = new(["g", "kg", "mg", "ml", "cl", "dl", "l"], StringComparer.OrdinalIgnoreCase);
+
+    private static readonly HashSet<string> PieceUnits = new(
+    [
+        "stück", "stk", "zehe", "zehen", "dose", "dosen", "becher", "packung", "pck", "flasche", "beutel", "tüte",
+        "kugel", "würfel", "rolle", "glas", "kopf", "knolle", "stange", "scheibe",
+    ],
+    StringComparer.OrdinalIgnoreCase);
+
+    private static UnitKind KindOf(string? unit)
+    {
+        var u = unit?.Trim().TrimEnd('.') ?? "";
+        return u switch
+        {
+            "" => UnitKind.Piece,
+            _ when PieceUnits.Contains(u) => UnitKind.Piece,
+            _ when MetricUnits.Contains(u) => UnitKind.Metric,
+            _ => UnitKind.Measure,
+        };
+    }
 
     /// <summary>The line with the amount at token <paramref name="i"/> scaled, or null when it is not the amount.</summary>
-    private static string? ScaleAt(string[] tokens, int i, double amount, double factor)
+    private static string? ScaleAt(string[] tokens, int i, double amount, string? unit, double factor)
     {
         string Join(string replacement, int length)
         {
             return string.Join(' ', [.. tokens[..i], replacement, .. tokens[(i + length)..]]);
         }
 
-        // "1 ½" or "1 1/2" spans two tokens.
-        if (i + 1 < tokens.Length && TryParseAmount(tokens.AsSpan(i, 2), out var two) && Matches(two, amount))
+        string Scaled(double value)
         {
-            return Join(FormatAmount(amount * factor), 2);
+            return FormatAmount(value * factor, unit);
         }
 
-        if (TryParseToken(tokens[i], out var one))
+        var token = tokens[i];
+        if (TryParseToken(token, out var one))
         {
-            return Matches(one, amount) ? Join(FormatAmount(amount * factor), 1) : null;
+            // "1 ½" / "1 1/2": the fraction belongs to the amount, also where older rows
+            // stored only the whole number.
+            if (i + 1 < tokens.Length && IsFraction(tokens[i + 1], out var part) && (Matches(one + part, amount) || Matches(one, amount)))
+            {
+                return Join(Scaled(one + part), 2);
+            }
+
+            if (!Matches(one, amount))
+            {
+                return null;
+            }
+
+            // "2 - 3" or "2 bis 3": both ends scale.
+            return i + 2 < tokens.Length && tokens[i + 1] is "-" or "–" or "bis" or "to" or "a"
+                && TryParseToken(tokens[i + 2], out var upper)
+                ? Join($"{Scaled(one)} {tokens[i + 1]} {Scaled(upper)}", 3)
+                : Join(Scaled(one), 1);
         }
 
         // A range "2-3" scales both ends; "200g" keeps its unit glued on.
-        var token = tokens[i];
         var dash = token.IndexOfAny(['-', '–']);
         if (dash > 0 && TryParseToken(token[..dash], out var low) && TryParseToken(token[(dash + 1)..], out var high)
             && (Matches(low, amount) || Matches(high, amount)))
         {
-            return Join($"{FormatAmount(low * factor)}–{FormatAmount(high * factor)}", 1);
+            return Join($"{Scaled(low)}–{Scaled(high)}", 1);
         }
 
         var digits = 0;
@@ -134,27 +184,14 @@ public static class Portions
 
         return digits > 0 && digits < token.Length && char.IsLetter(token[digits])
             && TryParseToken(token[..digits], out var glued) && Matches(glued, amount)
-            ? Join(FormatAmount(amount * factor) + token[digits..], 1)
+            ? Join(Scaled(glued) + token[digits..], 1)
             : null;
     }
 
+    private static bool IsFraction(string token, out double value) =>
+        TryParseToken(token, out value) && value is > 0 and < 1;
+
     private static bool Matches(double value, double amount) => Math.Abs(value - amount) < 0.01;
-
-    private static bool TryParseAmount(ReadOnlySpan<string> tokens, out double value)
-    {
-        value = 0;
-        foreach (var token in tokens)
-        {
-            if (!TryParseToken(token, out var part))
-            {
-                return false;
-            }
-
-            value += part;
-        }
-
-        return true;
-    }
 
     private static bool TryParseToken(string token, out double value)
     {

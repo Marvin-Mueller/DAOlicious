@@ -8,8 +8,8 @@ SQL query and nothing else.
 Re-rating works from the stored recipe lines, like "Re-rate all" does for
 photo and text recipes: no web page is fetched again, images, origin, categories and
 the first import time stay. The only fetching is the servings backfill
-(``servings.backfill``): a few older web recipes per run get their number of portions,
-each tried once, with a pause between pages. Costs stay low:
+(``servings.backfill``, ADR 0019 addendum): on a start with nothing to re-rate, a few older
+web recipes get their number of portions within a 45 s budget. Costs stay low:
   - the C# scorer starts once per batch, not once per recipe;
   - structural roles come from the LLM role cache; Claude is asked only about
     borderline ingredients it has never seen (with the usual time budget);
@@ -301,6 +301,7 @@ def _backfill_servings(db_path: str) -> None:
             scrape_any,
             skip=lambda rid: rid in deleted,
             pause=lambda: time.sleep(servings.PAUSE_SECONDS),
+            budget_seconds=servings.BUDGET_SECONDS,
         )
         if found:
             print(f"Servings: {found} recipes got their number of portions.", flush=True)
@@ -322,7 +323,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         progress_fn=lambda i, n, rid: print(f"Progress: {i}/{n} {rid}", flush=True),
     )
     print(f"Summary: {summary.rerated} refreshed, 0 skipped, {summary.failed} failed.")
-    _backfill_servings(args.db)
+    if summary.rerated == 0 and summary.failed == 0:
+        # Fetching only on a quiet start: after a rule change the re-rating gets the job's time.
+        _backfill_servings(args.db)
     if summary.failed:
         sys.exit(1)
 

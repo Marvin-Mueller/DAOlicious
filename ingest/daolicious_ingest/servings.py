@@ -9,14 +9,16 @@ Only counts of portions or people are kept. A yield in pieces ("12 Stück", "1 B
 so it stays unknown (NULL) and the app shows the recipe's own amounts.
 
 Older rows were imported before the column existed. ``backfill`` reads the yield of
-a few of them per run from their web page (polite: robots.txt and rate limit of the
-scrapers, a bounded number per run, each row tried once).
+a few of them per run from their web page (polite: robots.txt of the scrapers, a pause
+between pages, a time budget per run, each row read once). It runs after the startup
+re-rating, and only on a start where there was nothing to re-rate (ADR 0019 addendum).
 """
 
 from __future__ import annotations
 
 import re
 import sqlite3
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -26,21 +28,33 @@ MAX_SERVINGS = 50
 #: Rows the backfill tries per run (each one is a page fetch with rate limit).
 BACKFILL_LIMIT = 30
 
+#: Seconds one run may spend on the backfill, so an import queued behind it waits little.
+BUDGET_SECONDS = 45.0
+
 #: Seconds between two page fetches of the backfill (polite to the source sites).
 PAUSE_SECONDS = 2.0
 
 #: ``ingest_meta`` key prefix: a row whose yield could not be read is not tried again.
 _TRIED_PREFIX = "servings_tried:"
 
-# A yield in these units is a count of pieces, not of portions.
+# A yield in these units is a count of pieces, not of portions. Words that end German
+# compounds ("Backblech", "Springform", "Rührkuchen") match as suffixes.
 _PIECES = re.compile(
-    r"\b(st(ü|ue)ck|stk|pieces?|items?|blech|bleche|form|formen|kuchen|torten?|brot|"
-    r"br(ö|oe)tchen|gl(ä|ae)s(er)?|jars?|cookies?|kekse?|muffins?|scheiben|slices?|"
-    r"liter|l|ml|g|kg|loaf|loaves|cake|tray|pan)\b",
+    r"\b(st(ü|ue)ck|stk|pieces?|items?|jars?|cookies?|kekse?|muffins?|scheiben|slices?|"
+    r"liter|l|ml|g|kg|loaf|loaves|cake|tray|pan)\b"
+    r"|\w*(blech|bleche|form|formen|kuchen|torte|torten|brot|br(ö|oe)tchen|glas|gl(ä|ae)ser)\b",
     re.IGNORECASE,
 )
 _PORTIONS = re.compile(r"(portion|person|pers\.|serving|porci|raci)", re.IGNORECASE)
+# Sizes ("26 cm") are never the number of portions.
+_SIZE = re.compile(r"\d+(?:[.,]\d+)?\s*(cm|mm|zoll|inch|in\.|\")", re.IGNORECASE)
 _NUMBER = re.compile(r"\d+")
+# "Für 4 Personen", "4 Portionen", "serves 4": the number next to the portion word.
+_NEAR_PORTIONS = re.compile(
+    r"(\d+)\s*(?:-\s*\d+\s*)?(?:portion|person|pers\.|serving|porci|raci)"
+    r"|(?:portion\w*|person\w*|serves|servings?|raciones?|porciones?)\D{0,3}(\d+)",
+    re.IGNORECASE,
+)
 
 
 def parse_servings(value: Any) -> int | None:  # noqa: ANN401 -- JSON-LD gives str, int or list
@@ -76,10 +90,14 @@ def _from_list(values: list[Any] | tuple[Any, ...]) -> int | None:
 
 
 def _from_text(text: str) -> int | None:
-    match = _NUMBER.search(text)
-    if not text or _is_pieces(text) or match is None:
+    if not text or _is_pieces(text):
         return None
-    return _plausible(int(match.group()))
+    text = _SIZE.sub(" ", text)
+    near = _NEAR_PORTIONS.search(text)
+    if near is not None:
+        return _plausible(int(near.group(1) or near.group(2)))
+    match = _NUMBER.search(text)
+    return _plausible(int(match.group())) if match is not None else None
 
 
 def servings_from_scraper(scraper: Any) -> int | None:  # noqa: ANN401 -- duck-typed scraper
@@ -114,30 +132,50 @@ def missing_ids(conn: sqlite3.Connection, limit: int = BACKFILL_LIMIT) -> list[t
     return [(str(r[0]), str(r[1])) for r in rows]
 
 
-def backfill(
+def _is_transient(exc: BaseException) -> bool:
+    """Offline, DNS, timeout or a busy server: worth another try on a later start.
+
+    A page that answered (404, no recipe, robots.txt says no) is final.
+    """
+    code = getattr(exc, "code", None)
+    if not isinstance(code, int):
+        code = getattr(getattr(exc, "response", None), "status_code", None)
+    if isinstance(code, int):
+        return code == 429 or code >= 500  # noqa: PLR2004 -- HTTP status codes
+    return isinstance(exc, OSError)
+
+
+def backfill(  # noqa: PLR0913 -- keyword-only injection points
     conn: sqlite3.Connection,
     scrape: Callable[[str], dict[str, Any]],
     *,
     limit: int = BACKFILL_LIMIT,
     skip: Callable[[str], bool] | None = None,
     pause: Callable[[], None] | None = None,
+    budget_seconds: float | None = None,
+    clock: Callable[[], float] = time.monotonic,
 ) -> int:
     """Read the yield of up to *limit* older web rows; returns how many got servings.
 
-    Every tried row is marked, found or not, so a page without a yield (or one that is
-    gone) is fetched once and never again. Only the ``servings`` column changes: no
-    re-rating, the rest of the row stays as it is.
+    A row is marked once its page answered, with or without a yield, or is gone, so it is
+    fetched once and never again. Network trouble (offline, timeout, 5xx) leaves it for a
+    later start. Stops when *budget_seconds* are used up. Only the ``servings`` column
+    changes: no re-rating, the rest of the row stays as it is.
     """
+    deadline = clock() + budget_seconds if budget_seconds is not None else None
     found = 0
     for index, (recipe_id, url) in enumerate(missing_ids(conn, limit)):
+        if deadline is not None and clock() >= deadline:
+            break
         servings: int | None = None
         if skip is None or not skip(recipe_id):
             if index > 0 and pause is not None:
                 pause()  # rate limit between page fetches
             try:
                 servings = parse_servings(scrape(url).get("servings"))
-            except Exception:  # offline, robots.txt, page gone: try once, then leave it
-                servings = None
+            except Exception as exc:  # page gone, robots.txt, no recipe: final unless transient
+                if _is_transient(exc):
+                    continue
         if servings is not None:
             conn.execute("UPDATE recipes SET servings = ? WHERE id = ?", (servings, recipe_id))
             found += 1

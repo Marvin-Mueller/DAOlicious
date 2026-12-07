@@ -31,12 +31,13 @@ portions = factor 1, the page says "Amounts as in the recipe" and offers to set 
 it, and setting the recipe's own number again stores nothing.
 
 **Older recipes.** Rows from before the column are filled in by
-`daolicious_ingest.servings.backfill`, called after the re-rating at startup: at most 30
-web recipes per start, 2 s between pages, robots.txt via the scrapers, each row tried once
-(`ingest_meta` marker), deleted recipes skipped. Photo, text and edited recipes cannot be
+`daolicious_ingest.servings.backfill`, after the re-rating at startup and only on a start
+with nothing to re-rate (ADR 0019, addendum): at most 30 web recipes within 45 s, 2 s
+between pages, robots.txt via the scrapers, deleted recipes skipped. A row is marked once
+its page answered or is gone; network trouble leaves it for a later start. Photo, text and edited recipes cannot be
 fetched; the household sets their portions by hand.
 
-**Guests.** A count (0 to 20) in the cookie `dao-gaeste`, reset at 04:00 like the
+**Guests.** Shown only on the recipe page, where amounts are. A count (0 to 20) in the cookie `dao-gaeste`, reset at 04:00 like the
 selection (`dao-fuer`). Guests count for the amounts only, never for the verdict: nothing
 is known about what they tolerate. A guest with an intolerance is still added as a person
 ("More" → "Guest with an intolerance"), as before.
@@ -49,14 +50,17 @@ default group everyone is shown.
 it per entry (`ShoppingEntry.Portions`), shown as "For 3 people" next to the recipe in
 "For these recipes", which now sits at the top of the list. The list does not follow later
 changes of "Today for" by itself: "Update shopping list" on the recipe page does that.
-Sums below 10 stay decimals ("0.5 kg") for the list and other apps; the recipe page rounds
-like a kitchen ("1 ½ EL", "335 g").
+Only scaled amounts are rounded; unscaled sums stay exact.
 
 ## Rounding
 
-Recipe page: below 10 in quarters as fractions, 10 to 100 whole, above that in steps of 5.
-The number in the line that matches the stored amount is replaced, so wording, unit and
-language stay; ranges ("2-3") scale both ends; lines without an amount ("Salz") stay.
+By unit, the way it is bought and measured: pieces (no unit, Stück, Zehe, Dose, …) are
+rounded up to whole ones; metric units keep decimals (steps of 5 from 100, whole from 10,
+one place from 1, two below: "0.15 l"); spoons and the like go to quarters, shown as
+fractions on the recipe page ("1 ½ EL"). The number in the line that matches the stored
+amount is replaced, so wording, unit and language stay; "1 ½" and "1 1/2" are one amount
+(the parser now stores 1.5), ranges ("2-3", "2 - 3", "2 bis 3") scale both ends, lines
+without an amount ("Salz") stay.
 
 ## Open (later stages)
 

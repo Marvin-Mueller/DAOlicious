@@ -364,7 +364,8 @@ public sealed class AudienceEndpointsTests : IDisposable
         var other = html.IndexOf($"value=\"{_lactoseOnly.Id}\"", StringComparison.Ordinal);
         Assert.True(sheet > 0 && other > sheet);
         Assert.Contains("Weitere", html, StringComparison.Ordinal);
-        Assert.Contains("name=\"gaeste\" value=\"plus\"", html, StringComparison.Ordinal);
+        // Guests only change amounts, which the list does not show.
+        Assert.DoesNotContain("name=\"gaeste\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -385,6 +386,7 @@ public sealed class AudienceEndpointsTests : IDisposable
         var html = await (await client.SendAsync(req)).Content.ReadAsStringAsync();
 
         Assert.Contains("400 g Kartoffeln", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"gaeste\" value=\"plus\"", html, StringComparison.Ordinal);
         Assert.Contains("Für 2 Personen", html, StringComparison.Ordinal);
         Assert.Contains("Rezept: 4 Portionen", html, StringComparison.Ordinal);
     }

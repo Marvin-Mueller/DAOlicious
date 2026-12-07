@@ -34,7 +34,7 @@
             {
                 @PersonChip(p)
             }
-            <button type="button" class="chip chip--quiet" popovertarget="@SheetId">
+            <button type="button" class="chip chip--quiet" popovertarget="@SheetId" data-tour="guest">
                 <Icon Name="plus" />@(_more.Count > 0 ? T["Audience.More"] : T["Audience.Guest"])
             </button>
             @if (_audience.People.Count == 1)
@@ -42,7 +42,9 @@
                 <span id="@($"{LabelId}-locked")" class="visually-hidden">@T["Audience.KeepOne"]</span>
             }
         </div>
-        <div class="audience__guests" data-tour="guest">
+        @if (ShowGuests)
+        {
+        <div class="audience__guests">
             <span id="@($"{LabelId}-guests")" class="audience__guests-label">@T["Audience.Guests"]</span>
             <div class="stepper" role="group" aria-labelledby="@($"{LabelId}-guests")">
                 <button type="submit" name="gaeste" value="minus" class="stepper__btn"
@@ -56,6 +58,7 @@
                 </button>
             </div>
         </div>
+        }
     </form>
 
     <div id="@SheetId" popover class="sheet" aria-labelledby="@($"{SheetId}-title")">
@@ -108,6 +111,9 @@
 
     /// <summary>Query keys that only describe the last action and must not survive a new choice.</summary>
     [Parameter] public IReadOnlyList<string> DropFromReturnUrl { get; set; } = [];
+
+    /// <summary>Shows the guest count; only where amounts are shown (guests never change the verdict).</summary>
+    [Parameter] public bool ShowGuests { get; set; }
 
     private string SheetId => $"{LabelId}-guest";
 

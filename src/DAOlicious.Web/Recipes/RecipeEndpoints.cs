@@ -36,7 +36,13 @@ public static class RecipeEndpoints
                 return Results.LocalRedirect("/");
             }
 
-            int? servings = int.TryParse(form["servings"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : null;
+            // A typo or an out-of-range number changes nothing (the field limits it anyway).
+            if (!int.TryParse(form["servings"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var servings)
+                || servings is < 1 or > Portions.MaxServings)
+            {
+                return Results.LocalRedirect(RecipePath(id));
+            }
+
             extras.SetServings(id, servings == recipe.Servings ? null : servings);
             return Results.LocalRedirect(RecipePath(id));
         });

@@ -107,7 +107,7 @@ public static class ShoppingList
         {
             var flagIndex = unusedFlags.FindIndex(f => BelongsTo(f.Dto, line));
             var entry = new ShoppingEntry(
-                newId(), NameOf(line), DAOlicious.Data.Portions.Scale(line.Amount, factor), Clean(line.Unit), null, [], false,
+                newId(), NameOf(line), DAOlicious.Data.Portions.Scale(line.Amount, Clean(line.Unit), factor), Clean(line.Unit), null, [], false,
                 recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags, Portions: scaledTo);
 
             if (flagIndex >= 0)
@@ -246,7 +246,7 @@ public static class ShoppingList
             .GroupBy(e => e.Unit ?? "", StringComparer.OrdinalIgnoreCase)
             .Select(g =>
             {
-                var sum = DAOlicious.Data.Portions.FormatDecimal(g.Sum(e => e.Amount!.Value));
+                var sum = g.Sum(e => e.Amount!.Value).ToString("0.##", CultureInfo.GetCultureInfo("de-CH"));
                 return g.Key.Length == 0 ? sum : $"{sum} {g.First().Unit}";
             });
         return string.Join(" + ", parts);

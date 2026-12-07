@@ -158,7 +158,7 @@ else
         }
 
         @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
-        <AudiencePicker DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" />
+        <AudiencePicker DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" ShowGuests="true" />
 
         @if (AddedToList is { } added)
         {
@@ -391,7 +391,7 @@ else
     private int? _servings;
     private double _factor = 1.0;
 
-    private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, _factor);
+    private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
 
     // True when at least one preparation-time value is present.
     private bool HasPrepTimes =>

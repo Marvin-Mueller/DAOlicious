@@ -40,6 +40,12 @@ NOW = "2026-12-07T10:00:00+00:00"
         (None, None),
         (True, None),
         ("viele", None),
+        ("1 Backblech", None),
+        ("Für eine Springform (26 cm)", None),
+        ("1 Kastenform", None),
+        ("Ergibt 4 Portionen (Form 26 cm)", 4),
+        ("serves 4", 4),
+        ("Portionen: 3", 3),
     ],
 )
 def test_parse_servings(value: Any, expected: int | None) -> None:
@@ -124,7 +130,7 @@ def test_backfill_reads_each_older_row_once(tmp_path: Path) -> None:
     def scrape(url: str) -> dict[str, Any]:
         fetched.append(url)
         if url not in pages:
-            raise OSError("offline")
+            raise LookupError("no recipe on the page")
         return pages[url]
 
     pauses: list[int] = []
@@ -153,4 +159,43 @@ def test_backfill_respects_the_limit(tmp_path: Path) -> None:
     for i in range(3):
         _store(conn, f"r{i}")
     assert backfill(conn, lambda url: {"servings": 2}, limit=2) == 2
+    assert len(missing_ids(conn)) == 1
+
+
+class _HttpError(Exception):
+    def __init__(self, code: int) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+def test_backfill_retries_after_network_trouble_but_not_after_a_gone_page(tmp_path: Path) -> None:
+    conn = sqlite3.connect(str(tmp_path / "r.db"))
+    create_schema(conn)
+    for rid in ("offline", "busy", "gone"):
+        _store(conn, rid)
+    errors: dict[str, Exception] = {
+        "https://example.org/offline": OSError("name resolution failed"),
+        "https://example.org/busy": _HttpError(503),
+        "https://example.org/gone": _HttpError(404),
+    }
+
+    def scrape(url: str) -> dict[str, Any]:
+        raise errors[url]
+
+    assert backfill(conn, scrape) == 0
+    assert sorted(rid for rid, _ in missing_ids(conn)) == ["busy", "offline"]
+
+
+def test_backfill_stops_when_its_time_is_up(tmp_path: Path) -> None:
+    conn = sqlite3.connect(str(tmp_path / "r.db"))
+    create_schema(conn)
+    for i in range(3):
+        _store(conn, f"r{i}")
+    ticks = iter([0.0, 0.0, 10.0, 50.0, 50.0])
+
+    found = backfill(
+        conn, lambda url: {"servings": 2}, budget_seconds=45, clock=lambda: next(ticks)
+    )
+
+    assert found == 2
     assert len(missing_ids(conn)) == 1
