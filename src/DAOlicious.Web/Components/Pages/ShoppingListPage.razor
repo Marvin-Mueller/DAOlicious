@@ -74,6 +74,7 @@
     <label for="shop-add-name" class="visually-hidden">@T["Shopping.AddLabel"]</label>
     <input id="shop-add-name" name="name" class="input" maxlength="@ShoppingListStore.MaxNameLength"
            placeholder="@T["Shopping.AddPlaceholder"]" autocomplete="off" required />
+    <ShopAddDepartment />
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
 </form>
 
