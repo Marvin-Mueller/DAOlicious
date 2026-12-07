@@ -72,7 +72,8 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
             timeoutSeconds: _options.RefreshTimeoutSeconds,
             successFallback: new TextRef("Import.RefreshDone"),
             progress,
-            ct).ConfigureAwait(false);
+            ct,
+            background: true).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -122,7 +123,8 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         int timeoutSeconds,
         TextRef successFallback,
         IProgress<ImportProgress>? progress,
-        CancellationToken ct)
+        CancellationToken ct,
+        bool background = false)
     {
         // --- Build ProcessStartInfo ---
         var psi = new ProcessStartInfo(pythonPath)
@@ -151,6 +153,11 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         catch (System.ComponentModel.Win32Exception ex)
         {
             return ImportOutcome.Failed(new TextRef("Import.Error.Start", ex.Message));
+        }
+
+        if (background)
+        {
+            LowerPriority(process);
         }
 
         // --- Collect output with timeout ---
@@ -347,4 +354,21 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
 
     private static string Truncate(string s, int maxLength) =>
         s.Length <= maxLength ? s : $"{s[..maxLength]}…";
+
+    /// <summary>
+    /// Runs a background job (the re-rating after start) below the web app's priority, so a
+    /// page request on the single small machine gets the CPU first. On Linux this is the
+    /// process's nice value, which the scorer it starts inherits. Best effort.
+    /// </summary>
+    internal static void LowerPriority(Process process)
+    {
+        try
+        {
+            process.PriorityClass = ProcessPriorityClass.BelowNormal;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or PlatformNotSupportedException)
+        {
+            // Already exited or not allowed: the job just runs at normal priority.
+        }
+    }
 }

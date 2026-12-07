@@ -54,6 +54,17 @@ public sealed class SitePasswordMiddleware
     }
 
     /// <summary>
+    /// True when no sign-in is needed at all: no site password and either local development
+    /// or no account yet.
+    /// </summary>
+    public static bool IsOpenToEveryone(SitePasswordOptions options, Accounts.AccountStore accounts)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(accounts);
+        return !SiteCredentials.IsEnabled(options) && (options.IsDevelopment || accounts.IsEmpty);
+    }
+
+    /// <summary>
     /// Lets the request through when it is signed in with a passkey (cookie), goes to a page that
     /// is open on purpose (sign-in, invitation, static files) or is a machine on <c>/ops</c> with
     /// the site password. Otherwise a page request goes to the sign-in page, anything else gets 401.
@@ -63,7 +74,7 @@ public sealed class SitePasswordMiddleware
         ArgumentNullException.ThrowIfNull(context);
 
         var path = context.Request.Path;
-        if ((!SiteCredentials.IsEnabled(_options) && (_options.IsDevelopment || _accounts.IsEmpty))
+        if (IsOpenToEveryone(_options, _accounts)
             || path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
             || path.Equals("/healthz", StringComparison.OrdinalIgnoreCase)
             || IsInstallAsset(path)

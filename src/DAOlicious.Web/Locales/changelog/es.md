@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Privacidad**: En «Ajustes» → «Ayuda y recorridos» una página breve explica qué guarda
+  la app, qué queda en tu navegador, adónde van los datos (por ejemplo a Claude al importar)
+  y cómo borrarlos. Sin publicidad ni seguimiento.
 - **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
   ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
   iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un
@@ -165,6 +168,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - Un invitado es solo un invitado: «Añadir invitado» en «Hoy para» lo cuenta para las
   cantidades. Si tiene una intolerancia, una alergia o una dieta como la vegetariana, lo
   indicas en la misma hoja; el nombre es opcional.
+- La app se abre más rápido tras una pausa: en lugar de arrancar de cero, despierta donde se quedó dormida, y la revisión de valoraciones desactualizadas tras una actualización espera un minuto y deja pasar primero tus toques.
 - En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
 - En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
   en marcha y lleva a «Novedades».

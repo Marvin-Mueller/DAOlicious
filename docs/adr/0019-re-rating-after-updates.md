@@ -18,8 +18,10 @@ do on every start. The machine on Fly starts often (it sleeps without traffic, A
    package (`*.py`, `*.json`). Every row stores its stamp in `recipes.rules_stamp`.
    Better to re-rate once too often than to leave old verdicts standing. `EPOCH` forces a
    new stamp for the rare case the files do not show.
-2. **At startup**: `ReevaluateOnStartup` queues a `Reevaluate` job after 10 s in the
-   import queue (one at a time, like imports). It calls
+2. **At startup**: `ReevaluateOnStartup` queues a `Reevaluate` job after 60 s in the
+   import queue (one at a time, like imports). The job runs below the web app's CPU
+   priority (nice), so pages opened right after a start stay fast on the single shared
+   CPU (since 2026-12-07; before: 10 s, normal priority). It calls
    `python -m daolicious_ingest.rerate`. Without an outdated row it ends after one query.
    By default only in production (`Daolicious:Ingest:ReevaluateOnStartup`).
 3. **Re-rate from the stored lines**, without fetching the source: parser, roles and

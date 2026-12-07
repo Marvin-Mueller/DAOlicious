@@ -33,6 +33,10 @@ names into public PRs, commits or comments, only describe them in your own words
 - `errors.lastHour|last6Hours|last24Hours|last7Days`, `recentErrors[]` (time,
   category, message, exception)
 - `disk.freeBytes|totalBytes` of the volume
+- `timings.areas[]` (area = first path segment, `count`, `medianMs`, `p95Ms`, `maxMs` of
+  the last 100 requests since the start, slowest first) and `timings.slow[]` (last
+  requests over 1 s). In memory, reset by a deploy. The ops check opens a `prod-error`
+  issue when an area with 5+ requests has a p95 over 3 s.
 
 `*.fly.dev` is not reachable from the cloud session. Then read the last run of the
 workflow "Betrieb" in `Marvin-Mueller/DAOlicious-data` (the log shows the JSON) or start
@@ -40,7 +44,8 @@ the workflow via `workflow_dispatch` with action `pruefen` (check).
 
 ## Issue with label `prod-error`
 
-Comes from the operations check (outage, 3 or more errors in 6 h, volume below 15 % free)
+Comes from the operations check (outage, 3 or more errors in 6 h, volume below 15 % free,
+slow pages)
 or from the deploy (rollback). There is at most one open; new findings are added as a
 comment. Procedure:
 
