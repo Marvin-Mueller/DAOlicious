@@ -1,0 +1,59 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* Steps of the recipe page with the time breakdown and the way into cooking mode. Own
+   component so that features on the recipe page do not all edit one file (ADR 0023). *@
+
+<section class="section recipe__steps" aria-labelledby="instructions-heading">
+    <h2 id="instructions-heading" class="section__title">@T["Recipe.Steps"]</h2>
+
+    @if (HasPrepTimes)
+    {
+        <dl class="times" aria-label="@T["Recipe.Times"]">
+            @if (Recipe.PrepTimeMinutes is { } prep)
+            {
+                <div class="times__item"><dt>@T["Recipe.Time.Prep"]</dt><dd>@T.Minutes(prep)</dd></div>
+            }
+            @if (Recipe.CookTimeMinutes is { } cook)
+            {
+                <div class="times__item"><dt>@T["Recipe.Time.Cook"]</dt><dd>@T.Minutes(cook)</dd></div>
+            }
+            @if (Recipe.RestTimeMinutes is { } rest)
+            {
+                <div class="times__item"><dt>@T["Recipe.Time.Rest"]</dt><dd>@T.Minutes(rest)</dd></div>
+            }
+        </dl>
+    }
+
+    @if (Recipe.Instructions.Count > 0)
+    {
+        @* Stored for offline use once opened; offline without a copy, sw.js shows the stored recipe instead. *@
+        <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta"><Icon Name="play" />@T["Recipe.Cook"]</a>
+        @if (!Recipe.Ingredients.Any())
+        {
+            <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
+        }
+        <ol class="steps">
+            @foreach (var step in Recipe.Instructions)
+            {
+                <li class="steps__item"><CheckLine>@step</CheckLine></li>
+            }
+        </ol>
+    }
+    else
+    {
+        <p class="hint">@T["Recipe.NoSteps"]</p>
+    }
+</section>
+
+@code {
+    /// <summary>The recipe as shown.</summary>
+    [Parameter, EditorRequired] public RecipeDetail Recipe { get; set; } = null!;
+
+    /// <summary>Link into cooking mode (keeps "?original=1").</summary>
+    [Parameter, EditorRequired] public string CookUrl { get; set; } = "";
+
+    // True when a part of the time is known; the total already sits in the header.
+    private bool HasPrepTimes =>
+        Recipe.PrepTimeMinutes is not null || Recipe.CookTimeMinutes is not null || Recipe.RestTimeMinutes is not null;
+}

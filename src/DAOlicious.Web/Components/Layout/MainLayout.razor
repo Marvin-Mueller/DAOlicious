@@ -27,7 +27,10 @@
      data-text-offline="@T["Client.Offline"]" data-text-offline-hint="@T["Client.Offline.Hint"]"></div>
 
 @* Guided tours in the reader's language for js/tour.js (a few KB, no extra request). *@
-<script type="application/json" id="dao-tours">@((MarkupString)DAOlicious.Web.News.Tours.Json(T))</script>
+<script type="application/json" id="dao-tours">@((MarkupString)DAOlicious.Web.News.Tours.Json(T, Http?.Request.Query["tour"]))</script>
+
+@* Shown by js/connection.js while the server restarts and the service worker retries. *@
+<p class="reconnect-bar" role="status" data-reconnect-bar hidden>@T["Client.Reconnecting"]</p>
 
 <main id="main" class="main">
     @* Shown by js/offline.js while the device has no connection (ADR 0017). *@
@@ -52,4 +55,7 @@
             return path is "hilfe" or "entwicklung" || path.StartsWith("neuigkeiten", StringComparison.Ordinal);
         }
     }
+
+    /// <summary>The request, for the tour ids the page asks for (<c>?tour=</c>).</summary>
+    [CascadingParameter] private Microsoft.AspNetCore.Http.HttpContext? Http { get; set; }
 }

@@ -10,7 +10,17 @@
         {
             <span class="market__meta">@meta</span>
         }
-        @if (Market.OpeningHours.Length > 0)
+        @if (StatusText(T, _status) is { } status)
+        {
+            <span class="market__open">
+                <span class="market__hours market__hours--@(IsOpen(_status) ? "open" : "closed")"><Icon Name="clock" />@status</span>
+                @if (_status.State != OpeningState.AlwaysOpen)
+                {
+                    <span class="market__hours-raw">@Market.OpeningHours</span>
+                }
+            </span>
+        }
+        else if (Market.OpeningHours.Length > 0)
         {
             <span class="market__hours"><Icon Name="clock" />@Market.OpeningHours</span>
         }
@@ -80,8 +90,11 @@
                 }
             </div>
         }
-        <a class="market__route" href="@RouteUrl" target="_blank" rel="noopener noreferrer"
-           aria-label="@T["Markets.RouteLabel", Market.Name]">@T["Markets.Route"]<Icon Name="external" /></a>
+        <div class="market__actions">
+            @Actions
+            <a class="market__route" href="@RouteUrl" target="_blank" rel="noopener noreferrer"
+               aria-label="@T["Markets.RouteLabel", Market.Name]">@T["Markets.Route"]<Icon Name="external" /></a>
+        </div>
     </div>
     <form method="post" data-enhance action="/einkauf/maerkte/favorit">
         <AntiforgeryToken />
@@ -117,8 +130,43 @@
     /// <summary>Whether the page scrolls to this row (after adding a note).</summary>
     [Parameter] public bool ScrollHere { get; set; }
 
+    /// <summary>Extra buttons next to the route link ("Shop here" on the shopping list).</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
+
     /// <summary>Page to return to after toggling the favourite.</summary>
     [Parameter] public string Back { get; set; } = MarketEndpoints.PagePath;
+
+    private OpeningStatus _status = new(OpeningState.Unknown);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() =>
+        _status = OpeningStatus.Of(Market.Hours, Market.HoursComplete, Audiences.LocalNow());
+
+    private static bool IsOpen(OpeningStatus s) => s.State is OpeningState.AlwaysOpen or OpeningState.OpenUntil or OpeningState.ClosingSoon;
+
+    /// <summary>
+    /// The status as shown (texts <c>Markets.Open.*</c>); null when the hours
+    /// could not be read, then the raw OSM text is shown instead.
+    /// </summary>
+    public static string? StatusText(Texts t, OpeningStatus s)
+    {
+        var culture = t.Language.Culture;
+        var time = s.At.ToString("t", culture);
+        string Day(DateTime d) => culture.DateTimeFormat.GetDayName(d.DayOfWeek);
+        return s.State switch
+        {
+            OpeningState.AlwaysOpen => t["Markets.Open.Always"],
+            OpeningState.OpenUntil when s.ClosesWithinADay => t["Markets.Open.Until", time],
+            OpeningState.OpenUntil => t["Markets.Open.UntilDay", Day(s.At), time],
+            OpeningState.ClosingSoon => t["Markets.Open.ClosingSoon", s.MinutesLeft.ToString(culture)],
+            OpeningState.Opens when s.DaysAhead == 0 => t["Markets.Open.OpensToday", time],
+            OpeningState.Opens when s.DaysAhead == 1 => t["Markets.Open.OpensTomorrow", time],
+            OpeningState.Opens when s.DaysAhead >= 7 => t["Markets.Open.OpensNextWeek", Day(s.At), time],
+            OpeningState.Opens => t["Markets.Open.OpensOn", Day(s.At), time],
+            OpeningState.Closed => t["Markets.Open.Closed"],
+            _ => null,
+        };
+    }
 
     private string SheetId => "notes-" + DomId(Market.Id);
 

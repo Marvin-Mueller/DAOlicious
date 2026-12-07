@@ -1,0 +1,49 @@
+/* ---------------------------------------------------------------------------
+   Waiting for the server (js/connection.js): a thin line at the top while a link or
+   form takes noticeably long, and a quiet pill while the server restarts. Feedback for
+   a tap the person just made, so it may move; with reduced motion the line stands still.
+--------------------------------------------------------------------------- */
+html::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 300;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease);
+}
+html.dao-pending::before {
+    opacity: 1;
+    animation: dao-pending 1.1s var(--ease) infinite;
+}
+@keyframes dao-pending {
+    from { background-position: -40% 0; }
+    to   { background-position: 140% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html.dao-pending::before { animation: none; background-size: 100% 100%; }
+}
+
+.reconnect-bar {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + var(--space-3));
+    left: 50%;
+    z-index: 300;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+    box-shadow: var(--shadow-float);
+}
+.reconnect-bar[hidden] { display: none; }
+
+@media print {
+    html::before, .reconnect-bar { display: none; }
+}

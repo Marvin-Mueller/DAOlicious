@@ -7,8 +7,10 @@
 // first (enhanced navigation, no reload). Finished or skipped tours are remembered in the
 // cookie dao-tours, so the server can mark them and stop offering the first-visit tour.
 // Doing what a step says (a form post that reloads the same page) keeps the tour going.
-// "What's new" chains the tours of new features (?tour=a,b&neu=1); then every step also
-// links to all news, so the changelog is one tap away.
+// "What's new" chains the tours of new features and the one-step tours of changes with a
+// spot (ids n-<key>, ?tour=a,n-1f2e3d&neu=1); then every step also links to all news, so
+// the changelog is one tap away. A step without a target points at the page title; a
+// path ending in /* (e.g. /recipe/*) opens the first matching link, usually from the list.
 (() => {
     const stateKey = 'dao-tour';
     const gap = 12;     // px between element and text box
@@ -18,6 +20,7 @@
     let current = null; // { id, step, target, news }
     let navigating = false;
     let seen = [];      // step indexes already shown in this tour (kept across pages)
+    let cached = null;  // steps of the running tour: the news steps are only on its first page
 
     const data = () => {
         try { return JSON.parse(document.getElementById('dao-tours')?.textContent || '{}'); }
@@ -38,14 +41,31 @@
 
     const remember = id => {
         const done = new Set((document.cookie.match(/(?:^|; )dao-tours=([^;]*)/)?.[1] ?? '').split('.').filter(Boolean));
-        // Only ids of known tours reach the cookie, never raw text from the URL.
-        known(id).forEach(t => done.add(t));
+        // Only ids of known feature tours reach the cookie, never raw text from the URL
+        // (the one-step news tours n-<key> are covered by the "seen" cookie).
+        known(id).filter(t => !t.startsWith('n-')).forEach(t => done.add(t));
         const secure = location.protocol === 'https:' ? '; Secure' : '';
         document.cookie = `dao-tours=${[...done].join('.')}; Path=/; Max-Age=34560000; SameSite=Lax${secure}`;
     };
 
     const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-    const findTarget = name => [...document.querySelectorAll(`[data-tour="${CSS.escape(name)}"]`)].find(visible) ?? null;
+    const findTarget = name => name
+        ? [...document.querySelectorAll(`[data-tour="${CSS.escape(name)}"]`)].find(visible) ?? null
+        : [...document.querySelectorAll('main h1, h1')].find(visible) ?? null;
+    // "/recipe/*" matches /recipe/<id> (one more segment), not /recipe/<id>/kochen.
+    const matches = (path, pathname) => path.endsWith('/*')
+        ? pathname.startsWith(path.slice(0, -1)) && pathname.split('/').length === path.split('/').length
+        : path === pathname;
+    const onPage = path => !path || matches(path, location.pathname);
+    // Where a step on another page goes: the page itself, or for "/x/*" the first such link
+    // here (or the recipe list, which has them). Null: nowhere to go, skip the step.
+    const destination = path => {
+        if (!path.endsWith('/*')) return path;
+        const link = [...document.querySelectorAll('a[href]')]
+            .map(a => a.getAttribute('href').split(/[?#]/)[0])
+            .find(h => matches(path, h));
+        return link ?? (location.pathname !== '/' ? '/' : null);
+    };
     const isFixed = el => {
         for (let n = el; n && n !== document.body; n = n.parentElement) {
             const p = getComputedStyle(n).position;
@@ -57,6 +77,7 @@
     const close = finished => {
         if (current && finished) remember(current.id);
         current = null;
+        cached = null;
         clear();
         spot?.remove();
         tip?.remove();
@@ -110,20 +131,25 @@
 
     const show = (id, index, news) => {
         const { tours = {}, labels = {} } = data();
-        id = known(id).join(',');
-        const steps = id ? id.split(',').flatMap(t => tours[t]) : [];
+        if (!cached) {
+            id = known(id).join(',');
+            cached = id ? id.split(',').flatMap(t => tours[t]) : [];
+        }
+        const steps = cached;
         if (!steps.length) { close(false); return; }
 
         // Skip steps whose element is not on this page (e.g. no recipes yet).
         for (; index < steps.length; index++) {
             const step = steps[index];
-            if (step.path && step.path !== location.pathname) {
-                save({ id, step: index, news, seen });
+            if (!onPage(step.path)) {
+                const to = destination(step.path);
+                if (!to) continue;
+                save({ id, step: index, news, seen, steps });
                 navigating = true;
-                Blazor.navigateTo(step.path);
+                Blazor.navigateTo(to);
                 return;
             }
-            const target = findTarget(step.target);
+            const target = findTarget(step.target) ?? (step.page ? findTarget(null) : null);
             if (target) { render(id, index, steps, target, labels, news); return; }
         }
         current = { id };
@@ -142,12 +168,12 @@
         }
         current = { id, step: index, target, news };
         if (!seen.includes(index)) seen = [...seen, index];
-        save({ id, step: index, news, seen });
+        save({ id, step: index, news, seen, steps });
         // Earlier steps count only if they were shown; later ones if they are on another
         // page or have their element here. Keeps "2 of 5" steady across pages.
         const available = (s, i) => i <= index
             ? seen.includes(i)
-            : (s.path && s.path !== location.pathname) || findTarget(s.target);
+            : onPage(s.path) ? findTarget(s.target) || (s.page && findTarget(null)) : destination(s.path) !== null;
         const shown = steps.map((s, i) => [s, i]).filter(([s, i]) => available(s, i)).map(([, i]) => i);
         const last = shown[shown.length - 1] === index;
         const step = steps[index];
@@ -213,6 +239,7 @@
             history.replaceState(history.state, '', url.pathname + url.search + url.hash);
             close(false);
             seen = [];
+            cached = null;
             show(requested, 0, news);
             return;
         }
@@ -221,6 +248,7 @@
         if (saved && (navigating || (enhanced && saved.page === location.pathname))) {
             navigating = false;
             seen = Array.isArray(saved.seen) ? saved.seen : [];
+            cached = Array.isArray(saved.steps) ? saved.steps : null;
             show(saved.id, saved.step, saved.news);
         } else if (current || saved) {
             close(false); // the person went elsewhere: end quietly, offer again later

@@ -205,6 +205,21 @@ public sealed class SqliteRecipeQueryTests : IDisposable
     }
 
     [Fact]
+    public void Query_WithAudience_OwnExperience_RatesUnflaggedLinesByTheirRole()
+    {
+        // Chicken is fine on every list; this person reacts to it anyway (defining → red),
+        // and to rice (supporting → yellow, leave it out).
+        var reactsToChicken = new IntoleranceSettings(false, true, true) { NotTolerated = ["Huhn"] };
+        var reactsToRice = new IntoleranceSettings(false, true, true) { NotTolerated = ["Reis"] };
+
+        Assert.DoesNotContain(_query.Query(new RecipeFilter(HideRed: true, Audience: [reactsToChicken])), r => r.Id == "green-1");
+        var rice = Assert.Single(_query.Query(new RecipeFilter(HideRed: true, Audience: [reactsToRice])), r => r.Id == "green-1");
+        Assert.Equal(Verdict.Yellow, rice.Verdict);
+        Assert.Equal(["Reis"], rice.FlagSummary);
+        Assert.Equal(Verdict.Red, _query.GetById("green-1")!.EvaluatedFor([reactsToChicken]).Verdict);
+    }
+
+    [Fact]
     public void Query_WithAudience_LactoseOnlyPerson_SeesShakshukaGreen()
     {
         var results = _query.Query(new RecipeFilter(HideRed: true, Audience: LactoseOnly));

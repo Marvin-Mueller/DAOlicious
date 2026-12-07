@@ -32,6 +32,7 @@ else
     var tone = VerdictText.Tone(_recipe.Verdict);
     @* Blocking ingredients first: they decide the red verdict. *@
     var flags = _recipe.Flags.OrderByDescending(FlagText.Blocks).ToList();
+    var tolerated = _recipe.ToleratedFlags ?? [];
 
     @if (_extras.DeletedAt is not null)
     {
@@ -92,7 +93,7 @@ else
             </p>
             @if (flags.Count == 0)
             {
-                <p class="verdict-panel__text">@T.Explanation(_recipe.Verdict)</p>
+                <p class="verdict-panel__text">@(tolerated.Count > 0 ? T["Verdict.Green.Own"] : T.Explanation(_recipe.Verdict))</p>
             }
             else
             {
@@ -122,6 +123,19 @@ else
                             {
                                 <p class="why__note">@noted.Note</p>
                             }
+                        </li>
+                    }
+                </ul>
+            }
+            @if (tolerated.Count > 0)
+            {
+                @* Lifted by own experience: still a reason, never silently dropped. *@
+                <ul class="why" aria-label="@T["Recipe.WhyOwn"]">
+                    @foreach (var flag in tolerated)
+                    {
+                        <li class="why__item why__item--ok">
+                            <p class="why__head"><strong>@flag.DisplayName</strong></p>
+                            <p class="why__reason">@T["Why.Tolerated"]</p>
                         </li>
                     }
                 </ul>
@@ -237,90 +251,16 @@ else
                 }
             }
             @* Shown by js/print.js; without script the browser menu prints the same view (css/print.css). *@
-            <button type="button" class="btn btn--quiet" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
+            <button type="button" class="btn btn--quiet" data-print hidden data-tour="print"><Icon Name="printer" />@T["Recipe.Print"]</button>
         </div>
 
         </div>
         @if (_recipe.Ingredients.Any())
         {
-            <aside class="section recipe__aside" aria-labelledby="ingredients-heading">
-                <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
-                <PortionsEditor RecipeId="@_recipe.Id" Servings="_servings" Headcount="_audience.Headcount" />
-                <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
-                <ul class="list ingredients">
-                    @* RawText already contains the amount (e.g. "200 g Creme fraiche"). *@
-                    @foreach (var (ing, flag) in _recipe.Ingredients.Zip(IngredientMarks.Match(_recipe.Ingredients, _recipe.Flags)))
-                    {
-                        @if (flag is null)
-                        {
-                            <li class="ingredients__item"><CheckLine>@Line(ing)</CheckLine></li>
-                        }
-                        else
-                        {
-                            <li class="ingredients__item ingredients__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
-                                <CheckLine Class="ingredients__line">
-                                <span class="ingredients__dot" aria-hidden="true"></span>
-                                <span>
-                                    @Line(ing)
-                                    <sup class="print-only">@(flags.IndexOf(flag) + 1)</sup> @* on paper: number of the reason under "Why?" *@
-                                    <span class="ingredients__action">
-                                        @if (FlagText.HasSwap(flag))
-                                        {
-                                            <Icon Name="chevron-right" Class="ingredients__arrow" />
-                                            <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
-                                        }
-                                        @T.ShortAction(flag)
-                                    </span>
-                                </span>
-                                </CheckLine>
-                            </li>
-                        }
-                    }
-                </ul>
-            </aside>
+            <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Headcount="_audience.Headcount" />
         }
 
-        <section class="section recipe__steps" aria-labelledby="instructions-heading">
-            <h2 id="instructions-heading" class="section__title">@T["Recipe.Steps"]</h2>
-
-            @if (HasPrepTimes)
-            {
-                <dl class="times" aria-label="@T["Recipe.Times"]">
-                    @if (_recipe.PrepTimeMinutes is { } prep)
-                    {
-                        <div class="times__item"><dt>@T["Recipe.Time.Prep"]</dt><dd>@T.Minutes(prep)</dd></div>
-                    }
-                    @if (_recipe.CookTimeMinutes is { } cook)
-                    {
-                        <div class="times__item"><dt>@T["Recipe.Time.Cook"]</dt><dd>@T.Minutes(cook)</dd></div>
-                    }
-                    @if (_recipe.RestTimeMinutes is { } rest)
-                    {
-                        <div class="times__item"><dt>@T["Recipe.Time.Rest"]</dt><dd>@T.Minutes(rest)</dd></div>
-                    }
-                </dl>
-            }
-
-            @if (_recipe.Instructions.Count > 0)
-            {
-                @* Stored for offline use once opened; offline without a copy, sw.js shows the stored recipe instead. *@
-                <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta"><Icon Name="play" />@T["Recipe.Cook"]</a>
-                @if (!_recipe.Ingredients.Any())
-                {
-                    <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
-                }
-                <ol class="steps">
-                    @foreach (var step in _recipe.Instructions)
-                    {
-                        <li class="steps__item"><CheckLine>@step</CheckLine></li>
-                    }
-                </ol>
-            }
-            else
-            {
-                <p class="hint">@T["Recipe.NoSteps"]</p>
-            }
-        </section>
+        <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" />
 
         @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
         @if (_recipe.Verdict == Verdict.Yellow)

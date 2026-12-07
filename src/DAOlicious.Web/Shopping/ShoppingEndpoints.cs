@@ -17,6 +17,9 @@ public static class ShoppingEndpoints
     /// <summary>Where js/offline.js sends lines ticked off without a connection (ADR 0017).</summary>
     public const string SyncPath = "/einkauf/abgleich";
 
+    /// <summary>Chooses (or ends) the market for this trip.</summary>
+    public const string TripPath = "/einkauf/markt";
+
     /// <summary>Most lines one sync may change (a long list, with room to spare).</summary>
     public const int MaxSyncChanges = 500;
 
@@ -84,6 +87,18 @@ public static class ShoppingEndpoints
         _ = app.MapPost("/einkauf/erledigte-entfernen", (IFormCollection _, ShoppingListStore list) =>
         {
             list.RemoveDone();
+            return Results.LocalRedirect(PagePath);
+        });
+
+        // Only the household's markets can be chosen; the same id again ends the choice.
+        _ = app.MapPost(TripPath, (IFormCollection form, ShoppingListStore list, MarketStore markets) =>
+        {
+            var id = form["id"].ToString();
+            if (markets.FavouriteIds().Contains(id))
+            {
+                list.ChooseTrip(id);
+            }
+
             return Results.LocalRedirect(PagePath);
         });
 

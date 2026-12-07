@@ -18,6 +18,7 @@ public static class DataFiles
     public static IReadOnlyList<string> NextToProfiles { get; } =
     [
         ShoppingListStore.FileName,
+        ShoppingListStore.TripFileName,
         ShoppingShareStore.FileName,
         MealPlanStore.FileName,
         MarketStore.FileName,

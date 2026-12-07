@@ -60,8 +60,9 @@ UI changes: look at them on a phone-sized screen in light and dark mode
 - Branch from `master`, one topic per PR, keep it small, fill in the PR template.
 - `scripts/check.sh` passes locally. CI must be green before a merge.
 - Add tests for behaviour changes; rating logic stays pure and unit-tested.
-- User-visible changes get an entry in [`CHANGELOG.md`](CHANGELOG.md) and the same entry
-  in `src/DAOlicious.Web/Locales/changelog/de.md` and `es.md` (CI checks it).
+- User-visible changes get a changelog entry as a new file in
+  [`changelog.d/`](changelog.d/README.md) (English, German and Spanish in one file; CI
+  checks it). Please do not edit `CHANGELOG.md` directly.
 
 By contributing code or text (also in an issue) you agree that it is licensed under the
 [GNU AGPL-3.0](LICENSE), like the rest of the code.

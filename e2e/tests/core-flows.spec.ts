@@ -214,6 +214,14 @@ test('First visit: "no medical promise" once, then the tour, neither comes back'
   await expect(page.locator('a[href*="tour%3Dstart"]')).toHaveCount(0);
   await page.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
   await expect(page.locator('.disclaimer-hint')).toHaveCount(0);
+  // The first-visit setup follows while nobody has named the built-in person yet (other
+  // tests on the same app may have added people already, then it is skipped).
+  const setup = page.locator('.setup-hint');
+  if (await setup.count()) {
+    await expect(page.locator('a[href*="tour%3Dstart"]')).toHaveCount(0);
+    await setup.locator('a[href^="/einrichten/spaeter"]').click();
+    await expect(setup).toHaveCount(0);
+  }
   await page.locator('.news-hint a[href*="tour%3Dstart"]').click();
   const tip = page.locator('.tour-tip');
   await expect(tip).toBeVisible();

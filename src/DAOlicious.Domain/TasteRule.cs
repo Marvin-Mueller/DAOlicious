@@ -83,6 +83,17 @@ public static class TasteRule
     }
 
     /// <summary>
+    /// Strict match for lifting a load (own tolerance): the whole canonical name is the word or
+    /// its singular. No single words of the name, no compound tails: tolerating "Käse" does not
+    /// lift "Hartkäse", tolerating "Tomate" does not lift "getrocknete Tomate".
+    /// </summary>
+    public static bool MatchesWhole(string word, string? canonicalName)
+    {
+        var name = Normalize(canonicalName);
+        return name.Length > 0 && Forms(Normalize(word)).Contains(name);
+    }
+
+    /// <summary>
     /// One note per person and dislike that occurs in the recipe, in the order of the people
     /// and their dislikes; the first matching recipe line is named.
     /// </summary>

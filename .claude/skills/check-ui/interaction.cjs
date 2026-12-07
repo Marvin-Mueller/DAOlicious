@@ -19,12 +19,25 @@ const paths = [
   ['Save person', '/profile', p => p.locator('form[action="/profile/speichern"] .person-form__footer button'), async p => { await p.locator('a.row[href^="/profile/person/"]').first().click(); await p.waitForURL(/person/); await p.locator('.person-form__footer button').waitFor(); }],
   ['Open group', '/profile', p => p.locator('a.row[href^="/profile/gruppe/"]').first()],
   ['Help button', '/', p => p.locator('a.topbar__help')],
+  ['Accent plum', '/profile', p => p.locator('a.accent-picker__item', { hasText: 'Pflaume' })],
   ['Today for', '/', p => p.locator('.audience button.chip').last()],
   ['Plus import', '/', p => p.locator('a.icon-btn[href="/import"]')],
   // "No medical promise" and "What's new": first-visit cards away, hint switch on the help page (no reload, same place).
   ['Disclaimer got it', '/', p => p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]')],
+  // First-visit setup (while only "Standard" exists): "Later" in this browser, then save for everyone.
+  ['Setup later', '/', p => p.locator('.setup-hint a[href^="/einrichten/spaeter"]'), async p => {
+    await p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
+    await p.locator('.setup-hint').waitFor({ timeout: 3000 }).catch(() => {});
+  }],
+  ['Setup save', '/', p => p.locator('.setup-hint button[type=submit]'), async p => {
+    await p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
+    await p.locator('.setup-hint').waitFor({ timeout: 3000 }).catch(() => {});
+    if (await p.locator('#setup-name').count()) await p.fill('#setup-name', 'Kim');
+  }],
   ['Hide news hint', '/', p => p.locator('.news-hint__close'), async p => {
     await p.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
+    const later = p.locator('.setup-hint a[href^="/einrichten/spaeter"]');
+    if (await later.count()) await later.click();
     await p.locator('.news-hint__close').waitFor();
   }],
   ['Hint switch', '/hilfe', p => p.locator('label[for="news-hint-toggle"]')],
@@ -46,7 +59,7 @@ const paths = [
   ['Cooking mode', '/recipe/yellow-kartoffelgratin', p => p.locator('a.cook-cta')],
   ['Cook tick off', '/recipe/yellow-kartoffelgratin/kochen', p => p.locator('.cook-step.is-current [data-cook-check]').first()],
   ['Cook next', '/recipe/yellow-kartoffelgratin/kochen', p => p.locator('.cook-step.is-current a.btn--primary')],
-  ['Cook timer', '/recipe/yellow-kartoffelgratin/kochen#schritt-5', p => p.locator('.cook-step.is-current .timer-chip')],
+  ['Cook timer', '/recipe/yellow-kartoffelgratin/kochen#schritt-6', p => p.locator('.cook-step.is-current .timer-chip')],
   ['Clear list', '/einkauf', p => p.locator('form[action="/einkauf/leeren"] button'), p => p.locator('summary', { hasText: 'Liste leeren' }).click()],
 ];
 
