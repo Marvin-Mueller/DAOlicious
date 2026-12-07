@@ -93,17 +93,24 @@
         if (a && a.origin === location.origin) remember();
     }, true);
 
-    document.addEventListener('submit', e => {
-        const form = e.target;
-        // A form that opens in a new tab (Bring!) leaves this page as it is: no busy state,
-        // only a quiet reload to data-after once the other tab has done its work.
-        if (form.target === '_blank') {
-            if (form.dataset.after) setTimeout(() => {
+    // A link marked data-activate (Bring!) opens its new tab as usual; at the same time the
+    // named form is posted from this page, which has the cookies and the login (a new tab in
+    // an installed iPhone app has neither). Once it is through, the page reloads to data-after.
+    document.addEventListener('click', e => {
+        const a = e.target instanceof Element ? e.target.closest('a[data-activate]') : null;
+        const form = a && document.getElementById(a.dataset.activate);
+        if (!form) return;
+        fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin', keepalive: true })
+            .then(r => {
+                if (!r.ok || !form.dataset.after) return;
                 remember();
                 Blazor.navigateTo(form.dataset.after, { replaceHistoryEntry: true });
-            }, 1500);
-            return;
-        }
+            })
+            .catch(() => { /* offline: Bring! shows an empty import, the button stays for a retry */ });
+    });
+
+    document.addEventListener('submit', e => {
+        const form = e.target;
         if (form.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; } // double tap
         if (!navigator.onLine) {
             e.preventDefault();

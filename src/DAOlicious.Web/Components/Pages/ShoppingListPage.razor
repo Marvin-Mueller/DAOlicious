@@ -133,6 +133,9 @@ else
     private string _text = "";
     private IReadOnlyList<Market> _markets = [];
     private bool _shareActive;
+    private string? _bringUrl;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
     private bool _hasSubstitutes;
 
     /// <summary>Set after creating or ending the Bring! link: the share sheet opens again.</summary>
@@ -157,6 +160,11 @@ else
         // Own-brand lines only matter while something on the list is a substitute.
         _hasSubstitutes = _open.Any(l => l.Replaces.Count > 0);
         _shareActive = Share.Current() is not null;
+        if (_open.Count > 0 && HttpContext is not null)
+        {
+            var share = Share.Prepare(T.Language.Code);
+            _bringUrl = ShoppingSharePage.BringUrl(ShoppingSharePage.PublicUrl(HttpContext.Request, share.Token)).AbsoluteUri;
+        }
     }
 
     // Reachable with an empty list too: choosing markets does not need anything to buy.
@@ -204,16 +212,18 @@ else
             }
             <section class="shop-share__bring" id="bring" aria-labelledby="bring-title">
                 <h3 id="bring-title" class="shop-share__label">@T["Shopping.Bring"]</h3>
-                @* One tap: the post creates the secret link if needed and goes straight on to Bring!
-                   in a new tab; this page then reloads to offer "end link" (js/app.js). *@
+                @* One tap: the link opens Bring! in a new tab (plain GET, no cookies needed) and
+                   js/app.js turns the prepared secret link on from this page, then reloads it to
+                   offer "end link". Until that tap the prepared link opens nothing. *@
                 <div class="shop-bring">
-                    @if (_open.Count > 0)
+                    @if (_bringUrl is not null)
                     {
-                        <form method="post" action="@ShoppingShareEndpoints.BringPath" target="_blank"
-                              data-after="@ShoppingShareEndpoints.ShareSheetPath">
+                        <form id="bring-activate" method="post" data-enhance action="@ShoppingShareEndpoints.BringPath"
+                              data-after="@ShoppingShareEndpoints.ShareSheetPath" hidden>
                             <AntiforgeryToken />
-                            <button type="submit" class="btn btn--secondary">@T["Shopping.Bring.Open"]<Icon Name="external" /></button>
                         </form>
+                        <a href="@_bringUrl" class="btn btn--secondary" target="_blank" rel="noopener noreferrer"
+                           data-activate="bring-activate">@T["Shopping.Bring.Open"]<Icon Name="external" /></a>
                     }
                     @if (_shareActive)
                     {

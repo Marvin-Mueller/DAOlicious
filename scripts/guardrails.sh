@@ -52,14 +52,12 @@ undef=$(comm -23 <(echo "$used") <(echo "$defined") | tr '\n' ' ')
 
 # 6. No flicker: every form goes through Blazor's enhanced navigation
 #    (data-enhance), no meta refresh, no disabling of enhanced navigation.
-#    Forms with target="_blank" are exempt: they leave the current page untouched.
 # Whole tags (may span lines), Razor comments stripped; EditForm needs Enhance.
 plain=$(find "$web/Components" -name '*.razor' -print0 | xargs -0 perl -0777 -ne '
   s/\@\*.*?\*\@//gs;
   while (/(<form\b[^>]*>|<EditForm\b[^>]*>)/g) {
     my $t = $1;
     next if $t =~ /^<form/ && $t =~ /\bdata-enhance\b(?!="false")/;
-    next if $t =~ /^<form/ && $t =~ /\btarget="_blank"/;  # opens a new tab, this page stays
     next if $t =~ /^<EditForm/ && $t =~ /\bEnhance\b/;
     print "$ARGV: $t\n";
   }')

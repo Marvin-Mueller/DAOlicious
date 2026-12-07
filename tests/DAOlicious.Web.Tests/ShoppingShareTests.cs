@@ -66,6 +66,25 @@ public sealed class ShoppingShareUnitTests : IDisposable
     }
 
     [Fact]
+    public void PreparedLink_OpensNothing_UntilActivated_AndRevokeDropsIt()
+    {
+        var prepared = _store.Prepare("en");
+
+        Assert.Equal(prepared.Token, _store.Prepare().Token);
+        Assert.Null(_store.Current());
+        Assert.False(_store.IsValid(prepared.Token));
+
+        var active = _store.Activate();
+        Assert.Equal(prepared.Token, active.Token);
+        Assert.Equal("en", active.Language);
+        Assert.True(_store.IsValid(prepared.Token));
+
+        _store.Revoke();
+        Assert.NotEqual(prepared.Token, _store.Prepare().Token);
+        Assert.False(_store.IsValid(prepared.Token));
+    }
+
+    [Fact]
     public void Ingredients_OnlyOpenLines_AmountFirst()
     {
         var items = ShoppingSharePage.Ingredients([Line("Hafermilch", "200 ml"), Line("Brot"), Line("Salz", done: true)]);
@@ -204,16 +223,20 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
         Assert.Contains("In Bring! öffnen", before, StringComparison.Ordinal);
         Assert.DoesNotContain("Link beenden", before, StringComparison.Ordinal);
 
-        // One tap: the post creates the link and goes straight on to Bring!.
+        // The button already points at Bring! (plain GET in a new tab) with a prepared link
+        // that opens nothing yet; showing the page again reuses it.
+        var token = _share.Prepare().Token;
+        Assert.Contains("api.getbring.com/rest/bringrecipes/deeplink?url=", before, StringComparison.Ordinal);
+        Assert.Contains(Uri.EscapeDataString(token), before, StringComparison.Ordinal);
+        Assert.Null(_share.Current());
+        var pending = await _client.GetAsync(new Uri(ShoppingSharePage.PathFor(token), UriKind.Relative));
+        Assert.Equal(HttpStatusCode.NotFound, pending.StatusCode);
+
+        // The same tap posts from the app (its cookies) and turns the link on.
         var resp = await PostAsync(ShoppingShareEndpoints.BringPath);
 
-        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        var token = _share.Current()!.Token;
-        var location = resp.Headers.Location!.AbsoluteUri;
-        Assert.StartsWith("https://api.getbring.com/rest/bringrecipes/deeplink?url=", location, StringComparison.Ordinal);
-        Assert.Contains(Uri.EscapeDataString(token), location, StringComparison.Ordinal);
-
-        // A second tap keeps the same link.
+        Assert.Equal(HttpStatusCode.NoContent, resp.StatusCode);
+        Assert.Equal(token, _share.Current()!.Token);
         _ = await PostAsync(ShoppingShareEndpoints.BringPath);
         Assert.Equal(token, _share.Current()!.Token);
         var after = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));

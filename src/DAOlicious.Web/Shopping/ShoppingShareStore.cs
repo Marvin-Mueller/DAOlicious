@@ -12,7 +12,12 @@ namespace DAOlicious.Web.Shopping;
 /// UI language code of whoever created the link; the public page uses it, because the
 /// fetching server (Bring!) has no say in the household's language. Null in old files.
 /// </param>
-public sealed record ShoppingShare(string Token, DateTimeOffset Created, string? Language = null);
+/// <param name="Pending">
+/// Prepared for the "Open in Bring!" button but not used yet: the public page does not open.
+/// The tap that opens Bring! activates it in the background (one tap, see
+/// <c>docs/plans/auto-2026-12-07-shopping-stage-2.md</c>). False in old files.
+/// </param>
+public sealed record ShoppingShare(string Token, DateTimeOffset Created, string? Language = null, bool Pending = false);
 
 /// <summary>
 /// The shared shopping-list link in <c>shopping-share.json</c> next to the list. At most one
@@ -28,12 +33,44 @@ public sealed class ShoppingShareStore(string filePath, TimeProvider clock)
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 
-    /// <summary>The active link, or null when sharing is off.</summary>
+    /// <summary>The active link, or null when sharing is off (a pending link does not count).</summary>
     public ShoppingShare? Current()
     {
         lock (_gate)
         {
-            return Load();
+            return Load() is { Pending: false } share ? share : null;
+        }
+    }
+
+    /// <summary>
+    /// The link for the "Open in Bring!" button: the active one, else a pending one (created
+    /// once and reused) that the public page ignores until <see cref="Activate"/>.
+    /// </summary>
+    public ShoppingShare Prepare(string? language = null)
+    {
+        lock (_gate)
+        {
+            if (Load() is { } existing)
+            {
+                return existing;
+            }
+
+            var share = NewShare(language) with { Pending = true };
+            _file.Save([share]);
+            return share;
+        }
+    }
+
+    /// <summary>Turns a pending link on (or creates an active one); returns the active link.</summary>
+    public ShoppingShare Activate(string? language = null)
+    {
+        lock (_gate)
+        {
+            var share = Load() is { } existing
+                ? existing with { Pending = false, Language = language ?? existing.Language }
+                : NewShare(language);
+            _file.Save([share]);
+            return share;
         }
     }
 
@@ -45,26 +82,17 @@ public sealed class ShoppingShareStore(string filePath, TimeProvider clock)
     {
         lock (_gate)
         {
-            if (Load() is { } existing)
+            if (Load() is { Pending: false } existing && (language is null || existing.Language == language))
             {
-                if (language is null || existing.Language == language)
-                {
-                    return existing;
-                }
-
-                var updated = existing with { Language = language };
-                _file.Save([updated]);
-                return updated;
+                return existing;
             }
-
-            var share = new ShoppingShare(
-                Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenBytes)),
-                clock.GetUtcNow(),
-                language);
-            _file.Save([share]);
-            return share;
         }
+
+        return Activate(language);
     }
+
+    /// <summary>Turns sharing on (activates the prepared link) in the given UI language.</summary>
+    public void Enable(string? language = null) => _ = Activate(language);
 
     /// <summary>Turns sharing off: the old link no longer opens anything.</summary>
     public void Revoke()
@@ -85,6 +113,9 @@ public sealed class ShoppingShareStore(string filePath, TimeProvider clock)
         && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(token), Encoding.UTF8.GetBytes(share.Token))
             ? share
             : null;
+
+    private ShoppingShare NewShare(string? language) =>
+        new(Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenBytes)), clock.GetUtcNow(), language);
 
     private ShoppingShare? Load() =>
         _file.Load(s => !string.IsNullOrWhiteSpace(s.Token))?.FirstOrDefault();
