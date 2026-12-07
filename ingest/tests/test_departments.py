@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
+from pathlib import Path
 
 import pytest
 
@@ -106,3 +108,14 @@ def test_upsert_stores_department(tmp_path) -> None:
     stored = json.loads(conn.execute("SELECT ingredients_json FROM recipes").fetchone()[0])
     assert stored[0]["department"] == "produce"
     conn.close()
+
+
+def test_order_matches_the_runtime_list() -> None:
+    # The C# runtime sorts by its own copy of the order (ShoppingDepartments.Order).
+    source = (
+        Path(__file__).resolve().parents[2] / "src" / "DAOlicious.Data" / "ShoppingDepartments.cs"
+    ).read_text(encoding="utf-8")
+    block = source[source.index("Order { get; } =") :]
+    block = block[: block.index("];")]
+    keys = re.findall(r'"([a-z-]+)"', block)
+    assert (*keys, OTHER) == departments.departments()

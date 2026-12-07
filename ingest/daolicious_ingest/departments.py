@@ -25,6 +25,8 @@ from typing import Any
 
 OTHER = "other"
 FROZEN = "frozen"
+#: Stems this short match whole words only ("ei" must not catch "Brei").
+_WHOLE_WORD_MAX = 2
 _VOCABULARY = Path(__file__).with_name("departments.json")
 _PLURAL_ENDINGS = ("", "n", "en", "e", "s", "es", "er", "nen")
 _FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
@@ -58,7 +60,7 @@ def normalize(text: str) -> str:
 
 
 def _word_matches(word: str, stem: str, department: str) -> bool:
-    if len(stem) <= 2:
+    if len(stem) <= _WHOLE_WORD_MAX:
         return word == stem
     if department == FROZEN and word.startswith(stem):
         return True
@@ -92,7 +94,7 @@ def _line_department(line: dict[str, Any]) -> str:
     return department
 
 
-def _substitution_department(substitution: Any) -> None:
+def _substitution_department(substitution: object) -> None:
     if isinstance(substitution, dict) and substitution.get("to_display"):
         substitution["department"] = department_of(substitution["to_display"])
 

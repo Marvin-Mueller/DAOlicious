@@ -25,6 +25,11 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Shopping list by department**: On the shopping list, what you still need is now sorted
+  the way you walk through a store: fruit and vegetables, bread, meat and fish, dairy and so
+  on, each under a short heading. A substitute sits where you find it (oat cream in the
+  chilled shelf, not next to the cream). Your own entries and things already on the list
+  before this update show under "Other".
 - **Notes per market**: Under Markets, each of your markets now has notes for the whole
   household ("lactose-free cream: back left in the fridge"), with who wrote them and when.
   They also show on the shopping list next to the market.

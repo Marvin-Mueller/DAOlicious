@@ -7,6 +7,11 @@
 ## 2026.12.07
 
 ### Neu
+- **Einkaufsliste nach Abteilung**: Auf der Einkaufsliste steht, was du noch brauchst, jetzt
+  in der Reihenfolge, in der du durch den Laden gehst: Obst und Gemüse, Brot, Fleisch und
+  Fisch, Milchprodukte und so weiter, jeweils mit kurzer Überschrift. Ein Ersatz steht dort,
+  wo du ihn findest (Hafersahne im Kühlregal, nicht bei der Sahne). Eigene Einträge und was
+  schon vor dem Update auf der Liste war, stehen unter „Weiteres“.
 - **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
   Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
   Sie stehen auch auf der Einkaufsliste beim Markt.
