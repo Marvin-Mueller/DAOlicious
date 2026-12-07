@@ -25,11 +25,13 @@ public sealed class IngredientCatalogTests
 
     private static readonly IReadOnlyList<IngredientInfo> Index = IngredientCatalog.Build(
     [
-        ([Cream], [Line("sahne"), Line("lachs")]),
-        ([Tomato], [Line("tomate"), Line("ei")]),
-        ([Tomato with { CanonicalName = null }], [Line("tomate"), Line("tomatenmark")]),
-        ([], [Line("ei"), Line("reis")]),
+        ([Cream], [Line("sahne"), Line("lachs")], false),
+        ([Tomato], [Line("tomate"), Line("ei")], false),
+        ([Tomato with { CanonicalName = null }], [Line("tomate"), Line("tomatenmark")], false),
+        ([], [Line("ei"), Line("reis"), Line("eisbergsalat"), Line("lasagneplatten")], false),
     ]);
+
+    private static readonly IntoleranceSettings GlutenFree = new(false, false, true, Avoid: FoodTraits.Gluten);
 
     [Fact]
     public void Build_CountsRecipesPerIngredient_AndKeepsTheRichestFlag()
@@ -109,5 +111,59 @@ public sealed class IngredientCatalogTests
         Assert.Equal(Verdict.Red, rice.Verdict);
         Assert.True(rice.OwnExperience);
         Assert.True(rice.Concerns!.Personal);
+    }
+
+    [Theory]
+    [InlineData("eis")]
+    [InlineData("Lasagne")]
+    public void Find_DoesNotNameALongerUnrelatedIngredient(string typed) =>
+        Assert.Null(IngredientCatalog.Find(Index, typed));
+
+    [Fact]
+    public void Find_PrefersTheClosestName_ThenTheMostRecipes()
+    {
+        // "tomatenmark" sits in more recipes, but "tomate" is the plural's stem.
+        var index = IngredientCatalog.Build(
+        [
+            ([], [Line("tomate")], false),
+            ([], [Line("tomatenmark")], false),
+            ([], [Line("tomatenmark")], false),
+            ([], [Line("tomatenmark")], false),
+        ]);
+
+        Assert.Equal("tomate", IngredientCatalog.Find(index, "Tomaten")!.CanonicalName);
+    }
+
+    [Fact]
+    public void Build_PrefersTheFlagOfACurrentRow_AndMarksLegacyOnlyIngredients()
+    {
+        var oldRich = Tomato with { Alternatives = [LactoseFreeCream, LactoseFreeCream] };
+        var fresh = Tomato with { DisplayName = "Tomate (neu)" };
+        var index = IngredientCatalog.Build(
+        [
+            ([oldRich], [Line("tomate"), Line("weizenmehl")], true),
+            ([fresh], [Line("tomate")], false),
+        ]);
+
+        var tomato = index.Single(i => i.CanonicalName == "tomate");
+        Assert.Equal("Tomate (neu)", tomato.Flag!.DisplayName);
+        Assert.False(tomato.LegacyOnly);
+        Assert.True(index.Single(i => i.CanonicalName == "weizenmehl").LegacyOnly);
+    }
+
+    [Fact]
+    public void Advice_LegacyOnly_IsNeverGreenForPeopleWhoNeedFullFlags()
+    {
+        var index = IngredientCatalog.Build([([], [Line("weizenmehl")], true)]);
+        var flour = IngredientCatalog.Find(index, "Weizenmehl")!;
+
+        var glutenFree = IngredientCatalog.AdviceFor(flour, GlutenFree);
+        Assert.Equal(Verdict.Yellow, glutenFree.Verdict);
+        Assert.True(glutenFree.OldRating);
+
+        // Histamine with default settings needs nothing the old format lacks.
+        var histamine = IngredientCatalog.AdviceFor(flour, Histamine);
+        Assert.Equal(Verdict.Green, histamine.Verdict);
+        Assert.False(histamine.OldRating);
     }
 }

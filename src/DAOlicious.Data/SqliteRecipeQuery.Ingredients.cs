@@ -4,7 +4,7 @@ namespace DAOlicious.Data;
 public sealed partial class SqliteRecipeQuery : IIngredientCatalog
 {
     /// <inheritdoc />
-    public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null)
+    public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null)
     {
         if ((query ?? "").Trim().Length < IngredientCatalog.MinQueryLength)
         {
@@ -13,14 +13,23 @@ public sealed partial class SqliteRecipeQuery : IIngredientCatalog
 
         using var conn = OpenConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT flags_json, ingredients_json FROM recipes";
-        var recipes = new List<(IReadOnlyList<FlaggedIngredientDto>, IReadOnlyList<RecipeIngredientDto>)>();
+        // FlagsVersionExpression returns a fixed column name or literal: no user input.
+#pragma warning disable CA2100
+        cmd.CommandText = $"SELECT id, flags_json, ingredients_json, {FlagsVersionExpression(conn)} FROM recipes";
+#pragma warning restore CA2100
+        var recipes = new List<(IReadOnlyList<FlaggedIngredientDto>, IReadOnlyList<RecipeIngredientDto>, bool)>();
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
         {
+            if (excludeIds?.Contains(reader.GetString(0)) == true)
+            {
+                continue;
+            }
+
             recipes.Add((
-                DeserializeFlags(reader.IsDBNull(0) ? "[]" : reader.GetString(0)),
-                reader.IsDBNull(1) ? [] : DeserializeIngredients(reader.GetString(1))));
+                DeserializeFlags(reader.IsDBNull(1) ? "[]" : reader.GetString(1)),
+                reader.IsDBNull(2) ? [] : DeserializeIngredients(reader.GetString(2)),
+                IsLegacy(reader, 3)));
         }
 
         return IngredientCatalog.Find(IngredientCatalog.Build(recipes), query, language);

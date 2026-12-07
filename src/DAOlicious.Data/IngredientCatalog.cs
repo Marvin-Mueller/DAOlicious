@@ -15,7 +15,22 @@ public interface IIngredientCatalog
     /// </summary>
     /// <param name="query">Text as typed, e.g. "Sahne".</param>
     /// <param name="language">Language for the shown names; null = German original.</param>
-    IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null);
+    /// <param name="excludeIds">Recipes that do not count (in the trash, ADR 0013).</param>
+    IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null);
+}
+
+/// <summary>No recipe DB behind the check (a test replaced the recipe query): nothing is found.</summary>
+public sealed class NoIngredientCatalog : IIngredientCatalog
+{
+    /// <summary>The one instance.</summary>
+    public static readonly NoIngredientCatalog Instance = new();
+
+    private NoIngredientCatalog()
+    {
+    }
+
+    /// <inheritdoc />
+    public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) => null;
 }
 
 /// <summary>
@@ -28,7 +43,11 @@ public interface IIngredientCatalog
 /// then it carries no known load on the list.
 /// </param>
 /// <param name="RecipeCount">In how many recipes it appears.</param>
-public sealed record IngredientInfo(string CanonicalName, string DisplayName, FlaggedIngredientDto? Flag, int RecipeCount);
+/// <param name="LegacyOnly">
+/// Only recipes with an older flags format contain it: their flags may lack traits and
+/// residual loads, so the check must not call it fine for people who need them.
+/// </param>
+public sealed record IngredientInfo(string CanonicalName, string DisplayName, FlaggedIngredientDto? Flag, int RecipeCount, bool LegacyOnly = false);
 
 /// <summary>What one person should know about an ingredient.</summary>
 /// <param name="Verdict">
@@ -43,7 +62,11 @@ public sealed record IngredientInfo(string CanonicalName, string DisplayName, Fl
 /// although the list calls it fine.
 /// </param>
 /// <param name="Flag">The flag the advice is based on (an empty one when ingest never flagged the ingredient).</param>
-public sealed record IngredientAdvice(Verdict Verdict, SubstitutionDto? Substitution, Concerns? Concerns, bool OwnExperience, FlaggedIngredientDto Flag);
+/// <param name="OldRating">
+/// Would be fine, but only older recipes carry the ingredient and this person needs flags
+/// they lack (<see cref="RecipeEvaluation.NeedsFullFlags"/>): shown as "old rating", never Green.
+/// </param>
+public sealed record IngredientAdvice(Verdict Verdict, SubstitutionDto? Substitution, Concerns? Concerns, bool OwnExperience, FlaggedIngredientDto Flag, bool OldRating = false);
 
 /// <summary>Pure building blocks of the ingredient check (index, matching, advice per person).</summary>
 public static class IngredientCatalog
@@ -51,18 +74,22 @@ public static class IngredientCatalog
     /// <summary>Shorter text is not looked up (every recipe search would match something).</summary>
     public const int MinQueryLength = 3;
 
+    /// <summary>A prefix match may differ by this many letters (plural, a typed word not finished yet).</summary>
+    public const int MaxExtraLetters = 2;
+
     /// <summary>
-    /// Collects the ingredients of all recipes: canonical name → stored flag (the richest one)
-    /// and number of recipes. Flags without a canonical name (older rows) count under their
-    /// display name.
+    /// Collects the ingredients of all recipes: canonical name → stored flag and number of
+    /// recipes. A flag from a current-format row beats one from an older row, then the richest
+    /// one wins. Flags without a canonical name (older rows) count under their display name.
     /// </summary>
     public static IReadOnlyList<IngredientInfo> Build(
-        IEnumerable<(IReadOnlyList<FlaggedIngredientDto> Flags, IReadOnlyList<RecipeIngredientDto> Ingredients)> recipes)
+        IEnumerable<(IReadOnlyList<FlaggedIngredientDto> Flags, IReadOnlyList<RecipeIngredientDto> Ingredients, bool Legacy)> recipes)
     {
         ArgumentNullException.ThrowIfNull(recipes);
         var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        var flags = new Dictionary<string, FlaggedIngredientDto>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (recipeFlags, ingredients) in recipes)
+        var current = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var flags = new Dictionary<string, (FlaggedIngredientDto Flag, bool Legacy)>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (recipeFlags, ingredients, legacy) in recipes)
         {
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var flag in recipeFlags)
@@ -74,9 +101,9 @@ public static class IngredientCatalog
                 }
 
                 _ = names.Add(key);
-                if (!flags.TryGetValue(key, out var known) || Richness(flag) > Richness(known))
+                if (!flags.TryGetValue(key, out var known) || Rank(flag, legacy) > Rank(known.Flag, known.Legacy))
                 {
-                    flags[key] = flag;
+                    flags[key] = (flag, legacy);
                 }
             }
 
@@ -91,19 +118,28 @@ public static class IngredientCatalog
             foreach (var name in names)
             {
                 counts[name] = counts.GetValueOrDefault(name) + 1;
+                if (!legacy)
+                {
+                    _ = current.Add(name);
+                }
             }
         }
 
         return [.. counts
-            .Select(c => new IngredientInfo(c.Key, DisplayOf(c.Key, flags.GetValueOrDefault(c.Key)), flags.GetValueOrDefault(c.Key), c.Value))
+            .Select(c =>
+            {
+                var flag = flags.TryGetValue(c.Key, out var f) ? f.Flag : null;
+                return new IngredientInfo(c.Key, DisplayOf(c.Key, flag), flag, c.Value, !current.Contains(c.Key));
+            })
             .OrderBy(i => i.CanonicalName, StringComparer.Ordinal)];
     }
 
     /// <summary>
     /// Best match for the typed text: the same name (canonical or a stored translation), else a
-    /// name that starts with the text or that the text starts with ("Tomaten" → "tomate"); among
-    /// several, the one in most recipes, then the shorter one. Null below
-    /// <see cref="MinQueryLength"/> characters or without a match.
+    /// name at most <see cref="MaxExtraLetters"/> letters longer or shorter that starts with the
+    /// text or that the text starts with ("Tomaten" → "tomate", "toma" → "tomate", but not
+    /// "eis" → "eisbergsalat"); among several, the closest one, then the one in most recipes.
+    /// Null below <see cref="MinQueryLength"/> characters or without a match.
     /// </summary>
     public static IngredientInfo? Find(IReadOnlyList<IngredientInfo> index, string? query, ContentLanguage? language = null)
     {
@@ -114,13 +150,15 @@ public static class IngredientCatalog
             return null;
         }
 
-        var match = index.FirstOrDefault(i => Names(i).Any(n => n == typed))
-            ?? index
-                .Where(i => i.CanonicalName.StartsWith(typed, StringComparison.Ordinal)
-                    || (i.CanonicalName.Length >= MinQueryLength && typed.StartsWith(i.CanonicalName, StringComparison.Ordinal)
-                        && typed.Length - i.CanonicalName.Length <= 2))
+        var match = index
+                .Where(i => Names(i).Any(n => n == typed))
                 .OrderByDescending(i => i.RecipeCount)
-                .ThenBy(i => i.CanonicalName.Length)
+                .ThenBy(i => i.CanonicalName, StringComparer.Ordinal)
+                .FirstOrDefault()
+            ?? index
+                .Where(i => IsNear(i.CanonicalName, typed))
+                .OrderBy(i => Math.Abs(i.CanonicalName.Length - typed.Length))
+                .ThenByDescending(i => i.RecipeCount)
                 .ThenBy(i => i.CanonicalName, StringComparer.Ordinal)
                 .FirstOrDefault();
         return match is null ? null : Localize(match, language ?? ContentLanguage.Original);
@@ -140,7 +178,10 @@ public static class IngredientCatalog
         var domain = RecipeEvaluation.ToDomain(flag);
         if (!VerdictRule.IsProblematic(domain, settings))
         {
-            return new IngredientAdvice(Verdict.Green, null, null, VerdictRule.IsLiftedByOwnExperience(domain, audience), flag);
+            var ownExperience = VerdictRule.IsLiftedByOwnExperience(domain, audience);
+            return ingredient.LegacyOnly && !ownExperience && RecipeEvaluation.NeedsFullFlags(audience)
+                ? new IngredientAdvice(Verdict.Yellow, null, null, false, flag, OldRating: true)
+                : new IngredientAdvice(Verdict.Green, null, null, ownExperience, flag);
         }
 
         var substitution = RecipeEvaluation.ChosenSubstitution(flag, audience);
@@ -167,9 +208,18 @@ public static class IngredientCatalog
     private static IEnumerable<string> Names(IngredientInfo info) =>
         [info.CanonicalName, Key(info.Flag?.DisplayName), .. (info.Flag?.DisplayNames?.Values ?? []).Select(Key)];
 
-    /// <summary>Newer flags carry more (traits, all candidates, translations): keep the most complete one.</summary>
-    private static int Richness(FlaggedIngredientDto flag) =>
-        (flag.CanonicalName is null ? 0 : 4) + (flag.Alternatives?.Count ?? 0) + (flag.DisplayNames is null ? 0 : 1);
+    /// <summary>
+    /// A flag from a current-format row first; among those, newer flags carry more (traits, all
+    /// candidates, translations): keep the most complete one.
+    /// </summary>
+    private static int Rank(FlaggedIngredientDto flag, bool legacy) =>
+        (legacy ? 0 : 1000) + (flag.CanonicalName is null ? 0 : 4) + (flag.Alternatives?.Count ?? 0) + (flag.DisplayNames is null ? 0 : 1);
+
+    /// <summary>One name starts with the other and they differ by at most <see cref="MaxExtraLetters"/> letters.</summary>
+    private static bool IsNear(string name, string typed) =>
+        name.Length >= MinQueryLength
+        && Math.Abs(name.Length - typed.Length) <= MaxExtraLetters
+        && (name.StartsWith(typed, StringComparison.Ordinal) || typed.StartsWith(name, StringComparison.Ordinal));
 
     private static string DisplayOf(string key, FlaggedIngredientDto? flag) =>
         !string.IsNullOrWhiteSpace(flag?.DisplayName) ? flag.DisplayName : char.ToUpperInvariant(key[0]) + key[1..];

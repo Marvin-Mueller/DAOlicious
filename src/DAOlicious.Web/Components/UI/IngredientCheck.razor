@@ -1,6 +1,7 @@
 @using DAOlicious.Data
 @using DAOlicious.Domain
 @inject IIngredientCatalog Catalog
+@inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
 
 @* "Check ingredient": when the recipe search names an ingredient the recipes know, what it
@@ -61,7 +62,9 @@
 
         try
         {
-            _ingredient = Catalog.FindIngredient(Query, T.Language.Content);
+            // Recipes in the trash do not count, like on the list.
+            IReadOnlySet<string> deleted = Extras.GetAll().Where(e => e.Value.DeletedAt is not null).Select(e => e.Key).ToHashSet();
+            _ingredient = Catalog.FindIngredient(Query, T.Language.Content, deleted);
             _advice = _ingredient is { } found
                 ? [.. Audience.People.Select(p => (p, IngredientCatalog.AdviceFor(found, p.Settings)))]
                 : [];
@@ -76,6 +79,7 @@
 
     private string Headline(IngredientAdvice advice) => advice switch
     {
+        { OldRating: true } => T["Recipe.Legacy"],
         { Verdict: Verdict.Green } => T.Label(Verdict.Green),
         { Substitution.LabelCheck: true } => T["Why.Short.Label"],
         _ => T["Why.Short.NoSwap"],
@@ -83,6 +87,7 @@
 
     private string Reason(IngredientAdvice advice) => advice switch
     {
+        { OldRating: true } => T["Recipe.Legacy.Text"],
         { Verdict: Verdict.Green, OwnExperience: true } => T["Why.Tolerated"],
         { Verdict: Verdict.Green } => T["Ingredient.Fine"],
         { Concerns: { } concerns } when advice.Verdict == Verdict.Red =>
