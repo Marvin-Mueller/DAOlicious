@@ -1,0 +1,147 @@
+using System.Net;
+using DAOlicious.Data;
+using DAOlicious.Web.Shopping;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>Explicit tick-off states, as a phone sends them after shopping offline (ADR 0017).</summary>
+public sealed class ShoppingSyncStoreTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-shop-sync-" + Guid.NewGuid().ToString("N"));
+    private readonly ShoppingListStore _store;
+
+    public ShoppingSyncStoreTests()
+    {
+        _store = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void SetDone_IsSafeToReplay()
+    {
+        _ = _store.AddOwn("Brot");
+        _ = _store.AddOwn("Milch");
+        (string, bool)[] changes = [(ShoppingList.KeyOf("Brot"), true)];
+
+        _store.SetDone(changes);
+        _store.SetDone(changes);
+
+        Assert.Equal([true, false], _store.GetAll().Select(e => e.Done));
+    }
+
+    [Fact]
+    public void SetDone_OpensAgain_AndSkipsRemovedLines()
+    {
+        _ = _store.AddOwn("Brot");
+        _store.Toggle(ShoppingList.KeyOf("Brot"));
+
+        _store.SetDone([(ShoppingList.KeyOf("Brot"), false), (ShoppingList.KeyOf("Weg"), true), ("", true)]);
+
+        var entry = Assert.Single(_store.GetAll());
+        Assert.False(entry.Done);
+    }
+
+    [Fact]
+    public void SetDone_LastChangePerLineWins()
+    {
+        _ = _store.AddOwn("Brot");
+
+        _store.SetDone([(ShoppingList.KeyOf("Brot"), true), (ShoppingList.KeyOf("Brot"), false)]);
+
+        Assert.False(Assert.Single(_store.GetAll()).Done);
+    }
+}
+
+/// <summary>The sync endpoint and the offline page.</summary>
+public sealed partial class ShoppingEndpointsTests
+{
+    private async Task<HttpResponseMessage> SyncAsync(IEnumerable<(string Key, string Done)> changes, bool withToken = true)
+    {
+        var fields = new List<KeyValuePair<string, string>>();
+        if (withToken)
+        {
+            var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+            fields.Add(new("__RequestVerificationToken", TokenPattern().Match(html).Groups[1].Value));
+        }
+
+        foreach (var (key, done) in changes)
+        {
+            fields.Add(new("key", key));
+            fields.Add(new("done", done));
+        }
+
+        using var form = new FormUrlEncodedContent(fields);
+        return await _client.PostAsync(new Uri(ShoppingEndpoints.SyncPath, UriKind.Relative), form);
+    }
+
+    [Fact]
+    public async Task Sync_SetsExplicitStates_AndReplayDoesNotFlipBack()
+    {
+        _ = _list.AddOwn("Brot");
+        _ = _list.AddOwn("Milch");
+        (string, string)[] changes = [(ShoppingList.KeyOf("Brot"), "true"), (ShoppingList.KeyOf("Milch"), "false")];
+
+        var first = await SyncAsync(changes);
+        var again = await SyncAsync(changes);
+
+        Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, again.StatusCode);
+        Assert.Equal([true, false], _list.GetAll().Select(e => e.Done));
+    }
+
+    [Fact]
+    public async Task Sync_WithoutToken_IsRejected()
+    {
+        _ = _list.AddOwn("Brot");
+
+        var resp = await SyncAsync([(ShoppingList.KeyOf("Brot"), "true")], withToken: false);
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+        Assert.False(Assert.Single(_list.GetAll()).Done);
+    }
+
+    [Fact]
+    public async Task Sync_WithMismatchedFields_IsRejected()
+    {
+        _ = _list.AddOwn("Brot");
+        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value,
+            ["key"] = ShoppingList.KeyOf("Brot"),
+        });
+
+        var resp = await _client.PostAsync(new Uri(ShoppingEndpoints.SyncPath, UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+    }
+
+    [Fact]
+    public async Task ShoppingPage_CarriesWhatOfflineTickingNeeds()
+    {
+        _ = _list.AddOwn("Brot");
+
+        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+
+        Assert.Contains("data-shop-pending", html, StringComparison.Ordinal);
+        Assert.Contains("action=\"/einkauf/abhaken\"", html, StringComparison.Ordinal);
+        Assert.Contains("js/offline", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OfflinePage_OffersShoppingList_AndStoredRecipes()
+    {
+        var html = await _client.GetStringAsync(new Uri("/offline", UriKind.Relative));
+
+        Assert.Contains("href=\"/einkauf\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-offline-recipes", html, StringComparison.Ordinal);
+    }
+}

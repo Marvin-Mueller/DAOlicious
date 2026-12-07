@@ -24,6 +24,8 @@
 <script type="application/json" id="dao-tours">@((MarkupString)DAOlicious.Web.News.Tours.Json(T))</script>
 
 <main id="main" class="main">
+    @* Shown by js/app.js while the device has no connection (ADR 0017). *@
+    <p class="offline-bar" role="status" data-offline-bar hidden><Icon Name="cloud-off" />@T["Offline.Bar"]</p>
     @Body
 </main>
 

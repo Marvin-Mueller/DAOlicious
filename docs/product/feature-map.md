@@ -129,7 +129,9 @@ other gaps).
 | Mobile-friendly layout | ✅ | |
 | **Dark mode** with "Auto" (system) as default, switchable | ✅ M | Settings → Appearance |
 | Installable as an app (PWA) | ✅ | manifest + icons |
-| Offline reading (service worker) | ⬜ | ADR 0004 |
+| Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
+| Shopping list offline (tick off, sync later) | ✅ | ADR 0017 |
+| Native apps (App Store, Play Store) | ⬜ | only on the criteria of ADR 0018 |
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |

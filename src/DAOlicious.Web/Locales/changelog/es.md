@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Sin conexión**: Las recetas que ya abriste, tus favoritas y la lista de la compra
+  ahora se abren también sin conexión. En la tienda marcas artículos sin cobertura; la app
+  sincroniza en cuanto vuelvas a estar en línea.
 - **Supermercados favoritos**: En «Lista de la compra» → «Elegir supermercados» cargas
   Migros, Coop, Denner, Aldi, Lidl y otros supermercados cercanos y marcas los tuyos con el
   corazón. Aparecen en la lista de la compra con su horario y un enlace para llegar en tu

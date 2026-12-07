@@ -13,6 +13,12 @@ public static class ShoppingEndpoints
     /// <summary>Page of the shopping list.</summary>
     public const string PagePath = "/einkauf";
 
+    /// <summary>Where js/app.js sends lines ticked off without a connection (ADR 0017).</summary>
+    public const string SyncPath = "/einkauf/abgleich";
+
+    /// <summary>Most lines one sync may change (a long list, with room to spare).</summary>
+    public const int MaxSyncChanges = 500;
+
     /// <summary>Query parameter that reopens the share sheet after a share action.</summary>
     public const string ShareParam = "teilen";
 
@@ -45,6 +51,21 @@ public static class ShoppingEndpoints
         {
             list.Toggle(form["key"].ToString());
             return Results.LocalRedirect(PagePath);
+        });
+
+        // Explicit states (key[i] -> done[i] = "true"/"false"), so a change sent twice after a
+        // flaky connection does not flip back. Called by script, therefore no redirect.
+        _ = app.MapPost(SyncPath, (IFormCollection form, ShoppingListStore list) =>
+        {
+            var keys = form["key"];
+            var done = form["done"];
+            if (keys.Count != done.Count || keys.Count > MaxSyncChanges)
+            {
+                return Results.BadRequest();
+            }
+
+            list.SetDone([.. keys.Zip(done, (k, d) => (k ?? "", string.Equals(d, "true", StringComparison.Ordinal)))]);
+            return Results.NoContent();
         });
 
         _ = app.MapPost("/einkauf/rezept-entfernen", (IFormCollection form, ShoppingListStore list) =>

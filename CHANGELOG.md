@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Offline**: Recipes you have opened, your favourites and the shopping list now also
+  open without a connection. In the shop you tick items off without reception; the app
+  syncs as soon as you are back online.
 - **Favourite markets**: Under "Shopping list" → "Choose markets" you load Migros, Coop,
   Denner, Aldi, Lidl and other supermarkets near you and mark your markets with the heart.
   They then appear on the shopping list with opening hours and a link for directions in
@@ -157,6 +160,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Service worker and offline sync (ADR 0017); criteria for native apps (ADR 0018).
 - The review agent turns on GitHub auto-merge for approved PRs whose checks are still
   running, instead of waiting for them.
 - CI runs in full on every push and pull request, drafts included, on standard runners
