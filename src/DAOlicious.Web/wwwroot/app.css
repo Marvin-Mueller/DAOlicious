@@ -752,6 +752,25 @@ a:hover { color: var(--color-accent-hover); }
 }
 .people__item + .people__item { border-top: 1px solid var(--color-line); }
 
+/* Taste (ADR 0006): a second axis next to the traffic light, deliberately quiet and neutral. */
+.taste {
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+}
+.taste__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-2);
+}
+.taste__list { list-style: none; margin-top: var(--space-2); display: grid; gap: var(--space-2); }
+.taste__line { display: block; font-size: var(--text-sm); color: var(--color-text-2); }
+.taste .hint { margin-top: var(--space-2); }
+
 /* "Warum?" inside the verdict panel: one row per problematic ingredient.
    Line 1: ingredient (→ substitute), line 2: reason and, without a swap, what to do. */
 .why { list-style: none; margin-top: var(--space-3); display: grid; gap: var(--space-3); }

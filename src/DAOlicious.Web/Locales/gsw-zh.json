@@ -283,6 +283,9 @@
   "People.Placeholder": "z. B. Marvin",
   "People.Rennet": "Chäs mit tierischem Lab isch ok",
   "People.Rennet.Hint": "Vil Hartchäs wie Parmesan wird mit Lab vom Chalb gmacht.",
+  "People.Dislikes": "Mag nöd",
+  "People.Dislikes.Hint": "Zuetate mit Komma trenne. Ändert d Ample nöd: S Rezäpt zeigt nur en Hiiwiis.",
+  "People.Dislikes.Placeholder": "z. B. Olive, Koriander",
   "People.Title": "Persone",
   "Recipe.Categories": "Kategorie",
   "Recipe.Categories.Add": "Kategorie",
@@ -518,5 +521,9 @@
   "Why.Short.Omit": "Weglaa",
   "Why.Short.Sparingly": "Weglaa oder sparsam",
   "Why.Sparingly": "Weglaa oder sparsam bruuche.",
-  "Why.TasteDiffers": "schmöckt andersch"
+  "Why.TasteDiffers": "schmöckt andersch",
+  "Recipe.Taste": "Gschmack",
+  "Recipe.Taste.Line": "{0} mag {1} nöd",
+  "Recipe.Taste.InRecipe": "Im Rezäpt: {0}",
+  "Recipe.Taste.Hint": "Nur zur Info, d Ample bliibt glich."
 }

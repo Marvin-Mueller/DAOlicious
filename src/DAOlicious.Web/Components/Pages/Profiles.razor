@@ -27,7 +27,7 @@
             <form method="post" data-enhance action="/profile/speichern">
                 <AntiforgeryToken />
                 <input type="hidden" name="id" value="@p.Id" />
-                @ProfileFields(p.Name, p.Settings, p.Id)
+                @ProfileFields(p.Name, p.Settings, p.Id, p.Dislikes)
                 <div class="group__footer">
                     <button type="submit" class="btn btn--secondary">@T["Common.Save"]</button>
                 </div>
@@ -49,7 +49,7 @@
         <form method="post" data-enhance action="/profile/speichern">
             <AntiforgeryToken />
             <input type="hidden" name="id" value="" />
-            @ProfileFields("", IntoleranceSettings.Default, "neu")
+            @ProfileFields("", IntoleranceSettings.Default, "neu", null)
             <div class="group__footer">
                 <button type="submit" class="btn btn--primary">@T["People.Add"]</button>
             </div>
@@ -114,7 +114,7 @@
 
     // Labels describe the person ("hat Histaminintoleranz"), not what the app does with it.
     // Fine-tuning options belong to their intolerance and only show while it is switched on.
-    private RenderFragment ProfileFields(string name, IntoleranceSettings s, string key) => __builder =>
+    private RenderFragment ProfileFields(string name, IntoleranceSettings s, string key, IReadOnlyList<string>? dislikes) => __builder =>
     {
         <div class="group__row">
             <label for="name-@key" class="field__label">@T["Common.Name"]</label>
@@ -161,6 +161,13 @@
                 @Toggle("allowRennet", key, s.AllowAnimalRennet, T["People.Rennet"], T["People.Rennet.Hint"])
             </div>
         </fieldset>
+        @* Taste is a second axis (ADR 0006): it never changes the traffic light. *@
+        <div class="group__row">
+            <label for="dislikes-@key" class="field__label">@T["People.Dislikes"]</label>
+            <input id="dislikes-@key" name="dislikes" value="@string.Join(", ", dislikes ?? [])" maxlength="400" class="input"
+                   placeholder="@T["People.Dislikes.Placeholder"]" autocomplete="off" aria-describedby="dislikes-hint-@key" />
+            <p id="dislikes-hint-@key" class="hint">@T["People.Dislikes.Hint"]</p>
+        </div>
     };
 
     private RenderFragment TraitChips(IEnumerable<FoodTraits> traits, FoodTraits avoided) => __builder =>

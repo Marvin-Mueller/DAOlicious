@@ -283,6 +283,9 @@
   "People.Placeholder": "p. ej. Marvin",
   "People.Rennet": "El queso con cuajo animal está bien",
   "People.Rennet.Hint": "Muchos quesos curados como el parmesano llevan cuajo de ternera.",
+  "People.Dislikes": "No le gusta",
+  "People.Dislikes.Hint": "Separa los ingredientes con comas, en alemán como las recetas originales. No cambia el semáforo: la receta solo muestra un aviso.",
+  "People.Dislikes.Placeholder": "p. ej. Oliven, Koriander",
   "People.Title": "Personas",
   "Recipe.Categories": "Categorías",
   "Recipe.Categories.Add": "Categoría",
@@ -518,5 +521,9 @@
   "Why.Short.Omit": "Omitir",
   "Why.Short.Sparingly": "Omitir o usar poco",
   "Why.Sparingly": "Omítelo o úsalo con moderación.",
-  "Why.TasteDiffers": "sabe distinto"
+  "Why.TasteDiffers": "sabe distinto",
+  "Recipe.Taste": "Gusto",
+  "Recipe.Taste.Line": "A {0} no le gusta: {1}",
+  "Recipe.Taste.InRecipe": "En la receta: {0}",
+  "Recipe.Taste.Hint": "Solo para que lo sepas, el semáforo no cambia."
 }
