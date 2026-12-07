@@ -117,3 +117,8 @@
 .disclaimer-hint .news-hint__title { display: flex; align-items: center; gap: var(--space-2); }
 .disclaimer-hint__icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--color-accent); }
 .disclaimer-hint__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* First-visit setup (SetupHint): same card with a small form, no close icon in the corner. */
+.setup-hint { padding-right: var(--space-4); }
+.setup-hint__form { margin-top: var(--space-3); }
+.setup-hint__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

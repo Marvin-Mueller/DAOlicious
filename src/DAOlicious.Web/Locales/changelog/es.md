@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Configurar en la primera visita**: Al empezar, la lista de recetas te pregunta tu
+  nombre y qué no toleras, para que la valoración te encaje desde el principio. Solo
+  después se ofrece el recorrido.
 - **Llenar la semana**: En el plan semanal, «Llenar la semana» planifica una receta verde
   para cada noche libre, adecuada para todos en «Hoy para». Primero los platos principales,
   y nada de esta semana ni de la anterior se repite. Quita con la x lo que no quieras.

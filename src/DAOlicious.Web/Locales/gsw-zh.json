@@ -750,5 +750,11 @@
   "Access.Person.New": "Neui Person: {0}",
   "Access.Welcome": "Willkomme! Wähl, wer du bisch, oder leg dich als neui Person aa. Dänn stellsch ii, was du vertreisch.",
   "People.You": "Das bisch du",
-  "People.Welcome": "Willkomme! Stell da ii, was du vertreisch und wie du isch, und speicher."
+  "People.Welcome": "Willkomme! Stell da ii, was du vertreisch und wie du isch, und speicher.",
+  "Setup.Title": "Wie heissisch, und was vertreisch nöd?",
+  "Setup.Text": "Dänn zeigt d Ample, was für dich passt.",
+  "Setup.Name": "Din Name",
+  "Setup.Hint": "Wiiteri Persone, Diät und Allergie chasch spöter under «Iistellige» ergänze.",
+  "Setup.Save": "Los gahts",
+  "Setup.Later": "Spöter"
 }

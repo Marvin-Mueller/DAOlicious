@@ -12,6 +12,9 @@ public sealed class ProfileStore(string filePath)
     /// <summary>Id of the built-in fallback profile.</summary>
     public const string DefaultId = "standard";
 
+    /// <summary>Name of the built-in fallback profile until someone names it.</summary>
+    public const string DefaultName = "Standard";
+
     private readonly Lock _gate = new();
     private readonly JsonListFile<PersonProfile> _file = new(filePath);
 
@@ -99,7 +102,7 @@ public sealed class ProfileStore(string filePath)
 
     private List<PersonProfile> Load() =>
         _file.Load(p => !string.IsNullOrWhiteSpace(p.Id) && p.Settings is not null)
-        ?? [new PersonProfile(DefaultId, "Standard", IntoleranceSettings.Default)];
+        ?? [new PersonProfile(DefaultId, DefaultName, IntoleranceSettings.Default)];
 }
 
 /// <summary>Shared text helpers for the configuration stores.</summary>

@@ -1,0 +1,57 @@
+@using DAOlicious.Web.Profiles
+@using DAOlicious.Web.News
+@inject ProfileStore People
+
+@* First visit: "What's your name, what don't you tolerate?" as a quiet card like NewsHint
+   (rendered on the server, no pop-in). Waits for the "no medical promise" note and comes
+   before the tour offer, so a first visit never stacks two cards. Saving names the
+   built-in person; "Later" hides the card in this browser (FirstSetup). *@
+@if (_show)
+{
+    <aside class="news-hint setup-hint" aria-labelledby="setup-title">
+        <div class="news-hint__body">
+            <p id="setup-title" class="news-hint__title">@T["Setup.Title"]</p>
+            <p class="news-hint__meta">@T["Setup.Text"]</p>
+            <form method="post" action="/einrichten" data-enhance class="form setup-hint__form">
+                <AntiforgeryToken />
+                <input type="hidden" name="returnUrl" value="@Here" />
+                <div class="field">
+                    <label for="setup-name" class="field__label">@T["Setup.Name"]</label>
+                    <input id="setup-name" name="name" maxlength="40" required class="input"
+                           autocomplete="given-name" autocapitalize="words" placeholder="@T["Audience.Guest.Placeholder"]" />
+                </div>
+                <div>
+                    <label class="toggle" for="setup-histamine">
+                        <span class="toggle__text"><span>@T["Audience.Guest.Histamine"]</span></span>
+                        <input type="checkbox" role="switch" class="switch" id="setup-histamine" name="histamine" value="true" checked />
+                    </label>
+                    <label class="toggle" for="setup-lactose">
+                        <span class="toggle__text"><span>@T["Audience.Guest.Lactose"]</span></span>
+                        <input type="checkbox" role="switch" class="switch" id="setup-lactose" name="lactose" value="true" checked />
+                    </label>
+                </div>
+                <p class="hint">@T["Setup.Hint"]</p>
+                <div class="setup-hint__actions">
+                    <button type="submit" class="btn btn--primary">@T["Setup.Save"]</button>
+                    <a href="@Later" class="btn btn--quiet">@T["Setup.Later"]</a>
+                </div>
+            </form>
+        </div>
+    </aside>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>Query keys of the last action (notices, toasts) that must not come back.</summary>
+    [Parameter] public IReadOnlyList<string> DropFromReturnUrl { get; set; } = [];
+
+    private bool _show;
+
+    private string Here => ReturnUrl.Without(HttpContext, [.. DropFromReturnUrl, "tour"]);
+
+    private string Later => $"/einrichten/spaeter?returnUrl={Uri.EscapeDataString(Here)}";
+
+    protected override void OnInitialized() =>
+        _show = DisclaimerPreference.Confirmed(HttpContext) && FirstSetup.Pending(People, HttpContext);
+}

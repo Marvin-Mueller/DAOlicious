@@ -7,6 +7,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Einrichten beim ersten Besuch**: Beim ersten Start fragt die Rezeptliste nach deinem
+  Namen und danach, was du nicht verträgst. So passt die Ampel sofort zu dir. Erst danach
+  kommt der Rundgang.
 - **Woche füllen**: Im Wochenplan plant „Woche füllen“ für jeden freien Abend ein grünes
   Rezept, passend für alle unter „Heute für“. Hauptgerichte kommen zuerst, und nichts aus
   dieser oder der letzten Woche kommt wieder. Was du nicht willst, entfernst du mit dem x.

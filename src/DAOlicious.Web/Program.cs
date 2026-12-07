@@ -272,6 +272,7 @@ app.MapThemeEndpoints();
 app.MapLanguageEndpoints();
 app.MapNewsEndpoints();
 app.MapDisclaimerEndpoints();
+app.MapFirstSetupEndpoints();
 app.MapShoppingEndpoints();
 app.MapMealPlanEndpoints();
 app.MapShoppingShareEndpoints();

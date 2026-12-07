@@ -40,8 +40,8 @@ public sealed class NewsTests : IDisposable
         - Gehört zu keiner Version.
         """;
 
-    /// <summary>The "no medical promise" card comes first; these tests are about what follows.</summary>
-    private const string Confirmed = $"{DisclaimerPreference.Cookie}=ok";
+    /// <summary>The "no medical promise" card and the first-visit setup come first; these tests are about what follows.</summary>
+    private const string Confirmed = $"{DisclaimerPreference.Cookie}=ok; {FirstSetup.Cookie}=spaeter";
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-news-" + Guid.NewGuid().ToString("N"));
     private readonly ProfileTestFactory _factory;

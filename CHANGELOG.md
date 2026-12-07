@@ -25,6 +25,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Set up on the first visit**: On a fresh start, the recipe list asks for your name and
+  what you don't tolerate, so the rating fits you right away. Only then the tour is offered.
 - **Fill the week**: In the week plan, "Fill the week" plans a green recipe for every free
   evening, suitable for everyone under "Cooking for". Main dishes come first, and nothing
   from this week or last week comes back. Remove any dish you don't want with its x.
