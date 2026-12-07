@@ -6,6 +6,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von
+  „Heute für“ es vertragen hat (Name mit Häkchen) und wer nicht (mit Kreuz). Im Filter
+  zeigt „Von allen vertragen“ nur noch Rezepte, die alle am Tisch schon gegessen und
+  vertragen haben.
 - **Mengen für deinen Tisch**: Rezeptseite und Einkaufsliste rechnen die Mengen jetzt für
   alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
   Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.

@@ -198,6 +198,8 @@
   "Home.Filter.Reset": "Filter zurücksetzen",
   "Home.Filter.Time": "Zeit",
   "Home.Filter.Tolerated": "Passende",
+  "Home.Filter.TriedByAll": "Von allen vertragen",
+  "Home.Filter.TriedByAll.Hint": "Alle von „Heute für“ haben es schon gegessen und vertragen.",
   "Home.Filter.UpTo": "bis {0}",
   "Home.Legacy.Text": "Kann für die gewählten Personen zu mild sein.",
   "Home.Legacy.one": "{0} Rezept mit alter Bewertung",
