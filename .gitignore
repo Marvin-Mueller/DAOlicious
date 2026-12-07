@@ -49,3 +49,4 @@ data/import-drafts/
 
 # Written by the deploy from git (merge time per changelog fragment, ADR 0023)
 changelog.d/released.txt
+jscpd-report/

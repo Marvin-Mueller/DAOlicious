@@ -70,7 +70,7 @@ Two independent axes: intrinsic load (belongs to the ingredient) vs. structural 
 
 ## Commands
 
-- Check everything like CI: `scripts/check.sh` (targeted: `scripts/check.sh dotnet python extension guardrails`)
+- Check everything like CI: `scripts/check.sh` (targeted: `scripts/check.sh dotnet python extension guardrails duplication`)
 - Cloud session setup: runs via the SessionStart hook (`scripts/setup-cloud.sh`)
 - Skills for recurring tasks: `.claude/skills/` (verify, maintain-knowledge-base,
   change-schema, check-ui, ui-design)
