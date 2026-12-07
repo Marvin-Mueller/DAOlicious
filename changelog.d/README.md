@@ -27,8 +27,9 @@ tour: heute-fuer
   in the app.
 - `tour` (optional): the tour this item opens (see `docs/design/README.md`).
 - `spot` (optional, e.g. `spot: /woche plan-fill`): a page and `data-tour` target that
-  "Show me" highlights with the item's own text. Every `new` item needs a `tour` or a
-  `spot` (CI `EveryNewFeature_HasATourOrASpot`).
+  "Show me" highlights with the item's own text. Every `new` and `improved` item needs a
+  `tour` or a `spot` (CI `EveryNewOrImprovedFragment_HasATourOrASpot`), so "Show me" always
+  has something to walk through.
 - The text may span several lines; it is joined into one item. The same rules as for
   `CHANGELOG.md` apply (one sentence or two, the app's own wording, the place in the app).
 
