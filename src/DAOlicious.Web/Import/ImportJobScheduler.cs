@@ -34,9 +34,6 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
-    public ImportJob EnqueueRefreshAll() => Enqueue(ImportJobKind.RefreshAll, url: null);
-
-    /// <inheritdoc />
     public ImportJob EnqueueReevaluate() => Enqueue(ImportJobKind.Reevaluate, url: null);
 
     /// <inheritdoc />

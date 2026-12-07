@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Options;
 
 namespace DAOlicious.Web.Import;
@@ -6,8 +7,9 @@ namespace DAOlicious.Web.Import;
 /// <summary>
 /// After the app started, queues one <see cref="ImportJobKind.Reevaluate"/> job: the ingest
 /// re-rates the recipes rated with older rules (an update changed the knowledge base,
-/// scorer or parser) from their stored lines. Replaces pressing "Re-rate all" after
-/// updates; that button stays as the manual way that also fetches the pages again.
+/// scorer or parser) from their stored lines. This replaced the "Re-rate all" button
+/// (docs/product/rejected.md); a single outdated recipe can still be fetched again
+/// from its page.
 ///
 /// The runtime itself still never rates: this only starts the Python ingest in the
 /// background, through the same one-at-a-time queue as imports (CLAUDE.md, ADR 0001).
@@ -52,7 +54,7 @@ public sealed partial class ReevaluateOnStartup(
     public ImportJob? TryQueue()
     {
         using var scope = scopeFactory.CreateScope();
-        if (!RefreshEndpoints.HasRecipes(scope.ServiceProvider.GetRequiredService<IRecipeQuery>()))
+        if (!HasRecipes(scope.ServiceProvider.GetRequiredService<IRecipeQuery>()))
         {
             return null;
         }
@@ -60,5 +62,19 @@ public sealed partial class ReevaluateOnStartup(
         var job = jobs.EnqueueReevaluate();
         LogQueued(logger, job.Id);
         return job;
+    }
+
+    /// <summary>True when the database exists and holds at least one recipe.</summary>
+    public static bool HasRecipes(IRecipeQuery recipes)
+    {
+        ArgumentNullException.ThrowIfNull(recipes);
+        try
+        {
+            return recipes.Query(new RecipeFilter(HideRed: false)).Count > 0;
+        }
+        catch (SqliteException)
+        {
+            return false; // no database yet
+        }
     }
 }
