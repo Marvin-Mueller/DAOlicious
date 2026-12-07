@@ -79,8 +79,9 @@ public static class ShoppingList
 {
     /// <summary>
     /// Entries for one recipe and audience. A line whose flag is a problem for anyone in the
-    /// audience is replaced by its suggested substitute (the dish is cooked once for everyone);
-    /// without a substitute the original stays and is marked. A problematic flag that matches
+    /// audience is replaced by the substitute that solves it for everyone in the audience (the
+    /// dish is cooked once for everyone, same choice as the recipe page); without such a
+    /// substitute the original stays and is marked. A problematic flag that matches
     /// no line (old rows without line link) is never dropped: it is added as its own entry.
     /// With <paramref name="portions"/> and known recipe portions the amounts are scaled
     /// (<see cref="DAOlicious.Data.Portions"/>); <paramref name="servings"/> overrides the
@@ -148,7 +149,9 @@ public static class ShoppingList
             return entry;
         }
 
-        var substitute = dto.SuggestedSubstitution?.ToDisplay;
+        // The substitute that solves it for everyone, as on the recipe page: a stored suggestion
+        // that leaves someone with a problem (lactose-free milk for a milk allergy) is not named.
+        var substitute = RecipeEvaluation.ChosenSubstitution(dto, domain, [.. audience.Select(p => p.Settings)])?.ToDisplay;
         return string.IsNullOrWhiteSpace(substitute)
             ? entry with { ForPeople = affected, NoSubstituteKnown = true }
             : entry with { Name = substitute.Trim(), Replaces = dto.DisplayName.Trim(), ForPeople = affected };

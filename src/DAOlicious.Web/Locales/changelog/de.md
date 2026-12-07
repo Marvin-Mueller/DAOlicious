@@ -215,6 +215,9 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle
+  unter „Heute für“ passt. Laktosefreier Rahm landet nicht mehr für jemanden mit
+  Milchallergie auf der Liste, und der Hinweis „für …“ nennt nur, wem der Ersatz wirklich hilft.
 - Fisch wird jetzt als Fisch bewertet: Ein Lachs- oder Kabeljaufilet zählt nicht mehr als
   Fleischfilet. Thunfisch, Makrele und Hering bleiben histaminreich, egal welches Stück,
   geräucherter, gesalzener und eingelegter Fisch (Räucherlachs, Matjes, Rollmops, Sardellen)

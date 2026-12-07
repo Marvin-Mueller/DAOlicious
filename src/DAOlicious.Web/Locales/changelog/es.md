@@ -213,6 +213,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que
+  sirve para todos en «Hoy para». La nata sin lactosa ya no aparece en la lista para alguien
+  con alergia a la leche, y la nota «para …» nombra solo a quien el sustituto ayuda de verdad.
 - El pescado se valora ahora como pescado: un filete de salmón o de bacalao ya no cuenta como
   filete de carne. El atún, la caballa y el arenque siguen siendo ricos en histamina sea cual
   sea la pieza, el pescado ahumado, salado o en escabeche (salmón ahumado, matjes, rollmops,

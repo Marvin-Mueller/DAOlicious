@@ -224,6 +224,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   with the next update.
 
 ### Fixed
+- The shopping list now names the same substitute as the recipe page: one that works for
+  everyone under "Cooking for". Lactose-free cream no longer lands on the list for someone
+  with a milk allergy, and the note "for …" names only people the substitute really helps.
 - Fish is now rated as fish: a salmon or cod fillet no longer counts as a meat fillet. Tuna,
   mackerel and herring stay high in histamine whatever the cut, smoked, salted and pickled fish
   (smoked salmon, matjes, rollmops, anchovies) count as high, and fresh fish without its own
