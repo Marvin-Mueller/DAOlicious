@@ -544,7 +544,7 @@
   "Roadmap.Offline": "GitHub isch grad nid erreichbar",
   "Roadmap.Planned": "Planet",
   "Roadmap.Planned.Empty": "Grad isch nüt planet",
-  "Roadmap.Pull.Label": "{0}, Pull-Request {1} uf GitHub",
+  "Roadmap.Pull.Where": "(Pull-Request uf GitHub)",
   "Roadmap.Switch": "Aasicht",
   "Roadmap.Tag.Building": "Wird bout",
   "Roadmap.Tag.NeedsYou": "Wartet uf Entscheid",

@@ -194,6 +194,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- With very large text (font size up to 200 % on the phone), pages no longer scroll sideways:
+  buttons, switches and the tabs on "Settings" and "Roadmap" wrap instead. In dark mode the map
+  credit under Markets is readable again, and screen readers name roadmap entries as they appear.
 - While the app is being updated, your taps are no longer lost: links and buttons wait for it and then go through, and a thin line at the top shows that something is on its way. Updates now also wait for a pause in your use.
 - In cooking mode, long steps are split into short parts of one or two sentences, each on
   its own screen ("Step 4 of 4 · part 2 of 3"). Remarks such as "Note: makes 12 pieces"

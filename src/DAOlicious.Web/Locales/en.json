@@ -544,7 +544,7 @@
   "Roadmap.Offline": "GitHub can't be reached right now",
   "Roadmap.Planned": "Planned",
   "Roadmap.Planned.Empty": "Nothing planned right now",
-  "Roadmap.Pull.Label": "{0}, pull request {1} on GitHub",
+  "Roadmap.Pull.Where": "(pull request on GitHub)",
   "Roadmap.Switch": "View",
   "Roadmap.Tag.Building": "Being built",
   "Roadmap.Tag.NeedsYou": "Needs a decision",
