@@ -87,7 +87,7 @@ other gaps).
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | 🟡 M | stage 1: dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); stage 2: note per row on the list and filter "Everyone likes it" (plan `auto-2026-12-07-tastes-list.md`) |
-| Override your own tolerance per ingredient ("I do tolerate it") | ⬜ | profile setting, runtime stays a comparison |
+| Override your own tolerance per ingredient ("I do tolerate it") | ✅ | per person "tolerates anyway" / "does not tolerate" in the settings; runtime compares names with flags and recipe lines (#70) |
 | Disclaimer / note "test your individual threshold" | ✅ | once on the first visit (list or recipe page), then behind "How we rate" next to the traffic light (#40) |
 
 ### Search and filters

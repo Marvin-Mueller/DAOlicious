@@ -25,6 +25,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Your own tolerance**: In the settings, each person can now list ingredients they tolerate
+  anyway and ones they don't tolerate. The traffic light follows that experience: a tolerated
+  ingredient no longer counts for histamine or lactose, one that isn't tolerated always does,
+  and the recipe page says why. Diets and allergies still apply.
 - **Timers on the lock screen**: In cooking mode, every running timer now shows a ring that
   empties as time runs and closes with a check when it is done. On an iPhone, "Timers on
   the lock screen" (under "Help and tours" or next to a running timer) sets up a shortcut

@@ -171,6 +171,28 @@ public sealed record IntoleranceSettings(
     public FoodTraits EffectiveAvoid =>
         (Avoid | DietRules.Excludes(Diet)) & ~(RennetAllowed ? FoodTraits.AnimalRennet : FoodTraits.None);
 
+    /// <summary>
+    /// Ingredients the person tolerates despite the list (own threshold, tested): their
+    /// histamine and lactose load no longer counts for this person. Diets and allergies still
+    /// do. Words as typed, matched like dislikes (<see cref="TasteRule.Matches"/>). null = none.
+    /// </summary>
+    public IReadOnlyList<string>? Tolerated { get; init; }
+
+    /// <summary>
+    /// Ingredients the person does not tolerate although the list calls them fine (own
+    /// experience): such a flag counts as problematic for this person, whatever its load.
+    /// Wins over <see cref="Tolerated"/>. null = none.
+    /// </summary>
+    public IReadOnlyList<string>? NotTolerated { get; init; }
+
+    /// <summary>Whether the person tolerates this ingredient by their own experience.</summary>
+    public bool Tolerates(string? canonicalName) =>
+        !DoesNotTolerate(canonicalName) && (Tolerated ?? []).Any(word => TasteRule.Matches(word, canonicalName));
+
+    /// <summary>Whether the person does not tolerate this ingredient by their own experience.</summary>
+    public bool DoesNotTolerate(string? canonicalName) =>
+        (NotTolerated ?? []).Any(word => TasteRule.Matches(word, canonicalName));
+
     /// <summary>Default: both axes active, ingredients assumed to be fresh.</summary>
     public static readonly IntoleranceSettings Default = new(true, true, true);
 }

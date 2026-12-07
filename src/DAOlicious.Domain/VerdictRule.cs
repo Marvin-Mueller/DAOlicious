@@ -82,11 +82,27 @@ public static class VerdictRule
             || (load.AnyTraits & settings.EffectiveAvoid) != FoodTraits.None;
     }
 
-    /// <summary>Whether this flag is problematic for the given settings.</summary>
+    /// <summary>
+    /// Whether this flag is problematic for the given settings. The person's own experience
+    /// comes first: an ingredient they do not tolerate always counts; one they tolerate counts
+    /// only for an avoided trait (diet, allergy), never for its histamine or lactose load.
+    /// </summary>
     public static bool IsProblematic(FlaggedIngredient flag, IntoleranceSettings settings)
     {
         ArgumentNullException.ThrowIfNull(flag);
-        return IsProblematic(flag.Load, settings);
+        ArgumentNullException.ThrowIfNull(settings);
+        var name = NameOf(flag);
+        return settings.DoesNotTolerate(name)
+            || (settings.Tolerates(name)
+                ? (flag.Load.AnyTraits & settings.EffectiveAvoid) != FoodTraits.None
+                : IsProblematic(flag.Load, settings));
+    }
+
+    /// <summary>The name the person's own lists are compared with: the recipe line, else the display name.</summary>
+    public static string NameOf(FlaggedIngredient flag)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        return string.IsNullOrWhiteSpace(flag.CanonicalName) ? flag.DisplayName : flag.CanonicalName;
     }
 
     /// <summary>
@@ -98,8 +114,11 @@ public static class VerdictRule
     {
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(audience);
+        // "Check the label" keeps the same ingredient: no help for someone who does not tolerate it.
+        var personal = audience.Any(settings => settings.DoesNotTolerate(NameOf(flag)));
         return flag.Candidates.FirstOrDefault(s =>
-            s.Remaining is null || !audience.Any(settings => IsProblematic(s.Remaining, settings)));
+            !(personal && s.LabelCheck)
+            && (s.Remaining is null || !audience.Any(settings => IsProblematic(s.Remaining, settings))));
     }
 
     /// <summary>
@@ -116,6 +135,25 @@ public static class VerdictRule
         var avoided = audience.Aggregate(FoodTraits.None, (all, s) => all | s.EffectiveAvoid);
         var certain = load.Contains & avoided;
         return new Concerns(histamine, lactose, certain, load.MayContain & avoided & ~certain);
+    }
+
+    /// <summary>
+    /// Why a flag is problematic for the audience, with the people's own experience: someone who
+    /// tolerates it does not raise its histamine or lactose concern, someone who does not tolerate
+    /// it raises <see cref="Concerns.Personal"/>.
+    /// </summary>
+    public static Concerns ConcernsFor(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(audience);
+        var name = NameOf(flag);
+        var byList = ConcernsFor(flag.Load, [.. audience.Where(s => !s.Tolerates(name))]);
+        return ConcernsFor(flag.Load, audience) with
+        {
+            Histamine = byList.Histamine,
+            Lactose = byList.Lactose,
+            Personal = audience.Any(s => s.DoesNotTolerate(name)),
+        };
     }
 
     /// <summary>Whether this flag is problematic for at least one person in the audience.</summary>
@@ -195,4 +233,6 @@ public sealed record Concerns(
     /// <summary>Avoided traits the ingredient certainly has.</summary>
     FoodTraits Traits,
     /// <summary>Avoided traits that depend on the product (check the label).</summary>
-    FoodTraits UncertainTraits);
+    FoodTraits UncertainTraits,
+    /// <summary>Someone in the audience does not tolerate it by their own experience.</summary>
+    bool Personal = false);

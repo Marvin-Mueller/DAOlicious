@@ -7,6 +7,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Deine eigene Verträglichkeit**: In den Einstellungen trägst du pro Person Zutaten ein,
+  die sie trotzdem verträgt, und solche, die sie nicht verträgt. Die Ampel folgt dieser
+  Erfahrung: Eine vertragene Zutat zählt nicht mehr für Histamin oder Laktose, eine
+  unverträgliche immer, und die Rezeptseite sagt warum. Diäten und Allergien gelten weiter.
 - **Timer auf dem Sperrbildschirm**: Im Kochmodus zeigt jeder laufende Timer jetzt einen
   Ring, der mit der Zeit kleiner wird und sich am Ende mit einem Haken schließt. Auf dem
   iPhone richtest du unter „Timer auf dem Sperrbildschirm“ (in „Hilfe und Rundgänge“ oder
