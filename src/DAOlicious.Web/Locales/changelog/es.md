@@ -147,6 +147,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
+  en marcha y lleva a «Novedades».
 - En el modo cocina, el último paso pregunta «¿Te sentó bien?» a todos en «Hoy para» que aún
   no han respondido: un toque en Sí o No y vuelves a la página de la receta con la respuesta.
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»

@@ -151,6 +151,8 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Unter „Einstellungen“ → „Hilfe und Rundgänge“ zeigt die letzte Zeile, welche Version der
+  App läuft, und führt zu „Neuigkeiten“.
 - Im Kochmodus fragt der letzte Schritt „Vertragen?“ für alle unter „Heute für“, die noch
   nicht geantwortet haben: einmal Ja oder Nein antippen, und du landest mit der Antwort auf
   der Rezeptseite.

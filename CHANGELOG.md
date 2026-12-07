@@ -162,6 +162,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- Under "Settings" → "Help and tours" the bottom line shows which version of the app is
+  running, and leads to "News".
 - In the cooking mode, the last step asks "Tolerated it?" for everyone under "Cooking for"
   who has not answered yet: one tap on Yes or No, and you land on the recipe page with the
   answer.

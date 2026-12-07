@@ -166,6 +166,7 @@
   "Help.Roadmap.Meta": "Previsto, en curso, listo",
   "Help.Title": "Ayuda y recorridos",
   "Help.Tour": "Recorrido",
+  "Help.Version": "Versión {0} · {1}",
   "Help.Verdict.A": "«Apta» va tal cual. «Con cambios» va si sustituyes u omites los ingredientes indicados. «No apta»: un ingrediente principal no va y no tiene sustituto.",
   "Help.Verdict.Q": "¿Qué significa la valoración?",
   "Home.Count.one": "{0} receta",
