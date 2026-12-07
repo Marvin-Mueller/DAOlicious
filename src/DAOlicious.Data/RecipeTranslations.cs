@@ -168,6 +168,7 @@ public static class RecipeTranslations
         {
             ToDisplay = language.Pick(sub.ToDisplay, sub.ToDisplayNames),
             Note = language.Pick(sub.Note, sub.NoteNames),
+            Product = sub.Product is { } product ? language.Pick(product, sub.ProductNames) : null,
         };
 
     private static RecipeTranslation? Parse(string title, string ingredientsJson, string instructionsJson)

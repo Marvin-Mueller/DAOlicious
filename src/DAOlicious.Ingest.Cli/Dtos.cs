@@ -100,7 +100,9 @@ public sealed record SubstitutionOutputDto(
     [property: JsonPropertyName("remaining")] LoadOutputDto? Remaining = null,
     [property: JsonPropertyName("label_check")] bool LabelCheck = false,
     [property: JsonPropertyName("to_display_names")] IReadOnlyDictionary<string, string>? ToDisplayNames = null,
-    [property: JsonPropertyName("note_names")] IReadOnlyDictionary<string, string>? NoteNames = null);
+    [property: JsonPropertyName("note_names")] IReadOnlyDictionary<string, string>? NoteNames = null,
+    [property: JsonPropertyName("product")] string? Product = null,
+    [property: JsonPropertyName("product_names")] IReadOnlyDictionary<string, string>? ProductNames = null);
 
 /// <summary>Load on every axis (histamine, lactose, traits) — persisted for substitutes.</summary>
 public sealed record LoadOutputDto(

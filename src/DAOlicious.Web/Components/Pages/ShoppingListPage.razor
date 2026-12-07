@@ -310,6 +310,13 @@ else
                             <Icon Name="alert" />@T.ShoppingHint(line)
                         </span>
                     }
+                    @if (!line.Done && line.Hints is { Count: > 0 } hints)
+                    {
+                        @* What to look for on the shelf, from the knowledge base (not a rating). *@
+                        <span class="shop-item__note shop-item__note--product">
+                            <Icon Name="tag" /><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@string.Join(" · ", hints)
+                        </span>
+                    }
                     @if (_showAddedBy && line.AddedBy is { Count: > 0 } by)
                     {
                         <span class="shop-item__by">@T["Shopping.AddedBy", string.Join(", ", by)]</span>

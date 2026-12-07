@@ -1,0 +1,16 @@
+/* Product hint of a substitute ("in a can, at least 15 % fat"): calm, secondary text below the
+   swap note on the shopping list and the substitute on the recipe page. */
+.shop-item__note--product {
+    align-items: flex-start;
+    color: var(--color-text-2);
+}
+.shop-item__note--product .icon { margin-top: 0.15em; }
+.product-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+.product-hint .icon { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: 0.15em; }

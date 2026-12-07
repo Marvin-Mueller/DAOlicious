@@ -21,7 +21,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich; löst nur die Laktose — die Histaminbelastung durch die Säuerung bleibt.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "crème fraîche",
@@ -30,7 +31,8 @@
     "quality": "Acceptable",
     "note": "Bindet gut in Saucen, leicht kokosiger Eigengeschmack; auch histaminfrei.",
     "fixes": ["Lactose", "Milk", "Histamine"],
-    "toCanonical": "kokosmilch"
+    "toCanonical": "kokosmilch",
+    "product": "In der Dose mit mindestens 15 % Fett und ohne Verdickungsmittel, nicht der Kokosdrink aus dem Getränkeregal."
   },
   {
     "fromCanonical": "creme fraiche",
@@ -38,7 +40,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich; löst nur die Laktose — die Histaminbelastung durch die Säuerung bleibt.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
   },
 
   // --- Cream / Rahm / whipping cream (contains lactose, low histamine) ---
@@ -48,7 +51,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Identisches Verhalten beim Aufschlagen und in Saucen.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "rahm",
@@ -56,7 +60,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Identisches Verhalten beim Aufschlagen und in Saucen.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "schlagsahne",
@@ -64,7 +69,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, schlägt identisch auf.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
   },
 
   // --- Fresh, mildly soured dairy products (contain lactose, low histamine) ---
@@ -74,7 +80,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut."
   },
   {
     "fromCanonical": "h-milch",
@@ -82,7 +89,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut."
   },
   {
     "fromCanonical": "pasteurisierte milch",
@@ -130,7 +138,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut."
   },
   {
     "fromCanonical": "vollmilch",
@@ -154,7 +163,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "frischkäse",
@@ -162,7 +172,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "frischkaese",
@@ -170,7 +181,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "schmand",
@@ -186,7 +198,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich, geschmacklich identisch.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "ricotta",
@@ -242,7 +255,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Identisches Schmelzverhalten; laktosefrei erhältlich.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
   },
 
   // --- Strongly fermented dairy products (contain lactose + histamine uncertain) ---
@@ -253,7 +267,8 @@
     "context": "Any",
     "quality": "Equivalent",
     "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Fermentation bleibt.",
-    "fixes": ["Lactose"]
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen, oft in der Laktosefrei-Linie der Eigenmarke."
   },
   {
     "fromCanonical": "kefir",
@@ -287,7 +302,8 @@
     "context": "Searing",
     "quality": "Equivalent",
     "note": "Zum Anbraten vollwertig austauschbar; höherer Rauchpunkt.",
-    "fixes": ["Lactose", "Milk"]
+    "fixes": ["Lactose", "Milk"],
+    "product": "Zum Anbraten raffiniertes Öl nehmen; kaltgepresstes verträgt die hohe Hitze nicht."
   },
   {
     "fromCanonical": "butter",
@@ -295,7 +311,8 @@
     "context": "Baking",
     "quality": "Noticeable",
     "note": "Geschmack und Textur leicht anders; Menge 1:1 tauschbar.",
-    "fixes": ["Lactose", "Milk"]
+    "fixes": ["Lactose", "Milk"],
+    "product": "Auf der Zutatenliste darf keine Milch, Molke oder Buttermilch stehen: viele Margarinen enthalten Milchbestandteile."
   },
 
   // --- Other ---
@@ -306,6 +323,7 @@
     "quality": "Noticeable",
     "note": "Gibt Frucht und Farbe; nach Geschmack mit etwas Säure abrunden. Der Wein fehlt im Geschmack.",
     "fixes": ["Alcohol", "Sulphites", "Histamine"],
-    "toCanonical": "traubensaft"
+    "toCanonical": "traubensaft",
+    "product": "Roter Direktsaft ohne Zuckerzusatz; auf dem Etikett keine Schwefelzusätze (E 220 bis E 228)."
   }
 ]
