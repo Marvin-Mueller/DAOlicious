@@ -1,7 +1,8 @@
 # What's new in DAOlicious (German)
 
 <!-- German user changelog shown on the app's "News" page. Source of versions and entry keys;
-     CHANGELOG.md (English) and es.md follow it entry by entry (CI checks it). No "Technical" group here. -->
+     CHANGELOG.md (English) and es.md follow it entry by entry (CI checks it). No "Technical" group here:
+     purely technical changes are listed under "Technical" in CHANGELOG.md only. -->
 
 ## 2026.12.07
 
@@ -9,6 +10,9 @@
 - **Datenschutz**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ erklärt eine kurze Seite,
   was die App speichert, was in deinem Browser bleibt, wohin Daten gehen (etwa beim Import
   an Claude) und wie du sie löschst. Keine Werbung, kein Tracking.
+- **Woche füllen**: Im Wochenplan plant „Woche füllen“ für jeden freien Abend ein grünes
+  Rezept, passend für alle unter „Heute für“. Hauptgerichte kommen zuerst, und nichts aus
+  dieser oder der letzten Woche kommt wieder. Was du nicht willst, entfernst du mit dem x.
 - **Das passt stattdessen**: Ein rotes oder gelbes Rezept schlägt jetzt bis zu drei Rezepte
   derselben Kategorie vor, die allen unter „Heute für“ passen. Rot ist so keine Sackgasse mehr.
 - **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von
@@ -154,6 +158,8 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Auf der Rezeptseite steht die Gesamtzeit nur noch einmal, oben. Die Zeile „Bewertet für“
+  auf Rezeptseite und Liste ist weg: Die „Heute für“-Chips direkt darunter zeigen es schon.
 - Im Kochmodus fragt der letzte Schritt „Vertragen?“ für alle unter „Heute für“, die noch
   nicht geantwortet haben: einmal Ja oder Nein antippen, und du landest mit der Antwort auf
   der Rezeptseite.
@@ -207,6 +213,11 @@
   nicht passt. Wirkt nach „Alle neu bewerten“.
 
 ### Behoben
+- Fisch wird jetzt als Fisch bewertet: Ein Lachs- oder Kabeljaufilet zählt nicht mehr als
+  Fleischfilet. Thunfisch, Makrele und Hering bleiben histaminreich, egal welches Stück,
+  geräucherter, gesalzener und eingelegter Fisch (Räucherlachs, Matjes, Rollmops, Sardellen)
+  zählt als histaminreich, und frischer Fisch ohne eigenen Eintrag als „hängt von der
+  Frische ab“.
 - Der geteilte Link, der die Einkaufsliste in Bring! öffnet, übersteht jetzt auch das
   Wiederherstellen aus der täglichen Sicherung und funktioniert für alle weiter.
 - Vegan bleibt vegan: War „Käse mit tierischem Lab ist ok“ von einer früheren vegetarischen

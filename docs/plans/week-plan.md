@@ -43,7 +43,6 @@ one tap. Flow: recipe → plan → shop → cook.
 
 - Move a dish to another day (drag on desktop, "move" sheet on the phone).
 - Servings per dish and scaled amounts (needs `store-servings`).
-- "Fill the week": suggest green recipes for empty days, varied categories (plain DB
-  query + `VerdictRule`, no LLM at runtime).
+- ~~"Fill the week"~~: built, see `auto-2026-12-07-week-plan-fill.md`.
 - Leftovers: plan the same dish for the next day without buying again.
 - Export the week as a calendar file (ICS).
