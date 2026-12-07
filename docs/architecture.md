@@ -45,6 +45,32 @@ The app loads nearby markets the same way at the push of a button via the ingest
 These rules are checked by `tests/DAOlicious.Architecture.Tests` (layers) and
 `scripts/guardrails.sh` (file size) in every CI run ([ADR 0005](adr/0005-automated-architecture-rules.md)).
 
+## Where a new feature goes
+
+| Part | Place |
+|---|---|
+| Rule that decides a verdict or a load | `DAOlicious.Domain` (pure, unit tests), never in the Web project |
+| Ingredient data, substitutes, traits | knowledge base files (skill `maintain-knowledge-base`) |
+| Something computed per recipe | ingest + new field in `flags_json` or a column (skill `change-schema`) |
+| Read model or query over recipes | `DAOlicious.Data` behind `IRecipeQuery` / `IRecipeCommands` |
+| Household state (lists, plans, settings) | a store in the feature folder of `DAOlicious.Web`, file listed in `Operations/DataFiles.cs` (backup) |
+| Endpoints, store, helpers of a feature | one folder per feature in `DAOlicious.Web` (`Shopping/`, `Planning/`, `Recipes/` …), `Map…Endpoints` extension |
+| Pages and UI parts | `Components/Pages`, `Components/UI`; data through the services above, never SQLite directly (ADR 0004) |
+| Visible texts | `Locales/*.json` (ADR 0008) |
+
+A new project, layer, data store or contract change needs an ADR and an update of this
+page in the same PR.
+
+## Data stores
+
+| Store | Written by | Notes |
+|---|---|---|
+| `recipes.db` (SQLite) | Python ingest; runtime only deletes (trash) | recipes, flags, translations; contract above |
+| `llm-role-cache.sqlite` | ingest | cache of borderline role decisions |
+| JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `markets.json`, `market-favourites.json`, `accounts.json` | the web app (one store class each, atomic write-then-move, lock per store) | household state; one household; all listed in `DataFiles` and in the daily backup |
+| `recipe-images/`, own photos | ingest / web app | photos only in the backup with `?bilder=1`; Fly volume snapshots cover them |
+| `ops/` (`errors.jsonl`, feedback) | web app | operations, ADR 0009 |
+
 ## Data contract
 
 The SQLite DB is the boundary between Python (writes) and C# (reads). Schema in

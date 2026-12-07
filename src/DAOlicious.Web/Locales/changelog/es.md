@@ -7,6 +7,42 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Configurar en la primera visita**: Al empezar, la lista de recetas te pregunta tu
+  nombre y qué no toleras, para que la valoración te encaje desde el principio. Solo
+  después se ofrece el recorrido.
+- **Supermercados abiertos ahora**: Los supermercados indican ahora «Abierto hasta las
+  20:00», «Cierra en 20 min» o «Cerrado, abre mañana a las 08:00» en lugar de solo el
+  horario en bruto, que sigue debajo. Para los cargados antes, toca una vez «Cargar
+  supermercados cercanos».
+- **Color de acento**: En «Ajustes» → «Apariencia» eliges el color de acento de la app
+  además de claro y oscuro: Salvia (el verde de siempre), Arándano, Ciruela o Remolacha.
+  El semáforo mantiene sus colores.
+- **Notas por supermercado**: En «Supermercados», cada uno de tus supermercados tiene ahora
+  notas para toda la casa («nata sin lactosa: nevera del fondo a la izquierda»), con quién
+  las escribió y cuándo. También aparecen en la lista de la compra junto al supermercado.
+- **Escribir tu propia receta**: En «Importar receta», «Escribir tu propia receta» abre una página
+  vacía para una receta familiar o algo que cocinas de memoria. Escribe el título, los
+  ingredientes y los pasos; se valora como cualquier otra receta. Funciona también sin leer fotos.
+- **Privacidad**: En «Ajustes» → «Ayuda y recorridos» una página breve explica qué guarda
+  la app, qué queda en tu navegador, adónde van los datos (por ejemplo a Claude al importar)
+  y cómo borrarlos. Sin publicidad ni seguimiento.
+- **Temporizadores en la pantalla bloqueada**: En el modo cocina, cada temporizador muestra
+  ahora un anillo que se vacía con el tiempo y se cierra con una marca al terminar. En el
+  iPhone, «Temporizadores en la pantalla bloqueada» (en «Ayuda y recorridos» o junto a un
+  temporizador) configura un atajo una vez; después los temporizadores se inician en la app
+  Reloj y aparecen en la pantalla bloqueada.
+- **Imprimir una receta**: En la página de la receta, «Imprimir o guardar como PDF» da una
+  página limpia sin botones: la valoración con sus motivos como notas numeradas, los
+  ingredientes con el sustituto para «Hoy para», los pasos y de dónde viene la receta. En
+  el móvil, elige «Guardar como PDF» en el diálogo de impresión.
+- **Atajos en el icono de la app**: Si instalaste DAOlicious en Android o en el ordenador, al
+  mantener pulsado su icono (o con clic derecho) abres directamente la lista de la compra, el plan semanal o la
+  importación de recetas.
+- **Llenar la semana**: En el plan semanal, «Llenar la semana» planifica una receta verde
+  para cada noche libre, adecuada para todos en «Hoy para». Primero los platos principales,
+  y nada de esta semana ni de la anterior se repite. Quita con la x lo que no quieras.
+- **Apta en su lugar**: Una receta roja o amarilla propone ahora hasta tres recetas de la
+  misma categoría aptas para todos en «Hoy para». El rojo ya no es un callejón sin salida.
 - **¿Lo toleró? en la lista**: En la lista de recetas ves en cada receta quién de «Hoy
   para» la toleró (nombre con una marca) y quién no (con una cruz). En el filtro, «Tolerado
   por todos» muestra solo las recetas que todos en la mesa ya han comido y tolerado.
@@ -25,6 +61,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
   cocinas, también sin conexión.
+- **Hoja de ruta**: En «Ajustes» → «Ayuda y recorridos» ves de un vistazo qué funciones
+  están previstas, en construcción y ya disponibles, con una etiqueta donde algo espera una decisión.
 - **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
   de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
   «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más
@@ -32,6 +70,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   y creas tu propio token para la extensión del navegador. La contraseña compartida ya no
   existe. La lista de la compra muestra quién añadió cada cosa.
   Quien se une llega directamente a sus propios ajustes para indicar qué tolera.
+- **Compartir receta**: En la página de la receta, el botón de compartir junto al corazón
+  envía la receta como texto a WhatsApp, Mensajes o Notas, o la copia. Los ingredientes ya
+  llevan los sustitutos para las personas para las que cocinas, y arriba aparece el semáforo.
 - **Plan semanal**: La nueva pestaña «Semana» muestra tu semana día a día. Toca «+ Receta»
   en un día o «Añadir al plan semanal» en una receta; cada plato guarda las personas de
   «Hoy para» y muestra su semáforo. «Añadir la semana a la lista» pone todo desde hoy en la
@@ -72,7 +113,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - **Dieta y alergias**: En «Ajustes» eliges para cada persona qué come (de todo,
   pescetariana, vegetariana, vegana) y qué no tolera: gluten, proteína de leche, huevo,
   frutos secos y los demás alérgenos principales, también cerdo o alcohol. El semáforo y
-  los cambios se ajustan a ello. Se aplica tras «Revalorar todas».
+  los cambios se ajustan a ello. Se aplica con la próxima actualización.
 - **Comentarios**: En «Ajustes» → «Comentarios» nos cuentas errores o ideas desde la
   app. Llegan directamente a la lista de tareas de desarrollo.
 - **Buscar recetas**: Encima de la lista encuentras recetas por título o ingrediente,
@@ -108,7 +149,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   en tu idioma, igual que los nombres de ingredientes y sustitutos en «¿Por qué esta
   valoración?» y en la lista de la compra. En una receta, «Ver original» muestra la receta
   en alemán. En alemán suizo y en los dialectos pone Rahm en lugar de Sahne. Las recetas
-  nuevas se traducen al importarlas; las existentes, con «Ajustes» → «Revalorar todas».
+  nuevas se traducen al importarlas; las existentes, con la próxima actualización.
 - **Recetas de casi cualquier web**: En «Importar» la app acepta ahora enlaces de
   Chefkoch y de la mayoría de webs de recetas. Si no encuentra ninguna receta en una
   página, te lo dice.
@@ -126,7 +167,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   sin lactosa en vez de nata, para Robin»). En «Compra» marcas lo comprado, añades lo
   tuyo y copias la lista como texto en Bring!, WhatsApp o la app de tu supermercado. El
   texto conserva las notas («sin sustituto conocido, para Marvin»). Las recetas con
-  valoración antigua muestran un aviso en la lista; revalóralas y actualiza la lista.
+  valoración antigua muestran un aviso en la lista; vuelve a añadirlas desde la página de la receta.
 - **«Hoy para»**: Encima de la lista de recetas eliges con un toque quién come hoy.
   Valoración, filtro y sustitutos se ajustan exactamente a esas personas.
 - **Grupos**: Crea grupos como «Casa» en «Ajustes» y marca uno como predeterminado. La
@@ -140,8 +181,40 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- Con letra muy grande (hasta 200 % en el móvil), las páginas ya no se desplazan de lado:
+  botones, interruptores y las pestañas de «Ajustes» y «Hoja de ruta» pasan a la línea siguiente.
+  En modo oscuro el crédito del mapa en «Supermercados» vuelve a leerse, y los lectores de
+  pantalla leen las entradas de la hoja de ruta tal como aparecen.
+- Mientras la app se actualiza, tus toques ya no se pierden: los enlaces y botones esperan y luego se envían, y una línea fina arriba muestra que algo está en camino. Las actualizaciones además esperan a una pausa en tu uso.
+- En el modo cocina, los pasos largos se dividen en partes cortas de una o dos frases, cada
+  una en su propia pantalla («Paso 4 de 4 · parte 2 de 3»). Comentarios como «Nota: salen
+  12 porciones» pasan a una pequeña nota bajo el paso.
+- Un invitado es solo un invitado: «Añadir invitado» en «Hoy para» lo cuenta para las
+  cantidades. Si tiene una intolerancia, una alergia o una dieta como la vegetariana, lo
+  indicas en la misma hoja; el nombre es opcional.
+- La app se abre más rápido tras una pausa: en lugar de arrancar de cero, despierta donde se quedó dormida, y la revisión de valoraciones desactualizadas tras una actualización espera un minuto y deja pasar primero tus toques.
+- En la página «Hoja de ruta», «Previsto» ahora muestra todas las ideas: las ocho mejores a la vista, el resto tras «ideas más».
+- En «Ajustes» → «Ayuda y recorridos», la última línea muestra qué versión de la app está
+  en marcha y lleva a «Novedades».
+- Tras una actualización, «Muéstramelo» en el aviso de la lista de recetas te guía
+  directamente por las novedades; «Todas las novedades» está a un toque en el aviso y en cada paso.
+- En pantallas grandes, la lista de recetas aprovecha el ancho y muestra más recetas a la vez.
+- Las secciones plegadas se abren y cierran con suavidad, y los chips y botones de icono
+  ceden un poco al tocarlos. Con «Reducir movimiento» activado, nada se mueve.
+- Las valoraciones se actualizan solas tras cada actualización, así que «Revalorar todas»
+  ya no existe. «Revalorar» carga una sola receta de nuevo desde su origen y está, discreto,
+  junto a «Original».
+- En la página de la receta, el tiempo total aparece solo una vez, arriba. La línea
+  «Valorado para» de la receta y de la lista ya no está: los chips de «Hoy para» justo
+  debajo ya lo dicen.
 - En el modo cocina, el último paso pregunta «¿Te sentó bien?» a todos en «Hoy para» que aún
   no han respondido: un toque en Sí o No y vuelves a la página de la receta con la respuesta.
+- En el modo cocina, un temporizador se abre ahora en grande al iniciarse o al tocarlo: un
+  gran anillo con el tiempo en el centro, legible desde toda la cocina, +1 minuto y tus otros
+  temporizadores debajo. En el último minuto se vuelve cálido; al terminar se cierra con una
+  marca y un poco de vapor.
+- Las páginas vacías y los mensajes de error muestran un pequeño dibujo (una olla, un bol,
+  una cesta, un mapa), y marcar algo o mover un interruptor ahora encaja con un suave rebote.
 - En tu primera visita, la lista y la página de la receta muestran una vez que «Apta»
   significa tolerable según la lista y que tu propio límite lo compruebas tú. «Entendido»
   lo oculta para siempre; sigue en «Cómo valoramos» junto al semáforo.
@@ -149,8 +222,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
   secreto se crea por el camino.
 - Tras una actualización la app vuelve a valorar sola las recetas guardadas si cambiaron
-  los conocimientos o las reglas. Ya no necesitas «Revalorar todas» en «Ajustes» para
-  ello; además recarga las recetas desde su origen.
+  los conocimientos o las reglas. Ya no tienes que tocar nada para
+  ello.
 - En la página de la receta, «Añadir a la lista de la compra» ya no es el botón principal en
   recetas no compatibles (rojas): sigue ahí como botón discreto y no invita a cocinarlas.
 - En la página de la receta, el recuadro del semáforo muestra una sola línea por ingrediente
@@ -158,21 +231,19 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - La lista de ingredientes marca los problemáticos, con el sustituto o una indicación debajo.
 - En Ajustes, «Añadir grupo» queda plegado como «Añadir persona» hasta que lo necesites.
 - Los sustitutos solo cuentan para lo que de verdad resuelven: la crème fraîche sin
-  lactosa ayuda con la lactosa, pero no con la histamina. Surte efecto tras «Revalorar».
+  lactosa ayuda con la lactosa, pero no con la histamina. Surte efecto con la próxima actualización.
 - Los lácteos se reconocen también en nombres compuestos (quark desnatado, mantequilla
   clarificada, nata para café), igual que líneas como «2 cdtas. rasas de caldo de pollo en
-  polvo» o «0,7 litros de vino tinto». Surte efecto tras «Revalorar».
+  polvo» o «0,7 litros de vino tinto». Surte efecto con la próxima actualización.
 - La histamina se reconoce también en ingredientes compuestos: caldo de verduras, tomates
-  cherry, levadura seca, vino tinto y otros ingredientes con alcohol. Surte efecto tras
-  «Revalorar».
+  cherry, levadura seca, vino tinto y otros ingredientes con alcohol. Surte efecto con la
+  próxima actualización.
 - Los quesos curados (parmesano, gouda, feta, camembert …), el concentrado de tomate, la
   crema de cacahuete y las bebidas vegetales (de soja, de avena) reciben ahora su
   valoración de histamina según la lista. Para el vino tinto la app propone zumo de uva.
-  Surte efecto tras «Revalorar».
+  Surte efecto con la próxima actualización.
 - Importa recetas con el «+» arriba en la lista de recetas. La navegación solo muestra
   lugares (Recetas, Compra, Ajustes) y sigue activa en las páginas de receta e importación.
-- «Revalorar todas» ya no está siempre bajo la lista, sino junto al aviso de
-  valoraciones antiguas y en «Ajustes → Cómo valoramos».
 - Nuevo aspecto de app de móvil: navegación abajo, títulos grandes, listas tranquilas con
   la foto de la receta y la valoración justo bajo el título.
 - La valoración habla claro («Apta», «Con cambios», «No apta») y la página de la receta
@@ -191,9 +262,26 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 - La carne, el pollo y el embutido ya tienen sustitutos: tofu firme, garbanzos, soja
   texturizada, seitán o salchichas vegetarianas. Si el ingrediente no es la base del
   plato, basta con omitirlo; con el pescado la app sigue diciendo claramente que la receta
-  no es apta. Surte efecto tras «Revalorar todas».
+  no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- «Muéstramelo» en el aviso de novedades ahora siempre te guía por las funciones
+  nuevas, un paso por cada una, en vez de solo abrir las novedades.
+- En la hoja «¿Quién come hoy?», + y − (y los demás toques dentro) ya no cierran la hoja.
+- Cerrar la tarjeta «Nuevo» durante un recorrido ya no lo reinicia, y recargar la página
+  termina el recorrido sin más en lugar de traerlo de vuelta.
+- La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que
+  sirve para todos en «Hoy para». La nata sin lactosa ya no aparece en la lista para alguien
+  con alergia a la leche, y la nota «para …» nombra solo a quien el sustituto ayuda de verdad.
+- Los recorridos siguen cuando haces lo que dice un paso: tocar una ficha de «Hoy para»
+  durante el recorrido ya no lo reinicia desde el primer paso. Y tras el primer recorrido,
+  iniciado desde los ajustes, la lista de recetas vuelve a mostrar las novedades después de
+  la siguiente actualización.
+- El pescado se valora ahora como pescado: un filete de salmón o de bacalao ya no cuenta como
+  filete de carne. El atún, la caballa y el arenque siguen siendo ricos en histamina sea cual
+  sea la pieza, el pescado ahumado, salado o en escabeche (salmón ahumado, matjes, rollmops,
+  anchoas) cuenta como rico en histamina, y el pescado fresco sin entrada propia, como
+  «depende de la frescura».
 - El enlace compartido que abre la lista de la compra en Bring! ahora sobrevive a una
   restauración desde la copia diaria y sigue funcionando para todos.
 - Vegano sigue siendo vegano: si «el queso con cuajo animal está bien» seguía activado de

@@ -6,14 +6,21 @@
 // whose element is missing or hidden is skipped. A step on another page navigates there
 // first (enhanced navigation, no reload). Finished or skipped tours are remembered in the
 // cookie dao-tours, so the server can mark them and stop offering the first-visit tour.
+// Doing what a step says (a form post that reloads the same page) keeps the tour going.
+// "What's new" chains the tours of new features and the one-step tours of changes with a
+// spot (ids n-<key>, ?tour=a,n-1f2e3d&neu=1); then every step also links to all news, so
+// the changelog is one tap away. A step without a target points at the page title; a
+// path ending in /* (e.g. /recipe/*) opens the first matching link, usually from the list.
 (() => {
     const stateKey = 'dao-tour';
     const gap = 12;     // px between element and text box
     const margin = 12;  // px to the viewport edge
     let spot = null;
     let tip = null;
-    let current = null; // { id, step, target }
+    let current = null; // { id, step, target, news }
     let navigating = false;
+    let seen = [];      // step indexes already shown in this tour (kept across pages)
+    let cached = null;  // steps of the running tour: the news steps are only on its first page
 
     const data = () => {
         try { return JSON.parse(document.getElementById('dao-tours')?.textContent || '{}'); }
@@ -21,19 +28,44 @@
     };
     const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const save = s => { try { sessionStorage.setItem(stateKey, JSON.stringify(s)); } catch { /* private mode */ } };
+    // The page the state belongs to goes along, so an enhanced load of that page (e.g.
+    // after a form post the step asked for) resumes the tour instead of ending it.
+    const save = s => { try { sessionStorage.setItem(stateKey, JSON.stringify({ ...s, page: location.pathname })); } catch { /* private mode */ } };
     const load = () => { try { return JSON.parse(sessionStorage.getItem(stateKey) || 'null'); } catch { return null; } };
     const clear = () => { try { sessionStorage.removeItem(stateKey); } catch { /* private mode */ } };
 
+    const known = id => {
+        const { tours = {} } = data();
+        return id.split(',').filter(t => /^[a-z0-9-]+$/.test(t) && Object.hasOwn(tours, t));
+    };
+
     const remember = id => {
         const done = new Set((document.cookie.match(/(?:^|; )dao-tours=([^;]*)/)?.[1] ?? '').split('.').filter(Boolean));
-        done.add(id);
+        // Only ids of known feature tours reach the cookie, never raw text from the URL
+        // (the one-step news tours n-<key> are covered by the "seen" cookie).
+        known(id).filter(t => !t.startsWith('n-')).forEach(t => done.add(t));
         const secure = location.protocol === 'https:' ? '; Secure' : '';
         document.cookie = `dao-tours=${[...done].join('.')}; Path=/; Max-Age=34560000; SameSite=Lax${secure}`;
     };
 
     const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-    const findTarget = name => [...document.querySelectorAll(`[data-tour="${CSS.escape(name)}"]`)].find(visible) ?? null;
+    const findTarget = name => name
+        ? [...document.querySelectorAll(`[data-tour="${CSS.escape(name)}"]`)].find(visible) ?? null
+        : [...document.querySelectorAll('main h1, h1')].find(visible) ?? null;
+    // "/recipe/*" matches /recipe/<id> (one more segment), not /recipe/<id>/kochen.
+    const matches = (path, pathname) => path.endsWith('/*')
+        ? pathname.startsWith(path.slice(0, -1)) && pathname.split('/').length === path.split('/').length
+        : path === pathname;
+    const onPage = path => !path || matches(path, location.pathname);
+    // Where a step on another page goes: the page itself, or for "/x/*" the first such link
+    // here (or the recipe list, which has them). Null: nowhere to go, skip the step.
+    const destination = path => {
+        if (!path.endsWith('/*')) return path;
+        const link = [...document.querySelectorAll('a[href]')]
+            .map(a => a.getAttribute('href').split(/[?#]/)[0])
+            .find(h => matches(path, h));
+        return link ?? (location.pathname !== '/' ? '/' : null);
+    };
     const isFixed = el => {
         for (let n = el; n && n !== document.body; n = n.parentElement) {
             const p = getComputedStyle(n).position;
@@ -45,6 +77,7 @@
     const close = finished => {
         if (current && finished) remember(current.id);
         current = null;
+        cached = null;
         clear();
         spot?.remove();
         tip?.remove();
@@ -96,41 +129,72 @@
         document.addEventListener('keydown', onKey);
     };
 
-    const show = (id, index) => {
+    const show = (id, index, news) => {
         const { tours = {}, labels = {} } = data();
-        const steps = tours[id];
-        if (!steps) { close(false); return; }
+        if (!cached) {
+            id = known(id).join(',');
+            cached = id ? id.split(',').flatMap(t => tours[t]) : [];
+        }
+        const steps = cached;
+        if (!steps.length) { close(false); return; }
 
         // Skip steps whose element is not on this page (e.g. no recipes yet).
         for (; index < steps.length; index++) {
             const step = steps[index];
-            if (step.path && step.path !== location.pathname) {
-                save({ id, step: index });
+            if (!onPage(step.path)) {
+                const to = destination(step.path);
+                if (!to) continue;
+                save({ id, step: index, news, seen, steps });
                 navigating = true;
-                Blazor.navigateTo(step.path);
+                Blazor.navigateTo(to);
                 return;
             }
-            const target = findTarget(step.target);
-            if (target) { render(id, index, steps, target, labels); return; }
+            const target = findTarget(step.target) ?? (step.page ? findTarget(null) : null);
+            if (target) { render(id, index, steps, target, labels, news); return; }
         }
         current = { id };
         close(true);
     };
 
-    const render = (id, index, steps, target, labels) => {
-        if (!tip) build();
-        current = { id, step: index, target };
-        save({ id, step: index });
-        // Steps that can still be shown: on another page, or with their element here.
-        const available = (s, i) => i === index || (s.path && s.path !== location.pathname) || findTarget(s.target);
+    const render = (id, index, steps, target, labels, news) => {
+        // Enhanced navigation patches <body> and drops the appended nodes, so a tour that
+        // moved to another page rebuilds them (and re-adds the listeners exactly once).
+        if (!tip?.isConnected) {
+            spot?.remove();
+            tip?.remove();
+            window.removeEventListener('resize', place);
+            document.removeEventListener('keydown', onKey);
+            build();
+        }
+        current = { id, step: index, target, news };
+        if (!seen.includes(index)) seen = [...seen, index];
+        save({ id, step: index, news, seen, steps });
+        // Earlier steps count only if they were shown; later ones if they are on another
+        // page or have their element here. Keeps "2 of 5" steady across pages.
+        const available = (s, i) => i <= index
+            ? seen.includes(i)
+            : onPage(s.path) ? findTarget(s.target) || (s.page && findTarget(null)) : destination(s.path) !== null;
         const shown = steps.map((s, i) => [s, i]).filter(([s, i]) => available(s, i)).map(([, i]) => i);
         const last = shown[shown.length - 1] === index;
         const step = steps[index];
 
         tip.replaceChildren();
+        const head = document.createElement('div');
+        head.className = 'tour-tip__head';
         const count = document.createElement('p');
         count.className = 'tour-tip__count';
         count.textContent = (labels.step ?? '{0} / {1}').replace('{0}', shown.indexOf(index) + 1).replace('{1}', shown.length);
+        head.append(count);
+        if (news && labels.news) {
+            // Ends the tour like "Skip"; enhanced navigation opens the news page.
+            const all = document.createElement('a');
+            all.className = 'tour-tip__link';
+            all.href = '/neuigkeiten';
+            all.textContent = labels.news;
+            // A new tab (Ctrl/Cmd/Shift-click) leaves the tour running here.
+            all.addEventListener('click', e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) close(true); });
+            head.append(all);
+        }
         const title = document.createElement('p');
         title.className = 'tour-tip__title';
         title.id = 'tour-tip-title';
@@ -150,10 +214,10 @@
         next.type = 'button';
         next.className = 'btn btn--primary';
         next.textContent = last ? labels.done : labels.next;
-        next.addEventListener('click', () => (last ? close(true) : show(id, index + 1)));
+        next.addEventListener('click', () => (last ? close(true) : show(id, index + 1, news)));
         if (!last) actions.append(skip);
         actions.append(next);
-        tip.append(count, title, text, actions);
+        tip.append(head, title, text, actions);
 
         if (!isFixed(target)) {
             target.scrollIntoView({ block: 'center', behavior: reduced() ? 'instant' : 'smooth' });
@@ -163,26 +227,35 @@
     };
 
     // ?tour=<id> starts a tour; a tour in progress resumes after its own navigation.
-    const check = () => {
+    // enhanced: called after an enhanced page load (not a full load such as F5 or Back
+    // from another site, which ends a tour quietly like before).
+    const check = enhanced => {
         const url = new URL(location.href);
         const requested = url.searchParams.get('tour');
         if (requested) {
+            const news = url.searchParams.get('neu') === '1';
             url.searchParams.delete('tour');
+            url.searchParams.delete('neu');
             history.replaceState(history.state, '', url.pathname + url.search + url.hash);
             close(false);
-            show(requested, 0);
+            seen = [];
+            cached = null;
+            show(requested, 0, news);
             return;
         }
         const saved = load();
-        if (saved && navigating) {
+        // Same page again (the person did what the step said, the form reloaded it): stay.
+        if (saved && (navigating || (enhanced && saved.page === location.pathname))) {
             navigating = false;
-            show(saved.id, saved.step);
+            seen = Array.isArray(saved.seen) ? saved.seen : [];
+            cached = Array.isArray(saved.steps) ? saved.steps : null;
+            show(saved.id, saved.step, saved.news);
         } else if (current || saved) {
             close(false); // the person went elsewhere: end quietly, offer again later
         }
     };
 
-    if (window.Blazor) Blazor.addEventListener('enhancedload', check);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check);
-    else check();
+    if (window.Blazor) Blazor.addEventListener('enhancedload', () => check(true));
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => check(false));
+    else check(false);
 })();

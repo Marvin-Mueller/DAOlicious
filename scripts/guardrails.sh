@@ -11,7 +11,7 @@ err() { echo "::error::$*"; fail=1; }
 
 need() { grep -Eq "$2" "$1" || err "$1: expected '$2' (cost cap)"; }
 need fly.toml '^\s*min_machines_running\s*=\s*0\s*$'
-need fly.toml '^\s*auto_stop_machines\s*=\s*"stop"\s*$'
+need fly.toml '^\s*auto_stop_machines\s*=\s*"(stop|suspend)"\s*$'
 need fly.toml '^\s*size\s*=\s*"shared-cpu-1x"\s*$'
 need fly.toml '^\s*memory\s*=\s*"512mb"\s*$'
 need fly.toml '^\s*initial_size\s*=\s*"1gb"\s*$'
@@ -73,10 +73,13 @@ if [[ "$branch" == auto/* ]]; then
   [ -z "$touched" ] || err "Auto PR changes protected files: $touched"
   changed=$(git diff --name-only origin/master...HEAD)
   if grep -Eq '^(src/|extension/src/)' <<<"$changed"; then
-    grep -qx 'CHANGELOG.md' <<<"$changed" \
-      || err "Auto PR changes the app, but CHANGELOG.md has no entry"
-    grep -qx 'src/DAOlicious.Web/Locales/changelog/de.md' <<<"$changed" \
-      || err "Auto PR changes the app, but src/DAOlicious.Web/Locales/changelog/de.md has no entry"
+    # One file per change in changelog.d/ (ADR 0023); editing the shared changelogs
+    # directly (CHANGELOG.md and Locales/changelog/de.md) still counts.
+    added=$(git diff --name-only --diff-filter=A origin/master...HEAD)
+    if ! grep -Eq '^changelog\.d/.+\.md$' <<<"$added"; then
+      grep -qx 'CHANGELOG.md' <<<"$changed" && grep -qx 'src/DAOlicious.Web/Locales/changelog/de.md' <<<"$changed" \
+        || err "Auto PR changes the app, but adds no changelog entry (a new file in changelog.d/, see changelog.d/README.md)"
+    fi
   fi
 fi
 

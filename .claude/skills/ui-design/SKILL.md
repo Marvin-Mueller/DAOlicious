@@ -37,8 +37,10 @@ Every rule is a review finding when violated.
 **No decoration slop**
 - No gradients as backgrounds or on buttons/text. No glows, no glassmorphism,
   no `backdrop-filter` blur as a stylistic device, no neon shadows, no noise textures.
-- No purple/violet, no blue-purple gradient, no rainbow accents. There is exactly
-  one accent (herb green) plus the traffic light colors.
+- No purple/violet as decoration, no blue-purple gradient, no rainbow accents. There is
+  exactly one accent at a time (herb green by default, or the one the person picked under
+  Darstellung) plus the traffic light colors. Components use `--color-accent*` only, so
+  every page must look right in every accent: check one other accent in the screenshots.
 - No emojis as icons or decoration in the UI. Icons only via `<Icon>` (line, 24px).
 - No colored side stripes on cards ("left border accent"), no stacked shadows.
 - No marketing phrases ("Discover…", "Welcome to…", "✨"), no hero section
@@ -52,7 +54,7 @@ Every rule is a review finding when violated.
   surface with a background only when it groups something by content (traffic light panel,
   substitute suggestion, settings group).
 - One clear main thing per screen: one `h1`, at most one primary button.
-  Maintenance actions (e.g. "Re-score all") are quiet and placed at the end.
+  Maintenance actions are quiet and placed at the end, or only shown when needed.
 - Hierarchy through size, weight and color (text vs. text-2), not through borders.
 - Fraunces only for page titles, recipe titles, step numbers. Otherwise Hanken Grotesk.
 - Spacing: small within a group (`--space-1…3`), large between sections

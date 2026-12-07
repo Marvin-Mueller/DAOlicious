@@ -35,7 +35,7 @@
     overflow-wrap: anywhere;
 }
 .news-hint__meta { font-size: var(--text-sm); color: var(--color-text-2); }
-.news-hint__actions { flex: none; }
+.news-hint__actions { flex: none; max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .news-hint__close {
     position: absolute;
     top: var(--space-1);
@@ -77,6 +77,8 @@
 .faq__q::-webkit-details-marker { display: none; }
 .faq__chevron { flex: none; width: 1.125rem; height: 1.125rem; color: var(--color-text-2); transition: transform var(--dur) var(--ease); }
 .faq__item[open] .faq__chevron { transform: rotate(180deg); }
+.help-version { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--color-text-2); }
+.help-version a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: inherit; }
 .faq__a { padding-bottom: var(--space-3); color: var(--color-text-2); line-height: var(--leading-body); }
 
 /* Tour: spotlight (dims the rest, lets every tap through) and a text box next to it. */
@@ -99,11 +101,14 @@
     box-shadow: var(--shadow-float);
     animation: tour-in var(--dur) var(--ease-out) both;
 }
+.tour-tip__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .tour-tip__count { font-size: var(--text-xs); color: var(--color-text-2); }
+.tour-tip__link { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .tour-tip__title { margin-top: var(--space-1); font-weight: var(--weight-strong); font-size: var(--text-lg); line-height: var(--leading-snug); }
 .tour-tip__text { margin-top: var(--space-1); line-height: var(--leading-body); }
 .tour-tip__actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
-@keyframes tour-in { from { opacity: 0; } }
+/* The tip rises a little into place when it appears on a page, so the eye finds it. */
+@keyframes tour-in { from { opacity: 0; transform: translateY(var(--space-1)); } }
 @media (prefers-reduced-motion: reduce) {
     .tour-spot { transition: none; }
     .tour-tip { animation: none; }
@@ -114,3 +119,14 @@
 .disclaimer-hint .news-hint__title { display: flex; align-items: center; gap: var(--space-2); }
 .disclaimer-hint__icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--color-accent); }
 .disclaimer-hint__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* First-visit setup (SetupHint): same card with a small form, no close icon in the corner. */
+.setup-hint { padding-right: var(--space-4); }
+.setup-hint__form { max-width: 28rem; margin-top: var(--space-3); }
+.setup-hint__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+/* Privacy notice: same item rhythm as the news, one calm lead line. */
+.privacy__lead {
+    margin-top: var(--space-2);
+    color: var(--color-text-2);
+    line-height: var(--leading-body);
+}

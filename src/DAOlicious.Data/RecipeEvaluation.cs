@@ -70,7 +70,7 @@ public static class RecipeEvaluation
     public static Concerns ConcernsFor(FlaggedIngredientDto dto, IReadOnlyList<IntoleranceSettings> audience)
     {
         ArgumentNullException.ThrowIfNull(dto);
-        return VerdictRule.ConcernsFor(ToDomain(dto).Load, audience);
+        return VerdictRule.ConcernsFor(ToDomain(dto), audience);
     }
 
     /// <summary>
@@ -94,22 +94,97 @@ public static class RecipeEvaluation
                 continue;
             }
 
-            // The substitution that works for everyone (same choice as VerdictRule.Evaluate).
-            var chosen = VerdictRule.ChooseSubstitution(domain[i], audience);
-            var index = chosen is null ? -1 : domain[i].Candidates.ToList().IndexOf(chosen);
-            var candidates = flags[i].Alternatives is { Count: > 0 } all ? all : Single(flags[i].SuggestedSubstitution);
-            relevant.Add(flags[i] with { SuggestedSubstitution = index >= 0 ? candidates[index] : null });
+            relevant.Add(flags[i] with { SuggestedSubstitution = ChosenSubstitution(flags[i], domain[i], audience) });
         }
 
         return (assessment.Verdict, assessment.HasUnfixableCore, relevant);
+    }
+
+    /// <summary>
+    /// Like <see cref="Evaluate(IReadOnlyList{FlaggedIngredientDto}, IReadOnlyList{IntoleranceSettings})"/>,
+    /// plus the recipe lines someone does not tolerate by their own experience although ingest
+    /// did not flag them (<see cref="WithOwnExperience"/>).
+    /// </summary>
+    public static (Verdict Verdict, bool HasUnfixableCore, IReadOnlyList<FlaggedIngredientDto> Flags) Evaluate(
+        IReadOnlyList<FlaggedIngredientDto> flags,
+        IReadOnlyList<RecipeIngredientDto> ingredients,
+        IReadOnlyList<IntoleranceSettings> audience) =>
+        Evaluate(WithOwnExperience(flags, ingredients, audience), audience);
+
+    /// <summary>
+    /// The stored flags plus one flag per recipe line that someone in the audience does not
+    /// tolerate and that ingest did not flag (no load on the list): its stored role decides
+    /// Yellow (leave it out) or Red (defining), no substitute is known. A plain comparison of
+    /// names, no knowledge base.
+    /// </summary>
+    public static IReadOnlyList<FlaggedIngredientDto> WithOwnExperience(
+        IReadOnlyList<FlaggedIngredientDto> flags,
+        IReadOnlyList<RecipeIngredientDto> ingredients,
+        IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(flags);
+        ArgumentNullException.ThrowIfNull(ingredients);
+        ArgumentNullException.ThrowIfNull(audience);
+        if (!audience.Any(s => s.NotTolerated is { Count: > 0 }))
+        {
+            return flags;
+        }
+
+        // Only lines ingest already flagged are covered; every other line counts on its own, so a
+        // second, defining line of the same ingredient still makes the recipe red.
+        var flagged = new HashSet<string>(flags.Select(f => f.CanonicalName).OfType<string>(), StringComparer.OrdinalIgnoreCase);
+        List<FlaggedIngredientDto> added = [];
+        foreach (var line in ingredients)
+        {
+            var name = line.CanonicalName?.Trim();
+            if (string.IsNullOrEmpty(name) || flagged.Contains(name) || !audience.Any(s => s.DoesNotTolerate(name)))
+            {
+                continue;
+            }
+
+            added.Add(new FlaggedIngredientDto(
+                // What to buy in the shown language when known, else the canonical (German) name.
+                DisplayName: string.IsNullOrWhiteSpace(line.Item) ? char.ToUpperInvariant(name[0]) + name[1..] : line.Item.Trim(),
+                Role: line.Role,
+                HistamineClass: nameof(ToleranceClass.WellTolerated),
+                Mechanisms: [],
+                FreshnessDependent: false,
+                Lactose: nameof(LactoseLoad.None),
+                SuggestedSubstitution: null,
+                CanonicalName: name));
+        }
+
+        return added.Count == 0 ? flags : [.. flags, .. added];
+    }
+
+    /// <summary>
+    /// The stored substitution that solves the problem for everyone in the audience, or null
+    /// (same choice as <see cref="VerdictRule.ChooseSubstitution"/>, so the recipe page and the
+    /// shopping list always name the same substitute).
+    /// </summary>
+    public static SubstitutionDto? ChosenSubstitution(FlaggedIngredientDto dto, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        return ChosenSubstitution(dto, ToDomain(dto), audience);
+    }
+
+    internal static SubstitutionDto? ChosenSubstitution(
+        FlaggedIngredientDto dto, FlaggedIngredient domain, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        var chosen = VerdictRule.ChooseSubstitution(domain, audience);
+        var index = chosen is null ? -1 : domain.Candidates.ToList().IndexOf(chosen);
+        var candidates = dto.Alternatives is { Count: > 0 } all ? all : Single(dto.SuggestedSubstitution);
+        return index >= 0 ? candidates[index] : null;
     }
 
     /// <summary>Returns the detail with verdict and flags evaluated for the audience.</summary>
     public static RecipeDetail EvaluatedFor(this RecipeDetail detail, IReadOnlyList<IntoleranceSettings> audience)
     {
         ArgumentNullException.ThrowIfNull(detail);
-        var (verdict, unfixable, relevant) = Evaluate(detail.Flags, audience);
-        return detail with { Verdict = verdict, HasUnfixableCore = unfixable, Flags = relevant };
+        var (verdict, unfixable, relevant) = Evaluate(detail.Flags, detail.Ingredients, audience);
+        IReadOnlyList<FlaggedIngredientDto> tolerated =
+            [.. detail.Flags.Where(f => VerdictRule.IsLiftedByOwnExperience(ToDomain(f), audience))];
+        return detail with { Verdict = verdict, HasUnfixableCore = unfixable, Flags = relevant, ToleratedFlags = tolerated };
     }
 
     /// <summary>

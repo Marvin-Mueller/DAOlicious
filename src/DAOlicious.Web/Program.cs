@@ -10,7 +10,9 @@ using DAOlicious.Web.Localization;
 using DAOlicious.Web.News;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Pwa;
 using DAOlicious.Web.Recipes;
+using DAOlicious.Web.Roadmap;
 using DAOlicious.Web.Security;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Shopping;
@@ -64,6 +66,8 @@ _ = builder.Services.AddSingleton(new MealPlanStore(
 _ = builder.Services.AddSingleton(new MarketStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FileName),
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FavouritesFileName)));
+_ = builder.Services.AddSingleton(new MarketNoteStore(
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketNoteStore.FileName)));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
 _ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
     sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));
@@ -71,6 +75,19 @@ _ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader
 _ = builder.Services.AddSingleton(sp => new ShoppingShareStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, ShoppingShareStore.FileName),
     sp.GetRequiredService<TimeProvider>()));
+
+// Roadmap page: backlog and open pull requests of the public repository, read
+// anonymously and cached (ADR 0022). Never on the rating path.
+var roadmapOptions = new RoadmapOptions();
+builder.Configuration.GetSection("Daolicious:Roadmap").Bind(roadmapOptions);
+_ = builder.Services.AddSingleton(roadmapOptions);
+_ = builder.Services.AddHttpClient(RoadmapSource.ClientName, c =>
+{
+    c.Timeout = TimeSpan.FromSeconds(5);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("DAOlicious-roadmap");
+    c.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+});
+_ = builder.Services.AddSingleton<RoadmapSource>();
 
 // What the household adds to recipes (favourites, later notes, tags, photos): next to the
 // profiles, outside recipes.db, so re-evaluating a recipe keeps it (ADR 0012).
@@ -158,6 +175,7 @@ var opsPaths = new OpsPaths(
 var errorJournal = new ErrorJournal(opsPaths.ErrorJournalPath, TimeProvider.System);
 _ = builder.Services.AddSingleton(opsPaths);
 _ = builder.Services.AddSingleton(errorJournal);
+_ = builder.Services.AddSingleton<RequestTimings>();
 _ = builder.Services.AddSingleton(new FeedbackStore(Path.Combine(opsPaths.DataDir, "ops"), TimeProvider.System));
 _ = builder.Services.AddSingleton<ILoggerProvider>(sp => new ErrorJournalLoggerProvider(sp.GetRequiredService<ErrorJournal>()));
 if (!builder.Environment.IsDevelopment())
@@ -205,6 +223,9 @@ catch (Microsoft.Data.Sqlite.SqliteException)
     // No DB yet or locked by an import: the next delete purges.
 }
 
+// Server time per page area for /ops/status (first, so it covers the whole pipeline).
+_ = app.UseRequestTimings();
+
 if (!app.Environment.IsDevelopment())
 {
     _ = app.UseExceptionHandler("/Error", createScopeForErrors: true);
@@ -232,6 +253,7 @@ _ = app.UseBareStatusCodesForShare();
 _ = app.UseHttpsRedirection();
 
 _ = app.UseUiLanguage();
+_ = app.UseNewsBaseline();
 _ = app.UseAntiforgery();
 
 // CSS, scripts and fonts are open: the sign-in page needs them, they hold no data.
@@ -256,14 +278,15 @@ _ = app.MapRazorComponents<App>();
 app.MapProfileEndpoints();
 app.MapThemeEndpoints();
 app.MapLanguageEndpoints();
+app.MapAppManifest();
 app.MapNewsEndpoints();
 app.MapDisclaimerEndpoints();
+app.MapFirstSetupEndpoints();
 app.MapShoppingEndpoints();
 app.MapMealPlanEndpoints();
 app.MapShoppingShareEndpoints();
 app.MapShoppingLiveEndpoints();
 app.MapMarketEndpoints();
-app.MapRefreshEndpoints();
 app.MapRecipeEndpoints();
 app.MapDraftEndpoints();
 app.MapAccountEndpoints();

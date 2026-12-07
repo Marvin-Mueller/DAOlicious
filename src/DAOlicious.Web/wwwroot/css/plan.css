@@ -4,13 +4,13 @@
    screens they sit in a grid so a whole week fits at a glance.
 --------------------------------------------------------------------------- */
 
-.plan-nav { display: flex; gap: var(--space-2); }
+.plan-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .plan-nav__now { margin-left: var(--space-2); font-size: var(--text-sm); }
 
-.plan-shop { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
+.plan-shop, .plan-fill { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
 @media (min-width: 48rem) {
-    .plan-shop { justify-items: start; }
-    .plan-shop .btn--block { width: auto; }
+    .plan-shop, .plan-fill { justify-items: start; }
+    .plan-shop .btn--block, .plan-fill .btn--block { width: auto; }
 }
 
 .plan-week { display: grid; gap: var(--space-6); }

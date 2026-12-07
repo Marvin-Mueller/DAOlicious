@@ -18,8 +18,10 @@ do on every start. The machine on Fly starts often (it sleeps without traffic, A
    package (`*.py`, `*.json`). Every row stores its stamp in `recipes.rules_stamp`.
    Better to re-rate once too often than to leave old verdicts standing. `EPOCH` forces a
    new stamp for the rare case the files do not show.
-2. **At startup**: `ReevaluateOnStartup` queues a `Reevaluate` job after 10 s in the
-   import queue (one at a time, like imports). It calls
+2. **At startup**: `ReevaluateOnStartup` queues a `Reevaluate` job after 60 s in the
+   import queue (one at a time, like imports). The job runs below the web app's CPU
+   priority (nice), so pages opened right after a start stay fast on the single shared
+   CPU (since 2026-12-07; before: 10 s, normal priority). It calls
    `python -m daolicious_ingest.rerate`. Without an outdated row it ends after one query.
    By default only in production (`Daolicious:Ingest:ReevaluateOnStartup`).
 3. **Re-rate from the stored lines**, without fetching the source: parser, roles and
@@ -36,7 +38,11 @@ do on every start. The machine on Fly starts often (it sleeps without traffic, A
    without the source revision in the informational version. Two clean publishes of the
    same commit gave byte-identical `DAOlicious.*.dll` (checked 2026-12-07), so a deploy
    without rule changes does not re-rate.
-6. "Re-rate all" stays as the manual way that additionally reloads from the source.
+6. ~~"Re-rate all" stays as the manual way that additionally reloads from the source.~~
+   Amended 2026-12-07: the "Re-rate all" button is gone (see `docs/product/rejected.md`).
+   A single recipe can still be fetched again with "Re-rate" on its page (prominent in the
+   "old rating" notice, otherwise quiet next to "Original"); reloading everything from the sources stays a command-line task
+   (`import_recipes --refresh-all`).
 
 ## Consequences
 - PRs that change the rating need to do nothing and need not ask Marvin to tap anything.

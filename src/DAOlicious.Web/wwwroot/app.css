@@ -134,6 +134,7 @@ a:hover { color: var(--color-accent-hover); }
     text-underline-offset: 2px;
 }
 .verdict-panel__info .icon { width: 1rem; height: 1rem; }
+.verdict-panel__info:first-child { margin-left: 0; }
 
 /* Navigation items (shared by top nav and tab bar) */
 .nav-item {
@@ -192,7 +193,7 @@ a:hover { color: var(--color-accent-hover); }
 .page-header {
     padding: var(--space-4) 0 var(--space-5);
 }
-.page-header__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.page-header__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 
 /* Round icon button for a page's primary action ("+" on the recipe list). */
 .icon-btn {
@@ -281,9 +282,15 @@ a:hover { color: var(--color-accent-hover); }
     text-decoration: none;
     cursor: pointer;
     transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+    /* Large text (200 %): the label wraps inside the button instead of pushing the page sideways. */
+    max-width: 100%;
+    text-align: center;
 }
 .btn:active { transform: scale(0.98); }
 .btn .icon { width: 1.125rem; height: 1.125rem; }
+/* `display` above beats the browser rule for [hidden]: keep hidden buttons hidden
+   (e.g. the print button, which only its script shows). */
+.btn[hidden] { display: none; }
 
 .btn--primary { background: var(--color-accent); color: var(--color-on-accent); }
 .btn--primary:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }
@@ -310,6 +317,8 @@ a:hover { color: var(--color-accent-hover); }
 --------------------------------------------------------------------------- */
 .segmented {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     padding: 3px;
     gap: 2px;
     border-radius: var(--radius-pill);
@@ -337,6 +346,56 @@ a:hover { color: var(--color-accent-hover); }
     font-weight: var(--weight-strong);
     box-shadow: var(--shadow-control);
 }
+
+/* ---------------------------------------------------------------------------
+   Accent picker (Settings → Darstellung): color swatches as links, works without JS.
+   Each swatch shows its accent in the current theme; the chosen one gets a ring and a check.
+--------------------------------------------------------------------------- */
+.accent-picker { margin-top: var(--space-6); }
+.accent-picker__label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-2);
+    margin-bottom: var(--space-3);
+}
+.accent-picker__options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+.accent-picker__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    padding: var(--space-1) 0;
+    border-radius: var(--radius-md);
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.accent-picker__item:hover { color: var(--color-text); }
+.accent-picker__swatch {
+    display: grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border-radius: var(--radius-pill);
+    background: var(--swatch);
+    color: var(--swatch-on);
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+    transition: outline-color var(--dur) var(--ease);
+}
+.accent-picker__swatch .icon { width: 1.25rem; height: 1.25rem; }
+.accent-picker__swatch--sage      { --swatch: var(--accent-sage);      --swatch-on: var(--accent-sage-on); }
+.accent-picker__swatch--blueberry { --swatch: var(--accent-blueberry); --swatch-on: var(--accent-blueberry-on); }
+.accent-picker__swatch--plum      { --swatch: var(--accent-plum);      --swatch-on: var(--accent-plum-on); }
+.accent-picker__swatch--beetroot  { --swatch: var(--accent-beetroot);  --swatch-on: var(--accent-beetroot-on); }
+.accent-picker__item[aria-current="page"] { color: var(--color-text); font-weight: var(--weight-strong); }
+.accent-picker__item[aria-current="page"] .accent-picker__swatch { outline-color: var(--color-text); }
 
 /* ---------------------------------------------------------------------------
    Inputs and toggles
@@ -409,7 +468,7 @@ a:hover { color: var(--color-accent-hover); }
    (values are kept and still submitted, so switching back on restores them).
    Child combinators keep each master scoped to its own group, so nesting works. */
 .toggle-group:has(> .toggle--master .switch:not(:checked)) > :is(.toggle--sub, .toggle-group--nested) { display: none; }
-.toggle__text { display: grid; gap: 2px; }
+.toggle__text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .toggle__hint { font-size: var(--text-sm); color: var(--color-text-2); }
 
 /* Grouped settings block (one per profile) */
@@ -440,6 +499,7 @@ a:hover { color: var(--color-accent-hover); }
 .group--add[open] > .group__summary { border-bottom: 1px solid var(--color-line); }
 .group--add > :not(summary) { padding: var(--space-3) var(--space-4) var(--space-4); }
 .group__set { margin-top: var(--space-5); }
+.group__set--rows .group__row { margin-top: var(--space-3); }
 .group__legend {
     margin-bottom: var(--space-1);
     font-size: var(--text-xs);
@@ -545,8 +605,6 @@ a:hover { color: var(--color-accent-hover); }
     color: var(--color-text-2);
 }
 
-.refresh-all { margin-top: var(--space-3); }
-.refresh-all .btn--quiet { margin-left: calc(-1 * var(--space-2)); }
 
 /* ---------------------------------------------------------------------------
    Verdict (traffic light): dot + text, optional chip
@@ -623,7 +681,6 @@ a:hover { color: var(--color-accent-hover); }
     padding: var(--space-12) var(--space-4);
     text-align: center;
 }
-.empty__icon { width: 2rem; height: 2rem; color: var(--color-text-2); margin-bottom: var(--space-2); }
 .empty__title { font-size: var(--text-lg); font-weight: var(--weight-strong); }
 .empty__text { color: var(--color-text-2); max-width: 22rem; display: grid; gap: var(--space-2); }
 .empty__detail { font-size: var(--text-sm); }
@@ -660,6 +717,9 @@ a:hover { color: var(--color-accent-hover); }
    Phone and tablet: one column at reading width. Desktop: ingredients move into a
    sticky right column (scrolls on its own when the list is long). */
 .recipe__layout { max-width: var(--content-max); }
+.recipe { max-width: var(--detail-max); margin-inline: auto; }
+/* The back link lines up with the centred recipe on wide screens. */
+.back-link:has(~ .recipe) { margin-left: calc(max(0px, (100% - var(--detail-max)) / 2) - var(--space-1)); }
 
 @media (min-width: 64rem) {
     .recipe__layout {
@@ -788,6 +848,7 @@ a:hover { color: var(--color-accent-hover); }
     background: var(--color-warn-dot);
 }
 .why__item--stop::before { background: var(--color-stop-dot); }
+.why__item--ok::before { background: var(--color-ok-dot); }
 .why__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); }
 .why__arrow, .ingredients__arrow { width: 1rem; height: 1rem; vertical-align: -0.15em; }
 .why__arrow { color: var(--color-text-2); }
@@ -1055,6 +1116,12 @@ a:hover { color: var(--color-accent-hover); }
 .sheet::backdrop { background: var(--color-scrim); }
 .sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .sheet__title { font-size: var(--text-lg); font-weight: var(--weight-strong); }
+.sheet:has(.audience__guest) { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
+.audience__chips + .audience__guest { border-top: 1px solid var(--color-line); padding-top: var(--space-4); }
+.audience__guest > * + * { margin-top: var(--space-3); }
+.audience__guest .audience__new { border-top: 0; padding-top: 0; }
+.audience__new[open] > .field { margin-top: var(--space-2); }
+.audience__guest .btn .icon { width: 1.125rem; height: 1.125rem; }
 .verdict-panel + .audience { margin-top: var(--space-5); }
 
 /* ---------------------------------------------------------------------------
@@ -1123,9 +1190,22 @@ a:hover { color: var(--color-accent-hover); }
 .market__meta, .market__hours, .market__hint { color: var(--color-text-2); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .market__hours, .market__hint { display: inline-flex; align-items: center; gap: var(--space-1); }
 .market__hint { align-items: flex-start; }
+.market__open { display: flex; flex-direction: column; }
+.market__hours--open { color: var(--color-text); }
+.market__hours-raw { color: var(--color-text-2); font-size: var(--text-xs); padding-left: calc(1rem + var(--space-1)); overflow-wrap: anywhere; }
 .market__hint svg { margin-top: 0.2em; }
 .market__hours svg, .market__hint svg, .market__route svg { width: 1rem; height: 1rem; flex: none; }
 .market__route { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap-min); align-self: flex-start; }
+.market-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.market-note { display: flex; align-items: flex-start; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text); overflow-wrap: anywhere; }
+.market-note__text { white-space: pre-line; }
+.market-note > svg { width: 1rem; height: 1rem; flex: none; margin-top: 0.2em; color: var(--color-text-2); }
+.market-note__meta { display: block; color: var(--color-text-2); font-size: var(--text-xs); }
+.market-notes--edit { gap: var(--space-2); }
+.market-notes--edit .market-note { justify-content: space-between; align-items: center; font-size: var(--text-md); }
+.market-note__delete { min-width: var(--tap-min); min-height: var(--tap-min); flex: none; color: var(--color-text-2); }
+.market-notes__form .sheet__actions { margin-top: var(--space-3); }
+.market__note-btn { align-self: flex-start; min-height: var(--tap-min); }
 .market__fav { min-width: var(--tap-min); min-height: var(--tap-min); color: var(--color-text-2); }
 .market__fav--on { color: var(--color-accent); }
 .market__fav--on svg { fill: currentColor; }
@@ -1186,7 +1266,8 @@ a:hover { color: var(--color-accent-hover); }
 .market-map .leaflet-popup-tip { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-float); }
 .market-map .leaflet-popup-content-wrapper { border-radius: var(--radius-md); }
 .market-map .leaflet-bar a { background: var(--color-surface); color: var(--color-text); border-color: var(--color-line); }
-.market-map .leaflet-control-attribution { background: var(--color-surface); color: var(--color-text-2); }
+/* Beats leaflet.css (.leaflet-container .leaflet-control-attribution), else the light default stays in dark mode. */
+.market-map .leaflet-container .leaflet-control-attribution { background: var(--color-surface); color: var(--color-text-2); }
 .market-map .leaflet-control-attribution a { color: var(--color-accent); }
 @media (min-width: 60rem) {
     .markets-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
@@ -1194,15 +1275,15 @@ a:hover { color: var(--color-accent-hover); }
     .market-map__canvas { height: var(--map-h-wide); }
 }
 /* Share sheet: apps/copy first, Bring! below a hairline; a centred dialog on wide screens. */
-.shop-share { max-height: 90dvh; overflow-y: auto; }
-.shop-share [hidden] { display: none; }
+.shop-share, .share-sheet { max-height: 90dvh; overflow-y: auto; }
+.shop-share [hidden], .share-sheet [hidden] { display: none; }
 .shop-share__status:empty { display: none; }
 .shop-share__bring { padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
 .shop-share__label { font-size: var(--text-md); font-weight: var(--weight-strong); }
 .shop-share__bring .hint { margin-top: var(--space-2); }
 .shop-share__bring > form { margin-top: var(--space-3); }
 @media (min-width: 48rem) {
-    .shop-share {
+    .shop-share, .share-sheet {
         inset: 0;
         max-width: 28rem;
         height: fit-content;
@@ -1445,7 +1526,7 @@ a:hover { color: var(--color-accent-hover); }
 .tried__state--no { color: var(--color-stop); }
 .tried__date { font-size: var(--text-sm); color: var(--color-text-2); }
 .tried__note { flex-basis: 100%; font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
-.tried__quick { display: flex; gap: var(--space-2); }
+.tried__quick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 .recipe__manage {
     display: flex;
@@ -1562,7 +1643,10 @@ a:hover { color: var(--color-accent-hover); }
 
 .fav-btn[aria-pressed="true"] .icon { fill: currentColor; }
 .recipe__title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.recipe__tools { display: flex; flex-shrink: 0; gap: var(--space-1); }
 .recipe__fav { flex-shrink: 0; }
+.share-btn { border: 0; background: transparent; color: var(--color-text-2); cursor: pointer; }
+.share-btn:hover { background: var(--color-overlay); }
 .fav-btn { border: 0; background: transparent; color: var(--color-text-2); cursor: pointer; }
 .fav-btn:hover { background: var(--color-overlay); }
 .fav-btn[aria-pressed="true"] { color: var(--color-accent); }

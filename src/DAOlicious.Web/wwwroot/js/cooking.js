@@ -3,7 +3,9 @@
 //  - durations in a step start a timer; timers live in localStorage (they survive a reload),
 //    ring with sound, vibration and a notification (when allowed) and show on top;
 //  - the screen stays on (Screen Wake Lock) while the page is open and visible;
-//  - ingredients on the first screen can be ticked off (sessionStorage, per recipe).
+//  - ingredients on the first screen can be ticked off (sessionStorage, per recipe);
+//  - on an iPhone a timer can go to the Clock app through a one-time Shortcut
+//    (/anleitung/timer), so it runs on the lock screen; a web app cannot show one there.
 // Without it the page is a long list of steps. Timers ring on any page of the app.
 (() => {
     const timersKey = 'dao-cook-timers';
@@ -18,8 +20,20 @@
     const show = (index, push = true) => {
         const all = steps();
         if (!all.length) return;
-        current = Math.max(0, Math.min(index, all.length - 1));
-        all.forEach((step, i) => step.classList.toggle('is-current', i === current));
+        const next = Math.max(0, Math.min(index, all.length - 1));
+        // The new step slides in from the side it came from (css/cooking.css); only after a tap,
+        // swipe or key, never when the page opens.
+        const dir = push && next !== current ? (next > current ? 'next' : 'prev') : '';
+        current = next;
+        all.forEach((step, i) => {
+            step.classList.toggle('is-current', i === current);
+            step.classList.remove('is-entering');
+        });
+        if (dir) {
+            root().dataset.dir = dir;
+            void all[current].offsetWidth; // restart the animation when the same step comes back
+            all[current].classList.add('is-entering');
+        }
         const bar = $('[data-cook-bar]');
         if (bar) bar.style.width = `${all.length > 1 ? (current / (all.length - 1)) * 100 : 100}%`;
         const hash = `#schritt-${current}`;
@@ -46,7 +60,7 @@
     };
 
     const onKey = e => {
-        if (!root() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select')) return;
+        if (!root() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, dialog')) return;
         if (e.key === 'ArrowRight') show(current + 1);
         else if (e.key === 'ArrowLeft') show(current - 1);
     };
@@ -91,6 +105,29 @@
 
     const texts = () => root()?.dataset ?? {};
 
+    // Clock app (iPhone): a Shortcut named like this starts a timer with the seconds it gets.
+    const clockKey = 'dao-clock-timer';
+    const clockShortcut = 'DAOlicious Timer'; // TimerGuide.ShortcutName
+    const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const clockOn = () => { try { return isApple() && localStorage.getItem(clockKey) === '1'; } catch { return false; } };
+    // iOS always shows the Shortcuts app while a shortcut runs. In Safari, x-callback-url brings
+    // the person straight back to this page. An app on the home screen cannot be targeted by a
+    // URL (it would open in Safari instead), so there iOS's own "< DAOlicious" link leads back.
+    const toClock = seconds => {
+        const run = `name=${encodeURIComponent(clockShortcut)}&input=text&text=${Math.round(seconds)}`;
+        const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        if (installed) {
+            location.href = `shortcuts://run-shortcut?${run}`;
+            return;
+        }
+        const back = encodeURIComponent(location.href);
+        location.href = `shortcuts://x-callback-url/run-shortcut?${run}&x-success=${back}&x-cancel=${back}&x-error=${back}`;
+    };
+    // Rows that were just started rise into the tray; rows restored after a reload do not.
+    const fresh = new Set();
+    let baseTitle = '';
+
     // Sound may only start after a tap: the context is created or woken on every tap on the
     // cooking page, so timers that survived a reload ring as well.
     let audio = null;
@@ -107,12 +144,34 @@
         wakeAudio();
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
         const list = timers();
-        // url: the step that started it, for the notification (sw.js).
+        // url: the step that started it, for the notification (sw.js). clock: the Clock app
+        // rings for it, so this page only shows it.
         const step = chip.closest('[data-step]')?.id ?? '';
+        const clock = clockOn();
+        const now = Date.now();
+        const id = `${now}`;
         list.push({
-            id: `${Date.now()}`, label: chip.dataset.label ?? chip.textContent.trim(), end: Date.now() + seconds * 1000,
-            rung: false, url: location.pathname + location.search + (step ? `#${step}` : ''),
+            id, label: chip.dataset.label ?? chip.textContent.trim(), start: now, end: now + seconds * 1000,
+            rung: false, clock, url: location.pathname + location.search + (step ? `#${step}` : ''),
         });
+        fresh.add(id);
+        writeTimers(list);
+        render();
+        chip.classList.remove('timer-chip--started');
+        void chip.offsetWidth;
+        chip.classList.add('timer-chip--started');
+        window.daoTimerHero?.open(id);
+        if (clock) toClock(seconds);
+    };
+
+    // +1 minute from the large view; a timer in the Clock app cannot be changed from here.
+    const extendTimer = (id, seconds) => {
+        const list = timers();
+        const t = list.find(x => x.id === id);
+        if (!t || t.clock) return;
+        const now = Date.now();
+        if (now >= t.end) { t.start = now; t.end = now; t.rung = false; }
+        t.end += seconds * 1000;
         writeTimers(list);
         render();
     };
@@ -129,17 +188,49 @@
 
     // One row per timer, built once; each second only the time left changes. The button is
     // only replaced when the timer finishes (cancel -> OK), so a tap is never lost.
+    // The ring empties with the time left (stroke-dashoffset over pathLength 100, eased over
+    // one second per tick); when it is done, a check is drawn in its place.
+    const ring = () => {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'cook-timer__ring');
+        svg.setAttribute('viewBox', '0 0 36 36');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = '<circle class="cook-timer__track" cx="18" cy="18" r="15"/>'
+            + '<circle class="cook-timer__arc" cx="18" cy="18" r="15" pathLength="100"/>'
+            + '<path class="cook-timer__tick" d="m12 18.5 4 4 8-9" pathLength="100"/>';
+        return svg;
+    };
+
     const row = t => {
         const el = document.createElement('div');
         el.className = 'cook-timer';
         el.dataset.timerId = t.id;
+        if (fresh.delete(t.id)) el.classList.add('cook-timer--new');
         const label = document.createElement('span');
         label.className = 'cook-timer__label';
         label.textContent = t.label;
+        if (t.clock && texts().textClock) {
+            const where = document.createElement('span');
+            where.className = 'cook-timer__where';
+            where.textContent = texts().textClock;
+            label.append(where);
+        }
         const left = document.createElement('span');
         left.className = 'cook-timer__left';
-        el.append(label, left);
+        // Tapping the timer opens it large (js/timer-hero.js).
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'cook-timer__open';
+        open.dataset.timerOpen = t.id;
+        open.setAttribute('aria-label', `${texts().textOpen ?? ''}: ${t.label}`);
+        open.append(ring(), label, left);
+        el.append(open);
         return el;
+    };
+
+    const share = (t, now) => {
+        const total = t.end - (t.start ?? Number(t.id));
+        return total > 0 ? Math.max(0, Math.min(1, (t.end - now) / total)) : 0;
     };
 
     const button = (t, done) => {
@@ -164,23 +255,40 @@
         const list = timers();
         box.hidden = list.length === 0;
         const now = Date.now();
-        const rows = new Map([...box.children].map(el => [el.dataset.timerId, el]));
+        const rows = new Map([...box.children].filter(el => el.dataset.timerId).map(el => [el.dataset.timerId, el]));
         list.forEach((t, i) => {
             const done = now >= t.end;
             const el = rows.get(t.id) ?? row(t);
             rows.delete(t.id);
             if (box.children[i] !== el) box.insertBefore(el, box.children[i] ?? null);
+            el.querySelector('.cook-timer__arc')?.style.setProperty('stroke-dashoffset', String(100 - share(t, now) * 100));
             const left = el.querySelector('.cook-timer__left');
             const text = done ? texts().textDone ?? '' : format(t.end - now);
             if (left.textContent !== text) left.textContent = text;
-            if (el.dataset.done !== String(done) || !el.querySelector('button')) {
+            el.classList.toggle('cook-timer--ending', !done && t.end - now <= 60_000);
+            if (el.dataset.done !== String(done) || !el.querySelector('[data-cook-timer-off]')) {
                 el.dataset.done = String(done);
                 el.classList.toggle('cook-timer--done', done);
-                el.querySelector('button')?.remove();
+                el.querySelector('[data-cook-timer-off]')?.remove();
                 el.append(button(t, done));
             }
         });
         rows.forEach(el => el.remove());
+
+        // A chip whose timer is running says so; the hint to the Clock app only on an iPhone
+        // that has not set it up yet.
+        const running = new Set(list.filter(t => now < t.end).map(t => t.label));
+        for (const chip of $$('[data-timer]')) chip.classList.toggle('is-running', running.has(chip.dataset.label));
+        const hint = $('[data-cook-clock]', box);
+        if (hint) hint.hidden = !isApple() || clockOn();
+
+        // The tab shows the next timer, so it is visible from another tab or window.
+        if (baseTitle) {
+            const next = list.filter(t => now < t.end).sort((a, b) => a.end - b.end)[0];
+            const anyDone = list.some(t => now >= t.end);
+            const title = next ? `${format(next.end - now)} · ${baseTitle}` : anyDone ? `${texts().textDone ?? ''} · ${baseTitle}` : baseTitle;
+            if (document.title !== title) document.title = title;
+        }
     };
 
     const announce = text => {
@@ -220,7 +328,9 @@
     };
 
     // Rings each finished timer once (three beeps, again after 5 and 10 seconds).
-    const ring = t => {
+    const ringOut = t => {
+        window.daoTimerHero?.open(t.id); // the finish is worth seeing large
+        if (t.clock) { announce(`${texts().textNotify ?? ''}: ${t.label}`); return; } // the Clock app rings
         beep();
         setTimeout(beep, 5000);
         setTimeout(beep, 10000);
@@ -237,13 +347,16 @@
             if (!t.rung && Date.now() >= t.end) {
                 t.rung = true;
                 changed = true;
-                ring(t);
+                ringOut(t);
             }
         }
         if (changed) writeTimers(list);
         render();
     };
     setInterval(tick, 1000);
+
+    // For the large view (js/timer-hero.js): same timers, same storage.
+    window.daoCook = { timers, removeTimer, extendTimer, format, share, texts };
 
     // Screen stays on -------------------------------------------------------------------
     let lock = null;
@@ -266,14 +379,16 @@
         const chip = e.target.closest?.('[data-timer]');
         const check = e.target.closest?.('[data-cook-check]');
         const off = e.target.closest?.('[data-cook-timer-off]');
-        if (!go && !chip && !check && !off) return;
+        const big = e.target.closest?.('[data-timer-open]');
+        if (!go && !chip && !check && !off && !big) return;
         // Before Blazor's enhanced navigation sees the anchor.
         e.preventDefault();
         e.stopPropagation();
         if (go) show(Number(go.dataset.cookGo));
         else if (chip) startTimer(chip);
         else if (check) toggleCheck(check);
-        else removeTimer(off.dataset.cookTimerOff);
+        else if (off) removeTimer(off.dataset.cookTimerOff);
+        else window.daoTimerHero?.open(big.dataset.timerOpen);
     }, true);
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', () => { if (root()) wakeAudio(); }, { passive: true });
@@ -281,15 +396,35 @@
     document.addEventListener('touchend', e => { if (touch) onTouchEnd(e); }, { passive: true });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });
 
+    // Guide /anleitung/timer: the switch for the Clock app and a 10-second test.
+    const initClockGuide = () => {
+        const toggle = $('[data-clock-switch]');
+        if (!toggle) return;
+        try { toggle.checked = localStorage.getItem(clockKey) === '1'; } catch { /* stays off */ }
+    };
+    document.addEventListener('change', e => {
+        if (!e.target.matches?.('[data-clock-switch]')) return;
+        try {
+            if (e.target.checked) localStorage.setItem(clockKey, '1');
+            else localStorage.removeItem(clockKey);
+        } catch { /* storage blocked: the switch cannot be kept */ }
+    });
+    document.addEventListener('click', e => {
+        if (e.target.closest?.('[data-clock-test]')) toClock(10);
+    });
+
     const init = () => {
+        initClockGuide();
         const cook = root();
-        if (!cook) { letSleep(); return; }
+        if (!cook) { letSleep(); baseTitle = ''; return; }
+        baseTitle = cook.dataset.pageTitle || document.title; // from the server: never already prefixed
         show(fromHash(), false);
         applyChecks();
         render();
         keepAwake();
     };
 
+    window.addEventListener('hashchange', () => { if (root()) show(fromHash(), false); });
     window.addEventListener('pageshow', init);
     window.Blazor?.addEventListener('enhancedload', init);
     init();

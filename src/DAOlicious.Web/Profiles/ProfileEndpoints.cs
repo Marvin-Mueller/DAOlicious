@@ -29,19 +29,27 @@ public static class ProfileEndpoints
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
         });
 
-        // Add a visitor from the "Today for" sheet and select them right away.
-        _ = app.MapPost("/fuer/gast", (HttpContext ctx, IFormCollection form, ProfileStore people, AudienceResolver audiences) =>
+        // Add a guest from the "Today for" sheet. Without details the guest is only counted
+        // (amounts); with a name, intolerance, allergy or diet they are saved and selected, so
+        // the traffic light takes them into account.
+        _ = app.MapPost("/fuer/gast", (HttpContext ctx, IFormCollection form, ProfileStore people, AudienceResolver audiences, Localization.Texts texts) =>
         {
             var returnUrl = SafeReturnUrl(form["returnUrl"].ToString());
-            if (string.IsNullOrWhiteSpace(form["name"].ToString()))
+            var name = form["name"].ToString().Trim();
+            var settings = GuestSettings(form);
+            if (name.Length == 0 && !settings.HistamineActive && !settings.LactoseActive
+                && settings.Diet == Diet.Omnivore && settings.Avoid == FoodTraits.None)
             {
+                var guests = AudienceResolver.NextGuests(AudienceResolver.GuestsOf(ctx), "plus");
+                ctx.Response.Cookies.Append(
+                    AudienceResolver.GuestCookieName, guests.ToString(CultureInfo.InvariantCulture), CookieFor(ctx, audiences));
                 return Results.LocalRedirect(returnUrl);
             }
 
-            // A second tap or a returning visitor reuses the person instead of creating a duplicate.
-            var name = form["name"].ToString().Trim();
-            var guest = people.GetAll().FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase))
-                ?? people.Save(null, name, GuestSettings(form));
+            // A typed name that exists is the returning visitor; an unnamed guest gets "Gast 2" etc.
+            var all = people.GetAll();
+            var guest = (name.Length > 0 ? all.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)) : null)
+                ?? people.Save(null, name.Length > 0 ? name : UnusedGuestName(texts["Audience.Guest"], all), settings);
             Remember(ctx, audiences, audiences.Toggle(audiences.Resolve(ctx), guest.Id));
             return Results.LocalRedirect(returnUrl);
         });
@@ -89,7 +97,12 @@ public static class ProfileEndpoints
                 Avoid: ParseTraits(form["avoid"]),
                 // The switch is only shown for pescetarian and vegetarian (CSS :has), but the
                 // browser still posts it when hidden: store it only where it applies.
-                AllowAnimalRennet: (diet is Diet.Pescetarian or Diet.Vegetarian) && IsChecked(form, "allowRennet"));
+                AllowAnimalRennet: (diet is Diet.Pescetarian or Diet.Vegetarian) && IsChecked(form, "allowRennet"))
+            {
+                // Own experience per ingredient, cleaned like dislikes; none is not written at all.
+                Tolerated = NoneAsNull(TasteRule.Clean(form["tolerated"].ToString())),
+                NotTolerated = NoneAsNull(TasteRule.Clean(form["notTolerated"].ToString())),
+            };
             _ = store.Save(form["id"].ToString(), form["name"].ToString(), settings, TasteRule.Clean(form["dislikes"].ToString()));
             return Results.LocalRedirect("/profile?gespeichert=1");
         });
@@ -126,13 +139,30 @@ public static class ProfileEndpoints
         Expires = audiences.NextReset(),
     };
 
+    private static IReadOnlyList<string>? NoneAsNull(IReadOnlyList<string> words) => words.Count == 0 ? null : words;
+
     /// <summary>A guest only states the two big switches; details stay at the defaults.</summary>
     private static IntoleranceSettings GuestSettings(IFormCollection form) =>
         IntoleranceSettings.Default with
         {
             HistamineActive = IsChecked(form, "histamine"),
             LactoseActive = IsChecked(form, "lactose"),
+            Diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var diet) && Enum.IsDefined(diet) ? diet : Diet.Omnivore,
+            Avoid = ParseTraits(form["avoid"]),
         };
+
+    /// <summary>"Gast", then "Gast 2", "Gast 3" … whichever is still free.</summary>
+    internal static string UnusedGuestName(string word, IReadOnlyCollection<PersonProfile> people)
+    {
+        var taken = people.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var n = 1;
+        while (taken.Contains(n == 1 ? word : $"{word} {n}"))
+        {
+            n++;
+        }
+
+        return n == 1 ? word : $"{word} {n}";
+    }
 
     /// <summary>
     /// Ticked traits. Only those offered as chips count: unknown names (old forms) and traits
@@ -145,13 +175,39 @@ public static class ProfileEndpoints
     private static bool IsChecked(IFormCollection form, string name) =>
         string.Equals(form[name].ToString(), "true", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Only local, rooted paths ("/…", not "//…") are allowed as redirect target.</summary>
-    internal static string SafeReturnUrl(string? returnUrl) =>
-        !string.IsNullOrEmpty(returnUrl)
-        && returnUrl.StartsWith('/', StringComparison.Ordinal)
-        && !returnUrl.StartsWith("//", StringComparison.Ordinal)
-        && !returnUrl.StartsWith("/\\", StringComparison.Ordinal)
-        && !returnUrl.Any(char.IsControl)
-            ? returnUrl
-            : "/";
+    /// <summary>
+    /// Only local, rooted paths ("/…", not "//…") are allowed as redirect target. A tour
+    /// link (<c>?tour=…&amp;neu=1</c>) loses its tour query unless <paramref name="keepTour"/>:
+    /// forms render the page's own address as return URL, and a form posted during a tour
+    /// would otherwise start that tour again from its first step (js/tour.js).
+    /// </summary>
+    internal static string SafeReturnUrl(string? returnUrl, bool keepTour = false)
+    {
+        var safe = !string.IsNullOrEmpty(returnUrl)
+            && returnUrl.StartsWith('/', StringComparison.Ordinal)
+            && !returnUrl.StartsWith("//", StringComparison.Ordinal)
+            && !returnUrl.StartsWith("/\\", StringComparison.Ordinal)
+            && !returnUrl.Any(char.IsControl);
+        var target = safe ? returnUrl! : "/";
+        return keepTour ? target : WithoutTour(target);
+    }
+
+    private static readonly string[] TourKeys = ["tour", "neu"];
+
+    private static string WithoutTour(string url)
+    {
+        var hash = url.IndexOf('#', StringComparison.Ordinal);
+        var fragment = hash < 0 ? "" : url[hash..];
+        var path = hash < 0 ? url : url[..hash];
+        var q = path.IndexOf('?', StringComparison.Ordinal);
+        if (q < 0)
+        {
+            return url;
+        }
+
+        var kept = path[(q + 1)..].Split('&', StringSplitOptions.RemoveEmptyEntries)
+            .Where(p => !TourKeys.Contains(p.Split('=', 2)[0], StringComparer.OrdinalIgnoreCase))
+            .ToList();
+        return path[..q] + (kept.Count > 0 ? "?" + string.Join('&', kept) : "") + fragment;
+    }
 }

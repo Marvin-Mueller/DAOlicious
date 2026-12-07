@@ -14,7 +14,8 @@ orientation, not a template. For DAOlicious this means:
 - **Like a native phone app, not like a website.** Large page title,
   bottom tab bar, lists with dividers, segmented control, switches, 44px tap targets.
 - **Calm and warm.** Warm off-white or warm near-black instead of pure white/gray,
-  a single accent (herb green). Photos and content carry the color, not decoration.
+  a single accent at a time (herb green, or one of a few the person picks). Photos and
+  content carry the color, not decoration.
 - **Character through typography, not effects.** Fraunces (a serif with personality)
   only for page titles, recipe titles and step numbers; Hanken Grotesk for everything else.
 - **The traffic light is the core.** It is the only loud color on a page and
@@ -34,12 +35,12 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 | Surface color | `--color-bg`, `--color-surface`, `--color-surface-2` | bg = page, surface = inputs/groups, surface-2 = inset areas |
 | Text color | `--color-text`, `--color-text-2` | text-2 has ≥ 4.5:1 on every surface |
 | Lines | `--color-line`, `--color-line-strong` | hairlines between list rows; strong for input fields |
-| Accent | `--color-accent`, `-hover`, `-soft`, `--color-on-accent` | links, one primary button per screen, active tab |
+| Accent | `--color-accent`, `-hover`, `-soft`, `--color-on-accent` (mapped from the palette `--accent-<name>`, `-hover`, `-on`, `-soft`) | links, one primary button per screen, active tab; components only use `--color-accent*`, never a palette name (exception: the swatches of the accent picker) |
 | Traffic light | `--color-ok/-warn/-stop` + `-bg` + `-dot` | only for assessment and error/success, never as decoration |
 | Type | `--text-xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 22 · `2xl` 28 · `3xl` 36 | no other sizes |
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
 | Radius | `--radius-sm` 6 · `md` 10 · `lg` 16 · `pill` | buttons/inputs md, groups/hero lg |
-| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320, `--ease` | only feedback and state changes; 0 with reduced-motion |
+| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands) | only feedback and state changes; 0 with reduced-motion |
 | Layout | `--page-max` 76rem, `--content-max` 44rem, `--aside-w`, `--gutter`, `--tap-min` 44px | wide pages (list, recipe) up to page-max, text/form pages in `.narrow` |
 
 ### Dark mode
@@ -50,6 +51,29 @@ sets the cookie `dao-theme`, `App.razor` writes `data-theme` onto `<html>`.
 The dark palette appears twice in `tokens.css` (media query and attribute); keep both
 blocks identical. Dark means warm near-black (`#141311`), not `#000`,
 and traffic-light/accent colors get lighter, not just inverted.
+
+### Accent colors
+
+The person can pick the accent under Settings → Darstellung (2026-12-07, Marvin: selectable
+accents yes, whole designs no, because every feature would have to look right in every design):
+**Salbei** (herb green, default), **Heidelbeere** (blue), **Pflaume** (plum), **Rote Bete**
+(beetroot). `/darstellung?akzent=salbei|heidelbeere|pflaume|rande` sets the cookie `dao-accent`,
+`App.razor` writes `data-accent="blueberry|plum|beetroot"` onto `<html>` (none for the
+default), so the first paint is already right. Only the accent group changes; surfaces, text and
+the traffic light stay the same, because the traffic light carries meaning. A paprika red was left
+out on purpose: next to „Passt nicht“ it would read as a warning. A new accent needs a light and a
+dark value in `tokens.css` (palette in `:root` and both dark blocks, plus a mapping block), a
+swatch class and texts in every language, and must pass the contrast checks below.
+
+Measured contrast (light: accent on bg / surface / surface-2 / soft, white on accent; dark: accent on
+bg / surface / surface-2 / soft, on-accent on accent):
+
+| Accent | Light | Dark |
+|---|---|---|
+| Salbei | 5.9 / 6.3 / 5.4 / 5.4, 6.3 | 8.0 / 7.4 / 6.7 / 6.3, 7.6 |
+| Heidelbeere | 6.4 / 6.9 / 5.9 / 5.7, 6.9 | 8.5 / 7.8 / 7.1 / 7.0, 8.3 |
+| Pflaume | 7.3 / 7.8 / 6.7 / 6.4, 7.8 | 8.1 / 7.5 / 6.8 / 6.8, 7.8 |
+| Rote Bete | 6.9 / 7.4 / 6.4 / 6.1, 7.4 | 7.8 / 7.2 / 6.6 / 6.7, 7.5 |
 
 ### Contrast (checked, WCAG AA)
 
@@ -70,6 +94,7 @@ relative luminance) and writes the result into the PR.
 | Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` | max. one primary per screen |
 | Icon button | `.icon-btn` (`--accent`) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
 | Segmented | `.segmented` (`--fill`) | 2–3 equivalent views/options, as links without JS |
+| Accent picker | `<AccentPicker>`, `.accent-picker` | color swatches with name, as links without JS; the chosen one has a ring, a check and `aria-current` (only under Settings → Darstellung) |
 | Selection chips | `<AudiencePicker>`, `.chip` (`--group`, `--quiet`), `aria-pressed` | „Heute für“ ("Today for"): multi-select with one tap per chip, as submit buttons without JS; form with `data-enhance` so nothing reloads |
 | Stepper | `.stepper`, `.stepper__btn`, `.stepper__value` | small count with − and + as submit buttons (guests under "Today for"); minus disabled at 0 |
 | Bottom sheet | `[popover].sheet`, `.sheet__head`, `.sheet__title`, token `--color-scrim` | short input without a page change (e.g. adding a guest); open via `popovertarget`, after an enhanced submit `App.razor` closes it |
@@ -79,7 +104,7 @@ relative luminance) and writes the result into the PR.
 | Why rows | `.why` in the `.verdict-panel` (`FlagText`) | one row per tricky ingredient: name (> substitute), one sentence of reason + action; blocking ones first |
 | Ingredient list | `.ingredients__item--warn/stop` (`IngredientMarks`) | dot + short action; only marks if every tricky ingredient finds its row, otherwise not at all |
 | Check-off row | `.shop-item` (`--done`, `__check`, `__note--swap/--warn`) as a submit button | shopping list: tap the whole row = check off; substitute hint in yellow, "no substitute" in red |
-| Cooking mode | `css/cooking.css`: `.cook`, `.cook-step`, `.timer-chip`, `.cook-timer` | `/recipe/<id>/kochen` (ADR 0021): one step per screen, large type, back/next at the thumb, times in the step as tappable timer chips, running timers above back/next; ingredient rows reuse `.shop-item` |
+| Cooking mode | `css/cooking.css`: `.cook`, `.cook-step`, `.timer-chip`, `.cook-timer` | `/recipe/<id>/kochen` (ADR 0021): one step per screen, large type, back/next at the thumb, times in the step as tappable timer chips, running timers above back/next; ingredient rows reuse `.shop-item`. Motion: the next step slides in from its side, a started chip pops and stays filled while it runs, a new timer rises into the tray, its ring empties second by second (`--dur-tick`), a finished one closes the ring with a drawn check and breathes three times |
 | Search and filter | `<RecipeFinder>`: `.finder`, `.search` (`__icon`, `__input`), `.finder__toggle` with counter, filter sheet, `.active-filters` with `.chip--remove` | recipe list: the search field searches while typing (`data-live-search`, replaces the history entry), rare filters in the sheet, active filters as tappable chips to remove |
 | Segmented as selection | `.segmented.segmented--radio` with `label.segmented__item` + hidden radio | 2–4 values in a form (e.g. time in the filter sheet) |
 | Selection chips | `.chip-choices` with `label.chip` + hidden radio or checkbox | many values to tap (category in the filter, categories of a recipe) |
@@ -90,30 +115,74 @@ relative luminance) and writes the result into the PR.
 | Favorite | `.icon-btn.fav-btn` with `aria-pressed`, heart filled when on; in the list `.row__fav` | one tap on the recipe page; the list only displays it |
 | Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
-| Empty state | `<EmptyState>` | no data, error, not found: says what's going on + next step |
+| Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, bowl, basket, map; picked from `IconName`/`Error`), what's going on + next step |
 | Icon | `<Icon Name="…">` | line icons 24px, 1.75 stroke; add new icons only there |
 | Progress | `progress.progress` | import running |
 | What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
 | Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
-| Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/anleitung/teilen`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
+| Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/anleitung/teilen`, `/anleitung/timer`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
 | Questions | `.faq`, `details.faq__item` | short answers in „Hilfe und Rundgänge“ ("Help and tours") |
+| Roadmap board | `/entwicklung`, `css/roadmap.css`: `.roadmap__col`, `.roadmap-item`, `.roadmap-tag` (`--wish`, `--you`, `--rework`) | glanceable status columns: one per segment on phones, side by side from 64rem; a title and one tag per row |
 
 ## News and tours
 
-ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions and keys), `CHANGELOG.md` (English) and `Locales/changelog/es.md`.
+ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions and keys), `CHANGELOG.md` (English) and `Locales/changelog/es.md`, plus one file per new entry in `changelog.d/` (ADR 0023; `tour: <id>` there links a tour).
 
 - **Hint:** subtle, once, only on the recipe list. Lists at most three new
-  features by title, the rest as a number. A tap on „Ansehen“ ("View") or ✕ hides
-  it. Never as a modal, never start a tour automatically.
+  features by title, the rest as a number. „Zeigen“ ("Show me") walks through what is
+  new (`Tours.NewsHref`, `?tour=a,n-1f2e3d&neu=1`, at most six changes, new features
+  first, grouped by page): a change with a tour adds its tour, one with a spot a single
+  step with the change's own title and text, so every new feature can be shown.
+  „Alle Neuigkeiten“ ("All news") sits in the hint and at the top of every step. Only
+  when no unseen change has either, „Ansehen“ ("View") opens the news page. A tap on either or ✕ hides it.
+  Never as a modal, never start a tour automatically (2026-12-07: people open the app
+  to cook; one tap is little, an uninvited spotlight is in the way).
 - **Tour** only for features you wouldn't find or understand on your own (e.g.
   „Heute für“, shopping list), not for obvious things (dark mode). 2 to 5
   steps, per step one title (2 to 4 words) and at most two short sentences from
   the person's point of view. Mark targets with `data-tour`, not via CSS classes. A target
   that can be missing (no recipes, empty list) is skipped.
+- **Spot** (every item under New that has no tour): `<!-- spot:/path target -->` on the
+  item in `de.md` (translations take it from there). `target` is an optional `data-tour`
+  name; without it, or when the element is missing (empty list), the step points at the
+  page title. `/recipe/*` opens the first recipe from the list. Tests check that every
+  new feature has a tour or spot and that pages and targets exist.
 - **Adding a new tour:** steps in `News/Tours.cs` (`Tour` with name, start page,
   steps), texts `Tour.*` in all languages, `data-tour` on the targets,
   `<!-- tour:id -->` on the changelog item. It then appears under „Neuigkeiten“ ("News") and
   in „Hilfe und Rundgänge“. Tests check that markers and targets exist.
+
+## Motion
+
+Few, purposeful, all in `css/motion.css` (plus the tour and toasts in their own files).
+Motion answers something the person just did; it never decorates.
+
+- **Yes:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
+  changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
+  tour step rising into place, progress.
+- **No:** fly-ins or staggered lists on page load, loops, parallax,
+  animated page changes inside the app (enhanced navigation patches the page; a fade
+  there reads as flicker).
+- Transitions instead of keyframes where the state can already be there on load, so a
+  page never animates just by being rendered. Durations only from the tokens; with
+  `prefers-reduced-motion` they are 0.
+
+## Character
+
+Marvin (2026-12-07): the app should have more character. Character comes from small,
+consistent things, not from decoration (the anti-slop rules still hold):
+
+- **Drawings, not stock art:** empty and error states show a kitchen thing drawn like the
+  icons (round line ends, the accent for one detail, a soft tint, a soft shadow below),
+  `<EmptyArt>`. Static. New scenes only in that component and in `/design`.
+- **Things feel physical:** what lands (a check box, a switch knob, a started timer chip)
+  uses `--ease-spring`, a small overshoot; what leaves or fades uses `--ease`.
+- **Time is visible:** a running timer is a ring that empties (`--dur-tick`). Tapped, started
+  or finished, it opens large (`.timer-hero`, js/timer-hero.js): a ring across the screen with
+  the time in Fraunces digits, readable from across the kitchen. In the last minute the ring
+  turns warm (`--color-warn-dot`) and breathes, the one loop we allow, because it says "soon";
+  at the end it closes, a check is drawn and steam rises three times, then it rests.
+- Words stay plain; character is not jokes in labels.
 
 ## Widths (responsive)
 
@@ -122,6 +191,7 @@ ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions 
 | < 768px (phone) | bottom tab bar | rows with thumbnail | one column, ingredients before the instructions |
 | ≥ 768px (tablet) | at the top in the top bar | photo grid (auto-fill, min. 15rem) | one column at reading width (44rem), hero 16:9 |
 | ≥ 1024px (desktop) | top | photo grid, 4 columns at 1440px | two columns: left (max. 42rem) assessment, reasoning, instructions; right ingredients (sticky, scrolls on its own for long lists) |
+| ≥ 1600px (wide) | top | photo grid on up to 96rem (`--page-max`), five to six columns | as desktop, at most 76rem (`--detail-max`) |
 
 Forms and text pages (import, settings, status, `/design`) stay at
 reading width (`.narrow`), on desktop too: wide input fields read poorly.
@@ -177,7 +247,7 @@ The "Say" and "Don't say" columns are the German UI words.
 | Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
 | Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |
-| Neu bewerten | Aktualisieren, Refresh | re-assess: reload and assess a recipe |
+| Neu bewerten | Aktualisieren, Refresh | re-assess: reload a recipe with an old rating from its page and assess it |
 | Einstellungen | Profile, Settings | settings: page `/profile` |
 | Suchen | Durchsuchen, Finden | search: recipe list by title and ingredient |
 | Filter | Einschränkung, Facette | time, category, favorites (later diet) |
@@ -187,6 +257,7 @@ The "Say" and "Don't say" columns are the German UI words.
 | Rundgang | Tour, Tutorial, Onboarding | tour: guided step-by-step explanation |
 | Kochmodus, Schritt für Schritt kochen | Kochansicht, Step-Modus | cooking mode: page `/recipe/<id>/kochen`, one step per screen |
 | Timer | Wecker, Countdown, Kurzzeitmesser | timer started from a time in a step |
+| Uhr-App, Sperrbildschirm, Kurzbefehl | Wecker-App, Lockscreen, Shortcut | Clock app, lock screen, Shortcut: Apple's own German names |
 
 ## Decisions (2026-12-06)
 
@@ -209,8 +280,8 @@ so **the assessment is the heart of the UI**:
    one tap at the top right (native picker), the assessment per person is in the panel.
 5. **Default filter „Passende“ ("Fitting").** The list first shows what I can eat;
    „Alle“ ("All") is one tap away.
-6. **Calm stage.** Warm off-white/near-black, one green accent, typography with
-   character (Fraunces), no decoration. Photos and traffic light carry the color.
+6. **Calm stage.** Warm off-white/near-black, one accent (green unless the person picks
+   another), typography with character (Fraunces), no decoration. Photos and traffic light carry the color.
 7. **Native instead of website.** Bottom tab bar, large title, lists with hairlines,
    segmented control, switches. Dark mode automatic, selectable in the settings.
 8. **Use the width.** On tablet and desktop the list becomes a photo grid and the
@@ -234,9 +305,9 @@ so **the assessment is the heart of the UI**:
    - Fonts are preloaded. Rare full page changes cross-fade (`@view-transition`).
 12. **Navigation shows places, not actions (2026-12-07).** Tabs/top navigation only for
    areas where you spend time (recipes, settings; in future shopping, weekly plan,
-   at most five). Import is the "+" at the top of the recipe list (`.icon-btn`), „Alle neu
-   bewerten“ ("Re-assess all") sits with the hint about stale assessments and in the
-   settings. A tab stays active on its subpages. Next step: PWA share target, so you can
+   at most five). Import is the "+" at the top of the recipe list (`.icon-btn`). Ratings follow
+   updates on their own; „Neu bewerten“ ("Re-assess") only appears in the notice of a
+   recipe whose rating is still old. A tab stays active on its subpages. Next step: PWA share target, so you can
    share from the Chefkoch app directly to DAOlicious.
 
 Possible next steps: the ingredient list marks problematic rows directly (needs

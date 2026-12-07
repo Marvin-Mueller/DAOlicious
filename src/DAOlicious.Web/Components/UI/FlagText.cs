@@ -47,6 +47,11 @@ public static class FlagText
             clauses.Insert(0, t["Why.Contains", TextRef.List(contains)]);
         }
 
+        if (concerns.Personal)
+        {
+            clauses.Add(t["Why.Personal"]);
+        }
+
         // Commas between clauses once one of them has its own "and" ("histamine and gluten").
         var nested = contains.Count > 1 || uncertain.Count > 1;
         var text = clauses.Count switch
@@ -130,38 +135,6 @@ public static class FlagText
         return flag.SuggestedSubstitution is null && flag.Role.Equals("defining", StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Name of a single trait (allergen or diet trait) in the reader's language.</summary>
-    public static string Trait(this Texts t, FoodTraits trait)
-    {
-        ArgumentNullException.ThrowIfNull(t);
-        return trait switch
-        {
-            FoodTraits.Gluten => t["Trait.Gluten"],
-            FoodTraits.Crustaceans => t["Trait.Crustaceans"],
-            FoodTraits.Egg => t["Trait.Egg"],
-            FoodTraits.Fish => t["Trait.Fish"],
-            FoodTraits.Peanut => t["Trait.Peanut"],
-            FoodTraits.Soy => t["Trait.Soy"],
-            FoodTraits.Milk => t["Trait.Milk"],
-            FoodTraits.TreeNuts => t["Trait.TreeNuts"],
-            FoodTraits.Celery => t["Trait.Celery"],
-            FoodTraits.Mustard => t["Trait.Mustard"],
-            FoodTraits.Sesame => t["Trait.Sesame"],
-            FoodTraits.Sulphites => t["Trait.Sulphites"],
-            FoodTraits.Lupin => t["Trait.Lupin"],
-            FoodTraits.Molluscs => t["Trait.Molluscs"],
-            FoodTraits.Meat => t["Trait.Meat"],
-            FoodTraits.Pork => t["Trait.Pork"],
-            FoodTraits.Honey => t["Trait.Honey"],
-            FoodTraits.AnimalRennet => t["Trait.AnimalRennet"],
-            FoodTraits.Alcohol => t["Trait.Alcohol"],
-            FoodTraits.Fructose => t["Trait.Fructose"],
-            FoodTraits.Sorbitol => t["Trait.Sorbitol"],
-            FoodTraits.None => "",
-            _ => trait.ToString(),
-        };
-    }
-
     private static List<string> TraitLabels(Texts t, FoodTraits traits)
     {
         // Pork is a kind of meat: say "pork" only, not "meat and pork".
@@ -172,7 +145,7 @@ public static class FlagText
 
         return [.. Enum.GetValues<FoodTraits>()
             .Where(f => long.IsPow2((long)f) && traits.HasFlag(f)) // single traits only, no diet masks
-            .Select(f => t.Trait(f))];
+            .Select(f => t.TraitWord(f))];
     }
 
     private static void AddHistamine(Texts t, FlaggedIngredientDto flag, List<string> contains, List<string> clauses)

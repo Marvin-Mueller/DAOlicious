@@ -30,10 +30,12 @@ public sealed class KnowledgeBase(
         // Exact SIGHI entry first, then a known alias ("Parmesan" → "Hartkäse", "Sojadrink" →
         // "Sojamilch"). Alcoholic drinks are listed only as "Alkohol", so a drink with the
         // alcohol trait ("Rotwein", "Kirschwasser") takes that entry. Otherwise the head of
-        // the compound ("Gemüsebrühe" → "Brühe").
+        // the compound ("Gemüsebrühe" → "Brühe"). Fish goes by the fish, not by the cut:
+        // "Lachsfilet" would otherwise take the meat entry "Filet".
         var histamine = sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
             ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
+            ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(canonicalName) : null)
             ?? sighi.HistamineOfCompoundHead(canonicalName);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark").
         var lactose = match.LactoseFree ? LactoseLoad.None : sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;

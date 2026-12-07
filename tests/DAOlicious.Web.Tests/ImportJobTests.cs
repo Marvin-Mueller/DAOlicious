@@ -36,9 +36,6 @@ internal sealed class BlockingImporter : IRecipeImporter
     public Task<ImportOutcome> ImportAsync(
         string url, IProgress<ImportProgress>? progress, CancellationToken ct) => RunAsync(progress, ct);
 
-    public Task<ImportOutcome> RefreshAllAsync(
-        IProgress<ImportProgress>? progress, CancellationToken ct) => RunAsync(progress, ct);
-
     public Task<ImportOutcome> ReevaluateAsync(
         IProgress<ImportProgress>? progress, CancellationToken ct) => RunAsync(progress, ct);
 
@@ -62,10 +59,6 @@ internal sealed class ThrowingImporter : IRecipeImporter
 {
     public Task<ImportOutcome> ImportAsync(
         string url, IProgress<ImportProgress>? progress, CancellationToken ct) =>
-        throw new InvalidOperationException("kaputt");
-
-    public Task<ImportOutcome> RefreshAllAsync(
-        IProgress<ImportProgress>? progress, CancellationToken ct) =>
         throw new InvalidOperationException("kaputt");
 
     public Task<ImportOutcome> ReevaluateAsync(
@@ -145,10 +138,10 @@ public sealed class ImportJobSchedulerTests
     }
 
     [Fact]
-    public void EnqueueRefreshAll_WhileActive_ReturnsExistingJob()
+    public void EnqueueReevaluate_WhileActive_ReturnsExistingJob()
     {
-        var first = _jobs.EnqueueRefreshAll();
-        var second = _jobs.EnqueueRefreshAll();
+        var first = _jobs.EnqueueReevaluate();
+        var second = _jobs.EnqueueReevaluate();
 
         Assert.Equal(first.Id, second.Id);
         Assert.Null(first.RecipeId);
@@ -174,7 +167,7 @@ public sealed class ImportJobSchedulerTests
     [Fact]
     public void Lifecycle_RecordsTimesProgressAndOutcome()
     {
-        var job = _jobs.EnqueueRefreshAll();
+        var job = _jobs.EnqueueReevaluate();
         _time.Advance(TimeSpan.FromSeconds(1));
         _ = _jobs.MarkRunning(job.Id);
         _jobs.ReportProgress(job.Id, new ImportProgress(2, 5, null));
@@ -220,7 +213,7 @@ public sealed class ImportJobSchedulerTests
         _jobs.Complete(old.Id, ImportOutcome.Success("ok"));
 
         _time.Advance(ImportJobScheduler.FinishedJobRetention + TimeSpan.FromMinutes(1));
-        _ = _jobs.EnqueueRefreshAll(); // pruning happens on enqueue
+        _ = _jobs.EnqueueReevaluate(); // pruning happens on enqueue
 
         Assert.Null(_jobs.Find(old.Id));
     }
@@ -230,7 +223,7 @@ public sealed class ImportJobSchedulerTests
     {
         var a = _jobs.EnqueueRecipe("https://www.chefkoch.de/rezepte/1/a.html");
         _time.Advance(TimeSpan.FromSeconds(1));
-        var b = _jobs.EnqueueRefreshAll();
+        var b = _jobs.EnqueueReevaluate();
 
         var recent = _jobs.Recent(5);
 
@@ -275,7 +268,7 @@ public sealed class ImportJobWorkerTests
     {
         var importer = new BlockingImporter { ProgressToReport = new ImportProgress(3, 7, null) };
         var (jobs, worker) = Create(importer);
-        var job = jobs.EnqueueRefreshAll();
+        var job = jobs.EnqueueReevaluate();
 
         var run = worker.RunJobAsync(job.Id, CancellationToken.None);
         Assert.Equal(new ImportProgress(3, 7, null), jobs.Find(job.Id)!.Progress);
@@ -368,14 +361,14 @@ public sealed class ImportStatusPageTests
     }
 
     [Fact]
-    public async Task RefreshAll_ShowsRecipeCounter()
+    public async Task Reevaluate_ShowsRecipeCounter()
     {
         var importer = new BlockingImporter { ProgressToReport = new ImportProgress(2, 5, null) };
         await using var factory = new ImportTestFactory(importer);
         using var client = factory.CreateClient();
         var jobs = factory.Services.GetRequiredService<IImportJobScheduler>();
 
-        var job = jobs.EnqueueRefreshAll();
+        var job = jobs.EnqueueReevaluate();
         _ = await WaitForStateAsync(jobs, job.Id, ImportJobState.Running);
 
         var html = await client.GetStringAsync(new Uri($"/import/status/{job.Id}", UriKind.Relative));

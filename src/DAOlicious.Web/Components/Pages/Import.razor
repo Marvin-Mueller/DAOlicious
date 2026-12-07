@@ -83,6 +83,14 @@
         </details>
     }
 
+    @* Own recipe: an empty draft opens the same check page as a read one; no reading
+       step, so it works without a Claude key too. *@
+    <form method="post" data-enhance @formname="own-recipe" @onsubmit="HandleOwnRecipe" class="import-source">
+        <AntiforgeryToken />
+        <button type="submit" class="btn btn--secondary btn--block"><Icon Name="pencil" />@T["Draft.Own"]</button>
+        <p class="hint">@T["Draft.Own.Hint"]</p>
+    </form>
+
     @* Sharing from Instagram, TikTok & co. needs a one-time setup per phone: illustrated
        guide on its own page (ShareSetupPage.razor), opened for the phone at hand. *@
     <ul class="list import-source">
@@ -190,13 +198,15 @@
         Nav.NavigateTo($"/import/status/{job.Id}");
     }
 
+    private void HandleOwnRecipe() =>
+        Nav.NavigateTo($"/import/entwurf/{Drafts.CreateBlank()}");
+
     // "https://www.chefkoch.de/rezepte/123/name.html" -> "chefkoch.de/rezepte/123/name.html"
     private static string ShortUrl(string? url) =>
         url is null ? "" : url.Replace("https://", "", StringComparison.Ordinal).Replace("http://", "", StringComparison.Ordinal).Replace("www.", "", StringComparison.Ordinal);
 
     private string JobTitle(ImportJob job) => job.Kind switch
     {
-        ImportJobKind.RefreshAll => T["Import.RefreshAllJob"],
         ImportJobKind.Reevaluate => T["Import.ReevaluateJob"],
         ImportJobKind.ExtractDraft => T["Draft.Job.Read"],
         ImportJobKind.SaveDraft => T["Draft.Job.Save"],

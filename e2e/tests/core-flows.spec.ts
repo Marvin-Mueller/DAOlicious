@@ -29,7 +29,8 @@ test('Recipe shows verdict and reasoning', async ({ page }) => {
   await expect(page.locator('h1')).toContainText(/shakshuka/i);
   // Transparency rule (CLAUDE.md): every verdict carries its reasons.
   await expect(page.locator('.verdict-panel')).toBeVisible();
-  await expect(page.getByText(/tomate/i).first()).toBeVisible();
+  // The hidden share text also names the ingredient; check the visible reasons only.
+  await expect(page.getByText(/tomate/i).filter({ visible: true }).first()).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
 
@@ -199,6 +200,14 @@ test('First visit: "no medical promise" once, then the tour, neither comes back'
   await expect(page.locator('a[href*="tour%3Dstart"]')).toHaveCount(0);
   await page.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
   await expect(page.locator('.disclaimer-hint')).toHaveCount(0);
+  // The first-visit setup follows while nobody has named the built-in person yet (other
+  // tests on the same app may have added people already, then it is skipped).
+  const setup = page.locator('.setup-hint');
+  if (await setup.count()) {
+    await expect(page.locator('a[href*="tour%3Dstart"]')).toHaveCount(0);
+    await setup.locator('a[href^="/einrichten/spaeter"]').click();
+    await expect(setup).toHaveCount(0);
+  }
   await page.locator('.news-hint a[href*="tour%3Dstart"]').click();
   const tip = page.locator('.tour-tip');
   await expect(tip).toBeVisible();
@@ -209,6 +218,55 @@ test('First visit: "no medical promise" once, then the tour, neither comes back'
   await page.goto('/');
   await expect(page.locator('.news-hint')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
+});
+
+test('News: chained tours continue across pages and are remembered', async ({ page, context }) => {
+  // What "Show me" in the news hint links to: the shopping list tour, then "Today for" on /.
+  await page.goto('/einkauf?tour=einkauf,heute-fuer&neu=1');
+  const tip = page.locator('.tour-tip');
+  await expect(tip).toBeVisible();
+  const counter = tip.locator('.tour-tip__count');
+  const total = (await counter.textContent())?.match(/\d+/g)?.[1];
+  let sawStart = false;
+  for (let i = 0; i < 12 && (await tip.count()) > 0; i++) {
+    const [step, of] = (await counter.textContent())?.match(/\d+/g) ?? [];
+    expect(of).toBe(total); // the count stays the same across pages
+    await tip.locator('.btn--primary').click();
+    if (step === of) break;
+    await expect(counter).not.toHaveText(new RegExp(`^${step}\\D`));
+    sawStart ||= new URL(page.url()).pathname === '/';
+  }
+  expect(sawStart).toBe(true);
+  await expect(tip).toHaveCount(0);
+  const done = (await context.cookies()).find(c => c.name === 'dao-tours')?.value.split('.') ?? [];
+  expect(done).toEqual(expect.arrayContaining(['einkauf', 'heute-fuer']));
+});
+
+test('Tours: doing what a step says on the same page keeps the tour', async ({ page }) => {
+  await page.goto('/?tour=heute-fuer');
+  const tip = page.locator('.tour-tip');
+  await expect(tip).toBeVisible();
+  const first = await tip.locator('.tour-tip__title').textContent();
+  await tip.locator('.btn--primary').click();
+  await expect(tip.locator('.tour-tip__title')).not.toHaveText(first ?? '');
+  const title = await tip.locator('.tour-tip__title').textContent();
+  // Tap a "Today for" chip like the step suggests: an enhanced form post back to /.
+  const loaded = page.evaluate(() => new Promise<void>(resolve => {
+    const blazor = (window as unknown as { Blazor: { addEventListener(n: string, h: () => void): void; removeEventListener(n: string, h: () => void): void } }).Blazor;
+    const done = () => { blazor.removeEventListener('enhancedload', done); resolve(); };
+    blazor.addEventListener('enhancedload', done);
+  }));
+  await page.locator('form.audience__form').first().evaluate(form => {
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]:not([disabled])');
+    (form as HTMLFormElement).requestSubmit(button);
+  });
+  await loaded;
+  await expect(tip).toBeVisible();
+  await expect(tip.locator('.tour-tip__title')).toHaveText(title ?? '');
+  // A full reload is not a step's action: the tour ends quietly.
+  await page.reload();
+  await expect(page.locator('form.audience__form').first()).toBeVisible();
+  await expect(tip).toHaveCount(0);
 });
 
 test('Sending feedback stays on settings and confirms', async ({ page }) => {

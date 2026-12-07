@@ -3,6 +3,8 @@
 @inject ShoppingListStore Store
 @inject ShoppingShareStore Share
 @inject MarketStore Markets
+@inject MarketNoteStore MarketNotes
+@inject AudienceResolver Audiences
 
 <PageTitle>@T["Page.Title", T["Shopping.Title"]]</PageTitle>
 
@@ -81,10 +83,12 @@
         </ChildContent>
         <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
     </EmptyState>
+    @TripCard()
     @MarketsSection()
 }
 else
 {
+    @TripCard()
     @if (_open.Count > 0)
     {
         <ul class="list shop-list" aria-label="@T["Shopping.ToBuy"]">
@@ -144,6 +148,8 @@ else
     private List<string> _oldRated = [];
     private string _text = "";
     private IReadOnlyList<Market> _markets = [];
+    private Market? _trip;
+    private IReadOnlyDictionary<string, IReadOnlyList<MarketNote>> _marketNotes = new Dictionary<string, IReadOnlyList<MarketNote>>();
     private bool _shareActive;
     private string _version = "";
     private string? _bringUrl;
@@ -171,7 +177,9 @@ else
             .Select(e => e.RecipeTitle ?? e.RecipeId!)
             .Distinct()];
         _text = T["Shopping.Title"] + "\n" + T.ShoppingShareText(_lines);
-        _markets = Markets.Favourites();
+        _markets = MarketTrip.Order(Markets.Favourites(), Audiences.LocalNow());
+        _trip = MarketTrip.Chosen(_markets, Store.TripMarketId());
+        _marketNotes = MarketNotes.ByMarket();
         // "Added by" only helps when several people sign in (ADR 0015).
         _showAddedBy = HttpContext?.RequestServices.GetService<DAOlicious.Web.Accounts.AccountStore>()?.All().Count > 1;
         // Own-brand lines only matter while something on the list is a substitute.
@@ -184,26 +192,20 @@ else
         }
     }
 
+    // The chosen market, with the way to end the choice; on an empty list too, or a market
+    // chosen there would vanish from the page without a way back.
+    private RenderFragment TripCard() => __builder =>
+    {
+        @if (_trip is not null)
+        {
+            <TripMarketCard Market="_trip" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" />
+        }
+    };
+
     // Reachable with an empty list too: choosing markets does not need anything to buy.
     private RenderFragment MarketsSection() => __builder =>
     {
-    <section class="section" aria-labelledby="shop-markets-heading">
-        <h2 id="shop-markets-heading" class="section__title">@T["Markets.Favourites"]</h2>
-        @if (_markets.Count > 0)
-        {
-            <ul class="list">
-                @foreach (var market in _markets)
-                {
-                    <li><MarketRow Market="market" IsFavourite="true" ShowHints="@_hasSubstitutes" Back="@ShoppingEndpoints.PagePath" /></li>
-                }
-            </ul>
-        }
-        else
-        {
-            <p class="hint">@T["Markets.ShopHint"]</p>
-        }
-        <a href="@MarketEndpoints.PagePath" class="btn btn--quiet btn--sm">@T["Markets.Choose"]<Icon Name="chevron-right" /></a>
-    </section>
+        <TripMarkets Markets="_markets" Chosen="_trip" Notes="_marketNotes" ShowHints="_hasSubstitutes" />
     };
 
     // Sharing in one sheet: the system share sheet (WhatsApp, Messages, Mail, ...) or copying,

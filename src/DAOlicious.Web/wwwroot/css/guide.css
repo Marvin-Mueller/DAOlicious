@@ -72,3 +72,11 @@
 @media (min-width: 768px) {
     .guide-step { grid-template-columns: 10rem 1fr; gap: var(--space-5); }
 }
+
+/* Timer guide (/anleitung/timer): the Clock-app switch and the test button. Both need
+   JavaScript (js/cooking.js keeps the switch in this browser). */
+.guide-clock { display: grid; gap: var(--space-3); justify-items: start; margin-top: var(--space-6); }
+.guide-clock .toggle { width: 100%; }
+@media (scripting: none) {
+    .guide-clock { display: none; }
+}

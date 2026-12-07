@@ -18,10 +18,12 @@ public static class DataFiles
     public static IReadOnlyList<string> NextToProfiles { get; } =
     [
         ShoppingListStore.FileName,
+        ShoppingListStore.TripFileName,
         ShoppingShareStore.FileName,
         MealPlanStore.FileName,
         MarketStore.FileName,
         MarketStore.FavouritesFileName,
+        MarketNoteStore.FileName,
         RecipeExtrasStore.FileName,
         // Accounts: names and public passkey keys only (nothing that signs anyone in).
         AccountStore.FileName,

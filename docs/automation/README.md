@@ -45,7 +45,8 @@ review slots any more. Three roles, each as its own cloud session:
   exactly the current commit and green CI; while CI is still running it turns on GitHub
   auto-merge instead of waiting (reviewer.md step 4). Whoever pushes to a PR with
   auto-merge on turns it off first.
-- **Parallel without chaos:** the developer resolves conflicts by merging `master` in (no
+- **Parallel without chaos:** shared files are avoided by design (changelog fragments,
+  components per page section, auto-loaded CSS/JS; ADR 0023). The developer resolves conflicts by merging `master` in (no
   force push). If a feature depends on an open PR, it is opened as a **stacked PR** on
   that PR's branch and re-targeted to `master` only after that PR is merged.
 - **Dependencies:** Dependabot opens update PRs weekly; the reviewer checks and merges
@@ -58,7 +59,8 @@ review slots any more. Three roles, each as its own cloud session:
   every review run flags anything that waited more than 30 minutes. PRs that a manual
   thread handed over on a `claude/…` branch are adopted onto `auto/adopt-…` after 30
   minutes without movement (developer.md section 2), because agents may only push to
-  `auto/…`. Threads that hand over a PR stay on it until it is merged.
+  `auto/…`. Threads that hand over a PR stay on it until it is merged. A hand-over needs both
+  labels `auto` and `auto:review-requested`; the reviewer adds a missing `auto` itself.
 - **Nothing gets stuck:** in every run the reviewer goes through all open PRs (PR hygiene,
   [reviewer.md](reviewer.md), section 2a), but only PRs from the trusted circle (see "Whom
   the automation trusts").
@@ -103,12 +105,14 @@ the number here.
   live app. If something fails, the deploy is red and the developer agent fixes that
   first in its next run.
 - **Version:** release date (`YYYY.MM.DD`, several on one day `.2`, `.3`).
-- **Changelog:** [`CHANGELOG.md`](../../CHANGELOG.md), in English and understandable for
-  users. Every auto PR that changes `src/` or `extension/src/` must add an entry there
-  (CI checks it, job Guardrails). The reviewer checks that the entry is understandable
-  and complete. The app shows the changelog as "News" (hint after updates, tours,
-  ADR 0010) from the translations in `src/DAOlicious.Web/Locales/changelog/`
-  (`de.md`, `es.md`; English comes from `CHANGELOG.md`).
+- **Changelog:** one new file per change in [`changelog.d/`](../../changelog.d/README.md)
+  with the entry in en, de and es (ADR 0023), understandable for users. Every auto PR
+  that changes `src/` or `extension/src/` must add one (CI checks it, job Guardrails). The
+  reviewer checks that the entry is understandable and complete. The app merges the
+  fragments into [`CHANGELOG.md`](../../CHANGELOG.md) and
+  `src/DAOlicious.Web/Locales/changelog/{de,es}.md` (the history) and shows them as
+  "News" (hint after updates, tours, ADR 0010). Nobody edits those three files in a
+  feature PR any more: they were the cause of most merge conflicts.
 - **Rollback:** `git revert` of the merge commit on `master` (as a PR), which deploys the
   previous state. Data on the volume stays untouched.
 

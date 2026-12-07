@@ -46,3 +46,6 @@ data/recipe-extras.json
 data/groups.json
 data/recipe-photos/
 data/import-drafts/
+
+# Written by the deploy from git (merge time per changelog fragment, ADR 0023)
+changelog.d/released.txt

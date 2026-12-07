@@ -66,13 +66,64 @@ public static class Tours
     /// <summary>The tour with this id, or null.</summary>
     public static Tour? Find(string? id) => All.FirstOrDefault(t => t.Id == id);
 
+    /// <summary>At most this many changes go into one "What's new" tour; the rest is one tap away under "All news".</summary>
+    public const int MaxNewsItems = 6;
+
+    /// <summary>Tour id of a change's own one-step tour (its <see cref="ChangeSpot"/>).</summary>
+    public static string SpotId(ChangeEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return $"n-{entry.Key}";
+    }
+
+    /// <summary>
+    /// Link that walks through the changes the person has not seen yet (<c>?tour=a,b&amp;neu=1</c>):
+    /// a change with a tour adds that tour, one with a spot a single step with its own title
+    /// and text. New features first, at most <see cref="MaxNewsItems"/>, grouped by page so
+    /// the tour does not jump back and forth. Every step also links to all news. Null when
+    /// no change has a tour or spot.
+    /// </summary>
+    public static string? NewsHref(IEnumerable<ChangeEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        List<(string Id, string Path)> items = [.. entries
+            .OrderBy(e => e.Kind)
+            .Select(NewsStop)
+            .OfType<(string Id, string Path)>()
+            .DistinctBy(x => x.Id)
+            .Take(MaxNewsItems)
+            .GroupBy(x => x.Path)
+            .SelectMany(g => g)];
+        if (items is not [var first, ..])
+        {
+            return null;
+        }
+
+        // "/recipe/*": start on the list, js/tour.js opens the first recipe from there.
+        var start = first.Path.EndsWith("/*", StringComparison.Ordinal) ? "/" : first.Path;
+        return $"{start}?tour={string.Join(',', items.Select(x => x.Id))}&neu=1";
+    }
+
+    /// <summary>Where a change starts in a "What's new" tour: its own tour, else its spot.</summary>
+    private static (string Id, string Path)? NewsStop(ChangeEntry e)
+    {
+        if (Find(e.Tour) is { } tour)
+        {
+            return (tour.Id, tour.StartPath);
+        }
+
+        return e.Spot is { } spot ? (SpotId(e), spot.Path) : null;
+    }
+
     /// <summary>
     /// Tours and button labels in the reader's language, as JSON for js/tour.js. Rendered
-    /// into the layout (a few KB), so a tour starts without another request.
+    /// into the layout (a few KB: the feature tours plus the one-step news tours the page's
+    /// <c>?tour=</c> asks for), so a tour starts without another request.
     /// </summary>
-    public static string Json(Texts t)
+    public static string Json(Texts t, string? requested = null)
     {
         ArgumentNullException.ThrowIfNull(t);
+        var wanted = (requested ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.Ordinal);
         var payload = new
         {
             labels = new
@@ -81,13 +132,36 @@ public static class Tours
                 done = t["Tour.Done"],
                 skip = t["Tour.Skip"],
                 step = t["Tour.Step"],
+                news = t["News.All"],
             },
-            tours = All.ToDictionary(
-                tour => tour.Id,
-                tour => tour.Steps.Select(s => new { path = s.Path, target = s.Target, title = t.Text(s.Title), text = t.Text(s.Text) })),
+            tours = All
+                .Select(tour => (tour.Id, Steps: tour.Steps.Select(s => new TourStepJson(s.Path, s.Target, t.Text(s.Title), t.Text(s.Text), Page: false)).ToList()))
+                .Concat(SpotSteps(t, wanted))
+                .ToDictionary(x => x.Id, x => x.Steps),
         };
 
         // Default encoder escapes <, > and & (safe inside a <script> element).
         return JsonSerializer.Serialize(payload);
     }
+
+    /// <summary>
+    /// One-step tours of the changes with a spot, in the reader's language: only those the
+    /// page's <c>?tour=</c> asks for, so the JSON stays small. js/tour.js keeps the steps of
+    /// a running tour in sessionStorage, so later pages without the query still have them.
+    /// "page": when the target is missing (e.g. empty list) the step points at the page
+    /// title instead.
+    /// </summary>
+    private static IEnumerable<(string Id, List<TourStepJson> Steps)> SpotSteps(Texts t, HashSet<string> wanted) =>
+        wanted.Count == 0 ? [] : NewsCatalog.Shared.Versions(t.Language)
+            .SelectMany(v => v.Entries)
+            .Where(e => e is { Spot: not null, Tour: null } && e.Key.Length > 0 && wanted.Contains(SpotId(e)))
+            .DistinctBy(SpotId)
+            .Select(e => (SpotId(e), new List<TourStepJson> { new(e.Spot!.Path, e.Spot.Target, e.Title ?? "", e.Text, Page: true) }));
+
+    private sealed record TourStepJson(
+        [property: System.Text.Json.Serialization.JsonPropertyName("path")] string? Path,
+        [property: System.Text.Json.Serialization.JsonPropertyName("target")] string? Target,
+        [property: System.Text.Json.Serialization.JsonPropertyName("title")] string Title,
+        [property: System.Text.Json.Serialization.JsonPropertyName("text")] string Text,
+        [property: System.Text.Json.Serialization.JsonPropertyName("page")] bool Page);
 }

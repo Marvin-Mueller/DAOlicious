@@ -61,23 +61,6 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc />
-    public async Task<ImportOutcome> RefreshAllAsync(
-        IProgress<ImportProgress>? progress, CancellationToken ct)
-    {
-        var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
-        var argList = BuildRefreshAllArgumentList(_options.Module, dbPath);
-
-        return await RunPipelineAsync(
-            pythonPath,
-            workingDir,
-            argList,
-            timeoutSeconds: _options.RefreshTimeoutSeconds,
-            successFallback: new TextRef("Import.RefreshDone"),
-            progress,
-            ct).ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
     public async Task<ImportOutcome> ReevaluateAsync(
         IProgress<ImportProgress>? progress, CancellationToken ct)
     {
@@ -89,7 +72,8 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
             timeoutSeconds: _options.RefreshTimeoutSeconds,
             successFallback: new TextRef("Import.RefreshDone"),
             progress,
-            ct).ConfigureAwait(false);
+            ct,
+            background: true).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -130,7 +114,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     /// <see cref="ImportOutcome"/>.
     ///
     /// This is the single place where a process is actually started — both
-    /// <see cref="ImportAsync"/> and <see cref="RefreshAllAsync"/> delegate here.
+    /// <see cref="ImportAsync"/> and <see cref="ReevaluateAsync"/> delegate here.
     /// </summary>
     private static async Task<ImportOutcome> RunPipelineAsync(
         string pythonPath,
@@ -139,7 +123,8 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         int timeoutSeconds,
         TextRef successFallback,
         IProgress<ImportProgress>? progress,
-        CancellationToken ct)
+        CancellationToken ct,
+        bool background = false)
     {
         // --- Build ProcessStartInfo ---
         var psi = new ProcessStartInfo(pythonPath)
@@ -168,6 +153,11 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         catch (System.ComponentModel.Win32Exception ex)
         {
             return ImportOutcome.Failed(new TextRef("Import.Error.Start", ex.Message));
+        }
+
+        if (background)
+        {
+            LowerPriority(process);
         }
 
         // --- Collect output with timeout ---
@@ -289,16 +279,6 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         string module, string url, string dbPath) =>
         ["-m", module, url, "--db", dbPath];
 
-    /// <summary>
-    /// Builds the argument list for the refresh-all batch subprocess.
-    /// Returns the list in the order: <c>-m, module, --refresh-all, --db, dbPath</c>.
-    /// No URL argument — the pipeline reads all stored recipes from the DB.
-    /// Internal for testability — call without starting a real process.
-    /// </summary>
-    internal static IReadOnlyList<string> BuildRefreshAllArgumentList(
-        string module, string dbPath) =>
-        ["-m", module, "--refresh-all", "--db", dbPath];
-
     /// <summary>Argument list for re-rating outdated rows: <c>-m daolicious_ingest.rerate --db dbPath</c>.</summary>
     internal static IReadOnlyList<string> BuildReevaluateArgumentList(string dbPath) =>
         ["-m", "daolicious_ingest.rerate", "--db", dbPath];
@@ -374,4 +354,21 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
 
     private static string Truncate(string s, int maxLength) =>
         s.Length <= maxLength ? s : $"{s[..maxLength]}…";
+
+    /// <summary>
+    /// Runs a background job (the re-rating after start) below the web app's priority, so a
+    /// page request on the single small machine gets the CPU first. On Linux this is the
+    /// process's nice value, which the scorer it starts inherits. Best effort.
+    /// </summary>
+    internal static void LowerPriority(Process process)
+    {
+        try
+        {
+            process.PriorityClass = ProcessPriorityClass.BelowNormal;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or PlatformNotSupportedException)
+        {
+            // Already exited or not allowed: the job just runs at normal priority.
+        }
+    }
 }

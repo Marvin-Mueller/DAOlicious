@@ -299,28 +299,48 @@ public sealed class AudienceEndpointsTests : IDisposable
     }
 
     [Fact]
-    public async Task RefreshAll_WithoutAntiforgeryToken_IsRejected()
+    public async Task AddGuest_WithoutDetails_OnlyCountsThem()
     {
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string>());
-        var resp = await _client.PostAsync(new Uri("/neu-bewerten", UriKind.Relative), form);
+        var before = _people.GetAll().Count;
+        using var resp = await PostGuest(new Dictionary<string, string>());
 
-        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal(before, _people.GetAll().Count);
+        Assert.Contains(resp.Headers.GetValues("Set-Cookie"), c => c.StartsWith($"{AudienceResolver.GuestCookieName}=1", StringComparison.Ordinal));
     }
 
     [Fact]
-    public async Task RefreshAll_WithoutRecipes_GoesBackToTheList()
+    public async Task AddGuest_WithDietAndAllergy_SavesAnUnnamedGuest()
+    {
+        using var resp = await PostGuest(new Dictionary<string, string> { ["diet"] = "Vegan", ["avoid"] = "Gluten" });
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        var guest = Assert.Single(_people.GetAll(), p => p.Name == "Gast");
+        Assert.Equal(Diet.Vegan, guest.Settings.Diet);
+        Assert.Equal(FoodTraits.Gluten, guest.Settings.Avoid);
+        Assert.False(guest.Settings.HistamineActive);
+        Assert.False(guest.Settings.LactoseActive);
+    }
+
+    [Fact]
+    public void UnusedGuestName_CountsUp()
+    {
+        var taken = new[] { new PersonProfile("a", "Gast", IntoleranceSettings.Default), new PersonProfile("b", "gast 2", IntoleranceSettings.Default) };
+
+        Assert.Equal("Gast", ProfileEndpoints.UnusedGuestName("Gast", []));
+        Assert.Equal("Gast 3", ProfileEndpoints.UnusedGuestName("Gast", taken));
+    }
+
+    private async Task<HttpResponseMessage> PostGuest(Dictionary<string, string> fields)
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
-
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token });
-        using var resp = await client.PostAsync(new Uri("/neu-bewerten", UriKind.Relative), form);
-
-        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal("/", resp.Headers.Location?.OriginalString);
+        fields["__RequestVerificationToken"] = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+        fields["returnUrl"] = "/";
+        using var form = new FormUrlEncodedContent(fields);
+        return await client.PostAsync(new Uri("/fuer/gast", UriKind.Relative), form);
     }
 
     [Fact]
@@ -330,6 +350,9 @@ public sealed class AudienceEndpointsTests : IDisposable
 
         Assert.Contains("popovertarget=\"audience-label-guest\"", html, StringComparison.Ordinal);
         Assert.Contains("action=\"/fuer/gast\"", html, StringComparison.Ordinal);
+        // One guest form with intolerances, allergies and diet like on the person page.
+        Assert.Matches(@"action=""/fuer/gast""[\s\S]*name=""histamine""[\s\S]*name=""avoid""[\s\S]*name=""diet""", html);
+        Assert.DoesNotContain(" required class=\"input\" autocomplete=\"off\" autocapitalize", html, StringComparison.Ordinal);
         Assert.Matches(@"action=""/fuer/waehlen""[^>]*data-enhance", html);
     }
 
