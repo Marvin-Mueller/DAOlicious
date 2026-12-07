@@ -11,6 +11,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
   como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
   cocinas, también sin conexión.
+- **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
+  más» y en «Ayuda y recorridos», una guía ilustrada para tu móvil te enseña paso a paso
+  cómo poner DAOlicious en la pantalla de inicio y enviarle recetas desde otras apps. En el
+  iPhone, con el camino rápido del enlace copiado y un atajo para el menú de compartir.
 - **Lista de la compra en vivo**: Si alguien marca algo en la tienda o añade algo a la lista,
   lo ves al momento en tu móvil, sin recargar. Mientras escribes, la lista espera.
 - **¿Te sentó bien?**: Al final de la receta anotas después de cocinar si a cada persona le
