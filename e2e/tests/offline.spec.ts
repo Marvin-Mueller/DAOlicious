@@ -60,6 +60,8 @@ test('Own items typed in offline wait on the phone and land on the list once bac
 
   const queued = page.locator('[data-shop-queued] li', { hasText: item });
   await expect(queued).toBeVisible();
+  // The empty state (if the list was empty) must not contradict the queued line.
+  await expect(page.locator('[data-shop-empty]')).toBeHidden();
   await expect(page.locator('#shop-add-name')).toHaveValue('');
   await expect(page.locator('[data-shop-pending]')).toBeVisible();
 

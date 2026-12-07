@@ -80,12 +80,15 @@
 
 @if (_lines.Count == 0)
 {
-    <EmptyState Title="@T["Shopping.Empty"]" IconName="basket">
-        <ChildContent>
-            <p>@T["Shopping.Empty.Text"]</p>
-        </ChildContent>
-        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
-    </EmptyState>
+    @* Hidden by css/connection.css while own lines typed in offline are queued above it. *@
+    <div data-shop-empty>
+        <EmptyState Title="@T["Shopping.Empty"]" IconName="basket">
+            <ChildContent>
+                <p>@T["Shopping.Empty.Text"]</p>
+            </ChildContent>
+            <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
+        </EmptyState>
+    </div>
     @TripCard()
     @MarketsSection()
 }
