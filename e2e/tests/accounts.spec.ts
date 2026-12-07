@@ -18,24 +18,43 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   test.skip(testInfo.project.name !== 'handy', 'one account file per server run');
   const first = await virtualAuthenticator(page);
 
-  await page.goto('/profile/zugang');
+  // Access lives with each person; the overview only offers setting up the first account.
+  await page.goto('/profile');
   await page.locator('#setup-name').fill('Alex');
   await page.locator('#zugang form[data-passkey="create"] button[type="submit"]').click();
   // A new account picks who it is, then lands on that person's settings.
-  await expect(page).toHaveURL(/\/profile\/zugang\?willkommen=1/);
+  await expect(page).toHaveURL(/\/profile\?willkommen=1/);
   await expect(page.locator('#access-person')).toBeInViewport();
+  // First a new person of your own, which then gets deleted: your access must stay in reach.
+  await page.locator('#access-person').selectOption('neu');
+  await page.locator('form[action="/konto/person"] button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/profile\/person\/[^/?]+\?person=1/);
+  await expect(page.locator('#zugang form[action="/konto/abmelden"]')).toBeVisible();
+  await page.locator('form[action="/profile/loeschen"] button').click();
+  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await expect(page.locator('#zugang form[action="/konto/abmelden"]')).toBeVisible();
+  await expect(page.locator('#zugang form[action="/konto/token"]')).toBeVisible();
+  await expect(page.locator('#zugang form[data-passkey="create"]')).toBeVisible(); // add a passkey
+  await page.goto('/profile/zugang'); // the old address no longer leads to the deleted person
+  await expect(page).toHaveURL(/\/profile$/);
   await page.locator('#access-person').selectOption('standard');
   await page.locator('form[action="/konto/person"] button[type="submit"]').click();
   await expect(page).toHaveURL(/\/profile\/person\/standard\?person=1/);
   await expect(page.locator('.page-subtitle')).toBeVisible(); // "Das bist du"
+  await expect(page.locator('#zugang form[action="/konto/abmelden"]')).toBeVisible();
 
-  // Invite someone: a one-time link.
-  await page.goto('/profile/zugang');
-  await page.locator('#zugang details.group--add summary').click();
-  await page.locator('#invite-for').fill('Robin');
-  await page.locator('form[action="/konto/einladen"] button').click();
+  // Invite someone from their own page: add the person, open them, one-time link.
+  await page.goto('/profile/person/neu');
+  await page.locator('#name').fill('Robin');
+  await page.locator('.person-form__footer button').click();
+  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await page.locator('#leute a.row', { hasText: 'Robin' }).click();
+  await page.locator('#zugang form[action="/konto/einladen"] button').click();
   const link = await page.locator('#access-link').inputValue();
   expect(link).toContain('/einladung/');
+  // One open invitation is enough: the button gives way to the invitation with "Beenden".
+  await expect(page.locator('#zugang form[action="/konto/einladen"]')).toHaveCount(0);
+  await expect(page.locator('#zugang form[action="/konto/einladung-beenden"]')).toBeVisible();
 
   const guestContext = await browser.newContext();
   // The guest plays an older browser without the WebAuthn JSON helpers (manual path in passkey.js).
@@ -51,11 +70,8 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   expect(await guest.evaluate(() => typeof PublicKeyCredential.prototype.toJSON)).toBe('undefined');
   await expect(guest.locator('#invite-name')).toHaveValue('Robin');
   await guest.locator('form[data-passkey="create"] button[type="submit"]').click();
-  await expect(guest).toHaveURL(/willkommen=1/);
-  // Robin adds themself as a new person and lands on her own intolerances.
-  await guest.locator('#access-person').selectOption('neu');
-  await guest.locator('form[action="/konto/person"] button[type="submit"]').click();
-  await expect(guest).toHaveURL(/\/profile\/person\/[^/?]+\?person=1/);
+  // Invited from Robin's page, the new account is Robin and lands on Robin's settings.
+  await expect(guest).toHaveURL(/\/profile\/person\/[^/?]+\?willkommen=1/);
   await expect(guest.locator('input[name="name"]')).toHaveValue('Robin');
   await guest.locator('form[action="/profile/loeschen"] button').click(); // keep the shared demo data as it was
   await guest.goto(link);
@@ -63,12 +79,13 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await guestContext.close();
 
   // Sign out and back in with the first passkey.
-  await page.goto('/profile/zugang');
+  await page.goto('/profile/person/standard');
   await page.locator('form[action="/konto/abmelden"] button').click();
   await expect(page).toHaveURL(/\/anmelden/);
   await page.locator('form[data-passkey="get"] button[type="submit"]').click();
   await expect(page).toHaveURL(/\/$/);
-  await page.goto('/profile/zugang');
+  await page.goto('/profile/zugang'); // the old address forwards to your own person
+  await expect(page).toHaveURL(/\/profile\/person\/standard$/);
   await expect(page.locator('form[action="/konto/abmelden"]')).toBeVisible();
   expect((await first.cdp.send('WebAuthn.getCredentials', { authenticatorId: first.authenticatorId })).credentials).toHaveLength(1);
 });

@@ -3,7 +3,7 @@
  *
  * Storage keys in browser.storage.local:
  *   "backendUrl" — e.g. "https://daolicious.fly.dev" or "http://localhost:5241"
- *   "token"      — personal extension token (online app, Settings → Zugang)
+ *   "token"      — personal extension token (online app, Settings → your person → Zugang)
  *                  or the local API token
  *
  * Authentication: the `X-DAO-Token` header carries either a personal token

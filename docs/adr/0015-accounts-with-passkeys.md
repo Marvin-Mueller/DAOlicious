@@ -28,10 +28,17 @@ them. Plan: `docs/plans/multiple-logins.md`.
    passkey per account (device link); a new link from someone else in the household; as a
    last resort the machine command `dotnet DAOlicious.Web.dll invite <name>` on the Fly
    machine (`docs/automation/operations.md`).
-5. **One household**: all accounts see the same data as today and are equal. An account
+5. **Access belongs to a person** (2026-12-07): there is no separate access page. Each
+   person's page in the settings shows their access: your own passkeys, device link,
+   extension token and sign-out on your page; on someone else's page whether they sign in
+   themselves (remove it there) or an invitation just for them. An invitation from a
+   person page carries that person (`Invitation.ForProfileId`), so the new account becomes
+   them without a "that's me" step. The old address `/profile/zugang` forwards to your own
+   person.
+6. **One household**: all accounts see the same data as today and are equal. An account
    will refer to a person in `profiles.json` (plan, stage 3). Several households are
    explicitly not part of this ADR.
-6. **Storage**: `accounts.json` next to `profiles.json`, written atomically like the other
+7. **Storage**: `accounts.json` next to `profiles.json`, written atomically like the other
    household files, through an own `IUserStore`/`IUserPasskeyStore` for Identity. It holds
    names, public passkey keys and invitation hashes, nothing that signs anyone in. It is
    part of the daily backup. `recipes.db` stays solely the business of the ingest (ADR 0001).
@@ -40,7 +47,7 @@ them. Plan: `docs/plans/multiple-logins.md`.
    change. An unreadable file is kept as `accounts.json.defekt` (the first broken version) and the
    store fails closed: the running app keeps its last good state; right after a start no
    first account can be set up. The machine command `invite` writes a fresh file.
-7. **No shared password for people** (2026-12-07, after the transition): passkeys and the
+8. **No shared password for people** (2026-12-07, after the transition): passkeys and the
    site password ran side by side until Marvin's passkey worked on the phone; then the
    shared password was removed completely (no sign-in page for it, no switch, no Basic
    auth for pages or the Verdict API). The site password (`SITE_PASSWORD`) stays only as

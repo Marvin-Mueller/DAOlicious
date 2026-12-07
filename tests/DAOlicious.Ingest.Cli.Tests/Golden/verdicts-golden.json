@@ -142,9 +142,9 @@
         "lactose": "Yellow: Sahne (Rahm) → Laktosefreie Sahne",
         "lactose-strict": "Yellow: Sahne (Rahm) → Laktosefreie Sahne, Junger Gouda (omit), Butter (omit)",
         "vegetarian": "Yellow: Junger Gouda (check label)",
-        "vegan": "Red: Sahne (Rahm) (no substitute), Junger Gouda (omit), Butter (omit)",
+        "vegan": "Yellow: Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda (omit), Butter (omit)",
         "gluten": "Green",
-        "default+vegan": "Red: Sahne (Rahm) (no substitute), Junger Gouda (omit), Butter (omit)"
+        "default+vegan": "Yellow: Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda (omit), Butter (omit)"
       }
     },
     {

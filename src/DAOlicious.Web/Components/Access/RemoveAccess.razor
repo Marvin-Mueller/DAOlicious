@@ -1,0 +1,19 @@
+@using DAOlicious.Web.Accounts
+@* "Entfernen" with a confirm step: ends someone's access, their devices sign out within minutes. *@
+<details class="confirm">
+    <summary class="btn btn--quiet btn--danger btn--sm">@T["Access.Passkey.Remove"]</summary>
+    <form method="post" data-enhance action="/konto/entfernen">
+        <AntiforgeryToken />
+        <input type="hidden" name="zurueck" value="@Back" />
+        <input type="hidden" name="id" value="@Account.Id" />
+        <button type="submit" class="btn btn--secondary btn--danger btn--sm">@T["Access.Remove.Confirm", Account.Name]</button>
+    </form>
+</details>
+
+@code {
+    /// <summary>Whose access ends.</summary>
+    [Parameter, EditorRequired] public Account Account { get; set; } = null!;
+
+    /// <summary>The page to come back to.</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "";
+}

@@ -1,10 +1,11 @@
+using System.Net;
 using DAOlicious.Web.Profiles;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// Help and access left the settings page for pages of their own (/hilfe, /profile/zugang):
+/// Help left the settings page for a page of its own (/hilfe), access moved to each person:
 /// no page may still point at the old anchors, which would land on the overview.
 /// </summary>
 public sealed class SettingsLinksTests : IDisposable
@@ -33,7 +34,6 @@ public sealed class SettingsLinksTests : IDisposable
     [InlineData("/")]
     [InlineData("/profile")]
     [InlineData("/profile/person/neu")]
-    [InlineData("/profile/zugang")]
     [InlineData("/hilfe")]
     [InlineData("/neuigkeiten")]
     [InlineData("/entwicklung")]
@@ -59,10 +59,12 @@ public sealed class SettingsLinksTests : IDisposable
     }
 
     [Fact]
-    public async Task OverviewLinksToAccess()
+    public async Task OldAccessAddress_ForwardsToTheSettings()
     {
-        var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var response = await client.GetAsync(new Uri("/profile/zugang", UriKind.Relative));
 
-        Assert.Contains("href=\"/profile/zugang\"", html, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/profile", response.Headers.Location?.OriginalString);
     }
 }

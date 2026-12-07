@@ -1,0 +1,28 @@
+@* What an access action reports when it comes back to the page (passkey added, saved,
+   access removed, passkey failed), read from its query parameters. *@
+@if (PasskeyParam == "neu")
+{
+    <Notice Kind="success" Toast>@T["Access.Passkey.Added"]</Notice>
+}
+@if (WithLinked && PersonParam == "1")
+{
+    <Notice Kind="success" Toast>@T["Common.Saved"]</Notice>
+}
+@if (RemovedParam == "1")
+{
+    <Notice Kind="success" Toast>@T["Access.Removed"]</Notice>
+}
+@if (ErrorParam == "passkey")
+{
+    <Notice Kind="error">@T["Passkey.SaveFailed"]</Notice>
+}
+
+@code {
+    /// <summary>Also "Gespeichert" after "that's me" (the person page says that itself).</summary>
+    [Parameter] public bool WithLinked { get; set; }
+
+    [SupplyParameterFromQuery(Name = "passkey")] private string? PasskeyParam { get; set; }
+    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
+    [SupplyParameterFromQuery(Name = "entfernt")] private string? RemovedParam { get; set; }
+    [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
+}
