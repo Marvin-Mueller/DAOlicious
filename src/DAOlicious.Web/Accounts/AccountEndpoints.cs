@@ -21,8 +21,19 @@ public static class AccountEndpoints
     /// <summary>Where the access settings live.</summary>
     public const string SettingsPath = "/profile";
 
-    /// <summary>Settings → "Zugang": passkeys, household, invitations, sign out.</summary>
+    /// <summary>
+    /// Former page "Zugang". Access now lives with each person (their page in the settings);
+    /// this address forwards to your own person, so old links and bookmarks keep working.
+    /// </summary>
     public const string AccessPath = SettingsPath + "/zugang";
+
+    /// <summary>Your own page in the settings: your person, or the overview while you have none.</summary>
+    public static string MinePath(string? profileId) =>
+        profileId is null ? SettingsPath : $"{SettingsPath}/person/{Uri.EscapeDataString(profileId)}";
+
+    /// <summary>The account's person if it still exists; null without one or after it was deleted.</summary>
+    internal static string? KnownPerson(Account? account, Profiles.ProfileStore people) =>
+        account?.ProfileId is { } id && people.GetAll().Any(p => p.Id == id) ? id : null;
 
     /// <summary>Maps the routes.</summary>
     public static IEndpointRouteBuilder MapAccountEndpoints(this IEndpointRouteBuilder app)
@@ -84,6 +95,9 @@ public static class AccountEndpoints
 
         _ = app.MapPost("/konto/passkey/speichern", SavePasskeyAsync).AllowAnonymous();
 
+        _ = app.MapGet(AccessPath, (HttpContext ctx, AccountStore store, UserManager<Account> users, Profiles.ProfileStore people) =>
+            Results.LocalRedirect(MinePath(KnownPerson(AccessEndpoints.Me(ctx, store, users), people))));
+
         app.MapAccessEndpoints();
         return app;
     }
@@ -117,6 +131,23 @@ public static class AccountEndpoints
         ArgumentNullException.ThrowIfNull(request);
         var scheme = request.Headers["X-Forwarded-Proto"].ToString() is "https" ? "https" : request.Scheme;
         return $"{scheme}://{request.Host}";
+    }
+
+    /// <summary>
+    /// Invited from a person's page: the new account becomes that person, unless the person
+    /// is gone or has an account meanwhile. False when nothing was linked.
+    /// </summary>
+    private static bool LinkInvitedPerson(AccountStore store, Profiles.ProfileStore people, Account account, Invitation? invitation)
+    {
+        if (invitation?.ForProfileId is not { } id
+            || people.GetAll().All(p => p.Id != id)
+            || store.All().Any(a => a.ProfileId == id))
+        {
+            return false;
+        }
+
+        store.SetPerson(account.Id, id);
+        return true;
     }
 
     /// <summary>
@@ -179,7 +210,7 @@ public static class AccountEndpoints
             return failed;
         }
 
-        if (target.IsNew)
+        if (target.IsNew && !LinkInvitedPerson(store, people, account, target.Invitation))
         {
             LinkPersonByName(store, people, account);
         }
@@ -187,7 +218,7 @@ public static class AccountEndpoints
         await signIn.SignInAsync(account, isPersistent: true).ConfigureAwait(false);
         if (!target.IsNew && target.Invitation is null)
         {
-            return Results.LocalRedirect(AccessPath + "?passkey=neu");
+            return Results.LocalRedirect(WithQuery(MinePath(KnownPerson(store.Find(account.Id), people)), "passkey=neu"));
         }
 
         // A new person goes straight to their own settings (intolerances, diet), or picks who they are.
@@ -196,7 +227,7 @@ public static class AccountEndpoints
 
     /// <summary>Settings page for a new account: their own person, or the "that's me" choice.</summary>
     internal static string WelcomePath(string? profileId) =>
-        profileId is null ? AccessPath + "?willkommen=1" : $"{SettingsPath}/person/{profileId}?willkommen=1";
+        WithQuery(MinePath(profileId), "willkommen=1");
 
     private static async Task<Account?> SaveAsync(PasskeyTarget target, PasskeyUserEntity entity, UserPasskeyInfo passkey, UserManager<Account> users)
     {

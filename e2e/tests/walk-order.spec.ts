@@ -62,4 +62,8 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await expect(headings.last()).toHaveText('Weiteres');
   await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
   await expect(open).toBeHidden();
+  // Same market again: the market of the last trip leads the list and says so.
+  const again = page.locator('.market__trip').first();
+  await expect(again).toHaveText('Wieder hier einkaufen');
+  await expect(again).toHaveAccessibleName(`Heute bei ${market} einkaufen`);
 });

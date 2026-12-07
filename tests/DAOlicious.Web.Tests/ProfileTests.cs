@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Profiles;
 using Microsoft.AspNetCore.Hosting;
@@ -275,6 +276,76 @@ public sealed class ProfileEndpointsTests : IDisposable
         Assert.Contains("name=\"avoid\" value=\"Fructose\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Sorbitol\"", html, StringComparison.Ordinal);
         Assert.Contains("Milcheiweiß", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DeletingAPerson_UnlinksTheirAccount_SoItsAccessStaysOnTheOverview()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
+        const string marker = "name=\"__RequestVerificationToken\" value=\"";
+        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+        var accounts = _factory.Services.GetRequiredService<AccountStore>();
+        var gone = _store.Save(null, "Weg", new IntoleranceSettings(true, false, true));
+        Assert.True(accounts.TryCreate(LinkedAccount("acc-weg", null)));
+        accounts.SetPerson("acc-weg", gone.Id);
+        Assert.Equal(gone.Id, AccountEndpoints.KnownPerson(accounts.Find("acc-weg"), _store));
+
+        using var form = new FormUrlEncodedContent([new("__RequestVerificationToken", token), new("id", gone.Id)]);
+        using var resp = await client.PostAsync(new Uri("/profile/loeschen", UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Null(accounts.Find("acc-weg")?.ProfileId);
+        _ = accounts.Delete("acc-weg");
+    }
+
+    [Fact]
+    public void KnownPerson_IgnoresALinkToAPersonThatIsGone()
+    {
+        Assert.Null(AccountEndpoints.KnownPerson(LinkedAccount("a", "not-there"), _store));
+        Assert.Equal(_lactoseOnly.Id, AccountEndpoints.KnownPerson(LinkedAccount("b", _lactoseOnly.Id), _store));
+    }
+
+    private static Account LinkedAccount(string id, string? profileId) =>
+        new() { Id = id, Name = id, SecurityStamp = "s", CreatedAt = DateTimeOffset.UnixEpoch, ProfileId = profileId };
+
+    [Fact]
+    public async Task SaveProfile_HouseholdSwitch_MovesThePersonBetweenHouseholdAndOthers()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
+        Assert.Contains("name=\"household\"", html, StringComparison.Ordinal);
+        const string marker = "name=\"__RequestVerificationToken\" value=\"";
+        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+        var groups = _factory.Services.GetRequiredService<GroupStore>();
+
+        async Task Save(string id, bool household)
+        {
+            List<KeyValuePair<string, string>> fields =
+                [new("__RequestVerificationToken", token), new("id", id), new("name", "Kim"), new("householdShown", "true")];
+            if (household)
+            {
+                fields.Add(new("household", "true"));
+            }
+
+            using var form = new FormUrlEncodedContent(fields);
+            using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+            Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        }
+
+        await Save("", household: false);
+        var kim = Assert.Single(_store.GetAll(), p => p.Name == "Kim");
+        Assert.False(groups.InHousehold(kim.Id));
+        Assert.True(groups.InHousehold(_lactoseOnly.Id));
+        var overview = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var others = overview[overview.IndexOf("id=\"weitere\"", StringComparison.Ordinal)..];
+        Assert.Contains($"href=\"/profile/person/{kim.Id}\"", others, StringComparison.Ordinal);
+
+        await Save(kim.Id, household: true);
+        Assert.True(groups.InHousehold(kim.Id));
+        Assert.DoesNotContain("id=\"weitere\"", await client.GetStringAsync(new Uri("/profile", UriKind.Relative)), StringComparison.Ordinal);
     }
 
     [Fact]

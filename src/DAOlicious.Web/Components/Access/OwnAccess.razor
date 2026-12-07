@@ -1,0 +1,62 @@
+@using DAOlicious.Web.Accounts
+@* Your own access (ADR 0015): passkeys, open device links, add passkey, device link,
+   extension token and sign out. On your person page, or on the overview while your account
+   has no (existing) person, so you never lose it. *@
+<ul class="list">
+    @foreach (var p in Me.Passkeys)
+    {
+        <li class="row row--compact">
+            <div class="row__body">
+                <span class="row__title">@(p.Name ?? T["Access.Passkey.Unnamed"])</span>
+                <span class="row__meta">@PasskeyMeta(p)</span>
+            </div>
+            @if (Me.Passkeys.Count > 1)
+            {
+                <form method="post" data-enhance action="/konto/passkey-entfernen">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="zurueck" value="@Back" />
+                    <input type="hidden" name="id" value="@p.CredentialId" />
+                    <button type="submit" class="btn btn--quiet btn--danger btn--sm">@T["Access.Passkey.Remove"]</button>
+                </form>
+            }
+        </li>
+    }
+    @foreach (var i in Invitations)
+    {
+        <InvitationRow Invitation="i" Back="@Back"
+                       Title="@(i.ForAccountId is null ? T["Access.Invitation.Open"] : T["Access.Invitation.Device", Me.Name])" />
+    }
+</ul>
+<div class="actions">
+    <PasskeyForm Mode="create" Back="@Back">
+        <button type="submit" class="btn btn--secondary"><Icon Name="key" />@T["Access.Passkey.Add"]</button>
+    </PasskeyForm>
+    <form method="post" data-enhance action="/konto/geraet-link">
+        <AntiforgeryToken />
+        <input type="hidden" name="zurueck" value="@Back" />
+        <button type="submit" class="btn btn--quiet">@T["Access.Device.Link"]</button>
+    </form>
+</div>
+<p class="hint">@T["Access.Device.Hint"]</p>
+<AccessManage Me="Me" Back="@Back" />
+<form method="post" data-enhance action="/konto/abmelden">
+    <AntiforgeryToken />
+    <button type="submit" class="btn btn--quiet">@T["Access.SignOut"]</button>
+</form>
+
+@code {
+    /// <summary>The signed-in account.</summary>
+    [Parameter, EditorRequired] public Account Me { get; set; } = null!;
+
+    /// <summary>The page to come back to.</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "";
+
+    /// <summary>Open invitations and device links that belong to you.</summary>
+    [Parameter] public IReadOnlyList<Invitation> Invitations { get; set; } = [];
+
+    private string PasskeyMeta(StoredPasskey p)
+    {
+        var since = T["Access.Passkey.Since", p.CreatedAt.ToString("d", T.Language.Culture)];
+        return p.IsBackedUp ? $"{since} · {T["Access.Passkey.Synced"]}" : since;
+    }
+}

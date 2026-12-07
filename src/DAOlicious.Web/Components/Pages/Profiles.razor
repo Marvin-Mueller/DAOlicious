@@ -1,10 +1,14 @@
+@using DAOlicious.Web.Components.Access
 @page "/profile"
+@using DAOlicious.Web.Accounts
 @inject AudienceResolver Audiences
+@inject AccountStore Accounts
 
 <PageTitle>@T["Page.Title", T["Nav.Settings"]]</PageTitle>
 
 @* Settings overview (2026-12-07, Marvin: "endless scrolling"): one short row per person and
-   group, each opening its own page, like the settings of a phone. Language, appearance and
+   group, each opening its own page, like the settings of a phone. Access (passkeys,
+   invitations) sits with each person, not on a page of its own. Language, appearance and
    "So bewerten wir" stay here because they are short. Help and feedback live behind the "?"
    in the top bar (/hilfe). Two columns on wide screens. *@
 <div class="settings">
@@ -22,22 +26,49 @@
 }
 
 <div class="settings__col">
-    <section class="section settings__first" aria-labelledby="people-heading">
-        <h2 id="people-heading" class="section__title">@T["People.Title"]</h2>
-        <ul class="list" data-tour="people-list">
-            @foreach (var p in _people)
+    @* People, household and access are one thing (2026-12-07, Marvin): the household first,
+       then everyone else; each row opens the person with their access. *@
+    <section class="section settings__first" id="leute" aria-labelledby="people-heading">
+        @* The household is the default group: its heading opens it (rename, members). *@
+        <div class="settings__heading">
+            <h2 id="people-heading" class="section__title">@(_home?.Name ?? T["People.Title"])</h2>
+            @if (_home is not null)
             {
-                <li>@Row($"/profile/person/{p.Id}", p.Name, p.Id == _myPerson ? $"{T["People.You"]} · {PersonSummary(p)}" : PersonSummary(p))</li>
+                <a href="/profile/gruppe/@_home.Id" class="btn btn--quiet btn--sm" aria-describedby="people-heading">@T["Groups.Household.Edit"]</a>
+            }
+        </div>
+        <ul class="list" data-tour="people-list">
+            @foreach (var p in _household)
+            {
+                <li>@PersonRow(p)</li>
             }
             <li>@AddRow("/profile/person/neu", T["People.Add"])</li>
         </ul>
         <p class="hint">@T["People.Hint"]</p>
     </section>
 
+    @if (_others.Count > 0)
+    {
+        <section class="section" id="weitere" aria-labelledby="others-heading">
+            <h2 id="others-heading" class="section__title">@T["People.Others"]</h2>
+            <ul class="list">
+                @foreach (var p in _others)
+                {
+                    <li>@PersonRow(p)</li>
+                }
+            </ul>
+            <p class="hint">@T["People.Others.Hint"]</p>
+        </section>
+    }
+
+    <AccessOverview />
+
+    @* The extra circles (the household is the section above). Always shown, so groups left
+       over from earlier stay reachable; adding one needs two people. *@
     <section class="section" id="gruppen" aria-labelledby="groups-heading">
         <h2 id="groups-heading" class="section__title">@T["Groups.Title"]</h2>
         <ul class="list">
-            @foreach (var g in _groups)
+            @foreach (var g in _groups.Where(g => !g.IsDefault))
             {
                 <li>@Row($"/profile/gruppe/{g.Id}", g.Name, GroupSummary(g))</li>
             }
@@ -61,7 +92,6 @@
     <section class="section settings__first" id="app" aria-labelledby="app-heading">
         <h2 id="app-heading" class="section__title">@T["Settings.App"]</h2>
         <ul class="list">
-            <li>@Row(DAOlicious.Web.Accounts.AccountEndpoints.AccessPath, T["Access.Title"], T["Access.Row.Meta"])</li>
             <li>@Row("/profile/sprache", T["Language.Title"], LanguageName())</li>
         </ul>
         <div class="settings__theme">
@@ -99,6 +129,10 @@
 
     private IReadOnlyList<PersonProfile> _people = [];
     private IReadOnlyList<CookingGroup> _groups = [];
+    private CookingGroup? _home;
+    private IReadOnlyList<PersonProfile> _household = [];
+    private IReadOnlyList<PersonProfile> _others = [];
+    private HashSet<string> _signsIn = [];
     private ThemeMode _theme;
     private string? _myPerson;
 
@@ -107,6 +141,11 @@
         _myPerson = DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
         _people = Audiences.People;
         _groups = Audiences.Groups;
+        // The household is the default group; without one everybody belongs to it.
+        _home = _groups.FirstOrDefault(g => g.IsDefault);
+        _household = [.. _people.Where(p => _home is null || _home.MemberIds.Contains(p.Id))];
+        _others = [.. _people.Where(p => !_household.Contains(p))];
+        _signsIn = [.. Accounts.All().Select(a => a.ProfileId).OfType<string>()];
         _theme = ThemePreference.Resolve(HttpContext);
     }
 
@@ -137,11 +176,25 @@
         return parts.Count == 0 ? T["People.Summary.None"] : string.Join(", ", parts);
     }
 
-    private string GroupSummary(CookingGroup g)
+    private string GroupSummary(CookingGroup g) =>
+        string.Join(", ", g.MemberIds.Select(id => _people.FirstOrDefault(p => p.Id == id)?.Name).OfType<string>());
+
+    // "Das bist du" first, then what sets the person apart; a key when they sign in themselves.
+    private RenderFragment PersonRow(PersonProfile p) => __builder =>
     {
-        var names = string.Join(", ", g.MemberIds.Select(id => _people.FirstOrDefault(p => p.Id == id)?.Name).OfType<string>());
-        return g.IsDefault ? T["Groups.Summary.Default", names] : names;
-    }
+        var meta = p.Id == _myPerson ? $"{T["People.You"]} · {PersonSummary(p)}" : PersonSummary(p);
+        <a href="/profile/person/@p.Id" class="row row--compact">
+            <span class="row__body">
+                <span class="row__title">@p.Name</span>
+                <span class="row__meta settings__meta">@meta</span>
+            </span>
+            @if (_signsIn.Contains(p.Id))
+            {
+                <span class="settings__key" title="@T["Access.SignsIn"]"><Icon Name="key" /><span class="visually-hidden">@T["Access.SignsIn"]</span></span>
+            }
+            <Icon Name="chevron-right" Class="row__chevron" />
+        </a>
+    };
 
     private string LanguageName()
     {

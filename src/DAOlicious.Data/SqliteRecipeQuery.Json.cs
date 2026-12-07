@@ -29,27 +29,6 @@ public sealed partial class SqliteRecipeQuery
         }
     }
 
-    private static string[] ExtractFlagSummary(string flagsJson, ContentLanguage language)
-    {
-        if (string.IsNullOrWhiteSpace(flagsJson) || flagsJson == "[]")
-        {
-            return [];
-        }
-
-        try
-        {
-            var (_, _, relevant) = RecipeEvaluation.Evaluate(DeserializeFlags(flagsJson), [IntoleranceSettings.Default]);
-            return [.. relevant
-                .Where(f => !string.IsNullOrWhiteSpace(f.DisplayName))
-                .Select(f => RecipeTranslations.Localize(f, language).DisplayName)];
-        }
-        catch (JsonException ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Error deserialising FlagSummary: {ex.Message}");
-            return [];
-        }
-    }
-
     private static RecipeIngredientDto[] DeserializeIngredients(string json)
     {
         if (string.IsNullOrWhiteSpace(json) || json == "[]")
