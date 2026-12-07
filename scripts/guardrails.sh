@@ -11,7 +11,7 @@ err() { echo "::error::$*"; fail=1; }
 
 need() { grep -Eq "$2" "$1" || err "$1: expected '$2' (cost cap)"; }
 need fly.toml '^\s*min_machines_running\s*=\s*0\s*$'
-need fly.toml '^\s*auto_stop_machines\s*=\s*"stop"\s*$'
+need fly.toml '^\s*auto_stop_machines\s*=\s*"(stop|suspend)"\s*$'
 need fly.toml '^\s*size\s*=\s*"shared-cpu-1x"\s*$'
 need fly.toml '^\s*memory\s*=\s*"512mb"\s*$'
 need fly.toml '^\s*initial_size\s*=\s*"1gb"\s*$'
