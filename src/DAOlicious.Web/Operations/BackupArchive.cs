@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Operations;
 /// <summary>
 /// Builds the backup bundle (tar.gz) in the layout that <c>deploy/restore-data.sh</c>
 /// reads: <c>recipes.db</c>, <c>profiles.json</c>, <c>groups.json</c>, pending feedback, optionally
-/// <c>shopping-list.json</c>, <c>markets.json</c>, <c>market-favourites.json</c>, <c>recipe-extras.json</c>, <c>accounts.json</c>,
+/// <c>shopping-list.json</c>, <c>meal-plan.json</c>, <c>markets.json</c>, <c>market-favourites.json</c>, <c>recipe-extras.json</c>, <c>accounts.json</c>,
 /// <c>llm-role-cache.sqlite</c> and, with images, <c>recipe-images/</c> and <c>recipe-photos/</c>. SQLite files are consistent
 /// snapshots, so a running import cannot produce a torn copy.
 /// </summary>
@@ -34,6 +34,7 @@ public static class BackupArchive
             AddIfExists(tar, Path.Combine(paths.DataDir, "ops", "feedback-filed.jsonl"), "ops/feedback-filed.jsonl");
             var configDir = Path.GetDirectoryName(Path.GetFullPath(paths.ProfilesPath))!;
             AddIfExists(tar, Path.Combine(configDir, "shopping-list.json"), "shopping-list.json");
+            AddIfExists(tar, Path.Combine(configDir, Planning.MealPlanStore.FileName), Planning.MealPlanStore.FileName);
             AddIfExists(tar, Path.Combine(configDir, "markets.json"), "markets.json");
             AddIfExists(tar, Path.Combine(configDir, "market-favourites.json"), "market-favourites.json");
             AddIfExists(tar, Path.Combine(configDir, Recipes.RecipeExtrasStore.FileName), Recipes.RecipeExtrasStore.FileName);

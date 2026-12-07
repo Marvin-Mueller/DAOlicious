@@ -48,15 +48,28 @@ public sealed class ShoppingListStore(string filePath)
     /// Puts a recipe on the list; entries it already had there are replaced (no doubles).
     /// Lines that were already ticked off stay ticked off when the same name comes back.
     /// </summary>
-    public void SetRecipe(string recipeId, IReadOnlyList<ShoppingEntry> entries) =>
+    public void SetRecipe(string recipeId, IReadOnlyList<ShoppingEntry> entries) => SetRecipe(recipeId, entries, null);
+
+    /// <summary>
+    /// Puts a recipe on the list for one origin (<see cref="ShoppingEntry.Batch"/>). A single
+    /// recipe (null) replaces only its own earlier single entries; a week of the plan replaces
+    /// the single entries and its own earlier entries, but never another week's, so shopping
+    /// next week does not wipe this week's amounts of the same dish.
+    /// </summary>
+    public void SetRecipe(string recipeId, IReadOnlyList<ShoppingEntry> entries, string? batch) =>
         Change(all =>
         {
+            bool Replaced(ShoppingEntry e)
+            {
+                return e.RecipeId == recipeId && (e.Batch is null || e.Batch == batch);
+            }
+
             var done = all
-                .Where(e => e.RecipeId == recipeId && e.Done)
+                .Where(e => Replaced(e) && e.Done)
                 .Select(e => ShoppingList.KeyOf(e.Name))
                 .ToHashSet(StringComparer.Ordinal);
-            _ = all.RemoveAll(e => e.RecipeId == recipeId);
-            all.AddRange(entries.Select(e => done.Contains(ShoppingList.KeyOf(e.Name)) ? e with { Done = true } : e));
+            _ = all.RemoveAll(Replaced);
+            all.AddRange(entries.Select(e => e with { Batch = batch, Done = e.Done || done.Contains(ShoppingList.KeyOf(e.Name)) }));
         });
 
     /// <summary>

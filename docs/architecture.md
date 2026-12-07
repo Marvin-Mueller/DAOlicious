@@ -22,7 +22,7 @@ reasons: [`docs/adr/`](adr/README.md). Product picture: [`docs/product/feature-m
  └──────────────────────────┬──────────────────────────┘                    │
                             ▼                                               │
                  SQLite  data/recipes.db  ◄─────────────────────────────────┘
-                 (+ recipe-images/, profiles.json, groups.json, shopping-list.json, markets.json, recipe-extras.json, accounts.json, llm-role-cache.sqlite)
+                 (+ recipe-images/, profiles.json, groups.json, shopping-list.json, meal-plan.json, markets.json, recipe-extras.json, accounts.json, llm-role-cache.sqlite)
 ```
 
 Import from the app (`/import`, extension) starts the Python ingest as a

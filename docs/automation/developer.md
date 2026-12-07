@@ -73,6 +73,22 @@ in the meantime. Take the oldest.
 5. If this is already the 4th round of fixes: set `auto:needs-human` instead and explain
    in a comment where it is stuck.
 
+**Handed-over PRs on other branches** (`claude/…` from a manual thread): you may push only
+to `auto/…`, so you cannot fix them in place, and their thread often no longer watches the
+PR. If such a PR needs work (as above) and its head has not changed for **30 minutes**,
+adopt it instead of skipping it:
+1. `git checkout -b auto/adopt-<n>-<slug> origin/<their-branch>`, then steps 2 to 4 above
+   on this branch (merge `master`, work off the findings, checks green).
+2. If the diff against `master` touches guardrail-protected paths (`scripts/guardrails.sh`,
+   e.g. `.github/`, playbooks), an `auto/` branch cannot carry it: set `auto:needs-human`
+   on the old PR with a one-line reason and take the next task.
+3. Open a new PR (not a draft) with the old title and body, plus a line
+   `Supersedes #<old>. Last approved SHA: <sha or "none">.`, labels `auto` and
+   `auto:review-requested`. Close the old PR with the comment
+   `Adopted as #<new> (the branch was not movable by the automation).`
+4. Trigger the review (section 6). If the old PR was approved and you only merged
+   `master` in, the reviewer checks only that delta.
+
 ## 3. Auto draft left behind
 
 Draft PR on `auto/…`, not locked (see 0.6), either with `auto:changes-requested` or
@@ -182,6 +198,8 @@ The review should start right away, not only at the next safety-net run:
 1. Preferred: fire the scheduled task "DAOlicious review agent" right away (tool
    `fire_trigger`, without extra text; find the trigger id by name via `list_triggers`).
    It starts a fresh, independent session that checks all PRs with `auto:review-requested`.
+   Fire it **after every PR you hand over**, also in the middle of a run; parallel review
+   sessions are fine (they lock per PR).
 2. If that fails: start a **review subagent** with an empty context (agent tool, type
    `general-purpose`). It gets only: "You are the independent review agent of DAOlicious.
    Review PR #<n> following docs/automation/reviewer.md on origin/master, in a git worktree
