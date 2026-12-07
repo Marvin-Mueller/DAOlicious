@@ -7,11 +7,22 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
--- **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
+- **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
   más» y en «Ayuda y recorridos», una guía ilustrada para tu móvil te enseña paso a paso
   cómo poner DAOlicious en la pantalla de inicio y enviarle recetas desde otras apps. En el
   iPhone, con el camino rápido del enlace copiado y un atajo para el menú de compartir.
- **Sin conexión**: Las recetas que ya abriste, tus favoritas y la lista de la compra
+- **Lista de la compra en vivo**: Si alguien marca algo en la tienda o añade algo a la lista,
+  lo ves al momento en tu móvil, sin recargar. Mientras escribes, la lista espera.
+- **¿Te sentó bien?**: Al final de la receta anotas después de cocinar si a cada persona le
+  sentó bien el plato, con una nota breve si quieres («media ración fue bien»). La respuesta
+  se queda con la receta; el semáforo no cambia.
+- **Recetas en alemán de Zúrich y de Berna**: Si la app habla Züritüütsch o Bärndüütsch,
+  el título, los ingredientes y la preparación también aparecen en tu dialecto, con
+  palabras suizas como Rahm o Rüebli. «Ver original» en la receta muestra el texto de origen.
+- **Gustos**: En «Ajustes» anotas por persona lo que no le gusta, p. ej. aceitunas o
+  cilantro. La página de la receta muestra entonces «A Robin no le gusta: Oliven» con la
+  línea de la receta; el semáforo no cambia.
+- **Sin conexión**: Las recetas que ya abriste, tus favoritas y la lista de la compra
   ahora se abren también sin conexión. En la tienda marcas artículos sin cobertura; la app
   sincroniza en cuanto vuelvas a estar en línea.
 - **Supermercados favoritos**: En «Lista de la compra» → «Elegir supermercados» cargas
@@ -94,8 +105,12 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   claro u oscuro.
 
 ### Mejorado
+- En "Novedades", las funciones con recorrido aparecen ahora primero, así "Muéstramelo" queda arriba del todo.
 - En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
   secreto se crea por el camino.
+- Tras una actualización la app vuelve a valorar sola las recetas guardadas si cambiaron
+  los conocimientos o las reglas. Ya no necesitas «Revalorar todas» en «Ajustes» para
+  ello; además recarga las recetas desde su origen.
 - En la página de la receta, «Añadir a la lista de la compra» ya no es el botón principal en
   recetas no compatibles (rojas): sigue ahí como botón discreto y no invita a cocinarlas.
 - En la página de la receta, el recuadro del semáforo muestra una sola línea por ingrediente

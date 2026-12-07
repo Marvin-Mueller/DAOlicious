@@ -36,6 +36,13 @@ public interface IRecipeImporter
     Task<ImportOutcome> RefreshAllAsync(IProgress<ImportProgress>? progress, CancellationToken ct);
 
     /// <summary>
+    /// Re-rates the stored recipes whose rating is older than the installed rules via
+    /// <c>daolicious_ingest.rerate</c>: from the stored lines, nothing is fetched. Cheap
+    /// when nothing changed (one query), so the app runs it after every start.
+    /// </summary>
+    Task<ImportOutcome> ReevaluateAsync(IProgress<ImportProgress>? progress, CancellationToken ct);
+
+    /// <summary>
     /// Reads the inputs in a draft folder (photos, PDFs, text, social link) into
     /// <c>draft.json</c> via <c>daolicious_ingest.extract_draft</c> (Claude, ADR 0011).
     /// </summary>

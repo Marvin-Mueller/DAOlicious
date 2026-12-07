@@ -6,10 +6,15 @@
 # script; only the GITHUB_TOKEN with issue/PR write access. Edits made with the
 # GITHUB_TOKEN do not trigger workflows, so the "edited" events cannot loop.
 # workflow_dispatch cleans up everything that already exists.
+#
+# PRs use `pull_request`, not `pull_request_target`: GitHub blocks
+# `pull_request_target` on public repositories by default (every run ended in
+# "startup failure"). Same-repo PRs get a writable token with `pull_request`;
+# fork PRs only get a read-only one, so the job is skipped for them.
 name: Strip generated footer
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited]
   issues:
     types: [opened, edited]
@@ -32,6 +37,7 @@ jobs:
   strip:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     steps:
       - uses: actions/github-script@v8
         with:
@@ -71,7 +77,7 @@ jobs:
               }
             };
 
-            if (ev === 'pull_request_target') {
+            if (ev === 'pull_request') {
               const n = p.pull_request.number;
               await fix(`PR #${n}`, p.pull_request.body, b => github.rest.pulls.update({ owner, repo, pull_number: n, body: b }));
             } else if (ev === 'issues') {

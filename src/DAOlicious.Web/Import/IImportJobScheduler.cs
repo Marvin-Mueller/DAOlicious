@@ -23,6 +23,12 @@ public interface IImportJobScheduler
     /// </summary>
     ImportJob EnqueueRefreshAll();
 
+    /// <summary>
+    /// Queues re-rating the recipes whose rating is older than the installed rules
+    /// (after an update). Returns the queued or running one if there is one.
+    /// </summary>
+    ImportJob EnqueueReevaluate();
+
     /// <summary>Queues reading a draft folder (photo, PDF, text, post) with Claude.</summary>
     ImportJob EnqueueExtractDraft(string draftId);
 
