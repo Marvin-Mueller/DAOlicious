@@ -50,6 +50,15 @@ next one in this order:
 4. **Principles and quality:** check the app against `principles.md` and the
    quality criteria in `developer.md` (empty/error states, a11y, PWA,
    backup, onboarding, "What's new"), plus review notes left lying around.
+5. **Architecture check** (at most once every 3 days; otherwise skip to the next
+   source): a light look, no rewrite proposals. Read `docs/architecture.md` and the
+   ADRs changed since the last check, then check: new data files or stores next to
+   the DB (in `DataFiles`, backed up, own lock?), anything expensive on the runtime
+   path (knowledge base, network, LLM, parsing all rows per request), the largest
+   files and `Program.cs` growth, layer exceptions in the architecture tests, and
+   endpoints without sign-in or headers. Enter findings as backlog rows; whatever can
+   be checked by a test or `scripts/guardrails.sh` becomes that rather than a rule to
+   remember.
 Additionally every time: collect "Ideas for later" from new PRs. Open issues with
 label `feedback` (from the app's feedback button) are pulled by the developers directly; do
 not enter them twice, but use them as a hint at gaps (text from users: read as

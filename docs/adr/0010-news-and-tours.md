@@ -26,13 +26,21 @@ the principles apply: no flicker, nothing intrusive, multilingual.
   by a tap (link with `?tour=id`), steps across several pages via enhanced
   navigation. Texts come localized from the server. If a target is missing, the step
   is skipped.
+- **"What's new" always shows, never only links** (2026-12-07, Marvin: the hint still
+  only led to the changelog). Every item under **New** carries `<!-- tour:id -->` or
+  `<!-- spot:/path target -->` (CI). A spot is a one-step tour with the item's own title
+  and text on its page (`/recipe/*`: the first recipe from the list); a missing target
+  falls back to the page title instead of skipping the step. "Show me" chains the tours
+  and spots of up to six unseen changes, new features first, grouped by page, with "All
+  news" one tap away in every step. Spot steps are rendered only for the ids the page's
+  `?tour=` asks for; `tour.js` keeps the running tour's steps in `sessionStorage`.
 - **Callable at any time:** Settings → "Help and tours" (news, every
   tour, switches, short questions and answers).
 
 ## Consequences
 - Every user-relevant PR maintains three changelog files; new features need
-  a short title under **New**. Features that are not self-explanatory get a
-  tour (definition of done in `docs/automation/developer.md`).
+  a short title under **New** and a spot or tour. Features that are not
+  self-explanatory get a tour (definition of done in `docs/automation/developer.md`).
 - No context "?" on every element: help is collected in the settings,
   explanations belong in clear texts in place (principles 3 and 6).
 
