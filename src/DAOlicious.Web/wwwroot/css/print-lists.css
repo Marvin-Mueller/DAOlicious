@@ -27,7 +27,7 @@
     }
     .plan-week { display: block; columns: 2; column-gap: var(--space-8); }
     .plan-day { display: block; break-inside: avoid; margin-bottom: var(--space-5); }
-    .plan-day--past { opacity: 1; }
+    .plan-day--past .plan-day__title, .plan-day--past .plan-meal__link { color: inherit; }
     .plan-meal { min-height: 0; }
     .plan-meal__link { padding: var(--space-1) 0; color: inherit; text-decoration: none; }
     .plan-day__badge { display: none; }
