@@ -64,7 +64,7 @@ other gaps).
 | Import any recipe page by link (schema.org/Recipe) | ✅ M | robots.txt is checked, `docs/plans/import-sources.md` |
 | Import by **photo, camera or PDF** (handwritten/printed), with a review page | ✅ M | Claude reads it, ADR 0011 |
 | Import from **Instagram/TikTok** (post caption) and pasted text | ✅ M | oEmbed or shared text, no scraping |
-| **Share → DAOlicious** from other apps | ✅ M | Android: installed app as share target; iPhone via Shortcut |
+| **Share → DAOlicious** from other apps | ✅ M | Android: installed app as share target; iPhone via copied link or Shortcut. Illustrated setup guide per phone at `/anleitung/teilen` (import page, "Help and tours") |
 
 ### Media and notes
 | Feature | Status | Note |
@@ -105,7 +105,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Scale servings | ⬜ | |
-| Weekly plan | ⬜ | in progress (#26) |
+| Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche`, stage 1 in `docs/plans/week-plan.md` |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf`, stage 1 in `docs/plans/shopping-list.md` |
 | Shopping list sorted by aisle | ⬜ | mapping in ingest (knowledge base) |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |

@@ -10,6 +10,15 @@
   Märkte. Verschiebe sie irgendwohin, tippe auf „In diesem Bereich suchen“ und markiere einen
   Markt direkt an seiner Nadel. Auch Kaufland, Penny, Netto, Norma, Globus, Manor, Landi und
   weitere Ketten werden gefunden.
+- **Wochenplan**: Der neue Tab „Woche“ zeigt deine Woche Tag für Tag. Tippe bei einem Tag
+  auf „+ Rezept“ oder auf einer Rezeptseite auf „In den Wochenplan“; jedes Gericht behält
+  die Leute aus „Heute für“ und zeigt ihre Ampel. „Woche auf die Einkaufsliste“ legt alles
+  ab heute mit einem Tipp auf die Liste, mit Ersatz und zusammengezählten Mengen. <!-- tour:woche -->
+- **Teilen einrichten**: Unter „Rezept importieren“ → „Aus Instagram, TikTok & Co. teilen“
+  und in „Hilfe und Rundgänge“ zeigt dir eine bebilderte Anleitung für dein Handy Schritt
+  für Schritt, wie du DAOlicious auf den Home-Bildschirm holst und Rezepte aus anderen Apps
+  hinschickst. Auf dem iPhone mit dem schnellen Weg über den kopierten Link und einem
+  Kurzbefehl fürs Teilen-Menü.
 - **Einkaufsliste live**: Hakt jemand im Laden etwas ab oder ergänzt die Liste, siehst du es
   auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz.
 - **Vertragen?**: Unten auf der Rezeptseite hältst du nach dem Kochen pro Person fest, ob sie
@@ -153,6 +162,8 @@
   nicht passt. Wirkt nach „Alle neu bewerten“.
 
 ### Behoben
+- Vegan bleibt vegan: War „Käse mit tierischem Lab ist ok“ von einer früheren vegetarischen
+  Einstellung noch an, gelten Rezepte mit tierischem Lab nicht mehr als passend.
 - Unter „Einkaufsliste“ → „Märkte wählen“ klappt „Märkte in der Nähe laden“ wieder: Ist
   der Kartendienst überlastet, fragt die App andere Server statt aufzugeben.
 - Auf der Rezeptseite zeigt die Bewertung pro Person wieder die richtige Farbe des Punkts.

@@ -20,6 +20,10 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// <param name="RecipeId">Recipe the entry comes from; null for own entries.</param>
 /// <param name="RecipeTitle">Title of that recipe.</param>
 /// <param name="Done">Ticked off.</param>
+/// <param name="Batch">
+/// What put the entry on the list: null for a single recipe, <c>week:&lt;monday&gt;</c> for a
+/// week of the plan. Adding again replaces only entries of the same origin (see the store).
+/// </param>
 /// <param name="FromOldRating">
 /// The recipe had an old rating (flags without line link or without per-person data) when it
 /// was added: substitutes can be missing or a line can appear twice until it is re-rated.
@@ -35,7 +39,8 @@ public sealed record ShoppingEntry(
     string? RecipeId,
     string? RecipeTitle,
     bool Done,
-    bool FromOldRating = false);
+    bool FromOldRating = false,
+    string? Batch = null);
 
 /// <summary>Entries with the same name merged into one line of the list.</summary>
 /// <param name="Key">Merge key (normalised name), used to tick the line off.</param>
