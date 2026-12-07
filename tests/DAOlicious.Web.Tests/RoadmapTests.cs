@@ -168,7 +168,7 @@ public sealed class RoadmapTests : IDisposable
         var rows = string.Join('\n', Enumerable.Range(1, 12).Select(i => $"| `i{i}` | Idea {i} | 1 | 0 | 1 | 0 | 1.0 | |"));
         var board = RoadmapBoard.Build($"## Ready\n\n| Slug | Idea |\n|---|---|\n{rows}\n", [], Repo);
 
-        Assert.Equal(RoadmapBoard.IdeasShown, board.Planned.Count);
+        Assert.Equal(12, board.Planned.Count); // every idea, the rest folded away
         Assert.Equal("Idea 1", board.Planned[0].Title);
         Assert.Equal(12 - RoadmapBoard.IdeasShown, board.MoreIdeas);
     }

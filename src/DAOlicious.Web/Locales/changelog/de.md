@@ -166,6 +166,7 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Auf der Seite „Entwicklung“ zeigt „Geplant“ jetzt alle Ideen: die besten acht offen, den Rest hinter „weitere Ideen“.
 - Unter „Einstellungen“ → „Hilfe und Rundgänge“ zeigt die letzte Zeile, welche Version der
   App läuft, und führt zu „Neuigkeiten“.
 - Nach einem Update führt dich „Zeigen“ im Hinweis auf der Rezeptliste direkt durch die
@@ -228,6 +229,9 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle
+  unter „Heute für“ passt. Laktosefreier Rahm landet nicht mehr für jemanden mit
+  Milchallergie auf der Liste, und der Hinweis „für …“ nennt nur, wem der Ersatz wirklich hilft.
 - Rundgänge laufen weiter, wenn du tust, was ein Schritt sagt: Ein Tipp auf einen „Heute
   für“-Chip startet den Rundgang nicht mehr von vorn. Und nach dem ersten Rundgang aus den
   Einstellungen zeigt die Rezeptliste nach dem nächsten Update wieder, was neu ist.

@@ -23,8 +23,9 @@ the public repository from the app.
    three sit side by side. Titles only, a tag where it matters ("Wish", "Needs a decision",
    "Being fixed"), the PR number as the link. Behind the same login as every other page;
    every signed-in person sees it, so the tags are worded for any reader, not for Marvin.
-2. **Planned**: Marvin's wishes, "Needs Marvin" and the eight best "Ready" ideas from
-   `ideas.md` on master, read from `raw.githubusercontent.com`. Entries whose slug has an
+2. **Planned**: Marvin's wishes, "Needs Marvin" and every "Ready" idea by score from
+   `ideas.md` on master (the eight best open, the rest folded behind "N more ideas",
+   Marvin's wish), read from `raw.githubusercontent.com`. Entries whose slug has an
    open PR on `auto/<slug>` count as in progress. Ideas carry a short bold title
    (rule in the header of `ideas.md`), which is all the page shows. Pull request titles
    are shown whole, shortened only past 80 characters.
