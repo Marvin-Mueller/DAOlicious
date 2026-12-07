@@ -146,10 +146,21 @@ then stop.
    as a comment, finding "Conflict with master, please merge master in" and
    `auto:changes-requested`. The developer resolves it and triggers you again; if
    their merge only changes conflict spots, reviewing that delta is enough in the next review.
+5. **Hand back right away:** whenever you set `auto:changes-requested` (findings, red CI,
+   conflict), fire the scheduled task "DAOlicious developer agent" (`fire_trigger`
+   without text, id via `list_triggers`) at the end of the run, once per run, so the fix
+   starts within minutes instead of at the next hourly run. Same after a merge that left
+   other open approved PRs in conflict (`mergeable=false`).
 
 ## 2a. PR hygiene (every run, before the end)
 
 No open PR may be left lying around. Go through **all** open PRs:
+- **Watchdog (30 minutes):** a PR waits too long when it has `auto:changes-requested` or a
+  conflict, no active lock and no change for 30 min, or `auto:review-requested` without a
+  verdict for its head SHA for 30 min. Review the latter in this run; for the former fire
+  the developer trigger (once per run). This also covers handed-over `claude/…` PRs: the
+  developer adopts them (developer.md section 2). Never report "Nichts Wichtiges." while
+  a PR has waited for more than 2 h; name it in your final message instead.
 - With `auto` labels or from Dependabot: as in step 2 or 2b.
 - Foreign PRs (fork or other author): do not touch, mention in the final message.
 - Without a label (manual threads, trusted PRs only): do nothing as long as the PR was
