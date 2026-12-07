@@ -7,6 +7,13 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Iniciar sesión con llave de acceso**: Cada persona inicia sesión con su propia llave
+  de acceso (Face ID, huella o PIN del dispositivo) en lugar de la contraseña compartida. En
+  «Ajustes» → «Acceso» configuras tu cuenta, invitas a otros con un enlace y añades más
+  dispositivos. Allí también indicas qué persona eres, para que «Hoy para» empiece contigo,
+  creas tu propia clave para la extensión del navegador y desactivas la contraseña
+  compartida. La lista de la compra muestra quién añadió cada cosa.
+  Quien se une llega directamente a sus propios ajustes para indicar qué tolera.
 - **Compartir receta**: En la página de la receta, el botón de compartir junto al corazón
   envía la receta como texto a WhatsApp, Mensajes o Notas, o la copia. Los ingredientes ya
   llevan los sustitutos para las personas para las que cocinas, y arriba aparece el semáforo.

@@ -25,6 +25,12 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Passkey sign-in**: Everyone now signs in with their own passkey (Face ID, fingerprint
+  or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
+  account, invite others with a link and add more devices. There you also say which person
+  you are, so "Cooking for" starts with you, create your own token for the browser
+  extension and switch off the shared password. The shopping list shows who added what. Someone new lands
+  right on their own settings to set what they can eat.
 - **Share recipe**: On the recipe page, the share button next to the heart sends the recipe
   as text to WhatsApp, Messages or Notes, or copies it. The ingredients already carry the
   substitutes for the people you cook for, and the traffic light is named at the top.

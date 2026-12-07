@@ -6,6 +6,13 @@
 ## 2026.12.07
 
 ### Neu
+- **Anmelden mit Passkey**: Jede Person meldet sich jetzt mit dem eigenen Passkey an
+  (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
+  „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und
+  fügst weitere Geräte hinzu. Dort sagst du auch, welche Person du bist, damit „Heute
+  für“ bei dir beginnt, erstellst deinen eigenen Schlüssel für die Browser-Erweiterung und
+  schaltest das gemeinsame Passwort aus. Die Einkaufsliste zeigt, wer was hinzugefügt hat.
+  Wer neu dabei ist, landet direkt bei den eigenen Einstellungen zu Unverträglichkeiten.
 - **Rezept teilen**: Auf der Rezeptseite schickt der Teilen-Knopf neben dem Herz das Rezept
   als Text an WhatsApp, Nachrichten oder Notizen oder kopiert es. Bei den Zutaten steht der
   Ersatz für die Leute, für die du kochst, gleich dabei, oben die Ampel.
