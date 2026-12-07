@@ -342,11 +342,16 @@ public sealed partial class DiaryEndpointTests : IDisposable
     {
         private readonly Dictionary<string, RecipeDetail> _db = [with(StringComparer.Ordinal)];
 
+        /// <summary>When set, every read throws it (an unreadable recipe DB).</summary>
+        public Exception? Failure { get; set; }
+
         public void Add(RecipeDetail detail) => _db[detail.Id] = detail;
 
-        public RecipeDetail? GetById(string id, ContentLanguage? language = null) => _db.GetValueOrDefault(id);
+        public RecipeDetail? GetById(string id, ContentLanguage? language = null) => Failure is { } f ? throw f : _db.GetValueOrDefault(id);
 
-        public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) =>
+        public IReadOnlyList<string> IngredientNames(int max = 800) => Failure is { } f ? throw f : [];
+
+        public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Failure is { } f ? throw f :
             [.. _db.Values.Where(d => !filter.HideRed || d.Verdict != Verdict.Red)
                 .Select(d => new RecipeListItem(d.Id, d.Title, d.SourceUrl, d.Verdict, d.HasUnfixableCore, []))];
     }
