@@ -131,13 +131,13 @@ else
     private List<(string Id, string Title)> _recipes = [];
     private List<string> _oldRated = [];
     private string _text = "";
-    private string? _bringUrl;
     private IReadOnlyList<Market> _markets = [];
     private bool _shareActive;
-    private bool _hasSubstitutes;
+    private string? _bringUrl;
     private bool _showAddedBy;
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    private bool _hasSubstitutes;
 
     /// <summary>Set after creating or ending the Bring! link: the share sheet opens again.</summary>
     [SupplyParameterFromQuery(Name = ShoppingEndpoints.ShareParam)] private string? OpenShare { get; set; }
@@ -162,10 +162,10 @@ else
         _showAddedBy = HttpContext?.RequestServices.GetService<DAOlicious.Web.Accounts.AccountStore>()?.All().Count > 1;
         // Own-brand lines only matter while something on the list is a substitute.
         _hasSubstitutes = _open.Any(l => l.Replaces.Count > 0);
-        var share = Share.Current();
-        _shareActive = share is not null;
-        if (share is not null && HttpContext is not null)
+        _shareActive = Share.Current() is not null;
+        if (_open.Count > 0 && HttpContext is not null)
         {
+            var share = Share.Prepare(T.Language.Code);
             _bringUrl = ShoppingSharePage.BringUrl(ShoppingSharePage.PublicUrl(HttpContext.Request, share.Token)).AbsoluteUri;
         }
     }
@@ -215,28 +215,28 @@ else
             }
             <section class="shop-share__bring" id="bring" aria-labelledby="bring-title">
                 <h3 id="bring-title" class="shop-share__label">@T["Shopping.Bring"]</h3>
-                @if (!_shareActive)
-                {
-                    <p class="hint">@T["Shopping.Bring.Hint"]</p>
-                    <form method="post" data-enhance action="/einkauf/link">
-                        <AntiforgeryToken />
-                        <button type="submit" class="btn btn--secondary">@T["Shopping.Bring.Create"]</button>
-                    </form>
-                }
-                else
-                {
-                    <div class="shop-bring">
-                        @if (_open.Count > 0 && _bringUrl is not null)
-                        {
-                            <a href="@_bringUrl" class="btn btn--secondary" target="_blank" rel="noopener noreferrer">@T["Shopping.Bring.Open"]<Icon Name="external" /></a>
-                        }
+                @* One tap: the link opens Bring! in a new tab (plain GET, no cookies needed) and
+                   js/app.js turns the prepared secret link on from this page, then reloads it to
+                   offer "end link". Until that tap the prepared link opens nothing. *@
+                <div class="shop-bring">
+                    @if (_bringUrl is not null)
+                    {
+                        <form id="bring-activate" method="post" data-enhance action="@ShoppingShareEndpoints.BringPath"
+                              data-after="@ShoppingShareEndpoints.ShareSheetPath" hidden>
+                            <AntiforgeryToken />
+                        </form>
+                        <a href="@_bringUrl" class="btn btn--secondary" target="_blank" rel="noopener noreferrer"
+                           data-activate="bring-activate">@T["Shopping.Bring.Open"]<Icon Name="external" /></a>
+                    }
+                    @if (_shareActive)
+                    {
                         <form method="post" data-enhance action="/einkauf/link-beenden">
                             <AntiforgeryToken />
                             <button type="submit" class="btn btn--quiet">@T["Shopping.Bring.Revoke"]</button>
                         </form>
-                    </div>
-                    <p class="hint">@T["Shopping.Bring.Active"]</p>
-                }
+                    }
+                </div>
+                <p class="hint">@(_shareActive ? T["Shopping.Bring.Active"] : T["Shopping.Bring.Hint"])</p>
             </section>
         </div>
     };

@@ -91,6 +91,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   claro u oscuro.
 
 ### Mejorado
+- En la lista de la compra, «Abrir en Bring!» funciona ahora con un solo toque; el enlace
+  secreto se crea por el camino.
 - En la página de la receta, «Añadir a la lista de la compra» ya no es el botón principal en
   recetas no compatibles (rojas): sigue ahí como botón discreto y no invita a cocinarlas.
 - En la página de la receta, el recuadro del semáforo muestra una sola línea por ingrediente

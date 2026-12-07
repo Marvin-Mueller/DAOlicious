@@ -10,17 +10,22 @@ namespace DAOlicious.Web.Shopping;
 /// </summary>
 public static class ShoppingShareEndpoints
 {
+    /// <summary>Background post from the "Open in Bring!" tap: turns the prepared link on.</summary>
+    public const string BringPath = "/einkauf/bring";
+
     /// <summary>Back to the list with the share sheet open again (a fragment would not survive the redirect).</summary>
-    private const string ShareSheetPath = $"{ShoppingEndpoints.PagePath}?{ShoppingEndpoints.ShareParam}=1";
+    public const string ShareSheetPath = $"{ShoppingEndpoints.PagePath}?{ShoppingEndpoints.ShareParam}=1";
 
     /// <summary>Maps the share routes.</summary>
     public static IEndpointRouteBuilder MapShoppingShareEndpoints(this IEndpointRouteBuilder app)
     {
         // The unused form parameter makes the endpoints antiforgery-validated like the others.
-        _ = app.MapPost("/einkauf/link", (IFormCollection _, HttpContext ctx, ShoppingShareStore share) =>
+        // Sent by js/app.js from the app itself (its cookies, its login) while the tap opens
+        // Bring! in a new tab with a plain GET; a new tab in an installed iPhone app has no cookies.
+        _ = app.MapPost(BringPath, (IFormCollection _, HttpContext ctx, ShoppingShareStore share) =>
         {
             share.Enable(LanguagePreference.Resolve(ctx).Code);
-            return Results.LocalRedirect(ShareSheetPath);
+            return Results.NoContent();
         });
 
         _ = app.MapPost("/einkauf/link-beenden", (IFormCollection _, ShoppingShareStore share) =>
