@@ -7,6 +7,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Modo cocina**: En la página de la receta, «Cocinar paso a paso» muestra un paso por
+  pantalla en letra grande, con los ingredientes del paso y su sustituto. Toca un tiempo
+  como «10 minutos» para iniciar un temporizador; la pantalla sigue encendida mientras
+  cocinas, también sin conexión.
 - **Gustos**: En «Ajustes» anotas por persona lo que no le gusta, p. ej. aceitunas o
   cilantro. La página de la receta muestra entonces «A Robin no le gusta: Oliven» con la
   línea de la receta; el semáforo no cambia.

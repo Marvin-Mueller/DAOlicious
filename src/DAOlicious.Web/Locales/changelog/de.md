@@ -6,6 +6,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Kochmodus**: Auf der Rezeptseite zeigt „Schritt für Schritt kochen“ einen Schritt pro
+  Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
+  eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen
+  an, auch offline.
 - **Geschmack**: Unter „Einstellungen“ hältst du pro Person fest, was sie nicht mag, etwa
   Oliven oder Koriander. Die Rezeptseite zeigt dann „Robin mag Oliven nicht“ mit der Zeile
   aus dem Rezept; die Ampel bleibt gleich.

@@ -1,0 +1,174 @@
+/* ---------------------------------------------------------------------------
+   Cooking mode (/recipe/<id>/kochen, ADR 0021): one step per screen in large type,
+   back/next and running timers at the thumb. Without JavaScript the steps are a long list.
+   The app's top bar and tab bar step aside: the page has its own close button.
+--------------------------------------------------------------------------- */
+/* Entry on the recipe page, above the steps. */
+.cook-cta { margin-bottom: var(--space-6); }
+
+body:has(.cook) .topbar,
+body:has(.cook) .tabbar { display: none; }
+.main:has(.cook) { padding-top: 0; }
+
+.cook { max-width: var(--content-max); margin: 0 auto; }
+
+.cook__top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: env(safe-area-inset-top) var(--gutter) 0;
+    background: var(--color-bg);
+}
+.cook__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--topbar-h);
+}
+.cook__bar .icon-btn { flex-shrink: 0; }
+.cook__title {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-strong);
+    line-height: var(--leading-tight);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cook__awake { display: inline-flex; color: var(--color-text-2); }
+.cook__awake[hidden] { display: none; }
+
+.cook__progress {
+    height: 0.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-line);
+    overflow: hidden;
+}
+.cook__progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--color-accent);
+    transition: width var(--dur) var(--ease);
+}
+
+/* Steps: a list without JS, one screen each with JS. */
+.cook__steps { list-style: none; display: grid; gap: var(--space-10); padding-top: var(--space-6); }
+
+.cook-step__label {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    color: var(--color-text-2);
+}
+.cook-step__text {
+    font-size: var(--text-xl);
+    line-height: 1.6;
+    overflow-wrap: break-word;
+}
+.cook-step__sub {
+    margin: var(--space-8) 0 var(--space-1);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    color: var(--color-text-2);
+}
+.cook-step__list .shop-item { font-size: var(--text-md); }
+.cook-step__line { cursor: default; }
+.cook-step .hint + .cook-step__list { margin-top: var(--space-2); }
+
+/* A duration in the step: tap to start a timer. */
+.timer-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font: inherit;
+    font-weight: var(--weight-strong);
+    line-height: 1.5;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease);
+}
+.timer-chip:active { transform: scale(0.96); }
+.timer-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.timer-chip .icon { width: 1em; height: 1em; align-self: center; }
+
+/* Back/next: after the step without JS, fixed at the thumb with JS. */
+.cook-step__nav { display: flex; gap: var(--space-3); margin-top: var(--space-8); }
+.cook-step__nav .btn { flex: 1; min-height: 3.25rem; }
+.cook-step__nav .btn--secondary { flex: 0 1 auto; }
+/* Running timers: fixed above back/next (with JS only). */
+.cook__timers {
+    position: fixed;
+    inset: auto 0 calc(3.25rem + 2 * var(--space-3) + env(safe-area-inset-bottom)) 0;
+    z-index: 10;
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: var(--space-3) var(--gutter);
+    background: var(--color-bg);
+}
+.cook__timers[hidden] { display: none; }
+.cook-timer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--tap-min);
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+}
+.cook-timer__label { flex: 1; min-width: 0; font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
+.cook-timer__left { font-size: var(--text-lg); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
+.cook-timer .icon-btn { width: var(--tap-min); height: var(--tap-min); background: transparent; }
+.cook-timer--done { background: var(--color-accent); color: var(--color-on-accent); animation: cook-ring var(--dur-slow) var(--ease) 6 alternate; }
+.cook-timer--done .cook-timer__label { color: var(--color-on-accent); }
+.cook-timer--done .btn { background: var(--color-on-accent); color: var(--color-accent); }
+@keyframes cook-ring { to { transform: scale(1.02); } }
+
+/* With JavaScript (js/cooking.js): one step per screen, back/next fixed at the thumb.
+   The server marks the first step current, so nothing jumps while the page loads. */
+@media (scripting: enabled) {
+    .cook__steps { touch-action: pan-y; }
+    .cook-step:not(.is-current) { display: none; }
+    .cook-step__nav {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 10;
+        margin: 0;
+        padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
+        background: var(--color-bg);
+        border-top: 1px solid var(--color-line);
+    }
+    .main:has(.cook) { padding-bottom: calc(var(--space-16) + var(--space-10) + env(safe-area-inset-bottom)); }
+    /* Room for running timers below the step. */
+    .main:has(.cook__timers:not([hidden])) { padding-bottom: calc(var(--space-16) * 3 + env(safe-area-inset-bottom)); }
+}
+@media (scripting: none) {
+    .cook__progress { display: none; }
+}
+
+@media (min-width: 64rem) {
+    .cook { max-width: var(--page-max); }
+    .cook__steps { padding-top: var(--space-10); }
+    /* Step on the left, what it needs on the right. */
+    .cook-step {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--aside-w);
+        column-gap: var(--space-12);
+        align-content: start;
+    }
+    .cook-step > :not(.cook-step__uses) { grid-column: 1; }
+    .cook-step__uses { grid-column: 2; grid-row: 1 / span 3; }
+    .cook-step__uses .cook-step__sub { margin-top: 0; }
+    .cook-step__text { font-size: var(--text-2xl); }
+    .cook-step__nav { justify-content: center; }
+    .cook-step__nav .btn { flex: 0 1 16rem; }
+}

@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Cooking mode**: On the recipe page, "Cook step by step" shows one step per screen in
+  large type, with what the step needs and its substitute. Tap a time like "10 minutes" to
+  start a timer; the screen stays on while you cook, also offline.
 - **Tastes**: Under "Settings" you note per person what they don't like, e.g. olives or
   coriander. The recipe page then shows "Robin doesn't like olives" with the line from the
   recipe; the traffic light stays the same.

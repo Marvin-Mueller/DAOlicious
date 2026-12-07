@@ -50,6 +50,16 @@ self.addEventListener('message', event => {
     if (data.type === 'clear') event.waitUntil(clearAll());
 });
 
+// A finished cooking timer (js/cooking.js): tapping its notification brings the app back.
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    event.waitUntil((async () => {
+        const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        if (open.length) return open[0].focus();
+        return self.clients.openWindow('/');
+    })());
+});
+
 self.addEventListener('fetch', event => {
     const req = event.request;
     if (req.method !== 'GET') return;
@@ -153,7 +163,8 @@ async function writeIndex(index) {
 // Title of a stored recipe for the list on /offline, as plain text from the page. "at"
 // is the last time the recipe was read; pre-stored favourites only get it once.
 async function remember(path, title) {
-    if (!path.startsWith('/recipe/') || typeof title !== 'string' || !title.trim()) return;
+    // Only the recipe itself is listed, not its cooking mode or edit page (/recipe/<id>/…).
+    if (!/^\/recipe\/[^/]+$/.test(path) || typeof title !== 'string' || !title.trim()) return;
     const index = await readIndex();
     index[path] = { title: title.trim().slice(0, 200), at: Date.now() };
     await writeIndex(index);
