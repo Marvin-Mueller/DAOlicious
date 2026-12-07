@@ -39,7 +39,7 @@
     </Notice>
 }
 
-<RecipeFinder View="_view" Categories="_categories" />
+<RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" />
 
 <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 
@@ -166,6 +166,11 @@ else
                             {
                                 <span class="row__flags">@string.Join(", ", recipe.FlagSummary)</span>
                             }
+                            @* Taste is a second axis (ADR 0006): a quiet note, never part of the badge. *@
+                            @if (_tastes.GetValueOrDefault(recipe.Id) is { Count: > 0 } tastes)
+                            {
+                                <span class="row__taste"><Icon Name="info" />@string.Join(", ", tastes.Select(n => T["Recipe.Taste.Line", n.Person, n.Dislike].ToString()))</span>
+                            }
                         </span>
                     </span>
                     <Icon Name="chevron-right" Class="row__chevron" />
@@ -203,6 +208,8 @@ else
     private bool _loadError;
     private string? _errorMessage;
     private List<RecipeListItem> _recipes = new();
+    private Dictionary<string, IReadOnlyList<TasteNote>> _tastes = [];
+    private bool _offersTastes;
 
     protected override void OnInitialized()
     {
@@ -225,7 +232,11 @@ else
                 .Where(r => !(_extras.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))];
             _total = evaluated.Count;
             _dietUnknown = _view.Diet is null ? 0 : evaluated.Count(r => r.Traits is null);
-            _recipes = [.. _view.Apply(evaluated, _extras)];
+            _recipes = [.. _view.Apply(evaluated, _extras, _audience.People)];
+            _offersTastes = _audience.People.Any(p => p.Dislikes is { Count: > 0 });
+            _tastes = _offersTastes
+                ? _recipes.ToDictionary(r => r.Id, r => RecipeListView.Tastes(r, _audience.People), StringComparer.Ordinal)
+                : [];
             _categories = RecipeTags.InUse(evaluated, _extras);
             _dbMissing  = false;
             _loadError  = false;
