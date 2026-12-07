@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class NewsBaselineTests : IDisposable
 {
-    private const string Confirmed = $"{DisclaimerPreference.Cookie}=ok";
+    private const string Confirmed = $"{DisclaimerPreference.Cookie}=ok; {FirstSetup.Cookie}=spaeter";
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-news-baseline-" + Guid.NewGuid().ToString("N"));
     private readonly ProfileTestFactory _factory;
