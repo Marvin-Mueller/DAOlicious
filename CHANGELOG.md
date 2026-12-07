@@ -44,6 +44,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Cooking mode**: On the recipe page, "Cook step by step" shows one step per screen in
   large type, with what the step needs and its substitute. Tap a time like "10 minutes" to
   start a timer; the screen stays on while you cook, also offline.
+- **Roadmap**: Under "Settings" → "Help and tours" you see at a glance which features are
+  planned, being built and already live, with a tag where something waits for a decision.
 - **Passkey sign-in**: Everyone now signs in with their own passkey (Face ID, fingerprint
   or device PIN) instead of the shared password. Under "Settings" → "Access" you set up your
   account, invite others with a link and add more devices. There you also say which person
