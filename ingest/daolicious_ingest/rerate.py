@@ -5,9 +5,9 @@ only the rows whose ``rules_stamp`` differs from the installed rules
 (``rules_stamp.current_stamp``), so a start without a rating-relevant change costs a
 SQL query and nothing else.
 
-Re-rating works from the stored recipe lines, like "Re-rate all" does for
-photo and text recipes: no web page is fetched again, images, origin, categories and
-the first import time stay. The only fetching is the servings backfill
+Re-rating works from the stored recipe lines, as for photo and text recipes: no web
+page is fetched again, images, origin, categories and the first import time stay.
+The only fetching is the servings backfill
 (``servings.backfill``, ADR 0019 addendum): on a start with nothing to re-rate, a few older
 web recipes get their number of portions within a 45 s budget. Costs stay low:
   - the C# scorer starts once per batch, not once per recipe;
