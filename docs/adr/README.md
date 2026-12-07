@@ -56,3 +56,4 @@ Briefly, with a reason.
 - [0022 Roadmap page from the public repository, read anonymously at runtime](0022-roadmap-page.md)
 - [0023 Conflict-free parallel pull requests: changelog fragments and no shared lists](0023-conflict-free-parallel-prs.md)
 - [0024 Store department per ingredient, set by the ingest](0024-store-departments.md)
+- [0027 Household data: plain JSON files in one household folder behind one gate](0027-household-data-folder.md)

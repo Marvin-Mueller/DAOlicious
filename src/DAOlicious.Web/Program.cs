@@ -6,6 +6,7 @@ using DAOlicious.Web.Appearance;
 using DAOlicious.Web.Components;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.Health;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.News;
@@ -46,8 +47,12 @@ profilesPath = string.IsNullOrWhiteSpace(profilesPath)
     ? Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "profiles.json")
     : profilesPath;
 _ = builder.Services.AddSingleton(new ProfileStore(profilesPath));
+// The household's folder (next to the profiles) with the one lock its stores share (ADR 0027).
+var household = new HouseholdFolder(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!);
+_ = builder.Services.AddSingleton(household);
+
 // Saved groups ("Haushalt") next to the profiles; today's choice resets at night in this zone.
-var groupsPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, "groups.json");
+var groupsPath = household.PathOf("groups.json");
 _ = builder.Services.AddSingleton(new GroupStore(groupsPath));
 _ = builder.Services.AddSingleton(TimeProvider.System);
 _ = builder.Services.AddSingleton(sp => new AudienceResolver(
@@ -57,33 +62,32 @@ _ = builder.Services.AddSingleton(sp => new AudienceResolver(
     AudienceZone.Find(builder.Configuration["Daolicious:TimeZone"])));
 
 // Accounts with passkeys (ADR 0015), next to the profiles.
-var accountsPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, AccountStore.FileName);
+var accountsPath = household.PathOf(AccountStore.FileName);
 _ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment());
 
 // The household's shopping list, also next to the profiles.
 _ = builder.Services.AddSingleton(new ShoppingListStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, ShoppingListStore.FileName)));
+    household.PathOf(ShoppingListStore.FileName)));
 _ = builder.Services.AddScoped<OwnEntryDepartment>();
 // The food and symptom diary, per person (ADR 0025).
 _ = builder.Services.AddSingleton(new DiaryStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, DiaryStore.FileName)));
+    household.PathOf(DiaryStore.FileName)));
 // The week plan (recipes per day and meal with their party), next to the list.
-_ = builder.Services.AddSingleton(new MealPlanStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MealPlanStore.FileName)));
+_ = builder.Services.AddSingleton<MealPlanStore>();
 // Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.
 _ = builder.Services.AddSingleton(new MarketStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FileName),
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FavouritesFileName)));
+    household.PathOf(MarketStore.FileName),
+    household.PathOf(MarketStore.FavouritesFileName)));
 _ = builder.Services.AddSingleton(new MarketNoteStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketNoteStore.FileName)));
+    household.PathOf(MarketNoteStore.FileName)));
 _ = builder.Services.AddSingleton(new MarketWalkOrderStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketWalkOrderStore.FileName)));
+    household.PathOf(MarketWalkOrderStore.FileName)));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
 _ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
     sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));
 // The shared link for Bring! (token only, no list data), next to the list.
 _ = builder.Services.AddSingleton(sp => new ShoppingShareStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, ShoppingShareStore.FileName),
+    household.PathOf(ShoppingShareStore.FileName),
     sp.GetRequiredService<TimeProvider>()));
 
 // Roadmap page: backlog and open pull requests of the public repository, read
@@ -106,7 +110,7 @@ _ = builder.Services.AddSingleton<RecipeTrash>();
 _ = builder.Services.AddSingleton(new RecipePhotoStore(
     Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
 _ = builder.Services.AddSingleton(new RecipeExtrasStore(
-    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, RecipeExtrasStore.FileName)));
+    household.PathOf(RecipeExtrasStore.FileName)));
 
 // ---------------------------------------------------------------------------
 // DAOlicious: register recipe importer (on-demand ingest, delegates to Python)

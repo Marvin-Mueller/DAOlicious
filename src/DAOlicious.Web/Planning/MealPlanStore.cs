@@ -1,14 +1,16 @@
 using DAOlicious.Data;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// The household's week plan in <c>meal-plan.json</c> next to the DB, like the shopping list.
-/// A missing or empty file means an empty plan. All changes are serialised. Days that lie
-/// more than <see cref="KeepDays"/> in the past are dropped on the next change.
+/// The household's week plan in <c>meal-plan.json</c> in the household's folder, like the
+/// shopping list. A missing or empty file means an empty plan. All changes are serialised
+/// under the household's gate (ADR 0027). Days that lie more than <see cref="KeepDays"/> in
+/// the past are dropped on the next change.
 /// </summary>
-public sealed class MealPlanStore(string filePath)
+public sealed class MealPlanStore(HouseholdFolder household)
 {
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "meal-plan.json";
@@ -16,8 +18,8 @@ public sealed class MealPlanStore(string filePath)
     /// <summary>How long past days stay in the file.</summary>
     public const int KeepDays = 28;
 
-    private readonly Lock _gate = new();
-    private readonly JsonListFile<PlannedMeal> _file = new(filePath);
+    private readonly Lock _gate = household.Gate;
+    private readonly JsonListFile<PlannedMeal> _file = household.ListFile<PlannedMeal>(FileName);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
