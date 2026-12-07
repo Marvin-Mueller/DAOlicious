@@ -29,6 +29,10 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   without buttons: the rating with its reasons as numbered notes, the ingredients with the
   substitute for "Cooking for", the steps, and where the recipe comes from. On the phone,
   choose "Save as PDF" in the print dialog.
+- **Tolerated it? on the list**: On the recipe list, each recipe shows who of the people
+  under "Today for" tolerated it (name with a check) or not (with a cross). In the filter,
+  "Tolerated by everyone" keeps only the recipes everyone at the table has had and
+  tolerated.
 - **Amounts for your table**: The recipe page and the shopping list now give the amounts
   for everyone under "Cooking for", guests included: count guests in with + and −, no
   person needed. Without servings on the recipe you set them once on the recipe page.
@@ -155,6 +159,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- On your first visit, the recipe list and recipe page show once that "Suits" means tolerated
+  according to the list and you test your own threshold. "Got it" hides it for good; it stays
+  under "How we rate" next to the traffic light.
 - Under "News", features with a tour now come first, so "Show me" is right at the top.
 - On the shopping list, "Open in Bring!" now works with a single tap; the secret link is
   created on the way.

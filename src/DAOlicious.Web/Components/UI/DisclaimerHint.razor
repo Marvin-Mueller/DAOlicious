@@ -1,0 +1,34 @@
+@using DAOlicious.Web.News
+
+@* "No medical promise" once per browser, as a quiet card like NewsHint (same look, no
+   pop-in: rendered on the server from the cookie). "Got it" sets the cookie and returns
+   here; afterwards the note stays behind the info link next to the traffic light. *@
+@if (!DisclaimerPreference.Confirmed(HttpContext))
+{
+    <aside class="news-hint disclaimer-hint" aria-labelledby="disclaimer-title">
+        <div class="news-hint__body">
+            <p id="disclaimer-title" class="news-hint__title"><Icon Name="info" Class="disclaimer-hint__icon" />@T["Disclaimer.Title"]</p>
+            <p class="news-hint__meta">@T["About.Disclaimer"]</p>
+        </div>
+        <div class="news-hint__actions disclaimer-hint__actions">
+            <a href="@Confirm" class="btn btn--secondary">@T["Disclaimer.Ok"]</a>
+            @if (ShowHowWeRate)
+            {
+                <a href="/profile#bewertung" class="btn btn--quiet">@T["About.Title"]</a>
+            }
+        </div>
+    </aside>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>Query keys of the last action (notices, toasts) that must not come back after "Got it".</summary>
+    [Parameter] public IReadOnlyList<string> DropFromReturnUrl { get; set; } = [];
+
+    /// <summary>False where "How we rate" already sits next to the traffic light (recipe page).</summary>
+    [Parameter] public bool ShowHowWeRate { get; set; } = true;
+
+    // "tour" too: a tour started before the note was confirmed must not start again.
+    private string Confirm => $"/hinweis/verstanden?returnUrl={Uri.EscapeDataString(ReturnUrl.Without(HttpContext, [.. DropFromReturnUrl, "tour"]))}";
+}
