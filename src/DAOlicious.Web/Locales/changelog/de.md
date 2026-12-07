@@ -88,6 +88,9 @@
   „Einstellungen“ kannst du Hell oder Dunkel auch fest wählen.
 
 ### Verbessert
+- Nach einem Update bewertet die App gespeicherte Rezepte von selbst neu, wenn sich
+  Wissen oder Regeln geändert haben. „Alle neu bewerten“ unter „Einstellungen“ brauchst du
+  dafür nicht mehr, es lädt die Rezepte zusätzlich frisch von ihrer Quelle.
 - Auf der Rezeptseite ist „Auf die Einkaufsliste“ bei nicht passenden (roten) Rezepten
   kein Hauptknopf mehr, sondern ein ruhiger Knopf: Er bleibt da, lädt aber nicht zum Kochen ein.
 - Auf der Rezeptseite steht im Ampel-Kasten pro heikler Zutat nur noch eine Zeile:

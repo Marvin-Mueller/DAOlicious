@@ -104,6 +104,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   pick light or dark for good.
 
 ### Improved
+- After an update the app re-rates stored recipes on its own when knowledge or rules
+  changed. You no longer need "Re-rate all" under "Settings" for this; it additionally
+  reloads the recipes from their source.
 - On the recipe page, "Add to shopping list" is no longer the main button for recipes that
   don't fit (red): it stays there as a quiet button instead of inviting you to cook.
 - On the recipe page, the traffic-light box now shows one line per problem ingredient:
@@ -155,6 +158,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Re-rating after updates: fingerprint of the rating rules per row (`rules_stamp`),
+  `daolicious_ingest.rerate` at startup (ADR 0017).
 - The rating knows diets and allergies (14 EU allergens, meat, pork, alcohol), not yet
   configurable in the app (ADR 0007, rating version 4).
 - Preparation for a public repo: the full SIGHI list comes from a private data repo at
