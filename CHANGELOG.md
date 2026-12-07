@@ -260,6 +260,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Golden set of verdicts: example recipes with the expected traffic light and reasons for
+  ten audiences, from ingest through the stored flags to the runtime rule.
 - Food trait names (allergens, diet traits) are defined in one place (`TraitText`); a test
   makes sure every trait has a word in every UI language.
 - Recipes store their number of portions (`servings` column from schema.org `recipeYield`
