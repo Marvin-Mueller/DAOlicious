@@ -12,6 +12,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   lácteos, etc., cada sección con un título breve. Un sustituto está donde lo encuentras
   (nata de avena en refrigerados, no junto a la nata). Tus propias entradas y lo que ya
   estaba en la lista antes de esta actualización aparecen en «Otros».
+- **Supermercados abiertos ahora**: Los supermercados indican ahora «Abierto hasta las
+  20:00», «Cierra en 20 min» o «Cerrado, abre mañana a las 08:00» en lugar de solo el
+  horario en bruto, que sigue debajo. Para los cargados antes, toca una vez «Cargar
+  supermercados cercanos».
 - **Color de acento**: En «Ajustes» → «Apariencia» eliges el color de acento de la app
   además de claro y oscuro: Salvia (el verde de siempre), Arándano, Ciruela o Remolacha.
   El semáforo mantiene sus colores.

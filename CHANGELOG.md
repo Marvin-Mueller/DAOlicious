@@ -30,6 +30,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   on, each under a short heading. A substitute sits where you find it (oat cream in the
   chilled shelf, not next to the cream). Your own entries and things already on the list
   before this update show under "Other".
+- **Markets open now**: Markets now say "Open until 20:00", "Closes in 20 min" or
+  "Closed, opens tomorrow 08:00" instead of only the raw opening hours, which stay below.
+  Tap "Load markets nearby" once to get this for markets loaded earlier.
 - **Accent color**: Under "Settings" → "Appearance" you pick the app's accent color next to
   light and dark: Sage (the familiar green), Blueberry, Plum or Beetroot. The traffic light
   keeps its colors.
