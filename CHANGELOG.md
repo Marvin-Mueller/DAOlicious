@@ -139,6 +139,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   seconds who counts right away.
 - **Dark mode**: The app follows your phone's setting; under "Settings" you can also
   pick light or dark for good.
+- **Tick off while cooking**: On the recipe page, tap an ingredient or a step to tick it
+  off; it is struck through so you see where you are. The ticks stay on your device only
+  and are gone when you leave the recipe.
 
 ### Improved
 - Under "News", features with a tour now come first, so "Show me" is right at the top.
