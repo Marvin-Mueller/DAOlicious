@@ -23,10 +23,7 @@
 }
 else if (_recipe is null)
 {
-    <EmptyState Title="@T["Recipe.NotFound"]">
-        <ChildContent><p>@T["Recipe.NotFound.Text"]</p></ChildContent>
-        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
-    </EmptyState>
+    <RecipeNotFound />
 }
 else
 {
