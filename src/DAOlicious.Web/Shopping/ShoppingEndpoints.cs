@@ -20,6 +20,12 @@ public static class ShoppingEndpoints
     /// <summary>Chooses (or ends) the market for this trip.</summary>
     public const string TripPath = "/einkauf/markt";
 
+    /// <summary>Moves a department up or down in the household's walking order of a market.</summary>
+    public const string WalkPath = "/einkauf/laufweg";
+
+    /// <summary>Puts a market back to the default walking order.</summary>
+    public const string WalkResetPath = "/einkauf/laufweg/zuruecksetzen";
+
     /// <summary>Most lines one sync may change (a long list, with room to spare).</summary>
     public const int MaxSyncChanges = 500;
 
@@ -103,6 +109,29 @@ public static class ShoppingEndpoints
             if (markets.FavouriteIds().Contains(id))
             {
                 list.ChooseTrip(id);
+            }
+
+            return Results.LocalRedirect(PagePath);
+        });
+
+        // Walking order: only for the household's markets, like choosing the trip.
+        _ = app.MapPost(WalkPath, (IFormCollection form, MarketStore markets, MarketWalkOrderStore walks) =>
+        {
+            var id = form["id"].ToString();
+            if (markets.FavouriteIds().Contains(id))
+            {
+                walks.Move(id, form["department"].ToString(), up: form["direction"] == "up");
+            }
+
+            return Results.LocalRedirect(PagePath);
+        });
+
+        _ = app.MapPost(WalkResetPath, (IFormCollection form, MarketStore markets, MarketWalkOrderStore walks) =>
+        {
+            var id = form["id"].ToString();
+            if (markets.FavouriteIds().Contains(id))
+            {
+                walks.Reset(id);
             }
 
             return Results.LocalRedirect(PagePath);

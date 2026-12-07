@@ -880,5 +880,12 @@
   "Shopping.Trip.Choose": "Hie poschte",
   "Shopping.Trip.ChooseLabel": "Hüt bi {0} poschte",
   "Shopping.Trip.Here": "Du poschtisch hie",
-  "Shopping.Trip.End": "Nümm hie"
+  "Shopping.Trip.End": "Nümm hie",
+  "Shopping.Walk.Open": "Loufwäg",
+  "Shopping.Walk.OpenLabel": "Loufwäg bi {0} apasse",
+  "Shopping.Walk.Title": "Öie Loufwäg bi {0}",
+  "Shopping.Walk.Hint": "Tue d Abteilige i d Reihefoug, wo dir dür dä Lade göht. D Ichoufslischte fougt ere, wenn immer dir hie ichouft.",
+  "Shopping.Walk.Up": "{0} ufe",
+  "Shopping.Walk.Down": "{0} abe",
+  "Shopping.Walk.Reset": "Üblechi Reihefoug"
 }
