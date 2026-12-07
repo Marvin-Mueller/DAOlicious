@@ -299,31 +299,6 @@ public sealed class AudienceEndpointsTests : IDisposable
     }
 
     [Fact]
-    public async Task RefreshAll_WithoutAntiforgeryToken_IsRejected()
-    {
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string>());
-        var resp = await _client.PostAsync(new Uri("/neu-bewerten", UriKind.Relative), form);
-
-        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
-    }
-
-    [Fact]
-    public async Task RefreshAll_WithoutRecipes_GoesBackToTheList()
-    {
-        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
-
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token });
-        using var resp = await client.PostAsync(new Uri("/neu-bewerten", UriKind.Relative), form);
-
-        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal("/", resp.Headers.Location?.OriginalString);
-    }
-
-    [Fact]
     public async Task HomePage_OffersGuestSheet_AndEnhancedChips()
     {
         var html = await _client.GetStringAsync(new Uri("/", UriKind.Relative));

@@ -1,0 +1,84 @@
+/* ---------------------------------------------------------------------------
+   Print view (plan docs/plans/auto-2026-12-07-print-recipe.md)
+   The recipe page on paper or as "Save as PDF": title, rating with its reasons,
+   ingredients (already showing the substitute for the chosen party) and steps.
+   Everything you tap on screen stays off the page. Paper is always light: the dark
+   theme only applies to screens (tokens.css).
+--------------------------------------------------------------------------- */
+
+@media screen {
+    .print-only { display: none; }
+}
+
+@media print {
+    /* Paper size is the printer's; the margin is a physical one, not a screen spacing. */
+    @page { margin: 1.5cm; }
+
+    body { background: none; min-height: 0; }
+    .main { max-width: none; padding: 0; }
+
+    /* Navigation, overlays and everything that only works on a screen. */
+    .skip-link, .topbar, .tabbar, .offline-bar, #blazor-error-ui, .notice, .sheet,
+    .back-link, .recipe__hero, .recipe__fav, .recipe__tools, .recipe-tags,
+    .verdict-panel__info, .audience, .shop-cta, .plan-cta, .actions,
+    .portions__edit, .check-hint, .cook-cta, .recipe-note, .tried, .media, .recipe__manage,
+    .tour-spot, .tour-tip {
+        display: none !important;
+    }
+
+    /* One column in reading order, no sticky box. */
+    .recipe__layout { display: block; max-width: none; }
+    .recipe__aside {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+    .section { margin-top: var(--space-6); }
+    .recipe__header { padding-top: 0; }
+
+    /* The rating stays a box, but as an outline: no ink-heavy tint. */
+    .verdict-panel {
+        background: none;
+        border: 1px solid var(--color-line-strong);
+        break-inside: avoid;
+    }
+
+    /* "Why?" numbered like footnotes; the flagged ingredient carries the same number. */
+    .why { counter-reset: why; }
+    .why__item { counter-increment: why; padding-left: var(--space-5); }
+    .why__item::before {
+        content: counter(why);
+        top: 0;
+        width: auto;
+        height: auto;
+        border-radius: 0;
+        background: none;
+        font-size: var(--text-xs);
+        font-weight: var(--weight-strong);
+    }
+    .ingredients sup { font-size: var(--text-xs); font-weight: var(--weight-strong); }
+
+    /* Ingredients side by side to save paper; a line never splits across columns. */
+    .ingredients { columns: 2; column-gap: var(--space-8); }
+    .ingredients__item { break-inside: avoid; }
+    .ingredients__item > .check { padding: var(--space-1) 0; }
+    .ingredients > li + li { border-top: 0; }
+
+    /* Ticked lines are a screen state: paper shows every line plain. */
+    .check, .check:has(.check__box:checked) { color: inherit; text-decoration: none; }
+    .steps__item:has(.check__box:checked)::before { content: counter(step); color: var(--color-accent); }
+    .steps { gap: var(--space-3); }
+    .steps__item { break-inside: avoid; }
+
+    .recipe__print-foot {
+        margin-top: var(--space-8);
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--color-line);
+        font-size: var(--text-xs);
+        color: var(--color-text-2);
+        overflow-wrap: anywhere;
+    }
+}

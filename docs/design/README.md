@@ -97,14 +97,19 @@ relative luminance) and writes the result into the PR.
 | Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
 | Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/anleitung/teilen`, `/anleitung/timer`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
 | Questions | `.faq`, `details.faq__item` | short answers in „Hilfe und Rundgänge“ ("Help and tours") |
+| Roadmap board | `/entwicklung`, `css/roadmap.css`: `.roadmap__col`, `.roadmap-item`, `.roadmap-tag` (`--wish`, `--you`, `--rework`) | glanceable status columns: one per segment on phones, side by side from 64rem; a title and one tag per row |
 
 ## News and tours
 
 ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions and keys), `CHANGELOG.md` (English) and `Locales/changelog/es.md`.
 
 - **Hint:** subtle, once, only on the recipe list. Lists at most three new
-  features by title, the rest as a number. A tap on „Ansehen“ ("View") or ✕ hides
-  it. Never as a modal, never start a tour automatically.
+  features by title, the rest as a number. When new features have a tour, „Zeigen“
+  ("Show me") starts them one after another (`Tours.NewsHref`, `?tour=a,b&neu=1`), and
+  „Alle Neuigkeiten“ ("All news") sits in the hint and at the top of every step;
+  otherwise „Ansehen“ ("View") opens the news page. A tap on either or ✕ hides it.
+  Never as a modal, never start a tour automatically (2026-12-07: people open the app
+  to cook; one tap is little, an uninvited spotlight is in the way).
 - **Tour** only for features you wouldn't find or understand on your own (e.g.
   „Heute für“, shopping list), not for obvious things (dark mode). 2 to 5
   steps, per step one title (2 to 4 words) and at most two short sentences from
@@ -115,6 +120,21 @@ ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions 
   `<!-- tour:id -->` on the changelog item. It then appears under „Neuigkeiten“ ("News") and
   in „Hilfe und Rundgänge“. Tests check that markers and targets exist.
 
+## Motion
+
+Few, purposeful, all in `css/motion.css` (plus the tour and toasts in their own files).
+Motion answers something the person just did; it never decorates.
+
+- **Yes:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
+  changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
+  tour step rising into place, progress.
+- **No:** fly-ins or staggered lists on page load, loops, parallax,
+  animated page changes inside the app (enhanced navigation patches the page; a fade
+  there reads as flicker).
+- Transitions instead of keyframes where the state can already be there on load, so a
+  page never animates just by being rendered. Durations only from the tokens; with
+  `prefers-reduced-motion` they are 0.
+
 ## Widths (responsive)
 
 | Width | Navigation | Recipe list | Recipe page |
@@ -122,6 +142,7 @@ ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions 
 | < 768px (phone) | bottom tab bar | rows with thumbnail | one column, ingredients before the instructions |
 | ≥ 768px (tablet) | at the top in the top bar | photo grid (auto-fill, min. 15rem) | one column at reading width (44rem), hero 16:9 |
 | ≥ 1024px (desktop) | top | photo grid, 4 columns at 1440px | two columns: left (max. 42rem) assessment, reasoning, instructions; right ingredients (sticky, scrolls on its own for long lists) |
+| ≥ 1600px (wide) | top | photo grid on up to 96rem (`--page-max`), five to six columns | as desktop, at most 76rem (`--detail-max`) |
 
 Forms and text pages (import, settings, status, `/design`) stay at
 reading width (`.narrow`), on desktop too: wide input fields read poorly.
@@ -177,7 +198,7 @@ The "Say" and "Don't say" columns are the German UI words.
 | Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
 | Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |
-| Neu bewerten | Aktualisieren, Refresh | re-assess: reload and assess a recipe |
+| Neu bewerten | Aktualisieren, Refresh | re-assess: reload a recipe with an old rating from its page and assess it |
 | Einstellungen | Profile, Settings | settings: page `/profile` |
 | Suchen | Durchsuchen, Finden | search: recipe list by title and ingredient |
 | Filter | Einschränkung, Facette | time, category, favorites (later diet) |
@@ -235,9 +256,9 @@ so **the assessment is the heart of the UI**:
    - Fonts are preloaded. Rare full page changes cross-fade (`@view-transition`).
 12. **Navigation shows places, not actions (2026-12-07).** Tabs/top navigation only for
    areas where you spend time (recipes, settings; in future shopping, weekly plan,
-   at most five). Import is the "+" at the top of the recipe list (`.icon-btn`), „Alle neu
-   bewerten“ ("Re-assess all") sits with the hint about stale assessments and in the
-   settings. A tab stays active on its subpages. Next step: PWA share target, so you can
+   at most five). Import is the "+" at the top of the recipe list (`.icon-btn`). Ratings follow
+   updates on their own; „Neu bewerten“ ("Re-assess") only appears in the notice of a
+   recipe whose rating is still old. A tab stays active on its subpages. Next step: PWA share target, so you can
    share from the Chefkoch app directly to DAOlicious.
 
 Possible next steps: the ingredient list marks problematic rows directly (needs

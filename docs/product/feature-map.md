@@ -56,7 +56,6 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Import by Chefkoch URL, in the background with progress | ✅ | `/import` |
-| Re-rate all recipes ("Update all") | ✅ | additionally reloads from the source |
 | Re-rate automatically after updates | ✅ | at startup, only outdated rows, without reloading (ADR 0019) |
 | **Edit** a recipe (title, ingredients, steps, times) | ✅ | `/recipe/<id>/bearbeiten`, draft with recipe id → ingest re-rates, origin `edited` |
 | **Delete** a recipe | ✅ | with "Undo", final after 7 days including image and photos (ADR 0013) |
@@ -99,7 +98,7 @@ other gaps).
 | Filter by time, favourites; sorting (best match, A–Z, quickest) | ✅ | filter sheet above the list |
 | Categories: suggested at import, editable, custom | ✅ | ADR 0012 item 5; chips on the recipe page |
 | Filter by category; sort "Newest" | ✅ | filter sheet, a chip on the recipe page leads to the filtered list |
-| Filter by diet | ✅ | pescatarian/vegetarian/vegan from the traits (ADR 0007), recipe as written; old rows only after "Re-rate all" |
+| Filter by diet | ✅ | pescatarian/vegetarian/vegan from the traits (ADR 0007), recipe as written; old rows after the automatic re-rating (ADR 0019) |
 | Favourites | ✅ | heart on the recipe page, filter "Favourites" |
 
 ### Planning and shopping
@@ -107,6 +106,7 @@ other gaps).
 |---|---|---|
 | Scale servings to "Today for" (people + guests), recipe page and shopping list | ✅ M | `servings` column from schema.org `recipeYield`, backfill at startup, household correction; `docs/plans/portions.md` |
 | Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche`, stage 1 in `docs/plans/week-plan.md` |
+| "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | plan `auto-2026-12-07-week-plan-fill.md` |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf`, stage 1 in `docs/plans/shopping-list.md` |
 | Shopping list sorted by aisle | ⬜ | mapping in ingest (knowledge base) |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
@@ -124,13 +124,14 @@ other gaps).
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | link and PDF export still open (`print-recipe`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |
+| Print a recipe or save it as PDF (ingredients with the substitute for the chosen party, reasons as numbered notes) | ✅ M | print view, `docs/plans/auto-2026-12-07-print-recipe.md` |
 
 ### Usability and accessibility
 | Feature | Status | Note |
 |---|---|---|
 | Mobile-friendly layout | ✅ | |
 | **Dark mode** with "Auto" (system) as default, switchable | ✅ M | Settings → Appearance |
-| Installable as an app (PWA) | ✅ | manifest + icons |
+| Installable as an app (PWA) | ✅ | manifest + icons; shortcuts on the app icon (shopping list, week plan, import) in the UI language, manifest served per language (`Pwa/AppManifest.cs`) |
 | Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
 | Shopping list offline (tick off, sync later) | ✅ | ADR 0017 |
 | Native apps (App Store, Play Store) | ⬜ | only on the criteria of ADR 0018 |
@@ -147,6 +148,7 @@ other gaps).
 | Version shown in the app (footer, linked to the changelog) | ⬜ | bake the version in at Docker build |
 | "What's new" hint after an update (can be turned off) | ✅ M | `/neuigkeiten`, ADR 0010 |
 | Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "Help and tours" |
+| Roadmap: planned, in progress, live at a glance | ✅ M | `/entwicklung` under "Help and tours", ADR 0022 |
 | Onboarding on the first visit (pick a profile, explain the traffic light) | 🟡 | five-step tour; the first person is still called "Default", naming at first start is missing |
 | Well-designed empty, loading and error states on all pages | 🟡 | home page has them, check the rest |
 | Accessibility pass (contrast, screen reader, keyboard, font size) | 🟡 | |

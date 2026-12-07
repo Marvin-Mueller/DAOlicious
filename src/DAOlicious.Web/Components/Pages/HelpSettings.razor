@@ -1,9 +1,11 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.News
+@using DAOlicious.Web.Operations
 @using DAOlicious.Web.Recipes
+@inject OpsPaths Ops
 
-@* "Help and tours" on the settings page: news, every tour at any time, the hint
-   switch and a few short answers (native <details>, no JS). The switch sends its GET
+@* "Help and tours" on the settings page: news, the roadmap, every tour at any time, the hint
+   switch, a few short answers (native <details>, no JS) and the running version. The switch sends its GET
    form on change (js/app.js, data-autosubmit); the redirect comes back here in place. *@
 <section class="section" id="hilfe" aria-labelledby="help-heading">
     <h2 id="help-heading" class="section__title">@T["Help.Title"]</h2>
@@ -31,6 +33,15 @@
                 <span class="row__body">
                     <span class="row__title">@T["TimerGuide.Title"]</span>
                     <span class="row__meta">@T["TimerGuide.Meta"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+        <li>
+            <a href="/entwicklung" class="row row--compact">
+                <span class="row__body">
+                    <span class="row__title">@T["Roadmap.Title"]</span>
+                    <span class="row__meta">@T["Help.Roadmap.Meta"]</span>
                 </span>
                 <Icon Name="chevron-right" Class="row__chevron" />
             </a>
@@ -75,6 +86,11 @@
             </details>
         }
     </div>
+
+    @* Which version runs: the release date from "News" and the commit, e.g. for a bug report. *@
+    <p class="help-version">
+        <a href="/neuigkeiten">@T["Help.Version", NewsCatalog.Shared.Latest ?? "–", AppVersion.ShortCommit(Ops.Version)]</a>
+    </p>
 </section>
 
 @code {

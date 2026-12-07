@@ -18,12 +18,6 @@ public interface IImportJobScheduler
     ImportJob EnqueueRecipe(string url);
 
     /// <summary>
-    /// Queues a refresh of all stored recipes. If one is already queued or
-    /// running, that job is returned instead of a new one.
-    /// </summary>
-    ImportJob EnqueueRefreshAll();
-
-    /// <summary>
     /// Queues re-rating the recipes whose rating is older than the installed rules
     /// (after an update). Returns the queued or running one if there is one.
     /// </summary>

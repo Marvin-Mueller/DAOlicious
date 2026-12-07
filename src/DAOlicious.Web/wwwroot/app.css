@@ -134,6 +134,7 @@ a:hover { color: var(--color-accent-hover); }
     text-underline-offset: 2px;
 }
 .verdict-panel__info .icon { width: 1rem; height: 1rem; }
+.verdict-panel__info:first-child { margin-left: 0; }
 
 /* Navigation items (shared by top nav and tab bar) */
 .nav-item {
@@ -284,6 +285,9 @@ a:hover { color: var(--color-accent-hover); }
 }
 .btn:active { transform: scale(0.98); }
 .btn .icon { width: 1.125rem; height: 1.125rem; }
+/* `display` above beats the browser rule for [hidden]: keep hidden buttons hidden
+   (e.g. the print button, which only its script shows). */
+.btn[hidden] { display: none; }
 
 .btn--primary { background: var(--color-accent); color: var(--color-on-accent); }
 .btn--primary:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }
@@ -545,8 +549,6 @@ a:hover { color: var(--color-accent-hover); }
     color: var(--color-text-2);
 }
 
-.refresh-all { margin-top: var(--space-3); }
-.refresh-all .btn--quiet { margin-left: calc(-1 * var(--space-2)); }
 
 /* ---------------------------------------------------------------------------
    Verdict (traffic light): dot + text, optional chip
@@ -660,6 +662,9 @@ a:hover { color: var(--color-accent-hover); }
    Phone and tablet: one column at reading width. Desktop: ingredients move into a
    sticky right column (scrolls on its own when the list is long). */
 .recipe__layout { max-width: var(--content-max); }
+.recipe { max-width: var(--detail-max); margin-inline: auto; }
+/* The back link lines up with the centred recipe on wide screens. */
+.back-link:has(~ .recipe) { margin-left: calc(max(0px, (100% - var(--detail-max)) / 2) - var(--space-1)); }
 
 @media (min-width: 64rem) {
     .recipe__layout {
