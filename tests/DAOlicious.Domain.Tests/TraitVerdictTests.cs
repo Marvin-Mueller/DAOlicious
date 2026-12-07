@@ -163,4 +163,16 @@ public class TraitVerdictTests
         Assert.Equal(FoodTraits.Milk, combined.Contains);
         Assert.Equal(FoodTraits.Soy, combined.MayContain);
     }
+
+    [Fact]
+    public void AllowAnimalRennet_LeftOnFromVegetarian_DoesNotLiftVeganBlock()
+    {
+        var vegan = Vegan with { AllowAnimalRennet = true };
+        var rennet = Flag("Lab", contains: FoodTraits.AnimalRennet, role: StructuralRole.Defining);
+
+        Assert.False(vegan.RennetAllowed);
+        Assert.True(vegan.EffectiveAvoid.HasFlag(FoodTraits.AnimalRennet));
+        Assert.Equal(Verdict.Red, VerdictRule.Evaluate([rennet], vegan).Verdict);
+        Assert.True((Nothing with { Diet = Diet.Pescetarian, AllowAnimalRennet = true }).RennetAllowed);
+    }
 }

@@ -154,6 +154,8 @@
   nicht passt. Wirkt nach „Alle neu bewerten“.
 
 ### Behoben
+- Vegan bleibt vegan: War „Käse mit tierischem Lab ist ok“ von einer früheren vegetarischen
+  Einstellung noch an, gelten Rezepte mit tierischem Lab nicht mehr als passend.
 - Unter „Einkaufsliste“ → „Märkte wählen“ klappt „Märkte in der Nähe laden“ wieder: Ist
   der Kartendienst überlastet, fragt die App andere Server statt aufzugeben.
 - Auf der Rezeptseite zeigt die Bewertung pro Person wieder die richtige Farbe des Punkts.

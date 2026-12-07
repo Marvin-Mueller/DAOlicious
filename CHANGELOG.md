@@ -169,6 +169,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   after "Re-rate all".
 
 ### Fixed
+- Vegan stays vegan: if "cheese with animal rennet is OK" was still on from an earlier
+  vegetarian setting, recipes with animal rennet no longer count as fitting.
 - Under "Shopping list" → "Choose markets", "Load markets nearby" works again: when
   the map service is busy, the app asks other servers instead of giving up.
 - On the recipe page, the per-person rating shows the right dot colour again.

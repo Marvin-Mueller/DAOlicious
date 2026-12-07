@@ -154,6 +154,8 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto tras «Revalorar todas».
 
 ### Corregido
+- Vegano sigue siendo vegano: si «el queso con cuajo animal está bien» seguía activado de
+  un ajuste vegetariano anterior, las recetas con cuajo animal ya no cuentan como aptas.
 - En «Lista de la compra» → «Elegir supermercados», «Cargar supermercados cercanos» vuelve a
   funcionar: si el servicio de mapas está saturado, la app pregunta a otros servidores en
   vez de rendirse.
