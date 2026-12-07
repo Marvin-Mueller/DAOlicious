@@ -240,6 +240,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   as a short note at the bottom.
 
 ### Technical
+- Food trait names (allergens, diet traits) are defined in one place (`TraitText`); a test
+  makes sure every trait has a word in every UI language.
 - Recipes store their number of portions (`servings` column from schema.org `recipeYield`
   or the draft); older web recipes get it read in small batches at startup
   (`daolicious_ingest.servings`, after the re-rating).
