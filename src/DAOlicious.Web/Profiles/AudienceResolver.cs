@@ -161,6 +161,9 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     /// <summary>Today's date in the household's zone (the week plan's "today").</summary>
     public DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time.GetUtcNow(), zone).DateTime);
 
+    /// <summary>The current local time in the household's zone (markets' "open now").</summary>
+    public DateTime LocalNow() => TimeZoneInfo.ConvertTime(time.GetUtcNow(), zone).DateTime;
+
     /// <summary>The date of a moment in the household's zone (when a note was written).</summary>
     public DateOnly LocalDate(DateTimeOffset at) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(at, zone).DateTime);
 

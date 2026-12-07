@@ -11,6 +11,9 @@
   die sie trotzdem verträgt, und solche, die sie nicht verträgt. Die Ampel folgt dieser
   Erfahrung: Eine vertragene Zutat zählt nicht mehr für Histamin oder Laktose, eine
   unverträgliche immer, und die Rezeptseite sagt warum. Diäten und Allergien gelten weiter.
+- **Märkte offen jetzt**: Märkte zeigen jetzt „Offen bis 20:00“, „Schließt in 20 Min.“
+  oder „Geschlossen, öffnet morgen 08:00“ statt nur der rohen Öffnungszeiten, die darunter
+  stehen bleiben. Für früher geladene Märkte tippst du einmal auf „Märkte in der Nähe laden“.
 - **Akzentfarbe**: Unter „Einstellungen“ → „Darstellung“ wählst du neben Hell und Dunkel
   die Akzentfarbe der App: Salbei (das bekannte Grün), Heidelbeere, Pflaume oder Rote Bete.
   Die Ampel behält ihre Farben.
@@ -182,6 +185,7 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Während die App aktualisiert wird, gehen deine Klicks nicht mehr verloren: Links und Knöpfe warten kurz und kommen dann durch, und eine feine Linie oben zeigt, dass etwas unterwegs ist. Updates warten außerdem auf eine Pause in deiner Nutzung.
 - Im Kochmodus werden lange Schritte in kurze Teile mit ein, zwei Sätzen aufgeteilt, jeder
   auf einem eigenen Bildschirm („Schritt 4 von 4 · Teil 2 von 3“). Bemerkungen wie
   „Anmerkung: ergibt 12 Stücke“ stehen als kleine Notiz unter dem Schritt.
@@ -258,6 +262,8 @@
   nicht passt. Wirkt nach dem nächsten Update.
 
 ### Behoben
+- Im Fenster „Wer isst heute mit?“ schließen + und − (und die anderen Tipps darin) das
+  Fenster nicht mehr.
 - Schließt du während eines Rundgangs die „Neu“-Karte, beginnt der Rundgang nicht mehr von
   vorn, und Neuladen der Seite beendet einen Rundgang leise, statt ihn zurückzuholen.
 - Die Einkaufsliste nennt jetzt denselben Ersatz wie die Rezeptseite: einen, der für alle

@@ -11,6 +11,10 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   de todos modos y otros que no tolera. El semáforo sigue esa experiencia: un ingrediente
   tolerado ya no cuenta para la histamina ni la lactosa, uno que no se tolera cuenta siempre,
   y la página de la receta dice por qué. Las dietas y alergias siguen contando.
+- **Supermercados abiertos ahora**: Los supermercados indican ahora «Abierto hasta las
+  20:00», «Cierra en 20 min» o «Cerrado, abre mañana a las 08:00» en lugar de solo el
+  horario en bruto, que sigue debajo. Para los cargados antes, toca una vez «Cargar
+  supermercados cercanos».
 - **Color de acento**: En «Ajustes» → «Apariencia» eliges el color de acento de la app
   además de claro y oscuro: Salvia (el verde de siempre), Arándano, Ciruela o Remolacha.
   El semáforo mantiene sus colores.
@@ -178,6 +182,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   desaparecen al salir de la receta.
 
 ### Mejorado
+- Mientras la app se actualiza, tus toques ya no se pierden: los enlaces y botones esperan y luego se envían, y una línea fina arriba muestra que algo está en camino. Las actualizaciones además esperan a una pausa en tu uso.
 - En el modo cocina, los pasos largos se dividen en partes cortas de una o dos frases, cada
   una en su propia pantalla («Paso 4 de 4 · parte 2 de 3»). Comentarios como «Nota: salen
   12 porciones» pasan a una pequeña nota bajo el paso.
@@ -257,6 +262,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   no es apta. Surte efecto con la próxima actualización.
 
 ### Corregido
+- En la hoja «¿Quién come hoy?», + y − (y los demás toques dentro) ya no cierran la hoja.
 - Cerrar la tarjeta «Nuevo» durante un recorrido ya no lo reinicia, y recargar la página
   termina el recorrido sin más en lugar de traerlo de vuelta.
 - La lista de la compra nombra ahora el mismo sustituto que la página de la receta: uno que
