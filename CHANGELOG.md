@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Accent color**: Under "Settings" → "Appearance" you pick the app's accent color next to
+  light and dark: Sage (the familiar green), Blueberry, Plum or Beetroot. The traffic light
+  keeps its colors.
 - **Notes per market**: Under Markets, each of your markets now has notes for the whole
   household ("lactose-free cream: back left in the fridge"), with who wrote them and when.
   They also show on the shopping list next to the market.
@@ -185,6 +188,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 
 ### Improved
 - While the app is being updated, your taps are no longer lost: links and buttons wait for it and then go through, and a thin line at the top shows that something is on its way. Updates now also wait for a pause in your use.
+- In cooking mode, long steps are split into short parts of one or two sentences, each on
+  its own screen ("Step 4 of 4 · part 2 of 3"). Remarks such as "Note: makes 12 pieces"
+  move into a small note below the step.
 - One kind of guest: "Add guest" under "Cooking for" counts a guest for the amounts. If
   the guest has an intolerance, an allergy or a diet such as vegetarian, add it in the same
   sheet; a name is optional.

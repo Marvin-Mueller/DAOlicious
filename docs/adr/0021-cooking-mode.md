@@ -58,6 +58,17 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    leads back. Android browsers cannot start the Clock app (Chrome only opens activities
    marked BROWSABLE, the Clock's set-timer activity is not), so there the in-app timer stays.
 
+5. **Long steps become several screens** (`StepSplitter`, added after Marvin's feedback
+   "ganz schöne Wall of Text"): the stored step is cut into sentences (not after
+   abbreviations like "ca." or "z. B."), sentences are joined while a part stays within
+   about 120 characters, and a short sentence ("Dann herausnehmen.") stays with the one
+   before. Remarks at the end ("Anmerkung:", "Hinweis:", "Tipp:", "Note:", "Tip:", "Nota:")
+   become a quiet note on the step's last screen. Each part is its own screen with its own
+   timers and ingredients ("Schritt 4 von 4 · Teil 2 von 3"); the progress bar counts
+   screens. Deterministic and free, so no LLM at import: the sources' sentences are already
+   single actions often enough, and the text stays exactly as written. The recipe page keeps
+   the steps whole.
+
 ## Consequences
 - Moving step parsing into the ingest would need a schema change and a re-rating of every
   recipe for a display detail; if the matching needs knowledge (synonyms, "das Gemüse")

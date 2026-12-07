@@ -7,6 +7,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Akzentfarbe**: Unter „Einstellungen“ → „Darstellung“ wählst du neben Hell und Dunkel
+  die Akzentfarbe der App: Salbei (das bekannte Grün), Heidelbeere, Pflaume oder Rote Bete.
+  Die Ampel behält ihre Farben.
 - **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
   Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
   Sie stehen auch auf der Einkaufsliste beim Markt.
@@ -176,6 +179,9 @@
 
 ### Verbessert
 - Während die App aktualisiert wird, gehen deine Klicks nicht mehr verloren: Links und Knöpfe warten kurz und kommen dann durch, und eine feine Linie oben zeigt, dass etwas unterwegs ist. Updates warten außerdem auf eine Pause in deiner Nutzung.
+- Im Kochmodus werden lange Schritte in kurze Teile mit ein, zwei Sätzen aufgeteilt, jeder
+  auf einem eigenen Bildschirm („Schritt 4 von 4 · Teil 2 von 3“). Bemerkungen wie
+  „Anmerkung: ergibt 12 Stücke“ stehen als kleine Notiz unter dem Schritt.
 - Ein Gast ist jetzt einfach ein Gast: „Gast hinzufügen“ unter „Heute für“ zählt ihn für
   die Mengen. Hat er eine Unverträglichkeit, eine Allergie oder isst er zum Beispiel
   vegetarisch, gibst du das im selben Fenster an; der Name ist freiwillig.

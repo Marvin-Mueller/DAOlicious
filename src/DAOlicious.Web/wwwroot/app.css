@@ -343,6 +343,56 @@ a:hover { color: var(--color-accent-hover); }
 }
 
 /* ---------------------------------------------------------------------------
+   Accent picker (Settings → Darstellung): color swatches as links, works without JS.
+   Each swatch shows its accent in the current theme; the chosen one gets a ring and a check.
+--------------------------------------------------------------------------- */
+.accent-picker { margin-top: var(--space-6); }
+.accent-picker__label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-2);
+    margin-bottom: var(--space-3);
+}
+.accent-picker__options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+.accent-picker__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    padding: var(--space-1) 0;
+    border-radius: var(--radius-md);
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.accent-picker__item:hover { color: var(--color-text); }
+.accent-picker__swatch {
+    display: grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border-radius: var(--radius-pill);
+    background: var(--swatch);
+    color: var(--swatch-on);
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+    transition: outline-color var(--dur) var(--ease);
+}
+.accent-picker__swatch .icon { width: 1.25rem; height: 1.25rem; }
+.accent-picker__swatch--sage      { --swatch: var(--accent-sage);      --swatch-on: var(--accent-sage-on); }
+.accent-picker__swatch--blueberry { --swatch: var(--accent-blueberry); --swatch-on: var(--accent-blueberry-on); }
+.accent-picker__swatch--plum      { --swatch: var(--accent-plum);      --swatch-on: var(--accent-plum-on); }
+.accent-picker__swatch--beetroot  { --swatch: var(--accent-beetroot);  --swatch-on: var(--accent-beetroot-on); }
+.accent-picker__item[aria-current="page"] { color: var(--color-text); font-weight: var(--weight-strong); }
+.accent-picker__item[aria-current="page"] .accent-picker__swatch { outline-color: var(--color-text); }
+
+/* ---------------------------------------------------------------------------
    Inputs and toggles
 --------------------------------------------------------------------------- */
 .form { display: grid; gap: var(--space-4); }
