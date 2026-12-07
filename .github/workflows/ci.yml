@@ -1,13 +1,9 @@
 name: CI
 
-# Frugal with Actions minutes (private repo, GitHub Free: 12 USD of included compute
-# per month, after that GitHub blocks CI and deploy):
-# - Draft PRs do not run (agents check locally with scripts/check.sh and only set the PR
-#   to "ready" when done; that starts the CI).
-# - Light jobs on ubuntu-slim (1 core, a third of the price).
-# - Jobs only run when their part of the repo changed. Skipped jobs
-#   count as passed.
-# - Docker build only on changes to the image (Fly builds it itself on deploy anyway).
+# Public repo: Actions minutes on standard GitHub-hosted runners are free, so CI runs in
+# full on every push and PR, drafts included (Marvin, 2026-12-07). The job names are the
+# required status checks of the master ruleset: renaming a job means updating the ruleset.
+# "What changed?" only lists the changed files for the log; it no longer skips anything.
 
 on:
   push:
@@ -27,39 +23,22 @@ concurrency:
 jobs:
   changes:
     name: What changed?
-    if: github.event.pull_request.draft != true
-    runs-on: ubuntu-slim
-    outputs:
-      dotnet: ${{ steps.diff.outputs.dotnet }}
-      python: ${{ steps.diff.outputs.python }}
-      extension: ${{ steps.diff.outputs.extension }}
-      docker: ${{ steps.diff.outputs.docker }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - id: diff
-        env:
+      - env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
-             || ! files=$(git diff --name-only "$BASE" HEAD); then
-            files="ALL"
+             || ! git diff --stat "$BASE" HEAD; then
+            echo "No base to compare with: full run."
           fi
-          echo "$files"
-          hit() { [ "$files" = "ALL" ] || grep -Eq "$1" <<<"$files"; }
-          self='^\.github/workflows/ci\.yml$'
-          out() { if hit "$2" || hit "$self"; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"; }
-          out dotnet '^(src/|tests/|e2e/|ingest/|data/|DAOlicious\.slnx|Directory\.|global\.json|scripts/e2e\.sh)'
-          out python '^(ingest/|data/)'
-          out extension '^extension/'
-          out docker '^(Dockerfile|\.dockerignore|deploy/|ingest/(requirements\.txt|pyproject\.toml)|Directory\.Build\.props|global\.json|src/.*\.csproj)'
-          cat "$GITHUB_OUTPUT"
 
   guardrails:
     name: Guardrails (cost cap, data, auto PR limits)
-    needs: changes
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
@@ -70,8 +49,6 @@ jobs:
 
   dotnet:
     name: .NET (build, tests, E2E phone + desktop)
-    needs: changes
-    if: needs.changes.outputs.dotnet == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -104,9 +81,7 @@ jobs:
 
   python:
     name: Python ingest (ruff, mypy, pytest)
-    needs: changes
-    if: needs.changes.outputs.python == 'true'
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ingest
@@ -125,9 +100,7 @@ jobs:
 
   extension:
     name: Browser extension (typecheck + tests)
-    needs: changes
-    if: needs.changes.outputs.extension == 'true'
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: extension
@@ -145,8 +118,6 @@ jobs:
 
   docker:
     name: Build Docker image
-    needs: changes
-    if: needs.changes.outputs.docker == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

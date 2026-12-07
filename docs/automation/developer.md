@@ -77,7 +77,7 @@ state, leave the PR as a draft and remove the lock; a later run will take it ove
 
 ## 4. New feature from the backlog
 
-Only if fewer than **5** auto PRs are open (all open PRs with label `auto`, including
+Only if fewer than **10** auto PRs are open (all open PRs with label `auto`, including
 drafts and taken-over manual PRs; backlog PRs `auto/ideas-…` and Dependabot do not count).
 Otherwise stop ("Nichts Wichtiges.").
 
@@ -136,7 +136,7 @@ idea agent picks them up); do not touch `ideas.md` (avoids conflicts between par
 
 ### 4c. Build
 
-On the reserved branch. Small, clean commits, push regularly (draft: no CI minutes). Tests
+On the reserved branch. Small, clean commits, push regularly (CI runs on drafts too). Tests
 for new logic are mandatory; domain logic stays pure. Before the PR, all affected suites
 green locally: `scripts/check.sh` (everything, like CI) or targeted
 `scripts/check.sh dotnet|python|extension|guardrails`. Which suite is needed when is in the
@@ -197,7 +197,7 @@ pushed as a draft or issue opened) do not stop, but carry on:
    - A tool or network error keeps repeating, or the last task ended with
      `auto:needs-human`.
 3. Otherwise back to section 0.1 (`git fetch`, check the pause switch again, fresh from
-   `origin/master`) and take the next applicable task from 1 to 4. The limit of 5 open auto
+   `origin/master`) and take the next applicable task from 1 to 4. The limit of 10 open auto
    PRs (section 4) applies anew each time; PRs you set to "ready" in this run wait for the
    reviewer and are not candidates. If nothing applies any more: stop.
 4. Time budget for a single task: if you notice that a feature will not be done by the
@@ -205,8 +205,8 @@ pushed as a draft or issue opened) do not stop, but carry on:
    release the lock and stop (section 3 takes over). After 60 minutes, start a new backlog
    task only if it is small (effort 1 in `ideas.md`).
 
-CI minutes stay just as scarce: keep pushing only drafts until a PR is done, and use local
-`scripts/check.sh` instead of CI for trying things out.
+CI is free in the public repo and runs on every push, drafts included. Still use local
+`scripts/check.sh` for quick feedback and only set a PR to "ready" when it is green.
 
 ## Quality criteria of professional apps
 
