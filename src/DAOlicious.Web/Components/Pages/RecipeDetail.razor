@@ -56,15 +56,18 @@ else
         <header class="recipe__header">
             <div class="recipe__title-row">
                 <h1 class="recipe__title">@_recipe.Title</h1>
-                <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="recipeId" value="@_recipe.Id" />
-                    <input type="hidden" name="favorite" value="@(_extras.Favorite ? "false" : "true")" />
-                    <button type="submit" class="icon-btn fav-btn" aria-pressed="@(_extras.Favorite ? "true" : "false")"
-                            aria-label="@T["Recipe.Favorite"]" title="@T["Recipe.Favorite"]">
-                        <Icon Name="heart" />
-                    </button>
-                </form>
+                <div class="recipe__tools">
+                    <RecipeShare Title="@_recipe.Title" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line)" />
+                    <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="recipeId" value="@_recipe.Id" />
+                        <input type="hidden" name="favorite" value="@(_extras.Favorite ? "false" : "true")" />
+                        <button type="submit" class="icon-btn fav-btn" aria-pressed="@(_extras.Favorite ? "true" : "false")"
+                                aria-label="@T["Recipe.Favorite"]" title="@T["Recipe.Favorite"]">
+                            <Icon Name="heart" />
+                        </button>
+                    </form>
+                </div>
             </div>
             @if (_recipe.TotalTimeMinutes is { } total)
             {
@@ -78,7 +81,7 @@ else
             {
                 <p class="recipe__meta"><Icon Name="languages" />@T["Recipe.OriginalShown"] <a href="/recipe/@Uri.EscapeDataString(Id)">@T["Recipe.ShowTranslation"]</a></p>
             }
-            <RecipeCategories RecipeId="@_recipe.Id" Tags="RecipeTags.Effective(_recipe.Tags, _extras)" Changed="_extras.Tags is not null" />
+            <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
         </header>
 
         <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" />
@@ -159,6 +162,12 @@ else
             </section>
         }
 
+        @* Red is a dead end without them: green recipes of the same category right under the verdict. *@
+        @if (_recipe.Verdict == Verdict.Red)
+        {
+            <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
+        }
+
         @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
         <AudiencePicker DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" ShowGuests="true" />
 
@@ -186,7 +195,7 @@ else
 
         <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
 
-        @if (_recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(_audience.Settings))
+        @if (ShowsLegacyWarning)
         {
             <Notice Kind="warn" Title="@T["Recipe.Legacy"]">
                 @T["Recipe.Legacy.Text"]
@@ -239,8 +248,7 @@ else
                                 <span class="ingredients__dot" aria-hidden="true"></span>
                                 <span>
                                     @Line(ing)
-                                    @* On paper the dot has no colour: the number points to the reason under "Why?". *@
-                                    <sup class="print-only">@(flags.IndexOf(flag) + 1)</sup>
+                                    <sup class="print-only">@(flags.IndexOf(flag) + 1)</sup> @* on paper: number of the reason under "Why?" *@
                                     <span class="ingredients__action">
                                         @if (FlagText.HasSwap(flag))
                                         {
@@ -304,6 +312,12 @@ else
             }
         </section>
 
+        @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
+        @if (_recipe.Verdict == Verdict.Yellow)
+        {
+            <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
+        }
+
         <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
 
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" />
@@ -323,15 +337,7 @@ else
             </div>
         }
         </div>
-
-        @* Only on paper: where the recipe comes from and the rating caveat. *@
-        <footer class="print-only recipe__print-foot">
-            @if (HasSource)
-            {
-                <p>@T["Recipe.Print.Source", _recipe.SourceUrl]</p>
-            }
-            <p>@T["About.Disclaimer"]</p>
-        </footer>
+        <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" />
     </article>
 }
 
@@ -374,12 +380,15 @@ else
 
     private DAOlicious.Data.RecipeDetail? _recipe;
     private RecipeExtras _extras = new("");
+    private IReadOnlyList<string> EffectiveTags => RecipeTags.Effective(_recipe?.Tags, _extras);
     private bool _loadError;
 
     private bool IsEdited => _recipe?.Origin == "edited";
 
-    // Imported from a page (not typed in by hand): link to the original, print its address.
     private bool HasSource => _recipe?.SourceUrl is { } url && !string.IsNullOrWhiteSpace(url) && url != "manual";
+    // The old-rating warning; the share text carries the same caveat.
+    private bool ShowsLegacyWarning =>
+        _recipe is { HasLegacyFlags: true } && RecipeEvaluation.NeedsFullFlags(_audience.Settings);
 
     // Portions the amounts are for: the household's correction, else the imported number.
     private int? _servings;

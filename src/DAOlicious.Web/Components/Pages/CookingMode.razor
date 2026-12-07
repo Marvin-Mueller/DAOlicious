@@ -78,6 +78,10 @@ else
                         }
                     </ul>
                 }
+                @if (last == 0)
+                {
+                    @AskTried()
+                }
                 @Nav(0, last, recipeUrl, cookUrl)
             </li>
             @for (var n = 1; n <= last; n++)
@@ -113,6 +117,10 @@ else
                             </ul>
                         </section>
                     }
+                    @if (n == last)
+                    {
+                        @AskTried()
+                    }
                     @Nav(n, last, recipeUrl, cookUrl)
                 </li>
             }
@@ -143,6 +151,10 @@ else
     private DAOlicious.Data.RecipeDetail? _recipe;
     private bool _loadError;
 
+    // Today's party and the stored answers: the last screen asks who has not answered yet.
+    private IReadOnlyList<DAOlicious.Domain.PersonProfile> _cooking = [];
+    private IReadOnlyList<TriedEntry>? _tried;
+
     // Amounts for everyone at the table, guests included, as on the recipe page (portions.md).
     private double _factor = 1.0;
 
@@ -154,7 +166,10 @@ else
             var stored = RecipeQuery.GetById(Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content);
             // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
             _recipe = stored?.EvaluatedFor(audience.Settings);
-            _factor = Portions.Factor(Extras.Get(Id).Servings ?? _recipe?.Servings, audience.Headcount);
+            var extras = Extras.Get(Id);
+            _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Headcount);
+            _cooking = audience.People;
+            _tried = extras.Tried;
             _loadError = false;
         }
         catch (Exception ex)
@@ -198,6 +213,12 @@ else
                 </span>
             }
         </span>
+    };
+
+    /// <summary>"Tolerated it?" on the last screen, only for today's people without an answer (backlog cooking-tolerated).</summary>
+    private RenderFragment AskTried() => __builder =>
+    {
+        <RecipeTried RecipeId="@_recipe!.Id" People="_cooking" Cooking="_cooking" Tried="_tried" OnlyOpen="true" />
     };
 
     /// <summary>Back and next as anchors, so they work without JavaScript; the last step leads back to the recipe.</summary>

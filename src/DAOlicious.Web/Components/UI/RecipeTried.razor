@@ -3,9 +3,13 @@
 
 @* "Tolerated it?" per person after cooking: one tap for yes or no, a note and changes in a sheet.
    Only shown, never rated (the traffic light stays what the flags say). Plain form posts. *@
-<section id="vertragen" class="section tried" aria-labelledby="tried-heading">
-    <h2 id="tried-heading" class="section__title">@T["Recipe.Tried"]</h2>
-    <p class="hint tried__hint">@T["Recipe.Tried.Hint"]</p>
+@if (OnlyOpen && !Rows().Any())
+{
+    return;
+}
+<section id="@(OnlyOpen ? "vertragen-jetzt" : "vertragen")" class="section tried @(OnlyOpen ? "tried--open" : "")" aria-labelledby="@HeadingId">
+    <h2 id="@HeadingId" class="section__title">@T["Recipe.Tried"]</h2>
+    <p class="hint tried__hint">@(OnlyOpen ? T["Cook.Tried.Hint"] : T["Recipe.Tried.Hint"])</p>
     <ul class="tried__list">
         @foreach (var (person, entry, i) in Rows())
         {
@@ -88,9 +92,20 @@
     /// <summary>Stored answers; null when nobody answered.</summary>
     [Parameter] public IReadOnlyList<TriedEntry>? Tried { get; set; }
 
-    // Today's people plus everyone who already answered, in the order of the profiles.
+    /// <summary>
+    /// Only the quick yes/no for today's people without an answer (end of the cooking mode);
+    /// nothing is rendered when everyone answered. Changes and notes stay on the recipe page.
+    /// </summary>
+    [Parameter] public bool OnlyOpen { get; set; }
+
+    private string HeadingId => OnlyOpen ? "tried-open-heading" : "tried-heading";
+
+    // Today's people plus everyone who already answered, in the order of the profiles;
+    // with OnlyOpen only today's people who have not answered yet.
     private IEnumerable<(PersonProfile Person, TriedEntry? Entry, int Index)> Rows() =>
-        People
+        OnlyOpen
+            ? TriedOpen.For(Tried, Cooking).Select((p, i) => (p, (TriedEntry?)null, i))
+            : People
             .Select(p => (Person: p, Entry: Tried?.FirstOrDefault(t => t.PersonId == p.Id)))
             .Where(r => r.Entry is not null || Cooking.Any(c => c.Id == r.Person.Id))
             .Select((r, i) => (r.Person, r.Entry, i));
