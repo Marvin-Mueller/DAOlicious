@@ -50,6 +50,9 @@ review slots any more. Three roles, each as its own cloud session:
   that PR's branch and re-targeted to `master` only after that PR is merged.
 - **Dependencies:** Dependabot opens update PRs weekly; the reviewer checks and merges
   them itself ([reviewer.md](reviewer.md), section 2b).
+- **Security alerts:** Dependabot alerts and security updates plus CodeQL default setup
+  run on GitHub; the reviewer works them off and blocks PRs that add CodeQL alerts
+  ([reviewer.md](reviewer.md), section 2c).
 - **Nothing gets stuck:** in every run the reviewer goes through all open PRs (PR hygiene,
   [reviewer.md](reviewer.md), section 2a), but only PRs from the trusted circle (see "Whom
   the automation trusts").
