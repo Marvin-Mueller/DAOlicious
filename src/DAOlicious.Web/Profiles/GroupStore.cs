@@ -77,6 +77,41 @@ public sealed class GroupStore(string filePath)
         }
     }
 
+    /// <summary>
+    /// Whether <paramref name="personId"/> belongs to the household (the default group).
+    /// Without a default group everybody does.
+    /// </summary>
+    public bool InHousehold(string personId) => Default is not { } home || home.MemberIds.Contains(personId);
+
+    /// <summary>
+    /// Puts a person into the household or takes them out (the switch on their page). Without
+    /// a default group everybody counts as household, so taking someone out creates it with
+    /// <paramref name="everyone"/> else, named <paramref name="defaultName"/>. The household
+    /// never ends up empty.
+    /// </summary>
+    public void SetInHousehold(string personId, bool member, IEnumerable<string> everyone, string defaultName)
+    {
+        ArgumentNullException.ThrowIfNull(everyone);
+        if (Default is not { } home)
+        {
+            var others = everyone.Where(id => id != personId).ToList();
+            if (!member && others.Count > 0)
+            {
+                _ = Save(null, defaultName, others, isDefault: true);
+            }
+
+            return;
+        }
+
+        List<string> members = member
+            ? [.. home.MemberIds, personId]
+            : [.. home.MemberIds.Where(id => id != personId)];
+        if (members.Count > 0 && !members.SequenceEqual(home.MemberIds))
+        {
+            _ = Save(home.Id, home.Name, members, isDefault: true);
+        }
+    }
+
     /// <summary>Deletes a group. Returns true if it existed.</summary>
     public bool Delete(string? id)
     {

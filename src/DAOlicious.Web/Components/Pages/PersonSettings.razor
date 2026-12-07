@@ -1,10 +1,13 @@
+@using DAOlicious.Web.Components.Access
 @page "/profile/person/{Id}"
 @using DAOlicious.Data
 @inject ProfileStore Store
 @inject IRecipeQuery Recipes
+@inject GroupStore Groups
 
 @* One person on a page of their own (opened from the settings overview); "neu" adds one.
-   Saving goes back to the overview. *@
+   Everything about the person in one place: what they eat, whether they belong to the
+   household, and their access (PersonAccess). Saving goes back to the overview. *@
 <PageTitle>@T["Page.Title", _title]</PageTitle>
 
 <div class="narrow">
@@ -42,6 +45,10 @@ else
             <button type="submit" class="btn btn--primary">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
         </div>
     </form>
+    @if (_person is not null)
+    {
+        <PersonAccess Person="_person" />
+    }
     @if (_person is not null && _count > 1)
     {
         <form method="post" data-enhance action="/profile/loeschen" class="person-form__danger">
@@ -74,6 +81,7 @@ else
     private int _count;
     private string _title = "";
     private IReadOnlyList<string> _suggestions = [];
+    private bool _inHousehold = true;
 
     protected override void OnParametersSet()
     {
@@ -82,6 +90,7 @@ else
         _person = IsNew ? null : all.FirstOrDefault(p => p.Id == Id);
         _title = IsNew ? T["People.Add"] : _person?.Name ?? T["People.NotFound"];
         _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
+        _inHousehold = _person is null || Groups.InHousehold(_person.Id);
     }
 
     // Labels describe the person ("hat Histaminintoleranz"), not what the app does with it.
@@ -91,6 +100,11 @@ else
         <div class="field">
             <label for="name" class="field__label">@T["Common.Name"]</label>
             <input id="name" name="name" value="@name" maxlength="40" required class="input" placeholder="@T["People.Placeholder"]" autocomplete="off" />
+        </div>
+        @* Household = default group: always offered under "Today for"; the others under "More". *@
+        <input type="hidden" name="householdShown" value="true" />
+        <div class="group__set">
+            @Toggle("household", _inHousehold, T["People.Household"], T["People.Household.Hint"], master: true)
         </div>
         <fieldset class="group__set">
             <legend class="group__legend">@T["People.Intolerances"]</legend>

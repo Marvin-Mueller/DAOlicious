@@ -84,7 +84,7 @@ public static class ProfileEndpoints
             return Results.LocalRedirect("/profile");
         });
 
-        _ = app.MapPost("/profile/speichern", (IFormCollection form, ProfileStore store) =>
+        _ = app.MapPost("/profile/speichern", (IFormCollection form, ProfileStore store, GroupStore groups, Localization.Texts texts) =>
         {
             var diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var parsed) && Enum.IsDefined(parsed) ? parsed : Diet.Omnivore;
             var settings = new IntoleranceSettings(
@@ -103,7 +103,14 @@ public static class ProfileEndpoints
                 Tolerated = NoneAsNull(TasteRule.Clean(form["tolerated"].ToString())),
                 NotTolerated = NoneAsNull(TasteRule.Clean(form["notTolerated"].ToString())),
             };
-            _ = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Dislikes(form));
+            var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Dislikes(form));
+            // The household switch on the person page (absent in older forms: membership stays).
+            if (IsChecked(form, "householdShown"))
+            {
+                groups.SetInHousehold(
+                    saved.Id, IsChecked(form, "household"), store.GetAll().Select(p => p.Id), texts["Groups.DefaultName"]);
+            }
+
             return Results.LocalRedirect("/profile?gespeichert=1");
         });
 

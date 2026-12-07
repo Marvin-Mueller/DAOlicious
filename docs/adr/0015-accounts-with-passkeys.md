@@ -28,6 +28,13 @@ them. Plan: `docs/plans/multiple-logins.md`.
    passkey per account (device link); a new link from someone else in the household; as a
    last resort the machine command `dotnet DAOlicious.Web.dll invite <name>` on the Fly
    machine (`docs/automation/operations.md`).
+5. **Access belongs to a person** (2026-12-07): there is no separate access page. Each
+   person's page in the settings shows their access: your own passkeys, device link,
+   extension token and sign-out on your page; on someone else's page whether they sign in
+   themselves (remove it there) or an invitation just for them. An invitation from a
+   person page carries that person (`Invitation.ForProfileId`), so the new account becomes
+   them without a "that's me" step. The old address `/profile/zugang` forwards to your own
+   person.
 5. **One household**: all accounts see the same data as today and are equal. An account
    will refer to a person in `profiles.json` (plan, stage 3). Several households are
    explicitly not part of this ADR.

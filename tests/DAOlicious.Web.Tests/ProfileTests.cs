@@ -278,6 +278,44 @@ public sealed class ProfileEndpointsTests : IDisposable
     }
 
     [Fact]
+    public async Task SaveProfile_HouseholdSwitch_MovesThePersonBetweenHouseholdAndOthers()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
+        Assert.Contains("name=\"household\"", html, StringComparison.Ordinal);
+        const string marker = "name=\"__RequestVerificationToken\" value=\"";
+        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+        var groups = _factory.Services.GetRequiredService<GroupStore>();
+
+        async Task Save(string id, bool household)
+        {
+            List<KeyValuePair<string, string>> fields =
+                [new("__RequestVerificationToken", token), new("id", id), new("name", "Kim"), new("householdShown", "true")];
+            if (household)
+            {
+                fields.Add(new("household", "true"));
+            }
+
+            using var form = new FormUrlEncodedContent(fields);
+            using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+            Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        }
+
+        await Save("", household: false);
+        var kim = Assert.Single(_store.GetAll(), p => p.Name == "Kim");
+        Assert.False(groups.InHousehold(kim.Id));
+        Assert.True(groups.InHousehold(_lactoseOnly.Id));
+        var overview = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var others = overview[overview.IndexOf("id=\"weitere\"", StringComparison.Ordinal)..];
+        Assert.Contains($"href=\"/profile/person/{kim.Id}\"", others, StringComparison.Ordinal);
+
+        await Save(kim.Id, household: true);
+        Assert.True(groups.InHousehold(kim.Id));
+        Assert.DoesNotContain("id=\"weitere\"", await client.GetStringAsync(new Uri("/profile", UriKind.Relative)), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ProfilePage_ListsProfiles_AsRowsToTheirOwnPage()
     {
         var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
