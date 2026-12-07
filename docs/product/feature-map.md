@@ -72,7 +72,7 @@ other gaps).
 | Upload your own **photos** | ✅ | resized to 1600 px in the browser, max. 12 per recipe, 300 MB in total (ADR 0012) |
 | Link **videos** | ✅ | link; YouTube (nocookie) and Vimeo (dnt) embedded, only after a tap |
 | **Notes** per recipe | ✅ | one note per household, searchable (ADR 0012) |
-| "Tolerated it?" per person | ✅ | recipe page, per person, stored in `recipe-extras.json` (no effect on the verdict); on the recipe list as markers per person and filter "Tolerated by everyone" |
+| "Tolerated it?" per person | ✅ | recipe page, per person, stored in `recipe-extras.json` (no effect on the verdict); on the recipe list as markers per person and filter "Tolerated by everyone"; the person page points out ingredients that keep coming back in "No" recipes ("What didn't agree with you?") |
 
 ### Rating and transparency
 | Feature | Status | Note |

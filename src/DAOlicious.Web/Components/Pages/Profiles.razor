@@ -24,7 +24,7 @@
 <div class="settings__col">
     <section class="section settings__first" aria-labelledby="people-heading">
         <h2 id="people-heading" class="section__title">@T["People.Title"]</h2>
-        <ul class="list">
+        <ul class="list" data-tour="people-list">
             @foreach (var p in _people)
             {
                 <li>@Row($"/profile/person/{p.Id}", p.Name, p.Id == _myPerson ? $"{T["People.You"]} · {PersonSummary(p)}" : PersonSummary(p))</li>

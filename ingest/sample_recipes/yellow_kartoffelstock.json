@@ -1,0 +1,36 @@
+{
+  "id": "yellow-kartoffelstock",
+  "title": "Kartoffelstock mit Sahne",
+  "source_url": "manual",
+  "instructions": [
+    "Kartoffeln schälen, in gleich grosse Stücke schneiden und in Salzwasser etwa 20 Minuten weich kochen.",
+    "Sahne in einer kleinen Pfanne erwärmen, nicht kochen lassen.",
+    "Kartoffeln abgiessen, kurz ausdampfen lassen und durch die Presse drücken.",
+    "Warme Sahne und Butter unterrühren, bis der Stock luftig ist. Mit Salz abschmecken."
+  ],
+  "ingredients": [
+    {
+      "raw": "1 kg Kartoffeln",
+      "canonical_name": "kartoffel",
+      "amount": 1000,
+      "unit": "g",
+      "role": "Defining"
+    },
+    {
+      "raw": "150 ml Sahne",
+      "canonical_name": "sahne",
+      "amount": 150,
+      "unit": "ml",
+      "role": "Supporting"
+    },
+    {
+      "raw": "2 EL Butter",
+      "canonical_name": "butter",
+      "amount": 2,
+      "unit": "EL",
+      "role": "Supporting"
+    }
+  ],
+  "total_time_minutes": 35,
+  "servings": 4
+}
