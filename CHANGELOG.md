@@ -28,6 +28,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 - **Notes per market**: Under Markets, each of your markets now has notes for the whole
   household ("lactose-free cream: back left in the fridge"), with who wrote them and when.
   They also show on the shopping list next to the market.
+- **Write your own recipe**: Under "Import recipe", "Write your own recipe" opens an empty page
+  for a family recipe or something you cook from memory. Type the title, ingredients and
+  steps; it is rated like every other recipe. This also works without reading photos.
 - **Privacy**: Under "Settings" → "Help and tours" a short page explains what the app
   stores, what stays in your browser, where data goes (for example to Claude when you
   import) and how to delete it. No ads, no tracking.

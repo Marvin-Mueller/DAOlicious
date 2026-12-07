@@ -86,6 +86,45 @@ public sealed class DraftStoreTests : IDisposable
     }
 
     [Fact]
+    public void CreateBlank_WritesEmptyReadyDraftWithoutSource()
+    {
+        var id = Store().CreateBlank();
+
+        Assert.True(DraftStore.IsValidId(id));
+        var draft = Store().Read(id)!;
+        Assert.True(draft.Blank);
+        Assert.Equal(string.Empty, draft.Title);
+        Assert.Empty(draft.Ingredients);
+        Assert.Empty(draft.Instructions);
+        Assert.Equal("text", draft.SourceKind);
+        Assert.Null(draft.SourceUrl);
+        Assert.False(Directory.Exists(Path.Combine(_root, id, "input")));
+    }
+
+    [Fact]
+    public void CreateBlank_SaveCorrections_KeepsItBlankAndSaveable()
+    {
+        var id = Store().CreateBlank();
+
+        Store().SaveCorrections(id, "Omas Hafersuppe", ["50 g Haferflocken", "1 l Wasser"], ["Kochen"]);
+
+        var draft = Store().Read(id)!;
+        Assert.True(draft.Blank);
+        Assert.Equal("Omas Hafersuppe", draft.Title);
+        Assert.Equal(["50 g Haferflocken", "1 l Wasser"], draft.Ingredients);
+        var json = System.Text.Json.Nodes.JsonNode.Parse(System.IO.File.ReadAllText(Store().DraftFileOf(id)))!;
+        Assert.Null(json["id"]);
+    }
+
+    [Fact]
+    public void Read_DraftWithoutBlankField_IsNotBlank()
+    {
+        var id = Store().CreateEdit(new RecipeEdit("eigen-1", "Suppe", ["1 Karotte"], [], null, null, null, null, null));
+
+        Assert.False(Store().Read(id)!.Blank);
+    }
+
+    [Fact]
     public void CreateEdit_DropsNonWebSource()
     {
         var id = Store().CreateEdit(new RecipeEdit("eigen-1", "Suppe", ["1 Karotte"], [], null, null, null, null, "manual"));
