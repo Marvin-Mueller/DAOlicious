@@ -1,0 +1,59 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* Ingredients of the recipe page: amounts scaled to "Today for", flagged lines with their
+   substitute and, on paper, the number of their reason under "Why?". Own component so that
+   features on the recipe page do not all edit one file (ADR 0023). *@
+
+<aside class="section recipe__aside" aria-labelledby="ingredients-heading">
+    <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
+    <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Headcount="Headcount" />
+    <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
+    <ul class="list ingredients">
+        @* RawText already contains the amount (e.g. "200 g Creme fraiche"). *@
+        @foreach (var (ing, flag) in Recipe.Ingredients.Zip(IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags)))
+        {
+            @if (flag is null)
+            {
+                <li class="ingredients__item"><CheckLine>@Line(ing)</CheckLine></li>
+            }
+            else
+            {
+                <li class="ingredients__item ingredients__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
+                    <CheckLine Class="ingredients__line">
+                    <span class="ingredients__dot" aria-hidden="true"></span>
+                    <span>
+                        @Line(ing)
+                        <sup class="print-only">@(Flags.IndexOf(flag) + 1)</sup> @* on paper: number of the reason under "Why?" *@
+                        <span class="ingredients__action">
+                            @if (FlagText.HasSwap(flag))
+                            {
+                                <Icon Name="chevron-right" Class="ingredients__arrow" />
+                                <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
+                            }
+                            @T.ShortAction(flag)
+                        </span>
+                    </span>
+                    </CheckLine>
+                </li>
+            }
+        }
+    </ul>
+</aside>
+
+@code {
+    /// <summary>The recipe, evaluated for "Today for".</summary>
+    [Parameter, EditorRequired] public RecipeDetail Recipe { get; set; } = null!;
+
+    /// <summary>The reasons in the order of the "Why?" list (blocking first).</summary>
+    [Parameter, EditorRequired] public List<FlaggedIngredientDto> Flags { get; set; } = [];
+
+    /// <summary>Portions the recipe is written for (household correction first), if known.</summary>
+    [Parameter] public int? Servings { get; set; }
+
+    /// <summary>People plus guests under "Today for".</summary>
+    [Parameter] public int Headcount { get; set; }
+
+    private string Line(RecipeIngredientDto line) =>
+        Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Portions.Factor(Servings, Headcount));
+}

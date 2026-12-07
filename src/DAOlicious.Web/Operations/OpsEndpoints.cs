@@ -42,7 +42,7 @@ public static class OpsEndpoints
                 },
                 recentErrors = week.Take(20),
                 // Server time of the last page requests per area, slowest first (RequestTimings).
-                timings = new { areas = timings.Areas(), slow = timings.Slow() },
+                timings = new { lastRequestAt = timings.LastRequestAt, areas = timings.Areas(), slow = timings.Slow() },
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
             });
         });

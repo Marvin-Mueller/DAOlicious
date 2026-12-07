@@ -26,6 +26,23 @@ public sealed class RequestTimings(TimeProvider time)
     private readonly Queue<SlowRequest> _slow = [];
 
     /// <summary>
+    /// When the last page request finished, or null since the start. The deploy waits for a
+    /// quiet moment by this, so a restart does not land in the middle of use.
+    /// </summary>
+    public DateTimeOffset? LastRequestAt
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return field;
+            }
+        }
+
+        private set;
+    }
+
+    /// <summary>
     /// The area a request belongs to, or null when it is not worth timing: static files,
     /// the health probe and the ops endpoints themselves.
     /// </summary>
@@ -57,6 +74,11 @@ public sealed class RequestTimings(TimeProvider time)
         var ms = duration.TotalMilliseconds;
         lock (_gate)
         {
+            if (IsUse(area, status))
+            {
+                LastRequestAt = time.GetUtcNow();
+            }
+
             if (!_areas.TryGetValue(area, out var queue))
             {
                 if (_areas.Count >= MaxAreas)
@@ -86,6 +108,13 @@ public sealed class RequestTimings(TimeProvider time)
             }
         }
     }
+
+    /// <summary>
+    /// Someone using the app: a page that answered (or a form post that redirected), not
+    /// the sign-in page or a redirect to it, which bots and probes produce as well.
+    /// </summary>
+    private static bool IsUse(string area, int status) =>
+        area is not ("/anmelden" or "/einladung") && (status is >= 200 and < 300 || status == StatusCodes.Status303SeeOther);
 
     /// <summary>Per area, the slowest (by 95th percentile) first.</summary>
     public IReadOnlyList<AreaStats> Areas()

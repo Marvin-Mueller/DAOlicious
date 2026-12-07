@@ -80,4 +80,27 @@ public sealed class RequestTimingsTests
         Assert.Equal(500, slow[0].Status);
         Assert.True(timings.Areas().Count <= 40);
     }
+
+    [Fact]
+    public void RemembersWhenTheLastPageWasServed()
+    {
+        var timings = new RequestTimings(TimeProvider.System);
+        Assert.Null(timings.LastRequestAt);
+        var before = DateTimeOffset.UtcNow;
+
+        timings.Record("/", TimeSpan.FromMilliseconds(5), 200);
+
+        Assert.True(timings.LastRequestAt >= before);
+    }
+
+    [Theory]
+    [InlineData("/anmelden", 200)]
+    [InlineData("/einkauf", 302)]
+    [InlineData("/recipe", 404)]
+    public void SignInAndRedirectsAreNoUse(string area, int status)
+    {
+        var timings = new RequestTimings(TimeProvider.System);
+        timings.Record(area, TimeSpan.FromMilliseconds(5), status);
+        Assert.Null(timings.LastRequestAt);
+    }
 }
