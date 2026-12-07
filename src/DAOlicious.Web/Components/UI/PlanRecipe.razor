@@ -1,0 +1,75 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+@inject AudienceResolver Audiences
+
+@* Put the recipe into the week plan for today's party ("Today for" right above). Coming from
+   "+" on a day of the week, that day and meal are preset and this is the main action. *@
+@if (Planned is { } planned)
+{
+    <Notice Kind="success">
+        <span>@T["Plan.Planned", PlanDates.Relative(planned, _today, T, inline: true), Audience.Label] <a href="@MealPlanEndpoints.WeekUrl(planned)">@T["Plan.Open"]</a></span>
+    </Notice>
+}
+else if (DayFull)
+{
+    <Notice Kind="warn">@T["Plan.DayFull"]</Notice>
+}
+
+<details class="plan-cta" open="@(_pick is not null)" data-tour="plan">
+    <summary class="btn @(_pick is null ? "btn--secondary" : "btn--primary") btn--block">
+        <Icon Name="calendar" />@(_pick is { } p ? T["Plan.PickFor", PlanDates.Relative(p.Day, _today, T, inline: true)] : T["Plan.Cta"])
+    </summary>
+    <form method="post" data-enhance action="/woche/planen" class="plan-form">
+        <AntiforgeryToken />
+        <input type="hidden" name="recipeId" value="@RecipeId" />
+        <div class="plan-form__fields">
+            <label class="field">
+                <span class="field__label">@T["Plan.Day"]</span>
+                <select name="day" class="input select">
+                    @foreach (var day in Enumerable.Range(0, MealPlanEndpoints.DaysAhead + 1).Select(_today.AddDays))
+                    {
+                        <option value="@MealPlanEndpoints.Iso(day)" selected="@(day == _day)">@PlanDates.Relative(day, _today, T, brief: true)</option>
+                    }
+                </select>
+            </label>
+            <label class="field">
+                <span class="field__label">@T["Plan.MealLabel"]</span>
+                <select name="meal" class="input select">
+                    @foreach (var meal in Enum.GetValues<MealSlot>())
+                    {
+                        <option value="@meal" selected="@(meal == _meal)">@PlanDates.Meal(meal, T)</option>
+                    }
+                </select>
+            </label>
+        </div>
+        <p class="hint">@T["Plan.For", Audience.Label]</p>
+        <button type="submit" class="btn btn--primary">@T["Plan.Submit"]</button>
+    </form>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+    [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
+
+    /// <summary>Day the recipe was just planned for (shows the notice).</summary>
+    [Parameter] public DateOnly? Planned { get; set; }
+
+    /// <summary>The chosen day was full.</summary>
+    [Parameter] public bool DayFull { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private DateOnly _today;
+    private DateOnly _day;
+    private MealSlot _meal;
+    private (DateOnly Day, MealSlot Meal)? _pick;
+
+    protected override void OnParametersSet()
+    {
+        _today = Audiences.Today();
+        _pick = MealPlanEndpoints.Pick(HttpContext, _today);
+
+        _day = _pick?.Day ?? _today;
+        _meal = _pick?.Meal ?? MealSlot.Dinner;
+    }
+}
