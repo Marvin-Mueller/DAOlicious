@@ -53,3 +53,4 @@ Briefly, with a reason.
 - [0019 Re-rate automatically after updates, via a fingerprint of the rules](0019-re-rating-after-updates.md)
 - [0020 Market map with Leaflet and OpenStreetMap tiles](0020-market-map.md)
 - [0021 Cooking mode: own page, step text read at display time, timers in the browser](0021-cooking-mode.md)
+- [0022 Roadmap page from the public repository, read anonymously at runtime](0022-roadmap-page.md)

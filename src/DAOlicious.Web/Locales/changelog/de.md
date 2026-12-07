@@ -27,6 +27,9 @@
   Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
   eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen
   an, auch offline.
+- **Entwicklung**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ siehst du auf einen Blick,
+  welche Funktionen geplant sind, gerade gebaut werden und schon live sind, mit einem
+  Hinweis, wo etwas auf eine Entscheidung wartet.
 - **Anmelden mit Passkey**: Jede Person meldet sich jetzt mit dem eigenen Passkey an
   (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
   „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und
@@ -156,6 +159,8 @@
 - Bewertungen ziehen bei jedem Update von selbst nach, deshalb gibt es „Alle neu bewerten“
   nicht mehr. „Neu bewerten“ lädt ein einzelnes Rezept frisch von seiner Quelle und steht
   unauffällig neben „Original“.
+- Auf der Rezeptseite steht die Gesamtzeit nur noch einmal, oben. Die Zeile „Bewertet für“
+  auf Rezeptseite und Liste ist weg: Die „Heute für“-Chips direkt darunter zeigen es schon.
 - Im Kochmodus fragt der letzte Schritt „Vertragen?“ für alle unter „Heute für“, die noch
   nicht geantwortet haben: einmal Ja oder Nein antippen, und du landest mit der Antwort auf
   der Rezeptseite.

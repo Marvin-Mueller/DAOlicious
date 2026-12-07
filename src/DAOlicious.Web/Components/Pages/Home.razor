@@ -18,10 +18,6 @@
                 <Icon Name="plus" />
             </a>
         </div>
-        @if (Audiences.People.Count == 1)
-        {
-            <p class="page-subtitle">@T["Audience.RatedFor"] <strong>@T.Text(_audience.Label)</strong></p>
-        }
     </header>
 
     <nav class="segmented" aria-label="@T["Home.Filter"]" data-tour="filter">

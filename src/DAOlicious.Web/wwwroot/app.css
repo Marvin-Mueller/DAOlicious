@@ -134,6 +134,7 @@ a:hover { color: var(--color-accent-hover); }
     text-underline-offset: 2px;
 }
 .verdict-panel__info .icon { width: 1rem; height: 1rem; }
+.verdict-panel__info:first-child { margin-left: 0; }
 
 /* Navigation items (shared by top nav and tab bar) */
 .nav-item {
