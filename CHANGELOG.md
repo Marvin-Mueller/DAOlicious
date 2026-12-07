@@ -25,6 +25,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Share recipe**: On the recipe page, the share button next to the heart sends the recipe
+  as text to WhatsApp, Messages or Notes, or copies it. The ingredients already carry the
+  substitutes for the people you cook for, and the traffic light is named at the top.
 - **Set up sharing**: Under "Import recipe" → "Share from Instagram, TikTok & co." and in
   "Help and tours", an illustrated guide for your phone shows step by step how to add
   DAOlicious to the home screen and send recipes to it from other apps. On iPhone it shows

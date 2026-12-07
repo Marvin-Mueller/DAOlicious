@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Compartir receta**: En la página de la receta, el botón de compartir junto al corazón
+  envía la receta como texto a WhatsApp, Mensajes o Notas, o la copia. Los ingredientes ya
+  llevan los sustitutos para las personas para las que cocinas, y arriba aparece el semáforo.
 - **Configurar compartir**: En «Importar receta» → «Compartir desde Instagram, TikTok y
   más» y en «Ayuda y recorridos», una guía ilustrada para tu móvil te enseña paso a paso
   cómo poner DAOlicious en la pantalla de inicio y enviarle recetas desde otras apps. En el

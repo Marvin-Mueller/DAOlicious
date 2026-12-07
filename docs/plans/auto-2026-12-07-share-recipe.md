@@ -1,6 +1,6 @@
 # Share a recipe as text
 
-Status: in progress · Date: 2026-12-07 · Origin: automatic (backlog `share-recipe`, score 4.0)
+Status: built (PR #34) · Date: 2026-12-07 · Origin: automatic (backlog `share-recipe`, score 4.0)
 
 ## Problem and benefit
 

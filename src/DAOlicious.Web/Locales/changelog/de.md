@@ -6,6 +6,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Rezept teilen**: Auf der Rezeptseite schickt der Teilen-Knopf neben dem Herz das Rezept
+  als Text an WhatsApp, Nachrichten oder Notizen oder kopiert es. Bei den Zutaten steht der
+  Ersatz für die Leute, für die du kochst, gleich dabei, oben die Ampel.
 - **Teilen einrichten**: Unter „Rezept importieren“ → „Aus Instagram, TikTok & Co. teilen“
   und in „Hilfe und Rundgänge“ zeigt dir eine bebilderte Anleitung für dein Handy Schritt
   für Schritt, wie du DAOlicious auf den Home-Bildschirm holst und Rezepte aus anderen Apps

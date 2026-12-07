@@ -1056,15 +1056,15 @@ a:hover { color: var(--color-accent-hover); }
 .market-load .hint { margin-top: var(--space-2); }
 .market-attribution { margin-top: var(--space-4); }
 /* Share sheet: apps/copy first, Bring! below a hairline; a centred dialog on wide screens. */
-.shop-share { max-height: 90dvh; overflow-y: auto; }
-.shop-share [hidden] { display: none; }
+.shop-share, .share-sheet { max-height: 90dvh; overflow-y: auto; }
+.shop-share [hidden], .share-sheet [hidden] { display: none; }
 .shop-share__status:empty { display: none; }
 .shop-share__bring { padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
 .shop-share__label { font-size: var(--text-md); font-weight: var(--weight-strong); }
 .shop-share__bring .hint { margin-top: var(--space-2); }
 .shop-share__bring > form { margin-top: var(--space-3); }
 @media (min-width: 48rem) {
-    .shop-share {
+    .shop-share, .share-sheet {
         inset: 0;
         max-width: 28rem;
         height: fit-content;
@@ -1366,7 +1366,10 @@ a:hover { color: var(--color-accent-hover); }
 
 .fav-btn[aria-pressed="true"] .icon { fill: currentColor; }
 .recipe__title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.recipe__tools { display: flex; flex-shrink: 0; gap: var(--space-1); }
 .recipe__fav { flex-shrink: 0; }
+.share-btn { border: 0; background: transparent; color: var(--color-text-2); cursor: pointer; }
+.share-btn:hover { background: var(--color-overlay); }
 .fav-btn { border: 0; background: transparent; color: var(--color-text-2); cursor: pointer; }
 .fav-btn:hover { background: var(--color-overlay); }
 .fav-btn[aria-pressed="true"] { color: var(--color-accent); }
