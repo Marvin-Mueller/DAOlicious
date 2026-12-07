@@ -25,6 +25,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
 ## 2026.12.07
 
 ### New
+- **Shortcuts on the app icon**: If you installed DAOlicious on Android or a computer, a
+  long press (or right click) on its icon opens the shopping list, the week plan or the recipe import directly.
 - **Fill the week**: In the week plan, "Fill the week" plans a green recipe for every free
   evening, suitable for everyone under "Cooking for". Main dishes come first, and nothing
   from this week or last week comes back. Remove any dish you don't want with its x.
@@ -165,6 +167,8 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   and are gone when you leave the recipe.
 
 ### Improved
+- Under "Settings" → "Help and tours" the bottom line shows which version of the app is
+  running, and leads to "News".
 - After an update, "Show me" in the note on the recipe list walks you straight through the
   new features; "All news" is one tap away in the note and in every step.
 - On large screens the recipe list uses the width and shows more recipes side by side.
