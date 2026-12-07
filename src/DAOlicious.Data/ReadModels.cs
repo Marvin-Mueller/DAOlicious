@@ -60,7 +60,9 @@ public sealed record RecipeDetail(
     /// <summary>Category keys suggested at import (tags_json, ADR 0012); empty for older rows.</summary>
     IReadOnlyList<string>? Tags = null,
     /// <summary>Where the recipe came from (chefkoch, web, photo, text, social, edited); null for older rows.</summary>
-    string? Origin = null);
+    string? Origin = null,
+    /// <summary>Portions the amounts are for (schema.org recipeYield); null when unknown or given in pieces.</summary>
+    int? Servings = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).

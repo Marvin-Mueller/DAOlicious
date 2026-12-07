@@ -41,10 +41,10 @@ the rejected options: ADR 0015, `docs/product/rejected.md`.
    for 180 days. Settings → „Zugang“: my passkeys, people in the household, open
    invitations, sign out. The site password keeps working in parallel ("sign in with the
    shared password" on `/anmelden`). Recovery: machine command `invite`.
-2. **Manage access and switch off the password**: remove accounts, a personal token per
-   account for the browser extension (replaces the site password in the extension), and a
-   switch "turn off the shared password" for a signed-in account. Marvin flips it once his
-   passkey works on the phone. `/api` then accepts only tokens.
+2. **Manage access and drop the password**: remove accounts, a personal token per
+   account for the browser extension (replaces the site password in the extension). Once
+   Marvin's passkey worked on the phone, the shared password was removed for people
+   entirely; it only opens `/ops/*` for machines. `/api` accepts only tokens.
 3. **Account ↔ person**: the account points to a profile ID; "Today for" starts with
    your own person/group. A new account picks "that's me" (an existing person or a new
    one with its name) and lands on that person's intolerances and diet; each person then

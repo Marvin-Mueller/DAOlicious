@@ -74,6 +74,7 @@ def _store(db: str, recipe_id: str, *, stamp: str | None, origin: str = "web") -
             "flags": [],
             "instructions": ["Kochen."],
             "prep_time_minutes": 15,
+            "servings": 4,
             "image_path": f"/recipe-images/{recipe_id}.jpg",
             "flags_version": 2,
             "origin": origin,
@@ -170,6 +171,7 @@ def test_rerating_keeps_image_origin_tags_and_first_import(tmp_path: Path) -> No
     assert row["first_ingested_at"] == NOW
     assert row["ingested_at"] == LATER
     assert row["prep_time_minutes"] == 15
+    assert row["servings"] == 4
     assert [i["raw"] for i in json.loads(row["ingredients_json"])] == ["4 Tomaten", "2 Eier"]
 
 
@@ -266,11 +268,23 @@ def test_cli_prints_progress_and_summary(
 ) -> None:
     db = str(tmp_path / "recipes.db")
     _store(db, "old", stamp="old")
+    conn = sqlite3.connect(db)
+    conn.execute("UPDATE recipes SET servings = NULL")  # imported before servings existed
+    conn.commit()
+    conn.close()
     monkeypatch.setattr(rerate_module, "score_recipes", _Scorer())
+    monkeypatch.setattr(rerate_module, "scrape_any", lambda url: {"servings": "4 Portionen"})
+    monkeypatch.setattr(rerate_module.time, "sleep", lambda seconds: None)
     monkeypatch.setenv("DAOLICIOUS_TRANSLATE", "off")
 
     rerate_module.main(["--db", db])
 
     out = capsys.readouterr().out
     assert "Progress: 1/1 old" in out
+    # After a re-rating the job's time belongs to it; the next quiet start reads portions.
+    assert "Servings:" not in out
+    assert _row(db, "old")["servings"] is None
+    rerate_module.main(["--db", db])
+    assert "Servings: 1 recipes got their number of portions." in capsys.readouterr().out
+    assert _row(db, "old")["servings"] == 4
     assert "Summary: 1 refreshed, 0 skipped, 0 failed." in out

@@ -35,6 +35,7 @@ from daolicious_ingest.scrape_chefkoch import (
     normalise_instruction_steps,
 )
 from daolicious_ingest.scrape_chefkoch import scrape_recipe as scrape_chefkoch_recipe
+from daolicious_ingest.servings import servings_from_scraper
 
 try:
     from recipe_scrapers import scrape_html as _scrape_html
@@ -298,6 +299,7 @@ def scrape_web_recipe(
         "cook_time_minutes": _minutes(_call(scraper, "cook_time")),
         "rest_time_minutes": None,
         "total_time_minutes": _minutes(_call(scraper, "total_time")),
+        "servings": servings_from_scraper(scraper),
         "source_categories": source_categories(scraper),
     }
 

@@ -108,7 +108,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
                    ingredients_json, flags_json, instructions_json,
                    prep_time_minutes, cook_time_minutes, rest_time_minutes, total_time_minutes,
                    image_path, {FlagsVersionExpression(conn)}, {ColumnOrNull(conn, "tags_json")},
-                   {ColumnOrNull(conn, "origin")}
+                   {ColumnOrNull(conn, "origin")}, {ColumnOrNull(conn, "servings")}
             FROM   recipes
             WHERE  id = @id
             """;
@@ -140,6 +140,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
         var legacy = IsLegacy(reader, 13);
         var tags = ReadTags(reader, 14);
         var origin = reader.IsDBNull(15) ? null : reader.GetString(15);
+        int? servings = reader.IsDBNull(16) ? null : reader.GetInt32(16);
 
         var ingredients = DeserializeIngredients(ingredientsJson);
         var flags = DeserializeFlags(flagsJson);
@@ -147,7 +148,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
 
         var detail = new RecipeDetail(
             recipeId, title, sourceUrl, verdict, hasUnfixableCore, ingredients, flags, instructions,
-            prepTime, cookTime, restTime, totalTime, imagePath, legacy, Tags: tags, Origin: origin);
+            prepTime, cookTime, restTime, totalTime, imagePath, legacy, Tags: tags, Origin: origin, Servings: servings);
         reader.Close();
 
         var chosen = language ?? ContentLanguage.Original;
