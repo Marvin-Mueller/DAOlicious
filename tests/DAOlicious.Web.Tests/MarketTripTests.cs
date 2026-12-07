@@ -53,6 +53,50 @@ public sealed class MarketTripTests : IDisposable
     }
 
     [Fact]
+    public void Order_TheLastMarketLeadsItsGroup_ButAClosedOneStaysBehindOpenOnes()
+    {
+        var near = M("near", 300, Weekdays8To20);
+        var last = M("last", 1500, Weekdays8To20);
+        var closed = M("closed", 100, SundayOnly);
+
+        Assert.Equal(["last", "near", "closed"], MarketTrip.Order([near, closed, last], MondayTen, "last").Select(m => m.Id));
+        Assert.Equal(["near", "last", "closed"], MarketTrip.Order([near, closed, last], MondayTen, "closed").Select(m => m.Id));
+        Assert.Equal(["near", "last", "closed"], MarketTrip.Order([near, closed, last], MondayTen, "gone").Select(m => m.Id));
+    }
+
+    [Fact]
+    public void Store_RemembersTheMarketOfTheLastTrip_AfterItEnds()
+    {
+        var path = Path.Combine(_dir, ShoppingListStore.FileName);
+        var list = new ShoppingListStore(path);
+        Assert.Null(list.LastTripMarketId());
+
+        _ = list.AddOwn("Reismilch");
+        list.ChooseTrip("node/1");
+        Assert.Equal("node/1", list.LastTripMarketId());
+
+        list.Clear(); // the trip ends with the emptied list
+        Assert.Null(list.TripMarketId());
+        Assert.Equal("node/1", new ShoppingListStore(path).LastTripMarketId());
+
+        list.ChooseTrip("node/2");
+        list.ChooseTrip("node/2"); // "Nicht mehr hier" ends it too
+        Assert.Null(list.TripMarketId());
+        Assert.Equal("node/2", list.LastTripMarketId());
+    }
+
+    [Fact]
+    public void Store_ReadsATripFileWrittenBeforeTheLastMarketWasKept()
+    {
+        _ = Directory.CreateDirectory(_dir);
+        File.WriteAllText(Path.Combine(_dir, ShoppingListStore.TripFileName), """[{"marketId":"node/7"}]""");
+        var list = new ShoppingListStore(Path.Combine(_dir, ShoppingListStore.FileName));
+
+        Assert.Equal("node/7", list.TripMarketId());
+        Assert.Equal("node/7", list.LastTripMarketId());
+    }
+
+    [Fact]
     public void Chosen_OnlyAmongTheFavourites()
     {
         Market[] favourites = [M("node/1", null, null), M("node/2", null, null)];
