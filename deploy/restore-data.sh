@@ -24,6 +24,12 @@ tar -xzf "$BUNDLE" -C "$WORK"
 mkdir -p "$BACKUP_DIR"
 if [ -f "$DB" ]; then
     BACKUP="$BACKUP_DIR/recipes-$(date -u +%Y%m%d-%H%M%S).db"
+    # The ingest keeps the DB in WAL mode: fold the log into the file first, otherwise
+    # the copy misses the latest writes. Best effort (python3 is in the image).
+    if [ -s "$DB-wal" ] && command -v python3 >/dev/null 2>&1; then
+        python3 -c 'import sqlite3, sys; sqlite3.connect(sys.argv[1], timeout=30).execute("PRAGMA wal_checkpoint(TRUNCATE)")' "$DB" \
+            || echo "WAL checkpoint failed, the backup copy may miss the latest writes" >&2
+    fi
     cp "$DB" "$BACKUP"
     echo "Previous DB backed up: $BACKUP"
 fi

@@ -46,6 +46,14 @@ jobs:
       - run: bash scripts/guardrails.sh
         env:
           REPO_PRIVATE: ${{ github.event.repository.private }}
+      # Blocks new copy-pasted code in PRs; existing duplication is cleaned up weekly
+      # (docs/automation/README.md, "Duplication"). Not on master pushes: two parallel
+      # PRs could only form a clone together, and that must not turn master red.
+      - name: No new duplication (jscpd)
+        if: github.event_name == 'pull_request'
+        run: bash scripts/duplication.sh "$BASE"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
 
   dotnet:
     name: .NET (build, tests, E2E phone + desktop)

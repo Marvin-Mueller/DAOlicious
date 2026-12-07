@@ -1,8 +1,8 @@
 # BRIEF.md — Project briefing
 
-One-off bootstrapping document. Carries the *why* behind the domain sketch in
-`RecipeFilterDomain.cs`. It can be archived after bootstrapping; the stable
-rules live in `CLAUDE.md`.
+> **Archived (2026-12-07).** One-off bootstrapping document, kept for the *why* behind
+> the first domain sketch. Code comments still cite it as "BRIEF §n". The stable rules
+> live in `CLAUDE.md`, the current structure in `docs/architecture.md` and `docs/adr/`.
 
 ---
 

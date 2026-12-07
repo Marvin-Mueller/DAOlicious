@@ -1,9 +1,13 @@
 @page "/profile"
-@inject ProfileStore Store
+@inject AudienceResolver Audiences
 
 <PageTitle>@T["Page.Title", T["Nav.Settings"]]</PageTitle>
 
-<div class="narrow">
+@* Settings overview (2026-12-07, Marvin: "endless scrolling"): one short row per person and
+   group, each opening its own page, like the settings of a phone. Language, appearance and
+   "So bewerten wir" stay here because they are short. Help and feedback live behind the "?"
+   in the top bar (/hilfe). Two columns on wide screens. *@
+<div class="settings">
 <header class="page-header">
     <h1 class="page-title">@T["Nav.Settings"]</h1>
 </header>
@@ -17,185 +21,140 @@
     <Notice Kind="success" Toast>@T["People.Deleted"]</Notice>
 }
 
-<section class="section" aria-labelledby="people-heading">
-    <h2 id="people-heading" class="section__title">@T["People.Title"]</h2>
-    <p class="hint">@T["People.Hint"]</p>
-
-    @foreach (var p in _profiles)
-    {
-        <div class="group" role="group" aria-label="@p.Name" id="person-@p.Id" data-scroll-here="@(p.Id == _myPerson && (Welcome || JustLinked))">
-            @if (p.Id == _myPerson)
+<div class="settings__col">
+    <section class="section settings__first" aria-labelledby="people-heading">
+        <h2 id="people-heading" class="section__title">@T["People.Title"]</h2>
+        <ul class="list">
+            @foreach (var p in _people)
             {
-                @if (Welcome)
+                <li>@Row($"/profile/person/{p.Id}", p.Name, p.Id == _myPerson ? $"{T["People.You"]} · {PersonSummary(p)}" : PersonSummary(p))</li>
+            }
+            <li>@AddRow("/profile/person/neu", T["People.Add"])</li>
+        </ul>
+        <p class="hint">@T["People.Hint"]</p>
+    </section>
+
+    <section class="section" id="gruppen" aria-labelledby="groups-heading">
+        <h2 id="groups-heading" class="section__title">@T["Groups.Title"]</h2>
+        <ul class="list">
+            @foreach (var g in _groups)
+            {
+                <li>@Row($"/profile/gruppe/{g.Id}", g.Name, GroupSummary(g))</li>
+            }
+            @if (_people.Count >= 2)
+            {
+                <li>@AddRow("/profile/gruppe/neu", T["Groups.Add"])</li>
+            }
+        </ul>
+        <p class="hint">@(_people.Count < 2 ? T["Groups.NeedTwo"] : T["Groups.Hint"])</p>
+    </section>
+</div>
+
+<div class="settings__col">
+    <section class="section settings__first" id="app" aria-labelledby="app-heading">
+        <h2 id="app-heading" class="section__title">@T["Settings.App"]</h2>
+        <ul class="list">
+            <li>@Row(DAOlicious.Web.Accounts.AccountEndpoints.AccessPath, T["Access.Title"], T["Access.Row.Meta"])</li>
+            <li>@Row("/profile/sprache", T["Language.Title"], LanguageName())</li>
+        </ul>
+        <div class="settings__theme">
+            <p id="theme-heading" class="settings__label">@T["Theme.Title"]</p>
+            <nav class="segmented segmented--fill" aria-label="@T["Theme.Scheme"]">
+                @foreach (var (mode, label) in ThemeOptions())
                 {
-                    <Notice Kind="info">@T["People.Welcome"]</Notice>
+                    <a href="@($"/darstellung?modus={ThemePreference.Key(mode)}&returnUrl=%2Fprofile")"
+                       class="segmented__item" aria-current="@(_theme == mode ? "page" : null)">@label</a>
                 }
-                <p class="group__title">@T["People.You"]</p>
-            }
-            <form method="post" data-enhance action="/profile/speichern">
-                <AntiforgeryToken />
-                <input type="hidden" name="id" value="@p.Id" />
-                @ProfileFields(p.Name, p.Settings, p.Id, p.Dislikes)
-                <div class="group__footer">
-                    <button type="submit" class="btn btn--secondary">@T["Common.Save"]</button>
-                </div>
-            </form>
-            @if (_profiles.Count > 1)
-            {
-                <form method="post" data-enhance action="/profile/loeschen" class="group__danger">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="id" value="@p.Id" />
-                    <button type="submit" class="btn btn--quiet btn--danger">@T["People.Delete", p.Name]</button>
-                </form>
-            }
+            </nav>
+            <p class="hint">@T["Theme.Hint"]</p>
+            <AccentPicker />
         </div>
-    }
+    </section>
 
-    @* Collapsed by default (native <details>, no JS): keeps the page short. *@
-    <details class="group group--add">
-        <summary class="group__summary"><Icon Name="plus" />@T["People.Add"]</summary>
-        <form method="post" data-enhance action="/profile/speichern">
-            <AntiforgeryToken />
-            <input type="hidden" name="id" value="" />
-            @ProfileFields("", IntoleranceSettings.Default, "neu", null)
-            <div class="group__footer">
-                <button type="submit" class="btn btn--primary">@T["People.Add"]</button>
-            </div>
-        </form>
-    </details>
-</section>
-
-<GroupSettings EmptyRejectedFor="@(GroupEmpty ? RejectedGroup ?? "neu" : null)" RejectedName="@RejectedName" />
-
-<DAOlicious.Web.Components.Access.AccessSettings />
-
-<LanguageSettings />
-
-<section class="section" aria-labelledby="theme-heading">
-    <h2 id="theme-heading" class="section__title">@T["Theme.Title"]</h2>
-    <nav class="segmented segmented--fill" aria-label="@T["Theme.Scheme"]">
-        @foreach (var (mode, label) in ThemeOptions())
-        {
-            <a href="@($"/darstellung?modus={ThemePreference.Key(mode)}&returnUrl=%2Fprofile")"
-               class="segmented__item" aria-current="@(_theme == mode ? "page" : null)">@label</a>
-        }
-    </nav>
-    <p class="hint">@T["Theme.Hint"]</p>
-    <AccentPicker />
-</section>
-
-<HelpSettings />
-
-<section class="section" id="bewertung" aria-labelledby="about-heading">
-    <h2 id="about-heading" class="section__title">@T["About.Title"]</h2>
-    <p>@T["About.Text"]</p>
-    <p class="hint">@T["About.Disclaimer"]</p>
-</section>
-
-<FeedbackSettings />
+    <section class="section" id="bewertung" aria-labelledby="about-heading">
+        <h2 id="about-heading" class="section__title">@T["About.Title"]</h2>
+        <p>@T["About.Text"]</p>
+        <p class="hint">@T["About.Disclaimer"]</p>
+    </section>
+</div>
 </div>
 
 @code {
     [SupplyParameterFromQuery(Name = "gespeichert")] private string? SavedParam { get; set; }
     [SupplyParameterFromQuery(Name = "geloescht")] private string? DeletedParam { get; set; }
     [SupplyParameterFromQuery(Name = "gruppe")] private string? GroupSavedParam { get; set; }
-    [SupplyParameterFromQuery(Name = "fuer")] private string? RejectedGroup { get; set; }
-    [SupplyParameterFromQuery(Name = "name")] private string? RejectedName { get; set; }
-    [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
-
-    [SupplyParameterFromQuery(Name = "person")] private string? LinkedParam { get; set; }
-
-    private bool Welcome => WelcomeParam == "1";
-    private bool JustLinked => LinkedParam == "1";
-    private string? _myPerson;
 
     private bool Saved => SavedParam == "1";
     private bool Deleted => DeletedParam == "1";
     private bool GroupSaved => GroupSavedParam == "1";
-    private bool GroupEmpty => GroupSavedParam == "leer";
-
-    private IReadOnlyList<PersonProfile> _profiles = [];
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private IReadOnlyList<PersonProfile> _people = [];
+    private IReadOnlyList<CookingGroup> _groups = [];
+    private ThemeMode _theme;
+    private string? _myPerson;
+
+    protected override void OnInitialized()
+    {
+        _myPerson = DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
+        _people = Audiences.People;
+        _groups = Audiences.Groups;
+        _theme = ThemePreference.Resolve(HttpContext);
+    }
 
     private (ThemeMode Mode, string Label)[] ThemeOptions() =>
         [(ThemeMode.Auto, T["Theme.Auto"]), (ThemeMode.Light, T["Theme.Light"]), (ThemeMode.Dark, T["Theme.Dark"])];
 
-    private ThemeMode _theme;
-
-    protected override void OnInitialized()
+    // What sets the person apart, in the words of the person page; "Keine Einschränkungen" when nothing.
+    private string PersonSummary(PersonProfile p)
     {
-        _profiles = Store.GetAll();
-        _myPerson = DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
-        _theme = ThemePreference.Resolve(HttpContext);
+        var s = p.Settings;
+        List<string> parts = [];
+        if (s.HistamineActive)
+        {
+            parts.Add(T["People.Histamine"]);
+        }
+
+        if (s.LactoseActive)
+        {
+            parts.Add(T["People.Lactose"]);
+        }
+
+        parts.AddRange(TraitText.Common.Concat(TraitText.More).Where(t => s.Avoid.HasFlag(t)).Select(t => T.TraitName(t)));
+        if (s.Diet != Diet.Omnivore)
+        {
+            parts.Add(T.DietName(s.Diet));
+        }
+
+        return parts.Count == 0 ? T["People.Summary.None"] : string.Join(", ", parts);
     }
 
-    // Labels describe the person ("hat Histaminintoleranz"), not what the app does with it.
-    // Fine-tuning options belong to their intolerance and only show while it is switched on.
-    private RenderFragment ProfileFields(string name, IntoleranceSettings s, string key, IReadOnlyList<string>? dislikes) => __builder =>
+    private string GroupSummary(CookingGroup g)
     {
-        <div class="group__row">
-            <label for="name-@key" class="field__label">@T["Common.Name"]</label>
-            <input id="name-@key" name="name" value="@name" maxlength="40" required class="input" placeholder="@T["People.Placeholder"]" autocomplete="off" />
-        </div>
-        <fieldset class="group__set">
-            <legend class="group__legend">@T["People.Intolerances"]</legend>
-            <div class="toggle-group">
-                @Toggle("histamine", key, s.HistamineActive, T["People.Histamine"], null, master: true)
-                <div class="toggle-group toggle-group--nested">
-                    @Toggle("avoidUncertain", key, s.AvoidUncertainHistamine, T["People.AvoidUncertain"], T["People.AvoidUncertain.Hint"], master: true)
-                    @Toggle("assumeFresh", key, s.AssumeFresh, T["People.AssumeFresh"], T["People.AssumeFresh.Hint"])
-                </div>
-            </div>
-            <div class="toggle-group">
-                @Toggle("lactose", key, s.LactoseActive, T["People.Lactose"], null, master: true)
-                @Toggle("avoidLowLactose", key, s.AvoidLowLactose, T["People.AvoidLowLactose"], T["People.AvoidLowLactose.Hint"])
-            </div>
-        </fieldset>
-        @* Own experience beats the list (individual threshold): plain words, strict for "tolerates", broad for "does not". *@
-        <fieldset class="group__set group__set--rows">
-            <legend class="group__legend">@T["People.Own"]</legend>
-            <p class="hint">@T["People.Own.Hint"]</p>
-            <div class="group__row">
-                <label for="tolerated-@key" class="field__label">@T["People.Tolerated"]</label>
-                <input id="tolerated-@key" name="tolerated" value="@string.Join(", ", s.Tolerated ?? [])" maxlength="400" class="input"
-                       placeholder="@T["People.Tolerated.Placeholder"]" autocomplete="off" />
-            </div>
-            <div class="group__row">
-                <label for="not-tolerated-@key" class="field__label">@T["People.NotTolerated"]</label>
-                <input id="not-tolerated-@key" name="notTolerated" value="@string.Join(", ", s.NotTolerated ?? [])" maxlength="400" class="input"
-                       placeholder="@T["People.NotTolerated.Placeholder"]" autocomplete="off" />
-            </div>
-        </fieldset>
-        <TraitFields Avoid="s.Avoid" Diet="s.Diet">
-            <DietExtra>
-                @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
-                <div class="diet__rennet">
-                    @Toggle("allowRennet", key, s.AllowAnimalRennet, T["People.Rennet"], T["People.Rennet.Hint"])
-                </div>
-            </DietExtra>
-        </TraitFields>
-        @* Taste is a second axis (ADR 0006): it never changes the traffic light. *@
-        @* Styled like the fieldsets above (a label, since it names a single field). *@
-        <div class="group__set">
-            <label for="dislikes-@key" class="group__legend">@T["People.Dislikes"]</label>
-            <input id="dislikes-@key" name="dislikes" value="@string.Join(", ", dislikes ?? [])" maxlength="400" class="input"
-                   placeholder="@T["People.Dislikes.Placeholder"]" autocomplete="off" aria-describedby="dislikes-hint-@key" />
-            <p id="dislikes-hint-@key" class="hint">@T["People.Dislikes.Hint"]</p>
-        </div>
+        var names = string.Join(", ", g.MemberIds.Select(id => _people.FirstOrDefault(p => p.Id == id)?.Name).OfType<string>());
+        return g.IsDefault ? T["Groups.Summary.Default", names] : names;
+    }
+
+    private string LanguageName()
+    {
+        var chosen = LanguagePreference.Chosen(HttpContext);
+        return chosen is null ? T["Language.Auto"] : chosen.Extended ? chosen.VariantName ?? chosen.NativeName : chosen.NativeName;
+    }
+
+    private static RenderFragment Row(string href, string title, string meta) => __builder =>
+    {
+        <a href="@href" class="row row--compact">
+            <span class="row__body">
+                <span class="row__title">@title</span>
+                <span class="row__meta settings__meta">@meta</span>
+            </span>
+            <Icon Name="chevron-right" Class="row__chevron" />
+        </a>
     };
 
-    private static RenderFragment Toggle(string field, string key, bool on, string label, string? hint, bool master = false) => __builder =>
+    private static RenderFragment AddRow(string href, string label) => __builder =>
     {
-        <label class="toggle @(master ? "toggle--master" : "toggle--sub")" for="@($"{field}-{key}")">
-            <span class="toggle__text">
-                <span>@label</span>
-                @if (hint is not null)
-                {
-                    <span class="toggle__hint">@hint</span>
-                }
-            </span>
-            <input type="checkbox" role="switch" class="switch" id="@($"{field}-{key}")" name="@field" value="true" checked="@on" />
-        </label>
+        <a href="@href" class="row row--compact settings__add"><Icon Name="plus" />@label</a>
     };
 }

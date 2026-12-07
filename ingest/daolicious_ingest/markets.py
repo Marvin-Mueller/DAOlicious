@@ -27,6 +27,9 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest import opening_hours
+from daolicious_ingest.logs import get_logger
+
+_log = get_logger(__name__)
 
 # Public Overpass instances, tried in order until one gives a complete answer. The main
 # instance is often "at capacity" (HTTP 502/504/429, or 200 with an error page), so one
@@ -289,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         lat, lon = round_location(args.lat, args.lon)
     except ValueError:
-        print("ERROR: location", file=sys.stderr)
+        _log.error("location")
         return 2
     radius = max(MIN_RADIUS_M, min(args.radius, MAX_RADIUS_M))
     try:
@@ -300,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     except OverpassError as exc:
         # Keep the last good markets.json instead of replacing it with an empty list.
-        print(f"ERROR: overpass {exc}", file=sys.stderr)
+        _log.error("overpass %s", exc)
         return 3
 
     found = parse_markets(payload, lat, lon, load_hints(), limit=None)
