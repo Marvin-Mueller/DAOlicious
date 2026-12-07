@@ -219,7 +219,8 @@ test('Chained "what\'s new" tour crosses pages and marks every tour as done', as
   // Walk on until the tour ends; one step moves from /einkauf to the start page, where
   // the next tip appears after the page change (enhanced navigation).
   for (let i = 0; i < 40 && !(await done()).includes('heute-fuer'); i++) {
-    if (await tip.isVisible()) await tip.locator('.btn--primary').click();
+    // The tip is rebuilt on each step; a click on one that just went away is retried.
+    if (await tip.isVisible()) await tip.locator('.btn--primary').click({ timeout: 2_000 }).catch(() => {});
     else await page.waitForTimeout(250);
   }
   expect(await done()).toEqual(expect.arrayContaining(['einkauf', 'heute-fuer']));
