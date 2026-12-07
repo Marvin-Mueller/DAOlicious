@@ -7,6 +7,9 @@
 ## 2026.12.07
 
 ### Neu
+- **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
+  Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
+  Sie stehen auch auf der Einkaufsliste beim Markt.
 - **Eigenes Rezept schreiben**: Unter „Rezept importieren“ öffnet „Eigenes Rezept schreiben“ eine
   leere Seite für ein Familienrezept oder etwas, das du auswendig kochst. Tipp Titel, Zutaten
   und Schritte ein; es wird bewertet wie jedes andere Rezept. Das geht auch ohne Fotos auslesen.

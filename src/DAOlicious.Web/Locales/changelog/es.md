@@ -7,6 +7,9 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
 ## 2026.12.07
 
 ### Nuevo
+- **Notas por supermercado**: En «Supermercados», cada uno de tus supermercados tiene ahora
+  notas para toda la casa («nata sin lactosa: nevera del fondo a la izquierda»), con quién
+  las escribió y cuándo. También aparecen en la lista de la compra junto al supermercado.
 - **Escribir tu propia receta**: En «Importar receta», «Escribir tu propia receta» abre una página
   vacía para una receta familiar o algo que cocinas de memoria. Escribe el título, los
   ingredientes y los pasos; se valora como cualquier otra receta. Funciona también sin leer fotos.
