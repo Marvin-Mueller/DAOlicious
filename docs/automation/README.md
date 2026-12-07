@@ -53,6 +53,12 @@ review slots any more. Three roles, each as its own cloud session:
 - **Security alerts:** Dependabot alerts and security updates plus CodeQL default setup
   run on GitHub; the reviewer works them off and blocks PRs that add CodeQL alerts
   ([reviewer.md](reviewer.md), section 2c).
+- **No waiting queue:** developer and reviewer fire each other right away (developer.md
+  section 6, reviewer.md step 2.5) instead of waiting for the hourly run; a watchdog in
+  every review run flags anything that waited more than 30 minutes. PRs that a manual
+  thread handed over on a `claude/…` branch are adopted onto `auto/adopt-…` after 30
+  minutes without movement (developer.md section 2), because agents may only push to
+  `auto/…`. Threads that hand over a PR stay on it until it is merged.
 - **Nothing gets stuck:** in every run the reviewer goes through all open PRs (PR hygiene,
   [reviewer.md](reviewer.md), section 2a), but only PRs from the trusted circle (see "Whom
   the automation trusts").
@@ -66,7 +72,7 @@ review slots any more. Three roles, each as its own cloud session:
 | `auto` | PR goes through the automation (branch `auto/...` or handed over to review by a thread) |
 | Draft PR | in progress; reserves the idea, CI already runs on every push |
 | `auto:review-requested` | "ready", waiting for the reviewer |
-| `auto:changes-requested` | reviewer has findings or there is a conflict, the developer is on it |
+| `auto:changes-requested` | reviewer has findings or there is a conflict; the reviewer fires the developer right away |
 | `auto:in-progress` | a developer run is working on it right now (lock, expires after 2 h) |
 | `auto:stacked` | stacked PR, its base is another open PR |
 | `auto:needs-human` | the automation is stuck (e.g. > 4 rounds), Marvin decides |
