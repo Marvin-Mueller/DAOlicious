@@ -29,6 +29,9 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   anyway and ones they don't tolerate. The traffic light follows that experience: a tolerated
   ingredient no longer counts for histamine or lactose, one that isn't tolerated always does,
   and the recipe page says why. Diets and allergies still apply.
+- **Write your own recipe**: Under "Import recipe", "Write your own recipe" opens an empty page
+  for a family recipe or something you cook from memory. Type the title, ingredients and
+  steps; it is rated like every other recipe. This also works without reading photos.
 - **Privacy**: Under "Settings" → "Help and tours" a short page explains what the app
   stores, what stays in your browser, where data goes (for example to Claude when you
   import) and how to delete it. No ads, no tracking.
