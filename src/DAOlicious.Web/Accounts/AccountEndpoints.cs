@@ -19,13 +19,19 @@ public static class AccountEndpoints
     {
         var group = app.MapGroup("/konto");
         // Every post here comes from a page form or js/passkeys.js with the page's token.
+        // Endpoints without a form parameter would not reject a missing token on their own.
         _ = group.WithMetadata(new RequireAntiforgeryTokenAttribute());
+        _ = group.AddEndpointFilter(async (context, next) =>
+            context.HttpContext.Features.Get<IAntiforgeryValidationFeature>() is { IsValid: false }
+                ? Results.BadRequest()
+                : await next(context).ConfigureAwait(false));
 
         // --- sign in (reachable without the site password) --------------------------------
         _ = group.MapPost("/anmelden/optionen", async (SignInManager<IdentityUser> signIn) =>
             Results.Content(await signIn.MakePasskeyRequestOptionsAsync(null).ConfigureAwait(false), "application/json"));
 
-        _ = group.MapPost("/anmelden", async (IFormCollection form, SignInManager<IdentityUser> signIn) =>
+        _ = group.MapPost("/anmelden", async (IFormCollection form, SignInManager<IdentityUser> signIn,
+            UserManager<IdentityUser> users) =>
         {
             var credential = form["credential"].ToString();
             if (string.IsNullOrEmpty(credential))
@@ -33,8 +39,16 @@ public static class AccountEndpoints
                 return Results.LocalRedirect("/anmelden?fehler=1");
             }
 
-            var result = await signIn.PasskeySignInAsync(credential).ConfigureAwait(false);
-            return Results.LocalRedirect(result.Succeeded ? "/" : "/anmelden?fehler=1");
+            // Like PasskeySignInAsync, but persistent ("stay signed in"): the app lives on the phone.
+            var assertion = await signIn.PerformPasskeyAssertionAsync(credential).ConfigureAwait(false);
+            if (!assertion.Succeeded || !await signIn.CanSignInAsync(assertion.User).ConfigureAwait(false))
+            {
+                return Results.LocalRedirect("/anmelden?fehler=1");
+            }
+
+            _ = await users.AddOrUpdatePasskeyAsync(assertion.User, assertion.Passkey).ConfigureAwait(false);
+            await signIn.SignInAsync(assertion.User, isPersistent: true, authenticationMethod: "passkey").ConfigureAwait(false);
+            return Results.LocalRedirect("/");
         });
 
         // --- invitation: create the account with a passkey --------------------------------
