@@ -73,6 +73,17 @@
                             <button type="submit" name="delete" value="true" class="btn btn--quiet btn--block">@T["Recipe.Tried.Delete"]</button>
                         </div>
                     </form>
+                    @if (entry is { Tolerated: false } && Suspects?.GetValueOrDefault(person.Id) is { Count: > 0 } suspects)
+                    {
+                        @Learn(person, suspects, $"{sheet}-learn")
+                    }
+                }
+                @if (string.Equals(Noted, person.Id, StringComparison.Ordinal))
+                {
+                    <p class="tried__noted" role="status">
+                        <Icon Name="check" />@T["Recipe.Tried.Suspects.Noted", person.Name]
+                        <a href="/profile">@T["Recipe.Tried.Suspects.Profile"]</a>
+                    </p>
                 }
             </li>
         }
@@ -97,6 +108,36 @@
     /// nothing is rendered when everyone answered. Changes and notes stay on the recipe page.
     /// </summary>
     [Parameter] public bool OnlyOpen { get; set; }
+
+    /// <summary>Likely causes per person who did not tolerate it (<see cref="TriedSuspects"/>); null = none.</summary>
+    [Parameter] public IReadOnlyDictionary<string, IReadOnlyList<ToleranceSuspect>>? Suspects { get; set; }
+
+    /// <summary>"?gemerkt="?gemerkt=<person id>"lt;person id"?gemerkt=<person id>"gt;": whose suspects were just noted in the profile (confirmation line).</summary>
+    [SupplyParameterFromQuery(Name = "gemerkt")] private string? Noted { get; set; }
+
+    // "Was it one of these?": tick suspects, they go onto the person's "does not tolerate" list.
+    private RenderFragment Learn(PersonProfile person, IReadOnlyList<ToleranceSuspect> suspects, string id) => __builder =>
+    {
+        <form class="tried__learn" method="post" action="/rezept/vertragen/merken" data-enhance>
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+            <input type="hidden" name="personId" value="@person.Id" />
+            <fieldset aria-describedby="@($"{id}-hint")">
+                <legend class="tried__learn-title">@T["Recipe.Tried.Suspects"]</legend>
+                <p id="@($"{id}-hint")" class="hint">@T["Recipe.Tried.Suspects.Hint", person.Name]</p>
+                <div class="chip-choices">
+                    @foreach (var suspect in suspects)
+                    {
+                        <label class="chip">
+                            <input type="checkbox" name="word" value="@suspect.CanonicalName" class="visually-hidden" />
+                            <Icon Name="check" Class="chip__check" />@suspect.DisplayName
+                        </label>
+                    }
+                </div>
+            </fieldset>
+            <button type="submit" class="btn btn--secondary">@T["Recipe.Tried.Suspects.Save"]</button>
+        </form>
+    };
 
     private string HeadingId => OnlyOpen ? "tried-open-heading" : "tried-heading";
 
