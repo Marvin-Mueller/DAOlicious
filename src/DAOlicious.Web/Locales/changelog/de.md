@@ -172,6 +172,8 @@
   nicht passt. Wirkt nach „Alle neu bewerten“.
 
 ### Behoben
+- Der geteilte Link, der die Einkaufsliste in Bring! öffnet, übersteht jetzt auch das
+  Wiederherstellen aus der täglichen Sicherung und funktioniert für alle weiter.
 - Vegan bleibt vegan: War „Käse mit tierischem Lab ist ok“ von einer früheren vegetarischen
   Einstellung noch an, gelten Rezepte mit tierischem Lab nicht mehr als passend.
 - Unter „Einkaufsliste“ → „Märkte wählen“ klappt „Märkte in der Nähe laden“ wieder: Ist
