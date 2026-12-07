@@ -73,7 +73,7 @@ other gaps).
 | Upload your own **photos** | ✅ | resized to 1600 px in the browser, max. 12 per recipe, 300 MB in total (ADR 0012) |
 | Link **videos** | ✅ | link; YouTube (nocookie) and Vimeo (dnt) embedded, only after a tap |
 | **Notes** per recipe | ✅ | one note per household, searchable (ADR 0012) |
-| "Tolerated it?" per person | ✅ | recipe page, per person, stored in `recipe-extras.json` (no effect on the verdict) |
+| "Tolerated it?" per person | ✅ | recipe page, per person, stored in `recipe-extras.json` (no effect on the verdict); on the recipe list as markers per person and filter "Tolerated by everyone" |
 
 ### Rating and transparency
 | Feature | Status | Note |
@@ -89,7 +89,7 @@ other gaps).
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | 🟡 M | stage 1: dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); stage 2: note per row on the list and filter "Everyone likes it" (plan `auto-2026-12-07-tastes-list.md`) |
 | Override your own tolerance per ingredient ("I do tolerate it") | ⬜ | profile setting, runtime stays a comparison |
-| Disclaimer / note "test your individual threshold" | 🟡 | only on the profile page; backlog `disclaimer-once` |
+| Disclaimer / note "test your individual threshold" | ✅ | once on the first visit (list or recipe page), then behind "How we rate" next to the traffic light (#40) |
 
 ### Search and filters
 | Feature | Status | Note |

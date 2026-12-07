@@ -61,7 +61,8 @@ else if (_mode == Mode.News)
 
     protected override void OnInitialized()
     {
-        if (!NewsPreference.HintEnabled(HttpContext) || NewsCatalog.Shared.Latest is null)
+        // One card at a time: the "no medical promise" note comes first (DisclaimerHint).
+        if (!DisclaimerPreference.Confirmed(HttpContext) || !NewsPreference.HintEnabled(HttpContext) || NewsCatalog.Shared.Latest is null)
         {
             return;
         }

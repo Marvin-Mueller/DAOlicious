@@ -6,6 +6,10 @@
 ## 2026.12.07
 
 ### Neu
+- **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von
+  „Heute für“ es vertragen hat (Name mit Häkchen) und wer nicht (mit Kreuz). Im Filter
+  zeigt „Von allen vertragen“ nur noch Rezepte, die alle am Tisch schon gegessen und
+  vertragen haben.
 - **Mengen für deinen Tisch**: Rezeptseite und Einkaufsliste rechnen die Mengen jetzt für
   alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
   Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.
@@ -142,6 +146,9 @@
   bleiben nur auf deinem Gerät und sind weg, sobald du das Rezept verlässt.
 
 ### Verbessert
+- Beim ersten Besuch zeigen Rezeptliste und Rezeptseite einmal, dass „Passt“ laut Liste
+  verträglich heißt und du deine Grenze selbst testest. „Verstanden“ blendet es für immer
+  aus; es bleibt unter „So bewerten wir“ neben der Ampel.
 - Unter „Neuigkeiten“ stehen Neuerungen mit Rundgang jetzt zuoberst, „Zeigen“ ist also gleich oben.
 - Auf der Einkaufsliste reicht für „In Bring! öffnen“ jetzt ein Tipp; den geheimen Link
   erstellt die App unterwegs.
