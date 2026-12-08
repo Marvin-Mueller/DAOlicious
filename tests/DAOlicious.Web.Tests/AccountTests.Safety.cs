@@ -105,12 +105,20 @@ public sealed partial class AccountTests
     {
         var store = new AccountStore(FilePath, _time);
         Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
-        Assert.False(AccessEndpoints.CanDeleteSelf(store));
+        var me = store.Find("a1")!;
+        Assert.False(AccessEndpoints.CanDeleteSelf(store, me));
 
         Assert.True(store.TryCreate(NewAccount("a2", "Robin")));
-        Assert.True(AccessEndpoints.CanDeleteSelf(store));
+        Assert.True(AccessEndpoints.CanDeleteSelf(store, me));
 
         Assert.True(store.Delete("a2"));
-        Assert.False(AccessEndpoints.CanDeleteSelf(store));
+        Assert.False(AccessEndpoints.CanDeleteSelf(store, me));
+
+        // An account of another household keeps no access to household one's data (ADR 0036).
+        var other = NewAccount("b1", "Kim");
+        other.HouseholdId = "abcdefghij";
+        Assert.True(store.TryCreate(other));
+        Assert.False(AccessEndpoints.CanDeleteSelf(store, me));
+        Assert.False(AccessEndpoints.CanDeleteSelf(store, store.Find("b1")!));
     }
 }

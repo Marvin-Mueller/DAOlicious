@@ -25,7 +25,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
-from daolicious_ingest import departments
+from daolicious_ingest import departments, techniques
 from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.llm_translate import RecipeSource
@@ -171,8 +171,8 @@ def upsert_variant(  # noqa: PLR0913 -- one row, every part named
         INSERT OR REPLACE INTO recipe_variants (
             recipe_id, base, concerns, ingredients_json, instructions_json, flags_json,
             changes_json, verdict, prep_time_minutes, cook_time_minutes, rest_time_minutes,
-            total_time_minutes, flags_version, rules_stamp, source_hash, written_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            total_time_minutes, flags_version, rules_stamp, source_hash, written_at, techniques_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             recipe_id,
@@ -188,6 +188,8 @@ def upsert_variant(  # noqa: PLR0913 -- one row, every part named
             enriched.get("rules_stamp") or current_stamp(),
             source_hash,
             written_at,
+            # The variant's own steps (ADR 0054): tagged like the recipe's.
+            json.dumps(techniques.tag(list(variant.instructions)), ensure_ascii=False),
         ),
     )
 
