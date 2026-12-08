@@ -60,5 +60,5 @@ public sealed class WeekFillMode
     /// planned this week or the week before. The page shows the button only then.
     /// </summary>
     public bool CanPlan(IReadOnlyList<RecipeListItem> evaluated, IReadOnlyDictionary<string, RecipeExtras> extras, IReadOnlyList<PlannedMeal> plan, DateOnly weekStart) =>
-        WeekFill.Candidates(evaluated, extras, plan, weekStart, this).Any();
+        WeekFill.Candidates(evaluated, extras, plan, weekStart, this).Count > 0;
 }

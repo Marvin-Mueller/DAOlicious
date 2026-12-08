@@ -1,0 +1,174 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject IRecipeQuery RecipeQuery
+@inject AudienceResolver Audiences
+@inject ILoggerFactory Logs
+
+@* The vote on tonight's dish inside the "Today" card (ADR 0050): the offer when no dinner is
+   planned for a party of two or more, the ballot while it runs (picks stay hidden until the
+   end), and after it ends who picked what (only while the winner is tonight's dinner, see
+   TodayCard). A candidate that no longer suits the party is struck through. Plain form
+   posts, no script. *@
+@if (Offer)
+{
+    <div class="vote" data-testid="vote-offer">
+        <p class="today-card__none">@T["Vote.Offer"]</p>
+        @if (_notice is VoteEndpoints.TooFew or VoteEndpoints.NoWinner)
+        {
+            <p class="vote__lead" role="status">@(_notice == VoteEndpoints.TooFew ? T["Vote.TooFew"] : T["Vote.NoWinner"])</p>
+        }
+        <form method="post" action="/heute/wahl/starten" data-enhance class="vote__actions">
+            <AntiforgeryToken />
+            <button type="submit" class="btn btn--secondary" data-tour="vote-start">@T["Vote.Start"]</button>
+        </form>
+    </div>
+}
+else if (Vote is { IsOpen: true } open)
+{
+    <div class="vote" data-testid="vote-ballot">
+        <p class="vote__lead">@T["Vote.Lead", T.Text(_party!.Label)]</p>
+        @if (_voters.Count > 1)
+        {
+            <div class="vote__who" role="group" aria-labelledby="vote-who">
+                <span id="vote-who" class="vote__who-label">@T["Vote.Who"]</span>
+                @foreach (var person in _voters)
+                {
+                    <a href="@($"/?{VoteEndpoints.VoterParam}={Uri.EscapeDataString(person.Id)}")" class="chip"
+                       aria-current="@(person.Id == _voter?.Id ? "true" : null)">@person.Name</a>
+                }
+            </div>
+        }
+        <form method="post" action="/heute/wahl/stimme" data-enhance>
+            <AntiforgeryToken />
+            <input type="hidden" name="voteId" value="@open.Id" />
+            <input type="hidden" name="personId" value="@_voter?.Id" />
+            <ul class="list vote__list">
+                @* No button ever shows what someone picked while the vote runs (ADR 0050, decision 4). *@
+                @foreach (var candidate in _candidates)
+                {
+                    var fits = VoteCount.CanWin(candidate.Verdict) || _loadError;
+                    <li class="vote__row">
+                        <a href="@($"/recipe/{Uri.EscapeDataString(candidate.Id)}")" class="vote__recipe">
+                            @if (fits)
+                            {
+                                <span class="row__title">@candidate.Title</span>
+                                <PlanMealMeta Verdict="candidate.Verdict" LoadError="_loadError" Party="_party.Label" />
+                            }
+                            else
+                            {
+                                <s class="row__title">@candidate.Title</s>
+                                <span class="vote__gone" data-testid="vote-no-longer-fits">@T["Vote.NoLongerFits"]</span>
+                            }
+                        </a>
+                        @if (_voter is not null && VoteCount.CanWin(candidate.Verdict))
+                        {
+                            <button type="submit" name="recipeId" value="@candidate.Id" class="btn btn--secondary vote__pick"
+                                    aria-label="@T["Vote.PickFor", candidate.Title]">@T["Vote.Pick"]</button>
+                        }
+                    </li>
+                }
+            </ul>
+        </form>
+        @if (_voter is not null && open.Ballots.ContainsKey(_voter.Id))
+        {
+            <p class="vote__lead" data-testid="vote-voted">@T["Vote.Voted", _voter.Name]</p>
+        }
+        <div class="vote__foot">
+            <p class="vote__status" role="status">@Status(open)</p>
+            @if (open.Ballots.Count > 0)
+            {
+                <form method="post" action="/heute/wahl/entscheiden" data-enhance class="vote__actions">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="voteId" value="@open.Id" />
+                    <button type="submit" class="btn btn--primary">@T["Vote.Decide"]</button>
+                </form>
+            }
+        </div>
+    </div>
+}
+else if (Vote is { Outcome: { } outcome } ended)
+{
+    <details class="vote vote--ended" data-testid="vote-result">
+        <summary class="vote__lead">@(outcome.Tie ? T["Vote.ResultTie", outcome.Votes, outcome.Counted] : T["Vote.Result", outcome.Votes, outcome.Counted])<Icon Name="chevron-down" Class="vote__chevron" /></summary>
+        <ul class="list vote__list">
+            @foreach (var candidate in _candidates)
+            {
+                var by = ended.VotersFor(candidate.Id, _party!.People.Select(p => p.Id));
+                <li class="vote__row">
+                    <span>
+                        <span class="row__title">@candidate.Title</span>
+                        <span class="vote__voters">@(by.Count == 0 ? T["Vote.NoVotes"] : T["Vote.VotedBy", T.Text(TextRef.List(by.Select(NameOf)))])</span>
+                    </span>
+                </li>
+            }
+        </ul>
+    </details>
+}
+else if (Vote is { IsOpen: false, Outcome: null } && _notice == VoteEndpoints.AlreadyPlanned)
+{
+    <p class="vote__lead" role="status" data-testid="vote-already-planned">@T["Vote.AlreadyPlanned"]</p>
+}
+
+@code {
+    /// <summary>Today's vote on dinner, open or ended, or null.</summary>
+    [Parameter] public DishVote? Vote { get; set; }
+
+    /// <summary>Whether to offer a new vote (no dinner planned, a party of two or more).</summary>
+    [Parameter] public bool Offer { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private sealed record Candidate(string Id, string Title, Verdict? Verdict);
+
+    private ActiveAudience? _party;
+    private IReadOnlyList<PersonProfile> _voters = [];
+    private PersonProfile? _voter;
+    private List<Candidate> _candidates = [];
+    private bool _loadError;
+    private string? _notice;
+
+    protected override void OnParametersSet()
+    {
+        _notice = HttpContext?.Request.Query[VoteEndpoints.TooFewParam].ToString();
+        if (Offer || Vote is null)
+        {
+            return;
+        }
+
+        _party = Audiences.Resolve(Vote.PartyKey);
+        var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayVote>());
+        var language = T.Language.Content;
+        _candidates = [.. Vote.Candidates.Select(id => recipes.GetById(id, language) is { } r
+            ? new Candidate(id, r.Title, r.EvaluatedFor(_party.Settings).Verdict)
+            : new Candidate(id, id, null))];
+        _loadError = recipes.Failed;
+        _voters = VoteEndpoints.Voters(HttpContext, _party);
+        var asked = HttpContext?.Request.Query[VoteEndpoints.VoterParam].ToString();
+        // The chosen chip, else the first who has not voted yet (own person first), else the first.
+        _voter = _voters.FirstOrDefault(p => p.Id == asked)
+            ?? _voters.FirstOrDefault(p => !Vote.Ballots.ContainsKey(p.Id))
+            ?? _voters.FirstOrDefault();
+    }
+
+    private string NameOf(string personId) => _party!.People.FirstOrDefault(p => p.Id == personId)?.Name ?? "";
+
+    // Who has voted and who not, by first name; what each picked stays hidden until the end.
+    private string Status(DishVote vote)
+    {
+        if (_notice == VoteEndpoints.NoWinner)
+        {
+            return T["Vote.NoWinner"];
+        }
+
+        var done = _party!.People.Where(p => vote.Ballots.ContainsKey(p.Id)).Select(p => p.Name).ToList();
+        var missing = _party.People.Where(p => !vote.Ballots.ContainsKey(p.Id)).Select(p => p.Name).ToList();
+        return (done.Count, missing.Count) switch
+        {
+            (0, _) => T["Vote.Status.None"],
+            (_, 0) => T["Vote.Status.Voted", T.Text(TextRef.List(done))],
+            _ => T["Vote.Status.VotedMissing", T.Text(TextRef.List(done)), T.Text(TextRef.List(missing))],
+        };
+    }
+}
