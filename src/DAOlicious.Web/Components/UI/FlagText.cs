@@ -36,7 +36,7 @@ public static class FlagText
 
         contains.AddRange(TraitLabels(t, concerns.Traits));
 
-        var uncertain = TraitLabels(t, concerns.UncertainTraits);
+        var uncertain = TraitLabels(t, UncertainNuts(concerns.Traits, concerns.UncertainTraits));
         if (uncertain.Count > 0)
         {
             clauses.Add(t["Why.MayContain", TextRef.List(uncertain)]);
@@ -135,12 +135,25 @@ public static class FlagText
         return flag.SuggestedSubstitution is null && flag.Role.Equals("defining", StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// Single nuts that may be in it are not worth naming when nuts as such are certain
+    /// ("contains nuts") or uncertain too ("may contain nuts" covers "hazelnuts").
+    /// </summary>
+    private static FoodTraits UncertainNuts(FoodTraits certain, FoodTraits uncertain) =>
+        (certain | uncertain).HasFlag(FoodTraits.TreeNuts) ? uncertain & ~TreeNutKinds.All : uncertain;
+
     private static List<string> TraitLabels(Texts t, FoodTraits traits)
     {
         // Pork is a kind of meat: say "pork" only, not "meat and pork".
         if (traits.HasFlag(FoodTraits.Pork))
         {
             traits &= ~FoodTraits.Meat;
+        }
+
+        // Likewise a named nut: "almonds", not "tree nuts and almonds".
+        if ((traits & TreeNutKinds.All) != FoodTraits.None)
+        {
+            traits &= ~FoodTraits.TreeNuts;
         }
 
         return [.. Enum.GetValues<FoodTraits>()

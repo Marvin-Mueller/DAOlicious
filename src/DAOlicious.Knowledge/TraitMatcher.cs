@@ -124,14 +124,19 @@ public sealed partial class TraitMatcher
         var raw = JsonSerializer.Deserialize<TraitFileRaw>(json, JsonOptions)
             ?? throw new InvalidOperationException("traits.json could not be deserialised.");
 
-        var entries = (raw.Entries ?? []).ConvertAll(e => new TraitEntry(
-            Fold(e.Key ?? throw new InvalidOperationException("Trait entry without key.")),
-            ParseMode(e.Match, e.Key),
-            ParseTraits(e.Contains, e.Key),
-            ParseTraits(e.May, e.Key),
-            e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
-            [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
-            e.Species));
+        var entries = (raw.Entries ?? []).ConvertAll(e =>
+        {
+            // Single tree nuts sit under "nuts": "Mandel" is nuts too, "Nüsse" may be any nut.
+            var (contains, may) = TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key));
+            return new TraitEntry(
+                Fold(e.Key ?? throw new InvalidOperationException("Trait entry without key.")),
+                ParseMode(e.Match, e.Key),
+                contains,
+                may,
+                e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
+                [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
+                e.Species);
+        });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
             Fold(q.Key ?? throw new InvalidOperationException("Qualifier without key.")),
@@ -186,8 +191,15 @@ public sealed partial class TraitMatcher
         removes = FindLongestMatches(Fold($"{canonicalWithout} {rawWithout}"))
             .Aggregate(removes, (all, f) => all | f.Entry.Contains);
 
+        if (removes.HasFlag(FoodTraits.TreeNuts) && (removes & TreeNutKinds.All) == FoodTraits.None)
+        {
+            // "nussfrei" rules out every single nut as well.
+            removes |= TreeNutKinds.All;
+        }
+
         contains &= ~removes;
         may &= ~(removes | contains);
+        (contains, may) = TreeNutKinds.Normalize(contains, may, removes);
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
         {
             HeadEntries = [.. found.Where(f => IsHead(text, f.End)).Select(f => f.Entry).Distinct()],
