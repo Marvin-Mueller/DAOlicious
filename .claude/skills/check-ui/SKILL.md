@@ -66,4 +66,6 @@ status) and reports per flow whether the page did a full reload
 pkill -f DAOlicious.Web
 ```
 
-Do not commit screenshots. Only use them in PR descriptions when explicitly requested.
+Do not commit these screenshots. Only use them in PR descriptions when explicitly requested.
+The README images are different: they come from `scripts/screenshots.sh` and are
+committed (`docs/assets/README.md`).

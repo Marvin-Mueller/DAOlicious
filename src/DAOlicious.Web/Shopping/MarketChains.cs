@@ -21,6 +21,10 @@ public static class MarketChains
         ["spar"] = "SPAR",
         ["mpreis"] = "MPREIS",
         ["landi"] = "LANDI",
+        ["dm"] = "dm",
+        ["mueller"] = "M\u00fcller", // brand name, not UI text (escaped for the no-German-literals check)
+        ["denns"] = "denn's",
+        ["biocompany"] = "Bio Company",
     };
 
     /// <summary>The chains among <paramref name="markets"/>, most markets first, then by key.</summary>

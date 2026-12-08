@@ -48,6 +48,38 @@ public sealed class FlagTextTests
     }
 
     [Fact]
+    public void Reason_SaysAlmondsNotNutsAndAlmonds()
+    {
+        var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.TreeNuts | FoodTraits.Almond, FoodTraits.None));
+
+        Assert.Equal("Enthält Mandeln.", text);
+    }
+
+    [Fact]
+    public void Reason_CertainNuts_DoNotListEverySingleNut()
+    {
+        var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.TreeNuts, FoodTraits.Hazelnut));
+
+        Assert.Equal("Enthält Nüsse.", text);
+    }
+
+    [Fact]
+    public void Reason_NamedNutAndOtherNutsUncertain_SaysBoth()
+    {
+        var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.TreeNuts | FoodTraits.Almond, FoodTraits.Hazelnut));
+
+        Assert.Equal("Enthält Mandeln und kann Haselnüsse enthalten.", text);
+    }
+
+    [Fact]
+    public void Reason_OnlyOneNutAvoided_GenericNutsMayContainIt()
+    {
+        var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.None, FoodTraits.Hazelnut));
+
+        Assert.Equal("Kann Haselnüsse enthalten.", text);
+    }
+
+    [Fact]
     public void Reason_UncertainFreshOnly_SaysSo()
     {
         var flag = Flag(name: "Lachs", histamine: "Uncertain", fresh: true);
@@ -71,6 +103,20 @@ public sealed class FlagTextTests
         Assert.Equal(
             "Enthält viel Laktose und setzt Histamin frei.",
             De.Reason(Flag(mechanisms: ["HistamineLiberator"], lactose: "High"), new Concerns(true, true, FoodTraits.None, FoodTraits.None)));
+    }
+
+    [Fact]
+    public void Reason_Salicylates_SaysTheDataIsLessCertain()
+    {
+        var certain = De.Reason(Flag(name: "Zimt"), new Concerns(false, false, FoodTraits.Salicylates, FoodTraits.None));
+        var uncertain = De.Reason(Flag(name: "Thymian"), new Concerns(false, false, FoodTraits.None, FoodTraits.Salicylates));
+        var other = De.Reason(Flag(name: "Senf"), new Concerns(false, false, FoodTraits.Mustard, FoodTraits.None));
+        var both = De.Reason(Flag(name: "Curry"), new Concerns(false, false, FoodTraits.Salicylates | FoodTraits.Celery, FoodTraits.Mustard));
+
+        Assert.Equal("Enthält Salicylate. Salicylatwerte schwanken je nach Sorte und Reife.", certain);
+        Assert.Equal("Kann Salicylate enthalten. Salicylatwerte schwanken je nach Sorte und Reife.", uncertain);
+        Assert.DoesNotContain("Salicylat", other, StringComparison.Ordinal);
+        Assert.Equal("Enthält Sellerie und Salicylate, kann Senf enthalten. Salicylatwerte schwanken je nach Sorte und Reife.", both);
     }
 
     [Theory]

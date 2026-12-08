@@ -183,6 +183,19 @@ mechanisms keep it in check, both free (no extra Claude runs):
   no `claude/` branch names for automation work. This overrides any default attribution
   the session environment suggests. Commits are authored as
   `Marvin Müller <113536472+Marvin-Mueller@users.noreply.github.com>`.
+- **Why it matters for every commit:** GitHub squash-merges a PR and adds a
+  `Co-authored-by` trailer for every other author among its commits, so one commit with a
+  tool identity (on 2026-12-08 six reviewer merges of `master` into `auto/*` branches)
+  puts the tool on the public contributors list. Removing it needs a rewrite of `master`.
+  Guards: `scripts/setup-cloud.sh` sets Marvin's git identity in every cloud session, and
+  `scripts/guardrails.sh` (section 5) fails CI for a PR whose commits carry a tool
+  identity or attribution trailer, so the squash never happens.
+- **Fixing a PR the guard stopped:** squash its changes onto a clean commit and replace the
+  branch, the one allowed force push on `auto/*` branches:
+  `git checkout -B fix origin/master && git merge --squash origin/<branch> && git commit`
+  (English message, Marvin's identity), then
+  `git push --force-with-lease=<branch>:<old-head> origin fix:<branch>`. Turn auto-merge off
+  first; the new head needs a fresh review.
 
 ## Whom the automation trusts (public repo)
 

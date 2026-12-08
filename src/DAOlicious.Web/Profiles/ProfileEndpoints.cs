@@ -88,6 +88,7 @@ public static class ProfileEndpoints
             IFormCollection form, ProfileStore store, GroupStore groups, Household.HouseholdFolder household, Localization.Texts texts) =>
         {
             var diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var parsed) && Enum.IsDefined(parsed) ? parsed : Diet.Omnivore;
+            var avoid = ParseTraits(form["avoid"]);
             var settings = new IntoleranceSettings(
                 HistamineActive: IsChecked(form, "histamine"),
                 LactoseActive: IsChecked(form, "lactose"),
@@ -95,7 +96,7 @@ public static class ProfileEndpoints
                 AvoidUncertainHistamine: IsChecked(form, "avoidUncertain"),
                 AvoidLowLactose: IsChecked(form, "avoidLowLactose"),
                 Diet: diet,
-                Avoid: ParseTraits(form["avoid"]),
+                Avoid: avoid,
                 // The switch is only shown for pescetarian and vegetarian (CSS :has), but the
                 // browser still posts it when hidden: store it only where it applies.
                 AllowAnimalRennet: (diet is Diet.Pescetarian or Diet.Vegetarian) && IsChecked(form, "allowRennet"))
@@ -103,12 +104,16 @@ public static class ProfileEndpoints
                 // Own experience per ingredient, cleaned like dislikes; none is not written at all.
                 Tolerated = NoneAsNull(Words(form, "tolerated")),
                 NotTolerated = NoneAsNull(Words(form, "notTolerated")),
+                // Hidden switches are posted too: keep one only for a trait the person avoids.
+                SmallAmountsFine = Components.UI.TraitText.Dosable
+                    .Where(t => avoid.HasFlag(t) && IsChecked(form, Components.UI.SmallAmountFields.Field(t)))
+                    .Aggregate(FoodTraits.None, (all, t) => all | t),
             };
             // Person and household membership change in one step under the household's gate
             // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.
             lock (household.Gate)
             {
-                var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Words(form, "dislikes"));
+                var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Words(form, "dislikes"), ParseListScore(form["listScore"]));
                 // The household switch on the person page (absent in older forms: membership stays).
                 if (IsChecked(form, "householdShown"))
                 {
@@ -129,6 +134,10 @@ public static class ProfileEndpoints
 
         return app;
     }
+
+    /// <summary>The list score of the person form (wish 12e); absent or unknown = keep the stored one.</summary>
+    private static ListScore? ParseListScore(string? value) =>
+        Enum.TryParse<ListScore>(value, out var score) && Enum.IsDefined(score) && !int.TryParse(value, out _) ? score : null;
 
     /// <summary>The selection after one tap: a person toggles, a group or "alle" replaces.</summary>
     private static string NextKey(AudienceResolver audiences, ActiveAudience current, string? person, string? group, string? all) =>
