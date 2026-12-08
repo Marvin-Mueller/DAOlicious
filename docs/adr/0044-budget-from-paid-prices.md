@@ -108,3 +108,20 @@ Four things have to be settled before any code:
   sesame oil, dextrose) counted; bare "Zucker", "Mehl", "Öl" are basics only as whole words.
   When basics were left out, the line says so ("ohne Grundzutaten"), but only when no
   ingredient without a price is named, so the phone line stays short.
+
+## Addendum 2026-12-08 (stage 27c, cost per serving)
+
+- Point 4 built: `PaidPrice.Pack` (optional `PackSize`: amount in g, ml or pieces). It is read
+  only from what the receipt prints: the size in the line's name times the packs on the line
+  ("Vollmilch UHT 1l  2  1.40  2.80" = 2000 ml for 2.80; "4x125g" = 500 g), or the weight of a
+  weighed row ("0.512 kg x 2.90"). Prices typed by hand carry no pack; a line without a size
+  stays unknown, nothing is guessed. The pack travels through the receipt check form (hidden
+  field per matched row, and inside the value of a picked line) and is stored with the price.
+- `ShoppingCost` sums the needed amount per item (lines in g/kg/mg, ml/cl/dl/l or pieces;
+  "EL", "Bund", "Dose" do not convert) and, with a known pack in the same base unit, counts
+  `ceil(needed / pack)` whole packs for the shopping sum and `needed / pack × price` as the
+  used share. Without a pack, or when the units differ, the whole pack counts for both.
+- The recipe page adds a line "Pro Portion ca. X" (used shares divided by the portions the lines are
+  scaled to) only when the sum itself is shown and at least half of the priced items know
+  their share, so a price of whole packs is never passed off as a serving price. The week
+  shows no serving price.

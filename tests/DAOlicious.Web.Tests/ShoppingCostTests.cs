@@ -22,7 +22,7 @@ public sealed class ShoppingCostTests
             [Entry("Kartoffeln"), Entry("Hafersahne"), Entry("kartoffeln ")],
             Prices(("Kartoffeln", 3.20m), ("Hafersahne", 2.10m)));
 
-        Assert.Equal(new ShoppingCost(5.30m, 2, 0, 0), cost);
+        Assert.Equal(new ShoppingCost(5.30m, 2, 0, 0, 5.30m), cost);
         Assert.True(cost.Estimable);
     }
 
@@ -33,7 +33,7 @@ public sealed class ShoppingCostTests
             [Entry("Kartoffeln"), Entry("Salz", basic: true), Entry("Olivenöl", basic: true)],
             Prices(("Kartoffeln", 3.20m), ("Olivenöl", 9.90m)));
 
-        Assert.Equal(new ShoppingCost(3.20m, 1, 0, 2), cost);
+        Assert.Equal(new ShoppingCost(3.20m, 1, 0, 2, 3.20m), cost);
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class ShoppingCostTests
     {
         var cost = ShoppingCost.Of([Entry("Zucker", basic: true), Entry("Zucker")], Prices(("Zucker", 1.50m)));
 
-        Assert.Equal(new ShoppingCost(1.50m, 1, 0, 0), cost);
+        Assert.Equal(new ShoppingCost(1.50m, 1, 0, 0, 1.50m), cost);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class ShoppingCostTests
     {
         var cost = ShoppingCost.Of([Entry("Kartoffeln"), Entry("Lauch")], Prices(("Kartoffeln", 3.20m)));
 
-        Assert.Equal(new ShoppingCost(3.20m, 1, 1, 0), cost);
+        Assert.Equal(new ShoppingCost(3.20m, 1, 1, 0, 3.20m), cost);
         Assert.True(cost.Estimable); // half is enough
     }
 
@@ -93,6 +93,7 @@ public sealed class ShoppingCostTests
         var cost = ShoppingCost.ForRecipe(recipe, party, null, null,
             Prices(("Kartoffeln", 3.20m), ("Sahne", 1.00m), ("Laktosefreie Sahne", 2.40m)));
 
-        Assert.Equal(new ShoppingCost(5.60m, 2, 0, 1), cost);
+        Assert.Equal(new ShoppingCost(5.60m, 2, 0, 1, 5.60m), cost);
+        Assert.Null(cost.PerServing); // no pack sizes known
     }
 }
