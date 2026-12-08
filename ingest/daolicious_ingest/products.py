@@ -20,6 +20,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 from daolicious_ingest.parse_ingredients import parse_ingredient
+from daolicious_ingest.product_doses import serving_grams
 
 # Product states stored in ``products.state`` (ADR 0032, item 3).
 STATE_OK = "ok"
@@ -70,6 +71,9 @@ _PERCENT = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
 _QUALIFIER = re.compile(
     r"^\s*(?:mind(?:estens|\.)?|min\.|ca\.)?\s*\d+(?:[.,]\d+)?\s*%", re.IGNORECASE
 )
+# "Tomaten (90 %)": a bracket that holds nothing but a percentage is the parent's share. "mind."
+# or "ca." in front makes it no exact share, so it stays a qualifier without a share.
+_BRACKET_SHARE = re.compile(r"^\s*(\d+(?:[.,]\d+)?)\s*%\s*$")
 _LEAD_IN = re.compile(r"^\s*(zutaten|ingredients)\s*:\s*", re.IGNORECASE)
 _SEPARATORS = ",;"
 
@@ -107,6 +111,8 @@ class ParsedProduct:
     traces: list[str] = field(default_factory=list)
     lactose_free_claim: bool = False
     source_modified: str | None = None
+    #: Grams of one serving as the producer gives it; None when not given in grams (13d).
+    serving_grams: float | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -197,6 +203,7 @@ def parse_product(barcode: str, payload: dict[str, Any] | None) -> ParsedProduct
         quantity=_text(product.get("quantity")),
         traces=traces_of(product),
         source_modified=_modified(product.get("last_modified_t")),
+        serving_grams=serving_grams(product),
     )
 
     german = _text(product.get("ingredients_text_de"))
@@ -235,6 +242,11 @@ def _split(text: str, *, nested: bool) -> list[ProductLine]:
         if nested and _QUALIFIER.match(part):
             continue
         line = _line(part, nested=nested)
+        share = _BRACKET_SHARE.match(inner)
+        if share:
+            if line is not None and line.percent is None:
+                line = replace(line, percent=float(share.group(1).replace(",", ".")))
+            inner = ""
         if line is not None:
             lines.append(line)
         if inner:
