@@ -7,9 +7,9 @@
     <p class="hint plan-budget__line" data-testid="plan-budget">
         @if (Budget is { } budget)
         {
-            @if (Cost is { Estimable: true } cost && cost.Sum > budget)
+            @if (new PlanSettings(budget).Over(Cost) is { } over)
             {
-                @T["Plan.Budget.Over", Money(cost.Sum - budget), Money(budget)]
+                @T["Plan.Budget.Over", Money(over), Money(budget)]
             }
             else
             {

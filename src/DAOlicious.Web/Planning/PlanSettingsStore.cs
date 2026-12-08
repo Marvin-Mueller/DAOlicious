@@ -6,7 +6,15 @@ namespace DAOlicious.Web.Planning;
 
 /// <summary>Household settings of the week plan (ADR 0044 point 7).</summary>
 /// <param name="WeeklyBudget">What the household wants to spend on a week's shopping; null = no budget.</param>
-public sealed record PlanSettings(decimal? WeeklyBudget = null);
+public sealed record PlanSettings(decimal? WeeklyBudget = null)
+{
+    /// <summary>
+    /// How far the week's shopping goes over the budget: only when there is a budget and the
+    /// cost can be estimated (at least half of the items priced, ADR 0044 point 3); else null.
+    /// </summary>
+    public decimal? Over(ShoppingCost? cost) =>
+        WeeklyBudget is { } budget && cost is { Estimable: true } known && known.Sum > budget ? known.Sum - budget : null;
+}
 
 /// <summary>
 /// The week plan's household settings in <c>plan-settings.json</c> in the household's folder

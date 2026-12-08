@@ -1,6 +1,7 @@
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Planning;
+using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
@@ -43,6 +44,18 @@ public sealed class PlanSettingsStoreTests : IDisposable
     public void TypedBudgets_ReadLikePrices(string text, string? expected)
     {
         Assert.Equal(expected is null ? null : decimal.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), PlanSettingsStore.ParseBudget(text));
+    }
+
+    [Fact]
+    public void OverBudget_OnlyWithABudgetAndAnEstimableCost()
+    {
+        var week = new ShoppingCost(Sum: 132.3m, Priced: 8, Unpriced: 2, BasicsLeftOut: 0);
+
+        Assert.Equal(12.3m, new PlanSettings(120m).Over(week));
+        Assert.Null(new PlanSettings(150m).Over(week));
+        Assert.Null(new PlanSettings().Over(week));
+        Assert.Null(new PlanSettings(120m).Over(null));
+        Assert.Null(new PlanSettings(10m).Over(week with { Priced = 1, Unpriced = 5 }));
     }
 
     [Fact]
