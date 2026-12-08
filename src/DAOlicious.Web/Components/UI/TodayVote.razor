@@ -51,21 +51,11 @@ else if (Vote is { IsOpen: true } open)
                     var fits = VoteCount.CanWin(candidate.Verdict) || _loadError;
                     <li class="vote__row">
                         <a href="@($"/recipe/{Uri.EscapeDataString(candidate.Id)}")" class="vote__recipe">
-                            @if (fits)
-                            {
-                                <span class="row__title">@candidate.Title</span>
-                                <PlanMealMeta Verdict="candidate.Verdict" LoadError="_loadError" Party="_party.Label" />
-                            }
-                            else
-                            {
-                                <s class="row__title">@candidate.Title</s>
-                                <span class="vote__gone" data-testid="vote-no-longer-fits">@T["Vote.NoLongerFits"]</span>
-                            }
+                            <VoteCandidate Title="@candidate.Title" Fits="fits" Verdict="candidate.Verdict" LoadError="_loadError" Party="_party.Label" />
                         </a>
                         @if (_voter is not null && VoteCount.CanWin(candidate.Verdict))
                         {
-                            <button type="submit" name="recipeId" value="@candidate.Id" class="btn btn--secondary vote__pick"
-                                    aria-label="@T["Vote.PickFor", candidate.Title]">@T["Vote.Pick"]</button>
+                            <VotePickButton Id="@candidate.Id" Title="@candidate.Title" />
                         }
                     </li>
                 }
