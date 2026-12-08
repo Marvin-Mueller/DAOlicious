@@ -35,8 +35,11 @@ the public repository from the app.
    circle of `docs/automation/README.md` (head branch in this repository, author Marvin or
    Dependabot): titles from forks or strangers never reach the household's app. Without an
    answer, the backlog's "In progress" list stands in.
-4. **Live**: the newest "New" entries of the changelog that ships with the app
-   (`NewsCatalog`), in the reader's language.
+4. **Live**: every titled "New" entry of the changelog that ships with the app
+   (`NewsCatalog`, changelog files plus `changelog.d/` fragments), in the reader's
+   language, grouped by the day it shipped ("Today", "Yesterday", then the date), newest
+   first. The newest day is open, older days fold away with their count; the column count
+   is the full number (`LiveList`). No fixed cap: on busy days 20+ features ship at once.
 5. **Cost and failure**: two requests per 10 minutes at most (cache in `RoadmapSource`),
    far below the anonymous limit of 60 per hour. 5 s timeout; after an error the last
    good board stays and the next try is after one minute. Any answer that cannot be read
