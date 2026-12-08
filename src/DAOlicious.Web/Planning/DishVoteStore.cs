@@ -76,17 +76,25 @@ public sealed class DishVoteStore(HouseholdFolder household)
         return result;
     }
 
-    /// <summary>Ends an open vote with its winner. Returns the ended vote, or null when it was already ended or is gone.</summary>
-    public DishVote? End(string? voteId, string winner, DateTimeOffset now, DateOnly today)
+    /// <summary>
+    /// Ends an open vote. <paramref name="settle"/> sees the vote as stored, inside the
+    /// household lock, so a ballot cast at the same moment is counted or rejected, never lost;
+    /// it decides (and may plan the winner) and says whether the vote ends. Returns the ended
+    /// vote, or null when it was already ended, is gone or stays open.
+    /// </summary>
+    public DishVote? End(string? voteId, Func<DishVote, VoteSettlement> settle, DateTimeOffset now, DateOnly today)
     {
+        ArgumentNullException.ThrowIfNull(settle);
         DishVote? result = null;
         Change(today, all =>
         {
             var index = all.FindIndex(v => v.Id == voteId && v.IsOpen);
-            if (index >= 0)
+            if (index < 0 || settle(all[index]) is not { End: true } settled)
             {
-                all[index] = result = all[index] with { EndedAt = now, Winner = winner };
+                return;
             }
+
+            all[index] = result = all[index] with { EndedAt = now, Winner = settled.Outcome?.RecipeId, Outcome = settled.Outcome };
         });
         return result;
     }

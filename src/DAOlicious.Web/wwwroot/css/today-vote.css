@@ -19,7 +19,8 @@
 .vote__recipe { display: grid; gap: var(--space-1); color: var(--color-text); text-decoration: none; min-width: 0; }
 .vote__recipe .row__title { display: block; }
 .vote__pick { white-space: nowrap; }
-.vote__pick[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); border-color: transparent; }
+.vote__gone { font-size: var(--text-sm); color: var(--color-text-2); }
+.vote__recipe s.row__title { display: block; color: var(--color-text-2); }
 .vote__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .vote__status { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
 .vote__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
@@ -40,7 +41,6 @@
 /* Card variant (design system, docs/design/README.md): on the soft card the tonal secondary
    button would vanish into the background, so it takes the surface. */
 .today-card .btn--secondary { background: var(--color-surface); }
-.today-card .vote__pick[aria-pressed="true"] { background: var(--color-accent); }
 
 /* Card variant: chips on the soft card. A chosen chip
    would vanish into the accent-soft background, so it takes the surface and an accent outline. */

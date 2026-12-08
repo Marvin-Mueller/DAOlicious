@@ -106,7 +106,7 @@ public sealed class DishVoteTests : IDisposable
     {
         var outcome = VoteCount.Winner(Vote(("p1", "b"), ("p2", "b"), ("p3", "a")), ["p1", "p2", "p3"], _ => Verdict.Green);
 
-        Assert.Equal(new VoteOutcome("b", 2, false), outcome);
+        Assert.Equal(new VoteOutcome("b", 2, false, 3), outcome);
     }
 
     [Fact]
@@ -117,8 +117,8 @@ public sealed class DishVoteTests : IDisposable
             return id == "a" ? Verdict.Yellow : Verdict.Green;
         }
 
-        Assert.Equal(new VoteOutcome("c", 1, true), VoteCount.Winner(Vote(("p1", "a"), ("p2", "c")), ["p1", "p2"], Colour));
-        Assert.Equal(new VoteOutcome("b", 1, true), VoteCount.Winner(Vote(("p1", "c"), ("p2", "b")), ["p1", "p2"], Colour));
+        Assert.Equal(new VoteOutcome("c", 1, true, 2), VoteCount.Winner(Vote(("p1", "a"), ("p2", "c")), ["p1", "p2"], Colour));
+        Assert.Equal(new VoteOutcome("b", 1, true, 2), VoteCount.Winner(Vote(("p1", "c"), ("p2", "b")), ["p1", "p2"], Colour));
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class DishVoteTests : IDisposable
 
         var outcome = VoteCount.Winner(Vote(("p1", "a"), ("p2", "a"), ("p3", "b"), ("p4", "c"), ("guest", "a")), ["p1", "p2", "p3", "p4"], Colour);
 
-        Assert.Equal(new VoteOutcome("c", 1, false), outcome);
+        Assert.Equal(new VoteOutcome("c", 1, false, 4), outcome);
     }
 
     [Fact]
@@ -163,16 +163,48 @@ public sealed class DishVoteTests : IDisposable
         Assert.Equal(["a", "b"], reread.Candidates);
         Assert.Equal("b", reread.Ballots["p1"]);
 
-        Assert.NotNull(store.End(vote.Id, "b", Now, Today));
-        Assert.Null(store.End(vote.Id, "a", Now, Today));
+        // A settlement that keeps the vote open changes nothing.
+        Assert.Null(store.End(vote.Id, _ => new VoteSettlement(false, null), Now, Today));
+        Assert.True(store.Find(Today, MealSlot.Dinner, Today)!.IsOpen);
+
+        var outcome = new VoteOutcome("b", 1, false, 1);
+        Assert.NotNull(store.End(vote.Id, current => new VoteSettlement(true, current.Ballots["p1"] == "b" ? outcome : null), Now, Today));
+        Assert.Null(store.End(vote.Id, _ => new VoteSettlement(true, null), Now, Today));
         Assert.Null(store.Cast(vote.Id, "p2", "a", Today));
         var ended = store.Find(Today, MealSlot.Dinner, Today)!;
         Assert.False(ended.IsOpen);
         Assert.Equal("b", ended.Winner);
+        Assert.Equal(outcome, ended.Outcome);
 
         // An ended vote is replaced by a new one (its dish was taken off the plan again).
         var again = store.Start(Today, MealSlot.Dinner, "alle", ["c", "d"], null, Now, Today);
         Assert.NotEqual(vote.Id, again.Id);
+    }
+
+    [Fact]
+    public void Store_End_CanPlanInsideTheLock_AndEndWithoutADish()
+    {
+        var folder = new HouseholdFolder(_dir);
+        var store = new DishVoteStore(folder);
+        var plan = new MealPlanStore(folder);
+        var vote = store.Start(Today, MealSlot.Dinner, "alle", ["a", "b"], null, Now, Today);
+
+        // The settlement runs inside the household lock and may write the plan (same lock, re-entered).
+        var ended = store.End(vote.Id, current => new VoteSettlement(plan.Add(current.Day, current.Meal, "a", "A", current.PartyKey, Today), null), Now, Today);
+
+        Assert.NotNull(ended);
+        Assert.Null(ended.Winner);
+        Assert.Null(ended.Outcome);
+        _ = Assert.Single(plan.GetAll());
+    }
+
+    [Fact]
+    public void CanWin_OnlyGreenAndYellow()
+    {
+        Assert.True(VoteCount.CanWin(Verdict.Green));
+        Assert.True(VoteCount.CanWin(Verdict.Yellow));
+        Assert.False(VoteCount.CanWin(Verdict.Red));
+        Assert.False(VoteCount.CanWin(null));
     }
 
     [Fact]

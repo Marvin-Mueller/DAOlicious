@@ -68,6 +68,12 @@
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayCard>());
         var plan = Plan.GetAll();
         _vote = Votes.Find(today, VoteEndpoints.Meal, today);
+        // The result says "steht im Wochenplan": show it only while the winner is still tonight's dinner for the vote's party.
+        if (_vote is { Winner: { } winner } ended
+            && !plan.Any(m => m.Day == ended.Day && m.Meal == ended.Meal && m.RecipeId == winner && m.AudienceKey == ended.PartyKey))
+        {
+            _vote = null;
+        }
         _offerVote = _vote is not { IsOpen: true } && VoteEndpoints.CanStart(Audiences.Resolve(HttpContext), plan, today);
 
         _today = [.. TodayGlance.Today(plan, today).Select(entry =>

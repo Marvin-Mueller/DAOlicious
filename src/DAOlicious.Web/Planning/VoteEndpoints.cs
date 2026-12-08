@@ -22,6 +22,15 @@ public static class VoteEndpoints
     /// <summary>Query parameter on the list when too few recipes suit the party for a vote.</summary>
     public const string TooFewParam = "wahl";
 
+    /// <summary>Value of <see cref="TooFewParam"/> when too few recipes suit the party.</summary>
+    public const string TooFew = "zuwenig";
+
+    /// <summary>Value of <see cref="TooFewParam"/> when none of the picked dishes can win any more.</summary>
+    public const string NoWinner = "keinsieger";
+
+    /// <summary>Value of <see cref="TooFewParam"/> when dinner was planned elsewhere while the vote ran.</summary>
+    public const string AlreadyPlanned = "geplant";
+
     /// <summary>Query parameter that picks who votes on this device ("Wer wählt?").</summary>
     public const string VoterParam = "waehlt";
 
@@ -65,7 +74,7 @@ public static class VoteEndpoints
             var candidates = VoteSuggest.For(evaluated, all, meals, today, planned);
             if (candidates.Count == 0)
             {
-                return Results.LocalRedirect($"{ReturnUrl}?{TooFewParam}=zuwenig");
+                return Results.LocalRedirect($"{ReturnUrl}?{TooFewParam}={TooFew}");
             }
 
             _ = votes.Start(today, Meal, party.Key, [.. candidates.Select(c => c.Id)], SignedIn.Account(ctx)?.Id, clock.GetUtcNow(), today);
@@ -85,18 +94,19 @@ public static class VoteEndpoints
             }
 
             var party = audiences.Resolve(vote.PartyKey);
-            if (!Voters(ctx, party).Any(p => p.Id == personId))
+            var recipeId = form["recipeId"].ToString();
+            var language = LanguagePreference.Resolve(ctx).Content;
+            // Only a candidate that still suits the whole party takes a ballot (ADR 0050, decision 3).
+            if (!Voters(ctx, party).Any(p => p.Id == personId)
+                || !VoteCount.CanWin(recipes.GetById(recipeId, language)?.EvaluatedFor(party.Settings).Verdict))
             {
                 return Results.LocalRedirect(ReturnUrl);
             }
 
-            var cast = votes.Cast(vote.Id, personId, form["recipeId"].ToString(), today);
-            if (cast is not null && VoteCount.IsComplete(cast, party.People.Select(p => p.Id)))
-            {
-                Decide(cast, party, ctx, recipes, plan, votes, clock, today);
-            }
-
-            return Results.LocalRedirect(ReturnUrl);
+            var cast = votes.Cast(vote.Id, personId, recipeId, today);
+            return cast is not null && VoteCount.IsComplete(cast, party.People.Select(p => p.Id))
+                ? Redirect(Decide(cast, party, recipes, plan, votes, clock, today, language))
+                : Results.LocalRedirect(ReturnUrl);
         });
 
         _ = app.MapPost("/heute/wahl/entscheiden", (
@@ -104,23 +114,28 @@ public static class VoteEndpoints
             MealPlanStore plan, DishVoteStore votes, TimeProvider clock) =>
         {
             var today = audiences.Today();
-            if (votes.Find(today, Meal, today) is { IsOpen: true } vote && vote.Id == form["voteId"].ToString())
-            {
-                Decide(vote, audiences.Resolve(vote.PartyKey), ctx, recipes, plan, votes, clock, today);
-            }
-
-            return Results.LocalRedirect(ReturnUrl);
+            return votes.Find(today, Meal, today) is { IsOpen: true } vote && vote.Id == form["voteId"].ToString()
+                ? Redirect(Decide(vote, audiences.Resolve(vote.PartyKey), recipes, plan, votes, clock, today, LanguagePreference.Resolve(ctx).Content))
+                : Results.LocalRedirect(ReturnUrl);
         });
 
         return app;
     }
 
-    /// <summary>Counts the ballots, ends the vote and plans the winner for the vote's party.</summary>
-    private static void Decide(
-        DishVote vote, ActiveAudience party, HttpContext ctx, IRecipeQuery recipes,
-        MealPlanStore plan, DishVoteStore votes, TimeProvider clock, DateOnly today)
+    private static IResult Redirect(string? notice) =>
+        Results.LocalRedirect(notice is null ? ReturnUrl : $"{ReturnUrl}?{TooFewParam}={notice}");
+
+    /// <summary>
+    /// Counts the ballots inside the store's lock and ends the vote: the winner is planned for
+    /// the vote's party first and the vote ends only once it is in the plan. When dinner was
+    /// planned elsewhere meanwhile, the vote ends without a dish. When no picked dish can win,
+    /// the vote stays open for new picks, or ends when no candidate suits the party any more
+    /// (then a new vote can start). Returns the notice for the list, or null.
+    /// </summary>
+    private static string? Decide(
+        DishVote vote, ActiveAudience party, IRecipeQuery recipes,
+        MealPlanStore plan, DishVoteStore votes, TimeProvider clock, DateOnly today, ContentLanguage language)
     {
-        var language = LanguagePreference.Resolve(ctx).Content;
         var details = vote.Candidates
             .Select(id => recipes.GetById(id, language))
             .OfType<RecipeDetail>()
@@ -130,12 +145,24 @@ public static class VoteEndpoints
             return details.TryGetValue(id, out var r) ? r.EvaluatedFor(party.Settings).Verdict : null;
         }
 
-        if (VoteCount.Winner(vote, [.. party.People.Select(p => p.Id)], VerdictOf) is not { } outcome
-            || votes.End(vote.Id, outcome.RecipeId, clock.GetUtcNow(), today) is null)
+        string? notice = null;
+        _ = votes.End(vote.Id, current =>
         {
-            return;
-        }
+            if (plan.GetAll().Any(m => m.Day == current.Day && m.Meal == current.Meal))
+            {
+                notice = AlreadyPlanned;
+                return new VoteSettlement(true, null);
+            }
 
-        _ = plan.Add(vote.Day, vote.Meal, outcome.RecipeId, details[outcome.RecipeId].Title, vote.PartyKey, today);
+            if (VoteCount.Winner(current, [.. party.People.Select(p => p.Id)], VerdictOf) is not { } outcome)
+            {
+                notice = NoWinner;
+                return new VoteSettlement(!current.Candidates.Any(id => VoteCount.CanWin(VerdictOf(id))), null);
+            }
+
+            return new VoteSettlement(
+                plan.Add(current.Day, current.Meal, outcome.RecipeId, details[outcome.RecipeId].Title, current.PartyKey, today), outcome);
+        }, clock.GetUtcNow(), today);
+        return notice;
     }
 }

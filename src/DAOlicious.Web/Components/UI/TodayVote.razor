@@ -8,14 +8,16 @@
 
 @* The vote on tonight's dish inside the "Today" card (ADR 0050): the offer when no dinner is
    planned for a party of two or more, the ballot while it runs (picks stay hidden until the
-   end), and after it ends who picked what. Plain form posts, no script. *@
+   end), and after it ends who picked what (only while the winner is tonight's dinner, see
+   TodayCard). A candidate that no longer suits the party is struck through. Plain form
+   posts, no script. *@
 @if (Offer)
 {
     <div class="vote" data-testid="vote-offer">
         <p class="today-card__none">@T["Vote.Offer"]</p>
-        @if (_tooFew)
+        @if (_notice is VoteEndpoints.TooFew or VoteEndpoints.NoWinner)
         {
-            <p class="vote__lead" role="status">@T["Vote.TooFew"]</p>
+            <p class="vote__lead" role="status">@(_notice == VoteEndpoints.TooFew ? T["Vote.TooFew"] : T["Vote.NoWinner"])</p>
         }
         <form method="post" action="/heute/wahl/starten" data-enhance class="vote__actions">
             <AntiforgeryToken />
@@ -43,23 +45,36 @@ else if (Vote is { IsOpen: true } open)
             <input type="hidden" name="voteId" value="@open.Id" />
             <input type="hidden" name="personId" value="@_voter?.Id" />
             <ul class="list vote__list">
+                @* No button ever shows what someone picked while the vote runs (ADR 0050, decision 4). *@
                 @foreach (var candidate in _candidates)
                 {
-                    var mine = _voter is not null && open.Ballots.TryGetValue(_voter.Id, out var picked) && picked == candidate.Id;
+                    var fits = VoteCount.CanWin(candidate.Verdict) || _loadError;
                     <li class="vote__row">
                         <a href="@($"/recipe/{Uri.EscapeDataString(candidate.Id)}")" class="vote__recipe">
-                            <span class="row__title">@candidate.Title</span>
-                            <PlanMealMeta Verdict="candidate.Verdict" LoadError="_loadError" Party="_party.Label" />
+                            @if (fits)
+                            {
+                                <span class="row__title">@candidate.Title</span>
+                                <PlanMealMeta Verdict="candidate.Verdict" LoadError="_loadError" Party="_party.Label" />
+                            }
+                            else
+                            {
+                                <s class="row__title">@candidate.Title</s>
+                                <span class="vote__gone" data-testid="vote-no-longer-fits">@T["Vote.NoLongerFits"]</span>
+                            }
                         </a>
-                        @if (_voter is not null && candidate.Verdict is Verdict.Green or Verdict.Yellow)
+                        @if (_voter is not null && VoteCount.CanWin(candidate.Verdict))
                         {
-                            <button type="submit" name="recipeId" value="@candidate.Id" class="btn btn--secondary vote__pick" aria-pressed="@(mine ? "true" : "false")"
-                                    aria-label="@($"{(mine ? T["Vote.Picked"] : T["Vote.Pick"])}: {candidate.Title}")">@(mine ? T["Vote.Picked"] : T["Vote.Pick"])</button>
+                            <button type="submit" name="recipeId" value="@candidate.Id" class="btn btn--secondary vote__pick"
+                                    aria-label="@T["Vote.PickFor", candidate.Title]">@T["Vote.Pick"]</button>
                         }
                     </li>
                 }
             </ul>
         </form>
+        @if (_voter is not null && open.Ballots.ContainsKey(_voter.Id))
+        {
+            <p class="vote__lead" data-testid="vote-voted">@T["Vote.Voted", _voter.Name]</p>
+        }
         <div class="vote__foot">
             <p class="vote__status" role="status">@Status(open)</p>
             @if (open.Ballots.Count > 0)
@@ -73,11 +88,10 @@ else if (Vote is { IsOpen: true } open)
         </div>
     </div>
 }
-else if (Vote is { Winner: { } winner } ended)
+else if (Vote is { Outcome: { } outcome } ended)
 {
-    var votes = ended.Ballots.Count(b => b.Value == winner);
     <details class="vote vote--ended" data-testid="vote-result">
-        <summary class="vote__lead">@T["Vote.Result", votes, ended.Ballots.Count]@(_tie ? " " + T["Vote.Tie"] : "")<Icon Name="chevron-down" Class="vote__chevron" /></summary>
+        <summary class="vote__lead">@(outcome.Tie ? T["Vote.ResultTie", outcome.Votes, outcome.Counted] : T["Vote.Result", outcome.Votes, outcome.Counted])<Icon Name="chevron-down" Class="vote__chevron" /></summary>
         <ul class="list vote__list">
             @foreach (var candidate in _candidates)
             {
@@ -91,6 +105,10 @@ else if (Vote is { Winner: { } winner } ended)
             }
         </ul>
     </details>
+}
+else if (Vote is { IsOpen: false, Outcome: null } && _notice == VoteEndpoints.AlreadyPlanned)
+{
+    <p class="vote__lead" role="status" data-testid="vote-already-planned">@T["Vote.AlreadyPlanned"]</p>
 }
 
 @code {
@@ -109,12 +127,11 @@ else if (Vote is { Winner: { } winner } ended)
     private PersonProfile? _voter;
     private List<Candidate> _candidates = [];
     private bool _loadError;
-    private bool _tooFew;
-    private bool _tie;
+    private string? _notice;
 
     protected override void OnParametersSet()
     {
-        _tooFew = Offer && HttpContext?.Request.Query[VoteEndpoints.TooFewParam].ToString() == "zuwenig";
+        _notice = HttpContext?.Request.Query[VoteEndpoints.TooFewParam].ToString();
         if (Offer || Vote is null)
         {
             return;
@@ -133,11 +150,6 @@ else if (Vote is { Winner: { } winner } ended)
         _voter = _voters.FirstOrDefault(p => p.Id == asked)
             ?? _voters.FirstOrDefault(p => !Vote.Ballots.ContainsKey(p.Id))
             ?? _voters.FirstOrDefault();
-        if (Vote.Winner is not null)
-        {
-            var counts = Vote.Ballots.Values.GroupBy(r => r).Select(g => g.Count()).ToList();
-            _tie = counts.Count(c => c == counts.Max()) > 1;
-        }
     }
 
     private string NameOf(string personId) => _party!.People.FirstOrDefault(p => p.Id == personId)?.Name ?? "";
@@ -145,10 +157,18 @@ else if (Vote is { Winner: { } winner } ended)
     // Who has voted and who not, by first name; what each picked stays hidden until the end.
     private string Status(DishVote vote)
     {
+        if (_notice == VoteEndpoints.NoWinner)
+        {
+            return T["Vote.NoWinner"];
+        }
+
         var done = _party!.People.Where(p => vote.Ballots.ContainsKey(p.Id)).Select(p => p.Name).ToList();
         var missing = _party.People.Where(p => !vote.Ballots.ContainsKey(p.Id)).Select(p => p.Name).ToList();
-        return done.Count == 0
-            ? T["Vote.Status.None"]
-            : $"{T["Vote.Status.Voted", T.Text(TextRef.List(done))]} {T["Vote.Status.Missing", T.Text(TextRef.List(missing))]}";
+        return (done.Count, missing.Count) switch
+        {
+            (0, _) => T["Vote.Status.None"],
+            (_, 0) => T["Vote.Status.Voted", T.Text(TextRef.List(done))],
+            _ => T["Vote.Status.VotedMissing", T.Text(TextRef.List(done)), T.Text(TextRef.List(missing))],
+        };
     }
 }

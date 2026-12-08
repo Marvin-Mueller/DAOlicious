@@ -17,7 +17,8 @@ namespace DAOlicious.Web.Planning;
 /// <param name="StartedBy">Account that started it, or null without accounts.</param>
 /// <param name="StartedAt">When it started.</param>
 /// <param name="EndedAt">When it ended, or null while it runs.</param>
-/// <param name="Winner">Recipe id that won, once ended.</param>
+/// <param name="Winner">Recipe id that won, once ended; null when it ended without planning a dish.</param>
+/// <param name="Outcome">The count that decided, kept so the result shows the numbers that counted.</param>
 public sealed record DishVote(
     string Id,
     DateOnly Day,
@@ -28,7 +29,8 @@ public sealed record DishVote(
     string? StartedBy,
     DateTimeOffset StartedAt,
     DateTimeOffset? EndedAt = null,
-    string? Winner = null)
+    string? Winner = null,
+    VoteOutcome? Outcome = null)
 {
     /// <summary>Whether ballots can still be cast.</summary>
     public bool IsOpen => EndedAt is null;
@@ -42,7 +44,13 @@ public sealed record DishVote(
 /// <param name="RecipeId">The winner.</param>
 /// <param name="Votes">Ballots the winner got.</param>
 /// <param name="Tie">True when another candidate had as many ballots.</param>
-public sealed record VoteOutcome(string RecipeId, int Votes, bool Tie);
+/// <param name="Counted">Ballots that counted (people of the party).</param>
+public sealed record VoteOutcome(string RecipeId, int Votes, bool Tie, int Counted);
+
+/// <summary>What ending a vote decided: whether it ends, and with which outcome (null: ended without a dish).</summary>
+/// <param name="End">True to end the vote, false to keep it open.</param>
+/// <param name="Outcome">The winner, or null when it ends without planning one.</param>
+public sealed record VoteSettlement(bool End, VoteOutcome? Outcome);
 
 /// <summary>
 /// Counting a vote (ADR 0050, decision 5): pure, no I/O. Most ballots win; on a tie Green
@@ -72,7 +80,7 @@ public static class VoteCount
         var counted = vote.Ballots.Where(b => partyIds.Contains(b.Key)).Select(b => b.Value).ToList();
         var eligible = vote.Candidates
             .Select((id, order) => (Id: id, Order: order, Verdict: verdictOf(id)))
-            .Where(c => c.Verdict is Verdict.Green or Verdict.Yellow)
+            .Where(c => CanWin(c.Verdict))
             .Select(c => (c.Id, c.Order, c.Verdict, Votes: counted.Count(r => r == c.Id)))
             .ToList();
         if (eligible.Count == 0 || eligible.All(c => c.Votes == 0))
@@ -82,6 +90,9 @@ public static class VoteCount
 
         var most = eligible.Max(c => c.Votes);
         var best = eligible.Where(c => c.Votes == most).OrderBy(c => c.Verdict).ThenBy(c => c.Order).ToList();
-        return new VoteOutcome(best[0].Id, most, best.Count > 1);
+        return new VoteOutcome(best[0].Id, most, best.Count > 1, counted.Count);
     }
+
+    /// <summary>Whether a candidate can still be picked and win: the party's verdict is Green or Yellow.</summary>
+    public static bool CanWin(Verdict? verdict) => verdict is Verdict.Green or Verdict.Yellow;
 }

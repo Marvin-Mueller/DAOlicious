@@ -39,6 +39,19 @@ test('Vote: both people pick, the last pick decides and plans the dish', async (
     await expect(ballot.getByRole('link', { name: 'Wahl Test' })).toHaveAttribute('aria-current', 'true');
     await expect(ballot.getByRole('button', { name: 'Jetzt entscheiden' })).toBeVisible();
 
+    // Switching back to the person who picked never shows what they picked (ADR 0050, decision 4).
+    const firstVoter = ballot.getByRole('group', { name: 'Wer wählt?' }).getByRole('link').filter({ hasNotText: 'Wahl Test' });
+    await firstVoter.click();
+    await expect(firstVoter).toHaveAttribute('aria-current', 'true');
+    await expect(ballot.getByTestId('vote-voted')).toBeVisible();
+    await expect(ballot.locator('.vote__pick')).toHaveCount(3);
+    for (const pick of await ballot.locator('.vote__pick').all()) {
+      await expect(pick).toHaveText('Wählen');
+      await expect(pick).not.toHaveAttribute('aria-pressed', /.*/);
+    }
+    await ballot.getByRole('group', { name: 'Wer wählt?' }).getByRole('link', { name: 'Wahl Test' }).click();
+    await expect(ballot.getByTestId('vote-voted')).toHaveCount(0);
+
     // The second pick ends the vote: the dish is tonight's dinner, the result says who picked what.
     await afterPost(page, () => ballot.getByRole('button', { name: `Wählen: ${first}` }).click());
     await expect(page.getByTestId('vote-ballot')).toHaveCount(0);
