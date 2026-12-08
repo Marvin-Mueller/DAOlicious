@@ -48,6 +48,22 @@ for f in profiles.json groups.json shopping-list.json shopping-trip.json shoppin
 done
 ls -1t "$BACKUP_DIR"/*.json.* "$BACKUP_DIR"/*.sqlite.* 2>/dev/null | tail -n +$((KEEP_BACKUPS * 10 + 1)) | xargs -r rm -f
 
+# Further households (ADR 0036, decision 9): the same files under households/<id>/, put back
+# into the same folder on the volume; the old version is kept next to the others.
+if [ -d "$WORK/households" ]; then
+    for dir in "$WORK"/households/*/; do
+        [ -d "$dir" ] || continue
+        id="$(basename "$dir")"
+        mkdir -p "$DATA_DIR/households/$id"
+        for f in "$dir"*.json; do
+            [ -f "$f" ] || continue
+            name="$(basename "$f")"
+            [ -f "$DATA_DIR/households/$id/$name" ] && cp "$DATA_DIR/households/$id/$name" "$BACKUP_DIR/households-$id-$name.$STAMP"
+            mv "$f" "$DATA_DIR/households/$id/$name"
+        done
+    done
+fi
+
 # Add open feedback (no issue yet) only if there is none on the volume.
 if [ -f "$WORK/ops/feedback.jsonl" ] && [ ! -s "$DATA_DIR/ops/feedback.jsonl" ]; then
     mkdir -p "$DATA_DIR/ops"

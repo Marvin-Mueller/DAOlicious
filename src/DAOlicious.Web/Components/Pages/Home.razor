@@ -36,6 +36,7 @@
         <span>@T["Plan.Picking", DAOlicious.Web.Planning.PlanDates.Relative(pick.Day, Audiences.Today(), T, inline: true), DAOlicious.Web.Planning.PlanDates.Meal(pick.Meal, T)]</span>
         <a href="/woche/waehlen" class="notice__action btn btn--quiet">@T["Common.Cancel"]</a>
     </Notice>
+    <PlanFreezerPick />
 }
 
 <RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" OffersTried="_offersTried" OffersSeason="_offersSeason" OffersPantry="_pantry.Count > 0"
@@ -113,6 +114,10 @@ else if (!_recipes.Any())
                 }
             </ChildContent>
             <Actions>
+                @if (_view.OnlyHaveFilters)
+                {
+                    <RecipeLeftoverDraft Words="_view.HaveWords" Back="@_view.Url()" />
+                }
                 @if (_view.FilterCount > 0)
                 {
                     <a href="@((_view.WithoutFilters() with { Sort = _view.Sort }).Url())" class="btn btn--secondary">@T["Home.Filter.Reset"]</a>

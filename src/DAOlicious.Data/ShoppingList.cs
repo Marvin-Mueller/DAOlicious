@@ -353,7 +353,7 @@ public static class ShoppingList
     {
         ArgumentNullException.ThrowIfNull(line);
         // The recipe's own wording ("Zucchini") is more precise than a generic canonical name.
-        var name = string.IsNullOrWhiteSpace(line.Item) ? WithoutQuantity(line.RawText, line.Unit) : line.Item.Trim();
+        var name = string.IsNullOrWhiteSpace(line.Item) ? WithoutQuantity(line.RawText, line.Unit, line.Amount is not null) : line.Item.Trim();
         if (name.Length == 0)
         {
             name = line.CanonicalName.Trim();
@@ -362,8 +362,8 @@ public static class ShoppingList
         return name.Length == 0 ? name : char.ToUpper(name[0], CultureInfo.GetCultureInfo("de-CH")) + name[1..];
     }
 
-    /// <summary>"800 g Kartoffeln" → "Kartoffeln", "1 Prise Muskat" → "Muskat" (amount and unit stay separate fields).</summary>
-    private static string WithoutQuantity(string raw, string? unit)
+    /// <summary>"800 g Kartoffeln" → "Kartoffeln", "1 Prise Muskat" → "Muskat", "1 kg Kartoffeln" stored as 1000 g → "Kartoffeln" (amount and unit stay separate fields).</summary>
+    private static string WithoutQuantity(string raw, string? unit, bool hasAmount)
     {
         var tokens = (raw ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var start = 0;
@@ -372,14 +372,33 @@ public static class ShoppingList
             start++;
         }
 
-        if (start > 0 && start < tokens.Length && !string.IsNullOrWhiteSpace(unit)
-            && string.Equals(tokens[start].TrimEnd('.'), unit.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase))
+        // The stored unit may be normalised ("1 kg" is stored as 1000 g), so any known unit word
+        // right after the amount goes, not only the stored one. Without a stored amount the
+        // word stays ("Prise Muskat"): it is then the only quantity the list shows.
+        if (start > 0 && start < tokens.Length
+            && ((hasAmount && UnitWords.Contains(tokens[start].TrimEnd('.')))
+                || (!string.IsNullOrWhiteSpace(unit)
+                    && string.Equals(tokens[start].TrimEnd('.'), unit.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase))))
         {
             start++;
         }
 
         return string.Join(' ', tokens.Skip(start));
     }
+
+    /// <summary>
+    /// Unit words the ingest recognises after an amount (<c>_UNIT_PATTERNS</c> in
+    /// <c>ingest/daolicious_ingest/parse_ingredients.py</c>), in the forms a recipe writes them.
+    /// </summary>
+    private static readonly HashSet<string> UnitWords = new(
+    [
+        "kg", "g", "mg", "ml", "dl", "cl", "l", "Liter", "Litern", "EL", "Esslöffel", "Essloffel", "TL", "Teelöffel", "Teeloffel",
+        "Dose", "Dosen", "Prise", "Prisen", "Packung", "Packungen", "Pck", "Päckchen", "Becher", "Bund", "Zweig", "Zweige",
+        "Msp", "Messerspitze", "Messerspitzen", "Kugel", "Kugeln", "Stange", "Stangen", "Stängel", "Stiel", "Stiele",
+        "Tasse", "Tassen", "Tüte", "Tüten", "Beutel", "Flasche", "Flaschen", "Knolle", "Knollen", "Kopf", "Köpfe",
+        "Würfel", "Rolle", "Rollen", "Blatt", "Tropfen", "Scheibe", "Scheiben", "Stück", "Stk", "Zehe", "Zehen",
+        "Handvoll", "Glas", "Gl", "Schuss", "Spritzer",
+    ], StringComparer.OrdinalIgnoreCase);
 
     private static string FormatQuantity(IEnumerable<ShoppingEntry> entries)
     {

@@ -17,10 +17,10 @@ public static class DataExportEndpoints
     {
         ArgumentNullException.ThrowIfNull(app);
 
-        // Paths from the startup configuration, resolved once (not a handler parameter, see /ops/backup).
+        // Version from the startup configuration, resolved once (not a handler parameter, see /ops/backup).
         var paths = app.Services.GetRequiredService<OpsPaths>();
         _ = app.MapGet(Path, (HttpContext ctx, IRecipeQuery recipes, RecipeExtrasStore extras, Profiles.ProfileStore people, Diary.DiaryStore diary,
-            TimeProvider time, ILogger<DataExportMarker> logger) =>
+            Household.HouseholdRegistry households, TimeProvider time, ILogger<DataExportMarker> logger) =>
         {
             var now = time.GetUtcNow();
             // Only the diaries this account may see (ADR 0025), never the whole file.
@@ -29,7 +29,7 @@ public static class DataExportEndpoints
             try
             {
                 using var output = File.Create(file);
-                _ = DataExport.Write(paths, recipes, extras.GetAll(), output, now, visibleDiary);
+                _ = DataExport.Write(HouseholdFiles.Of(households.For(ctx)), paths.Version, recipes, extras.GetAll(), output, now, visibleDiary);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
             {

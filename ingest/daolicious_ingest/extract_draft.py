@@ -18,7 +18,8 @@ CLI (used by the web app)::
     python -m daolicious_ingest.extract_draft --dir <draft folder>
 
 The folder holds ``input/`` (uploaded files), optional ``text.txt`` and
-``url.txt``. On success ``draft.json`` is written next to them and ``Draft: ok``
+``url.txt``, or ``generate.json`` for a recipe drafted from leftovers
+(``generate_draft``, wish 28c). On success ``draft.json`` is written next to them and ``Draft: ok``
 printed; on failure ``Error-Code: <code>`` and exit code 1.
 """
 
@@ -32,8 +33,10 @@ import os
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
+from daolicious_ingest import generate_draft
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.servings import parse_servings
@@ -258,6 +261,8 @@ def extract(
     fetch_post: Callable[[str], SocialPost] | None = None,
 ) -> dict[str, Any]:
     """Read the inputs in *draft_dir*, ask Claude once and write ``draft.json``."""
+    if (draft_dir / "generate.json").is_file():
+        return _generate(draft_dir, client, model)
     inputs = sorted((draft_dir / "input").glob("*")) if (draft_dir / "input").is_dir() else []
     text = _read(draft_dir / "text.txt")
     url = _read(draft_dir / "url.txt")
@@ -279,10 +284,32 @@ def extract(
     kind = "photo" if inputs else ("social" if post is not None else "text")
     content = build_content(file_blocks(inputs), text, post)
     draft = to_draft(ask_claude(client, model, content), kind, post)
-    (draft_dir / "draft.json").write_text(
-        json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    _write(draft_dir, draft)
     return draft
+
+
+def _generate(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # noqa: ANN401 -- client
+    """Leftovers (wish 28c): one request from ``generate.json``, draft marked ``generated``."""
+    try:
+        request = generate_draft.read_request(draft_dir / "generate.json")
+    except generate_draft.GenerateError as exc:
+        raise DraftError("no_dish", str(exc)) from exc
+    if client is None:
+        raise DraftError("llm_off")
+    content = [{"type": "text", "text": generate_draft.build_prompt(request)}]
+    answer = ask_claude(client, model, content, system=generate_draft.SYSTEM_PROMPT)
+    servings = answer.get("servings") or request["servings"]
+    try:
+        draft = to_draft({**answer, "servings": servings}, "generated", None)
+    except DraftError as exc:  # no sensible dish from these ingredients
+        raise DraftError("no_dish") from exc
+    _write(draft_dir, draft)
+    return draft
+
+
+def _write(draft_dir: Path, draft: dict[str, Any]) -> None:
+    text = json.dumps(draft, ensure_ascii=False, indent=2)
+    (draft_dir / "draft.json").write_text(text, encoding="utf-8")
 
 
 def _read(path: Path) -> str:
@@ -290,13 +317,32 @@ def _read(path: Path) -> str:
 
 
 def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN401 -- anthropic.Anthropic or None
-    """Claude client when ``ANTHROPIC_API_KEY`` is set, else None (*timeout_s* per request)."""
+    """Claude client when ``ANTHROPIC_API_KEY`` is set, else None (*timeout_s* per request).
+
+    ``DAOLICIOUS_LLM_FIXTURE`` (end-to-end tests only) names a JSON file with a fixed
+    answer; then no request leaves the machine.
+    """
+    fixture = os.environ.get("DAOLICIOUS_LLM_FIXTURE", "").strip()
+    if fixture:
+        return FixtureClient(json.loads(Path(fixture).read_text(encoding="utf-8")))
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not key:
         return None
     import anthropic  # noqa: PLC0415
 
     return anthropic.Anthropic(api_key=key, timeout=timeout_s, max_retries=1)
+
+
+class FixtureClient:
+    """Answers every request with one fixed draft, shaped like the Messages API (E2E)."""
+
+    def __init__(self, answer: dict[str, Any]) -> None:
+        self._answer = answer
+        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+
+    def _create(self, **_: Any) -> Any:  # noqa: ANN401 -- duck-typed response
+        block = SimpleNamespace(type="text", text=json.dumps(self._answer, ensure_ascii=False))
+        return SimpleNamespace(stop_reason="end_turn", content=[block])
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -33,6 +33,13 @@ public sealed class HouseholdRegistry(HouseholdStores home)
         Volatile.Write(ref _demo, demo);
     }
 
+    /// <summary>
+    /// The households whose data is kept and backed up (ADR 0036, decision 9): household one
+    /// today; 17c adds the ones of <c>households.json</c>. The agent's demo household is not
+    /// among them: it is built afresh from demo data after every start (ADR 0038).
+    /// </summary>
+    public IReadOnlyList<HouseholdStores> Kept => [Home];
+
     /// <summary>The household with this id, or null when there is none.</summary>
     /// <param name="id">Household id; null or empty means household one.</param>
     public HouseholdStores? Find(string? id) => id switch

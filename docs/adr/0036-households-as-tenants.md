@@ -163,3 +163,22 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   another household has too is refused for now (`SharedRecipeError`); writing a copy per
   household is open for 17c. Still open for 17c: the web app's import
   jobs pass the request's household (today every job imports for `home`, the only one).
+
+## Amendment 2026-12-08 (wish 17b, part 3)
+- **Decision 9 as built:** `Operations/HouseholdFiles` names one household's files (its
+  folder, its people file, groups and every file of `DataFiles.NextToProfiles`).
+  `HouseholdRegistry.Kept` lists the households whose data is kept: household one today,
+  17c adds the ones of `households.json`. The agent's demo household is not kept: it is
+  rebuilt from demo data after every start (ADR 0038).
+- **Backup:** `/ops/backup` writes household one's files at the top of the bundle as before
+  (old bundles and `deploy/restore-data.sh` keep working) and every further kept household's
+  files under `households/<id>/`, the same layout as on the volume. `restore-data.sh` puts
+  those back into `households/<id>/`. The recipe DB in the bundle holds every household's
+  memberships, so a whole-volume restore brings them back too.
+- **Export and ZIP restore** act on the request's household only: the ZIP holds its files
+  and its recipes (the household's reader of the shared DB), the restore writes into its
+  folder and keeps the replaced files in its own `restore-backup/`.
+- **Still open:** recipe photos and import drafts stay in the data root, shared by all
+  households (photo names are random, a recipe's photos follow its extras); moving them into
+  the household folder belongs to 17c. The restore queues missing recipes as import jobs for
+  `home` until import jobs carry the household (see the part 2 amendment).

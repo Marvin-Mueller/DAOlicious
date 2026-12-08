@@ -22,8 +22,17 @@ else
 {
     <header class="page-header">
         <h1 class="page-title">@(_draft.Blank ? T["Draft.Own.Title"] : T["Draft.Title"])</h1>
-        <p class="page-subtitle">@(_draft.Blank ? T["Draft.Own.Subtitle"] : T["Draft.Subtitle"])</p>
+        @* A generated draft was not "read" from anything: its notice below says what it is. *@
+        @if (_draft.SourceKind != "generated")
+        {
+            <p class="page-subtitle">@(_draft.Blank ? T["Draft.Own.Subtitle"] : T["Draft.Subtitle"])</p>
+        }
     </header>
+
+    @if (_draft.SourceKind == "generated")
+    {
+        <Notice Kind="info" Title="@T["Draft.Generated"]">@T["Draft.Generated.Text"]</Notice>
+    }
 
     @if (_draft.Uncertain.Count > 0)
     {

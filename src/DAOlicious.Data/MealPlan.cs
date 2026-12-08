@@ -36,6 +36,13 @@ public enum MealSlot
 /// or later meal counts as a normal meal.
 /// </param>
 /// <param name="FreezerPortions">Extra portions cooked with this meal for the freezer, without a day.</param>
+/// <param name="FromFreezer">
+/// Eaten from portions in the freezer (wish 24c, ADR 0042 point 5): nothing is cooked or bought for it.
+/// </param>
+/// <param name="FreezerDone">
+/// The freezer step of this meal happened: its <paramref name="FreezerPortions"/> went into the
+/// freezer, or the portions of a <paramref name="FromFreezer"/> meal were taken out.
+/// </param>
 public sealed record PlannedMeal(
     string Id,
     DateOnly Day,
@@ -45,7 +52,9 @@ public sealed record PlannedMeal(
     string AudienceKey,
     bool Leftovers = false,
     string? CookedIn = null,
-    int FreezerPortions = 0);
+    int FreezerPortions = 0,
+    bool FromFreezer = false,
+    bool FreezerDone = false);
 
 /// <summary>A recipe of the plan together with the people it is cooked for.</summary>
 /// <param name="Recipe">The stored recipe.</param>
