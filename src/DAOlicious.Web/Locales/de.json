@@ -208,7 +208,7 @@
   "Help.ThresholdFood.Q": "Warum schlägt mir das Tagebuch eine Menge für eine Zutat vor?",
   "Help.ThresholdFood.A": "Auch das ist nur gezählt: Hattest du eine Zutat, die laut Liste zählt, in den letzten {1} Tagen in mindestens {0} Mahlzeiten mit bekannter Menge ohne Beschwerden danach, und nie mit Beschwerden, schlägt die App die mittlere Menge pro Portion vor, abgerundet auf {2} g (unter 10 g auf ganze Gramm). Mit „Ja“ steht die Zutat unter „Eigene Erfahrung“ mit dieser Menge; Rezepte mit mehr davon oder unbekannter Menge zählen weiter. Allergene und Diäten schlägt sie nie vor. Ein Hinweis, keine Diagnose.",
   "Help.EatingOut.Q": "Was zeige ich im Restaurant?",
-  "Help.Scan.A": "Auf der Einkaufsliste „Produkt prüfen“ antippen und den Strichcode in den Rahmen halten, oder die Nummer darunter eintippen. Das Kamerabild bleibt auf deinem Handy. Die Zutatenliste kommt von Open Food Facts (offene Daten, ODbL); kennt die App eine Zutat nicht, sagt sie „Nicht sicher“ statt zu raten. Prüf trotzdem das Etikett, Rezepturen ändern sich. Wenig Fruktose oder Sorbit weit hinten auf dem Etikett kann es gelb machen, wenn du kleine Mengen verträgst: Die aufgedruckten Anteile und die Portionsgröße zeigen, wie viel eine Portion höchstens enthält.",
+  "Help.Scan.A": "Auf der Einkaufsliste „Produkt prüfen“ antippen und den Strichcode in den Rahmen halten, oder die Nummer darunter eintippen. Das Kamerabild bleibt auf deinem Handy. Die Zutatenliste kommt von Open Food Facts (offene Daten, ODbL); kennt die App eine Zutat nicht, sagt sie „Nicht sicher“ statt zu raten. Prüf trotzdem das Etikett, Rezepturen ändern sich. Wenig Fruktose oder Sorbit weit hinten auf dem Etikett kann es gelb machen, wenn du kleine Mengen verträgst: Die aufgedruckten Anteile und die Portionsgröße zeigen, wie viel eine Portion höchstens enthält. Steht das Produkt auf deiner Liste, hakst du die Zeile gleich dort ab und kannst es als euer Produkt merken.",
   "Help.Scan.Q": "Wie prüfe ich ein Produkt im Laden?",
   "Help.Questions": "Häufige Fragen",
   "Help.Roadmap.Meta": "Geplant, in Arbeit, live",
@@ -245,6 +245,8 @@
   "Home.Filter.Favorites": "Favoriten",
   "Home.Filter.Liked": "Schmeckt allen",
   "Home.Filter.Liked.Hint": "Ohne das, was jemand am Tisch nicht mag",
+  "Home.Filter.Season": "In Saison",
+  "Home.Filter.Season.Hint": "Hauptzutaten gerade frisch aus der Schweiz",
   "Home.Filter.Remove": "{0} entfernen",
   "Home.Filter.Reset": "Filter zurücksetzen",
   "Home.Filter.Time": "Zeit",
@@ -878,6 +880,10 @@
   "Scan.Source": "Daten: Open Food Facts, Stand {0}. Etikett prüfen, Rezepturen ändern sich.",
   "Scan.Next": "Nächstes Produkt",
   "Scan.AddToList": "Auf die Liste",
+  "Scan.Lines.Title": "Auf deiner Liste",
+  "Scan.Lines.Ticked": "{0} abgehakt.",
+  "Scan.Lines.Tick": "{0} abhaken",
+  "Scan.Lines.Keep": "Als unser Produkt merken",
   "Scan.Job": "Produkt {0}",
   "Shopping.AddDept": "Abteilung",
   "Shopping.AddDept.Guess": "Abteilung: automatisch",
@@ -1343,5 +1349,5 @@
   "Season.Line": "Gerade Saison",
   "Season.Hint": "Gerade Saison in der Schweiz",
   "Help.Season.Q": "Was heisst „Saison“?",
-  "Help.Season.A": "Ein Rezept hat das Blatt, wenn alle Hauptzutaten, die einen Saisonkalender haben, diesen Monat frisch aus der Schweiz kommen; in der Zutatenliste steht es auch an der einzelnen Zutat. Lagerware wie Äpfel im März zählt nicht. Rezepte ohne solche Zutat bekommen kein Blatt, und Saison ändert nie die Ampel. Die Monate sind vorsichtig nach öffentlichen Saisonkalendern zusammengestellt (Ebenrain Basel-Landschaft, WWF Schweiz, Schweizer Bauernverband) und eher knapp gefasst; einzelne Monate können abweichen."
+  "Help.Season.A": "Ein Rezept hat das Blatt, wenn alle Hauptzutaten, die einen Saisonkalender haben, diesen Monat frisch aus der Schweiz kommen; in der Zutatenliste steht es auch an der einzelnen Zutat. Lagerware wie Äpfel im März zählt nicht. Rezepte ohne solche Zutat bekommen kein Blatt, und Saison ändert nie die Ampel. Die Monate sind vorsichtig nach öffentlichen Saisonkalendern zusammengestellt (Ebenrain Basel-Landschaft, WWF Schweiz, Schweizer Bauernverband) und eher knapp gefasst; einzelne Monate können abweichen. Der Filter „In Saison“ zeigt nur solche Rezepte, und „Woche füllen“ nimmt sie zuerst, wenn sie sonst gleich gut passen."
 }
