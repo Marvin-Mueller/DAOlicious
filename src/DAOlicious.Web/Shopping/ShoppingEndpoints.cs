@@ -80,22 +80,43 @@ public static class ShoppingEndpoints
 
         // Explicit states (key[i] -> done[i] = "true"/"false"), so a change sent twice after a
         // flaky connection does not flip back, and own lines typed in offline (ownId[i] ->
-        // ownName[i]) with an id from the device, so they are added once. Called by script,
-        // therefore no redirect.
-        _ = app.MapPost(SyncPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments) =>
+        // ownName[i], optional ownDepartment[i] as picked in the form) with an id from the device,
+        // so they are added once. Called by script, therefore no redirect.
+        _ = app.MapPost(SyncPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments,
+            ShoppingAisleMemory memory, TimeProvider time) =>
         {
             var keys = form["key"];
             var done = form["done"];
             var ownIds = form["ownId"];
             var ownNames = form["ownName"];
-            if (keys.Count != done.Count || ownIds.Count != ownNames.Count || keys.Count + ownIds.Count > MaxSyncChanges)
+            var ownDepartments = form["ownDepartment"];
+            if (keys.Count != done.Count || ownIds.Count != ownNames.Count
+                || (ownDepartments.Count != 0 && ownDepartments.Count != ownIds.Count)
+                || keys.Count + ownIds.Count > MaxSyncChanges)
             {
                 return Results.BadRequest();
             }
 
-            list.AddOwnOffline(
+            // Phones from before the department was sent leave it out: then every line is guessed.
+            var picked = new Dictionary<string, (string Name, string Department)>(StringComparer.Ordinal);
+            for (var i = 0; i < ownDepartments.Count; i++)
+            {
+                _ = picked.TryAdd(ownIds[i] ?? "", (ownNames[i] ?? "", ownDepartments[i] ?? ""));
+            }
+
+            var added = list.AddOwnOffline(
                 [.. ownIds.Zip(ownNames, (id, name) => (id ?? "", name ?? ""))], Accounts.SignedIn.Account(ctx)?.Name,
-                name => departments.For(null, name));
+                item => departments.For(picked.GetValueOrDefault(item.Id).Department, item.Name));
+            // Like the online form: a hand-picked department is remembered, but only for a line
+            // that is really new, so a replayed sync never undoes a later move.
+            foreach (var id in added)
+            {
+                if (picked.TryGetValue(id, out var pick) && OwnEntryDepartment.IsKnown(pick.Department))
+                {
+                    memory.Remember(pick.Name, pick.Department, time.GetUtcNow());
+                }
+            }
+
             list.SetDone([.. keys.Zip(done, (k, d) => (k ?? "", string.Equals(d, "true", StringComparison.Ordinal)))]);
             return Results.NoContent();
         });
