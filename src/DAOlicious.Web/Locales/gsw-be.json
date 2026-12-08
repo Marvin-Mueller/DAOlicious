@@ -1383,5 +1383,9 @@
   "Pantry.Recipes.Fit.one": "{0} Rezäpt passt",
   "Pantry.Recipes.Fit.other": "{0} Rezäpt passe",
   "Pantry.Recipes.Almost.one": "{0} fasch",
-  "Pantry.Recipes.Almost.other": "{0} fasch"
+  "Pantry.Recipes.Almost.other": "{0} fasch",
+  "Pantry.Recipes.AlmostOnly.one": "{0} Rezäpt: fasch aues da",
+  "Pantry.Recipes.AlmostOnly.other": "{0} Rezäpt: fasch aues da",
+  "Help.Pantry.Q": "Wie fingt „Choche mit däm, wo deheime isch“ Rezäpt?",
+  "Help.Pantry.A": "D App vergliicht d Näme under „Deheime“ mit de Zuetate vo de Rezäpt, ohni Mängine: „Basmatireis“ zellt für Reis, „Tomate“ für Tomate. Salz, Pfäffer, Öl u Wasser zelle geng aus da. Es chöme Rezäpt, für die mindestens ei Zuetat da isch, zersch die, wo für „Hüt für“ passe, när die, wo am wenigschte fäut. D Ampele änderet sech nie."
 }

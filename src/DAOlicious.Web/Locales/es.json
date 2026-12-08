@@ -1383,5 +1383,9 @@
   "Pantry.Recipes.Fit.one": "{0} receta encaja",
   "Pantry.Recipes.Fit.other": "{0} recetas encajan",
   "Pantry.Recipes.Almost.one": "{0} casi",
-  "Pantry.Recipes.Almost.other": "{0} casi"
+  "Pantry.Recipes.Almost.other": "{0} casi",
+  "Pantry.Recipes.AlmostOnly.one": "{0} receta: casi todo en casa",
+  "Pantry.Recipes.AlmostOnly.other": "{0} recetas: casi todo en casa",
+  "Help.Pantry.Q": "¿Cómo encuentra recetas «Cocinar con lo que hay»?",
+  "Help.Pantry.A": "La app compara los nombres de «En casa» con los ingredientes de las recetas, sin cantidades: «arroz basmati» cuenta como arroz, «tomates» como tomate. Sal, pimienta, aceite y agua cuentan siempre como disponibles. Ves las recetas con al menos un ingrediente en casa, primero las que encajan con «Hoy para» y luego las que menos faltan. Nunca cambia el semáforo."
 }

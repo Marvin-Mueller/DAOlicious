@@ -1383,5 +1383,9 @@
   "Pantry.Recipes.Fit.one": "{0} Rezept passt",
   "Pantry.Recipes.Fit.other": "{0} Rezepte passen",
   "Pantry.Recipes.Almost.one": "{0} fast",
-  "Pantry.Recipes.Almost.other": "{0} fast"
+  "Pantry.Recipes.Almost.other": "{0} fast",
+  "Pantry.Recipes.AlmostOnly.one": "{0} Rezept: fast alles da",
+  "Pantry.Recipes.AlmostOnly.other": "{0} Rezepte: fast alles da",
+  "Help.Pantry.Q": "Wie findet „Kochen mit dem, was da ist“ Rezepte?",
+  "Help.Pantry.A": "Die App vergleicht die Namen unter „Zu Hause“ mit den Zutaten der Rezepte, ohne Mengen: „Basmatireis“ zählt für Reis, „Tomaten“ für Tomate. Salz, Pfeffer, Öl und Wasser zählen immer als vorhanden. Es erscheinen Rezepte, für die mindestens eine Zutat da ist, zuerst die, die für „Heute für“ passen, dann die, denen am wenigsten fehlt. Das ändert nie die Ampel."
 }

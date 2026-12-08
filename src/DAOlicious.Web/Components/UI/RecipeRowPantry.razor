@@ -17,6 +17,11 @@
     /// <summary>At most this many missing names are listed; the rest is "…".</summary>
     private const int MaxListed = 3;
 
-    private string Missing => string.Join(", ", Match.Missing.Take(MaxListed))
+    // Canonical names are stored in lower case ("reis"); start each with a capital like a
+    // German noun, as the shopping list does.
+    private string Missing => string.Join(", ", Match.Missing.Take(MaxListed).Select(Capitalized))
         + (Match.Missing.Count > MaxListed ? " …" : "");
+
+    private static string Capitalized(string name) =>
+        name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name[1..];
 }

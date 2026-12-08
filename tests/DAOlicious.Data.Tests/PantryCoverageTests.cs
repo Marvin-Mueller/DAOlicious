@@ -60,10 +60,11 @@ public sealed class PantryCoverageTests
     [InlineData("Tomaten", "Tomate", true)]
     [InlineData("Milch laktosefrei", "Milch", true)]
     [InlineData("Olivenöl extra vergine", "Olivenöl", true)]
-    [InlineData("Kokosmilch", "Milch", false)]
-    [InlineData("Basmatireis", "Reis", false)]
+    [InlineData("Basmatireis", "reis", true)]
+    [InlineData("Reis", "Basmatireis", false)]
+    [InlineData("Reis", "Eis", false)]
     [InlineData("Tomaten", "getrocknete Tomate", false)]
     [InlineData("", "Reis", false)]
-    public void Covers_IsStrict(string pantryName, string canonical, bool expected) =>
+    public void Covers_MatchesNamesWordsAndCompoundHeads(string pantryName, string canonical, bool expected) =>
         Assert.Equal(expected, PantryCoverage.Covers(pantryName, canonical));
 }

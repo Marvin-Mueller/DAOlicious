@@ -24,9 +24,8 @@ public sealed record PantryMatch(IReadOnlyList<string> Covered, IReadOnlyList<st
 
 /// <summary>
 /// "Cook with what I have" (wish 20d): compares the canonical ingredient names stored at import
-/// with the names of the household's pantry rows. Plain, strict string matching (the whole name
-/// or one word of the pantry row is the ingredient or its plural), no knowledge base, no
-/// lookup, never part of the verdict (ADR 0001).
+/// with the names of the household's pantry rows. Plain string matching (<see cref="Covers"/>),
+/// no knowledge base, no lookup, never part of the verdict (ADR 0001).
 /// </summary>
 public static class PantryCoverage
 {
@@ -71,11 +70,14 @@ public static class PantryCoverage
     /// <summary>
     /// Whether a pantry row stands for the ingredient: its whole name or one of its words is the
     /// ingredient's canonical name or its plural ("Tomaten" for "Tomate", "Milch laktosefrei"
-    /// for "Milch"). Strict on purpose: "Kokosmilch" does not cover "Milch".
+    /// for "Milch"), or a word ends with it as the head of a compound, because the ingest stores
+    /// the general name ("Basmatireis" at home covers "reis"). The other way round does not
+    /// hold: "Reis" at home does not cover a recipe's "Basmatireis".
     /// </summary>
     public static bool Covers(string pantryName, string canonicalName) =>
         !string.IsNullOrWhiteSpace(pantryName) && !string.IsNullOrWhiteSpace(canonicalName)
         && (TasteRule.MatchesWhole(pantryName, canonicalName)
+            || TasteRule.Matches(canonicalName, pantryName)
             || pantryName.Split([' ', '-', '/', ','], StringSplitOptions.RemoveEmptyEntries)
                 .Any(word => TasteRule.MatchesWhole(word, canonicalName)));
 

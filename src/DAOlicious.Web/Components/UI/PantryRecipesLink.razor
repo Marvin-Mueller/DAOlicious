@@ -13,6 +13,7 @@
     <ul class="list pantry-recipes">
         <li>
             <a href="@Target.Url()" class="row row--compact" data-tour="pantry-recipes">
+                <Icon Name="home" Class="pantry-recipes__icon" />
                 <span class="row__body">
                     <span class="row__title">@T["Pantry.Recipes"]</span>
                     @if (Summary is { Length: > 0 } summary)
@@ -37,11 +38,11 @@
     private int _complete;
     private int _almost;
 
-    private string Summary => string.Join(", ", new[]
-    {
-        _complete > 0 ? T.Plural("Pantry.Recipes.Fit", _complete) : null,
-        _almost > 0 ? T.Plural("Pantry.Recipes.Almost", _almost) : null,
-    }.OfType<string>());
+    // "2 Rezepte passen, 1 fast"; without a full fit "1 Rezept: fast alles da"; else nothing.
+    private string Summary =>
+        _complete > 0 ? T.Plural("Pantry.Recipes.Fit", _complete) + (_almost > 0 ? ", " + T.Plural("Pantry.Recipes.Almost", _almost) : "")
+        : _almost > 0 ? T.Plural("Pantry.Recipes.AlmostOnly", _almost)
+        : "";
 
     protected override void OnInitialized()
     {
