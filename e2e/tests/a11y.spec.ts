@@ -51,6 +51,17 @@ for (const scheme of schemes) {
     expect(await seriousViolations(page)).toEqual([]);
   });
 
+  // The restore block on the privacy page is collapsed by default; open it so its form
+  // and the danger button are checked too (#136: the button failed contrast unseen).
+  test(`No serious a11y violation on the opened restore form (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await page.goto('/datenschutz');
+    await page.locator('.privacy__restore > summary').click();
+    await expect(page.locator('#restore-file')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
   test(`No serious a11y violation on a recipe page (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     await page.goto('/');
