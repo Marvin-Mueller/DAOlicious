@@ -1,0 +1,77 @@
+/* Restaurant memory (wish 46b, docs/plans/restaurant-memory.md): the household's places and,
+   per person of "Today for", what they had there. Reuses the "Tolerated it?" states of the
+   recipe page (tried__state), never the traffic-light dots. Only tokens, both themes. */
+
+.restaurant-row__link {
+    display: grid;
+    flex: 1;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.restaurant-row__name {
+    font-weight: var(--weight-strong);
+    overflow-wrap: anywhere;
+}
+
+.restaurants__add,
+.restaurant__visit {
+    margin-block: var(--space-4);
+}
+
+.restaurant__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+}
+
+.restaurant__actions form {
+    display: contents;
+}
+
+.restaurant-people,
+.restaurant-orders {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.restaurant-person {
+    padding-block: var(--space-3);
+    border-block-end: 1px solid var(--color-line);
+}
+
+.restaurant-person:last-child {
+    border-block-end: 0;
+}
+
+.restaurant-person__name {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-md);
+    font-weight: var(--weight-strong);
+}
+
+.restaurant-order {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    min-height: var(--tap-min);
+    padding-block: var(--space-1);
+}
+
+.restaurant-order__dish {
+    flex: 1 1 100%;
+    overflow-wrap: anywhere;
+}
+
+.restaurant-order__undo {
+    margin-inline-start: auto;
+}
+
+.restaurant-order--open .tried__quick {
+    flex: 1 1 100%;
+}

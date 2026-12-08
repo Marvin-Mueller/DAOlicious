@@ -55,6 +55,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.Drafts);
         PerRequest(services, h => h.GuestInvites);
         PerRequest(services, h => h.Menus);
+        PerRequest(services, h => h.Restaurants);
         PerRequest(services, h => h.SubstituteExperience);
         return services;
     }

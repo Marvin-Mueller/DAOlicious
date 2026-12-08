@@ -1,0 +1,94 @@
+@page "/auswaerts/restaurants"
+@using DAOlicious.Web.EatingOut
+@inject AudienceResolver Audiences
+@inject RestaurantStore Restaurants
+
+@* Restaurant memory (wish 46b, docs/plans/restaurant-memory.md): the household's places, the one
+   visited last first, each with a line on how it went for the "Today for" party. A memory of
+   the household's own answers, never a rating of the restaurant. *@
+<PageTitle>@T["Page.Title", T["EatingOut.Tab.Restaurants"]]</PageTitle>
+
+<div class="narrow">
+<a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+<EatingOutTabs Restaurants="true" Subtitle="@T["Restaurants.Subtitle"]" />
+<AudiencePicker LabelId="restaurants-audience" ShowEatingOut="false" />
+
+@if (Deleted is not null)
+{
+    <Notice Kind="success" Toast Class="notice--undo">
+        <span>@T["Restaurants.Deleted"]</span>
+        <form method="post" action="@(RestaurantEndpoints.PagePath)/zurueck" data-enhance class="notice__action">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@Deleted" />
+            <button type="submit" class="btn btn--quiet">@T["Menu.Undo"]</button>
+        </form>
+    </Notice>
+}
+
+@if (Problem == "name")
+{
+    <Notice Kind="error">@T["Restaurants.Error.Name"]</Notice>
+}
+
+<section class="section" aria-labelledby="restaurants-title">
+    <h2 id="restaurants-title" class="visually-hidden">@T["EatingOut.Tab.Restaurants"]</h2>
+    @if (_all.Count == 0)
+    {
+        <EmptyState Title="@T["Restaurants.Empty"]" IconName="signpost">
+            <p>@T["Restaurants.Empty.Text"]</p>
+        </EmptyState>
+    }
+    else
+    {
+        <ul class="list restaurants" data-testid="restaurants">
+            @foreach (var (restaurant, summary) in _all)
+            {
+                <li class="row restaurant-row">
+                    <a href="@RestaurantEndpoints.PathOf(restaurant.Id)" class="restaurant-row__link">
+                        <span class="restaurant-row__name">@restaurant.Name</span>
+                        <span class="hint">@Line(restaurant)</span>
+                        @if (summary.NotTolerated > 0)
+                        {
+                            <span class="tried__state tried__state--no"><Icon Name="x" />@T.Plural("Restaurants.NotTolerated", summary.NotTolerated)</span>
+                        }
+                        else if (summary.Answered > 0)
+                        {
+                            <span class="tried__state tried__state--ok"><Icon Name="check" />@T["Restaurants.Tolerated", summary.Tolerated, summary.Answered]</span>
+                        }
+                    </a>
+                    <Icon Name="chevron-right" />
+                </li>
+            }
+        </ul>
+    }
+    <button type="button" class="btn btn--secondary btn--block restaurants__add" popovertarget="restaurant-add" data-tour="restaurants-add">
+        <Icon Name="plus" />@T["Restaurants.Add"]
+    </button>
+    <RestaurantFormSheet SheetId="restaurant-add" Action="@(RestaurantEndpoints.PagePath + "/neu")" Title="@T["Restaurants.Add"]" />
+</section>
+<p class="hint eat__hint">@T["Restaurants.Private"]</p>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>A restaurant that was just removed (undo).</summary>
+    [SupplyParameterFromQuery(Name = "geloescht")] private string? Deleted { get; set; }
+
+    [SupplyParameterFromQuery(Name = "problem")] private string? Problem { get; set; }
+
+    private List<(Restaurant Restaurant, RestaurantSummary Summary)> _all = [];
+
+    protected override void OnParametersSet()
+    {
+        var party = Audiences.Resolve(HttpContext).People;
+        _all = [.. Restaurants.All().Select(r => (r, RestaurantMemory.Summary(r, party)))];
+    }
+
+    // "Zürich, Langstrasse · zuletzt am 28.11." or only one of the two.
+    private string Line(Restaurant restaurant)
+    {
+        var last = restaurant.LastVisit is { } day ? T["Restaurants.LastVisit", day.ToString(T["News.DateFormat"], T.Language.Culture)] : T["Restaurants.NoVisit"];
+        return restaurant.Place is { } place ? $"{place} · {last}" : last;
+    }
+}

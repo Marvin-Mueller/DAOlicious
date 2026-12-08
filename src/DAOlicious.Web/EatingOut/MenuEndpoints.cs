@@ -81,7 +81,8 @@ public static class MenuEndpoints
         _ = app.MapPost(PagePath + "/zurueck", ([FromForm] string? id, MenuStore menus) =>
             Results.Redirect(menus.Restore(id) ? $"{PagePath}?karte={Uri.EscapeDataString(id!)}" : PagePath));
 
-        return app;
+        // The third half of "Auswärts essen" (wish 46b) maps with the menu half.
+        return app.MapRestaurantEndpoints();
     }
 
     /// <summary>Problem code for the page, or null when the photos can be read.</summary>
