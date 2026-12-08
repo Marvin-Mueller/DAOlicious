@@ -75,7 +75,16 @@ public sealed record RecipeDetail(
     /// </summary>
     IReadOnlyList<FlaggedIngredientDto>? ToleratedFlags = null,
     /// <summary>Flags that count by the list but are only a small amount, which the party takes (ADR 0028).</summary>
-    IReadOnlyList<FlaggedIngredientDto>? SmallAmountFlags = null);
+    IReadOnlyList<FlaggedIngredientDto>? SmallAmountFlags = null,
+    /// <summary>Stored nutrient values per line (nutrition_json, ADR 0031); null = not computed.</summary>
+    StoredNutrition? Nutrition = null,
+    /// <summary>
+    /// After evaluation for an audience: per stored flag (index into the flags as read from the
+    /// DB), the position of the candidate the audience uses, or null when the original stays.
+    /// Null before evaluation. Indexes the unfiltered stored flags (as <c>nutrition_json</c> does),
+    /// so evaluation must run on the detail as read, never on an already evaluated one.
+    /// </summary>
+    IReadOnlyList<int?>? ChosenCandidates = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).

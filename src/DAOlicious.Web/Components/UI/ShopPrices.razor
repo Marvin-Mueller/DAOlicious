@@ -11,6 +11,8 @@
             <Notice Kind="@(count > 0 ? "success" : "info")">@(count > 0 ? T.Plural("Shopping.Prices.Noted", count) : T["Shopping.Prices.None"])</Notice>
         }
         <p class="hint">@T["Shopping.Prices.Hint"]</p>
+        @* The same prices from a receipt's text instead of typing them (ADR 0030). *@
+        <p class="shop-prices__receipt"><a href="@Shopping.Receipts.ReceiptCheck.PagePath" class="btn btn--quiet"><Icon Name="receipt" />@T["Receipt.FromList"]</a></p>
         @if (ShoppingPriceStore.Total(Prices, Lines.Select(l => l.Name), TripMarket) is { Known: > 0 } total)
         {
             @* What the ticked-off lines came to, from the noted prices (no shop data). *@
