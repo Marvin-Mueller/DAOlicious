@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from daolicious_ingest.score_bridge import ScoreBridgeError, score_recipe
+from daolicious_ingest.score_bridge import ScoreBridgeError, cli_binary_dir, score_recipe
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -182,17 +182,7 @@ class TestScoreBridgeMocked:
 # Optional end-to-end test (skipped when CLI is not available)
 # ---------------------------------------------------------------------------
 
-_CLI_BASE = (
-    Path(__file__).parent
-    / ".."
-    / ".."
-    / "src"
-    / "DAOlicious.Ingest.Cli"
-    / "bin"
-    / "Debug"
-    / "net11.0"
-    / "DAOlicious.Ingest.Cli"
-)
+_CLI_BASE = cli_binary_dir(Path(__file__).resolve().parents[2], {}) / "DAOlicious.Ingest.Cli"
 
 
 def _cli_available() -> bool:
