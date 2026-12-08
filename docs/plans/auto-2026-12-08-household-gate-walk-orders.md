@@ -1,6 +1,6 @@
 # Walking orders on the household gate (ADR 0027, stage 3)
 
-- Status: in progress (automated)
+- Status: implemented (automated)
 - Date: 2026-12-08
 - Origin: quick idea run (backlog empty): next store of `household-gate-rest`
   (idea from #138, #146; groups moved in #163, market notes in #167). One store per PR as ADR 0027 asks.
