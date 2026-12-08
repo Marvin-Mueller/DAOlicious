@@ -50,14 +50,15 @@ public static class DiaryNutritionExport
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(localDate);
-        return [.. entries
-            .Where(e => e.Kind == DiaryKind.Meal)
-            .GroupBy(e => localDate(e.At))
-            .OrderBy(day => day.Key)
-            .Select(day => DiaryNutrition.Total(day) is { } total
-                ? new NutritionExportDay(day.Key, total.Meals, total.Counted, total.Values)
-                : new NutritionExportDay(day.Key, day.Count(), 0, null))];
+        var byDay = entries.Where(e => e.Kind == DiaryKind.Meal).ToLookup(e => localDate(e.At));
+        return [.. byDay.OrderBy(day => day.Key).Select(day => Day(day.Key, [.. day]))];
     }
+
+    /// <summary>One day's row: the sum of its counted meals, or no values when none was counted.</summary>
+    private static NutritionExportDay Day(DateOnly day, IReadOnlyList<DiaryEntry> meals) =>
+        DiaryNutrition.Total(meals) is { } total
+            ? new(day, total.Meals, total.Counted, total.Values)
+            : new(day, meals.Count, 0, null);
 
     /// <summary>CSV text of the meals; <paramref name="header"/> names the columns (see <see cref="MealColumns"/>).</summary>
     public static string MealsCsv(IEnumerable<NutritionExportMeal> meals, IReadOnlyList<string> header)
