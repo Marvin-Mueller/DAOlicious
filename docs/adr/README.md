@@ -92,3 +92,4 @@ Briefly, with a reason.
 - [0057 "Surprise me" fills the week from dishes everyone liked, as a mode of "Fill the week"](0057-surprise-me-fills-the-week-from-dishes-everyone-liked.md)
 - [0058 Cooking course paths: content files that point at kinds of dishes, progress read from "Vertragen?"](0058-cooking-course-paths-as-content-files-progress-from-answers.md)
 - [0061 Plate photo: today's dishes first, a photo only picks among the household's own recipes](0061-plate-photo-matches-own-recipes.md)
+- [0063 Nutrient gaps: compare the person with their own weeks before the phase, fibre and calcium only](0063-nutrient-gaps-compare-the-person-with-themselves.md)
