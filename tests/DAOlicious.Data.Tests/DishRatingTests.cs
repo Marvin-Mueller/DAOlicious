@@ -18,7 +18,7 @@ public sealed class DishRatingTests
         var result = DishRating.For(Flags, ["Parmesan"], [], [IntoleranceSettings.Default]);
 
         Assert.Equal(DishAnswer.ProbablyNot, result.Answer);
-        Assert.Equal([new("Tomate", false, true), new("Parmesan", true)], result.Points);
+        Assert.Equal([new("Tomate", false, true, "tomate"), new("Parmesan", true, CanonicalName: "Parmesan")], result.Points);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class DishRatingTests
         var likely = DishRating.For("[]", ["Butter"], [new("Butter", "Supporting")], [IntoleranceSettings.Default with { NotTolerated = ["Butter"] }]);
 
         Assert.Equal(DishAnswer.ProbablyNot, main.Answer);
-        Assert.Equal(new DishPoint("Steinpilz", false, true), Assert.Single(main.Points));
+        Assert.Equal(new DishPoint("Steinpilz", false, true, "steinpilz"), Assert.Single(main.Points));
         Assert.Equal(DishAnswer.Ask, likely.Answer);
         Assert.True(Assert.Single(likely.Points).Likely);
     }

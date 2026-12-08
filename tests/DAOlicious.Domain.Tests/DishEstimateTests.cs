@@ -37,7 +37,7 @@ public sealed class DishEstimateTests
         var result = Estimate([Flag("Tomate", ToleranceClass.Avoid, role: StructuralRole.Defining)], Histamine);
 
         Assert.Equal(DishAnswer.ProbablyNot, result.Answer);
-        Assert.Equal([new DishPoint("Tomate", Likely: false, Blocking: true)], result.Points);
+        Assert.Equal([new DishPoint("Tomate", Likely: false, Blocking: true, CanonicalName: "Tomate")], result.Points);
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class DishEstimateTests
         var result = Estimate([Flag("Parmesan", ToleranceClass.Avoid, role: StructuralRole.Defining)], Histamine, "Parmesan");
 
         Assert.Equal(DishAnswer.Ask, result.Answer);
-        Assert.Equal([new DishPoint("Parmesan", Likely: true)], result.Points);
+        Assert.Equal([new DishPoint("Parmesan", Likely: true, CanonicalName: "Parmesan")], result.Points);
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class DishEstimateTests
         var result = Estimate(flags, Lactose, "Butter");
 
         Assert.Equal(DishAnswer.Ask, result.Answer);
-        Assert.Equal([new DishPoint("Rahm", false), new DishPoint("Butter", true)], result.Points);
+        Assert.Equal([new DishPoint("Rahm", false, CanonicalName: "Rahm"), new DishPoint("Butter", true, CanonicalName: "Butter")], result.Points);
     }
 
     [Fact]

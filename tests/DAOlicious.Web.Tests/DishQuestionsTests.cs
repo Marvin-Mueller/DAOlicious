@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.EatingOut;
 
@@ -20,6 +21,32 @@ public sealed class DishQuestionsTests
         var estimate = new DishEstimateResult(DishAnswer.Ask, [new("rahm", Likely: false)]);
 
         Assert.Equal(["Si può preparare senza panna?"], DishQuestions.For(dish, estimate, Italian));
+    }
+
+    /// <summary>Cream on the risotto, milk only likely in the panna cotta; both translated for the UI.</summary>
+    private const string TranslatedFlags = """
+        [{"display_name": "Rahm", "display_names": {"en": "Cream", "es": "Nata", "de-DE": "Sahne (Rahm)"}, "canonical_name": "rahm", "role": "supporting", "histamine_class": "Compatible", "lactose": "High"},
+         {"display_name": "Milch", "display_names": {"en": "Milk", "es": "Leche"}, "canonical_name": "Milch", "role": "supporting", "histamine_class": "Compatible", "lactose": "High"}]
+        """;
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("es")]
+    [InlineData("de-DE")]
+    [InlineData(null)]
+    public void Questions_DoNotDependOnTheUiLanguage(string? uiLanguage)
+    {
+        // Points carry the display name of the UI language; questions must match on the canonical name.
+        var language = uiLanguage is null ? null : new ContentLanguage([uiLanguage]);
+        var risotto = new SavedDish("Risotto ai funghi", [new("riso", false), new("panna", false, "rahm", "Supporting")], TranslatedFlags, ["Milch"], 6);
+        var pannaCotta = new SavedDish("Panna cotta", [new("frutti di bosco", false), new("Milch", true, "Milch")], TranslatedFlags, ["Milch"], 6);
+        DishLine[] risottoLines = [new("rahm", "Supporting")];
+
+        var risottoEstimate = DishRating.For(TranslatedFlags, ["Milch"], risottoLines, [], language);
+        var pannaCottaEstimate = DishRating.For(TranslatedFlags, ["Milch"], [new("Milch", "Supporting")], [], language);
+
+        Assert.Contains("Si può preparare senza panna?", DishQuestions.For(risotto, risottoEstimate, Italian));
+        Assert.Contains("Contiene latte?", DishQuestions.For(pannaCotta, pannaCottaEstimate, Italian));
     }
 
     [Fact]

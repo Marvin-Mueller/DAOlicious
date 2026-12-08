@@ -13,7 +13,8 @@ namespace DAOlicious.Web.EatingOut;
 /// a dish with only such points gets no questions at all. A point whose line carries the dish
 /// (role "Defining", e.g. the cream of a panna cotta) is replaceable at most by a substitute,
 /// never left out, so "without" would be the wrong question: it falls back to the general one,
-/// which lets the kitchen name its substitute. Pure.
+/// which lets the kitchen name its substitute. Points are matched by their canonical name
+/// (<see cref="DishPoint.Key"/>), never by the name shown in the UI language. Pure.
 /// </summary>
 public static class DishQuestions
 {
@@ -62,14 +63,14 @@ public static class DishQuestions
     }
 
     private static Question? Without(DishPoint point, SavedDish dish) =>
-        dish.Lines.FirstOrDefault(l => !l.Likely && string.Equals(l.CanonicalName, point.Name, StringComparison.OrdinalIgnoreCase)) is { } line
+        dish.Lines.FirstOrDefault(l => !l.Likely && string.Equals(l.CanonicalName, point.Key, StringComparison.OrdinalIgnoreCase)) is { } line
             && !string.Equals(line.Role, nameof(StructuralRole.Defining), StringComparison.OrdinalIgnoreCase)
             ? new Question(WithoutKey, line.Text)
             : null;
 
     private static Question? Contains(DishPoint point, CardLanguage language) =>
         language.Texts.FirstOrDefault(t => t.Key.StartsWith(FoodPrefix, StringComparison.Ordinal)
-            && string.Equals(t.Key[FoodPrefix.Length..], point.Name, StringComparison.OrdinalIgnoreCase)) is { Value: { Length: > 0 } food }
+            && string.Equals(t.Key[FoodPrefix.Length..], point.Key, StringComparison.OrdinalIgnoreCase)) is { Value: { Length: > 0 } food }
             ? new Question(ContainsKey, food)
             : null;
 
