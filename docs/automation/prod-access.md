@@ -8,7 +8,7 @@ Decision and reasons: [ADR 0038](../adr/0038-agent-key-for-cloud-checks.md).
 | Request | Auth | Result |
 |---|---|---|
 | `GET /healthz` | none | `Healthy` / `Unhealthy` |
-| `GET /ops/status` | agent key (added by the proxy) | JSON: version, health, errors, disk, timings ([operations.md](operations.md#reading-the-status-agents)) |
+| `GET /ops/status` | agent key (added by the proxy) | JSON: version, health, errors, disk, timings, households against the sign-up limit and `capacity` (`tight` from 80 %; `scripts/live-check.sh` prints a WARN line) ([operations.md](operations.md#reading-the-status-agents)) |
 | `GET /`, recipes, `/woche`, `/einkauf`, `/profile`, `/tagebuch`, `/auswaerts`, help and news, and their forms | agent key | the **demo household** (made-up Alex and Sam, five demo recipes), read and write |
 | accounts, import, export, feedback, backups, API, Bring!, market search | agent key | 403 |
 

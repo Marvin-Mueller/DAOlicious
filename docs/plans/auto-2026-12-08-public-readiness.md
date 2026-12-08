@@ -73,7 +73,7 @@ privacy page still talked as if everyone were in the same household as the opera
 ## Stage 3: abuse handling and cost check
 - Household one sees per household: created, accounts, recipes, folder size; can pause a
   household (sign-in refused with a clear text) or delete it (stage 2).
-- `/ops/status` gains the volume use and the household count against the limits, so the
+- **Part 1 (built, `auto-2026-12-08-households-ops.md`):** `/ops/status` gains the volume use and the household count against the limits, so the
   live check and Marvin see when the one machine gets tight; no new machine, no autoscaling.
 
 ## Test strategy (stage 1)
