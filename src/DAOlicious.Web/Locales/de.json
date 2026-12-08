@@ -189,7 +189,7 @@
   "Restaurants.NotYet": "{0} war hier noch nicht dabei.",
   "Restaurants.Open": "Noch offen",
   "Restaurants.Answer": "Hat {0} {1} vertragen?",
-  "Restaurants.Answer.Reset": "Antwort zu {0} ändern",
+  "Restaurants.Answer.Reset": "Ändern: Antwort zu {0}",
   "Restaurants.MenuPick": "Welches Restaurant?",
   "Restaurants.MenuPick.None": "Keines",
   "Restaurants.LastTime.Ok": "Letztes Mal: {0} vertragen",
