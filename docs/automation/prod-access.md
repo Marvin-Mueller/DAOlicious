@@ -9,10 +9,12 @@ Decision and reasons: [ADR 0038](../adr/0038-agent-key-for-cloud-checks.md).
 |---|---|---|
 | `GET /healthz` | none | `Healthy` / `Unhealthy` |
 | `GET /ops/status` | agent key (added by the proxy) | JSON: version, health, errors, disk, timings ([operations.md](operations.md#reading-the-status-agents)) |
-| anything else with the agent key | | 403 (stage 1: no pages, no backups, no changes) |
+| `GET /`, recipes, `/woche`, `/einkauf`, `/profile`, `/tagebuch`, `/auswaerts`, help and news, and their forms | agent key | the **demo household** (made-up Alex and Sam, five demo recipes), read and write |
+| accounts, import, export, feedback, backups, API, Bring!, market search | agent key | 403 |
 
-Stage 2 (after ADR 0036 stage 17b) opens a demo household of the agent's own, read and
-write; the real household stays closed.
+The demo household is rebuilt about 20 s after every start (deploy, wake from a cold
+start); until then every page is 403 and only `/ops/status` works. What you change there
+is gone after the next restart. The real household is never reachable with the key.
 
 ## How to use it
 
@@ -24,6 +26,9 @@ curl -fsS https://daolicious.fly.dev/ops/status | jq '{version, health, errors: 
 ```
 
 - Compare `version` with `git rev-parse origin/master` to see whether the last merge is live.
+- Pages: `curl -fsS -H 'Accept: text/html' https://daolicious.fly.dev/woche`, or Playwright
+  with `baseURL` set to the live app (the proxy adds the header to the browser's requests too).
+  Look at the live UI there instead of asking Marvin for screenshots.
 - Never print, log or ask for the key; you never see it. Never add the header yourself.
 
 ## When it fails
