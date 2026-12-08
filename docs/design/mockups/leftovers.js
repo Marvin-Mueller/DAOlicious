@@ -34,13 +34,13 @@ if (state === 'filter') {
     <input id="habe-input" class="input" placeholder="z. B. Spinat" aria-labelledby="habe-label" />
     <button type="button" class="icon-btn" aria-label="Hinzufügen">${plus}</button>
   </div>
-  <p class="hint">Rezepte, die am meisten davon brauchen, kommen zuerst. Salz, Pfeffer, Öl und Wasser zählen nicht als fehlend.</p>
+  <p class="hint">Rezepte, die am meisten davon brauchen, kommen zuerst. Grundzutaten wie Salz, Pfeffer, Öl und Gewürze zählen nicht als fehlend.</p>
 </div>`);
   sheet.showPopover();
 }
 
 // Coverage per demo recipe for "Zucchini, Reis, Hähnchen" (what 28b computes from the
-// stored canonical names; staples never count as missing).
+// stored canonical names; lines stamped `basic` at ingest (ADR 0044) never count as missing).
 const rows = {
   '/recipe/green-haehnchen-reis': { have: 'Hähnchen, Reis', missing: 'Fehlt: Ingwer' },
   '/recipe/yellow-pasta-cremefraiche': { have: 'Zucchini', missing: 'Fehlt: Pasta, Crème fraîche' },
