@@ -1,6 +1,6 @@
 # One recipe ID function in C#
 
-- Status: in progress
+- Status: done
 - Date: 2026-12-08
 - Origin: automatic (developer agent), "Ideas for later" of #151
 
