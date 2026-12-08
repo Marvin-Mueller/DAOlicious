@@ -88,7 +88,8 @@ public sealed class MealPlanStore(HouseholdFolder household)
     /// </summary>
     public void SaveBatch(string? id, IEnumerable<DateOnly> days, int freezerPortions, DateOnly today) => Change(today, all =>
     {
-        var saved = MealPrep.Save(all, id, days, freezerPortions, today, StoreText.NewId);
+        // A copy first: Save may hand back the very list it got, and Clear would empty both.
+        var saved = MealPrep.Save(all, id, days, freezerPortions, today, today.AddDays(MealPlanEndpoints.DaysAhead), StoreText.NewId).ToList();
         all.Clear();
         all.AddRange(saved);
     });

@@ -8,6 +8,9 @@ public sealed class MealPrepTests
 {
     private static readonly DateOnly Today = new(2026, 12, 7);
 
+    /// <summary>End of the planning horizon (today plus four weeks).</summary>
+    private static readonly DateOnly LastDay = Today.AddDays(28);
+
     private static DateOnly Day(string day) => DateOnly.Parse(day, CultureInfo.InvariantCulture);
 
     private static PlannedMeal Meal(string id, string recipe, string day, string? cookedIn = null, bool leftovers = false, MealSlot slot = MealSlot.Dinner, int freezer = 0) =>
@@ -89,7 +92,7 @@ public sealed class MealPrepTests
         var batch = Meal("a", "chili", "2026-12-07");
         PlannedMeal[] plan = [batch, Meal("b", "chili", "2026-12-09"), .. FullDay("2026-12-10")];
 
-        var days = MealPrep.Days(batch, plan);
+        var days = MealPrep.Days(batch, plan, LastDay);
 
         Assert.Equal(MealPrep.DaysAhead, days.Count);
         Assert.Equal(Day("2026-12-08"), days[0].Day);
@@ -102,7 +105,7 @@ public sealed class MealPrepTests
     {
         PlannedMeal[] plan = [Meal("a", "chili", "2026-12-07"), Meal("b", "chili", "2026-12-08", slot: MealSlot.Lunch)];
 
-        var saved = MealPrep.Save(plan, "a", [Day("2026-12-08"), Day("2026-12-11")], 3, Today, NewId);
+        var saved = MealPrep.Save(plan, "a", [Day("2026-12-08"), Day("2026-12-11")], 3, Today, LastDay, NewId);
 
         Assert.Equal(3, saved.Single(m => m.Id == "a").FreezerPortions);
         Assert.Equal("a", saved.Single(m => m.Id == "b").CookedIn);
@@ -120,7 +123,7 @@ public sealed class MealPrepTests
             Meal("c", "chili", "2026-12-10", cookedIn: "a"),
         ];
 
-        var saved = MealPrep.Save(plan, "a", [Day("2026-12-10")], 0, Today, NewId);
+        var saved = MealPrep.Save(plan, "a", [Day("2026-12-10")], 0, Today, LastDay, NewId);
 
         Assert.Equal(3, saved.Count);
         var b = saved.Single(m => m.Id == "b");
@@ -134,7 +137,7 @@ public sealed class MealPrepTests
     {
         PlannedMeal[] plan = [Meal("a", "chili", "2026-12-07"), .. FullDay("2026-12-08")];
 
-        var saved = MealPrep.Save(plan, "a", [Day("2026-12-07"), Day("2026-12-08"), Day("2026-12-20")], 99, Today, NewId);
+        var saved = MealPrep.Save(plan, "a", [Day("2026-12-07"), Day("2026-12-08"), Day("2026-12-20")], 99, Today, LastDay, NewId);
 
         Assert.Equal(plan.Length, saved.Count);
         Assert.Equal(MealPrep.MaxFreezerPortions, saved.Single(m => m.Id == "a").FreezerPortions);
@@ -145,9 +148,72 @@ public sealed class MealPrepTests
     {
         PlannedMeal[] plan = [Meal("p", "chili", "2026-12-06"), Meal("a", "chili", "2026-12-07", cookedIn: "p")];
 
-        Assert.Same(plan, MealPrep.Save(plan, "p", [Day("2026-12-09")], 2, Today, NewId));
-        Assert.Same(plan, MealPrep.Save(plan, "a", [Day("2026-12-09")], 2, new DateOnly(2026, 12, 5), NewId));
-        Assert.Same(plan, MealPrep.Save(plan, "unknown", [], 2, Today, NewId));
+        // Always a new list (the store clears its own list before adding the result back).
+        foreach (var saved in new[]
+        {
+            MealPrep.Save(plan, "p", [Day("2026-12-09")], 2, Today, LastDay, NewId),
+            MealPrep.Save(plan, "a", [Day("2026-12-09")], 2, new DateOnly(2026, 12, 5), LastDay, NewId),
+            MealPrep.Save(plan, "unknown", [], 2, Today, LastDay, NewId),
+        })
+        {
+            Assert.NotSame(plan, saved);
+            Assert.Equal(plan, saved);
+        }
+    }
+
+    [Fact]
+    public void Days_BlockTheDishOfAnotherBatch_AndSaveLeavesItThere()
+    {
+        PlannedMeal[] plan =
+        [
+            Meal("a", "chili", "2026-12-07"),
+            Meal("b", "chili", "2026-12-09", freezer: 2),
+            Meal("c", "chili", "2026-12-10", cookedIn: "b"),
+            Meal("d", "chili", "2026-12-11"),
+        ];
+
+        var days = MealPrep.Days(plan[0], plan, LastDay);
+
+        Assert.Equal([Day("2026-12-09"), Day("2026-12-10")], days.Where(d => d.OtherBatch).Select(d => d.Day));
+        Assert.Equal([Day("2026-12-11")], days.Where(d => d.Ticked).Select(d => d.Day));
+        Assert.All(days.Where(d => d.OtherBatch), d => Assert.False(d.Open));
+
+        var saved = MealPrep.Save(plan, "a", [Day("2026-12-09"), Day("2026-12-10"), Day("2026-12-11")], 0, Today, LastDay, NewId);
+
+        Assert.Equal(plan.Length, saved.Count);
+        Assert.Null(saved.Single(m => m.Id == "b").CookedIn);
+        Assert.Equal(2, saved.Single(m => m.Id == "b").FreezerPortions);
+        Assert.Equal("b", saved.Single(m => m.Id == "c").CookedIn);
+        Assert.Equal("a", saved.Single(m => m.Id == "d").CookedIn);
+    }
+
+    [Fact]
+    public void DaysAndSave_StayWithinTheOfferedRange_AndThePlanningHorizon()
+    {
+        PlannedMeal[] plan =
+        [
+            Meal("a", "chili", "2026-12-07"),
+            Meal("far", "chili", "2026-12-20", cookedIn: "a"),
+        ];
+        var lastDay = Day("2026-12-10");
+
+        Assert.Equal(3, MealPrep.Days(plan[0], plan, lastDay).Count);
+
+        var saved = MealPrep.Save(plan, "a", [Day("2026-12-11")], 0, Today, lastDay, NewId);
+
+        Assert.Equal("a", saved.Single(m => m.Id == "far").CookedIn);
+        Assert.DoesNotContain(saved, m => m.Day == Day("2026-12-11"));
+    }
+
+    [Fact]
+    public void Roles_StaleFreezerPortionsOnALinkedMeal_DoNotMakeItABatch()
+    {
+        PlannedMeal[] plan = [Meal("a", "fish", "2026-12-07"), Meal("b", "fish", "2026-12-10", cookedIn: "a", freezer: 3)];
+
+        var roles = Leftovers.Roles(plan, _ => true);
+
+        Assert.Equal(LeftoverRole.FromBatch, roles["b"]);
+        Assert.Equal(LeftoverRole.CookedForLater, roles["a"]);
     }
 
     [Fact]

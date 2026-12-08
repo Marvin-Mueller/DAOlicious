@@ -545,6 +545,7 @@
   "Plan.MealPrep.Intro": "Cocina una vez y come varios días. Lo que no tiene día va al congelador.",
   "Plan.MealPrep.Days": "¿Cuándo lo vuelves a comer?",
   "Plan.MealPrep.Full": "lleno",
+  "Plan.MealPrep.OtherBatch": "ya preparado",
   "Plan.MealPrep.Freezer": "Congelar además",
   "Plan.MealPrep.Freezer.Less": "Congelar una ración menos",
   "Plan.MealPrep.Freezer.More": "Congelar una ración más",

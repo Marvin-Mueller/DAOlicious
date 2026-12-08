@@ -77,4 +77,16 @@ public sealed partial class MealPlanEndpointsTests
 
         Assert.Null(Assert.Single(_plan.GetAll(), m => m.Day == later).CookedIn);
     }
+
+    [Fact]
+    public async Task MealPrep_UnknownOrPastBatch_KeepsThePlan()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", ProfileStore.DefaultId, _today);
+        _ = _plan.Add(_today.AddDays(1), MealSlot.Lunch, "gratin", "Kartoffelgratin", ProfileStore.DefaultId, _today);
+
+        var resp = await SaveBatchAsync("unknown", _today, 2, _today.AddDays(2));
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal(2, _plan.GetAll().Count);
+    }
 }

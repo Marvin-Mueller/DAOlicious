@@ -32,6 +32,8 @@ test('Week plan: cook ahead for the next day and the freezer, then cook fresh ag
   await mealOn(first).locator('[data-tour=plan-meal-prep] > button').click();
   const sheet = mealOn(first).locator('form[action="/woche/vorkochen"]');
   await expect(sheet).toBeVisible();
+  // Seven days on, the chip names the date too, so it is not taken for the cooking day.
+  await expect(sheet.locator('.chip').last()).toContainText(/\d/);
   const nextDay = sheet.locator('input[name=tag]').first();
   const second = (await nextDay.getAttribute('value'))!;
   await sheet.locator('.chip').first().click();

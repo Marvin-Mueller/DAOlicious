@@ -60,6 +60,20 @@ plain form that works without script.
   substitutes for the union of the parties; without known servings one whole recipe per meal
   and one for the freezer.
 
+### After review round 1
+- `MealPrep.Save` always returns a new list (the store cleared the shared list before, which
+  could wipe the plan); `SaveBatch` copies the result before clearing.
+- A batch's sheet ticks and links only meals of the dish that are cooked fresh or already in
+  this batch. A day whose dish is a batch of its own or eats from another batch shows
+  "schon vorgekocht" and cannot be ticked; saving never moves meals between batches.
+- Days and saving stay within the seven offered days and the 28-day planning horizon;
+  unticking never unlinks a meal outside that range.
+- `Leftovers.Roles` ignores freezer portions left on a meal that is cooked in another one;
+  the Today card reads roles over the whole plan, like the week page.
+- Chips in a later week than the cooking day show the date ("Mi, 16. Dezember").
+- A day that already holds the dish cooked fresh is pre-ticked; saving the sheet only for
+  freezer portions links it too. Visible in the sheet, accepted.
+
 ## Test strategy
 
 Unit tests (`MealPrepTests`): explicit link, link wins over mark, stale links, chains, batch

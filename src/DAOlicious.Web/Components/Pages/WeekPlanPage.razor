@@ -238,7 +238,7 @@
         {
             FromLeftovers = source is not null,
             CookedOn = source is not null && source.Day != entry.Day.AddDays(-1) ? source.Day : null,
-            BatchDays = MealPrep.CanCookAhead(entry, cookedIn, _today) ? MealPrep.Days(entry, plan) : null,
+            BatchDays = MealPrep.CanCookAhead(entry, cookedIn, _today) ? MealPrep.Days(entry, plan, _today.AddDays(MealPlanEndpoints.DaysAhead)) : null,
             CookFor = batch ? fed.Prepend(entry).Sum(m => Audiences.Resolve(m.AudienceKey).People.Count) + entry.FreezerPortions : null,
             ForTomorrow = fed.All(m => m.Day == entry.Day.AddDays(1)),
         };
