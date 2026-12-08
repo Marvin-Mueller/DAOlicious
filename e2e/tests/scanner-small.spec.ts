@@ -12,6 +12,7 @@ test('Check a product: a small amount late on the label is Yellow with the switc
   // A person who avoids fructose, without the small-amounts switch yet.
   await page.goto('/profile/person/neu');
   await page.locator('#name').fill(name);
+  await page.locator('details.traits__all .more__summary').click();
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Fructose"]') }).click();
   await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
   await expect(page).toHaveURL(/gespeichert=1/);
