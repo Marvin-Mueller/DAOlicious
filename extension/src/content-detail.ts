@@ -57,7 +57,7 @@ type BadgeState =
 let state: BadgeState = { phase: "loading" };
 let requested = false;
 let observer: MutationObserver | null = null;
-let renderScheduled = false;
+let renderTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** Builds the DOM node for the current state (fresh, never reused). */
 function buildBadgeNode(): HTMLElement {
@@ -107,12 +107,11 @@ function startObserver(): void {
     return;
   }
   observer = new MutationObserver(() => {
-    if (renderScheduled) {
+    if (renderTimer !== null) {
       return;
     }
-    renderScheduled = true;
-    setTimeout(() => {
-      renderScheduled = false;
+    renderTimer = setTimeout(() => {
+      renderTimer = null;
       render();
     }, 50);
   });
@@ -131,6 +130,20 @@ async function resolveDetailUrl(id: string): Promise<string | undefined> {
     return `${resolveConfig(stored).backendUrl}/recipe/${id}`;
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * Stops watching the page: disconnects the observer and drops a pending re-render.
+ * Tests call it after each case, so no timer of an earlier module instance fires once
+ * the DOM environment is gone.
+ */
+export function stopDetailPage(): void {
+  observer?.disconnect();
+  observer = null;
+  if (renderTimer !== null) {
+    clearTimeout(renderTimer);
+    renderTimer = null;
   }
 }
 
