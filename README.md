@@ -41,7 +41,7 @@ and that is often lacking in histamine intolerance, where the project started.
   reason, a substitute and where to find it in the shop. No black box.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
   sorbitol, the 14 EU allergens plus pork and alcohol, diets (pescatarian, vegetarian,
-  vegan), dislikes, and "I do tolerate it" exceptions from your own experience.
+  vegan), dislikes, and "I do tolerate it" exceptions from your own experience (also up to an amount per serving, suggested from the diary).
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
   amount and substitute follows the strictest verdict at the table.
 - **Check an ingredient.** Type it into the search and see at once what it means for
