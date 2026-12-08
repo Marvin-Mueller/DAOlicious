@@ -68,13 +68,17 @@ public sealed class RequestTimings(TimeProvider time)
     }
 
     /// <summary>Records one finished request.</summary>
-    public void Record(string area, TimeSpan duration, int status)
+    /// <param name="area">The request's area.</param>
+    /// <param name="duration">Server time.</param>
+    /// <param name="status">Response status.</param>
+    /// <param name="byPerson">False for automated checks (agent key, ADR 0038): timed, but no use the deploy waits for.</param>
+    public void Record(string area, TimeSpan duration, int status, bool byPerson = true)
     {
         ArgumentNullException.ThrowIfNull(area);
         var ms = duration.TotalMilliseconds;
         lock (_gate)
         {
-            if (IsUse(area, status))
+            if (byPerson && IsUse(area, status))
             {
                 LastRequestAt = time.GetUtcNow();
             }
@@ -177,7 +181,8 @@ public static class RequestTimingMiddleware
             }
             finally
             {
-                timings.Record(area, Stopwatch.GetElapsedTime(start), context.Response.StatusCode);
+                timings.Record(
+                    area, Stopwatch.GetElapsedTime(start), context.Response.StatusCode, !Security.AgentAccessMiddleware.IsAgent(context));
             }
         });
     }

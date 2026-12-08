@@ -74,6 +74,17 @@ public sealed partial class AccountStore
         }
     }
 
+    /// <summary>
+    /// The accounts of one household, oldest first (copies). Accounts without a household
+    /// belong to household one (ADR 0036). Anything that links accounts to a household's people
+    /// reads these, so a person id that two households share never reaches the other's accounts.
+    /// </summary>
+    public IReadOnlyList<Account> OfHousehold(string householdId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(householdId);
+        return [.. All().Where(a => string.Equals(a.HouseholdId ?? Household.HouseholdRegistry.HomeId, householdId, StringComparison.Ordinal))];
+    }
+
     /// <summary>The account with <paramref name="id"/>, or null.</summary>
     public Account? Find(string? id)
     {
