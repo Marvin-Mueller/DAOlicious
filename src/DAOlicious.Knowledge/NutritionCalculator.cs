@@ -17,7 +17,8 @@ public sealed record RecipeNutrition(
     decimal Coverage,
     IReadOnlyList<NutritionLine> Lines,
     IReadOnlyList<int> Skipped,
-    IReadOnlyList<int> Negligible)
+    IReadOnlyList<int> Negligible,
+    NutritionScores? Scores = null)
 {
     /// <summary>Version of the stored shape.</summary>
     public const int Version = 1;
@@ -39,6 +40,7 @@ public sealed class NutritionCalculator(NutritionKnowledge knowledge)
         ArgumentNullException.ThrowIfNull(flags);
         var flagOfLine = FlagsByLine(lines, flags);
         var counted = new List<NutritionLine>();
+        var groups = new List<LineWeight>();
         var skipped = new List<int>();
         var negligible = new List<int>();
 
@@ -62,13 +64,18 @@ public sealed class NutritionCalculator(NutritionKnowledge knowledge)
 
             var values = food.ForGrams(g);
             var flag = flagOfLine.TryGetValue(i, out var f) ? f : (int?)null;
+            var group = knowledge.Group(entry!.Food);
             var swaps = flag is { } index ? Swaps(flags[index], line, g, values) : null;
             counted.Add(new NutritionLine(i, Math.Round(g, 1, MidpointRounding.AwayFromZero), values, flag, swaps));
+            groups.Add(new LineWeight(group, flag is { } at ? SwapGroups(flags[at], line, g, group) : null));
         }
 
         var countable = lines.Count - negligible.Count;
         var coverage = countable == 0 ? 0m : Math.Round((decimal)counted.Count / countable, 2, MidpointRounding.AwayFromZero);
-        return new RecipeNutrition(coverage, counted, skipped, negligible);
+        // Scores only when every line that is not negligible was counted: a skipped line (often a
+        // vegetable given in pieces) would silently drop out of the plate and the Nutri-Score.
+        var scores = skipped.Count == 0 ? NutritionScoring.Score(counted, groups, flags) : null;
+        return new RecipeNutrition(coverage, counted, skipped, negligible, scores);
     }
 
     /// <summary>
@@ -90,11 +97,26 @@ public sealed class NutritionCalculator(NutritionKnowledge knowledge)
 
     private Nutrients? Substitute(Substitution candidate, NutritionInputLine line, decimal grams)
     {
-        var key = candidate.Fixes?.SubstituteKey ?? WithoutParentheses(candidate.ToDisplay);
-        return knowledge.Match(key) is { } entry && knowledge.Food(entry.Food) is { } food
-            ? food.ForGrams(NutritionKnowledge.Grams(entry, line.Amount, line.Unit) ?? grams)
+        var entry = SubstituteEntry(candidate);
+        return entry is not null && knowledge.Food(entry.Food) is { } food
+            ? food.ForGrams(SubstituteGrams(entry, line, grams))
             : null;
     }
+
+    /// <summary>
+    /// Food group and grams per candidate, for the scores: label check = the original's group and
+    /// grams, otherwise the substitute's food at the grams <see cref="Substitute"/> used.
+    /// </summary>
+    private List<SwapWeight> SwapGroups(FlaggedIngredient flag, NutritionInputLine line, decimal grams, FoodGroup original) =>
+        [.. flag.Candidates.Select(c => c.LabelCheck || SubstituteEntry(c) is not { } entry
+            ? new SwapWeight(original, grams)
+            : new SwapWeight(knowledge.Group(entry.Food), SubstituteGrams(entry, line, grams)))];
+
+    private NutritionFoodEntry? SubstituteEntry(Substitution candidate) =>
+        knowledge.Match(candidate.Fixes?.SubstituteKey ?? WithoutParentheses(candidate.ToDisplay));
+
+    private static decimal SubstituteGrams(NutritionFoodEntry entry, NutritionInputLine line, decimal grams) =>
+        NutritionKnowledge.Grams(entry, line.Amount, line.Unit) ?? grams;
 
     private static string WithoutParentheses(string display)
     {

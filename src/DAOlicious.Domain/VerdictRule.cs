@@ -92,10 +92,39 @@ public static class VerdictRule
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(settings);
         var name = NameOf(flag);
+        var load = LoadFor(flag, settings);
         return settings.DoesNotTolerate(name)
             || (settings.Tolerates(name)
-                ? (flag.Load.AnyTraits & settings.EffectiveAvoid) != FoodTraits.None
-                : IsProblematic(flag.Load, settings));
+                ? (load.AnyTraits & settings.EffectiveAvoid) != FoodTraits.None
+                : IsProblematic(load, settings));
+    }
+
+    /// <summary>
+    /// The flag's load as it counts for this person: traits the line brings only in a small amount
+    /// drop out where the person marked small amounts as fine (ADR 0028).
+    /// </summary>
+    public static IngredientLoad LoadFor(FlaggedIngredient flag, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(settings);
+        var lifted = flag.SmallDose & settings.SmallAmountsFine & TraitDoseRule.Dosable;
+        var load = flag.Load;
+        return lifted == FoodTraits.None
+            ? load
+            : load with { Contains = load.Contains & ~lifted, MayContain = load.MayContain & ~lifted };
+    }
+
+    /// <summary>
+    /// Whether the flag would count by the list for someone in the audience but does not, because
+    /// it is only a small amount per serving and that person marked small amounts as fine (shown
+    /// as a reason, never hidden).
+    /// </summary>
+    public static bool IsLiftedBySmallAmount(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(audience);
+        return !IsProblematicForAny(flag, audience)
+            && audience.Any(s => LoadFor(flag, s) != flag.Load && IsProblematic(flag.Load, s));
     }
 
     /// <summary>
@@ -118,7 +147,7 @@ public static class VerdictRule
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(audience);
         return !IsProblematicForAny(flag, audience)
-            && audience.Any(s => s.Tolerates(NameOf(flag)) && IsProblematic(flag.Load, s));
+            && audience.Any(s => s.Tolerates(NameOf(flag)) && IsProblematic(LoadFor(flag, s), s));
     }
 
     /// <summary>
@@ -165,13 +194,16 @@ public static class VerdictRule
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(audience);
         var name = NameOf(flag);
-        var byList = ConcernsFor(flag.Load, [.. audience.Where(s => !s.Tolerates(name))]);
-        return ConcernsFor(flag.Load, audience) with
-        {
-            Histamine = byList.Histamine,
-            Lactose = byList.Lactose,
-            Personal = audience.Any(s => s.DoesNotTolerate(name)),
-        };
+        // Per person, so a trait one of them takes in small amounts only counts for the others.
+        var each = audience.Select(s => (Settings: s, Concerns: ConcernsFor(LoadFor(flag, s), [s]))).ToList();
+        var traits = each.Aggregate(FoodTraits.None, (all, e) => all | e.Concerns.Traits);
+        var uncertain = each.Aggregate(FoodTraits.None, (all, e) => all | e.Concerns.UncertainTraits);
+        return new Concerns(
+            Histamine: each.Any(e => e.Concerns.Histamine && !e.Settings.Tolerates(name)),
+            Lactose: each.Any(e => e.Concerns.Lactose && !e.Settings.Tolerates(name)),
+            Traits: traits,
+            UncertainTraits: uncertain & ~traits,
+            Personal: audience.Any(s => s.DoesNotTolerate(name)));
     }
 
     /// <summary>Whether this flag is problematic for at least one person in the audience.</summary>
