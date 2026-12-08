@@ -773,7 +773,7 @@
   "Receipt.Unmatched.other": "{0} Zyle ohni Artikel uf dr Liste",
   "Receipt.Again": "En andere Täxt läse",
   "Receipt.Source": "Zile vor Quittig für {0}",
-  "Receipt.Source.Hint": "Fäut bi emne Artikel d Zile? Wähl se uus: Dr Prys wird übernoh, und bir nächschte Quittig kennt d App se sälber.",
+  "Receipt.Source.Hint": "Fäut d Zile zu emne Artikel? Wähl se uus. D App merkt se sech für di nächschti Quittig.",
   "Receipt.Source.None": "Kei Zile gwählt",
   "Receipt.ToList": "Zur Ychoufsliste",
   "Receipt.Another": "No e Quittig",

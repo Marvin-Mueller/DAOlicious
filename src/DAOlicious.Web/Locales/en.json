@@ -773,7 +773,7 @@
   "Receipt.Unmatched.other": "{0} lines without an item on the list",
   "Receipt.Again": "Read another text",
   "Receipt.Source": "Receipt line for {0}",
-  "Receipt.Source.Hint": "An item is missing its line? Pick it: the price is taken over, and the app recognises it on the next receipt by itself.",
+  "Receipt.Source.Hint": "Is an item missing its line? Pick it. The app remembers it for the next receipt.",
   "Receipt.Source.None": "No line picked",
   "Receipt.ToList": "To the shopping list",
   "Receipt.Another": "Another receipt",

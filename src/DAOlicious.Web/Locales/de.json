@@ -773,7 +773,7 @@
   "Receipt.Unmatched.other": "{0} Zeilen ohne Artikel auf der Liste",
   "Receipt.Again": "Anderen Text lesen",
   "Receipt.Source": "Zeile vom Kassenzettel für {0}",
-  "Receipt.Source.Hint": "Fehlt bei einem Artikel die Zeile? Wähl sie aus: Der Preis wird übernommen, und beim nächsten Kassenzettel erkennt die App sie selbst.",
+  "Receipt.Source.Hint": "Fehlt die Zeile zu einem Artikel? Wähl sie aus. Die App merkt sie sich für den nächsten Kassenzettel.",
   "Receipt.Source.None": "Keine Zeile gewählt",
   "Receipt.ToList": "Zur Einkaufsliste",
   "Receipt.Another": "Noch ein Kassenzettel",

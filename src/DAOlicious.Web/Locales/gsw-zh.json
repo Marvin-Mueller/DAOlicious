@@ -773,7 +773,7 @@
   "Receipt.Unmatched.other": "{0} Ziile ohni Artikel uf de Liste",
   "Receipt.Again": "En andere Täxt lääse",
   "Receipt.Source": "Ziile vo de Quittig für {0}",
-  "Receipt.Source.Hint": "Fählt bi eme Artikel d Ziile? Wähl sie uus: De Priis wird übernoh, und bi de nächschte Quittig kännt d App sie sälber.",
+  "Receipt.Source.Hint": "Fählt d Ziile zu eme Artikel? Wähl sie uus. D App merkt sie sich für di nächscht Quittig.",
   "Receipt.Source.None": "Kei Ziile gwählt",
   "Receipt.ToList": "Zur Iichaufsliste",
   "Receipt.Another": "No e Quittig",
