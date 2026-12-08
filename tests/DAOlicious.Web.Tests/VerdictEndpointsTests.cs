@@ -358,7 +358,7 @@ public sealed class VerdictEndpointsTests : IDisposable
     [Fact]
     public async Task RecipeVerdict_InvalidUrl_Returns400_ImporterNotCalled()
     {
-        var resp = await PostVerdictAsync(_client, new { url = "https://www.google.com/not-a-recipe" });
+        var resp = await PostVerdictAsync(_client, new { url = "not a link" });
 
         await AssertErrorAsync(resp, HttpStatusCode.BadRequest, "invalid_url");
         Assert.Equal(0, _importer.ImportCallCount);
@@ -371,6 +371,70 @@ public sealed class VerdictEndpointsTests : IDisposable
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.Equal(0, _importer.ImportCallCount);
+    }
+
+    // -----------------------------------------------------------------------
+    // Other recipe portals (web-<hash> IDs, same as the ingest)
+    // -----------------------------------------------------------------------
+
+    private const string PortalUrl = "https://fooby.ch/de/rezepte/21359/risotto-mit-kuerbis";
+
+    /// <summary>Pinned by ingest/tests/fixtures/web_recipe_ids.json.</summary>
+    private const string PortalId = "web-8e68742b8d816e1c";
+
+    [Fact]
+    public async Task RecipeVerdict_PortalCacheHit_FindsTheWebId_ImporterNotCalled()
+    {
+        _query.Setup(PortalId, TestData.MakeDetail(PortalId, Verdict.Yellow, ["Rahm (Laktose)"]));
+
+        var resp = await PostVerdictAsync(_client, new { url = PortalUrl + "?utm_source=x#zubereitung" });
+
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        var body = await ParseJsonAsync(resp);
+        Assert.Equal(PortalId, body.GetProperty("id").GetString());
+        Assert.Equal("Yellow", body.GetProperty("verdict").GetString());
+        Assert.Equal(0, _importer.ImportCallCount);
+    }
+
+    [Fact]
+    public async Task RecipeVerdict_PortalCacheMiss_ImportsAndReadsTheWrittenId()
+    {
+        const string writtenId = "web-0123456789abcdef";
+        _importer.SetupOutcome(ImportOutcome.Success(DAOlicious.Web.Localization.TextRef.Raw("ok"), writtenId));
+        var twoPhase = new TwoPhaseQuery(TestData.MakeDetail(writtenId, Verdict.Green));
+        await using var factory = new VerdictTestFactory(twoPhase, _importer, TestData.ApiToken);
+        using var client = factory.CreateClient();
+
+        var resp = await PostVerdictAsync(client, new { url = PortalUrl });
+
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        var body = await ParseJsonAsync(resp);
+        Assert.Equal(writtenId, body.GetProperty("id").GetString());
+        Assert.True(body.GetProperty("imported").GetBoolean());
+        Assert.Equal(1, _importer.ImportCallCount);
+    }
+
+    [Theory]
+    [InlineData("https://www.instagram.com/p/abc123/")]
+    [InlineData("https://www.tiktok.com/@koch/video/123")]
+    public async Task RecipeVerdict_SocialPost_Returns400_ImporterNotCalled(string url)
+    {
+        var resp = await PostVerdictAsync(_client, new { url });
+
+        await AssertErrorAsync(resp, HttpStatusCode.BadRequest, "invalid_url");
+        Assert.Equal(0, _importer.ImportCallCount);
+    }
+
+    [Fact]
+    public async Task Batch_AcceptsWebIds()
+    {
+        _query.Setup(PortalId, TestData.MakeDetail(PortalId, Verdict.Green));
+
+        var resp = await PostBatchAsync(_client, new { ids = new[] { PortalId, "web-XYZ" } });
+
+        var verdicts = (await ParseJsonAsync(resp)).GetProperty("verdicts");
+        Assert.Equal("Green", verdicts.GetProperty(PortalId).GetString());
+        _ = Assert.Single(verdicts.EnumerateObject());
     }
 
     // -----------------------------------------------------------------------

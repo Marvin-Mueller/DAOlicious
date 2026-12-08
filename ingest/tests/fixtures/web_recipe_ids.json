@@ -1,0 +1,85 @@
+{
+  "_comment": "Shared parity fixture: scrape_web.canonical_url / recipe_id_for_url (Python) and WebRecipeId.CanonicalAddress / RecipeIdFor (C#) must agree on every case. Generated from the Python side.",
+  "cases": [
+    {
+      "url": "https://fooby.ch/de/rezepte/21359/risotto-mit-kuerbis",
+      "canonical": "https://fooby.ch/de/rezepte/21359/risotto-mit-kuerbis",
+      "id": "web-8e68742b8d816e1c"
+    },
+    {
+      "url": "https://www.bettybossi.ch/de/rezepte/rezept/kartoffelgratin-10001234/",
+      "canonical": "https://bettybossi.ch/de/rezepte/rezept/kartoffelgratin-10001234",
+      "id": "web-1016aefdd4290c85"
+    },
+    {
+      "url": "https://www.swissmilk.ch/de/rezepte-kochideen/rezepte/LM201501_32/zuercher-geschnetzeltes/?utm_source=newsletter&utm_medium=email",
+      "canonical": "https://swissmilk.ch/de/rezepte-kochideen/rezepte/LM201501_32/zuercher-geschnetzeltes",
+      "id": "web-a7c1f7025ac2d4ef"
+    },
+    {
+      "url": "https://migusto.migros.ch/de/rezepte/aelplermagronen#zubereitung",
+      "canonical": "https://migusto.migros.ch/de/rezepte/aelplermagronen",
+      "id": "web-67c436059e2a81b0"
+    },
+    {
+      "url": "HTTPS://WWW.GuteKueche.ch/rueblikuchen-rezept-1234",
+      "canonical": "https://gutekueche.ch/rueblikuchen-rezept-1234",
+      "id": "web-d94afb7404e7ee03"
+    },
+    {
+      "url": "https://example.com/r?id=5&fbclid=x",
+      "canonical": "https://example.com/r?id=5",
+      "id": "web-d360279bd768a719"
+    },
+    {
+      "url": "https://example.com/r?empty=&flag&b=1&a=2",
+      "canonical": "https://example.com/r?b=1&a=2",
+      "id": "web-d86ed111ce08a596"
+    },
+    {
+      "url": "https://example.com/suche?q=Kürbis+Suppe&page=2",
+      "canonical": "https://example.com/suche?q=K%C3%BCrbis+Suppe&page=2",
+      "id": "web-6dc74446678f5496"
+    },
+    {
+      "url": "https://example.com/r?q=a%2Fb%20c&x=%7Etilde",
+      "canonical": "https://example.com/r?q=a%2Fb+c&x=~tilde",
+      "id": "web-437c898f298ef58e"
+    },
+    {
+      "url": "https://user:pw@example.com:443/rezept/",
+      "canonical": "https://example.com/rezept",
+      "id": "web-37b10da4e38650c0"
+    },
+    {
+      "url": "http://example.com",
+      "canonical": "http://example.com/",
+      "id": "web-2a1b402420ef4657"
+    },
+    {
+      "url": "https://example.com/rezept//",
+      "canonical": "https://example.com/rezept",
+      "id": "web-37b10da4e38650c0"
+    },
+    {
+      "url": "  https://example.com/a\tb  ",
+      "canonical": "https://example.com/ab",
+      "id": "web-1af5bd292c7210d9"
+    },
+    {
+      "url": "https://www.chefkoch.de/rezepte/4432551781096876/Shakshuka.html?portionen=2",
+      "canonical": "https://chefkoch.de/rezepte/4432551781096876/Shakshuka.html?portionen=2",
+      "id": "chefkoch-4432551781096876"
+    },
+    {
+      "url": "http://www.chefkoch.de/rezepte/123/x.html",
+      "canonical": "http://chefkoch.de/rezepte/123/x.html",
+      "id": "web-d35c744aa2668f4f"
+    },
+    {
+      "url": "https://example.com/rezepte/123/not-chefkoch",
+      "canonical": "https://example.com/rezepte/123/not-chefkoch",
+      "id": "web-6e311f4117fcf07b"
+    }
+  ]
+}
