@@ -35,7 +35,8 @@ traffic light stays green for the rest.
   only almonds. A nut word right after a named nut ("Cashew-Nüsse", "Macadamia Nüsse",
   "Haselnuss-Krokant") is that nut and adds no other kinds. A substitute that fixes "nuts"
   fixes every single nut.
-- **Runtime**: unchanged. `VerdictRule` already compares stored trait bits with the
+- **Runtime**: only the existing mask expansion grows (`TraitFamilies.Expand`: avoiding
+  nuts avoids every single nut). `VerdictRule` compares stored trait bits with the
   person's avoid mask; a person who avoids `Hazelnut` only is hit by hazelnut flags and by
   "may contain" on generic nuts.
 - **UI**: under "More" (person page and guest sheet share `TraitFields`) a hint "Only some
@@ -54,8 +55,10 @@ traffic light stays green for the rest.
   `wwwroot/css/single-nuts.css`, tokens only. The grouped picker (10d) later brings the
   nuts next to the "Nüsse" chip.
 - **Code architecture:** the hierarchy rule is pure Domain (`TreeNutKinds`), applied at
-  ingest by the Knowledge matcher; the runtime and the data contract are unchanged. If
-  another family rule (e.g. legumes, #202) lands, both should move into one place.
+  ingest by the Knowledge matcher; the data contract is unchanged. "Avoiding nuts also
+  avoids every single nut" sits in the one place for such rules, `TraitFamilies.Expand`
+  (from legumes, #202), next to "legumes cover soy, peanut, lupin"; `TreeNutKinds` keeps only
+  the ingest side (a named nut carries "nuts", generic nuts may be any nut).
 
 ## Architecture
 
