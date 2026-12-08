@@ -1,0 +1,9 @@
+{
+  "_comment": "Lines that make a dish hot (ADR 0045 point 4, wish 26b stage 3 'Mag es mild'). Hand-kept; black pepper, sweet paprika, ginger and mustard are not hot for this purpose. Matched on the normalized canonical name, and the raw text (lower case, umlauts folded, accents dropped).",
+  "hot": {
+    "prefixes": ["chili", "chilli", "jalapeno", "habanero", "peperoncin", "cayenne", "sambal", "harissa", "sriracha", "tabasco", "wasabi", "meerrettich", "gochujang", "guindilla"],
+    "stems": ["chili", "chilli", "cayennepfeffer", "jalapeno", "habanero", "peperoncino", "sambal", "harissa", "wasabi", "meerrettich", "kren", "horseradish", "gochujang"],
+    "phrases": ["hot sauce", "scharfe sosse", "scharfe sauce", "salsa picante", "rote currypaste", "grune currypaste", "red curry paste", "green curry paste", "pasta de curry roja", "pasta de curry verde", "paprika scharf", "paprikapulver scharf", "scharfes paprikapulver", "scharfer paprika", "rosenpaprika", "piri piri", "peri peri", "aji", "pul biber", "rabano picante", "chile", "chiles"],
+    "not": ["chilenisch", "chilean"]
+  }
+}

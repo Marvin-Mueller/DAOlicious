@@ -41,7 +41,7 @@ ls -1t "$BACKUP_DIR"/recipes-*.db 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) |
 # only when in the package; keep the old version next to it. A test checks that this
 # list names every file of DataFiles.NextToProfiles.
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
-for f in profiles.json groups.json shopping-list.json shopping-trip.json shopping-share.json meal-plan.json plan-settings.json food-diary.json markets.json market-favourites.json market-notes.json market-walk-orders.json shopping-prices.json receipt-aliases.json shopping-aisles.json shopping-products.json pantry.json recipe-extras.json menus.json guest-invites.json accounts.json llm-role-cache.sqlite; do
+for f in profiles.json groups.json shopping-list.json shopping-trip.json shopping-share.json meal-plan.json dish-votes.json plan-settings.json food-diary.json markets.json market-favourites.json market-notes.json market-walk-orders.json shopping-prices.json receipt-aliases.json shopping-aisles.json shopping-products.json pantry.json recipe-extras.json substitute-experience.json menus.json guest-invites.json accounts.json llm-role-cache.sqlite; do
     [ -f "$WORK/$f" ] || continue
     [ -f "$DATA_DIR/$f" ] && cp "$DATA_DIR/$f" "$BACKUP_DIR/$f.$STAMP"
     mv "$WORK/$f" "$DATA_DIR/$f"
