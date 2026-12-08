@@ -12,6 +12,11 @@
   // and/or traits (Milk, Gluten, Meat ...). Everything else stays with the substitute.
   // The substitute itself is also looked up ("toCanonical", otherwise
   // toDisplay without parentheses), so that e.g. oat drink brings its gluten along.
+  //
+  // Optional "ratio" (also in traits.json alternatives): amount of the substitute per
+  // amount of the original, e.g. 0.5 for "half as much"; left out = same amount. The
+  // adapted recipe view (ADR 0034) scales the line with it. Only where the note or a
+  // source says so; never a guess.
   // -----------------------------------------------------------------------
 
   // --- Crème fraîche (contains lactose + histamine uncertain) ---

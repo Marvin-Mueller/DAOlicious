@@ -184,6 +184,11 @@ else
         @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
         <AudiencePicker DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" ShowGuests="true" />
 
+        @if (_adapted is { } adapted)
+        {
+            <RecipeAdaptSwitch Adapted="adapted" ShowAdapted="ShowAdapted" Party="@T.Text(_audience.Label)" />
+        }
+
         @if (AddedToList is { } added)
         {
             <Notice Kind="success">
@@ -233,10 +238,10 @@ else
         </div>
         @if (_recipe.Ingredients.Any())
         {
-            <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Headcount="_audience.Headcount" />
+            <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Headcount="_audience.Headcount" Adapted="@(ShowAdapted ? _adapted : null)" />
         }
 
-        <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" />
+        <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" Adapted="@(ShowAdapted ? _adapted : null)" />
 
         @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
         @if (_recipe.Verdict == Verdict.Yellow)
@@ -351,6 +356,7 @@ else
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Headcount);
+            _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
             _loadError = false;
         }
         catch (Exception ex)

@@ -4,7 +4,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Names of diets and food traits (allergens, single nuts, pork, alcohol, fructose, sorbitol, nickel, legumes, nightshades) from the person's view, and the
+/// Names of diets and food traits (allergens, single nuts, pork, alcohol, fructose, sorbitol, salicylates, nickel, legumes, nightshades) from the person's view, and the
 /// order in which they are offered (ADR 0007). The one place for these labels: settings,
 /// guest sheet and the reasons under "Why?" all use it, in sentence form (<see cref="TraitWord"/>)
 /// or as a standalone name (<see cref="TraitName"/>).
@@ -48,7 +48,7 @@ public static class TraitText
         ]),
         new(new TextRef("People.Allergies.Group.Sugars"), [FoodTraits.Fructose, FoodTraits.Sorbitol]),
         new(new TextRef("People.Allergies.Group.Plants"), [FoodTraits.Legumes, FoodTraits.Nightshades]),
-        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Nickel]),
+        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
     ];
 
     /// <summary>
@@ -126,6 +126,7 @@ public static class TraitText
             FoodTraits.Fructose => t["Trait.Fructose"],
             FoodTraits.Sorbitol => t["Trait.Sorbitol"],
             FoodTraits.Nickel => t["Trait.Nickel"],
+            FoodTraits.Salicylates => t["Trait.Salicylates"],
             FoodTraits.Legumes => t["Trait.Legumes"],
             FoodTraits.Nightshades => t["Trait.Nightshades"],
             FoodTraits.None => "",

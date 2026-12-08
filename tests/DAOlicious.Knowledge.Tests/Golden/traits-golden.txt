@@ -53,8 +53,8 @@ Fett und Paniermehl für die Form       => Gluten ; Milk
 250 g Schweinehackfleisch              => Meat, Pork ; -
 1 EL Fenchelsamen                      => - ; -
 50 g Knollensellerie (gewürfelt)       => Celery ; -
-2 EL Tomatenmark                       => Nightshades ; - ; H=Avoid
-0.7 Liter Rotwein                      => Alcohol, Sulphites ; -
+2 EL Tomatenmark                       => Nightshades, Salicylates ; - ; H=Avoid
+0.7 Liter Rotwein                      => Alcohol, Salicylates, Sulphites ; -
 300 ml Rinderbrühe                     => Meat ; Celery, Gluten
 1 kg Rindfleisch (gewürfelt)           => Meat ; -
 2 Lorbeerblätter                       => - ; -
@@ -150,7 +150,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 1 l Brühe                              => - ; Celery, Gluten, Meat
 4 Scheiben Leberkäse                   => Meat ; Pork
 1 Stück Parmesanrinde                  => AnimalRennet, Milk ; -
-1 Zimtstange                           => - ; -
+1 Zimtstange                           => Salicylates ; -
 500 g Rinderbraten                     => Meat ; -
 Öl zum Braten                          => - ; -
 200 g Räuchertofu                      => Soy, Nickel ; -
@@ -165,12 +165,12 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 500 g Miesmuscheln                     => Molluscs ; -
 300 g Tintenfischringe                 => Molluscs ; -
 2 EL Fischsauce                        => Fish ; -
-1 TL Worcestersauce                    => Fish ; Gluten, Sulphites
+1 TL Worcestersauce                    => Fish, Salicylates ; Gluten, Sulphites
 1 EL Austernsauce                      => Molluscs ; Gluten, Soy
 4 Sardellenfilets                      => Fish ; -
 1 TL Fischgewürz                       => - ; -
 100 g Shrimps                          => Crustaceans ; -
-2 EL rote Currypaste                   => - ; Celery, Crustaceans, Fish, Mustard, Nightshades
+2 EL rote Currypaste                   => - ; Celery, Crustaceans, Fish, Mustard, Nightshades, Salicylates
 #
 # --- nuts, peanuts, seeds ---
 100 g gemahlene Haselnüsse             => Hazelnut, TreeNuts, Nickel ; -
@@ -188,7 +188,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 1 EL Sesamöl                           => Sesame ; -
 1 EL Senf, mittelscharf                => Mustard ; -
 2 TL Dijonsenf                         => Mustard ; -
-1 TL Currypulver                       => - ; Celery, Legumes, Mustard, Nightshades
+1 TL Currypulver                       => Salicylates ; Celery, Legumes, Mustard, Nightshades
 1 Mandarine                            => - ; -
 1 Erdmandel                            => - ; -
 #
@@ -201,20 +201,20 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 100 g Lupinenmehl                      => Lupin, Nickel ; -
 #
 # --- alcohol, sulfites, honey ---
-200 ml trockener Weißwein              => Alcohol, Sulphites ; -
+200 ml trockener Weißwein              => Alcohol, Salicylates, Sulphites ; -
 2 EL Weißweinessig                     => - ; Sulphites
-200 g Weintrauben                      => - ; -
+200 g Weintrauben                      => Salicylates ; -
 4 EL Balsamico                         => - ; Sulphites
-50 g Rosinen                           => Fructose ; Sulphites
+50 g Rosinen                           => Fructose, Salicylates ; Sulphites
 2 cl Rum                               => Alcohol ; -
 2 EL Amaretto                          => Alcohol ; AllNutKinds, TreeNuts
 1 TL Vanilleextrakt                    => - ; Alcohol
-2 EL Honig                             => Honey, Fructose ; -
+2 EL Honig                             => Fructose, Honey, Salicylates ; -
 1 Honigmelone                          => - ; -
 2 EL Ahornsirup                        => - ; -
 1 Pck. Weinsteinbackpulver             => - ; Gluten
 200 g Rotkohl                          => - ; -
-2 Gläser alkoholfreier Sekt            => Sulphites ; -
+2 Gläser alkoholfreier Sekt            => Salicylates, Sulphites ; -
 #
 # --- counter-checks from the review list (2026-12-07) ---
 1 kg Kartoffeln, festkochend           => Nightshades ; -
@@ -264,7 +264,7 @@ Butter zum Ausbraten                   => Milk ; -
 100 g Leicht & Cremig                  => - ; -
 50 g Parmesan                          => AnimalRennet, Milk ; - ; H=Avoid
 100 g Feta                             => Milk ; AnimalRennet ; H=Uncertain
-200 ml Rotwein                         => Alcohol, Sulphites ; - ; H=Avoid
+200 ml Rotwein                         => Alcohol, Salicylates, Sulphites ; - ; H=Avoid
 2 EL Gemüsebrühe                       => - ; Celery, Gluten ; H=Avoid
 250 g Kirschtomaten                    => Nightshades ; - ; H=Avoid
 2 TL Trockenhefe                       => - ; - ; H=Avoid
@@ -282,8 +282,8 @@ Butter zum Ausbraten                   => Milk ; -
 250 g Kirschen                         => Fructose, Sorbitol ; -
 2 cl Kirschwasser                      => Alcohol ; -
 200 g Datteltomaten                    => Nightshades ; -
-100 g Datteln, entsteint               => Fructose ; -
-80 g Rosinen (Sultaninen)              => Fructose ; Sulphites
+100 g Datteln, entsteint               => Fructose, Salicylates ; -
+80 g Rosinen (Sultaninen)              => Fructose, Salicylates ; Sulphites
 500 g grüner Spargel                   => Fructose ; -
 3 EL Agavendicksaft                    => Fructose ; -
 500 g Zwetschgen                       => Sorbitol ; -
@@ -300,15 +300,61 @@ Butter zum Ausbraten                   => Milk ; -
 2 cl Zwetschgenwasser                  => Alcohol ; -
 2 cl Marillenschnaps                   => Alcohol ; -
 2 cl Birnenbrand                       => Alcohol ; -
-100 g Trockenobst                      => Fructose, Sorbitol ; Sulphites
+100 g Trockenobst                      => Fructose, Salicylates, Sorbitol ; Sulphites
 2 EL Avocadoöl                         => - ; -
 1 TL Aprikosenkernöl                   => - ; -
-2 Stiele Apfelminze                    => - ; -
+2 Stiele Apfelminze                    => Salicylates ; -
 1 EL Apfelbalsamessig                  => - ; Sulphites
 1 Kirschpaprika                        => Nightshades ; -
 500 g Erdäpfel                         => Nightshades ; -
 2 Bananen                              => - ; -
 
+# --- Salicylates [SAL]: only foods high in every source, counterexamples included ---
+1 TL Paprika, rosenscharf              => Nightshades, Salicylates ; -
+1 TL Kurkuma                           => Salicylates ; -
+1 TL gemahlener Kreuzkümmel            => Salicylates ; -
+1 TL Chiliflocken                      => Nightshades, Salicylates ; -
+2 Sternanis                            => Salicylates ; -
+1 TL Anissamen                         => Salicylates ; -
+1 TL getrockneter Oregano              => Salicylates ; -
+2 TL Kräuter der Provence              => Salicylates ; -
+1 TL Garam Masala                      => Salicylates ; -
+2 Zweige Thymian                       => - ; Salicylates
+1 Zweig Rosmarin                       => - ; Salicylates
+1 Bund Dill                            => - ; Salicylates
+1 Handvoll frische Minze               => Salicylates ; -
+250 g Himbeeren                        => Salicylates ; -
+500 g Erdbeeren                        => Salicylates ; -
+200 g Heidelbeeren                     => Salicylates ; -
+50 g getrocknete Cranberries           => Salicylates ; -
+2 Beutel Schwarztee                    => Salicylates ; -
+250 ml Tee                             => - ; Salicylates
+2 rote Paprika                         => Nightshades ; -
+400 g passierte Tomaten                => Nightshades ; -
+1 Zweig Zitronenmelisse               => - ; -
+2 TL Teelöffel Zucker                  => - ; -
+4 Minzblätter                          => Salicylates ; -
+2 Zweige Minze                         => Salicylates ; -
+500 ml Pfefferminztee                  => Salicylates ; -
+250 ml schwarzer Tee                   => Salicylates ; -
+250 ml grüner Tee                      => Salicylates ; -
+500 ml Kräutertee                      => - ; Salicylates
+500 ml Früchtetee                      => - ; Salicylates
+1 Tee-Löffel Zucker                    => - ; -
+100 ml Sherry                          => Alcohol, Salicylates, Sulphites ; -
+100 ml Marsala                         => Alcohol, Salicylates, Sulphites ; -
+2 EL Madeira                           => Alcohol, Salicylates, Sulphites ; -
+200 ml Sekt                            => Alcohol, Salicylates, Sulphites ; -
+200 ml Prosecco                        => Alcohol, Salicylates, Sulphites ; -
+2 cl Wermut                            => Alcohol, Salicylates ; -
+100 ml Met                             => Alcohol, Honey, Salicylates ; -
+150 g Backpflaumen                     => Salicylates, Sorbitol ; Sulphites
+100 g Trockenpflaumen                  => Salicylates, Sorbitol ; Sulphites
+100 g getrocknete Pflaumen             => Salicylates, Sorbitol ; Sulphites
+100 g getrocknete Feigen               => Fructose, Salicylates ; Sulphites
+200 ml Traubensaft                     => Salicylates ; -
+2 Currywürste                          => Meat ; Celery, Legumes, Mustard, Nightshades, Pork, Salicylates
+2 EL Curryketchup                      => Nightshades ; Celery, Legumes, Mustard, Salicylates
 # --- hidden fructose in processed ingredients (wish 7a) ---
 100 g Fruktose-Glukose-Sirup           => Fructose ; -
 2 EL Glukose-Fruktose-Sirup            => - ; Fructose
@@ -332,9 +378,9 @@ Butter zum Ausbraten                   => Milk ; -
 
 # --- nightshades (wish 10b) ---
 2 rote Paprikaschoten                  => Nightshades ; -
-1 TL Paprikapulver, edelsüß            => Nightshades ; -
-1 TL geräuchertes Paprikapulver        => Nightshades ; -
-1 Prise Cayennepfeffer                 => Nightshades ; -
+1 TL Paprikapulver, edelsüß            => Nightshades, Salicylates ; -
+1 TL geräuchertes Paprikapulver        => Nightshades, Salicylates ; -
+1 Prise Cayennepfeffer                 => Nightshades, Salicylates ; -
 1 rote Chilischote                     => Nightshades ; -
 2 EL Sweet-Chili-Sauce                 => Nightshades ; -
 1 Peperoncino                          => Nightshades ; -
@@ -358,7 +404,7 @@ Butter zum Ausbraten                   => Milk ; -
 1 EL Gewürzmischung                    => - ; Celery, Mustard, Nightshades
 500 g Süßkartoffeln                    => - ; -
 1 TL schwarzer Pfeffer                 => - ; -
-1 TL Piment, gemahlen                  => - ; -
+1 TL Piment, gemahlen                  => Salicylates ; -
 1 Msp. Muskat                          => - ; -
 500 g Süßkartoffelpüree                => - ; -
 400 g Süßkartoffel-Pommes              => - ; -
@@ -406,7 +452,7 @@ Butter zum Ausbraten                   => Milk ; -
 150 g Zuckerschoten                    => Legumes ; -
 200 g Kefen                            => Legumes ; -
 100 g Hummus                           => Legumes, Nickel ; Sesame
-1 TL Bockshornkleesamen                => Legumes ; -
+1 TL Bockshornkleesamen                => Legumes, Salicylates ; -
 100 g Kichererbsenmehl                 => Legumes, Nickel ; -
 1 Dose weisse Cannellini               => Legumes, Nickel ; -
 4 Falafel                              => Legumes, Nickel ; -

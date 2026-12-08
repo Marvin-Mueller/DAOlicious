@@ -1,0 +1,63 @@
+using System.Text.Json;
+using DAOlicious.Domain;
+using DAOlicious.Ingest.Cli;
+
+namespace DAOlicious.Ingest.Cli.Tests;
+
+/// <summary>Knows only "milch"; everything else is unknown to the knowledge base.</summary>
+file sealed class MilkOnlyLookup : IIntoleranceProfileLookup
+{
+    public IntoleranceProfile? LookupProfile(string canonicalName) =>
+        canonicalName == "milch"
+            ? new(new HistamineProfile(ToleranceClass.WellTolerated, HistamineMechanisms.None, false),
+                new LactoseProfile(LactoseLoad.High))
+            : null;
+
+    public string DisplayName(string canonicalName) => canonicalName;
+}
+
+file sealed class NoSubstitutions : ISubstitutionLookup
+{
+    public Substitution? Find(string canonicalName, CookingContext context) => null;
+}
+
+/// <summary>
+/// Products (ADR 0032) must never be Green on lines the knowledge base does not know, so the
+/// ingest asks the CLI to name them (<c>report_unknown</c>). Recipes keep their former output.
+/// </summary>
+public sealed class UnknownIngredientsTests
+{
+    private static RecipeInputDto Input(bool reportUnknown) => new(
+        Id: "product-4006381333931",
+        Title: "Joghurt",
+        SourceUrl: "https://world.openfoodfacts.org/product/4006381333931",
+        Ingredients:
+        [
+            new IngredientInputDto("Milch", "milch", null, null, "defining"),
+            new IngredientInputDto("E 211", "e 211", null, null, "defining"),
+            new IngredientInputDto("Wasser", "wasser", null, null, "defining"),
+            new IngredientInputDto("E 211", "e 211", null, null, "defining"),
+        ])
+    { ReportUnknown = reportUnknown };
+
+    [Fact]
+    public void ReportUnknown_IsReadFromTheInputJson() =>
+        Assert.True(JsonSerializer.Deserialize<RecipeInputDto>("""{"id":"p","title":"t","source_url":"x","ingredients":[],"report_unknown":true}""")?.ReportUnknown);
+
+    [Fact]
+    public void ReportUnknown_NamesEachUnknownLineOnceInInputOrder()
+    {
+        var result = new IngestProcessor(new MilkOnlyLookup(), new NoSubstitutions()).Process(Input(true));
+
+        Assert.Equal(["e 211", "wasser"], result.UnknownIngredients);
+    }
+
+    [Fact]
+    public void WithoutReportUnknown_TheFieldIsLeftOutOfTheJson()
+    {
+        var result = new IngestProcessor(new MilkOnlyLookup(), new NoSubstitutions()).Process(Input(false));
+
+        Assert.Null(result.UnknownIngredients);
+        Assert.DoesNotContain("unknown_ingredients", JsonSerializer.Serialize(result), StringComparison.Ordinal);
+    }
+}
