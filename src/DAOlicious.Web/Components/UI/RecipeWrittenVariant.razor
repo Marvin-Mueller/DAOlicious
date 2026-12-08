@@ -1,0 +1,76 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* The written version of the adapted view (wish 15c stage 2, ADR 0034), right below the
+   "Original · Angepasst" switch: ask for it once, see it being written, review it once.
+   Plain form posts; while it is written, js/app.js re-renders the page in place
+   (data-autorefresh) until the job is done. *@
+@switch (State.Step)
+{
+    case WrittenVariantStep.CanRequest:
+        <form class="written" method="post" action="@RecipeVariantEndpoints.RequestPath" data-enhance data-tour="recipe-written">
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+            @if (State.LastFailed)
+            {
+                <Notice Kind="warn">@T["Recipe.Variant.Failed"]</Notice>
+            }
+            <p class="hint">@T["Recipe.Variant.Request.Hint"]</p>
+            <button type="submit" class="btn btn--secondary"><Icon Name="pencil" />@T["Recipe.Variant.Request"]</button>
+        </form>
+        break;
+    case WrittenVariantStep.Writing:
+        <div class="written" aria-live="polite" data-autorefresh="3000">
+            <progress class="progress" aria-label="@T["Recipe.Variant.Job"]"></progress>
+            <p class="hint">@T["Recipe.Variant.Writing"]</p>
+        </div>
+        break;
+    case WrittenVariantStep.Review when State.Variant is { } variant:
+        <section class="written written--review" aria-labelledby="written-heading">
+            <h2 id="written-heading" class="section__title">@T["Recipe.Variant.Review.Title"]</h2>
+            <p class="hint">@T["Recipe.Variant.Review.Hint"]</p>
+            <RecipeWrittenChanges Variant="variant" />
+            <form class="written__answer" method="post" action="@RecipeVariantEndpoints.AnswerPath" data-enhance>
+                <AntiforgeryToken />
+                <input type="hidden" name="recipeId" value="@RecipeId" />
+                <input type="hidden" name="key" value="@variant.Key" />
+                <button type="submit" name="answer" value="ja" class="btn btn--primary"><Icon Name="check" />@T["Recipe.Variant.Accept"]</button>
+                <button type="submit" name="answer" value="nein" class="btn btn--quiet">@T["Recipe.Variant.Decline"]</button>
+            </form>
+        </section>
+        break;
+    case WrittenVariantStep.Accepted or WrittenVariantStep.Declined when State.Variant is { } variant:
+        var taken = State.Step == WrittenVariantStep.Accepted;
+        <details class="written written--answered @(taken ? null : "written--declined")">
+            <summary>
+                @if (taken)
+                {
+                    <Icon Name="pencil" />
+                }
+                @(taken ? T["Recipe.Variant.Accepted"] : T["Recipe.Variant.Declined"])<Icon Name="chevron-down" Class="written__chevron" />
+            </summary>
+            <RecipeWrittenChanges Variant="variant" />
+            <form method="post" action="@RecipeVariantEndpoints.AnswerPath" data-enhance>
+                <AntiforgeryToken />
+                <input type="hidden" name="recipeId" value="@RecipeId" />
+                <input type="hidden" name="key" value="@variant.Key" />
+                @if (taken)
+                {
+                    <button type="submit" name="answer" value="nein" class="btn btn--quiet">@T["Recipe.Variant.Drop"]</button>
+                }
+                else
+                {
+                    <button type="submit" name="answer" value="ja" class="btn btn--secondary"><Icon Name="check" />@T["Recipe.Variant.Accept.Later"]</button>
+                }
+            </form>
+        </details>
+        break;
+}
+
+@code {
+    /// <summary>Id of the recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Where the written version stands for the party.</summary>
+    [Parameter, EditorRequired] public WrittenVariantState State { get; set; } = WrittenVariantState.Nothing;
+}
