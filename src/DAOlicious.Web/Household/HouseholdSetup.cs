@@ -41,7 +41,19 @@ public static class HouseholdSetup
     public static HouseholdStores CurrentHousehold(this IServiceProvider services) =>
         services.GetRequiredService<HouseholdRegistry>().For(services.GetRequiredService<IHttpContextAccessor>().HttpContext);
 
+    /// <summary>The accounts of the request's household (<see cref="Accounts.AccountStore.OfHousehold"/>).</summary>
+    public static IReadOnlyList<Accounts.Account> CurrentAccounts(this IServiceProvider services) =>
+        services.GetRequiredService<Accounts.AccountStore>().OfHousehold(services.CurrentHousehold().Id);
+
+    /// <summary>The request's recipe DB: the household's own, else the shared one.</summary>
+    public static HouseholdRecipes CurrentRecipes(this IServiceProvider services) =>
+        services.CurrentHousehold().Recipes ?? services.GetRequiredService<SharedRecipes>().Value;
+
     private static void PerRequest<T>(IServiceCollection services, Func<HouseholdStores, T> pick)
         where T : class =>
         services.AddTransient(sp => pick(sp.CurrentHousehold()));
 }
+
+/// <summary>The app's shared recipe DB (<c>recipes.db</c>), read by every household without one of its own.</summary>
+/// <param name="Value">Query, commands, products and photos of the shared DB.</param>
+public sealed record SharedRecipes(HouseholdRecipes Value);
