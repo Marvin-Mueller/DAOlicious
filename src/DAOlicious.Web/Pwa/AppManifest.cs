@@ -23,6 +23,7 @@ public static class AppManifest
         ("/woche", "Plan.Title"),
         ("/import", "Import.Title"),
         ("/tagebuch", "Diary.Title"),
+        ("/auswaerts", "EatingOut.Title"),
     ];
 
     private static readonly ConcurrentDictionary<string, string> Cache = new(StringComparer.Ordinal);

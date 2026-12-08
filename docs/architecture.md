@@ -57,6 +57,7 @@ These rules are checked by `tests/DAOlicious.Architecture.Tests` (layers) and
 | Endpoints, store, helpers of a feature | one folder per feature in `DAOlicious.Web` (`Shopping/`, `Planning/`, `Recipes/` …), `Map…Endpoints` extension |
 | Pages and UI parts | `Components/Pages`, `Components/UI`; data through the services above, never SQLite directly (ADR 0004) |
 | Visible texts | `Locales/*.json` (ADR 0008) |
+| Texts for third parties in their own language (kitchen card for restaurant staff) | reviewed templates in `EatingOut/allergy-card.json`, keys from the pure `AllergyCard` in the Domain; not UI locale keys (ADR 0033) |
 
 A new project, layer, data store or contract change needs an ADR and an update of this
 page in the same PR.
