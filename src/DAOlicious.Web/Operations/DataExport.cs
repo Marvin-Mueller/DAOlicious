@@ -26,9 +26,11 @@ public static class DataExport
     /// <summary>
     /// Data files left out: the passkey accounts (sign-in data), the token of the public
     /// Bring! link (whoever has it can read the list) and the food diary as a whole (health
-    /// data per person: only the diaries the downloader may see go in, ADR 0025).
+    /// data per person: only the diaries the downloader may see go in, ADR 0025) and the guest
+    /// invitations (short-lived links for one meal, ADR 0047).
     /// </summary>
-    public static IReadOnlyList<string> Excluded { get; } = [AccountStore.FileName, ShoppingShareStore.FileName, DiaryStore.FileName];
+    public static IReadOnlyList<string> Excluded { get; } =
+        [AccountStore.FileName, ShoppingShareStore.FileName, DiaryStore.FileName, Guests.GuestInviteStore.FileName];
 
     /// <summary>How the diary is written into the ZIP (enums as names); the restore reads it the same way.</summary>
     internal static readonly JsonSerializerOptions DiaryJson = new(JsonSerializerDefaults.Web)

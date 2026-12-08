@@ -1,4 +1,5 @@
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.Guests;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
@@ -19,7 +20,8 @@ public sealed class HouseholdStores
     /// <param name="folder">The household's folder with its gate (ADR 0027).</param>
     /// <param name="clock">Clock for stores that stamp entries (share link).</param>
     /// <param name="profilesFileName">File name of the people, <c>profiles.json</c> unless configured.</param>
-    public HouseholdStores(string id, HouseholdFolder folder, TimeProvider clock, string profilesFileName = "profiles.json")
+    /// <param name="zone">The household's time zone for its "today" (UTC when not given).</param>
+    public HouseholdStores(string id, HouseholdFolder folder, TimeProvider clock, string profilesFileName = "profiles.json", TimeZoneInfo? zone = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(folder);
@@ -27,7 +29,9 @@ public sealed class HouseholdStores
         Id = id;
         Folder = folder;
         var gate = folder.Gate;
-        People = new ProfileStore(folder.PathOf(profilesFileName), gate);
+        var local = zone ?? TimeZoneInfo.Utc;
+        People = new ProfileStore(
+            folder.PathOf(profilesFileName), gate, () => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime));
         Groups = new GroupStore(folder.PathOf(GroupsFileName), gate);
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate);
         Aisles = new ShoppingAisleMemory(folder);
@@ -41,6 +45,7 @@ public sealed class HouseholdStores
         WalkOrders = new MarketWalkOrderStore(folder.PathOf(MarketWalkOrderStore.FileName), gate);
         Share = new ShoppingShareStore(folder.PathOf(ShoppingShareStore.FileName), clock, gate);
         Extras = new RecipeExtrasStore(folder.PathOf(RecipeExtrasStore.FileName), gate);
+        GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate);
     }
 
     /// <summary>File name of the saved groups.</summary>
@@ -93,4 +98,7 @@ public sealed class HouseholdStores
 
     /// <summary>What the household adds to recipes (favourites, notes, photos, tried marks).</summary>
     public RecipeExtrasStore Extras { get; }
+
+    /// <summary>Invitation links for guests of one meal (ADR 0047).</summary>
+    public GuestInviteStore GuestInvites { get; }
 }
