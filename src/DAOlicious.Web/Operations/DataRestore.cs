@@ -47,7 +47,9 @@ public static class DataRestore
         try
         {
             using var archive = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
-            if (archive.GetEntry(InfoEntry) is null || archive.GetEntry("profiles.json") is null)
+            // export.json is always written by DataExport; the data files only when they exist
+            // (a fresh instance has no profiles.json yet), so it alone marks an export.
+            if (archive.GetEntry(InfoEntry) is not { } info || ReadJson(info) is null)
             {
                 return RestoreResult.Failed(RestoreProblem.NotAnExport);
             }
@@ -85,7 +87,7 @@ public static class DataRestore
         }
 
         var configDir = Path.GetDirectoryName(Path.GetFullPath(paths.ProfilesPath))!;
-        var backup = Path.Combine(configDir, BackupFolder, now.UtcDateTime.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture));
+        var backup = Path.Combine(configDir, BackupFolder, now.UtcDateTime.ToString("yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture));
         foreach (var name in Restorable)
         {
             var target = Target(paths, configDir, name);

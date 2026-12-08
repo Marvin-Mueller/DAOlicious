@@ -21,21 +21,25 @@
                 <span class="toggle__text"><span>@T["Privacy.Restore.Confirm"]</span><span class="toggle__hint">@T["Privacy.Restore.Confirm.Hint"]</span></span>
                 <input type="checkbox" role="switch" class="switch" id="restore-confirm" name="confirm" value="ja" required />
             </label>
-            <button type="submit" class="btn btn--primary btn--danger">@T["Privacy.Restore.Submit"]</button>
+            <button type="submit" class="btn btn--secondary btn--danger">@T["Privacy.Restore.Submit"]</button>
         </form>
     </details>
 </section>
 
 @code {
     [SupplyParameterFromQuery(Name = DataRestoreEndpoints.ResultKey)] private string? Result { get; set; }
-    [SupplyParameterFromQuery(Name = "dateien")] private int Files { get; set; }
     [SupplyParameterFromQuery(Name = "rezepte")] private int Queued { get; set; }
     [SupplyParameterFromQuery(Name = "fehlen")] private int Missing { get; set; }
 
     private string? Message() => Result switch
     {
         null => null,
-        "ok" => T["Privacy.Restore.Done", Files, Queued] + (Missing > 0 ? " " + T["Privacy.Restore.Missing", Missing] : ""),
+        "ok" => string.Join(' ', new[]
+        {
+            T["Privacy.Restore.Done"],
+            Queued > 0 ? T.Plural("Privacy.Restore.Queued", Queued) : null,
+            Missing > 0 ? T.Plural("Privacy.Restore.Missing", Missing) : null,
+        }.OfType<string>()),
         "leer" => T["Privacy.Restore.Error.Empty"],
         "bestaetigen" => T["Privacy.Restore.Error.Confirm"],
         "gross" => T["Privacy.Restore.Error.TooLarge"],

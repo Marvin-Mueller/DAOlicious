@@ -71,7 +71,7 @@ public static class DataRestoreEndpoints
 
             var (queued, missing) = QueueMissing(result, recipes, jobs);
             DataRestoreMarker.LogRestored(logger, result.Files, queued, missing);
-            return Results.LocalRedirect($"/datenschutz?{ResultKey}=ok&dateien={result.Files}&rezepte={queued}&fehlen={missing}#privacy-restore");
+            return Results.LocalRedirect($"/datenschutz?{ResultKey}=ok&rezepte={queued}&fehlen={missing}#privacy-restore");
         }).WithMetadata(new RequestSizeLimitAttribute(DataRestore.MaxZipBytes + (1024 * 1024)));
 
         return app;
@@ -89,6 +89,7 @@ public static class DataRestoreEndpoints
         ArgumentNullException.ThrowIfNull(jobs);
 
         int queued = 0, missing = 0;
+        HashSet<string> seen = [with(StringComparer.OrdinalIgnoreCase)];
         foreach (var recipe in result.Recipes)
         {
             if (recipes.GetById(recipe.Id) is not null)
@@ -98,8 +99,12 @@ public static class DataRestoreEndpoints
 
             if (recipe.SourceUrl is { Length: > 0 } url && RecipeImportHelper.ValidateRecipeAddress(url) is null)
             {
-                _ = jobs.EnqueueRecipe(url);
-                queued++;
+                // The same link listed twice is imported once (the queue runs one by one anyway).
+                if (seen.Add(url))
+                {
+                    _ = jobs.EnqueueRecipe(url);
+                    queued++;
+                }
             }
             else
             {

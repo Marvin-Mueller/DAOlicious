@@ -78,7 +78,7 @@ public sealed class DataRestoreTests : IDisposable
 
         _ = Restore(Export());
 
-        var backup = Path.Combine(_to, DataRestore.BackupFolder, "20261207-230000");
+        var backup = Path.Combine(_to, DataRestore.BackupFolder, "20261207-230000-000");
         Assert.Equal("""[{"id":"alt"}]""", File.ReadAllText(Path.Combine(backup, "profiles.json")));
         Assert.Equal("""[{"day":"x"}]""", File.ReadAllText(Path.Combine(backup, MealPlanStore.FileName)));
         Assert.False(File.Exists(Path.Combine(_to, MealPlanStore.FileName)));
@@ -162,6 +162,37 @@ public sealed class DataRestoreTests : IDisposable
         Assert.Equal(1, queued);
         Assert.Equal(2, missing);
         Assert.Equal("https://www.chefkoch.de/rezepte/2/neu.html", Assert.Single(jobs.Recent(10)).Url);
+    }
+
+    [Fact]
+    public void AnExportWithoutProfiles_IsStillAnExport()
+    {
+        // A fresh instance never wrote profiles.json, so "Download everything" leaves it out.
+        File.WriteAllText(Path.Combine(_from, ShoppingListStore.FileName), """[{"text":"Reis"}]""");
+        File.WriteAllText(Path.Combine(_to, "profiles.json"), """[{"id":"alt"}]""");
+
+        var result = Restore(Export());
+
+        Assert.Null(result.Problem);
+        Assert.Equal(1, result.Files);
+        Assert.Equal("""[{"text":"Reis"}]""", File.ReadAllText(Path.Combine(_to, ShoppingListStore.FileName)));
+    }
+
+    [Fact]
+    public void TheSameLinkTwice_IsQueuedOnce()
+    {
+        var result = new RestoreResult(null, 1,
+        [
+            new("chefkoch-2", "https://www.chefkoch.de/rezepte/2/neu.html"),
+            new("chefkoch-2b", "https://www.chefkoch.de/rezepte/2/neu.html"),
+        ]);
+        var jobs = new ImportJobScheduler(TimeProvider.System);
+
+        var (queued, missing) = DataRestoreEndpoints.QueueMissing(result, _query, jobs);
+
+        Assert.Equal(1, queued);
+        Assert.Equal(0, missing);
+        _ = Assert.Single(jobs.Recent(10));
     }
 
     [Fact]
