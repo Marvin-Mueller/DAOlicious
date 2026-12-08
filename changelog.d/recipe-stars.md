@@ -9,7 +9,7 @@ asks everyone for one to five stars next to "Tolerated it?", and the sort "Most 
 up what everyone at the table liked. The traffic light stays the same.
 
 ## de
-**Sterne pro Person**: Auf der Rezeptseite und am Ende des Kochmodus fragt „Wie war's?“ jetzt
+**Sterne pro Person**: Auf der Rezeptseite und am Ende des Kochmodus fragt „Wie war’s?“ jetzt
 neben „Vertragen?“ nach ein bis fünf Sternen, und die Sortierung „Meiste Sterne“ holt nach
 oben, was allen am Tisch geschmeckt hat. Die Ampel bleibt gleich.
 
