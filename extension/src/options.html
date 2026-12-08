@@ -185,6 +185,44 @@
       border: 1px solid #bfdbfe;
     }
 
+    .card > .hint {
+      margin: -0.5rem 0 1rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .row input {
+      flex: 1;
+    }
+
+    #addSiteButton {
+      background: #1a1a1a;
+      color: #fff;
+      min-height: 44px;
+    }
+
+    .sites {
+      list-style: none;
+      margin-top: 0.75rem;
+    }
+
+    .sites li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .sites li button.link {
+      min-height: 44px;
+      padding: 0 0.5rem;
+    }
+
     footer {
       margin-top: 2rem;
       font-size: 0.8rem;
@@ -196,7 +234,7 @@
 <body>
   <header>
     <h1>DAOlicious</h1>
-    <p>Histamin- und Laktose-Verträglichkeitsampel für Chefkoch-Rezepte</p>
+    <p>Histamin- und Laktose-Verträglichkeitsampel für Rezepte</p>
   </header>
 
   <div class="card">
@@ -244,6 +282,36 @@
     </div>
 
     <div id="status" class="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h2>Eigene Rezeptseiten</h2>
+    <p class="hint">
+      Chefkoch, Fooby, Betty Bossi, Swissmilk, Migusto und GuteKüche sind schon dabei.
+      Füge weitere Seiten hinzu, die ihre Rezepte als schema.org-Rezept veröffentlichen:
+      der Browser fragt einmal nach Zugriff auf genau diese Seite. Ob die Seite das erlaubt,
+      prüfst du selbst (Nutzungsbedingungen).
+    </p>
+
+    <div class="field">
+      <label for="siteInput">Seite</label>
+      <div class="row">
+        <input
+          type="url"
+          id="siteInput"
+          name="siteInput"
+          placeholder="www.beispiel.ch"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="addSiteButton" type="button">Hinzufügen</button>
+      </div>
+    </div>
+
+    <ul id="siteList" class="sites" aria-label="Eigene Rezeptseiten"></ul>
+    <p id="sitesEmpty" class="hint">Noch keine eigenen Seiten.</p>
+
+    <div id="sitesStatus" class="status" role="status" aria-live="polite"></div>
   </div>
 
   <footer>
