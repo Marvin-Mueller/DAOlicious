@@ -1,0 +1,76 @@
+import AxeBuilder from '@axe-core/playwright';
+import { test, expect, expectNoHorizontalScroll } from './fixtures';
+
+// Text size per device (wish 45b, plans/display-settings.md): a segmented control under
+// Settings → Darstellung sets the dao-text cookie, <html data-text> raises the root size.
+// The reflow gate opens the main pages at 320 CSS px with "Sehr gross" (150 %) and fails on
+// sideways scrolling (WCAG 1.4.10); axe checks a few pages at that size too.
+test.skip(({ isMobile }) => !isMobile, 'Phone only: large text is about the small screen.');
+
+test('Settings: tapping a text size grows the page and marks the choice', async ({ page, context }) => {
+  await context.clearCookies({ name: 'dao-text' });
+  await page.goto('/profile');
+  const picker = page.locator('.text-size-picker');
+  const rootSize = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  const before = await rootSize();
+  await expect(picker.locator('[aria-current="page"]')).toHaveText('Normal');
+
+  await picker.getByRole('link', { name: 'Gross', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-text', 'large');
+  await expect(picker.locator('[aria-current="page"]')).toHaveText('Gross');
+  expect(await rootSize()).toBeCloseTo(before * 1.25, 1);
+  await expect(picker).toBeInViewport();
+
+  await picker.getByRole('link', { name: 'Normal', exact: true }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-text', /.+/);
+  expect(await rootSize()).toBeCloseTo(before, 1);
+});
+
+// The market map's tiles come from OpenStreetMap, which CI cannot rely on (as in a11y.spec.ts).
+const blankTile = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+
+const reflowPages = [
+  '/', '/einkauf', '/woche', '/tagebuch', '/profile', '/import', '/hilfe', '/entwicklung',
+  '/einkauf/maerkte', '/neuigkeiten', '/profile/person/standard', '/auswaerts', '/wissen/dao',
+  '/wissen/kurs/histamine-basics', '/recipe/green-haehnchen-reis', '/recipe/yellow-kartoffelgratin',
+  '/recipe/green-haehnchen-reis/kochen',
+];
+
+test.describe('with "Sehr gross" at 320 px', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test.beforeEach(async ({ context, baseURL }) => {
+    await context.addCookies([{ name: 'dao-text', value: 'sehr-gross', url: baseURL! }]);
+    await context.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 200, contentType: 'image/png', body: blankTile }));
+  });
+
+  for (const path of reflowPages) {
+    test(`No sideways scrolling on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('html')).toHaveAttribute('data-text', 'larger');
+      await expectNoHorizontalScroll(page);
+    });
+  }
+
+  test('The tab bar shows icons only, each link keeps its name', async ({ page }) => {
+    await page.goto('/');
+    const tabs = page.getByRole('navigation', { name: 'Hauptnavigation' });
+    for (const name of ['Rezepte', 'Woche', 'Einkauf', 'Tagebuch', 'Einstellungen']) {
+      await expect(tabs.getByRole('link', { name })).toBeVisible();
+    }
+    const overflow = await tabs.evaluate(el => el.scrollWidth - el.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  for (const path of ['/', '/profile', '/recipe/yellow-kartoffelgratin']) {
+    test(`No serious a11y violation on ${path}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const serious = result.violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => v.id);
+      expect(serious).toEqual([]);
+    });
+  }
+});
