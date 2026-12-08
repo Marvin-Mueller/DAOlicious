@@ -15,13 +15,32 @@ public sealed class HouseholdRegistry(HouseholdStores home)
 
     private static readonly object CurrentKey = new();
 
+    /// <summary>Id of the agent's demo household (ADR 0038 stage 2).</summary>
+    public const string DemoId = "agent-demo";
+
+    private HouseholdStores? _demo;
+
     /// <summary>Household one.</summary>
     public HouseholdStores Home { get; } = home;
 
+    /// <summary>The agent's demo household once it is built, else null (ADR 0038).</summary>
+    public HouseholdStores? Demo => Volatile.Read(ref _demo);
+
+    /// <summary>Takes a freshly built demo household into use.</summary>
+    public void UseDemo(HouseholdStores demo)
+    {
+        ArgumentNullException.ThrowIfNull(demo);
+        Volatile.Write(ref _demo, demo);
+    }
+
     /// <summary>The household with this id, or null when there is none.</summary>
     /// <param name="id">Household id; null or empty means household one.</param>
-    public HouseholdStores? Find(string? id) =>
-        string.IsNullOrEmpty(id) || id == HomeId ? Home : null;
+    public HouseholdStores? Find(string? id) => id switch
+    {
+        null or "" or HomeId => Home,
+        DemoId => Demo,
+        _ => null,
+    };
 
     /// <summary>
     /// The household of a request: the signed-in account's household, household one without
@@ -41,7 +60,8 @@ public sealed class HouseholdRegistry(HouseholdStores home)
             return remembered;
         }
 
-        var id = SignedIn.Account(context)?.HouseholdId;
+        // The agent key works on the demo household only, never on home (ADR 0038).
+        var id = Security.AgentAccessMiddleware.IsAgent(context) ? DemoId : SignedIn.Account(context)?.HouseholdId;
         var stores = Find(id) ?? throw new UnknownHouseholdException(id!);
         context.Items[CurrentKey] = stores;
         return stores;
