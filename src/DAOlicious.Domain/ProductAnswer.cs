@@ -45,12 +45,17 @@ public sealed record ProductFacts(
 /// <param name="Missing">Label lines that were not recognised, as printed.</param>
 /// <param name="Problems">Flags that are problematic for at least one person (label order).</param>
 /// <param name="AvoidedTraces">"May contain" traits someone avoids; shown, never part of the light.</param>
+/// <param name="Lifted">
+/// Flags that would count but are only a small amount per serving by the label order, for someone
+/// who marked small amounts as fine (ADR 0032 item 5, stage 13d): they make the answer Yellow.
+/// </param>
 public sealed record ProductAnswer(
     Verdict? Verdict,
     ProductState State,
     IReadOnlyList<string> Missing,
     IReadOnlyList<FlaggedIngredient> Problems,
-    FoodTraits AvoidedTraces)
+    FoodTraits AvoidedTraces,
+    IReadOnlyList<FlaggedIngredient> Lifted)
 {
     /// <summary>True when the answer is a traffic light.</summary>
     public bool IsKnown => Verdict is not null;
@@ -59,7 +64,9 @@ public sealed record ProductAnswer(
     /// The answer for the audience. A problem someone has wins over unrecognised lines (one known
     /// problem is enough); otherwise any unrecognised line makes it "not sure". A compound
     /// ingredient ("Gewürze (Pfeffer, Muskat)") whose bracketed lines are all recognised does not
-    /// count as missing itself: its contents are known.
+    /// count as missing itself: its contents are known. Without problems and missing lines, a line
+    /// that counts only because of a small amount per serving makes it Yellow, not Green: the
+    /// amount holds for the producer's serving, so more than one serving can be too much.
     /// </summary>
     public static ProductAnswer For(ProductFacts facts, IReadOnlyList<IntoleranceSettings> audience)
     {
@@ -72,7 +79,7 @@ public sealed record ProductAnswer(
         {
             // An "ok" row without lines (broken data) is as unknown as a missing list.
             var state = facts.State == ProductState.Ok ? ProductState.NoIngredients : facts.State;
-            return new ProductAnswer(null, state, [], [], traces);
+            return new ProductAnswer(null, state, [], [], traces, []);
         }
 
         var problems = facts.Flags.Where(f => VerdictRule.IsProblematicForAny(f, audience)).ToList();
@@ -80,12 +87,17 @@ public sealed record ProductAnswer(
         if (problems.Count > 0)
         {
             var verdict = VerdictRule.Evaluate(facts.Flags, audience).Verdict;
-            return new ProductAnswer(verdict, ProductState.Ok, missing, problems, traces);
+            return new ProductAnswer(verdict, ProductState.Ok, missing, problems, traces, []);
         }
 
-        return missing.Count > 0
-            ? new ProductAnswer(null, ProductState.Ok, missing, [], traces)
-            : new ProductAnswer(Domain.Verdict.Green, ProductState.Ok, [], [], traces);
+        if (missing.Count > 0)
+        {
+            return new ProductAnswer(null, ProductState.Ok, missing, [], traces, []);
+        }
+
+        var lifted = facts.Flags.Where(f => VerdictRule.IsLiftedBySmallAmount(f, audience)).ToList();
+        var light = lifted.Count > 0 ? Domain.Verdict.Yellow : Domain.Verdict.Green;
+        return new ProductAnswer(light, ProductState.Ok, [], [], traces, lifted);
     }
 
     /// <summary>Unrecognised lines, without compound parents whose contents are all known.</summary>

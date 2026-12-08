@@ -1,6 +1,8 @@
 using System.Globalization;
 using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Household;
+using Microsoft.Extensions.Primitives;
 
 namespace DAOlicious.Web.Profiles;
 
@@ -103,6 +105,7 @@ public static class ProfileEndpoints
             {
                 // Own experience per ingredient, cleaned like dislikes; none is not written at all.
                 Tolerated = NoneAsNull(Words(form, "tolerated")),
+                ToleratedUpTo = ParseUpTo(form["toleratedUpTo"]),
                 NotTolerated = NoneAsNull(Words(form, "notTolerated")),
                 // Hidden switches are posted too: keep one only for a trait the person avoids.
                 SmallAmountsFine = Components.UI.TraitText.Dosable
@@ -113,7 +116,9 @@ public static class ProfileEndpoints
             // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.
             lock (household.Gate)
             {
-                var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Words(form, "dislikes"), ParseListScore(form["listScore"]));
+                var saved = store.Save(
+                    form["id"].ToString(), form["name"].ToString(), ToleratedAmounts.Keep(settings, settings.ToleratedUpTo),
+                    Words(form, "dislikes"), ParseListScore(form["listScore"]));
                 // The household switch on the person page (absent in older forms: membership stays).
                 if (IsChecked(form, "householdShown"))
                 {
@@ -127,12 +132,34 @@ public static class ProfileEndpoints
 
         _ = app.MapPost("/profile/loeschen", (
             IFormCollection form, ProfileStore store, Accounts.AccountStore accounts, Diary.DiaryStore diary,
-            Household.HouseholdFolder household, TimeProvider time) =>
-            Results.LocalRedirect(PersonRemoval.Delete(form["id"].ToString(), household, store, accounts, diary, time.GetUtcNow())
+            Household.HouseholdFolder household, TimeProvider time, HttpContext context) =>
+            Results.LocalRedirect(PersonRemoval.Delete(
+                form["id"].ToString(), context.RequestServices.CurrentHousehold().Id, household, store, accounts, diary, time.GetUtcNow())
                 ? "/profile?geloescht=1"
                 : "/profile"));
 
         return app;
+    }
+
+    /// <summary>
+    /// "Tolerated up to" amounts posted as <c>grams:word</c> (ADR 0035); malformed ones are
+    /// dropped. <see cref="ToleratedAmounts.Keep"/> later keeps only words still ticked.
+    /// </summary>
+    internal static Dictionary<string, int>? ParseUpTo(StringValues values)
+    {
+        var amounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var value in values)
+        {
+            var colon = value?.IndexOf(':', StringComparison.Ordinal) ?? -1;
+            if (colon > 0
+                && int.TryParse(value.AsSpan(0, colon), NumberStyles.None, CultureInfo.InvariantCulture, out var grams)
+                && value![(colon + 1)..].Trim() is { Length: > 0 } word)
+            {
+                amounts[word] = grams;
+            }
+        }
+
+        return amounts.Count == 0 ? null : amounts;
     }
 
     /// <summary>The list score of the person form (wish 12e); absent or unknown = keep the stored one.</summary>

@@ -36,7 +36,9 @@ public static class RecipeEvaluation
             MayContain: ParseTraits(dto.MayContain),
             Alternatives: dto.Alternatives is { Count: > 0 } all ? [.. all.Select(ToDomain)] : null,
             CanonicalName: dto.CanonicalName,
-            Doses: ParseDoses(dto.Doses));
+            Doses: ParseDoses(dto.Doses),
+            // A negative or zero amount is no amount: it would lift a "tolerated up to" line.
+            Grams: dto.Grams is > 0m ? dto.Grams : null);
     }
 
     /// <summary>

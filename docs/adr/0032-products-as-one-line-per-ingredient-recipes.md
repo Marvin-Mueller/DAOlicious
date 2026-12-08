@@ -123,3 +123,20 @@ must never be better than the data behind it (no medical promise).
   are known (`ProductAnswer`).
 - **Re-rating after a rules update** (item 7) is not built yet: stored products keep their
   rating until the 30-day refresh fetches and rates them again. Tracked as an idea for later.
+
+## Addendum (2026-12-08, stage 13d)
+
+- **Amount class as recipe amounts:** the ingest turns item 5 into grams per serving and hands
+  them to the unchanged scorer as `g` amounts of a one-serving dish, so `TraitDoseRule`
+  classes (and sums) product lines exactly like recipe lines. `product_doses.py` holds the
+  bound: a printed share counts, also as a bracket holding only a percentage ("Honig (2 %)");
+  an unprinted line has at most the smallest share printed before it; a bracketed line has at
+  most its compound's share (its own percentage may be a share of the compound). Lines before
+  the first printed share and products without a serving size in grams (`serving_quantity`
+  with unit `g`, or grams in `serving_size`; never millilitres) stay `unknown`.
+- **Yellow, not Green:** a line lifted by "small amounts are fine" makes a product Yellow
+  (`ProductAnswer.Lifted`), with the line as the reason. Unlike a recipe, the amount holds for
+  the producer's serving, and more than one serving can be too much; the answer says so.
+  Problems and unrecognised lines still win, in that order.
+- Stored products get the classes with their next fetch (item 7, re-rating not built yet);
+  until then their lines have no amount and count in full.

@@ -236,6 +236,10 @@ Hands-free "next", "back", "repeat", "start timer" while cooking.
   de), so recognition is reliable; everything else is ignored.
 - **Where it lives:** one switch in the cooking mode's toolbar; wake lock already keeps the
   screen on (ADR 0021).
+- **Decided (22a, [ADR 0043](../adr/0043-voice-in-the-cooking-mode-on-device-only.md)):**
+  on-device recognition only (`processLocally`, no cloud fallback, so no iPhone commands
+  until WebKit or the native app offers it), fixed phrases as locale keys, read-aloud with
+  local voices only, off by default per device.
 
 ## 23 Knowledge
 
@@ -296,6 +300,11 @@ Plan the week against what the household actually pays.
   serving from the last paid prices, "unknown" where none is known, never guessed.
 - **Where it lives:** an optional weekly budget in the week plan; "Fill the week" can
   prefer cheaper recipes; the trip total already exists. Pure arithmetic over stored data.
+- **Decided (27a, [ADR 0044](../adr/0044-budget-from-paid-prices.md)):** shopping cost
+  from last paid prices per item (whole packs, basics stamped at ingest and left out,
+  unknown never guessed, nothing shown below half coverage), weekly budget in
+  `plan-settings.json` set on `/woche`, "Fill the week" cheaper only within a rank; cost
+  per serving waits for pack sizes (27c).
 
 ## 28 Recipe from leftovers
 

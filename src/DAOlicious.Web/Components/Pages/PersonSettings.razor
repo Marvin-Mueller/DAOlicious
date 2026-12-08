@@ -62,7 +62,10 @@ else
             <span class="row__body"><span class="row__title">@T["People.KitchenCard", _person.Name]</span></span>
             <Icon Name="chevron-right" Class="row__chevron" />
         </a>
-        <PersonAccess Person="_person" />
+        @if (!IsAgent)
+        {
+            <PersonAccess Person="_person" />
+        }
     }
     @if (_person is not null && _count > 1)
     {
@@ -81,6 +84,8 @@ else
     private bool IsNew => Id == "neu";
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private bool IsAgent => HttpContext is { } ctx && DAOlicious.Web.Security.AgentAccessMiddleware.IsAgent(ctx);
 
     /// <summary>First sign-in with a new passkey lands here (AccountEndpoints.WelcomePath).</summary>
     [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
@@ -175,8 +180,15 @@ else
                 <fieldset class="group__set group__set--rows">
                     <legend class="group__legend">@T["People.Own"]</legend>
                     <p class="hint">@T["People.Own.Hint"]</p>
+                    @* An amount from a diary offer (ADR 0035) shows on its chip and is posted along;
+                       the server keeps it only while its word stays ticked. *@
                     <ChipInput Field="tolerated" Small Label="@T["People.Tolerated"]" Placeholder="@T["People.Tolerated.Placeholder"]"
-                               Values="s.Tolerated ?? []" SuggestionsId="@SuggestionsId" />
+                               Values="s.Tolerated ?? []" SuggestionsId="@SuggestionsId"
+                               Display="@(w => s.UpTo(w) is { } g ? T["People.Tolerated.UpTo", w, g] : w)" />
+                    @foreach (var (word, grams) in s.ToleratedUpTo ?? new Dictionary<string, int>())
+                    {
+                        <input type="hidden" name="toleratedUpTo" value="@($"{grams}:{word}")" />
+                    }
                     <ChipInput Field="notTolerated" Small Label="@T["People.NotTolerated"]" Placeholder="@T["People.NotTolerated.Placeholder"]"
                                Values="s.NotTolerated ?? []" SuggestionsId="@SuggestionsId" />
                 </fieldset>

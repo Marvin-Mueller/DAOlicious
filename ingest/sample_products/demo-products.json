@@ -22,7 +22,9 @@
         "quantity": "250 g",
         "lang": "de",
         "ingredients_text_de": "Reis, Kartoffeln, Pflanzenöl",
-        "traces_tags": ["en:nuts"],
+        "traces_tags": [
+          "en:nuts"
+        ],
         "labels_tags": [],
         "last_modified_t": 1764547200
       }
@@ -35,6 +37,22 @@
         "quantity": "200 g",
         "lang": "de",
         "ingredients_text_de": "Gemüse, Pflanzenöl, Würze",
+        "traces_tags": [],
+        "labels_tags": [],
+        "last_modified_t": 1764547200
+      }
+    },
+    {
+      "code": "2000000000046",
+      "product": {
+        "product_name_de": "Haferriegel Demo",
+        "brands": "Demo",
+        "quantity": "100 g",
+        "serving_size": "1 Riegel (25 g)",
+        "serving_quantity": 25,
+        "serving_quantity_unit": "g",
+        "lang": "de",
+        "ingredients_text_de": "Haferflocken (70 %), Reis, Pflanzenöl, Honig (2 %)",
         "traces_tags": [],
         "labels_tags": [],
         "last_modified_t": 1764547200
