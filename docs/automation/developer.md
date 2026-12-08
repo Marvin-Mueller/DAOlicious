@@ -103,8 +103,10 @@ state, leave the PR as a draft and remove the lock; a later run will take it ove
 
 ## 4. New feature from the backlog
 
-Only if fewer than **10** auto PRs are open (all open PRs with label `auto`, including
-drafts and taken-over manual PRs; backlog PRs `auto/ideas-…` and Dependabot do not count).
+Only if fewer auto PRs are open than "Max open auto PRs" in the throughput limits of
+`docs/automation/README.md` (all open PRs with label `auto`, including drafts and taken-over
+manual PRs; backlog PRs `auto/ideas-…` and Dependabot do not count; boost or normal column
+by date).
 Otherwise stop ("Nichts Wichtiges.").
 
 ### 4a. Pick an entry
@@ -242,7 +244,7 @@ pushed as a draft or issue opened) do not stop, but carry on:
    - A tool or network error keeps repeating, or the last task ended with
      `auto:needs-human`.
 3. Otherwise back to section 0.1 (`git fetch`, check the pause switch again, fresh from
-   `origin/master`) and take the next applicable task from 1 to 4. The limit of 10 open auto
+   `origin/master`) and take the next applicable task from 1 to 4. The limit of open auto
    PRs (section 4) applies anew each time; PRs you set to "ready" in this run wait for the
    reviewer and are not candidates. If nothing applies any more: stop.
 4. Time budget for a single task: if you notice that a feature will not be done by the
@@ -257,18 +259,23 @@ pause until the next full hour, runs start their successors themselves with `fir
 **without extra text** on the scheduled task "DAOlicious developer agent" (find the id by
 name via `list_triggers`; it starts a fresh, independent session).
 
+Thresholds below come from the throughput limits in `docs/automation/README.md` (boost or
+normal column by date). The conflict brake there blocks fan-out and successors.
+
 - **Fan-out** (at most once per run, right after reserving a backlog entry in 4a): fire
-  one developer run if at least **2 more free entries** remain (4a) and fewer than **6**
-  open auto PRs carry `auto:in-progress`.
+  one developer run if at least the fan-out threshold of more free entries remain (4a) and
+  fewer open auto PRs carry `auto:in-progress` than "Max developer runs in parallel".
 - **Successor** (once, at the very end of the run): fire one developer run if you stopped
   because of the 90-minute, 5-task or context rule **and** there is still work (a free
   backlog entry, a PR needing work, a red deploy).
-- **Never fire** when you stopped because nothing applies, because of the 10-PR limit,
+- **Never fire** when you stopped because nothing applies, because of the open-PR limit, the conflict brake,
   `.automation-paused`, a repeating error or `auto:needs-human`, or when you are a run that
   is only cleaning up. Idle runs end the chain; the hourly run restarts it.
-- **Backlog running dry:** if nothing applies any more and fewer than 3 free "Ready"
-  entries are left, fire the scheduled task "DAOlicious idea agent" once (without text)
-  instead of waiting for its next slot.
+- **Backlog running dry:** when free "Ready" entries drop below the idea-agent threshold
+  (check after reserving in 4a and at the end of the run), fire the scheduled task
+  "DAOlicious idea agent" once (without text) instead of waiting for its next slot, but
+  only if no `auto/ideas-…` PR was opened in the last 30 minutes (one is probably still
+  running).
 - If `fire_trigger` is refused (for example "fired too many times in the past hour") or
   fails: do not retry, do not loop, do not use `sleep`; the hourly run takes over. Never
   create, change or delete scheduled tasks.
