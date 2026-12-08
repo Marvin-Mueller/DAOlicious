@@ -70,3 +70,4 @@ Briefly, with a reason.
 - [0031 Nutrition as its own axis: per-line values at ingest, sums at runtime](0031-nutrition-as-its-own-axis.md)
 - [0037 Native app: one .NET MAUI codebase with native screens, small platform extensions](0037-native-app-with-dotnet-maui.md)
 - [0039 Seasonal and regional: calendar in the knowledge base, month masks stored at ingest](0039-seasonal-calendar-as-stored-month-masks.md)
+- [0043 Voice in the cooking mode: on-device recognition only, fixed commands, browser only](0043-voice-in-the-cooking-mode-on-device-only.md)
