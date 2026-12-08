@@ -77,3 +77,39 @@ test('At home: add by hand, the switch count grows', async ({ page }, info) => {
   await expect(row).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+// Opened too long (wish 20d, ADR 0040 point 5): the sheet names the stored rule and its source,
+// and an item opened longer ago than the rule shows the quiet clock line on its row.
+test('At home: an item open too long gets a quiet hint', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared pantry state, phone run only');
+  const errors: string[] = [];
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+  await page.goto('/einkauf/zuhause');
+  const item = `Vollmilch ${Date.now()}`;
+  await page.locator('#pantry-add-name').fill(item);
+  await afterPost(page, () => page.getByRole('button', { name: 'Zu Hause eintragen' }).click());
+  const row = page.getByRole('button', { name: `${item}: Menge, geöffnet, aufgebraucht` });
+  await expect(row.getByTestId('pantry-keeps')).toHaveCount(0);
+
+  await row.click();
+  const sheet = page.locator('.pantry-sheet:popover-open');
+  await expect(sheet.getByTestId('pantry-keeps-rule')).toContainText('etwa 5 Tage');
+  await expect(sheet.getByRole('link', { name: /^Quelle:/ })).toHaveAttribute('href', /^https:\/\//);
+  // Six days before the household's today (the field's max): one day past the rule.
+  const opened = sheet.getByLabel('Geöffnet am');
+  const max = (await opened.getAttribute('max'))!;
+  const day = new Date(`${max}T12:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - 6);
+  await opened.fill(day.toISOString().slice(0, 10));
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Speichern' }).click());
+
+  await expect(page.locator('.pantry-sheet:popover-open')).toHaveCount(0);
+  await expect(row.getByTestId('pantry-keeps')).toHaveText('Länger offen als die üblichen 5 Tage');
+  await expectNoHorizontalScroll(page);
+
+  await row.click();
+  await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());
+  await expect(row).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

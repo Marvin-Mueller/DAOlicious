@@ -38,5 +38,53 @@
     "publisher": "histaminintoleranz.ch",
     "year": null,
     "url": "https://histaminintoleranz.ch/en/downloads.html"
+  },
+  {
+    "id": "eu-1169-2011",
+    "author": "European Parliament and Council",
+    "title": "Regulation (EU) No 1169/2011 on the provision of food information to consumers, Annex II",
+    "publisher": "Official Journal of the European Union",
+    "year": 2011,
+    "url": "https://eur-lex.europa.eu/eli/reg/2011/1169/oj"
+  },
+  {
+    "id": "fsa-pal",
+    "author": "Food Standards Agency",
+    "title": "Precautionary allergen labelling",
+    "publisher": "GOV.UK",
+    "year": null,
+    "url": "https://www.gov.uk/government/publications/precautionary-allergen-labelling/precautionary-allergen-labelling"
+  },
+  {
+    "id": "monash-fodmap-steps",
+    "author": "Monash University",
+    "title": "The 3 steps of the FODMAP diet",
+    "publisher": "Monash FODMAP",
+    "year": null,
+    "url": "https://monashfodmap.com/blog/3-phases-low-fodmap-diet/"
+  },
+  {
+    "id": "benardout-2022",
+    "author": "Benardout M., Le Gresley A., ElShaer A., Wren S. P.",
+    "title": "Fructose malabsorption: causes, diagnosis and treatment",
+    "publisher": "British Journal of Nutrition",
+    "year": 2022,
+    "url": "https://doi.org/10.1017/S0007114521001215"
+  },
+  {
+    "id": "skypala-2015",
+    "author": "Skypala I. J., Williams M., Reeves L. et al.",
+    "title": "Sensitivity to food additives, vaso-active amines and salicylates: a review of the evidence",
+    "publisher": "Clinical and Translational Allergy",
+    "year": 2015,
+    "url": "https://doi.org/10.1186/s13601-015-0078-3"
+  },
+  {
+    "id": "efsa-2020-nickel",
+    "author": "EFSA Panel on Contaminants in the Food Chain (CONTAM)",
+    "title": "Update of the risk assessment of nickel in food and drinking water",
+    "publisher": "EFSA Journal",
+    "year": 2020,
+    "url": "https://doi.org/10.2903/j.efsa.2020.6268"
   }
 ]

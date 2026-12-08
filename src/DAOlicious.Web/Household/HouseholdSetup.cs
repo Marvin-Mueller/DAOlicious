@@ -13,11 +13,12 @@ public static class HouseholdSetup
     /// <param name="services">The app's services.</param>
     /// <param name="home">Folder of household one (the existing data directory).</param>
     /// <param name="profilesFileName">File name of the people in that folder.</param>
-    public static IServiceCollection AddHouseholds(this IServiceCollection services, HouseholdFolder home, string profilesFileName)
+    /// <param name="zone">The household's time zone (its "today", e.g. when a guest's meal is over).</param>
+    public static IServiceCollection AddHouseholds(this IServiceCollection services, HouseholdFolder home, string profilesFileName, TimeZoneInfo? zone = null)
     {
         _ = services.AddHttpContextAccessor();
         _ = services.AddSingleton(sp => new HouseholdRegistry(
-            new HouseholdStores(HouseholdRegistry.HomeId, home, sp.GetRequiredService<TimeProvider>(), profilesFileName)));
+            new HouseholdStores(HouseholdRegistry.HomeId, home, sp.GetRequiredService<TimeProvider>(), profilesFileName, zone: zone)));
 
         PerRequest(services, h => h.Folder);
         PerRequest(services, h => h.People);
@@ -35,6 +36,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.WalkOrders);
         PerRequest(services, h => h.Share);
         PerRequest(services, h => h.Extras);
+        PerRequest(services, h => h.GuestInvites);
         PerRequest(services, h => h.Menus);
         PerRequest(services, h => h.SubstituteExperience);
         return services;
