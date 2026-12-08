@@ -175,6 +175,7 @@ other gaps).
 | Version shown in the app (linked to the changelog) | ✅ | under Help (#56) |
 | "What's new" hint after an update (can be turned off) | ✅ M | `/neuigkeiten`, ADR 0010 |
 | Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "?" → "Help and feedback" |
+| Knowledge articles: short, sourced background behind the "why" (histamine in food, fresh and leftovers, DAO, small amounts, lactose, how we rate) | ✅ M | `/wissen/{id}`, "Mehr dazu" in the verdict panel, help section "Gut zu wissen" (ADR 0041, wish 23b); more articles (allergens, fructose, salicylates …) later |
 | Roadmap: planned, in progress, live at a glance | ✅ M | `/entwicklung` under "?" → "Help and feedback", ADR 0022 |
 | Onboarding on the first visit (pick a profile, explain the traffic light) | ✅ | the recipe list first asks for name and intolerances while only "Standard" exists (#60), then offers the five-step tour |
 | Well-designed empty, loading and error states on all pages | ✅ | recipe list and drawn empty states (#68), week plan and walk of the other pages (#117); diary without the recipe DB: `diary-without-db` |

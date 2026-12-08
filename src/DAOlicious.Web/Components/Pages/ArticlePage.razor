@@ -1,0 +1,53 @@
+@page "/wissen/{Id}"
+@using DAOlicious.Web.Articles
+
+@* A knowledge article (ADR 0041): title, text, the disclaimer as a quiet line, sources with
+   the month of the last check, and a way back to where the reader came from. Content ships
+   with the app (no store, no network); the service worker caches the page like any other. *@
+@if (_article is null || _text is null)
+{
+    <PageTitle>@T["Page.Title", T["NotFound.Title"]]</PageTitle>
+    <EmptyState Title="@T["NotFound.Heading"]" IconName="info">
+        <ChildContent><p>@T["NotFound.Text"]</p></ChildContent>
+        <Actions><a href="/hilfe#wissen" class="btn btn--primary">@T["Articles.Section"]</a></Actions>
+    </EmptyState>
+}
+else
+{
+    <PageTitle>@T["Page.Title", _text.Title]</PageTitle>
+    <article class="narrow article">
+        <a class="back-link" href="@Back"><Icon Name="chevron-left" />@T["Articles.Back"]</a>
+        <header class="page-header">
+            <h1 class="page-title">@_text.Title</h1>
+        </header>
+        <div class="article__body">@((MarkupString)ArticleMarkup.ToHtml(_text.Body))</div>
+        <p class="hint article__disclaimer">@T["About.Disclaimer"]</p>
+        <section class="article__sources" aria-labelledby="sources-heading">
+            <h2 id="sources-heading" class="article__sources-title">@T["Articles.Sources"]</h2>
+            <ol>
+                @foreach (var source in _article.Sources.Select(ArticleCatalog.Shared.Source).OfType<ArticleSource>())
+                {
+                    <li>@source.Lead<a href="@source.Url" rel="noopener noreferrer" target="_blank">@source.Title</a>@source.Tail</li>
+                }
+            </ol>
+            <p>@T["Articles.Reviewed", _article.Reviewed.ToString("Y", T.Language.Culture)]</p>
+        </section>
+    </article>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = "returnUrl")] private string? ReturnTo { get; set; }
+
+    private Article? _article;
+    private ArticleText? _text;
+
+    private string Back => ProfileEndpoints.SafeReturnUrl(ReturnTo ?? "/hilfe#wissen");
+
+    protected override void OnParametersSet()
+    {
+        _article = ArticleCatalog.Shared.Find(Id);
+        _text = _article is null ? null : ArticleCatalog.Text(_article, T.Language);
+    }
+}

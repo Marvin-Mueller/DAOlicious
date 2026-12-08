@@ -71,3 +71,33 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
   // Tidy up: remove the dish again.
   await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').click());
 });
+
+// Safari on the iPhone holds window.print() back while a request is still open, and the
+// shopping list's live stream never ends: the dialog only came up after leaving the page.
+test('Shopping list: printing lets go of the live stream first, and picks it up again after', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Real = window.EventSource;
+    const open: EventSource[] = [];
+    (window as unknown as { liveOpen: () => number }).liveOpen = () =>
+      open.filter(s => s.readyState !== Real.CLOSED).length;
+    window.EventSource = class extends Real {
+      constructor(url: string | URL, init?: EventSourceInit) { super(url, init); open.push(this); }
+    } as typeof EventSource;
+  });
+  const liveOpen = () => page.evaluate(() => (window as unknown as { liveOpen: () => number }).liveOpen());
+
+  await page.goto('/einkauf');
+  await expect.poll(liveOpen).toBe(1);
+
+  await page.evaluate(() => {
+    const w = window as unknown as { openAtPrint: number; liveOpen: () => number; print: () => void };
+    w.openAtPrint = -1;
+    w.print = () => { w.openAtPrint = w.liveOpen(); };
+  });
+  await page.getByRole('button', { name: 'Drucken oder als PDF' }).click();
+  expect(await page.evaluate(() => (window as unknown as { openAtPrint: number }).openAtPrint)).toBe(0);
+
+  // The dialog is done: the list follows other people's changes again.
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect.poll(liveOpen).toBe(1);
+});
