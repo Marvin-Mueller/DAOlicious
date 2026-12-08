@@ -86,7 +86,7 @@ public sealed class TraitTextTests
         foreach (var lang in UiLanguage.All)
         {
             var t = Texts.For(lang);
-            Assert.All(TraitText.Groups, g => Assert.NotEqual(g.TitleKey, t[g.TitleKey]));
+            Assert.All(TraitText.Groups, g => Assert.NotEqual(g.Title.Key, t.Text(g.Title)));
         }
     }
 }

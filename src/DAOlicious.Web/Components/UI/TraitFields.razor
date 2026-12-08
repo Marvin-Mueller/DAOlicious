@@ -26,21 +26,20 @@
         {
             var own = group.Traits.Where(t => Offered(t) && !TraitText.Common.Contains(t)).ToList();
             var families = group.Traits.Where(t => TraitText.Members(t).Any(Offered)).ToList();
-            if (own.Count == 0 && families.Count == 0)
+            if (own.Count > 0 || families.Count > 0)
             {
-                continue;
+                <section class="traits__group" data-trait-group>
+                    <h3 class="traits__heading">@T.Text(group.Title)</h3>
+                    @Chips(own, null)
+                    @foreach (var parent in families)
+                    {
+                        <div class="traits__family" data-trait-family>
+                            <p class="hint traits__family-hint">@T["People.Allergies.SingleNuts"]</p>
+                            @Chips(TraitText.Members(parent).Where(Offered), null)
+                        </div>
+                    }
+                </section>
             }
-            <section class="traits__group" data-trait-group>
-                <h3 class="traits__heading">@T[group.TitleKey]</h3>
-                @Chips(own, null)
-                @foreach (var parent in families)
-                {
-                    <div class="traits__family" data-trait-family>
-                        <p class="hint traits__family-hint">@T["People.Allergies.SingleNuts"]</p>
-                        @Chips(TraitText.Members(parent).Where(Offered), null)
-                    </div>
-                }
-            </section>
         }
         <p class="hint traits__none" hidden data-trait-none>@T["People.Allergies.NoMatch"]</p>
     </details>

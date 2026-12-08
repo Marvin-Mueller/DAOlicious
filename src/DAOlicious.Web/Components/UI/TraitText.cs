@@ -38,14 +38,14 @@ public static class TraitText
     /// </summary>
     public static readonly TraitGroup[] Groups =
     [
-        new("People.Allergies.Group.Allergens",
+        new(new TextRef("People.Allergies.Group.Allergens"),
         [
             FoodTraits.Gluten, FoodTraits.Milk, FoodTraits.Egg, FoodTraits.TreeNuts, FoodTraits.Peanut, FoodTraits.Soy,
             FoodTraits.Fish, FoodTraits.Crustaceans, FoodTraits.Molluscs, FoodTraits.Sesame, FoodTraits.Celery,
             FoodTraits.Mustard, FoodTraits.Lupin, FoodTraits.Sulphites,
         ]),
-        new("People.Allergies.Group.Sugars", [FoodTraits.Fructose, FoodTraits.Sorbitol]),
-        new("People.Allergies.Group.Other", [FoodTraits.Pork, FoodTraits.Alcohol]),
+        new(new TextRef("People.Allergies.Group.Sugars"), [FoodTraits.Fructose, FoodTraits.Sorbitol]),
+        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.Pork, FoodTraits.Alcohol]),
     ];
 
     /// <summary>Members of a family parent, shown indented under it (empty for any other trait).</summary>
@@ -140,6 +140,6 @@ public static class TraitText
 }
 
 /// <summary>One heading of the allergy picker with its traits (<see cref="TraitText.Groups"/>).</summary>
-/// <param name="TitleKey">Text key of the heading.</param>
+/// <param name="Title">Heading of the group.</param>
 /// <param name="Traits">Traits in display order; family members are not listed.</param>
-public sealed record TraitGroup(string TitleKey, IReadOnlyList<FoodTraits> Traits);
+public sealed record TraitGroup(TextRef Title, IReadOnlyList<FoodTraits> Traits);
