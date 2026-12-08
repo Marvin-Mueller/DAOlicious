@@ -47,7 +47,11 @@
 
 @if (Filled is { } filled)
 {
-    @if (filled > 0)
+    @if (Surprised)
+    {
+        <PlanSurpriseNotice Filled="filled" Open="_openEvenings" />
+    }
+    else if (filled > 0)
     {
         <Notice Kind="success"><span>@T.Plural("Plan.Filled", filled)</span></Notice>
     }
@@ -87,6 +91,13 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
         <button type="submit" class="btn btn--secondary btn--block"><Icon Name="calendar" />@T["Plan.Fill"]</button>
         <p class="hint">@T.Plural("Plan.Fill.Hint", _openEvenings, _party)</p>
+        @if (_canSurprise)
+        {
+            <div class="plan-fill__surprise">
+                <button type="submit" name="@MealPlanEndpoints.ModeParam" value="@WeekFillMode.LikedValue" class="btn btn--quiet btn--block" data-tour="plan-surprise"><Icon Name="star" />@T["Plan.Surprise"]</button>
+                <p class="hint">@T["Plan.Surprise.Hint", _party]</p>
+            </div>
+        }
     </form>
 }
 
@@ -217,6 +228,14 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 
     private decimal? _budget;
 
+    [SupplyParameterFromQuery(Name = MealPlanEndpoints.ModeParam)] private string? ModeRaw { get; set; }
+
+    /// <summary>The notice is about "Surprise me" (ADR 0057).</summary>
+    private bool Surprised => WeekFillMode.IsLiked(ModeRaw);
+
+    /// <summary>"Surprise me" has at least one dish it can plan this week.</summary>
+    private bool _canSurprise;
+
     [SupplyParameterFromQuery(Name = GuestEndpoints.MenuParam)] private string? MenuRaw { get; set; }
 
     private int? Filled => int.TryParse(FilledRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
@@ -293,9 +312,26 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                     DAOlicious.Web.Shopping.ShoppingCost.NoId, id => Extras.Get(id).Servings).Values.SelectMany(e => e),
                 Prices.All());
         _budget = PlanSettings.Get().WeeklyBudget;
-        _party = Audiences.Resolve(HttpContext).Label;
+        var audience = Audiences.Resolve(HttpContext);
+        _party = audience.Label;
+        _canSurprise = _openEvenings > 0 && !_loadError && CanSurprise(recipes, plan, audience, language);
         _firstMovable = _meals.FirstOrDefault(m => m.Entry.Day >= _today)?.Entry.Id;
         LoadGuests();
+    }
+
+    // The list is only queried when some dish has stars from everyone of the party.
+    private bool CanSurprise(IRecipeQuery recipes, IReadOnlyList<PlannedMeal> plan, ActiveAudience audience, ContentLanguage? language)
+    {
+        var extras = Extras.GetAll();
+        if (!extras.Values.Any(e => RatingSummary.For(e.Ratings, audience.People).LikedByEveryone))
+        {
+            return false;
+        }
+
+        var evaluated = recipes.Query(new RecipeFilter(Audience: audience.Settings, Language: language))
+            .Where(r => !(extras.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))
+            .ToList();
+        return WeekFillMode.Liked(extras, audience.People).CanPlan(evaluated, extras, plan, _weekStart);
     }
 
     // Guests of this week's meals (ADR 0047); past guests go first, a link just made shows once.
