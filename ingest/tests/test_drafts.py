@@ -288,6 +288,19 @@ def test_own_recipe_from_blank_draft_is_stored(tmp_path: Path) -> None:
     assert _row(db, "eigen-f00d") == ("Omas Hafersuppe", "manual", "text", None, None)
 
 
+def test_own_recipe_restored_from_the_export_keeps_its_id(tmp_path: Path) -> None:
+    # Shape the web app writes for an own recipe from the export ZIP (DraftStore.CreateRestored):
+    # the old id, origin "text", so favourites and notes from recipe-extras.json still match.
+    restored = {"id": "eigen-1a2b", "title": "Omas Hafersuppe", "ingredients": ["50 g Haferflocken"],
+                "instructions": ["Kochen."], "prep_time_minutes": 5, "servings": 2,
+                "source_kind": "text", "source_url": None}  # fmt: skip
+    db = str(tmp_path / "r.db")
+    out = import_draft(restored, db_path=db, ingested_at=NOW, draft_name="9f9f", score_fn=_score,
+                       role_classifier=_NoRoles(), translate=False)  # fmt: skip
+    assert out["id"] == "eigen-1a2b"
+    assert _row(db, "eigen-1a2b") == ("Omas Hafersuppe", "manual", "text", None, 5)
+
+
 def test_edit_keeps_image(tmp_path: Path) -> None:
     db = str(tmp_path / "r.db")
     import_draft({**DRAFT, "image_url": "https://img.example.com/a.jpg"}, db_path=db,

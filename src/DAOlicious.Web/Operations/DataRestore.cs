@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text.Json;
+using DAOlicious.Web.Import;
 
 namespace DAOlicious.Web.Operations;
 
@@ -10,7 +11,8 @@ namespace DAOlicious.Web.Operations;
 /// is checked before anything is written, and the files it replaces are copied into
 /// <c>restore-backup/&lt;time&gt;/</c> first, so a restore can be undone by hand.
 /// Recipes are not written here: the ZIP holds them only as text, so the caller queues the
-/// ones with a source link for a normal import (<see cref="RestoreResult.RecipeLinks"/>).
+/// ones with a source link for a normal import (<see cref="RestoreResult.RecipeLinks"/>) and
+/// stores own recipes again from their text through the ingest.
 /// </summary>
 public static class DataRestore
 {
@@ -167,8 +169,39 @@ public enum RestoreProblem
     TooLarge = 2,
 }
 
-/// <summary>One recipe from <c>recipes.json</c>, as far as a restore needs it.</summary>
-public sealed record RestoreRecipe(string Id, string? SourceUrl);
+/// <summary>
+/// One recipe from <c>recipes.json</c> (<see cref="RecipeExport"/>), as far as a restore
+/// needs it: the link for a new import, else the text to store an own recipe again.
+/// </summary>
+public sealed record RestoreRecipe(
+    string Id,
+    string? SourceUrl,
+    string? Title = null,
+    IReadOnlyList<string>? Ingredients = null,
+    IReadOnlyList<string>? Instructions = null,
+    int? Servings = null,
+    int? PrepTimeMinutes = null,
+    int? CookTimeMinutes = null,
+    int? TotalTimeMinutes = null)
+{
+    /// <summary>Largest id the ingest accepts for a given recipe id.</summary>
+    private const int MaxIdLength = 80;
+
+    /// <summary>
+    /// True when the text is enough to store the recipe again (a title, at least one
+    /// ingredient) under its old id, which the ingest accepts (letters, digits, - and _).
+    /// </summary>
+    public bool CanBeStoredFromText =>
+        !string.IsNullOrWhiteSpace(Title)
+        && Ingredients?.Any(i => !string.IsNullOrWhiteSpace(i)) == true
+        && Id is { Length: > 0 and <= MaxIdLength }
+        && Id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+
+    /// <summary>The recipe as a ready draft that keeps its id (so its favourite mark, note and categories from <c>recipe-extras.json</c> still belong to it).</summary>
+    public RecipeEdit ToDraft() => new(
+        Id, Title?.Trim() ?? string.Empty, Ingredients ?? [], Instructions ?? [],
+        PrepTimeMinutes, CookTimeMinutes, null, TotalTimeMinutes, SourceUrl, Servings);
+}
 
 /// <summary>Outcome of a restore.</summary>
 /// <param name="Problem">Null when the files were restored.</param>
