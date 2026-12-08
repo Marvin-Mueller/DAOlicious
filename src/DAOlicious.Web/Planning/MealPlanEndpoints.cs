@@ -200,6 +200,7 @@ public static class MealPlanEndpoints
             recipe,
             [.. parties.SelectMany(p => p).DistinctBy(p => p.Id).Select(p => new ShoppingPerson(p.Name, p.Settings))],
             cooking.Leftovers.Count == 0 ? null : parties.Sum(p => p.Count),
-            parties.Count);
+            parties.Count,
+            cooking.Meal.Day);
     }
 }
