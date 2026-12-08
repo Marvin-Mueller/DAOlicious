@@ -206,10 +206,16 @@ No open PR may be left lying around. Go through **all** open PRs:
 - `auto:needs-human` older than 7 days: mention it in the final message to Marvin.
 - Auto drafts without activity for 24 h: label `auto:changes-requested` with the comment
   "left behind", so the next developer run takes it over.
-- **Auto-merge guard:** every open PR with auto-merge on (`auto_merge` is not null in
-  `GET .../pulls/<n>`) must have an `approve` verdict for exactly its current head SHA.
-  If not (someone pushed after your verdict): turn auto-merge off
-  (`gh api -X DELETE .../pulls/<n>/ccr/auto_merge`) and review it again.
+- **Auto-merge guard:** only for auto-merge that a reviewer turned on, recognizable by a
+  verdict comment on the PR with the line `Auto-merge on for <sha>.` (step 4). Such a PR
+  must have an `approve` verdict for exactly its current head SHA. If not (someone pushed
+  after your verdict): turn auto-merge off (`gh api -X DELETE .../pulls/<n>/ccr/auto_merge`)
+  and review it again.
+  **Human auto-merge:** if auto-merge is on but no verdict comment carries that line,
+  Marvin turned it on himself (all agents use his account, so the timeline cannot tell;
+  this marker can). Never turn it off and never merge such a PR yourself; you may still
+  post a review verdict. On 2026-12-08 the guard turned off Marvin's own auto-merge on
+  #193 (and earlier #94) within a minute.
 
 
 
