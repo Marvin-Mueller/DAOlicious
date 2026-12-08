@@ -22,26 +22,19 @@ public sealed partial class AccountStore
     public (string Token, AppDevice Device)? CreateDeviceToken(string accountId, string? deviceName)
     {
         var token = AppTokenPrefix + EncodeId(RandomNumberGenerator.GetBytes(32));
-        lock (_lock)
+        AppDevice? device = null;
+        _ = ChangeAccount(accountId, changed =>
         {
-            using var guard = LockFile();
-            var data = Fresh();
-            if (data.Accounts.FirstOrDefault(a => a.Id == accountId) is not { } account)
-            {
-                return null;
-            }
-
-            var device = new AppDevice(
+            device = new AppDevice(
                 EncodeId(RandomNumberGenerator.GetBytes(6)),
                 CleanDeviceName(deviceName),
                 Hash(token),
-                account.SecurityStamp,
+                changed.SecurityStamp,
                 _time.GetUtcNow());
-            var changed = account.Copy();
-            changed.Devices = [.. account.Devices.OrderByDescending(d => d.CreatedAt).Take(MaxDevices - 1).Reverse(), device];
-            Write(data with { Accounts = data.Accounts.ConvertAll(a => a.Id == accountId ? changed : a) });
-            return (token, device);
-        }
+            changed.Devices = [.. changed.Devices.OrderByDescending(d => d.CreatedAt).Take(MaxDevices - 1).Reverse(), device];
+            return true;
+        });
+        return device is null ? null : (token, device);
     }
 
     /// <summary>The account and device of an app token, or null (unknown, or the account's stamp changed since).</summary>
@@ -73,20 +66,16 @@ public sealed partial class AccountStore
     /// <summary>Signs one app out (nothing happens when the account or device is unknown).</summary>
     public void RevokeDevice(string accountId, string deviceId)
     {
-        lock (_lock)
+        _ = ChangeAccount(accountId, changed =>
         {
-            using var guard = LockFile();
-            var data = Fresh();
-            if (data.Accounts.FirstOrDefault(a => a.Id == accountId) is not { } account
-                || account.Devices.All(d => d.Id != deviceId))
+            if (changed.Devices.All(d => d.Id != deviceId))
             {
-                return;
+                return false;
             }
 
-            var changed = account.Copy();
-            changed.Devices = [.. account.Devices.Where(d => d.Id != deviceId)];
-            Write(data with { Accounts = data.Accounts.ConvertAll(a => a.Id == accountId ? changed : a) });
-        }
+            changed.Devices = [.. changed.Devices.Where(d => d.Id != deviceId)];
+            return true;
+        });
     }
 
     /// <summary>A device name as the app sent it: trimmed, without control characters, at most <see cref="MaxDeviceNameLength"/> long.</summary>

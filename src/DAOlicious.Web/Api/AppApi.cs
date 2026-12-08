@@ -79,10 +79,9 @@ public static class AppApi
         LoginThrottle throttle)
     {
         var client = LoginThrottle.ClientKey(ctx);
-        if (throttle.RetryAfterSeconds(client) is { } retryAfter)
+        if (VerdictEndpoints.TooManyAttempts(ctx, throttle, client) is { } tooMany)
         {
-            ctx.Response.Headers.RetryAfter = retryAfter.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            return Results.Json(new ErrorResponse("too_many_attempts"), statusCode: StatusCodes.Status429TooManyRequests);
+            return tooMany;
         }
 
         if (request?.Credential is not { Length: > 0 and <= 16_384 } credential)
@@ -116,10 +115,9 @@ public static class AppApi
         var http = ctx.HttpContext;
         var throttle = http.RequestServices.GetRequiredService<LoginThrottle>();
         var client = LoginThrottle.ClientKey(http);
-        if (throttle.RetryAfterSeconds(client) is { } retryAfter)
+        if (VerdictEndpoints.TooManyAttempts(http, throttle, client) is { } tooMany)
         {
-            http.Response.Headers.RetryAfter = retryAfter.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            return Results.Json(new ErrorResponse("too_many_attempts"), statusCode: StatusCodes.Status429TooManyRequests);
+            return tooMany;
         }
 
         var header = http.Request.Headers.Authorization.FirstOrDefault();
