@@ -152,7 +152,7 @@ mechanisms keep it in check, both free (no extra Claude runs):
   checks that reason. Locally: `scripts/check.sh duplication`.
 - **Weekly cleanup:** the idea agent turns the existing duplication (tests included,
   `scripts/duplication.sh report`) into small backlog rows once a week
-  ([idea-finder.md](idea-finder.md), source 6); developers build them like any other row.
+  ([idea-finder.md](idea-finder.md), source 7); developers build them like any other row.
 
 ## Language and attribution
 

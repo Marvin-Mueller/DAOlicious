@@ -60,7 +60,22 @@ next one in this order:
    endpoints without sign-in or headers. Enter findings as backlog rows; whatever can
    be checked by a test or `scripts/guardrails.sh` becomes that rather than a rule to
    remember.
-6. **Duplication sweep** (once a week, the first run on or after Monday; otherwise
+6. **Coherence check** (once a week, the first run on or after Thursday, and in any run
+   where at least three features with a new page, tab, sheet or settings section were
+   merged since the last check; otherwise skip): look at the app as a whole, not at one
+   feature. Start it with demo data (skill `check-ui`), phone and desktop, and walk every
+   tab and the settings. Then check: Do the places still match how a household thinks
+   (plan, shop, cook, look back)? Are there areas that overlap or should be one (e.g.
+   shopping list, markets, prices and receipts; week plan and today; diary phases and
+   FODMAP phases; per-person intolerances, diets, tastes and "small amounts" options)?
+   Same term everywhere, settings that keep growing, actions far from where they are
+   needed, pages with more than one main task, components styled by hand twice?
+   Enter what you find as rows `consolidate-<area>` with the target picture in one or two
+   sentences (what merges, where things move, what disappears) and a score as usual;
+   a restructuring of navigation or a data model is effort 3 or more, so split it, the
+   first stage being a plan and ADR with design screenshots. Note the date under
+   "Recent idea runs" so the weekly rhythm can be followed.
+7. **Duplication sweep** (once a week, the first run on or after Monday; otherwise
    skip): `scripts/duplication.sh report` lists every clone, tests included. Group the
    clones by cause (same helper written twice, repeated CSS block, copied test setup)
    and enter at most three rows `dedupe-<area>` for the biggest groups, each with the
@@ -78,6 +93,15 @@ in the everyday life of a household with intolerances does it solve? Does it exi
 Correct in the domain for histamine/lactose? Does it fit the architecture and principles?
 Ideas that fail this are not entered; ideas rejected entirely go with a reason into
 `docs/product/rejected.md`.
+
+**Fit stage first:** an idea or wish that brings a new area, page, tab or settings section,
+a new kind of per-person setting, or has effort 3 or more, gets a first row
+`<slug>-fit` (or one shared row for a group of wishes): a plan, and an ADR where
+navigation, data model or layers change, that decides where it lives in the flow, what
+existing concepts it reuses or merges and which design-system components it needs, with
+design screenshots for UI. The build rows depend on it. Check Marvin's wishes in every run:
+if a group of wishes lacks such a stage and needs one, add it above them (it does not
+change his order, it is the first step of it).
 
 ## 3. Score (score, visible in the backlog)
 

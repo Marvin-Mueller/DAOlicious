@@ -73,10 +73,20 @@ then stop.
      professional apps"): missing empty/error states, accessibility flaws or
      incomprehensible texts are findings of severity "should", with a risk of data loss
      or security "blocking".
-   - **Overview:** New menu item, new page or header button without a section
-     "Overview" in the PR body, or the diff makes the app visibly fuller without guidance
-     (second main task on a page, new terms): "should". Guiding principle
-     "breadth with guidance" in the feature map.
+   - **Fit, not bolted on** (Marvin's rule, principles item 3, developer.md section 4b):
+     judge whether the feature looks as if the app had been designed with it. Blocking:
+     a new page, tab, header button or settings section where an existing flow, page or
+     sheet is the natural place; a second version of an existing concept (another
+     per-person switch list, another kind of phase, another list of the same things,
+     a new term for something the glossary names); a one-off UI pattern styled by hand
+     where the design system has or should get a component; logic squeezed into a page,
+     a special case in shared code or a parallel store where the architecture should
+     have been extended (with an ADR). Also blocking: no section "Fit" in the PR body
+     or one that does not answer the four questions. "Should": settings that could be
+     a sensible default, a second main task on a page, an action far from where it is
+     needed. The finding names the place where it belongs or the restructuring needed;
+     if that restructuring is too big for the PR, ask for it as its own stage first.
+     Guiding principle "breadth with guidance" in the feature map.
    - **Left out:** If the PR leaves something from the plan out entirely, it must be in
      `docs/product/rejected.md` with a reason (missing: "should"). Name rejected ideas
      and helpful external skills/tools in your final message to Marvin.

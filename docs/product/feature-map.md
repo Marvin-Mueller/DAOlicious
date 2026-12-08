@@ -42,10 +42,11 @@ turn into clutter.
 - New functions attach to the **flow** (recipe → shopping → cooking), not as another menu
   item next to it. Same terms everywhere.
 - Sensible defaults instead of settings; show advanced things only on request.
-- **Re-check the information architecture** as functions pile up: at the latest when a
-  feature brings a new menu item, a new page or a new button in the header, and on every
-  third feature run. Record the result briefly in the PR (still fits / restructured /
-  restructuring noted as an idea).
+- **Fit instead of bolt-on** (Marvin, 2026-12-08): every feature starts with a fit check
+  (navigation, concepts, design system, architecture; `developer.md` section 4b) and adapts
+  the app where it does not fit; the reviewer blocks bolt-ons. The idea agent checks the
+  whole app's coherence weekly and as areas pile up, and proposes consolidations
+  (`idea-finder.md`, source "Coherence check").
 
 ## Feature map
 
