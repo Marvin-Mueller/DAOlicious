@@ -1,0 +1,152 @@
+@page "/wissen/kurs/{Id}"
+@using DAOlicious.Data
+@using DAOlicious.Web.Articles
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject IRecipeQuery RecipeQuery
+@inject AudienceResolver Audiences
+@inject RecipeExtrasStore Extras
+@inject ILoggerFactory Logs
+
+@* A cooking course path (ADR 0058): the article page family with a numbered step list. Read
+   steps link an article, cook steps list up to three of the household's own recipes for "Today
+   for" and, per person of the party, their latest "How was it?" answer on one of them. Progress
+   is read from those answers, nothing is stored; no badges, no streaks. *@
+@if (_path is null || _text is null)
+{
+    <PageTitle>@T["Page.Title", T["NotFound.Title"]]</PageTitle>
+    <EmptyState Title="@T["NotFound.Heading"]" IconName="info">
+        <ChildContent><p>@T["NotFound.Text"]</p></ChildContent>
+        <Actions><a href="/hilfe#kochkurse" class="btn btn--primary">@T["Paths.Group"]</a></Actions>
+    </EmptyState>
+}
+else
+{
+    <PageTitle>@T["Page.Title", _text.Title]</PageTitle>
+    <article class="narrow article course-path" data-course-path="@_path.Id">
+        <a class="back-link" href="@Back"><Icon Name="chevron-left" />@T["Articles.Back"]</a>
+        <header class="page-header">
+            <h1 class="page-title">@_text.Title</h1>
+        </header>
+        <div class="article__body">
+            @foreach (var line in _text.Intro)
+            {
+                <p>@line</p>
+            }
+        </div>
+        @if (_people.Count > 0 && _cookSteps > 0)
+        {
+            <p class="path-progress" data-path-progress>
+                <Icon Name="check" />
+                @string.Join(" · ", _people.Select(p => T["Paths.Progress", p.Name, CourseProgress.Done(_path, p.Id, _recipes, _extras), _cookSteps].ToString()))
+            </p>
+        }
+        <ol class="steps-list">
+            @for (var i = 0; i < _path.Steps.Count; i++)
+            {
+                var step = _path.Steps[i];
+                <li data-path-step="@(i + 1)">
+                    <div class="steps-list__body">
+                        <p class="steps-list__why">@_text.Why[i]</p>
+                        @if (step.Article is { } articleId && ArticleCatalog.Shared.Find(articleId) is { } article)
+                        {
+                            var text = ArticleCatalog.Text(article, T.Language);
+                            <ul class="list">
+                                <li>
+                                    <a href="@ArticleTopics.Href(article.Id, Self)" class="row row--compact">
+                                        <span class="row__body">
+                                            <span class="row__title">@text.Title</span>
+                                            <span class="row__meta">@T["Articles.Minutes", text.Minutes]</span>
+                                        </span>
+                                        <Icon Name="chevron-right" Class="row__chevron" />
+                                    </a>
+                                </li>
+                            </ul>
+                        }
+                        else
+                        {
+                            @CookStep(step)
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+        <p class="hint">@T["Paths.HowTo"]</p>
+        <p class="hint article__disclaimer">@T["About.Disclaimer"]</p>
+        <p class="hint">@T["Articles.Reviewed", _path.Reviewed.ToString("Y", T.Language.Culture)]</p>
+    </article>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = "returnUrl")] private string? ReturnTo { get; set; }
+
+    private CoursePath? _path;
+    private CoursePathText? _text;
+    private IReadOnlyList<RecipeListItem> _recipes = [];
+    private IReadOnlyDictionary<string, RecipeExtras> _extras = new Dictionary<string, RecipeExtras>();
+    private IReadOnlyList<PersonProfile> _people = [];
+    private int _cookSteps;
+
+    private string Back => ProfileEndpoints.SafeReturnUrl(ReturnTo ?? "/hilfe#kochkurse");
+
+    // Articles opened from a step come back here, keeping the way out of the path.
+    private string Self => CoursePathCatalog.Href(Id, ReturnTo);
+
+    private RenderFragment CookStep(CourseStep step) => __builder =>
+    {
+        var recipes = CourseProgress.Recipes(step, _recipes, _extras);
+        if (recipes.Count == 0)
+        {
+            <Notice Kind="info" Title="@T["Paths.NoRecipe"]">
+                <span>@T["Paths.NoRecipe.Text"]</span> <a href="/import">@T["Paths.Import"]</a>
+            </Notice>
+        }
+        else
+        {
+            <ul class="list">
+                @foreach (var recipe in recipes)
+                {
+                    <li><RecipeRow Recipe="recipe" /></li>
+                }
+            </ul>
+        }
+
+        foreach (var answer in CourseProgress.Answers(step, _recipes, _extras, _people.Select(p => p.Id)))
+        {
+            var name = _people.First(p => p.Id == answer.PersonId).Name;
+            <p class="path-progress@(answer.Tolerated ? "" : " path-progress--warn")" data-path-answer>
+                <Icon Name="@(answer.Tolerated ? "check" : "alert")" />
+                @(answer.Tolerated ? T["Paths.Cooked", name, PlanDates.Date(answer.On, T)] : T["Paths.NotTolerated", name])
+            </p>
+        }
+    };
+
+    protected override void OnParametersSet()
+    {
+        _path = CoursePathCatalog.Shared.Find(Id);
+        _text = _path is null ? null : CoursePathCatalog.Text(_path, T.Language);
+        if (_path is null)
+        {
+            return;
+        }
+
+        _cookSteps = _path.CookSteps.Count();
+        try
+        {
+            // The same list the recipe list shows for "Today for": its verdict decides green and yellow.
+            var audience = Audiences.Resolve(HttpContext);
+            _people = audience.People;
+            _extras = Extras.GetAll();
+            _recipes = RecipeQuery.Query(new RecipeFilter(HideRed: true, Audience: audience.Settings, Language: T.Language.Content));
+        }
+        catch (Exception ex)
+        {
+            // Without the recipe DB the path still reads; the cook steps say there is no recipe yet.
+            Logs.CreateLogger<CoursePathPage>().LogWarning(ex, "Loading recipes for a course path failed");
+        }
+    }
+}
