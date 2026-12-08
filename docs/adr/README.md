@@ -83,3 +83,4 @@ Briefly, with a reason.
 - [0051 Sharing the diary with a doctor: the report stays a document the person hands over, no read-only link](0051-doctor-report-stays-a-document.md)
 - [0048 Recipe from leftovers: a coverage filter on the recipe list, and an LLM draft only through the reviewed import](0048-leftovers-as-a-list-filter-and-a-reviewed-draft.md)
 - [0053 Occasions: a named meal slot with courses and a prep timeline counted back from serving time](0053-occasion-menus-with-a-backward-timeline.md)
+- [0055 Rating per person: stars next to "Tolerated it?", never part of the traffic light](0055-rating-per-person.md)

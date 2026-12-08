@@ -425,6 +425,10 @@ Stars, "cook again?", a taste axis separate from tolerance.
   traffic light. Stored per person and recipe in the household folder (recipe extras),
   shown next to "Tolerated it?" after cooking, not a second prompt.
 - Feeds "Surprise me" (37), the monthly review (32) and the sort order "liked by everyone".
+- **Decided (35a, [ADR 0055](../adr/0055-rating-per-person.md)):** one to five stars per
+  person (words under them carry "cook again"), `RecipeExtras.Ratings` next to but separate
+  from `Tried`, asked in the same row ("Wie war's?"), read by the list sort "Meiste Sterne",
+  37, 32 and 31; never the traffic light, never "Bewertung" in German.
 
 ## 36 Substitutes: look up and learn
 

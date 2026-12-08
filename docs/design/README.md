@@ -267,6 +267,7 @@ The "Say" and "Don't say" columns are the German UI words.
 | Filter | Einschränkung, Facette | time, category, favorites (later diet) |
 | Kategorie | Tag, Label, Schlagwort | category: soup, dessert … or a custom word |
 | Favorit, Favoriten | Lieblingsrezept, Merkliste, Gemerkt | favorite(s): recipe with a heart |
+| Sterne, „hat geschmeckt“ | Bewertung, Rating, Note (for taste) | how much a person liked a dish, one to five stars per person; never the traffic light (ADR 0055) |
 | Neuigkeiten | Changelog, Release Notes, Was ist neu | news: page `/neuigkeiten`, hint after updates |
 | Rundgang | Tour, Tutorial, Onboarding | tour: guided step-by-step explanation |
 | Kochmodus, Schritt für Schritt kochen | Kochansicht, Step-Modus | cooking mode: page `/recipe/<id>/kochen`, one step per screen |
