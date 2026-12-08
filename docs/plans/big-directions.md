@@ -287,6 +287,10 @@ Child-appropriate portions, milder spices and recipes kids can help with.
   "kids can help" tag on steps that are safe (stirring, washing, no knives or heat), set at
   ingest.
 - **No health claims about children;** intolerance settings work the same as for adults.
+- **Decided (26a, [ADR 0046](../adr/0046-kids-as-people-with-an-age-group.md)):**
+  age group from the D-A-CH bands on the person, portion factor from the energy guide values
+  as knowledge base data, head count becomes portions, "mild" as a taste with `hot` tagged at
+  ingest, "kids can help" step tags by strict keyword rules, no LLM.
 
 ## 27 Budget planning
 
