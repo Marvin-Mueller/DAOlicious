@@ -14,7 +14,16 @@
         @* RawText already contains the amount (e.g. "200 g Creme fraiche"). *@
         @foreach (var (index, ing, flag) in Recipe.Ingredients.Zip(Marks).Select((l, i) => (i, l.First, l.Second)))
         {
-            @if (flag is null)
+            @if (Adapted?.LineAt(index) is { } adapted)
+            {
+                @* Adapted view: the substitute in the original's place, the original named after it. *@
+                <li class="ingredients__item ingredients__item--adapted">
+                    <CheckLine CheckKey="index">
+                        <span><AdaptedText Segments="adapted.Segments" /> <span class="adapted__was">@T["Recipe.Adapt.Instead", adapted.Original]</span></span>
+                    </CheckLine>
+                </li>
+            }
+            else if (flag is null)
             {
                 <li class="ingredients__item"><CheckLine CheckKey="index">@Line(ing)</CheckLine></li>
             }
@@ -56,6 +65,9 @@
 
     /// <summary>People plus guests under "Today for".</summary>
     [Parameter] public int Headcount { get; set; }
+
+    /// <summary>The adapted view when it is shown (ADR 0034); null = the original lines.</summary>
+    [Parameter] public AdaptedRecipe? Adapted { get; set; }
 
     // Per line, the flag it shows (list marks and the nutrition note's substitutes).
     private IReadOnlyList<FlaggedIngredientDto?> Marks { get; set; } = [];

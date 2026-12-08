@@ -10,6 +10,8 @@
     <!-- UI texts per language (docs/adr/0008-multilingual-ui.md); explicit names, never satellite assemblies. -->
     <EmbeddedResource Include="Locales\*.json" LogicalName="DAOlicious.Web.Locales.%(Filename)%(Extension)" WithCulture="false" />
     <Content Remove="Locales\*.json" />
+    <EmbeddedResource Include="EatingOut\allergy-card.json" LogicalName="DAOlicious.Web.EatingOut.allergy-card.json" WithCulture="false" />
+    <Content Remove="EatingOut\allergy-card.json" />
     <EmbeddedResource Include="Locales\roadmap\*.json" LogicalName="DAOlicious.Web.Roadmap.%(Filename)%(Extension)" WithCulture="false" />
     <Content Remove="Locales\roadmap\*.json" />
     <!-- "News": CHANGELOG.md is the English changelog; German (the source of keys) and Spanish live next to the UI texts. -->

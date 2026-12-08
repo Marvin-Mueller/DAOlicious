@@ -28,6 +28,11 @@ db = sqlite3.connect(sys.argv[1])
 db.execute("UPDATE recipes SET image_path = ? WHERE id = ?", ("/recipe-images/" + sys.argv[2] + ".jpg", sys.argv[2]))
 db.commit()' "$data/recipes.db" "$id"
 done
+# Never publish a gallery with the drawn placeholder: every demo recipe needs a photo.
+missing=$("$py" -c 'import sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+print(" ".join(r[0] for r in db.execute("SELECT id FROM recipes WHERE IFNULL(LENGTH(image_path), 0) = 0 ORDER BY id")))' "$data/recipes.db")
+[ -z "$missing" ] || { echo "Demo recipes without a photo in docs/assets/demo-photos/: $missing"; exit 1; }
 
 [ -f data/sighi-cache.json ] || export DAOLICIOUS_SIGHI_CACHE="$root/data/sighi-demo.json"
 
