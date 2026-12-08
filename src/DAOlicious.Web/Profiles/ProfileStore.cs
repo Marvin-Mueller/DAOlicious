@@ -43,9 +43,13 @@ public sealed class ProfileStore(string filePath, Lock? gate = null)
     /// </summary>
     /// <param name="listScore">Score in the recipe list (wish 12e); null keeps the stored one.</param>
     /// <param name="ageGroup">Age band (ADR 0045); null keeps the stored one.</param>
+    /// <param name="mild">
+    /// "Mag es mild" (ADR 0045 point 4); null keeps the stored one. Choosing a band of 1 to 6 years
+    /// switches it on (<see cref="PersonProfile.MildByDefault"/>); afterwards the switch decides.
+    /// </param>
     public PersonProfile Save(
         string? id, string name, IntoleranceSettings settings, IReadOnlyList<string>? dislikes = null, ListScore? listScore = null,
-        AgeGroup? ageGroup = null)
+        AgeGroup? ageGroup = null, bool? mild = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         var cleanName = StoreText.CleanName(name);
@@ -67,6 +71,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null)
                     Dislikes = dislikes is null ? all[index].Dislikes : NoneAsNull(TasteRule.Clean(dislikes)),
                     ListScore = listScore ?? all[index].ListScore,
                     AgeGroup = ageGroup ?? all[index].AgeGroup,
+                    Mild = Mild(all[index].AgeGroup, ageGroup, mild, all[index].Mild),
                 };
                 all[index] = stored;
             }
@@ -76,6 +81,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null)
                 {
                     ListScore = listScore ?? ListScore.None,
                     AgeGroup = ageGroup ?? AgeGroup.Adult,
+                    Mild = Mild(AgeGroup.Adult, ageGroup, mild, stored: false),
                 };
                 all.Add(stored);
             }
@@ -84,6 +90,10 @@ public sealed class ProfileStore(string filePath, Lock? gate = null)
             return stored;
         }
     }
+
+    /// <summary>A band of 1 to 6 years chosen now (it was another before) starts with "mild" on; otherwise the switch decides.</summary>
+    private static bool Mild(AgeGroup before, AgeGroup? after, bool? posted, bool stored) =>
+        (after is { } band && PersonProfile.MildByDefault(band) && !PersonProfile.MildByDefault(before)) || (posted ?? stored);
 
     /// <summary>
     /// Renames and updates one profile only while <paramref name="when"/> holds for the stored

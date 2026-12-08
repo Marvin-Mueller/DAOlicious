@@ -22,10 +22,13 @@ public partial class RecipeDetail
     /// shown translated, the translated items of the lines (no lookup); each note names the
     /// recipe's own line in the shown language.
     /// </summary>
-    private static List<(TasteNote, string)> TasteNotes(DAOlicious.Data.RecipeDetail recipe, IEnumerable<PersonProfile> people) =>
+    /// Hot lines (stamped at ingest, ADR 0045 point 4) follow for each person who likes it mild.
+    private static List<(TasteNote, string)> TasteNotes(DAOlicious.Data.RecipeDetail recipe, IReadOnlyList<PersonProfile> people) =>
         [.. TasteRule.Find(people, recipe.Ingredients.Select(i => i.CanonicalName),
                 recipe.IsTranslated ? recipe.Ingredients.Select(i => i.Item) : null)
             .Select(note => (note, recipe.Ingredients.First(i =>
                 string.Equals(i.CanonicalName.Trim(), note.Ingredient, StringComparison.Ordinal)
-                || string.Equals(i.Item?.Trim(), note.Ingredient, StringComparison.Ordinal)).RawText))];
+                || string.Equals(i.Item?.Trim(), note.Ingredient, StringComparison.Ordinal)).RawText)),
+         .. TasteRule.FindHot(people, recipe.Ingredients.Where(i => i.Hot).Select(i => i.RawText))
+            .Select(note => (note, note.Ingredient))];
 }

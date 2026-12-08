@@ -286,6 +286,15 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     /// amounts; intolerances and the verdict are the same as for adults.
     /// </summary>
     public AgeGroup AgeGroup { get; init; }
+
+    /// <summary>
+    /// "Mag es mild" (ADR 0045 point 4): lines stamped hot at ingest get a quiet taste note for
+    /// this person (<see cref="TasteRule.FindHot"/>). A taste, never part of the verdict.
+    /// </summary>
+    public bool Mild { get; init; }
+
+    /// <summary>Whether a band starts with "Mag es mild" switched on when it is chosen (1 to 6 years, ADR 0045).</summary>
+    public static bool MildByDefault(AgeGroup group) => group is AgeGroup.Toddler or AgeGroup.Small;
 }
 
 /// <summary>

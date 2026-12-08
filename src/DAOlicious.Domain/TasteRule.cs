@@ -4,9 +4,10 @@ namespace DAOlicious.Domain;
 
 /// <summary>A person of the selection does not like an ingredient of the recipe.</summary>
 /// <param name="Person">Name of the person.</param>
-/// <param name="Dislike">The person's own word for it, as saved in the profile.</param>
+/// <param name="Dislike">The person's own word for it, as saved in the profile; empty for a hot line.</param>
 /// <param name="Ingredient">Canonical name of the recipe line that matched.</param>
-public sealed record TasteNote(string Person, string Dislike, string Ingredient);
+/// <param name="Hot">The line makes the dish hot and the person likes it mild (ADR 0045 point 4).</param>
+public sealed record TasteNote(string Person, string Dislike, string Ingredient, bool Hot = false);
 
 /// <summary>
 /// Tastes (ADR 0006): compares the dislikes of the chosen people with the canonical ingredient
@@ -135,6 +136,18 @@ public static class TasteRule
         }
 
         return notes;
+    }
+
+    /// <summary>
+    /// One note per person who likes it mild (<see cref="PersonProfile.Mild"/>) and per line the
+    /// ingest stamped hot, in the order of the people and the lines. Only reads the stamps.
+    /// </summary>
+    public static IReadOnlyList<TasteNote> FindHot(IEnumerable<PersonProfile> people, IEnumerable<string?> hotNames)
+    {
+        ArgumentNullException.ThrowIfNull(people);
+        ArgumentNullException.ThrowIfNull(hotNames);
+        var names = NonEmpty(hotNames).Distinct(StringComparer.Ordinal).ToList();
+        return [.. people.Where(p => p.Mild).SelectMany(p => names.Select(n => new TasteNote(p.Name, "", n, Hot: true)))];
     }
 
     private static List<string> NonEmpty(IEnumerable<string?> names) =>
