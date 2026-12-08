@@ -34,7 +34,11 @@ public sealed class ReceiptTests
         Assert.Equal("migros", reading.Chain);
         Assert.Equal(new DateOnly(2026, 12, 8), reading.Date);
         Assert.Equal(
-            [new ReceiptLine("M-Budget Vollmilch UHT 1l", 2.80m), new ReceiptLine("Bio Rüebli 1kg", 2.45m), new ReceiptLine("Laktosefreier Joghurt Nature", 0.95m)],
+            [
+                new ReceiptLine("M-Budget Vollmilch UHT 1l", 2.80m, new PackSize(2000m, PackSize.Millilitres)),
+                new ReceiptLine("Bio Rüebli 1kg", 2.45m, new PackSize(1000m, PackSize.Grams)),
+                new ReceiptLine("Laktosefreier Joghurt Nature", 0.95m),
+            ],
             reading.Lines);
     }
 
@@ -95,7 +99,9 @@ public sealed class ReceiptTests
             3 x 1.00
             """);
 
-        Assert.Equal([new ReceiptLine("Bananen", 1.48m), new ReceiptLine("Eier Freiland", 2.38m), new ReceiptLine("Reis", 2.00m)], reading.Lines);
+        Assert.Equal(
+            [new ReceiptLine("Bananen", 1.48m, new PackSize(512m, PackSize.Grams)), new ReceiptLine("Eier Freiland", 2.38m), new ReceiptLine("Reis", 2.00m)],
+            reading.Lines);
     }
 
     [Fact]
