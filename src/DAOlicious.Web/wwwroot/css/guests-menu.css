@@ -6,5 +6,10 @@
 
 /* The outcome of the tap, right under the button (the post keeps the scroll position). */
 .plan-guests__notice {
-    margin-block-end: var(--space-2);
+    margin: 0 0 var(--space-2);
+}
+
+/* The strip is a sunken fill already; an info notice inside it is raised to stand out. */
+.plan-guests__notice.notice--info {
+    background: var(--color-surface);
 }

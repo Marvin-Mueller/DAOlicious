@@ -38,15 +38,19 @@ shopping list" then buys for it.
 ## Design
 
 - `POST /woche/gaeste/menue` (antiforgery like all forms): party = household people of
-  "Today for" plus the invitation's guests; list query with their settings (Red hidden,
-  deleted recipes left out); `GuestMenu.Suggest(list, extras, plan, day, meal)`;
-  `GuestHost.PlanMenu(invite, dishes, ownKey)` adds the dishes for the own party under the
-  household gate, then rejoins the guests. Redirect to the week with `menue=<n>`.
+  "Today for" plus the invitation's guests; list query with their settings (Red kept, so a
+  planned dish that is Red for the table still fills its course; deleted recipes left out);
+  `GuestMenu.Suggest(list, extras, plan, day, meal)` (never suggests Red; `OpenCourses` 0
+  means the meal is complete) and `GuestHost.PlanMenu(invite, dishes, ownKey)` adds the dishes for the own party under the
+  household gate, then rejoins the guests. Redirect to the week with
+  `menue=<invite id>.<n | voll>`; no parameter when the invitation became past or disappeared.
 - `GuestMenu.Suggest`: per course not yet in the meal, Green before Yellow, then the course's
   best category (starter before soup before salad), stable by day and meal; none planned that
   day; avoids main ingredients of the other dishes of the meal while possible.
-- Week page: notice "n courses planned for everyone" with the hint to the shopping button, or
-  "No suitable menu found" with a next step.
+- Guest strip of that invitation, right under the button (the enhanced post keeps the scroll
+  position, so a notice at the top of the week would be out of view): "n courses planned for
+  everyone" with the hint to the shopping button, "this meal already has every course", or
+  "No suitable menu found" for the open courses with a next step.
 
 ## Test strategy
 

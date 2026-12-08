@@ -18,6 +18,12 @@ public enum MenuCourse
     Dessert = 2,
 }
 
+/// <summary>The suggested menu of one meal.</summary>
+/// <param name="Dishes">One recipe per open course that has a suitable one, in course order.</param>
+/// <param name="OpenCourses">How many of the three courses the meal did not have yet; 0 means it is
+/// complete (not that nothing suits the table).</param>
+public sealed record MenuSuggestion(IReadOnlyList<(MenuCourse Course, RecipeListItem Recipe)> Dishes, int OpenCourses);
+
 /// <summary>
 /// "Menu for everyone" (wish 21c, ADR 0047): a starter, a main dish and a dessert for one meal
 /// with guests, each Green or Yellow for the whole table. Pure runtime logic over the list
@@ -46,7 +52,8 @@ public static class GuestMenu
     /// <param name="plan">The whole plan.</param>
     /// <param name="day">Day of the meal.</param>
     /// <param name="meal">The meal.</param>
-    public static IReadOnlyList<(MenuCourse Course, RecipeListItem Recipe)> Suggest(
+    /// <returns>The dishes to plan, and how many courses the meal did not have yet (0: the meal is complete).</returns>
+    public static MenuSuggestion Suggest(
         IReadOnlyList<RecipeListItem> evaluated,
         IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlyList<PlannedMeal> plan,
@@ -91,30 +98,7 @@ public static class GuestMenu
             taken.UnionWith(WeekFill.MainsOf(pick));
         }
 
-        return picks;
-    }
-
-    /// <summary>
-    /// How many of the three courses the meal does not have yet. 0 means the meal is complete
-    /// and there is nothing to suggest (not that nothing suits the table).
-    /// </summary>
-    /// <param name="evaluated">The recipe list, Red included (see <see cref="Suggest"/>).</param>
-    /// <param name="extras">Household changes per recipe id (own categories).</param>
-    /// <param name="plan">The whole plan.</param>
-    /// <param name="day">Day of the meal.</param>
-    /// <param name="meal">The meal.</param>
-    public static int OpenCourses(
-        IReadOnlyList<RecipeListItem> evaluated,
-        IReadOnlyDictionary<string, RecipeExtras> extras,
-        IReadOnlyList<PlannedMeal> plan,
-        DateOnly day,
-        MealSlot meal)
-    {
-        ArgumentNullException.ThrowIfNull(evaluated);
-        ArgumentNullException.ThrowIfNull(extras);
-        ArgumentNullException.ThrowIfNull(plan);
-        var atTable = AtTable(evaluated, plan, day, meal);
-        return Courses.Count(c => !Has(atTable, extras, c.Tags));
+        return new(picks, Courses.Count(c => !Has(atTable, extras, c.Tags)));
     }
 
     /// <summary>The dishes already planned for the meal, whatever their verdict.</summary>

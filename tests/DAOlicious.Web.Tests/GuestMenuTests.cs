@@ -17,8 +17,8 @@ public sealed class GuestMenuTests
     private static PlannedMeal Meal(string recipeId, MealSlot slot = MealSlot.Dinner) =>
         new("m-" + recipeId, Day, slot, recipeId, recipeId, "alle");
 
-    private static List<(MenuCourse, string)> Ids(IReadOnlyList<(MenuCourse Course, RecipeListItem Recipe)> menu) =>
-        [.. menu.Select(m => (m.Course, m.Recipe.Id))];
+    private static List<(MenuCourse, string)> Ids(MenuSuggestion menu) =>
+        [.. menu.Dishes.Select(m => (m.Course, m.Recipe.Id))];
 
     [Fact]
     public void OneDishPerCourse_GreenBeforeYellow_StarterBeforeSoup()
@@ -67,7 +67,7 @@ public sealed class GuestMenuTests
 
         var menu = GuestMenu.Suggest(list, NoExtras, [], Day, MealSlot.Dinner);
 
-        Assert.Equal("pear-dessert", menu.Single(m => m.Course == MenuCourse.Dessert).Recipe.Id);
+        Assert.Equal("pear-dessert", menu.Dishes.Single(m => m.Course == MenuCourse.Dessert).Recipe.Id);
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class GuestMenuTests
         var menu = GuestMenu.Suggest(list, extras, [], Day, MealSlot.Dinner);
 
         Assert.Equal([(MenuCourse.Dessert, "cake")], Ids(menu));
-        Assert.Empty(GuestMenu.Suggest([], NoExtras, [], Day, MealSlot.Dinner));
+        Assert.Empty(GuestMenu.Suggest([], NoExtras, [], Day, MealSlot.Dinner).Dishes);
     }
 
     [Fact]
@@ -104,12 +104,12 @@ public sealed class GuestMenuTests
 
         var menu = GuestMenu.Suggest(list, NoExtras, [Meal("red-main")], Day, MealSlot.Dinner);
 
-        Assert.Empty(menu);
-        Assert.Equal(2, GuestMenu.OpenCourses(list, NoExtras, [Meal("red-main")], Day, MealSlot.Dinner));
+        Assert.Empty(menu.Dishes);
+        Assert.Equal(2, menu.OpenCourses);
     }
 
     [Fact]
-    public void OpenCourses_IsZero_WhenTheMealHasEveryCourse()
+    public void OpenCourses_IsZero_WhenTheMealHasEveryCourse_WhateverItsVerdicts()
     {
         RecipeListItem[] list =
         [
@@ -119,7 +119,7 @@ public sealed class GuestMenuTests
         ];
         PlannedMeal[] plan = [Meal("soup"), Meal("main"), Meal("dessert")];
 
-        Assert.Equal(0, GuestMenu.OpenCourses(list, NoExtras, plan, Day, MealSlot.Dinner));
-        Assert.Equal(3, GuestMenu.OpenCourses(list, NoExtras, plan, Day, MealSlot.Lunch));
+        Assert.Equal(0, GuestMenu.Suggest(list, NoExtras, plan, Day, MealSlot.Dinner).OpenCourses);
+        Assert.Equal(3, GuestMenu.Suggest(list, NoExtras, plan, Day, MealSlot.Lunch).OpenCourses);
     }
 }

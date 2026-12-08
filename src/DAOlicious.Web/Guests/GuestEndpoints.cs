@@ -97,14 +97,13 @@ public static class GuestEndpoints
             IReadOnlyList<RecipeListItem> evaluated = [.. recipes.Query(filter)
                 .Where(r => !(all.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))];
             var week = MealPlanEndpoints.WeekUrl(invite.Day);
-            var meals = plan.GetAll();
-            if (GuestMenu.OpenCourses(evaluated, all, meals, invite.Day, invite.Meal) == 0)
+            var menu = GuestMenu.Suggest(evaluated, all, plan.GetAll(), invite.Day, invite.Meal);
+            if (menu.OpenCourses == 0)
             {
                 return Results.LocalRedirect($"{week}&{MenuParam}={invite.Id}.{MenuComplete}");
             }
 
-            var menu = GuestMenu.Suggest(evaluated, all, meals, invite.Day, invite.Meal);
-            var planned = menu.Count == 0 ? 0 : host.PlanMenu(invite, [.. menu.Select(m => (m.Recipe.Id, m.Recipe.Title))], ownKey);
+            var planned = menu.Dishes.Count == 0 ? 0 : host.PlanMenu(invite, [.. menu.Dishes.Select(m => (m.Recipe.Id, m.Recipe.Title))], ownKey);
             return planned is { } n
                 ? Results.LocalRedirect($"{week}&{MenuParam}={invite.Id}.{n}")
                 : Results.LocalRedirect(week); // invitation gone or meal past meanwhile: nothing to report
