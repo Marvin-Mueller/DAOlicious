@@ -38,6 +38,7 @@ public static class DataFiles
         ShoppingAisleMemory.FileName,
         ShoppingProductStore.FileName,
         PantryStore.FileName,
+        StapleStore.FileName,
         RecipeExtrasStore.FileName,
         SubstituteExperienceStore.FileName,
         // Guest invitations of the coming meals (token hashes only, docs/features/guests.md).
