@@ -1,0 +1,69 @@
+# 0038. Agent key: automated checks from the cloud read the live app without a passkey
+
+- Status: accepted
+- Date: 2026-12-08
+
+## Context
+Agents work from cloud containers (Claude Code sessions, scheduled runs). They should be
+able to check the live app at https://daolicious.fly.dev themselves, without Marvin's Mac
+or a browser on his device. Today that is impossible:
+
+- People sign in with passkeys only (ADR 0015). A passkey lives on a real authenticator;
+  a headless browser in a container has none, and a software passkey for an agent would be
+  a full account in the real household.
+- Machines reach `/ops/*` with the site password (Basic auth, GitHub secret
+  `SITE_PASSWORD`). Cloud sessions cannot read GitHub secrets, and copying the site password
+  into a session would put a long-lived secret that also opens backups into transcripts.
+- The cloud network allowlist blocked `daolicious.fly.dev` (added by Marvin, 2026-12-08).
+
+Marvin decided (2026-12-08) that agents get no access to the real household's data, not
+even read-only, until they have a demo household of their own.
+
+## Decision
+1. **One agent key per household**, created, renewed or deleted by any signed-in account on
+   its own person page (Settings → person → Access → "Agent key"). The key is
+   `daoagent_` plus 32 random bytes (Base64url), shown once; `accounts.json` stores only its
+   SHA-256 hash, who created it and when. A new key replaces the old one. No Fly secret, no
+   GitHub secret, no config value.
+2. **Sent as a request header `X-DAO-Agent`.** The key is stored as a *network secret* of
+   the cloud environment (host `daolicious.fly.dev`, header `X-DAO-Agent`): the cloud proxy
+   adds the header to every request to that host, so the key never appears in the container,
+   in tool output or in a transcript. `curl` and Playwright need no extra setup.
+3. **A separate middleware** (`AgentAccessMiddleware`, before `SitePasswordMiddleware`) checks
+   the header. A wrong key is a 401 and counts towards the login throttle (10 guesses per
+   15 minutes and client). A valid key on a path or method outside the agent's scope is a
+   403. Only then does the request get an identity with authentication type `agent`, which
+   has no account, no person and no passkey.
+4. **Stage 1 scope: `GET /ops/status` only** (version, health, error counts, disk, timings).
+   No page, no backup (`/ops/backup`), no feedback (`/ops/feedback`), no API, nothing that
+   changes state.
+5. **Stage 2 scope: a demo household of the agent's own.** Once stores are resolved per
+   household (ADR 0036, stage 17b), the instance gets a demo household with made-up people
+   and the CC0 demo recipes, and the agent identity resolves to that household and never to
+   `home`. There it may read and write like a person (E2E flows on the live app). The stage-1
+   allowlist then grows by the household's pages; `home` stays closed. Agent requests do not
+   count as use for the deploy's quiet-moment wait (`timings.lastRequestAt`).
+
+## Consequences
+- Agents check the live app with
+  `curl -fsS https://daolicious.fly.dev/ops/status` from any cloud session of Marvin's
+  environment (how-to: [`docs/automation/prod-access.md`](../automation/prod-access.md)).
+- The key is a secret: Marvin creates it and stores it in the cloud environment himself;
+  agents never see or handle it. Deleting it on the person page ends access at once.
+- The site password stays the machine access of deploy and the ops workflow (ADR 0009); the
+  agent key does not replace it and does not open backups.
+- Every new path for the agent is a decision in this ADR, not a quiet widening: the allowlist
+  lives in one method (`AgentAccessMiddleware.IsOpenToAgent`) and a test pins it.
+
+## Rejected alternatives
+- **A passkey account for the agent**: a software authenticator in the container is a full
+  member of the real household (all accounts are equal, ADR 0015), the opposite of what
+  Marvin decided.
+- **The site password in the cloud environment**: it also opens backups with every household
+  file, it is shared with deploy and the ops workflow, and rotating it means touching two
+  repos' secrets.
+- **A token in a cloud environment variable**: environment variables are plain text in the
+  environment and visible to every process and transcript; the proxy's network secret is not.
+- **A second Fly app as staging**: perfect isolation, but double cost and deploys (cost brake).
+- **Read-only access to the real household now** (recipes, plan, list, without diary and
+  people): offered to Marvin, declined; verdicts on recipe pages still show who reacts to what.

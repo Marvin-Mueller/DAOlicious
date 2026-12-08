@@ -37,6 +37,90 @@ public static class ReceiptCheck
     }
 
     /// <summary>
+    /// Value of a receipt line in the "which line is it?" choice: the amount (invariant) and the
+    /// printed name, so the save can take the price and remember the line without a stored draft.
+    /// </summary>
+    public static string SourceValue(ReceiptLine line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return $"{line.Amount.ToString("0.00", CultureInfo.InvariantCulture)}|{line.Name}";
+    }
+
+    /// <summary>
+    /// Reads a value of <see cref="SourceValue"/> back; null for empty or tampered input. The
+    /// amount is checked like a typed price, the name only by length (it is only folded to words).
+    /// </summary>
+    public static ReceiptLine? ParseSource(string? value)
+    {
+        var bar = value?.IndexOf('|', StringComparison.Ordinal) ?? -1;
+        if (bar <= 0 || !PaidPrice.TryParse(value![..bar], out var amount))
+        {
+            return null;
+        }
+
+        var name = value[(bar + 1)..].Trim();
+        return name.Length is > 0 and <= 200 ? new ReceiptLine(name, amount) : null;
+    }
+
+    /// <summary>
+    /// The prices and aliases of a posted receipt check: a row whose price field is empty takes the
+    /// amount of the line picked for it; every picked line is an alias for its item. Rows without a
+    /// pick pass through unchanged.
+    /// </summary>
+    public static (List<(string? Name, string? Amount)> Prices, List<(string? Text, string? Item)> Aliases) Picked(
+        IReadOnlyList<(string? Name, string? Amount, string? Source)> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        var prices = new List<(string?, string?)>(rows.Count);
+        var aliases = new List<(string?, string?)>();
+        foreach (var (name, amount, source) in rows)
+        {
+            if (ParseSource(source) is { } line && !string.IsNullOrWhiteSpace(name))
+            {
+                aliases.Add((line.Name, name));
+                prices.Add((name, string.IsNullOrWhiteSpace(amount) ? line.Amount.ToString("0.00", CultureInfo.InvariantCulture) : amount));
+            }
+            else
+            {
+                prices.Add((name, amount));
+            }
+        }
+
+        return (prices, aliases);
+    }
+
+    /// <summary>
+    /// The products to keep from a posted receipt check (wish 11c): for each row whose index the
+    /// person ticked in <paramref name="keep"/>, the item and the printed name of its receipt line,
+    /// the matched one (<c>Line</c>) or else the one picked for it (<c>Source</c>). Rows without a
+    /// line, unknown or repeated indices and overlong names are skipped.
+    /// </summary>
+    public static IReadOnlyList<(string Item, string Product)> Kept(
+        IReadOnlyList<(string? Name, string? Line, string? Source)> rows, IEnumerable<string?> keep)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(keep);
+        var kept = new List<(string, string)>();
+        var seen = new HashSet<int>();
+        foreach (var value in keep)
+        {
+            if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var i) || i >= rows.Count || !seen.Add(i))
+            {
+                continue;
+            }
+
+            var (name, line, source) = rows[i];
+            var product = string.IsNullOrWhiteSpace(line) ? ParseSource(source)?.Name : line.Trim();
+            if (!string.IsNullOrWhiteSpace(name) && product is { Length: > 0 and <= ShoppingProductStore.MaxProductLength })
+            {
+                kept.Add((name, product));
+            }
+        }
+
+        return kept;
+    }
+
+    /// <summary>
     /// When a price from the receipt counts as paid: noon (UTC) of the confirmed date; today,
     /// an unreadable date, one in the future or one older than <see cref="MaxAge"/> give <paramref name="now"/>.
     /// </summary>

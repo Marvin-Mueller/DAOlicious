@@ -69,3 +69,5 @@ Briefly, with a reason.
 - [0035 Personal thresholds: suggested from counting, stored in the existing settings](0035-personal-thresholds-from-counting.md)
 - [0031 Nutrition as its own axis: per-line values at ingest, sums at runtime](0031-nutrition-as-its-own-axis.md)
 - [0037 Native app: one .NET MAUI codebase with native screens, small platform extensions](0037-native-app-with-dotnet-maui.md)
+- [0038 Agent key: automated checks from the cloud read the live app without a passkey](0038-agent-key-for-cloud-checks.md)
+- [0039 Seasonal and regional: calendar in the knowledge base, month masks stored at ingest](0039-seasonal-calendar-as-stored-month-masks.md)

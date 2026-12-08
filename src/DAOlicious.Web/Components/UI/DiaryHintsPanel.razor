@@ -5,6 +5,7 @@
    the person decides what goes onto their "does not tolerate" list. *@
 <section class="diary-hints" aria-labelledby="diary-hints-title" data-tour="diary-hints">
     <h2 id="diary-hints-title" class="section__title">@T["Diary.Hints"]</h2>
+    <DiaryThresholdOffers Offers="Offers" PersonId="@PersonId" Saved="@Saved" />
     @if (!Result.Enough)
     {
         <p class="hint">@T["Diary.Hints.NotYet", DiaryPatterns.MinMeals, DiaryPatterns.MinMealsWithComplaints, Result.Meals, Result.MealsWithComplaints]</p>
@@ -82,6 +83,12 @@
 
     /// <summary>Show everything expanded (the printed report).</summary>
     [Parameter] public bool Open { get; set; }
+
+    /// <summary>Threshold offers (ADR 0035); none in the printed report.</summary>
+    [Parameter] public IReadOnlyList<ThresholdOffer> Offers { get; set; } = [];
+
+    /// <summary>The page's confirmation, passed on to the offers.</summary>
+    [Parameter] public string? Saved { get; set; }
 
     /// <summary>Suspected foods the person has not noted as "does not tolerate" yet.</summary>
     [Parameter] public IReadOnlyList<string> Learnable { get; set; } = [];
