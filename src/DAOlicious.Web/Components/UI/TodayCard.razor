@@ -1,0 +1,88 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject MealPlanStore Plan
+@inject IRecipeQuery RecipeQuery
+@inject AudienceResolver Audiences
+@inject ILoggerFactory Logs
+
+@* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
+   party's traffic light, and fish or meat for the next days that wants buying fresh. Reads
+   the stored plan and flags only; hidden when there is nothing to say. *@
+@if (_today.Count > 0 || _fresh.Count > 0)
+{
+    <section class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
+        <div class="today-card__head">
+            <h2 id="today-card-heading" class="today-card__title"><Icon Name="calendar" />@T["Today.Title"]</h2>
+            <a href="/woche" class="today-card__more">@T["Plan.Open"]</a>
+        </div>
+        @if (_today.Count > 0)
+        {
+            <ul class="list today-card__list">
+                @foreach (var meal in _today)
+                {
+                    <li>
+                        <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="today-card__meal" data-offline-keep="">
+                            <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
+                            <span class="plan-meal__title row__title">@meal.Title</span>
+                            <PlanMealMeta Verdict="meal.Verdict" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="today-card__none">@T["Today.Nothing"]</p>
+        }
+        @foreach (var fresh in _fresh)
+        {
+            <p class="plan-hint today-card__fresh" data-testid="today-fresh">
+                <Icon Name="basket" />
+                <span>@T["Today.Fresh", fresh.Day, string.Join(", ", fresh.Items)]</span>
+            </p>
+        }
+    </section>
+}
+
+@code {
+    private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party);
+
+    private sealed record FreshReminder(string Day, IReadOnlyList<string> Items);
+
+    private List<TodayMeal> _today = [];
+    private List<FreshReminder> _fresh = [];
+    private bool _loadError;
+
+    protected override void OnInitialized()
+    {
+        var today = Audiences.Today();
+        var language = T.Language.Content;
+        var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayCard>());
+        var plan = Plan.GetAll();
+
+        _today = [.. TodayGlance.Today(plan, today).Select(entry =>
+        {
+            var party = Audiences.Resolve(entry.AudienceKey);
+            var recipe = recipes.GetById(entry.RecipeId, language);
+            return recipe is null
+                ? new TodayMeal(entry, entry.RecipeTitle, null, party.Label)
+                : new TodayMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label);
+        })];
+
+        // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive.
+        bool Sensitive(PlannedMeal m) => Audiences.Resolve(m.AudienceKey).Settings.Any(s => s.HistamineActive);
+        var leftovers = Leftovers.Roles(plan.Where(m => m.Day >= today), Sensitive);
+        _fresh = [.. TodayGlance.FreshAhead(plan, today, leftovers)
+            .Where(Sensitive)
+            .Select(m => (Meal: m, Recipe: recipes.GetById(m.RecipeId, language)))
+            .Where(x => x.Recipe is not null)
+            .Select(x => new FreshReminder(DayName(x.Meal.Day, today), FreshBuying.Items(x.Recipe!)))
+            .Where(r => r.Items.Count > 0)];
+        _loadError = recipes.Failed;
+    }
+
+    // "morgen" or the plain weekday as it reads inside a sentence ("für Donnerstag", "para el jueves").
+    private string DayName(DateOnly day, DateOnly today) =>
+        day == today.AddDays(1) ? T["Plan.Tomorrow.Inline"] : T.Language.Culture.DateTimeFormat.GetDayName(day.DayOfWeek);
+}
