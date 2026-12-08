@@ -1,5 +1,6 @@
 using DAOlicious.Domain;
 using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Household;
 
 namespace DAOlicious.Web.Diary;
 
@@ -36,7 +37,7 @@ public static class DiaryAccess
 
     /// <summary>The people this request may see.</summary>
     public static IReadOnlyList<PersonProfile> Visible(HttpContext? context, IReadOnlyList<PersonProfile> people) =>
-        Visible(people, context?.RequestServices.GetService<AccountStore>()?.All() ?? [], SignedIn.Account(context));
+        Visible(people, context?.RequestServices.CurrentAccounts() ?? [], SignedIn.Account(context));
 
     /// <summary>The visible person with this id, or null.</summary>
     public static PersonProfile? Find(HttpContext? context, IReadOnlyList<PersonProfile> people, string? personId) =>

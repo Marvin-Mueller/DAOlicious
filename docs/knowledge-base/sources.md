@@ -46,8 +46,10 @@ case goes with `H=` into the golden set, which runs through the real parser
 
 | Abbr. | Source | Used for |
 |---|---|---|
-| VA | Varney J. et al. (2017), "FODMAPs: food composition, defining cutoff values and international application", J Gastroenterol Hepatol 32 Suppl 1:53–61 (PMID 28244665); the per-serving cut-offs as cited in later reviews: excess fructose < 0.15 g, polyols < 0.4 g | thresholds per serving: fructose 0.15 g; sorbitol 0.2 g, half the polyol cut-off, because mannitol may come on top (conservative). Only the published group cut-offs, never per-food values from the Monash app |
-| FDC | USDA FoodData Central, SR Legacy (public domain, CC0) | excess fructose (fructose minus glucose) per 100 g and typical piece and spoon weights: honey (FDC 169640), apple (NDB 09003), pear (NDB 09252). Rounded up |
+| VA | Varney J. et al. (2017), "FODMAPs: food composition, defining cutoff values and international application", J Gastroenterol Hepatol 32 Suppl 1:53–61 (PMID 28244665); the per-serving cut-offs as cited in later reviews: excess fructose < 0.15 g, total oligosaccharides < 0.3 g, polyols < 0.4 g (quoted e.g. in Ispiryan et al. 2020, Eur Food Res Technol, doi:10.1007/s00217-020-03633-6) | thresholds per serving: fructose 0.15 g; sorbitol 0.2 g, half the polyol cut-off, because mannitol may come on top; fructans 0.15 g, half the oligosaccharide cut-off, because GOS may come on top (conservative). Only the published group cut-offs, never per-food values from the Monash app |
+| FDC | USDA FoodData Central, SR Legacy (public domain, CC0) | excess fructose (fructose minus glucose) per 100 g and typical piece and spoon weights: honey (FDC 169640), apple (NDB 09003), pear (NDB 09252); weights only: garlic clove 3 g (NDB 11215), wheat flour cup 125 g (NDB 20081). Rounded up |
+| MU07 | Muir J.G. et al. (2007), "Fructan and free fructose content of common Australian vegetables and fruit", J Agric Food Chem 55(16):6619–27 (PMID 17625872): garlic, artichoke, shallots, leek bulb and onions 1.2–17.4 g fructans/100 g fresh weight | fructans in garlic: the top of the range, 17.4 g/100 g (conservative) |
+| LI20 | Liljebo T., Störsrud S., Andreasson A. (2020), "Presence of FODMAPs in commonly eaten foods: extension of a database", BMC Nutrition 6:47 (doi:10.1186/s40795-020-00374-3, open access) | fructans in wheat flour: 1.3 g/100 g |
 
 - A food gets a content value only from a citable composition table; without one its amount
   stays "unknown" and always counts. Sorbitol has a threshold but no content values yet
