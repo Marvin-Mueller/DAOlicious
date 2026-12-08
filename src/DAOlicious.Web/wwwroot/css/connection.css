@@ -28,7 +28,9 @@ html.dao-pending::before {
     html.dao-pending::before { animation: none; background-size: 100% 100%; }
 }
 
-.reconnect-bar {
+/* Status pill: a short floating "what just happened" (server restarting, a voice command
+   heard in the cooking mode). Shared design-system pattern (docs/design/README.md). */
+.status-pill {
     position: fixed;
     top: calc(env(safe-area-inset-top) + var(--space-3));
     left: 50%;
@@ -42,10 +44,12 @@ html.dao-pending::before {
     font-size: var(--text-sm);
     box-shadow: var(--shadow-float);
 }
-.reconnect-bar[hidden] { display: none; }
+.status-pill[hidden] { display: none; }
+/* In the /design catalogue: in the flow instead of floating. */
+.status-pill--inline { position: static; transform: none; display: inline-block; }
 
 @media print {
-    html::before, .reconnect-bar { display: none; }
+    html::before, .status-pill { display: none; }
 }
 
 /* Own lines typed in without a connection (js/offline.js): shown until the sync takes them. */

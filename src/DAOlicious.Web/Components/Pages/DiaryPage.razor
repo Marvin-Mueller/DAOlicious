@@ -262,9 +262,17 @@ else
                                     </span>
                                 }
                             </span>
-                            @if (item.Entry is { Kind: DiaryKind.Meal, Nutrition: { } eaten })
+                            @if (item.Entry is { Kind: DiaryKind.Meal, Nutrition: { } eaten } logged)
                             {
-                                <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]</span>
+                                <span class="diary-item__nutrition">
+                                    <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]</span>
+                                    @if (_health && AppleHealth.ShortcutLink(logged) is { } healthLink)
+                                    {
+                                        @* Only iPhone and iPad have Apple Health; js/apple-health.js reveals it there (wish 12h). *@
+                                        <a class="btn btn--quiet btn--sm diary-item__health" href="@healthLink" hidden data-apple-health
+                                           aria-label="@T["Diary.Health.Add", logged.Title ?? ""]"><Icon Name="share" /></a>
+                                    }
+                                </span>
                             }
                             @if (item.Entry is { } own)
                             {
@@ -290,6 +298,10 @@ else
 </div>
 </div>
 
+@if (_healthHint)
+{
+    <p class="hint diary__health" hidden data-apple-health><Icon Name="share" />@T["Diary.Health.Hint"] <a href="@AppleHealth.HelpHref">@T["Diary.Health.Setup"]</a></p>
+}
 <p class="hint diary__visibility"><Icon Name="info" />@(_private ? T["Diary.Visible.Private"] : T["Diary.Visible.Household", _person.Name])</p>
 </div>
 
@@ -312,6 +324,8 @@ else
     private IReadOnlyList<PersonProfile> _visible = [];
     private PersonProfile? _person;
     private bool _private;
+    private bool _health;
+    private bool _healthHint;
     private DateOnly _today;
     private List<DayGroup> _days = [];
     private bool _hasOlder;
@@ -379,6 +393,11 @@ else
             .GroupBy(i => i.Day)
             .OrderByDescending(g => g.Key)
             .Select(g => new DayGroup(g.Key, [.. g.Select(i => i.Item).OrderByDescending(i => i.Time ?? DateTime.MaxValue)]))];
+
+        // Health is the phone owner's: never offer to log someone else's meals there, and only
+        // explain the set-up when a listed meal has values to hand over.
+        _health = AppleHealth.IsOwnDiary(_private, DAOlicious.Web.Accounts.SignedIn.Account(HttpContext) is not null);
+        _healthHint = _health && _days.Any(d => d.Items.Any(i => i.Entry is { } e && AppleHealth.Json(e) is not null));
 
         _planned = [.. Plan.GetAll()
             .Where(m => m.Day == _today)

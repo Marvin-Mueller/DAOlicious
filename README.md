@@ -38,7 +38,9 @@ and that is often lacking in histamine intolerance, where the project started.
   marked substitutes, 🔴 *Doesn't suit* when a load-bearing ingredient is the problem
   (tomato in shakshuka) and cannot sensibly be replaced.
 - **Every verdict explains itself.** Each problematic ingredient is listed with the
-  reason, a substitute and where to find it in the shop. No black box.
+  reason, a substitute and where to find it in the shop. No black box. Short articles with
+  public sources explain the background ("why matured foods?", "what is DAO?", "how much
+  lactose is fine?"), one tap behind the reasons and listed in the help.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
   sorbitol, salicylates, the 14 EU allergens plus single tree nuts, pork and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
@@ -67,6 +69,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your
   favourite markets, opening hours, the prices you paid and your usual product per item.
+- **At home**: after shopping, put the ticked-off items away with one tap; the Shopping
+  tab then knows what is in the cupboard, how much is left and since when a pack is open.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether
   it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
   an ingredient the app does not know makes it "not sure", never green. A scanned product
@@ -77,7 +81,8 @@ and that is often lacking in histamine intolerance, where the project started.
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
-  ingredients each step needs, and "Tolerated it?" at the end.
+  ingredients each step needs, and "Tolerated it?" at the end. Hands busy? Say "next" or
+  "start timer", or let it read the step aloud; recognition runs only on the device.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline, and
   shared as an image, as text or on paper.
@@ -86,6 +91,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Food and symptom diary** per person with hints about what often came before
   complaints, a report for the doctor and elimination phases, nutrition per meal and day
   with a CSV export for spreadsheets. Hints only, never a diagnosis.
+- **Meals into Apple Health** on iPhone and iPad: one tap hands a logged meal's nutrition
+  to a Shortcut you set up once; nothing passes through the server.
 
 **Everywhere**
 - **Made for the phone.** Installable PWA that works offline in the shop, passkey
