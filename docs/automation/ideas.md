@@ -22,11 +22,12 @@ asking for more intolerances (2026-12-08); shared scope, sources, accuracy and m
 for all of them are in [more-intolerances.md](../plans/more-intolerances.md) (read it before planning one).
 Wishes 11a to 11e (prices and products from receipts and the chains' websites) are from 2026-12-08 too.
 Fit, not bolt-on (Marvin, 2026-12-08): prices, products and receipts touch the list, the trip, markets and import. 11a therefore starts with a short plan (`docs/plans/receipts-prices.md`) and an ADR: where receipts, paid prices and products live in the information architecture and navigation (no new tab or button glued onto `/einkauf` without checking the whole shopping flow), how the receipt draft reuses the import drafts instead of a second draft system, and how `PaidPrice` grows (date, source, product) instead of a parallel store. Later stages follow that plan; when one no longer fits, update plan and ADR first.
-Wishes 13a to 18e are the six direction-setting features Marvin approved on 2026-12-08
-(product scanner, eating out, rewritten recipes, personal thresholds, several households,
-native app); shared rules, architecture and order are in [big-directions.md](../plans/big-directions.md).
-Every feature starts with its `a` row (design and architecture, docs only); the six `a` rows
-are independent and can run in parallel.
+Wishes 13a to 24c are direction-setting features Marvin approved on 2026-12-08 (product
+scanner, eating out, rewritten recipes, personal thresholds, several households, native app,
+seasonal, pantry, cooking for guests, voice, knowledge, meal prep); shared rules, architecture
+and order are in [big-directions.md](../plans/big-directions.md). Every feature starts with
+its `a` row (design and architecture, docs only); all `a` rows are independent and can run
+in parallel.
 Rows without a dependency can be built in parallel.
 
 | # | Slug | Wish | Depends on |
@@ -74,6 +75,23 @@ Rows without a dependency can be built in parallel.
 | 18c | `native-shell` | **iOS app shell**: the web app in the chosen shell, native barcode scanner for 13, TestFlight for the household | `native-api` |
 | 18d | `native-widgets-health` | **Widgets and Apple Health**: shopping list and today's dish widgets, diary nutrition written to Health directly (replaces the shortcut of 12h) | `native-shell` |
 | 18e | `native-watch` | **Cooking mode on the Watch**: steps and timers on the wrist, if 18a keeps it | `native-shell` |
+| 19a | `seasonal-design` | **Seasonal and regional: design**: no code; seasonal calendar per ingredient and region (CH first) as knowledge base data with sources, month as runtime input, where the mark, sort and "Fill the week" preference sit, mockups ([big-directions.md](../plans/big-directions.md#19-seasonal-and-regional)) |  |
+| 19b | `seasonal-data` | **Seasonal calendar**: knowledge base file per ingredient and region with sources; "in season" mark on ingredient lines and recipe cards | `seasonal-design` |
+| 19c | `seasonal-planning` | **Seasonal in planning**: sort and filter "in season" in the list, "Fill the week" prefers seasonal recipes, never above the traffic light | `seasonal-data` |
+| 20a | `pantry-design` | **Pantry: design**: no code; ADR pantry as an extension of the shopping list's model in the household folder (trip ticks and scans move items in, cooking takes amounts out), "At home" inside the Shopping tab after walking the whole shopping flow, storage-rule data shared with meal prep, mockups ([big-directions.md](../plans/big-directions.md#20-pantry)) |  |
+| 20b | `pantry-store` | **At home**: pantry list per household, filled from ticked trip lines and by hand, amounts out after cooking | `pantry-design` |
+| 20c | `pantry-scan` | **Scan into the pantry**: a scanned product goes into the pantry | `pantry-store`, `scanner-camera` |
+| 20d | `pantry-recipes` | **Cook with what I have**: list filter ranking recipes by pantry coverage for the party; "opened" date with a quiet hint from source-backed storage rules (fish cans, cheese, sauces) | `pantry-store` |
+| 21a | `guests-design` | **Cooking for guests: design**: no code; ADR for a signed, expiring invite link with a guest form (intolerances, dislikes, no recipe text, no account), guest person for that date in the host household, deletion after the dinner, privacy text, menu suggestion for the whole party, mockups ([big-directions.md](../plans/big-directions.md#21-cooking-for-guests)) |  |
+| 21b | `guests-invite` | **Guests fill in themselves**: invite link and guest form; answers become a guest person for the dinner, deleted afterwards unless kept | `guests-design` |
+| 21c | `guests-menu` | **Menu for everyone**: starter, main and dessert Green or Yellow for the whole party, onto the week plan and the shopping list | `guests-invite` |
+| 22a | `voice-design` | **Voice in the cooking mode: design**: no code; on-device recognition only (off where the browser sends audio to a cloud), fixed command set per language, read-aloud, one switch in the toolbar ([big-directions.md](../plans/big-directions.md#22-voice-in-the-cooking-mode)) |  |
+| 22b | `voice-commands` | **Next, back, repeat, timer by voice**: commands and read-aloud in the cooking mode, off by default | `voice-design` |
+| 23a | `knowledge-design` | **Knowledge: design**: no code; article format (short, sources, date, translated like the news files), link from each `FlaggedIngredient` reason to its trait or rule article, list in help, review rules ([big-directions.md](../plans/big-directions.md#23-knowledge)) |  |
+| 23b | `knowledge-articles` | **Why, explained**: first articles (histamine and aged foods, leftovers, DAO, small amounts, lactose), linked from the verdict's "why" and the help | `knowledge-design` |
+| 24a | `meal-prep-design` | **Meal prep: design**: no code; batch cooking for several days with "from the freezer" plan entries and one shopping amount, source-backed storage rules shared with the pantry, absorbs `leftovers-cook-once` (#180 closed), mockups ([big-directions.md](../plans/big-directions.md#24-meal-prep)) |  |
+| 24b | `meal-prep-plan` | **Cook once, eat several times**: choose recipe and portions, plan gets freezer entries, list counts the amounts once, storage hints for histamine-sensitive parties | `meal-prep-design` |
+| 24c | `meal-prep-freezer` | **What is in the freezer**: frozen portions as pantry items with a frozen date | `meal-prep-plan`, `pantry-store` |
 
 ## In progress (manual threads, do not duplicate)
 
@@ -86,7 +104,6 @@ Rows with an open auto PR are reserved.
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
 | `today-card` | **Today at a glance**: on the recipe list, a small card with today's planned dish(es) from the week plan, the party and their traffic light, plus a line for perishable ingredients of the next days ("Buy the salmon today for Thursday", trait from `fresh-fish-timing`); read-only over the plan and stored flags, hidden when nothing is planned (idea from #154; UX walkthrough: the plan is only reachable via the tab) | 3 | 1 | 2 | 0 | 2.0 | |
-| `leftovers-cook-once` | **Cook once, eat twice**: when the same dish is planned on two days in a row, offer "plan as leftovers": the second day is marked as leftovers and the shopping list counts the amounts once (doubled) instead of two separate lines; the histamine hint from `leftovers-histamine` stays (freeze) (idea from #153) | 3 | 1 | 2 | 0 | 2.0 | |
 | `import-open-drafts` | **Open drafts on the import page**: list unfinished drafts from photo, PDF or text (from `DraftStore`) with "Continue" and "Discard", so a draft is not lost when the person leaves the page (idea from #164) | 2 | 0 | 1 | 0 | 2.0 | |
 | `perishable-cook-day-on-list` | **Cooking day on perishable lines**: once a list entry knows the planned day of its recipe, show "for Thursday: buy on the day or frozen" right on fish and minced-meat lines (idea from #154) | 2 | 2 | 2 | 1 | 1.3 | |
 | `forget-remembered-aisle` | **Forget a remembered aisle**: a small "reset" in the move sheet when a remembered department is shown (idea from #155) | 1 | 0 | 1 | 0 | 1.0 | |

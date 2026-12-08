@@ -1,14 +1,14 @@
-# Plan: six direction-setting features
+# Plan: direction-setting features
 
-Status: planned · Date: 2026-12-08 · Origin: Marvin approved all six ideas ("Alle bitte")
+Status: planned · Date: 2026-12-08 · Origin: Marvin approved two rounds of six ideas ("Alle bitte", "Auch alle bitte")
 
-The backlog rows are wishes 13a–18e in [`docs/automation/ideas.md`](../automation/ideas.md).
+The backlog rows are wishes 13a–24c in [`docs/automation/ideas.md`](../automation/ideas.md).
 This file holds what the rows share: why each feature matters, how it fits the
 architecture (ADR 0001: ingest expensive and offline, runtime cheap and read-only), the
 limits every stage keeps, and the order. Each stage still writes its own
 `docs/plans/auto-…` plan before building.
 
-## Rules for all six
+## Rules for all of them
 
 - **Fit, not bolt-on** (principles item 3). Every feature starts with a design and
   architecture stage (the `a` row): ADR, place in the information architecture and
@@ -24,7 +24,7 @@ limits every stage keeps, and the order. Each stage still writes its own
 - **Same rating everywhere.** Products, menu dishes and rewritten recipes are rated by the
   same knowledge base and `VerdictRule` as recipes, with the same "why" (`FlaggedIngredient`).
   No second rating path.
-- **Parallel first.** All six `a` stages are docs only and independent, so they can run at
+- **Parallel first.** All `a` stages are docs only and independent, so they can run at
   the same time (boost until 2026-12-10). Code stages wait for their `a` stage.
 
 ## 13 Product scanner in the shop
@@ -150,6 +150,93 @@ Widgets, barcode camera, Apple Health directly and an Apple Watch for the cookin
   widgets (shopping list, today's dish), HealthKit write for the diary's nutrition, Watch
   companion for the cooking mode.
 
+## 19 Seasonal and regional
+
+Prefer what is in season where the household lives; highlight fresh, low-histamine choices.
+
+- **Data:** a seasonal calendar per ingredient and region (Switzerland first, Germany
+  next) from published public calendars, as knowledge base data with sources. Pure lookup
+  by month at runtime (the month is input, so the result stays deterministic).
+- **Where it lives:** a quiet "in season" mark on ingredient lines and recipe cards, a sort
+  and filter option in the list, and "Fill the week" preferring seasonal recipes. Seasonal
+  never outranks the traffic light.
+- **Histamine angle:** fresh, in-season produce bought and cooked soon is the low-histamine
+  case; the hint names that only where the knowledge base agrees (no new claim).
+
+## 20 Pantry
+
+The app knows what is at home, suggests recipes from it and warns about opened items that
+have been open too long.
+
+- **One store, not three:** the pantry extends the shopping list's model (ADR 0027 household
+  folder): ticking off a trip line or scanning a product (13) moves it into the pantry; cooking
+  a recipe (cooking mode "done") takes amounts out. No separate inventory app.
+- **Recipes from what is there:** a list filter "Cook with what I have" ranks recipes by
+  how many lines the pantry covers, per party, plain matching on stored ingredient names.
+- **Opened too long:** an item can be marked "opened" (date); a per-food storage rule in
+  the knowledge base (histamine rises in opened fish cans, cheese, sauces; source-backed
+  days) gives a quiet hint, never a verdict change. Same rule data as meal prep (24).
+- **Where it lives:** inside the Shopping tab ("At home" next to the list), not a new tab;
+  decided in 20a with the whole shopping flow.
+
+## 21 Cooking for guests
+
+Guests enter their intolerances through an invite link; the app plans a menu that suits
+everyone.
+
+- **Guest without account:** an invite link (signed, expires, one dinner) opens a short
+  form for the guest's intolerances and dislikes; the answers become a guest person in the
+  household for that date ("Today for" guests already exist, ADR 0006), deleted after the
+  dinner unless the host keeps them. No account, no public recipe page (rejected
+  `share-recipe-link` stays: the form shows no recipe text).
+- **Menu for everyone:** starter, main, dessert suggested from recipes Green or Yellow for
+  the whole party (strictest verdict, as today), onto the week plan and shopping list.
+- **Relation to 17:** guests are not households; a guest who later wants an account gets
+  one through 17c.
+- **Privacy:** the guest's health data stays in the host household's folder, the form says
+  so and who sees it; deleted with the event.
+
+## 22 Voice in the cooking mode
+
+Hands-free "next", "back", "repeat", "start timer" while cooking.
+
+- **On the device only:** the browser's speech recognition where it runs on the device;
+  no audio leaves the device, no server call, no LLM. Where the browser only offers cloud
+  recognition, the feature says so and stays off by default. Read-aloud of steps with the
+  browser's speech synthesis.
+- **Small fixed command set** per UI language (de, en, es and the Swiss variants map to
+  de), so recognition is reliable; everything else is ignored.
+- **Where it lives:** one switch in the cooking mode's toolbar; wake lock already keeps the
+  screen on (ADR 0021).
+
+## 23 Knowledge
+
+Short, vetted explanations with sources, reachable from every verdict.
+
+- **Content:** short articles per topic (why aged cheese, why leftovers, what DAO is, what
+  "small amounts" means, FODMAP groups), written from the sources already in
+  `docs/knowledge-base/sources.md`, each with sources and a date, reviewed in the PR like
+  knowledge base data. No medical advice beyond the sources; the disclaimer applies.
+- **Reachable from the "why":** a `FlaggedIngredient` reason links to the article of its
+  trait or rule; the help section lists all of them. Articles are content files in the
+  web project, translated like the news files.
+- **Not a blog:** no feed, no new tab; reached from the verdict and the help.
+
+## 24 Meal prep
+
+Cook once, freeze in portions, with histamine storage rules.
+
+- **Builds on** the leftovers hint (#153) and the closed `leftovers-cook-once` attempt
+  (#180): this feature absorbs `leftovers-cook-once` and widens it from "two days in a
+  row" to batch cooking for several days.
+- **Plan:** choose a recipe and a portion count; the week plan gets "from the freezer"
+  entries, the shopping list counts the amounts once.
+- **Storage rules:** freeze right after cooling, thaw in the fridge, eat within a day after
+  thawing, for histamine-sensitive parties stricter times; per-food rule data shared with
+  the pantry (20), with sources.
+- **Freezer:** frozen portions are pantry items (20) with a frozen date, so "what is in the
+  freezer" is one view.
+
 ## Order and dependencies
 
 | Stage | Depends on | Parallel with |
@@ -163,3 +250,10 @@ Widgets, barcode camera, Apple Health directly and an Apple Watch for the cookin
 | 16b, 16c | 16a, wish 7b | |
 | 17b–17f | 17a, in order | |
 | 18b–18e | 18a and Marvin's account decision | |
+| 19a, 20a, 21a, 22a, 23a, 24a | – | each other and the first six `a` stages |
+| 19b, 19c | 19a | |
+| 20b–20d | 20a; 20c also 13c | |
+| 21b, 21c | 21a | |
+| 22b | 22a | |
+| 23b | 23a | |
+| 24b, 24c | 24a; 24c also 20b | |
