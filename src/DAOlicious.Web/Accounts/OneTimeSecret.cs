@@ -16,6 +16,9 @@ public static class OneTimeSecret
     /// <summary>Kind for a new invitation or device link.</summary>
     public const string InvitationLink = "link";
 
+    /// <summary>Kind for a new guest link of a meal (ADR 0047).</summary>
+    public const string GuestLink = "guest";
+
     /// <summary>Kind for a new agent key (ADR 0038).</summary>
     public const string AgentKey = "agent";
 

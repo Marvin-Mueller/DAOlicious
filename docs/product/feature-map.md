@@ -96,6 +96,7 @@ other gaps).
 | Grouped allergy picker with search | ✅ M | groups and six common chips on the person page (wish 10d, #221) |
 | Product scanner (barcode in the shop, answer per person) | ✅ M | design ADR 0032 (#217), products from Open Food Facts at import (13b, #235), camera sheet (13c, #240), small amounts late on the label (13d, #252), scan to tick off and keep as our product (13e, #254) |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
+| Guests fill in themselves (invite link per meal, deleted the day after) | ✅ M | "Invite guests" on a week-plan day, guest form without account, guest joins the dishes of that meal; ADR 0047, `docs/plans/auto-2026-12-08-guests-invite.md`; menu for everyone is 21c |
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | ✅ M | dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); note per row on the list and filter "Everyone likes it" (#35) |
 | Override your own tolerance per ingredient ("I do tolerate it") | ✅ | per person "tolerates anyway" / "does not tolerate" in the settings; runtime compares names with flags and recipe lines (#70) |
@@ -136,9 +137,10 @@ other gaps).
 | Check a product in the shop: barcode by camera or number, answer for "Today for" with the why, never green on missing data | ✅ | wish 13c, ADR 0032, `ProductScanSheet`, `js/scanner.js`, plan `auto-2026-12-08-scanner-camera.md`; scan to tick off the matching line and keep the product as our product (wish 13e, `ProductScanLines`) |
 | Products with small amounts: label percentages and serving size give an upper bound per serving, Yellow where a person takes small amounts | ✅ | wish 13d, ADR 0032 (addendum 13d), `product_doses.py`, `ProductAnswer.Lifted`, plan `auto-2026-12-08-scanner-small-amounts.md` |
 | Our product per item and market (household memory, set in the item sheet) | ✅ | wish 11c, `shopping-products.json`, plan `auto-2026-12-08-preferred-product.md` |
-| Pantry "Zu Hause" in the Shopping tab: put ticked lines away, add by hand, amount left, opened date, used up | ✅ | wish 20b part 1, ADR 0040, `pantry.json`, plan `auto-2026-12-08-pantry-store.md`; take-out after cooking next |
+| Pantry "Zu Hause" in the Shopping tab: put ticked lines away, add by hand, amount left, opened date, used up | ✅ | wish 20b part 1, ADR 0040, `pantry.json`, plan `auto-2026-12-08-pantry-store.md`; take-out after cooking ("Was ist aufgebraucht?" on the cooking mode's last screen) in wish 20b part 2, plan `auto-2026-12-08-pantry-cooked.md`; offline pantry changes through the outbox next |
 | Scan into the pantry: "Zu Hause einräumen" on the scan answer, package size as amount | ✅ | wish 20c, ADR 0040 item 3, plan `auto-2026-12-08-pantry-scan.md` |
-| "Cook with what I have": recipe list filter by pantry coverage for "Heute für", missing ingredients per row, entry on "Zu Hause" | ✅ | wish 20d part 1, ADR 0040 point 6, plan `auto-2026-12-08-pantry-recipes.md`; opened-too-long hint (storage rules) next |
+| "Cook with what I have": recipe list filter by pantry coverage for "Heute für", missing ingredients per row, entry on "Zu Hause" | ✅ | wish 20d part 1, ADR 0040 point 6, plan `auto-2026-12-08-pantry-recipes.md` |
+| Opened too long: quiet clock line on opened pantry items near and past the stored guide value, rule and source in the item sheet | ✅ | wish 20d part 2, ADR 0040 point 5, `storage_rules.json` exported as table `storage_rules` (schema 8), pure `PantryStorage`; plan `auto-2026-12-08-pantry-opened-hint.md`; stricter histamine values only once a source is found |
 | "I still have": typed words in the filter sheet, recipes that use most of them first, "You have / Missing" per row, chips to remove | ✅ | wish 28b, ADR 0048 (amendment 28b), `RecipeListView.Have.cs`, same rule as 20d (`PantryCoverage`), plan `auto-2026-12-08-leftover-recipes-find.md` |
 | Recipe from leftovers: when nothing uses the words, "Rezept daraus entwerfen" writes a draft with the AI (reviewed before saving, rated like any recipe, five a day, only with a Claude key) | ✅ | wish 28c, ADR 0048 (amendment 28c), `generate_draft.py`, `LeftoverDraftEndpoints`, plan `auto-2026-12-08-leftover-recipes-build.md` |
 | Our product learned from a receipt (switch on the receipt check, never over a hand-set product) | ✅ | wish 11c, plan `auto-2026-12-08-preferred-product-receipts.md` |
@@ -162,7 +164,7 @@ other gaps).
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | PDF via the print view (#44); a public link was rejected (`rejected.md`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |
-| Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263); stages 17b parts 2–3 and 17c–17f in `docs/plans/auto-2026-12-08-households-design.md` |
+| Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263); isolation checks (17d); stages 17b parts 2–3 and 17c–17f in `docs/plans/auto-2026-12-08-households-design.md` |
 | Print a recipe or save it as PDF (ingredients with the substitute for the chosen party, reasons as numbered notes) | ✅ M | print view, `docs/plans/auto-2026-12-07-print-recipe.md` |
 
 ### Usability and accessibility
@@ -187,7 +189,7 @@ other gaps).
 | Version shown in the app (linked to the changelog) | ✅ | under Help (#56) |
 | "What's new" hint after an update (can be turned off) | ✅ M | `/neuigkeiten`, ADR 0010 |
 | Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "?" → "Help and feedback" |
-| Knowledge articles: short, sourced background behind the "why" (histamine in food, fresh and leftovers, DAO, small amounts, lactose, how we rate) | ✅ M | `/wissen/{id}`, "Mehr dazu" in the verdict panel, help section "Gut zu wissen" (ADR 0041, wish 23b); more articles (allergens, fructose, salicylates …) later |
+| Knowledge articles: short, sourced background behind the "why" (histamine in food, fresh and leftovers, DAO, small amounts, lactose, how we rate, allergens and "may contain", fructose/sorbitol/FODMAP, salicylates, nickel) | ✅ M | `/wissen/{id}`, "Mehr dazu" in the verdict panel, help section "Hintergründe" (ADR 0041, wishes 23b, 23b·); nightshades, legumes and diets later |
 | Roadmap: planned, in progress, live at a glance | ✅ M | `/entwicklung` under "?" → "Help and feedback", ADR 0022 |
 | Onboarding on the first visit (pick a profile, explain the traffic light) | ✅ | the recipe list first asks for name and intolerances while only "Standard" exists (#60), then offers the five-step tour |
 | Well-designed empty, loading and error states on all pages | ✅ | recipe list and drawn empty states (#68), week plan and walk of the other pages (#117); diary without the recipe DB: `diary-without-db` |

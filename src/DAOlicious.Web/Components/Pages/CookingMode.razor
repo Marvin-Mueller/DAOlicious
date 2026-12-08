@@ -91,6 +91,7 @@ else
                 @if (last == 0)
                 {
                     @AskTried()
+                    <CookUsedUp RecipeId="@_recipe.Id" Step="0" Original="@OriginalRaw" Version="@VersionRaw" />
                 }
                 @Nav(0, last, recipeUrl, cookUrl)
             </li>
@@ -146,6 +147,7 @@ else
                     @if (n == last)
                     {
                         @AskTried()
+                        <CookUsedUp RecipeId="@_recipe.Id" Step="n" Original="@OriginalRaw" Version="@VersionRaw" />
                     }
                     @Nav(n, last, recipeUrl, cookUrl)
                 </li>
