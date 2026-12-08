@@ -53,15 +53,20 @@ registers a passkey with it becomes the first account of a fresh, empty househol
 ## Stages in this PR
 1. Done: index, registry, invitations with household, join on passkey save, sign-out for
    an unknown household, overview and person pages filtered by household, unit tests.
-2. Open: "Invite a new household" on the household overview (name field, link sheet as
-   for people), texts in all languages, E2E on `handy` (virtual authenticator as in
-   `accounts.spec.ts`): the new account lands on an empty household, does not see household
-   one's people, recipes or list.
-3. Open (ADR 0036 amendment preconditions): import jobs carry the request's household
-   (link import, drafts, product scan) so a second household's imports become its
-   memberships, not household one's; import drafts and recipe photos per household; the
-   verdict API token and the shopping share link resolve their household (decision 6).
-   Until stage 3 is done, the invite button stays hidden (stage 2 adds it behind that check).
+2. Done (ADR 0036 amendment preconditions): import jobs carry the household that started
+   them (link import and saved drafts pass `--household`; the import page lists only the
+   household's jobs); import drafts live per household (household one's stay next to the DB,
+   further ones in `households/<id>/import-drafts`); requests with an extension or app token
+   work on that account's household (`UnknownHouseholdMiddleware` pins it before endpoint
+   parameters are bound), a token of a gone household gets 401.
+3. Open: the shopping share link of a further household (decision 6, `links.json`; today
+   such a link finds nothing, it never shows household one's list), recipe photos of
+   further households in their folder.
+4. Open: "Invite a new household" on the household overview (name field, link sheet as
+   for people), texts in all languages, help and changelog fragment, E2E on `handy`
+   (virtual authenticator as in `accounts.spec.ts`): the new account lands on an empty
+   household and sees none of household one's people, recipes or list. The button comes
+   last, once stage 3 is in, so no second household can exist before isolation holds.
 
 ## Test strategy
 Unit tests for the index (create, folder, hand-edited entry ignored), the registry (lazy,
@@ -72,8 +77,9 @@ stage 2.
 
 ## Risks
 - **Data crossing households** is the main risk: every place that reads accounts or
-  invitations across the app was checked (`All()` vs `OfHousehold`); import jobs are the
-  known gap (stage 3), so the feature is not reachable before that.
+  invitations across the app was checked (`All()` vs `OfHousehold`), import jobs, drafts and
+  tokens resolve their household; the share link and photos (stage 3) remain, so the
+  feature is not reachable before that.
 - **Empty households from failed sign-ups**: a passkey that cannot be saved after the
   household was created leaves an empty folder; harmless, cleaned up with 17f (delete a
   household).

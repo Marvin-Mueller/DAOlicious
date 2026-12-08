@@ -185,6 +185,45 @@ public sealed class HouseholdInviteTests : IDisposable
         Assert.Same(registry.Find(entry.Id), registry.For(context));
     }
 
+    [Theory]
+    [InlineData("/api/verdicts/batch", true)]
+    [InlineData("/einkauf", false)]
+    public async Task ExtensionToken_WorksOnItsAccountsHousehold(string path, bool pinned)
+    {
+        var registry = Registry();
+        var entry = registry.Index!.Create("Zweiter");
+        var accounts = Accounts();
+        Assert.True(accounts.TryCreate(new Account { Id = "a7", Name = "Kim", SecurityStamp = "s", HouseholdId = entry.Id }));
+        var token = accounts.CreateApiToken("a7");
+        var context = new DefaultHttpContext { RequestServices = new ServiceCollection().AddSingleton(accounts).BuildServiceProvider() };
+        context.Request.Path = path;
+        context.Request.Headers["X-DAO-Token"] = token;
+        var reached = false;
+
+        await new UnknownHouseholdMiddleware(_ => { reached = true; return Task.CompletedTask; }).InvokeAsync(context, registry, accounts);
+
+        Assert.True(reached);
+        Assert.Same(pinned ? registry.Find(entry.Id) : registry.Home, registry.For(context));
+    }
+
+    [Fact]
+    public async Task Token_OfAGoneHousehold_IsRefused()
+    {
+        var registry = Registry();
+        var accounts = Accounts();
+        Assert.True(accounts.TryCreate(new Account { Id = "a8", Name = "Kim", SecurityStamp = "s", HouseholdId = "zzzzzzzzzz" }));
+        var token = accounts.CreateApiToken("a8");
+        var context = new DefaultHttpContext { RequestServices = new ServiceCollection().AddSingleton(accounts).BuildServiceProvider() };
+        context.Request.Path = "/api/recipe-verdict";
+        context.Request.Headers["X-DAO-Token"] = token;
+        var reached = false;
+
+        await new UnknownHouseholdMiddleware(_ => { reached = true; return Task.CompletedTask; }).InvokeAsync(context, registry, accounts);
+
+        Assert.False(reached);
+        Assert.Equal(StatusCodes.Status401Unauthorized, context.Response.StatusCode);
+    }
+
     private HouseholdStores Home() => new(HouseholdRegistry.HomeId, new HouseholdFolder(_dir), TimeProvider.System);
 
     private HouseholdRegistry Registry() =>

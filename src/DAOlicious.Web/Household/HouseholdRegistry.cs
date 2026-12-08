@@ -76,6 +76,17 @@ public sealed class HouseholdRegistry(
     }
 
     /// <summary>
+    /// Makes <paramref name="household"/> the request's household before anything resolves a
+    /// store: for requests that carry a token instead of a sign-in cookie (extension, app).
+    /// </summary>
+    public static void Pin(HttpContext context, HouseholdStores household)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(household);
+        context.Items[CurrentKey] = household;
+    }
+
+    /// <summary>
     /// The household of a request: the signed-in account's household, household one without
     /// an account (site password, open instance) and outside a request (start-up, background
     /// jobs, tests). Remembered for the rest of the request.
