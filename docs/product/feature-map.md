@@ -110,7 +110,7 @@ other gaps).
 | Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche`, stage 1 in `docs/plans/week-plan.md` |
 | "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | plan `auto-2026-12-07-week-plan-fill.md` |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf`, stage 1 in `docs/plans/shopping-list.md` |
-| Shopping list grouped by store department in a default walking order | ✅ | ADR 0024, `ingest/daolicious_ingest/departments.json`, plan `auto-2026-12-07-shopping-aisles.md`; own walking order per market (`market-walk-orders.json`, plan `auto-2026-12-07-shopping-aisles-order.md`); department choice for own entries (#125), move a line to another aisle (#149) |
+| Shopping list grouped by store department in a default walking order | ✅ | ADR 0024, `ingest/daolicious_ingest/departments.json`, plan `auto-2026-12-07-shopping-aisles.md`; own walking order per market (`market-walk-orders.json`, plan `auto-2026-12-07-shopping-aisles-order.md`); department choice for own entries (#125), move a line to another aisle (#149), remembered for the next add (`shopping-aisles.json`) |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
 | Send the shopping list to Bring! (official deep link, token link) | ✅ M | stage 2, `docs/plans/auto-2026-12-07-shopping-stage-2.md` |
 | Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; map with "Search this area" up to 25 km and more chains, ADR 0020; household notes per favourite market (`market-notes.json`) |
