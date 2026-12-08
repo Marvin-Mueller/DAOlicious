@@ -1,0 +1,33 @@
+@using DAOlicious.Web.Planning
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@inject AudienceResolver Audiences
+@inject DishVoteStore Votes
+@inject IRecipeQuery RecipeQuery
+@inject ILoggerFactory Logs
+
+@* The pick mode of a swap (docs/features/dish-vote.md, decision 3), like the week plan's "Wähle ein
+   Rezept für …": the next recipe opened offers "Zur Wahl" instead of planning. *@
+@if (_replaced is { } title)
+{
+    <Notice Kind="info" Class="plan-pick">
+        <span>@T["Vote.Swapping", title]</span>
+        <a href="@VoteSwap.Path" class="notice__action btn btn--quiet">@T["Common.Cancel"]</a>
+    </Notice>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string? _replaced;
+
+    protected override void OnParametersSet()
+    {
+        _replaced = null;
+        if (VoteSwap.Active(HttpContext, Votes, Audiences.Today()) is var (_, id))
+        {
+            var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<VoteSwapNotice>());
+            _replaced = recipes.GetById(id, T.Language.Content)?.Title ?? id;
+        }
+    }
+}

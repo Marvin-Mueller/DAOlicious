@@ -1,4 +1,4 @@
-// Mock-up of the vote on tonight's dish (docs/plans/dish-vote.md, plan docs/plans/dish-vote.md).
+// Mock-up of the vote on tonight's dish (docs/features/dish-vote.md).
 // Not shipped code: it rewrites the live recipe list in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), open
 // `/` at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright
