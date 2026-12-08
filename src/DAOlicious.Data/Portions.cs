@@ -18,6 +18,12 @@ public static class Portions
     private static readonly CultureInfo Swiss = CultureInfo.GetCultureInfo("de-CH");
 
     /// <summary>
+    /// Whole portions to buy and cook for <paramref name="portions"/> eaten: rounded up, so
+    /// 2.5 portions (two adults and a toddler, ADR 0045) buy 3.
+    /// </summary>
+    public static int ToBuy(double portions) => (int)Math.Ceiling(portions - 0.001);
+
+    /// <summary>
     /// Factor for the amounts: portions eaten / the recipe's portions; 1 when the recipe's
     /// portions are unknown. Children count less than one portion (<see cref="PortionFactors"/>).
     /// </summary>
