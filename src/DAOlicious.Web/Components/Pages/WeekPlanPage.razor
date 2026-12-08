@@ -6,6 +6,8 @@
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject ILoggerFactory Logs
+@inject DAOlicious.Web.Shopping.ShoppingPriceStore Prices
+@inject RecipeExtrasStore Extras
 
 <PageTitle>@T["Page.Title", T["Plan.Title"]]</PageTitle>
 
@@ -80,6 +82,10 @@
         <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
         <button type="submit" class="btn btn--primary btn--block"><Icon Name="basket" />@T["Plan.ToShopping"]</button>
         <p class="hint">@T.Plural("Plan.ToShopping.Hint", _upcoming)</p>
+        @if (_cost is { } cost)
+        {
+            <ShoppingCostLine Cost="cost" />
+        }
     </form>
 }
 
@@ -178,6 +184,7 @@
     private List<ShownMeal> _meals = [];
     private int _upcoming;
     private int _openEvenings;
+    private DAOlicious.Web.Shopping.ShoppingCost? _cost;
     private TextRef _party = null!;
     private bool _loadError;
 
@@ -210,6 +217,14 @@
         _loadError = recipes.Failed;
         _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null && !m.FromLeftovers);
         _openEvenings = WeekFill.OpenEvenings(plan, _weekStart, _today).Count;
+        // What "Add the week" would buy, priced from the household's own notes (ADR 0044).
+        _cost = _upcoming == 0 || _loadError
+            ? null
+            : DAOlicious.Web.Shopping.ShoppingCost.Of(
+                MealPlan.ShoppingEntries(
+                    MealPlanEndpoints.Upcoming(plan, _weekStart, _today, recipes, language, Audiences),
+                    DAOlicious.Web.Shopping.ShoppingCost.NoId, id => Extras.Get(id).Servings).Values.SelectMany(e => e),
+                Prices.All());
         _party = Audiences.Resolve(HttpContext).Label;
     }
 

@@ -60,12 +60,17 @@ def normalize(text: str) -> str:
     return " ".join(re.findall(r"[a-z]+", plain))
 
 
-def _word_matches(word: str, stem: str, department: str) -> bool:
+def word_matches(word: str, stem: str) -> bool:
+    """A stem matches at the end of a word with the usual plural endings; short stems whole only."""
     if len(stem) <= _WHOLE_WORD_MAX:
         return word == stem
-    if department == FROZEN and word.startswith(stem):
-        return True
     return any(word.endswith(stem + ending) for ending in _PLURAL_ENDINGS)
+
+
+def _word_matches(word: str, stem: str, department: str) -> bool:
+    if department == FROZEN and len(stem) > _WHOLE_WORD_MAX and word.startswith(stem):
+        return True
+    return word_matches(word, stem)
 
 
 def department_of(name: str | None) -> str:
@@ -106,10 +111,14 @@ def _substitution_department(substitution: object) -> None:
 
 
 def annotate(enriched_recipe: dict[str, Any]) -> dict[str, Any]:
-    """Add ``department`` to every ingredient line and substitute (in place, idempotent)."""
+    """Add ``department`` (and ``basic``, ADR 0044) to every ingredient line and
+    ``department`` to every substitute (in place, idempotent)."""
+    from daolicious_ingest import basics  # noqa: PLC0415 -- basics reuses this module's matching
+
     for line in enriched_recipe.get("ingredients") or []:
         if isinstance(line, dict):
             line["department"] = _line_department(line)
+            basics.annotate_line(line)
     for flag in enriched_recipe.get("flags") or []:
         if not isinstance(flag, dict):
             continue
