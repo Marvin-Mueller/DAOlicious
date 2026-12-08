@@ -71,6 +71,8 @@ and that is often lacking in histamine intolerance, where the project started.
   an ingredient the app does not know makes it "not sure", never green.
 - **Nutrition per person** at the end of the ingredients, counted with the substitutes
   of the people you cook for, as an estimate from public tables.
+- **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland
+  this month, from public seasonal calendars; it never changes the traffic light.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
   ingredients each step needs, and "Tolerated it?" at the end. Hands busy? Say "next" or
   "start timer", or let it read the step aloud; recognition runs only on the device.
