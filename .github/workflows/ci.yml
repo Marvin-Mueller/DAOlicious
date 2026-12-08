@@ -8,6 +8,7 @@ name: CI
 #   Agents check drafts locally with scripts/check.sh.
 # - "What changed?" no longer takes a runner; the diff stat is logged by Guardrails.
 # - Docs-only PRs (scripts/ci-scope.sh) skip the unit tests, E2E and the Docker build.
+# - PRs run the phone E2E only; master pushes add the desktop E2E.
 # The job names are the required status checks of the master ruleset: renaming a job means
 # updating the ruleset. A skipped job counts as passed.
 
@@ -22,9 +23,13 @@ on:
 permissions:
   contents: read
 
+# A run whose payload still says "draft" gets its own group: when a PR is pushed and marked
+# ready in the same second, the late push event carries draft=true, and in a shared group it
+# cancelled the full ready_for_review run, leaving only skipped jobs (seen on #335, #336).
+# Master runs are not cancelled: they are the only runs with the desktop E2E.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.ref }}${{ github.event.pull_request.draft && '-draft' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Kept only because it is a required check of the master ruleset: always skipped (no
@@ -102,8 +107,15 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: e2e/package-lock.json
+      # PRs test the phone projects only; the desktop project runs on every master push
+      # (Marvin, 2026-12-08: most use is on the phone, saves about 2 of 5 E2E minutes).
       - if: steps.scope.outputs.docs_only != 'true'
-        run: bash scripts/e2e.sh
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            bash scripts/e2e.sh --project=handy --project=handy-plan --project=handy-fresh
+          else
+            bash scripts/e2e.sh
+          fi
       - if: failure()
         uses: actions/upload-artifact@v7
         with:

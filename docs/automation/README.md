@@ -145,7 +145,8 @@ nothing and say so in the final message.
   limit is concurrency: GitHub Free runs at most 20 jobs at a time for the whole account,
   and CI, CodeQL, deploy and the footer workflow share them. So CI skips drafts and runs in
   full on "ready", every later push and every master push; docs-only PRs skip unit tests,
-  E2E and the Docker build (`scripts/ci-scope.sh`). E2E specs that change the shared week
+  E2E and the Docker build (`scripts/ci-scope.sh`); PRs run the phone E2E only, the
+  desktop E2E runs on every master push. E2E specs that change the shared week
   plan run one after the other (project `handy-plan`). Run `scripts/check.sh` locally
   before "ready": it is faster than waiting for a runner. The private repo `DAOlicious-data` still has
   limited minutes (see operations.md).
