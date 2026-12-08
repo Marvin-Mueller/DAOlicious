@@ -1,6 +1,6 @@
 # 0034. Adapted recipes: variants next to the original, one switch the whole app follows
 
-- Status: proposed
+- Status: accepted (stage 15b built: derived view on the recipe page)
 - Date: 2026-12-08
 
 ## Context
