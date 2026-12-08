@@ -6,11 +6,7 @@
    with the app (no store, no network); the service worker caches the page like any other. *@
 @if (_article is null || _text is null)
 {
-    <PageTitle>@T["Page.Title", T["NotFound.Title"]]</PageTitle>
-    <EmptyState Title="@T["NotFound.Heading"]" IconName="info">
-        <ChildContent><p>@T["NotFound.Text"]</p></ChildContent>
-        <Actions><a href="/hilfe#wissen" class="btn btn--primary">@T["Articles.Section"]</a></Actions>
-    </EmptyState>
+    <ArticleNotFound Href="/hilfe#wissen" Label="@T["Articles.Section"]" />
 }
 else
 {

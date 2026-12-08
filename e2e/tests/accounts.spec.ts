@@ -1,6 +1,10 @@
 import { test, expect } from './fixtures';
 import type { Page } from '@playwright/test';
 
+// Signing out sends Clear-Site-Data, which removes the service worker mid-request; a favicon
+// it was still fetching then fails with net::ERR_FAILED in the console. Passkeys need no worker.
+test.use({ serviceWorkers: 'block' });
+
 // Accounts with passkeys (ADR 0015), driven by Chromium's virtual authenticator.
 // The E2E server runs without a site password, so the first account can be set up
 // directly. Accounts live in one file per server run: only the phone project runs this.
@@ -98,6 +102,39 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await guest.goto(link);
   await expect(guest.locator('.notice')).toBeVisible(); // used once, then invalid
   await guestContext.close();
+
+  // Another household (wish 17c): a link from the overview starts a fresh, separate household.
+  await page.goto('/profile/person/neu');
+  await page.locator('#name').fill('Mika');
+  await page.locator('.person-form__footer button').click();
+  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await page.locator('#household-name').fill('Nachbarn');
+  await page.locator('#haushalte form[action="/konto/haushalt-einladen"] button').click();
+  const householdLink = await page.locator('#household-link').inputValue();
+  expect(householdLink).toContain('/einladung/');
+  await expect(page.locator('#haushalte .row', { hasText: 'Nachbarn' })).toBeVisible();
+
+  const neighbourContext = await browser.newContext();
+  const neighbour = await neighbourContext.newPage();
+  await virtualAuthenticator(neighbour);
+  await neighbour.goto(householdLink);
+  await expect(neighbour.locator('.page-subtitle')).toContainText('Nachbarn');
+  await neighbour.locator('#invite-name').fill('Kim');
+  await neighbour.locator('form[data-passkey="create"] button[type="submit"]').click();
+  await expect(neighbour).toHaveURL(/\/profile\?willkommen=1/);
+  // A household of its own: none of ours (Mika, Alex), and it cannot start further households.
+  await expect(neighbour.locator('main')).not.toContainText('Mika');
+  await expect(neighbour.locator('main')).not.toContainText('Alex');
+  await expect(neighbour.locator('#haushalte')).toHaveCount(0);
+  // Kim is the only account of the new household, so it cannot delete itself.
+  await expect(neighbour.locator('#zugang .delete-account .hint')).toBeVisible();
+  await neighbourContext.close();
+  // The used link is gone; Mika goes again to keep the shared demo data as it was.
+  await page.goto('/profile');
+  await expect(page.locator('#haushalte .row', { hasText: 'Nachbarn' })).toHaveCount(0);
+  await page.locator('#leute a.row', { hasText: 'Mika' }).click();
+  await page.locator('form[action="/profile/loeschen"] button').click();
+  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
 
   // Sign out and back in with the first passkey.
   await page.goto('/profile/person/standard');

@@ -30,3 +30,8 @@
 .guest-form__lead { margin-bottom: var(--space-4); }
 .settings-guest { gap: var(--space-2); }
 .settings-guest__actions { display: flex; gap: var(--space-2); }
+
+/* Guests vote too (wish 31c): the ballot under the thank-you on the guest's page, the same
+   rows as the vote in the "Today" card (today-vote.css), set apart by a hairline. */
+.guest-vote { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
+.guest-vote .section__title { margin: 0; }
