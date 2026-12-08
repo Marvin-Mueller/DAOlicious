@@ -124,7 +124,7 @@ else if (_reading is { Lines.Count: > 0 } reading)
         }
         <div class="actions">
             <button type="submit" class="btn btn--primary">@T["Shopping.Prices.Save"]</button>
-            <a href="@ReceiptCheck.PagePath" class="btn btn--quiet">@T["Receipt.Again"]</a>
+            <a href="@ReceiptCheck.PagePath" class="btn btn--quiet">@(FileId is null ? T["Receipt.Again"] : T["Receipt.Another"])</a>
         </div>
     </form>
 }

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import io
+import os
+import subprocess
+import sys
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -141,3 +144,23 @@ def test_cli_dispatches_receipt_folders(tmp_path: Path, monkeypatch: pytest.Monk
     assert main(["--dir", str(folder)]) == 0
     assert (folder / "receipt.json").is_file()
     assert not (folder / "draft.json").exists()
+
+
+def test_cli_as_module_reports_receipt_errors(tmp_path: Path) -> None:
+    """Runs the CLI the way the app does (``python -m``): a receipt failure ends in an
+    ``Error-Code`` line and exit code 1, not in a traceback (review of #315)."""
+    folder = _folder(tmp_path, "01.jpg", _jpeg())
+    env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+
+    run = subprocess.run(
+        [sys.executable, "-m", "daolicious_ingest.extract_draft", "--dir", str(folder)],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=60,
+        check=False,
+    )
+
+    assert run.returncode == 1, run.stderr
+    assert "Error-Code: llm_off" in run.stdout
+    assert "Traceback" not in run.stderr
