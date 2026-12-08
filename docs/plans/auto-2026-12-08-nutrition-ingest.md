@@ -47,10 +47,11 @@ in the app yet.
   the cache when present, else none) passes `--nutrition-table`; the CLI never searches and
   fails on a given but missing path. The demo seed uses no table on its own (it runs in
   production on an empty volume); E2E sets the env to the demo excerpt.
-- **Data step still open:** (1) download BLS 4.0 once and convert it to this shape into the
-  data repo as `nutrition-cache.json`; (2) `.github/workflows/deploy.yml` copies it next to
-  `sighi-cache.json` (protected for the automation, manual); (3) the Dockerfile already copies
-  `data/nutrition-*.json`. Until then `nutrition_json` stays NULL in production.
+- **Data step (done 2026-12-08):** BLS 4.0 converted into the data repo as
+  `nutrition-cache.json` (all complete foods under their BLS code plus the ids of
+  `nutrition-foods.json` as aliases; converter `scripts/bls_to_nutrition_cache.py` there);
+  `.github/workflows/deploy.yml` copies it next to `sighi-cache.json`; the Dockerfile copies
+  `data/nutrition-*.json`.
 - `src/DAOlicious.Knowledge/data/nutrition-foods.json`: ingredient key (normalised, `word`
   or compound `suffix`, longest key wins) → food id, piece weights per unit, density,
   negligible marker. "laktosefrei…" is dropped from names: lactose-free dairy counts with
