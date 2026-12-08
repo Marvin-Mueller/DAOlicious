@@ -1,0 +1,105 @@
+@page "/einkauf/zuhause"
+@using System.Globalization
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+@inject PantryStore Store
+@inject AudienceResolver Audiences
+
+<PageTitle>@T["Page.Title", T["Pantry.Title"]]</PageTitle>
+
+@* The shopping list's third state (ADR 0040): what is at home, grouped like the list. *@
+<header class="page-header">
+    <div class="page-header__row">
+        <h1 class="page-title">@T["Shopping.Title"]</h1>
+    </div>
+    @* The switch below already carries the count; the subtitle adds only what it does not. *@
+    @if (_opened > 0)
+    {
+        <p class="page-subtitle">@T.Plural("Pantry.OpenedCount", _opened)</p>
+    }
+</header>
+<ShopViewSwitch AtHome="true" />
+
+<form method="post" data-enhance action="@PantryEndpoints.AddPath" class="shop-add" data-tour="pantry-add">
+    <AntiforgeryToken />
+    <label for="pantry-add-name" class="visually-hidden">@T["Pantry.AddLabel"]</label>
+    <input id="pantry-add-name" name="name" class="input" maxlength="@ShoppingListStore.MaxNameLength"
+           placeholder="@T["Pantry.AddPlaceholder"]" autocomplete="off" required />
+    <ShopAddDepartment />
+    <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Pantry.Add"]"><Icon Name="plus" /></button>
+</form>
+
+@if (_items.Count == 0)
+{
+    <EmptyState Title="@T["Pantry.Empty"]" IconName="home">
+        <ChildContent>
+            <p>@T["Pantry.Empty.Text"]</p>
+        </ChildContent>
+        <Actions><a href="@ShoppingEndpoints.PagePath" class="btn btn--secondary">@T["Pantry.ToList"]</a></Actions>
+    </EmptyState>
+}
+else
+{
+    <PantryRecipesLink Items="_items" />
+    <div class="shop-groups" role="group" aria-label="@T["Pantry.Title"]">
+        @foreach (var (department, items) in _groups)
+        {
+            <section class="shop-group" aria-labelledby="pantry-dept-@department">
+                <h2 id="pantry-dept-@department" class="shop-group__title">@T.DepartmentName(department)</h2>
+                <ul class="list shop-list">
+                    @foreach (var item in items)
+                    {
+                        <li>
+                            <button type="button" class="shop-item pantry-item" popovertarget="@SheetId(item)"
+                                    aria-label="@T["Pantry.Item.Open", item.Name]">
+                                <span class="shop-item__body">
+                                    <span class="shop-item__name">@item.Name</span>
+                                    @if (Pantry.Format(item.Amounts, T.Language.Culture) is { Length: > 0 } amount)
+                                    {
+                                        <span class="shop-item__qty">@amount</span>
+                                    }
+                                    <span class="pantry-item__since">@(item.Opened is { } opened ? T["Pantry.OpenedSince", Day(opened)] : T["Pantry.Since", Day(item.Added)])</span>
+                                </span>
+                                <Icon Name="chevron-right" Class="pantry-item__chevron" />
+                            </button>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+    @foreach (var item in _items)
+    {
+        <PantryItemSheet Item="item" SheetId="@SheetId(item)" Today="_today" />
+    }
+}
+
+@code {
+    private IReadOnlyList<PantryItem> _items = [];
+    private IReadOnlyList<(string Department, IReadOnlyList<PantryItem> Items)> _groups = [];
+    private int _opened;
+    private DateOnly _today;
+    private Dictionary<PantryItem, string> _sheetIds = new(ReferenceEqualityComparer.Instance);
+
+    protected override void OnInitialized()
+    {
+        _today = Audiences.Today();
+        _items = Store.All();
+        _groups = Pantry.ByDepartment(_items);
+        _opened = _items.Count(i => i.Opened is not null);
+        _sheetIds = new(ReferenceEqualityComparer.Instance);
+        for (var i = 0; i < _items.Count; i++)
+        {
+            _sheetIds[_items[i]] = "pantry-item-" + i.ToString(CultureInfo.InvariantCulture);
+        }
+    }
+
+    // Stable per item and safe as an id: the position in the stored order.
+    private string SheetId(PantryItem item) => _sheetIds[item];
+
+    // This week by weekday ("Mo"), older by date: "seit Mo", "offen seit 3. Dez.".
+    private string Day(DateOnly day) =>
+        day == _today ? T["Pantry.Today"]
+        : _today.DayNumber - day.DayNumber is > 0 and < 7 ? PlanDates.ShortWeekday(day, T)
+        : day.ToString(T.Language.Culture.DateTimeFormat.MonthDayPattern, T.Language.Culture);
+}

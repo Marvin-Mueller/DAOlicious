@@ -36,6 +36,7 @@ public enum RecipeSort
 /// <param name="OnlyTriedByAll">Only recipes everyone of the party answered "Tolerated it?" with yes.</param>
 /// <param name="OnlyLiked">Only recipes without anything a person of the party does not like (tastes, ADR 0006).</param>
 /// <param name="OnlyInSeason">Only recipes whose main ingredients are fresh this month (stored masks, ADR 0039).</param>
+/// <param name="FromPantry">"Cook with what I have": only recipes the pantry covers in part, fewest missing first (wish 20d, ADR 0040).</param>
 public sealed record RecipeListView(
     string? Query = null,
     bool ShowRed = false,
@@ -46,7 +47,8 @@ public sealed record RecipeListView(
     Diet? Diet = null,
     bool OnlyLiked = false,
     bool OnlyTriedByAll = false,
-    bool OnlyInSeason = false)
+    bool OnlyInSeason = false,
+    bool FromPantry = false)
 {
     /// <summary>Diets offered in the filter sheet with their URL value and text key.</summary>
     public static readonly IReadOnlyList<(Diet Diet, string Value, TextRef Label)> DietOptions =
@@ -62,17 +64,20 @@ public sealed record RecipeListView(
     /// <summary>Longest search text that is used; the rest is ignored.</summary>
     public const int MaxQueryLength = 80;
 
+    /// <summary>Query parameter of <see cref="FromPantry"/>.</summary>
+    public const string PantryParam = "zuhause";
+
     /// <summary>Time limits offered in the filter sheet.</summary>
     public static readonly IReadOnlyList<int> TimeOptions = [30, 60];
 
     /// <summary>Number of active filters besides the search and the verdict segment (for the filter button).</summary>
     public int FilterCount =>
         (MaxMinutes is null ? 0 : 1) + (OnlyFavorites ? 1 : 0) + (Category is null ? 0 : 1) + (Diet is null ? 0 : 1) + (OnlyLiked ? 1 : 0) + (OnlyTriedByAll ? 1 : 0)
-        + (OnlyInSeason ? 1 : 0);
+        + (OnlyInSeason ? 1 : 0) + (FromPantry ? 1 : 0);
 
     /// <summary>The same view without filters and with the default order (search and segment stay).</summary>
     public RecipeListView WithoutFilters() =>
-        this with { MaxMinutes = null, OnlyFavorites = false, Category = null, Diet = null, OnlyLiked = false, OnlyTriedByAll = false, OnlyInSeason = false, Sort = RecipeSort.Fit };
+        this with { MaxMinutes = null, OnlyFavorites = false, Category = null, Diet = null, OnlyLiked = false, OnlyTriedByAll = false, OnlyInSeason = false, FromPantry = false, Sort = RecipeSort.Fit };
 
     /// <summary>true when a search text is set.</summary>
     public bool HasQuery => !string.IsNullOrWhiteSpace(Query);
@@ -114,7 +119,8 @@ public sealed record RecipeListView(
             DietOptions.Where(o => o.Value == diet).Select(o => (Diet?)o.Diet).FirstOrDefault(),
             query["schmeckt"] == "1",
             query["vertragen"] == "1",
-            query["saison"] == "1");
+            query["saison"] == "1",
+            query[PantryParam] == "1");
     }
 
     /// <summary>URL of this view on the recipe list (only non-default values appear).</summary>
@@ -155,6 +161,11 @@ public sealed record RecipeListView(
         if (OnlyInSeason)
         {
             parameters["saison"] = "1";
+        }
+
+        if (FromPantry)
+        {
+            parameters[PantryParam] = "1";
         }
 
         if (Category is not null)
@@ -220,11 +231,13 @@ public sealed record RecipeListView(
     /// <param name="extras">The household's own favourites, notes, categories and answers.</param>
     /// <param name="people">The party, for <see cref="OnlyLiked"/> and <see cref="OnlyTriedByAll"/>; null ignores tastes and keeps nothing under "tolerated by everyone".</param>
     /// <param name="month">Month (1 to 12) for <see cref="OnlyInSeason"/>; null keeps nothing under "in season".</param>
+    /// <param name="pantry">The household's pantry for <see cref="FromPantry"/>; null or empty keeps nothing under it.</param>
     public IReadOnlyList<RecipeListItem> Apply(
         IEnumerable<RecipeListItem> recipes,
         IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlyList<PersonProfile>? people = null,
-        int? month = null)
+        int? month = null,
+        IReadOnlyList<PantryItem>? pantry = null)
     {
         ArgumentNullException.ThrowIfNull(recipes);
         ArgumentNullException.ThrowIfNull(extras);
@@ -238,8 +251,8 @@ public sealed record RecipeListView(
                 && (!OnlyLiked || Tastes(r, people).Count == 0)
                 && (!OnlyInSeason || (month is { } m && r.Season?.InSeason(m) == true))
                 && (Category is null || RecipeTags.Has(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)), Category)))
-            .Select(r => (Recipe: r, Score: search.Score(r.Title, SearchTerms(r, extras))))
-            .Where(x => x.Score > 0);
+            .Select(r => (Recipe: r, Score: search.Score(r.Title, SearchTerms(r, extras)), Home: AtHome(r, pantry)))
+            .Where(x => x.Score > 0 && (!FromPantry || x.Home.Counts));
 
         var titles = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase);
         var ordered = Sort switch
@@ -250,9 +263,18 @@ public sealed record RecipeListView(
                 .ThenBy(x => x.Recipe.TotalTimeMinutes)
                 .ThenBy(x => x.Recipe.Verdict),
             RecipeSort.Newest => hits.OrderByDescending(x => x.Recipe.AddedAt, StringComparer.Ordinal),
+            // The traffic light first as everywhere, then what is missing least (ADR 0040 point 6).
+            RecipeSort.Fit or _ when FromPantry => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict)
+                .ThenBy(x => x.Home.Missing.Count).ThenByDescending(x => x.Home.Covered.Count),
             RecipeSort.Fit or _ => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict),
         };
 
         return [.. ordered.ThenBy(x => x.Recipe.Title, titles).Select(x => x.Recipe)];
     }
+
+    /// <summary>What of the recipe is at home; no match when the filter is off or nothing is at home.</summary>
+    public PantryMatch AtHome(RecipeListItem recipe, IReadOnlyList<PantryItem>? pantry) =>
+        FromPantry && pantry is { Count: > 0 } && recipe is not null
+            ? PantryCoverage.Of(recipe.CanonicalNames, pantry)
+            : PantryMatch.None;
 }
