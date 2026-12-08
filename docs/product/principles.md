@@ -13,7 +13,9 @@ Feature wishes go into `docs/automation/ideas.md`, operations and cost into `CLA
 3. **Large scope, still clear at a glance** (2026-12-06). Frequent things on top, rare
    things collapsed or behind search; dependent things only visible when they matter. Say
    everything once, only what matters for the decision, no duplicates. Navigation shows
-   places; actions (import, re-rate) sit where they are needed (2026-12-07).
+   places; actions (import, re-rate) sit where they are needed (2026-12-07). New features
+   are never bolted on: when they do not fit, adapt navigation, design and architecture
+   first, so the app looks as if it had been planned with them (2026-12-08).
 4. **Every control is instantly recognisable** (2026-12-07). Switches with a knob and a
    clear off state, buttons look like buttons; platform conventions instead of custom
    widgets.
