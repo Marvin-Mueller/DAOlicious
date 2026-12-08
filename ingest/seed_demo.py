@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sqlite3
 import sys
 from pathlib import Path
@@ -34,6 +35,8 @@ DEFAULT_DB = REPO_ROOT / "data" / "recipes.db"
 # Full SIGHI list (private data repo) when present, else the small demo excerpt.
 SIGHI_CACHE = REPO_ROOT / "data" / "sighi-cache.json"
 SIGHI_DEMO = REPO_ROOT / "data" / "sighi-demo.json"
+# CC0 dish photos (docs/assets/README.md); one doubles as a step picture (ADR 0060).
+DEMO_PHOTOS = REPO_ROOT / "docs" / "assets" / "demo-photos"
 INGESTED_AT = "2026-06-10T10:00:00Z"  # fixed value -> deterministic
 
 # ---------------------------------------------------------------------------
@@ -103,6 +106,7 @@ def main() -> None:
                 recipe_input = json.load(f)
 
             recipe_id = recipe_input.get("id", sample_file.stem)
+            step_photo = recipe_input.pop("demo_step_photo", None)
             print(f"  Scoring: {recipe_id} ...", end=" ", flush=True)
 
             enriched = score_recipe(
@@ -111,6 +115,7 @@ def main() -> None:
             )
             # Portions are not part of the scorer contract: carried like the import does.
             enriched.setdefault("servings", recipe_input.get("servings"))
+            enriched["step_media"] = _demo_step_media(recipe_input, step_photo, db_path.parent)
             upsert_recipe(conn, enriched, ingested_at=INGESTED_AT)
             if recipe_id in translations:
                 translate_recipe(conn, recipe_id, _StaticTranslator(translations[recipe_id]))
@@ -123,6 +128,20 @@ def main() -> None:
         conn.commit()
 
     print(f"\nDone. {len(sample_files)} recipe(s) written to {db_path}.")
+
+
+def _demo_step_media(recipe: dict, step: object, data_dir: Path) -> list[dict] | None:
+    """The recipe's demo photo as the picture of one step, so the cooking mode shows one."""
+    photo = DEMO_PHOTOS / f"{recipe['id']}.jpg"
+    if not isinstance(step, int) or not photo.is_file():
+        return None
+    name = f"{recipe['id']}-s{step}.jpg"
+    (data_dir / "recipe-images").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(photo, data_dir / "recipe-images" / name)
+    return [
+        {"image": f"/recipe-images/{name}" if n == step else None, "video": None}
+        for n in range(1, len(recipe["instructions"]) + 1)
+    ]
 
 
 def _seed_products(conn: sqlite3.Connection, sighi_arg: str) -> None:
