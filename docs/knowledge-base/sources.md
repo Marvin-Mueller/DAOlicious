@@ -34,3 +34,16 @@ alcoholic ingredients, then the head of the compound ("Gemüsebrühe" → "Brüh
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Every new
 case goes with `H=` into the golden set, which runs through the real parser
 (`traits-golden.canonical.tsv`, regenerate with `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py`).
+
+## Dose data (`trait-doses.json`, ADR 0028)
+
+| Abbr. | Source | Used for |
+|---|---|---|
+| VA | Varney J. et al. (2017), "FODMAPs: food composition, defining cutoff values and international application", J Gastroenterol Hepatol 32 Suppl 1:53–61 (PMID 28244665); the per-serving cut-offs as cited in later reviews: excess fructose < 0.15 g, polyols < 0.4 g | thresholds per serving: fructose 0.15 g; sorbitol 0.2 g, half the polyol cut-off, because mannitol may come on top (conservative). Only the published group cut-offs, never per-food values from the Monash app |
+| FDC | USDA FoodData Central, SR Legacy (public domain, CC0) | excess fructose (fructose minus glucose) per 100 g and typical piece and spoon weights: honey (FDC 169640), apple (NDB 09003), pear (NDB 09252). Rounded up |
+
+- A food gets a content value only from a citable composition table; without one its amount
+  stays "unknown" and always counts. Sorbitol has a threshold but no content values yet
+  (USDA does not list sugar alcohols), so every sorbitol line is "unknown" for now.
+- Spoon and piece weights err on the heavy side, so a line is rather "large" than wrongly
+  "small".

@@ -1,6 +1,7 @@
 // Dose data for "small amounts are fine" (ADR 0028). Ingest only.
 // thresholds: grams of the substance per serving below which a serving counts as low,
-// published low-FODMAP cut-offs [VA]: excess fructose < 0.15 g, sorbitol < 0.2 g.
+// published low-FODMAP cut-offs [VA]: excess fructose < 0.15 g; polyols < 0.4 g, of which
+// sorbitol gets half (0.2 g) because mannitol may come on top (conservative).
 // foods: content in g per 100 g of the food, rounded up (conservative), and grams per recipe
 // unit ("" = a bare count like "2 Äpfel"). Keys are matched against the whole folded
 // canonical name, so "Apfelsaft" or "Bio-Honig" get no entry and stay "unknown".
