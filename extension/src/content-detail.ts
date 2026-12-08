@@ -1,8 +1,9 @@
 /**
- * content-detail.ts — Chefkoch detail page: traffic light next to the recipe title.
+ * content-detail.ts — Recipe page (Chefkoch or another portal from the manifest):
+ * traffic light next to the recipe title.
  *
  * Data flow:
- *  1. extractRecipeId(location.href) → no match → no-op.
+ *  1. isRecipePage(location.href, document) → no recipe → no-op.
  *  2. Find the title element defensively via selectors.ts → not found → no-op.
  *  3. Idempotency check via data-dao-injected on the title.
  *  4. Inject a spinner inline next to the title.
@@ -16,8 +17,8 @@
 
 import browser from "webextension-polyfill";
 
-import { extractRecipeId } from "./lib/chefkoch-id";
 import { resolveConfig } from "./lib/config";
+import { isRecipePage } from "./lib/recipe-page";
 import { findRecipeTitleElement } from "./lib/selectors";
 import {
   createTrafficLightBadge,
@@ -156,10 +157,9 @@ export function stopDetailPage(): void {
  * verdict (exactly once) and keeps the badge stable across SPA re-renders.
  */
 export async function initDetailPage(): Promise<void> {
-  // 1. Derive the recipe ID from the URL
-  const id = extractRecipeId(location.href);
-  if (id === null) {
-    // Not a recipe URL (e.g. category page) → graceful no-op
+  // 1. Only single recipes: a Chefkoch recipe URL, or a portal page with a schema.org Recipe
+  if (!isRecipePage(location.href, document)) {
+    // Not a recipe (e.g. category page) → graceful no-op
     return;
   }
 
@@ -198,7 +198,8 @@ export async function initDetailPage(): Promise<void> {
       phase: "ok",
       verdict: response.verdict,
       flagSummary: response.flagSummary,
-      detailUrl: await resolveDetailUrl(id),
+      // The server names the stored ID (portal IDs are hashes only it computes).
+      detailUrl: await resolveDetailUrl(response.id),
     };
   } else if (isErrorResponse(response)) {
     state = { phase: "error", message: errorCodeToMessage(response.error, response.detail) };
@@ -219,7 +220,7 @@ function errorCodeToMessage(
   const messages: Record<string, string> = {
     backend_unreachable: "Backend nicht erreichbar",
     unauthorized:        "Ungültiger Token (Einstellungen prüfen)",
-    invalid_url:         "Keine gültige Chefkoch-URL",
+    invalid_url:         "Keine gültige Rezept-URL",
     import_failed:       "Import fehlgeschlagen",
     import_inconsistent: "Import fehlgeschlagen (inkonsistent)",
     bad_request:         "Ungültige Anfrage",

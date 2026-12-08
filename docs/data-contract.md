@@ -40,3 +40,12 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   frozen in `test_db_contract.py`), so a changed table list without a new version fails CI.
   A new `flags_json` format raises `flagsVersion` in the contract and in both constants.
   Step by step: skill `.claude/skills/change-schema`.
+
+## Recipe IDs
+
+`recipes.id` is `chefkoch-<digits>` for a Chefkoch recipe and `web-<16 hex>` (SHA-256 of the
+canonical URL) for every other page (`scrape_web.recipe_id_for_url`). The Verdict API derives
+the same ID from a URL to find a stored recipe without importing it again
+(`WebRecipeId.RecipeIdFor` in `DAOlicious.Web`). Both sides read the shared fixture
+`ingest/tests/fixtures/web_recipe_ids.json`; a change to the URL normalisation changes both
+and the fixture in one PR, and changes the ID of already stored rows (re-import duplicates).

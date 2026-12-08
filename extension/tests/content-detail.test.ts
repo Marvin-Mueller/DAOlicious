@@ -192,4 +192,29 @@ describe("content-detail", () => {
       url,
     });
   });
+
+  it("portal recipe page with a schema.org Recipe gets the traffic light", async () => {
+    const url = "https://fooby.ch/de/rezepte/21359/risotto";
+    vi.stubGlobal("location", { href: url });
+    setDocumentBodyHtml(
+      `<script type="application/ld+json">{"@context":"https://schema.org","@type":"Recipe","name":"Risotto"}</script>` +
+        `<main><h1>Risotto</h1></main>`
+    );
+    browserMockState.sendMessage.mockImplementation(async () =>
+      makeVerdictOkResponse({ id: "web-8e68742b8d816e1c", verdict: "Yellow" })
+    );
+    const { initDetailPage } = await loadModule();
+    await initDetailPage();
+    expect(browserMockState.sendMessage).toHaveBeenCalledWith({ type: "verdict", url });
+    expect(document.querySelector("h1 .dao-badge")).toBeTruthy();
+  });
+
+  it("portal page without a schema.org Recipe (category, search) stays untouched", async () => {
+    vi.stubGlobal("location", { href: "https://fooby.ch/de/rezepte/vegetarisch.html" });
+    setDocumentBodyHtml(`<main><h1>Vegetarisch</h1></main>`);
+    const { initDetailPage } = await loadModule();
+    await initDetailPage();
+    expect(document.querySelector(".dao-spinner")).toBeNull();
+    expect(browserMockState.sendMessage).not.toHaveBeenCalled();
+  });
 });
