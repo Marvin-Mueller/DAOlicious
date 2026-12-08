@@ -27,10 +27,10 @@ public sealed record ShoppingCost(
 
     /// <summary>
     /// Cost per serving (wish 27c): what the lines use divided by the portions, shown only when
-    /// the sum is shown and at least half of the priced items know their used share, so a
-    /// price of whole packs is not passed off as a serving price. Null otherwise.
+    /// the sum is shown and every priced item knows its used share, so the whole price of a
+    /// pack is never passed off as part of a serving price. Null otherwise.
     /// </summary>
-    public decimal? PerServing => Estimable && Portions is > 0 && Shared * 2 >= Priced
+    public decimal? PerServing => Estimable && Portions is > 0 && Shared == Priced
         ? decimal.Round(Used / Portions.Value, 2, MidpointRounding.AwayFromZero)
         : null;
 

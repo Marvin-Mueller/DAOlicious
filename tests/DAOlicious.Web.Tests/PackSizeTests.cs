@@ -85,4 +85,14 @@ public sealed class PackSizeTests
         Assert.Equal(new ReceiptLine("Milch", 1.40m), ReceiptCheck.ParseSource("1.40|Milch"));
         Assert.Equal(new ReceiptLine("Drink | UHT", 1.40m), ReceiptCheck.ParseSource("1.40|Drink | UHT"));
     }
+
+    [Fact]
+    public void SourceValue_WithoutAPack_KeepsTheOldValue()
+    {
+        var line = new ReceiptLine("Ware … Spezial", 2.4m);
+
+        Assert.Equal("2.40|Ware … Spezial", ReceiptCheck.SourceValue(line));
+        Assert.Equal(line with { Amount = 2.40m }, ReceiptCheck.ParseSource(ReceiptCheck.SourceValue(line)));
+        Assert.Equal("1.40|1000 ml|Milch 1l", ReceiptCheck.SourceValue(new ReceiptLine("Milch 1l", 1.4m, new PackSize(1000m, PackSize.Millilitres))));
+    }
 }

@@ -55,17 +55,31 @@ public sealed class ShoppingCostPackTests
     }
 
     [Fact]
-    public void PerServing_NeedsPortions_AndHalfOfThePricesWithAPack()
+    public void PerServing_NeedsPortions_AndEveryPriceWithAPack()
     {
         var entries = new[] { Entry("Hafermilch", 5, "dl"), Entry("Reis", 300, "g") };
 
-        var shared = ShoppingCost.Of(entries, Prices(("Hafermilch", 2.00m, Litre), ("Reis", 2.40m, null))) with { Portions = 4 };
+        var shared = ShoppingCost.Of(entries, Prices(("Hafermilch", 2.00m, Litre), ("Reis", 2.40m, Kilo))) with { Portions = 4 };
         var none = ShoppingCost.Of(entries, Prices(("Hafermilch", 2.00m, null), ("Reis", 2.40m, null))) with { Portions = 4 };
         var week = ShoppingCost.Of(entries, Prices(("Hafermilch", 2.00m, Litre), ("Reis", 2.40m, Kilo)));
 
-        Assert.Equal(0.85m, shared.PerServing); // (1.00 + 2.40) / 4: rice counted as the whole bag
+        Assert.Equal(0.43m, shared.PerServing); // (1.00 + 0.72) / 4
         Assert.Null(none.PerServing);
         Assert.Null(week.PerServing);
+    }
+
+    [Fact]
+    public void PerServing_IsHidden_WhenOnePriceHasNoPack()
+    {
+        // One unshared 6.00 item would otherwise read as 1.50 per serving on its own.
+        var entries = new[] { Entry("Hafermilch", 5, "dl"), Entry("Käse", 200, "g") };
+
+        var mixed = ShoppingCost.Of(entries, Prices(("Hafermilch", 2.00m, Litre), ("Käse", 6.00m, null))) with { Portions = 4 };
+
+        Assert.Equal(1, mixed.Shared);
+        Assert.Equal(2, mixed.Priced);
+        Assert.Equal(8.00m, mixed.Sum);
+        Assert.Null(mixed.PerServing);
     }
 
     [Fact]

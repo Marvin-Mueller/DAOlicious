@@ -38,13 +38,15 @@ public static class ReceiptCheck
 
     /// <summary>
     /// Value of a receipt line in the "which line is it?" choice: the amount (invariant), its pack
-    /// (empty when unknown) and the printed name, so the save can take the price, its pack and
-    /// remember the line without a stored draft.
+    /// (only when the line prints one) and the printed name, so the save can take the price, its
+    /// pack and remember the line without a stored draft. A line without a pack keeps the old
+    /// <c>amount|name</c> value, so pages loaded before an update still post a known value.
     /// </summary>
     public static string SourceValue(ReceiptLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        return $"{line.Amount.ToString("0.00", CultureInfo.InvariantCulture)}|{line.Pack?.Invariant()}|{line.Name}";
+        var amount = line.Amount.ToString("0.00", CultureInfo.InvariantCulture);
+        return line.Pack is { } pack ? $"{amount}|{pack.Invariant()}|{line.Name}" : $"{amount}|{line.Name}";
     }
 
     /// <summary>

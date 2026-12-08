@@ -41,14 +41,14 @@ know it without guessing.
   value (`amount|pack|name`, old `amount|name` values still read). `ShoppingPriceStore.Note`
   stores it; tampered or implausible packs are dropped on load.
 - `ShoppingCost`: `Sum` (whole packs needed), `Used` (shares), `Shared`, `Portions`;
-  `PerServing` under the half rule. `ForRecipe` sets the portions the lines are scaled to.
+  `PerServing` only when every priced item knows its pack share. `ForRecipe` sets the portions the lines are scaled to.
 - Help "Wie rechnet die App den Einkauf aus?" explains packs and the serving price.
 
 ## Test strategy
 - `PackSizeTests`: names, units, multipacks, nonsense; line conversion; round trip; receipt
   rows (quantity, weighed, quantity with size); option value old and new.
 - `ShoppingCostPackTests`: shares and whole packs, units that do not convert, one item over
-  several lines, the half rule and the week, headcount on a recipe.
+  several lines, the all-shared rule and the week, headcount on a recipe.
 - Existing receipt, alias page and cost tests updated for the pack.
 - UI: phone screenshots light and dark of the recipe page with priced packs. No new control,
   so no new interaction test.
@@ -62,7 +62,7 @@ know it without guessing.
 ## Acceptance criteria
 - A receipt line with a size stores the pack with the price; hand-typed prices are unchanged.
 - The shopping cost counts whole packs needed; the recipe shows a serving price only under
-  the half rule; the week shows none.
+  every priced item has a known pack share; the week shows none.
 - `scripts/check.sh` green.
 
 ## Out of scope
