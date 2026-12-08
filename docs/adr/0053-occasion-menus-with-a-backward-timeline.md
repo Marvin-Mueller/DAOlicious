@@ -88,3 +88,15 @@ computed without guessing, and how far ahead it can be planned.
   would need ingest work and still be wrong in many kitchens.
 - **A fixed holiday calendar with preset menus:** dates and customs differ by household and
   country; a free name with suggestions is enough.
+
+## Amendment (2026-12-08, wish 33b stage 1)
+- The course of a dish is read from the recipe's categories (own categories count), the
+  same way as the guest menu (21c, `GuestMenu.CourseOf`), instead of a stored `Course` on
+  `PlannedMeal`: one source for "which course is this", and older plans need nothing. A
+  dish without a course category counts as the main course. A stored override is added
+  only when a household needs one.
+- When the menu has no starter, the first course present is the one ready at the serving
+  time.
+- Stage 1 builds points 1, 3 (without storage rules) and the week-plan part of 5 within the
+  normal planning window; a year ahead, the Today card, the day-before hint and point 4
+  follow in later stages (`docs/plans/auto-2026-12-08-occasions-menu.md`).

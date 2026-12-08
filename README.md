@@ -72,8 +72,9 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Week plan** with a traffic light per dish, "Fill the week" with green dinners or, with "Surprise me", dishes everyone liked,
   dishes you can move to another day, cooking ahead for later days and the freezer
   (bought once), frozen portions kept under "At home" and offered first when you plan a
-  day, histamine hints for leftovers and fresh fish, and roughly what the week's shopping
-  costs from the prices you paid.
+  day, histamine hints for leftovers and fresh fish, roughly what the week's shopping
+  costs from the prices you paid, and occasions (Christmas at 18:30) with a prep
+  timeline counted back from the serving time.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your
   favourite markets, opening hours, the prices you paid (also read from a receipt's text, PDF or photo) and your usual product per item.
