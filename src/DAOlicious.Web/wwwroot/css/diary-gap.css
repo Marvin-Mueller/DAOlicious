@@ -1,0 +1,8 @@
+/* ---------------------------------------------------------------------------
+   Nutrient gaps in the running phase card (/tagebuch, wish 44b). Reuses the diary hint rows;
+   only the recipe links get a full-width 44 px tap height. Tokens only.
+--------------------------------------------------------------------------- */
+.diary-gap { display: grid; gap: var(--space-2); margin-block: var(--space-2) var(--space-3); }
+.diary-gap .hint { margin: 0; }
+.diary-gap__recipe { align-items: center; min-height: 44px; }
+.diary-gap__recipe .diary-hint__name { display: flex; align-items: center; flex: 1; min-height: 44px; }

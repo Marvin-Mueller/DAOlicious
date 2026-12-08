@@ -317,7 +317,7 @@ Plan the week against what the household actually pays.
   serving from the last paid prices, "unknown" where none is known, never guessed.
 - **Where it lives:** an optional weekly budget in the week plan; "Fill the week" can
   prefer cheaper recipes; the trip total already exists. Pure arithmetic over stored data.
-- **Decided (27a, [plans/budget.md](budget.md)):** shopping cost
+- **Decided (27a, [features/budget.md](../features/budget.md)):** shopping cost
   from last paid prices per item (whole packs, basics stamped at ingest and left out,
   unknown never guessed, nothing shown below half coverage), weekly budget in
   `plan-settings.json` set on `/woche`, "Fill the week" cheaper only within a rank; cost

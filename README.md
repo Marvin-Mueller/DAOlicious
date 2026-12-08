@@ -74,7 +74,8 @@ and that is often lacking in histamine intolerance, where the project started.
   dishes you can move to another day, cooking ahead for later days and the freezer
   (bought once), frozen portions kept under "At home" and offered first when you plan a
   day, histamine hints for leftovers and fresh fish, roughly what the week's shopping
-  costs from the prices you paid, and occasions (Christmas at 18:30) with a prep
+  costs from the prices you paid (with a weekly budget, "Fill the week" takes the cheaper
+  dishes and stays within it), and occasions (Christmas at 18:30) with a prep
   timeline counted back from the serving time. Can't decide? Vote on tonight's dish from
   three suggestions that suit everyone; invited guests vote through their link.
 - **Shopping list** that lists the substitute instead of the original, sorted by store

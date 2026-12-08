@@ -64,6 +64,12 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
 
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> IngredientDepartments() => Failure is { } f ? throw f : Departments;
+
+    /// <summary>Written variants per recipe id (none by default).</summary>
+    public Dictionary<string, List<StoredVariant>> WrittenVariants { get; } = [with(StringComparer.Ordinal)];
+
+    /// <inheritdoc/>
+    public IReadOnlyList<StoredVariant> Variants(string recipeId) => WrittenVariants.GetValueOrDefault(recipeId) ?? [];
 }
 
 /// <summary>
