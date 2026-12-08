@@ -69,8 +69,9 @@ and that is often lacking in histamine intolerance, where the project started.
   department, shared live with the household, sent to Bring! if you like, with your
   favourite markets, opening hours, the prices you paid and your usual product per item.
 - **At home**: after shopping, put the ticked-off items away with one tap; the Shopping
-  tab then knows what is in the cupboard, how much is left and since when a pack is open,
-  and "Cook with what's at home" lists the recipes it covers, with what is still missing.
+  tab then knows what is in the cupboard, how much is left and since when a pack is open.
+  A product scanned in the shop goes in straight from its answer, with its package size, and
+  "Cook with what's at home" lists the recipes the pantry covers, with what is still missing.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether
   it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
   an ingredient the app does not know makes it "not sure", never green. A scanned product
