@@ -49,3 +49,31 @@ test('At home: put away from the list, edit in the sheet, use up', async ({ page
   await expect(page).toHaveURL(/\/einkauf$/);
   expect(errors).toEqual([]);
 });
+
+test('At home: add by hand, the switch count grows', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared pantry state, phone run only');
+  const errors: string[] = [];
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+  await page.goto('/einkauf/zuhause');
+  const home = page.getByRole('link', { name: /^Zu Hause/ });
+  const countOf = async () => Number(/· (\d+)/.exec((await home.textContent()) ?? '')?.[1] ?? '0');
+  const before = await countOf();
+
+  const item = `Olivenöl ${Date.now()}`;
+  await page.locator('#pantry-add-name').fill(item);
+  await afterPost(page, () => page.getByRole('button', { name: 'Zu Hause eintragen' }).click());
+
+  await expect(page).toHaveURL(/\/einkauf\/zuhause$/);
+  const row = page.getByRole('button', { name: `${item}: Menge, geöffnet, aufgebraucht` });
+  await expect(row).toContainText('seit heute');
+  await expect(home).toHaveText(`Zu Hause · ${before + 1}`);
+  await expect(page.locator('#pantry-add-name')).toHaveValue('');
+  await expectNoHorizontalScroll(page);
+
+  // Clean up so the shared pantry does not grow with every run.
+  await row.click();
+  await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());
+  await expect(row).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

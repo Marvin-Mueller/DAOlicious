@@ -1358,8 +1358,6 @@
   "Pantry.Switch.Home": "At home",
   "Pantry.Switch.HomeCount": "At home · {0}",
   "Pantry.Title": "At home",
-  "Pantry.Count.one": "{0} thing at home",
-  "Pantry.Count.other": "{0} things at home",
   "Pantry.OpenedCount.one": "{0} of them open",
   "Pantry.OpenedCount.other": "{0} of them open",
   "Pantry.AddLabel": "What is at home?",

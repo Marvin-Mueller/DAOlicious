@@ -12,9 +12,10 @@
     <div class="page-header__row">
         <h1 class="page-title">@T["Shopping.Title"]</h1>
     </div>
-    @if (_items.Count > 0)
+    @* The switch below already carries the count; the subtitle adds only what it does not. *@
+    @if (_opened > 0)
     {
-        <p class="page-subtitle">@T.Plural("Pantry.Count", _items.Count)@(_opened > 0 ? " · " + T.Plural("Pantry.OpenedCount", _opened) : "")</p>
+        <p class="page-subtitle">@T.Plural("Pantry.OpenedCount", _opened)</p>
     }
 </header>
 <ShopViewSwitch AtHome="true" />
@@ -77,6 +78,7 @@ else
     private IReadOnlyList<(string Department, IReadOnlyList<PantryItem> Items)> _groups = [];
     private int _opened;
     private DateOnly _today;
+    private Dictionary<PantryItem, string> _sheetIds = new(ReferenceEqualityComparer.Instance);
 
     protected override void OnInitialized()
     {
@@ -84,10 +86,15 @@ else
         _items = Store.All();
         _groups = Pantry.ByDepartment(_items);
         _opened = _items.Count(i => i.Opened is not null);
+        _sheetIds = new(ReferenceEqualityComparer.Instance);
+        for (var i = 0; i < _items.Count; i++)
+        {
+            _sheetIds[_items[i]] = "pantry-item-" + i.ToString(CultureInfo.InvariantCulture);
+        }
     }
 
     // Stable per item and safe as an id: the position in the stored order.
-    private string SheetId(PantryItem item) => "pantry-item-" + _items.ToList().IndexOf(item).ToString(CultureInfo.InvariantCulture);
+    private string SheetId(PantryItem item) => _sheetIds[item];
 
     // This week by weekday ("Mo"), older by date: "seit Mo", "offen seit 3. Dez.".
     private string Day(DateOnly day) =>
