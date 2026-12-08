@@ -174,8 +174,12 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
             .ThenBy(r => r.Title, StringComparer.Ordinal)];
     }
 
-    /// <summary>The cached rows the household has (all of them without a household).</summary>
-    private IEnumerable<ListRow> HouseholdRows()
+    /// <summary>
+    /// The cached rows the household has (all of them without a household). The membership
+    /// table lives in the same file, so the filtered list is kept as long as the cached rows
+    /// are the same instance (unchanged file stamp, Rows.cs) and is read again with them.
+    /// </summary>
+    private IReadOnlyList<ListRow> HouseholdRows()
     {
         var rows = ListRows();
         if (household is null)
@@ -183,10 +187,22 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
             return rows;
         }
 
+        if (Volatile.Read(ref _householdRows) is { } cached && ReferenceEquals(cached.All, rows))
+        {
+            return cached.Visible;
+        }
+
         using var conn = OpenConnection();
         var visible = RecipeHouseholds.Visibility(conn, household);
-        return [.. rows.Where(r => visible(r.Id))];
+        List<ListRow> mine = [.. rows.Where(r => visible(r.Id))];
+        Volatile.Write(ref _householdRows, new HouseholdSnapshot(rows, mine));
+        return mine;
     }
+
+    private HouseholdSnapshot? _householdRows;
+
+    /// <summary>The household's rows, filtered from exactly the cached list <paramref name="All"/>.</summary>
+    private sealed record HouseholdSnapshot(IReadOnlyList<ListRow> All, IReadOnlyList<ListRow> Visible);
 
     // -----------------------------------------------------------------------
     // Helpers — query building

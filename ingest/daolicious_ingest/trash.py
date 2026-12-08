@@ -17,36 +17,34 @@ import json
 import sqlite3
 from pathlib import Path
 
+from daolicious_ingest.write_db import BUSY_TIMEOUT_S, HOME_HOUSEHOLD
+
 EXTRAS_FILE_NAME = "recipe-extras.json"
-HOME_HOUSEHOLD = "home"
 HOUSEHOLDS_FOLDER = "households"
 
 
 def deleted_recipe_ids(db_path: str) -> set[str]:
     """IDs that every household having them marked as deleted.
 
-    A missing or unreadable extras file means that household deleted nothing.
+    A missing or unreadable extras file means that household deleted nothing. A recipe
+    without any membership is household one's (as in the app).
     """
     root = Path(db_path).parent
     deleted_home = _deleted_in(root / EXTRAS_FILE_NAME)
-    others = _other_memberships(db_path)
-    if not others:
+    owners = _memberships(db_path)
+    if not any(h != HOME_HOUSEHOLD for hs in owners.values() for h in hs):
         return deleted_home
-    deleted_by: dict[str, set[str]] = {}
-    for households in others.values():
-        for household in households:
-            if household not in deleted_by:
-                deleted_by[household] = _deleted_in(
-                    root / HOUSEHOLDS_FOLDER / household / EXTRAS_FILE_NAME
-                )
-    candidates = deleted_home | {
-        rid for rid, hs in others.items() if all(rid in deleted_by[h] for h in hs)
-    }
+    deleted_by: dict[str, set[str]] = {HOME_HOUSEHOLD: deleted_home}
+    for households in owners.values():
+        for household in households - deleted_by.keys():
+            deleted_by[household] = _deleted_in(
+                root / HOUSEHOLDS_FOLDER / household / EXTRAS_FILE_NAME
+            )
+    candidates = set().union(*deleted_by.values())
     return {
         rid
         for rid in candidates
-        if all(rid in deleted_by[h] for h in others.get(rid, ()))
-        and (rid in deleted_home or not _home_has(db_path, rid))
+        if all(rid in deleted_by[h] for h in owners.get(rid) or {HOME_HOUSEHOLD})
     }
 
 
@@ -64,36 +62,23 @@ def _deleted_in(path: Path) -> set[str]:
     }
 
 
-def _query(db_path: str, sql: str, params: tuple[str, ...] = ()) -> list[tuple[str, ...]]:
-    """Rows of *sql*, or none when the DB or the membership table does not exist yet."""
+def _memberships(db_path: str) -> dict[str, set[str]]:
+    """Recipe id -> households that have it; empty for a DB from before memberships."""
     if not Path(db_path).exists():
-        return []
-    conn = sqlite3.connect(db_path)
+        return {}
+    conn = sqlite3.connect(db_path, timeout=BUSY_TIMEOUT_S)
     try:
-        return conn.execute(sql, params).fetchall()
-    except sqlite3.OperationalError:  # DB from before memberships (schema 5)
-        return []
+        (exists,) = conn.execute(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'recipe_households'"
+        ).fetchone()
+        rows = (
+            conn.execute("SELECT recipe_id, household_id FROM recipe_households").fetchall()
+            if exists
+            else []
+        )
     finally:
         conn.close()
-
-
-def _other_memberships(db_path: str) -> dict[str, set[str]]:
-    """Recipe id -> households other than household one that have it."""
     result: dict[str, set[str]] = {}
-    for recipe_id, household in _query(
-        db_path,
-        "SELECT recipe_id, household_id FROM recipe_households WHERE household_id <> ?",
-        (HOME_HOUSEHOLD,),
-    ):
+    for recipe_id, household in rows:
         result.setdefault(str(recipe_id), set()).add(str(household))
     return result
-
-
-def _home_has(db_path: str, recipe_id: str) -> bool:
-    """Household one has the recipe: a membership of its own, or none at all."""
-    rows = _query(
-        db_path,
-        "SELECT household_id FROM recipe_households WHERE recipe_id = ?",
-        (recipe_id,),
-    )
-    return not rows or any(h == HOME_HOUSEHOLD for (h,) in rows)

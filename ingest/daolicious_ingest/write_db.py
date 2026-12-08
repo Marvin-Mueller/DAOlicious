@@ -224,14 +224,12 @@ HOME_HOUSEHOLD = "home"
 def _create_memberships(conn: sqlite3.Connection) -> None:
     """Which household has which recipe (ADR 0036, decision 5, wish 17b part 2).
 
-    The recipe row is stored once; each household that imported it has a row here. When the
-    table is new, every existing recipe joins household one (additive migration). The app
-    also counts a recipe without any membership as household one's, so rows written by an
-    older ingest stay visible.
+    The recipe row is stored once; each household that imported it has a row here. Every
+    recipe without a membership joins household one on every run: the rows that existed
+    when the table was created (additive migration) and rows written later without one (an
+    older ingest after a rollback, a re-rating), so household one never loses them once
+    another household joins a recipe. The app also counts such a row as household one's.
     """
-    (exists,) = conn.execute(
-        "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'recipe_households'"
-    ).fetchone()
     conn.execute("""
         CREATE TABLE IF NOT EXISTS recipe_households (
             recipe_id     TEXT NOT NULL,
@@ -240,12 +238,12 @@ def _create_memberships(conn: sqlite3.Connection) -> None:
             PRIMARY KEY (recipe_id, household_id)
         )
     """)
-    if not exists:
-        conn.execute(
-            "INSERT OR IGNORE INTO recipe_households (recipe_id, household_id, added_at)"
-            " SELECT id, ?, COALESCE(first_ingested_at, ingested_at) FROM recipes",
-            (HOME_HOUSEHOLD,),
-        )
+    conn.execute(
+        "INSERT OR IGNORE INTO recipe_households (recipe_id, household_id, added_at)"
+        " SELECT id, ?, COALESCE(first_ingested_at, ingested_at) FROM recipes"
+        " WHERE id NOT IN (SELECT recipe_id FROM recipe_households)",
+        (HOME_HOUSEHOLD,),
+    )
 
 
 def add_membership(

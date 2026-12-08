@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest import translate_recipes as translation
+from daolicious_ingest.households import refuse_shared
 from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.recipe_images import _IMAGE_DIR_NAME, download_recipe_image
@@ -109,7 +110,8 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
 ) -> dict[str, Any]:
     """Rate *draft* like a scraped recipe and store it. Returns the enriched dict.
 
-    *household* joins the recipe (ADR 0036); None only re-stores it ("refresh all").
+    *household* joins the recipe (ADR 0036); None only re-stores it ("refresh all"). A recipe
+    another household has too is refused (``SharedRecipeError``), not rewritten for both.
 
     Like a link import, the stored recipe is translated right away (ADR 0008 step 2)
     unless *translate* is false ("refresh all" translates everything afterwards).
@@ -161,6 +163,8 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     conn = connect(db_path)
     try:
         create_schema(conn)
+        if household is not None:
+            refuse_shared(conn, recipe_id, household)
         upsert_recipe(conn, enriched, ingested_at)
         if household is not None:
             add_membership(conn, recipe_id, household, ingested_at)
