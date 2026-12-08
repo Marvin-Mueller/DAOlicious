@@ -1,0 +1,192 @@
+@using System.Globalization
+@using DAOlicious.Data
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject DiaryStore Diary
+@inject AudienceResolver Audiences
+@inject MealPlanStore Plan
+@inject RecipeExtrasStore Extras
+@inject IRecipeQuery RecipeQuery
+@inject ILoggerFactory Logs
+
+@* Monthly review (ADR 0052, wish 32b): one person's month in plain counts, above the diary's
+   timeline. Opens by itself in the first days of a month for the month just ended (only when
+   something is stored) and on demand with "?monat=2026-11". Counts only: no score, no
+   comparison. The image for sharing (js/card-image.js) is drawn from a hidden copy that never
+   carries complaints or "not tolerated". *@
+@if (_summary is { } month)
+{
+    <section class="month-card" id="diary-month" aria-labelledby="diary-month-title">
+        <div class="month-card__head">
+            <h2 id="diary-month-title" class="month-card__title">@(Private ? T["Diary.Month.Title.Own", _name] : _name)</h2>
+            <div class="month-card__nav">
+                @if (month.Month > _earliest)
+                {
+                    <a class="icon-btn" href="@Href(month.Month.AddMonths(-1))" aria-label="@Name(month.Month.AddMonths(-1))"><Icon Name="chevron-left" /></a>
+                }
+                @if (month.Month < MonthReview.MonthOf(_today))
+                {
+                    <a class="icon-btn" href="@Href(month.Month.AddMonths(1))" aria-label="@Name(month.Month.AddMonths(1))"><Icon Name="chevron-right" /></a>
+                }
+            </div>
+        </div>
+        @if (month.IsEmpty)
+        {
+            <p class="hint">@T["Diary.Month.Empty", _name]</p>
+        }
+        else
+        {
+            @if (month.Cooked + month.NewTried + month.NewFavorites > 0)
+            {
+                <dl class="number-row">
+                    @Number(month.Cooked, T["Diary.Month.Cooked"])
+                    @Number(month.NewTried, T["Diary.Month.New"])
+                    @Number(month.NewFavorites, T["Diary.Month.Favorites"])
+                </dl>
+            }
+            @Titles(month.Tolerated, T["Diary.Month.Tolerated", month.Tolerated.Count])
+            @Titles(month.NotTolerated, T["Diary.Month.NotTolerated", month.NotTolerated.Count])
+            @if (month.Meals + month.Complaints > 0)
+            {
+                <div class="month-card__group">
+                    <h3>@T["Diary.Month.Diary"]</h3>
+                    <p>@DiaryLine(month)</p>
+                </div>
+            }
+            @if (month.Cooked > 0)
+            {
+                <p class="month-card__source">@T["Diary.Month.Source", Person.Name]</p>
+            }
+            <div class="month-card__actions">
+                <button type="button" class="btn btn--secondary" popovertarget="month-share"><Icon Name="share" />@T["Diary.Month.Share"]</button>
+            </div>
+            <div id="month-card-image" class="month-card__image" hidden>
+                <h2>@T["Diary.Month.Image.Title", Person.Name, _name]</h2>
+                @if (ShareLine(month.Share) is { Length: > 0 } line)
+                {
+                    <p>@line</p>
+                }
+                @if (month.Share.Tolerated.Count > 0)
+                {
+                    <h3>@T["Diary.Month.Tolerated", month.Share.Tolerated.Count]</h3>
+                    <ul>
+                        @foreach (var title in month.Share.Tolerated)
+                        {
+                            <li>@title</li>
+                        }
+                    </ul>
+                }
+            </div>
+            <div id="month-share" popover class="sheet" aria-labelledby="month-share-title">
+                <div class="sheet__head">
+                    <h2 id="month-share-title" class="sheet__title">@T["Diary.Month.Share.Title"]</h2>
+                    <button type="button" class="btn btn--quiet" popovertarget="month-share" popovertargetaction="hide">@T["Common.Done"]</button>
+                </div>
+                <p class="hint">@T["Diary.Month.Share.Hint"]</p>
+                <div class="sheet__actions">
+                    <button type="button" class="btn btn--primary" data-card-image="month-card-image" data-file-name="@($"month-{MonthReview.Format(month.Month)}.png")" hidden>
+                        <Icon Name="image" />@T["Diary.Month.Share.Image"]
+                    </button>
+                </div>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    /// <summary>The person whose diary is open (already checked by <see cref="DiaryAccess"/>).</summary>
+    [Parameter, EditorRequired] public PersonProfile Person { get; set; } = null!;
+
+    /// <summary>Whether the person is the signed-in account's own ("Dein November").</summary>
+    [Parameter] public bool Private { get; set; }
+
+    [SupplyParameterFromQuery(Name = "monat")] private string? MonthParam { get; set; }
+
+    private MonthSummary? _summary;
+    private DateOnly _earliest;
+    private DateOnly _today;
+    private string _name = "";
+
+    protected override void OnParametersSet()
+    {
+        _today = Audiences.Today();
+        var language = T.Language.Content;
+        var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<DiaryMonthCard>());
+        var parties = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var sources = new MonthSources(
+            Plan.GetAll(),
+            key => parties.TryGetValue(key, out var known) ? known : parties[key] = Audiences.Resolve(key).Includes(Person.Id),
+            Extras.GetAll(),
+            Diary.For(Person.Id),
+            Audiences.LocalDate,
+            id => recipes.GetById(id, language)?.Title);
+
+        _earliest = MonthReview.Earliest(Person.Id, _today, sources);
+        var asked = MonthReview.Parse(MonthParam);
+        _summary = MonthReview.Shown(asked, _earliest, _today) is { } month
+            ? MonthReview.For(Person.Id, month, _today, sources)
+            : null;
+
+        // By itself the card only shows a month with something in it.
+        if (asked is null && _summary is { IsEmpty: true })
+        {
+            _summary = null;
+        }
+
+        _name = _summary is null ? "" : Name(_summary.Month);
+    }
+
+    private string Href(DateOnly month) => $"{DiaryEndpoints.PageHref(Person.Id)}&monat={MonthReview.Format(month)}#diary-month";
+
+    // "November", with the year when it is not this year's.
+    private string Name(DateOnly month) =>
+        month.ToString(month.Year == _today.Year ? "MMMM" : "MMMM yyyy", T.Language.Culture);
+
+    private RenderFragment Number(int count, string label) => __builder =>
+    {
+        @if (count > 0)
+        {
+            <div><dt>@label</dt><dd>@count.ToString(T.Language.Culture)</dd></div>
+        }
+    };
+
+    private RenderFragment Titles(IReadOnlyList<string> titles, string heading) => __builder =>
+    {
+        @if (titles.Count > 0)
+        {
+            var (shown, more) = MonthReview.Cut(titles);
+            <div class="month-card__group">
+                <h3>@heading</h3>
+                <p>@string.Join(", ", shown)@(more > 0 ? " " + T["Diary.Month.More", more] : "")</p>
+            </div>
+        }
+    };
+
+    private string DiaryLine(MonthSummary month)
+    {
+        List<string> parts = [];
+        if (month.Meals > 0)
+        {
+            parts.Add(month.FromCollection > 0
+                ? T.Plural("Diary.Month.Meals.From", month.Meals, month.FromCollection)
+                : T.Plural("Diary.Month.Meals", month.Meals));
+        }
+
+        if (month.Complaints > 0)
+        {
+            parts.Add(T.Plural("Diary.Month.Complaints", month.Complaints));
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    private string ShareLine(MonthShare share) => string.Join(" · ", new (int Count, string Label)[]
+        {
+            (share.Cooked, T["Diary.Month.Cooked"]),
+            (share.NewTried, T["Diary.Month.New"]),
+            (share.NewFavorites, T["Diary.Month.Favorites"]),
+        }
+        .Where(n => n.Count > 0)
+        .Select(n => $"{n.Count.ToString(T.Language.Culture)} {n.Label}"));
+}

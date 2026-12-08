@@ -78,6 +78,7 @@
     <button type="button" class="btn btn--primary" popovertarget="diary-meal"><Icon Name="plus" />@T["Diary.Meal"]</button>
     <button type="button" class="btn btn--secondary" popovertarget="diary-complaint"><Icon Name="plus" />@T["Diary.Complaint"]</button>
     <a class="btn btn--quiet diary__report" href="@($"{DiaryReport.ReportPath}?person={Uri.EscapeDataString(_person.Id)}")" data-tour="diary-report"><Icon Name="printer" />@T["Diary.Report"]</a>
+    <a class="btn btn--quiet diary__month" data-tour="diary-month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&monat={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")"><Icon Name="calendar" />@T["Diary.Month.Open"]</a>
 </div>
 
 <form id="diary-meal" popover class="sheet" method="post" action="/tagebuch/mahlzeit" data-enhance aria-labelledby="diary-meal-title">
@@ -179,6 +180,8 @@
         <button type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
     </div>
 </form>
+
+<DiaryMonthCard Person="_person" Private="_private" />
 
 <DiaryPhaseCard Current="_phase" Tests="_tests" Results="_fodmap" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" />
 
