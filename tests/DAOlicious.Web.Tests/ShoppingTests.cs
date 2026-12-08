@@ -376,7 +376,9 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
 
         var html = await (await _client.SendAsync(request)).Content.ReadAsStringAsync();
 
-        Assert.True(_query.LastLanguage!.IsOriginal);
+        // The page shows the original; the shopping cost prices the names the list would add (UI language).
+        Assert.True(_query.Languages[0]!.IsOriginal);
+        Assert.Contains(_query.Languages, l => l is { IsOriginal: false } && l.Chain.Contains("es"));
         Assert.Contains("Ver traducción", html, StringComparison.Ordinal);
     }
 

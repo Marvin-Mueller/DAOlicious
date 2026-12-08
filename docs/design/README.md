@@ -95,6 +95,7 @@ relative luminance) and writes the result into the PR.
 | Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` | max. one primary per screen |
 | Icon button | `.icon-btn` (`--accent`) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
 | Nutrition table | `<NutritionTable>`, `.nutri__table` | the eight values with "vom Tag" (share of the reference intake), hairlines, "davon …" sub-rows in `--color-text-2`, no colour on the share; recipe page (inside `details.nutri`) and the diary report |
+| Number row | `dl.number-row` (css/number-row.css), each `<div>` holds `<dt>` label and `<dd>` count | up to three large plain counts with a label under each (monthly review card in the diary, ADR 0052); zero counts are left out, never traffic-light colours; later totals (budget, nutrition) reuse it |
 | Day total | trailing `<span>` in `.plan-day__title` (`.diary-day__energy`) | a quiet sum for the day in regular weight and `--color-text-2`, right-aligned (diary energy "1 840 von 2 000 kcal") |
 | Segmented | `.segmented` (`--fill`) | 2–3 equivalent views/options, as links without JS |
 | Accent picker | `<AccentPicker>`, `.accent-picker` | color swatches with name, as links without JS; the chosen one has a ring, a check and `aria-current` (only under Settings → Darstellung) |
@@ -106,6 +107,7 @@ relative luminance) and writes the result into the PR.
 | Group | `.group` | settings that belong together |
 | Settings overview | `Pages/Profiles.razor`, `css/settings.css` (`.settings`, `.settings__add`) | `/profile` is a short list: one row per person/group with a one-line summary, opening its own page (`/profile/person/{id}`, `/profile/gruppe/{id}`, `neu` adds); short settings (appearance, "So bewerten wir") stay inline. People come as household (default group) and „Weitere Leute“; groups list only the extra circles. Access (passkeys, invitations, sign out) sits on each person page (`Access/PersonAccess.razor`), the overview shows „Zugang“ only for setup, "that's me" or access without a person (`Access/AccessOverview.razor`); a key marks people who sign in themselves. Two columns from 1024px |
 | Word chips | `<ChipInput>` + `<IngredientSuggestions>`, `.chip-input`, `js/chip-input.js` | free words a person adds and removes ("Mag nicht", "Verträgt trotzdem", "Verträgt nicht"): ticked chips with x, field with "+" and `<datalist>` suggestions; Enter or a picked suggestion adds, a tap removes. Works without JS |
+| Word tags | `.word-tag` (+ `__gloss`) in `css/label-words.css` | a foreign word to read, not to tap (label words under the kitchen card, ADR 0046): static pill on `--color-surface-2`, the word with its `lang`, an optional muted gloss after a middle dot; never a `.chip` (chips are tap targets), never a traffic-light colour |
 | Why rows | `.why` in the `.verdict-panel` (`FlagText`) | one row per tricky ingredient: name (> substitute), one sentence of reason + action; blocking ones first |
 | Ingredient list | `.ingredients__item--warn/stop` (`IngredientMarks`) | dot + short action; only marks if every tricky ingredient finds its row, otherwise not at all |
 | Nutrition row | `<RecipeNutrition>`, `details.nutri` (css/nutrition.css) | end of the recipe's ingredients (ADR 0031): one collapsed row, label left, short value right in `--color-text-2` with tabular numbers; opened a table with hairlines, „davon …“ sub-rows indented in `--color-text-2`, a „vom Tag“ column never coloured, one note on what was counted. Hidden below 80 % counted lines. Never traffic-light colours |
@@ -131,6 +133,8 @@ relative luminance) and writes the result into the PR.
 | Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
 | Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/anleitung/teilen`, `/anleitung/timer`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
 | Kitchen card | `/auswaerts`, `css/eating-out.css`: `.allergy-card` (`__title`, `__heading`, `__list`, `__thanks`, `__note`, `--full`), `js/allergy-card.js` | text for third parties (restaurant staff): calm surface, large type, high contrast; "Vollbild zeigen" fills the screen and keeps it awake; sentences from reviewed templates, never UI keys (ADR 0033) |
+| "More on this" line | `<RecipeArticles>`, `.verdict-panel__more` (css/articles.css): label plus short article titles as underlined links, each at least `--tap-min` high, wrapping like words | one quiet line at the end of the verdict panel linking background articles (ADR 0041) |
+| Article | `/wissen/{id}`, `.back-link`, then `.article` with `__body` (paragraphs, lists, bold from `ArticleMarkup`), `__disclaimer`, `__sources` (numbered, small, muted, with the "reviewed" month) | sourced background text; reuse for travel packs, techniques and course paths |
 | Questions | `.faq`, `details.faq__item` | short answers on „Hilfe und Feedback“ (`/hilfe`) |
 | Roadmap board | `/entwicklung`, `css/roadmap.css`: `.roadmap__col`, `.roadmap-item`, `.roadmap-tag` (`--wish`, `--you`, `--rework`) | glanceable status columns: one per segment on phones, side by side from 64rem; a title and one tag per row |
 
@@ -265,6 +269,7 @@ The "Say" and "Don't say" columns are the German UI words.
 | Filter | Einschränkung, Facette | time, category, favorites (later diet) |
 | Kategorie | Tag, Label, Schlagwort | category: soup, dessert … or a custom word |
 | Favorit, Favoriten | Lieblingsrezept, Merkliste, Gemerkt | favorite(s): recipe with a heart |
+| Sterne, „hat geschmeckt“ | Bewertung, Rating, Note (for taste) | how much a person liked a dish, one to five stars per person; never the traffic light (ADR 0055) |
 | Neuigkeiten | Changelog, Release Notes, Was ist neu | news: page `/neuigkeiten`, hint after updates |
 | Rundgang | Tour, Tutorial, Onboarding | tour: guided step-by-step explanation |
 | Kochmodus, Schritt für Schritt kochen | Kochansicht, Step-Modus | cooking mode: page `/recipe/<id>/kochen`, one step per screen |

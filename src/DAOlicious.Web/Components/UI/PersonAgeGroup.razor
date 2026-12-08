@@ -1,0 +1,49 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+
+@* Group "Kind oder erwachsen" on the person page (ADR 0045, wish 26b): the age band scales
+   this person's portions, nothing else. Part of the person form. *@
+<fieldset class="group__set" data-tour="person-age-group">
+    <legend class="group__legend">@T["People.Age"]</legend>
+    <p class="hint">@T["People.Age.Hint"]</p>
+    <div class="field">
+        <label for="person-age" class="field__label">@T["People.Age.Label"]</label>
+        <select id="person-age" name="ageGroup" class="input">
+            @foreach (var choice in Choices)
+            {
+                <option value="@choice" selected="@(choice == Value)">@Label(choice)</option>
+            }
+        </select>
+        @if (Value != AgeGroup.Adult)
+        {
+            <p class="field__hint" data-testid="person-age-share">@T["People.Age.Share", Name, Share]</p>
+        }
+    </div>
+</fieldset>
+
+@code {
+    /// <summary>The person's stored age band.</summary>
+    [Parameter] public AgeGroup Value { get; set; }
+
+    /// <summary>The person's name, for the portion line.</summary>
+    [Parameter] public string Name { get; set; } = "";
+
+    private static readonly AgeGroup[] Choices = [AgeGroup.Adult, AgeGroup.Older, AgeGroup.School, AgeGroup.Small, AgeGroup.Toddler];
+
+    private string Share => PortionFactors.Default.For(Value) switch
+    {
+        >= 1 => T["People.Age.Share.Full"],
+        >= 0.75 => T["People.Age.Share.ThreeQuarters"],
+        >= 0.5 => T["People.Age.Share.Half"],
+        _ => T["People.Age.Share.Quarter"],
+    };
+
+    private string Label(AgeGroup choice) => choice switch
+    {
+        AgeGroup.Older => T["People.Age.Older"],
+        AgeGroup.School => T["People.Age.School"],
+        AgeGroup.Small => T["People.Age.Small"],
+        AgeGroup.Toddler => T["People.Age.Toddler"],
+        _ => T["People.Age.Adult"],
+    };
+}

@@ -56,10 +56,10 @@ public static class ShoppingEndpoints
             }
 
             var audience = audiences.Resolve(ctx);
-            var people = audience.People.Select(p => new ShoppingPerson(p.Name, p.Settings)).ToList();
+            var people = ShoppingCost.Party(audience);
             var by = Accounts.SignedIn.Account(ctx)?.Name;
             var entries = ShoppingList.FromRecipe(
-                    recipe, people, StoreText.NewId, audience.Headcount, extras.Get(recipe.Id).Servings)
+                    recipe, people, StoreText.NewId, audience.PortionsToBuy, extras.Get(recipe.Id).Servings)
                 .Select(e => e with { AddedBy = by }).ToList();
             list.SetRecipe(recipe.Id, entries);
             return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?einkauf={entries.Count}");

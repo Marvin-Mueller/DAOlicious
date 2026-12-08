@@ -31,8 +31,17 @@ public sealed record ActiveAudience(
     /// </summary>
     public int Guests { get; init; }
 
-    /// <summary>How many eat: the chosen people plus the guests (scales the amounts).</summary>
+    /// <summary>How many eat: the chosen people plus the guests.</summary>
     public int Headcount => People.Count + Guests;
+
+    /// <summary>
+    /// Portions eaten (scales the amounts): adults and guests one each, children by their age
+    /// band (ADR 0045).
+    /// </summary>
+    public double Portions => PortionFactors.Default.Sum(People, Guests);
+
+    /// <summary>Whole portions to buy: <see cref="Portions"/> rounded up.</summary>
+    public int PortionsToBuy => (int)Math.Ceiling(Portions - 0.001);
 }
 
 /// <summary>
