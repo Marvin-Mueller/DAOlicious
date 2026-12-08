@@ -72,7 +72,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Nutrition per person** at the end of the ingredients, counted with the substitutes
   of the people you cook for, as an estimate from public tables.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
-  ingredients each step needs, and "Tolerated it?" at the end.
+  ingredients each step needs, and "Tolerated it?" at the end. Hands busy? Say "next" or
+  "start timer", or let it read the step aloud; recognition runs only on the device.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline.
 
