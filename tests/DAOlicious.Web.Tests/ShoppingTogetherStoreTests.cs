@@ -1,0 +1,101 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Shopping;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>The stored split of a trip between people shopping along (wish 42b, ADR 0064 point 4).</summary>
+public sealed class ShoppingTogetherStoreTests : IDisposable
+{
+    private static readonly DateTimeOffset Noon = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
+
+    private static readonly ShoppingPart[] TwoParts = [new("tom", ["produce", "bakery"]), new("ana", ["dairy"])];
+
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-together-" + Guid.NewGuid().ToString("N"));
+
+    private ShoppingListStore NewStore()
+    {
+        _ = Directory.CreateDirectory(_dir);
+        return new ShoppingListStore(Path.Combine(_dir, ShoppingListStore.FileName));
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void A_split_needs_a_market_and_two_people_and_bumps_the_version()
+    {
+        var store = NewStore();
+        Assert.False(store.StartTogether(TwoParts, Noon)); // no market chosen
+        store.ChooseTrip("node/7");
+        Assert.False(store.StartTogether([new("tom", ["produce"])], Noon)); // alone
+
+        var before = store.Version;
+        Assert.True(store.StartTogether(TwoParts, Noon));
+
+        Assert.NotEqual(before, store.Version);
+        Assert.Equal(["tom", "ana"], store.Together(Noon)!.Parts.Select(p => p.PersonId));
+        Assert.True(File.Exists(Path.Combine(_dir, ShoppingListStore.TogetherFileName)));
+    }
+
+    [Fact]
+    public void A_tap_moves_a_department_on_and_is_stored()
+    {
+        var store = NewStore();
+        store.ChooseTrip("node/7");
+        _ = store.StartTogether(TwoParts, Noon);
+
+        store.MoveTogether("bakery", null, Noon.AddMinutes(5));
+
+        var reread = new ShoppingListStore(Path.Combine(_dir, ShoppingListStore.FileName));
+        Assert.Equal(["bakery", "dairy"], reread.Together(Noon.AddMinutes(5))!.Parts[1].Departments);
+    }
+
+    [Fact]
+    public void The_split_ends_on_its_own_after_six_hours()
+    {
+        var store = NewStore();
+        store.ChooseTrip("node/7");
+        _ = store.StartTogether(TwoParts, Noon);
+
+        Assert.NotNull(store.Together(Noon.AddHours(5)));
+        Assert.Null(store.Together(Noon + ShoppingListStore.TogetherLifetime));
+        store.MoveTogether("bakery", null, Noon.AddHours(7)); // nothing left to move
+        Assert.Null(store.Together(Noon.AddHours(7)));
+    }
+
+    [Fact]
+    public void Ending_emptying_the_list_or_changing_the_market_ends_the_split()
+    {
+        var store = NewStore();
+        store.ChooseTrip("node/7");
+        _ = store.StartTogether(TwoParts, Noon);
+        store.EndTogether();
+        Assert.Null(store.Together(Noon));
+
+        _ = store.StartTogether(TwoParts, Noon);
+        store.ChooseTrip("node/8");
+        Assert.Null(store.Together(Noon));
+
+        _ = store.StartTogether(TwoParts, Noon);
+        _ = store.AddOwn("Brot");
+        store.Clear();
+        Assert.Null(store.Together(Noon));
+    }
+
+    [Fact]
+    public void Ending_without_a_split_changes_nothing()
+    {
+        var store = NewStore();
+        var before = store.Version;
+
+        store.EndTogether();
+
+        Assert.Equal(before, store.Version);
+    }
+}

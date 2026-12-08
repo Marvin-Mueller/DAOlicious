@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Shopping;
 /// when the list is emptied. <paramref name="gate"/> is the household's lock (ADR 0027); without
 /// one the store locks on its own.
 /// </summary>
-public sealed class ShoppingListStore(string filePath, Lock? gate = null)
+public sealed partial class ShoppingListStore(string filePath, Lock? gate = null)
 {
     /// <summary>File name next to the profiles (also in the backup, <see cref="Operations.DataFiles"/>).</summary>
     public const string FileName = "shopping-list.json";
@@ -282,6 +282,7 @@ public sealed class ShoppingListStore(string filePath, Lock? gate = null)
         lock (_gate)
         {
             Change(all => all.Clear());
+            _ = EndTogetherLocked();
             if (TripMarketId() is { } ended)
             {
                 _trip.Save([new ShoppingTrip("", LastMarketId: ended)]);
@@ -329,7 +330,9 @@ public sealed class ShoppingListStore(string filePath, Lock? gate = null)
                 return;
             }
 
-            // Ending the choice remembers the market for the next trip (LastTripMarketId).
+            // Ending the choice remembers the market for the next trip (LastTripMarketId). A split
+            // belongs to the market it was made for (ADR 0064 point 4).
+            _ = EndTogetherLocked();
             _trip.Save([next is null ? new ShoppingTrip("", LastMarketId: current) : new ShoppingTrip(next)]);
             Bump();
         }
