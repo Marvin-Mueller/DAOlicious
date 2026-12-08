@@ -33,12 +33,18 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
     ? dbRelPath
     : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", dbRelPath));
 
-_ = builder.Services.AddSingleton<IRecipeQuery>(_ =>
-    new SqliteRecipeQuery($"Data Source={dbAbsPath}"));
-// Products checked in the shop (ADR 0032): the same database, written only by the ingest.
-_ = builder.Services.AddSingleton<IProductQuery>(_ => new SqliteProductQuery($"Data Source={dbAbsPath}"));
+// The shared recipe DB of every household (ADR 0036 decision 5), with commands and own photos.
+// Products checked in the shop (ADR 0032) live in the same database, written only by the ingest.
+// A household with a DB of its own (the agent's demo household, ADR 0038) reads that one, so
+// each of these resolves per request like the household's stores.
+_ = builder.Services.AddSingleton(new SharedRecipes(HouseholdRecipes.At(
+    dbAbsPath, Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName))));
+_ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Query);
+_ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Products);
+_ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Commands);
+_ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Photos);
 // The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.
-_ = builder.Services.AddSingleton<IIngredientCatalog>(sp =>
+_ = builder.Services.AddTransient<IIngredientCatalog>(sp =>
     sp.GetRequiredService<IRecipeQuery>() as IIngredientCatalog ?? NoIngredientCatalog.Instance);
 
 // ---------------------------------------------------------------------------
@@ -89,11 +95,8 @@ _ = builder.Services.AddSingleton<RoadmapSource>();
 
 // Recipe commands, trash and photos; what the household adds to recipes (favourites, notes,
 // tags) is its RecipeExtrasStore, outside recipes.db, so re-rating keeps it (ADR 0012).
-_ = builder.Services.AddSingleton<IRecipeCommands>(new SqliteRecipeCommands($"Data Source={dbAbsPath}"));
 _ = builder.Services.AddTransient<RecipeTrash>();
 _ = builder.Services.AddTransient<DAOlicious.Web.Guests.GuestHost>();
-_ = builder.Services.AddSingleton(new RecipePhotoStore(
-    Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
 
 // ---------------------------------------------------------------------------
 // DAOlicious: register recipe importer (on-demand ingest, delegates to Python)
@@ -124,6 +127,9 @@ _ = builder.Services.AddSingleton<IImportJobScheduler>(sp => sp.GetRequiredServi
 _ = builder.Services.AddHostedService<ImportJobWorker>();
 // After an update: re-rate recipes rated with older rules (from stored lines, no fetching).
 _ = builder.Services.AddHostedService<ReevaluateOnStartup>();
+// The agent's demo household (ADR 0038 stage 2): rebuilt after every start, production only.
+_ = builder.Services.Configure<AgentDemoOptions>(builder.Configuration.GetSection("Daolicious:AgentDemo"));
+_ = builder.Services.AddHostedService<AgentDemoHousehold>();
 
 // ---------------------------------------------------------------------------
 // DAOlicious: Verdict API options — set token via User Secrets or

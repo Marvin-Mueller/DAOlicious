@@ -105,6 +105,19 @@ public enum DietPhase
     LongTerm = 3,
 }
 
+/// <summary>
+/// Which elimination diet the phases guide: the histamine one (avoid, test, long-term) or low
+/// FODMAP (avoid all six groups, reintroduce one group at a time, personalise).
+/// </summary>
+public enum EliminationDiet
+{
+    /// <summary>Histamine intolerance (the default, older entries).</summary>
+    Histamine = 0,
+
+    /// <summary>Low FODMAP for irritable bowel.</summary>
+    LowFodmap = 1,
+}
+
 /// <summary>One food of a logged meal: canonical name as stored by the ingest and its loads.</summary>
 /// <param name="Name">Canonical name (German, as in the recipe lines and the profile lists).</param>
 /// <param name="Loads">What the list says about it.</param>
@@ -138,6 +151,8 @@ public sealed record DiaryFood(
 /// <param name="IsTest">The meal tests one food in the test phase (meal entries only).</param>
 /// <param name="Nutrition">Values of the eaten serving at logging time (meals from the collection only, ADR 0031).</param>
 /// <param name="Count">Tolerated meals when a threshold offer was dismissed (dismissals only).</param>
+/// <param name="Diet">Which elimination diet a phase entry belongs to (phase entries only).</param>
+/// <param name="TestGroup">The FODMAP group a test meal tests (low FODMAP test phase only).</param>
 public sealed record DiaryEntry(
     string Id,
     string PersonId,
@@ -152,7 +167,9 @@ public sealed record DiaryEntry(
     DietPhase Phase = DietPhase.None,
     bool IsTest = false,
     MealNutrition? Nutrition = null,
-    int Count = 0)
+    int Count = 0,
+    EliminationDiet Diet = EliminationDiet.Histamine,
+    FodmapGroup TestGroup = FodmapGroup.None)
 {
     /// <summary>Longest note and meal text that is kept.</summary>
     public const int MaxTextLength = 300;
@@ -174,7 +191,7 @@ public sealed record DiaryEntry(
         {
             DiaryKind.Meal => !string.IsNullOrWhiteSpace(Title),
             DiaryKind.Complaint => Complaints != Complaints.None && Strengths.Contains(Strength),
-            DiaryKind.Phase => Enum.IsDefined(Phase),
+            DiaryKind.Phase => Enum.IsDefined(Phase) && Enum.IsDefined(Diet),
             DiaryKind.ThresholdDismissed => !string.IsNullOrWhiteSpace(Title) && Count >= 0,
             _ => false,
         };

@@ -1,5 +1,6 @@
-@using DAOlicious.Web.Components.Access
 @page "/profile"
+@using DAOlicious.Web.Components.Access
+@using DAOlicious.Web.Household
 @using DAOlicious.Web.Accounts
 @inject AudienceResolver Audiences
 @inject AccountStore Accounts
@@ -63,7 +64,11 @@
 
     <SettingsGuests Guests="_guests" Today="@Audiences.Today()" />
 
-    <AccessOverview />
+    @if (!IsAgent)
+    {
+        @* The agent works in its demo household and never sees who has access (ADR 0038). *@
+        <AccessOverview />
+    }
 
     @* The extra circles (the household is the section above). Always shown, so groups left
        over from earlier stay reachable; adding one needs two people. *@
@@ -122,6 +127,8 @@
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
+    private bool IsAgent => HttpContext is { } ctx && DAOlicious.Web.Security.AgentAccessMiddleware.IsAgent(ctx);
+
     private IReadOnlyList<PersonProfile> _people = [];
     private IReadOnlyList<CookingGroup> _groups = [];
     private CookingGroup? _home;
@@ -143,7 +150,7 @@
         _guests = [.. _people.Where(p => p.Guest is not null)];
         _household = [.. _people.Where(p => p.Guest is null && (_home is null || _home.MemberIds.Contains(p.Id)))];
         _others = [.. _people.Where(p => p.Guest is null && !_household.Contains(p))];
-        _signsIn = [.. Accounts.All().Select(a => a.ProfileId).OfType<string>()];
+        _signsIn = [.. (HttpContext?.RequestServices.CurrentAccounts() ?? []).Select(a => a.ProfileId).OfType<string>()];
         _theme = ThemePreference.Resolve(HttpContext);
     }
 

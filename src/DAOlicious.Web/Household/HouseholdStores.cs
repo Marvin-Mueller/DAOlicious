@@ -20,14 +20,22 @@ public sealed class HouseholdStores
     /// <param name="folder">The household's folder with its gate (ADR 0027).</param>
     /// <param name="clock">Clock for stores that stamp entries (share link).</param>
     /// <param name="profilesFileName">File name of the people, <c>profiles.json</c> unless configured.</param>
+    /// <param name="recipes">The household's own recipe DB, or null for the app's shared one.</param>
     /// <param name="zone">The household's time zone for its "today" (UTC when not given).</param>
-    public HouseholdStores(string id, HouseholdFolder folder, TimeProvider clock, string profilesFileName = "profiles.json", TimeZoneInfo? zone = null)
+    public HouseholdStores(
+        string id,
+        HouseholdFolder folder,
+        TimeProvider clock,
+        string profilesFileName = "profiles.json",
+        HouseholdRecipes? recipes = null,
+        TimeZoneInfo? zone = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(folder);
         ArgumentNullException.ThrowIfNull(clock);
         Id = id;
         Folder = folder;
+        Recipes = recipes;
         var gate = folder.Gate;
         var local = zone ?? TimeZoneInfo.Utc;
         People = new ProfileStore(
@@ -53,6 +61,12 @@ public sealed class HouseholdStores
 
     /// <summary>The household's id.</summary>
     public string Id { get; }
+
+    /// <summary>
+    /// The household's own recipe DB (the agent's demo household, ADR 0038), or null: then it
+    /// reads the app's shared <c>recipes.db</c> (ADR 0036 decision 5).
+    /// </summary>
+    public HouseholdRecipes? Recipes { get; }
 
     /// <summary>The household's folder and gate.</summary>
     public HouseholdFolder Folder { get; }
@@ -101,4 +115,23 @@ public sealed class HouseholdStores
 
     /// <summary>Invitation links for guests of one meal (ADR 0047).</summary>
     public GuestInviteStore GuestInvites { get; }
+}
+
+/// <summary>A recipe DB of a household's own, with its photo folder (ADR 0038 demo household).</summary>
+/// <param name="Query">Reads recipes.</param>
+/// <param name="Commands">Changes recipes (delete, restore, servings).</param>
+/// <param name="Products">Reads checked products.</param>
+/// <param name="Photos">The household's own recipe photos.</param>
+public sealed record HouseholdRecipes(
+    DAOlicious.Data.IRecipeQuery Query,
+    DAOlicious.Data.IRecipeCommands Commands,
+    DAOlicious.Data.IProductQuery Products,
+    RecipePhotoStore Photos)
+{
+    /// <summary>The recipe DB at <paramref name="dbPath"/> and the photos in <paramref name="photosPath"/>.</summary>
+    public static HouseholdRecipes At(string dbPath, string photosPath) => new(
+        new DAOlicious.Data.SqliteRecipeQuery($"Data Source={dbPath}"),
+        new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}"),
+        new DAOlicious.Data.SqliteProductQuery($"Data Source={dbPath}"),
+        new RecipePhotoStore(photosPath));
 }

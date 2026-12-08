@@ -257,6 +257,10 @@ Short, vetted explanations with sources, reachable from every verdict.
   trait or rule; the help section lists all of them. Articles are content files in the
   web project, translated like the news files.
 - **Not a blog:** no feed, no new tab; reached from the verdict and the help.
+- **Decided (23a, [ADR 0041](../adr/0041-knowledge-articles-as-content-files.md)):**
+  one content file per article with de, en and es, linked from the "why" through the flag
+  axes (no lookup at runtime), a "Mehr dazu" line in the verdict panel, an article page
+  `/wissen/{id}` and a "Gut zu wissen" list in the help; first six articles in 23b.
 
 ## 24 Meal prep
 
@@ -304,6 +308,11 @@ Plan the week against what the household actually pays.
   serving from the last paid prices, "unknown" where none is known, never guessed.
 - **Where it lives:** an optional weekly budget in the week plan; "Fill the week" can
   prefer cheaper recipes; the trip total already exists. Pure arithmetic over stored data.
+- **Decided (27a, [ADR 0044](../adr/0044-budget-from-paid-prices.md)):** shopping cost
+  from last paid prices per item (whole packs, basics stamped at ingest and left out,
+  unknown never guessed, nothing shown below half coverage), weekly budget in
+  `plan-settings.json` set on `/woche`, "Fill the week" cheaper only within a rank; cost
+  per serving waits for pack sizes (27c).
 
 ## 28 Recipe from leftovers
 
