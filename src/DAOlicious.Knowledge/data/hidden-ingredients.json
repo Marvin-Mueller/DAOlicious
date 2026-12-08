@@ -15,7 +15,7 @@
     { "type": "pasta", "keywords": ["pasta", "spaghetti", "penne", "tagliatelle", "linguine", "ravioli", "tortellini", "gnocchi", "lasagne", "nudeln"], "likely": ["Parmesan", "Butter"] },
     { "type": "cream-soup", "keywords": ["cremesuppe", "velouté", "veloute", "crema di", "crema de", "cream soup", "rahmsuppe"], "likely": ["Rahm", "Butter", "Gemüsebouillon"] },
     { "type": "soup", "keywords": ["suppe", "soup", "soupe", "zuppa", "sopa", "minestrone"], "likely": ["Gemüsebouillon"] },
-    { "type": "sauce-dish", "keywords": ["sauce", "sosse", "soße", "rahmsauce", "geschnetzeltes", "ragout", "ragù", "ragu", "stroganoff", "salsa"], "likely": ["Rahm", "Butter", "Weißwein", "Gemüsebouillon"] },
+    { "type": "sauce-dish", "keywords": ["sauce", "sosse", "soße", "rahmsauce", "geschnetzeltes", "ragout", "ragù", "ragu", "stroganoff", "salsa", "demi-glace"], "likely": ["Rahm", "Butter", "Weißwein", "Gemüsebouillon"] },
     { "type": "vegetables", "keywords": ["gemüse", "gemuese", "vegetables", "légumes", "legumes", "verdure", "verduras"], "likely": ["Butter"] },
     { "type": "mashed", "keywords": ["püree", "puree", "kartoffelstock", "mash", "purè"], "likely": ["Butter", "Milch", "Rahm"] },
     { "type": "gratin", "keywords": ["gratin", "überbacken", "ueberbacken", "au four", "al forno", "gratinado"], "likely": ["Rahm", "Käse", "Butter"] },

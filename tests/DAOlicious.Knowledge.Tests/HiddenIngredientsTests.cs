@@ -34,6 +34,8 @@ public sealed class HiddenIngredientsTests
     [InlineData("Tomatensuppe", "soup")]
     [InlineData("Schokoladentorten", "dessert")]
     [InlineData("Panna cotta", "dessert")]
+    [InlineData("Rindsfilet, sauce demi-glace", "sauce-dish")]
+    [InlineData("Vanilleglace mit Rahm", "dessert")]
     public void TypesNamedIn_MatchesWordsAndCompoundEnds_NotInsideWords(string dish, string expected) =>
         Assert.Equal((expected ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries), Embedded.TypesNamedIn(dish).Select(t => t.Type));
 

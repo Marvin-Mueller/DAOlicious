@@ -52,6 +52,29 @@ public sealed class MenuDraftTests : IDisposable
     }
 
     [Fact]
+    public void OpenMenus_ListsReadAndRatedDrafts_NotKeptOnesOrPhotosOnly()
+    {
+        var drafts = Drafts();
+        const string Menu = """{"v": 1, "language": "it", "dishes": [{"name": "Risotto", "type": null, "lines": []}, {"name": "Tiramisu", "type": null, "lines": []}, {"name": "Caffè", "type": null, "lines": []}]}""";
+        var toCheck = Folder(drafts, Menu);
+        var rated = Folder(drafts, Menu);
+        File.WriteAllText(Path.Combine(drafts.FolderOf(rated), "dishes.json"), Dishes);
+        var kept = Folder(drafts, Menu);
+        drafts.MarkSaved(kept);
+        _ = Folder(drafts, withPhoto: true);
+        _ = Folder(drafts, "{broken");
+
+        var open = drafts.OpenMenus();
+
+        Assert.Equal(new[] { rated, toCheck }.Order(), open.Select(m => m.Id).Order());
+        Assert.True(Assert.Single(open, m => m.Id == rated).Rated);
+        var check = Assert.Single(open, m => m.Id == toCheck);
+        Assert.False(check.Rated);
+        Assert.Equal(["Risotto", "Tiramisu"], check.Dishes);
+        Assert.Equal("it", check.Language);
+    }
+
+    [Fact]
     public void MenuDraft_ReadsTheIngestShape_AndWritesCorrectionsBack()
     {
         var drafts = Drafts();

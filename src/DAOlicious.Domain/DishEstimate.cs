@@ -49,13 +49,16 @@ public static class DishEstimate
     {
         ArgumentNullException.ThrowIfNull(assessment);
         ArgumentNullException.ThrowIfNull(isLikely);
+        // One point per name and kind; a name is blocking when any of its flags is ("Tomaten"
+        // supporting and "Tomate" defining both name tomato: the Red one must not be dropped).
         var points = assessment.Flags
             .Select(flag =>
             {
                 var likely = isLikely(flag);
                 return new DishPoint(flag.CanonicalName ?? flag.DisplayName, likely, Blocking: !likely && VerdictRule.ContributionOf(flag) == Verdict.Red, flag.CanonicalName);
             })
-            .DistinctBy(p => (p.Name.ToUpperInvariant(), p.Likely))
+            .GroupBy(p => (Name: p.Name.ToUpperInvariant(), p.Likely))
+            .Select(g => g.First() with { Blocking = g.Any(p => p.Blocking) })
             .OrderBy(p => p.Likely)
             .ThenByDescending(p => p.Blocking)
             .ToList();

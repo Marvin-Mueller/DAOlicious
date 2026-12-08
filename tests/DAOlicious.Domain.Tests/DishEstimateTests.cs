@@ -65,6 +65,21 @@ public sealed class DishEstimateTests
     }
 
     [Fact]
+    public void SameNameTwice_KeepsTheBlockingPoint_WhicheverComesFirst()
+    {
+        IReadOnlyList<FlaggedIngredient> flags =
+        [
+            Flag("Tomate", ToleranceClass.Avoid),
+            Flag("Tomate", ToleranceClass.Avoid, role: StructuralRole.Defining),
+        ];
+
+        var result = Estimate(flags, Histamine);
+
+        Assert.Equal(DishAnswer.ProbablyNot, result.Answer);
+        Assert.Equal([new DishPoint("Tomate", Likely: false, Blocking: true)], result.Points);
+    }
+
+    [Fact]
     public void FlagsThatConcernNobody_AreNoPoints()
     {
         var result = Estimate([Flag("Tomate", ToleranceClass.Avoid, role: StructuralRole.Defining)], Lactose);

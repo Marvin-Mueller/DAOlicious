@@ -2,8 +2,11 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Data;
 
-/// <summary>A dish line the ingest named: canonical (German) name and structural role ("Defining", "Supporting").</summary>
-public sealed record DishLine(string CanonicalName, string Role);
+/// <summary>
+/// A dish line the ingest named: canonical (German) name, structural role ("Defining", "Supporting")
+/// and whether it is only a likely (hidden) ingredient rather than one the menu describes.
+/// </summary>
+public sealed record DishLine(string CanonicalName, string Role, bool Likely = false);
 
 /// <summary>
 /// Runtime estimate of a menu dish (wish 14c, ADR 0033): the stored flags of the dish, plus the
@@ -36,7 +39,13 @@ public static class DishRating
         var stored = RecipeEvaluation.WithOwnExperience(SqliteRecipeQuery.DeserializeFlags(flagsJson), ingredients, party);
         IReadOnlyList<FlaggedIngredient> flags = [.. stored.Select(RecipeEvaluation.ToDomain)];
         var assessment = VerdictRule.Evaluate(flags, party);
-        var likelyNames = likely.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Likely = the stored likely flags plus every likely line (own experience can flag lines the
+        // ingest did not), but never a name the menu itself describes: a likely ingredient must not
+        // read as if the menu named it ("because of sugar" on a panna cotta).
+        var described = lines.Where(l => !l.Likely).Select(l => l.CanonicalName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var likelyNames = likely.Concat(lines.Where(l => l.Likely).Select(l => l.CanonicalName))
+            .Where(n => !described.Contains(n))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var result = DishEstimate.For(assessment, f => f.CanonicalName is { } name && likelyNames.Contains(name));
 
         // Points carry the flag's display name in the shown language ("Tomato"), not the lower-case canonical one.

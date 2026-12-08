@@ -1,0 +1,85 @@
+@using DAOlicious.Web.EatingOut
+@* "On labels in the shop" (wish 25b, ADR 0046): under the kitchen card, the words packs in
+   the card language print for what the party avoids: free-from claims to look for and words
+   that mean it is in. Topics are the card's own avoid lines, so it is as strict as the card.
+   A closed details block on the same page the service worker keeps, so it works offline. *@
+@if (_words is { IsEmpty: false } words)
+{
+    <details class="label-words" data-tour="label-words">
+        <summary class="label-words__summary">
+            <Icon Name="tag" /><span>@T["LabelWords.Title", Language.Name]</span><Icon Name="chevron-down" />
+        </summary>
+        <p class="hint">@T["LabelWords.Intro"]</p>
+        @foreach (var topic in words.Topics)
+        {
+            <section class="label-words__topic" aria-label="@TopicName(topic.Key)">
+                <h3 class="label-words__heading">@TopicName(topic.Key)</h3>
+                @if (topic.LookFor.Count > 0)
+                {
+                    <p class="label-words__group"><Icon Name="check" /><span>@T["LabelWords.LookFor"]</span></p>
+                    <ul class="label-words__tags" role="list">
+                        @foreach (var word in topic.LookFor)
+                        {
+                            <li class="word-tag"><span lang="@words.Language.Code">@word</span></li>
+                        }
+                    </ul>
+                }
+                @if (topic.WatchFor.Count > 0)
+                {
+                    <p class="label-words__group"><Icon Name="alert" /><span>@T["LabelWords.WatchFor"]</span></p>
+                    <ul class="label-words__tags" role="list">
+                        @foreach (var word in topic.WatchFor)
+                        {
+                            <li class="word-tag">
+                                <span lang="@words.Language.Code">@word.Word</span>
+                                @if (word.Gloss is { } gloss)
+                                {
+                                    <span class="word-tag__gloss">@GlossText(gloss)</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+        @if (words.ShowMayContain)
+        {
+            <p class="hint">@T["LabelWords.MayContain"] <q lang="@words.Language.Code">@words.Language.MayContain</q></p>
+        }
+        @if (!words.Language.Reviewed)
+        {
+            <Notice Kind="info">@T["LabelWords.Unchecked"]</Notice>
+        }
+    </details>
+}
+
+@code {
+    /// <summary>The party the card is for (one entry per person).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<IntoleranceSettings> Party { get; set; } = [];
+
+    /// <summary>The card language the words are shown in.</summary>
+    [Parameter, EditorRequired] public CardLanguage Language { get; set; } = null!;
+
+    private LabelWordsForParty? _words;
+
+    protected override void OnParametersSet() => _words = LabelWords.Shared.For(Party, Language.Code);
+
+    /// <summary>The UI text of a category gloss (<see cref="LabelWords.Glosses"/>).</summary>
+    private string GlossText(string id) => id switch
+    {
+        "aged" => T["LabelWords.Gloss.aged"],
+        "cured" => T["LabelWords.Gloss.cured"],
+        "smoked" => T["LabelWords.Gloss.smoked"],
+        "fermented" => T["LabelWords.Gloss.fermented"],
+        "vinegar" => T["LabelWords.Gloss.vinegar"],
+        "wine" => T["LabelWords.Gloss.wine"],
+        _ => "",
+    };
+
+    private string TopicName(string key) => key switch
+    {
+        AllergyCard.Histamine => T["LabelWords.Topic.Histamine"],
+        AllergyCard.Lactose or AllergyCard.LactoseStrict => T["LabelWords.Topic.Lactose"],
+        _ => T[$"Trait.{key["avoid.trait.".Length..]}"],
+    };
+}

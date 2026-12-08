@@ -223,6 +223,10 @@ everyone.
   one through 17c.
 - **Privacy:** the guest's health data stays in the host household's folder, the form says
   so and who sees it; deleted with the event.
+- **Decided (21a, [ADR 0047](../adr/0047-guest-invites-write-a-dated-guest-person.md)):**
+  the invitation belongs to a week-plan meal, each answer is a dated guest person in
+  `profiles.json` that joins that meal's party, consent on the form, deleted the day after
+  unless the guest asks to be kept; [plan](auto-2026-12-08-guests-design.md).
 
 ## 22 Voice in the cooking mode
 
@@ -362,6 +366,13 @@ Only reminders that save food or health: "freeze the fish today", "the opened sa
 - **Sources of reminders:** perishable lines with a cooking day (#154, #182), pantry
   "opened" (20), freezer dates (24). A scheduled job in the app decides from stored data;
   no LLM.
+- **Decided (30a, [ADR 0049](../adr/0049-reminders-one-daily-digest.md)):** one digest per
+  device and day with the today card's own lines (`ReminderDigest`), kinds opt-in and only
+  once their data exists (fresh, thaw, opened, freezer), one hour per device (default 17:00),
+  a scheduled workflow in the public repo wakes the suspended machine (no always-on or second
+  machine), own small web push sender on the BCL, a row "Erinnerungen" in Settings plus a
+  quiet bell link on the today card. 30b needs Marvin for the VAPID keys, the wake token and
+  the workflow file.
 
 ## 31 Vote on tonight's dish
 
@@ -370,6 +381,12 @@ Everyone in the party picks from two or three suitable suggestions.
 - Suggestions are Green or Yellow for the whole party; each person of the household votes
   on their own phone (accounts, ADR 0015), the winner goes into the week plan. Guests
   (21) can vote through their invite link. No new tab: from the recipe list's "Today for".
+- **Decided (31a, [ADR 0050](../adr/0050-votes-on-tonights-dish.md)):** the vote is a
+  state of the "Today" card under "Today for" (offer, ballot, result), three candidates
+  from `WeekFill`'s rules (Green first, Yellow fills up, never Red), ballots per person with
+  the diary's access rule, ended by the last ballot or "Jetzt entscheiden" (no timer), the
+  winner becomes a normal plan entry; own `dish-votes.json`, no push; guest ballots are
+  stage 31c after 21b.
 
 ## 32 Monthly review
 
@@ -378,6 +395,11 @@ What was cooked, what was tolerated, which recipes became favourites. Counting o
 - Plain counts over the week plan, cooking mode "done", "Tolerated it?" and favourites
   for one month, per person; no scores, no inference, no diagnosis (rejected.md). Lives
   in the diary (its own tab from 12a) as a month card; shareable as an image.
+- **Decided (32a, [ADR 0052](../adr/0052-monthly-review-counts-stored-data.md)):** a pure
+  `MonthReview` counts per person and month from the week plan, the diary and "Tolerated
+  it?" (new favourites through an optional `FavoriteSince` date); a card on `/tagebuch`,
+  by itself in a month's first week, otherwise through "Monatsrückblick"; the shared image
+  never carries complaints or "not tolerated". No new store.
 
 ## 33 Occasions and holiday menus
 
@@ -412,6 +434,10 @@ Stars, "cook again?", a taste axis separate from tolerance.
   traffic light. Stored per person and recipe in the household folder (recipe extras),
   shown next to "Tolerated it?" after cooking, not a second prompt.
 - Feeds "Surprise me" (37), the monthly review (32) and the sort order "liked by everyone".
+- **Decided (35a, [ADR 0055](../adr/0055-rating-per-person.md)):** one to five stars per
+  person (words under them carry "cook again"), `RecipeExtras.Ratings` next to but separate
+  from `Tried`, asked in the same row ("Wie war's?"), read by the list sort "Meiste Sterne",
+  37, 32 and 31; never the traffic light, never "Bewertung" in German.
 
 ## 36 Substitutes: look up and learn
 

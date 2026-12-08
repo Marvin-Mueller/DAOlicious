@@ -127,7 +127,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
 
     /// <inheritdoc />
     public Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct) =>
-        RunMenuAsync(["--dir", draftFolder], _options.ExtractTimeoutSeconds, new TextRef("Menu.Ready"), ct);
+        RunMenuAsync(["--dir", draftFolder], _options.MenuReadTimeoutSeconds, new TextRef("Menu.Ready"), ct);
 
     /// <inheritdoc />
     public Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct) =>

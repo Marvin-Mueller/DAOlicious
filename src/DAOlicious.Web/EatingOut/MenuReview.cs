@@ -18,6 +18,7 @@ public static class MenuReview
     /// wording and the "main" mark. A changed line is the typed name itself; it keeps the "main"
     /// mark of the read line at the same position when that one was not kept, so correcting a
     /// misread main ingredient ("Peperoni" → "Tomate") does not lose what the dish is built on.
+    /// A renamed dish loses the read dish type, so its likely ingredients follow the new name.
     /// </remarks>
     public static MenuDraft Apply(MenuDraft menu, IFormCollection form)
     {
@@ -41,7 +42,9 @@ public static class MenuReview
             var lines = form.ContainsKey($"lines-{i}")
                 ? Lines(dish, form[$"lines-{i}"].ToString())
                 : dish.Lines;
-            dishes.Add(dish with { Name = name, Lines = lines });
+            // A renamed dish was misread: its read type no longer holds, the name's keywords decide.
+            var type = string.Equals(name, dish.Name, StringComparison.OrdinalIgnoreCase) ? dish.Type : null;
+            dishes.Add(dish with { Name = name, Type = type, Lines = lines });
         }
 
         var language = form["language"].ToString();

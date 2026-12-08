@@ -82,3 +82,17 @@ test('A read menu is checked, a dish left out and a line fixed, then every dish 
   await dishes.filter({ hasText: 'Panna cotta' }).locator('summary').click();
   await expect(dishes.filter({ hasText: 'Panna cotta' }).getByText(/Auf der Karte: .*Vanille/)).toBeVisible();
 });
+
+test('A read menu that was left on the status page waits on the menu page and opens its check', async ({ page }) => {
+  await page.goto('/auswaerts/speisekarte');
+  const pending = page.getByTestId('menu-pending');
+  await expect(pending.getByRole('heading')).toHaveText('Noch nicht fertig');
+  const left = pending.locator('a[href$="/entwurf/0000000000000000000000000000014d"]');
+  await expect(left).toContainText('Risotto ai funghi porcini und Spaghetti al pomodoro');
+  await expect(left).toContainText('Gelesen, noch zu prüfen');
+  await expectNoHorizontalScroll(page);
+
+  await left.click();
+  await expect(page).toHaveURL(/\/auswaerts\/speisekarte\/entwurf\/0000000000000000000000000000014d$/);
+  await expect(page.locator('h1')).toHaveText('Gerichte prüfen');
+});

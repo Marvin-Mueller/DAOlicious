@@ -1,6 +1,6 @@
 # Plan: menu photo (wish 14c)
 
-- Status: in progress (automatic, developer agent), 2026-12-08; parts 1, 2 and 3a built (3b: the page is next), rebuilt on master after #231 landed
+- Status: built (automatic, developer agent), 2026-12-08; parts 1 to 3 done, in review (PR #241), rebuilt on master after #231 landed
 - Origin: Marvin's wish 14c in `docs/automation/ideas.md`; ADR 0033 point 2; design
   `docs/plans/auto-2026-12-08-eating-out-design.md` ("Speisekarte", "Domain sketch", "Data")
 - Built on #231 (allergy card, `/auswaerts` with the segmented control), merged
@@ -50,10 +50,13 @@ same rating as recipes.
      and "no key → `llm_off`" path), transcription only, output `menu.json` v1
      `{ "v": 1, "language": "it", "dishes": [{ "name", "type": <one of DISH_TYPES or null>, "lines": ["…"] }] }`;
      `test_menu_photo.py` (fixed response, CLI error code, dish types equal the table's).
-   - **Next (2b)** `DAOlicious.Ingest.Cli rate-dishes`: reads the reviewed menu, adds
-     `HiddenIngredients.For` lines with `likely: true`, flags every dish like a recipe,
-     writes `{ "v": 1, "dishes": [{ "name", "lines": [{ "text", "likely" }], "flags_json",
-     "flags_version" }] }`; contract tested on both sides (ADR 0026 style).
+   - **Done (2b)** `DAOlicious.Ingest.Cli rate-dishes` (`MenuRating`, run by
+     `menu_photo --rate`): reads the reviewed menu, adds `HiddenIngredients.For` lines with
+     `likely: true`, flags every dish like a recipe, writes `dishes.json`
+     `{ "v": 1, "dishes": [{ "name", "lines": [{ "text", "likely", "canonical_name", "role" }],
+     "flags", "likely", "flags_version" }] }` (`docs/data-contract.md`); contract tested on
+     both sides (ADR 0026 style). The menu read has its own request and job timeouts
+     (300 s per request, `MenuReadTimeoutSeconds` 660) for up to 20k output tokens.
 3. Web:
    - **Done (3a)** jobs `ReadMenu`/`RateMenu` (`IRecipeImporter.ReadMenuAsync`/`RateMenuAsync`
      run `menu_photo` and `menu_photo --rate`; the photo is deleted after reading like the
@@ -67,7 +70,7 @@ same rating as recipes.
      The rate job leaves `dishes.json` in the draft folder; the page (in the request, so
      the household is known) moves it into `MenuStore` once the job succeeded and marks the
      draft saved, so jobs need no household.
-   - **Next (3b)** "Speisekarte" half of `/auswaerts`: empty state with "Speisekarte
+   - **Done (3b)** "Speisekarte" half of `/auswaerts`: empty state with "Speisekarte
      fotografieren" (upload form like the photo import, `DraftStore.CreateAsync` +
      `EnqueueReadMenu`), no-key notice, progress (reuse the import status polling), menu
      variant of the draft review (dish names and lines editable, dishes removable, language;
@@ -75,7 +78,11 @@ same rating as recipes.
      and one "why" line for "Today for", sheet with the points per person, "Letzte
      Speisekarten" with delete and undo; texts in all locales; changelog fragment, tour
      step, help line, README feature line; E2E on the phone with a seeded `menus.json`
-     (no vision call in CI); a11y and sheets specs get the tab.
+     (no vision call in CI); a11y and sheets specs get the tab. Menus still being read or
+     rated, read and still to check, or rated and not opened yet are listed under "Noch
+     nicht fertig" (`DraftStore.OpenMenus` + running jobs, `MenuPending`), so leaving the
+     status page loses nothing. The rating merges the household's own experience
+     (`RecipeEvaluation.WithOwnExperience`) per line; a likely line stays a likely point.
 
 ## Test strategy
 

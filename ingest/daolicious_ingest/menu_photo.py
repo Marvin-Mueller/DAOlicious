@@ -53,6 +53,9 @@ CONTRACT_VERSION = 1
 MAX_DISHES = 80
 # Room for MAX_DISHES transcribed dishes (one recipe needs 8000); still a plain, non-streamed call.
 MENU_MAX_TOKENS = 20000
+# 20k output tokens take minutes, not the 90 s of one recipe. The app's job timeout
+# (RecipeImportOptions.MenuReadTimeoutSeconds) covers this request plus its one retry.
+MENU_REQUEST_TIMEOUT_S = 300.0
 LANGUAGES = ("de", "en", "fr", "it", "es", "pt")
 
 # Same names as the "type" entries of src/DAOlicious.Knowledge/data/hidden-ingredients.json
@@ -261,14 +264,14 @@ def main(argv: list[str] | None = None) -> int:
             rate_menu(Path(args.dir))
             print("Dishes: ok", flush=True)
             return 0
-        read_menu(Path(args.dir), client=default_client(), model=model)
+        read_menu(Path(args.dir), client=default_client(MENU_REQUEST_TIMEOUT_S), model=model)
     except DraftError as exc:
         _log.error("%s", exc)
         print(f"Error-Code: {exc.code}", flush=True)
         return 1
-    except OSError as exc:  # unreadable files
+    except OSError as exc:  # unreadable photos; when rating, a file that cannot be read or written
         _log.error("%s", exc)
-        print("Error-Code: unreadable", flush=True)
+        print(f"Error-Code: {'rating_failed' if args.rate else 'unreadable'}", flush=True)
         return 1
     print("Menu: ok", flush=True)
     return 0

@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 from PIL import Image
 
+from daolicious_ingest import menu_photo
 from daolicious_ingest.extract_draft import DraftError
 from daolicious_ingest.menu_photo import (
     DISH_TYPES,
@@ -205,3 +206,14 @@ def test_rate_menu_without_a_reviewed_menu_or_with_a_failing_cli(tmp_path: Path)
     with pytest.raises(DraftError) as broken:
         rate_menu(tmp_path, cli_cmd=[sys.executable, "-c", "pass"])
     assert broken.value.code == "rating_failed"
+
+
+def test_rate_mode_reports_a_file_error_as_rating_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def full_volume(_dir: Path) -> None:
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(menu_photo, "rate_menu", full_volume)
+    assert main(["--dir", str(tmp_path), "--rate"]) == 1
+    assert "Error-Code: rating_failed" in capsys.readouterr().out

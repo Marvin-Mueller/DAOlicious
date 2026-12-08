@@ -29,6 +29,12 @@ public sealed record MenuDraft(
     public const int CurrentVersion = 1;
 }
 
+/// <summary>
+/// A menu draft that was read but is not among the kept menus yet: still to check, or rated
+/// and waiting to be shown (<paramref name="Rated"/>). <paramref name="Dishes"/> are the first dish names.
+/// </summary>
+public sealed record OpenMenuDraft(string Id, string Language, IReadOnlyList<string> Dishes, bool Rated, DateTimeOffset KeptUntil);
+
 /// <summary>Menu drafts: the same draft folders as recipes, with <c>menu.json</c> and later <c>dishes.json</c>.</summary>
 public sealed partial class DraftStore
 {
@@ -53,7 +59,7 @@ public sealed partial class DraftStore
                 ? menu
                 : null;
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
             return null;
         }
@@ -73,6 +79,38 @@ public sealed partial class DraftStore
     {
         var path = DraftStore.IsValidId(id) ? Path.Combine(FolderOf(id), "dishes.json") : null;
         return path is not null && File.Exists(path) ? File.ReadAllText(path) : null;
+    }
+
+    /// <summary>
+    /// Menu drafts the household can still continue, newest first: read, not kept yet (nor kept
+    /// and deleted) and not expired. Without this list a person who left the status page while
+    /// the menu was read or rated would find nothing on the menu page.
+    /// </summary>
+    public IReadOnlyList<OpenMenuDraft> OpenMenus()
+    {
+        if (!Directory.Exists(Root))
+        {
+            return [];
+        }
+
+        var now = time.GetUtcNow();
+        var open = new List<OpenMenuDraft>();
+        foreach (var dir in Directory.EnumerateDirectories(Root))
+        {
+            var id = Path.GetFileName(dir);
+            if (!IsValidId(id) || IsSaved(id) || ReadMenu(id) is not { Dishes.Count: > 0 } menu)
+            {
+                continue;
+            }
+
+            var keptUntil = new DateTimeOffset(Directory.GetLastWriteTimeUtc(dir), TimeSpan.Zero) + Lifetime;
+            if (keptUntil > now)
+            {
+                open.Add(new(id, menu.Language, [.. menu.Dishes.Take(2).Select(static d => d.Name)], ReadDishesJson(id) is not null, keptUntil));
+            }
+        }
+
+        return [.. open.OrderByDescending(static d => d.KeptUntil)];
     }
 
     private string? MenuFileOf(string id) => IsValidId(id) ? Path.Combine(FolderOf(id), "menu.json") : null;

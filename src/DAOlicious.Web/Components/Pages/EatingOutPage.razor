@@ -92,6 +92,8 @@ else
         <KitchenCardShare Title="@_card.Language["title"]" Text="@_card.ToText()" FileName="@($"kitchen-card-{_card.Language.Code}.png")" />
     </div>
 
+    <CardLabelWords Party="_party" Language="_card.Language" />
+
     <p class="hint eat__hint">@T["EatingOut.Hint"]</p>
 }
 </div>
@@ -109,14 +111,15 @@ else
 
     private PersonProfile? _person;
     private KitchenCard _card = null!;
+    private IReadOnlyList<IntoleranceSettings> _party = [];
 
     protected override void OnParametersSet()
     {
         _person = PersonParam is null
             ? null
             : Audiences.People.FirstOrDefault(p => string.Equals(p.Id, PersonParam, StringComparison.Ordinal));
-        var party = _person is not null ? [_person.Settings] : Audiences.Resolve(HttpContext).Settings;
-        _card = KitchenCard.For(party, Templates.Pick(CardLanguageMemory.Choose(HttpContext, LanguageParam, Templates), T.Language.BaseLanguage));
+        _party = _person is not null ? [_person.Settings] : Audiences.Resolve(HttpContext).Settings;
+        _card = KitchenCard.For(_party, Templates.Pick(CardLanguageMemory.Choose(HttpContext, LanguageParam, Templates), T.Language.BaseLanguage));
     }
 
     private string LanguageQuery => LanguageParam is null ? "" : $"?sprache={Uri.EscapeDataString(_card.Language.Code)}";

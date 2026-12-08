@@ -42,7 +42,7 @@
     <section class="section" aria-labelledby="menu-dishes">
         <h2 id="menu-dishes" class="section__title">@T["Menu.Dishes", LocalDate(menu.At)]</h2>
         <ul class="list menu-dishes" data-tour="menu-dishes">
-            @foreach (var (dish, estimate) in _estimates)
+            @foreach (var (dish, estimate, shown) in _estimates)
             {
                 <li class="row menu-dish">
                     <details class="menu-dish__why">
@@ -60,7 +60,7 @@
                             }
                             @if (dish.Lines.Any(l => l.Likely))
                             {
-                                <p class="hint">@T["Menu.Likely", TextRef.List([.. dish.Lines.Where(l => l.Likely).Select(l => LikelyName(dish, l))])]</p>
+                                <p class="hint">@T["Menu.Likely", TextRef.List([.. dish.Lines.Where(l => l.Likely).Select(l => LikelyName(shown, l))])]</p>
                             }
                             <MenuDishQuestions Dish="dish" Estimate="estimate" MenuLanguage="@menu.Language" />
                         </div>
@@ -90,6 +90,8 @@ else
         <Notice Kind="info">@T["Menu.Off"]</Notice>
     }
 }
+
+<MenuPending />
 
 <section class="section" aria-labelledby="menu-recent">
     <h2 id="menu-recent" class="section__title">@T["Menu.Recent"]</h2>
@@ -144,7 +146,7 @@ else
 
     private SavedMenu? _menu;
     private IReadOnlyList<SavedMenu> _recent = [];
-    private List<(SavedDish Dish, DishEstimateResult Estimate)> _estimates = [];
+    private List<(SavedDish Dish, DishEstimateResult Estimate, IReadOnlyDictionary<string, string> Shown)> _estimates = [];
 
     protected override void OnParametersSet()
     {
@@ -167,20 +169,19 @@ else
         var party = Audiences.Resolve(HttpContext).Settings;
         _estimates = _menu is null
             ? []
-            : [.. _menu.Dishes.Select(d => (d, DishRating.For(d.FlagsJson, d.Likely, LinesOf(d), party, T.Language.Content)))];
+            : [.. _menu.Dishes.Select(d => (d, DishRating.For(d.FlagsJson, d.Likely, LinesOf(d), party, T.Language.Content), DishRating.ShownNames(d.FlagsJson, T.Language.Content)))];
     }
 
     private static IReadOnlyList<DishLine> LinesOf(SavedDish dish) =>
-        [.. dish.Lines.Where(l => l.CanonicalName is not null).Select(l => new DishLine(l.CanonicalName!, l.Role ?? "Supporting"))];
+        [.. dish.Lines.Where(l => l.CanonicalName is not null).Select(l => new DishLine(l.CanonicalName!, l.Role ?? "Supporting", l.Likely))];
 
     // A likely line is the table's German name; the flag of that food knows it in other languages.
-    private string LikelyName(SavedDish dish, SavedDishLine line) =>
-        DishRating.ShownNames(dish.FlagsJson, T.Language.Content).TryGetValue(line.CanonicalName ?? line.Text, out var shown)
-            ? shown
+    private string LikelyName(IReadOnlyDictionary<string, string> shown, SavedDishLine line) =>
+        shown.TryGetValue(line.CanonicalName ?? line.Text, out var name)
+            ? name
             : T.Language.Content.Pick(line.Text, null);
 
-    // Day the menu was read, in the household's time zone like the rest of the app.
-    // The household time zone, as everywhere else in the app (AudienceResolver holds it).
+    // Day the menu was read, in the household time zone, as everywhere else in the app (AudienceResolver holds it).
     private string LocalDate(DateTimeOffset at) => Audiences.ToLocal(at).ToString("d", T.Language.Culture);
 
     private string WhyLine(DishEstimateResult estimate)
