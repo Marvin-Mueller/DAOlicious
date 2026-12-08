@@ -283,6 +283,7 @@ The "Say" and "Don't say" columns are the German UI words.
 | Überrasch mich | Zufall, Lieblinge, Favoriten (for this mode) | the "Woche füllen" mode that plans only dishes everyone of the party gave 4 or 5 stars; stable for a week, not random (ADR 0057) |
 | Kochkurs, Schritt, gekocht | Lektion, Challenge, Level, Abzeichen | a guided series of articles and kinds of dishes; a step counts as "gekocht" once the person answered "Vertragen?" on a matching recipe (ADR 0058) |
 | Gemeinsam einkaufen, dein Teil | Team, Session, Gruppe (for this), Aufgabe | two or more people split the trip by departments in walking order (or by market); each sees their part, ticks are live; ends with „Beenden“ or after 6 h (ADR 0064) |
+| Einkaufsrunde, Danach, Egal wo | Tour (means a guided tour, „Rundgang“), Route (for the stops), Filiale, Store, irgendwo | the trip's markets in order („Einkaufsrunde“), the next stops („Danach“), a line without a market („Egal wo“, bought at the current stop) (ADR 0065) |
 | Neuigkeiten | Changelog, Release Notes, Was ist neu | news: page `/neuigkeiten`, hint after updates |
 | Rundgang | Tour, Tutorial, Onboarding | tour: guided step-by-step explanation |
 | Kochmodus, Schritt für Schritt kochen | Kochansicht, Step-Modus | cooking mode: page `/recipe/<id>/kochen`, one step per screen |
