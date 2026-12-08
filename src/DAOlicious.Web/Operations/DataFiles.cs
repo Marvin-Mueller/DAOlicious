@@ -31,6 +31,7 @@ public static class DataFiles
         Shopping.Receipts.ReceiptAliasStore.FileName,
         ShoppingAisleMemory.FileName,
         ShoppingProductStore.FileName,
+        PantryStore.FileName,
         RecipeExtrasStore.FileName,
         // Guest invitations of the coming meals (token hashes only, ADR 0047).
         Guests.GuestInviteStore.FileName,

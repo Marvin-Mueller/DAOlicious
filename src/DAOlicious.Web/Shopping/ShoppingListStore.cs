@@ -247,7 +247,19 @@ public sealed class ShoppingListStore(string filePath, Lock? gate = null)
     public void RemoveRecipe(string? recipeId) => Change(all => all.RemoveAll(e => e.RecipeId == recipeId));
 
     /// <summary>Removes all ticked-off entries.</summary>
-    public void RemoveDone() => Change(all => all.RemoveAll(e => e.Done));
+    public void RemoveDone() => _ = TakeDone();
+
+    /// <summary>Removes all ticked-off entries and returns them (to put them away, ADR 0040).</summary>
+    public IReadOnlyList<ShoppingEntry> TakeDone()
+    {
+        List<ShoppingEntry> taken = [];
+        Change(all =>
+        {
+            taken = [.. all.Where(e => e.Done)];
+            _ = all.RemoveAll(e => e.Done);
+        });
+        return taken;
+    }
 
     /// <summary>Empties the list and ends the trip: the next shop starts without a chosen market.</summary>
     public void Clear()
