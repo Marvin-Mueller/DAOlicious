@@ -1,5 +1,6 @@
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.EatingOut;
+using DAOlicious.Web.Guests;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
@@ -25,9 +26,15 @@ public sealed class HouseholdStores
     /// Folder of the household's import drafts (ADR 0011); null = <c>import-drafts</c> in its
     /// folder. Household one keeps its drafts next to the recipe DB, where they always were.
     /// </param>
+    /// <param name="zone">The household's time zone for its "today" (UTC when not given).</param>
     public HouseholdStores(
-        string id, HouseholdFolder folder, TimeProvider clock, string profilesFileName = "profiles.json", HouseholdRecipes? recipes = null,
-        string? draftsRoot = null)
+        string id,
+        HouseholdFolder folder,
+        TimeProvider clock,
+        string profilesFileName = "profiles.json",
+        HouseholdRecipes? recipes = null,
+        string? draftsRoot = null,
+        TimeZoneInfo? zone = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(folder);
@@ -37,7 +44,9 @@ public sealed class HouseholdStores
         ProfilesFileName = profilesFileName;
         Recipes = recipes;
         var gate = folder.Gate;
-        People = new ProfileStore(folder.PathOf(profilesFileName), gate);
+        var local = zone ?? TimeZoneInfo.Utc;
+        People = new ProfileStore(
+            folder.PathOf(profilesFileName), gate, () => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime));
         Groups = new GroupStore(folder.PathOf(GroupsFileName), gate);
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate);
         Aisles = new ShoppingAisleMemory(folder);
@@ -45,6 +54,7 @@ public sealed class HouseholdStores
         Pantry = new PantryStore(folder);
         Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate);
         MealPlan = new MealPlanStore(folder);
+        PlanSettings = new PlanSettingsStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate);
         MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate);
         Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate);
@@ -53,6 +63,7 @@ public sealed class HouseholdStores
         Share = new ShoppingShareStore(folder.PathOf(ShoppingShareStore.FileName), clock, gate);
         Extras = new RecipeExtrasStore(folder.PathOf(RecipeExtrasStore.FileName), gate);
         Drafts = new Import.DraftStore(draftsRoot ?? folder.PathOf(DraftsFolderName), clock);
+        GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate);
         Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate);
     }
 
@@ -107,6 +118,9 @@ public sealed class HouseholdStores
     /// <summary>The week plan.</summary>
     public MealPlanStore MealPlan { get; }
 
+    /// <summary>Household settings of the week plan (weekly budget, ADR 0044).</summary>
+    public PlanSettingsStore PlanSettings { get; }
+
     /// <summary>Markets near the household and favourites.</summary>
     public MarketStore Markets { get; }
 
@@ -127,6 +141,9 @@ public sealed class HouseholdStores
 
     /// <summary>What the household adds to recipes (favourites, notes, photos, tried marks).</summary>
     public RecipeExtrasStore Extras { get; }
+
+    /// <summary>Invitation links for guests of one meal (ADR 0047).</summary>
+    public GuestInviteStore GuestInvites { get; }
 }
 
 /// <summary>A recipe DB of a household's own, with its photo folder (ADR 0038 demo household).</summary>
@@ -134,11 +151,13 @@ public sealed class HouseholdStores
 /// <param name="Commands">Changes recipes (delete, restore, servings).</param>
 /// <param name="Products">Reads checked products.</param>
 /// <param name="Photos">The household's own recipe photos.</param>
+/// <param name="StorageRules">How long opened foods keep (ADR 0040 point 5), exported with the DB.</param>
 public sealed record HouseholdRecipes(
     DAOlicious.Data.IRecipeQuery Query,
     DAOlicious.Data.IRecipeCommands Commands,
     DAOlicious.Data.IProductQuery Products,
-    RecipePhotoStore Photos)
+    RecipePhotoStore Photos,
+    DAOlicious.Data.IStorageRules StorageRules)
 {
     /// <summary>The recipe DB at <paramref name="dbPath"/> and the photos in <paramref name="photosPath"/>.</summary>
     /// <param name="dbPath">The recipe DB.</param>
@@ -151,5 +170,6 @@ public sealed record HouseholdRecipes(
         new DAOlicious.Data.SqliteRecipeQuery($"Data Source={dbPath}", household),
         new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}", household),
         new DAOlicious.Data.SqliteProductQuery($"Data Source={dbPath}"),
-        new RecipePhotoStore(photosPath));
+        new RecipePhotoStore(photosPath),
+        new DAOlicious.Data.SqliteStorageRules($"Data Source={dbPath}"));
 }

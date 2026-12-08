@@ -56,9 +56,15 @@ public sealed record PartialSubstitution(
     /// for the whole table: a label check does not help someone who does not tolerate the
     /// ingredient itself, a substitute they do not tolerate either is no help, and the load it
     /// still carries must not count for them (a legacy candidate without a load counts as fine).
+    /// Also used by the substitute sheet (ADR 0056) to say for whom a candidate does not fit.
     /// </summary>
-    private static bool IsFineFor(Substitution candidate, FlaggedIngredient flag, IntoleranceSettings settings) =>
-        !(candidate.LabelCheck && settings.DoesNotTolerate(VerdictRule.NameOf(flag)))
+    public static bool IsFineFor(Substitution candidate, FlaggedIngredient flag, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(candidate);
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(settings);
+        return !(candidate.LabelCheck && settings.DoesNotTolerate(VerdictRule.NameOf(flag)))
         && !settings.DoesNotTolerate(candidate.ToDisplay)
         && (candidate.Remaining is null || !VerdictRule.IsProblematic(candidate.Remaining, settings));
+    }
 }

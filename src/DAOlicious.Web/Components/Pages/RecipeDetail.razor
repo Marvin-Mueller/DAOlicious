@@ -107,9 +107,13 @@ else
                                 {
                                     <Icon Name="chevron-right" Class="why__arrow" />
                                     <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
-                                    <SwapTarget Sub="sub" />
+                                    <SwapTarget Sub="sub" SheetId="@SubstituteText.SheetId("swap", flag, sub)" />
                                 }
                             </p>
+                            @if (FlagText.HasSwap(flag) && flag.SuggestedSubstitution is { } sheetSub)
+                            {
+                                <SubstituteSheet Flag="flag" Sub="sheetSub" People="_audience.People" Id="@SubstituteText.SheetId("swap", flag, sheetSub)" />
+                            }
                             <p class="why__reason">
                                 @T.Reason(flag, RecipeEvaluation.ConcernsFor(flag, _audience.Settings))
                                 @T.WithoutSwap(flag)

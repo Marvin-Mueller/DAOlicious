@@ -1,0 +1,168 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.Planning;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Security;
+
+namespace DAOlicious.Web.Guests;
+
+/// <summary>
+/// Guest invitations (ADR 0047): the host makes, shares and ends the link of a meal on the week
+/// plan; the guest answers on <c>/gast/{token}</c> without an account. Only these two guest
+/// posts are open without sign-in; they check the token themselves and are throttled.
+/// </summary>
+public static class GuestEndpoints
+{
+    /// <summary>Prefix of the guest's form page.</summary>
+    public const string GuestPath = "/gast";
+
+    /// <summary>Query parameter on the week: the day whose guest sheet opens again ("2026-12-12").</summary>
+    public const string SheetParam = "gaeste";
+
+    /// <summary>Cookie name prefix for the guest's edit secret (one per invitation).</summary>
+    public const string EditCookiePrefix = "dao-gast-";
+
+    /// <summary>Maps the guest routes.</summary>
+    public static IEndpointRouteBuilder MapGuestEndpoints(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapPost("/woche/gaeste/link", (IFormCollection form, HttpContext ctx, GuestInviteStore invites, ProfileStore people, AudienceResolver audiences) =>
+        {
+            var today = audiences.Today();
+            if (MealPlanEndpoints.ParseDay(form["day"]) is not { } day || MealPlanEndpoints.ParseMeal(form["meal"]) is not { } meal
+                || !MealPlanEndpoints.CanPlan(day, today))
+            {
+                return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(today));
+            }
+
+            var host = people.Find(SignedIn.PersonId(ctx))?.Name ?? "";
+            var (_, token) = invites.Open(day, meal, host, LanguagePreference.Resolve(ctx).Code);
+            OneTimeSecret.Put(ctx, OneTimeSecret.GuestLink, token, MealPlanEndpoints.PagePath);
+            return Results.LocalRedirect(SheetUrl(day));
+        });
+
+        _ = app.MapPost("/woche/gaeste/beenden", (IFormCollection form, GuestInviteStore invites, GuestHost host, AudienceResolver audiences) =>
+        {
+            if (invites.GetAll().FirstOrDefault(i => i.Id == form["invite"].ToString()) is { } invite)
+            {
+                host.End(invite);
+                return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(invite.Day));
+            }
+
+            return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(audiences.Today()));
+        });
+
+        _ = app.MapPost("/woche/gaeste/entfernen", (IFormCollection form, GuestInviteStore invites, GuestHost host, AudienceResolver audiences) =>
+        {
+            if (invites.GetAll().FirstOrDefault(i => i.Id == form["invite"].ToString()) is { } invite)
+            {
+                _ = host.Remove(invite, form["guest"].ToString());
+                return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(invite.Day));
+            }
+
+            return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(audiences.Today()));
+        });
+
+        // A guest of a past meal who asked to stay: the host keeps them as a person or deletes them now.
+        _ = app.MapPost("/profile/gast", (IFormCollection form, ProfileStore people) =>
+        {
+            _ = GuestHost.Decide(people, form["id"].ToString(), keep: form["keep"].ToString() == "1");
+            return Results.LocalRedirect("/profile#gaeste");
+        });
+
+        _ = app.MapPost($"{GuestPath}/{{token}}", (string token, IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, LoginThrottle throttle) =>
+        {
+            NoTrace(ctx);
+            var client = LoginThrottle.ClientKey(ctx);
+            if (throttle.RetryAfterSeconds(client) is not null)
+            {
+                return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+            }
+
+            if (invites.Lookup(token) is not { } link)
+            {
+                throttle.RecordFailure(client);
+                return Results.LocalRedirect(PageUrl(token));
+            }
+
+            var invite = link.Invite;
+            var mine = OwnGuest(ctx, invite, host);
+            if (!link.Current && mine is null)
+            {
+                // A replaced link takes no new answers; it only keeps the page of who already answered.
+                return Results.LocalRedirect(PageUrl(token));
+            }
+
+            var name = form["name"].ToString().Trim();
+            if (name.Length == 0 || !string.Equals(form["consent"].ToString(), "true", StringComparison.OrdinalIgnoreCase))
+            {
+                return Results.LocalRedirect($"{PageUrl(token)}?fehler=1");
+            }
+
+            var secret = mine is null ? GuestInviteStore.NewSecret() : ctx.Request.Cookies[EditCookiePrefix + invite.Id]!;
+            var settings = ProfileEndpoints.GuestSettings(form);
+            var keep = string.Equals(form["keep"].ToString(), "true", StringComparison.OrdinalIgnoreCase);
+            if (host.Answer(invite, mine?.Id, name, settings, ProfileEndpoints.Words(form, "dislikes"), keep, GuestInviteStore.Hash(secret)) is null)
+            {
+                return Results.LocalRedirect(PageUrl(token));
+            }
+
+            ctx.Response.Cookies.Append(EditCookiePrefix + invite.Id, secret, new CookieOptions
+            {
+                Path = GuestPath,
+                HttpOnly = true,
+                Secure = ctx.Request.IsHttps || ctx.Request.Headers["X-Forwarded-Proto"] == "https",
+                SameSite = SameSiteMode.Lax,
+                MaxAge = TimeSpan.FromDays(GuestInviteStore.MaxDaysAhead + 2),
+            });
+            return Results.LocalRedirect($"{PageUrl(token)}?danke=1");
+        }).AllowAnonymous();
+
+        _ = app.MapPost($"{GuestPath}/{{token}}/zurueckziehen", (string token, IFormCollection _, HttpContext ctx, GuestInviteStore invites, GuestHost host) =>
+        {
+            NoTrace(ctx);
+            if (invites.Lookup(token) is { Invite: var invite } && OwnGuest(ctx, invite, host) is { } mine && host.Remove(invite, mine.Id))
+            {
+                ctx.Response.Cookies.Delete(EditCookiePrefix + invite.Id, new CookieOptions { Path = GuestPath });
+            }
+
+            return Results.LocalRedirect($"{PageUrl(token)}?zurueck=1");
+        }).AllowAnonymous();
+
+        return app;
+    }
+
+    /// <summary>The guest this device answered as (edit cookie matches), or null.</summary>
+    public static Domain.PersonProfile? OwnGuest(HttpContext ctx, GuestInvite invite, GuestHost host)
+    {
+        ArgumentNullException.ThrowIfNull(ctx);
+        ArgumentNullException.ThrowIfNull(invite);
+        ArgumentNullException.ThrowIfNull(host);
+        var secret = ctx.Request.Cookies[EditCookiePrefix + invite.Id];
+        if (string.IsNullOrEmpty(secret) || secret.Length > 64)
+        {
+            return null;
+        }
+
+        var hash = GuestInviteStore.Hash(secret);
+        return host.GuestsOf(invite).FirstOrDefault(g => g.Guest?.EditHash is { } stored
+            && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                System.Text.Encoding.ASCII.GetBytes(stored), System.Text.Encoding.ASCII.GetBytes(hash)));
+    }
+
+    /// <summary>The guest's page for a token.</summary>
+#pragma warning disable CA1055 // relative URL for redirects and links
+    public static string PageUrl(string token) => $"{GuestPath}/{Uri.EscapeDataString(token)}";
+
+    /// <summary>The week of <paramref name="day"/> with that day's guest sheet open.</summary>
+    public static string SheetUrl(DateOnly day) =>
+        $"{MealPlanEndpoints.WeekUrl(day)}&{SheetParam}={MealPlanEndpoints.Iso(day)}";
+#pragma warning restore CA1055
+
+    private static void NoTrace(HttpContext ctx)
+    {
+        ctx.Response.Headers.CacheControl = "no-store";
+        ctx.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+        ctx.Response.Headers["Referrer-Policy"] = "no-referrer";
+    }
+}

@@ -14,8 +14,9 @@ public static class HouseholdSetup
     /// <param name="home">Folder of household one (the existing data directory).</param>
     /// <param name="profilesFileName">File name of the people in that folder.</param>
     /// <param name="homeDrafts">Folder of household one's import drafts (next to the recipe DB); null = in its folder.</param>
+    /// <param name="zone">The household's time zone (its "today", e.g. when a guest's meal is over).</param>
     public static IServiceCollection AddHouseholds(
-        this IServiceCollection services, HouseholdFolder home, string profilesFileName, string? homeDrafts = null)
+        this IServiceCollection services, HouseholdFolder home, string profilesFileName, string? homeDrafts = null, TimeZoneInfo? zone = null)
     {
         _ = services.AddHttpContextAccessor();
         _ = services.AddSingleton(sp => new HouseholdIndex(home.Directory, sp.GetRequiredService<TimeProvider>()));
@@ -24,9 +25,9 @@ public static class HouseholdSetup
             var clock = sp.GetRequiredService<TimeProvider>();
             // Further households (wish 17c) use the same file names in households/<id>/.
             return new HouseholdRegistry(
-                new HouseholdStores(HouseholdRegistry.HomeId, home, clock, profilesFileName, draftsRoot: homeDrafts),
+                new HouseholdStores(HouseholdRegistry.HomeId, home, clock, profilesFileName, draftsRoot: homeDrafts, zone: zone),
                 sp.GetRequiredService<HouseholdIndex>(),
-                (entry, dir) => new HouseholdStores(entry.Id, new HouseholdFolder(dir), clock, profilesFileName));
+                (entry, dir) => new HouseholdStores(entry.Id, new HouseholdFolder(dir), clock, profilesFileName, zone: zone));
         });
 
         // Sending a recipe to another household (wish 17e) works across two households' stores.
@@ -40,6 +41,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.Pantry);
         PerRequest(services, h => h.Diary);
         PerRequest(services, h => h.MealPlan);
+        PerRequest(services, h => h.PlanSettings);
         PerRequest(services, h => h.Markets);
         PerRequest(services, h => h.MarketNotes);
         PerRequest(services, h => h.Prices);
@@ -48,6 +50,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.Share);
         PerRequest(services, h => h.Extras);
         PerRequest(services, h => h.Drafts);
+        PerRequest(services, h => h.GuestInvites);
         PerRequest(services, h => h.Menus);
         return services;
     }

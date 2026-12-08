@@ -207,6 +207,15 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   (ADR 0038) is app-wide and belongs to the operator: only accounts of household one see the
   card and may create, renew or revoke it (`HouseholdInvites.IsOperator`).
 
+## Amendment 2026-12-08 (wish 17d)
+
+Point 8 is partly in place. `HouseholdIsolationTests` (Web tests) checks, generically over
+`HouseholdStores`, that every store of a household is its own instance with every path inside
+its folder, that a request is served exactly its household's stores, that pages of the demo
+household (ADR 0038) never show household one's data, and that writes of one household leave
+the other's files unchanged. Still open: the architecture test (protected path, manual
+thread) and the E2E with two signed-in households, which needs the invitation of 17c.
+
 ## Amendment 2026-12-08 (wish 17e)
 - **Sharing as built:** `IRecipeCommands.Share` adds the receiver's membership (an unclaimed
   row first gets household one's), `Household/RecipeSharing` copies the sender's note and
@@ -214,4 +223,3 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   `SharedFrom` (sender, day, tolerated and answered counts) in the receiver's extras.
 - **Who knows whom:** only household one and the households it started send to each other;
   there is no list of all households. 17f revisits this if sign-up goes public.
-
