@@ -96,4 +96,6 @@ Briefly, with a reason.
 - [0063 Nutrient gaps: compare the person with their own weeks before the phase, fibre and calcium only](0063-nutrient-gaps-compare-the-person-with-themselves.md)
 - [0062 Our version of a recipe: a household base text next to the original](0062-our-version-as-a-household-base-variant.md)
 - [0065 One trip, several markets: a market per line and an ordered trip](0065-one-trip-several-markets.md)
+- [0069 Accessibility for everyone: text size and plain language as device display settings](0069-display-settings-for-text-size-and-plain-language.md)
+- [0066 Restaurant memory: a household store next to the menus, answers like "Tolerated it?"](0066-restaurant-memory-as-a-household-store.md)
 - [0064 Shopping together: a split of the trip on top of the live list, no new channel](0064-shopping-together-splits-the-trip.md)

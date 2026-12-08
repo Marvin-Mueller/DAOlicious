@@ -490,6 +490,8 @@ Photograph the finished plate; the app recognises the recipe and logs it.
   [plan](auto-2026-12-08-plate-photo-design.md): the meal sheet offers today's planned and
   cooked dishes first; the photo job picks at most three of the household's own recipes,
   the person chooses.
+- **Built (38b):** [plan](auto-2026-12-08-plate-photo.md): "cooked today" is read from today's
+  "Tolerated it?" answers and stars instead of a new "cooked on" field.
 
 ## 39 Cooking course paths
 
@@ -582,6 +584,11 @@ ones.
   in the cooking mode (shares the speech synthesis of 22), a plain-language variant of the
   key texts (verdict, "why", disclaimer) as an optional locale-like setting. The a11y gate
   in CI (#120, #130) grows with each.
+- Design (45a, [ADR 0069](../adr/0069-display-settings-for-text-size-and-plain-language.md),
+  plan `auto-2026-12-08-a11y-plus-design.md`): text size and plain language are device display
+  settings next to theme and accent; plain language is a `.Plain` overlay on a small key set,
+  not a locale; read-aloud of each new step is a cooking-mode choice. Measured: the layout
+  holds at 150 %, breaks at 200 % (tab bar, recipe page).
 
 ## 46 Restaurant memory
 
@@ -589,6 +596,11 @@ ones.
   like markets, ADR 0014), what each person ordered and whether it was tolerated (same
   "Tolerated it?" answers). Shown in "Eating out" (14) before the next visit. No ratings
   of restaurants for others, no public data.
+- **Design (46a):** [ADR 0066](../adr/0066-restaurant-memory-as-a-household-store.md), plan
+  [auto-2026-12-08-restaurant-memory-design.md](auto-2026-12-08-restaurant-memory-design.md):
+  `restaurants.json` per household, a third segment "Restaurants" in "Auswärts essen",
+  answers are the "Tolerated it?" yes/no, a kept menu can be linked to a restaurant; no map
+  point and no stars for now.
 
 ## 47 Restock the basics
 

@@ -57,16 +57,49 @@ public static class HouseholdInvites
     /// <summary>
     /// The household a new account with this invitation joins: a freshly created one for a
     /// link that starts a household, else the invitation's. Null when that household does not
-    /// exist (any more) or this app cannot keep further households: then no account is made.
+    /// exist (any more), this app cannot keep further households, or the household limit of
+    /// <paramref name="limits"/> is reached (wish 17f): then no account is made.
     /// </summary>
-    public static HouseholdStores? Join(Invitation? invitation, HouseholdRegistry registry)
+    public static HouseholdStores? Join(Invitation? invitation, HouseholdRegistry registry, SignUpLimits? limits = null)
     {
         ArgumentNullException.ThrowIfNull(registry);
         return invitation is not { StartsHousehold: true } starting
             ? registry.Find(invitation?.HouseholdId)
-            : Start(registry, starting.NewHousehold);
+            : Start(registry, starting.NewHousehold, limits ?? new SignUpLimits());
     }
 
-    private static HouseholdStores? Start(HouseholdRegistry registry, string? name) =>
-        registry.Index is { } index ? registry.Find(index.Create(name).Id) : null;
+    /// <summary>
+    /// Whether <paramref name="me"/> may make another link that starts a household (wish 17f):
+    /// an account of household one, below the household limit and its own open-link limit.
+    /// </summary>
+    public static bool MayCreateStartLink(Account me, AccountStore accounts, HouseholdRegistry registry, SignUpLimits limits) =>
+        StartLinkLimit(me, accounts, registry, limits) is SignUpLimit.None;
+
+    /// <summary>Which limit stops <paramref name="me"/> from making another start link (wish 17f).</summary>
+    public static SignUpLimit StartLinkLimit(Account me, AccountStore accounts, HouseholdRegistry registry, SignUpLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(accounts);
+        ArgumentNullException.ThrowIfNull(registry);
+        ArgumentNullException.ThrowIfNull(limits);
+        if (!MayStartHousehold(me) || registry.Index is not { } index)
+        {
+            return SignUpLimit.NotAllowed;
+        }
+
+        var open = accounts.OpenInvitations().Where(i => i.StartsHousehold).ToList();
+        return limits.StartLinkLimit(index.All().Count, open.Count, open.Count(i => i.CreatedBy == me.Id));
+    }
+
+    /// <summary>Whether <paramref name="me"/>'s household may invite one more account (wish 17f).</summary>
+    public static bool MayInviteAccount(Account me, AccountStore accounts, SignUpLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(accounts);
+        ArgumentNullException.ThrowIfNull(limits);
+        var household = HouseholdOf(me);
+        var open = accounts.OpenInvitations().Count(i => !i.StartsHousehold && i.ForAccountId is null && HouseholdOf(i) == household);
+        return limits.MayInviteAccount(accounts.OfHousehold(household).Count, open);
+    }
+
+    private static HouseholdStores? Start(HouseholdRegistry registry, string? name, SignUpLimits limits) =>
+        registry.Index is { } index && limits.MayStartHousehold(index.All().Count) ? registry.Find(index.Create(name).Id) : null;
 }
