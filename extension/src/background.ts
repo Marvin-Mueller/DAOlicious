@@ -11,6 +11,7 @@
  *    Auth: X-DAO-Token with the personal token (lib/config.ts).
  *  - Maps HTTP status codes and network errors to the defined ErrorCodes.
  *  - The token never leaves this worker towards content scripts.
+ *  - Keeps the traffic light registered on the person's own sites (lib/own-sites-sync.ts).
  *
  * Storage contract (single source of truth: lib/config.ts):
  *   browser.storage.local["backendUrl"] — e.g. "https://daolicious.fly.dev"
@@ -36,6 +37,7 @@ import {
   type ErrorResponse,
 } from "./lib/messages";
 import { authHeaders, resolveConfig, type BackendConfig } from "./lib/config";
+import { syncOwnSites, watchOwnSites } from "./lib/own-sites-sync";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -267,4 +269,8 @@ async function openOptionsIfUnconfigured(): Promise<void> {
 
 browser.runtime.onInstalled.addListener(() => {
   void openOptionsIfUnconfigured();
+  void syncOwnSites();
 });
+
+// Own sites from the options page: keep their content scripts registered (own-sites-sync.ts).
+watchOwnSites();

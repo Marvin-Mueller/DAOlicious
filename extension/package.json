@@ -1,6 +1,6 @@
 {
   "name": "daolicious-extension",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Browser extension for DAOlicious — histamine/lactose compatibility indicator on chefkoch.de and Swiss recipe portals",
   "type": "module",
