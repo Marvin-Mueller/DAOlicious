@@ -125,6 +125,27 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
             ct).ConfigureAwait(false);
     }
 
+    /// <inheritdoc />
+    public Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct) =>
+        RunMenuAsync(["--dir", draftFolder], _options.MenuReadTimeoutSeconds, new TextRef("Menu.Ready"), ct);
+
+    /// <inheritdoc />
+    public Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct) =>
+        RunMenuAsync(["--dir", draftFolder, "--rate"], _options.TimeoutSeconds, new TextRef("Menu.Rated"), ct);
+
+    private async Task<ImportOutcome> RunMenuAsync(string[] arguments, int timeoutSeconds, TextRef done, CancellationToken ct)
+    {
+        var (pythonPath, workingDir, _) = ResolvePaths(_options);
+        return await RunPipelineAsync(
+            pythonPath,
+            workingDir,
+            ["-m", "daolicious_ingest.menu_photo", .. arguments],
+            timeoutSeconds,
+            successFallback: done,
+            progress: null,
+            ct).ConfigureAwait(false);
+    }
+
     // ------------------------------------------------------------------
     // Shared subprocess runner
     // ------------------------------------------------------------------

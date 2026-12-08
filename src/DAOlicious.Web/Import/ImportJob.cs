@@ -1,3 +1,5 @@
+using DAOlicious.Web.Localization;
+
 namespace DAOlicious.Web.Import;
 
 /// <summary>What an import job does.</summary>
@@ -22,6 +24,12 @@ public enum ImportJobKind
 
     /// <summary>Fetch, rate and store one product from Open Food Facts (ADR 0032, wish 13c).</summary>
     Product = 5,
+
+    /// <summary>Read a menu photo into a menu draft (Claude, wish 14c, ADR 0033).</summary>
+    ReadMenu = 6,
+
+    /// <summary>Rate the dishes of a menu draft the household has checked (wish 14c).</summary>
+    RateMenu = 7,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -70,4 +78,16 @@ public sealed record ImportJob(
 
     /// <summary>True once the job has succeeded or failed.</summary>
     public bool IsFinished => State is ImportJobState.Succeeded or ImportJobState.Failed;
+
+    /// <summary>Text naming a job of this kind in lists and on the status page; null = named by its URL or barcode.</summary>
+    public static TextRef? TitleOf(ImportJobKind kind) => kind switch
+    {
+        ImportJobKind.Reevaluate => new TextRef("Import.ReevaluateJob"),
+        ImportJobKind.ExtractDraft => new TextRef("Draft.Job.Read"),
+        ImportJobKind.SaveDraft => new TextRef("Draft.Job.Save"),
+        ImportJobKind.ReadMenu => new TextRef("Menu.Job.Read"),
+        ImportJobKind.RateMenu => new TextRef("Menu.Job.Rate"),
+        ImportJobKind.Recipe or ImportJobKind.Product => null,
+        _ => null,
+    };
 }

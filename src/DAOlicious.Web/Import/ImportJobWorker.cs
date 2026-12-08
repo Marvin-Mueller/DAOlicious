@@ -64,6 +64,9 @@ public sealed partial class ImportJobWorker(
                 ImportJobKind.ExtractDraft => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
                     DraftsOf(scope, job).DraftFileOf(job.DraftId!), job.HouseholdId, ct).ConfigureAwait(false),
+                ImportJobKind.ReadMenu => await ReadMenuAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.RateMenu => await importer.RateMenuAsync(
+                    DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.Product => await importer.ImportProductAsync(job.Barcode ?? string.Empty, ct).ConfigureAwait(false),
                 ImportJobKind.Recipe => await importer.ImportAsync(job.Url ?? string.Empty, job.HouseholdId, progress, ct).ConfigureAwait(false),
                 _ => throw new InvalidOperationException($"Unknown job kind {job.Kind}."),
@@ -132,6 +135,14 @@ public sealed partial class ImportJobWorker(
         job.HouseholdId is { } id && scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(id) is { } household
             ? household.Drafts
             : scope.ServiceProvider.GetRequiredService<DraftStore>();
+    /// <summary>Reads a menu photo, then drops the photo: only the dish list stays (ADR 0033).</summary>
+    private static async Task<ImportOutcome> ReadMenuAsync(
+        DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)
+    {
+        var outcome = await importer.ReadMenuAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
+        drafts.DeleteInputs(draftId);
+        return outcome;
+    }
 
     /// <summary>Synchronous <see cref="IProgress{T}"/> that writes straight into the queue.</summary>
     private sealed class JobProgress(ImportJobScheduler queue, Guid id) : IProgress<ImportProgress>

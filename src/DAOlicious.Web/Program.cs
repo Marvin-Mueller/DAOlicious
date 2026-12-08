@@ -5,6 +5,7 @@ using DAOlicious.Web.Api;
 using DAOlicious.Web.Appearance;
 using DAOlicious.Web.Components;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Health;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
@@ -303,6 +304,7 @@ app.MapShoppingLiveEndpoints();
 app.MapMarketEndpoints();
 app.MapRecipeEndpoints();
 app.MapDraftEndpoints();
+app.MapMenuEndpoints();
 app.MapAccountEndpoints();
 
 // Verdict API — extension/browser-facing endpoints.

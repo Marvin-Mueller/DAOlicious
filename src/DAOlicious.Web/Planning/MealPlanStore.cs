@@ -71,7 +71,8 @@ public sealed class MealPlanStore(HouseholdFolder household)
     }
 
     /// <summary>
-    /// Marks an entry as leftovers of the same dish the day before, or as cooked fresh again.
+    /// Marks an entry as leftovers of the same dish the day before, or as cooked fresh again
+    /// (which also ends a meal-prep link).
     /// Whether the mark counts is decided when the plan is read (<see cref="CookOnce"/>).
     /// </summary>
     public void SetLeftovers(string? id, bool leftovers, DateOnly today) => Change(today, all =>
@@ -79,9 +80,38 @@ public sealed class MealPlanStore(HouseholdFolder household)
         var index = all.FindIndex(e => e.Id == id);
         if (index >= 0)
         {
-            all[index] = all[index] with { Leftovers = leftovers };
+            all[index] = leftovers ? all[index] with { Leftovers = true } : MealPrep.CookFresh(all[index]);
         }
     });
+
+    /// <summary>
+    /// Saves the meal-prep sheet of one meal: the ticked days eat from it, the others cook fresh,
+    /// plus extra freezer portions (<see cref="MealPrep.Save"/>).
+    /// </summary>
+    public void SaveBatch(string? id, IEnumerable<DateOnly> days, int freezerPortions, DateOnly today) => Change(today, all =>
+    {
+        // A copy first: Save may hand back the very list it got, and Clear would empty both.
+        var saved = MealPrep.Save(all, id, days, freezerPortions, today, today.AddDays(MealPlanEndpoints.DaysAhead), StoreText.NewId).ToList();
+        all.Clear();
+        all.AddRange(saved);
+    });
+
+    /// <summary>Moves one entry to another day and meal (<see cref="MealPlan.Move"/>).</summary>
+    public PlanMove Move(string? id, DateOnly day, MealSlot meal, DateOnly today)
+    {
+        PlanMove move = null!;
+        Change(today, all =>
+        {
+            move = MealPlan.Move(all, id, day, meal);
+            // Unchanged plans come back as the same list: clearing it first would empty the plan.
+            if (!ReferenceEquals(move.Entries, all))
+            {
+                all.Clear();
+                all.AddRange(move.Entries);
+            }
+        });
+        return move;
+    }
 
     /// <summary>Removes one entry.</summary>
     public void Remove(string? id, DateOnly today) => Change(today, all => all.RemoveAll(e => e.Id == id));

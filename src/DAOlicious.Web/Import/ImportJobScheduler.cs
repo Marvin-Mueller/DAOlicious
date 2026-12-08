@@ -65,6 +65,20 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
+    public ImportJob EnqueueReadMenu(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.ReadMenu, url: null, draftId);
+    }
+
+    /// <inheritdoc />
+    public ImportJob EnqueueRateMenu(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.RateMenu, url: null, draftId);
+    }
+
+    /// <inheritdoc />
     public ImportJob? Find(Guid id)
     {
         lock (_gate)

@@ -27,8 +27,15 @@ public enum MealSlot
 /// <param name="AudienceKey">"Today for" selection key of the party.</param>
 /// <param name="Leftovers">
 /// Eaten as leftovers of the same dish the day before ("cook once, eat twice", <see cref="CookOnce"/>):
-/// nothing is bought for it, the day before is cooked for both meals.
+/// nothing is bought for it, the day before is cooked for both meals. Older mark, still read;
+/// new writes use <paramref name="CookedIn"/> (ADR 0042).
 /// </param>
+/// <param name="CookedIn">
+/// Id of an earlier meal with the same dish this meal is cooked in (meal prep, ADR 0042): it eats
+/// from that batch and buys nothing. Wins over <paramref name="Leftovers"/>; a link to a removed
+/// or later meal counts as a normal meal.
+/// </param>
+/// <param name="FreezerPortions">Extra portions cooked with this meal for the freezer, without a day.</param>
 public sealed record PlannedMeal(
     string Id,
     DateOnly Day,
@@ -36,7 +43,9 @@ public sealed record PlannedMeal(
     string RecipeId,
     string RecipeTitle,
     string AudienceKey,
-    bool Leftovers = false);
+    bool Leftovers = false,
+    string? CookedIn = null,
+    int FreezerPortions = 0);
 
 /// <summary>A recipe of the plan together with the people it is cooked for.</summary>
 /// <param name="Recipe">The stored recipe.</param>
@@ -131,6 +140,57 @@ public static class MealPlan
             StringComparer.Ordinal);
     }
 
+    /// <summary>
+    /// Moves a planned dish to another day and meal; party and leftovers mark go with it
+    /// (whether the mark still counts is decided when the plan is read, <see cref="CookOnce"/>).
+    /// The same dish already planned there absorbs it (the moved party wins, like planning it
+    /// again); a full day refuses it. Whether the day can be planned is the caller's check.
+    /// </summary>
+    public static PlanMove Move(IReadOnlyList<PlannedMeal> entries, string? id, DateOnly day, MealSlot meal)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        var moving = entries.FirstOrDefault(e => e.Id == id);
+        if (moving is null || !Enum.IsDefined(meal))
+        {
+            return new PlanMove(PlanMoveResult.NotFound, entries, null);
+        }
+
+        if (moving.Day == day && moving.Meal == meal)
+        {
+            return new PlanMove(PlanMoveResult.Moved, entries, moving);
+        }
+
+        var same = entries.FirstOrDefault(e => e.Id != moving.Id && e.Day == day && e.Meal == meal && e.RecipeId == moving.RecipeId);
+        IReadOnlyList<PlannedMeal> merged = same is null ? [] : [.. entries
+            .Where(e => e.Id != moving.Id)
+            .Select(e => e.Id == same.Id ? e with { AudienceKey = moving.AudienceKey } : e)];
+        return (same, entries.Count(e => e.Day == day && e.Id != moving.Id) >= MaxPerDay) switch
+        {
+            (not null, _) => new PlanMove(PlanMoveResult.Moved, merged, moving),
+            (null, true) => new PlanMove(PlanMoveResult.Full, entries, moving),
+            _ => new PlanMove(PlanMoveResult.Moved, [.. entries.Select(e => e.Id == moving.Id ? e with { Day = day, Meal = meal } : e)], moving),
+        };
+    }
+
     private static List<ShoppingEntry> TotalPortions(List<ShoppingEntry> entries, int total) =>
         entries.Any(e => e.Portions is null) ? entries : [.. entries.Select(e => e with { Portions = total })];
 }
+
+/// <summary>What happened to a dish that should move (<see cref="MealPlan.Move"/>).</summary>
+public enum PlanMoveResult
+{
+    /// <summary>The dish is on the new day and meal (or merged into the same dish there).</summary>
+    Moved = 0,
+
+    /// <summary>The new day already holds <see cref="MealPlan.MaxPerDay"/> dishes.</summary>
+    Full = 1,
+
+    /// <summary>No such entry (removed meanwhile) or an unknown meal.</summary>
+    NotFound = 2,
+}
+
+/// <summary>Result of <see cref="MealPlan.Move"/>.</summary>
+/// <param name="Result">Moved, full or not found.</param>
+/// <param name="Entries">The plan afterwards (unchanged unless moved).</param>
+/// <param name="Before">The entry as it was before the move, if it exists.</param>
+public sealed record PlanMove(PlanMoveResult Result, IReadOnlyList<PlannedMeal> Entries, PlannedMeal? Before);
