@@ -11,6 +11,8 @@
   //   [FM]   Fructose malabsorption / sorbitol intolerance: Monash University FODMAP
   //          groups "excess fructose" and "sorbitol"; German nutrition society (DGE) and
   //          clinic patient leaflets on fructose malabsorption
+  //   [EUZ]  Council Directive 2001/111/EC (sugars): naming of glucose-fructose and
+  //          fructose-glucose syrup by the 50 % fructose threshold
   //   [PDO]  PDO/AOP product specifications (Parmigiano Reggiano, Grana Padano,
   //          Pecorino Romano, Gruyère, Sbrinz: animal rennet required;
   //          Grana Padano: lysozyme from egg permitted)
@@ -898,6 +900,33 @@
     { "key": "brombeere",   "match": "part",   "contains": ["Sorbitol"] },
     { "key": "avocado",     "match": "part",   "contains": ["Sorbitol"] },
     { "key": "sorbit",      "match": "part",   "contains": ["Sorbitol"] },
+
+    // Hidden in processed ingredients [FM][EUZ]. EU labelling: a syrup with more than 50 %
+    // fructose is "Fruktose-Glukose-Sirup" (excess fructose), with less it is
+    // "Glukose-Fruktose-Sirup" (up to 50 %, depends on the product). Isoglucose is the
+    // umbrella term. Plain glucose syrup and invert sugar carry no excess fructose.
+    // Apple and pear juice, concentrates and "Dicksaft" are already caught by "apfel"/"birne";
+    // generic fruit juice, concentrates and "Fruchtsüsse" (mostly apple or pear) depend on
+    // the fruit.
+    { "key": "fruktose glukose", "match": "part", "contains": ["Fructose"],
+      "alternatives": [ { "toDisplay": "Glukosesirup", "toCanonical": "glukosesirup", "context": "Any", "quality": "Equivalent", "fixes": ["Fructose"], "note": "Gleiche Menge; Glukosesirup enthält keinen freien Fruchtzucker." } ] },
+    { "key": "fructose glucose", "match": "part", "contains": ["Fructose"],
+      "alternatives": [ { "toDisplay": "Glukosesirup", "toCanonical": "glukosesirup", "context": "Any", "quality": "Equivalent", "fixes": ["Fructose"], "note": "Gleiche Menge; Glukosesirup enthält keinen freien Fruchtzucker." } ] },
+    { "key": "fruktoseglukose", "match": "part",  "contains": ["Fructose"],
+      "alternatives": [ { "toDisplay": "Glukosesirup", "toCanonical": "glukosesirup", "context": "Any", "quality": "Equivalent", "fixes": ["Fructose"], "note": "Gleiche Menge; Glukosesirup enthält keinen freien Fruchtzucker." } ] },
+    { "key": "glukose fruktose", "match": "part", "may": ["Fructose"],
+      "alternatives": [ { "toDisplay": "Glukosesirup", "toCanonical": "glukosesirup", "context": "Any", "quality": "Equivalent", "fixes": ["Fructose"], "note": "Gleiche Menge; Glukosesirup enthält keinen freien Fruchtzucker." } ] },
+    { "key": "glucose fructose", "match": "part", "may": ["Fructose"],
+      "alternatives": [ { "toDisplay": "Glukosesirup", "toCanonical": "glukosesirup", "context": "Any", "quality": "Equivalent", "fixes": ["Fructose"], "note": "Gleiche Menge; Glukosesirup enthält keinen freien Fruchtzucker." } ] },
+    { "key": "glukosefruktose", "match": "part",  "may": ["Fructose"],
+      "alternatives": [ { "toDisplay": "Glukosesirup", "toCanonical": "glukosesirup", "context": "Any", "quality": "Equivalent", "fixes": ["Fructose"], "note": "Gleiche Menge; Glukosesirup enthält keinen freien Fruchtzucker." } ] },
+    { "key": "isoglukose",  "match": "part",   "may": ["Fructose"] },
+    { "key": "isoglucose",  "match": "part",   "may": ["Fructose"] },
+    { "key": "dicksaft",    "match": "part",   "may": ["Fructose", "Sorbitol"] },
+    { "key": "fruchtsaft",  "match": "part",   "may": ["Fructose", "Sorbitol"] },
+    { "key": "fruchtsuesse","match": "part",   "may": ["Fructose", "Sorbitol"] },
+    { "key": "obstsaft",    "match": "part",   "may": ["Fructose", "Sorbitol"] },
+    { "key": "suessmost",   "match": "part",   "contains": ["Fructose", "Sorbitol"], "note": "Swiss: unfermented apple or pear juice" },
 
     // ======================= Alcohol =======================
     { "key": "wein",        "match": "word",   "contains": ["Alcohol", "Sulphites"] },

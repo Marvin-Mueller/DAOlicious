@@ -306,3 +306,24 @@ Butter zum Ausbraten                   => Milk ; -
 1 Kirschpaprika                        => - ; -
 500 g Erdäpfel                         => - ; -
 2 Bananen                              => - ; -
+
+# --- hidden fructose in processed ingredients (wish 7a) ---
+100 g Fruktose-Glukose-Sirup           => Fructose ; -
+2 EL Glukose-Fruktose-Sirup            => - ; Fructose
+1 EL Glucose-Fructose-Sirup            => - ; Fructose
+50 g Glukosesirup                      => - ; -
+2 EL Invertzuckersirup                 => - ; -
+1 EL Isoglukose                        => - ; Fructose
+2 EL High Fructose Corn Syrup          => Fructose ; -
+3 EL Apfeldicksaft                     => Fructose, Sorbitol ; -
+2 EL Birnendicksaft                    => Fructose, Sorbitol ; -
+2 EL Birnel                            => Fructose, Sorbitol ; -
+1 EL Apfelsaftkonzentrat               => Fructose, Sorbitol ; -
+200 ml Süssmost                        => Fructose, Sorbitol ; -
+100 ml Fruchtsaft                      => - ; Fructose, Sorbitol
+2 EL Fruchtsüße                        => - ; Fructose, Sorbitol
+250 ml Obstsaft                        => - ; Fructose, Sorbitol
+200 ml Orangensaft                     => - ; -
+2 EL Holunderblütensirup               => - ; -
+2 EL Rübenkraut                        => - ; -
+1 EL Traubenzucker                     => - ; -
