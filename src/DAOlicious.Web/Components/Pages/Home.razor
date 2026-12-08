@@ -7,6 +7,7 @@
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
+@inject SeasonMonth Month
 
 <PageTitle>@T["Page.Title", T["Nav.Recipes"]]</PageTitle>
 
@@ -36,7 +37,7 @@
     </Notice>
 }
 
-<RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" OffersTried="_offersTried" />
+<RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" OffersTried="_offersTried" OffersSeason="_offersSeason" />
 
 <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 @if (!_view.HasQuery && _view.FilterCount == 0)
@@ -202,6 +203,9 @@ else
     private IReadOnlyList<ListScore> _scoreKinds = [];
     private bool _offersTastes;
 
+    /// <summary>Some recipe has a seasonal main ingredient (19c): offer "In season" (older rows are neutral).</summary>
+    private bool _offersSeason;
+
     protected override void OnInitialized()
     {
         _audience = Audiences.Resolve(HttpContext);
@@ -223,7 +227,8 @@ else
                 .Where(r => !(_extras.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))];
             _total = evaluated.Count;
             _dietUnknown = _view.Diet is null ? 0 : evaluated.Count(r => r.Traits is null);
-            _recipes = [.. _view.Apply(evaluated, _extras, _audience.People)];
+            _recipes = [.. _view.Apply(evaluated, _extras, _audience.People, Month.Current)];
+            _offersSeason = _view.OnlyInSeason || evaluated.Any(r => r.Season?.Recipe is not null);
             _offersTried = _view.OnlyTriedByAll || RecipeTriedList.AnyAnswer(evaluated, _extras, _audience.People);
             _offersTastes = _audience.People.Any(p => p.Dislikes is { Count: > 0 });
             _scoreKinds = ScoreBadges.KindsOf(_audience.People);

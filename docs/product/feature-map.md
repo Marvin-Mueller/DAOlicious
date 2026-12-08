@@ -113,7 +113,7 @@ other gaps).
 | Filter by category; sort "Newest" | ✅ | filter sheet, a chip on the recipe page leads to the filtered list |
 | Filter by diet | ✅ | pescatarian/vegetarian/vegan from the traits (ADR 0007), recipe as written; old rows after the automatic re-rating (ADR 0019) |
 | Favourites | ✅ | heart on the recipe page, filter "Favourites" |
-| "In season" mark (Switzerland) | ✅ | leaf on list rows, ingredient lines and a hint on the recipe page, month masks stored at import (ADR 0039, wish 19b); filter and "Fill the week" follow in 19c |
+| "In season" mark (Switzerland) | ✅ | leaf on list rows, ingredient lines and a hint on the recipe page, month masks stored at import (ADR 0039, wish 19b); filter "In season" and the seasonal preference of "Fill the week" (19c, `docs/plans/auto-2026-12-08-seasonal-planning.md`) |
 
 ### Planning and shopping
 | Feature | Status | Note |
