@@ -43,6 +43,19 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(page.locator('.page-subtitle')).toBeVisible(); // "Das bist du"
   await expect(page.locator('#zugang form[action="/konto/abmelden"]')).toBeVisible();
 
+  // The agent key for cloud checks (ADR 0038): shown once, then only "active since", deletable.
+  await page.locator('#zugang form[action="/konto/agent"] button').click();
+  await expect(page.locator('#agent-key')).toHaveValue(/^daoagent_/);
+  await page.reload();
+  await expect(page.locator('#agent-key')).toHaveCount(0);
+  await expect(page.locator('#zugang form[action="/konto/agent-entfernen"]')).toBeVisible();
+  // The extension token uses the same one-time field.
+  await page.locator('#zugang form[action="/konto/token"] button').click();
+  await expect(page.locator('#extension-token')).toHaveValue(/^dao_/);
+  await page.locator('#zugang form[action="/konto/agent-entfernen"] button').click();
+  await expect(page.locator('#zugang form[action="/konto/agent-entfernen"]')).toHaveCount(0);
+  await expect(page.locator('#zugang form[action="/konto/agent"]')).toBeVisible();
+
   // Invite someone from their own page: add the person, open them, one-time link.
   await page.goto('/profile/person/neu');
   await page.locator('#name').fill('Robin');

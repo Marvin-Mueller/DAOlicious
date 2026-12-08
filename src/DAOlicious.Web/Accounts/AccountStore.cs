@@ -311,6 +311,9 @@ public sealed partial class AccountStore
 
         public static readonly AccountsFile Broken = new([], []) { Unreadable = true };
 
+        /// <summary>The household's agent key for automated checks (ADR 0038), or null.</summary>
+        public AgentKey? AgentKey { get; init; }
+
         /// <summary>The file could not be read and no good state is known (never written).</summary>
         [System.Text.Json.Serialization.JsonIgnore]
         public bool Unreadable { get; init; }

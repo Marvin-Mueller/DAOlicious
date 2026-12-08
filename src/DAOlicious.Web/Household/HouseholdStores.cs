@@ -1,0 +1,96 @@
+using DAOlicious.Web.Diary;
+using DAOlicious.Web.Planning;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
+using DAOlicious.Web.Shopping;
+using DAOlicious.Web.Shopping.Receipts;
+
+namespace DAOlicious.Web.Household;
+
+/// <summary>
+/// One household's folder and the stores that read and write it (ADR 0036, decision 3).
+/// Created once per household by <see cref="HouseholdRegistry"/> and kept, so every store's
+/// file cache and the household's gate live as long as the app.
+/// </summary>
+public sealed class HouseholdStores
+{
+    /// <summary>Builds the stores of one household; nothing is read until a store is used.</summary>
+    /// <param name="id">The household's id (<see cref="HouseholdRegistry.HomeId"/> for household one).</param>
+    /// <param name="folder">The household's folder with its gate (ADR 0027).</param>
+    /// <param name="clock">Clock for stores that stamp entries (share link).</param>
+    /// <param name="profilesFileName">File name of the people, <c>profiles.json</c> unless configured.</param>
+    public HouseholdStores(string id, HouseholdFolder folder, TimeProvider clock, string profilesFileName = "profiles.json")
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentNullException.ThrowIfNull(folder);
+        ArgumentNullException.ThrowIfNull(clock);
+        Id = id;
+        Folder = folder;
+        var gate = folder.Gate;
+        People = new ProfileStore(folder.PathOf(profilesFileName), gate);
+        Groups = new GroupStore(folder.PathOf(GroupsFileName), gate);
+        ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate);
+        Aisles = new ShoppingAisleMemory(folder);
+        Products = new ShoppingProductStore(folder);
+        Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate);
+        MealPlan = new MealPlanStore(folder);
+        Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate);
+        MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate);
+        Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate);
+        ReceiptAliases = new ReceiptAliasStore(folder.PathOf(ReceiptAliasStore.FileName), gate);
+        WalkOrders = new MarketWalkOrderStore(folder.PathOf(MarketWalkOrderStore.FileName), gate);
+        Share = new ShoppingShareStore(folder.PathOf(ShoppingShareStore.FileName), clock, gate);
+        Extras = new RecipeExtrasStore(folder.PathOf(RecipeExtrasStore.FileName), gate);
+    }
+
+    /// <summary>File name of the saved groups.</summary>
+    public const string GroupsFileName = "groups.json";
+
+    /// <summary>The household's id.</summary>
+    public string Id { get; }
+
+    /// <summary>The household's folder and gate.</summary>
+    public HouseholdFolder Folder { get; }
+
+    /// <summary>People and their settings.</summary>
+    public ProfileStore People { get; }
+
+    /// <summary>Saved groups.</summary>
+    public GroupStore Groups { get; }
+
+    /// <summary>The shopping list.</summary>
+    public ShoppingListStore ShoppingList { get; }
+
+    /// <summary>Remembered aisles per item.</summary>
+    public ShoppingAisleMemory Aisles { get; }
+
+    /// <summary>"Our product" per item and market.</summary>
+    public ShoppingProductStore Products { get; }
+
+    /// <summary>Food and symptom diary.</summary>
+    public DiaryStore Diary { get; }
+
+    /// <summary>The week plan.</summary>
+    public MealPlanStore MealPlan { get; }
+
+    /// <summary>Markets near the household and favourites.</summary>
+    public MarketStore Markets { get; }
+
+    /// <summary>Notes per market.</summary>
+    public MarketNoteStore MarketNotes { get; }
+
+    /// <summary>Paid prices per item and market.</summary>
+    public ShoppingPriceStore Prices { get; }
+
+    /// <summary>Receipt texts remembered for shopping-list items.</summary>
+    public ReceiptAliasStore ReceiptAliases { get; }
+
+    /// <summary>Own walking order per market.</summary>
+    public MarketWalkOrderStore WalkOrders { get; }
+
+    /// <summary>The shared shopping-list link.</summary>
+    public ShoppingShareStore Share { get; }
+
+    /// <summary>What the household adds to recipes (favourites, notes, photos, tried marks).</summary>
+    public RecipeExtrasStore Extras { get; }
+}

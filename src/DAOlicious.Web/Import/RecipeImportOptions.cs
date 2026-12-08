@@ -70,4 +70,9 @@ public sealed class RecipeImportOptions
     /// plus shrinking images and the oEmbed call).
     /// </summary>
     public int ExtractTimeoutSeconds { get; set; } = 150;
+
+    /// <summary>
+    /// Timeout for one product (Open Food Facts call of at most 10 s, one retry, plus rating).
+    /// </summary>
+    public int ProductTimeoutSeconds { get; set; } = 45;
 }
