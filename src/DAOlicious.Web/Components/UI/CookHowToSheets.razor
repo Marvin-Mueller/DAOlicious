@@ -1,0 +1,26 @@
+@using DAOlicious.Web.Articles
+@using DAOlicious.Web.Recipes
+
+@* The how-to sheets of a recipe's techniques (ADR 0054), rendered once into the cooking page so
+   they open offline and the timers keep running. "Ganzer Artikel" leads to /wissen and back. *@
+@foreach (var article in Articles)
+{
+    var text = ArticleCatalog.Text(article, T.Language);
+    var id = StepHowTos.SheetId(article.Id);
+    <div id="@id" popover class="sheet howto-sheet" aria-labelledby="@($"{id}-title")">
+        <div class="sheet__head">
+            <h2 id="@($"{id}-title")" class="sheet__title">@text.Title</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="@id" popovertargetaction="hide">@T["Common.Done"]</button>
+        </div>
+        <div class="article__body howto-sheet__body">@((MarkupString)ArticleMarkup.ToHtml(text.Body))</div>
+        <a href="@ArticleTopics.Href(article.Id, ReturnUrl)" class="btn btn--quiet howto-sheet__more">@T["Cook.HowTo.More"]<Icon Name="chevron-right" /></a>
+    </div>
+}
+
+@code {
+    /// <summary>The recipe's how-tos (<see cref="StepHowTos.Sheets"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Article> Articles { get; set; } = [];
+
+    /// <summary>Where the full article leads back to (the cooking page).</summary>
+    [Parameter, EditorRequired] public string ReturnUrl { get; set; } = "";
+}

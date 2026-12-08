@@ -1,8 +1,8 @@
 @page "/wissen/{Id}"
 @using DAOlicious.Web.Articles
 
-@* A knowledge article (ADR 0041): title, text, the disclaimer as a quiet line, sources with
-   the month of the last check, and a way back to where the reader came from. Content ships
+@* A knowledge article (ADR 0041) or kitchen how-to (ADR 0054): title, text, the disclaimer as a
+   quiet line, sources (how-tos may have none) with the month of the last check, and a way back to where the reader came from. Content ships
    with the app (no store, no network); the service worker caches the page like any other. *@
 @if (_article is null || _text is null)
 {
@@ -22,16 +22,24 @@ else
         </header>
         <div class="article__body">@((MarkupString)ArticleMarkup.ToHtml(_text.Body))</div>
         <p class="hint article__disclaimer">@T["About.Disclaimer"]</p>
-        <section class="article__sources" aria-labelledby="sources-heading">
-            <h2 id="sources-heading" class="article__sources-title">@T["Articles.Sources"]</h2>
-            <ol>
-                @foreach (var source in _article.Sources.Select(ArticleCatalog.Shared.Source).OfType<ArticleSource>())
-                {
-                    <li>@source.Lead<a href="@source.Url" rel="noopener noreferrer" target="_blank">@source.Title</a>@source.Tail</li>
-                }
-            </ol>
-            <p>@T["Articles.Reviewed", _article.Reviewed.ToString("Y", T.Language.Culture)]</p>
-        </section>
+        @if (_article.Sources.Count > 0)
+        {
+            <section class="article__sources" aria-labelledby="sources-heading">
+                <h2 id="sources-heading" class="article__sources-title">@T["Articles.Sources"]</h2>
+                <ol>
+                    @foreach (var source in _article.Sources.Select(ArticleCatalog.Shared.Source).OfType<ArticleSource>())
+                    {
+                        <li>@source.Lead<a href="@source.Url" rel="noopener noreferrer" target="_blank">@source.Title</a>@source.Tail</li>
+                    }
+                </ol>
+                <p>@T["Articles.Reviewed", _article.Reviewed.ToString("Y", T.Language.Culture)]</p>
+            </section>
+        }
+        else
+        {
+            @* A kitchen how-to without sources (ADR 0054): the app's own advice, still dated. *@
+            <p class="hint">@T["Articles.Reviewed", _article.Reviewed.ToString("Y", T.Language.Culture)]</p>
+        }
     </article>
 }
 

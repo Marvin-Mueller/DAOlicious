@@ -16,7 +16,7 @@ import json
 import sqlite3
 from typing import Any
 
-from daolicious_ingest import departments
+from daolicious_ingest import departments, techniques
 from daolicious_ingest.categorize import suggest_tags
 from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.rules_stamp import current_stamp
@@ -34,7 +34,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -82,6 +82,9 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # season_json: month masks per region for seasonal lines and the recipe (ADR 0039,
     # wish 19b); NULL = no seasonal line, or an older row (neutral until re-rated).
     ("season_json", "TEXT"),
+    # techniques_json: kitchen techniques per stored German step (ADR 0054, wish 34b,
+    # techniques.py); NULL = older row, not tagged yet; [] = tagged, nothing found.
+    ("techniques_json", "TEXT"),
 )
 
 
@@ -120,7 +123,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             rules_stamp         TEXT,
             servings            INTEGER,
             nutrition_json      TEXT,
-            season_json         TEXT
+            season_json         TEXT,
+            techniques_json     TEXT
         )
     """)
     conn.execute("""
@@ -203,9 +207,16 @@ def create_schema(conn: sqlite3.Connection) -> None:
             rules_stamp         TEXT,
             source_hash         TEXT NOT NULL,
             written_at          TEXT NOT NULL,
+            techniques_json     TEXT,
             PRIMARY KEY (recipe_id, base, concerns)
         )
     """)
+    # Techniques of the variant's own steps (ADR 0054); NULL = written before the column.
+    variant_columns = {
+        row[1] for row in conn.execute("PRAGMA table_info(recipe_variants)").fetchall()
+    }
+    if "techniques_json" not in variant_columns:
+        conn.execute("ALTER TABLE recipe_variants ADD COLUMN techniques_json TEXT")
 
     _create_memberships(conn)
 
@@ -308,9 +319,10 @@ def upsert_recipe(
             rules_stamp,
             servings,
             nutrition_json,
-            season_json
+            season_json,
+            techniques_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?, ?)
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?, ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -336,6 +348,9 @@ def upsert_recipe(
             enriched_recipe.get("servings"),
             _nutrition(enriched_recipe),
             _json_or_null(enriched_recipe.get("season")),
+            # Tagged here from the stored steps, so import, re-rating and the demo seed all
+            # store it, and a vocabulary change re-tags old rows through the rules stamp.
+            json.dumps(techniques.tag(enriched_recipe.get("instructions", [])), ensure_ascii=False),
         ),
     )
     _drop_stale_variants(conn, enriched_recipe)
