@@ -11,6 +11,7 @@
  *    Auth: X-DAO-Token with the personal token (lib/config.ts).
  *  - Maps HTTP status codes and network errors to the defined ErrorCodes.
  *  - The token never leaves this worker towards content scripts.
+ *  - Keeps the traffic light registered on the person's own sites (lib/own-sites-sync.ts).
  *
  * Storage contract (single source of truth: lib/config.ts):
  *   browser.storage.local["backendUrl"] — e.g. "https://daolicious.fly.dev"
@@ -36,6 +37,7 @@ import {
   type ErrorResponse,
 } from "./lib/messages";
 import { authHeaders, resolveConfig, type BackendConfig } from "./lib/config";
+import { syncOwnSites, watchOwnSites } from "./lib/own-sites-sync";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -179,7 +181,8 @@ async function fetchVerdict(
 
 async function fetchBatch(
   config: BackendConfig,
-  ids: string[]
+  ids: string[],
+  urls?: string[]
 ): Promise<ExtensionResponse> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -191,7 +194,7 @@ async function fetchBatch(
         "Content-Type": "application/json",
         ...authHeaders(config),
       },
-      body: JSON.stringify({ ids }),
+      body: JSON.stringify(urls === undefined ? { ids } : { ids, urls }),
       signal: controller.signal,
     });
 
@@ -227,7 +230,7 @@ export async function handleMessage(message: unknown): Promise<ExtensionResponse
   }
 
   if (isBatchRequest(message)) {
-    return fetchBatch(config, message.ids);
+    return fetchBatch(config, message.ids, message.urls);
   }
 
   // Unknown message type — ignore
@@ -267,4 +270,8 @@ async function openOptionsIfUnconfigured(): Promise<void> {
 
 browser.runtime.onInstalled.addListener(() => {
   void openOptionsIfUnconfigured();
+  void syncOwnSites();
 });
+
+// Own sites from the options page: keep their content scripts registered (own-sites-sync.ts).
+watchOwnSites();

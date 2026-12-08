@@ -7,8 +7,8 @@ merge, add new ideas as a line.
 
 ## Target picture
 
-DAOlicious is the recipe collection for a household with histamine and lactose
-intolerance. You should see **on the phone, in seconds** what you can cook today, why a
+DAOlicious is the recipe collection for a household with food intolerances, allergies
+and diets, rated per person (it started with histamine and lactose). You should see **on the phone, in seconds** what you can cook today, why a
 recipe is yellow or red and what to replace, and keep your own collection as easily as in
 a normal recipe app.
 
@@ -85,6 +85,8 @@ other gaps).
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
 | Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; ADR 0007, `docs/plans/diets-allergens.md` |
 | Fructose and sorbitol | ✅ M | food traits like the allergens, chips under "Allergies and more"; plan `auto-2026-12-07-fructose-sorbitol.md` |
+| Single tree nuts (almond, hazelnut, … under "nuts") | ✅ M | sub-traits like pork under meat, chips under "More"; plan `auto-2026-12-08-single-tree-nuts.md` |
+| Legumes | ✅ M | trait under "More"; avoiding legumes also avoids soy, peanut and lupin (`TraitFamilies`); plan `auto-2026-12-08-legumes.md` |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | ✅ M | dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); note per row on the list and filter "Everyone likes it" (#35) |
@@ -128,6 +130,7 @@ other gaps).
 | Sign-in with passkeys, invitations, own token for the extension (ADR 0015; site password only for `/ops`) | ✅ | |
 | Browser extension for chefkoch.de | ✅ | |
 | Extension traffic light on more portals (Fooby, Betty Bossi, Swissmilk, Migusto, GuteKüche; schema.org/Recipe pages) | ✅ | `more-portals` |
+| Extension traffic light on any site the person adds (options page, access per site) | ✅ | `extension-any-site` |
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | PDF via the print view (#44); a public link was rejected (`rejected.md`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |

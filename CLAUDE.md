@@ -4,11 +4,14 @@ Standing instructions for this project. Claude Code reads this file automaticall
 
 ## What the project is
 
-A tool that rates and filters recipes from common portals by whether they suit people
-with **histamine intolerance** and **lactose intolerance**, either out of the box or with
-simple, clearly marked ingredient substitutions.
+A recipe app for households with **food intolerances, allergies and diets**. It rates
+and filters recipes from common portals per person (histamine and lactose intolerance,
+fructose and sorbitol, the EU allergens, diets, dislikes), either suitable out of the box
+or with simple, clearly marked ingredient substitutions, and carries that rating through
+week plan, shopping list, cooking mode and food diary. It started with histamine and
+lactose, which are still its deepest knowledge base.
 
-Private for now (two users with fixed intolerances), possibly public later.
+Private for now (one household), possibly public later.
 
 ## Core architecture principle (not negotiable)
 
@@ -66,7 +69,9 @@ Two independent axes: intrinsic load (belongs to the ingredient) vs. structural 
   `LangVersion`, it follows the SDK (`Directory.Build.props`).
 - Structure follows `docs/architecture.md`; structural decisions go into an ADR in
   `docs/adr/`. Architecture tests and the file size limit run in CI.
-- Every user-visible change gets an entry in `CHANGELOG.md` (and its translations).
+- Every user-visible change gets a changelog fragment in `changelog.d/` (en, de, es;
+  ADR 0023), and README, docs and in-app help are updated in the same PR where the change
+  makes them wrong or incomplete (README screenshots: `scripts/screenshots.sh`).
 
 ## Commands
 
@@ -123,7 +128,10 @@ Branches with the prefix `auto/` belong to the automation.
 ## Current state
 
 Domain, knowledge base, SQLite runtime path, Blazor web app, Python ingest and the
-Chefkoch browser extension are implemented (see `docs/plans/`).
+browser extension are implemented (see `docs/plans/`), and on top of them: week plan,
+shopping list with departments, markets and prices, cooking mode, food diary, passkey
+accounts, multilingual UI, offline mode and the roadmap page
+(`docs/product/feature-map.md` has the full list).
 Rating per person: profiles (`profiles.json` next to the DB, page `/profile`), groups
 (`groups.json`, one of them the default). The "Today for" chips pick the party (cookie
 until 04:00, ADR 0006), API with optional `?profile=<id|id,id|g-…|alle>`; without a

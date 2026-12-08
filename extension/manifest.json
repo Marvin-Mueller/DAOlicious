@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "DAOlicious",
-  "version": "0.3.0",
-  "description": "Histamin- und Laktose-Verträglichkeitsampel für Rezepte auf Chefkoch, Fooby, Betty Bossi, Swissmilk, Migusto und GuteKüche.",
+  "version": "0.4.0",
+  "description": "Histamin- und Laktose-Verträglichkeitsampel für Rezepte auf Chefkoch, Fooby, Betty Bossi, Swissmilk, Migusto, GuteKüche und weiteren Seiten, die du selbst hinzufügst.",
 
-  "permissions": ["storage"],
+  "permissions": ["storage", "scripting"],
 
   "host_permissions": [
     "https://daolicious.fly.dev/*",
@@ -42,6 +42,18 @@
         "https://www.gutekueche.ch/*"
       ],
       "js": ["content-detail.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://fooby.ch/*",
+        "https://www.bettybossi.ch/*",
+        "https://www.swissmilk.ch/*",
+        "https://migusto.migros.ch/*",
+        "https://www.gutekueche.ch/*"
+      ],
+      "js": ["content-portal-list.js"],
       "css": ["styles.css"],
       "run_at": "document_idle"
     },

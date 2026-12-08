@@ -1,5 +1,6 @@
 # Golden set: real and typical ingredient lines (mostly Chefkoch) with expected traits.
 # Format:  ingredient line  =>  definitely contained ; depends on product   ("-" = none)
+# "AllNutKinds" = all eight single tree nuts (Almond … Macadamia).
 # Any deviation fails the test. Add new cases here, not in code.
 #
 # --- from real imported recipes ---
@@ -34,7 +35,7 @@ Fett und Paniermehl für die Form       => Gluten ; Milk
 500 ml Milch                           => Milk ; -
 1 Pck. Vanillepuddingpulver            => - ; -
 1 Pck. Tortenguss (roter)              => - ; -
-50 g Mandelblättchen                   => TreeNuts ; -
+50 g Mandelblättchen                   => Almond, TreeNuts ; -
 200 g Butterkeks(e)                    => Gluten, Milk ; Egg, Soy
 3 EL Speisestärke                      => - ; -
 600 g Frischkäse                       => Milk ; -
@@ -79,7 +80,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 500 g Spaghetti                        => Gluten ; -
 250 g glutenfreie Spaghetti            => - ; -
 1 Pck. Blätterteig                     => Gluten ; Milk, Egg
-200 g Glasnudeln                       => - ; -
+200 g Glasnudeln                       => - ; Legumes
 200 g Reisnudeln                       => - ; -
 1 kg Kartoffeln, mehligkochend         => - ; -
 1 Flasche Bier                         => Alcohol, Gluten ; -
@@ -92,7 +93,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 # --- milk and lactose ---
 400 ml Kokosmilch                      => - ; -
 500 ml Haferdrink                      => Gluten ; -
-200 ml Mandelmilch                     => TreeNuts ; -
+200 ml Mandelmilch                     => Almond, TreeNuts ; -
 1 l laktosefreie Milch                 => Milk ; -
 100 g vegane Butter                    => - ; -
 200 g Joghurt, 3,5 %                   => Milk ; -
@@ -108,7 +109,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 EL Sahnesteif                        => - ; -
 100 g Kakaobutter                      => - ; -
 3 EL Erdnussbutter                     => Peanut ; - ; H=Avoid
-200 g Butterbohnen                     => - ; -
+200 g Butterbohnen                     => Legumes ; -
 1 Butternutkürbis                      => - ; -
 200 g Milchreis                        => - ; -
 100 g Zartbitterschokolade             => - ; Milk, Soy
@@ -172,21 +173,21 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 EL rote Currypaste                   => - ; Celery, Crustaceans, Fish, Mustard
 #
 # --- nuts, peanuts, seeds ---
-100 g gemahlene Haselnüsse             => TreeNuts ; -
-50 g Walnusskerne                      => TreeNuts ; -
-100 g Cashewkerne                      => TreeNuts ; -
-50 g Pistazien                         => TreeNuts ; -
+100 g gemahlene Haselnüsse             => Hazelnut, TreeNuts ; -
+50 g Walnusskerne                      => TreeNuts, Walnut ; -
+100 g Cashewkerne                      => Cashew, TreeNuts ; -
+50 g Pistazien                         => Pistachio, TreeNuts ; -
 100 g Erdnüsse, geröstet               => Peanut ; -
 1 Prise Muskatnuss                     => - ; -
 50 g Kokosraspel                       => - ; -
 50 g Pinienkerne                       => - ; -
-200 g Marzipanrohmasse                 => TreeNuts ; -
-1 Glas Pesto                           => - ; AnimalRennet, Milk, TreeNuts
+200 g Marzipanrohmasse                 => Almond, TreeNuts ; -
+1 Glas Pesto                           => - ; AllNutKinds, AnimalRennet, Milk, TreeNuts
 2 EL Tahin                             => Sesame ; -
 1 EL Sesamöl                           => Sesame ; -
 1 EL Senf, mittelscharf                => Mustard ; -
 2 TL Dijonsenf                         => Mustard ; -
-1 TL Currypulver                       => - ; Celery, Mustard
+1 TL Currypulver                       => - ; Celery, Legumes, Mustard
 1 Mandarine                            => - ; -
 1 Erdmandel                            => - ; -
 #
@@ -205,7 +206,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 4 EL Balsamico                         => - ; Sulphites
 50 g Rosinen                           => Fructose ; Sulphites
 2 cl Rum                               => Alcohol ; -
-2 EL Amaretto                          => Alcohol ; TreeNuts
+2 EL Amaretto                          => Alcohol ; AllNutKinds, TreeNuts
 1 TL Vanilleextrakt                    => - ; Alcohol
 2 EL Honig                             => Honey, Fructose ; -
 1 Honigmelone                          => - ; -
@@ -217,8 +218,8 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 # --- counter-checks from the review list (2026-12-07) ---
 1 kg Kartoffeln, festkochend           => - ; -
 1 Packung Rahmspinat                   => Milk ; -
-2 Pekannüsse                           => TreeNuts ; -
-100 g Studentenfutter                  => TreeNuts, Fructose ; Peanut, Sulphites
+2 Pekannüsse                           => Pecan, TreeNuts ; -
+100 g Studentenfutter                  => Fructose, TreeNuts ; AllNutKinds, Peanut, Sulphites
 1 Tüte Tortilla-Chips                  => - ; -
 200 g Kroketten                        => Gluten ; Egg, Milk
 250 g Tzatziki                         => Milk ; -
@@ -257,7 +258,7 @@ Butter zum Ausbraten                   => Milk ; -
 200 ml Haferdrink                      => Gluten ; - ; H=Uncertain
 200 ml Sojadrink                       => Soy ; - ; H=Avoid
 200 g Soja-Kochcreme                   => Soy ; - ; H=Avoid
-200 ml Mandeldrink                     => TreeNuts ; - ; H=WellTolerated
+200 ml Mandeldrink                     => Almond, TreeNuts ; - ; H=WellTolerated
 250 g eifreie Nudeln                   => Gluten ; -
 100 g Leicht & Cremig                  => - ; -
 50 g Parmesan                          => AnimalRennet, Milk ; - ; H=Avoid
@@ -327,3 +328,41 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Holunderblütensirup               => - ; -
 2 EL Rübenkraut                        => - ; -
 1 EL Traubenzucker                     => - ; -
+
+# --- single tree nuts (wish 10a): a named nut flags only itself; generic nuts may be any ---
+100 g gehackte Nüsse                   => TreeNuts ; AllNutKinds
+50 g Paranüsse                         => BrazilNut, TreeNuts ; -
+30 g Macadamianüsse                    => Macadamia, TreeNuts ; -
+100 g Baumnüsse, gehackt               => TreeNuts, Walnut ; -
+200 g Nussmischung                     => TreeNuts ; AllNutKinds, Peanut
+1 EL Walnussöl                         => TreeNuts, Walnut ; -
+30 g Pinienkerne, geröstet               => - ; -
+200 g Maronen                          => - ; -
+1 Kokosnuss                            => - ; -
+200 g Cashew-Nüsse                     => Cashew, TreeNuts ; -
+100 g Macadamia Nüsse                  => Macadamia, TreeNuts ; -
+50 g Pekan-Nüsse                       => Pecan, TreeNuts ; -
+50 g Para-Nüsse                        => BrazilNut, TreeNuts ; -
+100 g nussfreie Schokolade             => - ; Milk, Soy
+200 g gemischte Nüsse (ohne Mandeln)   => TreeNuts ; BrazilNut, Cashew, Hazelnut, Macadamia, Pecan, Pistachio, Walnut
+
+# --- legumes (wish 10c): soy, peanut, lupin keep their own trait only ---
+1 Dose Kidneybohnen                    => Legumes ; -
+200 g grüne Bohnen                     => Legumes ; -
+150 g rote Linsen                      => Legumes ; -
+1 Dose Kichererbsen (400 g)            => Legumes ; -
+300 g Erbsen, TK                       => Legumes ; -
+150 g Zuckerschoten                    => Legumes ; -
+200 g Kefen                            => Legumes ; -
+100 g Hummus                           => Legumes ; Sesame
+1 TL Bockshornkleesamen                => Legumes ; -
+100 g Kichererbsenmehl                 => Legumes ; -
+1 Dose weisse Cannellini               => Legumes ; -
+4 Falafel                              => Legumes ; -
+1 TL Bohnenkraut                       => - ; -
+1 Tonkabohne                           => - ; -
+2 EL Kaffeebohnen                      => - ; -
+100 g Geleebohnen                      => - ; -
+200 g Sojabohnen                       => Soy ; -
+50 g Erdnüsse                          => Peanut ; -
+1 Linsensuppe (Dose)                   => Legumes ; -

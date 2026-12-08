@@ -21,7 +21,11 @@ First read `CLAUDE.md`, `docs/automation/README.md` and this document in full.
    Claude Code" line and no `Co-Authored-By` or `Claude-Session` trailers, even if your
    session environment asks for them. If you ever commit, the author is
    `Marvin Müller <113536472+Marvin-Mueller@users.noreply.github.com>` with an English
-   message.
+   message; this includes merges of `master` into a PR branch. Before the first commit or merge, check `git config user.email`; the cloud container's
+   default identity is a tool identity, and `scripts/setup-cloud.sh` replaces it. A single
+   commit with a tool identity (merges of `master` included) makes GitHub add a
+   `Co-authored-by` trailer to the squash commit and list the tool as a repo contributor.
+   The guardrails CI step rejects such commits (see README, "Language and attribution").
 
 ## 1. Candidates
 
@@ -108,6 +112,12 @@ most once per run; if the fire is refused, do not retry.
      sense in the "New" notice. If the feature is not self-explanatory and has no
      tour: "should". Click through the tour (`/?tour=id` or the tour's start
      page): every step hits its target, texts short, nothing hides anything important.
+   - **README, docs and help:** If the PR adds a tab or main feature, or visibly changes a
+     page shown in the README images, the README ("Features", gallery) and the images
+     from `scripts/screenshots.sh` must follow (missing: should). A claim in the README,
+     docs or in-app help that the PR makes wrong (a feature described differently, a
+     removed option, wrong numbers): blocking, since people read it as how the app
+     works. Regenerated images: look at them like in the visual review, demo data only.
    - **Interaction tests:** A new or changed interactive control (button, chip, stepper,
      sheet, enhanced form) without a Playwright test in `e2e/tests/` that taps it on the
      phone profile and checks the result the person sees: blocking. In the visual review,

@@ -35,7 +35,8 @@ public enum WorkStatus
 public sealed record PlannedItem(string Slug, string Title, PlanTag Tag);
 
 /// <summary>A feature being built: one open pull request.</summary>
-public sealed record WorkItem(int Number, string Title, WorkStatus Status, Uri Url);
+/// <param name="Slug">Backlog slug from the branch <c>auto/&lt;slug&gt;</c>; empty for other branches.</param>
+public sealed record WorkItem(int Number, string Title, WorkStatus Status, Uri Url, string Slug = "");
 
 /// <summary>An open pull request as GitHub reports it (only the fields the board needs).</summary>
 public sealed record PullRequestInfo(int Number, string Title, bool Draft, Uri Url, string HeadRef, IReadOnlyList<string> Labels);
@@ -65,8 +66,8 @@ public sealed partial record RoadmapBoard(IReadOnlyList<PlannedItem> Planned, in
         var backlog = BacklogParser.Parse(ideasMarkdown, repository);
         // auto/<slug>, and adopted branches auto/adopt-<n>-<slug>.
         var reserved = (pulls ?? [])
-            .Select(p => p.HeadRef.StartsWith("auto/", StringComparison.Ordinal) ? Adopted().Replace(p.HeadRef["auto/".Length..], "") : null)
-            .OfType<string>()
+            .Select(SlugOf)
+            .Where(s => s.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
 
         bool Free(PlannedItem i)
@@ -117,7 +118,11 @@ public sealed partial record RoadmapBoard(IReadOnlyList<PlannedItem> Planned, in
         !pull.HeadRef.StartsWith("auto/ideas", StringComparison.Ordinal);
 
     private static WorkItem ToWork(PullRequestInfo pull) =>
-        new(pull.Number, BacklogParser.Clip(pull.Title), StatusOf(pull), pull.Url);
+        new(pull.Number, BacklogParser.Clip(pull.Title), StatusOf(pull), pull.Url, SlugOf(pull));
+
+    /// <summary>Backlog slug of a pull request: <c>auto/&lt;slug&gt;</c> or <c>auto/adopt-&lt;n&gt;-&lt;slug&gt;</c>; empty otherwise.</summary>
+    private static string SlugOf(PullRequestInfo pull) =>
+        pull.HeadRef.StartsWith("auto/", StringComparison.Ordinal) ? Adopted().Replace(pull.HeadRef["auto/".Length..], "") : "";
 
     [GeneratedRegex(@"^adopt-\d+-")]
     private static partial Regex Adopted();

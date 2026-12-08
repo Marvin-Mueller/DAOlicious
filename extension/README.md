@@ -1,7 +1,8 @@
 # DAOlicious browser extension
 
 A cross-platform browser extension (Chromium, Firefox, Safari) that shows a
-tolerability traffic light (green/yellow/red) for histamine and lactose intolerance
+tolerability traffic light (green/yellow/red) for your household (intolerances, allergens
+and diets from the people in the app)
 on [chefkoch.de](https://www.chefkoch.de) and on the Swiss portals Fooby, Betty Bossi,
 Swissmilk, Migusto and GuteKüche, right next to the recipe title.
 
@@ -12,8 +13,21 @@ Swissmilk, Migusto and GuteKüche, right next to the recipe title.
   traffic light next to its first heading; category and search pages publish none and stay
   untouched. The backend finds the recipe by the same `web-<hash>` ID the ingest stores
   (`WebRecipeId`, parity fixture `ingest/tests/fixtures/web_recipe_ids.json`); an unknown
-  recipe is imported once, respecting the portal's robots.txt. List pages there get no
-  traffic lights.
+  recipe is imported once, respecting the portal's robots.txt. On every page of these
+  portals (lists, overviews, search, "more recipes" blocks) the cards of recipes that are
+  already imported get a traffic light too: the extension sends the page's same-site
+  links (not navigation or the page's header and footer; at most 300, in batches of 100) and the
+  backend answers only for known recipes. Unknown recipes stay without a traffic light,
+  **no** import is triggered.
+- **Your own sites** (options page → „Eigene Rezeptseiten“): add any other recipe site;
+  the browser asks once for access to exactly that site with its subdomains
+  (`https://*.example.org/*`, `optional_host_permissions`), and
+  the background worker registers the same detail-page script there
+  (`scripting.registerContentScripts`, `src/lib/own-sites-sync.ts`). Pages that publish a
+  schema.org/Recipe get the traffic light like on the built-in portals. Whether a site's
+  terms of use allow this is your call; the server import still respects its robots.txt.
+  Removing a site unregisters the script and gives the access back. If you revoke the
+  access in the browser's own settings, the traffic light disappears there too.
 - **Recipe detail pages** (`/rezepte/<id>/...`): the extension injects a traffic light
   next to the title. On the first visit to a recipe that isn't known yet, a one-time
   ingest is triggered automatically (scrape → parse → score → persist); after that it's a
@@ -87,7 +101,7 @@ npm run build
 ```
 
 The output goes to `extension/dist/` (excluded by `.gitignore`). The folder
-contains: `background.js`, `content-detail.js`, `content-list.js`, `options.js`,
+contains: `background.js`, `content-detail.js`, `content-list.js`, `content-portal-list.js`, `options.js`,
 `options.html`, `manifest.json`, `styles.css` and the icons.
 
 ### Build with automatic rebuild (development)
@@ -162,6 +176,10 @@ Backend responds.") appears. The options page itself is in German.
 
 A custom backend URL (neither the online app nor localhost) is possible. On
 saving, the browser then asks once for permission for that host.
+
+Under **Eigene Rezeptseiten** (own recipe sites) you add further recipe sites: type the
+site (e.g. `www.example.org`), click **Hinzufügen** (Add) and allow the access the browser
+asks for. Reload a recipe page there to see the traffic light.
 
 ---
 
@@ -275,6 +293,8 @@ After loading and configuring:
   (except categories/search) and the portal hosts in `manifest.json` trigger the detail
   page script. On a portal, the page must publish a schema.org/Recipe as JSON-LD
   (`extension/src/lib/recipe-page.ts`).
+- On an own site: is it still listed on the options page, and is the access still allowed
+  in the browser's extension settings? Without the access the script is unregistered.
 - Open the browser console (F12) on the Chefkoch page: error messages from the
   content script appear there.
 - Has the DOM selector for the recipe title changed? Chefkoch occasionally changes

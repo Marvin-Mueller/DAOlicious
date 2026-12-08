@@ -8,7 +8,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$(pwd)
 port=${E2E_PORT:-5241}
+# A second household on the next port that starts without favourite markets, for the
+# states the shared demo household never reaches (specs named *.fresh.spec.ts).
+fresh_port=$((port + 1))
 data=$(mktemp -d)
+fresh=$(mktemp -d)
 py="$root/ingest/.venv/bin/python"
 [ -x "$py" ] || py=python3
 
@@ -17,6 +21,8 @@ py="$root/ingest/.venv/bin/python"
 cp e2e/fixtures/market-favourites.json "$data/market-favourites.json"
 # Three made-up nearby markets of two chains, so the chain chips can be tapped through.
 cp e2e/fixtures/markets.json "$data/markets.json"
+"$py" ingest/seed_demo.py --db "$fresh/recipes.db" >/dev/null
+cp e2e/fixtures/markets.json "$fresh/markets.json"
 
 # Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) edits and
 # imports are scored with the demo excerpt, like the seed.
@@ -28,11 +34,20 @@ ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" \
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$port" \
   > "$data/web.log" 2>&1 &
 app=$!
-trap 'kill $app 2>/dev/null || true; rm -rf "$data"' EXIT
+ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$fresh/recipes.db" \
+  Daolicious__Ingest__PythonPath="$(command -v "$py")" \
+  dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$fresh_port" \
+  > "$fresh/web.log" 2>&1 &
+fresh_app=$!
+trap 'kill $app $fresh_app 2>/dev/null || true; rm -rf "$data" "$fresh"' EXIT
 
-for _ in $(seq 60); do curl -sf "localhost:$port/healthz" >/dev/null && break; sleep 1; done
+for p in "$port" "$fresh_port"; do
+  for _ in $(seq 60); do curl -sf "localhost:$p/healthz" >/dev/null && break; sleep 1; done
+done
 curl -sf "localhost:$port/healthz" >/dev/null || { cat "$data/web.log"; echo "App does not start"; exit 1; }
+curl -sf "localhost:$fresh_port/healthz" >/dev/null || { cat "$fresh/web.log"; echo "Fresh app does not start"; exit 1; }
 
 cd e2e
 [ -d node_modules ] || npm ci --no-audit --no-fund
-E2E_BASE_URL="http://localhost:$port" npx playwright test "$@" || { tail -50 "$data/web.log"; exit 1; }
+E2E_BASE_URL="http://localhost:$port" E2E_FRESH_URL="http://localhost:$fresh_port" npx playwright test "$@" \
+  || { tail -50 "$data/web.log"; tail -20 "$fresh/web.log"; exit 1; }

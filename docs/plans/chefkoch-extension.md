@@ -234,6 +234,11 @@ Response (200):
 - Token check as above (`401` when missing/wrong).
 - Defensive: limit an empty/too large `ids` list (e.g. max. 100 per request,
   above that `400`), validate IDs against `^chefkoch-\d+$` and ignore invalid ones.
+- Addresses (since 2026-12-08, portal list pages): `{"ids": [], "urls": ["https://fooby.ch/…"]}`.
+  The backend maps each address with `WebRecipeId.RecipeIdFor` (same rule as the ingest),
+  answers under the address as sent and adds `"urlIds": {"<address>": "web-…"}` for the
+  link into the app. `ids` and `urls` together at most 100; addresses over 2048 characters
+  are skipped. Still a pure lookup, never an import.
 - Implementation: `GetById` per ID; only add hits to the map.
   (Optional later step: a dedicated batch query in `IRecipeQuery`; for the
   first iteration the loop over existing reads is enough.)
