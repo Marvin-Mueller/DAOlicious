@@ -362,6 +362,13 @@ Only reminders that save food or health: "freeze the fish today", "the opened sa
 - **Sources of reminders:** perishable lines with a cooking day (#154, #182), pantry
   "opened" (20), freezer dates (24). A scheduled job in the app decides from stored data;
   no LLM.
+- **Decided (30a, [ADR 0049](../adr/0049-reminders-one-daily-digest.md)):** one digest per
+  device and day with the today card's own lines (`ReminderDigest`), kinds opt-in and only
+  once their data exists (fresh, thaw, opened, freezer), one hour per device (default 17:00),
+  a scheduled workflow in the public repo wakes the suspended machine (no always-on or second
+  machine), own small web push sender on the BCL, a row "Erinnerungen" in Settings plus a
+  quiet bell link on the today card. 30b needs Marvin for the VAPID keys, the wake token and
+  the workflow file.
 
 ## 31 Vote on tonight's dish
 
@@ -370,6 +377,12 @@ Everyone in the party picks from two or three suitable suggestions.
 - Suggestions are Green or Yellow for the whole party; each person of the household votes
   on their own phone (accounts, ADR 0015), the winner goes into the week plan. Guests
   (21) can vote through their invite link. No new tab: from the recipe list's "Today for".
+- **Decided (31a, [ADR 0050](../adr/0050-votes-on-tonights-dish.md)):** the vote is a
+  state of the "Today" card under "Today for" (offer, ballot, result), three candidates
+  from `WeekFill`'s rules (Green first, Yellow fills up, never Red), ballots per person with
+  the diary's access rule, ended by the last ballot or "Jetzt entscheiden" (no timer), the
+  winner becomes a normal plan entry; own `dish-votes.json`, no push; guest ballots are
+  stage 31c after 21b.
 
 ## 32 Monthly review
 

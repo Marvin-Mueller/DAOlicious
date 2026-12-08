@@ -25,6 +25,8 @@ test('Scan to tick off: the matching line is offered, ticked off and the product
   const keep = lines.getByLabel('Als unser Produkt merken');
   await expect(keep).not.toBeChecked();
   await keep.check();
+  // A matching line goes home with the trip, so "Zu Hause einräumen" (20c) is not offered.
+  await expect(sheet.getByRole('button', { name: 'Zu Hause einräumen' })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   await afterPost(page, () => lines.getByRole('button', { name: 'Kartoffel-Pfanne abhaken' }).click());
 
@@ -33,6 +35,7 @@ test('Scan to tick off: the matching line is offered, ticked off and the product
   await expect(page).toHaveURL(/scan=2000000000022&abgehakt=/);
   await expect(sheet.getByRole('status')).toHaveText('Kartoffel-Pfanne abgehakt.');
   await expect(lines.getByRole('button', { name: 'Kartoffel-Pfanne abhaken' })).toHaveCount(0);
+  await expect(sheet.getByRole('button', { name: 'Zu Hause einräumen' })).toHaveCount(0);
 
   // Behind the sheet the line is ticked off; opening it again shows the kept product.
   await sheet.getByRole('button', { name: 'Fertig' }).click();

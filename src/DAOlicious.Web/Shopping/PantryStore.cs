@@ -1,0 +1,106 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Shopping;
+
+/// <summary>
+/// What is at home ("Zu Hause", wish 20b, ADR 0040), in <c>pantry.json</c> in the household
+/// folder (ADR 0027; also in the backup and the export). One row per item key, shared by the
+/// whole household; the rules are pure (<see cref="Pantry"/>). Pure display: the pantry never
+/// changes a verdict. Runtime path: file reads and writes only.
+/// </summary>
+public sealed class PantryStore(HouseholdFolder household)
+{
+    /// <summary>File name in the household folder.</summary>
+    public const string FileName = "pantry.json";
+
+    /// <summary>Most items kept; the oldest rows go first.</summary>
+    public const int MaxItems = 500;
+
+    /// <summary>Largest amount accepted from the item sheet.</summary>
+    public const double MaxAmount = 100_000;
+
+    /// <summary>Longest unit accepted from the item sheet.</summary>
+    public const int MaxUnitLength = 20;
+
+    private readonly Lock _gate = household.Gate;
+    private readonly JsonListFile<PantryItem> _file = household.ListFile<PantryItem>(FileName);
+
+    /// <summary>Path of the JSON file.</summary>
+    public string FilePath => _file.FilePath;
+
+    /// <summary>Everything at home, in stored order.</summary>
+    public IReadOnlyList<PantryItem> All()
+    {
+        lock (_gate)
+        {
+            return Load();
+        }
+    }
+
+    /// <summary>Puts ticked-off list entries away (<see cref="Pantry.PutAway"/>).</summary>
+    public void PutAway(IReadOnlyList<ShoppingEntry> entries, DateOnly today) =>
+        Change(all => Pantry.PutAway(all, entries, today));
+
+    /// <summary>
+    /// Puts a scanned product away (<see cref="Pantry.PutAwayProduct"/>); the name is cut to
+    /// what the list accepts. True when the pantry changed.
+    /// </summary>
+    public bool PutAwayProduct(string? name, string? quantity, string department, DateOnly today)
+    {
+        var clean = (name ?? "").Trim();
+        if (clean.Length > ShoppingListStore.MaxNameLength)
+        {
+            clean = clean[..ShoppingListStore.MaxNameLength];
+        }
+
+        return clean.Length > 0 && Change(all => Pantry.PutAwayProduct(all, clean, quantity, department, today));
+    }
+
+    /// <summary>Adds an item by hand; overlong or empty names are ignored. True when it was added.</summary>
+    public bool Add(string? name, string department, DateOnly today) =>
+        (name ?? "").Trim().Length is > 0 and <= ShoppingListStore.MaxNameLength
+        && Change(all => Pantry.Add(all, name!, department, today));
+
+    /// <summary>
+    /// Sets what is left and the opened date of an item. An amount outside 0 to
+    /// <see cref="MaxAmount"/> or an overlong unit is ignored. True when something changed.
+    /// </summary>
+    public bool Update(string? key, double? amount, string? unit, DateOnly? opened)
+    {
+        if (amount is < 0 or > MaxAmount || (unit ?? "").Trim().Length > MaxUnitLength)
+        {
+            return false;
+        }
+
+        var left = amount is > 0 ? new PantryAmount(amount.Value, unit) : null;
+        return Change(all => Pantry.Update(all, key ?? "", left, opened));
+    }
+
+    /// <summary>Removes a used-up item. True when it was there.</summary>
+    public bool UseUp(string? key) => Change(all => Pantry.UseUp(all, key ?? ""));
+
+    private bool Change(Func<IReadOnlyList<PantryItem>, IReadOnlyList<PantryItem>> change)
+    {
+        lock (_gate)
+        {
+            var before = Load();
+            var after = change(before);
+            if (after.Count == before.Count && after.Zip(before).All(p => ReferenceEquals(p.First, p.Second)))
+            {
+                return false;
+            }
+
+            _file.Save([.. after.TakeLast(MaxItems)]);
+            return true;
+        }
+    }
+
+    /// <summary>Filters again after Save: JsonListFile returns the saved items from its cache unfiltered.</summary>
+    private List<PantryItem> Load() =>
+        [.. (_file.Load(IsValid) ?? []).Where(IsValid)];
+
+    private static bool IsValid(PantryItem p) =>
+        p is { Key.Length: > 0, Name.Length: > 0, Amounts: not null, Department: not null };
+}

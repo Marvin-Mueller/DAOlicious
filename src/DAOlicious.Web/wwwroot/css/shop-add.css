@@ -1,6 +1,8 @@
 /* Department picker under the own-entry field on the shopping list (plan
    docs/plans/auto-2026-12-07-own-entry-department.md). Field and add button keep their
-   row; the picker sits quietly below the field, as wide as its text needs. */
+   row; the picker sits quietly below the field, as wide as its text needs. It only shows
+   once something is typed, so it reads as part of that entry and not as a filter of the
+   list (no script needed: the field's placeholder is visible exactly while it is empty). */
 .shop-add:has(.shop-add__dept) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -20,3 +22,4 @@
     font-size: var(--text-sm);
     color: var(--color-text-2);
 }
+.shop-add:has(#shop-add-name:placeholder-shown) > .shop-add__dept { display: none; }

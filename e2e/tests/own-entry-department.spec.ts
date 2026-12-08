@@ -8,6 +8,10 @@ test('Own entry: a picked department puts the line under that heading', async ({
 
   await page.goto('/einkauf');
   const picker = page.getByLabel('Abteilung', { exact: true });
+  // Part of adding, not of the list: the picker only shows once something is typed.
+  await expect(picker).toBeHidden();
+  await page.locator('#shop-add-name').fill('E');
+  await expect(picker).toBeVisible();
   await expect(picker).toHaveValue('');
   await expect(picker.locator('option').first()).toHaveText('Abteilung: automatisch');
 
@@ -27,5 +31,6 @@ test('Own entry: a picked department puts the line under that heading', async ({
   await expect(page.locator('#shop-dept-frozen')).toHaveText('Tiefkühl');
   // The picker is back on "Automatic" for the next line.
   await expect(page.getByLabel('Abteilung', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Abteilung', { exact: true })).toBeHidden();
   await expectNoHorizontalScroll(page);
 });
