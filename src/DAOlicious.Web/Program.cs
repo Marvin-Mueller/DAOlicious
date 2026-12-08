@@ -34,6 +34,8 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
 
 _ = builder.Services.AddSingleton<IRecipeQuery>(_ =>
     new SqliteRecipeQuery($"Data Source={dbAbsPath}"));
+// Products checked in the shop (ADR 0032): the same database, written only by the ingest.
+_ = builder.Services.AddSingleton<IProductQuery>(_ => new SqliteProductQuery($"Data Source={dbAbsPath}"));
 // The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.
 _ = builder.Services.AddSingleton<IIngredientCatalog>(sp =>
     sp.GetRequiredService<IRecipeQuery>() as IIngredientCatalog ?? NoIngredientCatalog.Instance);
@@ -84,6 +86,8 @@ _ = builder.Services.AddSingleton(new MarketNoteStore(
     household.PathOf(MarketNoteStore.FileName), household.Gate));
 _ = builder.Services.AddSingleton(new ShoppingPriceStore(
     household.PathOf(ShoppingPriceStore.FileName), household.Gate));
+_ = builder.Services.AddSingleton(new DAOlicious.Web.Shopping.Receipts.ReceiptAliasStore(
+    household.PathOf(DAOlicious.Web.Shopping.Receipts.ReceiptAliasStore.FileName), household.Gate));
 _ = builder.Services.AddSingleton(new MarketWalkOrderStore(
     household.PathOf(MarketWalkOrderStore.FileName), household.Gate));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
@@ -307,6 +311,7 @@ app.MapDisclaimerEndpoints();
 app.MapFirstSetupEndpoints();
 app.MapShoppingEndpoints();
 app.MapShoppingPriceEndpoints();
+app.MapProductEndpoints();
 app.MapMealPlanEndpoints();
 app.MapDiaryEndpoints();
 app.MapShoppingShareEndpoints();
@@ -318,6 +323,7 @@ app.MapAccountEndpoints();
 
 // Verdict API — extension/browser-facing endpoints.
 app.MapVerdictApi();
+app.MapAppApi();
 
 // Machine-readable status and backups for the scheduled ops check.
 app.MapOpsEndpoints();

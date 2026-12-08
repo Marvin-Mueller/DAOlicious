@@ -38,4 +38,10 @@ public interface IRecipeImporter
 
     /// <summary>Rates and stores a checked draft via <c>daolicious_ingest.import_draft</c>.</summary>
     Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct);
+
+    /// <summary>
+    /// Fetches, rates and stores one product via <c>daolicious_ingest.product_import</c>
+    /// (Open Food Facts, ADR 0032). <paramref name="barcode"/> is digits only.
+    /// </summary>
+    Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct);
 }

@@ -29,6 +29,12 @@ public interface IImportJobScheduler
     /// <summary>Queues rating and storing a checked draft.</summary>
     ImportJob EnqueueSaveDraft(string draftId);
 
+    /// <summary>
+    /// Queues fetching one product by its normalised barcode (scan sheet). At most one job per
+    /// barcode is queued or running; that one is returned.
+    /// </summary>
+    ImportJob EnqueueProduct(string barcode);
+
     /// <summary>Returns the current snapshot of a job, or null if it is unknown or expired.</summary>
     ImportJob? Find(Guid id);
 

@@ -80,6 +80,11 @@
     <ShopAddDepartment />
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
 </form>
+@* Checking a product is not adding a line: its own quiet entry below the form (wish 13c). *@
+<button type="button" class="btn btn--quiet shop-scan" popovertarget="@ProductScanSheet.SheetId" data-tour="shop-scan">
+    <Icon Name="barcode" />@T["Scan.Open"]
+</button>
+<ProductScanSheet Scan="@ScanStep" Job="ScanJob" Invalid="@ScanInvalid" Busy="ScanBusy is not null" Audience="Audiences.Resolve(HttpContext)" />
 
 @* js/offline.js shows this while lines ticked off or typed in without a connection wait to be sent. *@
 <div data-shop-pending hidden>
@@ -208,6 +213,15 @@ else
 
     /// <summary>Set after noting prices: the ticked-off lines stay open to show the confirmation.</summary>
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? NotedPrices { get; set; }
+
+    /// <summary>The product sheet's step (wish 13c): "1" = camera, digits = that product's answer.</summary>
+    [SupplyParameterFromQuery(Name = ProductEndpoints.ScanParam)] private string? ScanStep { get; set; }
+
+    [SupplyParameterFromQuery(Name = ProductEndpoints.JobParam)] private Guid? ScanJob { get; set; }
+
+    [SupplyParameterFromQuery(Name = ProductEndpoints.InvalidParam)] private string? ScanInvalid { get; set; }
+
+    [SupplyParameterFromQuery(Name = ProductEndpoints.BusyParam)] private string? ScanBusy { get; set; }
 
     private IReadOnlyDictionary<string, PaidPrice> _prices = new Dictionary<string, PaidPrice>();
     private IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> _otherPrices = new Dictionary<string, IReadOnlyList<PaidPrice>>();

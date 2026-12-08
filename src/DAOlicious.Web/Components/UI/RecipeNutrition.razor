@@ -1,0 +1,55 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+
+@* "Nährwerte pro Person" at the end of the ingredients (ADR 0031, wish 12d): one quiet,
+   collapsed row; opened, the eight values with the share of the reference intake and one note
+   on what was counted. Values per serving for "Today for": the substitutes it picks are
+   counted, the number of people never scales them. Nothing shows below 80 % coverage. *@
+
+@if (Summary is { Certainty: not NutritionCertainty.None } s)
+{
+    <details class="nutri" data-tour="@Tour">
+        <summary class="nutri__summary">
+            <span class="nutri__label">@T["Nutrition.Title"]</span>
+            <span class="nutri__short">@T["Nutrition.Short", Whole(s.Values.EnergyKcal), Amount(s.Values.Protein)]</span>
+            <Icon Name="chevron-down" Class="nutri__chevron" />
+        </summary>
+        <NutritionTable Values="s.Values" Caption="@T["Nutrition.Caption"]" />
+        <p class="hint nutri__note">@Note(s)</p>
+    </details>
+}
+
+@code {
+    /// <summary>One serving for "Today for"; null or <see cref="NutritionCertainty.None"/> shows nothing.</summary>
+    [Parameter] public NutritionPerServing? Summary { get; set; }
+
+    /// <summary>"Show me" target of the news spot (set by the ingredients, so the spot test sees it on the page).</summary>
+    [Parameter] public string? Tour { get; set; }
+
+    /// <summary>The recipe's lines (names of what was not counted).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<RecipeIngredientDto> Ingredients { get; set; } = [];
+
+    /// <summary>Per line, the flag the ingredient list shows (null = none), for the counted substitutes' names.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<FlaggedIngredientDto?> Marks { get; set; } = [];
+
+    private string Note(NutritionPerServing s)
+    {
+        var swapped = s.Swapped
+            .Select(i => i < Marks.Count && Marks[i] is { } flag && FlagText.HasSwap(flag) ? T.ShortAction(flag) : null)
+            .OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var counted = swapped.Count > 0 ? T["Nutrition.Note.With", T.Text(TextRef.List(swapped))] + " " : "";
+        if (s.Certainty == NutritionCertainty.Estimate)
+        {
+            return counted + T["Nutrition.Note.Estimate"];
+        }
+
+        var missing = s.NotCounted.Where(i => i < Ingredients.Count).Select(i => ShoppingList.NameOf(Ingredients[i]));
+        return counted + T["Nutrition.Note.Rough", T.Text(TextRef.List(missing.Distinct(StringComparer.OrdinalIgnoreCase)))];
+    }
+
+    private static double Whole(decimal value) => NutritionTable.Whole(value);
+
+    private static double Amount(decimal value) => NutritionTable.Amount(value);
+}

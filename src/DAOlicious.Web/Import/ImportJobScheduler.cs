@@ -51,6 +51,13 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
+    public ImportJob EnqueueProduct(string barcode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(barcode);
+        return Enqueue(ImportJobKind.Product, url: null, barcode: barcode);
+    }
+
+    /// <inheritdoc />
     public ImportJob? Find(Guid id)
     {
         lock (_gate)
@@ -151,7 +158,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     // Helpers
     // ------------------------------------------------------------------
 
-    private ImportJob Enqueue(ImportJobKind kind, string? url, string? draftId = null)
+    private ImportJob Enqueue(ImportJobKind kind, string? url, string? draftId = null, string? barcode = null)
     {
         ImportJob job;
         lock (_gate)
@@ -160,13 +167,14 @@ public sealed class ImportJobScheduler : IImportJobScheduler
 
             var existing = _jobs.Values.FirstOrDefault(j =>
                 !j.IsFinished && j.Kind == kind && string.Equals(j.Url, url, StringComparison.Ordinal)
-                && string.Equals(j.DraftId, draftId, StringComparison.Ordinal));
+                && string.Equals(j.DraftId, draftId, StringComparison.Ordinal)
+                && string.Equals(j.Barcode, barcode, StringComparison.Ordinal));
             if (existing is not null)
             {
                 return existing;
             }
 
-            job = new ImportJob(Guid.NewGuid(), kind, url, ImportJobState.Queued, _time.GetUtcNow(), DraftId: draftId);
+            job = new ImportJob(Guid.NewGuid(), kind, url, ImportJobState.Queued, _time.GetUtcNow(), DraftId: draftId, Barcode: barcode);
             _jobs[job.Id] = job;
             _completions[job.Id] = new TaskCompletionSource<ImportJob>(
                 TaskCreationOptions.RunContinuationsAsynchronously);

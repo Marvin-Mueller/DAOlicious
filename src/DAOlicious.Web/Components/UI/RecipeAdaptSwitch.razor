@@ -19,6 +19,18 @@
     /// <summary>Query parameter of the choice; absent = adapted.</summary>
     public const string Param = "fassung";
 
+    /// <summary>
+    /// Query for links between the recipe page and cooking mode: <paramref name="untranslated"/>
+    /// keeps the German original text (<c>?original=1</c>), <paramref name="asWritten"/> the
+    /// version as written instead of the adapted one (<c>?fassung=original</c>), so both pages
+    /// show the same text (stage 15d). Empty when neither applies.
+    /// </summary>
+    public static string Query(bool untranslated, bool asWritten)
+    {
+        string[] parts = [.. new[] { untranslated ? "original=1" : null, asWritten ? Param + "=original" : null }.OfType<string>()];
+        return parts.Length == 0 ? "" : "?" + string.Join('&', parts);
+    }
+
     /// <summary>The adapted view for the party.</summary>
     [Parameter, EditorRequired] public AdaptedRecipe Adapted { get; set; } = null!;
 

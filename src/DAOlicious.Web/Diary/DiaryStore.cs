@@ -93,6 +93,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
         Note = DiaryEntry.Clean(entry.Note),
         Foods = entry.Kind == DiaryKind.Meal && entry.Foods is { Count: > 0 } foods ? foods : null,
         IsTest = entry.Kind == DiaryKind.Meal && entry.IsTest,
+        Nutrition = entry.Kind == DiaryKind.Meal ? entry.Nutrition : null,
     };
 
     /// <summary>Removes one of the person's entries.</summary>

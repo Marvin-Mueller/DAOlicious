@@ -19,6 +19,9 @@ public enum ImportJobKind
     /// older rules, from their stored lines (no fetching). Started by the app itself.
     /// </summary>
     Reevaluate = 4,
+
+    /// <summary>Fetch, rate and store one product from Open Food Facts (ADR 0032, wish 13c).</summary>
+    Product = 5,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -51,7 +54,8 @@ public sealed record ImportJob(
     DateTimeOffset? FinishedAt = null,
     ImportProgress? Progress = null,
     ImportOutcome? Outcome = null,
-    string? DraftId = null)
+    string? DraftId = null,
+    string? Barcode = null)
 {
     /// <summary>
     /// Stable recipe ID derived from <see cref="Url"/> (for example

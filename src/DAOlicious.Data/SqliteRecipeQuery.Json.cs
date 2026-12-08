@@ -74,7 +74,7 @@ public sealed partial class SqliteRecipeQuery
         }
     }
 
-    private static FlaggedIngredientDto[] DeserializeFlags(string json)
+    internal static FlaggedIngredientDto[] DeserializeFlags(string json)
     {
         if (string.IsNullOrWhiteSpace(json) || json == "[]")
         {

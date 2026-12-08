@@ -188,6 +188,8 @@
         <li class="ingredients__item ingredients__item--warn"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>200 ml Sahne <span class="ingredients__action"><Icon Name="chevron-right" Class="ingredients__arrow" /><span class="visually-hidden">Ersetzen durch</span>laktosefreie Sahne</span></span></CheckLine></li>
         <li class="ingredients__item ingredients__item--stop"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>4 Tomaten <span class="ingredients__action">Kein Ersatz</span></span></CheckLine></li>
     </ul>
+    @* Nutrition per person (ADR 0031): collapsed row with the short value, opened table with "vom Tag". *@
+    <RecipeNutrition Summary="SampleNutrition" Ingredients="[]" Marks="[]" />
 </section>
 
 <section class="section" aria-labelledby="ds-shop">
@@ -205,6 +207,16 @@
     <div class="cook__timers">
         <div class="cook-timer"><svg class="cook-timer__ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="cook-timer__track" cx="18" cy="18" r="15" /><circle class="cook-timer__arc" cx="18" cy="18" r="15" pathLength="100" style="stroke-dashoffset: 23" /><path class="cook-timer__tick" d="m12 18.5 4 4 8-9" pathLength="100" /></svg><span class="cook-timer__label">Schritt 2: 10 Minuten</span><span class="cook-timer__left">7:42</span><button type="button" class="icon-btn" aria-label="Timer abbrechen"><Icon Name="x" /></button></div>
         <div class="cook-timer cook-timer--done"><svg class="cook-timer__ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="cook-timer__track" cx="18" cy="18" r="15" /><circle class="cook-timer__arc" cx="18" cy="18" r="15" pathLength="100" style="stroke-dashoffset: 100" /><path class="cook-timer__tick" d="m12 18.5 4 4 8-9" pathLength="100" /></svg><span class="cook-timer__label">Schritt 3: 1 Std.</span><span class="cook-timer__left">Abgelaufen</span><button type="button" class="btn btn--sm">OK</button></div>
+    </div>
+</section>
+
+<section class="section" aria-labelledby="ds-scan">
+    <h2 id="ds-scan" class="section__title">Kamera-Ausschnitt</h2>
+    @* Static sample: the real one shows the live camera image (js/scanner.js). *@
+    <div class="scan-view">
+        <span class="scan-view__frame" aria-hidden="true"></span>
+        <p class="scan-view__hint">Strichcode in den Rahmen halten</p>
+        <button type="button" class="icon-btn scan-view__torch" aria-pressed="false" aria-label="Licht"><Icon Name="flashlight" /></button>
     </div>
 </section>
 
@@ -257,6 +269,9 @@
 </div>
 
 @code {
+    private static readonly NutritionPerServing SampleNutrition =
+        new(new Nutrients(610, 34, 21, 52, 4, 5, 19, 1.2m), NutritionCertainty.Estimate, [], []);
+
     private static readonly string[] Colors =
     [
         "--color-bg", "--color-surface", "--color-surface-2", "--color-text", "--color-text-2",

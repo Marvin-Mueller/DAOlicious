@@ -245,6 +245,8 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
         Assert.Contains("name=\"avoid\" value=\"Lupin\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Fructose\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Sorbitol\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"avoid\" value=\"Fructans\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"lowFodmap\" value=\"true\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Nickel\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Salicylates\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Nightshades\"", html, StringComparison.Ordinal);

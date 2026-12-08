@@ -1,12 +1,13 @@
 {
   "$comment": "Contract of recipes.db between the Python ingest (writes, write_db.py) and the C# runtime (reads, DAOlicious.Data). Tested on both sides (test_db_contract.py, RecipeDbContractTests, FlagsVersionContractTests). Change it only together with both sides: docs/data-contract.md, skill change-schema.",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "flagsVersion": 6,
   "$tablesFingerprints": "SHA-256 of the canonical JSON of \"tables\" (sorted keys, no spaces) per schema version. A released entry is never edited: changing the tables needs a new schemaVersion with its own entry (test_db_contract.py).",
   "tablesFingerprints": {
     "1": "4692f44f7873d8edd51b27f4720bf285f2dc475bc1cada486872a1c49dade019",
     "2": "a03d6cf9c5f6e0be4d6ec3aaada86a3d69c5e9553e6b28fe1d22cfd119f78efc",
-    "3": "e575a71069491805445906ce82a188870faba3df9dd788ddf490c0a004ef3567"
+    "3": "e575a71069491805445906ce82a188870faba3df9dd788ddf490c0a004ef3567",
+    "4": "8159f023fc0ba22104b06ff6e816375469abd60806fa5dc13af2e53054d0845b"
   },
   "tables": {
     "recipes": [
@@ -60,6 +61,24 @@
       { "name": "rules_stamp", "type": "TEXT" },
       { "name": "source_modified", "type": "TEXT" },
       { "name": "fetched_at", "type": "TEXT" }
+    ],
+    "recipe_variants": [
+      { "name": "recipe_id", "type": "TEXT" },
+      { "name": "base", "type": "TEXT" },
+      { "name": "concerns", "type": "TEXT" },
+      { "name": "ingredients_json", "type": "TEXT" },
+      { "name": "instructions_json", "type": "TEXT" },
+      { "name": "flags_json", "type": "TEXT" },
+      { "name": "changes_json", "type": "TEXT" },
+      { "name": "verdict", "type": "INTEGER" },
+      { "name": "prep_time_minutes", "type": "INTEGER" },
+      { "name": "cook_time_minutes", "type": "INTEGER" },
+      { "name": "rest_time_minutes", "type": "INTEGER" },
+      { "name": "total_time_minutes", "type": "INTEGER" },
+      { "name": "flags_version", "type": "INTEGER" },
+      { "name": "rules_stamp", "type": "TEXT" },
+      { "name": "source_hash", "type": "TEXT" },
+      { "name": "written_at", "type": "TEXT" }
     ]
   }
 }
