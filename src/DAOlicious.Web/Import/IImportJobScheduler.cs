@@ -35,6 +35,13 @@ public interface IImportJobScheduler
     /// </summary>
     ImportJob EnqueueProduct(string barcode);
 
+    /// <summary>
+    /// Queues writing the adapted version of a recipe for its substitutes (<paramref name="swaps"/>
+    /// in the stored key format, <c>1=Hafersahne|4=Reismehl</c>). At most one job per recipe and
+    /// swaps is queued or running; that one is returned.
+    /// </summary>
+    ImportJob EnqueueVariant(string recipeId, string swaps);
+
     /// <summary>Returns the current snapshot of a job, or null if it is unknown or expired.</summary>
     ImportJob? Find(Guid id);
 

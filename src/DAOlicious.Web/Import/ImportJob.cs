@@ -22,6 +22,12 @@ public enum ImportJobKind
 
     /// <summary>Fetch, rate and store one product from Open Food Facts (ADR 0032, wish 13c).</summary>
     Product = 5,
+
+    /// <summary>
+    /// Write the adapted version of one recipe for a set of substitutes once (LLM at ingest,
+    /// ADR 0034, wish 15c stage 2): <c>daolicious_ingest.write_variant</c>.
+    /// </summary>
+    Variant = 6,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -55,13 +61,15 @@ public sealed record ImportJob(
     ImportProgress? Progress = null,
     ImportOutcome? Outcome = null,
     string? DraftId = null,
-    string? Barcode = null)
+    string? Barcode = null,
+    string? VariantOf = null,
+    string? Swaps = null)
 {
     /// <summary>
     /// Stable recipe ID derived from <see cref="Url"/> (for example
     /// <c>chefkoch-123</c>), or null for jobs without a URL.
     /// </summary>
-    public string? RecipeId => Outcome?.RecipeId ?? WebRecipeId.RecipeIdFor(Url);
+    public string? RecipeId => Outcome?.RecipeId ?? VariantOf ?? WebRecipeId.RecipeIdFor(Url);
 
     /// <summary>True once the job has succeeded or failed.</summary>
     public bool IsFinished => State is ImportJobState.Succeeded or ImportJobState.Failed;

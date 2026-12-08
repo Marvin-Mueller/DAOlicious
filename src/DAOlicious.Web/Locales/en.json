@@ -884,6 +884,8 @@
   "Recipe.Translated": "Translated.",
   "Recipe.Adapt.Label": "Version",
   "Recipe.Adapt.Original": "Original",
+  "Recipe.Variant.Written": "The adapted version is written.",
+  "Recipe.Variant.Failed": "The adapted version could not be written just now. The substitutes above still apply.",
   "Recipe.Adapt.Adapted": "Adapted",
   "Recipe.Adapt.Summary": "For {0}: {1}, {2}.",
   "Recipe.Adapt.Summary.Lines": "For {0}: {1}.",

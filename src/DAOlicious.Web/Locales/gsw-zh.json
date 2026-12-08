@@ -884,6 +884,8 @@
   "Recipe.Translated": "Übersetzt.",
   "Recipe.Adapt.Label": "Fassig",
   "Recipe.Adapt.Original": "Original",
+  "Recipe.Variant.Written": "D apassti Fassig isch gschribe.",
+  "Recipe.Variant.Failed": "D apassti Fassig hät sich grad nöd la schriibe. D Ersatzzuetate obe gälted wiiter.",
   "Recipe.Adapt.Adapted": "Aapasst",
   "Recipe.Adapt.Summary": "Für {0}: {1}, {2}.",
   "Recipe.Adapt.Summary.Lines": "Für {0}: {1}.",

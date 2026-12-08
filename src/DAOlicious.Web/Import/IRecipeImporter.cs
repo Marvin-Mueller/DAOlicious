@@ -1,3 +1,5 @@
+using DAOlicious.Web.Localization;
+
 namespace DAOlicious.Web.Import;
 
 /// <summary>
@@ -44,4 +46,13 @@ public interface IRecipeImporter
     /// (Open Food Facts, ADR 0032). <paramref name="barcode"/> is digits only.
     /// </summary>
     Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct);
+
+    /// <summary>
+    /// Writes, rates and stores the adapted version of one recipe for its substitutes via
+    /// <c>daolicious_ingest.write_variant</c> (ADR 0034, wish 15c). <paramref name="swaps"/> is
+    /// the stored key format (<c>1=Hafersahne|4=Reismehl</c>). Without an API key or with an
+    /// answer that does not fit, nothing is stored and the outcome is a failure.
+    /// </summary>
+    Task<ImportOutcome> WriteVariantAsync(string recipeId, string swaps, CancellationToken ct) =>
+        Task.FromResult(ImportOutcome.Failed(new TextRef("Recipe.Variant.Failed")));
 }

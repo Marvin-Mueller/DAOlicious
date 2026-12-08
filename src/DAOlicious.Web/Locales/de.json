@@ -884,6 +884,8 @@
   "Recipe.Translated": "Übersetzt.",
   "Recipe.Adapt.Label": "Fassung",
   "Recipe.Adapt.Original": "Original",
+  "Recipe.Variant.Written": "Die angepasste Fassung ist geschrieben.",
+  "Recipe.Variant.Failed": "Die angepasste Fassung ließ sich gerade nicht schreiben. Die Ersatzzutaten oben gelten weiter.",
   "Recipe.Adapt.Adapted": "Angepasst",
   "Recipe.Adapt.Summary": "Für {0}: {1}, {2}.",
   "Recipe.Adapt.Summary.Lines": "Für {0}: {1}.",
