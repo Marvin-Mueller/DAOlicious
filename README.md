@@ -226,6 +226,14 @@ a small excerpt for the demo recipes and tests (`data/sighi-demo.json`). The ful
 lives in a private data repository ([ADR 0016](docs/adr/0016-public-code-private-data.md)).
 Ingredients that are not in your data are treated as unknown.
 
+### About the nutrition data
+
+Nutrition values come from the German food composition database Bundeslebensmittelschlüssel
+(BLS) 4.0 by the Max Rubner-Institut, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+DOI [10.25826/Data20251217-134202-0](https://doi.org/10.25826/Data20251217-134202-0).
+The converted table is provided at deploy time; this repository only contains a demo table
+with rounded values (`data/nutrition-demo.json`) that are not BLS figures.
+
 ## Hosting
 
 There is **no public demo**. The instance at https://daolicious.fly.dev is a private,
@@ -249,5 +257,5 @@ project follows a [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-Code under the [GNU AGPL-3.0](LICENSE). Fonts and the SIGHI demo excerpt have their own
+Code under the [GNU AGPL-3.0](LICENSE). Fonts, the SIGHI demo excerpt and the BLS nutrition data have their own
 terms, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
