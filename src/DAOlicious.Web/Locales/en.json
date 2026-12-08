@@ -749,6 +749,7 @@
   "Shopping.Prices.TotalElsewhere.other": "{0} of these prices are from other markets.",
   "Shopping.RemoveRecipe": "Remove {0} from the list",
   "Shopping.Replaces": "instead of {0}",
+  "Shopping.Fresh": "For {0}: buy it on the cooking day or frozen",
   "Shopping.ProductHint": "When buying: ",
   "Shopping.Share": "Share shopping list",
   "Shopping.Share.Apps": "Share to an app",

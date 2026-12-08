@@ -1,8 +1,9 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 import type { Page } from '@playwright/test';
 
-// Histamine hints in the week plan and the "Today" card on the recipe list. Leftovers: the same dish today and tomorrow, for the demo person
-// (histamine active), shows a calm hint on both days. Buy fresh: chicken later in the week.
+// Histamine hints in the week plan and the "Today" card on the recipe list. Leftovers: the same dish
+// today and tomorrow, for the demo person (histamine active), shows a calm hint on both days. Buy
+// fresh: chicken later in the week, in the plan, on the Today card and on the shopping list.
 // Shared week plan, phone run only.
 
 // Both tests plan the same recipe on neighbouring days: run them one after the other.
@@ -105,6 +106,41 @@ test('Recipe list: meat planned in a few days gets a buy-fresh reminder on the T
   const meal = page
     .locator('.plan-day', { has: page.locator(`a[href*="tag=${later}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`), hasText: 'Frühstück' });
+  await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').first().click());
+  await expect(meal).toHaveCount(0);
+});
+
+test('Shopping list: fish or meat from the week plan names its cooking day', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared week plan and shopping list, phone run only');
+
+  const recipeIds = async () => page.locator('.shop-recipe form[action="/einkauf/rezept-entfernen"] input[name=recipeId]')
+    .evaluateAll(inputs => inputs.map(i => (i as HTMLInputElement).value));
+  await page.goto('/einkauf');
+  const before = new Set(await recipeIds());
+
+  // Three days ahead: a weekday name, not "tomorrow", and no leftovers pair with the tests above.
+  const later = await plan(page, 3);
+  await page.goto(`/woche?ab=${later}`);
+  await afterPost(page, () => page.locator('form[action="/woche/einkauf"] button[type=submit]').click());
+
+  await page.goto('/einkauf');
+  const line = page.locator('.shop-item', { hasText: 'schenkel' });
+  await expect(line.locator('[data-tour=shop-fresh]')).toContainText(/Für \S+: erst am Kochtag kaufen/);
+  await expect(page.locator('.shop-item', { hasText: 'Reis' }).locator('[data-tour=shop-fresh]')).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+
+  // Ticked off, the line no longer needs the reminder.
+  await afterPost(page, () => line.first().click());
+  await expect(page.locator('.shop-item--done', { hasText: 'schenkel' }).locator('[data-tour=shop-fresh]')).toHaveCount(0);
+
+  // Tidy up: take off what the week put on the list, then the dish.
+  for (const id of (await recipeIds()).filter(id => !before.has(id))) {
+    await afterPost(page, () => page.locator(`.shop-recipe:has(input[value="${id}"]) button`).click());
+  }
+  await page.goto(`/woche?ab=${later}`);
+  const meal = page
+    .locator('.plan-day', { has: page.locator(`a[href*="tag=${later}"]`) })
+    .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
   await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').first().click());
   await expect(meal).toHaveCount(0);
 });
