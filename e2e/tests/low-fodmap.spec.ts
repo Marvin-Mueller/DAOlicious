@@ -7,7 +7,12 @@ test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async 
   await page.goto('/profile/person/neu');
   const form = page.locator('form[action="/profile/speichern"]');
   const lactose = form.locator('input[name="lactose"]');
-  await lactose.setChecked(false, { force: true });
+  // Tap the switch like a person (no forced click): with the age group above it, the switch
+  // starts below the fold on the phone, where a forced click lands on the bottom tab bar.
+  const lactoseToggle = form.locator('label[for="lactose"]');
+  await expect(lactose).toBeChecked();
+  await lactoseToggle.click();
+  await expect(lactose).not.toBeChecked();
 
   const groups = ['Fructose', 'Sorbitol', 'Fructans', 'Gos', 'Mannitol'];
   const box = (value: string) => form.locator(`input[name="avoid"][value="${value}"]`);
@@ -32,7 +37,6 @@ test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async 
   await expect(shortcut).toBeChecked();
 
   // Turning lactose off unticks the shortcut but keeps the five groups (no silent switch back on).
-  const lactoseToggle = form.locator('label[for="lactose"]');
   await lactoseToggle.click();
   await expect(lactose).not.toBeChecked();
   await expect(shortcut).not.toBeChecked();
