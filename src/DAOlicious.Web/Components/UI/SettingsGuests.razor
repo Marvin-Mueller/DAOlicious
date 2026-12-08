@@ -13,7 +13,7 @@
                 <li class="row row--compact settings-guest">
                     <span class="row__body">
                         <span class="row__title">@guest.Name</span>
-                        <span class="row__meta">@(visit.AwaitsKeepDecision(Today) ? T["Guests.Settings.WantsToStay"] : PlanDates.Relative(visit.Day, Today, T))</span>
+                        <span class="row__meta">@(visit.AwaitsKeepDecision(Today) ? T["Guests.Settings.WantsToStay"] : $"{T["Audience.Guest"]} · {PlanDates.Relative(visit.Day, Today, T)}")</span>
                     </span>
                     @if (visit.AwaitsKeepDecision(Today))
                     {

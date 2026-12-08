@@ -30,10 +30,10 @@
             <h1 class="page-title">@T["GuestForm.Thanks", _mine.Name]</h1>
             <p class="page-subtitle">@When</p>
         </header>
-        <p>@T["GuestForm.Thanks.Text"]</p>
+        <p class="guest-form__lead">@T["GuestForm.Thanks.Text"]</p>
         <div class="guest-form__actions">
             <a href="@($"{GuestEndpoints.PageUrl(Token)}?aendern=1")" class="btn btn--secondary btn--block">@T["GuestForm.Change"]</a>
-            <form method="post" action="@($"{GuestEndpoints.PageUrl(Token)}/zurueckziehen")">
+            <form method="post" data-enhance action="@($"{GuestEndpoints.PageUrl(Token)}/zurueckziehen")">
                 <AntiforgeryToken />
                 <button type="submit" class="btn btn--quiet btn--block">@T["GuestForm.Withdraw"]</button>
             </form>
@@ -54,7 +54,7 @@
         {
             <Notice Kind="error">@T["GuestForm.Error"]</Notice>
         }
-        <form method="post" action="@GuestEndpoints.PageUrl(Token)" class="form">
+        <form method="post" data-enhance action="@GuestEndpoints.PageUrl(Token)" class="form">
             <AntiforgeryToken />
             <div class="field">
                 <label for="guest-name" class="field__label">@T["GuestForm.Name"]</label>

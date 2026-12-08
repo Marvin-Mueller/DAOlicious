@@ -37,7 +37,7 @@ test('Guest sheet stays open while counting guests', async ({ page }) => {
 
 // Generic guard: every sheet on these pages that holds its own forms keeps open after the
 // first harmless one is used. New sheets are covered without a test of their own.
-for (const path of ['/', '/recipe/yellow-kartoffelgratin', '/einkauf']) {
+for (const path of ['/', '/recipe/yellow-kartoffelgratin', '/einkauf', '/woche']) {
   test(`Sheets on ${path} stay open after a tap inside`, async ({ page }) => {
     await page.goto(path);
     const ids = await page.evaluate(() =>
