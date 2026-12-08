@@ -1,3 +1,98 @@
-# 0044 Budget planning: cost per serving from paid prices
+# 0044. Budget planning: shopping cost from the household's paid prices
 
-Status: proposed (draft, wish 27a).
+- Status: accepted
+- Date: 2026-12-08
+
+## Context
+Wish 27 ([big-directions.md](../plans/big-directions.md#27-budget-planning)): plan the week
+against what the household actually pays, with an estimated cost per recipe, an optional
+weekly budget and "Fill the week" preferring cheaper recipes. The app already knows what the
+household paid: `PaidPrice` in `shopping-prices.json` (one entry per item and market, noted by
+hand or from a receipt, ADR 0030), and the shopping list shows a trip total
+(`ShoppingPriceStore.Total`: sum of known prices, "n of m items").
+
+Four things have to be settled before any code:
+
+- **What a "cost" is.** A paid price is for what was bought (a pack of cream, a bag of
+  rice), not for the 200 ml a recipe uses. Dividing by a guessed pack size would be a
+  guess; live shop prices are rejected (`docs/product/rejected.md`).
+- **Which lines count.** Salt, pepper and oil are on almost every recipe and almost never
+  bought for it.
+- **Where the budget lives** and who sees it, without a new tab or a second plan.
+- **How "cheaper" enters "Fill the week"** without touching the traffic light (ADR 0006).
+
+## Decision
+1. **Shopping cost, not a calculated serving price.** The cost of a recipe for a party is
+   the sum of the last paid prices (`ShoppingPriceStore.For`, market of the current trip when
+   there is one, as on the list) of the **items the recipe would put on the shopping list**
+   for that party: the same lines as "Auf die Einkaufsliste" (substitutes applied, amounts
+   scaled, `ShoppingList` in `DAOlicious.Data`), each item once, as a whole pack. The week's
+   cost is the same over the week's planned meals from today on, items shared by several
+   meals counted once, which is exactly what "Woche auf die Einkaufsliste" would add.
+2. **Basics do not count.** Lines "usually at home" (salt, pepper, oil, water, vinegar,
+   sugar, flour, dried herbs and spices) are left out of the sum and named as "ohne
+   Grundzutaten". Which line is a basic is decided **at ingest**, like its store department
+   (ADR 0024): a hand-kept vocabulary `basics.json` next to `departments.json` stamps
+   `basic: true` on the stored line next to its department (contract change with the
+   `change-schema` skill; older rows count every line until re-rated). The runtime only reads the stamp, no
+   name lookup (ADR 0001). The same stamp serves the planned "skip what you have" sheet
+   (`list-pick-ingredients`) and the pantry's staples (wishes 20 and 47); once the pantry
+   exists, items it holds leave the sum the same way.
+3. **Unknown stays unknown.** Items without a paid price are counted and shown ("2 Zutaten
+   ohne Preis"), never estimated. A recipe whose priced items cover **less than half** of its
+   counted items shows no amount at all ("Noch zu wenig Preise"), so a nearly empty price
+   memory never pretends a cheap recipe. No currency is stored or shown, as for the prices
+   today (the household knows its own); numbers use the UI culture.
+4. **Per serving later, only with known pack sizes.** Stage 27c may add an optional pack
+   size to `PaidPrice` (`Pack`: amount and unit, from the receipt line the matcher already
+   reads, or typed); then a line costs `needed / pack × price` where the units convert
+   (g/kg, ml/l, pieces), the whole pack otherwise, and the recipe page can show a cost per
+   serving. Until then nothing is divided by servings.
+5. **Pure arithmetic at runtime over stored data** (ADR 0001): a pure `ShoppingCost`
+   helper next to `ShoppingPriceStore.Total` in `Shopping/` (lines + prices + basics →
+   sum, priced, unpriced, basics left out), unit-tested; no network, no lookup beyond the
+   household's own files.
+6. **Where it shows.**
+   - **Recipe page:** one quiet line under "Auf die Einkaufsliste": "Einkauf ca. 14.30 ·
+     2 Zutaten ohne Preis". Hidden when the household has no paid price at all.
+   - **Week plan (`/woche`):** one line under the week's dates: "Einkauf ca. 86.40" and,
+     with a budget, "von 120"; over the budget in plain words ("12.30 über dem Budget"), in
+     the muted text colour, never red or green (those belong to the traffic light). A
+     link ("Ändern", or "Budget festlegen" without one) opens a sheet with one number field and "Kein Budget".
+   - **Recipe list:** no cost on the rows (they already carry verdict, time and scores).
+7. **Weekly budget: one number per household.** Stored in a new small household file
+   `plan-settings.json` (`PlanSettings`, a single record, not a list: `meal-plan.json` stays
+   the list of meals) in the household folder (ADR 0027, ADR 0036), in `DataFiles`, the
+   backup and the export. It is a household setting, so it is set on `/woche`, not per
+   person and not in the settings tab.
+8. **"Fill the week" may prefer cheaper, never above fit.** With a budget set, `WeekFill`
+   orders the candidates **within** the same category rank and after the green-only and
+   variety rules by their cost (unknown cost sorts as the median of the known ones, so a
+   recipe is not preferred for missing prices), and stops suggesting once the week's cost
+   reaches the budget, leaving the remaining evenings open with a hint. Without a budget
+   `WeekFill` is unchanged. Cost never changes a verdict, never hides a recipe and never
+   ranks a yellow recipe above a green one.
+
+## Consequences
+- One new pure helper, one new household file with its store, one small contract change
+  (`basic` per line, stamped at ingest like the department); no new dependency.
+- The cost line depends on how many prices the household has noted; receipts (11a to 11c)
+  make it useful quickly, a fresh household sees nothing until it notes prices.
+- `docs/architecture.md` lists `plan-settings.json` with the other household files when
+  stage 27b builds it.
+- The pantry and the "skip what you have" sheet share the `basic` stamp instead of keeping
+  their own list.
+
+## Rejected alternatives
+- **Cost per serving from guessed pack sizes or national average prices:** looks precise,
+  is a guess; the app never guesses (principles item 1).
+- **Shop prices from the chains' websites:** rejected before (live prices,
+  `docs/product/rejected.md`); only the household's own prices count.
+- **Cost on every list row and a "cheapest first" sort:** crowds the rows and competes with
+  "Passende"; cheaper only matters when planning a week.
+- **Budget per person or per month:** the household shops together and plans by week; a
+  month view can sum weeks later if asked for.
+- **Budget inside `meal-plan.json`:** that file is a list of meals read by several places;
+  changing its shape for one number risks every reader.
+- **Red or green for over or under budget:** those colours mean "fits" and "does not fit"
+  in this app.
