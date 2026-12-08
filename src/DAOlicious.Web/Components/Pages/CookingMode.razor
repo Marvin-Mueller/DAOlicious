@@ -53,13 +53,14 @@ else
                 <span class="cook__awake" data-cook-awake hidden title="@T["Cook.Awake"]">
                     <Icon Name="sun" /><span class="visually-hidden">@T["Cook.Awake"]</span>
                 </span>
+                <CookVoice />
             </header>
             <div class="cook__progress" aria-hidden="true"><span data-cook-bar></span></div>
         </div>
 
         <ol class="cook__steps">
             <li class="cook-step is-current" id="schritt-0" data-step>
-                <p class="cook-step__label">@T["Cook.Prepare"]</p>
+                <p class="cook-step__label">@T["Cook.Prepare"]@ReadAloud()</p>
                 <p class="cook-step__verdict"><VerdictBadge Verdict="_recipe.Verdict" /></p>
                 @* Lines carry their substitute only when every flag found its line (IngredientMarks);
                    otherwise the flags are listed here, so no substitute gets lost while cooking. *@
@@ -101,6 +102,7 @@ else
                         {
                             <span class="cook-step__part">@T["Cook.Part", screen.Part, screen.PartCount]</span>
                         }
+                        @ReadAloud()
                     </p>
                     <p class="cook-step__text">
                         @foreach (var part in StepTimers.Split(screen.Text))
@@ -294,6 +296,13 @@ else
     private RenderFragment AskTried() => __builder =>
     {
         <RecipeTried RecipeId="@_recipe!.Id" People="_cooking" Cooking="_cooking" Tried="_tried" OnlyOpen="true" />
+    };
+
+    /// <summary>Reads the screen aloud with a voice on the device (js/cook-voice.js shows it only then, ADR 0043).</summary>
+    private RenderFragment ReadAloud() => __builder =>
+    {
+        <button type="button" class="icon-btn cook-read" data-voice-read hidden
+                aria-label="@T["Cook.Voice.Read"]" title="@T["Cook.Voice.Read"]"><Icon Name="speaker" /></button>
     };
 
     /// <summary>Back and next as anchors, so they work without JavaScript; the last step leads back to the recipe.</summary>

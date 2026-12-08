@@ -31,6 +31,18 @@ curl -fsS https://daolicious.fly.dev/ops/status | jq '{version, health, errors: 
   Look at the live UI there instead of asking Marvin for screenshots.
 - Never print, log or ask for the key; you never see it. Never add the header yourself.
 
+## When live checks run
+
+- **After every merge:** the review agent runs `scripts/live-check.sh <merge sha>` once the
+  deploy is through (reviewer.md section 3). A FAIL opens a `prod-error` issue, which the
+  developer agent fixes first.
+- **After a prod-error fix:** the developer agent runs it before closing the issue.
+- **Any time** an agent wants to look at the live UI (Playwright with `baseURL` on the live
+  app, demo household only).
+
+The checks run in cloud sessions, not in GitHub Actions: only the cloud proxy holds the key.
+They cost no Actions minutes and wake the Fly machine only when it would deploy anyway.
+
 ## When it fails
 
 | Symptom | Cause | What to do |
