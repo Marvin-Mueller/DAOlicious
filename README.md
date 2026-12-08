@@ -49,7 +49,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **The adapted recipe.** Switch between *Original* and *Adapted*: the substitutes go
   into the ingredient lines with scaled amounts and are named in the steps.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
-  amount and substitute follows the strictest verdict at the table.
+  amount and substitute follows the strictest verdict at the table. Children get an age
+  group and count as part of a portion, so amounts fit a family.
 - **Check an ingredient.** Type it into the search and see at once what it means for
   each person.
 - **Nutri-Score and balanced plate.** Each person picks which score the recipe list
