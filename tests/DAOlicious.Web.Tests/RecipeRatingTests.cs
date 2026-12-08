@@ -62,12 +62,12 @@ public sealed class RecipeRatingTests : IDisposable
     }
 
     [Theory]
-    [InlineData(1, "Recipe.Stars.NotAgain")]
-    [InlineData(2, "Recipe.Stars.NotAgain")]
-    [InlineData(3, "Recipe.Stars.SoSo")]
-    [InlineData(4, "Recipe.Stars.Again")]
-    [InlineData(5, "Recipe.Stars.Again")]
-    public void Words_SayCookAgain(int stars, string key) => Assert.Equal(key, RatingEntry.WordsKey(stars));
+    [InlineData(1, CookAgain.RatherNot)]
+    [InlineData(2, CookAgain.RatherNot)]
+    [InlineData(3, CookAgain.SoSo)]
+    [InlineData(4, CookAgain.Gladly)]
+    [InlineData(5, CookAgain.Gladly)]
+    public void Words_SayCookAgain(int stars, CookAgain meaning) => Assert.Equal(meaning, RatingEntry.Meaning(stars));
 
     [Fact]
     public void Summary_OnlyCountsTheParty_AndMissingStarsAreNotLiked()

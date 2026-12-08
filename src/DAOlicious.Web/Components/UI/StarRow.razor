@@ -18,7 +18,7 @@
             </button>
         }
     </span>
-    <span class="star-row__words">@(Stars > 0 ? T[RatingEntry.WordsKey(Stars)] : T["Recipe.Stars.Ask"])</span>
+    <span class="star-row__words">@Words()</span>
 </form>
 
 @code {
@@ -30,4 +30,11 @@
 
     /// <summary>Stored stars, 0 when the person has not rated yet.</summary>
     [Parameter] public int Stars { get; set; }
+
+    private string Words() => Stars < RatingEntry.Min ? T["Recipe.Stars.Ask"] : RatingEntry.Meaning(Stars) switch
+    {
+        CookAgain.Gladly => T["Recipe.Stars.Again"],
+        CookAgain.SoSo => T["Recipe.Stars.SoSo"],
+        _ => T["Recipe.Stars.NotAgain"],
+    };
 }

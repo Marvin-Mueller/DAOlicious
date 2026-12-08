@@ -26,15 +26,28 @@ public sealed record RatingEntry(string PersonId, int Stars, DateOnly On)
     public static bool IsValid(int stars) => stars is >= Min and <= Max;
 
     /// <summary>
-    /// Locale key of the words under the stars, which say "cook again?" without a second
-    /// question: 1–2 "rather not again", 3 "so-so", 4–5 "gladly again".
+    /// What the stars say about "cook again?", so no second question is needed:
+    /// 1–2 rather not again, 3 so-so, 4–5 gladly again.
     /// </summary>
-    public static string WordsKey(int stars) => stars switch
+    public static CookAgain Meaning(int stars) => stars switch
     {
-        >= Liked => "Recipe.Stars.Again",
-        3 => "Recipe.Stars.SoSo",
-        _ => "Recipe.Stars.NotAgain",
+        >= Liked => CookAgain.Gladly,
+        3 => CookAgain.SoSo,
+        _ => CookAgain.RatherNot,
     };
+}
+
+/// <summary>The words under the stars (ADR 0055).</summary>
+public enum CookAgain
+{
+    /// <summary>1 or 2 stars: „lieber nicht wieder“.</summary>
+    RatherNot = 0,
+
+    /// <summary>3 stars: „geht so“.</summary>
+    SoSo = 1,
+
+    /// <summary>4 or 5 stars: „gern wieder“.</summary>
+    Gladly = 2,
 }
 
 /// <summary>
