@@ -173,12 +173,12 @@ else
                     @foreach (var (note, line) in _tastes)
                     {
                         <li>
-                            <strong>@T["Recipe.Taste.Line", note.Person, note.Dislike]</strong>
+                            <strong>@(note.Hot ? T["Recipe.Taste.Hot", note.Person] : T["Recipe.Taste.Line", note.Person, note.Dislike])</strong>
                             <span class="taste__line">@T["Recipe.Taste.InRecipe", line]</span>
                         </li>
                     }
                 </ul>
-                <p class="hint">@T["Recipe.Taste.Hint"]</p>
+                <p class="hint">@(_tastes.Any(t => t.Note.Hot) ? T["Recipe.Taste.HotHint"] : T["Recipe.Taste.Hint"])</p>
             </section>
         }
 

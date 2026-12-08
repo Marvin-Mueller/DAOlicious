@@ -108,3 +108,22 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
 - **LLM to judge which steps are safe for kids**: a cost per recipe for a hint, and an LLM
   "safe for kids" would read like a promise; strict keyword rules with "when unsure, no tag"
   stay deterministic and conservative.
+
+## Amendment 2026-12-08 (wish 26b, stage 3 "Mag es mild")
+- **Where the hot tag lives:** per ingredient line in `ingredients_json` (`"tastes": ["hot"]`),
+  not per flag in `flags_json`. Flags only exist for lines with a load; chili, wasabi or
+  horseradish often carry none, so a flag-only tag would miss them or need flags without a
+  load, which every verdict path would have to skip. A line field is the same pattern as
+  `basic` (ADR 0044) and `department` (ADR 0024): stamped in `departments.annotate` on every
+  write (import, re-rating, demo seed), read as `RecipeIngredientDto.Tastes`; older rows read
+  as untagged. No schema or `flags_version` change: the line JSON is open for additive fields.
+- **Where the hot list lives:** `ingest/daolicious_ingest/tastes.json` next to `basics.json`,
+  not in `traits.json`: it is not a food trait, never reaches `VerdictRule` and is matched by
+  the same Python helpers as the basics. A new or changed list changes the rules stamp, so old
+  rows are re-stamped automatically (ADR 0019). The canonical name and the raw text both count,
+  because the parser can drop "scharf" from "Paprikapulver, scharf".
+- **Preset:** `mild` is stored only once the switch was saved; while it is missing the band
+  decides (`PersonProfile.LikesMild()`: on for "1 bis 3 Jahre" and "4 bis 6 Jahre"), so
+  children saved before the switch existed are covered too. Choosing a band of 1 to 6 years
+  when the person was in another band clears the stored switch (the band's default applies);
+  afterwards the switch alone decides. This replaces "default off" in point 4 for children.
