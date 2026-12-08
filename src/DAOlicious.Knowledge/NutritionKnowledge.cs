@@ -203,6 +203,8 @@ public sealed class NutritionKnowledge
                 'ß' or 'ẞ' => builder.Append("ss"),
                 'É' or 'È' or 'Ê' => builder.Append('e'),
                 'À' or 'Â' => builder.Append('a'),
+                'Î' or 'Ï' => builder.Append('i'),
+                'Ô' => builder.Append('o'),
                 'Ç' => builder.Append('c'),
                 _ => builder.Append(char.ToLowerInvariant(c)),
             };

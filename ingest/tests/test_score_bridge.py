@@ -106,9 +106,19 @@ class TestScoreBridgeMocked:
         """Production leaves the variable unset: the CLI uses its default path."""
         mock_result = MagicMock(returncode=0, stdout=json.dumps(SAMPLE_OUTPUT), stderr="")
         monkeypatch.delenv("DAOLICIOUS_SIGHI_CACHE", raising=False)
+        monkeypatch.delenv("DAOLICIOUS_NUTRITION_TABLE", raising=False)
         with patch("subprocess.run", return_value=mock_result) as mock_run:
             score_recipe(SAMPLE_INPUT, cli_cmd=["fake"])
         assert mock_run.call_args.args[0] == ["fake"]
+
+    def test_nutrition_table_from_environment(self, monkeypatch):
+        """DAOLICIOUS_NUTRITION_TABLE (demo, E2E) is passed on as --nutrition-table (ADR 0031)."""
+        mock_result = MagicMock(returncode=0, stdout=json.dumps(SAMPLE_OUTPUT), stderr="")
+        monkeypatch.delenv("DAOLICIOUS_SIGHI_CACHE", raising=False)
+        monkeypatch.setenv("DAOLICIOUS_NUTRITION_TABLE", "/tmp/foods.json")
+        with patch("subprocess.run", return_value=mock_result) as mock_run:
+            score_recipe(SAMPLE_INPUT, cli_cmd=["fake"])
+        assert mock_run.call_args.args[0] == ["fake", "--nutrition-table", "/tmp/foods.json"]
 
     def test_returns_parsed_output_dict(self):
         """score_recipe returns the parsed output dict."""
