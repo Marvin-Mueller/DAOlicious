@@ -73,6 +73,11 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
    The cooking mode shows a small `chip` "Kinder können mithelfen" on tagged steps, only when
    the party of "Today for" includes a person below `Adult`. A one-line hint on the first step
    says that an adult decides what their child can do.
+   *Amended 2026-12-08 (stage 4 of 26b, `kids-help-steps`):* the word lists live in
+   `ingest/daolicious_ingest/kids_steps.json` (`safe` and `never`, German words matched inside
+   compounds so "Backofen" or "Gemüsemesser" rule a step out); the hint sits on the first
+   *tagged* step, where it is read; only `recipes` carries the column: a written variant (15c)
+   shows no tags, because its steps are its own (schema version 9).
 6. **No health claims about children.** The age group only scales amounts. The nutrition
    reference intake (ADR 0031) stays an adult reference: for a person below `Adult` the
    "share of reference intake" is not shown (only absolute values), with the line "Richtwerte

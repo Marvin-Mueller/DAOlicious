@@ -16,7 +16,7 @@ import json
 import sqlite3
 from typing import Any
 
-from daolicious_ingest import departments, storage_rules, techniques
+from daolicious_ingest import departments, kids_steps, storage_rules, techniques
 from daolicious_ingest.categorize import suggest_tags
 from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.rules_stamp import current_stamp
@@ -34,7 +34,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -85,6 +85,9 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # techniques_json: kitchen techniques per stored German step (ADR 0054, wish 34b,
     # techniques.py); NULL = older row, not tagged yet; [] = tagged, nothing found.
     ("techniques_json", "TEXT"),
+    # step_tags_json: tags per stored step, parallel to instructions_json (ADR 0045 point 5,
+    # wish 26b, kids_steps.py): ["kids"] = children can help; NULL = older row, not tagged yet.
+    ("step_tags_json", "TEXT"),
 )
 
 
@@ -124,7 +127,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             servings            INTEGER,
             nutrition_json      TEXT,
             season_json         TEXT,
-            techniques_json     TEXT
+            techniques_json     TEXT,
+            step_tags_json      TEXT
         )
     """)
     conn.execute("""
@@ -324,9 +328,10 @@ def upsert_recipe(
             servings,
             nutrition_json,
             season_json,
-            techniques_json
+            techniques_json,
+            step_tags_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?, ?, ?)
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?, ?, ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -355,6 +360,8 @@ def upsert_recipe(
             # Tagged here from the stored steps, so import, re-rating and the demo seed all
             # store it, and a vocabulary change re-tags old rows through the rules stamp.
             json.dumps(techniques.tag(enriched_recipe.get("instructions", [])), ensure_ascii=False),
+            # Steps children can help with (ADR 0045 point 5), tagged the same way.
+            json.dumps(kids_steps.tag(enriched_recipe.get("instructions", []))),
         ),
     )
     _drop_stale_variants(conn, enriched_recipe)

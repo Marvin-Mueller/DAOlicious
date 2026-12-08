@@ -1,0 +1,28 @@
+{
+  "$comment": "Steps children can help with (ADR 0045 point 5, wish 26b stage 4). A step is tagged `kids` only when it names at least one `safe` action and none of the `never` words. Patterns are Python regexes on the lowercased step; German words are matched inside compounds on purpose (\"Backofen\", \"Gemüsemesser\"), so a `never` word rules out more rather than less. When unsure, no tag: a missed tag costs nothing, a wrong one could put a child next to a knife or a hot pan. Changing this file re-tags every recipe (rules stamp).",
+  "safe": [
+    "wasch", "gewaschen", "abspül", "abgespült", "abbraus", "rühr", "gerührt", "misch", "gemischt", "knet", "geknetet",
+    "wieg", "gewogen", "abmess", "abgemessen", "bestreu", "streu", "bestreich", "verstreich", "beleg", "verteil",
+    "zupf", "gezupft", "aufschlag", "aufgeschlagen", "bereitstell", "bereitleg", "garnier", "zu kugeln", "formen",
+    "\\bwash", "\\brins", "\\bstir", "\\bmix(?!er)", "\\bknead", "\\bweigh", "\\bmeasur", "\\bsprinkl", "\\bspread",
+    "\\btop with", "\\btear", "\\bcrack", "\\bset out", "\\barrang",
+    "\\blav[ae]", "\\benjuag", "\\bremuev", "\\bmezcl", "\\bamas", "\\bpes[ae]", "\\bmid[ae]",
+    "\\bespolvore", "\\buntar\\b", "\\bunta\\b", "\\breparte", "\\brepart", "\\bcasca", "\\bdeshoj"
+  ],
+  "never": [
+    "messer", "schneid", "geschnitten", "schnitt(?!lauch)", "hack", "würfel", "hobel", "reib", "rieben", "rasp", "abrieb",
+    "schäl", "zerkleiner", "püri", "mixer", "mixen", "gemixt", "erhitz", "hitze", "heiß", "heiss", "warm",
+    "pfanne", "topf", "ofen", "backen", "gebacken", "backblech", "backform", "koch", "köchel", "sied", "brat",
+    "frittier", "dünst", "röst", "grill", "flamme", "herd", "mikrowelle", "schmelz", "geschmolzen", "karamell",
+    "blanchier", "abgieß", "abgiess", "abschreck", "flambier", "fleisch", "fisch", "lachs", "garnel", "geflügel",
+    "hähnchen", "huhn", "hühn", "pute", "schwein", "rind", "lamm", "speck", "gar ziehen", "\\bglut\\b",
+    "\\bknife", "\\bcut", "\\bchop", "\\bdic(e|ing)", "\\bslic", "\\bminc", "\\bgrat", "\\bpeel", "\\bblend",
+    "processor", "\\bheat", "\\bhot\\b", "\\bpan\\b", "\\bpans\\b", "\\bpot\\b", "\\bpots\\b", "\\boven", "\\bbak",
+    "\\bboil", "\\bsimmer", "\\bfr(y|ie)", "\\broast", "\\bgrill", "\\bsaut", "\\bmicrowav", "\\bstove", "\\bmelt",
+    "\\bmeat", "\\bfish", "\\bchicken", "\\bbeef", "\\bpork", "\\bsalmon", "\\bshrimp", "\\braw\\b",
+    "cuchill", "\\bcort", "\\bpic[ao]", "\\btroce", "\\brall", "\\bpel[ae]", "batidora", "\\btritur", "\\bcalent",
+    "caliente", "sartén", "\\bolla", "\\bcazo", "\\bhorn", "\\bhierv", "\\bherv", "\\bcoc[ei]", "\\bcuec", "\\bfre[ií]",
+    "\\bfr[ií]", "\\basa", "\\bsalte", "microondas", "\\bfuego", "\\bderret", "\\bcarne", "\\bpescad", "\\bpollo",
+    "\\bcerdo", "\\bternera", "salmón", "\\bgamba", "\\bcrud"
+  ]
+}

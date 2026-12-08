@@ -1,0 +1,90 @@
+"""Steps children can help with, tagged at ingest (ADR 0045 point 5, wish 26b stage 4)."""
+
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+
+import pytest
+
+from daolicious_ingest import kids_steps
+from daolicious_ingest.write_db import create_schema, upsert_recipe
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "Salat waschen und trocken schleudern.",
+        "Alle Zutaten für das Dressing verrühren.",
+        "Mehl, Zucker und Eier zu einem glatten Teig verkneten.",
+        "Basilikum zupfen und darüber streuen.",
+        "Eier aufschlagen und verquirlen.",
+        "Schnittlauch darüber streuen.",
+        "Wash the lettuce.",
+        "Mix the flour with the sugar.",
+        "Mezclar la harina con el azúcar.",
+    ],
+)
+def test_safe_actions_without_danger_are_tagged(step):
+    assert kids_steps.can_help(step)
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "Zwiebel fein würfeln.",
+        "Den Teig 20 Minuten backen.",
+        "Öl in einer Pfanne erhitzen und die Zutaten verrühren.",
+        "Die Hähnchenbrust waschen und trocken tupfen.",
+        "Kartoffeln waschen und schälen.",
+        "Den Parmesan reiben und unterrühren.",
+        "Alles im Mixer fein pürieren.",
+        "Die Butter schmelzen und mit dem Mehl verrühren.",
+        "Die Sauce unter Rühren aufkochen.",
+        "Wash and chop the herbs.",
+        "Stir the sauce over low heat.",
+        "Lavar y cortar las verduras.",
+        "Den Teig auf das Backblech streichen.",
+    ],
+)
+def test_any_knife_heat_or_raw_meat_rules_the_step_out(step):
+    assert not kids_steps.can_help(step)
+
+
+def test_steps_without_a_safe_action_get_no_tag():
+    assert not kids_steps.can_help("Den Teig 30 Minuten ruhen lassen.")
+    assert not kids_steps.can_help("")
+    assert not kids_steps.can_help(None)
+
+
+def test_tags_run_parallel_to_the_steps():
+    steps = ["Salat waschen.", "Zwiebeln in der Pfanne anbraten.", "", "Kräuter zupfen."]
+
+    assert kids_steps.tag(steps) == [["kids"], [], [], ["kids"]]
+
+
+def test_every_pattern_compiles():
+    data = json.loads(kids_steps._WORDS.read_text(encoding="utf-8"))
+    for pattern in data["safe"] + data["never"]:
+        re.compile(pattern)
+
+
+def test_upsert_stores_the_tags():
+    conn = sqlite3.connect(":memory:")
+    create_schema(conn)
+    recipe = {
+        "id": "r",
+        "title": "Salat",
+        "source_url": "",
+        "verdict": 0,
+        "has_unfixable_core": False,
+        "ingredients": [],
+        "flags": [],
+        "instructions": ["Salat waschen.", "Speck in der Pfanne braten."],
+    }
+
+    upsert_recipe(conn, recipe, "2026-12-08T10:00:00Z")
+
+    (stored,) = conn.execute("SELECT step_tags_json FROM recipes WHERE id = 'r'").fetchone()
+    assert json.loads(stored) == [["kids"], []]
