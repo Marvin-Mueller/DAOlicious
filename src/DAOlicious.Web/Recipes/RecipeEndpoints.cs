@@ -102,6 +102,27 @@ public static class RecipeEndpoints
             return Results.LocalRedirect(RecipePath(id) + "#vertragen");
         });
 
+        // Stars per person (ADR 0055): taste only, never the traffic light. The chosen star
+        // again (or 0) clears them.
+        _ = app.MapPost("/rezept/sterne", (IFormCollection form, IRecipeQuery recipes, ProfileStore people, RecipeExtrasStore extras, TimeProvider time) =>
+        {
+            var id = form["recipeId"].ToString();
+            if (recipes.GetById(id) is null)
+            {
+                return Results.LocalRedirect("/");
+            }
+
+            if (people.Find(form["personId"].ToString()) is { } person
+                && int.TryParse(form["stars"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var stars)
+                && stars is >= 0 and <= RatingEntry.Max)
+            {
+                var on = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+                extras.SetRating(id, person.Id, stars == 0 ? null : stars, on);
+            }
+
+            return Results.LocalRedirect(RecipePath(id) + "#vertragen");
+        });
+
         // Learning from "not tolerated": the ticked suspects go onto the person's "does not
         // tolerate" list (own experience, #70). Only words the recipe offers are taken.
         _ = app.MapPost("/rezept/vertragen/merken", (IFormCollection form, IRecipeQuery recipes, ProfileStore people) =>

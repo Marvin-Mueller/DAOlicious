@@ -20,6 +20,12 @@ public enum RecipeSort
 
     /// <summary>Most recently added first.</summary>
     Newest = 3,
+
+    /// <summary>
+    /// "Most stars" (ADR 0055): what everyone of the party gave 4 or 5 stars first, then by the
+    /// party's lowest and mean stars, unrated recipes last in the default order.
+    /// </summary>
+    Stars = 4,
 }
 
 /// <summary>
@@ -104,6 +110,7 @@ public sealed record RecipeListView(
             "az" => RecipeSort.Title,
             "zeit" => RecipeSort.Time,
             "neu" => RecipeSort.Newest,
+            "sterne" => RecipeSort.Stars,
             _ => RecipeSort.Fit,
         };
         var category = query["kategorie"].ToString().Trim();
@@ -213,6 +220,7 @@ public sealed record RecipeListView(
         RecipeSort.Title => "az",
         RecipeSort.Time => "zeit",
         RecipeSort.Newest => "neu",
+        RecipeSort.Stars => "sterne",
         RecipeSort.Fit or _ => null,
     };
 
@@ -263,6 +271,9 @@ public sealed record RecipeListView(
                 .ThenBy(x => x.Recipe.TotalTimeMinutes)
                 .ThenBy(x => x.Recipe.Verdict),
             RecipeSort.Newest => hits.OrderByDescending(x => x.Recipe.AddedAt, StringComparer.Ordinal),
+            // Taste is an explicit choice, never the default order (ADR 0055); then as by fit.
+            RecipeSort.Stars => hits.OrderBy(x => Stars(x.Recipe).Group).ThenByDescending(x => Stars(x.Recipe).Lowest)
+                .ThenByDescending(x => Stars(x.Recipe).Mean).ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict),
             // The traffic light first as everywhere, then what is missing least (ADR 0040 point 6).
             RecipeSort.Fit or _ when FromPantry => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict)
                 .ThenBy(x => x.Home.Missing.Count).ThenByDescending(x => x.Home.Covered.Count),
@@ -270,6 +281,11 @@ public sealed record RecipeListView(
         };
 
         return [.. ordered.ThenBy(x => x.Recipe.Title, titles).Select(x => x.Recipe)];
+
+        RatingSummary Stars(RecipeListItem recipe)
+        {
+            return RatingSummary.For(extras.GetValueOrDefault(recipe.Id)?.Ratings, people);
+        }
     }
 
     /// <summary>What of the recipe is at home; no match when the filter is off or nothing is at home.</summary>

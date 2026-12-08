@@ -1,0 +1,33 @@
+@using DAOlicious.Domain
+@using DAOlicious.Web.Recipes
+
+@* Stars per person (ADR 0055): five 44 px buttons, one tap stores, the chosen star again
+   clears. The words say "cook again?" without a second question. Taste only, never the
+   traffic light. Plain form post with data-enhance, like "Tolerated it?". *@
+<form class="star-row" method="post" action="/rezept/sterne" data-enhance aria-label="@T["Recipe.Stars.For", Person.Name]">
+    <AntiforgeryToken />
+    <input type="hidden" name="recipeId" value="@RecipeId" />
+    <input type="hidden" name="personId" value="@Person.Id" />
+    <span class="star-row__stars">
+        @for (var i = RatingEntry.Min; i <= RatingEntry.Max; i++)
+        {
+            var on = i <= Stars;
+            <button type="submit" name="stars" value="@(i == Stars ? 0 : i)" class="star-row__star @(on ? "star-row__star--on" : "")"
+                    aria-pressed="@(i == Stars ? "true" : "false")" aria-label="@T["Recipe.Stars.Label", i, Person.Name]">
+                <Icon Name="star" Class="@(on ? "icon--filled" : null)" />
+            </button>
+        }
+    </span>
+    <span class="star-row__words">@(Stars > 0 ? T[RatingEntry.WordsKey(Stars)] : T["Recipe.Stars.Ask"])</span>
+</form>
+
+@code {
+    /// <summary>Id of the recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Whose stars these are.</summary>
+    [Parameter, EditorRequired] public PersonProfile Person { get; set; } = null!;
+
+    /// <summary>Stored stars, 0 when the person has not rated yet.</summary>
+    [Parameter] public int Stars { get; set; }
+}
