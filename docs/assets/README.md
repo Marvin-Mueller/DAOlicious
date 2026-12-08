@@ -35,13 +35,15 @@ taken from the repo: after a change, upload `social-preview.png` by hand under
 ## Photos in the screenshots
 
 The demo recipes have no photos of their own. For these images only, the script shows
-them with public-domain (CC0) photos from Wikimedia Commons, stored in `demo-photos/` so
-the script works offline. The photos are not part of the app or the demo data. The
-mashed potatoes have no photo and show the app's drawn placeholder.
+them with public-domain (CC0 or public domain) photos from Wikimedia Commons, stored in `demo-photos/` so
+the script works offline. The photos are not part of the app or the demo data. Every
+demo recipe needs one (file name `<recipe id>.jpg`): the script stops when a recipe has
+none, and `ingest/tests/test_demo_photos.py` fails in CI.
 
 | Demo recipe | Photo | Author |
 |---|---|---|
 | Poached chicken with basmati rice | [Chicken breast … on fried rice and peas](https://commons.wikimedia.org/wiki/File:Chicken_breast,_roasted_with_garlic_olive_oil_and_black_pepper,_on_fried_rice_and_peas_with_soy_sauce_-_Massachusetts.jpg) | Daderot, CC0 |
 | Pasta with courgette and crème fraîche | [Paccheri alle Zucchine e Gamberi](https://commons.wikimedia.org/wiki/File:Paccheri_alle_Zucchine_e_Gamberi_-_Wiki_Loves_Sicilia_01.jpg) | 8w9d, CC0 |
 | Potato gratin with cream | [Gratin 4](https://commons.wikimedia.org/wiki/File:Gratin_4.jpg) | Wxao Zexw, CC0 |
+| Mashed potatoes with cream | [Mashed potatoes](https://commons.wikimedia.org/wiki/File:MashedPotatoes.jpg) | Renee Comet, National Cancer Institute, public domain |
 | Shakshuka | [Shakshuka (Unsplash)](https://commons.wikimedia.org/wiki/File:Shakshuka_(Unsplash).jpg) | Jarosław Ceborski, CC0 |
