@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Weekly budget on the week plan (wish 27b stage 2, docs/plans/budget.md point 7): with a dish planned from
+// Weekly budget on the week plan (wish 27b stage 2, docs/features/budget.md point 7): with a dish planned from
 // today, "Budget festlegen" opens a sheet with one amount field; saving shows the budget under
 // the week's shopping, "Kein Budget" removes it again. Runs in the second household of
 // scripts/e2e.sh (project "handy-fresh"), so the shared week plan never shows a budget line.

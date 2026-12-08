@@ -30,7 +30,7 @@ What exists:
    recipe when it matches one of its canonical names (`TasteRule.Matches`, the same rule as
    dislikes). Order: more words used first, then fewer missing defining ingredients
    (`MainIngredients` not covered), then the usual fit order (Green before Yellow, then
-   title). Lines stamped `basic` at ingest ([plans/budget.md](../plans/budget.md): salt, pepper, oil, water, vinegar,
+   title). Lines stamped `basic` at ingest ([features/budget.md](../features/budget.md): salt, pepper, oil, water, vinegar,
    sugar, flour, dried herbs, spices from the hand-kept `basics.json`) never count as
    missing; there is no second staple list. Until the stamp exists (stage 27b), 28b either
    ships the stamp first or waits for 27b. Pure, deterministic, no scoring and no
@@ -58,7 +58,7 @@ What exists:
 ## Consequences
 - No new page, tab or store for 28b; one query parameter and a small pure ranking in
   `DAOlicious.Data` (`LeftoverCoverage`), tested like `RecipeSearch`. It reads the `basic`
-  stamp of [plans/budget.md](../plans/budget.md) and so depends on 27b (or ships that stamp itself).
+  stamp of [features/budget.md](../features/budget.md) and so depends on 27b (or ships that stamp itself).
 - 28c adds a job kind and one Python module; drafts, review and saving are reused. The
   only data change is one more allowed origin value; if the DB contract lists origins, it
   is updated through the `change-schema` skill in 28c.
@@ -74,7 +74,7 @@ What exists:
   does the hard part (verdict for the party, filters, empty state).
 - **Generate recipes at runtime and show them directly**: an LLM call on the runtime path
   and an unrated, unreviewed recipe; both break ADR 0001 and the "no medical promise" rule.
-- **A staple name list in `DAOlicious.Data`**: a second version of [plans/budget.md](../plans/budget.md)'s basics that
+- **A staple name list in `DAOlicious.Data`**: a second version of [features/budget.md](../features/budget.md)'s basics that
   would drift from it, and a name lookup on the runtime path.
 - **Ranking by share of the recipe's lines covered**: punishes big recipes and counts
   spices; "words used, then defining ingredients missing" answers the actual question.
@@ -88,7 +88,7 @@ for every "what I have" question), 28b builds on that rule instead of a second o
   `hähnchenschenkel`, at least four letters for the start); a pantry row keeps the stricter
   product rule of 20d.
 - "Missing" is every non-staple name, as in 20d, not only the defining lines; the row lists at
-  most three. Basics are `PantryCoverage.Staples` until the `basic` stamp of [plans/budget.md](../plans/budget.md) (27b) lands;
+  most three. Basics are `PantryCoverage.Staples` until the `basic` stamp of [features/budget.md](../features/budget.md) (27b) lands;
   then both stages switch to the stamp together.
 - The words show in the existing active-filter chips ("Noch da: Reis"), not in a new chip row,
   so the design system needs no new pattern.
