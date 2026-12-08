@@ -6,8 +6,14 @@
 
     const reveal = () => document.querySelectorAll('[data-print][hidden]').forEach(el => el.hidden = false);
 
+    // A print button inside a sheet (the kitchen card's share sheet) closes the sheet first,
+    // so the paper shows the page and not the sheet on top of it.
     document.addEventListener('click', e => {
-        if (e.target.closest?.('[data-print]')) window.print();
+        const button = e.target.closest?.('[data-print]');
+        if (!button) return;
+        const sheet = button.closest('[popover]');
+        if (sheet?.matches(':popover-open')) sheet.hidePopover();
+        window.print();
     });
     document.addEventListener('DOMContentLoaded', reveal);
     window.Blazor?.addEventListener('enhancedload', reveal);
