@@ -5,6 +5,7 @@
 @inject MarketStore Markets
 @inject AudienceResolver Audiences
 @inject ReceiptAliasStore Aliases
+@inject ShoppingProductStore Products
 @* Prices from a receipt (wish 11a, ADR 0030): paste the receipt's text, check what was read,
    save it through the same "Note prices" form as typing by hand. The text is not kept. *@
 
@@ -58,6 +59,10 @@ else if (_reading is { Lines.Count: > 0 } reading)
         {
             <p id="receipt-source-hint" class="hint">@T["Receipt.Source.Hint"]</p>
         }
+        @if (_items.Any(l => ShoppingProductStore.For(_products, l.Name) is null))
+        {
+            <p id="receipt-keep-hint" class="hint">@T["Receipt.Keep.Hint"]</p>
+        }
         @foreach (var (line, i) in _items.Select((l, i) => (l, i)))
         {
             var found = _matched.GetValueOrDefault(line.Name);
@@ -70,6 +75,7 @@ else if (_reading is { Lines.Count: > 0 } reading)
                     }
                 </label>
                 <input type="hidden" name="name" value="@line.Name" />
+                <input type="hidden" name="line" value="@found?.Name" />
                 <input id="receipt-price-@i" name="price" type="text" inputmode="decimal" autocomplete="off" maxlength="12"
                        class="input shop-prices__input" value="@(found?.Amount.ToString("0.00", T.Language.Culture))" />
             </div>
@@ -90,6 +96,15 @@ else if (_reading is { Lines.Count: > 0 } reading)
             else
             {
                 <input type="hidden" name="source" value="" />
+            }
+            @if ((found is not null || _unmatched.Count > 0) && ShoppingProductStore.For(_products, line.Name) is null)
+            {
+                @* No product for the item yet: the receipt's line can become it, only when ticked (wish 11c). *@
+                <label class="toggle receipt-check__keep" for="receipt-keep-@i">
+                    <span class="toggle__text"><span>@T["Receipt.Keep"]</span></span>
+                    <input type="checkbox" role="switch" class="switch" id="receipt-keep-@i" name="keep" value="@i"
+                           aria-label="@T["Receipt.Keep.For", line.Name]" aria-describedby="receipt-keep-hint" />
+                </label>
             }
         }
         @if (_unmatched.Count > 0)
@@ -140,6 +155,7 @@ else
 
     private IReadOnlyList<ShoppingLine> _items = [];
     private IReadOnlyList<Market> _favourites = [];
+    private IReadOnlyDictionary<string, ItemProduct> _products = new Dictionary<string, ItemProduct>();
     private ReceiptReading? _reading;
     private IReadOnlyDictionary<string, ReceiptLine> _matched = new Dictionary<string, ReceiptLine>();
     private IReadOnlyList<ReceiptLine> _unmatched = [];
@@ -151,6 +167,7 @@ else
     {
         _items = ReceiptCheck.Items(ShoppingList.Merge(Store.GetAll()));
         _favourites = Markets.Favourites();
+        _products = Products.All();
         _today = DateOnly.FromDateTime(Audiences.LocalNow());
     }
 
