@@ -57,8 +57,13 @@ export interface VerdictRequest {
  */
 export interface BatchRequest {
   type: "batch";
-  /** Array of stable recipe IDs in the form `chefkoch-<digits>`. */
+  /** Array of stable recipe IDs (`chefkoch-<digits>` or `web-<16 hex>`). */
   ids: string[];
+  /**
+   * Optional recipe page addresses (portal list pages). The backend maps each to its
+   * recipe ID, so the extension keeps no copy of that rule.
+   */
+  urls?: string[];
 }
 
 /** Union of all outgoing message types. */
@@ -108,8 +113,13 @@ export interface VerdictOkResponse {
  */
 export interface BatchOkResponse {
   ok: true;
-  /** Map from recipe ID to Verdict. Only contains entries for known recipes. */
+  /**
+   * Map from recipe ID (or, for `urls`, the address as sent) to Verdict. Only contains
+   * entries for known recipes.
+   */
   verdicts: Record<string, Verdict>;
+  /** For addresses sent as `urls`: address → recipe ID (for the link into the app). */
+  urlIds?: Record<string, string> | null;
 }
 
 /** Error codes mirroring backend error responses and network failures. */
@@ -167,7 +177,11 @@ export function isVerdictRequest(value: unknown): value is VerdictRequest {
 export function isBatchRequest(value: unknown): value is BatchRequest {
   if (value === null || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
-  return v["type"] === "batch" && Array.isArray(v["ids"]);
+  return (
+    v["type"] === "batch" &&
+    Array.isArray(v["ids"]) &&
+    (v["urls"] === undefined || Array.isArray(v["urls"]))
+  );
 }
 
 // ---------------------------------------------------------------------------
