@@ -133,6 +133,20 @@ public sealed class ShoppingPriceTests : IDisposable
     }
 
     [Fact]
+    public void Note_AnOlderPrice_DoesNotReplaceANewerOneOfTheSameMarket()
+    {
+        var store = Store();
+        _ = store.Note([("Reis", "2.40")], "Coop", Now);
+
+        // A receipt from last week: noted for other items, but today's rice price stays.
+        Assert.Equal(1, store.Note([("Reis", "1.90"), ("Milch", "1.65")], "Coop", Now.AddDays(-7)));
+
+        var all = Store().All();
+        Assert.Equal(2.40m, ShoppingPriceStore.For(all, "Reis")?.Amount);
+        Assert.Equal(Now.AddDays(-7), ShoppingPriceStore.For(all, "Milch")?.At);
+    }
+
+    [Fact]
     public void Note_WithNothingReadable_WritesNoFile()
     {
         var store = Store();

@@ -1,0 +1,10 @@
+/* Prices from a receipt (/einkauf/beleg, ADR 0030): date and market side by side where
+   there is room, each item row shows the receipt line it was matched to. */
+.shop-prices__receipt { margin: 0 0 var(--space-3); }
+.receipt-check { display: grid; gap: var(--space-3); }
+.receipt-check__meta { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.receipt-check__source { display: block; font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
+.receipt-check__rest > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--color-text-2); }
+.receipt-check__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.receipt-check__list li { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-text-2); }
+.receipt-check__amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
