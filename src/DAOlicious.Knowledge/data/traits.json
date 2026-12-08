@@ -1,7 +1,7 @@
 {
   // -------------------------------------------------------------------------
   // Traits per ingredient (ADR 0007): 14 EU allergens + diet (meat, pork,
-  // honey, animal rennet, alcohol) + fructose and sorbitol + legumes + the eight
+  // honey, animal rennet, alcohol) + fructose, sorbitol and salicylates + legumes + the eight
   // single tree nuts under TreeNuts (wish 10a). Own curated data.
   //
   // Sources (details: docs/knowledge-base/sources.md):
@@ -19,6 +19,8 @@
   //   [PDO]  PDO/AOP product specifications (Parmigiano Reggiano, Grana Padano,
   //          Pecorino Romano, Gruyère, Sbrinz: animal rennet required;
   //          Grana Padano: lysozyme from egg permitted)
+  //   [SAL]  Salicylates: Swain et al. 1985 (J Am Diet Assoc 85:950) and the RPAH
+  //          elimination diet food lists; only foods "high"/"very high" in every source
   //
   // Fields:
   //   key       Word part, lower case. Umlauts/accents are folded on load.
@@ -333,7 +335,7 @@
     { "key": "fischstaebchen", "match": "part", "contains": ["Fish", "Gluten"] },
     { "key": "fischsauce",  "match": "part",   "contains": ["Fish"],
       "alternatives": [ { "toDisplay": "Sojasauce", "context": "Any", "quality": "Acceptable", "fixes": ["Fish"], "note": "Salzig-würzig, ohne Fischaroma." } ] },
-    { "key": "worcester",   "match": "prefix", "contains": ["Fish"], "may": ["Gluten", "Sulphites"], "note": "Contains anchovies" },
+    { "key": "worcester",   "match": "prefix", "contains": ["Fish", "Salicylates"], "may": ["Gluten", "Sulphites"], "note": "Contains anchovies" },
 
     // ======================= Peanuts [EU] =======================
     { "key": "erdnuss",     "match": "part",   "contains": ["Peanut"] },
@@ -543,11 +545,12 @@
     { "key": "gewuerzmischung","match": "part","may": ["Celery", "Mustard", "Nightshades"] },
     { "key": "gewuerzsalz", "match": "part",   "may": ["Celery"] },
     { "key": "kraeutersalz","match": "part",   "may": ["Celery"] },
-    { "key": "curry",       "match": "part",   "may": ["Celery", "Mustard", "Legumes", "Nightshades"], "note": "Curry powder often contains fenugreek and chili" },
+    { "key": "curry",       "match": "part",   "may": ["Celery", "Mustard", "Legumes", "Nightshades", "Salicylates"], "note": "Curry powder often contains fenugreek and chili; currywurst, curry ketchup: little spice" },
+    { "key": "currypulver", "match": "part",   "contains": ["Salicylates"], "may": ["Celery", "Mustard", "Legumes", "Nightshades"], "note": "Often contains fenugreek and chili" },
     // Curry leaves and curry herb are plants, not the spice mix.
     { "key": "curryblaett", "match": "part" },
     { "key": "currykraut",  "match": "part" },
-    { "key": "currypaste",  "match": "part",   "may": ["Fish", "Crustaceans", "Celery", "Mustard", "Nightshades"], "note": "Thai curry pastes often contain shrimp paste" },
+    { "key": "currypaste",  "match": "part",   "may": ["Fish", "Crustaceans", "Celery", "Mustard", "Nightshades", "Salicylates"], "note": "Thai curry pastes often contain shrimp paste" },
     { "key": "fixprodukt",  "match": "part",   "may": ["Gluten", "Milk", "Celery", "Soy", "Mustard"] },
     { "key": "fix fuer",    "match": "word",   "may": ["Gluten", "Milk", "Celery", "Soy", "Mustard"] },
 
@@ -566,15 +569,15 @@
     { "key": "halwa",       "match": "part",   "contains": ["Sesame"] },
 
     // ======================= Sulfites [EU] (> 10 mg/kg) =======================
-    { "key": "trockenobst", "match": "part",   "contains": ["Fructose", "Sorbitol"], "may": ["Sulphites"] },
-    { "key": "trockenfruecht","match": "part", "contains": ["Fructose", "Sorbitol"], "may": ["Sulphites"] },
-    { "key": "softaprikose", "match": "part",  "contains": ["Sorbitol"], "may": ["Sulphites"] },
-    { "key": "aprikosen getrocknet", "match": "word", "contains": ["Sorbitol"], "may": ["Sulphites"] },
-    { "key": "trockenaprikose", "match": "part", "contains": ["Sorbitol"], "may": ["Sulphites"] },
-    { "key": "getrocknete aprikose", "match": "word", "contains": ["Sorbitol"], "may": ["Sulphites"] },
-    { "key": "rosine",      "match": "part",   "contains": ["Fructose"], "may": ["Sulphites"] },
-    { "key": "sultanine",   "match": "part",   "contains": ["Fructose"], "may": ["Sulphites"] },
-    { "key": "korinthe",    "match": "part",   "contains": ["Fructose"], "may": ["Sulphites"] },
+    { "key": "trockenobst", "match": "part",   "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "trockenfruecht","match": "part", "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "softaprikose", "match": "part",  "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "aprikosen getrocknet", "match": "word", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "trockenaprikose", "match": "part", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "getrocknete aprikose", "match": "word", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "rosine",      "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "sultanine",   "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "korinthe",    "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "balsam",      "match": "part",   "may": ["Sulphites"] },
     { "key": "weinessig",   "match": "part",   "may": ["Sulphites"] },
     { "key": "kartoffelpueree", "match": "part", "contains": ["Nightshades"], "may": ["Sulphites", "Milk"] },
@@ -598,7 +601,7 @@
     { "key": "dal",         "match": "word",   "contains": ["Legumes"], "note": "Indian lentil dish" },
     { "key": "dhal",        "match": "word",   "contains": ["Legumes"] },
     { "key": "falafel",     "match": "part",   "contains": ["Legumes"] },
-    { "key": "bockshornklee","match": "part",  "contains": ["Legumes"] },
+    { "key": "bockshornklee","match": "part",  "contains": ["Legumes", "Salicylates"] },
     { "key": "methi",       "match": "word",   "contains": ["Legumes"], "note": "Fenugreek leaves" },
     // Not legumes despite the word part
     { "key": "bohnenkraut", "match": "part",   "note": "Savory, a herb" },
@@ -892,10 +895,10 @@
     { "key": "buendnerfleisch","match": "part","contains": ["Meat"] },
 
     // ======================= Honey [PV] =======================
-    { "key": "honig",       "match": "part",   "contains": ["Honey", "Fructose"],
-      "alternatives": [ { "toDisplay": "Ahornsirup", "context": "Any", "quality": "Equivalent", "fixes": ["Honey", "Fructose"], "note": "Gleiche Menge, etwas flüssiger." } ] },
+    { "key": "honig",       "match": "part",   "contains": ["Honey", "Fructose", "Salicylates"],
+      "alternatives": [ { "toDisplay": "Ahornsirup", "context": "Any", "quality": "Equivalent", "fixes": ["Honey", "Fructose", "Salicylates"], "note": "Gleiche Menge, etwas flüssiger." } ] },
     { "key": "honigmelone", "match": "part" },
-    { "key": "met",         "match": "word",   "contains": ["Honey", "Alcohol"] },
+    { "key": "met",         "match": "word",   "contains": ["Honey", "Alcohol", "Salicylates"] },
 
     // ======================= Fructose and sorbitol [FM] =======================
     // Only clearly high sources: excess free fructose (more fructose than glucose) and
@@ -921,11 +924,15 @@
     // Over-matches without the fruit sugars: oils, herbs, vinegar.
     { "key": "avocadooel",  "match": "part" },
     { "key": "aprikosenkernoel","match": "part" },
-    { "key": "apfelminze",  "match": "part",   "note": "Apple mint (herb)" },
+    { "key": "apfelminze",  "match": "part",   "contains": ["Salicylates"], "note": "Apple mint (herb)" },
     { "key": "apfelbalsam", "match": "part",   "may": ["Sulphites"], "note": "Vinegar: the sugar is fermented" },
     { "key": "kirschtomate","match": "part", "contains": ["Nightshades"] },
     { "key": "feige",       "match": "part",   "contains": ["Fructose"] },
-    { "key": "dattel",      "match": "part",   "contains": ["Fructose"] },
+    { "key": "trockenfeige","match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "getrocknete feige", "match": "word", "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "getrocknete feigen", "match": "word", "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "feigen getrocknet", "match": "word", "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "dattel",      "match": "part",   "contains": ["Fructose", "Salicylates"] },
     { "key": "datteltomate","match": "part", "contains": ["Nightshades"] },
     { "key": "spargel",     "match": "part",   "contains": ["Fructose"] },
     { "key": "agave",       "match": "part",   "contains": ["Fructose"],
@@ -943,16 +950,67 @@
     { "key": "fruchtzucker","match": "part",   "contains": ["Fructose"],
       "alternatives": [ { "toDisplay": "Traubenzucker", "context": "Any", "quality": "Acceptable", "fixes": ["Fructose"], "note": "Etwas weniger süss: nach Geschmack mehr nehmen." } ] },
     { "key": "pflaume",     "match": "part",   "contains": ["Sorbitol"] },
+    // Dried plums (prunes) are high in salicylates [SAL]; fresh plums are not in every source.
+    { "key": "backpflaume", "match": "part",   "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "trockenpflaume","match": "part", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "doerrpflaume","match": "part",   "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "getrocknete pflaume", "match": "word", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "getrocknete pflaumen", "match": "word", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "pflaumen getrocknet", "match": "word", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
     { "key": "pflaumentomate","match": "part", "contains": ["Nightshades"] },
     { "key": "zwetsch",     "match": "part",   "contains": ["Sorbitol"] },
     { "key": "aprikose",    "match": "part",   "contains": ["Sorbitol"] },
     { "key": "marille",     "match": "part",   "contains": ["Sorbitol"] },
     { "key": "pfirsich",    "match": "part",   "contains": ["Sorbitol"] },
     { "key": "nektarine",   "match": "part",   "contains": ["Sorbitol"] },
-    { "key": "brombeere",   "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "brombeere",   "match": "part",   "contains": ["Sorbitol", "Salicylates"] },
     { "key": "avocado",     "match": "part",   "contains": ["Sorbitol"] },
     { "key": "sorbit",      "match": "part",   "contains": ["Sorbitol"] },
 
+    // ======================= Salicylates [SAL] =======================
+    // Only foods that are high or very high in every source (Swain 1985, RPAH lists).
+    // Values vary with variety, ripeness and drying, so this list is less certain than
+    // SIGHI. Dried spices are "contains"; herbs that recipes use fresh as often as dried
+    // depend on the product (fresh herbs are much lower). Honey, wine, dried fruit,
+    // blackberries, curry, apple mint and Worcestershire sauce carry the trait in their
+    // own entries above. Aspirin and medicines are not food.
+    { "key": "zimt",        "match": "part",   "contains": ["Salicylates"] },
+    { "key": "kurkuma",     "match": "part",   "contains": ["Salicylates"] },
+    { "key": "curcuma",     "match": "part",   "contains": ["Salicylates"] },
+    { "key": "kreuzkuemmel","match": "part",   "contains": ["Salicylates"] },
+    { "key": "cumin",       "match": "part",   "contains": ["Salicylates"] },
+    { "key": "garam masala","match": "word",   "contains": ["Salicylates"] },
+    { "key": "paprikapulver","match": "part",  "contains": ["Nightshades", "Salicylates"] },
+    { "key": "edelsuess",   "match": "part",   "contains": ["Nightshades", "Salicylates"], "note": "Paprika powder grade" },
+    { "key": "rosenscharf", "match": "part",   "contains": ["Nightshades", "Salicylates"], "note": "Paprika powder grade" },
+    { "key": "chilipulver", "match": "part",   "contains": ["Nightshades", "Salicylates"] },
+    { "key": "chiliflocken","match": "part",   "contains": ["Nightshades", "Salicylates"] },
+    { "key": "piment",      "match": "part",   "contains": ["Salicylates"] },
+    { "key": "anis",        "match": "prefix", "contains": ["Salicylates"] },
+    { "key": "sternanis",   "match": "part",   "contains": ["Salicylates"] },
+    { "key": "oregano",     "match": "part",   "contains": ["Salicylates"] },
+    { "key": "provence",    "match": "word",   "contains": ["Salicylates"], "note": "Herbes de Provence, dried" },
+    { "key": "thymian",     "match": "part",   "may": ["Salicylates"], "note": "High when dried" },
+    { "key": "rosmarin",    "match": "part",   "may": ["Salicylates"], "note": "High when dried" },
+    { "key": "estragon",    "match": "part",   "may": ["Salicylates"], "note": "High when dried" },
+    { "key": "dill",        "match": "prefix", "may": ["Salicylates"], "note": "High when dried" },
+    { "key": "minz",        "match": "part",   "contains": ["Salicylates"], "note": "Minze, Minzblätter, Pfefferminztee" },
+    { "key": "tomatenmark", "match": "part",   "contains": ["Nightshades", "Salicylates"] },
+    { "key": "himbeer",     "match": "part",   "contains": ["Salicylates"] },
+    { "key": "erdbeer",     "match": "part",   "contains": ["Salicylates"] },
+    { "key": "heidelbeer",  "match": "part",   "contains": ["Salicylates"] },
+    { "key": "blaubeer",    "match": "part",   "contains": ["Salicylates"] },
+    { "key": "johannisbeer","match": "part",   "contains": ["Salicylates"] },
+    { "key": "preiselbeer", "match": "part",   "contains": ["Salicylates"] },
+    { "key": "cranberr",    "match": "part",   "contains": ["Salicylates"] },
+    { "key": "schwarztee",  "match": "part",   "contains": ["Salicylates"] },
+    { "key": "gruentee",    "match": "part",   "contains": ["Salicylates"] },
+    { "key": "matcha",      "match": "part",   "contains": ["Salicylates"] },
+    { "key": "tee",         "match": "word",   "may": ["Salicylates"], "note": "Black, green and most herbal teas are high" },
+    { "key": "tee",         "match": "suffix", "may": ["Salicylates"], "note": "Kräutertee, Früchtetee: most herbal and fruit teas are high" },
+    { "key": "schwarzer tee","match": "word",  "contains": ["Salicylates"] },
+    { "key": "gruener tee", "match": "word",   "contains": ["Salicylates"] },
+    { "key": "tee loeffel", "match": "word",   "note": "Tee-Löffel is a spoon, not tea" },
     // Hidden in processed ingredients [FM][EUZ]. EU labelling: a syrup with more than 50 %
     // fructose is "Fruktose-Glukose-Sirup" (excess fructose), with less it is
     // "Glukose-Fruktose-Sirup" (up to 50 %, depends on the product). Isoglucose is the
@@ -1022,7 +1080,7 @@
     { "key": "pfefferschote","match": "part",  "contains": ["Nightshades"] },
     { "key": "chili",       "match": "part",   "contains": ["Nightshades"] },
     { "key": "chilli",      "match": "part",   "contains": ["Nightshades"] },
-    { "key": "cayenne",     "match": "part",   "contains": ["Nightshades"] },
+    { "key": "cayenne",     "match": "part",   "contains": ["Nightshades", "Salicylates"] },
     { "key": "jalapeno",    "match": "part",   "contains": ["Nightshades"] },
     { "key": "habanero",    "match": "part",   "contains": ["Nightshades"] },
     { "key": "chipotle",    "match": "part",   "contains": ["Nightshades"] },
@@ -1061,25 +1119,26 @@
     { "key": "andenbeere",  "match": "part",   "contains": ["Nightshades"] },
 
     // ======================= Alcohol =======================
-    { "key": "wein",        "match": "word",   "contains": ["Alcohol", "Sulphites"] },
-    { "key": "wein",        "match": "suffix", "contains": ["Alcohol", "Sulphites"],
+    { "key": "wein",        "match": "word",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
+    { "key": "wein",        "match": "suffix", "contains": ["Alcohol", "Sulphites", "Salicylates"],
       "alternatives": [ { "toDisplay": "Traubensaft", "toCanonical": "traubensaft", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Histamine"], "note": "Gibt Frucht und Farbe; nach Geschmack mit etwas Säure abrunden." } ] },
     { "key": "weinbrand",   "match": "part",   "contains": ["Alcohol"] },
     { "key": "weinessig",   "match": "part",   "may": ["Sulphites"] },
     { "key": "weinblatt",   "match": "part" },
     { "key": "weinblaetter","match": "part" },
-    { "key": "weintraube",  "match": "part" },
-    { "key": "weinbeere",   "match": "part",   "may": ["Sulphites"] },
+    { "key": "weintraube",  "match": "part",   "contains": ["Salicylates"], "note": "Grapes are high [SAL]" },
+    { "key": "traubensaft", "match": "part",   "contains": ["Salicylates"], "note": "Grapes are high [SAL]" },
+    { "key": "weinbeere",   "match": "part",   "contains": ["Salicylates"], "may": ["Sulphites"] },
     { "key": "weinstein",   "match": "part" },
     { "key": "weinsauerkraut","match": "part", "may": ["Alcohol"] },
-    { "key": "sekt",        "match": "part",   "contains": ["Alcohol", "Sulphites"] },
-    { "key": "prosecco",    "match": "part",   "contains": ["Alcohol", "Sulphites"] },
+    { "key": "sekt",        "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
+    { "key": "prosecco",    "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "champagner",  "match": "part",   "contains": ["Alcohol", "Sulphites"] },
-    { "key": "sherry",      "match": "part",   "contains": ["Alcohol", "Sulphites"] },
-    { "key": "marsala",     "match": "part",   "contains": ["Alcohol", "Sulphites"] },
-    { "key": "madeira",     "match": "part",   "contains": ["Alcohol", "Sulphites"] },
-    { "key": "portwein",    "match": "part",   "contains": ["Alcohol", "Sulphites"] },
-    { "key": "wermut",      "match": "part",   "contains": ["Alcohol"] },
+    { "key": "sherry",      "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
+    { "key": "marsala",     "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
+    { "key": "madeira",     "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
+    { "key": "portwein",    "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
+    { "key": "wermut",      "match": "part",   "contains": ["Alcohol", "Salicylates"] },
     { "key": "martini",     "match": "part",   "contains": ["Alcohol"] },
     { "key": "cidre",       "match": "part",   "contains": ["Alcohol"], "may": ["Sulphites"] },
     { "key": "rum",         "match": "word",   "contains": ["Alcohol"] },
