@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.Profiles;
 
@@ -61,14 +62,7 @@ public static class FirstSetup
 
         _ = app.MapGet("/einrichten/spaeter", (HttpContext ctx, string? returnUrl) =>
         {
-            ctx.Response.Cookies.Append(Cookie, Later, new CookieOptions
-            {
-                HttpOnly = true,
-                IsEssential = true,
-                SameSite = SameSiteMode.Lax,
-                Secure = ctx.Request.IsHttps,
-                MaxAge = TimeSpan.FromDays(400),
-            });
+            PreferenceCookie.Append(ctx, Cookie, Later);
             return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
         });
 

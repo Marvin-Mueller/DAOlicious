@@ -1,4 +1,5 @@
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.News;
 
@@ -98,12 +99,5 @@ public static class NewsPreference
     }
 
     private static void Append(HttpContext ctx, string name, string value) =>
-        ctx.Response.Cookies.Append(name, value, new CookieOptions
-        {
-            HttpOnly = true,
-            IsEssential = true,
-            SameSite = SameSiteMode.Lax,
-            Secure = ctx.Request.IsHttps,
-            MaxAge = TimeSpan.FromDays(400),
-        });
+        PreferenceCookie.Append(ctx, name, value);
 }
