@@ -70,3 +70,7 @@
 
 .word-tag__gloss { color: var(--color-text-2); }
 .word-tag__gloss::before { content: "· "; }
+
+@media print {
+    .label-words { display: none; }
+}
