@@ -1,5 +1,7 @@
 using System.IO.Compression;
 using System.Text.Json;
+using DAOlicious.Domain;
+using DAOlicious.Web.Diary;
 
 namespace DAOlicious.Web.Operations;
 
@@ -11,6 +13,8 @@ namespace DAOlicious.Web.Operations;
 /// <c>restore-backup/&lt;time&gt;/</c> first, so a restore can be undone by hand.
 /// Recipes are not written here: the ZIP holds them only as text, so the caller queues the
 /// ones with a source link for a normal import (<see cref="RestoreResult.RecipeLinks"/>).
+/// The diary is not written here either: it is health data, so the caller adds only the
+/// entries of people the restoring account may see (<see cref="RestoreResult.Diary"/>).
 /// </summary>
 public static class DataRestore
 {
@@ -44,6 +48,7 @@ public static class DataRestore
 
         Dictionary<string, byte[]> files;
         IReadOnlyList<RestoreRecipe> recipes;
+        IReadOnlyList<DiaryEntry> diary;
         try
         {
             using var archive = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
@@ -80,6 +85,17 @@ public static class DataRestore
 
                 recipes = JsonSerializer.Deserialize<List<RestoreRecipe>>(content, Json) ?? [];
             }
+
+            diary = [];
+            if (archive.GetEntry(DiaryStore.FileName) is { } diaryEntry)
+            {
+                if (ReadJson(diaryEntry) is not { } content)
+                {
+                    return RestoreResult.Failed(RestoreProblem.TooLarge);
+                }
+
+                diary = [.. (JsonSerializer.Deserialize<List<DiaryEntry?>>(content, DataExport.DiaryJson) ?? []).OfType<DiaryEntry>()];
+            }
         }
         catch (Exception ex) when (ex is InvalidDataException or JsonException or NotSupportedException or ArgumentOutOfRangeException)
         {
@@ -115,7 +131,7 @@ public static class DataRestore
             }
         }
 
-        return new RestoreResult(null, files.Count, [.. recipes.Where(r => !string.IsNullOrWhiteSpace(r.Id))]);
+        return new RestoreResult(null, files.Count, [.. recipes.Where(r => !string.IsNullOrWhiteSpace(r.Id))], diary);
     }
 
     private static string Target(OpsPaths paths, string configDir, string name) => name switch
@@ -174,7 +190,9 @@ public sealed record RestoreRecipe(string Id, string? SourceUrl);
 /// <param name="Problem">Null when the files were restored.</param>
 /// <param name="Files">Number of data files written.</param>
 /// <param name="Recipes">Recipes listed in the ZIP.</param>
-public sealed record RestoreResult(RestoreProblem? Problem, int Files, IReadOnlyList<RestoreRecipe> Recipes)
+/// <param name="Diary">Diary entries in the ZIP (not written yet; see <see cref="DiaryStore.Restore"/>).</param>
+public sealed record RestoreResult(
+    RestoreProblem? Problem, int Files, IReadOnlyList<RestoreRecipe> Recipes, IReadOnlyList<DiaryEntry>? Diary = null)
 {
     /// <summary>A failed restore; nothing was written.</summary>
     public static RestoreResult Failed(RestoreProblem problem) => new(problem, 0, []);

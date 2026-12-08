@@ -18,6 +18,9 @@ public static class DataRestoreEndpoints
     /// <summary>Query key of the outcome on the privacy page.</summary>
     public const string ResultKey = "wiederherstellen";
 
+    /// <summary>Query key of the number of diary entries brought back.</summary>
+    public const string DiaryKey = "tagebuch";
+
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static WebApplication MapDataRestoreEndpoints(this WebApplication app)
     {
@@ -29,6 +32,9 @@ public static class DataRestoreEndpoints
             [FromForm] string? confirm,
             IRecipeQuery recipes,
             IImportJobScheduler jobs,
+            Profiles.ProfileStore people,
+            Diary.DiaryStore diary,
+            HttpContext context,
             TimeProvider time,
             ILogger<DataRestoreMarker> logger) =>
         {
@@ -70,8 +76,12 @@ public static class DataRestoreEndpoints
             }
 
             var (queued, missing) = QueueMissing(result, recipes, jobs);
-            DataRestoreMarker.LogRestored(logger, result.Files, queued, missing);
-            return Results.LocalRedirect($"/datenschutz?{ResultKey}=ok&rezepte={queued}&fehlen={missing}#privacy-restore");
+            // Diary entries only for people this account may see; the people were just restored.
+            var visible = Diary.DiaryAccess.Visible(context, people.GetAll()).Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+            var entries = diary.Restore(result.Diary ?? [], visible, time.GetUtcNow());
+            DataRestoreMarker.LogRestored(logger, result.Files, queued, missing, entries);
+            return Results.LocalRedirect(
+                $"/datenschutz?{ResultKey}=ok&rezepte={queued}&fehlen={missing}&{DiaryKey}={entries}#privacy-restore");
         }).WithMetadata(new RequestSizeLimitAttribute(DataRestore.MaxZipBytes + (1024 * 1024)));
 
         return app;
@@ -124,6 +134,6 @@ public sealed partial class DataRestoreMarker
     [LoggerMessage(Level = LogLevel.Error, Message = "Data restore failed")]
     internal static partial void LogFailed(ILogger logger, Exception exception);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Data restored: {Files} files, {Queued} recipes queued, {Missing} recipes missing")]
-    internal static partial void LogRestored(ILogger logger, int files, int queued, int missing);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Data restored: {Files} files, {Queued} recipes queued, {Missing} recipes missing, {DiaryEntries} diary entries added")]
+    internal static partial void LogRestored(ILogger logger, int files, int queued, int missing, int diaryEntries);
 }

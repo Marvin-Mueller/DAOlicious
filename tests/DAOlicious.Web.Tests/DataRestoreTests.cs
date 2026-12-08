@@ -207,10 +207,47 @@ public sealed class DataRestoreTests : IDisposable
         Assert.Equal("https://example.org/a", Assert.Single(result.RecipeLinks).SourceUrl);
     }
 
-    private byte[] Export()
+    [Fact]
+    public void TheExportedDiary_ComesBackOnlyForPeopleTheAccountMaySee_WithoutDoubles()
+    {
+        File.WriteAllText(Path.Combine(_from, "profiles.json"), "[]");
+        DiaryEntry[] exported =
+        [
+            new("m1", "kim", Now.AddDays(-2), DiaryKind.Meal, Title: "Risotto", Foods: [new DiaryFood("Reis")]),
+            new("c1", "kim", Now.AddDays(-1), DiaryKind.Complaint, Complaints: Complaints.Headache, Strength: 2),
+            new("r1", "robin", Now.AddDays(-1), DiaryKind.Meal, Title: "Robins Essen"),
+            new("old", "kim", Now.AddDays(-DiaryStore.KeepDays - 1), DiaryKind.Meal, Title: "Zu alt"),
+        ];
+        var result = Restore(Export(exported));
+        Assert.Equal(4, result.Diary?.Count);
+        Assert.False(File.Exists(Path.Combine(_to, DiaryStore.FileName)));
+
+        var diary = new DiaryStore(Path.Combine(_to, DiaryStore.FileName));
+        _ = diary.Add(new DiaryEntry("c1", "kim", Now.AddDays(-1), DiaryKind.Complaint, Complaints: Complaints.Headache, Strength: 2), Now);
+
+        Assert.Equal(1, diary.Restore(result.Diary!, new HashSet<string>(["kim"], StringComparer.Ordinal), Now));
+        Assert.Equal(["c1", "m1"], diary.For("kim").Select(e => e.Id));
+        Assert.Equal("Reis", Assert.Single(diary.For("kim")[1].Foods!).Name);
+        Assert.Empty(diary.For("robin"));
+        // Restoring the same ZIP again adds nothing for Kim; Robin's entry only once allowed.
+        Assert.Equal(0, diary.Restore(result.Diary!, new HashSet<string>(["kim"], StringComparer.Ordinal), Now));
+        Assert.Equal(1, diary.Restore(result.Diary!, new HashSet<string>(["kim", "robin"], StringComparer.Ordinal), Now));
+    }
+
+    [Fact]
+    public void AnExportWithoutDiary_RestoresNoEntries()
+    {
+        File.WriteAllText(Path.Combine(_from, "profiles.json"), "[]");
+
+        var result = Restore(Export());
+
+        Assert.Empty(result.Diary ?? []);
+    }
+
+    private byte[] Export(IReadOnlyList<DiaryEntry>? diary = null)
     {
         using var output = new MemoryStream();
-        _ = DataExport.Write(Paths(_from), _query, new Dictionary<string, RecipeExtras>(StringComparer.Ordinal), output, Now);
+        _ = DataExport.Write(Paths(_from), _query, new Dictionary<string, RecipeExtras>(StringComparer.Ordinal), output, Now, diary);
         return output.ToArray();
     }
 
