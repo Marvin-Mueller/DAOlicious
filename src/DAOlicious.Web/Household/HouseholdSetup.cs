@@ -19,6 +19,7 @@ public static class HouseholdSetup
         this IServiceCollection services, HouseholdFolder home, string profilesFileName, string? homeDrafts = null, TimeZoneInfo? zone = null)
     {
         _ = services.AddHttpContextAccessor();
+        _ = services.AddSingleton(sp => SignUpLimits.From(sp.GetRequiredService<IConfiguration>()));
         _ = services.AddSingleton(sp => new HouseholdIndex(home.Directory, sp.GetRequiredService<TimeProvider>()));
         _ = services.AddSingleton(sp =>
         {
