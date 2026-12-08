@@ -30,7 +30,14 @@ public sealed record AdaptedLine(int Index, IReadOnlyList<AdaptedSegment> Segmen
 /// originals in the ingredient lines (amount × the substitute's ratio), and steps that name an
 /// original by a whole word get the substitute next to it. No LLM, no knowledge base, no I/O.
 /// </summary>
-public sealed record AdaptedRecipe(IReadOnlyList<AdaptedLine> Lines, IReadOnlyList<IReadOnlyList<AdaptedSegment>> Steps)
+/// <param name="Lines">The ingredient lines that changed.</param>
+/// <param name="Steps">Every step, split at the originals it names.</param>
+/// <param name="Swaps">The substitutes in use, so other surfaces can mark their own pieces of a
+/// step the same way (cooking mode splits steps into screens and timers, stage 15d).</param>
+public sealed record AdaptedRecipe(
+    IReadOnlyList<AdaptedLine> Lines,
+    IReadOnlyList<IReadOnlyList<AdaptedSegment>> Steps,
+    IReadOnlyList<AdaptedSwap> Swaps)
 {
     /// <summary>Number of ingredient lines that changed.</summary>
     public int ChangedLines => Lines.Count;
@@ -40,6 +47,9 @@ public sealed record AdaptedRecipe(IReadOnlyList<AdaptedLine> Lines, IReadOnlyLi
 
     /// <summary>The changed line at an ingredient index, or null.</summary>
     public AdaptedLine? LineAt(int index) => Lines.FirstOrDefault(l => l.Index == index);
+
+    /// <summary>A piece of a step (a cooking-mode screen, a text part between timers) marked like <see cref="Steps"/>.</summary>
+    public IReadOnlyList<AdaptedSegment> MarkStep(string text) => Mark(text, Swaps);
 
     /// <summary>
     /// The adapted view of a recipe already evaluated for the party
@@ -55,7 +65,7 @@ public sealed record AdaptedRecipe(IReadOnlyList<AdaptedLine> Lines, IReadOnlyLi
             return null;
         }
 
-        var swaps = Swaps(recipe.Flags);
+        var swaps = SwapsOf(recipe.Flags);
         if (swaps.Count == 0)
         {
             return null;
@@ -78,7 +88,7 @@ public sealed record AdaptedRecipe(IReadOnlyList<AdaptedLine> Lines, IReadOnlyLi
 
         var used = swaps.Where(s => lines.Any(l => l.Original == s.Original)).ToList();
         var steps = recipe.Instructions.Select(step => Mark(step, used)).ToList();
-        return new AdaptedRecipe(lines, steps);
+        return new AdaptedRecipe(lines, steps, used);
     }
 
     /// <summary>
@@ -125,7 +135,7 @@ public sealed record AdaptedRecipe(IReadOnlyList<AdaptedLine> Lines, IReadOnlyLi
         return segments;
     }
 
-    private static List<AdaptedSwap> Swaps(IReadOnlyList<FlaggedIngredientDto> flags) =>
+    private static List<AdaptedSwap> SwapsOf(IReadOnlyList<FlaggedIngredientDto> flags) =>
         [.. flags
             .Where(f => f.SuggestedSubstitution is { LabelCheck: false, ToDisplay.Length: > 0 })
             .Select(f => new AdaptedSwap(
