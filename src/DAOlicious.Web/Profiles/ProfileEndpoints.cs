@@ -84,7 +84,8 @@ public static class ProfileEndpoints
             return Results.LocalRedirect("/profile");
         });
 
-        _ = app.MapPost("/profile/speichern", (IFormCollection form, ProfileStore store, GroupStore groups, Localization.Texts texts) =>
+        _ = app.MapPost("/profile/speichern", (
+            IFormCollection form, ProfileStore store, GroupStore groups, Household.HouseholdFolder household, Localization.Texts texts) =>
         {
             var diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var parsed) && Enum.IsDefined(parsed) ? parsed : Diet.Omnivore;
             var settings = new IntoleranceSettings(
@@ -103,12 +104,17 @@ public static class ProfileEndpoints
                 Tolerated = NoneAsNull(Words(form, "tolerated")),
                 NotTolerated = NoneAsNull(Words(form, "notTolerated")),
             };
-            var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Words(form, "dislikes"));
-            // The household switch on the person page (absent in older forms: membership stays).
-            if (IsChecked(form, "householdShown"))
+            // Person and household membership change in one step under the household's gate
+            // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.
+            lock (household.Gate)
             {
-                groups.SetInHousehold(
-                    saved.Id, IsChecked(form, "household"), store.GetAll().Select(p => p.Id), texts["Groups.DefaultName"]);
+                var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Words(form, "dislikes"));
+                // The household switch on the person page (absent in older forms: membership stays).
+                if (IsChecked(form, "householdShown"))
+                {
+                    groups.SetInHousehold(
+                        saved.Id, IsChecked(form, "household"), store.GetAll().Select(p => p.Id), texts["Groups.DefaultName"]);
+                }
             }
 
             return Results.LocalRedirect("/profile?gespeichert=1");
