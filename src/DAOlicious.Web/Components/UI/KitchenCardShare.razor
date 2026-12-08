@@ -1,0 +1,38 @@
+@* "Share card" (wish 14b·): one button next to "Show full screen" and one sheet with every way
+   the kitchen card leaves the phone, as on the shopping list: as an image (js/card-image.js
+   draws the card on a canvas and hands it to the share sheet, or saves it), as text to an
+   app or the clipboard (js/app.js, [data-share-from]) and on paper (js/print.js). Without
+   script the read-only text field stays as the fallback. *@
+
+<button type="button" class="btn btn--secondary" popovertarget="card-share" data-tour="kitchen-card-share">
+    <Icon Name="share" />@T["EatingOut.Share"]
+</button>
+<div id="card-share" popover class="sheet share-sheet" aria-labelledby="card-share-title">
+    <div class="sheet__head">
+        <h2 id="card-share-title" class="sheet__title">@T["EatingOut.Share"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="card-share" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <p class="hint">@T["EatingOut.Share.Hint"]</p>
+    <div class="sheet__actions" data-share-from="kitchen-card-text" data-share-title="@Title">
+        <button type="button" class="btn btn--primary" data-card-image="kitchen-card" data-file-name="@FileName" hidden>
+            <Icon Name="image" />@T["EatingOut.Share.Image"]
+        </button>
+        <button type="button" class="btn btn--secondary" data-share hidden><Icon Name="share" />@T["EatingOut.Share.Text"]</button>
+        <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Shopping.Share.Copy"]</button>
+        <button type="button" class="btn btn--secondary" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
+        <p class="hint shop-share__status" role="status" data-copy-status="@T["Shopping.Share.Copied"]"></p>
+    </div>
+    <label for="kitchen-card-text" class="field__label">@T["EatingOut.Text"]</label>
+    <textarea id="kitchen-card-text" class="input shop-text" readonly rows="8">@Text</textarea>
+</div>
+
+@code {
+    /// <summary>The card's title in the restaurant's language, also the share sheet's title.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The card as plain text (<see cref="DAOlicious.Web.EatingOut.KitchenCard.ToText"/>).</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>File name of the shared or saved image.</summary>
+    [Parameter] public string FileName { get; set; } = "kitchen-card.png";
+}

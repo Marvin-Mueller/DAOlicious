@@ -1,4 +1,5 @@
 @page "/einkauf"
+@using DAOlicious.Web.Household
 @using DAOlicious.Data
 @inject ShoppingListStore Store
 @inject ShoppingShareStore Share
@@ -265,7 +266,7 @@ else
         _text = T["Shopping.Title"] + "\n" + T.ShoppingShareText(_lines);
         _marketNotes = MarketNotes.ByMarket();
         // "Added by" only helps when several people sign in (ADR 0015).
-        _showAddedBy = HttpContext?.RequestServices.GetService<DAOlicious.Web.Accounts.AccountStore>()?.All().Count > 1;
+        _showAddedBy = HttpContext?.RequestServices.CurrentAccounts().Count > 1;
         // Own-brand lines only matter while something on the list is a substitute.
         _hasSubstitutes = _open.Any(l => l.Replaces.Count > 0);
         _shareActive = Share.Current() is not null;
