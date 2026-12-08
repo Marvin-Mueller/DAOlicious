@@ -3,6 +3,7 @@ using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.Guests;
@@ -19,6 +20,16 @@ public static class GuestEndpoints
 
     /// <summary>Query parameter on the week: the day whose guest sheet opens again ("2026-12-12").</summary>
     public const string SheetParam = "gaeste";
+
+    /// <summary>
+    /// Query parameter on the week: the outcome of "Menu for everyone", as
+    /// <c>&lt;invite id&gt;.&lt;dishes planned&gt;</c>, or <c>&lt;invite id&gt;.voll</c> when the
+    /// meal already had every course. The guest strip of that invitation shows it.
+    /// </summary>
+    public const string MenuParam = "menue";
+
+    /// <summary>Outcome value of <see cref="MenuParam"/>: the meal already has every course.</summary>
+    public const string MenuComplete = "voll";
 
     /// <summary>Cookie name prefix for the guest's edit secret (one per invitation).</summary>
     public const string EditCookiePrefix = "dao-gast-";
@@ -61,6 +72,41 @@ public static class GuestEndpoints
             }
 
             return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(audiences.Today()));
+        });
+
+        // "Menu for everyone" (wish 21c): starter, main and dessert that suit the whole table.
+        _ = app.MapPost("/woche/gaeste/menue", (
+            IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, AudienceResolver audiences,
+            IRecipeQuery recipes, MealPlanStore plan, RecipeExtrasStore extras) =>
+        {
+            var today = audiences.Today();
+            if (invites.GetAll().FirstOrDefault(i => i.Id == form["invite"].ToString()) is not { } invite || invite.Day < today)
+            {
+                return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(today));
+            }
+
+            var audience = audiences.Resolve(ctx);
+            var own = audience.People.Where(p => p.Guest is null).ToList();
+            var ownKey = own.Count == audience.People.Count ? audience.Key : string.Join(',', own.Select(p => p.Id));
+            var all = extras.GetAll();
+            // Red stays in the list: a planned dish that is Red for the table still fills its course.
+            var filter = new RecipeFilter(
+                HideRed: false,
+                Audience: [.. own.Concat(host.GuestsOf(invite)).Select(p => p.Settings)],
+                Language: LanguagePreference.Resolve(ctx).Content);
+            IReadOnlyList<RecipeListItem> evaluated = [.. recipes.Query(filter)
+                .Where(r => !(all.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))];
+            var week = MealPlanEndpoints.WeekUrl(invite.Day);
+            var menu = GuestMenu.Suggest(evaluated, all, plan.GetAll(), invite.Day, invite.Meal);
+            if (menu.OpenCourses == 0)
+            {
+                return Results.LocalRedirect($"{week}&{MenuParam}={invite.Id}.{MenuComplete}");
+            }
+
+            var planned = menu.Dishes.Count == 0 ? 0 : host.PlanMenu(invite, [.. menu.Dishes.Select(m => (m.Recipe.Id, m.Recipe.Title))], ownKey);
+            return planned is { } n
+                ? Results.LocalRedirect($"{week}&{MenuParam}={invite.Id}.{n}")
+                : Results.LocalRedirect(week); // invitation gone or meal past meanwhile: nothing to report
         });
 
         // A guest of a past meal who asked to stay: the host keeps them as a person or deletes them now.

@@ -16,7 +16,7 @@ async function stubPrint(page: Page): Promise<void> {
 const printed = (page: Page) => page.evaluate(() => (window as unknown as { printed: number }).printed);
 
 test('Shopping list: print button opens the dialog, paper shows only the lines', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy', 'shared shopping list, phone run only');
+  test.skip(info.project.name !== 'handy-plan', 'shared shopping list, phone run only');
 
   await page.goto('/einkauf');
   const own = `Druck-Test ${Date.now()}`;
@@ -45,7 +45,7 @@ test('Shopping list: print button opens the dialog, paper shows only the lines',
 });
 
 test('Week plan: print button opens the dialog, paper shows the meals without controls', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy', 'shared week plan, phone run only');
+  test.skip(info.project.name !== 'handy-plan', 'shared week plan, phone run only');
 
   await page.goto('/recipe/yellow-kartoffelgratin');
   await page.locator('.plan-cta > summary').click();

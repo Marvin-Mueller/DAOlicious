@@ -1,12 +1,11 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 // "Move" on a planned dish: the sheet picks another day and meal, the dish lands there with
-// a notice, and the old day is free again. Shared week plan, phone run only.
+// a notice, and the old day is free again. Shared week plan: phone run only, in the serial project "handy-plan" (playwright.config.ts).
 
 const recipe = '/recipe/yellow-kartoffelstock';
 
-test('Week plan: a planned dish moves to another day and meal', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy', 'shared week plan, phone run only');
+test('Week plan: a planned dish moves to another day and meal', async ({ page }) => {
 
   // Plan it the day after tomorrow, dinner.
   await page.goto(recipe);

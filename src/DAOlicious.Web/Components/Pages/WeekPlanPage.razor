@@ -197,7 +197,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                 }
                 @if (MealPlanEndpoints.CanPlan(day, _today) || _invites.Any(i => i.Day == day))
                 {
-                    <PlanGuests Day="day" Today="_today" Invites="@([.. _invites.Where(i => i.Day == day)])" Guests="_guests"
+                    <PlanGuests Day="day" Today="_today" Invites="@([.. _invites.Where(i => i.Day == day)])" Guests="_guests" MenuOutcome="@MenuRaw"
                                 NewLink="@(_newLink is { } nl && nl.Day == day ? nl.Url : null)"
                                 Open="@(SheetDay == MealPlanEndpoints.Iso(day))" Meal="@(meals.Any(m => m.Entry.Meal == MealSlot.Lunch) && meals.All(m => m.Entry.Meal != MealSlot.Dinner) ? MealSlot.Lunch : MealSlot.Dinner)" />
                 }
@@ -235,6 +235,8 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 
     /// <summary>"Surprise me" has at least one dish it can plan this week.</summary>
     private bool _canSurprise;
+
+    [SupplyParameterFromQuery(Name = GuestEndpoints.MenuParam)] private string? MenuRaw { get; set; }
 
     private int? Filled => int.TryParse(FilledRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 

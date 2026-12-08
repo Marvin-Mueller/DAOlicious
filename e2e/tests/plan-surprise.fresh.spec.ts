@@ -5,7 +5,8 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // plans that dish, says so, and hides again because nothing liked is left. Fresh household
 // (project "handy-fresh"), so the shared demo plan and "Today for" stay as they are.
 
-const recipe = 'green-haehnchen-reis';
+// Not linked by other fresh specs: they run in parallel and would see it on the today card.
+const recipe = 'yellow-pasta-cremefraiche';
 
 test('Week plan: "Überrasch mich" plans only dishes everyone liked', async ({ page, context, baseURL }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');

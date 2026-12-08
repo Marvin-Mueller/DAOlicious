@@ -283,7 +283,8 @@ oldest first. Marvin has approved that you decide on them yourself.
 
 ## 2c. Security alerts (Dependabot, CodeQL)
 
-Dependabot alerts, Dependabot security updates and CodeQL default setup are on.
+Dependabot alerts and Dependabot security updates are on; CodeQL runs from
+`.github/workflows/codeql.yml` (not on drafts or docs-only PRs).
 Security beats the "three per run" limit of section 2b.
 
 1. **Dependabot alerts** (every run):
@@ -295,7 +296,7 @@ Security beats the "three per run" limit of section 2b.
    - No fix yet, or the vulnerable code path is not used: leave it open and mention it
      in the final message. Never dismiss an alert yourself.
 2. **CodeQL in PRs:** the head commit has the check runs `Analyze (<language>)` and
-   `CodeQL`. A failing `CodeQL` check, or annotations on it
+   `CodeQL` (none on a PR that only touches docs, Markdown or `changelog.d/`). A failing `CodeQL` check, or annotations on it
    (`gh api repos/Marvin-Mueller/DAOlicious/check-runs/<id>/annotations`), are new
    alerts introduced by the PR: finding "blocking", the developer fixes the code
    (never by weakening the query or with a suppression comment without a reason).

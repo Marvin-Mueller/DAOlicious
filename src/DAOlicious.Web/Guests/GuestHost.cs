@@ -79,6 +79,32 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
     }
 
     /// <summary>
+    /// Plans the suggested menu for the meal (wish 21c): each dish for the host's own people,
+    /// then the guests join it like every other dish of the meal. Returns how many were planned,
+    /// or null when the invitation is gone or its meal is past (nothing to report then).
+    /// </summary>
+    /// <param name="invite">The meal's invitation.</param>
+    /// <param name="dishes">The suggested recipes (id and title), in course order.</param>
+    /// <param name="ownKey">Party key of the household people at the table ("Today for").</param>
+    public int? PlanMenu(GuestInvite invite, IReadOnlyList<(string Id, string Title)> dishes, string ownKey)
+    {
+        ArgumentNullException.ThrowIfNull(invite);
+        ArgumentNullException.ThrowIfNull(dishes);
+        var today = audiences.Today();
+        lock (invites.Gate)
+        {
+            if (Fresh(invite) is not { } current || current.Day < today)
+            {
+                return null;
+            }
+
+            var planned = dishes.Count(d => plan.Add(current.Day, current.Meal, d.Id, d.Title, ownKey, today));
+            Rejoin(current, today);
+            return planned;
+        }
+    }
+
+    /// <summary>
     /// Deletes guests whose meal is over (not the kept ones the host still decides on) and
     /// the invitations of past days. Runs at start-up and when the week plan is shown.
     /// </summary>

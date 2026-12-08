@@ -36,6 +36,31 @@
         @if (!Past)
         {
             <p class="hint">@(invite.Ended ? T["Guests.Strip.Ended"] : T["Guests.Strip.Open"])</p>
+            @if (guests.Count > 0)
+            {
+                @* Menu for everyone (wish 21c): starter, main and dessert that suit the whole table. *@
+                @* After a tap the dishes above may grow the day, so the page scrolls back to the button and its outcome. *@
+                <form method="post" data-enhance action="/woche/gaeste/menue" class="plan-guests__menu" data-scroll-here="@(MenuResult(invite) is null ? null : "")">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="invite" value="@invite.Id" />
+                    <button type="submit" class="btn btn--secondary btn--sm" data-tour="@(Day == Today ? "plan-guests-menu" : null)"><Icon Name="calendar" />@T["Guests.Menu"]</button>
+                </form>
+                @* The outcome shows right here, where the person tapped (the post keeps the scroll position). *@
+                @switch (MenuResult(invite))
+                {
+                    case null:
+                        break;
+                    case GuestEndpoints.MenuComplete:
+                        <Notice Kind="info" Class="plan-guests__notice"><span>@T["Guests.Menu.Complete"]</span></Notice>
+                        break;
+                    case var n when int.TryParse(n, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var count) && count > 0:
+                        <Notice Kind="success" Class="plan-guests__notice"><span>@T.Plural("Guests.Menu.Done", count)</span></Notice>
+                        break;
+                    default:
+                        <Notice Kind="info" Class="plan-guests__notice" Title="@T["Guests.Menu.None"]"><span>@T["Guests.Menu.None.Text"]</span></Notice>
+                        break;
+                }
+            }
             <div class="plan-guests__actions">
                 <form method="post" data-enhance action="/woche/gaeste/link">
                     <AntiforgeryToken />
@@ -127,7 +152,14 @@
     /// <summary>The meal preselected in the sheet.</summary>
     [Parameter] public MealSlot Meal { get; set; } = MealSlot.Dinner;
 
+    /// <summary>Outcome of "Menu for everyone" from the query (<see cref="GuestEndpoints.MenuParam"/>).</summary>
+    [Parameter] public string? MenuOutcome { get; set; }
+
     private bool Past => Day < Today;
+
+    /// <summary>The outcome for this invitation ("voll" or a count), or null when it is about another one.</summary>
+    private string? MenuResult(GuestInvite invite) =>
+        MenuOutcome is { } o && o.LastIndexOf('.') is var dot and > 0 && o[..dot] == invite.Id ? o[(dot + 1)..] : null;
 
     private string SheetId => $"guests-{MealPlanEndpoints.Iso(Day)}";
 
