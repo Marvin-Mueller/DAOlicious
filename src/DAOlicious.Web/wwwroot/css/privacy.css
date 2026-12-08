@@ -1,2 +1,12 @@
 /* Privacy page. "Take it with you": the download sits under its short explanation, not glued to it. */
 .privacy__export { margin-top: var(--space-4); }
+/* "Bring it back": collapsed behind its button; open, the form sits under the explanation. */
+.privacy__restore { margin-top: var(--space-4); }
+/* File picker in the app's button style instead of the browser's grey one (≥ 44 px to tap). */
+.privacy__file { display: block; width: 100%; font: inherit; color: var(--color-text-2); }
+.privacy__file::file-selector-button {
+    min-height: 44px; margin-right: var(--space-3); padding: 0 var(--space-4);
+    border: 0; border-radius: var(--radius-md); font: inherit; font-weight: 600;
+    background: var(--color-accent-soft); color: var(--color-accent); cursor: pointer;
+}
+.privacy__file:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-md); }

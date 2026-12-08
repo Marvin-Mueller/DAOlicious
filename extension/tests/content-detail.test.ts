@@ -64,6 +64,16 @@ function makeErrorResponse(error = "backend_unreachable") {
 // Tests
 // ---------------------------------------------------------------------------
 
+// Every imported module instance watches the DOM; stop them all after each case, so no
+// pending re-render fires after the jsdom environment is torn down (flaky CI, 2026-12-08).
+const loaded: Array<{ stopDetailPage: () => void }> = [];
+
+async function loadModule(): Promise<typeof import("../src/content-detail")> {
+  const mod = await import("../src/content-detail");
+  loaded.push(mod);
+  return mod;
+}
+
 describe("content-detail", () => {
   beforeEach(() => {
     // Fresh DOM
@@ -79,6 +89,9 @@ describe("content-detail", () => {
   });
 
   afterEach(() => {
+    for (const mod of loaded.splice(0)) {
+      mod.stopDetailPage();
+    }
     vi.unstubAllGlobals();
     vi.resetModules();
   });
@@ -89,7 +102,7 @@ describe("content-detail", () => {
     let resolveResponse!: (v: unknown) => void;
     const pendingPromise = new Promise<unknown>((res) => { resolveResponse = res; });
     browserMockState.sendMessage.mockImplementation(() => pendingPromise);
-    const { initDetailPage } = await import("../src/content-detail");
+    const { initDetailPage } = await loadModule();
 
     // initDetailPage runs but waits at sendMessage
     const initPromise = initDetailPage();
@@ -110,7 +123,7 @@ describe("content-detail", () => {
     browserMockState.sendMessage.mockImplementation(async () =>
       makeVerdictOkResponse({ verdict: "Yellow", flagSummary: ["Tomate (Histamin)"] })
     );
-    const { initDetailPage } = await import("../src/content-detail");
+    const { initDetailPage } = await loadModule();
     await initDetailPage();
     expect(document.querySelector(".dao-spinner")).toBeNull();
     expect(document.querySelector(".dao-badge")).toBeTruthy();
@@ -122,7 +135,7 @@ describe("content-detail", () => {
     browserMockState.sendMessage.mockImplementation(async () =>
       makeVerdictOkResponse({ verdict: "Yellow", flagSummary: ["Tomate (Histamin)", "Sahne (Laktose)"] })
     );
-    const { initDetailPage } = await import("../src/content-detail");
+    const { initDetailPage } = await loadModule();
     await initDetailPage();
     const badge = document.querySelector(".dao-badge") as HTMLElement | null;
     expect(badge?.title).toBe("Gelb – Tomate (Histamin), Sahne (Laktose)");
@@ -131,7 +144,7 @@ describe("content-detail", () => {
   it("shows the error badge on an error answer", async () => {
     setDocumentBodyHtml(`<h1 class="recipe-title">Shakshuka</h1>`);
     browserMockState.sendMessage.mockImplementation(async () => makeErrorResponse("backend_unreachable"));
-    const { initDetailPage } = await import("../src/content-detail");
+    const { initDetailPage } = await loadModule();
     await initDetailPage();
     expect(document.querySelector(".dao-error-badge")).toBeTruthy();
     expect(document.querySelector(".dao-spinner")).toBeNull();
@@ -140,7 +153,7 @@ describe("content-detail", () => {
 
   it("no title element → no-op (no spinner, no sendMessage)", async () => {
     setDocumentBodyHtml(`<div>No title here</div>`);
-    const { initDetailPage } = await import("../src/content-detail");
+    const { initDetailPage } = await loadModule();
     await initDetailPage();
     expect(document.querySelector(".dao-spinner")).toBeNull();
     expect(browserMockState.sendMessage).not.toHaveBeenCalled();
@@ -148,7 +161,7 @@ describe("content-detail", () => {
 
   it("idempotency: a second run creates no duplicate (data-dao-injected marker)", async () => {
     setDocumentBodyHtml(`<h1 class="recipe-title">Shakshuka</h1>`);
-    const { initDetailPage } = await import("../src/content-detail");
+    const { initDetailPage } = await loadModule();
     await initDetailPage();
     await initDetailPage();
     const badges = document.querySelectorAll(".dao-badge");
@@ -162,7 +175,7 @@ describe("content-detail", () => {
       href: "https://www.chefkoch.de/rezepte/kategorien/",
     });
     setDocumentBodyHtml(`<h1 class="recipe-title">Kategorien</h1>`);
-    const { initDetailPage } = await import("../src/content-detail");
+    const { initDetailPage } = await loadModule();
     await initDetailPage();
     expect(document.querySelector(".dao-spinner")).toBeNull();
     expect(browserMockState.sendMessage).not.toHaveBeenCalled();
@@ -172,7 +185,7 @@ describe("content-detail", () => {
     const url = "https://www.chefkoch.de/rezepte/123456/Shakshuka.html";
     vi.stubGlobal("location", { href: url });
     setDocumentBodyHtml(`<h1 class="recipe-title">Shakshuka</h1>`);
-    const { initDetailPage } = await import("../src/content-detail");
+    const { initDetailPage } = await loadModule();
     await initDetailPage();
     expect(browserMockState.sendMessage).toHaveBeenCalledWith({
       type: "verdict",

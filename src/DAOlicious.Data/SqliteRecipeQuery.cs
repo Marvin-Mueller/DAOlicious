@@ -169,8 +169,8 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
     private static FoodTraits ContainedTraits(IEnumerable<FlaggedIngredientDto> flags) =>
         flags.Aggregate(FoodTraits.None, (all, f) => all | RecipeEvaluation.ParseTraits(f.Contains));
 
-    /// <summary>Current flags format written by ingest (see RecipeOutputDto.CurrentFlagsVersion).</summary>
-    private const int CurrentFlagsVersion = 4;
+    /// <summary>Current flags format written by ingest (contract, <see cref="RecipeDbSchema.FlagsVersion"/>).</summary>
+    private const int CurrentFlagsVersion = RecipeDbSchema.FlagsVersion;
 
     /// <summary>
     /// "flags_version" when the column exists, otherwise "NULL" (DB not yet migrated by ingest).

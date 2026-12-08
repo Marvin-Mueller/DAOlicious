@@ -1,0 +1,184 @@
+using System.IO.Compression;
+using System.Text.Json;
+
+namespace DAOlicious.Web.Operations;
+
+/// <summary>
+/// "Restore from the ZIP": puts the household files of a <see cref="DataExport"/> ZIP back in
+/// place, for example on a fresh instance. Only the files the export writes are taken, and
+/// never the ones it leaves out (sign-in data, the shared-link token, the diary). Everything
+/// is checked before anything is written, and the files it replaces are copied into
+/// <c>restore-backup/&lt;time&gt;/</c> first, so a restore can be undone by hand.
+/// Recipes are not written here: the ZIP holds them only as text, so the caller queues the
+/// ones with a source link for a normal import (<see cref="RestoreResult.RecipeLinks"/>).
+/// </summary>
+public static class DataRestore
+{
+    /// <summary>Largest single file accepted from the ZIP (protects memory against ZIP bombs).</summary>
+    public const long MaxEntryBytes = 10 * 1024 * 1024;
+
+    /// <summary>Largest ZIP accepted as an upload.</summary>
+    public const long MaxZipBytes = 30 * 1024 * 1024;
+
+    /// <summary>Folder (next to the data files) that keeps the replaced files.</summary>
+    public const string BackupFolder = "restore-backup";
+
+    private const string InfoEntry = "export.json";
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    /// <summary>The data files a restore may write, by name (same set the export writes).</summary>
+    public static IReadOnlyList<string> Restorable { get; } =
+        [.. new[] { "profiles.json", "groups.json" }
+            .Concat(DataFiles.NextToProfiles.Except(DataExport.Excluded, StringComparer.Ordinal))
+            .Distinct(StringComparer.Ordinal)];
+
+    /// <summary>Checks the ZIP and, if it is a DAOlicious export, replaces the household files.</summary>
+    /// <param name="paths">Where the data files are.</param>
+    /// <param name="zip">The uploaded ZIP.</param>
+    /// <param name="now">Time of the restore (names the backup folder).</param>
+    public static RestoreResult Restore(OpsPaths paths, Stream zip, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        ArgumentNullException.ThrowIfNull(zip);
+
+        Dictionary<string, byte[]> files;
+        IReadOnlyList<RestoreRecipe> recipes;
+        try
+        {
+            using var archive = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
+            // export.json is always written by DataExport; the data files only when they exist
+            // (a fresh instance has no profiles.json yet), so it alone marks an export.
+            if (archive.GetEntry(InfoEntry) is not { } info || ReadJson(info) is null)
+            {
+                return RestoreResult.Failed(RestoreProblem.NotAnExport);
+            }
+
+            files = [with(StringComparer.Ordinal)];
+            foreach (var name in Restorable)
+            {
+                if (archive.GetEntry(name) is not { } entry)
+                {
+                    continue;
+                }
+
+                if (ReadJson(entry) is not { } content)
+                {
+                    return RestoreResult.Failed(RestoreProblem.TooLarge);
+                }
+
+                files[name] = content;
+            }
+
+            recipes = [];
+            if (archive.GetEntry(DataExport.RecipesEntry) is { } list)
+            {
+                if (ReadJson(list) is not { } content)
+                {
+                    return RestoreResult.Failed(RestoreProblem.TooLarge);
+                }
+
+                recipes = JsonSerializer.Deserialize<List<RestoreRecipe>>(content, Json) ?? [];
+            }
+        }
+        catch (Exception ex) when (ex is InvalidDataException or JsonException or NotSupportedException or ArgumentOutOfRangeException)
+        {
+            return RestoreResult.Failed(RestoreProblem.Unreadable);
+        }
+
+        var configDir = Path.GetDirectoryName(Path.GetFullPath(paths.ProfilesPath))!;
+        var backup = Path.Combine(configDir, BackupFolder, now.UtcDateTime.ToString("yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture));
+        foreach (var name in Restorable)
+        {
+            var target = Target(paths, configDir, name);
+            if (File.Exists(target))
+            {
+                _ = Directory.CreateDirectory(backup);
+                File.Copy(target, Path.Combine(backup, name), overwrite: true);
+            }
+        }
+
+        // A restore is a snapshot: files the export did not have are moved away (they are in the backup).
+        foreach (var name in Restorable)
+        {
+            var target = Target(paths, configDir, name);
+            if (files.TryGetValue(name, out var content))
+            {
+                var tmp = target + ".restore.tmp";
+                File.WriteAllBytes(tmp, content);
+                // Atomic replace: the stores notice the new write time and read the file again.
+                File.Move(tmp, target, overwrite: true);
+            }
+            else if (File.Exists(target))
+            {
+                File.Delete(target);
+            }
+        }
+
+        return new RestoreResult(null, files.Count, [.. recipes.Where(r => !string.IsNullOrWhiteSpace(r.Id))]);
+    }
+
+    private static string Target(OpsPaths paths, string configDir, string name) => name switch
+    {
+        "profiles.json" => paths.ProfilesPath,
+        "groups.json" => paths.GroupsPath,
+        _ => Path.Combine(configDir, name),
+    };
+
+    /// <summary>Reads one entry with a hard size limit (null when too large) and checks that it is JSON.</summary>
+    private static byte[]? ReadJson(ZipArchiveEntry entry)
+    {
+        if (entry.Length > MaxEntryBytes)
+        {
+            return null;
+        }
+
+        using var source = entry.Open();
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int read;
+        while ((read = source.Read(chunk, 0, chunk.Length)) > 0)
+        {
+            // The header size can lie; count what really comes out.
+            if (buffer.Length + read > MaxEntryBytes)
+            {
+                return null;
+            }
+
+            buffer.Write(chunk, 0, read);
+        }
+
+        var bytes = buffer.ToArray();
+        using var _ = JsonDocument.Parse(bytes);
+        return bytes;
+    }
+}
+
+/// <summary>Why a ZIP was not restored.</summary>
+public enum RestoreProblem
+{
+    /// <summary>Not a ZIP from "Download everything".</summary>
+    NotAnExport = 0,
+
+    /// <summary>Broken ZIP or a file in it is not valid JSON.</summary>
+    Unreadable = 1,
+
+    /// <summary>A file in the ZIP is larger than <see cref="DataRestore.MaxEntryBytes"/>.</summary>
+    TooLarge = 2,
+}
+
+/// <summary>One recipe from <c>recipes.json</c>, as far as a restore needs it.</summary>
+public sealed record RestoreRecipe(string Id, string? SourceUrl);
+
+/// <summary>Outcome of a restore.</summary>
+/// <param name="Problem">Null when the files were restored.</param>
+/// <param name="Files">Number of data files written.</param>
+/// <param name="Recipes">Recipes listed in the ZIP.</param>
+public sealed record RestoreResult(RestoreProblem? Problem, int Files, IReadOnlyList<RestoreRecipe> Recipes)
+{
+    /// <summary>A failed restore; nothing was written.</summary>
+    public static RestoreResult Failed(RestoreProblem problem) => new(problem, 0, []);
+
+    /// <summary>Source links of the listed recipes (own recipes have none).</summary>
+    public IEnumerable<RestoreRecipe> RecipeLinks => Recipes.Where(r => r.SourceUrl is { Length: > 0 });
+}

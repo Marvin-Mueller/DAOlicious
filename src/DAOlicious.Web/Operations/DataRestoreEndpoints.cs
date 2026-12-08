@@ -1,0 +1,129 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Import;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DAOlicious.Web.Operations;
+
+/// <summary>
+/// "Restore from the ZIP" on the privacy page: a plain form post with the export ZIP and a
+/// confirmation box (it replaces the household's data). Behind the site password and sign-in
+/// like the download, with antiforgery (form parameters). The outcome comes back as
+/// <c>?wiederherstellen=&lt;code&gt;</c> on the privacy page, which explains it.
+/// </summary>
+public static class DataRestoreEndpoints
+{
+    /// <summary>Path of the upload.</summary>
+    public const string Path = "/daten/import";
+
+    /// <summary>Query key of the outcome on the privacy page.</summary>
+    public const string ResultKey = "wiederherstellen";
+
+    /// <summary>Maps <see cref="Path"/>.</summary>
+    public static WebApplication MapDataRestoreEndpoints(this WebApplication app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+
+        var paths = app.Services.GetRequiredService<OpsPaths>();
+        _ = app.MapPost(Path, (
+            [FromForm] IFormFile? file,
+            [FromForm] string? confirm,
+            IRecipeQuery recipes,
+            IImportJobScheduler jobs,
+            TimeProvider time,
+            ILogger<DataRestoreMarker> logger) =>
+        {
+            if (file is null || file.Length == 0)
+            {
+                return Back("leer");
+            }
+
+            if (confirm != "ja")
+            {
+                return Back("bestaetigen");
+            }
+
+            if (file.Length > DataRestore.MaxZipBytes)
+            {
+                return Back("gross");
+            }
+
+            RestoreResult result;
+            try
+            {
+                using var stream = file.OpenReadStream();
+                result = DataRestore.Restore(paths, stream, time.GetUtcNow());
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                DataRestoreMarker.LogFailed(logger, ex);
+                return Back("fehler");
+            }
+
+            if (result.Problem is { } problem)
+            {
+                return Back(problem switch
+                {
+                    RestoreProblem.TooLarge => "gross",
+                    RestoreProblem.NotAnExport => "fremd",
+                    RestoreProblem.Unreadable or _ => "kaputt",
+                });
+            }
+
+            var (queued, missing) = QueueMissing(result, recipes, jobs);
+            DataRestoreMarker.LogRestored(logger, result.Files, queued, missing);
+            return Results.LocalRedirect($"/datenschutz?{ResultKey}=ok&rezepte={queued}&fehlen={missing}#privacy-restore");
+        }).WithMetadata(new RequestSizeLimitAttribute(DataRestore.MaxZipBytes + (1024 * 1024)));
+
+        return app;
+    }
+
+    /// <summary>
+    /// Queues a normal import for every listed recipe that is not in the recipe DB and has a
+    /// link that the import accepts; returns how many were queued and how many stay missing
+    /// (own recipes without a link, or links the import refuses).
+    /// </summary>
+    public static (int Queued, int Missing) QueueMissing(RestoreResult result, IRecipeQuery recipes, IImportJobScheduler jobs)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        ArgumentNullException.ThrowIfNull(recipes);
+        ArgumentNullException.ThrowIfNull(jobs);
+
+        int queued = 0, missing = 0;
+        HashSet<string> seen = [with(StringComparer.OrdinalIgnoreCase)];
+        foreach (var recipe in result.Recipes)
+        {
+            if (recipes.GetById(recipe.Id) is not null)
+            {
+                continue;
+            }
+
+            if (recipe.SourceUrl is { Length: > 0 } url && RecipeImportHelper.ValidateRecipeAddress(url) is null)
+            {
+                // The same link listed twice is imported once (the queue runs one by one anyway).
+                if (seen.Add(url))
+                {
+                    _ = jobs.EnqueueRecipe(url);
+                    queued++;
+                }
+            }
+            else
+            {
+                missing++;
+            }
+        }
+
+        return (queued, missing);
+    }
+
+    private static IResult Back(string code) => Results.LocalRedirect($"/datenschutz?{ResultKey}={code}#privacy-restore");
+}
+
+/// <summary>Log category of the restore.</summary>
+public sealed partial class DataRestoreMarker
+{
+    [LoggerMessage(Level = LogLevel.Error, Message = "Data restore failed")]
+    internal static partial void LogFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Data restored: {Files} files, {Queued} recipes queued, {Missing} recipes missing")]
+    internal static partial void LogRestored(ILogger logger, int files, int queued, int missing);
+}

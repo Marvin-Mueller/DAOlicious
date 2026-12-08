@@ -94,6 +94,19 @@ public sealed class OpsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task StatusReportsTheSchemaVersionOfTheDbAndTheApp()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var schema = doc.RootElement.GetProperty("schema");
+        // The test DB is made by hand, without the ingest's stamp: version 0.
+        Assert.Equal(0, schema.GetProperty("db").GetInt32());
+        Assert.Equal(Data.RecipeDbSchema.KnownVersion, schema.GetProperty("app").GetInt32());
+    }
+
+    [Fact]
     public async Task ClientErrorsAreNotCounted()
     {
         await using var factory = new OpsFactory(DbPath);
