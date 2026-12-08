@@ -89,6 +89,7 @@ Two independent axes: intrinsic load (belongs to the ingredient) vs. structural 
 | Product picture, feature status | `docs/product/feature-map.md` |
 | Deliberately rejected ideas | `docs/product/rejected.md` |
 | Automation, releases, guardrails | `docs/automation/` |
+| Checking the live app from the cloud | `docs/automation/prod-access.md` |
 | Feature plans | `docs/plans/` |
 | What's new | `CHANGELOG.md` |
 

@@ -159,7 +159,7 @@ add per-person options (Marvin, 2026-12-08: features are not bolted on, the app 
 
 ## In progress (manual threads, do not duplicate)
 
-Nothing open.
+- `households-folders` (17b) and a demo household for the agent key (ADR 0038 stage 2): manual thread "Give agents cloud access to prod app", 2026-12-08.
 
 ## Ready (sorted by score)
 
