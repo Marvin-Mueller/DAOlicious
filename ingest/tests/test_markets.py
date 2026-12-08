@@ -230,6 +230,23 @@ def test_more_chains_are_recognised():
     assert markets.chain_of({"name": "PENNY Markt"}) == "penny"
     assert markets.chain_of({"brand": "Netto Marken-Discount"}) == "netto"
     assert "kaufland" in markets.build_query(47.38, 8.54, 3000)
+    assert markets.chain_of({"shop": "supermarket", "name": "denn's Biomarkt"}) == "denns"
+    assert markets.chain_of({"shop": "supermarket", "brand": "Bio Company"}) == "biocompany"
+
+
+def test_drugstores_are_recognised_only_as_drugstores():
+    assert markets.chain_of({"shop": "chemist", "name": "dm-drogerie markt"}) == "dm"
+    assert markets.chain_of({"shop": "chemist", "brand": "Müller"}) == "mueller"
+    assert markets.chain_of({"shop": "chemist", "brand": "Rossmann"}) == "rossmann"
+    assert markets.chain_of({"shop": "chemist", "brand": "BUDNI"}) == "budni"
+    # A supermarket or bakery named like a drugstore chain is not one.
+    assert markets.chain_of({"shop": "supermarket", "name": "Müller Frischmarkt"}) is None
+    assert markets.chain_of({"shop": "chemist", "name": "Coop Vitality"}) is None
+    query = markets.build_query(47.38, 8.54, 3000)
+    assert '["shop"="chemist"]' in query and "rossmann" in query
+    # Drugstore names are not matched against supermarkets.
+    grocery_part = query.split('["shop"="chemist"]')[0]
+    assert "rossmann" not in grocery_part and "müller" not in grocery_part
 
 
 def test_map_search_leaves_out_distances_and_marks_truncation(tmp_path, monkeypatch):

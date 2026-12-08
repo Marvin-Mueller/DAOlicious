@@ -248,6 +248,8 @@ The "Say" and "Don't say" columns are the German UI words.
 | Portionen, „Für 3 Personen“ | Servings, Ausbeute, Yield | portions: what the recipe's amounts are for; amounts are shown "for" the people under „Heute für“ |
 | Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
+| Küchenkarte | Allergiekarte, Allergiepass, Chef-Card | card for restaurant staff: what to leave out and what to ask, in the restaurant's language (ADR 0033) |
+| Eher nicht / Nachfragen | Grün, passt (for menu dishes) | the only two answers for a dish on a photographed menu; a menu dish never „passt“ (ADR 0033) |
 | Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |
 | Neu bewerten | Aktualisieren, Refresh | re-assess: reload a recipe with an old rating from its page and assess it |
 | Einstellungen | Profile, Settings | settings: page `/profile` |
@@ -260,11 +262,16 @@ The "Say" and "Don't say" columns are the German UI words.
 | Kochmodus, Schritt für Schritt kochen | Kochansicht, Step-Modus | cooking mode: page `/recipe/<id>/kochen`, one step per screen |
 | Timer | Wecker, Countdown, Kurzzeitmesser | timer started from a time in a step |
 | Uhr-App, Sperrbildschirm, Kurzbefehl | Wecker-App, Lockscreen, Shortcut | Clock app, lock screen, Shortcut: Apple's own German names |
+| Nährwerte, „Nährwerte pro Person“ | Nährstoffe, Makros, Kalorien (as a heading) | nutrition values of one serving; always per person, never per recipe or per party (ADR 0031) |
+| vom Tag | RI, Referenzwert, Tagesbedarf | share of the reference intake for one day (EU 1169/2011), a neutral number, never coloured |
+| Nutri-Score-Methode; short „Nutri B“ in the list badge, „Nutri-Score“ as the name of the choice | offizieller Nutri-Score, Nutri-Score-Logo or its colours, gesund/ungesund | the letter computed with the Nutri-Score method; never presented as the official label |
+| Teller | optimaler Teller, Tellermodell | the balanced-plate check (vegetables, protein, starch) |
 
 ## Decisions (2026-12-06)
 
 Marvin approved the direction: inviting, very intuitive, elegant, with character.
-The unique selling point is the precise detection of histamine/lactose problems,
+The unique selling point is the precise detection of intolerance problems per person
+(histamine and lactose first, allergens, diets and more since),
 so **the assessment is the heart of the UI**:
 
 1. **Traffic light as the defining element.** In every list row directly below the title

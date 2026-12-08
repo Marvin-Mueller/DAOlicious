@@ -7,8 +7,8 @@ merge, add new ideas as a line.
 
 ## Target picture
 
-DAOlicious is the recipe collection for a household with histamine and lactose
-intolerance. You should see **on the phone, in seconds** what you can cook today, why a
+DAOlicious is the recipe collection for a household with food intolerances, allergies
+and diets, rated per person (it started with histamine and lactose). You should see **on the phone, in seconds** what you can cook today, why a
 recipe is yellow or red and what to replace, and keep your own collection as easily as in
 a normal recipe app.
 
@@ -85,6 +85,7 @@ other gaps).
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
 | Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; ADR 0007, `docs/plans/diets-allergens.md` |
 | Fructose and sorbitol | ✅ M | food traits like the allergens, chips under "Allergies and more"; plan `auto-2026-12-07-fructose-sorbitol.md`; "small amounts are fine" per person (ADR 0028) |
+| Single tree nuts (almond, hazelnut, … under "nuts") | ✅ M | sub-traits like pork under meat, chips under "More"; plan `auto-2026-12-08-single-tree-nuts.md` |
 | Legumes | ✅ M | trait under "More"; avoiding legumes also avoids soy, peanut and lupin (`TraitFamilies`); plan `auto-2026-12-08-legumes.md` |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |

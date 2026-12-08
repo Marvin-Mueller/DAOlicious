@@ -108,6 +108,12 @@ most once per run; if the fire is refused, do not retry.
      sense in the "New" notice. If the feature is not self-explanatory and has no
      tour: "should". Click through the tour (`/?tour=id` or the tour's start
      page): every step hits its target, texts short, nothing hides anything important.
+   - **README, docs and help:** If the PR adds a tab or main feature, or visibly changes a
+     page shown in the README images, the README ("Features", gallery) and the images
+     from `scripts/screenshots.sh` must follow (missing: should). A claim in the README,
+     docs or in-app help that the PR makes wrong (a feature described differently, a
+     removed option, wrong numbers): blocking, since people read it as how the app
+     works. Regenerated images: look at them like in the visual review, demo data only.
    - **Interaction tests:** A new or changed interactive control (button, chip, stepper,
      sheet, enhanced form) without a Playwright test in `e2e/tests/` that taps it on the
      phone profile and checks the result the person sees: blocking. In the visual review,
