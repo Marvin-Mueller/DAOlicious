@@ -51,6 +51,30 @@ public sealed class WebRecipeIdTests
         Assert.Equal("chefkoch-123", WebRecipeId.RecipeIdFor(WebRecipeId.NormalizeChefkoch(url)));
 
     [Theory]
+    [InlineData("https://www.chefkoch.de/rezepte/4432551781096876/Shakshuka.html", "chefkoch-4432551781096876")]
+    [InlineData("https://www.chefkoch.de/rezepte/0/any-slug", "chefkoch-0")]
+    [InlineData("https://www.chefkoch.de/rezepte/123/?foo=bar", "chefkoch-123")]
+    [InlineData("https://www.chefkoch.de/rezepte/123/#kommentare", "chefkoch-123")]
+    [InlineData("  https://www.chefkoch.de/rezepte/123/x.html  ", "chefkoch-123")]
+    public void ChefkochRecipeLinks_GiveTheChefkochId(string url, string id) =>
+        Assert.Equal(id, WebRecipeId.RecipeIdFor(url));
+
+    /// <summary>
+    /// The rule is anchored to the Chefkoch recipe path with ASCII digits: anything else is a
+    /// plain web page (web- ID), never a chefkoch- ID that could collide with a real recipe.
+    /// </summary>
+    [Theory]
+    [InlineData("https://evil.example/rezepte/123/x.html")]
+    [InlineData("https://evil.example/?u=https://www.chefkoch.de/rezepte/123/")]
+    [InlineData("https://www.chefkoch.de/rezepte/")]
+    [InlineData("https://www.chefkoch.de/rezepte/123")]
+    [InlineData("https://www.chefkoch.de/rezepte/abc/foo.html")]
+    [InlineData("https://www.chefkoch.de/rezepte/٤٤٣/foo")]
+    [InlineData("https://www.chefkoch.de/magazin/artikel/123/")]
+    public void OtherPaths_NeverGetAChefkochId(string url) =>
+        Assert.StartsWith("web-", WebRecipeId.RecipeIdFor(url), StringComparison.Ordinal);
+
+    [Theory]
     [InlineData("https://fooby.ch/de/rezepte/21359/risotto")]
     [InlineData("https://notchefkoch.de/rezepte/123/x.html")]
     [InlineData("not a link")]

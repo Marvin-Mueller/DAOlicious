@@ -22,16 +22,6 @@ public static partial class RecipeImportHelper
     [GeneratedRegex(@"^Progress:\s*([0-9]+)/([0-9]+)\s*(\S*)", RegexOptions.CultureInvariant)]
     private static partial Regex ProgressLineRegex();
 
-    // Mirrors Python's re.search(r"/rezepte/(\d+)/", url) in import_recipes.py.
-    // re.search means the pattern can appear anywhere in the string (not anchored),
-    // and the digit segment must be followed by a literal slash.
-    // [0-9]+ is used instead of \d+ to restrict to ASCII digits — .NET's \d
-    // matches all Unicode decimal digits by default, which would allow IDs like
-    // "٤٤٣" that Chefkoch never produces.  Explicit [0-9] ensures byte-for-byte
-    // parity with real Chefkoch URLs and avoids unexpected DB keys.
-    [GeneratedRegex(@"/rezepte/([0-9]+)/", RegexOptions.CultureInvariant)]
-    private static partial Regex RecipeIdSegmentRegex();
-
     // Python result line of a written recipe: "  OK      <id>  verdict=<name>  <url>"
     [GeneratedRegex(@"^\s*OK\s+([A-Za-z0-9_-]+)\s+verdict=", RegexOptions.CultureInvariant | RegexOptions.Multiline)]
     private static partial Regex OkLineRegex();
@@ -79,47 +69,6 @@ public static partial class RecipeImportHelper
     /// </summary>
     public static TextRef? ValidateRecipeAddress(string? recipeAddress) =>
         PythonRecipeImporter.ValidateRecipeUrl(recipeAddress);
-
-    /// <summary>
-    /// Extracts a stable, idempotent recipe ID from a Chefkoch URL.
-    ///
-    /// Schema: <c>chefkoch-&lt;numeric-recipe-id&gt;</c>
-    ///
-    /// The numeric ID is the digit sequence in the path segment after
-    /// <c>/rezepte/</c>.  Example:
-    /// <code>
-    ///   https://www.chefkoch.de/rezepte/4432551781096876/Shakshuka.html
-    ///   → "chefkoch-4432551781096876"
-    /// </code>
-    ///
-    /// This mirrors Python's <c>recipe_id_from_url</c> in
-    /// <c>daolicious_ingest/import_recipes.py</c>, which uses
-    /// <c>re.search(r"/rezepte/(\d+)/", url)</c>.  Key difference:
-    /// Python raises a <c>ValueError</c> on no match; this method
-    /// returns <see langword="null"/> so callers can null-check without
-    /// try/catch.
-    /// </summary>
-    /// <param name="address">
-    /// Chefkoch URL.  Does not need to pass <see cref="ValidateChefkochAddress"/>
-    /// first — the ID is extracted from any URL that contains a
-    /// <c>/rezepte/&lt;digits&gt;/</c> segment.
-    /// </param>
-    /// <returns>
-    /// A stable identifier of the form <c>chefkoch-&lt;digits&gt;</c>, or
-    /// <see langword="null"/> when <paramref name="address"/> is
-    /// <see langword="null"/>, empty, whitespace, or contains no
-    /// <c>/rezepte/&lt;digits&gt;/</c> segment.
-    /// </returns>
-    public static string? RecipeIdFromAddress(string? address)
-    {
-        if (string.IsNullOrWhiteSpace(address))
-        {
-            return null;
-        }
-
-        var match = RecipeIdSegmentRegex().Match(address);
-        return match.Success ? $"chefkoch-{match.Groups[1].Value}" : null;
-    }
 
     /// <summary>
     /// Validates <paramref name="recipeAddress"/> against the Chefkoch recipe URL pattern.
