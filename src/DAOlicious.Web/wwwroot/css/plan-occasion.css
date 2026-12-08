@@ -1,0 +1,36 @@
+/* Occasions on the week plan (PlanOccasion, PlanTimelineSheet; wish 33b, ADR 0053). The
+   occasion block sits at the top of its day like the guest strip: a quiet sunken fill with an accent edge
+   that names the meal, not a card of its own. The timeline list (time column plus text) is
+   a design-system pattern, documented in /design and docs/design/README.md. */
+.plan-occasion {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-surface-2);
+    border-left: 3px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    scroll-margin-top: calc(var(--topbar-h) + var(--space-4));
+}
+.plan-occasion__head { display: grid; gap: var(--space-1); }
+.plan-occasion__title { font-size: var(--text-md); font-weight: var(--weight-strong); margin: 0; }
+.plan-occasion__meta { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
+.plan-occasion__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.plan-occasion__actions form { margin-left: auto; }
+.plan-occasion__time { max-width: 10rem; }
+
+/* Group headings take the guest strip's small strong title (.plan-guests__title). */
+.plan-timeline__group { margin: var(--space-3) 0 var(--space-1); color: var(--color-text-2); }
+.plan-timeline__missing { margin: var(--space-1) 0 0; padding-left: var(--space-4); }
+
+/* Timeline list: a fixed time column and the text, one row per step. */
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.timeline__line { display: grid; grid-template-columns: 3.5rem 1fr; gap: var(--space-3); align-items: baseline; }
+.timeline__time { font-variant-numeric: tabular-nums; font-weight: var(--weight-strong); }
+.timeline__text { display: grid; gap: 2px; min-width: 0; }
+.timeline__title { overflow-wrap: anywhere; }
+.timeline__meta { font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
+
+@media print {
+    .plan-occasion__actions form,
+    .plan-day__occasion { display: none; }
+}

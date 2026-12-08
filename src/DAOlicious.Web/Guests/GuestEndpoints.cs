@@ -40,8 +40,7 @@ public static class GuestEndpoints
         _ = app.MapPost("/woche/gaeste/link", (IFormCollection form, HttpContext ctx, GuestInviteStore invites, ProfileStore people, AudienceResolver audiences) =>
         {
             var today = audiences.Today();
-            if (MealPlanEndpoints.ParseDay(form["day"]) is not { } day || MealPlanEndpoints.ParseMeal(form["meal"]) is not { } meal
-                || !MealPlanEndpoints.CanPlan(day, today))
+            if (MealPlanEndpoints.PlannableSlot(form, today) is not (var day, var meal))
             {
                 return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(today));
             }
