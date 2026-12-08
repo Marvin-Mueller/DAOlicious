@@ -91,6 +91,7 @@ relative luminance) and writes the result into the PR.
 | Section | `.section`, `.section__title` | structure within a page |
 | List/row | `.list`, `.row` (`__thumb`, `__title`, `__meta`, `__chevron`) | everything you tap to go deeper |
 | Traffic light | `<VerdictBadge>` (`Chip` optional), `.verdict-panel` | dot + text; panel once per recipe page |
+| Score badge | `<ScoreBadges>`, `.score-badge` (css/score-badge.css) | nutrition score in a list row's meta line ("Nutri B", "Teller 2/3"), only for scores a person of "Today for" chose on their person page; outlined pill in `--color-line-strong`, never a traffic light colour or a fill; "*" with hidden text when computed without the party's substitute (wish 12e, ADR 0031) |
 | Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` | max. one primary per screen |
 | Icon button | `.icon-btn` (`--accent`) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
 | Segmented | `.segmented` (`--fill`) | 2–3 equivalent views/options, as links without JS |
@@ -110,6 +111,7 @@ relative luminance) and writes the result into the PR.
 | Search and filter | `<RecipeFinder>`: `.finder`, `.search` (`__icon`, `__input`), `.finder__toggle` with counter, filter sheet, `.active-filters` with `.chip--remove` | recipe list: the search field searches while typing (`data-live-search`, replaces the history entry), rare filters in the sheet, active filters as tappable chips to remove |
 | Segmented as selection | `.segmented.segmented--radio` with `label.segmented__item` + hidden radio | 2–4 values in a form (e.g. time in the filter sheet) |
 | Selection chips | `.chip-choices` with `label.chip` + hidden radio or checkbox | many values to tap (category in the filter, categories of a recipe) |
+| Grouped picker | `<TraitFields>`: `.traits`, `.traits__label`, `.traits__all` (a `details.more`) with `.traits__search` (`.search` inside the disclosure, `js/trait-picker.js`), `.traits__group` + `.traits__heading`, `.traits__family` (indented members with a hairline) | long choice lists (allergies and more, ADR 0029): chosen first, common next, everything else by group behind "All N"; the search filters while typing and hides empty groups, Enter never submits; without JS the field stays hidden and all groups show. Every value renders exactly once, so one checkbox reaches the form |
 | Categories | `<RecipeCategories>`: `.recipe-tags__list` (chips as links to the filtered list, pencil chip opens the sheet) | recipe page below the title |
 | Note | `<RecipeNote>`: `.recipe-note` (`__text` with line breaks, `__empty` as a dashed area), sheet with `.input--area` | recipe page below the instructions |
 | Photos and videos | `<RecipeMedia>`: `.media__photos` (square tiles, remove button top right), `.media__videos` (`details.media__player` loads the player only when opened, otherwise `.media__link`), upload as `.upload` with `input[data-resize]` | recipe page below the note |

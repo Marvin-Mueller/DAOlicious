@@ -146,7 +146,24 @@ public sealed record NutritionOutputDto(
     [property: JsonPropertyName("coverage")] decimal Coverage,
     [property: JsonPropertyName("lines")] IReadOnlyList<NutritionLineOutputDto> Lines,
     [property: JsonPropertyName("skipped")] IReadOnlyList<int> Skipped,
-    [property: JsonPropertyName("negligible")] IReadOnlyList<int> Negligible);
+    [property: JsonPropertyName("negligible")] IReadOnlyList<int> Negligible,
+    [property: JsonPropertyName("scores"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    NutritionScoresOutputDto? Scores = null);
+
+/// <summary>
+/// Scores at ingest (ADR 0031, point 6, wish 12e): for the original and for the default
+/// substitution; <c>picks</c> = candidate index per flag for the default settings (null = original).
+/// Missing when a line that is not negligible was not counted (coverage below 1).
+/// </summary>
+public sealed record NutritionScoresOutputDto(
+    [property: JsonPropertyName("original")] DishScoreOutputDto Original,
+    [property: JsonPropertyName("default")] DishScoreOutputDto Default,
+    [property: JsonPropertyName("picks")] IReadOnlyList<int?> Picks);
+
+/// <summary>Nutri-Score letter (2023 method, "A"–"E") and the balanced-plate parts present ("vegetables", "protein", "starch").</summary>
+public sealed record DishScoreOutputDto(
+    [property: JsonPropertyName("nutri")] string Nutri,
+    [property: JsonPropertyName("plate")] IReadOnlyList<string> Plate);
 
 /// <summary>
 /// A counted line: index into the ingredients, grams, the eight values (kcal, fat, saturates,

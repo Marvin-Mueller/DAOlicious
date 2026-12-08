@@ -90,8 +90,19 @@ public sealed class IngestProcessor(
                 l.Index, l.Grams, l.Values.ToArray(), l.Flag,
                 l.Swaps is { } swaps ? [.. swaps.Select(s => s?.ToArray())] : null))],
             result.Skipped,
-            result.Negligible);
+            result.Negligible,
+            result.Scores is { } scores
+                ? new NutritionScoresOutputDto(Score(scores.Original), Score(scores.Default), scores.DefaultPicks)
+                : null);
     }
+
+    private static DishScoreOutputDto Score(DishScore score) => new(
+        score.NutriScore.ToString(),
+        [.. PlateNames.Where(p => score.Plate.HasFlag(p.Part)).Select(p => p.Name)]);
+
+    /// <summary>Stored names of the plate parts (contract, docs/data-contract.md).</summary>
+    private static readonly (PlateParts Part, string Name)[] PlateNames =
+        [(PlateParts.Vegetables, "vegetables"), (PlateParts.Protein, "protein"), (PlateParts.Starch, "starch")];
 
     /// <summary>Lines the knowledge base knows nothing about (no histamine, lactose or trait entry).</summary>
     private List<string> UnknownNames(IReadOnlyList<IngredientInputDto> lines) =>
