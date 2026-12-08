@@ -59,3 +59,4 @@ Briefly, with a reason.
 - [0025 Food and symptom diary: own store per person, hints from counting](0025-food-diary.md)
 - [0026 Versioned contract for recipes.db](0026-versioned-db-contract.md)
 - [0027 Household data: plain JSON files in one household folder behind one gate](0027-household-data-folder.md)
+- [0029 Nutrition as its own axis: per-line values at ingest, sums at runtime](0029-nutrition-as-its-own-axis.md)
