@@ -77,7 +77,8 @@ _ = builder.Services.AddSingleton<MealPlanStore>();
 // Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.
 _ = builder.Services.AddSingleton(new MarketStore(
     household.PathOf(MarketStore.FileName),
-    household.PathOf(MarketStore.FavouritesFileName)));
+    household.PathOf(MarketStore.FavouritesFileName),
+    household.Gate));
 _ = builder.Services.AddSingleton(new MarketNoteStore(
     household.PathOf(MarketNoteStore.FileName), household.Gate));
 _ = builder.Services.AddSingleton(new ShoppingPriceStore(

@@ -125,6 +125,23 @@ public sealed class HouseholdFolderTests : IDisposable
     }
 
     [Fact]
+    public async Task Markets_WaitForTheHouseholdGate()
+    {
+        var household = new HouseholdFolder(_dir);
+        var markets = new MarketStore(
+            household.PathOf(MarketStore.FileName), household.PathOf(MarketStore.FavouritesFileName), household.Gate);
+        _ = Directory.CreateDirectory(_dir);
+        await File.WriteAllTextAsync(markets.MarketsPath, MarketStoreTests.SampleJson);
+
+        await AssertWaitsForGate(
+            household,
+            whileHeld: () => markets.ToggleFavourite("node/1"),
+            blocked: () => markets.ToggleFavourite("way/2"));
+
+        Assert.Equal(["node/1", "way/2"], markets.FavouriteIds().Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task RecipeExtras_WaitForTheHouseholdGate()
     {
         var household = new HouseholdFolder(_dir);
