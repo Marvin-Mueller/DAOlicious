@@ -63,6 +63,9 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
   ingredients each step needs, and "Tolerated it?" at the end.
 
+- **Eating out.** A kitchen card for the restaurant staff in six languages: what to
+  leave out and what to ask, for everyone at the table, full screen and offline.
+
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before
   complaints, a report for the doctor and elimination phases. Hints only, never a

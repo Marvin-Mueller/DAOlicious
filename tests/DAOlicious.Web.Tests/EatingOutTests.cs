@@ -1,0 +1,131 @@
+using DAOlicious.Domain;
+using DAOlicious.Web.EatingOut;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>Kitchen card for eating out (wish 14b, ADR 0033): templates and the page.</summary>
+public sealed class EatingOutTests : ProfileHostTestBase
+{
+    private static readonly AllergyCardTemplates Templates = AllergyCardTemplates.Shared;
+
+    [Fact]
+    public void Templates_HaveEveryKeyInEveryLanguage()
+    {
+        Assert.Equal(["de", "en", "es", "fr", "it", "pt"], Templates.Languages.Select(l => l.Code));
+        foreach (var lang in Templates.Languages)
+        {
+            foreach (var key in AllergyCardTemplates.FixedKeys.Concat(AllergyCard.AllKeys))
+            {
+                Assert.True(
+                    lang.Texts.TryGetValue(key, out var text) && !string.IsNullOrWhiteSpace(text),
+                    $"Kitchen card template '{key}' is missing in '{lang.Code}' (EatingOut/allergy-card.json).");
+            }
+
+            Assert.Contains("{0}", lang["intro.party"], StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void Templates_GermanAndEnglishAreReviewed_OthersSaySo()
+    {
+        Assert.All(Templates.Languages, l => Assert.Equal(l.Code is "de" or "en", l.Reviewed));
+    }
+
+    [Theory]
+    [InlineData("fr", "de", "fr")]
+    [InlineData(null, "es", "es")]
+    [InlineData(null, "de", "de")]
+    [InlineData("xx", "de", "de")]
+    [InlineData(null, "nl", "en")]
+    public void Pick_ChosenThenUiLanguageThenEnglish(string? chosen, string ui, string expected) =>
+        Assert.Equal(expected, Templates.Pick(chosen, ui).Code);
+
+    [Fact]
+    public void Card_TextForSharing_HasBothParts()
+    {
+        var card = KitchenCard.For([IntoleranceSettings.Default], Templates.Pick("en", "de"));
+
+        var text = card.ToText();
+
+        Assert.StartsWith("Please note", text, StringComparison.Ordinal);
+        Assert.Contains("Please leave out:", text, StringComparison.Ordinal);
+        Assert.Contains("• milk, cream and fresh cheese such as cream cheese (lactose)", text, StringComparison.Ordinal);
+        Assert.Contains("Could you tell me:", text, StringComparison.Ordinal);
+        Assert.Contains("I cannot tolerate some foods.", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Card_SeveralConcernedPeople_SaysHowMany()
+    {
+        var en = Templates.Pick("en", "de");
+        var lactose = new IntoleranceSettings(false, true, true);
+        var nothing = new IntoleranceSettings(false, false, true);
+
+        Assert.StartsWith("2 people at this table", KitchenCard.For([IntoleranceSettings.Default, lactose], en).Intro, StringComparison.Ordinal);
+        Assert.StartsWith("I cannot", KitchenCard.For([lactose, nothing], en).Intro, StringComparison.Ordinal);
+        Assert.True(KitchenCard.For([nothing], en).IsEmpty);
+    }
+
+    [Fact]
+    public void Card_DietsOnly_MakeNoMedicalClaim_AndCountOnlyTheConcerned()
+    {
+        var en = Templates.Pick("en", "de");
+        var vegan = new IntoleranceSettings(false, false, true, Diet: Diet.Vegan);
+        var vegetarian = new IntoleranceSettings(false, false, true, Diet: Diet.Vegetarian);
+        var lactose = new IntoleranceSettings(false, true, true);
+
+        var choice = KitchenCard.For([vegan, vegetarian], en);
+        Assert.StartsWith("2 people at this table do not eat", choice.Intro, StringComparison.Ordinal);
+        Assert.DoesNotContain("intolerance", choice.ToText(), StringComparison.OrdinalIgnoreCase);
+
+        var mixed = KitchenCard.For([vegan, lactose], en);
+        Assert.StartsWith("I cannot tolerate", mixed.Intro, StringComparison.Ordinal);
+        Assert.Contains("intolerance or allergy", mixed.Note, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_ShowsTheCardForTodayFor_InTheUiLanguage()
+    {
+        var html = await Client.GetStringAsync(new Uri("/auswaerts", UriKind.Relative));
+
+        Assert.Contains("id=\"kitchen-card\"", html, StringComparison.Ordinal);
+        Assert.Contains("lang=\"de\"", html, StringComparison.Ordinal);
+        Assert.Contains("Bitte beachten", html, StringComparison.Ordinal);
+        Assert.Contains("(Histamin)", html, StringComparison.Ordinal);
+        Assert.Contains("data-card-full", html, StringComparison.Ordinal);
+        Assert.Contains("data-tour=\"kitchen-card-language\"", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"audience\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("audience__out", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_OtherLanguage_ShowsItAndSaysWhenUnchecked()
+    {
+        var html = await Client.GetStringAsync(new Uri("/auswaerts?sprache=fr", UriKind.Relative));
+
+        Assert.Contains("Merci de noter", html, StringComparison.Ordinal);
+        Assert.Contains("aria-current=\"true\"", html, StringComparison.Ordinal);
+        Assert.Contains("noch nicht gepr", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_OnePerson_ShowsOnlyTheirCard_AndLinksBack()
+    {
+        var html = await Client.GetStringAsync(new Uri($"/auswaerts?person={LactoseOnly.Id}&sprache=en", UriKind.Relative));
+
+        Assert.Contains("(lactose)", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("(histamine)", html, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/profile/person/{LactoseOnly.Id}\" class=\"back-link\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"audience\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task EntryPoints_TodayForSheet_AndPersonPage()
+    {
+        var home = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var person = await Client.GetStringAsync(new Uri($"/profile/person/{LactoseOnly.Id}", UriKind.Relative));
+
+        Assert.Contains("href=\"/auswaerts\" class=\"btn btn--secondary btn--block audience__out\"", home, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/auswaerts?person={LactoseOnly.Id}\"", person, StringComparison.Ordinal);
+    }
+}
