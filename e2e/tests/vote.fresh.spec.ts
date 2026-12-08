@@ -15,7 +15,11 @@ async function clearTonight(page: import('@playwright/test').Page, post: (url: s
 
 test('Vote: both people pick, the last pick decides and plans the dish', async ({ page, context, baseURL }) => {
   const { personId, post } = await ownPerson(page, 'Wahl Test');
-  await context.addCookies([{ name: 'dao-fuer', value: 'alle', url: baseURL! }]);
+  // The party is named by id, not "alle": other fresh specs add and delete people of their
+  // own while this one runs, and "alle" would count them as voters too.
+  const firstHref = await page.locator('.diary__people a').filter({ hasNotText: 'Wahl Test' }).first().getAttribute('href') ?? '';
+  const firstId = new URL(firstHref, 'http://x').searchParams.get('person')!;
+  await context.addCookies([{ name: 'dao-fuer', value: encodeURIComponent(`${firstId},${personId}`), url: baseURL! }]);
   try {
     await clearTonight(page, post);
     await page.goto('/');
