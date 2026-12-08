@@ -295,6 +295,10 @@ Child-appropriate portions, milder spices and recipes kids can help with.
   "kids can help" tag on steps that are safe (stirring, washing, no knives or heat), set at
   ingest.
 - **No health claims about children;** intolerance settings work the same as for adults.
+- **Decided (26a, [ADR 0045](../adr/0045-kids-as-people-with-an-age-group.md)):**
+  age group from the D-A-CH bands on the person, portion factor from the energy guide values
+  as knowledge base data, head count becomes portions, "mild" as a taste with `hot` tagged at
+  ingest, "kids can help" step tags by strict keyword rules, no LLM.
 
 ## 27 Budget planning
 
@@ -337,6 +341,11 @@ Read-only access to a person's diary report, with explicit consent.
   texts, no other household data. Alternatively the existing PDF; the ADR weighs whether a
   link is worth the extra unauthenticated page (the reason `share-recipe-link` was
   rejected); if not, the feature is the PDF plus consent log and goes to rejected.md.
+- **Design (29a):** [ADR 0051](../adr/0051-doctor-report-stays-a-document.md) and
+  [plan](auto-2026-12-08-care-share-design.md): no link (rejected.md, 2026-12-08); the
+  report stays a document the person hands over, and 29b lets the person choose its parts
+  (notes off by default) with a line on the document that says what it contains. No
+  sharing log: the app cannot see what happens to a PDF.
 
 ## 30 Reminders without spam
 
