@@ -16,6 +16,10 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Videos">Linked video addresses; null when none.</param>
 /// <param name="DeletedAt">When the recipe was deleted (hidden, can be restored until <see cref="RecipeTrash"/> purges it); null when not.</param>
 /// <param name="Tried">Per person whether they tolerated the recipe after cooking; null when nobody answered.</param>
+/// <param name="FavoriteSince">
+/// Day the heart was switched on (household time zone), for "new favourites" in the monthly
+/// review (ADR 0052); null for favourites from before it was stored and when not a favourite.
+/// </param>
 public sealed record RecipeExtras(
     string RecipeId,
     bool Favorite = false,
@@ -25,7 +29,8 @@ public sealed record RecipeExtras(
     IReadOnlyList<string>? Videos = null,
     DateTimeOffset? DeletedAt = null,
     IReadOnlyList<TriedEntry>? Tried = null,
-    int? Servings = null)
+    int? Servings = null,
+    DateOnly? FavoriteSince = null)
 {
     /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -66,9 +71,24 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
     public RecipeExtras Get(string recipeId) =>
         GetAll().TryGetValue(recipeId, out var extras) ? extras : new RecipeExtras(recipeId);
 
-    /// <summary>Marks or unmarks a recipe as favourite.</summary>
-    public void SetFavorite(string recipeId, bool favorite) =>
-        Change(recipeId, e => e with { Favorite = favorite });
+    /// <summary>
+    /// Marks or unmarks a recipe as favourite. Switching it on stores <paramref name="on"/> as
+    /// <see cref="RecipeExtras.FavoriteSince"/> (kept when it already was one), off clears it.
+    /// </summary>
+    public void SetFavorite(string recipeId, bool favorite, DateOnly? on = null) =>
+        Change(recipeId, e => e with
+        {
+            Favorite = favorite,
+            FavoriteSince = SinceAfter(e, favorite, on),
+        });
+
+    /// <summary>Off clears the day; on keeps the day it was first switched on.</summary>
+    private static DateOnly? SinceAfter(RecipeExtras extras, bool favorite, DateOnly? on) => (favorite, extras.Favorite) switch
+    {
+        (false, _) => null,
+        (true, true) => extras.FavoriteSince,
+        (true, false) => on,
+    };
 
     /// <summary>
     /// The household's number of portions for a recipe whose page states none or a wrong one;

@@ -1,4 +1,6 @@
 @using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Profiles
 
 @* Amounts follow "Today for" (people + guests); the household can correct the recipe's
    portions (POST /rezept/portionen, docs/plans/portions.md). *@
@@ -12,7 +14,7 @@
         }
         else
         {
-            @T.Plural("Portions.For", Headcount)
+            @ForText
         }
     </p>
     <details class="portions__edit">
@@ -26,12 +28,16 @@
             <label for="portions-input" class="field__label">@T["Portions.Label"]</label>
             <div class="portions__row">
                 <input id="portions-input" name="servings" type="number" inputmode="numeric" class="input portions__input"
-                       min="1" max="@Portions.MaxServings" required value="@(Servings ?? Headcount)" />
+                       min="1" max="@Portions.MaxServings" required value="@(Servings ?? Audience.PortionsToBuy)" />
                 <button type="submit" class="btn btn--secondary">@T["Common.Save"]</button>
             </div>
             @if (Servings is null)
             {
                 <p class="hint">@T["Portions.Set.Hint"]</p>
+            }
+            @if (_kids > 0)
+            {
+                <p class="hint" data-testid="portions-need">@T["Portions.Need", Audience.Portions.ToString("0.##", T.Language.Culture)]</p>
             }
         </form>
     </details>
@@ -43,6 +49,24 @@
     /// <summary>Portions the amounts are written for; null when the recipe names none.</summary>
     [Parameter] public int? Servings { get; set; }
 
-    /// <summary>People plus guests at the table.</summary>
-    [Parameter] public int Headcount { get; set; } = 1;
+    /// <summary>People plus guests at the table ("Today for").</summary>
+    [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
+
+    private int _kids;
+
+    protected override void OnParametersSet() => _kids = Audience.People.Count(p => p.AgeGroup != AgeGroup.Adult);
+
+    // Names people, not fractions (ADR 0045): "Für 2 Erwachsene und 1 Kind"; adults only as before.
+    private string ForText
+    {
+        get
+        {
+            var adults = Audience.Headcount - _kids;
+            return _kids == 0
+                ? T.Plural("Portions.For", adults)
+                : adults == 0
+                    ? T["Portions.ForKids", T.Plural("Portions.Kids", _kids)]
+                    : T["Portions.ForFamily", T.Plural("Portions.Adults", adults), T.Plural("Portions.Kids", _kids)];
+        }
+    }
 }
