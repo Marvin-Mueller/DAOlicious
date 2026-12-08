@@ -17,7 +17,7 @@
             }
         }
         <button type="button" class="btn btn--quiet plan-budget__edit" popovertarget="plan-budget-sheet">
-            @T[Budget is null ? "Plan.Budget.Set" : "Plan.Budget.Change"]
+            @(Budget is null ? T["Plan.Budget.Set"] : T["Plan.Budget.Change"])
         </button>
     </p>
     <form id="plan-budget-sheet" popover class="sheet" method="post" action="@PlanBudgetEndpoints.Path" data-enhance aria-labelledby="plan-budget-title">
