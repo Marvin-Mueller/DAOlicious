@@ -25,6 +25,14 @@ py="$root/ingest/.venv/bin/python"
 cp e2e/fixtures/market-favourites.json "$data/market-favourites.json"
 # Three made-up nearby markets of two chains, so the chain chips can be tapped through.
 cp e2e/fixtures/markets.json "$data/markets.json"
+# One made-up menu (wish 14c), rated with the demo excerpt: no vision call in tests.
+cp e2e/fixtures/menus.json "$data/menus.json"
+# A menu draft as the vision call would leave it, to check and rate in the review (no API key).
+mkdir -p "$data/import-drafts/0000000000000000000000000000014c"
+cp e2e/fixtures/menu-draft/menu.json "$data/import-drafts/0000000000000000000000000000014c/"
+# The same read menu, left behind on the status page: the menu page lists it as still to check.
+mkdir -p "$data/import-drafts/0000000000000000000000000000014d"
+cp e2e/fixtures/menu-draft/menu.json "$data/import-drafts/0000000000000000000000000000014d/"
 "$py" ingest/seed_demo.py --db "$fresh/recipes.db" >/dev/null
 cp e2e/fixtures/markets.json "$fresh/markets.json"
 
