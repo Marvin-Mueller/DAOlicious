@@ -83,7 +83,7 @@ _ = builder.Services.AddSingleton(new MarketNoteStore(
 _ = builder.Services.AddSingleton(new ShoppingPriceStore(
     household.PathOf(ShoppingPriceStore.FileName)));
 _ = builder.Services.AddSingleton(new MarketWalkOrderStore(
-    household.PathOf(MarketWalkOrderStore.FileName)));
+    household.PathOf(MarketWalkOrderStore.FileName), household.Gate));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
 _ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
     sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));

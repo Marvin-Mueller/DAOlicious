@@ -13,13 +13,14 @@ public sealed record MarketWalkOrder(string MarketId, IReadOnlyList<string> Depa
 /// (also in the backup): what the household knows about a store, shared by everyone. There is
 /// no order per chain: we have no source for it and a guessed one would mislead. Like the notes,
 /// an order stays when a market stops being a favourite. Runtime path: file reads and writes only.
+/// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class MarketWalkOrderStore(string filePath)
+public sealed class MarketWalkOrderStore(string filePath, Lock? gate = null)
 {
     /// <summary>File name next to the profiles (also in the backup).</summary>
     public const string FileName = "market-walk-orders.json";
 
-    private readonly Lock _gate = new();
+    private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<MarketWalkOrder> _file = new(filePath);
 
     /// <summary>Path of the JSON file.</summary>
