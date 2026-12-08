@@ -64,8 +64,8 @@ public sealed class ShoppingSyncStoreTests : IDisposable
     {
         (string, string)[] items = [("3f2b9c1e-0000-4000-8000-000000000001", "  Brot  "), ("3f2b9c1e-0000-4000-8000-000000000002", "Milch")];
 
-        _store.AddOwnOffline(items, "Kim");
-        _store.AddOwnOffline(items, "Kim");
+        _ = _store.AddOwnOffline(items, "Kim");
+        _ = _store.AddOwnOffline(items, "Kim");
 
         var all = _store.GetAll();
         Assert.Equal(["Brot", "Milch"], all.Select(e => e.Name));
@@ -76,7 +76,7 @@ public sealed class ShoppingSyncStoreTests : IDisposable
     [Fact]
     public void AddOwnOffline_SkipsBadIds_AndEmptyNames_AndCutsLongNames()
     {
-        _store.AddOwnOffline([
+        _ = _store.AddOwnOffline([
             ("short", "Brot"),
             ("has spaces in it", "Milch"),
             ("abcdefgh-1", "   "),
@@ -85,6 +85,23 @@ public sealed class ShoppingSyncStoreTests : IDisposable
 
         var entry = Assert.Single(_store.GetAll());
         Assert.Equal(ShoppingListStore.MaxNameLength, entry.Name.Length);
+    }
+
+    [Fact]
+    public void AddOwnOffline_TakesTheDepartmentPerItem_AndReturnsOnlyNewIds()
+    {
+        (string, string)[] items = [("abcdefgh-1", "Erbsen"), ("abcdefgh-2", "Brot")];
+        static string? DepartmentOf((string Id, string Name) item)
+        {
+            return item.Id == "abcdefgh-1" ? "frozen" : null;
+        }
+
+        var first = _store.AddOwnOffline(items, department: DepartmentOf);
+        var again = _store.AddOwnOffline(items, department: DepartmentOf);
+
+        Assert.Equal(["abcdefgh-1", "abcdefgh-2"], first);
+        Assert.Empty(again);
+        Assert.Equal(["frozen", null], _store.GetAll().Select(e => e.Department));
     }
 }
 

@@ -75,3 +75,34 @@ test('Own items typed in offline wait on the phone and land on the list once bac
   await page.reload();
   await expect(row).toHaveCount(1);
 });
+
+test('An own item typed in offline keeps the department picked for it', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
+  const stamp = Date.now();
+  const frozen = `Offline-Eiswürfel ${stamp}`; // no guess from recipe names, so only the pick puts it there
+  const other = `Offline-Batterien ${stamp}`;
+
+  await page.goto('/einkauf');
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(500);
+
+  await context.setOffline(true);
+  const picker = page.getByLabel('Abteilung', { exact: true });
+  // Two departments, so the list shows headings once the lines are through.
+  for (const [name, department] of [[other, 'other'], [frozen, 'frozen']]) {
+    await page.locator('#shop-add-name').fill(name);
+    await picker.selectOption(department);
+    await page.locator('form[action="/einkauf/eigener"] button[type=submit]').tap();
+    await expect(page.locator('[data-shop-queued] li', { hasText: name })).toBeVisible();
+    // Back on "Automatic" for the next line, like after adding online.
+    await expect(picker).toHaveValue('');
+  }
+
+  await context.setOffline(false);
+  await expect(page.locator('[data-shop-pending]')).toBeHidden();
+  const group = page.locator('.shop-group', { has: page.locator('#shop-dept-frozen') });
+  await expect(group.getByText(frozen)).toBeVisible();
+  await expect(group.getByText(other)).toHaveCount(0);
+});

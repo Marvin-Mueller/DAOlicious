@@ -107,29 +107,37 @@ public sealed class ShoppingListStore(string filePath, Lock? gate = null)
     /// Adds own entries typed in on a phone without a connection (ADR 0017). Each carries an id
     /// made on the device, so a sync sent twice after a flaky connection adds it only once.
     /// Ids that are not 8 to 64 letters, digits or hyphens are skipped, like empty names.
-    /// <paramref name="department"/> gives the department per name (null: "other").
+    /// <paramref name="department"/> gives the department per item, from its device id and
+    /// cleaned name (null: "other"). Returns the device ids that were new, so a replay adds
+    /// and returns nothing.
     /// </summary>
-    public void AddOwnOffline(IReadOnlyCollection<(string Id, string Name)> items, string? addedBy = null, Func<string, string?>? department = null)
+    public IReadOnlyList<string> AddOwnOffline(
+        IReadOnlyCollection<(string Id, string Name)> items, string? addedBy = null,
+        Func<(string Id, string Name), string?>? department = null)
     {
         ArgumentNullException.ThrowIfNull(items);
         var fresh = items
             .Where(i => IsDeviceId(i.Id) && !string.IsNullOrWhiteSpace(i.Name))
-            .Select(i => (Id: OfflineIdPrefix + i.Id, Name: Clean(i.Name)))
+            .Select(i => (i.Id, Name: Clean(i.Name)))
             .DistinctBy(i => i.Id, StringComparer.Ordinal)
             .ToList();
         if (fresh.Count == 0)
         {
-            return;
+            return [];
         }
 
+        List<string> added = [];
         Change(all =>
         {
             var known = all.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
-            all.AddRange(fresh
-                .Where(i => !known.Contains(i.Id))
-                .Select(i => new ShoppingEntry(i.Id, i.Name, null, null, null, [], false, null, null, false,
-                    AddedBy: addedBy, Department: KnownDepartment(department?.Invoke(i.Name)))));
+            foreach (var item in fresh.Where(i => !known.Contains(OfflineIdPrefix + i.Id)))
+            {
+                all.Add(new ShoppingEntry(OfflineIdPrefix + item.Id, item.Name, null, null, null, [], false, null, null, false,
+                    AddedBy: addedBy, Department: KnownDepartment(department?.Invoke(item))));
+                added.Add(item.Id);
+            }
         });
+        return added;
     }
 
     /// <summary>A known department key; "other" and anything unknown are stored as null, like before.</summary>
