@@ -76,7 +76,7 @@ public static class PantryEndpoints
             return Results.LocalRedirect(PagePath);
         });
 
-        return app;
+        return app.MapPantryCooked();
     }
 
     /// <summary>

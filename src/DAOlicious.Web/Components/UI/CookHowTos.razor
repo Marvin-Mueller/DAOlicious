@@ -1,0 +1,30 @@
+@using DAOlicious.Web.Articles
+@using DAOlicious.Web.Recipes
+
+@* "So geht's" on a cooking step (ADR 0054): one quiet pill per tagged technique that has a
+   how-to, opening its sheet (<CookHowToSheets>, rendered once per page). Nothing when the
+   screen has none. *@
+@if (_articles.Count > 0)
+{
+    <div class="howto-links">
+        @foreach (var article in _articles)
+        {
+            var text = ArticleCatalog.Text(article, T.Language);
+            <button type="button" class="howto-link" popovertarget="@StepHowTos.SheetId(article.Id)" data-tour="@Tour">
+                <Icon Name="book" /><span>@T["Cook.HowTo", text.ShortTitle]</span>
+            </button>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>Technique ids of this screen (<see cref="StepHowTos.For"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Ids { get; set; } = [];
+
+    /// <summary>The <c>data-tour</c> target (first screen with a how-to only).</summary>
+    [Parameter] public string? Tour { get; set; }
+
+    private IReadOnlyList<Article> _articles = [];
+
+    protected override void OnParametersSet() => _articles = [.. Ids.Select(StepHowTos.Article).OfType<Article>()];
+}

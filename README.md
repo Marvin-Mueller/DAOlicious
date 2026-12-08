@@ -75,7 +75,7 @@ and that is often lacking in histamine intolerance, where the project started.
   favourite markets, opening hours, the prices you paid (also read from a receipt's text, PDF or photo) and your usual product per item.
 - **At home**: after shopping, put the ticked-off items away with one tap; the Shopping
   tab then knows what is in the cupboard, how much is left and since when a pack is open.
-  A product scanned in the shop goes in straight from its answer, with its package size, and
+  After cooking, "What is used up?" takes out what the recipe used. A product scanned in the shop goes in straight from its answer, with its package size, and
   "Cook with what's at home" lists the recipes the pantry covers, with what is still missing.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether
   it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
