@@ -56,11 +56,12 @@ public static class TraitText
     /// A caution shown right under a trait's chip block wherever the trait appears in the picker
     /// (chosen, common or its group), so it is seen when the trait is offered and once it is chosen.
     /// </summary>
-    public static TextRef? Hint(FoodTraits trait) => trait switch
+    public static TextRef? Hint(FoodTraits trait) => Hints.GetValueOrDefault(trait);
+
+    private static readonly Dictionary<FoodTraits, TextRef> Hints = new()
     {
-        FoodTraits.Nickel => new TextRef("People.Allergies.Nickel.Hint"),
-        FoodTraits.PineNuts => new TextRef("People.Allergies.PineNuts.Hint"),
-        _ => null,
+        [FoodTraits.Nickel] = new TextRef("People.Allergies.Nickel.Hint"),
+        [FoodTraits.PineNuts] = new TextRef("People.Allergies.PineNuts.Hint"),
     };
 
     /// <summary>Members of a family parent, shown indented under it (empty for any other trait).</summary>

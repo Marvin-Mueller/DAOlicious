@@ -40,7 +40,7 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Every verdict explains itself.** Each problematic ingredient is listed with the
   reason, a substitute and where to find it in the shop. No black box.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
-  sorbitol, salicylates, the 14 EU allergens plus single tree nuts, pork and alcohol,
+  sorbitol, salicylates, the 14 EU allergens plus single tree nuts and pine nuts, pork and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
   amounts are fine" and "I do tolerate it" exceptions from your own experience (also up to an amount per
   serving, suggested from the diary).

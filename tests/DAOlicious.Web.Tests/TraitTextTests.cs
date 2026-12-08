@@ -81,6 +81,16 @@ public sealed class TraitTextTests
     }
 
     [Fact]
+    public void PineNuts_AreNoNutMember_AndCarryTheirHint()
+    {
+        // Seeds, not tree nuts: never indented under "nuts", and the hint says "nuts" does not cover them.
+        Assert.DoesNotContain(FoodTraits.PineNuts, TraitText.Members(FoodTraits.TreeNuts));
+        Assert.Contains(FoodTraits.PineNuts, TraitText.Choices);
+        Assert.Equal("People.Allergies.PineNuts.Hint", TraitText.Hint(FoodTraits.PineNuts)?.Key);
+        Assert.Null(TraitText.Hint(FoodTraits.TreeNuts));
+    }
+
+    [Fact]
     public void Catalogue_GroupTitles_ExistInEveryLanguage()
     {
         foreach (var lang in UiLanguage.All)
