@@ -98,4 +98,29 @@ public sealed class ShoppingTogetherStoreTests : IDisposable
 
         Assert.Equal(before, store.Version);
     }
+
+    [Fact]
+    public void Shoppers_are_household_people_once_with_this_devices_person_first()
+    {
+        HashSet<string> known = ["tom", "ana", "kim"];
+
+        var shoppers = ShoppingTogetherEndpoints.Shoppers(["ana", "stranger", "tom", "ana", "kim"], "tom", known);
+
+        Assert.Equal(["tom", "ana", "kim"], shoppers);
+        Assert.Equal(["ana", "kim"], ShoppingTogetherEndpoints.Shoppers(["ana", "kim"], "nobody", known));
+    }
+
+    [Fact]
+    public void Open_lines_are_counted_per_department_in_walking_order()
+    {
+        var store = NewStore();
+        _ = store.AddOwn("Brot", department: "bakery");
+        _ = store.AddOwn("Milch", department: "dairy");
+        _ = store.AddOwn("Joghurt", department: "dairy");
+        _ = store.AddOwn("Salat", department: "produce");
+
+        var open = ShoppingTogetherEndpoints.OpenByDepartment(store, ["dairy", "produce"]);
+
+        Assert.Equal([("dairy", 2), ("produce", 1), ("bakery", 1)], open);
+    }
 }

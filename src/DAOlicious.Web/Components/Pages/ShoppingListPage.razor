@@ -283,7 +283,7 @@ else
     {
         @if (_trip is not null)
         {
-            <TripMarketCard Market="_trip" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" />
+            <TripMarketCard Market="_trip" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" Groups="_groups" />
         }
     };
 

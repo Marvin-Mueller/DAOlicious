@@ -12,6 +12,7 @@
             <WalkOrderSheet Market="Market" Order="WalkOrder" />
         </Actions>
     </MarketRow>
+    <TripTogether Groups="Groups" />
 </section>
 
 @code {
@@ -23,6 +24,9 @@
 
     /// <summary>The household's walking order through this market; null for the default order.</summary>
     [Parameter] public IReadOnlyList<string>? WalkOrder { get; set; }
+
+    /// <summary>The open lines by department, for each person's open count while shopping together.</summary>
+    [Parameter] public IReadOnlyList<(string Department, IReadOnlyList<DAOlicious.Data.ShoppingLine> Lines)> Groups { get; set; } = [];
 
     /// <summary>Whether to show own-brand lines (only while something on the list is a substitute).</summary>
     [Parameter] public bool ShowHints { get; set; }
