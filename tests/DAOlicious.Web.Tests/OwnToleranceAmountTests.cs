@@ -75,7 +75,9 @@ public sealed class OwnToleranceAmountTests : IDisposable
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         var html = await client.GetStringAsync(new Uri($"/profile/person/{Standard().Id}", UriKind.Relative));
         Assert.Contains("Spinat · bis 10 g", html, StringComparison.Ordinal);
-        Assert.Contains("name=\"toleratedUpTo\" value=\"10:Spinat\"", html, StringComparison.Ordinal);
+        // The stepper under the chips carries the amount (tolerated-amount-edit).
+        Assert.Contains("name=\"upToWord\" value=\"Spinat\"", html, StringComparison.Ordinal);
+        Assert.Matches("name=\"upToGrams\"[^>]*value=\"10\"", html);
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];

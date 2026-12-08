@@ -19,7 +19,7 @@
                         <button type="button" class="stepper__btn" data-upto-step="-1" aria-label="@T["People.UpTo.Less", word]"><Icon Name="minus" /></button>
                         <input id="@id" type="number" name="upToGrams" class="stepper__value stepper__input" inputmode="numeric"
                                min="1" max="@ToleratedAmounts.MaxGrams" value="@grams" />
-                        <span class="upto__unit" aria-hidden="true">g</span>
+                        <span class="upto__unit" aria-hidden="true">@T["People.UpTo.Unit"]</span>
                         <button type="button" class="stepper__btn" data-upto-step="1" aria-label="@T["People.UpTo.More", word]"><Icon Name="plus" /></button>
                     </div>
                 </li>

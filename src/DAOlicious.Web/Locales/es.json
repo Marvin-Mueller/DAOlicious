@@ -625,6 +625,7 @@
   "People.Tolerated.Placeholder": "p. ej. Tomate, Spinat",
   "People.Tolerated.UpTo": "{0} · hasta {1} g",
   "People.UpTo.Label": "Cantidad por ración",
+  "People.UpTo.Unit": "g",
   "People.UpTo.For": "{0}: cantidad",
   "People.UpTo.Less": "{0}: menos",
   "People.UpTo.More": "{0}: más",

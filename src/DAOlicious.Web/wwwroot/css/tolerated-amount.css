@@ -1,6 +1,6 @@
 /* "Tolerated up to" rows under "Verträgt trotzdem" (ToleratedAmountFields): the word, then the
    design system's stepper with the grams and their unit. */
-.upto { display: grid; gap: var(--space-2); }
+.upto { display: grid; gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); }
 .upto .field__label, .upto .hint { margin: 0; }
 .upto__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .upto__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }

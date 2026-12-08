@@ -625,6 +625,7 @@
   "People.Tolerated.Placeholder": "z. B. Tomate, Spinat",
   "People.Tolerated.UpTo": "{0} · bis {1} g",
   "People.UpTo.Label": "Mängi pro Portion",
+  "People.UpTo.Unit": "g",
   "People.UpTo.For": "{0}: Mängi",
   "People.UpTo.Less": "{0}: weniger",
   "People.UpTo.More": "{0}: meh",
