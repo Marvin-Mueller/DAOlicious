@@ -329,3 +329,25 @@ def test_invalid_barcode_writes_nothing(tmp_path):
     with pytest.raises(ValueError):
         product_import.import_product("123", str(db), get=lambda _: (200, b"{}"))
     assert not db.exists()
+
+
+def test_a_refresh_that_is_not_found_keeps_the_stored_answer(tmp_path):
+    db = str(tmp_path / "recipes.db")
+    body = json.dumps(
+        _payload(lang="de", product_name_de="Tomatensauce", ingredients_text_de="Tomaten, Salz")
+    ).encode()
+    product_import.import_product(
+        EAN13, db, get=lambda _: (200, body), score=_fake_score, now=lambda: "2026-06-10T10:00:00"
+    )
+
+    row = product_import.import_product(
+        EAN13, db, get=lambda _: (404, b""), score=_fake_score, now=lambda: "2026-12-08T07:00:00"
+    )
+
+    assert row["state"] == STATE_OK
+    conn = sqlite3.connect(db)
+    stored = conn.execute(
+        "SELECT name, state, fetched_at FROM products WHERE barcode = ?", (EAN13,)
+    ).fetchone()
+    conn.close()
+    assert stored == ("Tomatensauce", STATE_OK, "2026-12-08T07:00:00")

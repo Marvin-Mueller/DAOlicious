@@ -88,10 +88,10 @@ public static class ProfileEndpoints
             IFormCollection form, ProfileStore store, GroupStore groups, Household.HouseholdFolder household, Localization.Texts texts) =>
         {
             var diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var parsed) && Enum.IsDefined(parsed) ? parsed : Diet.Omnivore;
-            var avoid = ParseTraits(form["avoid"]);
+            var avoid = AvoidedTraits(form);
             var settings = new IntoleranceSettings(
                 HistamineActive: IsChecked(form, "histamine"),
-                LactoseActive: IsChecked(form, "lactose"),
+                LactoseActive: LowFodmapLactose(form),
                 AssumeFresh: IsChecked(form, "assumeFresh"),
                 AvoidUncertainHistamine: IsChecked(form, "avoidUncertain"),
                 AvoidLowLactose: IsChecked(form, "avoidLowLactose"),
@@ -169,9 +169,35 @@ public static class ProfileEndpoints
         IntoleranceSettings.Default with
         {
             HistamineActive = IsChecked(form, "histamine"),
-            LactoseActive = IsChecked(form, "lactose"),
+            LactoseActive = LowFodmapLactose(form),
             Diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var diet) && Enum.IsDefined(diet) ? diet : Diet.Omnivore,
-            Avoid = ParseTraits(form["avoid"]),
+            Avoid = AvoidedTraits(form),
+        };
+
+    /// <summary>
+    /// The ticked chips. The "low FODMAP" shortcut (TraitFields) counts only when it was just
+    /// switched: on adds all five FODMAP traits, off removes them. With script the chips are
+    /// already in step and the shortcut never looks switched; this is the no-script path.
+    /// </summary>
+    private static FoodTraits AvoidedTraits(IFormCollection form) =>
+        LowFodmapSwitch(form) switch
+        {
+            true => ParseTraits(form["avoid"]) | Fodmap.Traits,
+            false => ParseTraits(form["avoid"]) & ~Fodmap.Traits,
+            null => ParseTraits(form["avoid"]),
+        };
+
+    /// <summary>The lactose switch; switching "low FODMAP" on turns it on too (the sixth group).</summary>
+    private static bool LowFodmapLactose(IFormCollection form) =>
+        IsChecked(form, "lactose") || LowFodmapSwitch(form) == true;
+
+    /// <summary>true when the shortcut was switched on with this post, false when off, otherwise null.</summary>
+    private static bool? LowFodmapSwitch(IFormCollection form) =>
+        (IsChecked(form, "lowFodmap"), IsChecked(form, "lowFodmapWas")) switch
+        {
+            (true, false) => true,
+            (false, true) => false,
+            _ => null,
         };
 
     /// <summary>"Gast", then "Gast 2", "Gast 3" … whichever is still free.</summary>

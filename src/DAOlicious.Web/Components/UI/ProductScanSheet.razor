@@ -1,0 +1,108 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Profiles
+@using DAOlicious.Web.Shopping
+@inject IProductQuery Products
+@inject IImportJobScheduler Jobs
+@* "Check a product" on the shopping list (wish 13c, ADR 0032): one sheet with three steps.
+   1. Camera and number field: js/scanner.js reads the barcode on the phone (native
+      BarcodeDetector, else the self-hosted reader in /lib/barcode/) and submits the form;
+      the image never leaves the device.
+   2. Lookup: an unknown barcode runs as a product job in the import queue; the sheet re-renders
+      in place (data-autorefresh) until the job is done.
+   3. Answer for "Today for" (ProductScanAnswer), with "Next product" back to step 1.
+   The step comes from the address (?scan=…), so the result survives a reload. *@
+<div id="@SheetId" popover class="sheet scan" aria-labelledby="scan-title" data-scan-sheet
+     data-open="@(Scan is null ? null : "")">
+    <div class="sheet__head">
+        <h2 id="scan-title" class="sheet__title">@T["Scan.Title"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Scan.Close"]</button>
+    </div>
+
+    @if (_product is not null)
+    {
+        <ProductScanAnswer Product="_product" Audience="Audience" />
+    }
+    else if (_job is { IsFinished: false })
+    {
+        <div class="scan__lookup" aria-live="polite" data-autorefresh="1500">
+            <p class="scan__code">@_barcode</p>
+            <progress class="progress" aria-label="@T["Scan.Looking"]"></progress>
+            <p class="hint">@T["Scan.Looking"]</p>
+        </div>
+    }
+    else
+    {
+        @if (_job is { IsFinished: true })
+        {
+            <Notice Kind="error" Title="@T["Scan.Failed"]">@T["Scan.Failed.Text"]</Notice>
+        }
+        else if (Busy)
+        {
+            <Notice Kind="warn">@T["Scan.Busy"]</Notice>
+        }
+
+        @* Only on the first step: the camera starts when the sheet opens (js/scanner.js). *@
+        <div class="scan-view" data-scan-view hidden>
+            <video class="scan-view__video" muted playsinline aria-label="@T["Scan.Camera"]"></video>
+            <span class="scan-view__frame" aria-hidden="true"></span>
+            <p class="scan-view__hint">@T["Scan.Hint"]</p>
+            <button type="button" class="icon-btn scan-view__torch" data-scan-torch hidden aria-pressed="false"
+                    aria-label="@T["Scan.Torch"]" title="@T["Scan.Torch"]">
+                <Icon Name="flashlight" />
+            </button>
+        </div>
+        <p class="hint" data-scan-nocam hidden>@T["Scan.NoCamera"]</p>
+        <p class="hint" data-scan-offline hidden>@T["Scan.Offline"]</p>
+
+        <form method="post" data-enhance action="@ProductEndpoints.Path" class="scan-form" data-scan-form>
+            <AntiforgeryToken />
+            <label for="scan-code" class="scan-form__label">@T["Scan.Type"]</label>
+            <div class="scan-form__row">
+                <input id="scan-code" name="code" class="input" inputmode="numeric" autocomplete="off"
+                       maxlength="@ProductEndpoints.MaxCodeLength" required value="@TypedValue"
+                       aria-describedby="@(Invalid is null ? null : "scan-invalid")" />
+                <button type="submit" class="btn btn--primary">@T["Scan.Check"]</button>
+            </div>
+            @if (Invalid is not null)
+            {
+                <p id="scan-invalid" class="scan-form__error">@T["Scan.Invalid"]</p>
+            }
+        </form>
+    }
+</div>
+
+@code {
+    /// <summary>Id of the sheet, the target of the "Check a product" button.</summary>
+    public const string SheetId = "scan";
+
+    /// <summary>The step from the address: null = closed, "1" = camera, digits = that product.</summary>
+    [Parameter] public string? Scan { get; set; }
+
+    /// <summary>The product job started for an unknown barcode.</summary>
+    [Parameter] public Guid? Job { get; set; }
+
+    /// <summary>A typed number that is not a barcode, shown back for correction.</summary>
+    [Parameter] public string? Invalid { get; set; }
+
+    /// <summary>The per-minute limit was reached; ask to wait a moment.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Who the answer is for ("Today for").</summary>
+    [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
+
+    private string? _barcode;
+    private ProductReadModel? _product;
+    private ImportJob? _job;
+
+    /// <summary>What the number field shows: a wrong number to fix, or the barcode of a lookup to retry.</summary>
+    private string? TypedValue => Invalid ?? _barcode;
+
+    protected override void OnParametersSet()
+    {
+        _barcode = Gtin.Normalise(Scan);
+        _product = _barcode is null ? null : Products.Find(_barcode);
+        _job = Job is { } id && _barcode is not null ? Jobs.Find(id) : null;
+    }
+}

@@ -109,6 +109,15 @@ public class AllergyCardTests
     }
 
     [Fact]
+    public void Compose_Fructans_AskAboutStockAndSauce()
+    {
+        var asked = Ask(Nothing with { Avoid = FoodTraits.Fructans });
+
+        Assert.Contains(AllergyCard.AskStock, asked);
+        Assert.Contains(AllergyCard.AskSauce, asked);
+    }
+
+    [Fact]
     public void Compose_VegetarianAllowingRennet_LeavesRennetOff()
     {
         var vegetarian = Nothing with { Diet = Diet.Vegetarian, AllowAnimalRennet = true };

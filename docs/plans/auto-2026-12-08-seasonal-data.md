@@ -30,7 +30,7 @@ and when planning, without ever competing with the traffic light.
    `/design` catalogue (list and ingredient list); muted like the time, no colour of its own.
 4. **Architecture:** calendar and loader in `DAOlicious.Knowledge`, the pure mask rule in
    `DAOlicious.Domain` (`SeasonMask`), computed by `DAOlicious.Ingest.Cli`, stored by the
-   Python writer (`season_json`, schema 4), read by `DAOlicious.Data` (`RecipeSeason`),
+   Python writer (`season_json`, schema 5), read by `DAOlicious.Data` (`RecipeSeason`),
    shown by `DAOlicious.Web`. The runtime only tests one bit of the month (ADR 0001).
 
 ## Design
@@ -43,7 +43,7 @@ and when planning, without ever competing with the traffic light.
   null when there is none).
 - `IngestProcessor` writes `season`: `{ "CH": { "recipe": 992, "lines": { "0": 992 } } }`;
   `recipe` left out when no defining line is seasonal.
-- `recipes.season_json` (schema version 4, nullable; older rows neutral until the automatic
+- `recipes.season_json` (schema version 5, nullable; older rows neutral until the automatic
   re-rating, which the changed knowledge base triggers through the rules stamp).
 - `RecipeSeason` (Data) on `RecipeListItem.Season` and `RecipeDetail.Season`.
 - `SeasonMonth` (Web): the household's today (`AudienceResolver.Today()`);
@@ -57,7 +57,7 @@ and when planning, without ever competing with the traffic light.
 - Knowledge: embedded calendar (region, sources, size, folded keys, sample months, stored
   never fresh, whole-name matching), fail-fast cases.
 - Ingest CLI: `season` output with and without defining lines, without calendar.
-- Python: column stored, NULL, migration of an old table; contract fingerprint for version 4.
+- Python: column stored, NULL, migration of an old table; contract fingerprint for version 5.
 - Data: list and detail read the masks; a file without the column stays neutral; broken JSON.
 - E2E (phone and desktop): month fixed to July, the potato gratin row, its potato line and
   the hint show the leaf, chicken and rice stays neutral; help lists the question.
@@ -66,7 +66,7 @@ and when planning, without ever competing with the traffic light.
 - Months at the edges differ between calendars: the narrow core keeps marks conservative.
 - The calendars are colour grids; the month ranges were compiled by hand from them and the
   WWF guide's text ranges. A wrong month shows a wrong leaf, never a wrong verdict.
-- Schema version race: open PR #260 also claims version 4; whichever merges second renumbers.
+- Schema version: #260 took version 4 while this was built, so `season_json` is version 5.
 
 ## Acceptance criteria
 - Recipes with seasonal defining lines show the leaf in the months all are fresh, nowhere else.

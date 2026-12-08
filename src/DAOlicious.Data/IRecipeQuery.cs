@@ -34,4 +34,11 @@ public interface IRecipeQuery
     /// left out.
     /// </summary>
     IReadOnlyDictionary<string, string> IngredientDepartments() => new Dictionary<string, string>();
+
+    /// <summary>
+    /// Written variants of a recipe (ADR 0034, wish 15c), as the ingest stored them; empty when
+    /// none was written or the DB predates them. Which one shows for a party is decided by the
+    /// caller from their flags and the household's review.
+    /// </summary>
+    IReadOnlyList<StoredVariant> Variants(string recipeId) => [];
 }
