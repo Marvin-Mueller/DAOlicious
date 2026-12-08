@@ -39,6 +39,8 @@ Findings:
   users within the usage policy, attribution mandatory). Free, no account.
 - **Prices:** "Open Prices" (Open Food Facts) is open, but only sparsely
   populated in Switzerland. At most own prices ("last paid"), by hand, would be usable.
+- **Re-check per chain (2026-12-08):** no chain is cleared for product data from its
+  website; verdicts and open sources in [shop-sites.md](shop-sites.md).
 
 ## Stages
 
