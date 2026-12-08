@@ -257,6 +257,10 @@ Short, vetted explanations with sources, reachable from every verdict.
   trait or rule; the help section lists all of them. Articles are content files in the
   web project, translated like the news files.
 - **Not a blog:** no feed, no new tab; reached from the verdict and the help.
+- **Decided (23a, [ADR 0041](../adr/0041-knowledge-articles-as-content-files.md)):**
+  one content file per article with de, en and es, linked from the "why" through the flag
+  axes (no lookup at runtime), a "Mehr dazu" line in the verdict panel, an article page
+  `/wissen/{id}` and a "Gut zu wissen" list in the help; first six articles in 23b.
 
 ## 24 Meal prep
 

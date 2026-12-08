@@ -39,12 +39,11 @@ public static class DiaryEndpoints
                 ?? (recipes.Failed ? PlannedFallback(recipeId, services.GetRequiredService<MealPlanStore>()) : null);
             if (meal is null
                 || !services.GetRequiredService<DiaryStore>().Add(
-                    meal with
+                    TestMarked(meal, form) with
                     {
                         PersonId = person.Id,
                         At = at,
                         Note = form["note"].ToString(),
-                        IsTest = form["test"] == "true",
                         Nutrition = NutritionOf(meal.RecipeId, person.Settings, recipes, services.GetRequiredService<RecipeExtrasStore>()),
                     },
                     now))
@@ -79,14 +78,39 @@ public static class DiaryEndpoints
             return "geloescht";
         });
 
-        // Elimination diet: start a phase or end the diet (ADR 0025, stage 4).
+        // Elimination diet: start a phase or end the diet (ADR 0025, stage 4). Starting the low
+        // FODMAP avoidance ticks all six groups in the person's settings, so the traffic light helps.
         MapPost(app, "/tagebuch/phase", (ctx, form, person, now) =>
         {
+            var services = ctx.RequestServices;
             var phase = Enum.TryParse<DietPhase>(form["phase"].ToString(), out var p) && Enum.IsDefined(p) ? p : (DietPhase?)null;
-            return phase is { } chosen
-                && ctx.RequestServices.GetRequiredService<DiaryStore>().Add(new DiaryEntry("", person.Id, now, DiaryKind.Phase, Phase: chosen), now)
-                ? "phase"
-                : "fehlt";
+            var diet = Enum.TryParse<EliminationDiet>(form["diet"].ToString(), out var d) && Enum.IsDefined(d) ? d : EliminationDiet.Histamine;
+            if (phase is not { } chosen
+                || !services.GetRequiredService<DiaryStore>().Add(new DiaryEntry("", person.Id, now, DiaryKind.Phase, Phase: chosen, Diet: diet), now))
+            {
+                return "fehlt";
+            }
+
+            if (chosen == DietPhase.Avoidance && diet == EliminationDiet.LowFodmap)
+            {
+                _ = services.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, FodmapPhases.AvoidAll(person.Settings), person.Dislikes);
+            }
+
+            return "phase";
+        });
+
+        // Low FODMAP reintroduction: the result of one group goes into the person's settings
+        // (tolerated: no longer avoided; otherwise it stays avoided).
+        MapPost(app, "/tagebuch/fodmap-ergebnis", (ctx, form, person, _) =>
+        {
+            if (!Enum.TryParse<FodmapGroup>(form["group"].ToString(), out var group) || !FodmapPhases.Groups.Contains(group))
+            {
+                return "fehlt";
+            }
+
+            var settings = FodmapPhases.WithResult(person.Settings, group, form["tolerated"] == "true");
+            var saved = ctx.RequestServices.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, settings, person.Dislikes);
+            return saved.Id == person.Id ? "ergebnis" : "fehlt";
         });
 
         // "Avoid any of these?": suspects from the hints go onto the person's "does not
@@ -195,6 +219,16 @@ public static class DiaryEndpoints
         });
 
         return app;
+    }
+
+    /// <summary>
+    /// The test marker of a meal: the switch, or a FODMAP group chosen in the low FODMAP test
+    /// phase (a chosen group marks the meal as a test by itself).
+    /// </summary>
+    internal static DiaryEntry TestMarked(DiaryEntry meal, IFormCollection form)
+    {
+        var group = Enum.TryParse<FodmapGroup>(form["testGroup"].ToString(), out var g) && FodmapPhases.Groups.Contains(g) ? g : FodmapGroup.None;
+        return meal with { IsTest = form["test"] == "true" || group != FodmapGroup.None, TestGroup = group };
     }
 
     /// <summary>Confirmation prefix after "Yes" to an ingredient offer; the food follows, escaped.</summary>
