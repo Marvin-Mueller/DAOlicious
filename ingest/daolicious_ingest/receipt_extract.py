@@ -1,0 +1,127 @@
+"""receipt_extract.py -- Read a receipt photo or PDF into plain receipt text.
+
+Stage 2 of wish 11a (ADR 0030 point 4): the person uploads a photo or a PDF on
+the receipt page, this module turns it into the same kind of text people paste
+from the chains' apps, and the web app reads that text with its existing
+heuristic (``ReceiptText``) on the check page. Nothing is saved before the
+person checks it.
+
+Design constraints (CLAUDE.md, ADR 0001/0011/0030):
+  - Ingest only: runs as a background job in a draft folder, never at runtime.
+  - PDFs with a text layer (digital receipts from loyalty apps) are read with
+    pypdf, without Claude and without a key.
+  - Photos and scanned PDFs need one Claude request (``ANTHROPIC_API_KEY``);
+    without a key the code is ``llm_off``.
+  - Privacy: the transcription asks for item lines, totals, the shop name and
+    the date only; loyalty card numbers, payment card digits and cashier names
+    are left out. The upload is deleted by the web app once this has run.
+
+Writes ``receipt.json`` (``{"text": ..., "source": "pdf" | "claude"}``) into
+the draft folder; the CLI is ``extract_draft`` (``kind.txt`` = ``receipt``).
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from daolicious_ingest.extract_draft import (
+    MAX_FILE_BYTES,
+    MAX_FILES,
+    DraftError,
+    ask_claude,
+    file_blocks,
+)
+from daolicious_ingest.llm_role import DEFAULT_MODEL
+from daolicious_ingest.logs import get_logger
+
+_log = get_logger(__name__)
+
+# Same cap as pasted receipt text in the web app (ReceiptText.MaxLength).
+MAX_TEXT_CHARS = 20_000
+
+# A text layer shorter than this is a scan with a stray word, not a receipt.
+_MIN_PDF_TEXT_CHARS = 40
+
+_SYSTEM_PROMPT = """\
+You transcribe a shop receipt (photo or PDF) for a household that notes what it paid.
+Write the receipt as plain text, one printed line per line, in the receipt's own
+language and spelling, keeping the order: the shop or chain name from the header,
+the date, then every item line as "<name as printed> <amount>" with the amount as
+printed (for example "Vollmilch UHT 1l 1.65"), discounts and deposits on their own
+line, and the total. Leave out loyalty card numbers, payment card digits, cashier
+or staff names, addresses, phone numbers and VAT tables. Do not translate,
+correct or guess anything that is not printed. If it is not a receipt, answer
+with an empty text and receipt false."""
+
+_OUTPUT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "receipt": {"type": "boolean"},
+        "text": {"type": "string"},
+    },
+    "required": ["receipt", "text"],
+    "additionalProperties": False,
+}
+
+
+def pdf_text(path: Path) -> str:
+    """Text layer of a PDF ("" for scans or unreadable files)."""
+    from pypdf import PdfReader  # noqa: PLC0415 -- only needed for PDFs
+    from pypdf.errors import PdfReadError  # noqa: PLC0415
+
+    try:
+        reader = PdfReader(path)
+        pages = [page.extract_text() or "" for page in reader.pages[:MAX_FILES]]
+    except (PdfReadError, OSError, ValueError) as exc:
+        _log.warning("PDF text not readable: %s", exc)
+        return ""
+    lines = (line.strip() for page in pages for line in page.splitlines())
+    return "\n".join(line for line in lines if line)
+
+
+def _is_pdf(path: Path) -> bool:
+    if path.suffix.lower() == ".pdf":
+        return True
+    with path.open("rb") as handle:
+        return handle.read(5) == b"%PDF-"
+
+
+def extract_receipt(
+    draft_dir: Path,
+    *,
+    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    model: str = DEFAULT_MODEL,
+) -> dict[str, Any]:
+    """Read the receipt in ``draft_dir/input`` and write ``receipt.json``."""
+    folder = draft_dir / "input"
+    inputs = sorted(folder.glob("*")) if folder.is_dir() else []
+    if not inputs:
+        raise DraftError("not_recipe", "nothing to read")
+    if len(inputs) > MAX_FILES or any(p.stat().st_size > MAX_FILE_BYTES for p in inputs):
+        raise DraftError("too_large")
+
+    # Digital receipts: the PDF's own text, no Claude needed.
+    text = ""
+    if all(_is_pdf(p) for p in inputs):
+        text = "\n".join(t for t in (pdf_text(p) for p in inputs) if t)
+    source = "pdf"
+    if len(text) < _MIN_PDF_TEXT_CHARS:
+        if client is None:
+            raise DraftError("llm_off")
+        blocks = file_blocks(inputs)
+        prompt = {"type": "text", "text": "Transcribe this receipt."}
+        answer = ask_claude(
+            client, model, [*blocks, prompt], system=_SYSTEM_PROMPT, schema=_OUTPUT_SCHEMA
+        )
+        text = str(answer.get("text") or "").strip()
+        if not answer.get("receipt") or not text:
+            raise DraftError("not_recipe", "no receipt")
+        source = "claude"
+
+    result = {"text": text[:MAX_TEXT_CHARS], "source": source}
+    (draft_dir / "receipt.json").write_text(
+        json.dumps(result, ensure_ascii=False), encoding="utf-8"
+    )
+    return result
