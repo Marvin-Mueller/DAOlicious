@@ -131,6 +131,7 @@ other gaps).
 | **Choose together**: vote on tonight's dish from three suggestions that suit the whole party, the winner goes into the week plan | ✅ | "Today" card on the recipe list, ADR 0050, plan `auto-2026-12-08-vote-dish.md` (wish 31b); swapping a candidate, sharing the link and guests voting still open |
 | Move a planned dish to another day or meal (party, leftovers mark and fresh lines follow) | ✅ | sheet next to the dish, `MealPlan.Move`, plan `auto-2026-12-08-plan-move-dish.md` |
 | "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | plan `auto-2026-12-07-week-plan-fill.md` |
+| "Surprise me": the free evenings from dishes everyone of the party gave 4 or 5 stars and tolerated, Green before Yellow | ✅ | wish 37b, ADR 0057, `WeekFillMode`, plan `auto-2026-12-08-surprise-week.md` |
 | Histamine hints in planning: leftovers ("freeze the second portion"), perishable fish and minced meat ("buy on the cooking day or frozen") | ✅ | `leftovers-histamine` (#153), `fresh-fish-timing` (#154); next: `today-card`, `leftovers-cook-once` |
 | "Cook once, eat twice": plan leftovers, the list counts the amounts once | ✅ | #180 |
 | Meal prep: "Vorkochen" sheet in the plan row, later days and freezer portions eat from one batch, bought once, histamine storage hints (wish 24b, ADR 0042) | ✅ | `meal-prep-plan` |
