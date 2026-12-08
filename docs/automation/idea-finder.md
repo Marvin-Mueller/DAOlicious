@@ -60,9 +60,11 @@ next one in this order:
    endpoints without sign-in or headers. Enter findings as backlog rows; whatever can
    be checked by a test or `scripts/guardrails.sh` becomes that rather than a rule to
    remember.
-6. **Coherence check** (once a week, the first run on or after Thursday, and in any run
-   where at least three features with a new page, tab, sheet or settings section were
-   merged since the last check; otherwise skip): look at the app as a whole, not at one
+6. **Coherence check** (once a day, in the first run of the day, and additionally in any
+   run where about 10 feature PRs, or three with a new page, tab, sheet or settings
+   section, were merged since the last check, whichever comes first; otherwise skip; it
+   does not use up the turn of the source rotation below, take the next source as well
+   when time allows): look at the app as a whole, not at one
    feature. Start it with demo data (skill `check-ui`), phone and desktop, and walk every
    tab and the settings. Then check: Do the places still match how a household thinks
    (plan, shop, cook, look back)? Are there areas that overlap or should be one (e.g.
@@ -73,8 +75,8 @@ next one in this order:
    Enter what you find as rows `consolidate-<area>` with the target picture in one or two
    sentences (what merges, where things move, what disappears) and a score as usual;
    a restructuring of navigation or a data model is effort 3 or more, so split it, the
-   first stage being a plan and ADR with design screenshots. Note the date under
-   "Recent idea runs" so the weekly rhythm can be followed.
+   first stage being a plan and ADR with design screenshots. Note date and time under
+   "Recent idea runs" so the next run knows when the last check was.
 7. **Duplication sweep** (once a week, the first run on or after Monday; otherwise
    skip): `scripts/duplication.sh report` lists every clone, tests included. Group the
    clones by cause (same helper written twice, repeated CSS block, copied test setup)

@@ -45,7 +45,7 @@ turn into clutter.
 - **Fit instead of bolt-on** (Marvin, 2026-12-08): every feature starts with a fit check
   (navigation, concepts, design system, architecture; `developer.md` section 4b) and adapts
   the app where it does not fit; the reviewer blocks bolt-ons. The idea agent checks the
-  whole app's coherence weekly and as areas pile up, and proposes consolidations
+  whole app's coherence daily and as areas pile up, and proposes consolidations
   (`idea-finder.md`, source "Coherence check").
 
 ## Feature map
