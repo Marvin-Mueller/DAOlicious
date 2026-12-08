@@ -71,6 +71,7 @@ Briefly, with a reason.
 - [0037 Native app: one .NET MAUI codebase with native screens, small platform extensions](0037-native-app-with-dotnet-maui.md)
 - [0038 Agent key: automated checks from the cloud read the live app without a passkey](0038-agent-key-for-cloud-checks.md)
 - [0039 Seasonal and regional: calendar in the knowledge base, month masks stored at ingest](0039-seasonal-calendar-as-stored-month-masks.md)
+- [0047 Cooking for guests: an expiring form link writes a dated guest person into the host household](0047-guest-invites-write-a-dated-guest-person.md)
 - [0042 Meal prep: a batch is a planned meal that later meals are cooked in](0042-meal-prep-as-batches-in-the-week-plan.md)
 - [0046 Travel mode: packs follow the kitchen card's language, dishes rated at ingest](0046-travel-packs-from-the-card-language.md)
 - [0045 Kids: an age group on a person, a "mild" taste and a step tag from ingest](0045-kids-as-people-with-an-age-group.md)
