@@ -16,6 +16,10 @@ First read `CLAUDE.md`, `docs/automation/README.md` and this document in full.
 
 1. `git fetch origin master` and work on `origin/master`. If `.automation-paused` exists
    there: stop right away ("paused").
+1a. **Usage budget:** read the weekly usage meter and run `scripts/run-budget.sh dev
+   --usage <utilization> --resets-at <resetsAt>` once (README, "Weekly usage budget").
+   Keep its `max_parallel` and `new_work` for this run; pass the same two values to every
+   later `run-budget.sh` call.
 2. Tools: the SessionStart hook (`scripts/setup-cloud.sh`) sets up .NET, the Python venv
    and `extension/node_modules`. If something is missing, run the script by hand.
 3. GitHub only through `gh api` (REST). You may push only to branches with the prefix
@@ -110,10 +114,11 @@ state, leave the PR as a draft and remove the lock; a later run will take it ove
 
 ## 4. New feature from the backlog
 
-Only if fewer auto PRs are open than "Max open auto PRs" in the throughput limits of
-`docs/automation/README.md` (all open PRs with label `auto`, including drafts and taken-over
-manual PRs; backlog PRs `auto/ideas-…` and Dependabot do not count; boost or normal column
-by date).
+Only if the usage budget printed `new_work=yes` (0.1a), fewer auto PRs are open than
+"Max open auto PRs" in the throughput limits of `docs/automation/README.md` (all open PRs
+with label `auto`, including drafts and taken-over manual PRs; backlog PRs `auto/ideas-…`
+and Dependabot do not count; boost or normal column by date), and fewer open auto PRs
+carry `auto:in-progress` (other runs' locks) than `max_parallel` from 0.1a.
 Otherwise stop ("Nichts Wichtiges.").
 
 ### 4a. Pick an entry
@@ -340,7 +345,8 @@ normal column by date). The conflict brake there blocks fan-out and successors.
 
 - **Fan-out** (at most once per run, right after reserving a backlog entry in 4a): fire
   one developer run if at least the fan-out threshold of more free entries remain (4a) and
-  fewer open auto PRs carry `auto:in-progress` than "Max developer runs in parallel".
+  fewer open auto PRs carry `auto:in-progress` than `max_parallel` from the usage budget
+  (0.1a; it is "Max developer runs in parallel", scaled down when usage runs ahead).
   Before firing, reserve the next free entry for it with an `auto-fanout` ledger comment
   (entries with an unexpired `auto-fanout` comment are not free for anyone else). A run
   that starts takes an unexpired, untaken `auto-fanout` entry first (4a, before the

@@ -11,7 +11,7 @@ What exists today:
   dinner per open evening of the shown week for the party under "Today for", main dishes
   first, nothing planned this or last week, no main ingredient shared with the day before or
   after, in-season first within a category (ADR 0039), a stable order per week (FNV hash of
-  week and recipe id), never Yellow or Red. [plans/budget.md](../plans/budget.md) point 8 lets a set budget prefer cheaper
+  week and recipe id), never Yellow or Red. [features/budget.md](../features/budget.md) point 8 lets a set budget prefer cheaper
   recipes within a category.
 - **Stars per person** ([features/rating.md](rating.md), `RecipeExtras.Ratings`, `RatingSummary.For`): "liked by
   everyone" = every person of the party gave 4 or 5 stars; a person without stars counts as
@@ -45,7 +45,7 @@ fits the determinism rule, and which words it uses.
    decides both modes: `WeekFill.Suggest` gets the pool as an argument (a `WeekFillMode`
    that selects and orders the candidates), and everything after it is shared code: category
    rank, nothing planned this or last week, variety against the neighbouring days, in-season
-   first, the budget preference of [plans/budget.md](../plans/budget.md) point 8 once it exists. Order inside the pool:
+   first, the budget preference of [features/budget.md](../features/budget.md) point 8 once it exists. Order inside the pool:
    category rank, Green before Yellow, then the same stable weekly hash.
 4. **"Surprise" means a new mix each week, not a new mix each tap.** The order is stable for
    a week (same plan and stars, same suggestions), like "Woche füllen" (determinism,

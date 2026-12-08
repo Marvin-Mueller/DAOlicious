@@ -1,6 +1,6 @@
 # Ready for the public (wish 17f)
 
-- Status: stage 1 built (#338); stages 2 and 3 open
+- Status: stage 1 built (#338), stage 2 built; stage 3 open
 - Date: 2026-12-08
 - Origin: automatic (developer agent), Marvin's wish 17f in `docs/automation/ideas.md`;
   scope from [big-directions.md](big-directions.md#17-several-households-and-sharing) and
@@ -19,7 +19,7 @@ privacy page still talked as if everyone were in the same household as the opera
 | Mandatory disclaimer | exists: `DisclaimerPreference` shows "no medical promise" on the list and recipe page until confirmed, per browser, so also for every new household; "How we rate" in help. Nothing to add. |
 | Privacy text for third parties | **stage 1**: a "Who runs the app" item under "What the app stores" |
 | Sign-up limits | **stage 1**: `SignUpLimits` (households, open start links per account, accounts per household) |
-| Delete a household | stage 2 (below) |
+| Delete a household | **stage 2** (below) |
 | Abuse handling | stage 3 (below) |
 | Cost check on the one machine | stage 3 (below) |
 | Link import: connect to the checked IP instead of resolving the host again (DNS rebinding; review of #50) | before going public, not built |
@@ -56,20 +56,86 @@ privacy page still talked as if everyone were in the same household as the opera
   the form.
 - Privacy page: `Privacy.Stored.Operator` in all five locales.
 
-## Stage 2: delete a household (next)
-- Who: any account of that household (never household one), from "Other households" or a
-  new line on the privacy page under "Deleting"; household one's accounts can delete
-  another household from "Other households" (abuse case).
-- Confirmation: type the household's name; the text says that people, lists, diary,
-  recipes only this household has, photos and its accounts go, and that backups keep them
-  about 14 days (as for recipes).
-- Order: remove the accounts (sign-out everywhere), drop the index entry, evict the
-  registry cache, purge memberships through `SqliteRecipeCommands` with the household id
-  (rows go only when no other household has them), delete the folder last. Background
-  jobs for an unknown household already stop (17c `UnknownHouseholdMiddleware`, import
-  worker).
-- Tests: data test that a second household's recipes and files stay; E2E for the
-  confirmation sheet.
+## Stage 2: delete a household (built)
+Since 17c, household one can hand out links that start new households, and stage 1 capped
+how many. What was missing was a way out: an invited household could not leave and take its
+data with it (privacy, and the 1 GB volume), and household one could not remove a household
+that misbehaves or was created by mistake.
+
+### Alternatives considered (stage 2)
+- **Pause instead of delete**: that is stage 3 (abuse handling); a pause alone keeps the
+  data on the volume, so the person's wish to leave would still need a manual step.
+- **Soft delete with an undo period** (like recipes, 7 days): a deleted household would then
+  still count against the limits and keep its folder; the backups already keep it about
+  14 days, which covers the "by mistake" case without a second mechanism.
+- **A confirmation sheet**: the settings use `<details class="confirm">` for "Delete my
+  account"; the same pattern plus a typed name keeps one destructive pattern in Settings.
+
+### Fit (stage 2)
+1. **Flow:** the households section of Settings (`#haushalte`) is the one place for
+   households. For household one it already lists "Other households" (links); it now also
+   lists the households themselves, each with "Delete household". For an invited household
+   the same section shows "Your household" with its name and "Delete household" (before, the
+   section did not show at all for them). No new page, tab or menu item.
+2. **Concepts:** no new term: "household" and "account" as in 17c. The confirm word is the
+   household's name (its id when it has none).
+3. **Design system:** the existing confirm step (`details.confirm`, quiet danger summary,
+   secondary danger button) as in "Delete my account", plus a text field; one small
+   stylesheet `css/households.css` for spacing.
+4. **Architecture:** `Household/HouseholdDeletion` (rules and the ordered delete) next to the
+   other tenant code, registered in `HouseholdSetup`; the endpoint in its own file
+   (`HouseholdDeleteEndpoints`), one line in `AccessEndpoints`. The recipe side is one method
+   in `DAOlicious.Data` (`SqliteRecipeCommands.DeleteAll`) reusing the per-recipe purge. ADR
+   0036 gets an amendment.
+
+### Design (stage 2)
+- **Who** (`HouseholdDeletion.MayDelete`): any account of a further household deletes its
+  own; an account of household one deletes any further one. Household one and the agent's
+  demo household are never deletable.
+- **Confirmation** (`IsConfirmed`): the typed text must match the name (case and outer spaces
+  ignored); otherwise nothing happens and an error notice says so.
+- **Order** (`HouseholdDeletion.Delete`): read the household's own photo names; purge its
+  recipe memberships in the shared DB (rows only when no other household has them; repeated
+  until none is left, so one added meanwhile goes too). This is the only step that can fail
+  (busy or broken DB): then nothing else has happened, the person sees an error notice and
+  can delete again. Then remove its accounts with their device links and tokens, invitations
+  into it and those its accounts made (`AccountStore.DeleteHousehold`); drop the
+  `households.json` entry; forget the cached stores (`HouseholdRegistry.Forget`); delete the
+  downloaded images of purged rows and its own photos (best-effort, logged); delete its
+  folder last under the household's gate. A repeated or parallel delete changes nothing and
+  shows no success notice. Import jobs still queued for the household fail quietly instead of
+  adding a recipe to a deleted id or to household one.
+- **Signed-in sessions**: deleting your own household signs you out (with `Clear-Site-Data`)
+  and lands on the sign-in page with a notice. Other devices of the deleted accounts:
+  `UnknownHouseholdMiddleware` now also signs out a cookie whose account no longer exists.
+  Before, such a cookie counted as household one's until the next stamp check (5 minutes),
+  which would have shown household one's data to a deleted account.
+- **Texts**: privacy page "Deleting" gets "A whole household"; help "Can friends or family use
+  the app too?" names the delete; five languages.
+
+### Test strategy (stage 2)
+- Data: `DeleteAll` removes the household's memberships, keeps shared rows and their images,
+  deletes rows only it had; refused for household one.
+- Web: `HouseholdDeleteTests` (other households and household one untouched, accounts and
+  invitations, photos, folder, index, registry; refusal for home, demo and unknown ids; the
+  rules; a cookie of a deleted account is signed out).
+- E2E (`accounts.spec.ts`, phone): the invited household sees "Your household", a wrong name
+  deletes nothing, its name deletes it and signs out; household one sees the household listed
+  and then gone.
+
+### Risks (stage 2)
+- Irreversible for the household: hence the typed name, the explicit text, and the backups
+  (about 14 days) as the operator's way back.
+- A request of the deleted household that is still running may write a file after the folder
+  is gone; the folder is deleted under the household's gate, and the household is no longer
+  in the index, so such a file would be an orphan in `households/`, never read.
+
+### Acceptance criteria (stage 2)
+- An invited household's account deletes its household after typing its name; it is signed
+  out; its accounts, folder, own photos and recipes only it had are gone; other households and
+  household one are unchanged.
+- Household one's account deletes another household from "Other households".
+- A wrong name deletes nothing.
 
 ## Stage 3: abuse handling and cost check
 | Part | State |
@@ -117,4 +183,4 @@ privacy page still talked as if everyone were in the same household as the opera
 - The privacy page names who runs the app for invited households, in all five languages.
 
 ## Out of scope
-Stages 2 and 3 above; open self sign-up; billing; more Fly machines (only with Marvin).
+Stage 3 above; open self sign-up; billing; more Fly machines (only with Marvin).

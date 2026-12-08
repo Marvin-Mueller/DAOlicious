@@ -39,6 +39,7 @@ else
                 ? T["Diary.Fodmap.AvoidanceWeeks", FodmapPhases.AvoidanceWeeks.From, FodmapPhases.AvoidanceWeeks.To]
                 : T["Diary.Phase.AvoidanceDays", DiaryPhases.AvoidanceDays.From, DiaryPhases.AvoidanceDays.To])</p>
         }
+        <DiaryNutrientGap Gaps="Gaps" />
         @if (IsFodmap && Current.Phase != DietPhase.Avoidance)
         {
             <DiaryFodmapGroups Results="Results" PersonId="@PersonId" />
@@ -86,6 +87,9 @@ else
 
     /// <summary>The six FODMAP groups with their tests and the person's current result (low FODMAP only).</summary>
     [Parameter] public IReadOnlyList<FodmapGroupResult> Results { get; set; } = [];
+
+    /// <summary>Nutrient gaps of the running phase with their recipes (wish 44b).</summary>
+    [Parameter] public IReadOnlyList<NutrientGapView> Gaps { get; set; } = [];
 
     /// <summary>Today in the household's zone.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }

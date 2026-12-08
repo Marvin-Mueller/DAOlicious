@@ -4,6 +4,8 @@
 //  - recognition runs only on the device (processLocally). Where the browser cannot promise
 //    that, the switch stays hidden; there is no fallback to a cloud service, ever;
 //  - read-aloud uses only voices the browser marks as local (localService);
+//  - "Neue Schritte vorlesen" (wish 45c) reads each step the person moves to, per device,
+//    off by default; it needs only a local voice, not recognition (works on the iPhone);
 //  - off by default; listening stops when the page is hidden, the cooking mode is left,
 //    while read-aloud speaks, and after 30 minutes without a command.
 // The phrases per language come from the page (Locales, "|" between alternatives).
@@ -11,6 +13,7 @@
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
     const introKey = 'dao-voice-intro';
+    const autoKey = 'dao-voice-auto';
     const idleMs = 30 * 60_000;
     const actions = ['next', 'back', 'read', 'timer', 'plus', 'stop-timer', 'off'];
 
@@ -240,8 +243,36 @@
             switchOn();
         } else if (e.target.closest?.('[data-voice-read]')) {
             read();
+        } else if (e.target.closest?.('[data-voice-auto]')) {
+            setAuto(!autoOn());
         }
     });
+
+    // Read new steps aloud (wish 45c) --------------------------------------------------------
+    const autoButton = () => $('[data-voice-auto]');
+    const autoOn = () => autoButton()?.getAttribute('aria-pressed') === 'true';
+    const showAuto = value => {
+        const button = autoButton();
+        if (!button) return;
+        button.setAttribute('aria-pressed', String(value));
+        const label = value ? button.dataset.textOff : button.dataset.textOn;
+        button.setAttribute('aria-label', label ?? '');
+        button.title = label ?? '';
+    };
+    const setAuto = value => {
+        try { if (value) localStorage.setItem(autoKey, '1'); else localStorage.removeItem(autoKey); } catch { /* this visit only */ }
+        showAuto(value);
+        const button = autoButton();
+        if (value) {
+            // The step on screen right away, so the switch answers with what it does.
+            pill(button?.dataset.textStarted, 2500);
+            read();
+        } else {
+            window.speechSynthesis?.cancel();
+            pill(button?.dataset.textStopped);
+        }
+    };
+    document.addEventListener('dao-cook-step', () => { if (autoOn()) read(); });
 
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') listen();
@@ -251,7 +282,7 @@
     const showReadButtons = () => {
         const lang = data().lang;
         const can = !!lang && !!localVoice(lang);
-        for (const b of $$('[data-voice-read]')) b.hidden = !can;
+        for (const b of $$('[data-voice-read], [data-voice-auto]')) b.hidden = !can;
     };
 
     const init = () => {
@@ -264,6 +295,9 @@
         on = false;
         stopListening();
         showState();
+        let auto = false;
+        try { auto = localStorage.getItem(autoKey) === '1'; } catch { /* off */ }
+        showAuto(auto);
         showReadButtons();
         // Shown wherever the browser could recognise on the device; whether it really can is
         // asked on the first tap (see availability).
