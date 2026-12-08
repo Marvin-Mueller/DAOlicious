@@ -93,6 +93,21 @@ public sealed class HouseholdFolderTests : IDisposable
         Assert.Equal(2, notes.For("m1").Count);
     }
 
+    [Fact]
+    public async Task Prices_WaitForTheHouseholdGate()
+    {
+        var household = new HouseholdFolder(_dir);
+        var prices = new ShoppingPriceStore(household.PathOf(ShoppingPriceStore.FileName), household.Gate);
+        var at = new DateTimeOffset(Today.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+
+        await AssertWaitsForGate(
+            household,
+            whileHeld: () => _ = prices.Note([("Reis", "2.40")], "Migros Bern", at),
+            blocked: () => _ = prices.Note([("Hafermilch", "1.95")], "Migros Bern", at));
+
+        Assert.Equal(2, prices.All().Count);
+    }
+
     /// <summary>
     /// Holds the gate on one thread (running <paramref name="whileHeld"/> inside it), checks that
     /// <paramref name="blocked"/> on another thread waits, then releases. The gate is always
