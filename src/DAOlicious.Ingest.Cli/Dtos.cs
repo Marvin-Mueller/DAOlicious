@@ -16,11 +16,12 @@ public sealed record RecipeInputDto(
     [property: JsonPropertyName("source_url")] string SourceUrl,
     [property: JsonPropertyName("ingredients")] IReadOnlyList<IngredientInputDto> Ingredients,
     [property: JsonPropertyName("instructions")] IReadOnlyList<string>? Instructions = null,
+    // Portions the amounts are for: the dose per serving needs them (ADR 0028); null = unknown.
+    [property: JsonPropertyName("servings")] int? Servings = null,
     [property: JsonPropertyName("prep_time_minutes")] int? PrepTimeMinutes = null,
     [property: JsonPropertyName("cook_time_minutes")] int? CookTimeMinutes = null,
     [property: JsonPropertyName("rest_time_minutes")] int? RestTimeMinutes = null,
-    [property: JsonPropertyName("total_time_minutes")] int? TotalTimeMinutes = null,
-    [property: JsonPropertyName("servings")] int? Servings = null);
+    [property: JsonPropertyName("total_time_minutes")] int? TotalTimeMinutes = null);
 
 /// <summary>
 /// An ingredient in the input DTO.
