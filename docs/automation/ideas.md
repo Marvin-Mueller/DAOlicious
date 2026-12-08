@@ -17,7 +17,7 @@ under "Needs Marvin" read `- YYYY-MM-DD · **Title**: …` and go once they are 
 
 ## Marvin's wishes (always first, in this order)
 
-As of 2026-12-08. Wishes 0a to 6b, 7a, 7·, 11d and 12a are done, 11e is dropped (see "Done"). Wishes 7a to 10d come from Marvin
+As of 2026-12-08. Wishes 0a to 6b, 7a, 7·, 11d, 12a, 13a and 16a are done, 11e is dropped (see "Done"). Wishes 7a to 10d come from Marvin
 asking for more intolerances (2026-12-08); shared scope, sources, accuracy and medical limits
 for all of them are in [more-intolerances.md](../plans/more-intolerances.md) (read it before planning one).
 Wishes 11a to 11e (prices and products from receipts and the chains' websites) are from 2026-12-08 too.
@@ -64,7 +64,6 @@ add per-person options (Marvin, 2026-12-08: features are not bolted on, the app 
 | 12f | `nutrition-diary` | **Track nutrition in the diary**: logged meals keep the eaten portion's values, day and week totals per person against reference intake or an own target, totals in the doctor report; no second log | `nutrition-recipe-page` |
 | 12g | `nutrition-export` | **Nutrition CSV export**: diary nutrients per meal and per day for a period, for spreadsheets and other tracking apps | `nutrition-diary` |
 | 12h | `apple-health-shortcut` | **Add to Apple Health**: diary button opens a one-time iOS Shortcut with the meal as JSON, the shortcut writes the nutrients to Health; help page with set-up steps | `nutrition-diary` |
-| 13a | `scanner-design` | **Product scanner: design**: no code; ADR "products as one-line-per-ingredient recipes" (Open Food Facts lookup as an ingest job, `products` table with `flags_json`, label order to amount class, never Green on missing data), scanning in the PWA (native `BarcodeDetector` or a WebAssembly reader), where "Scan" sits (trip, list, app-icon shortcut, no new tab), mockups light and dark ([big-directions.md](../plans/big-directions.md#13-product-scanner-in-the-shop)) |  |
 | 13b | `scanner-ingest` | **Products at import**: Python job fetches a barcode from Open Food Facts (own User-Agent, rate-limited, ODbL attribution), parses the ingredient list, flags it with the knowledge base and stores it; contract change (`change-schema` skill) | `scanner-design` |
 | 13c | `scanner-camera` | **Scan in the shop**: camera sheet with continuous scanning and torch, result card per person of "Today for" with the "why", data date and "check the label"; unknown barcode starts the job with a calm progress state | `scanner-ingest` |
 | 13d | `scanner-small-amounts` | **Products with small amounts**: label order and amount class make Yellow possible where a person has "small amounts are fine" | `scanner-camera`, `trait-dose` |
@@ -75,7 +74,6 @@ add per-person options (Marvin, 2026-12-08: features are not bolted on, the app 
 | 15b | `rewrite-deterministic` | **Adapted amounts and step names**: substitute ratios scale amounts, steps name the substitute where they name the original (safe string matches only); no LLM | `rewrite-design` |
 | 15c | `rewrite-llm` | **Adapted steps and cooking times**: one LLM call at ingest per recipe and party rewrites steps where a substitute cooks differently, stored as a variant, every change listed, reviewed once before it shows | `rewrite-deterministic` |
 | 15d | `rewrite-everywhere` | **Adapted version everywhere**: cooking mode, print, share text and shopping list follow the chosen version | `rewrite-deterministic` |
-| 16a | `thresholds-design` | **Personal thresholds: design**: no code; counting rule (N tolerated small-amount meals, none not tolerated, time window), suggestion in the diary hints, per-ingredient "small amounts are fine", texts without diagnosis ([big-directions.md](../plans/big-directions.md#16-learn-personal-thresholds)) |  |
 | 16b | `thresholds-suggest` | **Suggest a threshold**: diary hint "You tolerated small amounts of X n times. Count small amounts as fine?", yes writes the setting, undo anytime; nothing changes without the person | `thresholds-design`, `trait-dose` |
 | 16c | `thresholds-ingredient` | **Small amounts per ingredient**: widen the "small amounts are fine" switch from traits to single ingredients (parmesan, not all aged cheese) | `thresholds-suggest` |
 | 17a | `households-design` | **Several households: design**: no code; ADR household as tenant (`households/<id>/` from ADR 0027, shared recipe DB, account in one household, invite by link plus passkey, isolation architecture test), migration of today's folder, closes the household-store risk of the architecture review ([big-directions.md](../plans/big-directions.md#17-several-households-and-sharing)) |  |
@@ -177,11 +175,18 @@ Rows with an open auto PR are reserved.
 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
+| `pine-nuts` | **Pine nuts on their own**: an own choice for pine nuts next to the single tree nuts; they are seeds, not one of the EU tree nuts, but a frequent separate allergy, so today nobody can avoid them (idea from #200) | 2 | 2 | 1 | 0 | 4.0 |  |
 | `plan-move-dish` | **Move a planned dish**: "Move" on a week-plan entry picks another day or meal within the plan window; party, leftovers mark and shopping lines follow (common in planner apps; today only remove and re-add) | 3 | 0 | 1 | 0 | 3.0 |  |
 | `today-card-cooked` | **Cooked it from the card**: a "Cooked" tap on today's dish in the today card logs it in the food diary for the party, same entry as after the cooking mode (idea from #177) | 2 | 1 | 1 | 0 | 3.0 |  |
 | `thaw-in-fridge` | **Thaw in the fridge tonight**: the today card says "frozen fish for tomorrow: move it to the fridge tonight" for fish and minced meat planned tomorrow; thawing at room temperature lets histamine build up (idea from #177, trait from `fresh-fish-timing`) | 2 | 1 | 1 | 0 | 3.0 |  |
+| `fructose-sorbitol-values` | **Sorbitol and fructose amounts**: sorbitol per 100 g for apple, pear and stone fruit and fructose for mango, watermelon, agave syrup and dried fruit from a citable table, so "small amounts are fine" takes effect for sorbitol at all (idea from #192) | 3 | 2 | 1 | 1 | 2.5 |  |
 | `list-pick-ingredients` | **Skip what you have**: "Add to shopping list" opens a short sheet with the lines (substitutes already applied) to untick what is at home; salt, pepper, oil and water start unticked; first step before the pantry (wish 20) can preselect (common in list apps) | 3 | 1 | 2 | 0 | 2.0 |  |
 | `consolidate-shopping` | **One plan for the Shopping tab**: the tab grows piece by piece (list, trip, markets and map, paid prices, receipts in #204/#220, my product, scanner, pantry "At home"), and each design row picks its own place; one short plan in `docs/plans/shopping-list.md` with phone mock-ups decides the tab's parts (list, trip, at home) and moves markets, prices and receipts behind one "Markets and prices" page, which 11a, 11c, 13a and 20a then follow (coherence check) | 3 | 1 | 2 | 0 | 2.0 |  |
+| `glossary-check` | **Same word, checked**: a test reads `Locales/de.json` and fails on the glossary's "Don't say" words (allow-list for real exceptions); first fixes: "Profil" in seven texts of the tolerated-it and diary hints becomes the person's settings ("bei Robin unter „Verträgt nicht“"), tour title "Besuch zum Essen" becomes "Gäste" (principles and quality check) | 2 | 0 | 1 | 0 | 2.0 |  |
+| `a11y-ci-remaining-pages` | **Accessibility check on every page**: the axe gate in `e2e/tests/a11y.spec.ts` skips the group page, edit recipe, the import draft, sign-in, offline and not-found pages; add them in light and dark (principles and quality check) | 2 | 0 | 1 | 0 | 2.0 |  |
+| `roadmap-titles-backfill` | **Roadmap titles in German and Spanish**: `Locales/roadmap/*.json` has titles for about 35 entries; wishes 13a–48f and most Ready rows show English titles in the German UI; translate them and drop lines of entries in Done (idea from #214) | 2 | 0 | 1 | 0 | 2.0 |  |
+| `nightshade-swaps` | **Swaps without nightshades**: substitutes where cooking allows (pumpkin or beetroot base for a tomato-free sauce, celeriac for potato in a mash), marked as noticeable, so nightshade recipes can turn Yellow instead of Red (idea from #201) | 2 | 2 | 1 | 1 | 2.0 |  |
+| `why-amount` | **Amount on the "Why?" line**: "Parmesan: about 8 g per serving" next to a flagged line, for everyone, once grams per line are stored (ideas from #192 and #236) | 2 | 2 | 2 | 0 | 2.0 | `thresholds-ingredient` |
 | `consolidate-settings-order` | **People and groups together**: in Settings the account block ("Access") sits between People and Groups; put groups right under people and the account below them, next to App (coherence check) | 2 | 0 | 1 | 0 | 2.0 |  |
 | `diary-tab-badge` | **Dot on the Diary tab**: a small dot on the tab in the evening when a meal planned for today is not logged yet (idea from #207) | 2 | 0 | 1 | 0 | 2.0 |  |
 | `plan-notes` | **Notes in the week plan**: a free-text entry per day and meal ("eating out", "at grandma's"); "Fill the week" skips those slots, the shopping list ignores them (common in planner apps) | 2 | 0 | 1 | 0 | 2.0 |  |
@@ -189,8 +194,13 @@ Rows with an open auto PR are reserved.
 | `cook-once-portions` | **Cook for leftovers on the recipe page**: opened from a cooking day marked "cook once", the portions start at the planned total (idea from #180) | 2 | 0 | 1 | 0 | 2.0 |  |
 | `import-autosave` | **Drafts saved while typing**: the import check page stores its fields on blur, so leaving mid-edit loses nothing (idea from #181) | 2 | 0 | 1 | 0 | 2.0 |  |
 | `cook-day-in-share-print` | **Cooking day in shared list**: the "for Thursday: buy on the day or frozen" note also in the shared text and print view of the list (idea from #182) | 1 | 1 | 1 | 0 | 2.0 |  |
-| `diary-empty-hints` | **One empty state in the diary**: an empty diary shows the "Hints" card with zero counts above its own empty state; show the hints card only once there is a first entry (coherence check) | 1 | 0 | 1 | 0 | 1.0 |  |
+| `scanner-label-photo` | **Photograph the label**: for an unknown barcode or a product without a German ingredient list, "Photograph the label" reuses the photo draft (ADR 0011) to read the list into a product draft the household checks (idea from #217) | 3 | 2 | 2 | 1 | 1.7 | `scanner-camera` |
+| `scanner-traces` | **Avoid traces too**: per person and allergen, "also avoid traces" counts "may contain" statements of scanned products; recipes stay unaffected (idea from #217) | 3 | 2 | 2 | 1 | 1.7 | `scanner-ingest` |
+| `menu-text` | **Pasted menu text**: text copied from a restaurant website as a second, AI-free input for the menu rating, same draft and answers as the photo (idea from #218) | 2 | 1 | 2 | 0 | 1.5 | `menu-photo` |
+| `nut-oils-note` | **Nut oils**: a short note on walnut and hazelnut oil that refined and cold-pressed oils differ for nut allergies, with a source; no change to the rating (idea from #200) | 1 | 2 | 1 | 1 | 1.5 |  |
 | `shopping-units-translated` | **Units in the UI language on the shopping list**: in English and Spanish the shopping list shows the German units of the parsed lines ("Garlic 1 Zehe", "Butter 0.5 EL") while the recipe page shows the translated line ("1 clove of garlic"); map the parsed units (EL, TL, Zehe, Prise, Bund, …) to locale keys at display time, amounts stay as stored (found while refreshing the README screenshots) | 2 | 1 | 2 | 0 | 1.5 | |
+| `e2e-first-run-more` | **First-run E2E for plan and list**: use the fresh household (`*.fresh.spec.ts`) for the empty week plan and the empty shopping list on the phone (idea from #215) | 1 | 0 | 1 | 0 | 1.0 |  |
+| `diary-empty-hints` | **One empty state in the diary**: an empty diary shows the "Hints" card with zero counts above its own empty state; show the hints card only once there is a first entry (coherence check) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `remembered-aisles-settings` | **Remembered aisles in the settings**: list all remembered items with "forget" per row (idea from #183) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `cheapest-last-time` | **Cheapest last time**: mark the lowest of the shown market prices subtly when the difference is notable (idea from #184) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `fallback-price-market` | **Market on fallback prices**: in "Note prices", a small market name next to a placeholder price from another market (idea from #185) | 1 | 0 | 1 | 0 | 1.0 |  |
@@ -199,6 +209,7 @@ Rows with an open auto PR are reserved.
 
 | Date | Source | New entries |
 |---|---|---|
+| 2026-12-08 | Principles and quality, 07:15 UTC (code check: images all have alt text, no colours outside `tokens.css`, error and not-found pages exist; axe gate misses six pages; glossary words "Profil" and "Besuch" still in UI texts); ideas for later from #192–#236 (skipped: help entries for 15b and 16b, part of their definition of done; kitchen card for a single guest, guests carry no settings; #229's ideas already in 11c and 48b); wishes 13a and 16a to Done. Architecture check and duplication sweep not due; source 1 (feature map gaps) next | 12 |
 | 2026-12-08 | Coherence check, 2026-12-08 06:05 UTC (first one; demo data, phone and desktop, every tab and settings: shopping tab grows without one plan, account block splits people and groups, double empty state in the diary; person page already covered by ADR 0029); ideas for later from #186–#213 (skipped: Open Food Facts lookup, covered by 13b/13e; extension reload hint, too small); 7·, 11d, 12a, `household-gate-required` to Done, 11e dropped (#206); cleanup 06:45 UTC: wishes 7b, 10a–10c, 12b, 14a, 15a and four Ready rows to Done, 11c reworded to its receipt stage (hand-set part #229). Source 4 (principles and quality) stays next | 4 |
 | 2026-12-08 | Comparison with planner and list apps (web search: Paprika, AnyList, Plan to Eat, Mealime, Samsung Food; most of their features exist or sit in wishes 13a–47b of #196; new: move a dish, notes and calendar in the plan, skip what you have); ideas for later from #175–#191 (skipped: extension "check again" from #188, too vague; mannitol from #191 belongs to `fodmap-groups`); 9 Ready rows and wish 7a to Done; architecture check and duplication sweep not due | 12 |
 | 2026-12-08 | UX walkthrough (demo data, phone and desktop, interaction check all calm; market favourite flow skipped without network; roadmap shows English titles in German UI); ideas for later from #151–#174 (offline department picks skipped, reserved by #175; one ID function done in #166); all 13 Ready rows to Done | 14 |
@@ -208,12 +219,14 @@ Rows with an open auto PR are reserved.
 | 2026-12-07 | Architecture check (manual review: SQLite concurrency, list performance, JSON stores, security headers) | 4 |
 | 2026-12-07 | UX walkthrough (demo data, phone and desktop, all flows calm; group flow of the check skipped); ideas for later from #13, #18, #24, #25, #26; tastes, tolerated-it, offline mode to Done, manual threads #10, #19, #22, #24, #26 listed as in progress | 9 |
 | 2026-12-07 | Feature map gaps (new public repo: wishes stage 3/4 to Done, `shopping-live` in progress #1; disclaimer only on the profile page, PDF export, a11y 🟡) | 3 |
-| 2026-12-07 | Principles and quality (backup, PWA, a11y, error pages checked: a11y and error pages fine); ideas for later from #74, #75, #76; #74, #77 to Done | 7 |
 
 ## Manual only (protected paths, the automation must not)
 
 - `sqlite-out-of-home`: remove the SqliteException from `Home.razor`, delete the exception in
   `LayerRulesTests.KnownSqliteLeaks` (architecture tests are protected).
+- `roadmap-titles-in-idea-run`: `idea-finder.md` section 4 should say that the idea agent adds
+  de and es titles to `Locales/roadmap/*.json` for new entries and drops lines of entries
+  moved to Done (idea from #214; the playbook is protected).
 - `drop-import-legacy-cap`: drop the `import_recipes.py` entry from `legacy_cap` in
   `scripts/guardrails.sh` now that the module is split (#137; guardrails are protected).
 
@@ -301,3 +314,4 @@ Rows with an open auto PR are reserved.
 - Small amounts are fine (wish 7b, #192), single tree nuts (wish 10a, #200), nightshades (wish 10b, #201), legumes (wish 10c, #202)
 - Nutrition design (wish 12b, #208), eating out design (wish 14a, #218), adapted recipes design (wish 15a, #219), our product set by hand (wish 11c stage 1, #229)
 - Extension on any site (#209), extension list badges (#212), E2E without favourites (#215), roadmap titles localized (#214)
+- Product scanner design (wish 13a, #217), personal thresholds design (wish 16a, #236), drugstores and organic chains plus the multi-market plan (#216), README and help for the whole app (#222), tool identity guard (#230)
