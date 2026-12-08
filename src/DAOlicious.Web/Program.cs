@@ -100,6 +100,7 @@ _ = builder.Services.AddSingleton<RoadmapSource>();
 // tags) is its RecipeExtrasStore, outside recipes.db, so re-rating keeps it (ADR 0012).
 _ = builder.Services.AddTransient<RecipeTrash>();
 _ = builder.Services.AddTransient<DAOlicious.Web.Guests.GuestHost>();
+_ = builder.Services.AddTransient<DAOlicious.Web.Guests.VoteGuests>();
 
 // ---------------------------------------------------------------------------
 // DAOlicious: register recipe importer (on-demand ingest, delegates to Python)

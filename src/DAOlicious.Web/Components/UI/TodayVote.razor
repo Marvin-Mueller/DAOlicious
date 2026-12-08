@@ -3,7 +3,7 @@
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Recipes
 @inject IRecipeQuery RecipeQuery
-@inject AudienceResolver Audiences
+@inject DAOlicious.Web.Guests.VoteGuests VoteGuests
 @inject ILoggerFactory Logs
 
 @* The vote on tonight's dish inside the "Today" card (ADR 0050): the offer when no dinner is
@@ -137,7 +137,7 @@ else if (Vote is { IsOpen: false, Outcome: null } && _notice == VoteEndpoints.Al
             return;
         }
 
-        _party = Audiences.Resolve(Vote.PartyKey);
+        _party = VoteGuests.PartyOf(Vote); // guests of tonight's invitation vote too (wish 31c)
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayVote>());
         var language = T.Language.Content;
         _candidates = [.. Vote.Candidates.Select(id => recipes.GetById(id, language) is { } r
