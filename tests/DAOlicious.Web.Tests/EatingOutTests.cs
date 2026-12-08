@@ -128,4 +128,51 @@ public sealed class EatingOutTests : ProfileHostTestBase
         Assert.Contains("href=\"/auswaerts\" class=\"btn btn--secondary btn--block audience__out\"", home, StringComparison.Ordinal);
         Assert.Contains($"href=\"/auswaerts?person={LactoseOnly.Id}\"", person, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Page_ShareSheet_OffersImageTextAndPrint()
+    {
+        var html = await Client.GetStringAsync(new Uri("/auswaerts?sprache=fr", UriKind.Relative));
+
+        Assert.Contains("popovertarget=\"card-share\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-card-image=\"kitchen-card\" data-file-name=\"kitchen-card-fr.png\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-share-from=\"kitchen-card-text\" data-share-title=\"Merci de noter\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-print", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"kitchen-card-text\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_ChosenLanguage_IsRememberedOnThisDevice()
+    {
+        using var choose = await Client.GetAsync(new Uri("/auswaerts?sprache=it", UriKind.Relative));
+        var cookie = Assert.Single(choose.Headers.GetValues("Set-Cookie"), c => c.StartsWith(CardLanguageMemory.CookieName, StringComparison.Ordinal));
+        Assert.StartsWith($"{CardLanguageMemory.CookieName}=it;", cookie, StringComparison.Ordinal);
+
+        using var again = new HttpRequestMessage(HttpMethod.Get, "/auswaerts");
+        again.Headers.Add("Cookie", $"{CardLanguageMemory.CookieName}=it");
+        var html = await (await Client.SendAsync(again)).Content.ReadAsStringAsync();
+
+        Assert.Contains("lang=\"it\"", html, StringComparison.Ordinal);
+        Assert.Contains("Per favore, attenzione", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/auswaerts?sprache=xx", null)]
+    [InlineData("/auswaerts", "xx")]
+    public async Task Page_UnknownLanguage_IsNeitherRememberedNorUsed(string url, string? remembered)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        if (remembered is not null)
+        {
+            req.Headers.Add("Cookie", $"{CardLanguageMemory.CookieName}={remembered}");
+        }
+
+        using var resp = await Client.SendAsync(req);
+        var html = await resp.Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain(
+            resp.Headers.TryGetValues("Set-Cookie", out var set) ? set : [],
+            c => c.StartsWith(CardLanguageMemory.CookieName, StringComparison.Ordinal));
+        Assert.Contains("Bitte beachten", html, StringComparison.Ordinal);
+    }
 }
