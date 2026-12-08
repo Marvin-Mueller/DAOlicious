@@ -24,14 +24,20 @@ Reading a photo again costs a Claude call and time.
   recipe `id` (edits and restores are saved right away) and are not an untouched empty own
   recipe; newest first, with the expiry (`last write + Lifetime`, same rule as pruning).
 - `DraftStore.MarkSaved(id)` writes the `saved` marker; `ImportJobWorker` calls it after a
-  successful `SaveDraft` job.
-- `POST /import/entwurf/verwerfen` (antiforgery via form binding) deletes a draft and goes
-  back to `/import`.
+  successful `SaveDraft` job (a failure to write it is logged; the job still completes).
+- Drafts with a `SaveDraft` job still queued or running are hidden from the list and cannot
+  be discarded (`DraftSaving`, asks the in-memory job queue), so a save never loses its
+  `draft.json` halfway.
+- `POST /import/entwurf/verwerfen` (antiforgery via form binding) deletes an open draft and
+  goes back to `/import`; drafts being saved or already saved stay.
 - UI: `Components/UI/ImportOpenDrafts.razor` on the import page, between the link form and
   "More ways". Row: title (or "Recipe without a title"), source and "kept until"; the row
   opens the check page; "Discard" asks once more (`details.confirm`, as in access removal).
-- The check page now keeps typed title, ingredients and steps when "Save" fails a check, so
-  an own recipe typed halfway shows up in the list.
+- The check page now keeps what was typed when "Save" fails a check (`KeepTyped`): every
+  field that is filled in and parses replaces the stored one, an emptied title or line list
+  does not wipe what was read. Rewriting `draft.json` touches the folder, so "kept until"
+  and the order follow the last edit.
+- "Kept until" is shown as a date in the household's time zone.
 
 ## Architecture
 
@@ -47,7 +53,8 @@ discard with confirmation, draft gone).
 ## Risks
 
 Low. Old drafts saved before this change have no marker and show as open until they expire
-(at most three days); discarding them is harmless.
+(at most three days); discarding them is harmless. Saving one of them again re-imports it
+(and brings the recipe back from the trash); accepted for this short transition window.
 
 ## Acceptance criteria
 

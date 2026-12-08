@@ -66,13 +66,10 @@ public static partial class DraftEndpoints
         }).DisableAntiforgery().WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
         // "Discard" in the open drafts on the import page (antiforgery checked by the form binding).
-        _ = app.MapPost("/import/entwurf/verwerfen", ([FromForm] string? id, DraftStore drafts) =>
+        // Drafts being saved or already saved stay: the page simply no longer lists them.
+        _ = app.MapPost("/import/entwurf/verwerfen", ([FromForm] string? id, DraftStore drafts, IImportJobScheduler jobs) =>
         {
-            if (DraftStore.IsValidId(id))
-            {
-                drafts.Delete(id!);
-            }
-
+            _ = jobs.TryDiscard(drafts, id);
             return Results.Redirect("/import");
         });
 

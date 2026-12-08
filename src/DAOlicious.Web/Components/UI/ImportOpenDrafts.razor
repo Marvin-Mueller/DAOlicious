@@ -1,5 +1,7 @@
 @using DAOlicious.Web.Import
 @inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+@inject DAOlicious.Web.Profiles.AudienceResolver Audiences
 @* Drafts read from a photo, PDF or text (or typed by hand) that were not saved yet: the
    person can pick them up again after leaving the check page. Nothing shows without any. *@
 @if (_open.Count > 0)
@@ -32,10 +34,10 @@
 @code {
     private IReadOnlyList<OpenDraft> _open = [];
 
-    protected override void OnInitialized() => _open = Drafts.Open();
+    protected override void OnInitialized() => _open = Jobs.OpenDrafts(Drafts);
 
     private string Meta(OpenDraft draft) =>
-        $"{SourceLabel(draft.SourceKind)} · {T["Draft.Open.Until", draft.KeptUntil.ToString("d", T.Language.Culture)]}";
+        $"{SourceLabel(draft.SourceKind)} · {T["Draft.Open.Until", Audiences.LocalDate(draft.KeptUntil).ToString("d", T.Language.Culture)]}";
 
     private string SourceLabel(string kind) => kind switch
     {
