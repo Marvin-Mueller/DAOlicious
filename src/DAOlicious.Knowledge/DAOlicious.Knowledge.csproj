@@ -15,6 +15,7 @@
     <EmbeddedResource Include="data\traits.json" />
     <EmbeddedResource Include="data\names.json" />
     <EmbeddedResource Include="data\trait-doses.json" />
+    <EmbeddedResource Include="data\hidden-ingredients.json" />
   </ItemGroup>
 
   <PropertyGroup>

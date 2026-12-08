@@ -27,8 +27,9 @@ const NETWORK_WAIT_MS = 6000;
 const RESTART_WAIT_MS = 45000;
 const RESTART_CODES = [502, 503, 504];
 
-const keepPage = path => path === '/' || path === '/einkauf' || path === '/woche' || path === OFFLINE_URL || path.startsWith('/recipe/');
-const pinned = path => path === '/' || path === '/einkauf' || path === OFFLINE_URL;
+const keepPage = path => path === '/' || path === '/einkauf' || path === '/woche' || path === '/auswaerts' || path === OFFLINE_URL || path.startsWith('/recipe/');
+// The kitchen card (/auswaerts) is pinned: restaurants often have no signal (ADR 0033).
+const pinned = path => path === '/' || path === '/einkauf' || path === '/auswaerts' || path === OFFLINE_URL;
 const bypass = path => /^\/(_blazor|api|ops|healthz|teilen)(\/|$)/.test(path);
 const isAsset = path => /^\/(_framework|_content|css|js|fonts|icons|recipe-images|rezept\/foto)\//.test(path)
     || /\.(css|js|woff2?|png|jpe?g|webp|gif|svg|ico|webmanifest)$/.test(path);
@@ -149,7 +150,7 @@ const worthKeeping = (res, url) => res.ok && res.type === 'basic' && !res.redire
 async function matchPage(url) {
     const cache = await caches.open(PAGES);
     // "/?filter=..." or another week offline: the list or week as last seen is better than nothing.
-    const loose = url.pathname === '/' || url.pathname === '/woche';
+    const loose = url.pathname === '/' || url.pathname === '/woche' || url.pathname === '/auswaerts';
     return await cache.match(pageKey(url)) ?? (loose ? cache.match(url.pathname, { ignoreSearch: true }) : undefined);
 }
 

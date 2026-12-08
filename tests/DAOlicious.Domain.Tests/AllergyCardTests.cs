@@ -1,0 +1,144 @@
+namespace DAOlicious.Domain.Tests;
+
+/// <summary>Kitchen card for eating out (wish 14b, ADR 0033): what to leave out and what to ask.</summary>
+public class AllergyCardTests
+{
+    private static readonly IntoleranceSettings Nothing = new(false, false, true);
+
+    private static List<string> Avoid(params IntoleranceSettings[] party) =>
+        [.. AllergyCard.Compose(party).Where(i => i.Kind == CardItemKind.Avoid).Select(i => i.Key)];
+
+    private static List<string> Ask(params IntoleranceSettings[] party) =>
+        [.. AllergyCard.Compose(party).Where(i => i.Kind == CardItemKind.Ask).Select(i => i.Key)];
+
+    [Fact]
+    public void Compose_NoRestriction_IsEmpty() =>
+        Assert.Empty(AllergyCard.Compose([Nothing]));
+
+    [Fact]
+    public void Compose_EmptyParty_IsEmpty() =>
+        Assert.Empty(AllergyCard.Compose([]));
+
+    [Fact]
+    public void Compose_HistamineAndLactose_NamesBothAndTheirQuestions()
+    {
+        var items = AllergyCard.Compose([IntoleranceSettings.Default]);
+
+        Assert.Equal([AllergyCard.Histamine, AllergyCard.Lactose], Avoid(IntoleranceSettings.Default));
+        Assert.Equal(
+            [AllergyCard.AskFishFresh, AllergyCard.AskFreshlyCooked, AllergyCard.AskWineVinegar,
+             AllergyCard.AskCreamButter, AllergyCard.AskStock, AllergyCard.AskSauce],
+            Ask(IntoleranceSettings.Default));
+        Assert.Equal(CardItemKind.Avoid, items[0].Kind);
+        Assert.Equal(CardItemKind.Ask, items[^1].Kind);
+    }
+
+    [Fact]
+    public void Compose_StrictLactoseInTheParty_Wins()
+    {
+        var strict = Nothing with { LactoseActive = true, AvoidLowLactose = true };
+        var normal = Nothing with { LactoseActive = true };
+
+        Assert.Equal([AllergyCard.LactoseStrict], Avoid(normal, strict));
+        Assert.Equal([AllergyCard.Lactose], Avoid(normal));
+    }
+
+    [Fact]
+    public void Compose_Party_MergesWithoutDuplicates()
+    {
+        var gluten = Nothing with { Avoid = FoodTraits.Gluten };
+        var glutenAndEgg = Nothing with { Avoid = FoodTraits.Gluten | FoodTraits.Egg };
+
+        var items = AllergyCard.Compose([gluten, glutenAndEgg]);
+
+        Assert.Equal(
+            [AllergyCard.TraitKey(FoodTraits.Gluten), AllergyCard.TraitKey(FoodTraits.Egg)],
+            Avoid(gluten, glutenAndEgg));
+        Assert.Equal(items.Count, items.Distinct().Count());
+        Assert.Contains(AllergyCard.AskFryer, Ask(gluten));
+        Assert.Contains(AllergyCard.AskSeparate, Ask(gluten));
+    }
+
+    [Fact]
+    public void Compose_Diet_IsOneLine_StrictestWins_AndCoversItsTraits()
+    {
+        var vegetarian = Nothing with { Diet = Diet.Vegetarian };
+        var vegan = Nothing with { Diet = Diet.Vegan, Avoid = FoodTraits.Pork | FoodTraits.Sesame };
+
+        Assert.Equal(
+            [AllergyCard.DietKey(Diet.Vegan), AllergyCard.TraitKey(FoodTraits.Sesame), AllergyCard.TraitKey(FoodTraits.AnimalRennet)],
+            Avoid(vegetarian, vegan));
+    }
+
+    [Fact]
+    public void Compose_VegetarianAllowingRennet_LeavesRennetOff()
+    {
+        var vegetarian = Nothing with { Diet = Diet.Vegetarian, AllowAnimalRennet = true };
+        var strictVegetarian = Nothing with { Diet = Diet.Vegetarian };
+
+        Assert.Equal([AllergyCard.DietKey(Diet.Vegetarian)], Avoid(vegetarian));
+        Assert.Contains(AllergyCard.TraitKey(FoodTraits.AnimalRennet), Avoid(vegetarian, strictVegetarian));
+    }
+
+    [Fact]
+    public void Compose_Nuts_CoverTheSingleNuts()
+    {
+        var nuts = Nothing with { Avoid = FoodTraits.TreeNuts };
+        var hazelnut = Nothing with { Avoid = FoodTraits.Hazelnut };
+
+        Assert.Equal([AllergyCard.TraitKey(FoodTraits.TreeNuts)], Avoid(nuts));
+        Assert.Equal([AllergyCard.TraitKey(FoodTraits.Hazelnut)], Avoid(hazelnut));
+        Assert.Equal([AllergyCard.TraitKey(FoodTraits.TreeNuts)], Avoid(nuts, hazelnut));
+    }
+
+    [Fact]
+    public void Compose_Legumes_NameTheirAllergensToo()
+    {
+        var legumes = Nothing with { Avoid = FoodTraits.Legumes };
+
+        var avoid = Avoid(legumes);
+
+        Assert.Contains(AllergyCard.TraitKey(FoodTraits.Legumes), avoid);
+        Assert.Contains(AllergyCard.TraitKey(FoodTraits.Peanut), avoid);
+        Assert.Contains(AllergyCard.TraitKey(FoodTraits.Soy), avoid);
+    }
+
+    [Fact]
+    public void Compose_IgnoresOwnNotToleratedWords()
+    {
+        var own = Nothing with { NotTolerated = ["Spinat"] };
+
+        Assert.Empty(AllergyCard.Compose([own]));
+    }
+
+    [Fact]
+    public void Compose_IsDeterministic()
+    {
+        var a = Nothing with { HistamineActive = true, Avoid = FoodTraits.Celery | FoodTraits.Mustard };
+        var b = Nothing with { LactoseActive = true, Diet = Diet.Pescetarian };
+
+        Assert.Equal(AllergyCard.Compose([a, b]), AllergyCard.Compose([b, a]));
+    }
+
+    [Fact]
+    public void AllKeys_CoverEveryTraitAndAreUnique()
+    {
+        foreach (var trait in Enum.GetValues<FoodTraits>().Where(t => t != FoodTraits.None))
+        {
+            Assert.Contains(AllergyCard.TraitKey(trait), AllergyCard.AllKeys);
+        }
+
+        Assert.Equal(AllergyCard.AllKeys.Count, AllergyCard.AllKeys.Distinct().Count());
+    }
+
+    [Fact]
+    public void Compose_EverySingleTrait_ReturnsOnlyKnownKeys()
+    {
+        foreach (var trait in AllergyCard.Traits)
+        {
+            var items = AllergyCard.Compose([Nothing with { Avoid = trait }]);
+
+            Assert.All(items, i => Assert.Contains(i.Key, AllergyCard.AllKeys));
+        }
+    }
+}

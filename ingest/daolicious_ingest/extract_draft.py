@@ -174,19 +174,29 @@ def build_content(
 # --- Claude -------------------------------------------------------------------
 
 
-def ask_claude(client: Any, model: str, content: list[dict[str, Any]]) -> dict[str, Any]:  # noqa: ANN401 -- anthropic client, duck-typed for tests
-    """One request; returns the parsed draft fields or raises ``DraftError``."""
+def ask_claude(
+    client: Any,  # noqa: ANN401 -- anthropic client, duck-typed for tests
+    model: str,
+    content: list[dict[str, Any]],
+    *,
+    system: str = _SYSTEM_PROMPT,
+    schema: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """One request; returns the parsed fields or raises ``DraftError``.
+
+    *system* and *schema* default to the recipe draft; the menu photo passes its own.
+    """
     import anthropic  # noqa: PLC0415 -- only needed with a key
 
     try:
         response = client.beta.messages.create(
             model=model,
             max_tokens=8000,
-            system=_SYSTEM_PROMPT,
+            system=system,
             messages=[{"role": "user", "content": content}],
             output_config={
                 "effort": "low",
-                "format": {"type": "json_schema", "schema": _OUTPUT_SCHEMA},
+                "format": {"type": "json_schema", "schema": schema or _OUTPUT_SCHEMA},
             },
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
