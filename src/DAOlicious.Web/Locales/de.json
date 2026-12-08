@@ -416,6 +416,8 @@
   "Plan.Empty.Title": "Diese Woche ist noch frei",
   "Plan.For": "Passend für {0}, wie oben unter „Heute für“ gewählt.",
   "Plan.Gone": "Rezept gelöscht",
+  "Plan.Leftovers.Ahead": "Morgen gibt's das nochmal: Friere die zweite Portion gleich nach dem Kochen ein, im Kühlschrank bildet sich Histamin.",
+  "Plan.Leftovers.Yesterday": "Reste von gestern? Nimm sie aus dem Tiefkühler, im Kühlschrank bildet sich Histamin. Oder koch frisch.",
   "Plan.LoadError": "Rezepte gerade nicht erreichbar",
   "Plan.LoadError.Text": "Dein Plan ist da, nur Ampel und Einkauf fehlen gerade. Versuch es später noch einmal.",
   "Plan.Meal.Breakfast": "Frühstück",
