@@ -13,30 +13,30 @@
 200 ml Sahne                           => Milk ; -
 100 g Junger Gouda                     => Milk ; AnimalRennet
 1 EL Butter                            => Milk ; -
-250 g Teigwaren                        => Gluten ; Egg
+250 g Teigwaren                        => Gluten, Fructans ; Egg
 150 g Crème fraîche                    => Milk ; -
 500 g Gelierzucker 2:1                 => - ; -
 210 g Schokolade                       => - ; Milk, Soy
 7 Ei(er)                               => Egg ; -
-120 g Mehl                             => Gluten ; -
+120 g Mehl                             => Gluten, Fructans ; -
 40 g Kakaopulver                       => - ; -
 Fett (für die Formen)                  => - ; Milk
-2 TL, gestr. Hühnerbrühepulver         => Meat ; Celery, Gluten
+2 TL, gestr. Hühnerbrühepulver         => Meat ; Celery, Gluten, Fructans
 1.5 EL Sojasauce                       => Gluten, Soy ; -
 2 EL Mirin                             => Alcohol ; -
-100 g Mie-Nudeln (instant)             => Gluten ; Egg
+100 g Mie-Nudeln (instant)             => Gluten, Fructans ; Egg
 1 Hähnchenbrustfilet(s)                => Meat ; -
-300 g Bandnudeln                       => Gluten ; Egg
+300 g Bandnudeln                       => Gluten, Fructans ; Egg
 n. B. Butterschmalz (zum Braten)       => Milk ; -
-1 TL Gemüsebrühepulver                 => - ; Celery, Gluten
+1 TL Gemüsebrühepulver                 => - ; Celery, Gluten, Fructans
 1 TL, gehäuft Vanillezucker            => - ; -
 1 TL, gestr. Backpulver                => - ; Gluten
-Fett und Paniermehl für die Form       => Gluten ; Milk
+Fett und Paniermehl für die Form       => Gluten, Fructans ; Milk
 500 ml Milch                           => Milk ; -
 1 Pck. Vanillepuddingpulver            => - ; -
 1 Pck. Tortenguss (roter)              => - ; -
 50 g Mandelblättchen                   => Almond, TreeNuts ; -
-200 g Butterkeks(e)                    => Gluten, Milk ; Egg, Soy
+200 g Butterkeks(e)                    => Gluten, Milk, Fructans ; Egg, Soy
 3 EL Speisestärke                      => - ; -
 600 g Frischkäse                       => Milk ; -
 200 g Magerquark                       => Milk ; -
@@ -44,7 +44,7 @@ Fett und Paniermehl für die Form       => Gluten ; Milk
 2 EL Zitronensaft                      => - ; -
 75 g Margarine (weiche)                => - ; Milk
 200 g saure Sahne                      => Milk ; -
-250 g Weizenmehl Type 550              => Gluten ; -
+250 g Weizenmehl Type 550              => Gluten, Fructans ; -
 2 g Frischhefe                         => - ; -
 400 g Tomaten, stückige                => Nightshades ; - ; H=Avoid
 250 g Salsiccia                        => Meat, Pork ; -
@@ -55,40 +55,40 @@ Fett und Paniermehl für die Form       => Gluten ; Milk
 50 g Knollensellerie (gewürfelt)       => Celery ; -
 2 EL Tomatenmark                       => Nightshades ; - ; H=Avoid
 0.7 Liter Rotwein                      => Alcohol, Sulphites ; -
-300 ml Rinderbrühe                     => Meat ; Celery, Gluten
+300 ml Rinderbrühe                     => Meat ; Celery, Gluten, Fructans
 1 kg Rindfleisch (gewürfelt)           => Meat ; -
 2 Lorbeerblätter                       => - ; -
 evtl. Saucenbinder                     => - ; Gluten, Milk
 #
 # --- grains and gluten ---
-200 g Dinkelmehl                       => Gluten ; -
+200 g Dinkelmehl                       => Gluten, Fructans ; -
 150 g Buchweizenmehl                   => - ; -
 100 g Reismehl                         => - ; -
 2 EL Kartoffelmehl                     => Nightshades ; -
 100 g Haferflocken                     => Gluten ; -
 100 g glutenfreie Haferflocken         => - ; -
 200 g Mehl (glutenfrei)                => - ; -
-200 g Mehl (oder glutenfreie Mischung) => Gluten ; -
-200 g Couscous                         => Gluten ; -
-150 g Bulgur                           => Gluten ; -
-100 g Hartweizengrieß                  => Gluten ; -
+200 g Mehl (oder glutenfreie Mischung) => Gluten, Fructans ; -
+200 g Couscous                         => Gluten, Fructans ; -
+150 g Bulgur                           => Gluten, Fructans ; -
+100 g Hartweizengrieß                  => Gluten, Fructans ; -
 200 g Polenta                          => - ; -
 150 g Maisgrieß                        => - ; -
-4 Scheiben Toastbrot                   => Gluten ; Milk, Soy, Lupin, Sesame
-1 Baguette                             => Gluten ; -
-50 g Semmelbrösel                      => Gluten ; -
-500 g Spaghetti                        => Gluten ; -
+4 Scheiben Toastbrot                   => Gluten, Fructans ; Milk, Soy, Lupin, Sesame
+1 Baguette                             => Gluten, Fructans ; -
+50 g Semmelbrösel                      => Gluten, Fructans ; -
+500 g Spaghetti                        => Gluten, Fructans ; -
 250 g glutenfreie Spaghetti            => - ; -
-1 Pck. Blätterteig                     => Gluten ; Milk, Egg
+1 Pck. Blätterteig                     => Gluten, Fructans ; Milk, Egg
 200 g Glasnudeln                       => - ; Legumes
 200 g Reisnudeln                       => - ; -
 1 kg Kartoffeln, mehligkochend         => Nightshades ; -
 1 Flasche Bier                         => Alcohol, Gluten ; -
-1 Pck. Lasagneplatten                  => Gluten ; Egg
-4 Weizentortillas                      => Gluten ; -
+1 Pck. Lasagneplatten                  => Gluten, Fructans ; Egg
+4 Weizentortillas                      => Gluten, Fructans ; -
 8 Maistortillas                        => - ; -
-1 Pck. Gnocchi                         => Gluten ; Egg, Nightshades
-500 g Spätzle                          => Gluten, Egg ; -
+1 Pck. Gnocchi                         => Gluten ; Egg, Fructans, Nightshades
+500 g Spätzle                          => Gluten, Egg, Fructans ; -
 #
 # --- milk and lactose ---
 400 ml Kokosmilch                      => - ; -
@@ -109,7 +109,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 EL Sahnesteif                        => - ; -
 100 g Kakaobutter                      => - ; -
 3 EL Erdnussbutter                     => Peanut ; - ; H=Avoid
-200 g Butterbohnen                     => Legumes ; -
+200 g Butterbohnen                     => Legumes, Gos ; -
 1 Butternutkürbis                      => - ; -
 200 g Milchreis                        => - ; -
 100 g Zartbitterschokolade             => - ; Milk, Soy
@@ -119,16 +119,16 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 Eigelb                               => Egg ; -
 3 Eiweiß                               => Egg ; -
 4 EL Mayonnaise                        => Egg ; Mustard
-200 g Eiernudeln                       => Egg, Gluten ; -
+200 g Eiernudeln                       => Egg, Gluten, Fructans ; -
 500 g Kartoffelbrei                    => Nightshades ; -
 12 Wachteleier                         => Egg ; -
-200 g Löffelbiskuits                   => Egg, Gluten ; -
+200 g Löffelbiskuits                   => Egg, Gluten, Fructans ; -
 1 Prise Salz                           => - ; -
 #
 # --- meat, poultry, pork ---
 500 g Hackfleisch, gemischt            => Meat ; Pork
 500 g Rinderhack                       => Meat ; -
-2 Zwiebeln, gehackt                    => - ; -
+2 Zwiebeln, gehackt                    => Fructans ; -
 1 Bund Petersilie, gehackt             => - ; -
 100 g Speck, gewürfelt                 => Meat, Pork ; -
 100 g Putenspeck                       => Meat ; -
@@ -147,7 +147,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 EL Schweineschmalz                   => Meat, Pork ; -
 1 Glas Kalbsfond                       => Meat ; Celery
 500 ml Gemüsefond                      => - ; Celery
-1 l Brühe                              => - ; Celery, Gluten, Meat
+1 l Brühe                              => - ; Celery, Gluten, Meat, Fructans
 4 Scheiben Leberkäse                   => Meat ; Pork
 1 Stück Parmesanrinde                  => AnimalRennet, Milk ; -
 1 Zimtstange                           => - ; -
@@ -175,8 +175,8 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 # --- nuts, peanuts, seeds ---
 100 g gemahlene Haselnüsse             => Hazelnut, TreeNuts ; -
 50 g Walnusskerne                      => TreeNuts, Walnut ; -
-100 g Cashewkerne                      => Cashew, TreeNuts ; -
-50 g Pistazien                         => Pistachio, TreeNuts ; -
+100 g Cashewkerne                      => Cashew, TreeNuts, Gos ; -
+50 g Pistazien                         => Pistachio, TreeNuts, Gos ; -
 100 g Erdnüsse, geröstet               => Peanut ; -
 1 Prise Muskatnuss                     => - ; -
 2 Msp. Muskatnuss, gerieben            => - ; -
@@ -195,9 +195,9 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 # --- soy, lupin, celery ---
 400 g Tofu                             => Soy ; -
 2 EL Misopaste                         => Soy ; Gluten
-100 g Edamame                          => Soy ; -
+100 g Edamame                          => Soy ; Gos
 1 Bund Suppengrün                      => Celery ; -
-2 Stangen Staudensellerie              => Celery ; -
+2 Stangen Staudensellerie              => Celery, Mannitol ; -
 100 g Lupinenmehl                      => Lupin ; -
 #
 # --- alcohol, sulfites, honey ---
@@ -222,7 +222,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 Pekannüsse                           => Pecan, TreeNuts ; -
 100 g Studentenfutter                  => Fructose, TreeNuts ; AllNutKinds, Peanut, Sulphites
 1 Tüte Tortilla-Chips                  => - ; -
-200 g Kroketten                        => Gluten ; Egg, Milk, Nightshades
+200 g Kroketten                        => Gluten ; Egg, Milk, Fructans, Nightshades
 250 g Tzatziki                         => Milk ; -
 1 Pck. Götterspeise                    => Meat ; Pork
 10 Fischstäbchen                       => Fish, Gluten ; -
@@ -260,12 +260,12 @@ Butter zum Ausbraten                   => Milk ; -
 200 ml Sojadrink                       => Soy ; - ; H=Avoid
 200 g Soja-Kochcreme                   => Soy ; - ; H=Avoid
 200 ml Mandeldrink                     => Almond, TreeNuts ; - ; H=WellTolerated
-250 g eifreie Nudeln                   => Gluten ; -
+250 g eifreie Nudeln                   => Gluten, Fructans ; -
 100 g Leicht & Cremig                  => - ; -
 50 g Parmesan                          => AnimalRennet, Milk ; - ; H=Avoid
 100 g Feta                             => Milk ; AnimalRennet ; H=Uncertain
 200 ml Rotwein                         => Alcohol, Sulphites ; - ; H=Avoid
-2 EL Gemüsebrühe                       => - ; Celery, Gluten ; H=Avoid
+2 EL Gemüsebrühe                       => - ; Celery, Gluten, Fructans ; H=Avoid
 250 g Kirschtomaten                    => Nightshades ; - ; H=Avoid
 2 TL Trockenhefe                       => - ; - ; H=Avoid
 1 EL Kakaobohnen                       => - ; - ; H=Avoid
@@ -366,7 +366,7 @@ Butter zum Ausbraten                   => Milk ; -
 4 Süßkartoffel-Rösti                   => - ; -
 4 Zucchini-Rösti                       => - ; Nightshades
 2 Gemüse-Rösti                         => - ; Nightshades
-500 g Schupfnudeln                     => Gluten ; Egg, Nightshades
+500 g Schupfnudeln                     => Gluten ; Egg, Fructans, Nightshades
 1 TL Pul Biber                         => Nightshades ; -
 2 EL Piri-Piri-Sauce                   => Nightshades ; -
 200 g Peperonata                       => Nightshades ; -
@@ -390,7 +390,7 @@ Butter zum Ausbraten                   => Milk ; -
 30 g Pinienkerne, geröstet               => - ; -
 200 g Maronen                          => - ; -
 1 Kokosnuss                            => - ; -
-200 g Cashew-Nüsse                     => Cashew, TreeNuts ; -
+200 g Cashew-Nüsse                     => Cashew, TreeNuts, Gos ; -
 100 g Macadamia Nüsse                  => Macadamia, TreeNuts ; -
 50 g Pekan-Nüsse                       => Pecan, TreeNuts ; -
 50 g Para-Nüsse                        => BrazilNut, TreeNuts ; -
@@ -398,22 +398,54 @@ Butter zum Ausbraten                   => Milk ; -
 200 g gemischte Nüsse (ohne Mandeln)   => TreeNuts ; BrazilNut, Cashew, Hazelnut, Macadamia, Pecan, Pistachio, Walnut
 
 # --- legumes (wish 10c): soy, peanut, lupin keep their own trait only ---
-1 Dose Kidneybohnen                    => Legumes ; -
+1 Dose Kidneybohnen                    => Legumes, Gos ; -
 200 g grüne Bohnen                     => Legumes ; -
-150 g rote Linsen                      => Legumes ; -
-1 Dose Kichererbsen (400 g)            => Legumes ; -
-300 g Erbsen, TK                       => Legumes ; -
-150 g Zuckerschoten                    => Legumes ; -
-200 g Kefen                            => Legumes ; -
-100 g Hummus                           => Legumes ; Sesame
+150 g rote Linsen                      => Legumes, Gos ; -
+1 Dose Kichererbsen (400 g)            => Legumes, Gos ; -
+300 g Erbsen, TK                       => Legumes, Gos ; -
+150 g Zuckerschoten                    => Legumes, Mannitol ; -
+200 g Kefen                            => Legumes, Mannitol ; -
+100 g Hummus                           => Legumes, Gos ; Sesame
 1 TL Bockshornkleesamen                => Legumes ; -
-100 g Kichererbsenmehl                 => Legumes ; -
-1 Dose weisse Cannellini               => Legumes ; -
-4 Falafel                              => Legumes ; -
+100 g Kichererbsenmehl                 => Legumes, Gos ; -
+1 Dose weisse Cannellini               => Legumes, Gos ; -
+4 Falafel                              => Legumes, Gos ; -
 1 TL Bohnenkraut                       => - ; -
 1 Tonkabohne                           => - ; -
 2 EL Kaffeebohnen                      => - ; -
 100 g Geleebohnen                      => - ; -
-200 g Sojabohnen                       => Soy ; -
+200 g Sojabohnen                       => Soy, Gos ; -
 50 g Erdnüsse                          => Peanut ; -
-1 Linsensuppe (Dose)                   => Legumes ; -
+1 Linsensuppe (Dose)                   => Legumes, Gos ; -
+# --- FODMAP groups: fructans, GOS, mannitol [FOD] (2026-12-08) ---
+3 Knoblauchzehen                       => Fructans ; -
+2 EL Knoblauchöl                       => - ; -
+1 Stange Lauch                         => Fructans ; -
+1 Bund Schnittlauch                    => - ; -
+3 Frühlingszwiebeln                    => Fructans ; -
+2 Schalotten                           => Fructans ; -
+100 g Bärlauch                         => Fructans ; -
+2 Artischocken                         => Fructans ; -
+300 g grüne Bohnen                     => Legumes ; -
+200 g rote Linsen                      => Gos, Legumes ; -
+1 Dose Kichererbsen                    => Gos, Legumes ; -
+200 g Erbsen (TK)                      => Gos, Legumes ; -
+250 g Champignons                      => Mannitol ; -
+200 g Austernpilze                     => - ; -
+1 Blumenkohl                           => Mannitol ; -
+50 g Weizenstärke                      => Gluten ; -
+4 Scheiben glutenfreies Brot           => - ; Milk, Soy, Lupin, Sesame
+1 Rolle Pizzateig                      => Gluten, Fructans ; Milk, Egg
+250 g Penne                            => Gluten, Fructans ; -
+500 g Gnocchi                          => Gluten ; Egg, Fructans, Nightshades
+1 Knoblauch-Baguette, glutenfrei       => Fructans ; -
+1 glutenfreies Zwiebelbrot             => Fructans ; Milk, Soy, Lupin, Sesame
+1 l glutenfreie Gemüsebrühe            => - ; Celery, Fructans
+200 g Wachsbohnen                      => Legumes ; -
+150 g Zuckererbsen                     => Mannitol ; -
+2 Selleriestangen                      => Celery, Mannitol ; -
+2 Stangen Sellerie                     => Celery, Mannitol ; -
+2 Lauchstangen                         => Fructans ; -
+1 Porreestange                         => Fructans ; -
+1 Knoblauchknolle                      => Fructans ; -
+100 g Zwiebelringe                     => Fructans ; -

@@ -46,8 +46,13 @@ public sealed record TraitEntry(
     /// <summary>true = names a non-pork animal species ("Rind", "Huhn").</summary>
     bool Species = false);
 
-/// <summary>A qualifier such as "glutenfrei" or "vegan" that removes traits.</summary>
-public sealed record TraitQualifier(string Key, TraitMatchMode Mode, FoodTraits Removes, bool RemovesLactose);
+/// <summary>
+/// A qualifier such as "glutenfrei" or "vegan" that removes traits. <paramref name="RemovesAlong"/>
+/// goes only from the entries that carry a trait of <paramref name="Removes"/>: gluten-free pasta
+/// has no fructans either, the garlic in "Knoblauch-Baguette, glutenfrei" still does.
+/// </summary>
+public sealed record TraitQualifier(string Key, TraitMatchMode Mode, FoodTraits Removes, bool RemovesLactose,
+    FoodTraits RemovesAlong = FoodTraits.None);
 
 /// <summary>Result of matching one ingredient text.</summary>
 public sealed record TraitMatch(
@@ -92,10 +97,12 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// Word endings after a matched key that still make it the head of the word:
-    /// plural and linking forms ("Band<b>nudel</b>n") and product forms ("Hühner<b>brühe</b>pulver").
+    /// plural and linking forms ("Band<b>nudel</b>n"), product forms ("Hühner<b>brühe</b>pulver") and
+    /// forms of a vegetable ("<b>Lauch</b>stangen", "<b>Zwiebel</b>ringe", "<b>Knoblauch</b>knolle").
     /// </summary>
     private static readonly string[] HeadTails =
-        ["", "n", "s", "e", "en", "er", "es", "pulver", "paste", "konzentrat", "granulat", "wuerfel"];
+        ["", "n", "s", "e", "en", "er", "es", "pulver", "paste", "konzentrat", "granulat", "wuerfel",
+         "stange", "stangen", "ringe", "knolle", "knollen"];
 
     private readonly IReadOnlyList<TraitQualifier> _qualifiers;
 
@@ -142,7 +149,8 @@ public sealed partial class TraitMatcher
             Fold(q.Key ?? throw new InvalidOperationException("Qualifier without key.")),
             ParseMode(q.Match, q.Key),
             TreeNutKinds.WithKinds(ParseTraits(q.Removes, q.Key)),
-            q.RemovesLactose));
+            q.RemovesLactose,
+            ParseTraits(q.RemovesAlong, q.Key)));
 
         return new TraitMatcher(entries, qualifiers);
     }
@@ -164,9 +172,28 @@ public sealed partial class TraitMatcher
             return TraitMatch.Empty;
         }
 
+        // Qualifiers only count for the ingredient itself, never inside an alternative:
+        // "Hackfleisch oder veganes Hack" stays meat.
+        var qualifierText = $"{WithoutAlternatives(canonicalContent)} {WithoutAlternatives(rawContent)}";
+        var removes = FoodTraits.None;
+        var along = FoodTraits.None;
+        var lactoseFree = false;
+        foreach (var q in _qualifiers.Where(q => Occurrences(qualifierText, q.Key, q.Mode).Any()))
+        {
+            removes |= q.Removes;
+            along |= q.RemovesAlong;
+            lactoseFree |= q.RemovesLactose;
+        }
+
+        var qualified = removes;
+        FoodTraits Own(TraitEntry e, FoodTraits traits)
+        {
+            return (e.Contains & qualified) != FoodTraits.None ? traits & ~along : traits;
+        }
+
         var matched = found.ConvertAll(f => f.Entry);
-        var contains = matched.Aggregate(FoodTraits.None, (all, e) => all | e.Contains);
-        var may = found.Aggregate(FoodTraits.None, (all, f) => all | MayOf(f, found, text));
+        var contains = matched.Aggregate(FoodTraits.None, (all, e) => all | Own(e, e.Contains));
+        var may = found.Aggregate(FoodTraits.None, (all, f) => all | Own(f.Entry, MayOf(f, found, text)));
         if (matched.Any(e => e.Species))
         {
             // "Rindfleisch", "Kalbsschnitzel": the species is named, so the generic
@@ -175,17 +202,6 @@ public sealed partial class TraitMatcher
         }
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
-
-        // Qualifiers only count for the ingredient itself, never inside an alternative:
-        // "Hackfleisch oder veganes Hack" stays meat.
-        var qualifierText = $"{WithoutAlternatives(canonicalContent)} {WithoutAlternatives(rawContent)}";
-        var removes = FoodTraits.None;
-        var lactoseFree = false;
-        foreach (var q in _qualifiers.Where(q => Occurrences(qualifierText, q.Key, q.Mode).Any()))
-        {
-            removes |= q.Removes;
-            lactoseFree |= q.RemovesLactose;
-        }
 
         // "Tamari ohne Weizen": what the line explicitly excludes is not in it. "Nüsse ohne
         // Mandeln" excludes almonds only, not nuts as such; "ohne Nüsse" excludes every nut.

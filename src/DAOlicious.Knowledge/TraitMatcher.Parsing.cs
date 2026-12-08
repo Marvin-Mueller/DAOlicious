@@ -59,7 +59,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("key")] string? Key,
         [property: JsonPropertyName("match")] string? Match,
         [property: JsonPropertyName("removes")] List<string>? Removes,
-        [property: JsonPropertyName("removesLactose")] bool RemovesLactose);
+        [property: JsonPropertyName("removesLactose")] bool RemovesLactose,
+        [property: JsonPropertyName("removesAlong")] List<string>? RemovesAlong);
 
     private sealed record EntryRaw(
         [property: JsonPropertyName("key")] string? Key,

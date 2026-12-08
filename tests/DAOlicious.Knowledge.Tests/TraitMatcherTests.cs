@@ -71,7 +71,7 @@ public class TraitMatcherTests
     public void LongestMatch_Wins_BuckwheatIsGlutenFree()
     {
         Assert.Equal(FoodTraits.None, Matcher.Match("buchweizen").Contains);
-        Assert.Equal(FoodTraits.Gluten, Matcher.Match("weizen").Contains);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans, Matcher.Match("weizen").Contains);
     }
 
     [Fact]
@@ -139,6 +139,10 @@ public class TraitMatcherTests
     [InlineData("200 g Bandnudeln")]
     [InlineData("2 TL Hühnerbrühepulver")]
     [InlineData("500 ml Milch")]
+    [InlineData("2 Lauchstangen")]
+    [InlineData("1 Porreestange")]
+    [InlineData("100 g Zwiebelringe")]
+    [InlineData("1 Knoblauchknolle")]
     public void Alternatives_FromHeadIncludingPluralAndProductForm(string line)
     {
         Assert.NotEmpty(Matcher.Match(string.Empty, line).HeadEntries.SelectMany(e => e.Alternatives));
@@ -150,6 +154,24 @@ public class TraitMatcherTests
         var match = Matcher.Match("sojasauce");
         var tamari = Assert.Single(match.HeadEntries.SelectMany(e => e.Alternatives));
         Assert.Equal(FoodTraits.Gluten, tamari.FixesTraits);
+    }
+
+    [Fact]
+    public void RemovesAlong_OnlyFromEntriesWithARemovedTrait()
+    {
+        const string json = """
+            {
+              "qualifiers": [ { "key": "glutenfrei", "match": "part", "removes": ["Gluten"], "removesAlong": ["Fructans"] } ],
+              "entries": [
+                { "key": "brot", "match": "part", "contains": ["Gluten", "Fructans"] },
+                { "key": "knoblauch", "match": "part", "contains": ["Fructans"] }
+              ]
+            }
+            """;
+        var matcher = TraitMatcher.LoadFromJson(json);
+
+        Assert.Equal(FoodTraits.None, matcher.Match("glutenfreies brot").Contains);
+        Assert.Equal(FoodTraits.Fructans, matcher.Match("glutenfreies knoblauchbrot").Contains);
     }
 
     [Fact]
