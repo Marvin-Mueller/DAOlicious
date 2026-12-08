@@ -68,6 +68,9 @@ public sealed class MarketChainsTests
     [InlineData("migros", "Migros")]
     [InlineData("rewe", "REWE")]
     [InlineData("mpreis", "MPREIS")]
+    [InlineData("dm", "dm")]
+    [InlineData("mueller", "Müller")]
+    [InlineData("rossmann", "Rossmann")]
     [InlineData("", "")]
     public void Name_UsesTheBrandSpelling(string chain, string expected)
     {
