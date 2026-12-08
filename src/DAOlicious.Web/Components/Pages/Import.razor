@@ -208,14 +208,9 @@
     private static string ShortUrl(string? url) =>
         url is null ? "" : url.Replace("https://", "", StringComparison.Ordinal).Replace("http://", "", StringComparison.Ordinal).Replace("www.", "", StringComparison.Ordinal);
 
-    private string JobTitle(ImportJob job) => job.Kind switch
-    {
-        ImportJobKind.Reevaluate => T["Import.ReevaluateJob"],
-        ImportJobKind.ExtractDraft => T["Draft.Job.Read"],
-        ImportJobKind.SaveDraft => T["Draft.Job.Save"],
-        ImportJobKind.Product => T["Scan.Job", job.Barcode ?? ""],
-        _ => ShortUrl(job.Url),
-    };
+    private string JobTitle(ImportJob job) => job.Kind == ImportJobKind.Product
+        ? T["Scan.Job", job.Barcode ?? ""]
+        : ImportJob.TitleOf(job.Kind) is { } title ? T.Text(title) : ShortUrl(job.Url);
 
     private string StateLabel(ImportJobState state) => state switch
     {

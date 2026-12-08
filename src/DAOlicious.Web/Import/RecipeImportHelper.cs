@@ -61,6 +61,10 @@ public static partial class RecipeImportHelper
                 "too_large" => new TextRef("Draft.Error.TooLarge"),
                 "unsupported_file" => new TextRef("Draft.Error.FileType"),
                 "invalid_draft" => new TextRef("Draft.Error.Invalid"),
+                // Codes of menu_photo (wish 14c).
+                "not_menu" => new TextRef("Menu.Error.NotMenu"),
+                "rating_failed" => new TextRef("Menu.Error.Rating"),
+                "unreadable" => new TextRef("Draft.Error.FileType"),
                 _ => null,
             };
 

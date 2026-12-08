@@ -150,6 +150,16 @@ public class TraitMatcherTests
     }
 
     [Fact]
+    public void PineNuts_OfferSunflowerSeeds_AndAreNoTreeNuts()
+    {
+        var match = Matcher.Match(string.Empty, "50 g Pinienkerne");
+        var seeds = Assert.Single(match.HeadEntries.SelectMany(e => e.Alternatives));
+        Assert.Equal(FoodTraits.PineNuts, seeds.FixesTraits);
+        Assert.False(match.Contains.HasFlag(FoodTraits.TreeNuts));
+        Assert.False(match.MayContain.HasFlag(FoodTraits.TreeNuts));
+    }
+
+    [Fact]
     public void Alternatives_ComeFromMatchedEntries()
     {
         var match = Matcher.Match("sojasauce");

@@ -38,7 +38,8 @@
     </Notice>
 }
 
-<RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" OffersTried="_offersTried" OffersSeason="_offersSeason" OffersPantry="_pantry.Count > 0" />
+<RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" OffersTried="_offersTried" OffersSeason="_offersSeason" OffersPantry="_pantry.Count > 0"
+              HaveSuggestions="_haveSuggestions" />
 
 <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 @if (!_view.HasQuery && _view.FilterCount == 0)
@@ -92,9 +93,13 @@ else if (!_recipes.Any())
     }
     else if (_total > 0)
     {
-        <EmptyState Title="@(_view.HasQuery ? T["Home.NotFound", _view.Query] : T["Home.NotFound.Filter"])" IconName="search">
+        <EmptyState Title="@(_view.HasQuery ? T["Home.NotFound", _view.Query] : _view.HasHave ? T["Home.NotFound.Have"] : T["Home.NotFound.Filter"])" IconName="search">
             <ChildContent>
-                @if (_view.FilterCount > 0)
+                @if (_view.HasHave)
+                {
+                    <p>@T["Home.NotFound.Have.Text", string.Join(", ", _view.HaveWords)]</p>
+                }
+                else if (_view.FilterCount > 0)
                 {
                     <p>@T["Home.NotFound.Text"]</p>
                 }
@@ -148,7 +153,7 @@ else
                         <span class="row__fav"><Icon Name="heart" Class="icon--filled" /><span class="visually-hidden">@T["Recipe.Favorite"]</span></span>
                     }
                     <ScoreBadges Score="recipe.Score" Kinds="_scoreKinds" />
-                    <RecipeRowPantry Match="_view.AtHome(recipe, _pantry)" />
+                    <RecipeRowPantry Match="_view.AtHome(recipe, _pantry)" Typed="_view.HasHave" />
                     @if (recipe.FlagSummary.Any())
                     {
                         <span class="row__flags">@string.Join(", ", recipe.FlagSummary)</span>
@@ -208,6 +213,9 @@ else
     /// <summary>Some recipe has a seasonal main ingredient (19c): offer "In season" (older rows are neutral).</summary>
     private bool _offersSeason;
 
+    /// <summary>Ingredient names of the list, offered under "Ich habe noch" (wish 28b).</summary>
+    private IReadOnlyList<string> _haveSuggestions = [];
+
     /// <summary>What is at home, for "Cook with what I have" (wish 20d); empty hides the filter.</summary>
     private IReadOnlyList<PantryItem> _pantry = [];
 
@@ -242,6 +250,7 @@ else
                 ? _recipes.ToDictionary(r => r.Id, r => RecipeListView.Tastes(r, _audience.People), StringComparer.Ordinal)
                 : [];
             _categories = RecipeTags.InUse(evaluated, _extras);
+            _haveSuggestions = RecipeListView.HaveSuggestions(evaluated);
             _dbMissing  = false;
             _loadError  = false;
         }
