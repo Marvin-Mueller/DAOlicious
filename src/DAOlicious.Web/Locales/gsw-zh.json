@@ -338,7 +338,7 @@
   "Help.Version": "Version {0} · {1}",
   "Help.Verdict.A": "«Passt» gaht so, wie s isch. «Mit Aapassig» passt, wänn du di gnannte Zuetate ersetzisch oder weglahsch. «Passt nöd»: E tragendi Zuetat passt nöd und laht sich nöd ersetze.",
   "Help.Verdict.Q": "Was bedüüt d Ample?",
-  "Help.Voice.A": "Ja, wo de Browser Sprach uf em Grät erkennt (hüt Chrome und Edge uf Android und am Computer): Tipp im Chochmodus obe ufs Mikrofon und säg „weiter“, „zurück“, „vorlesen“, „Timer starten“, „eine Minute mehr“, „Timer stoppen“ oder „Stopp“. Was du seisch, blibt uf em Grät; wo das nöd gaht, chunnt s Mikrofon gar nöd. Uf em iPhone cha de Chochmodus Schritt vorläse, aber no nöd zuelose. Nach 30 Minute ohni Befehl hört er vo sälber uuf.",
+  "Help.Voice.A": "Ja, wo de Browser Sprach uf em Grät erkennt (hüt Chrome und Edge uf Android und am Computer): Tipp im Chochmodus obe ufs Mikrofon und säg „weiter“, „zurück“, „vorlesen“, „Timer starten“, „eine Minute mehr“, „Timer stoppen“ oder „Stopp“. Was du seisch, blibt uf em Grät; wo das nöd gaht, chunnt s Mikrofon gar nöd. Uf em iPhone cha de Chochmodus Schritt vorläse, aber no nöd zuelose. Nach 30 Minute ohni Befehl hört er vo sälber uuf. Tippsch obe ufe Lutsprächer, list er jede neui Schritt vor, au uf em iPhone.",
   "Help.Voice.Q": "Chan ich de Chochmodus mit de Stimm stüüre?",
   "Home.Count.one": "{0} Rezäpt",
   "Home.Count.other": "{0} Rezäpt",
@@ -1956,5 +1956,9 @@
   "Recipe.Generated": "Vo de KI entworfe, vo dir aagluegt",
   "Draft.Error.NoDish": "Us dene Zuetate hät sich kes Rezäpt la entwerfe. Nimm es Wort dezue oder weg.",
   "Help.Occasion.Q": "Wie entstaht de Ablauf vomene Aalass?",
-  "Help.Occasion.A": "Im Wucheplan gisch du emene Ässe mit „Aalass“ en Name und d Ziit, wo gässe wird. D Vorspiis isch dänn parat, de Hauptgang {0} Minute spöter, s Dessert {1} Minute nachem Hauptgang. Jedes Gricht faht um sini gspeicheret Ziit früener aa. Hät es Rezäpt kei Ziit, staht s under „Ziit fehlt“, d App schätzt nüüt. Was es Rezäpt sälber für de Tag vorher verlangt (zum Biispiil „über Nacht“), staht under „Am Tag vorher“."
+  "Help.Occasion.A": "Im Wucheplan gisch du emene Ässe mit „Aalass“ en Name und d Ziit, wo gässe wird. D Vorspiis isch dänn parat, de Hauptgang {0} Minute spöter, s Dessert {1} Minute nachem Hauptgang. Jedes Gricht faht um sini gspeicheret Ziit früener aa. Hät es Rezäpt kei Ziit, staht s under „Ziit fehlt“, d App schätzt nüüt. Was es Rezäpt sälber für de Tag vorher verlangt (zum Biispiil „über Nacht“), staht under „Am Tag vorher“.",
+  "Cook.Voice.Auto.On": "Neui Schritt vorläse",
+  "Cook.Voice.Auto.Off": "Neui Schritt nüme vorläse",
+  "Cook.Voice.Auto.Started": "Jede neui Schritt wird vorgläse",
+  "Cook.Voice.Auto.Stopped": "Vorläse uus"
 }

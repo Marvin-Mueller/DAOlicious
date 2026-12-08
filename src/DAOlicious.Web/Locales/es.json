@@ -338,7 +338,7 @@
   "Help.Version": "Versión {0} · {1}",
   "Help.Verdict.A": "«Apta» va tal cual. «Con cambios» va si sustituyes u omites los ingredientes indicados. «No apta»: un ingrediente principal no va y no tiene sustituto.",
   "Help.Verdict.Q": "¿Qué significa la valoración?",
-  "Help.Voice.A": "Sí, donde el navegador reconoce la voz en el propio dispositivo (hoy Chrome y Edge en Android y en el ordenador): en el modo cocina, toca el micrófono arriba y di «siguiente», «atrás», «leer», «iniciar temporizador», «un minuto más», «parar temporizador» o «deja de escuchar». Lo que dices se queda en el dispositivo; donde eso no es posible, el micrófono ni aparece. En el iPhone el modo cocina puede leer los pasos en voz alta, pero aún no escuchar. Tras 30 minutos sin ninguna orden deja de escuchar solo.",
+  "Help.Voice.A": "Sí, donde el navegador reconoce la voz en el propio dispositivo (hoy Chrome y Edge en Android y en el ordenador): en el modo cocina, toca el micrófono arriba y di «siguiente», «atrás», «leer», «iniciar temporizador», «un minuto más», «parar temporizador» o «deja de escuchar». Lo que dices se queda en el dispositivo; donde eso no es posible, el micrófono ni aparece. En el iPhone el modo cocina puede leer los pasos en voz alta, pero aún no escuchar. Tras 30 minutos sin ninguna orden deja de escuchar solo. Si tocas el altavoz de arriba, lee en voz alta cada paso nuevo, también en el iPhone.",
   "Help.Voice.Q": "¿Puedo manejar el modo cocina con la voz?",
   "Home.Count.one": "{0} receta",
   "Home.Count.other": "{0} recetas",
@@ -1956,5 +1956,9 @@
   "Recipe.Generated": "Borrador de la IA, revisado por ti",
   "Draft.Error.NoDish": "No se pudo crear una receta con estos ingredientes. Añade o quita una palabra.",
   "Help.Occasion.Q": "¿Cómo se calcula el orden de trabajo de una ocasión?",
-  "Help.Occasion.A": "En el plan semanal, «Ocasión» da a una comida un nombre y la hora a la que se sirve. El entrante está listo a esa hora, el plato principal {0} minutos después y el postre {1} minutos después del principal. Cada plato empieza su tiempo guardado antes. Una receta sin tiempo aparece en «Falta el tiempo»; la app no adivina nada. Lo que una receta pide para el día anterior (como «toda la noche») aparece en «El día anterior»."
+  "Help.Occasion.A": "En el plan semanal, «Ocasión» da a una comida un nombre y la hora a la que se sirve. El entrante está listo a esa hora, el plato principal {0} minutos después y el postre {1} minutos después del principal. Cada plato empieza su tiempo guardado antes. Una receta sin tiempo aparece en «Falta el tiempo»; la app no adivina nada. Lo que una receta pide para el día anterior (como «toda la noche») aparece en «El día anterior».",
+  "Cook.Voice.Auto.On": "Leer en voz alta los pasos nuevos",
+  "Cook.Voice.Auto.Off": "Dejar de leer los pasos nuevos",
+  "Cook.Voice.Auto.Started": "Cada paso nuevo se lee en voz alta",
+  "Cook.Voice.Auto.Stopped": "Lectura en voz alta desactivada"
 }

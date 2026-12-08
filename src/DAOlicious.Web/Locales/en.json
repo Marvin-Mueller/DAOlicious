@@ -338,7 +338,7 @@
   "Help.Version": "Version {0} · {1}",
   "Help.Verdict.A": "“Suits” works as it is. “With changes” works if you swap or leave out the ingredients named. “Doesn't suit”: a key ingredient doesn't suit and can't be swapped.",
   "Help.Verdict.Q": "What does the rating mean?",
-  "Help.Voice.A": "Yes, where the browser recognises speech on the device (today Chrome and Edge on Android and on computers): in the cooking mode, tap the microphone at the top and say “next”, “back”, “read”, “start timer”, “one more minute”, “stop timer” or “stop listening”. What you say stays on the device; where that is not possible, the microphone does not show at all. On an iPhone the cooking mode can read steps aloud but cannot listen yet. After 30 minutes without a command it stops listening by itself.",
+  "Help.Voice.A": "Yes, where the browser recognises speech on the device (today Chrome and Edge on Android and on computers): in the cooking mode, tap the microphone at the top and say “next”, “back”, “read”, “start timer”, “one more minute”, “stop timer” or “stop listening”. What you say stays on the device; where that is not possible, the microphone does not show at all. On an iPhone the cooking mode can read steps aloud but cannot listen yet. After 30 minutes without a command it stops listening by itself. Tap the speaker at the top and it reads each new step aloud, on an iPhone too.",
   "Help.Voice.Q": "Can I control the cooking mode by voice?",
   "Home.Count.one": "{0} recipe",
   "Home.Count.other": "{0} recipes",
@@ -1956,5 +1956,9 @@
   "Recipe.Generated": "Drafted by the AI, checked by you",
   "Draft.Error.NoDish": "No recipe could be drafted from these ingredients. Add or remove a word.",
   "Help.Occasion.Q": "How is an occasion's timeline worked out?",
-  "Help.Occasion.A": "In the week plan, “Occasion” gives a meal a name and the time it is served. The starter is ready then, the main course {0} minutes later and the dessert {1} minutes after the main course. Each dish starts its stored time earlier. A recipe without a time shows under “Time missing”; the app guesses nothing. What a recipe itself asks for the day before (such as “overnight”) shows under “The day before”."
+  "Help.Occasion.A": "In the week plan, “Occasion” gives a meal a name and the time it is served. The starter is ready then, the main course {0} minutes later and the dessert {1} minutes after the main course. Each dish starts its stored time earlier. A recipe without a time shows under “Time missing”; the app guesses nothing. What a recipe itself asks for the day before (such as “overnight”) shows under “The day before”.",
+  "Cook.Voice.Auto.On": "Read new steps aloud",
+  "Cook.Voice.Auto.Off": "Stop reading new steps aloud",
+  "Cook.Voice.Auto.Started": "Each new step is read aloud",
+  "Cook.Voice.Auto.Stopped": "Reading aloud off"
 }

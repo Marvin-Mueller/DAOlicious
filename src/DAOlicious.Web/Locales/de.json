@@ -338,7 +338,7 @@
   "Help.Version": "Version {0} · {1}",
   "Help.Verdict.A": "„Passt“ geht so, wie es ist. „Mit Anpassung“ passt, wenn du die genannten Zutaten ersetzt oder weglässt. „Passt nicht“: Eine tragende Zutat passt nicht und lässt sich nicht ersetzen.",
   "Help.Verdict.Q": "Was bedeutet die Ampel?",
-  "Help.Voice.A": "Ja, wo der Browser Sprache auf dem Gerät erkennt (heute Chrome und Edge auf Android und am Computer): Tippe im Kochmodus oben aufs Mikrofon und sag „weiter“, „zurück“, „vorlesen“, „Timer starten“, „eine Minute mehr“, „Timer stoppen“ oder „Stopp“. Was du sagst, bleibt auf dem Gerät; wo das nicht geht, erscheint das Mikrofon gar nicht. Auf dem iPhone kann der Kochmodus Schritte vorlesen, aber noch nicht zuhören. Nach 30 Minuten ohne Befehl hört er von selbst auf.",
+  "Help.Voice.A": "Ja, wo der Browser Sprache auf dem Gerät erkennt (heute Chrome und Edge auf Android und am Computer): Tippe im Kochmodus oben aufs Mikrofon und sag „weiter“, „zurück“, „vorlesen“, „Timer starten“, „eine Minute mehr“, „Timer stoppen“ oder „Stopp“. Was du sagst, bleibt auf dem Gerät; wo das nicht geht, erscheint das Mikrofon gar nicht. Auf dem iPhone kann der Kochmodus Schritte vorlesen, aber noch nicht zuhören. Nach 30 Minuten ohne Befehl hört er von selbst auf. Tippst du oben auf den Lautsprecher, liest er jeden neuen Schritt vor, auch auf dem iPhone.",
   "Help.Voice.Q": "Kann ich den Kochmodus mit der Stimme steuern?",
   "Home.Count.one": "{0} Rezept",
   "Home.Count.other": "{0} Rezepte",
@@ -1956,5 +1956,9 @@
   "Recipe.Generated": "Von der KI entworfen, von dir geprüft",
   "Draft.Error.NoDish": "Aus diesen Zutaten liess sich kein Rezept entwerfen. Nimm ein Wort dazu oder weg.",
   "Help.Occasion.Q": "Wie entsteht der Ablauf eines Anlasses?",
-  "Help.Occasion.A": "Im Wochenplan gibst du einem Essen mit „Anlass“ einen Namen und die Zeit, zu der gegessen wird. Die Vorspeise ist dann bereit, der Hauptgang {0} Minuten später, das Dessert {1} Minuten nach dem Hauptgang. Jedes Gericht beginnt um seine gespeicherte Zeit früher. Hat ein Rezept keine Zeit, steht es unter „Zeit fehlt“, die App schätzt nichts. Was ein Rezept selbst für den Vortag verlangt (zum Beispiel „über Nacht“), steht unter „Am Vortag“."
+  "Help.Occasion.A": "Im Wochenplan gibst du einem Essen mit „Anlass“ einen Namen und die Zeit, zu der gegessen wird. Die Vorspeise ist dann bereit, der Hauptgang {0} Minuten später, das Dessert {1} Minuten nach dem Hauptgang. Jedes Gericht beginnt um seine gespeicherte Zeit früher. Hat ein Rezept keine Zeit, steht es unter „Zeit fehlt“, die App schätzt nichts. Was ein Rezept selbst für den Vortag verlangt (zum Beispiel „über Nacht“), steht unter „Am Vortag“.",
+  "Cook.Voice.Auto.On": "Neue Schritte vorlesen",
+  "Cook.Voice.Auto.Off": "Neue Schritte nicht mehr vorlesen",
+  "Cook.Voice.Auto.Started": "Jeder neue Schritt wird vorgelesen",
+  "Cook.Voice.Auto.Stopped": "Vorlesen aus"
 }
