@@ -17,9 +17,12 @@ public static class Portions
 
     private static readonly CultureInfo Swiss = CultureInfo.GetCultureInfo("de-CH");
 
-    /// <summary>Factor for the amounts: people / portions; 1 when the portions are unknown.</summary>
-    public static double Factor(int? servings, int people) =>
-        servings is > 0 && people > 0 ? (double)people / servings.Value : 1.0;
+    /// <summary>
+    /// Factor for the amounts: portions eaten / the recipe's portions; 1 when the recipe's
+    /// portions are unknown. Children count less than one portion (<see cref="PortionFactors"/>).
+    /// </summary>
+    public static double Factor(int? servings, double portions) =>
+        servings is > 0 && portions > 0 ? portions / servings.Value : 1.0;
 
     /// <summary>
     /// The ingredient line with its amount scaled ("200 g Rahm" × 1.5 → "300 g Rahm"). The first
