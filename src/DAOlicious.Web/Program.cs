@@ -59,7 +59,10 @@ profilesPath = string.IsNullOrWhiteSpace(profilesPath)
 // endpoints inject the store types as before, each one is the request's household's.
 var household = new HouseholdFolder(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!);
 _ = builder.Services.AddSingleton(TimeProvider.System);
-_ = builder.Services.AddHouseholds(household, Path.GetFileName(profilesPath));
+// Drafts from photos, PDFs, text and posts (ADR 0011): household one's in folders next to the
+// DB, read by the Python ingest; further households keep theirs in their folder (wish 17c).
+_ = builder.Services.AddHouseholds(
+    household, Path.GetFileName(profilesPath), Path.Combine(Path.GetDirectoryName(dbAbsPath)!, HouseholdStores.DraftsFolderName));
 var groupsPath = household.PathOf(HouseholdStores.GroupsFileName);
 // Today's choice resets at night in this zone; per request like the stores it reads.
 var audienceZone = AudienceZone.Find(builder.Configuration["Daolicious:TimeZone"]);
@@ -110,10 +113,7 @@ _ = builder.Services
     })
     .AddScoped<IRecipeImporter, PythonRecipeImporter>();
 
-// Drafts from photos, PDFs, text and posts (ADR 0011): folders next to the DB, read by
-// the Python ingest. Without a Claude key the app hides these sources.
-_ = builder.Services.AddSingleton(sp => new DraftStore(
-    Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "import-drafts"), sp.GetRequiredService<TimeProvider>()));
+// Without a Claude key the app hides the draft sources (photos, PDFs, text and posts).
 _ = builder.Services.AddSingleton(new DraftReading(
     !string.IsNullOrWhiteSpace(builder.Configuration["ANTHROPIC_API_KEY"])));
 

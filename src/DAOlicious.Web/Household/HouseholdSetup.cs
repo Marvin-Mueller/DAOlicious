@@ -13,7 +13,9 @@ public static class HouseholdSetup
     /// <param name="services">The app's services.</param>
     /// <param name="home">Folder of household one (the existing data directory).</param>
     /// <param name="profilesFileName">File name of the people in that folder.</param>
-    public static IServiceCollection AddHouseholds(this IServiceCollection services, HouseholdFolder home, string profilesFileName)
+    /// <param name="homeDrafts">Folder of household one's import drafts (next to the recipe DB); null = in its folder.</param>
+    public static IServiceCollection AddHouseholds(
+        this IServiceCollection services, HouseholdFolder home, string profilesFileName, string? homeDrafts = null)
     {
         _ = services.AddHttpContextAccessor();
         _ = services.AddSingleton(sp => new HouseholdIndex(home.Directory, sp.GetRequiredService<TimeProvider>()));
@@ -22,7 +24,7 @@ public static class HouseholdSetup
             var clock = sp.GetRequiredService<TimeProvider>();
             // Further households (wish 17c) use the same file names in households/<id>/.
             return new HouseholdRegistry(
-                new HouseholdStores(HouseholdRegistry.HomeId, home, clock, profilesFileName),
+                new HouseholdStores(HouseholdRegistry.HomeId, home, clock, profilesFileName, draftsRoot: homeDrafts),
                 sp.GetRequiredService<HouseholdIndex>(),
                 (entry, dir) => new HouseholdStores(entry.Id, new HouseholdFolder(dir), clock, profilesFileName));
         });
@@ -43,6 +45,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.WalkOrders);
         PerRequest(services, h => h.Share);
         PerRequest(services, h => h.Extras);
+        PerRequest(services, h => h.Drafts);
         return services;
     }
 

@@ -58,6 +58,19 @@ public sealed class HouseholdInviteTests : IDisposable
     }
 
     [Fact]
+    public void Drafts_StayInTheirHousehold()
+    {
+        var registry = Registry();
+        var other = registry.Find(registry.Index!.Create("Zweiter").Id)!;
+
+        var id = other.Drafts.CreateBlank();
+
+        Assert.Equal(Path.Combine(other.Folder.Directory, HouseholdStores.DraftsFolderName), other.Drafts.Root);
+        Assert.NotNull(other.Drafts.Read(id));
+        Assert.Null(registry.Home.Drafts.Read(id));
+    }
+
+    [Fact]
     public void Registry_IgnoresAnEntryThatPointsAtAnotherFolder()
     {
         // A hand-edited index must not make a "household" out of household one's folder.
