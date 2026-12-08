@@ -171,7 +171,8 @@ if (!string.IsNullOrWhiteSpace(keysPath))
 // DAOlicious: health check for Fly.io and the post-deploy smoke test.
 // ---------------------------------------------------------------------------
 _ = builder.Services.AddHealthChecks()
-    .AddCheck("database", new DatabaseHealthCheck(dbAbsPath));
+    .AddCheck("database", new DatabaseHealthCheck(dbAbsPath))
+    .AddCheck("schema", new SchemaHealthCheck(dbAbsPath));
 
 // ---------------------------------------------------------------------------
 // DAOlicious: operations. Errors go to a journal on the data volume that the

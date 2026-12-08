@@ -1,6 +1,6 @@
 # Plan: alert when the recipe DB is newer than the app
 
-Status: in progress · Date: 2026-12-08 · Origin: automatic (idea for later from #135)
+Status: done (PR #148) · Date: 2026-12-08 · Origin: automatic (idea for later from #135)
 
 ## Problem and benefit
 
