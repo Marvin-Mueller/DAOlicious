@@ -77,6 +77,8 @@ questions for the staff in the local language.
   plan tab, decided in 14a; the card also from a person's settings.
 - **Limits:** kitchens vary; the text says the estimate is a starting point for the
   conversation, not a promise.
+- **Designed** (14a): [ADR 0033](../adr/0033-eating-out.md), [plan](auto-2026-12-08-eating-out-design.md):
+  page `/auswaerts` under the Recipes tab, UI word „Küchenkarte“.
 
 ## 15 Rewrite whole recipes
 
