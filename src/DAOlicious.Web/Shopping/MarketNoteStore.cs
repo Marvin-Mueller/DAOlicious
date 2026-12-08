@@ -24,13 +24,14 @@ public sealed record MarketNote(string Id, string MarketId, string Text, string?
 /// The household's notes per market in <c>market-notes.json</c> next to the profiles (also
 /// in the backup). Notes are kept when a market stops being a favourite, so marking it again
 /// brings them back. Runtime path: file reads and writes only.
+/// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class MarketNoteStore(string filePath)
+public sealed class MarketNoteStore(string filePath, Lock? gate = null)
 {
     /// <summary>File name next to the profiles (also in the backup).</summary>
     public const string FileName = "market-notes.json";
 
-    private readonly Lock _gate = new();
+    private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<MarketNote> _file = new(filePath);
 
     /// <summary>Path of the JSON file.</summary>
