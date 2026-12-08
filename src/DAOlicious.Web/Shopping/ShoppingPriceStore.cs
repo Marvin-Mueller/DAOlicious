@@ -48,8 +48,9 @@ public sealed record PaidPrice(string Item, string Name, decimal Amount, string?
 /// (also in the backup and the export). Kept across trips: clearing the list does not clear
 /// them. A trip at Coop shows the Coop price, not the one last paid at Migros.
 /// Runtime path: file reads and writes only.
+/// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class ShoppingPriceStore(string filePath)
+public sealed class ShoppingPriceStore(string filePath, Lock? gate = null)
 {
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "shopping-prices.json";
@@ -57,7 +58,7 @@ public sealed class ShoppingPriceStore(string filePath)
     /// <summary>Most entries (item and market) kept; the oldest go first.</summary>
     public const int MaxItems = 1000;
 
-    private readonly Lock _gate = new();
+    private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<PaidPrice> _file = new(filePath);
 
     /// <summary>Path of the JSON file.</summary>
