@@ -48,7 +48,23 @@ public static class PantryCoverage
     public static PantryMatch Of(IReadOnlyList<string>? canonicalNames, IReadOnlyList<PantryItem> pantry)
     {
         ArgumentNullException.ThrowIfNull(pantry);
-        if (canonicalNames is not { Count: > 0 } || pantry.Count == 0)
+        return Of(canonicalNames, [.. pantry.Select(p => p.Name)], []);
+    }
+
+    /// <summary>
+    /// What of the recipe the pantry and the words typed under "Ich habe noch" cover together
+    /// (wish 28b, ADR 0048): one rule for every "what I have" question. A typed word also counts
+    /// for a compound that ends with it, as a dislike does ("Reis" for "basmatireis"), because
+    /// the person names the kind of food, while a pantry row names the exact product.
+    /// </summary>
+    /// <param name="canonicalNames">Canonical names stored at import; null or empty = no match.</param>
+    /// <param name="pantry">Names of the pantry rows that count.</param>
+    /// <param name="words">Words the person typed; empty for the pantry alone.</param>
+    public static PantryMatch Of(IReadOnlyList<string>? canonicalNames, IReadOnlyList<string> pantry, IReadOnlyList<string> words)
+    {
+        ArgumentNullException.ThrowIfNull(pantry);
+        ArgumentNullException.ThrowIfNull(words);
+        if (canonicalNames is not { Count: > 0 } || (pantry.Count == 0 && words.Count == 0))
         {
             return PantryMatch.None;
         }
@@ -61,7 +77,7 @@ public static class PantryCoverage
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Where(n => !IsStaple(n)))
         {
-            (pantry.Any(p => Covers(p.Name, name)) ? covered : missing).Add(name);
+            (pantry.Any(p => Covers(p, name)) || words.Any(w => CoversWord(w, name)) ? covered : missing).Add(name);
         }
 
         return new PantryMatch(covered, missing);
@@ -80,6 +96,32 @@ public static class PantryCoverage
             || TasteRule.Matches(canonicalName, pantryName)
             || pantryName.Split([' ', '-', '/', ','], StringSplitOptions.RemoveEmptyEntries)
                 .Any(word => TasteRule.MatchesWhole(word, canonicalName)));
+
+    /// <summary>A typed word this long may also be the start of a compound ("Hähnchen" for "hähnchenschenkel").</summary>
+    private const int MinCompoundStart = 4;
+
+    /// <summary>
+    /// Whether a typed word stands for the ingredient: as a pantry row does, as the head of a
+    /// compound name ("Reis" for "basmatireis", <see cref="TasteRule.Matches"/>), or as its start
+    /// ("Hähnchen" for "hähnchenschenkel"): the person names the food, not the cut or the kind.
+    /// </summary>
+    public static bool CoversWord(string word, string canonicalName)
+    {
+        if (string.IsNullOrWhiteSpace(word) || string.IsNullOrWhiteSpace(canonicalName))
+        {
+            return false;
+        }
+
+        if (Covers(word, canonicalName) || TasteRule.Matches(word, canonicalName))
+        {
+            return true;
+        }
+
+        var start = word.Trim().ToUpperInvariant();
+        return start.Length >= MinCompoundStart && !start.Contains(' ', StringComparison.Ordinal)
+            && canonicalName.ToUpperInvariant().Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries)
+                .Any(part => part.StartsWith(start, StringComparison.Ordinal));
+    }
 
     private static bool IsStaple(string name) => Staples.Any(s => string.Equals(s, name, StringComparison.OrdinalIgnoreCase));
 }
