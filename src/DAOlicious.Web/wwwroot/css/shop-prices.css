@@ -8,4 +8,4 @@
 .shop-prices__total { margin: var(--space-3) 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* "n of these from another market": right under the sum it qualifies. */
 .shop-prices__total:has(+ .shop-prices__elsewhere) { margin-bottom: var(--space-1); }
-.shop-prices__elsewhere { margin-top: 0; }
+.shop-prices__elsewhere { margin: 0 0 var(--space-3); }

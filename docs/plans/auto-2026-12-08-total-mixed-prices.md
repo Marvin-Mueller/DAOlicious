@@ -1,6 +1,6 @@
 # Honest trip total
 
-Status: in progress · Date: 2026-12-08 · Origin: automatic (review note on #159, idea from #166)
+Status: built (PR #185) · Date: 2026-12-08 · Origin: automatic (review note on #159, idea from #166)
 
 ## Problem and benefit
 
@@ -24,7 +24,7 @@ Runtime only, pure function in the web project's price store; no ingest, no cont
 ## Tests
 
 - Unit: totals with a market count other-market prices; without a market nothing counts.
-- E2E: the prices spec checks the note only where it can set it up without racing other specs.
+- E2E: n/a, a text line without a new control; the a11y gate covers `/einkauf`.
 
 ## Out of scope
 
