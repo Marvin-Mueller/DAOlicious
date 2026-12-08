@@ -156,13 +156,15 @@ public sealed class ArticleTests
     {
         var all = ArticleCatalog.Shared.All;
 
-        Assert.Equal(["rating", "dao", "fresh-and-leftovers", "histamine-in-food", "lactose", "small-amounts"], all.Select(a => a.Id));
+        Assert.Equal(
+            ["rating", "al-dente", "dao", "fresh-and-leftovers", "histamine-in-food", "lactose", "poach", "small-amounts", "sweat"],
+            all.Select(a => a.Id));
         foreach (var article in all)
         {
             foreach (var code in ArticleFile.Languages)
             {
                 var words = article.Texts[code].Words;
-                Assert.True(words <= ArticleFile.MaxWords, $"{article.Id} ({code}) has {words} words, at most {ArticleFile.MaxWords}");
+                Assert.True(words <= article.MaxWords, $"{article.Id} ({code}) has {words} words, at most {article.MaxWords}");
             }
 
             Assert.All(article.Sources, s => Assert.NotNull(ArticleCatalog.Shared.Source(s)));
