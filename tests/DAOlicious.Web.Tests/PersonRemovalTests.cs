@@ -43,7 +43,7 @@ public sealed class PersonRemovalTests : IDisposable
     [Fact]
     public void Delete_TakesDiaryAndAccountLinkAlong()
     {
-        Assert.True(PersonRemoval.Delete(_robin.Id, _household, _people, _accounts, _diary, Now));
+        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, Now));
 
         Assert.Null(_people.Find(_robin.Id));
         Assert.Empty(_diary.For(_robin.Id));
@@ -52,9 +52,18 @@ public sealed class PersonRemovalTests : IDisposable
     }
 
     [Fact]
+    public void Delete_InAnotherHousehold_KeepsHomeAccountsLinked()
+    {
+        // The demo household (ADR 0038) has its own people, some with the same ids as at home.
+        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.DemoId, _household, _people, _accounts, _diary, Now));
+
+        Assert.Equal(_robin.Id, _accounts.Find("a1")!.ProfileId);
+    }
+
+    [Fact]
     public void Delete_UnknownPerson_TouchesNothing()
     {
-        Assert.False(PersonRemoval.Delete("nobody", _household, _people, _accounts, _diary, Now));
+        Assert.False(PersonRemoval.Delete("nobody", HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, Now));
 
         Assert.Equal(2, _people.GetAll().Count);
         _ = Assert.Single(_diary.For(_robin.Id));
@@ -64,9 +73,9 @@ public sealed class PersonRemovalTests : IDisposable
     [Fact]
     public void Delete_LastPerson_KeepsTheirDiary()
     {
-        Assert.True(PersonRemoval.Delete(_robin.Id, _household, _people, _accounts, _diary, Now));
+        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, Now));
 
-        Assert.False(PersonRemoval.Delete(ProfileStore.DefaultId, _household, _people, _accounts, _diary, Now));
+        Assert.False(PersonRemoval.Delete(ProfileStore.DefaultId, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, Now));
 
         _ = Assert.Single(_people.GetAll());
         _ = Assert.Single(_diary.For(ProfileStore.DefaultId));
@@ -94,7 +103,7 @@ public sealed class PersonRemovalTests : IDisposable
             Assert.True(held.Wait(TimeSpan.FromSeconds(10)));
 
             // Only the delete runs here: reading a store now would wait for the gate too.
-            var deleting = Task.Run(() => PersonRemoval.Delete(_robin.Id, _household, _people, _accounts, _diary, Now));
+            var deleting = Task.Run(() => PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, Now));
             await Task.Delay(200);
             Assert.False(deleting.IsCompleted);
 
