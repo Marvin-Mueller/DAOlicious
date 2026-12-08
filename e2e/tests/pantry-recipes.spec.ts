@@ -22,7 +22,8 @@ test('Cook with what I have: from Zu Hause to the filtered list and back', async
   const row = page.locator('.recipe-list .row', { hasText: 'Pochiertes Hähnchen' });
   await expect(row.locator('.row__pantry')).toBeVisible();
   // Salt and oil are staples: never listed as missing.
-  await expect(row.locator('.row__pantry')).not.toContainText('salz');
+  await expect(row.locator('.row__pantry')).not.toContainText(/salz/i);
+  await expect(row.locator('.row__pantry')).not.toContainText(/öl/i);
   const chip = page.getByRole('link', { name: 'Mit dem, was da ist entfernen' });
   await expect(chip).toBeVisible();
   await expectNoHorizontalScroll(page);

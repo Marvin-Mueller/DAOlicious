@@ -1438,5 +1438,5 @@
   "Pantry.Recipes.AlmostOnly.one": "{0} recipe: almost everything there",
   "Pantry.Recipes.AlmostOnly.other": "{0} recipes: almost everything there",
   "Help.Pantry.Q": "How does \"Cook with what's at home\" find recipes?",
-  "Help.Pantry.A": "The app compares the names under \"At home\" with the recipes' ingredients, without amounts: \"Basmatireis\" counts for rice, \"Tomaten\" for tomato. Salt, pepper, oil and water always count as there. You see recipes with at least one ingredient at home, those that suit \"Cooking for\" first, then those missing the least. It never changes the traffic light."
+  "Help.Pantry.A": "The app compares the names under \"At home\" with the recipes' ingredient names, which are stored in German, without amounts: \"Basmatireis\" counts for rice (Reis), \"Tomaten\" for tomato (Tomate). Salt, pepper, oil and water always count as there. You see recipes with at least one ingredient at home, those that suit \"Cooking for\" first, then those missing the least. It never changes the traffic light."
 }
