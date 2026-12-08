@@ -21,6 +21,7 @@
     border-left: 1px solid var(--color-line);
 }
 .traits__family-hint { margin: 0 0 var(--space-2); }
+.traits__hint { margin: var(--space-1) 0 var(--space-2); }
 .traits__none { margin-top: var(--space-2); }
 /* `display` rules above and in app.css beat the browser rule for [hidden]. */
 .traits [hidden] { display: none; }

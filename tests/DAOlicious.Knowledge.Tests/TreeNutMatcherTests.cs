@@ -21,7 +21,7 @@ public class TreeNutMatcherTests
     {
         var match = Matcher.Match(string.Empty, "100 g Mandeln und Nüsse, gemischt");
 
-        Assert.Equal(FoodTraits.TreeNuts | FoodTraits.Almond, match.Contains);
+        Assert.Equal(FoodTraits.TreeNuts | FoodTraits.Almond | FoodTraits.Nickel, match.Contains);
         Assert.Equal(TreeNutKinds.All & ~FoodTraits.Almond, match.MayContain);
     }
 
@@ -38,8 +38,19 @@ public class TreeNutMatcherTests
     {
         var match = Matcher.Match(string.Empty, "200 g gemischte Nüsse (ohne Mandeln)");
 
-        Assert.Equal(FoodTraits.TreeNuts, match.Contains);
+        // The excluded almond leaves; the nickel of the other nuts stays.
+        Assert.Equal(FoodTraits.TreeNuts | FoodTraits.Nickel, match.Contains);
         Assert.Equal(TreeNutKinds.All & ~FoodTraits.Almond, match.MayContain);
+    }
+
+    [Fact]
+    public void WithoutNuts_KeepsNickelOfTheRest()
+    {
+        // Nuts carry nickel too, but excluding them does not clear the whole grain's nickel.
+        var match = Matcher.Match(string.Empty, "200 g Vollkornbrot ohne Nüsse");
+
+        Assert.True(match.Contains.HasFlag(FoodTraits.Nickel));
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (TreeNutKinds.All | FoodTraits.TreeNuts));
     }
 
     [Fact]
