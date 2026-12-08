@@ -45,7 +45,11 @@ test('Check a product: a small amount late on the label is Yellow with the switc
     await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
     await expect(page).toHaveURL(/gespeichert=1/);
 
-    panel = await check();
+    // The answer again, this time through the scan address (the sheet keeps it in the URL).
+    await page.goto('/einkauf?scan=2000000000046');
+    const sheet = page.locator('#scan');
+    await expect(sheet.getByRole('heading', { name: 'Haferriegel Demo' })).toBeVisible();
+    panel = sheet.locator('.verdict-panel');
     await expect(panel).toHaveClass(/verdict-panel--warn/);
     await expect(panel.locator('.verdict-panel__label')).toHaveText('In kleinen Mengen okay');
     await expect(panel).toContainText('Gilt für eine Portion, wie sie auf dem Etikett steht.');
