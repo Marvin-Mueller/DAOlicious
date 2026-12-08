@@ -44,7 +44,7 @@ public static class DiaryExportEndpoints
             ctx.Response.Headers.CacheControl = "no-store";
             // With a byte order mark, so spreadsheet apps read umlauts in titles correctly.
             byte[] bytes = [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(csv)];
-            var name = $"{t[perDay ? "Diary.Export.File.Days" : "Diary.Export.File.Meals"]}-{from:yyyy-MM-dd}-{today:yyyy-MM-dd}.csv";
+            var name = $"{(perDay ? t["Diary.Export.File.Days"] : t["Diary.Export.File.Meals"])}-{from:yyyy-MM-dd}-{today:yyyy-MM-dd}.csv";
             return Results.File(bytes, "text/csv; charset=utf-8", name);
         });
 
