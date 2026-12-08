@@ -30,4 +30,4 @@ Texts only (Locales, ADR 0008); no code path changes.
 `TraitTextTests.AboutText_NamesEveryKindOfTrait` for five languages; News fragment format tests.
 
 ## Out of scope
-The help page and the knowledge article "How we rate" (they already describe each trait).
+Help page texts and the knowledge articles stay as they are.
