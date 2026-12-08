@@ -1,14 +1,20 @@
 namespace DAOlicious.Domain;
 
 /// <summary>
-/// An offer to count small amounts of an avoided trait as fine (ADR 0035, wish 16b).
+/// An offer to count small amounts as fine (ADR 0035): of an avoided trait (wish 16b) or, with
+/// <see cref="Food"/>, of one ingredient up to <see cref="UpToGrams"/> per serving (wish 16c).
 /// </summary>
-/// <param name="Trait">The dose-sensitive trait (one of <see cref="TraitDoseRule.Dosable"/>).</param>
-/// <param name="Tolerated">Meals in the window with the trait only in small amounts and no complaints afterwards.</param>
-public sealed record ThresholdOffer(FoodTraits Trait, int Tolerated)
+/// <param name="Trait">The dose-sensitive trait (one of <see cref="TraitDoseRule.Dosable"/>); None for an ingredient offer.</param>
+/// <param name="Tolerated">Meals in the window that went well with it (trait: only small amounts; ingredient: a known amount).</param>
+/// <param name="Food">Canonical name of the ingredient (ingredient offers only).</param>
+/// <param name="UpToGrams">Grams per serving the offer counts as fine (ingredient offers only).</param>
+public sealed record ThresholdOffer(FoodTraits Trait, int Tolerated, string? Food = null, int? UpToGrams = null)
 {
+    /// <summary>Prefix of the keys of ingredient offers, so they never collide with a trait name.</summary>
+    public const string FoodKeyPrefix = "food:";
+
     /// <summary>Key of the offer, stored with "Not now".</summary>
-    public string Key => Trait.ToString();
+    public string Key => Food is null ? Trait.ToString() : FoodKeyPrefix + Food;
 }
 
 /// <summary>A "Not now" on an offer: which one, on which day and with how many tolerated meals.</summary>
@@ -39,18 +45,29 @@ public static class ThresholdSuggestions
     /// <summary>At most this many offers show at a time.</summary>
     public const int MaxOffers = 2;
 
+    /// <summary>An ingredient offer is rounded down to this step in grams ...</summary>
+    public const int GramStep = 5;
+
+    /// <summary>... and to whole grams below this amount.</summary>
+    public const int FineBelow = 10;
+
     /// <summary>The offers for one person.</summary>
     /// <param name="meals">The person's counted meals (<see cref="DiaryPatterns.FromEntries"/> plus answers).</param>
     /// <param name="settings">The person's settings.</param>
     /// <param name="phase">The running elimination phase, if any: no offers during avoidance or tests.</param>
     /// <param name="dismissed">The person's "Not now" answers.</param>
     /// <param name="today">Today in the household's zone.</param>
+    /// <param name="notByAmount">
+    /// Foods that also carry a trait the person avoids without a published threshold (an
+    /// allergen, a diet): never an ingredient offer, an allergy is not a matter of amount.
+    /// </param>
     public static IReadOnlyList<ThresholdOffer> For(
         IReadOnlyList<CountedMeal> meals,
         IntoleranceSettings settings,
         DietPhase? phase,
         IReadOnlyList<ThresholdDismissal> dismissed,
-        DateOnly today)
+        DateOnly today,
+        IReadOnlySet<string>? notByAmount = null)
     {
         ArgumentNullException.ThrowIfNull(meals);
         ArgumentNullException.ThrowIfNull(settings);
@@ -63,17 +80,93 @@ public static class ThresholdSuggestions
         var from = today.AddDays(-WindowDays);
         var recent = meals.Where(m => m.On is { } on && on >= from && on <= today).ToList();
         var open = settings.EffectiveAvoid & TraitDoseRule.Dosable & ~settings.SmallAmountsFine;
-        return
-        [
-            .. Enum.GetValues<FoodTraits>()
-                .Where(t => t != FoodTraits.None && (open & t) == t && IsSingle(t))
-                .Select(t => Offer(t, recent))
-                .OfType<ThresholdOffer>()
-                .Where(o => !IsDismissed(o, dismissed, today))
-                .OrderByDescending(o => o.Tolerated)
-                .ThenBy(o => o.Trait)
-                .Take(MaxOffers),
-        ];
+        var traits = Enum.GetValues<FoodTraits>()
+            .Where(t => t != FoodTraits.None && (open & t) == t && IsSingle(t))
+            .Select(t => Offer(t, recent))
+            .OfType<ThresholdOffer>()
+            .OrderByDescending(o => o.Tolerated)
+            .ThenBy(o => o.Trait)
+            .ToList();
+        // A trait on offer covers its foods: no second offer for the honey behind "fructose".
+        var offered = traits.Aggregate(FoodTraits.None, (all, o) => all | o.Trait);
+        var foods = recent
+            .SelectMany(m => m.Foods)
+            .Where(f => CountsAgainst(f, settings, offered) && notByAmount?.Contains(f.Name) != true)
+            .Select(f => f.Name)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(name => FoodOffer(name, recent))
+            .OfType<ThresholdOffer>()
+            .OrderByDescending(o => o.Tolerated)
+            .ThenBy(o => o.Food, StringComparer.Ordinal);
+        return [.. traits.Concat(foods).Where(o => !IsDismissed(o, dismissed, today)).Take(MaxOffers)];
+    }
+
+    /// <summary>
+    /// The amount an ingredient offer counts as fine: the median of the tolerated amounts,
+    /// rounded down to <see cref="GramStep"/> g (whole grams below <see cref="FineBelow"/> g), so
+    /// it stays below half of the good experiences. Null when that leaves nothing.
+    /// </summary>
+    public static int? UpTo(IReadOnlyList<decimal> grams)
+    {
+        ArgumentNullException.ThrowIfNull(grams);
+        if (grams.Count == 0)
+        {
+            return null;
+        }
+
+        var sorted = grams.Order().ToList();
+        var mid = sorted.Count / 2;
+        var median = sorted.Count % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2m;
+        var step = median < FineBelow ? 1 : GramStep;
+        var upTo = (int)Math.Floor(median / step) * step;
+        return upTo >= 1 ? upTo : null;
+    }
+
+    /// <summary>
+    /// Whether a food counts against the person by the list in a way an amount can lift: a
+    /// histamine or lactose load on an active axis, or an avoided dose-sensitive trait. Foods
+    /// already on the person's own lists are left alone, and so is a trait that has its own offer.
+    /// </summary>
+    private static bool CountsAgainst(DiaryFood food, IntoleranceSettings settings, FoodTraits offered)
+    {
+        if (settings.DoesNotTolerate(food.Name) || (settings.Tolerated ?? []).Any(w => TasteRule.MatchesWhole(w, food.Name)))
+        {
+            return false;
+        }
+
+        const FoodLoads histamine = FoodLoads.Histamine | FoodLoads.Amines | FoodLoads.Liberator | FoodLoads.DaoBlocker | FoodLoads.Freshness;
+        var dosed = (food.Doses ?? new Dictionary<FoodTraits, DoseClass>()).Keys
+            .Aggregate(FoodTraits.None, (all, t) => all | t);
+        return (settings.HistamineActive && (food.Loads & histamine) != FoodLoads.None)
+            || (settings.LactoseActive && food.Loads.HasFlag(FoodLoads.Lactose))
+            || (dosed & settings.EffectiveAvoid & ~settings.SmallAmountsFine & ~offered) != FoodTraits.None;
+    }
+
+    private static ThresholdOffer? FoodOffer(string name, List<CountedMeal> meals)
+    {
+        var grams = new List<decimal>();
+        foreach (var meal in meals)
+        {
+            var eaten = meal.Foods.Where(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (eaten.Count == 0)
+            {
+                continue;
+            }
+
+            if (meal.FollowedByComplaints)
+            {
+                return null;
+            }
+
+            if (eaten.Sum(f => f.Grams) is { } sum && eaten.TrueForAll(f => f.Grams is > 0m))
+            {
+                grams.Add(sum);
+            }
+        }
+
+        return grams.Count >= MinTolerated && UpTo(grams) is { } upTo
+            ? new ThresholdOffer(FoodTraits.None, grams.Count, name, upTo)
+            : null;
     }
 
     /// <summary>The "Not now" answers among a person's diary entries.</summary>
@@ -118,7 +211,7 @@ public static class ThresholdSuggestions
 
     private static bool IsDismissed(ThresholdOffer offer, IReadOnlyList<ThresholdDismissal> dismissed, DateOnly today)
     {
-        var last = dismissed.Where(d => d.Key == offer.Key).MaxBy(d => d.On);
+        var last = dismissed.Where(d => string.Equals(d.Key, offer.Key, StringComparison.OrdinalIgnoreCase)).MaxBy(d => d.On);
         return last is not null
             && (today < last.On.AddDays(DismissDays) || offer.Tolerated < last.Tolerated + DismissMoreMeals);
     }
