@@ -74,6 +74,7 @@ other gaps).
 | Link **videos** | ✅ | link; YouTube (nocookie) and Vimeo (dnt) embedded, only after a tap |
 | **Notes** per recipe | ✅ | one note per household, searchable (ADR 0012) |
 | "Tolerated it?" per person | ✅ | recipe page, per person, stored in `recipe-extras.json` (no effect on the verdict); on the recipe list as markers per person and filter "Tolerated by everyone"; the person page points out ingredients that keep coming back in "No" recipes ("What didn't agree with you?") |
+| Stars per person ("How was it?") | ✅ | one to five stars per person next to "Tolerated it?" on the recipe page and the cooking mode's last screen, words say "cook again?", sort "Most stars" (everyone 4 or 5 first); taste only, never the traffic light (ADR 0055, `docs/plans/auto-2026-12-08-rating.md`) |
 
 ### Rating and transparency
 | Feature | Status | Note |
@@ -146,7 +147,7 @@ other gaps).
 | Own prices ("last paid") per item | ✅ | noted per item while shopping, trip total after saving (#139, #141), per market (#159) |
 | Shopping cost per recipe and for the rest of the week (own paid prices, basics left out, nothing guessed) | ✅ | wish 27b stage 1, ADR 0044, `ShoppingCost`, `basics.json` at ingest; next: weekly budget and cheaper "Fill the week" (stage 2), cost per serving (27c) |
 | Nutrition per person on the recipe page (energy and seven nutrients, share of the reference intake, substitutes of "Today for" counted) | ✅ | ADR 0031, wish 12d; values from the ingest (12c), hidden below 80 % counted lines; next: scores (12e), diary (12f) |
-| Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021); "Untick all" clears the ticks for a second round; the last step asks "Tolerated it?" for people who have not answered; voice commands and read-aloud on the device only (22b, ADR 0043, `docs/plans/auto-2026-12-08-voice-commands.md`) |
+| Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021); "Untick all" clears the ticks for a second round; the last step asks "How was it?" (tolerated it, stars) for people who have not answered; voice commands and read-aloud on the device only (22b, ADR 0043, `docs/plans/auto-2026-12-08-voice-commands.md`) |
 
 ### Sharing and access
 | Feature | Status | Note |
