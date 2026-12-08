@@ -67,6 +67,19 @@ public sealed class MealPlanStore(HouseholdFolder household)
         return added;
     }
 
+    /// <summary>
+    /// Marks an entry as leftovers of the same dish the day before, or as cooked fresh again.
+    /// Whether the mark counts is decided when the plan is read (<see cref="CookOnce"/>).
+    /// </summary>
+    public void SetLeftovers(string? id, bool leftovers, DateOnly today) => Change(today, all =>
+    {
+        var index = all.FindIndex(e => e.Id == id);
+        if (index >= 0)
+        {
+            all[index] = all[index] with { Leftovers = leftovers };
+        }
+    });
+
     /// <summary>Removes one entry.</summary>
     public void Remove(string? id, DateOnly today) => Change(today, all => all.RemoveAll(e => e.Id == id));
 
