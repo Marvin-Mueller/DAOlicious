@@ -224,6 +224,15 @@ The app shows the changelog as "News", so the **definition of done** includes:
   afterwards (value changed, sheet still open, focus and scroll kept, no console error).
   Unit tests on the server response alone do not count. Sheets are covered generically by
   `e2e/tests/sheets.spec.ts`; add a new page with sheets to its page list.
+- **README, docs and help stay true.** If the change makes something wrong or incomplete,
+  fix it in the same PR: the README (positioning, "Features", the gallery "A closer
+  look"), `docs/product/feature-map.md`, `docs/architecture.md`, `docs/hosting.md`, the
+  in-app help (`HelpPage`: common questions, "How we rate" `About.Text`) and the app's
+  self-description (`App.Description`, used by the manifest). A new tab or main feature
+  gets a line under "Features"; when a page shown in the README images changes visibly,
+  run `scripts/screenshots.sh` (demo data only, English UI, light and dark), look at every
+  changed image and commit them (details: `docs/assets/README.md`). A changed
+  `social-preview.png` goes in "Needs Marvin" of the PR body: he uploads it by hand.
 
 **Avoid shared hotspots** (ADR 0023; on 2026-12-07, 64 of 74 merge conflicts were in the
 changelog): a new page section is its own component (`Components/UI/Recipe*.razor` on
@@ -361,8 +370,8 @@ does not apply, justify briefly as "n/a" in the PR body.
   pages get data through interfaces, not directly from SQLite (keeps the way to native apps
   open, ADR 0004). A new project, data store or contract change updates
   `docs/architecture.md` in the same PR.
-- **Traceability:** tests for new logic, `CHANGELOG.md`, feature map status, README where
-  usage or operations change.
+- **Traceability:** tests for new logic, a changelog fragment, feature map status, README,
+  docs and help where the change makes them outdated (definition of done in 4d).
 
 ## Wrap-up
 

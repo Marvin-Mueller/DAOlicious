@@ -13,9 +13,12 @@ and [`automation/operations.md`](automation/operations.md).
 
 ## Fly.io
 
-- One `shared-cpu-1x` machine with 512 MB in Frankfurt, sleeps when idle
-  and wakes up within a few seconds on the first request.
-- The SQLite DB and the recipe images live on a 1 GB volume under `/data`.
+- One `shared-cpu-1x` machine with 512 MB in Frankfurt, suspended when idle
+  (`auto_stop_machines = "suspend"`, ADR 0003): it wakes within a few hundred
+  milliseconds on the first request, after a deploy with a cold start of a few seconds.
+- The SQLite DB, recipe images, own photos and the household's JSON files (people,
+  groups, accounts, week plan, shopping list, diary and the like) live on a 1 GB volume
+  under `/data`.
   On the very first start the DB is created with the demo recipes; recipes added
   via *Import* are kept.
 - Cost: deliberately below the free allowance ($5/month). Fly.io has no hard
@@ -30,8 +33,10 @@ and [`automation/operations.md`](automation/operations.md).
 3. In the repo under *Settings → Secrets and variables → Actions*, add:
    - `FLY_API_TOKEN`: the token
    - `SITE_PASSWORD`: password for machine access to `/ops` (same value in `DAOlicious-data`)
-   - optionally `ANTHROPIC_API_KEY`: Claude API key for structural-role edge
-     cases during import (see below)
+   - optionally `ANTHROPIC_API_KEY`: Claude API key for the import: structural-role
+     edge cases (see below), reading recipes from photos, PDFs and text, and
+     translating recipes into the other UI languages. Without it, imports by link
+     still work, purely heuristic and untranslated
 4. Start *Actions → Deploy (Fly.io) → Run workflow*. The workflow creates the
    volume itself on the first run.
 
