@@ -66,6 +66,9 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
   ingredients each step needs, and "Tolerated it?" at the end.
 
+- **Eating out.** A kitchen card for the restaurant staff in six languages: what to
+  leave out and what to ask, for everyone at the table, full screen and offline.
+
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before
   complaints, a report for the doctor and elimination phases. Hints only, never a
@@ -229,6 +232,14 @@ a small excerpt for the demo recipes and tests (`data/sighi-demo.json`). The ful
 lives in a private data repository ([ADR 0016](docs/adr/0016-public-code-private-data.md)).
 Ingredients that are not in your data are treated as unknown.
 
+### About the nutrition data
+
+Nutrition values come from the German food composition database Bundeslebensmittelschlüssel
+(BLS) 4.0 by the Max Rubner-Institut, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+DOI [10.25826/Data20251217-134202-0](https://doi.org/10.25826/Data20251217-134202-0).
+The converted table is provided at deploy time; this repository only contains a demo table
+with rounded values (`data/nutrition-demo.json`) that are not BLS figures.
+
 ## Hosting
 
 There is **no public demo**. The instance at https://daolicious.fly.dev is a private,
@@ -252,5 +263,5 @@ project follows a [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-Code under the [GNU AGPL-3.0](LICENSE). Fonts and the SIGHI demo excerpt have their own
+Code under the [GNU AGPL-3.0](LICENSE). Fonts, the SIGHI demo excerpt and the BLS nutrition data have their own
 terms, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

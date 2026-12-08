@@ -1032,7 +1032,9 @@ a:hover { color: var(--color-accent-hover); }
 .chip .icon { width: 1rem; height: 1rem; }
 .chip:hover { background: var(--color-overlay); }
 .chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.chip[aria-pressed="true"] {
+/* Chosen chips, and active filter chips that remove themselves on a tap. */
+.chip:is([aria-pressed="true"], [aria-current="true"]),
+.chip--remove {
     background: var(--color-accent-soft);
     border-color: var(--color-accent-soft);
     color: var(--color-accent);
@@ -1628,13 +1630,7 @@ a:hover { color: var(--color-accent-hover); }
     list-style: none;
     margin: calc(-1 * var(--space-2)) 0 var(--space-4);
 }
-.chip--remove {
-    background: var(--color-accent-soft);
-    border-color: var(--color-accent-soft);
-    color: var(--color-accent);
-    font-weight: var(--weight-strong);
-    text-decoration: none;
-}
+.chip--remove { text-decoration: none; }
 .chip--remove .icon { width: 0.875rem; height: 0.875rem; }
 
 .row__time, .row__fav { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-2); }

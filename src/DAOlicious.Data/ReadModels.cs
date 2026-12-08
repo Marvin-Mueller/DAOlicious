@@ -140,7 +140,9 @@ public sealed record SubstitutionDto(
     /// <summary>What to look for when buying the substitute (knowledge base); null = no hint.</summary>
     string? Product = null,
     /// <summary>Product hint in other languages (code → text); null = German only.</summary>
-    IReadOnlyDictionary<string, string>? ProductNames = null);
+    IReadOnlyDictionary<string, string>? ProductNames = null,
+    /// <summary>Amount of the substitute per amount of the original; null = 1:1 (ADR 0034).</summary>
+    double? Ratio = null);
 
 /// <summary>Persisted load of a substitute (flags_version 4).</summary>
 public sealed record LoadDto(

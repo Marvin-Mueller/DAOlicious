@@ -60,7 +60,12 @@ public static class FlagText
             > 1 when nested => string.Join(", ", clauses),
             _ => t.Text(TextRef.List(clauses)),
         };
-        return Sentence(t, text);
+
+        // Salicylate data is less certain than the histamine list (more-intolerances.md, 9a):
+        // its own sentence, so it never chains onto the list of contents with another "and".
+        return (concerns.Traits | concerns.UncertainTraits).HasFlag(FoodTraits.Salicylates)
+            ? $"{Sentence(t, text)} {Sentence(t, t["Why.Salicylates"])}"
+            : Sentence(t, text);
     }
 
     /// <summary>
