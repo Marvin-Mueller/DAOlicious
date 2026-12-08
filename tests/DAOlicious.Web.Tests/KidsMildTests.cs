@@ -85,7 +85,7 @@ public sealed class KidsMildTests : ProfileHostTestBase
 
         Assert.Contains("Scharf für Mia", html, StringComparison.Ordinal);
         Assert.Contains("Im Rezept: 1 Chilischote", html, StringComparison.Ordinal);
-        Assert.Contains("Nimm die Portion vor dem Würzen ab", html, StringComparison.Ordinal);
+        Assert.Contains("Nimm die milde Portion vor dem Würzen ab", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Scharf für Nur Laktose", html, StringComparison.Ordinal);
     }
 }

@@ -1396,7 +1396,7 @@
   "Recipe.Taste.InRecipe": "In the recipe: {0}",
   "Recipe.Taste.Hint": "Just so you know, the traffic light stays the same.",
   "Recipe.Taste.Hot": "Hot for {0}",
-  "Recipe.Taste.HotHint": "Take their portion out before seasoning, or season at the table. The traffic light stays the same.",
+  "Recipe.Taste.HotHint": "Set the mild portion aside before seasoning, or season at the table. The traffic light stays the same.",
   "Passkey.Unsupported": "This browser can't use passkeys. Use a current version of Safari, Chrome, Edge or Firefox.",
   "Passkey.Cancelled": "Cancelled. Tap again when you're ready.",
   "Passkey.Failed": "That didn't work. Check the connection and try again.",

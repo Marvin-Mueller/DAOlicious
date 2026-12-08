@@ -1396,7 +1396,7 @@
   "Recipe.Taste.InRecipe": "Im Rezept: {0}",
   "Recipe.Taste.Hint": "Nur zur Info, die Ampel bleibt gleich.",
   "Recipe.Taste.Hot": "Scharf für {0}",
-  "Recipe.Taste.HotHint": "Nimm die Portion vor dem Würzen ab oder würzt am Tisch nach. Die Ampel bleibt gleich.",
+  "Recipe.Taste.HotHint": "Nimm die milde Portion vor dem Würzen ab oder würzt am Tisch nach. Die Ampel bleibt gleich.",
   "Passkey.Unsupported": "Dieser Browser kann keine Passkeys. Nimm Safari, Chrome, Edge oder Firefox in einer aktuellen Version.",
   "Passkey.Cancelled": "Abgebrochen. Tippe nochmal, wenn du so weit bist.",
   "Passkey.Failed": "Hat nicht geklappt. Prüfe die Verbindung und versuche es nochmal.",
