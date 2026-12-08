@@ -1,0 +1,51 @@
+/* The vote on tonight's dish inside the "Today" card (TodayVote, ADR 0050). Candidate rows are
+   hairline rows like the card's planned dishes; the pick button sits at the row's end. */
+.vote { display: grid; gap: var(--space-2); }
+.vote__lead { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
+.vote__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.vote__who-label { font-size: var(--text-sm); color: var(--color-text-2); }
+.vote__who .chip { text-decoration: none; }
+.vote__list { margin: 0; }
+.vote__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--color-line);
+}
+.vote__row:first-child { border-top: 0; }
+.vote__recipe { display: grid; gap: var(--space-1); color: var(--color-text); text-decoration: none; min-width: 0; }
+.vote__recipe .row__title { display: block; }
+.vote__pick { white-space: nowrap; }
+.vote__gone { font-size: var(--text-sm); color: var(--color-text-2); }
+.vote__recipe s.row__title { display: block; color: var(--color-text-2); }
+.vote__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.vote__status { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
+.vote__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.vote__voters { display: block; font-size: var(--text-sm); color: var(--color-text-2); }
+.vote--ended > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    cursor: pointer;
+    list-style: none;
+}
+.vote--ended > summary::-webkit-details-marker { display: none; }
+.vote__chevron { flex: none; width: 1.125rem; height: 1.125rem; transition: transform var(--dur) var(--ease); }
+.vote--ended[open] .vote__chevron { transform: rotate(180deg); }
+
+/* Card variant (design system, docs/design/README.md): on the soft card the tonal secondary
+   button would vanish into the background, so it takes the surface. */
+.today-card .btn--secondary { background: var(--color-surface); }
+
+/* Card variant: chips on the soft card. A chosen chip
+   would vanish into the accent-soft background, so it takes the surface and an accent outline. */
+.today-card .chip:is([aria-pressed="true"], [aria-current="true"]) {
+    background: var(--color-surface);
+    border-color: var(--color-accent);
+    color: var(--color-text);
+}
