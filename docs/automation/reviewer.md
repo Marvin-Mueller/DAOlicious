@@ -68,7 +68,8 @@ heartbeat does not block it). At most once per run; if the fire is refused, do n
 - **Backlog PRs** (`auto/ideas-…`, only `docs/automation/ideas.md`,
   `docs/product/feature-map.md`, `docs/product/rejected.md`): light review instead of
   section 2.2: Are the entries well thought out, not duplicated, not already rejected,
-  scores plausible, Marvin's wishes on top? No visual review, no changelog.
+  scores plausible, core rows in the core table and Marvin's wishes on top of the
+  breadth track? No visual review, no changelog.
 
 ## 2. Per PR
 
