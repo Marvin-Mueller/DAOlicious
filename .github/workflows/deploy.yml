@@ -87,6 +87,7 @@ jobs:
         run: |
           if [ -f .data-repo/sighi-cache.json ]; then
             cp .data-repo/sighi-cache.json data/sighi-cache.json
+            [ ! -f .data-repo/nutrition-cache.json ] || cp .data-repo/nutrition-cache.json data/nutrition-cache.json
             rm -rf .data-repo
           fi
           if [ ! -f data/sighi-cache.json ]; then
