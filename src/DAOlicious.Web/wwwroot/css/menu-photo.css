@@ -1,0 +1,85 @@
+/* Menu photo (wish 14c): the "Speisekarte" half of /auswaerts and its draft review.
+   Dish rows are list rows; the "why" opens in place (details), no extra surface. Tokens only. */
+
+.eat__tabs {
+    margin-block: var(--space-4);
+}
+
+.menu-upload {
+    display: grid;
+    gap: var(--space-2);
+    margin-block: var(--space-6);
+}
+
+.menu-dish {
+    display: block;
+}
+
+.menu-dish__head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+    min-height: var(--tap-min);
+    padding-block: var(--space-3);
+    cursor: pointer;
+    list-style: none;
+}
+
+.menu-dish__head::-webkit-details-marker {
+    display: none;
+}
+
+.menu-dish__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.menu-dish__line {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.menu-dish__more {
+    padding-block-end: var(--space-3);
+}
+
+.menu-dish__more .hint {
+    margin: 0 0 var(--space-1);
+}
+
+.menu-saved {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.menu-saved__link {
+    display: grid;
+    flex: 1;
+    min-height: var(--tap-min);
+    padding-block: var(--space-2);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.menu-saved__link[aria-current="page"] .menu-saved__title {
+    color: var(--color-accent);
+}
+
+.menu-saved__title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.menu-new {
+    margin-block-start: var(--space-4);
+}
+
+.menu-review__dish {
+    margin-block: var(--space-4);
+}
+
+.menu-review__dish .field + .field {
+    margin-block-start: var(--space-3);
+}

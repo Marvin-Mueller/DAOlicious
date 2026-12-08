@@ -425,6 +425,11 @@ there.
 - Techniques are tagged on steps at ingest (keyword list first, LLM only for borderline
   cases, like the structural role); the how-to texts are content files like the knowledge
   articles (23), with the same review and sources rules. No video hosting.
+- **Decided (34a, [ADR 0054](../adr/0054-technique-how-tos-as-tagged-steps.md)):** a pure
+  ingest tagger (`techniques.py`, curated German vocabulary, keywords only for now) stores
+  `techniques_json` (step, offset, id) on recipes and variants, translations reuse the step
+  index; how-tos are knowledge articles of kind `technique`, opened as a sheet from a
+  "So geht's" row on the step's screen, listed in help as "Küchentechniken".
 
 ## 35 Rating per person
 

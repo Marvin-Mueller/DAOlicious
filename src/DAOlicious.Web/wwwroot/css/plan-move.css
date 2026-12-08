@@ -1,0 +1,4 @@
+/* "Move" on a planned dish (PlanMoveSheet): on paper the button goes, like the remove form. */
+@media print {
+    .plan-meal [data-plan-move] { display: none; }
+}
