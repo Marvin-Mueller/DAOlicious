@@ -99,6 +99,8 @@ else if (_uses.Count > 0)
             ? T["Pantry.Cooked.Gone", taken]
             : use.Left.Count == 0
                 ? T["Pantry.Cooked.TakenUnclear", taken]
-                : T[use.Unclear ? "Pantry.Cooked.TakenLeftUnclear" : "Pantry.Cooked.Taken", taken, DAOlicious.Data.Pantry.Format(use.Left, culture)];
+                : use.Unclear
+                    ? T["Pantry.Cooked.TakenLeftUnclear", taken, DAOlicious.Data.Pantry.Format(use.Left, culture)]
+                    : T["Pantry.Cooked.Taken", taken, DAOlicious.Data.Pantry.Format(use.Left, culture)];
     }
 }
