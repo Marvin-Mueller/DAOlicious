@@ -88,3 +88,4 @@ Briefly, with a reason.
 - [0054 Technique how-tos: steps tagged at ingest, how-tos as knowledge articles](0054-technique-how-tos-as-tagged-steps.md)
 - [0055 Rating per person: stars next to "Tolerated it?", never part of the traffic light](0055-rating-per-person.md)
 - [0056 Substitutes: one sheet from the stored flag, household learning only reorders](0056-substitute-sheet-and-household-learning.md)
+- [0059 Cookbook pages: the book is a household detail of the recipe, not a source URL](0059-book-source-as-a-household-detail.md)
