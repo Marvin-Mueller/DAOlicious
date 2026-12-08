@@ -1,0 +1,42 @@
+[
+  {
+    "id": "reese-2017",
+    "author": "Reese I., Ballmer-Weber B., Beyer K. et al.",
+    "title": "Guideline on management of suspected adverse reactions to ingested histamine",
+    "publisher": "Allergo Journal International",
+    "year": 2017,
+    "url": "https://doi.org/10.1007/s40629-017-0011-5"
+  },
+  {
+    "id": "efsa-2011-amines",
+    "author": "EFSA Panel on Biological Hazards (BIOHAZ)",
+    "title": "Scientific Opinion on risk based control of biogenic amine formation in fermented foods",
+    "publisher": "EFSA Journal",
+    "year": 2011,
+    "url": "https://www.efsa.europa.eu/en/efsajournal/pub/2393"
+  },
+  {
+    "id": "efsa-2015-fish",
+    "author": "European Food Safety Authority (EFSA)",
+    "title": "Fish storage at retail: EFSA advises on temperature",
+    "publisher": "EFSA news",
+    "year": 2015,
+    "url": "https://www.efsa.europa.eu/en/press/news/150701"
+  },
+  {
+    "id": "efsa-2010-lactose",
+    "author": "EFSA Panel on Dietetic Products, Nutrition and Allergies (NDA)",
+    "title": "Scientific Opinion on lactose thresholds in lactose intolerance and galactosaemia",
+    "publisher": "EFSA Journal",
+    "year": 2010,
+    "url": "https://www.efsa.europa.eu/en/efsajournal/pub/1777"
+  },
+  {
+    "id": "sighi",
+    "author": "Swiss Interest Group Histamine Intolerance (SIGHI)",
+    "title": "Food compatibility list",
+    "publisher": "histaminintoleranz.ch",
+    "year": null,
+    "url": "https://histaminintoleranz.ch/en/downloads.html"
+  }
+]

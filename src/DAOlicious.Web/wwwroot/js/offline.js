@@ -78,6 +78,9 @@
     const ownKey = 'dao-shop-own';
     const maxNameLength = 80; // ShoppingListStore.MaxNameLength
     const syncDelayMs = 400;
+    // Online, a tick is normally through well within this: only then is "not synced yet"
+    // worth saying. Offline, or after a failed send, the hint shows right away.
+    const quietMs = 4000;
 
     const readPending = () => {
         try { return JSON.parse(localStorage.getItem(storeKey) ?? '{}') ?? {}; } catch { return {}; }
@@ -150,8 +153,23 @@
             button.setAttribute('aria-pressed', String(done));
         }
         showOwn();
+        showWaiting();
+    };
+
+    // The "not synced yet" hint: only for changes that really stay on the device.
+    let quietTimer;
+    let overdue = false;
+    const showWaiting = () => {
+        const pending = hasPending();
+        if (!pending) {
+            clearTimeout(quietTimer);
+            quietTimer = undefined;
+            overdue = false;
+        } else if (navigator.onLine && !overdue && quietTimer === undefined) {
+            quietTimer = setTimeout(() => { quietTimer = undefined; overdue = true; showWaiting(); }, quietMs);
+        }
         const waiting = $('[data-shop-pending]');
-        if (waiting) waiting.hidden = !hasPending();
+        if (waiting) waiting.hidden = !pending || (navigator.onLine && !overdue);
     };
 
     const token = root => root.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
@@ -204,7 +222,7 @@
         } finally {
             syncing = false;
         }
-        if (!sent) return;
+        if (!sent) { overdue = true; showWaiting(); return; }
         if (hasPending()) { scheduleSync(); return; }
         window.dispatchEvent(new Event('dao:synced')); // js/app.js reopens the live stream now
         // Show the server's list (sorted, other people's changes) once everything is through.
@@ -258,7 +276,7 @@
     };
 
     window.addEventListener('online', refresh);
-    window.addEventListener('offline', showOnline);
+    window.addEventListener('offline', () => { showOnline(); showWaiting(); });
     window.addEventListener('pageshow', refresh);
     window.Blazor?.addEventListener('enhancedload', refresh);
     refresh();

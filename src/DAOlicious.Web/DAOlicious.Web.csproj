@@ -12,8 +12,13 @@
     <Content Remove="Locales\*.json" />
     <EmbeddedResource Include="EatingOut\allergy-card.json" LogicalName="DAOlicious.Web.EatingOut.allergy-card.json" WithCulture="false" />
     <Content Remove="EatingOut\allergy-card.json" />
+    <EmbeddedResource Include="EatingOut\label-words.json" LogicalName="DAOlicious.Web.EatingOut.label-words.json" WithCulture="false" />
+    <Content Remove="EatingOut\label-words.json" />
     <EmbeddedResource Include="Locales\roadmap\*.json" LogicalName="DAOlicious.Web.Roadmap.%(Filename)%(Extension)" WithCulture="false" />
     <Content Remove="Locales\roadmap\*.json" />
+    <!-- Knowledge articles (ADR 0041): one file per article plus the shared sources. -->
+    <EmbeddedResource Include="Articles\*.md" LogicalName="DAOlicious.Web.Articles.%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="Articles\sources.json" LogicalName="DAOlicious.Web.Articles.sources.json" WithCulture="false" />
     <!-- "News": CHANGELOG.md is the English changelog; German (the source of keys) and Spanish live next to the UI texts. -->
     <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="DAOlicious.Web.News.en.md" WithCulture="false" />
     <EmbeddedResource Include="Locales\changelog\*.md" LogicalName="DAOlicious.Web.News.%(Filename).md" WithCulture="false" />
