@@ -40,6 +40,9 @@ else
     var steps = _recipe.Instructions.Count;
     var screens = Screens(_recipe.Instructions);
     var last = screens.Count;
+    @* Kitchen how-tos tagged at ingest (ADR 0054): a pill on the step, one sheet per technique. *@
+    var howTos = StepHowTos.Sheets(_recipe.Techniques);
+    var firstHowTo = screens.FindIndex(screen => HowTosOf(screen).Count > 0) + 1;
 
     <div class="cook" data-cook="@_recipe.Id"
          data-text-done="@T["Cook.Timer.Done"]" data-text-cancel="@T["Cook.Timer.Cancel"]"
@@ -123,6 +126,7 @@ else
                             }
                         }
                     </p>
+                    <CookHowTos Ids="HowTosOf(screen)" Tour="@(n == firstHowTo ? "cook-howto" : null)" />
                     @if (screen.Note is { } note)
                     {
                         <p class="cook-step__note"><Icon Name="info" /><span>@note</span></p>
@@ -147,6 +151,8 @@ else
                 </li>
             }
         </ol>
+
+        <CookHowToSheets Articles="howTos" ReturnUrl="@cookUrl" />
 
         @* Running timers, filled by js/cooking.js; fixed above back/next, so nothing moves. *@
         <section class="cook__timers" data-cook-timers aria-label="@T["Cook.Timers"]" hidden>
@@ -288,11 +294,15 @@ else
         {
             var split = StepSplitter.Split(step);
             return split.Parts.Select((text, k) => new CookScreen(i + 1, k + 1, split.Parts.Count, text,
-                k == split.Parts.Count - 1 ? split.Note : null));
+                k == split.Parts.Count - 1 ? split.Note : null, split.Parts));
         }),
     ];
 
-    private sealed record CookScreen(int Step, int Part, int PartCount, string Text, string? Note);
+    /// <summary>The how-tos of one screen (ADR 0054): tags of its step placed by offset, or on the first screen.</summary>
+    private IReadOnlyList<string> HowTosOf(CookScreen screen) =>
+        StepHowTos.For(_recipe?.Techniques, screen.Step - 1, screen.Part - 1, _recipe!.Instructions[screen.Step - 1], screen.Parts, !_recipe.IsTranslated);
+
+    private sealed record CookScreen(int Step, int Part, int PartCount, string Text, string? Note, IReadOnlyList<string> Parts);
 
     /// <summary>"How was it?" on the last screen, only for today's people who still owe the yes/no or the stars.</summary>
     private RenderFragment AskTried() => __builder =>

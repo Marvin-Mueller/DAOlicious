@@ -239,16 +239,30 @@ public static class MealPlanEndpoints
 
     /// <summary>
     /// The party of the cooking day plus everyone eating from the batch; portions for all meals
-    /// and the freezer (ADR 0042: one pot, substitutes for the union of the parties).
+    /// and the freezer (ADR 0042: one pot, substitutes for the union of the parties). Children
+    /// count part of a portion (ADR 0045), as on the recipe page.
     /// </summary>
     private static PlannedCooking Cooked(RecipeDetail recipe, Cooking cooking, AudienceResolver audiences)
     {
-        var parties = cooking.Leftovers.Prepend(cooking.Meal).Select(m => audiences.Resolve(m.AudienceKey).People).ToList();
+        var meals = cooking.Leftovers.Prepend(cooking.Meal).ToList();
+        var parties = meals.ConvertAll(m => audiences.Resolve(m.AudienceKey).People);
         return new PlannedCooking(
             recipe,
             [.. parties.SelectMany(p => p).DistinctBy(p => p.Id).Select(p => new ShoppingPerson(p.Name, p.Settings))],
-            cooking.IsBatch ? parties.Sum(p => p.Count) + cooking.Meal.FreezerPortions : null,
+            PortionsFor(meals, cooking.Meal.FreezerPortions, audiences),
             parties.Count + (cooking.Meal.FreezerPortions > 0 ? 1 : 0),
             cooking.Meal.Day);
+    }
+
+    /// <summary>
+    /// Portions eaten by the parties of <paramref name="meals"/> plus the freezer portions: adults
+    /// count one, children by their age band (ADR 0045). Same count for the shopping list and the
+    /// "cook … portions" hint of the week.
+    /// </summary>
+    public static double PortionsFor(IEnumerable<PlannedMeal> meals, int freezerPortions, AudienceResolver audiences)
+    {
+        ArgumentNullException.ThrowIfNull(meals);
+        ArgumentNullException.ThrowIfNull(audiences);
+        return meals.Sum(m => audiences.Resolve(m.AudienceKey).Portions) + Math.Max(0, freezerPortions);
     }
 }

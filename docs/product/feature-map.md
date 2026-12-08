@@ -122,7 +122,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Scale servings to "Today for" (people + guests), recipe page and shopping list | ✅ M | `servings` column from schema.org `recipeYield`, backfill at startup, household correction; `docs/plans/portions.md` |
-| Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode and shopping list | ✅ | `kids-profiles` stage 1 (wish 26b, ADR 0045); next: week plan portions, "Mag es mild", "kids can help" steps |
+| Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode, shopping list and week plan | ✅ | `kids-profiles` stage 1, `kids-plan-portions` stage 2 (wish 26b, ADR 0045); next: "Mag es mild", "kids can help" steps |
 | Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche`, stage 1 in `docs/plans/week-plan.md` |
 | Move a planned dish to another day or meal (party, leftovers mark and fresh lines follow) | ✅ | sheet next to the dish, `MealPlan.Move`, plan `auto-2026-12-08-plan-move-dish.md` |
 | "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | plan `auto-2026-12-07-week-plan-fill.md` |
@@ -150,7 +150,7 @@ other gaps).
 | Own prices ("last paid") per item | ✅ | noted per item while shopping, trip total after saving (#139, #141), per market (#159) |
 | Shopping cost per recipe and for the rest of the week (own paid prices, basics left out, nothing guessed); cost per serving and whole packs needed from the pack size printed on receipts | ✅ | wish 27b stage 1, ADR 0044, `ShoppingCost`, `basics.json` at ingest; 27c: `PackSize` on `PaidPrice` from receipt lines, plan `auto-2026-12-08-budget-per-serving.md`; weekly budget on `/woche` (stage 2 part 1, `plan-settings.json`); next: cheaper "Fill the week" (stage 2 part 2), typing a pack size by hand |
 | Nutrition per person on the recipe page (energy and seven nutrients, share of the reference intake, substitutes of "Today for" counted) | ✅ | ADR 0031, wish 12d; values from the ingest (12c), hidden below 80 % counted lines; next: scores (12e), diary (12f) |
-| Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021); "Untick all" clears the ticks for a second round; the last step asks "How was it?" (tolerated it, stars) for people who have not answered; voice commands and read-aloud on the device only (22b, ADR 0043, `docs/plans/auto-2026-12-08-voice-commands.md`) |
+| Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021); "Untick all" clears the ticks for a second round; the last step asks "How was it?" (tolerated it, stars) for people who have not answered; voice commands and read-aloud on the device only (22b, ADR 0043, `docs/plans/auto-2026-12-08-voice-commands.md`); "So geht's" how-tos for kitchen techniques on the step, tagged at ingest (`techniques_json`), sheet with the how-to, also listed in help (34b, ADR 0054, `docs/plans/auto-2026-12-08-techniques.md`) |
 
 ### Sharing and access
 | Feature | Status | Note |
