@@ -71,6 +71,7 @@ public static class Tours
     /// <summary>Eating out: the restaurant's language, then the kitchen card itself.</summary>
     public static readonly Tour EatingOut = new("auswaerts", "/auswaerts", new TextRef("Tour.EatingOut.Name"),
     [
+        new("nav-eating-out", new TextRef("Tour.EatingOutTab.Title"), new TextRef("Tour.EatingOutTab.Text"), "/auswaerts"),
         new("kitchen-card-language", new TextRef("Tour.KitchenCardLanguage.Title"), new TextRef("Tour.KitchenCardLanguage.Text"), "/auswaerts"),
         new("kitchen-card", new TextRef("Tour.KitchenCard.Title"), new TextRef("Tour.KitchenCard.Text"), "/auswaerts"),
     ]);

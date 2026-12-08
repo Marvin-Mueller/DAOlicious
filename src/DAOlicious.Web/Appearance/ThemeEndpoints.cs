@@ -3,22 +3,30 @@ using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.Appearance;
 
-/// <summary>GET endpoint that stores the theme, accent or plain language choice and goes back (static SSR, no JS).</summary>
+/// <summary>GET endpoint that stores the theme, accent, text size or plain language choice and goes back (static SSR, no JS).</summary>
 public static class ThemeEndpoints
 {
     /// <summary>
     /// Maps <c>/darstellung?modus=auto|hell|dunkel&amp;returnUrl=…</c> and
     /// <c>/darstellung?akzent=salbei|heidelbeere|pflaume|rande&amp;returnUrl=…</c> and
+    /// <c>/darstellung?text=normal|gross|sehr-gross&amp;returnUrl=…</c> and
     /// <c>/darstellung?einfach=an|aus&amp;returnUrl=…</c> (plain language).
     /// </summary>
     public static IEndpointRouteBuilder MapThemeEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapGet("/darstellung", (HttpContext ctx, string? modus, string? akzent, string? einfach, string? returnUrl) =>
+        _ = app.MapGet("/darstellung", (HttpContext ctx, string? modus, string? akzent, string? text, string? einfach, string? returnUrl) =>
         {
             if (einfach is not null)
             {
                 var plain = PlainLanguagePreference.Parse(einfach);
                 Store(ctx, PlainLanguagePreference.CookieName, plain ? PlainLanguagePreference.Key(plain) : null);
+                return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
+            }
+
+            if (text is not null)
+            {
+                var size = TextSizePreference.Parse(text);
+                Store(ctx, TextSizePreference.CookieName, size == TextSize.Normal ? null : TextSizePreference.Key(size));
                 return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
             }
 
