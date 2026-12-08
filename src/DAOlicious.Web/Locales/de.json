@@ -1334,5 +1334,10 @@
   "People.Household.Last": "Die letzte Person im Haushalt bleibt drin. Nimm zuerst jemand anderen dazu.",
   "Groups.Household.Edit": "Bearbeiten",
   "People.Others": "Weitere Leute",
-  "People.Others.Hint": "Essen ab und zu mit. Unter „Heute für“ findest du sie bei „Weitere“."
+  "People.Others.Hint": "Essen ab und zu mit. Unter „Heute für“ findest du sie bei „Weitere“.",
+  "Season.Row": "Saison",
+  "Season.Line": "Gerade Saison",
+  "Season.Hint": "Gerade Saison in der Schweiz",
+  "Help.Season.Q": "Was heisst „Saison“?",
+  "Help.Season.A": "Ein Rezept hat das Blatt, wenn alle Hauptzutaten, die einen Saisonkalender haben, diesen Monat frisch aus der Schweiz kommen; in der Zutatenliste steht es auch an der einzelnen Zutat. Lagerware wie Äpfel im März zählt nicht. Rezepte ohne solche Zutat bekommen kein Blatt, und Saison ändert nie die Ampel. Die Monate sind vorsichtig nach öffentlichen Saisonkalendern zusammengestellt (Ebenrain Basel-Landschaft, WWF Schweiz, Schweizer Bauernverband) und eher knapp gefasst; einzelne Monate können abweichen."
 }

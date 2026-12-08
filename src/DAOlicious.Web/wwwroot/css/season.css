@@ -1,0 +1,7 @@
+/* "In season" marks (ADR 0039): muted like the time item, the traffic light keeps green. */
+.row__season { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-2); }
+.row__season .icon { width: 0.875rem; height: 0.875rem; }
+.ingredients__season { display: inline-flex; vertical-align: -0.1em; margin-inline-start: var(--space-1); color: var(--color-text-2); }
+.ingredients__season .icon { width: 1em; height: 1em; }
+.season-hint { display: flex; align-items: center; gap: var(--space-2); }
+.season-hint .icon { width: 1.1em; height: 1.1em; flex: none; }

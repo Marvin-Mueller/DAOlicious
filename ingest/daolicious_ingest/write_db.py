@@ -34,7 +34,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -48,6 +48,41 @@ def connect(db_path: str) -> sqlite3.Connection:
     conn = sqlite3.connect(db_path, timeout=BUSY_TIMEOUT_S)
     conn.execute("PRAGMA journal_mode=WAL")
     return conn
+
+
+# Columns added after the first schema, nullable, in the order they came (migrations below).
+_NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
+    # Preparation times; NULL = "time unknown".
+    ("prep_time_minutes", "INTEGER"),
+    ("cook_time_minutes", "INTEGER"),
+    ("rest_time_minutes", "INTEGER"),
+    ("total_time_minutes", "INTEGER"),
+    ("image_path", "TEXT"),
+    # flags_version: 2 = flags_json holds every potentially problematic ingredient
+    # (per-person evaluation); 3 = each flag also carries canonical_name (its recipe line);
+    # 4 = plus food traits and substitution candidates with their remaining load (ADR 0007).
+    # NULL = older row, flags only for the default profile.
+    ("flags_version", "INTEGER"),
+    # Where the recipe came from (ADR 0011): chefkoch | web | photo | text | social |
+    # edited. NULL = older row; refresh then decides by source_url.
+    ("origin", "TEXT"),
+    # tags_json: suggested category keys (categorize.py, ADR 0012); NULL = older row.
+    # first_ingested_at: when the recipe first came in; survives re-evaluation ("Neueste").
+    ("tags_json", "TEXT"),
+    ("first_ingested_at", "TEXT"),
+    # rules_stamp: fingerprint of the rating inputs this row was rated with
+    # (rules_stamp.py); NULL = older row. "rerate" re-rates rows whose stamp differs.
+    ("rules_stamp", "TEXT"),
+    # servings: portions the amounts are for (servings.py); NULL = unknown or a yield in
+    # pieces, the app then shows the amounts as written.
+    ("servings", "INTEGER"),
+    # nutrition_json: nutrient values per ingredient line (ADR 0031, wish 12c), its own axis
+    # next to flags_json; NULL = not computed (older row, or no food table at ingest).
+    ("nutrition_json", "TEXT"),
+    # season_json: month masks per region for seasonal lines and the recipe (ADR 0039,
+    # wish 19b); NULL = no seasonal line, or an older row (neutral until re-rated).
+    ("season_json", "TEXT"),
+)
 
 
 def create_schema(conn: sqlite3.Connection) -> None:
@@ -84,7 +119,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             first_ingested_at   TEXT,
             rules_stamp         TEXT,
             servings            INTEGER,
-            nutrition_json      TEXT
+            nutrition_json      TEXT,
+            season_json         TEXT
         )
     """)
     conn.execute("""
@@ -97,45 +133,10 @@ def create_schema(conn: sqlite3.Connection) -> None:
     existing_columns = {row[1] for row in conn.execute("PRAGMA table_info(recipes)").fetchall()}
     if "instructions_json" not in existing_columns:
         conn.execute("ALTER TABLE recipes ADD COLUMN instructions_json TEXT NOT NULL DEFAULT '[]'")
-    for time_column in (
-        "prep_time_minutes",
-        "cook_time_minutes",
-        "rest_time_minutes",
-        "total_time_minutes",
-    ):
-        if time_column not in existing_columns:
-            # time_column is a fixed literal from the tuple above, never user input.
-            conn.execute(f"ALTER TABLE recipes ADD COLUMN {time_column} INTEGER")
-    if "image_path" not in existing_columns:
-        conn.execute("ALTER TABLE recipes ADD COLUMN image_path TEXT")
-    # flags_version: 2 = flags_json holds every potentially problematic ingredient
-    # (per-person evaluation); 3 = each flag also carries canonical_name (its recipe line);
-    # 4 = plus food traits and substitution candidates with their remaining load (ADR 0007).
-    # NULL = older row, flags only for the default profile.
-    if "flags_version" not in existing_columns:
-        conn.execute("ALTER TABLE recipes ADD COLUMN flags_version INTEGER")
-    # Where the recipe came from (ADR 0011): chefkoch | web | photo | text | social |
-    # edited. NULL = older row; refresh then decides by source_url.
-    if "origin" not in existing_columns:
-        conn.execute("ALTER TABLE recipes ADD COLUMN origin TEXT")
-    # tags_json: suggested category keys (categorize.py, ADR 0012); NULL = older row.
-    # first_ingested_at: when the recipe first came in; survives re-evaluation ("Neueste").
-    if "tags_json" not in existing_columns:
-        conn.execute("ALTER TABLE recipes ADD COLUMN tags_json TEXT")
-    if "first_ingested_at" not in existing_columns:
-        conn.execute("ALTER TABLE recipes ADD COLUMN first_ingested_at TEXT")
-    # rules_stamp: fingerprint of the rating inputs this row was rated with
-    # (rules_stamp.py); NULL = older row. "rerate" re-rates rows whose stamp differs.
-    if "rules_stamp" not in existing_columns:
-        conn.execute("ALTER TABLE recipes ADD COLUMN rules_stamp TEXT")
-    # servings: portions the amounts are for (servings.py); NULL = unknown or a yield in
-    # pieces, the app then shows the amounts as written.
-    if "servings" not in existing_columns:
-        conn.execute("ALTER TABLE recipes ADD COLUMN servings INTEGER")
-    # nutrition_json: nutrient values per ingredient line (ADR 0031, wish 12c), its own axis
-    # next to flags_json; NULL = not computed (older row, or no food table at ingest).
-    if "nutrition_json" not in existing_columns:
-        conn.execute("ALTER TABLE recipes ADD COLUMN nutrition_json TEXT")
+    for column, column_type in _NULLABLE_COLUMNS:
+        if column not in existing_columns:
+            # column and column_type are fixed literals from _NULLABLE_COLUMNS, never input.
+            conn.execute(f"ALTER TABLE recipes ADD COLUMN {column} {column_type}")
     _backfill_tags(conn)
 
     # Ingest bookkeeping (key/value), e.g. which rules stamp the translations were
@@ -259,9 +260,10 @@ def upsert_recipe(
             first_ingested_at,
             rules_stamp,
             servings,
-            nutrition_json
+            nutrition_json,
+            season_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?)
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -286,6 +288,7 @@ def upsert_recipe(
             enriched_recipe.get("rules_stamp") or current_stamp(),
             enriched_recipe.get("servings"),
             _nutrition(enriched_recipe),
+            _json_or_null(enriched_recipe.get("season")),
         ),
     )
     _drop_stale_variants(conn, enriched_recipe)
@@ -312,6 +315,11 @@ def _drop_stale_variants(conn: sqlite3.Connection, enriched_recipe: dict[str, An
             "DELETE FROM recipe_variants WHERE recipe_id = ? AND source_hash <> ?",
             (enriched_recipe["id"], source.source_hash()),
         )
+
+
+def _json_or_null(value: object) -> str | None:
+    """A scorer field as JSON text, or NULL when the scorer left it out."""
+    return None if value is None else json.dumps(value, ensure_ascii=False)
 
 
 def _nutrition(enriched_recipe: dict[str, Any]) -> str | None:
