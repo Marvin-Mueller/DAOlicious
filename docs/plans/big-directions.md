@@ -306,6 +306,11 @@ Plan the week against what the household actually pays.
 - **Build** (28c): when nothing fits, an ingest job asks the LLM for a recipe from those
   ingredients and the party's restrictions; the result is a draft of an own recipe (ADR
   0011 draft), rated by the normal pipeline, marked "generated", saved only after review.
+- **Decided (28a, [ADR 0048](../adr/0048-leftovers-as-a-list-filter-and-a-reviewed-draft.md)):**
+  "Ich habe noch" is a chip filter in the recipe list's filter sheet ranking by coverage of
+  the stored canonical names (the pantry's 20d fills the same words), and building is a
+  `GenerateDraft` import job whose draft the household reviews;
+  [plan](auto-2026-12-08-leftover-recipes-design.md).
 
 ## 29 Sharing with a doctor or dietitian
 
