@@ -6,6 +6,7 @@
 @inject MarketNoteStore MarketNotes
 @inject ShoppingPriceStore Prices
 @inject MarketWalkOrderStore WalkOrders
+@inject ShoppingAisleMemory Aisles
 @inject AudienceResolver Audiences
 
 <PageTitle>@T["Page.Title", T["Shopping.Title"]]</PageTitle>
@@ -315,7 +316,11 @@ else
         </div>
     };
 
-    // An open line also gets the small button that moves it to another aisle (ShopMoveAisle).
+    // An open line also gets the small button that moves it to another aisle (ShopMoveAisle);
+    // the sheet offers to forget a department remembered for the item (read once per render).
+    private IReadOnlyDictionary<string, string>? _remembered;
+    private IReadOnlyDictionary<string, string> Remembered => _remembered ??= Aisles.Snapshot();
+
     private RenderFragment LineRow(ShoppingLine line) => __builder =>
     {
         @if (line.Done)
@@ -328,6 +333,7 @@ else
                 @CheckRow(line)
                 <button type="button" class="icon-btn shop-move__open" popovertarget="@ShopMoveAisle.SheetId" data-tour="shop-move"
                         data-move-key="@line.Key" data-move-name="@line.Name" data-move-department="@line.Department"
+                        data-move-remembered="@Remembered.GetValueOrDefault(line.Key)"
                         aria-label="@T["Shopping.Move.Open", line.Name]" title="@T["Shopping.Move.Open", line.Name]">
                     <Icon Name="signpost" />
                 </button>

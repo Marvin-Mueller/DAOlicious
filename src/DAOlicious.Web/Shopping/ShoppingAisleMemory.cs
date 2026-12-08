@@ -74,6 +74,40 @@ public sealed class ShoppingAisleMemory(HouseholdFolder household)
         }
     }
 
+    /// <summary>
+    /// Forgets the department remembered for <paramref name="name"/> (a name or its merge key),
+    /// so the next automatic add guesses again. True when there was one.
+    /// </summary>
+    public bool Forget(string? name)
+    {
+        var key = Key(name);
+        if (key.Length == 0)
+        {
+            return false;
+        }
+
+        lock (_gate)
+        {
+            var all = Load();
+            if (all.RemoveAll(a => a.Item == key) == 0)
+            {
+                return false;
+            }
+
+            _file.Save(all);
+            return true;
+        }
+    }
+
+    /// <summary>Every remembered item (merge key -> department), read once for a page render.</summary>
+    public IReadOnlyDictionary<string, string> Snapshot()
+    {
+        lock (_gate)
+        {
+            return Load().ToDictionary(a => a.Item, a => a.Department, StringComparer.Ordinal);
+        }
+    }
+
     private static string Key(string? name) => ShoppingList.KeyOf(name ?? "");
 
     /// <summary>Filters again after Save: JsonListFile returns the saved items from its cache unfiltered.</summary>
