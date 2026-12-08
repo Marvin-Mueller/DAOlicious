@@ -105,11 +105,59 @@ public sealed class PantryCookedTests
     }
 
     [Fact]
-    public void TakeOut_AnUnclearRowNotTicked_StaysAsItIs()
+    public void TakeOut_AnOpenedUnclearRowNotTicked_StaysAsItIs()
+    {
+        var pantry = new[] { Row("Butter", new PantryAmount(250, "g")) with { Opened = Monday } };
+        var uses = Pantry.Used(pantry, [Line("Butter", 2, "EL")]);
+
+        Assert.Same(pantry[0], Assert.Single(Pantry.TakeOut(pantry, uses, [], Thursday)));
+    }
+
+    private static RecipeDetail Gratin(Domain.Verdict verdict = Domain.Verdict.Yellow) =>
+        new("r", "Gratin", "https://example.org/r", verdict, false,
+            [
+                new("800 g Kartoffeln", "kartoffel", 800, "g", "Base"),
+                new("200 ml Sahne", "sahne", 200, "ml", "Supporting"),
+            ],
+            [new("Sahne", "Supporting", "WellTolerated", [], false, "High",
+                new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", ""), CanonicalName: "sahne")],
+            []);
+
+    [Fact]
+    public void Cooked_KeepsFractionalPortions_AsTheCookingModeShows()
+    {
+        // 2.5 portions of a 4-portion recipe: 500 g, not the 600 g of buying for 3.
+        var recipe = Gratin();
+        var factor = Portions.Factor(4, 2.5);
+
+        var lines = Pantry.Cooked(recipe, factor, AdaptedRecipe.For(recipe, factor));
+
+        Assert.Equal(("Kartoffeln", 500.0), (lines[0].Name, lines[0].Amount!.Value));
+        Assert.Equal(("Laktosefreie Sahne", 125.0, "ml"), (lines[1].Name, lines[1].Amount!.Value, lines[1].Unit));
+    }
+
+    [Fact]
+    public void Cooked_AsWrittenOrRed_TakesTheOriginal()
+    {
+        var asWritten = Pantry.Cooked(Gratin(), 1, null);
+        var red = Gratin(Domain.Verdict.Red);
+        var redLines = Pantry.Cooked(red, 1, AdaptedRecipe.For(red));
+
+        Assert.Equal(["Kartoffeln", "Sahne"], asWritten.Select(l => l.Name));
+        Assert.Equal(["Kartoffeln", "Sahne"], redLines.Select(l => l.Name));
+        var pantry = new[] { Row("Sahne", new PantryAmount(500, "ml")), Row("Laktosefreie Sahne", new PantryAmount(500, "ml")) };
+        Assert.Equal(["Sahne"], Pantry.Used(pantry, asWritten).Select(u => u.Name));
+    }
+
+    [Fact]
+    public void TakeOut_AnUnclearRowNotTicked_CountsAsOpened()
     {
         var pantry = new[] { Row("Butter", new PantryAmount(250, "g")) };
         var uses = Pantry.Used(pantry, [Line("Butter", 2, "EL")]);
 
-        Assert.Same(pantry[0], Assert.Single(Pantry.TakeOut(pantry, uses, [], Thursday)));
+        var after = Assert.Single(Pantry.TakeOut(pantry, uses, [], Thursday));
+
+        Assert.Equal(pantry[0].Amounts, after.Amounts);
+        Assert.Equal(Thursday, after.Opened);
     }
 }

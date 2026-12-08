@@ -81,10 +81,11 @@ else if (_uses.Count > 0)
         var recipe = RecipeQuery.GetById(RecipeId, Original == "1" ? ContentLanguage.Original : T.Language.Content);
         _uses = recipe is null
             ? []
-            : PantryCookedEndpoints.Uses(recipe, Audiences.Resolve(HttpContext), Extras.Get(RecipeId).Servings, PantryRows);
+            : PantryCookedEndpoints.Uses(
+                PantryCookedEndpoints.Cooked(recipe, Audiences.Resolve(HttpContext), Extras.Get(RecipeId).Servings, Version), PantryRows);
     }
 
-    // "300 g weg, 200 g bleiben", "aufgebraucht" or "Menge unklar".
+    // "300 g weg, 200 g bleiben" (plus "Rest unklar" when some use had no amount), "aufgebraucht" or "Menge unklar".
     private string What(PantryUse use)
     {
         var culture = T.Language.Culture;
@@ -98,6 +99,6 @@ else if (_uses.Count > 0)
             ? T["Pantry.Cooked.Gone", taken]
             : use.Left.Count == 0
                 ? T["Pantry.Cooked.TakenUnclear", taken]
-                : T["Pantry.Cooked.Taken", taken, DAOlicious.Data.Pantry.Format(use.Left, culture)];
+                : T[use.Unclear ? "Pantry.Cooked.TakenLeftUnclear" : "Pantry.Cooked.Taken", taken, DAOlicious.Data.Pantry.Format(use.Left, culture)];
     }
 }

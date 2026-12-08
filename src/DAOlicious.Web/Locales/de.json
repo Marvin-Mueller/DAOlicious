@@ -1566,6 +1566,7 @@
   "Pantry.Cooked.Gone": "{0} abgezogen, nichts mehr da",
   "Pantry.Cooked.Taken": "{0} abgezogen, {1} bleiben",
   "Pantry.Cooked.TakenUnclear": "{0} abgezogen, Rest unklar",
+  "Pantry.Cooked.TakenLeftUnclear": "{0} abgezogen, {1} bleiben, dazu Menge unklar",
   "Pantry.Cooked.Done.one": "Zu Hause angepasst: {0} Sache",
   "Pantry.Cooked.Done.other": "Zu Hause angepasst: {0} Sachen",
   "Shopping.PutAway": "Einräumen",

@@ -56,8 +56,34 @@ public static partial class Pantry
     }
 
     /// <summary>
+    /// The ingredient lines as the cooking mode shows them (what was really used): the
+    /// recipe's own lines scaled by <paramref name="factor"/> (the party's portions, fractions
+    /// kept, unlike buying), with the substitute in place of the original only where
+    /// <paramref name="adapted"/> changed the line (amount × its ratio). Null
+    /// <paramref name="adapted"/> = cooked as written (chosen, Red, or nothing to adapt).
+    /// No shopping hints: no extra substitute of a partial swap, no entry for a flag without a line.
+    /// </summary>
+    public static IReadOnlyList<ShoppingEntry> Cooked(RecipeDetail recipe, double factor, AdaptedRecipe? adapted)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        var entries = new List<ShoppingEntry>(recipe.Ingredients.Count);
+        for (var i = 0; i < recipe.Ingredients.Count; i++)
+        {
+            var line = recipe.Ingredients[i];
+            var unit = string.IsNullOrWhiteSpace(line.Unit) ? null : line.Unit.Trim();
+            var swap = adapted?.LineAt(i) is { } changed ? adapted.Swaps.FirstOrDefault(s => s.Original == changed.Original) : null;
+            var name = swap?.Substitute ?? ShoppingList.NameOf(line);
+            var amount = Portions.Scale(line.Amount, unit, factor * (swap?.Ratio ?? 1.0));
+            entries.Add(new ShoppingEntry("", name, amount, unit, null, [], false, recipe.Id, recipe.Title, false));
+        }
+
+        return entries;
+    }
+
+    /// <summary>
     /// Saves the cooked sheet: rows used up (automatically or ticked as "empty" in
-    /// <paramref name="emptyKeys"/>) go, the others keep what is left and count as opened from
+    /// <paramref name="emptyKeys"/>) go, the other used rows keep what is left (unclear amounts
+    /// stay as they were) and count as opened from
     /// <paramref name="today"/> on (the pack is open now), unless they were opened earlier.
     /// </summary>
     public static IReadOnlyList<PantryItem> TakeOut(
@@ -70,8 +96,8 @@ public static partial class Pantry
         var byKey = uses.ToDictionary(u => u.Key);
         return [.. pantry
             .Where(p => !(byKey.TryGetValue(p.Key, out var use) && (use.UsedUp || emptyKeys.Contains(p.Key))))
-            .Select(p => byKey.TryGetValue(p.Key, out var use) && use.Taken.Count > 0
-                ? p with { Amounts = use.Left, Opened = p.Opened ?? today }
+            .Select(p => byKey.TryGetValue(p.Key, out var use) && (use.Taken.Count > 0 || p.Opened is null)
+                ? p with { Amounts = use.Taken.Count > 0 ? use.Left : p.Amounts, Opened = p.Opened ?? today }
                 : p)];
     }
 

@@ -79,15 +79,17 @@ public sealed class PantryStore(HouseholdFolder household)
     }
 
     /// <summary>
-    /// Takes out what a cooked recipe used (<see cref="Pantry.TakeOut(IReadOnlyList{PantryItem}, IReadOnlyList{PantryUse}, IReadOnlyCollection{string}, DateOnly)"/>);
-    /// only keys of <paramref name="uses"/> count as "empty". Returns how many rows changed.
+    /// Takes out what a cooked recipe used (<see cref="Pantry.Used"/>, then
+    /// <see cref="Pantry.TakeOut(IReadOnlyList{PantryItem}, IReadOnlyList{PantryUse}, IReadOnlyCollection{string}, DateOnly)"/>).
+    /// Both run on the file's current rows inside the lock, so a parallel change is never
+    /// overwritten with stale amounts; only keys of used rows count as "empty". Returns how many rows changed.
     /// </summary>
-    public int TakeOut(IReadOnlyList<PantryUse> uses, IReadOnlyCollection<string> emptyKeys, DateOnly today)
+    public int TakeOut(IReadOnlyList<ShoppingEntry> cooked, IReadOnlyCollection<string> emptyKeys, DateOnly today)
     {
         var changed = 0;
         _ = Change(all =>
         {
-            var after = Pantry.TakeOut(all, uses, emptyKeys, today);
+            var after = Pantry.TakeOut(all, Pantry.Used(all, cooked), emptyKeys, today);
             changed = all.Count - after.Count + after.Count(p => !all.Contains(p));
             return after;
         });

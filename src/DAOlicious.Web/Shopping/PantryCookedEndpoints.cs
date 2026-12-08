@@ -19,18 +19,27 @@ public static class PantryCookedEndpoints
     public const string DoneParam = "aufgebraucht";
 
     /// <summary>
-    /// The pantry rows a recipe uses when cooked for "Today for": the same lines "Add to
-    /// shopping list" would add (substitutes applied, scaled to the party), against the pantry.
+    /// The lines a recipe used when cooked for "Today for", exactly as the cooking mode shows
+    /// them (<see cref="Components.Pages.CookingMode"/>): evaluated for the party, scaled by the
+    /// party's portions (fractions kept), adapted unless cooked as written
+    /// (<paramref name="version"/> "original"; Red recipes are never adapted).
     /// </summary>
-    public static IReadOnlyList<PantryUse> Uses(RecipeDetail recipe, ActiveAudience audience, int? servings, PantryStore pantry)
+    public static IReadOnlyList<ShoppingEntry> Cooked(RecipeDetail stored, ActiveAudience audience, int? servings, string? version)
     {
-        ArgumentNullException.ThrowIfNull(recipe);
+        ArgumentNullException.ThrowIfNull(stored);
         ArgumentNullException.ThrowIfNull(audience);
+        var recipe = stored.EvaluatedFor(audience.Settings);
+        var factor = Portions.Factor(servings ?? recipe.Servings, audience.Portions);
+        var adapted = version == "original" ? null : AdaptedRecipe.For(recipe, factor);
+        return Pantry.Cooked(recipe, factor, adapted);
+    }
+
+    /// <summary>The pantry rows the cooked lines use, for the sheet (the save recomputes them under the lock).</summary>
+    public static IReadOnlyList<PantryUse> Uses(IReadOnlyList<ShoppingEntry> cooked, PantryStore pantry)
+    {
         ArgumentNullException.ThrowIfNull(pantry);
         var stock = pantry.All();
-        return stock.Count == 0
-            ? []
-            : Pantry.Used(stock, ShoppingList.FromRecipe(recipe, ShoppingCost.Party(audience), ShoppingCost.NoId, audience.PortionsToBuy, servings));
+        return stock.Count == 0 ? [] : Pantry.Used(stock, cooked);
     }
 
     /// <summary>Back to the cooking page's last screen, with the version the person cooked.</summary>
@@ -63,15 +72,19 @@ public static class PantryCookedEndpoints
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, RecipeExtrasStore extras,
             PantryStore pantry) =>
         {
-            if (ShoppingEndpoints.PostedRecipe(form, ctx, recipes) is not { } recipe)
+            // The language the sheet was computed in, so the save matches the names it showed.
+            var original = form["original"].ToString();
+            if (ShoppingEndpoints.PostedRecipe(form, ctx, recipes, original == "1") is not { } recipe)
             {
                 return Results.LocalRedirect(PantryEndpoints.PagePath);
             }
 
-            var uses = Uses(recipe, audiences.Resolve(ctx), extras.Get(recipe.Id).Servings, pantry);
-            var changed = pantry.TakeOut(uses, [.. form["leer"].Select(k => k ?? "")], audiences.Today());
+            var version = form["fassung"].ToString();
+            var cooked = Cooked(recipe, audiences.Resolve(ctx), extras.Get(recipe.Id).Servings, version);
+            var changed = pantry.TakeOut(cooked, [.. form["leer"].Select(k => k ?? "")], audiences.Today());
             _ = int.TryParse(form["schritt"].ToString(), out var step);
-            return Results.LocalRedirect(CookAddress(recipe.Id, form["original"].ToString(), form["fassung"].ToString(), step, changed));
+            // Nothing changed: no status line, the button stays.
+            return Results.LocalRedirect(CookAddress(recipe.Id, original, version, step, changed > 0 ? changed : null));
         });
 
         return app;

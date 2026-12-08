@@ -1566,6 +1566,7 @@
   "Pantry.Cooked.Gone": "{0} taken out, none left",
   "Pantry.Cooked.Taken": "{0} taken out, {1} left",
   "Pantry.Cooked.TakenUnclear": "{0} taken out, rest unclear",
+  "Pantry.Cooked.TakenLeftUnclear": "{0} taken out, {1} left, plus an unclear amount",
   "Pantry.Cooked.Done.one": "At home updated: {0} item",
   "Pantry.Cooked.Done.other": "At home updated: {0} items",
   "Shopping.PutAway": "Put away",

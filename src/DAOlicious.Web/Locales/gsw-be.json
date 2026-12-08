@@ -1566,6 +1566,7 @@
   "Pantry.Cooked.Gone": "{0} abzoge, nüt meh da",
   "Pantry.Cooked.Taken": "{0} abzoge, {1} blibe",
   "Pantry.Cooked.TakenUnclear": "{0} abzoge, Rescht unklar",
+  "Pantry.Cooked.TakenLeftUnclear": "{0} abzoge, {1} blibe, derzue Mängi unklar",
   "Pantry.Cooked.Done.one": "Deheime aapasst: {0} Sach",
   "Pantry.Cooked.Done.other": "Deheime aapasst: {0} Sache",
   "Shopping.PutAway": "Iruume",
