@@ -43,7 +43,7 @@ public sealed class DishQuestionsTests
         DishLine[] risottoLines = [new("rahm", "Supporting")];
 
         var risottoEstimate = DishRating.For(TranslatedFlags, ["Milch"], risottoLines, [], language);
-        var pannaCottaEstimate = DishRating.For(TranslatedFlags, ["Milch"], [new("Milch", "Supporting")], [], language);
+        var pannaCottaEstimate = DishRating.For(TranslatedFlags, ["Milch"], [new("Milch", "Supporting", Likely: true)], [], language);
 
         Assert.Contains("Si può preparare senza panna?", DishQuestions.For(risotto, risottoEstimate, Italian));
         Assert.Contains("Contiene latte?", DishQuestions.For(pannaCotta, pannaCottaEstimate, Italian));

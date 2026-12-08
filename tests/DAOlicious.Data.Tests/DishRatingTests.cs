@@ -54,7 +54,7 @@ public sealed class DishRatingTests
         var result = DishRating.For("[]", [], lines, party);
 
         Assert.Equal(DishAnswer.Ask, result.Answer);
-        Assert.Equal(new DishPoint("Zucker", Likely: true), Assert.Single(result.Points));
+        Assert.Equal(new DishPoint("Zucker", Likely: true, CanonicalName: "Zucker"), Assert.Single(result.Points));
     }
 
     [Fact]

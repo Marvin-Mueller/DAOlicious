@@ -76,7 +76,7 @@ public sealed class DishEstimateTests
         var result = Estimate(flags, Histamine);
 
         Assert.Equal(DishAnswer.ProbablyNot, result.Answer);
-        Assert.Equal([new DishPoint("Tomate", Likely: false, Blocking: true)], result.Points);
+        Assert.Equal([new DishPoint("Tomate", Likely: false, Blocking: true, CanonicalName: "Tomate")], result.Points);
     }
 
     [Fact]
