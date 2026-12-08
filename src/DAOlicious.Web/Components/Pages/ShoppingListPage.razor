@@ -4,6 +4,7 @@
 @inject ShoppingShareStore Share
 @inject MarketStore Markets
 @inject MarketNoteStore MarketNotes
+@inject ShoppingPriceStore Prices
 @inject MarketWalkOrderStore WalkOrders
 @inject AudienceResolver Audiences
 
@@ -137,7 +138,7 @@ else
 
     @if (_done.Count > 0)
     {
-        <details class="section shop-done">
+        <details class="section shop-done" open="@(NotedPrices is not null)">
             <summary class="shop-done__summary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
             <ul class="list shop-list" aria-label="@T["Shopping.DoneList"]">
                 @foreach (var line in _done)
@@ -145,6 +146,7 @@ else
                     <li>@LineRow(line)</li>
                 }
             </ul>
+            <ShopPrices Lines="_done" Prices="_prices" />
             <form method="post" data-enhance action="/einkauf/erledigte-entfernen">
                 <AntiforgeryToken />
                 <button type="submit" class="btn btn--quiet">@T["Shopping.RemoveDone"]</button>
@@ -196,6 +198,11 @@ else
     /// <summary>Set after creating or ending the Bring! link: the share sheet opens again.</summary>
     [SupplyParameterFromQuery(Name = ShoppingEndpoints.ShareParam)] private string? OpenShare { get; set; }
 
+    /// <summary>Set after noting prices: the ticked-off lines stay open to show the confirmation.</summary>
+    [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? NotedPrices { get; set; }
+
+    private IReadOnlyDictionary<string, PaidPrice> _prices = new Dictionary<string, PaidPrice>();
+
     protected override void OnInitialized()
     {
         _version = Store.Version; // before reading: a change in between only costs one extra reload
@@ -209,6 +216,7 @@ else
         _lines = ShoppingList.InWalkingOrder(_lines, _walkOrder);
         _open = [.. _lines.Where(l => !l.Done)];
         _done = [.. _lines.Where(l => l.Done)];
+        _prices = Prices.All();
         // Headings only help when the list spans more than one department.
         _groups = ShoppingList.ByDepartment(_open, _walkOrder);
         _recipes = [.. entries
@@ -330,6 +338,10 @@ else
                         <span class="shop-item__note shop-item__note--product">
                             <Icon Name="tag" /><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@string.Join(" · ", hints)
                         </span>
+                    }
+                    @if (!line.Done && ShoppingPriceStore.For(_prices, line.Name) is { } paid)
+                    {
+                        <span class="shop-item__note shop-item__note--price">@(paid.Market is null ? T["Shopping.Prices.Last", paid.Amount.ToString("0.00", T.Language.Culture)] : T["Shopping.Prices.LastAt", paid.Amount.ToString("0.00", T.Language.Culture), paid.Market])</span>
                     }
                     @if (_showAddedBy && line.AddedBy is { Count: > 0 } by)
                     {
