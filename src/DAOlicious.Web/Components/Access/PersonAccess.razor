@@ -118,8 +118,8 @@
         _account = ctx.RequestServices.CurrentAccounts().FirstOrDefault(a => a.ProfileId == Person.Id);
         _meLinked = _me.ProfileId is { } mine && ctx.RequestServices.GetRequiredService<ProfileStore>().GetAll().Any(p => p.Id == mine);
         // Everything open for this person: invitations made for them and device links of their account.
-        _invitations = [.. Accounts.OpenInvitations().Where(i =>
-            i.ForProfileId == Person.Id || (_account is { } a && i.ForAccountId == a.Id))];
+        _invitations = [.. Accounts.OpenInvitations().Where(i => HouseholdInvites.BelongsTo(i, _me)
+            && (i.ForProfileId == Person.Id || (_account is { } a && i.ForAccountId == a.Id)))];
         _newLink = OneTimeSecret.Take(ctx, OneTimeSecret.InvitationLink, AccountEndpoints.SettingsPath) is { } token
             && Accounts.FindInvitation(token) is not null
                 ? $"{AccountEndpoints.Origin(ctx.Request)}{AccountEndpoints.InvitationPath}/{token}"

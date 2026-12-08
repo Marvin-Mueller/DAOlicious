@@ -16,8 +16,16 @@ public static class HouseholdSetup
     public static IServiceCollection AddHouseholds(this IServiceCollection services, HouseholdFolder home, string profilesFileName)
     {
         _ = services.AddHttpContextAccessor();
-        _ = services.AddSingleton(sp => new HouseholdRegistry(
-            new HouseholdStores(HouseholdRegistry.HomeId, home, sp.GetRequiredService<TimeProvider>(), profilesFileName)));
+        _ = services.AddSingleton(sp => new HouseholdIndex(home.Directory, sp.GetRequiredService<TimeProvider>()));
+        _ = services.AddSingleton(sp =>
+        {
+            var clock = sp.GetRequiredService<TimeProvider>();
+            // Further households (wish 17c) use the same file names in households/<id>/.
+            return new HouseholdRegistry(
+                new HouseholdStores(HouseholdRegistry.HomeId, home, clock, profilesFileName),
+                sp.GetRequiredService<HouseholdIndex>(),
+                (entry, dir) => new HouseholdStores(entry.Id, new HouseholdFolder(dir), clock, profilesFileName));
+        });
 
         PerRequest(services, h => h.Folder);
         PerRequest(services, h => h.People);
