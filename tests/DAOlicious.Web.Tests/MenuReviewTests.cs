@@ -39,8 +39,10 @@ public sealed class MenuReviewTests
     [Fact]
     public void RenamedDish_DropsTheReadType_SameNameKeepsIt()
     {
-        static MenuDraft Named(string name) =>
-            MenuReview.Apply(Read, new FormCollection(new Dictionary<string, StringValues> { ["name-0"] = name }));
+        static MenuDraft Named(string name)
+        {
+            return MenuReview.Apply(Read, new FormCollection(new Dictionary<string, StringValues> { ["name-0"] = name }));
+        }
 
         Assert.Null(Named("Panna cotta").Dishes[0].Type);
         Assert.Equal("pasta", Named("spaghetti").Dishes[0].Type);

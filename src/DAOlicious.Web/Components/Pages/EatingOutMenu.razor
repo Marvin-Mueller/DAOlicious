@@ -90,6 +90,8 @@ else
     }
 }
 
+<MenuPending />
+
 <section class="section" aria-labelledby="menu-recent">
     <h2 id="menu-recent" class="section__title">@T["Menu.Recent"]</h2>
     @if (_recent.Count == 0)
@@ -174,8 +176,8 @@ else
 
     // A likely line is the table's German name; the flag of that food knows it in other languages.
     private string LikelyName(IReadOnlyDictionary<string, string> shown, SavedDishLine line) =>
-        shown.TryGetValue(line.CanonicalName ?? line.Text, out var shown)
-            ? shown
+        shown.TryGetValue(line.CanonicalName ?? line.Text, out var name)
+            ? name
             : T.Language.Content.Pick(line.Text, null);
 
     // Day the menu was read, in the household time zone, as everywhere else in the app (AudienceResolver holds it).
