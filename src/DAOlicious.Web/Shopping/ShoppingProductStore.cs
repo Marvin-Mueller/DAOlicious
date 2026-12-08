@@ -93,6 +93,23 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
         }
     }
 
+    /// <summary>
+    /// Keeps a product the household confirmed on the receipt check (wish 11c): like
+    /// <see cref="Set"/>, but never over a product set before for that item at the same market
+    /// or at any market. Returns true when it was kept.
+    /// </summary>
+    public bool Learn(string? name, string? product, string? market, DateTimeOffset at)
+    {
+        var key = ShoppingList.KeyOf(name ?? "");
+        var where = string.IsNullOrWhiteSpace(market) ? null : Clean(market);
+        lock (_gate)
+        {
+            return Clean(product).Length > 0
+                && !Load().Any(p => p.Item == key && (p.Market is null || ShoppingPriceStore.SameMarket(p.Market, where)))
+                && Set(name, product, market, at);
+        }
+    }
+
     private static ItemProduct Preferred(IEnumerable<ItemProduct> products, string? market)
     {
         var newestFirst = products.OrderByDescending(p => p.At).ToList();

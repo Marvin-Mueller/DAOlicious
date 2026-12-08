@@ -25,6 +25,21 @@
             @Chips(CommonOffered, "traits__common")
         </div>
     }
+    @* Low FODMAP is a shortcut, not a stored choice: it ticks the five FODMAP traits and the
+       lactose switch (the sixth group). wwwroot/js/low-fodmap.js keeps it in step; without
+       script the server applies it only when it was switched on or off ("lowFodmapWas"), so
+       a save that does not touch it never changes the lactose switch or the groups. It sits
+       above "All N" so it stays one tap away; the search treats it like a chip. *@
+    <div data-trait-part data-low-fodmap>
+        <input type="hidden" name="lowFodmapWas" value="@(IsLowFodmap ? "true" : "false")" />
+        <div class="chip-choices">
+            <label class="chip" data-trait-chip>
+                <input type="checkbox" name="lowFodmap" value="true" checked="@IsLowFodmap" class="visually-hidden" aria-describedby="@_hintId" />
+                <Icon Name="check" Class="chip__check" />@T["People.LowFodmap"]
+            </label>
+        </div>
+        <p class="hint" id="@_hintId">@T["People.LowFodmap.Hint"]</p>
+    </div>
     <details class="more traits__all">
         <summary class="more__summary">@T["People.Allergies.All", TraitText.Choices.Length]<Icon Name="chevron-down" /></summary>
         <label class="search traits__search" hidden data-trait-search-box>
@@ -79,6 +94,11 @@
 
     [Parameter] public Diet Diet { get; set; } = Diet.Omnivore;
 
+    /// <summary>The lactose switch of the same form: "low FODMAP" counts only with lactose on.</summary>
+    [Parameter] public bool LactoseActive { get; set; }
+
+    private bool IsLowFodmap => LactoseActive && (Avoid & Fodmap.Traits) == Fodmap.Traits;
+
     /// <summary>Fields between the picker and the diet (own experience on the person page, ADR 0029).</summary>
     [Parameter] public RenderFragment? AfterAllergies { get; set; }
 
@@ -87,6 +107,9 @@
 
     /// <summary>Extra fields under the diet chips (the rennet switch on the person page).</summary>
     [Parameter] public RenderFragment? DietExtra { get; set; }
+
+    /// <summary>Unique per instance: the person page and the guest sheet can share a page.</summary>
+    private readonly string _hintId = $"low-fodmap-{Guid.NewGuid():N}";
 
     /// <summary>Chosen traits in catalogue order; they lead the picker wherever they live in it.</summary>
     private FoodTraits[] Chosen => [.. TraitText.Choices.Where(t => Avoid.HasFlag(t))];
