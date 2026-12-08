@@ -80,7 +80,10 @@
         @foreach (var memory in _memory)
         {
             <li id="@($"p-{memory.Person.Id}")" class="restaurant-person">
-                <h3 class="restaurant-person__name">@memory.Person.Name</h3>
+                @if (_party.Count > 1)
+                {
+                    <h3 class="restaurant-person__name">@memory.Person.Name</h3>
+                }
                 @if (memory.IsEmpty)
                 {
                     <p class="hint">@T["Restaurants.NotYet", memory.Person.Name]</p>
@@ -100,7 +103,7 @@
                                     <AntiforgeryToken />
                                     <input type="hidden" name="visitId" value="@order.VisitId" />
                                     <input type="hidden" name="personId" value="@memory.Person.Id" />
-                                    <button type="submit" class="icon-btn" aria-label="@T["Restaurants.Answer.Reset", order.Dish]" title="@T["Restaurants.Answer.Reset", order.Dish]"><Icon Name="x" /></button>
+                                    <button type="submit" class="btn btn--quiet" aria-label="@T["Restaurants.Answer.Reset", order.Dish]"><Icon Name="pencil" />@T["Recipe.Note.Edit"]</button>
                                 </form>
                             </li>
                         }

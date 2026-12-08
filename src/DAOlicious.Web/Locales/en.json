@@ -189,7 +189,7 @@
   "Restaurants.NotYet": "{0} has not been here yet.",
   "Restaurants.Open": "Not answered yet",
   "Restaurants.Answer": "Did {0} tolerate {1}?",
-  "Restaurants.Answer.Reset": "Take back the answer for {0}",
+  "Restaurants.Answer.Reset": "Change the answer for {0}",
   "Restaurants.MenuPick": "Which restaurant?",
   "Restaurants.MenuPick.None": "None",
   "Restaurants.LastTime.Ok": "Last time: {0} tolerated it",

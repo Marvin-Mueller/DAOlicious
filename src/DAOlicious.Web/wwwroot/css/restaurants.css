@@ -11,6 +11,10 @@
     text-decoration: none;
 }
 
+.restaurant-row__link .hint {
+    margin: 0;
+}
+
 .restaurant-row__name {
     font-weight: var(--weight-strong);
     overflow-wrap: anywhere;
