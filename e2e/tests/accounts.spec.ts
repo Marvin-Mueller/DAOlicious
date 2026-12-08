@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, afterPost } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Signing out sends Clear-Site-Data, which removes the service worker mid-request; a favicon
@@ -137,6 +137,14 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await send.locator('button[type="submit"]').click();
   await expect(page.locator('#recipe-share')).toBeVisible(); // the sheet stays open with the status
   await expect(page.locator('#recipe-share .share-household__done')).toContainText('Nachbarn');
+  // The "sent" state shows once: a tap in another sheet keeps the share sheet closed.
+  await page.locator('#recipe-share button[popovertargetaction="hide"]').click();
+  const guests = page.locator('#audience-label-guest');
+  await page.locator('button[data-tour="guest"]').click();
+  await afterPost(page, () => guests.locator('form[action="/fuer/gast"] button[type="submit"]').click());
+  await expect(guests).toBeVisible();
+  await expect(page.locator('#recipe-share')).toBeHidden();
+  await expect(page).not.toHaveURL(/geschickt=/);
   await neighbour.goto(recipe);
   await expect(neighbour.locator('.recipe-shared-from')).toBeVisible();
   await neighbour.goto('/profile');
