@@ -57,7 +57,7 @@ else
             <div class="recipe__title-row">
                 <h1 class="recipe__title">@_recipe.Title</h1>
                 <div class="recipe__tools">
-                    <RecipeShare Title="@_recipe.Title" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShowAdapted ? _adapted : null)" />
+                    <RecipeShare Title="@_recipe.Title" Text="@T.RecipeShare(ShownRecipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdapted)" />
                     <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@_recipe.Id" />
@@ -194,6 +194,10 @@ else
         @if (_adapted is { } adapted)
         {
             <RecipeAdaptSwitch Adapted="adapted" ShowAdapted="ShowAdapted" Party="@T.Text(_audience.Label)" />
+            @if (ShowAdapted)
+            {
+                <RecipeWrittenVariant RecipeId="@Id" State="_written" />
+            }
         }
 
         @if (AddedToList is { } added)
@@ -253,10 +257,10 @@ else
         </div>
         @if (_recipe.Ingredients.Any())
         {
-            <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="@(ShowAdapted ? _adapted : null)" />
+            <RecipeIngredients Recipe="ShownRecipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="ShownAdapted" />
         }
 
-        <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" Adapted="@(ShowAdapted ? _adapted : null)" />
+        <RecipeSteps Recipe="ShownRecipe" CookUrl="@CookUrl" Adapted="ShownAdapted" />
 
         @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
         @if (_recipe.Verdict == Verdict.Yellow)
@@ -378,6 +382,7 @@ else
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
+            LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (ADR 0044).
             // The list adds lines in the UI content language, so price those names, also under "show original".
             var priced = ShowOriginal && !T.Language.Content.IsOriginal ? RecipeQuery.GetById(Id, T.Language.Content) : stored;

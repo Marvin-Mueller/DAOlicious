@@ -319,6 +319,7 @@ app.MapShoppingShareEndpoints();
 app.MapShoppingLiveEndpoints();
 app.MapMarketEndpoints();
 app.MapRecipeEndpoints();
+app.MapRecipeVariantEndpoints();
 app.MapSubstituteWorked();
 app.MapDraftEndpoints();
 app.MapMenuEndpoints();

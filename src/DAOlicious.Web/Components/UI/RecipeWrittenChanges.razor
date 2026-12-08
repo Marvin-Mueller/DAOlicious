@@ -1,0 +1,26 @@
+@using DAOlicious.Data
+
+@* Every change of a written variant with its reason, as written at ingest (ADR 0034). *@
+<ul class="written__changes">
+    @foreach (var change in Variant.Changes)
+    {
+        <li class="written__change">
+            <strong class="written__what">@What(change)</strong>
+            <span>@change.Reason</span>
+        </li>
+    }
+</ul>
+
+@code {
+    /// <summary>The variant whose changes are listed.</summary>
+    [Parameter, EditorRequired] public StoredVariant Variant { get; set; } = null!;
+
+    private string What(VariantChange change) => change.Kind switch
+    {
+        "ingredient" or "new_ingredient" when change.Where >= 0 && change.Where < Variant.Ingredients.Count
+            => Variant.Ingredients[change.Where].Line.RawText,
+        "step" => T["Recipe.Variant.Change.Step", change.Where + 1],
+        "time" => T["Recipe.Variant.Change.Time"],
+        _ => T["Recipe.Variant.Change.Other"],
+    };
+}
