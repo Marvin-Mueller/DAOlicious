@@ -54,6 +54,7 @@ public sealed class HouseholdStores
         Pantry = new PantryStore(folder);
         Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate);
         MealPlan = new MealPlanStore(folder);
+        Votes = new DishVoteStore(folder);
         PlanSettings = new PlanSettingsStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate);
         MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate);
@@ -65,6 +66,7 @@ public sealed class HouseholdStores
         Drafts = new Import.DraftStore(draftsRoot ?? folder.PathOf(DraftsFolderName), clock);
         GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate);
         Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate);
+        SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate);
     }
 
     /// <summary>Folder name of the import drafts inside a household's folder.</summary>
@@ -118,6 +120,9 @@ public sealed class HouseholdStores
     /// <summary>The week plan.</summary>
     public MealPlanStore MealPlan { get; }
 
+    /// <summary>Votes on tonight's dish (ADR 0050).</summary>
+    public DishVoteStore Votes { get; }
+
     /// <summary>Household settings of the week plan (weekly budget, ADR 0044).</summary>
     public PlanSettingsStore PlanSettings { get; }
 
@@ -142,6 +147,8 @@ public sealed class HouseholdStores
     /// <summary>What the household adds to recipes (favourites, notes, photos, tried marks).</summary>
     public RecipeExtrasStore Extras { get; }
 
+    /// <summary>Which substitutes worked for the household (wish 36c); reorders substitutes only.</summary>
+    public SubstituteExperienceStore SubstituteExperience { get; }
     /// <summary>Invitation links for guests of one meal (ADR 0047).</summary>
     public GuestInviteStore GuestInvites { get; }
 }

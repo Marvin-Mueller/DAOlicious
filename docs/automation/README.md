@@ -55,8 +55,8 @@ review slots any more. Three roles, each as its own cloud session:
   that PR's branch and re-targeted to `master` only after that PR is merged.
 - **Dependencies:** Dependabot opens update PRs weekly; the reviewer checks and merges
   them itself ([reviewer.md](reviewer.md), section 2b).
-- **Security alerts:** Dependabot alerts and security updates plus CodeQL default setup
-  run on GitHub; the reviewer works them off and blocks PRs that add CodeQL alerts
+- **Security alerts:** Dependabot alerts and security updates plus CodeQL
+  (`.github/workflows/codeql.yml`, skips drafts and docs-only PRs) run on GitHub; the reviewer works them off and blocks PRs that add CodeQL alerts
   ([reviewer.md](reviewer.md), section 2c).
 - **No waiting queue:** developer and reviewer fire each other right away (developer.md
   section 6, reviewer.md step 2.5) instead of waiting for the hourly run; a watchdog in
@@ -144,7 +144,10 @@ nothing and say so in the final message.
 - **GitHub Actions minutes:** free on standard runners since the repo is public. The real
   limit is concurrency: GitHub Free runs at most 20 jobs at a time for the whole account,
   and CI, CodeQL, deploy and the footer workflow share them. So CI skips drafts and runs in
-  full on "ready", every later push and every master push. Run `scripts/check.sh` locally
+  full on "ready", every later push and every master push; docs-only PRs skip unit tests,
+  E2E and the Docker build (`scripts/ci-scope.sh`); PRs run the phone E2E only, the
+  desktop E2E runs on every master push. E2E specs that change the shared week
+  plan run one after the other (project `handy-plan`). Run `scripts/check.sh` locally
   before "ready": it is faster than waiting for a runner. The private repo `DAOlicious-data` still has
   limited minutes (see operations.md).
 - **Claude usage:** every run uses quota from Marvin's Claude plan. Empty runs end after a

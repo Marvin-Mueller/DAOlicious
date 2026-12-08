@@ -1,4 +1,5 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { deletePerson } from './diary-person';
 
 // Children's portions (ADR 0045, wish 26b): a new person outside the household gets the age
 // group "1 to 3 years"; the person page names the share, and a recipe cooked for everyone
@@ -24,6 +25,10 @@ test('Person: a toddler counts as half a portion on the recipe page', async ({ p
 
   // "Today for" the household plus the toddler (as a chip would add them).
   const id = page.url().split('/').pop()!;
-  await page.goto(`/fuer/waehlen?person=${id}&returnUrl=%2Frecipe%2Fyellow-kartoffelgratin`);
-  await expect(page.locator('.portions__for')).toContainText(/und 1 Kind/);
+  try {
+    await page.goto(`/fuer/waehlen?person=${id}&returnUrl=%2Frecipe%2Fyellow-kartoffelgratin`);
+    await expect(page.locator('.portions__for')).toContainText(/und 1 Kind/);
+  } finally {
+    await deletePerson(page, decodeURIComponent(id));
+  }
 });
