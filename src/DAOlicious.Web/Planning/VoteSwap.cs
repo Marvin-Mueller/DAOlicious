@@ -8,7 +8,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// Swapping a candidate of tonight's vote (docs/plans/dish-vote.md, decision 3) through a pick
+/// Swapping a candidate of tonight's vote (docs/features/dish-vote.md, decision 3) through a pick
 /// mode like the week plan's "+": "Tauschen" on a candidate remembers which one in a cookie,
 /// the recipe list says "Wähle ein Gericht für die Wahl", and the recipe page offers
 /// "Zur Wahl" instead of planning. The swap clears that candidate's ballots. Only the person

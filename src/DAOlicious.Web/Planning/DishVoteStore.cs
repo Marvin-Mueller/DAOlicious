@@ -5,7 +5,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// Votes on tonight's dish (docs/plans/dish-vote.md, decision 6) in <c>dish-votes.json</c> in the household
+/// Votes on tonight's dish (docs/features/dish-vote.md, decision 6) in <c>dish-votes.json</c> in the household
 /// folder (ADR 0027; also in the backup and the export). At most one vote per day and meal;
 /// votes of past days are left out of every read and dropped on the next write, so nothing
 /// needs a background job. Holds ids and names of picks only, nothing about health.
@@ -77,7 +77,7 @@ public sealed class DishVoteStore(HouseholdFolder household)
     }
 
     /// <summary>
-    /// Replaces one candidate of an open vote in place (docs/plans/dish-vote.md, decision 3):
+    /// Replaces one candidate of an open vote in place (docs/features/dish-vote.md, decision 3):
     /// the ballots for it are cleared, so those people pick again. Returns the changed vote,
     /// or null when the vote is gone or ended, <paramref name="replaced"/> is not a candidate
     /// or <paramref name="recipeId"/> already is one.

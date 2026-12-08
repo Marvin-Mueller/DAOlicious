@@ -1,4 +1,4 @@
-/* The vote on tonight's dish inside the "Today" card (TodayVote, docs/plans/dish-vote.md). Candidate rows are
+/* The vote on tonight's dish inside the "Today" card (TodayVote, docs/features/dish-vote.md). Candidate rows are
    hairline rows like the card's planned dishes; the pick and swap buttons sit at the row's end. */
 .vote { display: grid; gap: var(--space-2); }
 .vote__lead { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
@@ -57,3 +57,6 @@
 .vote__share { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .vote__share .input { flex: 1 1 12rem; }
 .vote__share .hint { margin: 0; }
+/* The recipe page while swapping: "Zur Wahl" in place of planning (VoteSwapRecipe). */
+.vote-swap { display: grid; gap: var(--space-2); }
+.vote-swap .hint { margin: 0; }

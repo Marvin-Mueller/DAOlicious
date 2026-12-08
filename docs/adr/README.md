@@ -105,7 +105,7 @@ their structural decision above, their design moved to
 - 0046 Travel mode: packs follow the kitchen card's language, dishes rated at ingest: moved to [features/travel-packs.md](../features/travel-packs.md)
 - 0047 Cooking for guests: an expiring form link writes a dated guest person into the host household: moved to [features/guests.md](../features/guests.md)
 - 0048 Recipe from leftovers: a coverage filter on the recipe list, and an LLM draft only through the reviewed import: moved to [features/leftovers.md](../features/leftovers.md)
-- 0050 Vote on tonight's dish: a short-lived ballot in the "Today" card that writes one plan entry: moved to [plans/dish-vote.md](../plans/dish-vote.md)
+- 0050 Vote on tonight's dish: a short-lived ballot in the "Today" card that writes one plan entry: moved to [features/dish-vote.md](../features/dish-vote.md)
 - 0051 Sharing the diary with a doctor: the report stays a document the person hands over, no read-only link: moved to [features/doctor-report.md](../features/doctor-report.md)
 - 0052 Monthly review: a month card in the diary that only counts what is stored: moved to [features/monthly-review.md](../features/monthly-review.md)
 - 0053 Occasions: a named meal slot with courses and a prep timeline counted back from serving time: moved to [features/occasions.md](../features/occasions.md)

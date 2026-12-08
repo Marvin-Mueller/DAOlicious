@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Swapping a candidate of tonight's vote (docs/plans/dish-vote.md, decision 3): the store and the pick mode.</summary>
+/// <summary>Swapping a candidate of tonight's vote (docs/features/dish-vote.md, decision 3): the store and the pick mode.</summary>
 public sealed class VoteSwapTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 9);

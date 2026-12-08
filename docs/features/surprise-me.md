@@ -71,7 +71,7 @@ fits the determinism rule, and which words it uses.
   button, an E2E on the phone profile. No DB, contract, ingest, store or verdict change.
 - The pool reads the extras the endpoint already loads (`extras.GetAll()`) and the people
   of the resolved party; no second query.
-- The vote on tonight's dish (31, [plans/dish-vote.md](../plans/dish-vote.md)) and the monthly review (32) can reuse the pool
+- The vote on tonight's dish (31, [features/dish-vote.md](dish-vote.md)) and the monthly review (32) can reuse the pool
   function when they want "liked by everyone"; they do not have to.
 
 ## Rejected alternatives
