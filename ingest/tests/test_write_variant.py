@@ -22,6 +22,7 @@ from daolicious_ingest.llm_variant import (
 from daolicious_ingest.write_db import create_schema, upsert_recipe
 from daolicious_ingest.write_variant import (
     concerns_key,
+    refresh_variants,
     stale_variants,
     swaps_for,
     write_variant,
@@ -302,3 +303,56 @@ def test_a_variant_goes_stale_when_its_base_text_changes(db):
 
 def test_change_is_a_plain_value():
     assert Change("time", -1, "x") == Change("time", -1, "x")
+
+
+# ─── Re-rating ────────────────────────────────────────────────────────────────
+
+
+def _write(db: str) -> None:
+    result = write_variant(
+        db, "gratin", ["lactose"], {1: "Hafersahne"}, writer=_Writer(_answer()), score_fn=_score
+    )
+    assert result == "written"
+
+
+def test_refresh_rerates_variants_of_older_rules_from_their_stored_lines(db):
+    _write(db)
+    seen: list[dict[str, Any]] = []
+
+    def score(recipe: dict[str, Any]) -> dict[str, Any]:
+        seen.append(recipe)
+        return {**_score(recipe), "verdict": 1}
+
+    conn = sqlite3.connect(db)
+    assert refresh_variants(conn, "new-stamp", score) == (0, 1)
+    conn.commit()
+    assert [i["raw"] for i in seen[0]["ingredients"]][2] == "1 TL Maisstärke"
+    (row,) = _rows(db)
+    assert (row["verdict"], row["rules_stamp"]) == (1, "new-stamp")
+    assert json.loads(row["changes_json"])[2]["kind"] == "time"
+    assert [line["replaces"] for line in json.loads(row["ingredients_json"])] == [0, 1, -1, 2]
+    # Same stamp again: nothing to do.
+    assert refresh_variants(conn, "new-stamp", score) == (0, 0)
+    conn.close()
+
+
+def test_refresh_removes_variants_whose_recipe_changed(db):
+    _write(db)
+    conn = sqlite3.connect(db)
+    conn.execute("UPDATE recipes SET title = 'Gratin neu' WHERE id = 'gratin'")
+    assert refresh_variants(conn, "s", _score) == (1, 0)
+    conn.commit()
+    conn.close()
+    assert _rows(db) == []
+
+
+def test_a_variant_that_fails_to_rerate_is_kept(db):
+    _write(db)
+
+    def broken(recipe: dict[str, Any]) -> dict[str, Any]:
+        raise RuntimeError("scorer down")
+
+    conn = sqlite3.connect(db)
+    assert refresh_variants(conn, "s", broken) == (0, 0)
+    conn.close()
+    assert len(_rows(db)) == 1

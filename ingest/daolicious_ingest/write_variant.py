@@ -29,6 +29,7 @@ from daolicious_ingest import departments
 from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.llm_variant import (
+    Change,
     Swap,
     VariantSource,
     VariantWriter,
@@ -170,6 +171,69 @@ def stale_variants(conn: sqlite3.Connection) -> list[tuple[str, str, str]]:
         if row is None or base_source(row).source_hash() != source_hash:
             stale.append((recipe_id, base, concerns))
     return stale
+
+
+def _stored_variant(row: sqlite3.Row) -> WrittenVariant:
+    """A stored variant back as written, for re-rating it under new rules."""
+    lines = json.loads(row["ingredients_json"] or "[]")
+    return WrittenVariant(
+        tuple((str(item.get("raw", "")), int(item.get("replaces", -1))) for item in lines),
+        tuple(json.loads(row["instructions_json"] or "[]")),
+        tuple(row[k] for k in _TIME_KEYS),
+        tuple(
+            Change(str(c["kind"]), int(c["where"]), str(c["reason"]))
+            for c in json.loads(row["changes_json"] or "[]")
+        ),
+    )
+
+
+def refresh_variants(conn: sqlite3.Connection, stamp: str, score_fn: ScoreFn) -> tuple[int, int]:
+    """Keep stored variants true after an update (ADR 0034, decision 3; ADR 0019).
+
+    A variant whose base text changed is removed (the app falls back to the derived view
+    until a new one is written on request); one rated under older rules is re-rated from its
+    stored lines. Returns (removed, re-rated); a variant that fails to re-rate is logged and
+    kept. Commit is the caller's responsibility.
+    """
+    removed = 0
+    for recipe_id, base, concerns in stale_variants(conn):
+        conn.execute(
+            "DELETE FROM recipe_variants WHERE recipe_id = ? AND base = ? AND concerns = ?",
+            (recipe_id, base, concerns),
+        )
+        removed += 1
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(
+            "SELECT * FROM recipe_variants WHERE rules_stamp IS NULL OR rules_stamp <> ?",
+            (stamp,),
+        ).fetchall()
+    finally:
+        conn.row_factory = None
+    rerated = 0
+    for row in rows:
+        base_row = read_base(conn, row["recipe_id"])
+        if base_row is None:
+            continue
+        try:
+            variant = _stored_variant(row)
+            enriched = rate(base_row, variant, score_fn)
+        except Exception as exc:
+            _log.warning("Variant %s (%s) not re-rated: %s", row["recipe_id"], row["concerns"], exc)
+            continue
+        enriched["rules_stamp"] = stamp
+        upsert_variant(
+            conn,
+            recipe_id=row["recipe_id"],
+            concerns=row["concerns"],
+            variant=variant,
+            enriched=enriched,
+            source_hash=row["source_hash"],
+            written_at=row["written_at"],
+            base=row["base"],
+        )
+        rerated += 1
+    return removed, rerated
 
 
 def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url

@@ -37,7 +37,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest import servings
+from daolicious_ingest import servings, write_variant
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
@@ -241,6 +241,11 @@ def rerate_stale(  # noqa: PLR0913 -- all keyword parameters are injection point
             progress_fn=progress_fn,
             batch_size=batch_size,
         )
+        # Written variants (ADR 0034) follow their recipe: stale ones go, old ratings renew.
+        write_variant.refresh_variants(
+            conn, effective_stamp, lambda recipe: effective_score([recipe])[0]
+        )
+        conn.commit()
     finally:
         conn.close()
 
