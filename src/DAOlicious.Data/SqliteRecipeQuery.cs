@@ -100,7 +100,8 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
                    image_path, {FlagsVersionExpression(conn)}, {ColumnOrNull(conn, "tags_json")},
                    {ColumnOrNull(conn, "origin")}, {ColumnOrNull(conn, "servings")},
                    {ColumnOrNull(conn, "nutrition_json")}, {ColumnOrNull(conn, "season_json")},
-                   {ColumnOrNull(conn, "techniques_json")}, {ColumnOrNull(conn, "step_media_json")}
+                   {ColumnOrNull(conn, "techniques_json")}, {ColumnOrNull(conn, "step_media_json")},
+                   {ColumnOrNull(conn, "step_tags_json")}
             FROM   recipes
             WHERE  id = @id
             """;
@@ -136,6 +137,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         var nutrition = reader.IsDBNull(17) ? null : DeserializeNutrition(reader.GetString(17));
         var season = RecipeSeason.Parse(reader.IsDBNull(18) ? null : reader.GetString(18));
         var techniques = StepTechnique.Parse(reader.IsDBNull(19) ? null : reader.GetString(19));
+        var stepTags = StepTags.Parse(reader.IsDBNull(21) ? null : reader.GetString(21));
 
         var ingredients = DeserializeIngredients(ingredientsJson);
         var flags = DeserializeFlags(flagsJson);
@@ -145,7 +147,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         var detail = new RecipeDetail(
             recipeId, title, sourceUrl, verdict, hasUnfixableCore, ingredients, flags, instructions,
             prepTime, cookTime, restTime, totalTime, imagePath, legacy, Tags: tags, Origin: origin, Servings: servings,
-            Nutrition: nutrition, Season: season, Techniques: techniques, StepMedia: stepMedia);
+            Nutrition: nutrition, Season: season, Techniques: techniques, StepMedia: stepMedia, StepTags: stepTags);
         reader.Close();
 
         var chosen = language ?? ContentLanguage.Original;

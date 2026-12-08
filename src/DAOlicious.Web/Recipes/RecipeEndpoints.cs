@@ -1,6 +1,7 @@
 using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
@@ -193,7 +194,7 @@ public static class RecipeEndpoints
         });
 
         _ = app.MapRecipeMediaEndpoints();
-        return app;
+        return app.MapRecipeSharing();
     }
 
     /// <summary>Query parameter on the list after a delete: the id, for the undo toast.</summary>

@@ -53,4 +53,21 @@ public sealed class RecipeEditTests : IDisposable
         Assert.Contains("value=\"Gratin neu\"", page, StringComparison.Ordinal);
         Assert.Contains("notice--error", page, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Save_WithABook_StoresIt_AndTheRecipePageShowsIt()
+    {
+        var token = await _host.TokenAsync("/recipe/gratin/bearbeiten");
+
+        _ = await _host.PostAsync("/recipe/gratin/bearbeiten", token,
+            ("_handler", "recipe-edit"), ("Form.Sent", "1"), ("Form.Title", "Kartoffelgratin"),
+            ("Form.Ingredients", "200 ml Sahne"), ("Form.BookTitle", "Einfach kochen"), ("Form.BookPage", "42"));
+
+        Assert.Equal(new DAOlicious.Web.Recipes.BookReference("Einfach kochen", null, "42"), _host.Extras.Get("gratin").Book);
+        var page = await _host.Client.GetStringAsync(new Uri("/recipe/gratin", UriKind.Relative));
+        Assert.Contains("Aus «Einfach kochen», S. 42", page, StringComparison.Ordinal);
+        var edit = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/bearbeiten", UriKind.Relative));
+        Assert.Contains("name=\"Form.BookTitle\" value=\"Einfach kochen\"", edit, StringComparison.Ordinal);
+        Assert.Contains("<option value=\"Einfach kochen\">", edit, StringComparison.Ordinal);
+    }
 }

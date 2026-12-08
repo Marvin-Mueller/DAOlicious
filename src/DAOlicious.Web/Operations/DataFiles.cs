@@ -19,6 +19,7 @@ public static class DataFiles
     [
         ShoppingListStore.FileName,
         ShoppingListStore.TripFileName,
+        ShoppingListStore.TogetherFileName,
         ShoppingShareStore.FileName,
         MealPlanStore.FileName,
         DishVoteStore.FileName,

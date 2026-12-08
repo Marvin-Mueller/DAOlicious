@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// Deletes recipes from SQLite (ADR 0013). The schema stays owned by the ingest (write_db.py).
+/// Deletes and shares recipes in SQLite (ADR 0013, wish 17e). The schema stays owned by the ingest (write_db.py).
 /// With a <paramref name="household"/>, a purge removes that household's membership and the
 /// row only when no other household still has the recipe (ADR 0036, decision 5).
 /// </summary>
@@ -83,6 +83,55 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
         }
 
         return [.. ids.Select(Delete).OfType<RecipeDeletion>()];
+    }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// A row nobody claimed yet is household one's: it gets household one's membership first,
+    /// so sharing never hides it from household one (same rule as <c>write_db.py</c>).
+    /// </remarks>
+    public bool Share(string id, string toHousehold, DateTimeOffset at)
+    {
+        if (household is null || string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(toHousehold) || toHousehold == household)
+        {
+            return false;
+        }
+
+        using var conn = new SqliteConnection(connectionString);
+        conn.Open();
+        if (!RecipeHouseholds.HasTable(conn))
+        {
+            return false;
+        }
+
+        using var tx = conn.BeginTransaction(System.Data.IsolationLevel.Serializable);
+        var owners = RecipeHouseholds.Owners(conn, id, tx);
+        var sees = owners.Contains(household) || (household == RecipeHouseholds.Home && owners.Count == 0);
+        if (!sees || KeepRow(conn, id, tx) is null)
+        {
+            return false;
+        }
+
+        var stamp = at.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'+00:00'", System.Globalization.CultureInfo.InvariantCulture);
+        if (owners.Count == 0)
+        {
+            Join(conn, tx, id, RecipeHouseholds.Home, stamp);
+        }
+
+        Join(conn, tx, id, toHousehold, stamp);
+        tx.Commit();
+        return true;
+    }
+
+    private static void Join(SqliteConnection conn, SqliteTransaction tx, string id, string householdId, string stamp)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "INSERT OR IGNORE INTO recipe_households (recipe_id, household_id, added_at) VALUES ($id, $household, $at)";
+        _ = cmd.Parameters.AddWithValue("$id", id);
+        _ = cmd.Parameters.AddWithValue("$household", householdId);
+        _ = cmd.Parameters.AddWithValue("$at", stamp);
+        _ = cmd.ExecuteNonQuery();
     }
 
     /// <summary>Deletes the row; returns what it was, or null if the id was not found.</summary>

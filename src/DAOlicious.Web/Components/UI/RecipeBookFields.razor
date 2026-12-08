@@ -1,0 +1,42 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Recipes
+
+@* "Aus einem Buch?" on the draft check page and the edit page (ADR 0059): book, author and
+   page of a cookbook recipe. Closed until used; the title suggests the household's earlier
+   books. Only the fields: the page owns the form and stores the book in the extras. *@
+<details class="more recipe-book" open="@(Form?.BookTitle is { Length: > 0 })" data-tour="recipe-book">
+    <summary class="more__summary">@T["Book.Group"]<Icon Name="chevron-down" /></summary>
+    <div class="field">
+        <label for="book-title" class="field__label">@T["Book.Title"]</label>
+        <input id="book-title" name="@($"{Prefix}BookTitle")" value="@Form?.BookTitle" class="input" list="book-titles"
+               maxlength="@BookReference.MaxLength" autocomplete="off" />
+        <datalist id="book-titles">
+            @foreach (var title in Titles)
+            {
+                <option value="@title"></option>
+            }
+        </datalist>
+    </div>
+    <div class="recipe-book__row">
+        <div class="field">
+            <label for="book-author" class="field__label">@T["Book.Author"]</label>
+            <input id="book-author" name="@($"{Prefix}BookAuthor")" value="@Form?.BookAuthor" class="input" maxlength="@BookReference.MaxLength" />
+        </div>
+        <div class="field recipe-book__page">
+            <label for="book-page" class="field__label">@T["Book.PageLabel"]</label>
+            <input id="book-page" name="@($"{Prefix}BookPage")" value="@Form?.BookPage" class="input" maxlength="@BookReference.MaxPageLength" />
+        </div>
+    </div>
+    <p class="field__hint">@T["Book.Hint"]</p>
+</details>
+
+@code {
+    /// <summary>Prefix of the form field names (e.g. "Form."), so the page can bind them.</summary>
+    [Parameter] public string Prefix { get; set; } = string.Empty;
+
+    /// <summary>The form with the typed or stored book.</summary>
+    [Parameter] public RecipeFormInput? Form { get; set; }
+
+    /// <summary>The household's earlier book titles.</summary>
+    [Parameter] public IReadOnlyList<string> Titles { get; set; } = [];
+}

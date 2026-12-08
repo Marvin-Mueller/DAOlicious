@@ -57,7 +57,7 @@ else
             <div class="recipe__title-row">
                 <h1 class="recipe__title">@_recipe.Title</h1>
                 <div class="recipe__tools">
-                    <RecipeShare Title="@_recipe.Title" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShowAdapted ? _adapted : null)" />
+                    <RecipeShare Title="@_recipe.Title" RecipeId="@_recipe.Id" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShowAdapted ? _adapted : null, _extras.Book)" />
                     <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@_recipe.Id" />
@@ -84,7 +84,7 @@ else
             <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
         </header>
 
-        <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" />
+        <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@DoneParams" />
 
         <section class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
             <p class="verdict-panel__label">
@@ -189,7 +189,7 @@ else
         }
 
         @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
-        <AudiencePicker DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" ShowGuests="true" />
+        <AudiencePicker DropFromReturnUrl="@DoneParams" ShowGuests="true" />
 
         @if (_adapted is { } adapted)
         {
@@ -231,6 +231,7 @@ else
             <Notice Kind="warn" Title="@T["Recipe.Legacy"]">@T["Recipe.Legacy.Text"]</Notice>
         }
 
+        <RecipeBookLine Book="@(_extras.Book)" />
         <div class="actions">
             @if (HasSource)
             {
@@ -264,6 +265,7 @@ else
             <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
         }
 
+        <RecipeSharedFrom From="@_extras.SharedFrom" />
         <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
 
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects" />
@@ -275,7 +277,7 @@ else
         {
             @* Rare and last on the page. No confirmation for delete: the list offers "Undo" right after. *@
             <div class="section recipe__manage">
-                <a href="@($"/recipe/{Uri.EscapeDataString(_recipe.Id)}/bearbeiten")" class="btn btn--secondary"><Icon Name="pencil" />@T["Recipe.Edit"]</a>
+                <a href="@($"/recipe/{Uri.EscapeDataString(_recipe.Id)}/bearbeiten")" class="btn btn--secondary" data-tour="recipe-edit"><Icon Name="pencil" />@T["Recipe.Edit"]</a>
                 <form method="post" action="/rezept/loeschen" data-enhance>
                     <AntiforgeryToken />
                     <input type="hidden" name="recipeId" value="@_recipe.Id" />
@@ -284,7 +286,7 @@ else
             </div>
         }
         </div>
-        <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" />
+        <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
     </article>
 }
 
@@ -325,6 +327,11 @@ else
     private bool Picking => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is not null;
 
     private DateOnly? PlannedDay => DAOlicious.Web.Planning.MealPlanEndpoints.ParseDay(PlannedRaw);
+
+    // One-time "done" states (added to the list, planned, sent to a household): a later
+    // in-place post must not show them again or reopen their sheet.
+    private static readonly string[] DoneParams =
+        ["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Household.RecipeSharing.SentParam];
 
     // "?original=1": show the German original instead of a stored translation.
     [SupplyParameterFromQuery(Name = "original")]

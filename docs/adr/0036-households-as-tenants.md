@@ -226,6 +226,14 @@ thread) and the E2E with two signed-in households, which needs the invitation of
 - Deleting a household, abuse handling and the cost check are later stages of 17f
   ([plan](../plans/auto-2026-12-08-public-readiness.md)).
 
+## Amendment 2026-12-08 (wish 17e)
+- **Sharing as built:** `IRecipeCommands.Share` adds the receiver's membership (an unclaimed
+  row first gets household one's), `Household/RecipeSharing` copies the sender's note and
+  categories where the receiver has none, copies photos under new names and records
+  `SharedFrom` (sender, day, tolerated and answered counts) in the receiver's extras.
+- **Who knows whom:** only household one and the households it started send to each other;
+  there is no list of all households. 17f revisits this if sign-up goes public.
+
 ## Amendment 2026-12-08 (wish 17f, stage 2)
 - **Deleting a household** ([plan](../plans/auto-2026-12-08-households-delete.md)): an account
   of a further household deletes its own, an account of household one any further one (abuse

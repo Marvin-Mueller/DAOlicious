@@ -334,6 +334,9 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     [InlineData("/einkauf/leeren")]
     [InlineData("/einkauf/eigener")]
     [InlineData("/einkauf/rezept")]
+    [InlineData("/einkauf/zusammen")]
+    [InlineData("/einkauf/zusammen/verschieben")]
+    [InlineData("/einkauf/zusammen/beenden")]
     public async Task Posts_WithoutAntiforgeryToken_AreRejected(string action)
     {
         _ = _list.AddOwn("Brot");

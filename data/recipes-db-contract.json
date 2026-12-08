@@ -1,6 +1,6 @@
 {
   "$comment": "Contract of recipes.db between the Python ingest (writes, write_db.py) and the C# runtime (reads, DAOlicious.Data). Tested on both sides (test_db_contract.py, RecipeDbContractTests, FlagsVersionContractTests). Change it only together with both sides: docs/data-contract.md, skill change-schema.",
-  "schemaVersion": 9,
+  "schemaVersion": 10,
   "flagsVersion": 6,
   "$tablesFingerprints": "SHA-256 of the canonical JSON of \"tables\" (sorted keys, no spaces) per schema version. A released entry is never edited: changing the tables needs a new schemaVersion with its own entry (test_db_contract.py).",
   "tablesFingerprints": {
@@ -12,7 +12,8 @@
     "6": "29eac2baee92d4fa8ffbde842646cbf962fdffcfc38b2c413e28251051299c48",
     "7": "aa239d773dd7fe3227b34f48304d2184298152e68ce7c4364d6cf5b0920ac294",
     "8": "c786bfeeb3ab66e281159ee903c65c5f33ef435feecbe5ec9bd1808a96feb857",
-    "9": "fcd7ddd2e4e3cf343744f97e2549d418a3c3c6177919aad429c6a486668945f9"
+    "9": "fcd7ddd2e4e3cf343744f97e2549d418a3c3c6177919aad429c6a486668945f9",
+    "10": "846ebf3ba669742e2ec7396d80ff75057d8551ba49cf2d18dbf9bb8eedbdb40d"
   },
   "tables": {
     "recipes": [
@@ -39,7 +40,8 @@
       { "name": "nutrition_json", "type": "TEXT" },
       { "name": "season_json", "type": "TEXT" },
       { "name": "techniques_json", "type": "TEXT" },
-      { "name": "step_media_json", "type": "TEXT" }
+      { "name": "step_media_json", "type": "TEXT" },
+      { "name": "step_tags_json", "type": "TEXT" }
     ],
     "recipe_translations": [
       { "name": "recipe_id", "type": "TEXT" },
