@@ -173,6 +173,10 @@ else
 {
     @ShareSheet()
 }
+@if (_open.Count > 0)
+{
+    <ShopMoveAisle WalkOrder="_walkOrder" />
+}
 
 @code {
     private IReadOnlyList<ShoppingLine> _lines = [];
@@ -306,7 +310,27 @@ else
         </div>
     };
 
+    // An open line also gets the small button that moves it to another aisle (ShopMoveAisle).
     private RenderFragment LineRow(ShoppingLine line) => __builder =>
+    {
+        @if (line.Done)
+        {
+            @CheckRow(line)
+        }
+        else
+        {
+            <div class="shop-row">
+                @CheckRow(line)
+                <button type="button" class="icon-btn shop-move__open" popovertarget="@ShopMoveAisle.SheetId" data-tour="shop-move"
+                        data-move-key="@line.Key" data-move-name="@line.Name" data-move-department="@line.Department"
+                        aria-label="@T["Shopping.Move.Open", line.Name]" title="@T["Shopping.Move.Open", line.Name]">
+                    <Icon Name="signpost" />
+                </button>
+            </div>
+        }
+    };
+
+    private RenderFragment CheckRow(ShoppingLine line) => __builder =>
     {
         <form method="post" data-enhance action="/einkauf/abhaken">
             <AntiforgeryToken />

@@ -26,6 +26,9 @@ public static class ShoppingEndpoints
     /// <summary>Puts a market back to the default walking order.</summary>
     public const string WalkResetPath = "/einkauf/laufweg/zuruecksetzen";
 
+    /// <summary>Moves a line to another department (aisle).</summary>
+    public const string MovePath = "/einkauf/gang";
+
     /// <summary>Most lines one sync may change (a long list, with room to spare).</summary>
     public const int MaxSyncChanges = 500;
 
@@ -89,6 +92,12 @@ public static class ShoppingEndpoints
                 name => departments.For(null, name));
             list.SetDone([.. keys.Zip(done, (k, d) => (k ?? "", string.Equals(d, "true", StringComparison.Ordinal)))]);
             return Results.NoContent();
+        });
+
+        _ = app.MapPost(MovePath, (IFormCollection form, ShoppingListStore list) =>
+        {
+            list.Move(form["key"].ToString(), form["department"].ToString());
+            return Results.LocalRedirect(PagePath);
         });
 
         _ = app.MapPost("/einkauf/rezept-entfernen", (IFormCollection form, ShoppingListStore list) =>
