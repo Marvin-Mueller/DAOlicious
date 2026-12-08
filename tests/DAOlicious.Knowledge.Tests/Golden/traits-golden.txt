@@ -7,9 +7,9 @@
 400 g Hähnchenschenkel                 => Meat ; -
 200 g Basmatireis                      => - ; -
 1 TL Pflanzenöl                        => - ; -
-4 Tomaten                              => - ; -
+4 Tomaten                              => Nightshades ; -
 3 Eier                                 => Egg ; -
-800 g Kartoffeln                       => - ; -
+800 g Kartoffeln                       => Nightshades ; -
 200 ml Sahne                           => Milk ; -
 100 g Junger Gouda                     => Milk ; AnimalRennet
 1 EL Butter                            => Milk ; -
@@ -46,14 +46,14 @@ Fett und Paniermehl für die Form       => Gluten ; Milk
 200 g saure Sahne                      => Milk ; -
 250 g Weizenmehl Type 550              => Gluten ; -
 2 g Frischhefe                         => - ; -
-400 g Tomaten, stückige                => - ; - ; H=Avoid
+400 g Tomaten, stückige                => Nightshades ; - ; H=Avoid
 250 g Salsiccia                        => Meat, Pork ; -
 2 Kugeln Mozzarella                    => Milk ; AnimalRennet
 2 Zweig/e Basilikum                    => - ; -
 250 g Schweinehackfleisch              => Meat, Pork ; -
 1 EL Fenchelsamen                      => - ; -
 50 g Knollensellerie (gewürfelt)       => Celery ; -
-2 EL Tomatenmark                       => - ; - ; H=Avoid
+2 EL Tomatenmark                       => Nightshades ; - ; H=Avoid
 0.7 Liter Rotwein                      => Alcohol, Sulphites ; -
 300 ml Rinderbrühe                     => Meat ; Celery, Gluten
 1 kg Rindfleisch (gewürfelt)           => Meat ; -
@@ -64,7 +64,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 200 g Dinkelmehl                       => Gluten ; -
 150 g Buchweizenmehl                   => - ; -
 100 g Reismehl                         => - ; -
-2 EL Kartoffelmehl                     => - ; -
+2 EL Kartoffelmehl                     => Nightshades ; -
 100 g Haferflocken                     => Gluten ; -
 100 g glutenfreie Haferflocken         => - ; -
 200 g Mehl (glutenfrei)                => - ; -
@@ -82,12 +82,12 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 1 Pck. Blätterteig                     => Gluten ; Milk, Egg
 200 g Glasnudeln                       => - ; Legumes
 200 g Reisnudeln                       => - ; -
-1 kg Kartoffeln, mehligkochend         => - ; -
+1 kg Kartoffeln, mehligkochend         => Nightshades ; -
 1 Flasche Bier                         => Alcohol, Gluten ; -
 1 Pck. Lasagneplatten                  => Gluten ; Egg
 4 Weizentortillas                      => Gluten ; -
 8 Maistortillas                        => - ; -
-1 Pck. Gnocchi                         => Gluten ; Egg
+1 Pck. Gnocchi                         => Gluten ; Egg, Nightshades
 500 g Spätzle                          => Gluten, Egg ; -
 #
 # --- milk and lactose ---
@@ -120,7 +120,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 3 Eiweiß                               => Egg ; -
 4 EL Mayonnaise                        => Egg ; Mustard
 200 g Eiernudeln                       => Egg, Gluten ; -
-500 g Kartoffelbrei                    => - ; -
+500 g Kartoffelbrei                    => Nightshades ; -
 12 Wachteleier                         => Egg ; -
 200 g Löffelbiskuits                   => Egg, Gluten ; -
 1 Prise Salz                           => - ; -
@@ -136,12 +136,12 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 100 g Putenschinken                    => Meat ; -
 150 g Lachsschinken                    => Meat, Pork ; -
 4 Wiener Würstchen                     => Meat ; Pork
-200 g Chorizo                          => Meat, Pork ; -
+200 g Chorizo                          => Meat, Nightshades, Pork ; -
 4 Kalbsschnitzel                       => Meat ; -
 1 Suppenhuhn                           => Meat ; -
 2 Entenbrüste                          => Meat ; -
 600 g Lammkeule                        => Meat ; -
-2 Fleischtomaten                       => - ; -
+2 Fleischtomaten                       => Nightshades ; -
 1 Mango, das Fruchtfleisch             => Fructose ; -
 6 Blatt Gelatine                       => Meat ; Fish, Pork
 2 EL Schweineschmalz                   => Meat, Pork ; -
@@ -156,7 +156,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 200 g Räuchertofu                      => Soy ; -
 200 g veganes Hack                     => - ; -
 400 g Hackfleisch (oder vegane Alternative) => Meat ; Pork
-4 Serrano-Chilis                       => - ; -
+4 Serrano-Chilis                       => Nightshades ; -
 #
 # --- fish and seafood ---
 400 g Lachsfilet                       => Fish ; -
@@ -170,7 +170,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 4 Sardellenfilets                      => Fish ; -
 1 TL Fischgewürz                       => - ; -
 100 g Shrimps                          => Crustaceans ; -
-2 EL rote Currypaste                   => - ; Celery, Crustaceans, Fish, Mustard
+2 EL rote Currypaste                   => - ; Celery, Crustaceans, Fish, Mustard, Nightshades
 #
 # --- nuts, peanuts, seeds ---
 100 g gemahlene Haselnüsse             => Hazelnut, TreeNuts ; -
@@ -179,6 +179,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 50 g Pistazien                         => Pistachio, TreeNuts ; -
 100 g Erdnüsse, geröstet               => Peanut ; -
 1 Prise Muskatnuss                     => - ; -
+2 Msp. Muskatnuss, gerieben            => - ; -
 50 g Kokosraspel                       => - ; -
 50 g Pinienkerne                       => - ; -
 200 g Marzipanrohmasse                 => Almond, TreeNuts ; -
@@ -187,7 +188,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 1 EL Sesamöl                           => Sesame ; -
 1 EL Senf, mittelscharf                => Mustard ; -
 2 TL Dijonsenf                         => Mustard ; -
-1 TL Currypulver                       => - ; Celery, Legumes, Mustard
+1 TL Currypulver                       => - ; Celery, Legumes, Mustard, Nightshades
 1 Mandarine                            => - ; -
 1 Erdmandel                            => - ; -
 #
@@ -216,12 +217,12 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 Gläser alkoholfreier Sekt            => Sulphites ; -
 #
 # --- counter-checks from the review list (2026-12-07) ---
-1 kg Kartoffeln, festkochend           => - ; -
+1 kg Kartoffeln, festkochend           => Nightshades ; -
 1 Packung Rahmspinat                   => Milk ; -
 2 Pekannüsse                           => Pecan, TreeNuts ; -
 100 g Studentenfutter                  => Fructose, TreeNuts ; AllNutKinds, Peanut, Sulphites
 1 Tüte Tortilla-Chips                  => - ; -
-200 g Kroketten                        => Gluten ; Egg, Milk
+200 g Kroketten                        => Gluten ; Egg, Milk, Nightshades
 250 g Tzatziki                         => Milk ; -
 1 Pck. Götterspeise                    => Meat ; Pork
 10 Fischstäbchen                       => Fish, Gluten ; -
@@ -236,10 +237,10 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 1 EL Mayonnaise, vegan                 => - ; Mustard
 2 EL Senfkörner                        => Mustard ; -
 1 EL Kapern                            => - ; -
-2 EL Ketchup                           => - ; -
+2 EL Ketchup                           => Nightshades ; -
 1 Pck. Hefe                            => - ; -
 200 g Sauerkraut                       => - ; -
-1 Pck. Kartoffelpüree-Pulver           => - ; Milk, Sulphites
+1 Pck. Kartoffelpüree-Pulver           => Nightshades ; Milk, Sulphites
 #
 # --- from the review of PR #32 (real path: parser -> knowledge base) ---
 # Optional third field: H=<histamine class> (WellTolerated, Uncertain, Avoid).
@@ -265,7 +266,7 @@ Butter zum Ausbraten                   => Milk ; -
 100 g Feta                             => Milk ; AnimalRennet ; H=Uncertain
 200 ml Rotwein                         => Alcohol, Sulphites ; - ; H=Avoid
 2 EL Gemüsebrühe                       => - ; Celery, Gluten ; H=Avoid
-250 g Kirschtomaten                    => - ; - ; H=Avoid
+250 g Kirschtomaten                    => Nightshades ; - ; H=Avoid
 2 TL Trockenhefe                       => - ; - ; H=Avoid
 1 EL Kakaobohnen                       => - ; - ; H=Avoid
 2 Vanilleschoten                       => - ; - ; H=WellTolerated
@@ -280,7 +281,7 @@ Butter zum Ausbraten                   => Milk ; -
 1 Wassermelone                         => Fructose ; -
 250 g Kirschen                         => Fructose, Sorbitol ; -
 2 cl Kirschwasser                      => Alcohol ; -
-200 g Datteltomaten                    => - ; -
+200 g Datteltomaten                    => Nightshades ; -
 100 g Datteln, entsteint               => Fructose ; -
 80 g Rosinen (Sultaninen)              => Fructose ; Sulphites
 500 g grüner Spargel                   => Fructose ; -
@@ -289,7 +290,7 @@ Butter zum Ausbraten                   => Milk ; -
 4 Aprikosen                            => Sorbitol ; -
 2 Pfirsiche                            => Sorbitol ; -
 1 reife Avocado                        => Sorbitol ; -
-2 EL Ketchup, fruktosefrei             => - ; -
+2 EL Ketchup, fruktosefrei             => Nightshades ; -
 3 EL Sirup (fruchtzuckerfrei)          => - ; -
 100 g Schokolade, sorbitfrei           => - ; Milk, Soy
 50 g Fruktose                          => Fructose ; -
@@ -304,8 +305,8 @@ Butter zum Ausbraten                   => Milk ; -
 1 TL Aprikosenkernöl                   => - ; -
 2 Stiele Apfelminze                    => - ; -
 1 EL Apfelbalsamessig                  => - ; Sulphites
-1 Kirschpaprika                        => - ; -
-500 g Erdäpfel                         => - ; -
+1 Kirschpaprika                        => Nightshades ; -
+500 g Erdäpfel                         => Nightshades ; -
 2 Bananen                              => - ; -
 
 # --- hidden fructose in processed ingredients (wish 7a) ---
@@ -328,6 +329,56 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Holunderblütensirup               => - ; -
 2 EL Rübenkraut                        => - ; -
 1 EL Traubenzucker                     => - ; -
+
+# --- nightshades (wish 10b) ---
+2 rote Paprikaschoten                  => Nightshades ; -
+1 TL Paprikapulver, edelsüß            => Nightshades ; -
+1 TL geräuchertes Paprikapulver        => Nightshades ; -
+1 Prise Cayennepfeffer                 => Nightshades ; -
+1 rote Chilischote                     => Nightshades ; -
+2 EL Sweet-Chili-Sauce                 => Nightshades ; -
+1 Peperoncino                          => Nightshades ; -
+2 Jalapeños                            => Nightshades ; -
+1 TL Sambal Oelek                      => Nightshades ; -
+1 TL Harissa                           => Nightshades ; -
+2 EL Ajvar                             => Nightshades ; -
+1 Aubergine                            => Nightshades ; -
+2 Melanzani                            => Nightshades ; -
+500 g passierte Tomaten                => Nightshades ; -
+1 Dose Pelati                          => Nightshades ; -
+3 Tomatillos                           => Nightshades ; -
+1 kg mehligkochende Härdöpfel          => Nightshades ; -
+400 g Rösti                            => Nightshades ; -
+300 g Pommes frites                    => Nightshades ; -
+2 EL Goji-Beeren                       => Nightshades ; -
+100 g Physalis                         => Nightshades ; -
+1 EL Gochujang                         => Nightshades ; -
+200 g Kimchi                           => - ; Nightshades
+1 TL Ras el Hanout                     => - ; Nightshades
+1 EL Gewürzmischung                    => - ; Celery, Mustard, Nightshades
+500 g Süßkartoffeln                    => - ; -
+1 TL schwarzer Pfeffer                 => - ; -
+1 TL Piment, gemahlen                  => - ; -
+1 Msp. Muskat                          => - ; -
+500 g Süßkartoffelpüree                => - ; -
+400 g Süßkartoffel-Pommes              => - ; -
+300 g Süsskartoffelpommes              => - ; -
+4 Süßkartoffel-Rösti                   => - ; -
+4 Zucchini-Rösti                       => - ; Nightshades
+2 Gemüse-Rösti                         => - ; Nightshades
+500 g Schupfnudeln                     => Gluten ; Egg, Nightshades
+1 TL Pul Biber                         => Nightshades ; -
+2 EL Piri-Piri-Sauce                   => Nightshades ; -
+200 g Peperonata                       => Nightshades ; -
+2 Tamarillos                           => Nightshades ; -
+3 EL BBQ-Sauce                         => - ; Nightshades
+100 ml Barbecuesauce                   => - ; Nightshades
+200 ml Pizzasauce                      => - ; Nightshades
+3 EL Cocktailsauce                     => - ; Nightshades
+1 Pck. Taco-Gewürz                     => - ; Nightshades
+1 EL Fajita-Gewürz                     => - ; Nightshades
+10 Curryblätter                        => - ; -
+2 Stiele Currykraut                    => - ; -
 
 # --- single tree nuts (wish 10a): a named nut flags only itself; generic nuts may be any ---
 100 g gehackte Nüsse                   => TreeNuts ; AllNutKinds

@@ -1,0 +1,118 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Shopping;
+
+/// <summary>The product the household buys for an item, set by hand (wish 11c).</summary>
+/// <param name="Item">Merge key of the item name (<see cref="ShoppingList.KeyOf"/>).</param>
+/// <param name="Product">The product as the household calls it ("Valflora laktosefrei 1 l").</param>
+/// <param name="Market">Name of the market it is bought at; null = at any market.</param>
+/// <param name="At">When it was set.</param>
+public sealed record ItemProduct(string Item, string Product, string? Market, DateTimeOffset At);
+
+/// <summary>
+/// Which product the household buys per item and market, in <c>shopping-products.json</c> in the
+/// household folder (ADR 0027; also in the backup and the export). Shared by the whole
+/// household, kept across trips. The newest entry of an item also says where it is usually
+/// bought. Pure display: a product never changes a verdict (no medical promise).
+/// Runtime path: file reads and writes only.
+/// </summary>
+public sealed class ShoppingProductStore(HouseholdFolder household)
+{
+    /// <summary>File name in the household folder.</summary>
+    public const string FileName = "shopping-products.json";
+
+    /// <summary>Longest product name kept.</summary>
+    public const int MaxProductLength = 80;
+
+    /// <summary>Most entries (item and market) kept; the oldest go first.</summary>
+    public const int MaxItems = 1000;
+
+    private readonly Lock _gate = household.Gate;
+    private readonly JsonListFile<ItemProduct> _file = household.ListFile<ItemProduct>(FileName);
+
+    /// <summary>Path of the JSON file.</summary>
+    public string FilePath => _file.FilePath;
+
+    /// <summary>
+    /// The product to show per item (merge key). Without <paramref name="market"/> the newest
+    /// (the usual one); with the trip's market the one for that market, else the one for any
+    /// market, else the newest. Its <see cref="ItemProduct.Market"/> says where it is bought.
+    /// </summary>
+    public IReadOnlyDictionary<string, ItemProduct> All(string? market = null)
+    {
+        lock (_gate)
+        {
+            return PerItem.Pick(Load(), p => p.Item, g => Preferred(g, market));
+        }
+    }
+
+    /// <summary>The product shown for an item name, or null.</summary>
+    public static ItemProduct? For(IReadOnlyDictionary<string, ItemProduct> products, string? name) =>
+        products is not null && products.TryGetValue(ShoppingList.KeyOf(name ?? ""), out var product) ? product : null;
+
+    /// <summary>
+    /// Sets the product of item <paramref name="name"/> at <paramref name="market"/> (null or
+    /// empty = any market); an empty <paramref name="product"/> removes that entry. Overlong
+    /// or empty names are ignored. Returns true when something changed.
+    /// </summary>
+    public bool Set(string? name, string? product, string? market, DateTimeOffset at)
+    {
+        var key = ShoppingList.KeyOf(name ?? "");
+        if (key.Length is 0 or > ShoppingListStore.MaxNameLength)
+        {
+            return false;
+        }
+
+        var text = Clean(product);
+        if (text.Length > MaxProductLength)
+        {
+            return false;
+        }
+
+        var where = string.IsNullOrWhiteSpace(market) ? null : Clean(market);
+        lock (_gate)
+        {
+            var all = Load();
+            var removed = all.RemoveAll(p => p.Item == key && ShoppingPriceStore.SameMarket(p.Market, where));
+            if (text.Length == 0)
+            {
+                if (removed == 0)
+                {
+                    return false;
+                }
+
+                _file.Save(all);
+                return true;
+            }
+
+            all.Add(new ItemProduct(key, text, where, at));
+            _file.Save([.. all.OrderByDescending(p => p.At).ThenBy(p => p.Item, StringComparer.Ordinal).Take(MaxItems)]);
+            return true;
+        }
+    }
+
+    private static ItemProduct Preferred(IEnumerable<ItemProduct> products, string? market)
+    {
+        var newestFirst = products.OrderByDescending(p => p.At).ToList();
+        if (string.IsNullOrWhiteSpace(market))
+        {
+            return newestFirst[0]; // no trip: the usual one, with where it is bought
+        }
+
+        return newestFirst.FirstOrDefault(p => ShoppingPriceStore.SameMarket(p.Market, market))
+            ?? newestFirst.FirstOrDefault(p => p.Market is null)
+            ?? newestFirst[0];
+    }
+
+    private static string Clean(string? text) =>
+        string.Join(' ', (text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+
+    /// <summary>Filters again after Save: JsonListFile returns the saved items from its cache unfiltered.</summary>
+    private List<ItemProduct> Load() =>
+        [.. (_file.Load(IsValid) ?? []).Where(IsValid)];
+
+    private static bool IsValid(ItemProduct p) =>
+        p is { Item.Length: > 0, Product.Length: > 0 and <= MaxProductLength };
+}

@@ -161,6 +161,9 @@ else
             </div>
         </fieldset>
         <TraitFields Avoid="s.Avoid" Diet="s.Diet">
+            <AllergyExtra>
+                <SmallAmountFields Fine="s.SmallAmountsFine" />
+            </AllergyExtra>
             <AfterAllergies>
                 @* Own experience beats the list (individual threshold): plain words, strict for "tolerates", broad for "does not". *@
                 <fieldset class="group__set group__set--rows">

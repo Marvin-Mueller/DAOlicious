@@ -29,9 +29,11 @@ class _Scorer:
     def __init__(self, fail_on: str | None = None) -> None:
         self.calls = 0
         self.fail_on = fail_on
+        self.inputs: list[dict[str, Any]] = []
 
     def __call__(self, recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
         self.calls += 1
+        self.inputs.extend(recipes)
         if any(r["id"] == self.fail_on for r in recipes):
             raise RuntimeError("scorer exploded")
         return [
@@ -173,6 +175,16 @@ def test_rerating_keeps_image_origin_tags_and_first_import(tmp_path: Path) -> No
     assert row["prep_time_minutes"] == 15
     assert row["servings"] == 4
     assert [i["raw"] for i in json.loads(row["ingredients_json"])] == ["4 Tomaten", "2 Eier"]
+
+
+def test_scorer_gets_the_servings_for_the_dose_per_serving(tmp_path: Path) -> None:
+    db = str(tmp_path / "recipes.db")
+    _store(db, "photo-1", stamp="old")
+    scorer = _Scorer()
+
+    _run(db, scorer)
+
+    assert [r["servings"] for r in scorer.inputs] == [4]
 
 
 def test_second_run_does_nothing(tmp_path: Path) -> None:

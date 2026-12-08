@@ -16,6 +16,8 @@ public sealed record RecipeInputDto(
     [property: JsonPropertyName("source_url")] string SourceUrl,
     [property: JsonPropertyName("ingredients")] IReadOnlyList<IngredientInputDto> Ingredients,
     [property: JsonPropertyName("instructions")] IReadOnlyList<string>? Instructions = null,
+    // Portions the amounts are for: the dose per serving needs them (ADR 0028); null = unknown.
+    [property: JsonPropertyName("servings")] int? Servings = null,
     [property: JsonPropertyName("prep_time_minutes")] int? PrepTimeMinutes = null,
     [property: JsonPropertyName("cook_time_minutes")] int? CookTimeMinutes = null,
     [property: JsonPropertyName("rest_time_minutes")] int? RestTimeMinutes = null,
@@ -63,9 +65,10 @@ public sealed record RecipeOutputDto(
     /// <summary>
     /// 2 = flags hold every potentially problematic ingredient (per-person evaluation);
     /// 3 = each flag also names its recipe line (canonical_name, used by the shopping list);
-    /// 4 = flags carry food traits and all substitution candidates with their remaining load (ADR 0007).
+    /// 4 = flags carry food traits and all substitution candidates with their remaining load (ADR 0007);
+    /// 5 = flags carry the amount class per dose-sensitive trait (<c>doses</c>, ADR 0028).
     /// </summary>
-    public const int CurrentFlagsVersion = 4;
+    public const int CurrentFlagsVersion = 5;
 }
 
 /// <summary>
@@ -86,7 +89,10 @@ public sealed record FlagOutputDto(
     [property: JsonPropertyName("alternatives")] IReadOnlyList<SubstitutionOutputDto>? Alternatives = null,
     [property: JsonPropertyName("canonical_name")] string? CanonicalName = null,
 
-    [property: JsonPropertyName("display_names")] IReadOnlyDictionary<string, string>? DisplayNames = null);
+    [property: JsonPropertyName("display_names")] IReadOnlyDictionary<string, string>? DisplayNames = null,
+    // Amount class per dose-sensitive trait ("Fructose": "small"); left out when none was decided.
+    [property: JsonPropertyName("doses"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyDictionary<string, string>? Doses = null);
 
 /// <summary>
 /// Substitution DTO for the output. <c>remaining</c> is the load the substitute still carries

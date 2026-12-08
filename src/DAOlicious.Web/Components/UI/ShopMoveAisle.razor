@@ -1,16 +1,19 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Shopping
-@* "Move to another aisle": one sheet for the whole list. The small button next to an open
-   line (ShopMoveAisle.Button) opens it; js/shop-move.js puts that line's key and name in and
-   marks its department. A tap on a department moves the line, the page re-renders in place
-   and the sheet closes (data-close-sheet). The departments follow the walking order of the
-   chosen market, like the list. When the item has a department remembered from an earlier
-   choice, a quiet line below offers to forget it (the line itself stays where it is). *@
+@* The item sheet of the shopping list: one sheet for the whole list, opened by the small
+   button next to an open line (js/shop-move.js puts that line's key and name in). It holds
+   what the household remembers per item: the department ("Move to another aisle": a tap moves
+   the line, the page re-renders in place and the sheet closes; the departments follow the
+   walking order of the chosen market; a remembered department can be forgotten) and, above
+   it, the product the household buys for it (ShopItemProduct, wish 11c). *@
 <div id="@SheetId" popover class="sheet shop-move" aria-labelledby="shop-move-title">
     <div class="sheet__head">
-        <h2 id="shop-move-title" class="sheet__title" data-move-title="@T["Shopping.Move.Title", "{0}"]">@T["Shopping.Move.TitlePlain"]</h2>
+        <h2 id="shop-move-title" class="sheet__title" data-move-title="{0}">@T["Shopping.Item.TitlePlain"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
     </div>
+    @* The product first: one short form; the long department list below moves the line on tap. *@
+    <ShopItemProduct Markets="Markets" TripMarketId="@TripMarketId" />
+    <h3 class="shop-move__label">@T["Shopping.Item.Aisle"]</h3>
     <form method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.MovePath" class="shop-move__form">
         <AntiforgeryToken />
         <input type="hidden" name="key" value="" data-move-key />
@@ -40,4 +43,10 @@
 
     /// <summary>The household's walking order at the chosen market; null = default order.</summary>
     [Parameter] public IReadOnlyList<string>? WalkOrder { get; set; }
+
+    /// <summary>The household's markets, to say where a product is bought.</summary>
+    [Parameter] public IReadOnlyList<Market> Markets { get; set; } = [];
+
+    /// <summary>Id of the trip's market, preselected for a new product.</summary>
+    [Parameter] public string? TripMarketId { get; set; }
 }

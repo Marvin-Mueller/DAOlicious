@@ -398,6 +398,8 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
                 _ = services.RemoveAll<ShoppingShareStore>();
                 _ = services.RemoveAll<ShoppingAisleMemory>();
                 _ = services.AddSingleton(new ShoppingAisleMemory(new HouseholdFolder(Path.GetDirectoryName(list.FilePath)!)));
+                _ = services.RemoveAll<ShoppingProductStore>();
+                _ = services.AddSingleton(new ShoppingProductStore(new HouseholdFolder(Path.GetDirectoryName(list.FilePath)!)));
                 _ = services.AddSingleton(query);
                 _ = services.AddSingleton(people);
                 _ = services.AddSingleton(new GroupStore(Path.Combine(Path.GetDirectoryName(people.FilePath)!, "groups.json")));

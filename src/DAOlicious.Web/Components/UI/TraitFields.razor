@@ -55,6 +55,7 @@
         <p class="hint traits__none" hidden data-trait-none>@T["People.Allergies.NoMatch"]</p>
         <p class="hint traits__none" hidden data-trait-above>@T["People.Allergies.MatchAbove"]</p>
     </details>
+    @AllergyExtra
 </fieldset>
 @AfterAllergies
 <fieldset class="group__set diet">
@@ -80,6 +81,9 @@
 
     /// <summary>Fields between the picker and the diet (own experience on the person page, ADR 0029).</summary>
     [Parameter] public RenderFragment? AfterAllergies { get; set; }
+
+    /// <summary>Extra fields under the allergy chips (the "small amounts" switches on the person page).</summary>
+    [Parameter] public RenderFragment? AllergyExtra { get; set; }
 
     /// <summary>Extra fields under the diet chips (the rennet switch on the person page).</summary>
     [Parameter] public RenderFragment? DietExtra { get; set; }
