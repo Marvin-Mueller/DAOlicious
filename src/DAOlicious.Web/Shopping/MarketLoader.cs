@@ -30,7 +30,12 @@ public enum MarketLoad
 /// <param name="Lon">Longitude of the centre.</param>
 /// <param name="RadiusM">Radius in metres (clamped to <see cref="MarketRadius"/>).</param>
 /// <param name="FromMap">Centred on the map, not on the person (no distances then).</param>
-public sealed record MarketSearch(double Lat, double Lon, int RadiusM = MarketRadius.DefaultM, bool FromMap = false)
+/// <param name="MarketsPath">
+/// The household's <c>markets.json</c> the result is written to (ADR 0036: the loader serves
+/// every household, the file belongs to the one that searched); none means nothing is loaded.
+/// </param>
+public sealed record MarketSearch(
+    double Lat, double Lon, int RadiusM = MarketRadius.DefaultM, bool FromMap = false, string? MarketsPath = null)
 {
     /// <summary>Rounded as sent (about 1 km), radius clamped: equal searches compare equal.</summary>
     public MarketSearch Normalized() => this with
@@ -62,7 +67,7 @@ public static class MarketRadius
 /// on demand like an import. The only network access is there; the app reads the file.
 /// </summary>
 public sealed partial class PythonMarketLoader(
-    IOptions<RecipeImportOptions> options, MarketStore store, ILogger<PythonMarketLoader> log) : IMarketLoader
+    IOptions<RecipeImportOptions> options, ILogger<PythonMarketLoader> log) : IMarketLoader
 {
     /// <summary>Above the module's own deadline (75 s over several Overpass instances).</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(85);
@@ -71,7 +76,7 @@ public sealed partial class PythonMarketLoader(
     public async Task<MarketLoad> LoadAsync(MarketSearch search, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(search);
-        if (!IsValidLocation(search.Lat, search.Lon))
+        if (!IsValidLocation(search.Lat, search.Lon) || string.IsNullOrWhiteSpace(search.MarketsPath))
         {
             return MarketLoad.Failed;
         }
@@ -84,7 +89,7 @@ public sealed partial class PythonMarketLoader(
             RedirectStandardError = true,
             WorkingDirectory = workingDir,
         };
-        foreach (var arg in Arguments(search, store.MarketsPath))
+        foreach (var arg in Arguments(search, search.MarketsPath))
         {
             psi.ArgumentList.Add(arg);
         }
