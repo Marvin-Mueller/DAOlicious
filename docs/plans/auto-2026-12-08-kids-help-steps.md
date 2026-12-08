@@ -32,8 +32,13 @@ where a child can join in.
   rows are re-tagged by the automatic re-rating after the deploy (ADR 0019).
 
 ## Design
-- `ingest/daolicious_ingest/kids_steps.json`: `safe` actions and `never` words (de, en, es),
-  regexes on the lowercased step; German words also inside compounds.
+- `ingest/daolicious_ingest/kids_steps.json`: `safe` actions, `never` words (knife, grater,
+  raw meat), `heat` words (heat verbs, sources, hot appliances), `duration` patterns and
+  `preheat` clauses (de, en, es), regexes on the lowercased step; German words also inside
+  compounds.
+- Fail-safe (review round 3): tagging stops at the first step that names heat or a duration,
+  because later "stir the soup" steps are hot without saying so. Clauses that only preheat
+  the oven do not count, so prep steps after "Backofen vorheizen." can still be tagged.
 - `kids_steps.tag(steps)` -> `[["kids"], [], ...]`, written by `write_db.upsert_recipe`.
 - Contract: `schemaVersion` 9, `recipes.step_tags_json TEXT` (nullable), migration via
   `_NULLABLE_COLUMNS`; C# `RecipeDbSchema.KnownVersion = 9`.

@@ -80,6 +80,24 @@ def test_safe_actions_without_danger_are_tagged(step):
         "Tee aufbrühen und Honig einrühren.",
         "Mezclar y dorar las verduras.",
         "Mezclar el guiso.",
+        "Zwiebeln anschwitzen und dabei rühren.",
+        "Die Butter zerlassen und mit dem Mehl verrühren.",
+        "Rühren, bis die Schokolade zerlaufen ist.",
+        "Brown the onions, stirring often.",
+        "Deglaze with the wine and stir.",
+        "Mit Weisswein ablöschen und rühren.",
+        "Crack the eggs into the sizzling butter and stir.",
+        "Stir until bubbling.",
+        "Mit dem Bunsenbrenner abflämmen und bestreuen.",
+        "Die Milch aufschäumen und verrühren.",
+        "Stir over a medium flame until thick.",
+        "Stir on the hob until it thickens.",
+        "Stir over medium-low until smooth.",
+        "Alles in den Airfryer geben und mischen.",
+        "Teig mischen und ins Waffeleisen geben.",
+        "Mix the batter and ladle it onto the waffle iron.",
+        "Den Spinat zusammenfallen lassen und rühren.",
+        "Stir until wilted.",
     ],
 )
 def test_any_knife_heat_or_raw_meat_rules_the_step_out(step):
@@ -109,15 +127,67 @@ def test_steps_without_a_safe_action_get_no_tag():
 
 
 def test_tags_run_parallel_to_the_steps():
-    steps = ["Salat waschen.", "Zwiebeln in der Pfanne anbraten.", "", "Kräuter zupfen."]
+    steps = ["Salat waschen.", "Zwiebel würfeln.", "", "Kräuter zupfen."]
 
     assert kids_steps.tag(steps) == [["kids"], [], [], ["kids"]]
 
 
+@pytest.mark.parametrize(
+    "step",
+    [
+        "Stir the soup and season to taste.",
+        "Die Suppe umrühren und abschmecken.",
+        "Kräuter zupfen und über die Suppe streuen.",
+    ],
+)
+def test_no_step_after_the_recipe_went_onto_the_heat_is_tagged(step):
+    assert kids_steps.can_help(step)
+    assert kids_steps.tag(["Bring the stock to the boil.", step]) == [[], []]
+    assert kids_steps.tag([step]) == [["kids"]]
+
+
+def test_a_timed_step_also_ends_the_tagging():
+    steps = ["Salat waschen.", "Den Teig 30 Minuten ruhen lassen.", "Kräuter zupfen."]
+
+    assert kids_steps.tag(steps) == [["kids"], [], []]
+
+
+def test_a_knife_step_does_not_end_the_tagging():
+    steps = ["Zwiebel fein würfeln.", "Salat waschen."]
+
+    assert kids_steps.tag(steps) == [[], ["kids"]]
+
+
+def test_preheating_the_oven_does_not_end_the_tagging():
+    steps = [
+        "Den Backofen auf 180 °C vorheizen.",
+        "Mehl und Zucker mischen.",
+        "Den Teig in die Form geben und 30 Minuten backen.",
+        "Mit Puderzucker bestreuen.",
+    ]
+
+    assert kids_steps.tag(steps) == [[], ["kids"], [], []]
+    assert kids_steps.tag(["Preheat the oven to 200 °C.", "Mix the flour."]) == [[], ["kids"]]
+
+
+@pytest.mark.parametrize(
+    "first",
+    [
+        "Im vorgeheizten Ofen 45 Minuten backen.",
+        "Bake in the preheated oven.",
+        "Backofen vorheizen und Wasser zum Kochen bringen.",
+        "Preheat the oven, then melt the butter.",
+    ],
+)
+def test_a_preheat_word_does_not_hide_real_heat(first):
+    assert kids_steps.tag([first, "Mit Puderzucker bestreuen."]) == [[], []]
+
+
 def test_every_pattern_compiles():
     data = json.loads(kids_steps._WORDS.read_text(encoding="utf-8"))
-    for pattern in data["safe"] + data["never"] + data["duration"]:
-        re.compile(pattern)
+    for key in ("safe", "never", "heat", "preheat", "duration"):
+        for pattern in data[key]:
+            re.compile(pattern)
 
 
 def test_upsert_stores_the_tags():
