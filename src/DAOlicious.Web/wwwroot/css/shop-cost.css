@@ -1,0 +1,2 @@
+/* Shopping cost line under "Add to shopping list" and "Add the week" (ShoppingCostLine, ADR 0044). */
+.shop-cost { margin: var(--space-2) 0 0; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,76 @@
+/* "On labels in the shop" under the kitchen card (wish 25b, ADR 0046). The word tag is a
+   static pill for a foreign word with a muted gloss: read, never tapped, so it is not a
+   chip. No traffic-light colours; the groups differ by heading and a muted icon. */
+
+.label-words {
+    margin-block: var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.label-words__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    cursor: pointer;
+    list-style: none;
+    font-weight: var(--weight-medium);
+    color: var(--color-accent);
+}
+
+.label-words__summary::-webkit-details-marker { display: none; }
+.label-words__summary > span { flex: 1; }
+.label-words__summary .icon { width: 1.1rem; height: 1.1rem; flex: none; }
+.label-words__summary .icon:last-child { transition: transform var(--dur) var(--ease); }
+.label-words[open] > .label-words__summary .icon:last-child { transform: rotate(180deg); }
+
+.label-words__topic { margin-block: var(--space-4); }
+
+.label-words__heading {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-md);
+    font-weight: var(--weight-strong);
+}
+
+.label-words__heading::first-letter { text-transform: uppercase; }
+
+.label-words__group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+
+.label-words__group .icon { width: 1rem; height: 1rem; }
+
+.label-words__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.word-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+}
+
+.word-tag__gloss { color: var(--color-text-2); }
+.word-tag__gloss::before { content: "· "; }
+
+@media print {
+    .label-words { display: none; }
+}
