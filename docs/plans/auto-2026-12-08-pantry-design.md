@@ -3,7 +3,7 @@
 - Status: design done (docs only), automatic (developer agent)
 - Date: 2026-12-08
 - Origin: Marvin's wish 20a ([big-directions.md](big-directions.md#20-pantry)); decision in
-  [ADR 0039](../adr/0039-pantry-as-the-shopping-lists-third-state.md); mock-up
+  [ADR 0040](../adr/0040-pantry-as-the-shopping-lists-third-state.md); mock-up
   `docs/design/mockups/pantry.js`
 
 Docs only, no code. This stage fixes where the pantry lives and how items get in and out,
@@ -19,7 +19,7 @@ ticked off and removed. A separate inventory would mean typing the shop twice.
 
 Pantry as its own tab or settings page, pantry rows inside `shopping-list.json`, guessing
 stock from every tick, exact amounts everywhere, best-before dates per item. Reasons in
-ADR 0039, "Rejected alternatives".
+ADR 0040, "Rejected alternatives".
 
 ## Fit
 
@@ -65,7 +65,7 @@ ticked off, the "Erledigt" block, markets, prices).
 - **Item sheet** (20b): amount, "Geöffnet am" (date, default today), "Aufgebraucht",
   department; the same sheet pattern as the list's item sheet.
 
-Data, rules and offline: ADR 0039 points 1, 4, 5, 7.
+Data, rules and offline: ADR 0040 points 1, 4, 5, 7.
 
 ## Stages (unchanged order)
 
@@ -101,10 +101,12 @@ gate on `/einkauf/zuhause` light and dark.
 
 ## Acceptance criteria
 
-- ADR 0039 fixes the place (Shopping tab switch), the model (third state, own household
+- ADR 0040 fixes the place (Shopping tab switch), the model (third state, own household
   file, shared item key), in and out flows, storage rules and offline behaviour, with
   alternatives.
 - The mock-up shows list, at home and after cooking in light and dark.
+- For 20d: every row of `storage-rules.json` carries a source, the stricter
+  histamine-sensitive value included; a row without one fails the knowledge base tests.
 - No code, no new account, no cost.
 
 ## Out of scope

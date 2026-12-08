@@ -1,4 +1,4 @@
-# 0039. Pantry: "Zu Hause" is the shopping list's third state, inside the Shopping tab
+# 0040. Pantry: "Zu Hause" is the shopping list's third state, inside the Shopping tab
 
 - Status: proposed
 - Date: 2026-12-08
@@ -51,7 +51,9 @@ tabs, ADR 0025).
    `change-schema`, ADR 0026), like departments; the runtime reads the rows and a pure
    function compares the opened date with today (date as input, deterministic). The hint is
    a quiet line with a clock icon in `--color-text-2`, never a traffic-light colour, never a
-   verdict change. Items without a rule show none. No rule without a source.
+   verdict change. Items without a rule show none. No rule without a source, and that
+   holds per row: a stricter value for histamine-sensitive parties needs its own source too
+   (acceptance criterion of 20d).
 6. **Recipes from what is there (20d).** "Kochen mit dem, was da ist" on "Zu Hause" opens
    the recipe list with a filter that ranks recipes by how many of their lines the pantry
    covers (stored canonical names against pantry canonical names), for "Heute für", with

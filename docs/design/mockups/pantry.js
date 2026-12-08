@@ -1,4 +1,4 @@
-// Mock-up of the pantry "Zu Hause" (ADR 0039, plan docs/plans/auto-2026-12-08-pantry-design.md).
+// Mock-up of the pantry "Zu Hause" (ADR 0040, plan docs/plans/auto-2026-12-08-pantry-design.md).
 // Not shipped code: it rewrites the live shopping list in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), put two
 // recipes on the list and tick a few lines, open /einkauf at 390 px, set `window.MOCK_STATE`
