@@ -3,12 +3,16 @@ using DAOlicious.Web.Accounts;
 namespace DAOlicious.Web.Household;
 
 /// <summary>
-/// Knows every household and hands out its stores (ADR 0036, decision 3). Today there is
-/// exactly one, household one (<see cref="HomeId"/>) in the existing data directory; the
-/// index of further households (<c>households.json</c>) comes with wish 17c.
+/// Knows every household and hands out its stores (ADR 0036, decision 3): household one
+/// (<see cref="HomeId"/>) in the existing data directory and the further households of
+/// <c>households.json</c> (<see cref="HouseholdIndex"/>, wish 17c), each built once on first
+/// use and kept, so its gate and file caches live as long as the app.
 /// </summary>
 /// <param name="home">The stores of household one.</param>
-public sealed class HouseholdRegistry(HouseholdStores home)
+/// <param name="index">The index of further households; null = only household one.</param>
+/// <param name="build">Builds the stores of a listed household in its folder.</param>
+public sealed class HouseholdRegistry(
+    HouseholdStores home, HouseholdIndex? index = null, Func<HouseholdEntry, string, HouseholdStores>? build = null)
 {
     /// <summary>Id of household one, the existing data directory; also for accounts without a household.</summary>
     public const string HomeId = "home";
@@ -17,6 +21,8 @@ public sealed class HouseholdRegistry(HouseholdStores home)
 
     /// <summary>Id of the agent's demo household (ADR 0038 stage 2).</summary>
     public const string DemoId = "agent-demo";
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<HouseholdStores>> _further = new(StringComparer.Ordinal);
 
     private HouseholdStores? _demo;
 
@@ -35,10 +41,14 @@ public sealed class HouseholdRegistry(HouseholdStores home)
 
     /// <summary>
     /// The households whose data is kept and backed up (ADR 0036, decision 9): household one
-    /// today; 17c adds the ones of <c>households.json</c>. The agent's demo household is not
-    /// among them: it is built afresh from demo data after every start (ADR 0038).
+    /// and the ones of <c>households.json</c>. The agent's demo household is not among them:
+    /// it is built afresh from demo data after every start (ADR 0038).
     /// </summary>
-    public IReadOnlyList<HouseholdStores> Kept => [Home];
+    public IReadOnlyList<HouseholdStores> Kept =>
+        [Home, .. (index?.All() ?? []).Select(e => Find(e.Id)).OfType<HouseholdStores>()];
+
+    /// <summary>The index of further households, or null when this app keeps only household one.</summary>
+    public HouseholdIndex? Index => index;
 
     /// <summary>The household with this id, or null when there is none.</summary>
     /// <param name="id">Household id; null or empty means household one.</param>
@@ -46,8 +56,43 @@ public sealed class HouseholdRegistry(HouseholdStores home)
     {
         null or "" or HomeId => Home,
         DemoId => Demo,
-        _ => null,
+        _ => Further(id),
     };
+
+    private HouseholdStores? Further(string id)
+    {
+        if (_further.TryGetValue(id, out var known))
+        {
+            return known.Value;
+        }
+
+        if (build is null || index?.Find(id) is not { } entry)
+        {
+            return null;
+        }
+
+        var dir = index.DirectoryOf(entry);
+        return _further.GetOrAdd(id, _ => new Lazy<HouseholdStores>(() => build(entry, dir))).Value;
+    }
+
+    /// <summary>
+    /// The kept household whose shopping share link is <paramref name="token"/>, or null. Few
+    /// households, so they are asked in turn instead of keeping a global link index (ADR 0036
+    /// decision 6, amended for wish 17c); each compares in constant time.
+    /// </summary>
+    public HouseholdStores? OwnerOfShareLink(string? token) =>
+        string.IsNullOrEmpty(token) ? null : Kept.FirstOrDefault(h => h.Share.Find(token) is not null);
+
+    /// <summary>
+    /// Makes <paramref name="household"/> the request's household before anything resolves a
+    /// store: for requests that carry a token instead of a sign-in cookie (extension, app).
+    /// </summary>
+    public static void Pin(HttpContext context, HouseholdStores household)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(household);
+        context.Items[CurrentKey] = household;
+    }
 
     /// <summary>
     /// The household of a request: the signed-in account's household, household one without

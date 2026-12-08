@@ -57,7 +57,15 @@ public static class ArticleFile
             : new Article(id, topics, sources, reviewed, texts, kind);
     }
 
-    private static ArticleText? Section(IReadOnlyList<string> lines)
+    private static ArticleText? Section(IReadOnlyList<string> lines) =>
+        Heading(lines) is var (title, shortTitle, body) && body.Count > 0 ? new ArticleText(title, shortTitle, body) : null;
+
+    /// <summary>
+    /// The head of a language section shared by articles and course paths (ADR 0058): the
+    /// <c># Title</c> line, the <c>short:</c> line and the body lines after them (leading and
+    /// trailing blank lines dropped); null when the title or the short title is missing.
+    /// </summary>
+    internal static (string Title, string ShortTitle, List<string> Body)? Heading(IReadOnlyList<string> lines)
     {
         string? title = null, shortTitle = null;
         var body = new List<string>();
@@ -83,9 +91,7 @@ public static class ArticleFile
             body.RemoveAt(body.Count - 1);
         }
 
-        return title is { Length: > 0 } && shortTitle is { Length: > 0 } && body.Count > 0
-            ? new ArticleText(title, shortTitle, body)
-            : null;
+        return title is { Length: > 0 } && shortTitle is { Length: > 0 } ? (title, shortTitle, body) : null;
     }
 
     private static List<string> Words(string value) => [.. value.Split(' ', StringSplitOptions.RemoveEmptyEntries)];
