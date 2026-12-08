@@ -84,6 +84,34 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null)
         }
     }
 
+    /// <summary>
+    /// For comparison next to the shown price: per normalised item name the last prices paid at
+    /// other named markets than the one <see cref="All"/> shows for <paramref name="market"/>,
+    /// newest first, at most <paramref name="max"/>. Items without another market are left out.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> Elsewhere(string? market = null, int max = 2)
+    {
+        lock (_gate)
+        {
+            var result = new Dictionary<string, IReadOnlyList<PaidPrice>>(StringComparer.Ordinal);
+            foreach (var group in Load().GroupBy(p => p.Item, StringComparer.Ordinal))
+            {
+                var shown = Preferred(group, market);
+                List<PaidPrice> others = [.. group
+                    .Where(p => !string.IsNullOrWhiteSpace(p.Market) && !SameMarket(p.Market, shown.Market))
+                    .OrderByDescending(p => p.At)
+                    .DistinctBy(p => p.Market!.Trim().ToUpperInvariant())
+                    .Take(max)];
+                if (others.Count > 0)
+                {
+                    result[group.Key] = others;
+                }
+            }
+
+            return result;
+        }
+    }
+
     /// <summary>Same market (case-insensitive) or, both unset, no market.</summary>
     public static bool SameMarket(string? a, string? b) =>
         string.Equals(a?.Trim() ?? "", b?.Trim() ?? "", StringComparison.OrdinalIgnoreCase);

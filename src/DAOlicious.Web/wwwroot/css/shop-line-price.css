@@ -1,0 +1,5 @@
+/* Other markets' last prices next to the shown one ("· Migros 2.40"): a market and its
+   price never break apart, the separators wrap like a sentence. */
+.shop-item__price-other {
+  white-space: nowrap;
+}
