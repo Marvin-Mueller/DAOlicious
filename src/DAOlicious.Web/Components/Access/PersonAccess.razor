@@ -1,4 +1,5 @@
 @using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Household
 @using Microsoft.AspNetCore.Identity
 @inject AccountStore Accounts
 @* "Zugang" on a person's page (ADR 0015; 2026-12-07, Marvin: people, household and access
@@ -114,7 +115,7 @@
             return;
         }
 
-        _account = Accounts.All().FirstOrDefault(a => a.ProfileId == Person.Id);
+        _account = ctx.RequestServices.CurrentAccounts().FirstOrDefault(a => a.ProfileId == Person.Id);
         _meLinked = _me.ProfileId is { } mine && ctx.RequestServices.GetRequiredService<ProfileStore>().GetAll().Any(p => p.Id == mine);
         // Everything open for this person: invitations made for them and device links of their account.
         _invitations = [.. Accounts.OpenInvitations().Where(i =>
