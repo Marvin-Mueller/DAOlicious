@@ -3,9 +3,11 @@
  * traffic light next to the recipe title.
  *
  * Data flow:
- *  1. isRecipePage(location.href, document) → no recipe → no-op.
+ *  1. isRecipePage(location.href, document) → no recipe yet → watch the page for a while.
+ *     Single-page portals may add the schema.org Recipe (or the title) only after
+ *     hydration, so detection runs again on DOM changes for LATE_RECIPE_WINDOW_MS.
  *     On client-side navigation to another URL everything starts over (badge removed).
- *  2. Find the title element defensively via selectors.ts → not found → no-op.
+ *  2. Find the title element defensively via selectors.ts → not found → as in 1.
  *  3. Idempotency check via data-dao-injected on the title.
  *  4. Inject a spinner inline next to the title.
  *  5. Send a VerdictRequest via browser.runtime.sendMessage.
@@ -40,6 +42,11 @@ import {
 const BADGE_MARKER = "data-dao-badge";
 /** Phase marker on the badge, so render() avoids needless redraws. */
 const PHASE_MARKER = "data-dao-phase";
+/**
+ * How long after a page (URL) starts a recipe that shows up late is still picked up.
+ * Bounded, so list pages with endless scrolling do not re-parse their JSON-LD forever.
+ */
+export const LATE_RECIPE_WINDOW_MS = 10_000;
 
 // ---------------------------------------------------------------------------
 // Module state: the verdict is fetched exactly ONCE per page URL; render() is
@@ -64,6 +71,8 @@ let requested = false;
 let pageUrl: string | null = null;
 let observer: MutationObserver | null = null;
 let renderTimer: ReturnType<typeof setTimeout> | null = null;
+/** When the current URL was first seen; starts the window for a late recipe. */
+let pageStartedAt = 0;
 
 /** Builds the DOM node for the current state (fresh, never reused). */
 function buildBadgeNode(): HTMLElement {
@@ -125,7 +134,13 @@ function startObserver(): void {
         void restartForNewPage();
         return;
       }
-      render();
+      if (!requested && Date.now() - pageStartedAt < LATE_RECIPE_WINDOW_MS) {
+        void initDetailPage(); // the recipe data or the title may have arrived just now
+        return;
+      }
+      if (requested) {
+        render(); // only a detected recipe carries a badge
+      }
     }, 50);
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
@@ -183,24 +198,29 @@ export function stopDetailPage(): void {
  */
 export async function initDetailPage(): Promise<void> {
   const requestUrl = location.href;
+  if (requestUrl !== pageUrl) {
+    pageStartedAt = Date.now();
+  }
   pageUrl = requestUrl;
+  // Watch the DOM from the start: SPA re-renders, client-side navigation and a recipe
+  // that a single-page portal only adds after hydration (checked again for a while).
+  startObserver();
 
   // 1. Only single recipes: a Chefkoch recipe URL, or a portal page with a schema.org Recipe
   if (!isRecipePage(requestUrl, document)) {
-    // Not a recipe (e.g. category page) → graceful no-op
+    // Not a recipe (yet; e.g. category page) → no badge
     return;
   }
 
   // 2. Find the title element
   const titleEl = findRecipeTitleElement(document);
   if (titleEl === null) {
-    // DOM has no recognisable title → graceful no-op
+    // DOM has no recognisable title (yet) → no badge
     return;
   }
 
-  // 3. Inject the spinner and guard against SPA re-renders
+  // 3. Inject the spinner (the observer keeps it across SPA re-renders)
   render();
-  startObserver();
 
   // 4. Fetch the verdict only ONCE (idempotent on repeated calls/SPA)
   if (requested) {
