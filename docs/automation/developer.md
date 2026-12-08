@@ -96,15 +96,17 @@ adopt it instead of skipping it:
 ## 3. Auto draft left behind
 
 Draft PR on `auto/…`, not locked (see 0.6), either with `auto:changes-requested` or
-without activity for 2 h: set the lock, take over and finish it (sections 4c to 6). This
+without activity for 2 h: set the lock, take over and finish it (sections 4d to 6). This
 also applies to drafts with `auto:changes-requested`: remove the label and bring the PR to
 "ready" via section 5. If a feature is not finished in one run, push the intermediate
 state, leave the PR as a draft and remove the lock; a later run will take it over.
 
 ## 4. New feature from the backlog
 
-Only if fewer than **10** auto PRs are open (all open PRs with label `auto`, including
-drafts and taken-over manual PRs; backlog PRs `auto/ideas-…` and Dependabot do not count).
+Only if fewer auto PRs are open than "Max open auto PRs" in the throughput limits of
+`docs/automation/README.md` (all open PRs with label `auto`, including drafts and taken-over
+manual PRs; backlog PRs `auto/ideas-…` and Dependabot do not count; boost or normal column
+by date).
 Otherwise stop ("Nichts Wichtiges.").
 
 ### 4a. Pick an entry
@@ -152,11 +154,41 @@ Not allowed (note under "Needs Marvin" in `ideas.md` instead of building): new a
 running costs, new secrets, larger Fly resources, irreversible changes to production data,
 publishing the SIGHI data.
 
-### 4b. Write the plan
+### 4b. Fit check: adapt the app, do not bolt on
+
+Marvin's standing rule (2026-12-08, principles item 3): a feature must look as if the app
+had been designed with it from the start. Before you write the plan, answer four questions
+against the current app (start it with demo data, skill `check-ui`, and walk the flow the
+feature belongs to):
+1. **Flow and navigation:** where does a person expect this? Which existing page, sheet or
+   step does it extend? A new page, tab, header button or settings section is the last
+   resort and needs a reason why no existing place fits.
+2. **Concepts:** does it bring a new term, list, store or setting that already exists in
+   another form (e.g. a second kind of "phase", a second per-person switch list, a second
+   list of markets)? Then reuse or merge it instead of adding a parallel one.
+3. **Design system:** do the existing components and tokens (`docs/design/README.md`,
+   `/design`) carry it? If a new pattern is needed, add it to the design system (doc,
+   catalogue) so later features reuse it, instead of styling one page by hand.
+4. **Code architecture:** does it fit `docs/architecture.md` and the ADRs as they are, or
+   would it be squeezed in (logic in a page, a second store for the same thing, a growing
+   `Program.cs`, special cases in shared code)?
+
+If the honest answer to any question is "the existing structure does not fit", **change the
+structure first**: restructure the page or navigation, extend the design system or the
+architecture, and write that down in the plan (section "Fit") and, for navigation, data or
+layer changes, in an ADR. If that restructuring is too big for this PR, build it as its own
+stage first (stacked, section 4a) and note the feature as depending on it; do not ship the
+feature as a bolt-on "for now". A restructuring that moves or removes something people
+already use is named in the PR body and the changelog, and reported to Marvin in the final
+message.
+
+### 4c. Write the plan
 
 File `docs/plans/auto-<YYYY-MM-DD>-<slug>.md` with: status/date/origin (automatic),
-problem and benefit, alternatives considered and why rejected, design (affected
-projects/files, data model, UI), **architecture** (read `docs/architecture.md` and
+problem and benefit, alternatives considered and why rejected, **fit** (the answers from
+4b: where it lives in the flow, which existing concepts and components it reuses, what
+was restructured and why), design (affected projects/files, data model, UI),
+**architecture** (read `docs/architecture.md` and
 `docs/adr/` first: which project gets what, which dependencies are allowed, what runs in
 ingest, what at runtime; if it does not fit the picture, first write an ADR following
 `docs/adr/README.md` instead of building around it), test strategy, risks, acceptance
@@ -164,7 +196,7 @@ criteria, explicitly out of scope.
 New ideas that come up on the way go only into the PR body under "Ideas for later" (the
 idea agent picks them up); do not touch `ideas.md` (avoids conflicts between parallel PRs).
 
-### 4c. Build
+### 4d. Build
 
 On the reserved branch. Small, clean commits, push regularly (CI runs on drafts too). Tests
 for new logic are mandatory; domain logic stays pure. Before the PR, all affected suites
@@ -242,7 +274,7 @@ pushed as a draft or issue opened) do not stop, but carry on:
    - A tool or network error keeps repeating, or the last task ended with
      `auto:needs-human`.
 3. Otherwise back to section 0.1 (`git fetch`, check the pause switch again, fresh from
-   `origin/master`) and take the next applicable task from 1 to 4. The limit of 10 open auto
+   `origin/master`) and take the next applicable task from 1 to 4. The limit of open auto
    PRs (section 4) applies anew each time; PRs you set to "ready" in this run wait for the
    reviewer and are not candidates. If nothing applies any more: stop.
 4. Time budget for a single task: if you notice that a feature will not be done by the
@@ -257,18 +289,23 @@ pause until the next full hour, runs start their successors themselves with `fir
 **without extra text** on the scheduled task "DAOlicious developer agent" (find the id by
 name via `list_triggers`; it starts a fresh, independent session).
 
+Thresholds below come from the throughput limits in `docs/automation/README.md` (boost or
+normal column by date). The conflict brake there blocks fan-out and successors.
+
 - **Fan-out** (at most once per run, right after reserving a backlog entry in 4a): fire
-  one developer run if at least **2 more free entries** remain (4a) and fewer than **6**
-  open auto PRs carry `auto:in-progress`.
+  one developer run if at least the fan-out threshold of more free entries remain (4a) and
+  fewer open auto PRs carry `auto:in-progress` than "Max developer runs in parallel".
 - **Successor** (once, at the very end of the run): fire one developer run if you stopped
   because of the 90-minute, 5-task or context rule **and** there is still work (a free
   backlog entry, a PR needing work, a red deploy).
-- **Never fire** when you stopped because nothing applies, because of the 10-PR limit,
+- **Never fire** when you stopped because nothing applies, because of the open-PR limit, the conflict brake,
   `.automation-paused`, a repeating error or `auto:needs-human`, or when you are a run that
   is only cleaning up. Idle runs end the chain; the hourly run restarts it.
-- **Backlog running dry:** if nothing applies any more and fewer than 3 free "Ready"
-  entries are left, fire the scheduled task "DAOlicious idea agent" once (without text)
-  instead of waiting for its next slot.
+- **Backlog running dry:** when free "Ready" entries drop below the idea-agent threshold
+  (check after reserving in 4a and at the end of the run), fire the scheduled task
+  "DAOlicious idea agent" once (without text) instead of waiting for its next slot, but
+  only if no `auto/ideas-…` PR was opened in the last 30 minutes (one is probably still
+  running).
 - If `fire_trigger` is refused (for example "fired too many times in the past hour") or
   fails: do not retry, do not loop, do not use `sleep`; the hourly run takes over. Never
   create, change or delete scheduled tasks.
@@ -293,11 +330,13 @@ does not apply, justify briefly as "n/a" in the PR body.
   `docs/design/`, anti-slop rules). Before the PR take phone screenshots light and dark,
   criticize yourself, improve and fill in the section "Visual check" in the PR body.
   Without it the reviewer does not approve.
-- **Overview (guiding principle "breadth with guidance", feature map):** if the feature
-  brings a new menu item, a new page or a header button, and on every third feature run:
-  check navigation and information architecture as a whole. Rather hook into the existing
-  flow than put things next to it; one main task per page. Result in the PR body under
-  "Overview" (fits / restructured / restructuring as an idea).
+- **Fit (guiding principle "breadth with guidance", feature map, section 4b):** every
+  feature PR has a section "Fit" in the body: where the feature lives in the flow, what
+  it reuses, what was restructured (navigation, design system, architecture) or why
+  nothing had to be. One main task per page; rather hook into the existing flow than put
+  things next to it. If the feature brings a new menu item, page, header button or
+  settings section, also check navigation and information architecture as a whole and
+  say so there.
 - **Texts:** informal "du" form in German, the same terms as in the rest of the app
   (traffic light, profile, substitute), no technical terms from the code. Never hard-coded:
   every visible text as a key in `src/DAOlicious.Web/Locales/` for de, en, es, gsw-zh,

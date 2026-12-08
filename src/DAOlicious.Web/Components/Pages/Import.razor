@@ -42,6 +42,8 @@
     <button type="submit" class="btn btn--primary btn--block">@T["Import.Submit"]</button>
 </form>
 
+<ImportOpenDrafts />
+
 @if (ProblemText is { } problem)
 {
     <Notice Kind="error" Title="@T["Draft.Problem"]">@problem</Notice>
