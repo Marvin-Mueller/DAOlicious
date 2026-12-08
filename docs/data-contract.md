@@ -17,7 +17,9 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 - **`schemaVersion`** (`PRAGMA user_version`): which tables and columns a file has. The ingest
   stamps it after all migrations and never lowers it. `0` = file from before the stamp.
   `/ops/status` shows `schema.db` (the file) next to `schema.app` (the newest version this
-  app knows).
+  app knows). A file newer than the app (`schema.db > schema.app`, e.g. after an image
+  rollback) turns `health` to `Degraded` (health check "schema"; `/healthz` stays 200), which
+  the 6-hourly ops check reports.
 - **`flagsVersion`** (column `flags_version`, per row): the format of `flags_json`. Rows with an
   older version are read as "legacy" (flags only for the default profile) until the ingest
   re-rates them (ADR 0019).
