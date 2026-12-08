@@ -109,6 +109,21 @@ public sealed class HouseholdFolderTests : IDisposable
     }
 
     [Fact]
+    public async Task Prices_WaitForTheHouseholdGate()
+    {
+        var household = new HouseholdFolder(_dir);
+        var prices = new ShoppingPriceStore(household.PathOf(ShoppingPriceStore.FileName), household.Gate);
+        var at = new DateTimeOffset(Today.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+
+        await AssertWaitsForGate(
+            household,
+            whileHeld: () => _ = prices.Note([("Reis", "2.40")], "Migros Bern", at),
+            blocked: () => _ = prices.Note([("Hafermilch", "1.95")], "Migros Bern", at));
+
+        Assert.Equal(2, prices.All().Count);
+    }
+
+    [Fact]
     public async Task WalkOrders_WaitForTheHouseholdGate()
     {
         var household = new HouseholdFolder(_dir);

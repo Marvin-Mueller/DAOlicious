@@ -39,4 +39,4 @@ Low.
 
 ## Out of scope
 
-Shopping list, trip, prices (#170), markets, recipe extras (one PR each).
+Shopping list, trip, markets, recipe extras (prices moved in #170) (one PR each).
