@@ -46,10 +46,10 @@ var profilesPath = builder.Configuration["Daolicious:ProfilesPath"];
 profilesPath = string.IsNullOrWhiteSpace(profilesPath)
     ? Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "profiles.json")
     : profilesPath;
+_ = builder.Services.AddSingleton(new ProfileStore(profilesPath));
 // The household's folder (next to the profiles) with the one lock its stores share (ADR 0027).
 var household = new HouseholdFolder(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!);
 _ = builder.Services.AddSingleton(household);
-_ = builder.Services.AddSingleton(new ProfileStore(profilesPath, household.Gate));
 
 // Saved groups ("Haushalt") next to the profiles; today's choice resets at night in this zone.
 var groupsPath = household.PathOf("groups.json");
@@ -63,14 +63,15 @@ _ = builder.Services.AddSingleton(sp => new AudienceResolver(
 
 // Accounts with passkeys (ADR 0015), next to the profiles.
 var accountsPath = household.PathOf(AccountStore.FileName);
-_ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment(), household.Gate);
+_ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment());
 
 // The household's shopping list, also next to the profiles.
 _ = builder.Services.AddSingleton(new ShoppingListStore(
     household.PathOf(ShoppingListStore.FileName)));
 _ = builder.Services.AddScoped<OwnEntryDepartment>();
 // The food and symptom diary, per person (ADR 0025).
-_ = builder.Services.AddSingleton(new DiaryStore(household.PathOf(DiaryStore.FileName), household.Gate));
+_ = builder.Services.AddSingleton(new DiaryStore(
+    household.PathOf(DiaryStore.FileName)));
 // The week plan (recipes per day and meal with their party), next to the list.
 _ = builder.Services.AddSingleton<MealPlanStore>();
 // Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.
@@ -79,6 +80,8 @@ _ = builder.Services.AddSingleton(new MarketStore(
     household.PathOf(MarketStore.FavouritesFileName)));
 _ = builder.Services.AddSingleton(new MarketNoteStore(
     household.PathOf(MarketNoteStore.FileName)));
+_ = builder.Services.AddSingleton(new ShoppingPriceStore(
+    household.PathOf(ShoppingPriceStore.FileName)));
 _ = builder.Services.AddSingleton(new MarketWalkOrderStore(
     household.PathOf(MarketWalkOrderStore.FileName)));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
@@ -172,7 +175,8 @@ if (!string.IsNullOrWhiteSpace(keysPath))
 // DAOlicious: health check for Fly.io and the post-deploy smoke test.
 // ---------------------------------------------------------------------------
 _ = builder.Services.AddHealthChecks()
-    .AddCheck("database", new DatabaseHealthCheck(dbAbsPath));
+    .AddCheck("database", new DatabaseHealthCheck(dbAbsPath))
+    .AddCheck("schema", new SchemaHealthCheck(dbAbsPath));
 
 // ---------------------------------------------------------------------------
 // DAOlicious: operations. Errors go to a journal on the data volume that the
@@ -299,6 +303,7 @@ app.MapNewsEndpoints();
 app.MapDisclaimerEndpoints();
 app.MapFirstSetupEndpoints();
 app.MapShoppingEndpoints();
+app.MapShoppingPriceEndpoints();
 app.MapMealPlanEndpoints();
 app.MapDiaryEndpoints();
 app.MapShoppingShareEndpoints();
@@ -314,6 +319,7 @@ app.MapVerdictApi();
 // Machine-readable status and backups for the scheduled ops check.
 app.MapOpsEndpoints();
 app.MapDataExportEndpoints();
+app.MapDataRestoreEndpoints();
 app.MapFeedbackEndpoints();
 
 app.Run();

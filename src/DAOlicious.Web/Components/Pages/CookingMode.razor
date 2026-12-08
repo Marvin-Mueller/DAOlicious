@@ -82,6 +82,7 @@ else
                             <li>@Line(_recipe.Ingredients[i], marks[i], i)</li>
                         }
                     </ul>
+                    <ChecksReset RecipeId="@_recipe.Id" />
                 }
                 @if (last == 0)
                 {

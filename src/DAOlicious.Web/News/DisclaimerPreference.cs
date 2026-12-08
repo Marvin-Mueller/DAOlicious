@@ -1,4 +1,5 @@
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.News;
 
@@ -27,14 +28,7 @@ public static class DisclaimerPreference
     {
         _ = app.MapGet("/hinweis/verstanden", (HttpContext ctx, string? returnUrl) =>
         {
-            ctx.Response.Cookies.Append(Cookie, Ok, new CookieOptions
-            {
-                HttpOnly = true,
-                IsEssential = true,
-                SameSite = SameSiteMode.Lax,
-                Secure = ctx.Request.IsHttps,
-                MaxAge = TimeSpan.FromDays(400),
-            });
+            PreferenceCookie.Append(ctx, Cookie, Ok);
             return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
         });
 

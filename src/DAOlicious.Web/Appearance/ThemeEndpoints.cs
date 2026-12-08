@@ -1,4 +1,5 @@
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.Appearance;
 
@@ -37,13 +38,6 @@ public static class ThemeEndpoints
             return;
         }
 
-        ctx.Response.Cookies.Append(cookie, value, new CookieOptions
-        {
-            HttpOnly = true,
-            IsEssential = true,
-            SameSite = SameSiteMode.Lax,
-            Secure = ctx.Request.IsHttps,
-            MaxAge = TimeSpan.FromDays(365),
-        });
+        PreferenceCookie.Append(ctx, cookie, value, TimeSpan.FromDays(365));
     }
 }

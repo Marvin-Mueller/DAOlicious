@@ -83,7 +83,10 @@
         if (!done.delete(key)) done.add(key);
         try { sessionStorage.setItem(checksKey(), JSON.stringify([...done])); } catch { /* blocked: on screen only */ }
         applyChecks();
+        document.dispatchEvent(new CustomEvent('dao-checks-changed')); // shows "Untick all" (recipe-checks.js)
     };
+    // "Untick all" (recipe-checks.js) cleared the storage.
+    document.addEventListener('dao-checks-changed', () => { if (root()) applyChecks(); });
 
     // Timers ----------------------------------------------------------------------------
     // A finished timer stays until dismissed, at most an hour.

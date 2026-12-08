@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, cast
 
@@ -34,23 +35,43 @@ class ScoreBridgeError(RuntimeError):
 _REPO_ROOT = (Path(__file__).parent / ".." / "..").resolve()
 
 
-def cli_binary_dir(repo_root: Path = _REPO_ROOT) -> Path:
-    """Folder of the built CLI (the Docker image publishes it to the same place)."""
+#: Environment variable that points to the folder of a built CLI (e.g. a Release publish).
+CLI_DIR_ENV = "DAOLICIOUS_CLI_DIR"
+
+
+def cli_binary_dir(repo_root: Path = _REPO_ROOT, environ: Mapping[str, str] | None = None) -> Path:
+    """Folder of the built CLI.
+
+    ``DAOLICIOUS_CLI_DIR`` wins when set (relative paths count from the repository root);
+    otherwise the Debug build output, where the Docker image also publishes it.
+    """
+    env = os.environ if environ is None else environ
+    configured = env.get(CLI_DIR_ENV, "").strip()
+    if configured:
+        path = Path(configured).expanduser()
+        return path if path.is_absolute() else repo_root / path
     return repo_root / "src" / "DAOlicious.Ingest.Cli" / "bin" / "Debug" / "net11.0"
 
 
-def _default_cli_cmd() -> list[str]:
+def _default_cli_cmd(
+    repo_root: Path = _REPO_ROOT, environ: Mapping[str, str] | None = None
+) -> list[str]:
     """Determine the default command for the CLI invocation.
 
-    Prefers the built binary; falls back to 'dotnet run'.
-    The path is resolved relative to the repository root.
+    Prefers the built binary (see :func:`cli_binary_dir`); falls back to 'dotnet run'.
+    A configured folder without a binary is an error, not a silent fallback.
     """
-    repo_root = _REPO_ROOT
-    binary = cli_binary_dir(repo_root) / "DAOlicious.Ingest.Cli"
+    binary_dir = cli_binary_dir(repo_root, environ)
+    binary = binary_dir / "DAOlicious.Ingest.Cli"
     if binary.is_file():
         return [str(binary)]
     if Path(str(binary) + ".exe").is_file():
         return [str(binary) + ".exe"]
+    env = os.environ if environ is None else environ
+    if env.get(CLI_DIR_ENV, "").strip():
+        raise ScoreBridgeError(
+            f"{CLI_DIR_ENV} is set, but {binary_dir} holds no DAOlicious.Ingest.Cli"
+        )
 
     # Fallback: dotnet run (slower, but always available)
     project = repo_root / "src" / "DAOlicious.Ingest.Cli" / "DAOlicious.Ingest.Cli.csproj"

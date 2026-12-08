@@ -1,0 +1,48 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping
+@* "Note prices" under the ticked-off lines: after a trip, type what you paid per item; the
+   list shows it as "last paid" next time (ShoppingPriceStore). Collapsed, because it is the
+   rare step after shopping, not the shopping itself. *@
+<details class="group group--add shop-prices" id="shop-prices" data-tour="shop-prices" open="@(Noted is not null)">
+    <summary class="group__summary"><Icon Name="tag" />@T["Shopping.Prices"]</summary>
+    <div>
+        @if (Noted is { } count)
+        {
+            <Notice Kind="@(count > 0 ? "success" : "info")">@(count > 0 ? T.Plural("Shopping.Prices.Noted", count) : T["Shopping.Prices.None"])</Notice>
+        }
+        <p class="hint">@T["Shopping.Prices.Hint"]</p>
+        @if (ShoppingPriceStore.Total(Prices, Lines.Select(l => l.Name)) is { Known: > 0 } total)
+        {
+            @* What the ticked-off lines came to, from the noted prices (no shop data). *@
+            <p class="shop-prices__total">
+                @(total.Known == total.Items
+                    ? T["Shopping.Prices.Total", total.Sum.ToString("0.00", T.Language.Culture)]
+                    : T["Shopping.Prices.TotalPartial", total.Sum.ToString("0.00", T.Language.Culture), total.Known, total.Items])
+            </p>
+        }
+        <form method="post" data-enhance action="@ShoppingPriceEndpoints.Path" class="form shop-prices__form">
+            <AntiforgeryToken />
+            @foreach (var (line, i) in Lines.Select((l, i) => (l, i)))
+            {
+                var last = ShoppingPriceStore.For(Prices, line.Name);
+                <div class="shop-prices__row">
+                    <label for="price-@i" class="shop-prices__name">@line.Name</label>
+                    <input type="hidden" name="name" value="@line.Name" />
+                    <input id="price-@i" name="price" type="text" inputmode="decimal" autocomplete="off" maxlength="12"
+                           class="input shop-prices__input" value="@(last is null ? "" : last.Amount.ToString("0.00", T.Language.Culture))" />
+                </div>
+            }
+            <button type="submit" class="btn btn--secondary">@T["Shopping.Prices.Save"]</button>
+        </form>
+    </div>
+</details>
+
+@code {
+    /// <summary>The ticked-off lines of this trip.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ShoppingLine> Lines { get; set; } = [];
+
+    /// <summary>Last paid prices by item.</summary>
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, PaidPrice> Prices { get; set; } = new Dictionary<string, PaidPrice>();
+
+    [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? Noted { get; set; }
+}

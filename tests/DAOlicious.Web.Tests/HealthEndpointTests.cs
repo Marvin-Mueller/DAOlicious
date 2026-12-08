@@ -39,6 +39,18 @@ public sealed class HealthEndpointTests : IDisposable
         _ = cmd.ExecuteNonQuery();
     }
 
+    /// <summary>A schema version far beyond the one this app knows.</summary>
+    private const int FutureSchema = 99;
+
+    private void StampFutureSchema()
+    {
+        using var conn = new SqliteConnection($"Data Source={DbPath}");
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "PRAGMA user_version = 99";
+        _ = cmd.ExecuteNonQuery();
+    }
+
     private async Task<(HttpStatusCode Status, string Body)> GetHealthAsync()
     {
         await using var factory = new HealthTestFactory(DbPath);
@@ -62,6 +74,18 @@ public sealed class HealthEndpointTests : IDisposable
         var (status, body) = await GetHealthAsync();
         Assert.Equal(HttpStatusCode.ServiceUnavailable, status);
         Assert.Equal("Unhealthy", body);
+    }
+
+    [Fact]
+    public async Task DatabaseNewerThanTheAppIsDegradedButStillAnswers200()
+    {
+        CreateDb();
+        Assert.True(FutureSchema > Data.RecipeDbSchema.KnownVersion);
+        StampFutureSchema();
+
+        var (status, body) = await GetHealthAsync();
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("Degraded", body);
     }
 
     private sealed class HealthTestFactory(string dbPath) : WebApplicationFactory<Program>

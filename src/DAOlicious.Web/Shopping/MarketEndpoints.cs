@@ -1,5 +1,6 @@
 using System.Globalization;
 using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.Shopping;
 
@@ -41,14 +42,7 @@ public static class MarketEndpoints
                 : MarketChains.Toggle(MarketChains.Parse(ctx.Request.Cookies[MarketChains.Cookie]), form["kette"]);
             if (MarketChains.Format(chosen) is { } value)
             {
-                ctx.Response.Cookies.Append(MarketChains.Cookie, value, new CookieOptions
-                {
-                    HttpOnly = true,
-                    IsEssential = true,
-                    SameSite = SameSiteMode.Lax,
-                    Secure = ctx.Request.IsHttps,
-                    MaxAge = TimeSpan.FromDays(365),
-                });
+                PreferenceCookie.Append(ctx, MarketChains.Cookie, value, TimeSpan.FromDays(365));
             }
             else
             {

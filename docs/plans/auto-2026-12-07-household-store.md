@@ -32,7 +32,7 @@ household's files, a clear path to more than one household and to schema version
 | Stage | Content | Status |
 |---|---|---|
 | 1 | ADR 0027, `HouseholdFolder`, paths in `Program.cs`, week plan on the gate | this PR |
-| 2 | People, diary and accounts on the gate; "delete a person" as one step under the gate | [plan](auto-2026-12-08-household-gate-people.md) |
+| 2 | People, diary and accounts on the gate; "delete a person" as one step under the gate | idea for later |
 | 3 | Remaining stores (shopping list and trip, share link, markets, notes, walking orders, groups, recipe extras) | idea for later |
 | 4 | `household.json` with a schema version and start-up migrations, with the first format change | when needed |
 | 5 | Second household: folder per household, stores resolved per request | with multi-household |

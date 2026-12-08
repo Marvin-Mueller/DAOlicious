@@ -1,0 +1,99 @@
+using DAOlicious.Web.Shopping;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>"Note prices": typed amounts, one last price per item, kept across trips.</summary>
+public sealed class ShoppingPriceTests : IDisposable
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
+
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-prices-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("2.40", "2.40")]
+    [InlineData("2,40", "2.40")]
+    [InlineData("3", "3")]
+    [InlineData("2.–", "2")]
+    [InlineData("CHF 12.95", "12.95")]
+    [InlineData("1,999", "2.00")]
+    [InlineData(" 0.5 € ", "0.50")]
+    public void TryParse_ReadsWhatPeopleType(string text, string expected)
+    {
+        Assert.True(PaidPrice.TryParse(text, out var amount));
+        Assert.Equal(decimal.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), amount);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("gratis")]
+    [InlineData("0")]
+    [InlineData("0.001")]
+    [InlineData("1.234,50")]
+    [InlineData("99999")]
+    public void TryParse_RefusesEmptyZeroAmbiguousOrHuge(string? text) =>
+        Assert.False(PaidPrice.TryParse(text, out _));
+
+    [Fact]
+    public void Note_KeepsTheLastPricePerItem_IgnoringCaseAndSpaces()
+    {
+        var store = Store();
+
+        Assert.Equal(2, store.Note([("Laktosefreie Milch", "1.95"), ("Reis", "2.40"), ("Brot", "")], "Migros Bern", Now));
+        Assert.Equal(1, store.Note([("laktosefreie  milch ", "2.10")], null, Now.AddDays(7)));
+
+        var all = Store().All();
+        Assert.Equal(2, all.Count);
+        var milk = ShoppingPriceStore.For(all, "Laktosefreie Milch");
+        Assert.NotNull(milk);
+        Assert.Equal(2.10m, milk.Amount);
+        Assert.Null(milk.Market);
+        Assert.Equal("Migros Bern", ShoppingPriceStore.For(all, "reis")?.Market);
+        Assert.Null(ShoppingPriceStore.For(all, "Brot"));
+    }
+
+    [Fact]
+    public void Note_WithNothingReadable_WritesNoFile()
+    {
+        var store = Store();
+
+        Assert.Equal(0, store.Note([("Reis", "viel"), ("", "2")], null, Now));
+        Assert.False(File.Exists(store.FilePath));
+    }
+
+    [Fact]
+    public void Note_KeepsAtMostMaxItems_NewestFirst()
+    {
+        var store = Store();
+        _ = store.Note(Enumerable.Range(0, ShoppingPriceStore.MaxItems).Select(i => ((string?)$"Ding {i}", (string?)"1")), null, Now);
+
+        _ = store.Note([("Neu", "5")], null, Now.AddDays(1));
+
+        var all = store.All();
+        Assert.Equal(ShoppingPriceStore.MaxItems, all.Count);
+        Assert.NotNull(ShoppingPriceStore.For(all, "Neu"));
+    }
+
+    [Fact]
+    public void Total_SumsTheKnownPrices_EachItemOnce()
+    {
+        var store = Store();
+        _ = store.Note([("Reis", "2.40"), ("Milch", "1.95")], null, Now);
+
+        var (sum, known, items) = ShoppingPriceStore.Total(store.All(), ["Reis", "reis ", "Milch", "Brot"]);
+
+        Assert.Equal(4.35m, sum);
+        Assert.Equal(2, known);
+        Assert.Equal(3, items);
+    }
+
+    private ShoppingPriceStore Store() => new(Path.Combine(_dir, ShoppingPriceStore.FileName));
+}

@@ -1,4 +1,5 @@
 using System.Reflection;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Operations;
 
 namespace DAOlicious.Web.Tests;
@@ -20,11 +21,12 @@ public sealed class DataFilesTests
         ["DraftStore"] = "import drafts are temporary and expire",
     };
 
+    /// <summary>A store gets its file either as a path (string) or from the household folder (ADR 0027).</summary>
     private static IEnumerable<Type> FileStores() =>
         typeof(DataFiles).Assembly.GetTypes().Where(t =>
             t is { IsClass: true, IsAbstract: false }
             && t.Name.EndsWith("Store", StringComparison.Ordinal)
-            && t.GetConstructors().Any(c => c.GetParameters().Any(p => p.ParameterType == typeof(string))));
+            && t.GetConstructors().Any(c => c.GetParameters().Any(p => p.ParameterType == typeof(string) || p.ParameterType == typeof(HouseholdFolder))));
 
     private static IEnumerable<string> FileNamesOf(Type store) =>
         store.GetFields(BindingFlags.Public | BindingFlags.Static)
@@ -38,6 +40,7 @@ public sealed class DataFilesTests
         Assert.Contains("ShoppingShareStore", names);
         Assert.Contains("AccountStore", names);
         Assert.Contains("ProfileStore", names);
+        Assert.Contains("MealPlanStore", names);
     }
 
     [Fact]

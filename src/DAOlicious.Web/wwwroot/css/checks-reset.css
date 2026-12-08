@@ -1,0 +1,3 @@
+/* "Untick all" under the ingredient lists (ChecksReset.razor). */
+.checks-reset { margin-top: var(--space-2); margin-inline-start: calc(-1 * var(--space-2)); } /* icon in line with the list */
+.checks-reset[hidden] { display: none; }
