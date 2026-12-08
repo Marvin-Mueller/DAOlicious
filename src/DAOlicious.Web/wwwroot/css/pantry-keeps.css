@@ -1,0 +1,10 @@
+/* ---------------------------------------------------------------------------
+   Opened too long (ADR 0040 point 5, wish 20d): a quiet clock line on a pantry row and the
+   stored rule with its source in the item sheet. Muted text only, never a traffic-light colour.
+--------------------------------------------------------------------------- */
+.pantry-item__keeps { display: flex; flex-basis: 100%; align-items: center; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text-2); }
+.pantry-item__keeps .icon,
+.pantry-sheet__keeps .icon { flex: none; width: 1rem; height: 1rem; }
+.pantry-sheet__keeps { display: flex; align-items: flex-start; gap: var(--space-2); }
+.pantry-sheet__keeps .icon { margin-top: 0.15em; }
+.pantry-sheet__keeps a { color: inherit; }
