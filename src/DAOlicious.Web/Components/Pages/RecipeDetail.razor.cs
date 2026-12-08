@@ -20,12 +20,23 @@ public partial class RecipeDetail
     /// <summary>
     /// Only compares the people's dislikes with the canonical names stored at import and, when
     /// shown translated, the translated items of the lines (no lookup); each note names the
-    /// recipe's own line in the shown language.
+    /// recipe's own line in the shown language. Hot lines (stamped at ingest, ADR 0045 point 4)
+    /// follow for each person who likes it mild, unless a dislike note already names that line
+    /// for the same person.
     /// </summary>
-    private static List<(TasteNote, string)> TasteNotes(DAOlicious.Data.RecipeDetail recipe, IEnumerable<PersonProfile> people) =>
-        [.. TasteRule.Find(people, recipe.Ingredients.Select(i => i.CanonicalName),
-                recipe.IsTranslated ? recipe.Ingredients.Select(i => i.Item) : null)
-            .Select(note => (note, recipe.Ingredients.First(i =>
-                string.Equals(i.CanonicalName.Trim(), note.Ingredient, StringComparison.Ordinal)
-                || string.Equals(i.Item?.Trim(), note.Ingredient, StringComparison.Ordinal)).RawText))];
+    private static List<(TasteNote, string)> TasteNotes(DAOlicious.Data.RecipeDetail recipe, IReadOnlyList<PersonProfile> people)
+    {
+        List<(TasteNote Note, string Line)> dislikes =
+        [
+            .. TasteRule.Find(people, recipe.Ingredients.Select(i => i.CanonicalName),
+                    recipe.IsTranslated ? recipe.Ingredients.Select(i => i.Item) : null)
+                .Select(note => (note, recipe.Ingredients.First(i =>
+                    string.Equals(i.CanonicalName.Trim(), note.Ingredient, StringComparison.Ordinal)
+                    || string.Equals(i.Item?.Trim(), note.Ingredient, StringComparison.Ordinal)).RawText)),
+        ];
+        var hot = TasteRule.FindHot(people, recipe.Ingredients.Where(i => i.Hot).Select(i => i.RawText))
+            .Where(note => !dislikes.Exists(d => d.Note.Person == note.Person && d.Line == note.Ingredient))
+            .Select(note => (note, note.Ingredient));
+        return [.. dislikes, .. hot];
+    }
 }

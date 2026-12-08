@@ -288,6 +288,20 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     public AgeGroup AgeGroup { get; init; }
 
     /// <summary>
+    /// "Mag es mild" (ADR 0045 point 4): lines stamped hot at ingest get a quiet taste note for
+    /// this person (<see cref="TasteRule.FindHot"/>). A taste, never part of the verdict.
+    /// Null until the switch is saved: then the age band decides (<see cref="LikesMild"/>), so
+    /// children stored before the switch existed are covered too.
+    /// </summary>
+    public bool? Mild { get; init; }
+
+    /// <summary>Whether this person likes it mild: the saved switch, otherwise the default of the age band.</summary>
+    public bool LikesMild() => Mild ?? MildByDefault(AgeGroup);
+
+    /// <summary>Whether a band starts with "Mag es mild" switched on when it is chosen (1 to 6 years, ADR 0045).</summary>
+    public static bool MildByDefault(AgeGroup group) => group is AgeGroup.Toddler or AgeGroup.Small;
+
+    /// <summary>
     /// Set when the person is a guest who answered an invitation for one meal (ADR 0047);
     /// null for the household's own people (and in every older <c>profiles.json</c>).
     /// </summary>
