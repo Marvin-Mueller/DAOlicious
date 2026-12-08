@@ -1,0 +1,24 @@
+@* Title and the two halves of "Auswärts essen" (ADR 0033): the kitchen card and the menu photo.
+   The segmented control only when the page is for "Today for" (not for one person). *@
+<header class="page-header">
+    <h1 class="page-title">@T["EatingOut.Title"]</h1>
+    <p class="page-subtitle">@Subtitle</p>
+</header>
+@if (ShowTabs)
+{
+    <nav class="segmented eat__tabs" aria-label="@T["EatingOut.Title"]" data-tour="eat-tabs">
+        <a href="/auswaerts" class="segmented__item" aria-current="@(Menu ? null : "page")">@T["EatingOut.Tab.Card"]</a>
+        <a href="/auswaerts/speisekarte" class="segmented__item" aria-current="@(Menu ? "page" : null)">@T["EatingOut.Tab.Menu"]</a>
+    </nav>
+}
+
+@code {
+    /// <summary>True on the menu half.</summary>
+    [Parameter] public bool Menu { get; set; }
+
+    /// <summary>One line under the title.</summary>
+    [Parameter, EditorRequired] public string Subtitle { get; set; } = "";
+
+    /// <summary>False on the card for one person (opened from their settings page).</summary>
+    [Parameter] public bool ShowTabs { get; set; } = true;
+}

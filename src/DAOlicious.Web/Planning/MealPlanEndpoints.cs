@@ -26,6 +26,9 @@ public static class MealPlanEndpoints
     /// <summary>Query parameter on the recipe page after planning it.</summary>
     public const string PlannedParam = "geplant";
 
+    /// <summary>Query parameter on the week after moving a dish: the new day when moved, "voll" when that day was full.</summary>
+    public const string MovedParam = "verschoben";
+
     /// <summary>Query parameter on the week after "Fill the week": how many dinners were planned.</summary>
     public const string FilledParam = "gefuellt";
 
@@ -133,6 +136,30 @@ public static class MealPlanEndpoints
             var today = audiences.Today();
             plan.Remove(form["id"].ToString(), today);
             return Results.LocalRedirect(WeekUrl(ParseDay(form[WeekParam]) ?? today));
+        });
+
+        // "Move" on a planned dish: another day and meal; party, leftovers mark and fresh lines follow.
+        _ = app.MapPost("/woche/verschieben", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan, ShoppingListStore list) =>
+        {
+            var today = audiences.Today();
+            var back = WeekUrl(ParseDay(form[WeekParam]) ?? today);
+            if (ParseDay(form["day"]) is not { } day || ParseMeal(form["meal"]) is not { } meal || !CanPlan(day, today))
+            {
+                return Results.LocalRedirect(back);
+            }
+
+            var move = plan.Move(form["id"].ToString(), day, meal, today);
+            if (move.Result == PlanMoveResult.Full)
+            {
+                return Results.LocalRedirect($"{back}&{MovedParam}=voll");
+            }
+
+            if (move is { Result: PlanMoveResult.Moved, Before: { } before } && before.Day != day)
+            {
+                list.MoveFreshDay(before.RecipeId, before.Day, day);
+            }
+
+            return move.Result == PlanMoveResult.Moved ? Results.LocalRedirect($"{WeekUrl(day)}&{MovedParam}={Iso(day)}") : Results.LocalRedirect(back);
         });
 
         // "Fill the week": a green dinner for every open evening, for the party under "Today for".

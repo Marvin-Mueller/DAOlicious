@@ -177,24 +177,31 @@ def build_content(
 # --- Claude -------------------------------------------------------------------
 
 
-def ask_claude(
+def ask_claude(  # noqa: PLR0913 -- keyword-only request options
     client: Any,  # noqa: ANN401 -- anthropic client, duck-typed for tests
     model: str,
     content: list[dict[str, Any]],
+    *,
     system: str = _SYSTEM_PROMPT,
+    schema: dict[str, Any] | None = None,
+    max_tokens: int = 8000,
 ) -> dict[str, Any]:
-    """One request; returns the parsed draft fields or raises ``DraftError``."""
+    """One request; returns the parsed fields or raises ``DraftError``.
+
+    *system*, *schema* and *max_tokens* default to the recipe draft (one recipe); the menu
+    photo passes its own, sized for a menu of many dishes.
+    """
     import anthropic  # noqa: PLC0415 -- only needed with a key
 
     try:
         response = client.beta.messages.create(
             model=model,
-            max_tokens=8000,
+            max_tokens=max_tokens,
             system=system,
             messages=[{"role": "user", "content": content}],
             output_config={
                 "effort": "low",
-                "format": {"type": "json_schema", "schema": _OUTPUT_SCHEMA},
+                "format": {"type": "json_schema", "schema": schema or _OUTPUT_SCHEMA},
             },
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
@@ -309,8 +316,8 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8").strip() if path.is_file() else ""
 
 
-def default_client() -> Any:  # noqa: ANN401 -- anthropic.Anthropic or None
-    """Claude client when ``ANTHROPIC_API_KEY`` is set, else None.
+def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN401 -- anthropic.Anthropic or None
+    """Claude client when ``ANTHROPIC_API_KEY`` is set, else None (*timeout_s* per request).
 
     ``DAOLICIOUS_LLM_FIXTURE`` (end-to-end tests only) names a JSON file with a fixed
     answer; then no request leaves the machine.
@@ -323,7 +330,7 @@ def default_client() -> Any:  # noqa: ANN401 -- anthropic.Anthropic or None
         return None
     import anthropic  # noqa: PLC0415
 
-    return anthropic.Anthropic(api_key=key, timeout=_REQUEST_TIMEOUT_S, max_retries=1)
+    return anthropic.Anthropic(api_key=key, timeout=timeout_s, max_retries=1)
 
 
 class FixtureClient:

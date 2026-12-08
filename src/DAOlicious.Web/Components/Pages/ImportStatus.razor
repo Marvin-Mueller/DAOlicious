@@ -72,6 +72,14 @@
             {
                 <a href="@RetryDraftAddress" class="btn btn--primary">@T["Status.Retry"]</a>
             }
+            else if (_job.Kind == ImportJobKind.ReadMenu)
+            {
+                <a href="/auswaerts/speisekarte?neu=1" class="btn btn--primary">@T["Status.Retry"]</a>
+            }
+            else if (_job.Kind == ImportJobKind.RateMenu)
+            {
+                <a href="@($"/auswaerts/speisekarte/entwurf/{_job.DraftId}")" class="btn btn--primary">@T["Draft.BackToDraft"]</a>
+            }
             else if (_job.Kind == ImportJobKind.SaveDraft)
             {
                 <a href="@($"/import/entwurf/{_job.DraftId}")" class="btn btn--primary">@T["Draft.BackToDraft"]</a>
@@ -88,18 +96,14 @@
     private ImportJob? _job;
     private int _ahead;
 
-    private string Title => _job?.Kind switch
-    {
-        ImportJobKind.Reevaluate => T["Import.ReevaluateJob"],
-        ImportJobKind.ExtractDraft => IsGenerated ? T["Draft.Job.Generate"] : T["Draft.Job.Read"],
-        ImportJobKind.SaveDraft => T["Draft.Job.Save"],
-        _ => T["Import.Title"],
-    };
+    private string Title => _job is null ? T["Import.Title"]
+        : _job.Kind == ImportJobKind.ExtractDraft && IsGenerated ? T["Draft.Job.Generate"]
+        : ImportJob.TitleOf(_job.Kind) is { } title ? T.Text(title) : T["Import.Title"];
 
     private string FailedTitle => _job?.Kind switch
     {
         ImportJobKind.Reevaluate => T["Refresh.Failed"],
-        ImportJobKind.ExtractDraft => T["Draft.Failed"],
+        ImportJobKind.ExtractDraft or ImportJobKind.ReadMenu => T["Draft.Failed"],
         _ => T["Import.Failed"],
     };
 
@@ -131,6 +135,14 @@
         else if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.ExtractDraft, DraftId: { } draftId })
         {
             Nav.NavigateTo($"/import/entwurf/{draftId}");
+        }
+        else if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.ReadMenu, DraftId: { } menuDraft })
+        {
+            Nav.NavigateTo($"/auswaerts/speisekarte/entwurf/{menuDraft}");
+        }
+        else if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.RateMenu, DraftId: { } ratedDraft })
+        {
+            Nav.NavigateTo($"/auswaerts/speisekarte?entwurf={ratedDraft}");
         }
     }
 }

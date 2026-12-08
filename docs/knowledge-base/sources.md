@@ -3,7 +3,7 @@
 | Abbr. | Source | Used for |
 |---|---|---|
 | SIGHI | Schweizerische Interessengemeinschaft Histamin-Intoleranz (Swiss Interest Group Histamine Intolerance), food list (not in the public domain, private only) | histamine class and mechanisms (`data/sighi-cache.json`) |
-| EU | Regulation (EU) No 1169/2011, Annex II | the 14 major allergens and their boundaries (e.g. oats count as cereals containing gluten; tree nuts = almond, hazelnut, walnut, cashew, pecan, Brazil nut, pistachio, macadamia) |
+| EU | Regulation (EU) No 1169/2011, Annex II | the 14 major allergens and their boundaries (e.g. oats count as cereals containing gluten; tree nuts = almond, hazelnut, walnut, cashew, pecan, Brazil nut, pistachio, macadamia; pine nuts are seeds and not on the list, so they are an own trait) |
 | EUK | Commission Notice 2017/C 428/01 | interpretation of allergen labelling |
 | DZG | Deutsche Zöliakie Gesellschaft (German Celiac Society), cereal list | gluten-free: buckwheat, millet, corn, rice, quinoa, amaranth, teff; baking powder rarely with wheat starch |
 | PV | ProVeg / Vegetarierbund (German vegetarian society) | animal rennet, gelatin, hidden animal ingredients |
