@@ -166,6 +166,7 @@ def refresh_all(  # noqa: PLR0913 -- injection parameters mirror import_many int
             delay_fn=delay_fn,
             progress_fn=progress_fn,
             translator=effective_translator,
+            household=None,  # re-storing changes how it is rated, not who has it
         )
 
     if effective_translator is not None:
@@ -192,6 +193,7 @@ def _rerate_stored_drafts(
                 draft_name="",
                 score_fn=score_fn,
                 translate=False,
+                household=None,
             )
             results.append(_ok_result(url, enriched))
         except Exception as exc:  # one broken row must not stop the refresh

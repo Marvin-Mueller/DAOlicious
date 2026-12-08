@@ -27,6 +27,7 @@ RELEASED_FINGERPRINTS = {
     3: "e575a71069491805445906ce82a188870faba3df9dd788ddf490c0a004ef3567",
     4: "8159f023fc0ba22104b06ff6e816375469abd60806fa5dc13af2e53054d0845b",
     5: "a2e2567cd3f83da24cc579e5b7d8282c553ccc9be9ef89a7b95643d6ee32f9ac",
+    6: "29eac2baee92d4fa8ffbde842646cbf962fdffcfc38b2c413e28251051299c48",
 }
 
 
@@ -79,7 +80,8 @@ def test_released_fingerprints_are_never_edited():
 
 
 @pytest.mark.parametrize(
-    "table", ["recipes", "recipe_translations", "ingest_meta", "products", "recipe_variants"]
+    "table",
+    ["recipes", "recipe_translations", "ingest_meta", "products", "recipe_variants", "recipe_households"],
 )
 def test_fresh_db_has_exactly_the_contract_columns(conn, table):
     create_schema(conn)

@@ -36,8 +36,8 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
 // Products checked in the shop (ADR 0032) live in the same database, written only by the ingest.
 // A household with a DB of its own (the agent's demo household, ADR 0038) reads that one, so
 // each of these resolves per request like the household's stores.
-_ = builder.Services.AddSingleton(new SharedRecipes(HouseholdRecipes.At(
-    dbAbsPath, Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName))));
+_ = builder.Services.AddSingleton(new SharedRecipes(
+    dbAbsPath, Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Query);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Products);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Commands);

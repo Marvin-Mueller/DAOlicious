@@ -120,9 +120,15 @@ public sealed record HouseholdRecipes(
     RecipePhotoStore Photos)
 {
     /// <summary>The recipe DB at <paramref name="dbPath"/> and the photos in <paramref name="photosPath"/>.</summary>
-    public static HouseholdRecipes At(string dbPath, string photosPath) => new(
-        new DAOlicious.Data.SqliteRecipeQuery($"Data Source={dbPath}"),
-        new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}"),
+    /// <param name="dbPath">The recipe DB.</param>
+    /// <param name="photosPath">The folder of own recipe photos.</param>
+    /// <param name="household">
+    /// The household whose recipes a shared DB shows (memberships, ADR 0036 decision 5), or null
+    /// for a DB of the household's own: every row is its.
+    /// </param>
+    public static HouseholdRecipes At(string dbPath, string photosPath, string? household = null) => new(
+        new DAOlicious.Data.SqliteRecipeQuery($"Data Source={dbPath}", household),
+        new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}", household),
         new DAOlicious.Data.SqliteProductQuery($"Data Source={dbPath}"),
         new RecipePhotoStore(photosPath));
 }

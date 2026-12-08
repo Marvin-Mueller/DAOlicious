@@ -15,7 +15,7 @@ public sealed partial class SqliteRecipeQuery
     {
         ArgumentNullException.ThrowIfNull(recipeId);
         using var conn = OpenConnection();
-        if (!VariantsTableExists(conn))
+        if (!VariantsTableExists(conn) || (household is not null && !RecipeHouseholds.Sees(conn, household, recipeId)))
         {
             // A DB from before schema version 4: no variant was ever written.
             return [];

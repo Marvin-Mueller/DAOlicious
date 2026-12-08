@@ -48,13 +48,30 @@ public static class HouseholdSetup
 
     /// <summary>The request's recipe DB: the household's own, else the shared one.</summary>
     public static HouseholdRecipes CurrentRecipes(this IServiceProvider services) =>
-        services.CurrentHousehold().Recipes ?? services.GetRequiredService<SharedRecipes>().Value;
+        services.CurrentHousehold() is var household && household.Recipes is { } own
+            ? own
+            : services.GetRequiredService<SharedRecipes>().For(household.Id);
 
     private static void PerRequest<T>(IServiceCollection services, Func<HouseholdStores, T> pick)
         where T : class =>
         services.AddTransient(sp => pick(sp.CurrentHousehold()));
 }
 
-/// <summary>The app's shared recipe DB (<c>recipes.db</c>), read by every household without one of its own.</summary>
-/// <param name="Value">Query, commands, products and photos of the shared DB.</param>
-public sealed record SharedRecipes(HouseholdRecipes Value);
+/// <summary>
+/// The app's shared recipe DB (<c>recipes.db</c>), read by every household without one of its
+/// own. Each household sees the recipes it is a member of (ADR 0036 decision 5); the readers
+/// are built once per household and kept, so their row caches live as long as the app.
+/// </summary>
+/// <param name="dbPath">The shared recipe DB.</param>
+/// <param name="photosPath">The folder of own recipe photos next to it.</param>
+public sealed class SharedRecipes(string dbPath, string photosPath)
+{
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, HouseholdRecipes> _byHousehold = new(StringComparer.Ordinal);
+
+    /// <summary>Household one's view of the shared DB.</summary>
+    public HouseholdRecipes Value => For(HouseholdRegistry.HomeId);
+
+    /// <summary>The view of the shared DB for <paramref name="householdId"/>.</summary>
+    public HouseholdRecipes For(string householdId) =>
+        _byHousehold.GetOrAdd(householdId, id => HouseholdRecipes.At(dbPath, photosPath, id));
+}

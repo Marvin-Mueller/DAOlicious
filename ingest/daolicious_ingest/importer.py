@@ -40,7 +40,13 @@ from daolicious_ingest.structural_role import (
     build_ingredient_signals,
     is_borderline,
 )
-from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
+from daolicious_ingest.write_db import (
+    HOME_HOUSEHOLD,
+    add_membership,
+    connect,
+    create_schema,
+    upsert_recipe,
+)
 
 # ---------------------------------------------------------------------------
 # TypedDicts for structured return values
@@ -201,8 +207,11 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
     image_fetch_fn: Callable[[str], bytes] | None = None,
     role_classifier: RoleClassifier | None = None,
     translator: translation.RecipeTranslator | None = None,
+    household: str | None = HOME_HOUSEHOLD,
 ) -> dict[str, Any]:
     """Validate, scrape, score, and persist a single recipe URL (any website).
+
+    *household* joins the recipe (ADR 0036); None only re-stores it ("refresh all").
 
     This function is the primary building block used by the CLI and batch
     importer.  All external I/O is injectable for deterministic unit tests.
@@ -308,6 +317,8 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
     try:
         create_schema(conn)
         upsert_recipe(conn, enriched, ingested_at)
+        if household is not None:
+            add_membership(conn, recipe_id, household, ingested_at)
         conn.commit()
         if effective_translator is not None:
             translation.translate_after_import(conn, recipe_id, effective_translator)
@@ -334,6 +345,7 @@ def import_many(  # noqa: PLR0913 -- 9 parameters are all distinct injection poi
     progress_fn: Callable[[int, int, str], None] | None = None,
     role_classifier: RoleClassifier | None = None,
     translator: translation.RecipeTranslator | None = None,
+    household: str | None = HOME_HOUSEHOLD,
 ) -> list[ImportResult]:
     """Import multiple recipe URLs, collecting errors per URL.
 
@@ -405,6 +417,7 @@ def import_many(  # noqa: PLR0913 -- 9 parameters are all distinct injection poi
                 score_fn=score_fn,
                 role_classifier=effective_classifier,
                 translator=effective_translator,
+                household=household,
             )
             results.append(_ok_result(url, enriched))
         except Exception as exc:  # intentional: collect all per-URL errors; batch must not abort

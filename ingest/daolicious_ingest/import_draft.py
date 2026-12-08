@@ -44,7 +44,13 @@ from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_web import canonical_url
 from daolicious_ingest.servings import parse_servings
 from daolicious_ingest.trash import deleted_recipe_ids
-from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
+from daolicious_ingest.write_db import (
+    HOME_HOUSEHOLD,
+    add_membership,
+    connect,
+    create_schema,
+    upsert_recipe,
+)
 
 #: Origins whose recipes are fetched again by "refresh all"; all others are re-rated
 #: from their stored lines.
@@ -99,8 +105,11 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     role_classifier: RoleClassifier | None = None,
     translator: translation.RecipeTranslator | None = None,
     translate: bool = True,
+    household: str | None = HOME_HOUSEHOLD,
 ) -> dict[str, Any]:
     """Rate *draft* like a scraped recipe and store it. Returns the enriched dict.
+
+    *household* joins the recipe (ADR 0036); None only re-stores it ("refresh all").
 
     Like a link import, the stored recipe is translated right away (ADR 0008 step 2)
     unless *translate* is false ("refresh all" translates everything afterwards).
@@ -153,6 +162,8 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     try:
         create_schema(conn)
         upsert_recipe(conn, enriched, ingested_at)
+        if household is not None:
+            add_membership(conn, recipe_id, household, ingested_at)
         conn.commit()
         effective_translator = translation.resolve(translator, db_path) if translate else None
         if effective_translator is not None:
@@ -209,6 +220,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m daolicious_ingest.import_draft")
     parser.add_argument("draft", help="Path of the reviewed draft.json")
     parser.add_argument("--db", default="data/recipes.db")
+    parser.add_argument(
+        "--household", default=HOME_HOUSEHOLD, help="Household that gets the recipe (ADR 0036)"
+    )
     args = parser.parse_args(argv)
     path = Path(args.draft)
     try:
@@ -218,6 +232,7 @@ def main(argv: list[str] | None = None) -> int:
             db_path=args.db,
             ingested_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
             draft_name=path.parent.name,
+            household=args.household,
         )
     except (OSError, ValueError) as exc:
         print(f"  ERR     {path}  -- {exc}")
