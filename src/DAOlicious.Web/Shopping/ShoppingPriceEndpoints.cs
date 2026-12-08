@@ -17,7 +17,8 @@ public static class ShoppingPriceEndpoints
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static IEndpointRouteBuilder MapShoppingPriceEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(Path, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices, TimeProvider time) =>
+        _ = app.MapPost(Path, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices,
+            Receipts.ReceiptAliasStore aliases, TimeProvider time) =>
         {
             var names = form["name"];
             var amounts = form["price"];
@@ -26,6 +27,16 @@ public static class ShoppingPriceEndpoints
             var now = time.GetUtcNow();
             // From the receipt check (/einkauf/beleg): the market and date the person confirmed there.
             var fromReceipt = form.ContainsKey(Receipts.ReceiptCheck.Marker);
+            if (fromReceipt)
+            {
+                // Lines picked by hand for an item: their price fills an empty field, and they are remembered (wish 11b).
+                var sources = form["source"];
+                var (picked, taught) = Receipts.ReceiptCheck.Picked(
+                    [.. typed.Select((row, i) => (row.Item1, row.Item2, i < sources.Count ? sources[i] : null))]);
+                typed = picked;
+                _ = aliases.Remember(taught, now);
+            }
+
             var market = fromReceipt
                 ? markets.Favourites().FirstOrDefault(m => m.Id == form["market"].ToString())?.Name
                 : MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name;
