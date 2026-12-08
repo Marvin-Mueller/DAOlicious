@@ -14,17 +14,7 @@
         <AccessNotices />
         @if (_newLink is not null)
         {
-            <div class="group access-link">
-                <p class="group__title">@T["Access.Link.Title"]</p>
-                <p class="hint">@T["Access.Link.Hint"]</p>
-                <label for="access-link" class="visually-hidden">@T["Access.Link.Title"]</label>
-                <input id="access-link" class="input" readonly value="@_newLink" />
-                <div class="sheet__actions" data-share-from="access-link" data-share-title="@T["Access.Link.Title"]">
-                    <button type="button" class="btn btn--secondary" data-share hidden><Icon Name="share" />@T["Access.Link.Share"]</button>
-                    <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Access.Link.Copy"]</button>
-                    <p class="hint" role="status" data-copy-status="@T["Access.Link.Copied"]"></p>
-                </div>
-            </div>
+            <InvitationLink Id="access-link" Link="@_newLink" />
         }
 
         @if (_account is not null && _account.Id == _me.Id)
