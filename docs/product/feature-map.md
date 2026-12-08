@@ -96,6 +96,7 @@ other gaps).
 | Grouped allergy picker with search | ✅ M | groups and six common chips on the person page (wish 10d, #221) |
 | Product scanner (barcode in the shop, answer per person) | ✅ M | design ADR 0032 (#217), products from Open Food Facts at import (13b, #235), camera sheet (13c, #240), small amounts late on the label (13d, #252), scan to tick off and keep as our product (13e, #254) |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
+| Guests fill in themselves (invite link per meal, deleted the day after) | ✅ M | "Invite guests" on a week-plan day, guest form without account, guest joins the dishes of that meal; ADR 0047, `docs/plans/auto-2026-12-08-guests-invite.md`; menu for everyone is 21c |
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | ✅ M | dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); note per row on the list and filter "Everyone likes it" (#35) |
 | Override your own tolerance per ingredient ("I do tolerate it") | ✅ | per person "tolerates anyway" / "does not tolerate" in the settings; runtime compares names with flags and recipe lines (#70) |
@@ -111,6 +112,7 @@ other gaps).
 | Show/hide red recipes | ✅ | |
 | Search (title, ingredient), typo-tolerant, while typing | ✅ | ADR 0012; multilingual with `recipe_translations` |
 | Check an ingredient (load, substitute and verdict per person of "Today for") | ✅ | in the recipe search, from the flags stored at import, no lookup at runtime (`docs/plans/auto-2026-12-07-look-up-ingredient.md`) |
+| Substitute sheet: amount, where it works, taste, product hint, note and the other substitutes with whom they suit | ✅ | tap the substitute in the "why" rows or in "Check an ingredient"; only what the stored flag carries (36b, ADR 0056, `docs/plans/auto-2026-12-08-substitute-sheet.md`); household learning "Did the substitute work?" follows (36c) |
 | Filter by time, favourites; sorting (best match, A–Z, quickest) | ✅ | filter sheet above the list |
 | Categories: suggested at import, editable, custom | ✅ | ADR 0012 item 5; chips on the recipe page |
 | Filter by category; sort "Newest" | ✅ | filter sheet, a chip on the recipe page leads to the filtered list |
@@ -188,7 +190,7 @@ other gaps).
 | Version shown in the app (linked to the changelog) | ✅ | under Help (#56) |
 | "What's new" hint after an update (can be turned off) | ✅ M | `/neuigkeiten`, ADR 0010 |
 | Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "?" → "Help and feedback" |
-| Knowledge articles: short, sourced background behind the "why" (histamine in food, fresh and leftovers, DAO, small amounts, lactose, how we rate) | ✅ M | `/wissen/{id}`, "Mehr dazu" in the verdict panel, help section "Gut zu wissen" (ADR 0041, wish 23b); more articles (allergens, fructose, salicylates …) later |
+| Knowledge articles: short, sourced background behind the "why" (histamine in food, fresh and leftovers, DAO, small amounts, lactose, how we rate, allergens and "may contain", fructose/sorbitol/FODMAP, salicylates, nickel) | ✅ M | `/wissen/{id}`, "Mehr dazu" in the verdict panel, help section "Hintergründe" (ADR 0041, wishes 23b, 23b·); nightshades, legumes and diets later |
 | Roadmap: planned, in progress, live at a glance | ✅ M | `/entwicklung` under "?" → "Help and feedback", ADR 0022 |
 | Onboarding on the first visit (pick a profile, explain the traffic light) | ✅ | the recipe list first asks for name and intolerances while only "Standard" exists (#60), then offers the five-step tour |
 | Well-designed empty, loading and error states on all pages | ✅ | recipe list and drawn empty states (#68), week plan and walk of the other pages (#117); diary without the recipe DB: `diary-without-db` |

@@ -1,0 +1,32 @@
+/* Guests of a meal on the week plan (PlanGuests, ADR 0047). The day's actions ("+ Recipe",
+   "Invite guests") share one row; the guest strip sits above them as a quiet block that
+   belongs to the day, not as a card of its own. Pattern "attached to this meal" in /design. */
+.plan-day__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.plan-day__actions .plan-day__add { justify-self: auto; }
+
+.plan-guests {
+    order: -1;
+    flex-basis: 100%;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    background: var(--color-surface-2);
+    border-radius: var(--radius-md);
+}
+.plan-guests__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+}
+.plan-guests__names { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); list-style: none; margin: 0; padding: 0; }
+.plan-guests__guest { display: flex; align-items: center; gap: var(--space-1); }
+.plan-guests__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.plan-guests__actions .btn { padding-inline: 0; }
+
+.guest-form__actions { display: grid; gap: var(--space-2); }
+.guest-form__privacy .hint { margin: 0; }
+.guest-form__lead { margin-bottom: var(--space-4); }
+.settings-guest { gap: var(--space-2); }
+.settings-guest__actions { display: flex; gap: var(--space-2); }

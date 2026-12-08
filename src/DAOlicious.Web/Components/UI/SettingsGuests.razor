@@ -1,0 +1,40 @@
+@using DAOlicious.Web.Planning
+@* Guests of one meal (ADR 0047) on the settings overview: who answered a link for a coming
+   meal, and guests of a past meal who asked to stay, with the host's choice to keep them as
+   a person of the household or delete them now (otherwise they go after a week). *@
+@if (Guests.Count > 0)
+{
+    <section class="section" id="gaeste" aria-labelledby="guests-heading">
+        <h2 id="guests-heading" class="section__title">@T["Guests.Settings.Title"]</h2>
+        <ul class="list">
+            @foreach (var guest in Guests)
+            {
+                var visit = guest.Guest!;
+                <li class="row row--compact settings-guest">
+                    <span class="row__body">
+                        <span class="row__title">@guest.Name</span>
+                        <span class="row__meta">@(visit.AwaitsKeepDecision(Today) ? T["Guests.Settings.WantsToStay"] : $"{T["Audience.Guest"]} · {PlanDates.Relative(visit.Day, Today, T)}")</span>
+                    </span>
+                    @if (visit.AwaitsKeepDecision(Today))
+                    {
+                        <form method="post" data-enhance action="/profile/gast" class="settings-guest__actions">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="id" value="@guest.Id" />
+                            <button type="submit" name="keep" value="1" class="btn btn--secondary btn--sm">@T["Guests.Settings.Keep"]<span class="visually-hidden"> (@guest.Name)</span></button>
+                            <button type="submit" name="keep" value="0" class="btn btn--quiet btn--sm">@T["Guests.Settings.Delete"]<span class="visually-hidden"> (@guest.Name)</span></button>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+        <p class="hint">@T["Guests.Settings.Hint"]</p>
+    </section>
+}
+
+@code {
+    /// <summary>Guests in display order.</summary>
+    [Parameter] public IReadOnlyList<PersonProfile> Guests { get; set; } = [];
+
+    /// <summary>The household's today.</summary>
+    [Parameter] public DateOnly Today { get; set; }
+}

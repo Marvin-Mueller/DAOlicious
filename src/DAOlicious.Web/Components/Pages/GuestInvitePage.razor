@@ -1,0 +1,136 @@
+@page "/gast/{Token}"
+@layout AuthLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using DAOlicious.Web.Guests
+@using DAOlicious.Web.Planning
+@inject GuestInviteStore Invites
+@inject GuestHost Host
+@inject AudienceResolver Audiences
+
+@* The guest's form (ADR 0047): open without an account, shows nothing of the household but
+   the host's first name, the day and the meal. *@
+<PageTitle>@T["Page.Title", T["GuestForm.Title"]]</PageTitle>
+<HeadContent><meta name="robots" content="noindex, nofollow" /><meta name="referrer" content="no-referrer" /></HeadContent>
+
+<div class="narrow auth guest-form">
+    @if (_invite is null)
+    {
+        <header class="page-header">
+            <h1 class="page-title">@T["GuestForm.Over"]</h1>
+        </header>
+        @if (Withdrawn)
+        {
+            <Notice Kind="success">@T["GuestForm.Withdrawn"]</Notice>
+        }
+        <p class="hint">@T["GuestForm.Over.Text"]</p>
+    }
+    else if (_mine is not null && !Editing)
+    {
+        <header class="page-header">
+            <h1 class="page-title">@T["GuestForm.Thanks", _mine.Name]</h1>
+            <p class="page-subtitle">@When</p>
+        </header>
+        <p class="guest-form__lead">@T["GuestForm.Thanks.Text"]</p>
+        <div class="guest-form__actions">
+            <a href="@($"{GuestEndpoints.PageUrl(Token)}?aendern=1")" class="btn btn--secondary btn--block">@T["GuestForm.Change"]</a>
+            <form method="post" data-enhance action="@($"{GuestEndpoints.PageUrl(Token)}/zurueckziehen")">
+                <AntiforgeryToken />
+                <button type="submit" class="btn btn--quiet btn--block">@T["GuestForm.Withdraw"]</button>
+            </form>
+        </div>
+    }
+    else
+    {
+        <header class="page-header">
+            <h1 class="page-title">@(_invite.CreatedBy.Length > 0 ? T["GuestForm.Title.Host", _invite.CreatedBy] : T["GuestForm.Title"])</h1>
+            <p class="page-subtitle">@When</p>
+        </header>
+        @if (Withdrawn)
+        {
+            <Notice Kind="success">@T["GuestForm.Withdrawn"]</Notice>
+        }
+        <p class="guest-form__lead">@T["GuestForm.Lead"]</p>
+        @if (Failed)
+        {
+            <Notice Kind="error">@T["GuestForm.Error"]</Notice>
+        }
+        <form method="post" data-enhance action="@GuestEndpoints.PageUrl(Token)" class="form">
+            <AntiforgeryToken />
+            <div class="field">
+                <label for="guest-name" class="field__label">@T["GuestForm.Name"]</label>
+                <input id="guest-name" name="name" class="input" required maxlength="40" autocomplete="given-name"
+                       autocapitalize="words" value="@_mine?.Name" />
+            </div>
+            <fieldset class="group__set">
+                <legend class="group__legend">@T["People.Intolerances"]</legend>
+                <label class="toggle" for="guest-histamine">
+                    <span class="toggle__text"><span>@T["People.Histamine"]</span></span>
+                    <input type="checkbox" role="switch" class="switch" id="guest-histamine" name="histamine" value="true" checked="@(_mine?.Settings.HistamineActive == true)" />
+                </label>
+                <label class="toggle" for="guest-lactose">
+                    <span class="toggle__text"><span>@T["People.Lactose"]</span></span>
+                    <input type="checkbox" role="switch" class="switch" id="guest-lactose" name="lactose" value="true" checked="@(_mine?.Settings.LactoseActive == true)" />
+                </label>
+            </fieldset>
+            <TraitFields Avoid="@(_mine?.Settings.Avoid ?? FoodTraits.None)" Diet="@(_mine?.Settings.Diet ?? Diet.Omnivore)" LactoseActive="@(_mine?.Settings.LactoseActive == true)" />
+            <div class="group__set">
+                <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
+                           Values="@(_mine?.Dislikes ?? [])" />
+            </div>
+            <fieldset class="group__set guest-form__privacy">
+                <legend class="visually-hidden">@T["GuestForm.Consent"]</legend>
+                <p class="hint">@T["GuestForm.Privacy"]</p>
+                <label class="toggle" for="guest-consent">
+                    <span class="toggle__text"><span>@T["GuestForm.Consent"]</span></span>
+                    <input type="checkbox" role="switch" class="switch" id="guest-consent" name="consent" value="true" required checked="@(_mine is not null)" />
+                </label>
+                <label class="toggle" for="guest-keep">
+                    <span class="toggle__text"><span>@T["GuestForm.Keep"]</span></span>
+                    <input type="checkbox" role="switch" class="switch" id="guest-keep" name="keep" value="true" checked="@(_mine?.Guest?.Keep == true)" />
+                </label>
+            </fieldset>
+            <button type="submit" class="btn btn--primary btn--block">@T["GuestForm.Send"]</button>
+        </form>
+    }
+    <p class="auth__alt"><a href="/datenschutz">@T["Privacy.Meta"]</a></p>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [Parameter] public string Token { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "aendern")] private string? EditParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "zurueck")] private string? WithdrawnParam { get; set; }
+
+    private bool Failed => ErrorParam is not null;
+
+    private bool Editing => EditParam is not null || Failed;
+
+    private bool Withdrawn => WithdrawnParam is not null;
+
+    private GuestInvite? _invite;
+    private PersonProfile? _mine;
+
+    private string When => _invite is null ? "" : $"{PlanDates.Relative(_invite.Day, Audiences.Today(), T)}, {PlanDates.Meal(_invite.Meal, T)}";
+
+    protected override void OnParametersSet()
+    {
+        if (HttpContext is { } ctx)
+        {
+            ctx.Response.Headers.CacheControl = "no-store";
+        }
+
+        // An unknown, ended or past link looks the same: nothing about the household. A guest who
+        // already answered keeps their page until the meal, also after "new link" or "end link".
+        var today = Audiences.Today();
+        var link = Invites.Lookup(Token);
+        _mine = link is { Invite: var found } && found.CanChange(today) && HttpContext is not null
+            ? GuestEndpoints.OwnGuest(HttpContext, found, Host)
+            : null;
+        _invite = _mine is not null || link is { Current: true, Invite: var open } && open.IsOpen(today) ? link?.Invite : null;
+    }
+}

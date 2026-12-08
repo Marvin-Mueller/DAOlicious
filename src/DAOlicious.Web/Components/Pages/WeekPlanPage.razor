@@ -2,7 +2,12 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Recipes
+@using DAOlicious.Web.Guests
+@using DAOlicious.Web.Accounts
 @inject MealPlanStore Plan
+@inject GuestInviteStore GuestInvites
+@inject GuestHost GuestHost
+@inject ProfileStore People
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject ILoggerFactory Logs
@@ -163,11 +168,19 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                     }
                 </ul>
             }
-            @if (MealPlanEndpoints.CanPlan(day, _today) && meals.Count < MealPlan.MaxPerDay)
-            {
-                <a href="@($"/woche/waehlen?tag={MealPlanEndpoints.Iso(day)}&mahlzeit={DefaultMeal(meals)}")" class="btn btn--quiet btn--sm plan-day__add"
-                   data-tour="@(day == _today ? "plan-add" : null)"><Icon Name="plus" />@T["Plan.Add"]</a>
-            }
+            <div class="plan-day__actions">
+                @if (MealPlanEndpoints.CanPlan(day, _today) && meals.Count < MealPlan.MaxPerDay)
+                {
+                    <a href="@($"/woche/waehlen?tag={MealPlanEndpoints.Iso(day)}&mahlzeit={DefaultMeal(meals)}")" class="btn btn--quiet btn--sm plan-day__add"
+                       data-tour="@(day == _today ? "plan-add" : null)"><Icon Name="plus" />@T["Plan.Add"]</a>
+                }
+                @if (MealPlanEndpoints.CanPlan(day, _today) || _invites.Any(i => i.Day == day))
+                {
+                    <PlanGuests Day="day" Today="_today" Invites="@([.. _invites.Where(i => i.Day == day)])" Guests="_guests"
+                                NewLink="@(_newLink is { } nl && nl.Day == day ? nl.Url : null)"
+                                Open="@(SheetDay == MealPlanEndpoints.Iso(day))" Meal="@(meals.Any(m => m.Entry.Meal == MealSlot.Lunch) && meals.All(m => m.Entry.Meal != MealSlot.Dinner) ? MealSlot.Lunch : MealSlot.Dinner)" />
+                }
+            </div>
         </section>
     }
 </div>
@@ -182,6 +195,8 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     [SupplyParameterFromQuery(Name = "einkauf")] private string? AddedRaw { get; set; }
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.FilledParam)] private string? FilledRaw { get; set; }
+
+    [SupplyParameterFromQuery(Name = GuestEndpoints.SheetParam)] private string? SheetDay { get; set; }
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.MovedParam)] private string? MovedRaw { get; set; }
 
@@ -260,6 +275,25 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                 Prices.All());
         _party = Audiences.Resolve(HttpContext).Label;
         _firstMovable = _meals.FirstOrDefault(m => m.Entry.Day >= _today)?.Entry.Id;
+        LoadGuests();
+    }
+
+    // Guests of this week's meals (ADR 0047); past guests go first, a link just made shows once.
+    private List<GuestInvite> _invites = [];
+    private Dictionary<string, IReadOnlyList<PersonProfile>> _guests = [];
+    private (DateOnly Day, string Url)? _newLink;
+
+    private void LoadGuests()
+    {
+        GuestHost.Sweep(GuestInvites, People, _today);
+        _invites = [.. GuestInvites.GetAll().Where(i => i.Day >= _weekStart && i.Day < _weekStart.AddDays(7)).OrderBy(i => i.Day).ThenBy(i => i.Meal)];
+        _guests = _invites.ToDictionary(i => i.Id, GuestHost.GuestsOf);
+        if (HttpContext is { } ctx
+            && OneTimeSecret.Take(ctx, OneTimeSecret.GuestLink, MealPlanEndpoints.PagePath) is { } token
+            && GuestInvites.Find(token) is { } made)
+        {
+            _newLink = (made.Day, $"{AccountEndpoints.Origin(ctx.Request)}{GuestEndpoints.PageUrl(token)}");
+        }
     }
 
     // Meal prep (ADR 0042): eaten from an earlier cooking, or cooking for later meals and the freezer.
