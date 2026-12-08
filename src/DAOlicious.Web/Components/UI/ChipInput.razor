@@ -7,7 +7,7 @@
    js/chip-input.js turns Enter, "+" or picking a suggestion into a new chip and removes a
    chip on tap. Without JS the form still works: an unticked chip is dropped on save and the
    typed word is added (the server also splits at commas). *@
-<div class="chip-input" data-chip-input data-max="@TasteRule.MaxDislikes">
+<div class="chip-input" data-chip-input data-max="@Max">
     <p id="@Field-label" class="@(Small ? "field__label" : "group__legend")">@Label</p>
     @* Screen readers hear "Oliven, checkbox, checked" plus this: unticking removes it. *@
     <span id="@Field-remove" class="visually-hidden">@T["People.Chips.Remove"]</span>
@@ -58,6 +58,9 @@
 
     /// <summary>Visible text of a saved word (e.g. with its amount); null = the word itself.</summary>
     [Parameter] public Func<string, string>? Display { get; set; }
+
+    /// <summary>At most this many chips (the script stops adding more).</summary>
+    [Parameter] public int Max { get; set; } = TasteRule.MaxDislikes;
 
     /// <summary>Id of the page's <c>&lt;datalist&gt;</c> with ingredient names.</summary>
     [Parameter] public string? SuggestionsId { get; set; }
