@@ -32,7 +32,7 @@ public sealed class ShoppingMoveTests : IDisposable
         _store.SetRecipe("a", [Entry("1", "Rahm", "a", "dairy"), Entry("2", "Apfel", "a", "produce")]);
         _store.SetRecipe("b", [Entry("3", "rahm", "b", null)]);
 
-        _store.Move(ShoppingList.KeyOf("Rahm"), "chilled");
+        Assert.True(_store.Move(ShoppingList.KeyOf("Rahm"), "chilled"));
 
         var entries = new ShoppingListStore(_store.FilePath).GetAll();
         Assert.Equal(["chilled", "produce", "chilled"], entries.Select(e => e.Department));
@@ -45,7 +45,7 @@ public sealed class ShoppingMoveTests : IDisposable
     {
         _store.SetRecipe("a", [Entry("1", "Rahm", "a", "dairy")]);
 
-        _store.Move(ShoppingList.KeyOf("Rahm"), ShoppingDepartments.Other);
+        Assert.True(_store.Move(ShoppingList.KeyOf("Rahm"), ShoppingDepartments.Other));
 
         Assert.Null(Assert.Single(_store.GetAll()).Department);
         Assert.Equal(ShoppingDepartments.Other, Assert.Single(ShoppingList.Merge(_store.GetAll())).Department);
@@ -63,7 +63,7 @@ public sealed class ShoppingMoveTests : IDisposable
         _store.SetRecipe("a", [Entry("1", "Rahm", "a", "dairy")]);
         var version = _store.Version;
 
-        _store.Move(key, department);
+        Assert.False(_store.Move(key, department));
 
         Assert.Equal("dairy", Assert.Single(_store.GetAll()).Department);
         Assert.Equal(version, _store.Version);
@@ -75,7 +75,7 @@ public sealed class ShoppingMoveTests : IDisposable
         _store.SetRecipe("a", [Entry("1", "Rahm", "a", "dairy")]);
         var version = _store.Version;
 
-        _store.Move(ShoppingList.KeyOf("Rahm"), "dairy");
+        Assert.True(_store.Move(ShoppingList.KeyOf("Rahm"), "dairy"));
 
         Assert.Equal(version, _store.Version);
     }
