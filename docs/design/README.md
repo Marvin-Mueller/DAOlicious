@@ -248,6 +248,8 @@ The "Say" and "Don't say" columns are the German UI words.
 | Portionen, „Für 3 Personen“ | Servings, Ausbeute, Yield | portions: what the recipe's amounts are for; amounts are shown "for" the people under „Heute für“ |
 | Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
+| Küchenkarte | Allergiekarte, Allergiepass, Chef-Card | card for restaurant staff: what to leave out and what to ask, in the restaurant's language (ADR 0033) |
+| Eher nicht / Nachfragen | Grün, passt (for menu dishes) | the only two answers for a dish on a photographed menu; a menu dish never „passt“ (ADR 0033) |
 | Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |
 | Neu bewerten | Aktualisieren, Refresh | re-assess: reload a recipe with an old rating from its page and assess it |
 | Einstellungen | Profile, Settings | settings: page `/profile` |
