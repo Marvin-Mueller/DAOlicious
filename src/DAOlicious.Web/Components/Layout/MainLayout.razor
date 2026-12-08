@@ -30,7 +30,7 @@
 <script type="application/json" id="dao-tours">@((MarkupString)DAOlicious.Web.News.Tours.Json(T, Http?.Request.Query["tour"]))</script>
 
 @* Shown by js/connection.js while the server restarts and the service worker retries. *@
-<p class="reconnect-bar" role="status" data-reconnect-bar hidden>@T["Client.Reconnecting"]</p>
+<p class="status-pill" role="status" data-reconnect-bar hidden>@T["Client.Reconnecting"]</p>
 
 <main id="main" class="main">
     @* Shown by js/offline.js while the device has no connection (ADR 0017). *@
