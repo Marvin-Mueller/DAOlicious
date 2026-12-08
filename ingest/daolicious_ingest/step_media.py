@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
-#: Most step pictures stored per recipe (the volume is small, docs/features/step-media.md decision 2).
+#: Most step pictures stored per recipe (small volume, docs/features/step-media.md point 2).
 MAX_IMAGES = 20
 
 #: Above this share of used disk space, step pictures are skipped (the recipe still imports).
