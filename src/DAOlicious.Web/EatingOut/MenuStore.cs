@@ -13,8 +13,11 @@ public sealed record SavedDishLine(string Text, bool Likely);
 /// </summary>
 public sealed record SavedDish(string Name, IReadOnlyList<SavedDishLine> Lines, string FlagsJson, IReadOnlyList<string> Likely, int FlagsVersion);
 
-/// <summary>One kept menu: when it was read, its language and the rated dishes. No photo, no place.</summary>
-public sealed record SavedMenu(string Id, DateTimeOffset At, string Language, IReadOnlyList<SavedDish> Dishes);
+/// <summary>
+/// One kept menu: when it was read, its language and the rated dishes. No photo, no place.
+/// <paramref name="Deleted"/> = removed, kept only until the next menu comes in (undo).
+/// </summary>
+public sealed record SavedMenu(string Id, DateTimeOffset At, string Language, IReadOnlyList<SavedDish> Dishes, bool Deleted = false);
 
 /// <summary>
 /// The household's menus in <c>menus.json</c> (household folder, in the backup; ADR 0033).
@@ -43,7 +46,7 @@ public sealed class MenuStore(string filePath, Lock? gate = null)
     {
         lock (_gate)
         {
-            return [.. Load().OrderByDescending(m => m.At).Take(ShownCount)];
+            return [.. Load().Where(m => !m.Deleted).OrderByDescending(m => m.At).Take(ShownCount)];
         }
     }
 
@@ -52,7 +55,7 @@ public sealed class MenuStore(string filePath, Lock? gate = null)
     {
         lock (_gate)
         {
-            return id is null ? null : Load().FirstOrDefault(m => m.Id == id);
+            return id is null ? null : Load().FirstOrDefault(m => m.Id == id && !m.Deleted);
         }
     }
 
@@ -79,41 +82,31 @@ public sealed class MenuStore(string filePath, Lock? gate = null)
             }
 
             var menu = new SavedMenu(id, at, string.IsNullOrWhiteSpace(language) ? "de" : language.Trim(), dishes);
-            all.Add(menu);
-            _file.Save([.. all.OrderByDescending(m => m.At).Take(MaxKept)]);
+            _file.Save([.. all.Where(m => !m.Deleted).Append(menu).OrderByDescending(m => m.At).Take(MaxKept)]);
             return menu;
         }
     }
 
-    /// <summary>Removes a menu; returns it for undo, or null when the id is unknown.</summary>
-    public SavedMenu? Remove(string? id)
+    /// <summary>Removes a menu; it stays restorable until the next menu comes in. False for an unknown id.</summary>
+    public bool Remove(string? id) => SetDeleted(id, deleted: true);
+
+    /// <summary>Puts a removed menu back (undo). False when it is gone for good.</summary>
+    public bool Restore(string? id) => SetDeleted(id, deleted: false);
+
+    private bool SetDeleted(string? id, bool deleted)
     {
         lock (_gate)
         {
             var all = Load();
-            var menu = all.FirstOrDefault(m => m.Id == id);
-            if (menu is not null)
+            var index = all.FindIndex(m => m.Id == id && m.Deleted != deleted);
+            if (index < 0)
             {
-                _ = all.Remove(menu);
-                _file.Save(all);
+                return false;
             }
 
-            return menu;
-        }
-    }
-
-    /// <summary>Puts a removed menu back (undo).</summary>
-    public void Restore(SavedMenu menu)
-    {
-        ArgumentNullException.ThrowIfNull(menu);
-        lock (_gate)
-        {
-            var all = Load();
-            if (all.All(m => m.Id != menu.Id))
-            {
-                all.Add(menu);
-                _file.Save(all);
-            }
+            all[index] = all[index] with { Deleted = deleted };
+            _file.Save(all);
+            return true;
         }
     }
 

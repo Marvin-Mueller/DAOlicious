@@ -18,7 +18,7 @@ public sealed class DishRatingTests
         var result = DishRating.For(Flags, ["Parmesan"], [IntoleranceSettings.Default]);
 
         Assert.Equal(DishAnswer.ProbablyNot, result.Answer);
-        Assert.Equal([new("tomate", false, true), new("Parmesan", true)], result.Points);
+        Assert.Equal([new("Tomate", false, true), new("Parmesan", true)], result.Points);
     }
 
     [Fact]

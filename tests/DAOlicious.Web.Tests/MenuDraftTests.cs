@@ -108,10 +108,17 @@ public sealed class MenuDraftTests : IDisposable
         Assert.Null(menus.Add("y", "it", "kaputt", DateTimeOffset.UnixEpoch));
         var kept = menus.Add("a", "it", Dishes, DateTimeOffset.UnixEpoch)!;
 
-        Assert.Equal(kept.Id, menus.Remove("a")?.Id);
+        Assert.True(menus.Remove(kept.Id));
         Assert.Empty(menus.Recent());
-        menus.Restore(kept);
+        Assert.Null(menus.Find("a"));
+        Assert.True(menus.Restore("a"));
         Assert.Equal("a", Assert.Single(menus.Recent()).Id);
+
+        // A removed menu is gone for good once the next one comes in.
+        Assert.True(menus.Remove("a"));
+        _ = menus.Add("b", "it", Dishes, DateTimeOffset.UnixEpoch);
+        Assert.False(menus.Restore("a"));
+        Assert.False(menus.Remove("zzz"));
     }
 
     [Fact]

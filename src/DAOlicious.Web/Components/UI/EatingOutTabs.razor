@@ -1,0 +1,10 @@
+@* The two halves of "Auswärts essen" (ADR 0033): the kitchen card and the menu photo. *@
+<nav class="segmented eat__tabs" aria-label="@T["EatingOut.Title"]" data-tour="eat-tabs">
+    <a href="/auswaerts" class="segmented__item" aria-current="@(Menu ? null : "page")">@T["EatingOut.Tab.Card"]</a>
+    <a href="/auswaerts/speisekarte" class="segmented__item" aria-current="@(Menu ? "page" : null)">@T["EatingOut.Tab.Menu"]</a>
+</nav>
+
+@code {
+    /// <summary>True on the menu half.</summary>
+    [Parameter] public bool Menu { get; set; }
+}

@@ -20,6 +20,16 @@ public static class DishRating
         IReadOnlyList<FlaggedIngredient> flags = [.. SqliteRecipeQuery.DeserializeFlags(flagsJson).Select(RecipeEvaluation.ToDomain)];
         var assessment = VerdictRule.Evaluate(flags, audience.Count == 0 ? [IntoleranceSettings.Default] : audience);
         var likelyNames = likely.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return DishEstimate.For(assessment, f => f.CanonicalName is { } name && likelyNames.Contains(name));
+        var result = DishEstimate.For(assessment, f => f.CanonicalName is { } name && likelyNames.Contains(name));
+
+        // Points carry the flag's display name ("Tomate"), not the lower-case canonical one.
+        var shown = flags
+            .Where(f => f.CanonicalName is not null && !string.IsNullOrWhiteSpace(f.DisplayName))
+            .DistinctBy(f => f.CanonicalName!.ToUpperInvariant())
+            .ToDictionary(f => f.CanonicalName!, f => f.DisplayName, StringComparer.OrdinalIgnoreCase);
+        return result with
+        {
+            Points = [.. result.Points.Select(p => shown.TryGetValue(p.Name, out var display) ? p with { Name = display } : p)],
+        };
     }
 }
