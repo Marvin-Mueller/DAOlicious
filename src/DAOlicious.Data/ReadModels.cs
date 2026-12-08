@@ -81,7 +81,8 @@ public sealed record RecipeDetail(
     /// <summary>
     /// After evaluation for an audience: per stored flag (index into the flags as read from the
     /// DB), the position of the candidate the audience uses, or null when the original stays.
-    /// Null before evaluation.
+    /// Null before evaluation. Indexes the unfiltered stored flags (as <c>nutrition_json</c> does),
+    /// so evaluation must run on the detail as read, never on an already evaluated one.
     /// </summary>
     IReadOnlyList<int?>? ChosenCandidates = null);
 
