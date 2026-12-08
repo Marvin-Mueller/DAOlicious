@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Domain;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
@@ -9,7 +10,8 @@ namespace DAOlicious.Web.Shopping;
 /// <param name="Product">The product as the household calls it ("Valflora laktosefrei 1 l").</param>
 /// <param name="Market">Name of the market it is bought at; null = at any market.</param>
 /// <param name="At">When it was set.</param>
-public sealed record ItemProduct(string Item, string Product, string? Market, DateTimeOffset At);
+/// <param name="Barcode">Barcode when the product was kept from a scan (wish 13e); null when typed.</param>
+public sealed record ItemProduct(string Item, string Product, string? Market, DateTimeOffset At, string? Barcode = null);
 
 /// <summary>
 /// Which product the household buys per item and market, in <c>shopping-products.json</c> in the
@@ -55,9 +57,10 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
     /// <summary>
     /// Sets the product of item <paramref name="name"/> at <paramref name="market"/> (null or
     /// empty = any market); an empty <paramref name="product"/> removes that entry. Overlong
-    /// or empty names are ignored. Returns true when something changed.
+    /// or empty names are ignored. <paramref name="barcode"/> comes from a scan (wish 13e) and
+    /// must be a valid barcode, else it is dropped. Returns true when something changed.
     /// </summary>
-    public bool Set(string? name, string? product, string? market, DateTimeOffset at)
+    public bool Set(string? name, string? product, string? market, DateTimeOffset at, string? barcode = null)
     {
         var key = ShoppingList.KeyOf(name ?? "");
         if (key.Length is 0 or > ShoppingListStore.MaxNameLength)
@@ -75,6 +78,8 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
         lock (_gate)
         {
             var all = Load();
+            // Saving the item sheet unchanged keeps the barcode a scan stored (wish 13e).
+            var previous = all.FirstOrDefault(p => p.Item == key && ShoppingPriceStore.SameMarket(p.Market, where));
             var removed = all.RemoveAll(p => p.Item == key && ShoppingPriceStore.SameMarket(p.Market, where));
             if (text.Length == 0)
             {
@@ -87,7 +92,8 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
                 return true;
             }
 
-            all.Add(new ItemProduct(key, text, where, at));
+            var code = Gtin.Normalise(barcode) ?? (previous is { } same && same.Product == text ? same.Barcode : null);
+            all.Add(new ItemProduct(key, text, where, at, code));
             _file.Save([.. all.OrderByDescending(p => p.At).ThenBy(p => p.Item, StringComparer.Ordinal).Take(MaxItems)]);
             return true;
         }
@@ -108,6 +114,22 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
                 && !Load().Any(p => p.Item == key && (p.Market is null || ShoppingPriceStore.SameMarket(p.Market, where)))
                 && Set(name, product, market, at);
         }
+    }
+
+    /// <summary>
+    /// A product name cut to <see cref="MaxProductLength"/> without splitting an emoji or other
+    /// surrogate pair.
+    /// </summary>
+    public static string Shorten(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        if (name.Length <= MaxProductLength)
+        {
+            return name;
+        }
+
+        var end = char.IsHighSurrogate(name[MaxProductLength - 1]) ? MaxProductLength - 1 : MaxProductLength;
+        return name[..end];
     }
 
     private static ItemProduct Preferred(IEnumerable<ItemProduct> products, string? market)
