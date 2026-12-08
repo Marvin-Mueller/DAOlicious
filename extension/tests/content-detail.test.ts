@@ -192,4 +192,97 @@ describe("content-detail", () => {
       url,
     });
   });
+
+  it("portal recipe page with a schema.org Recipe gets the traffic light", async () => {
+    const url = "https://fooby.ch/de/rezepte/21359/risotto";
+    vi.stubGlobal("location", { href: url });
+    setDocumentBodyHtml(
+      `<script type="application/ld+json">{"@context":"https://schema.org","@type":"Recipe","name":"Risotto"}</script>` +
+        `<main><h1>Risotto</h1></main>`
+    );
+    browserMockState.sendMessage.mockImplementation(async () =>
+      makeVerdictOkResponse({ id: "web-8e68742b8d816e1c", verdict: "Yellow" })
+    );
+    const { initDetailPage } = await loadModule();
+    await initDetailPage();
+    expect(browserMockState.sendMessage).toHaveBeenCalledWith({ type: "verdict", url });
+    expect(document.querySelector("h1 .dao-badge")).toBeTruthy();
+  });
+
+  it("client-side navigation drops the old verdict and asks again for the new page", async () => {
+    const location = { href: "https://fooby.ch/de/rezepte/21359/risotto" };
+    vi.stubGlobal("location", location);
+    const recipe = (name: string) =>
+      `<script type="application/ld+json">{"@type":"Recipe","name":"${name}"}</script><main><h1>${name}</h1></main>`;
+    setDocumentBodyHtml(recipe("Risotto"));
+    browserMockState.sendMessage.mockImplementation(async () =>
+      makeVerdictOkResponse({ id: "web-8e68742b8d816e1c", verdict: "Green" })
+    );
+    const { initDetailPage } = await loadModule();
+    await initDetailPage();
+    expect(document.querySelector('h1 [data-dao-phase="ok"]')).toBeTruthy();
+
+    // The portal swaps the page via history.pushState and renders the next recipe.
+    browserMockState.sendMessage.mockImplementation(() => new Promise<unknown>(() => {}));
+    location.href = "https://fooby.ch/de/rezepte/30000/gratin";
+    setDocumentBodyHtml(recipe("Gratin"));
+    await new Promise((resolve) => setTimeout(resolve, 120));
+
+    expect(document.querySelector('[data-dao-phase="ok"]')).toBeNull();
+    expect(document.querySelector("h1 .dao-spinner")).toBeTruthy();
+    expect(browserMockState.sendMessage).toHaveBeenLastCalledWith({
+      type: "verdict",
+      url: "https://fooby.ch/de/rezepte/30000/gratin",
+    });
+  });
+
+  it("navigating to a page without a recipe leaves no badge behind", async () => {
+    const location = { href: "https://fooby.ch/de/rezepte/21359/risotto" };
+    vi.stubGlobal("location", location);
+    setDocumentBodyHtml(
+      `<script type="application/ld+json">{"@type":"Recipe"}</script><main><h1>Risotto</h1></main>`
+    );
+    const { initDetailPage } = await loadModule();
+    await initDetailPage();
+    expect(document.querySelector("h1 .dao-badge")).toBeTruthy();
+    const calls = browserMockState.sendMessage.mock.calls.length;
+
+    location.href = "https://fooby.ch/de/rezepte/vegetarisch.html";
+    // The portal renders the list page (no schema.org Recipe any more).
+    setDocumentBodyHtml(`<main><h1>Vegetarisch</h1></main>`);
+    await new Promise((resolve) => setTimeout(resolve, 120));
+
+    expect(document.querySelector("[data-dao-badge]")).toBeNull();
+    expect(browserMockState.sendMessage.mock.calls.length).toBe(calls);
+  });
+
+  it("a verdict arriving after navigation is not shown on the new page", async () => {
+    const location = { href: "https://fooby.ch/de/rezepte/21359/risotto" };
+    vi.stubGlobal("location", location);
+    setDocumentBodyHtml(
+      `<script type="application/ld+json">{"@type":"Recipe"}</script><main><h1>Risotto</h1></main>`
+    );
+    let resolveFirst!: (v: unknown) => void;
+    browserMockState.sendMessage.mockImplementation(
+      () => new Promise<unknown>((res) => { resolveFirst = res; })
+    );
+    const { initDetailPage } = await loadModule();
+    const first = initDetailPage();
+    await Promise.resolve();
+
+    location.href = "https://fooby.ch/de/rezepte/vegetarisch.html";
+    resolveFirst(makeVerdictOkResponse({ verdict: "Green" }));
+    await first;
+
+    expect(document.querySelector('[data-dao-phase="ok"]')).toBeNull();
+  });
+
+  it("portal page without a schema.org Recipe (category, search) stays untouched", async () => {
+    vi.stubGlobal("location", { href: "https://fooby.ch/de/rezepte/vegetarisch.html" });
+    setDocumentBodyHtml(`<main><h1>Vegetarisch</h1></main>`);
+    const { initDetailPage } = await loadModule();
+    await initDetailPage();
+    expect(document.querySelector(".dao-spinner")).toBeNull();
+    expect(browserMockState.sendMessage).not.toHaveBeenCalled();
+  });
 });

@@ -1,0 +1,9 @@
+/* Quiet hints in the week plan (PlanLeftoverHint, PlanFreshHint): quiet text under the meal. */
+.plan-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+.plan-hint .icon { flex: none; width: 1rem; height: 1rem; margin-top: 0.15em; }

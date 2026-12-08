@@ -30,7 +30,7 @@ guidance ("breadth with guidance") without changing any verdict.
   as for the traffic light) with `HistamineActive`.
 - UI: `Components/UI/PlanLeftoverHint.razor` under the meta line of the meal, quiet text
   with a clock icon in `--color-text-2`, not on past days. Styles in
-  `wwwroot/css/plan-leftovers.css`. Texts `Plan.Leftovers.Ahead`/`.Yesterday` in all
+  `wwwroot/css/plan-hints.css`. Texts `Plan.Leftovers.Ahead`/`.Yesterday` in all
   locales.
 
 ## Architecture

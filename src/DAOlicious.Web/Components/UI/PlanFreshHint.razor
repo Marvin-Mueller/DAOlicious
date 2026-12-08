@@ -1,0 +1,12 @@
+@* "Buy it fresh" in the week plan (FreshBuying.Items over the stored flags): fish and meat
+   for a later day of the week, for a party with someone histamine-sensitive. Same quiet
+   look as the leftovers hint (plan-hints.css, class plan-hint). *@
+<span class="plan-hint" data-tour="plan-fresh">
+    <Icon Name="basket" />
+    <span>@T["Plan.Fresh", string.Join(", ", Items)]</span>
+</span>
+
+@code {
+    /// <summary>Names of the freshness-dependent ingredients (at most three).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Items { get; set; } = [];
+}

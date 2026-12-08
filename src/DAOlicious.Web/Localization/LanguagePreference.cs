@@ -74,7 +74,7 @@ public static class LanguagePreference
         {
             if (UiLanguage.Find(code) is { } lang)
             {
-                PreferenceCookie.Append(ctx, CookieName, lang.Code, TimeSpan.FromDays(365));
+                PreferenceCookie.Append(ctx, CookieName, lang.Code);
             }
             else
             {
