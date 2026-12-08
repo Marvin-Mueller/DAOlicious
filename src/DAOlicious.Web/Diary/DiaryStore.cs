@@ -95,6 +95,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
         IsTest = entry.Kind == DiaryKind.Meal && entry.IsTest,
         Diet = entry.Kind == DiaryKind.Phase && Enum.IsDefined(entry.Diet) ? entry.Diet : EliminationDiet.Histamine,
         TestGroup = entry.Kind == DiaryKind.Meal && entry.IsTest && FodmapPhases.Groups.Contains(entry.TestGroup) ? entry.TestGroup : FodmapGroup.None,
+        Nutrition = entry.Kind == DiaryKind.Meal ? entry.Nutrition : null,
     };
 
     /// <summary>Removes one of the person's entries.</summary>

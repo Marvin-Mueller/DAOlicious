@@ -195,7 +195,13 @@ else
         @foreach (var day in _days)
         {
             <section class="diary-day" aria-labelledby="diary-day-@day.Date.DayNumber">
-                <h2 id="diary-day-@day.Date.DayNumber" class="plan-day__title">@PlanDates.Relative(day.Date, _today, T)</h2>
+                <h2 id="diary-day-@day.Date.DayNumber" class="plan-day__title diary-day__title">
+                    <span>@PlanDates.Relative(day.Date, _today, T)</span>
+                    @if (DiaryNutrition.Total(day.Items.Select(i => i.Entry).OfType<DiaryEntry>()) is { } total)
+                    {
+                        <span class="diary-day__energy">@T["Diary.Energy.Day", NutritionTable.Whole(total.Values.EnergyKcal), NutritionTable.Whole(ReferenceIntake.Adult.EnergyKcal)]</span>
+                    }
+                </h2>
                 <ul class="list diary-day__list">
                     @foreach (var item in day.Items)
                     {
@@ -256,6 +262,10 @@ else
                                     </span>
                                 }
                             </span>
+                            @if (item.Entry is { Kind: DiaryKind.Meal, Nutrition: { } eaten })
+                            {
+                                <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]</span>
+                            }
                             @if (item.Entry is { } own)
                             {
                                 <form method="post" action="/tagebuch/loeschen" data-enhance>

@@ -77,7 +77,7 @@ for (const scheme of schemes) {
 // Sheets (native popovers) are hidden while a page is checked, so axe never saw them (idea
 // `a11y-sheets` from #130). Open every sheet of these pages one after the other and check
 // only the sheet; new sheets are covered without a test of their own.
-const sheetPages = ['/', '/recipe/yellow-kartoffelgratin', '/einkauf', '/tagebuch?person=standard', '/einkauf/maerkte'];
+const sheetPages = ['/', '/recipe/yellow-kartoffelgratin', '/einkauf', '/einkauf?scan=2000000000015', '/tagebuch?person=standard', '/einkauf/maerkte'];
 
 for (const scheme of schemes) {
   for (const path of sheetPages) {

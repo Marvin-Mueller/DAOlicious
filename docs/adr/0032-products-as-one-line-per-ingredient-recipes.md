@@ -109,3 +109,17 @@ must never be better than the data behind it (no medical promise).
   people's homes and shops.
 - **A "Scan" tab:** the tab bar is full and scanning belongs to the shopping trip (plan,
   section "Fit").
+
+## Addendum (2026-12-08, stage 13c)
+
+- **Decoder:** the app vendors `zxing-wasm` (its `reader` build, MIT, on ZXing-C++, Apache
+  2.0) directly instead of the `barcode-detector` polyfill on top of it: the same decoder
+  without the polyfill layer and its ES-module loading, one small script plus the `.wasm`
+  under `wwwroot/lib/barcode/` (versions in its README). The native `BarcodeDetector` still
+  comes first. The Content Security Policy allows `'wasm-unsafe-eval'` for it (no JavaScript
+  eval) and the Permissions Policy allows the camera for the app's own origin only.
+- **Compound ingredients:** a compound line whose bracketed lines are all recognised
+  ("Gewürze (Pfeffer, Muskat)") does not make the answer "not sure" by itself; its contents
+  are known (`ProductAnswer`).
+- **Re-rating after a rules update** (item 7) is not built yet: stored products keep their
+  rating until the 30-day refresh fetches and rates them again. Tracked as an idea for later.

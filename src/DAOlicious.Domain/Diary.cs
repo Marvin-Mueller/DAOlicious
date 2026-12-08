@@ -144,6 +144,7 @@ public sealed record DiaryFood(string Name, FoodLoads Loads = FoodLoads.None, IR
 /// <param name="Note">Short note.</param>
 /// <param name="Phase">The phase that starts (phase entries only; <see cref="DietPhase.None"/> ends the diet).</param>
 /// <param name="IsTest">The meal tests one food in the test phase (meal entries only).</param>
+/// <param name="Nutrition">Values of the eaten serving at logging time (meals from the collection only, ADR 0031).</param>
 /// <param name="Count">Tolerated meals when a threshold offer was dismissed (dismissals only).</param>
 /// <param name="Diet">Which elimination diet a phase entry belongs to (phase entries only).</param>
 /// <param name="TestGroup">The FODMAP group a test meal tests (low FODMAP test phase only).</param>
@@ -160,6 +161,7 @@ public sealed record DiaryEntry(
     string? Note = null,
     DietPhase Phase = DietPhase.None,
     bool IsTest = false,
+    MealNutrition? Nutrition = null,
     int Count = 0,
     EliminationDiet Diet = EliminationDiet.Histamine,
     FodmapGroup TestGroup = FodmapGroup.None)
