@@ -32,8 +32,11 @@ MAX_WORDS = 10
 MAX_WORD_CHARS = 60
 MAX_AVOID = 60
 DEFAULT_SERVINGS = 2
+MAX_SERVINGS = 12
 
-_KEY_RE = re.compile(r"^(histamine|lactose|lactose-strict|diet:[A-Za-z]{1,40}|trait:[A-Za-z]{1,40})$")
+_KEY_RE = re.compile(
+    r"^(histamine|lactose|lactose-strict|diet:[A-Za-z]{1,40}|trait:[A-Za-z]{1,40})$"
+)
 
 SYSTEM_PROMPT = """\
 You write short, practical home recipes in German for a household that manages food \
@@ -57,7 +60,9 @@ is_recipe to false."""
 _RESTRICTIONS = {
     "histamine": "histamine intolerance (low-histamine)",
     "lactose": "lactose intolerance (lactose-free)",
-    "lactose-strict": "lactose intolerance, strict (no residual lactose, also no hard cheese or butter)",
+    "lactose-strict": (
+        "lactose intolerance, strict (no residual lactose, also no hard cheese or butter)"
+    ),
 }
 
 
@@ -75,9 +80,10 @@ def read_request(path: Path) -> dict[str, Any]:
         raise GenerateError("not an object")
     words = [str(w).strip()[:MAX_WORD_CHARS] for w in data.get("words") or [] if str(w).strip()]
     avoid = [str(k).strip() for k in data.get("avoid") or [] if _KEY_RE.match(str(k).strip())]
-    servings = data.get("servings")
-    if not isinstance(servings, int) or isinstance(servings, bool) or not 1 <= servings <= 12:
-        servings = DEFAULT_SERVINGS
+    asked = data.get("servings")
+    servings = DEFAULT_SERVINGS
+    if isinstance(asked, int) and not isinstance(asked, bool) and 1 <= asked <= MAX_SERVINGS:
+        servings = asked
     if not words:
         raise GenerateError("no words")
     return {"words": words[:MAX_WORDS], "avoid": avoid[:MAX_AVOID], "servings": servings}
@@ -96,7 +102,8 @@ def build_prompt(request: dict[str, Any]) -> str:
     """User message: what is there, what to avoid, for how many."""
     lines = ["Ingredients I still have: " + ", ".join(request["words"]) + "."]
     if request["avoid"]:
-        lines.append("Restrictions at the table: " + "; ".join(restriction(k) for k in request["avoid"]) + ".")
+        avoid = "; ".join(restriction(k) for k in request["avoid"])
+        lines.append(f"Restrictions at the table: {avoid}.")
     else:
         lines.append("No restrictions at the table.")
     lines.append(f"Servings: {request['servings']}.")

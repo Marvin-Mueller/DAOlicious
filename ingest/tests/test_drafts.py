@@ -431,7 +431,8 @@ def test_generated_draft_from_leftovers(tmp_path: Path) -> None:
     assert draft["source_kind"] == "generated"
     assert draft["servings"] == 3  # the asked portions when the answer gives none
     assert draft["source_url"] == ""
-    assert json.loads((folder / "draft.json").read_text(encoding="utf-8"))["title"] == "Reis-Pfanne mit Zucchini"
+    stored = json.loads((folder / "draft.json").read_text(encoding="utf-8"))
+    assert stored["title"] == "Reis-Pfanne mit Zucchini"
     request = client.requests[0]
     prompt = request["messages"][0]["content"][0]["text"]
     assert "Reis, Zucchini" in prompt
@@ -443,8 +444,8 @@ def test_generated_draft_from_leftovers(tmp_path: Path) -> None:
 def test_generate_request_drops_unknown_keys_and_needs_words(tmp_path: Path) -> None:
     from daolicious_ingest.generate_draft import GenerateError, read_request  # noqa: PLC0415
 
-    path = _generate_request(tmp_path, {"words": [" Reis ", ""], "avoid": ["trait:Gluten", "Anna", "x:y"],
-                                        "servings": True}) / "generate.json"  # fmt: skip
+    request = {"words": [" Reis ", ""], "avoid": ["trait:Gluten", "Anna", "x:y"], "servings": True}
+    path = _generate_request(tmp_path, request) / "generate.json"
     assert read_request(path) == {"words": ["Reis"], "avoid": ["trait:Gluten"], "servings": 2}
     path.write_text(json.dumps({"words": [], "avoid": []}), encoding="utf-8")
     with pytest.raises(GenerateError):
@@ -469,14 +470,17 @@ def test_no_dish_possible_is_not_a_recipe(tmp_path: Path) -> None:
     assert err.value.code == "no_dish"
 
 
-def test_fixture_client_answers_without_a_request(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_fixture_client_answers_without_a_request(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from daolicious_ingest.extract_draft import default_client  # noqa: PLC0415
 
     fixture = tmp_path / "answer.json"
     fixture.write_text(json.dumps(GENERATED), encoding="utf-8")
     monkeypatch.setenv("DAOLICIOUS_LLM_FIXTURE", str(fixture))
     folder = _generate_request(tmp_path, {"words": ["Reis"], "avoid": []})
-    assert extract(folder, client=default_client(), model="m")["title"] == "Reis-Pfanne mit Zucchini"
+    draft = extract(folder, client=default_client(), model="m")
+    assert draft["title"] == "Reis-Pfanne mit Zucchini"
 
 
 def test_generated_draft_is_stored_with_its_origin(tmp_path: Path) -> None:

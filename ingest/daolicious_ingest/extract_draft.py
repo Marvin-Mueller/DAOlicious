@@ -177,8 +177,11 @@ def build_content(
 # --- Claude -------------------------------------------------------------------
 
 
-def ask_claude(  # noqa: ANN401 -- anthropic client, duck-typed for tests
-    client: Any, model: str, content: list[dict[str, Any]], system: str = _SYSTEM_PROMPT
+def ask_claude(
+    client: Any,  # noqa: ANN401 -- anthropic client, duck-typed for tests
+    model: str,
+    content: list[dict[str, Any]],
+    system: str = _SYSTEM_PROMPT,
 ) -> dict[str, Any]:
     """One request; returns the parsed draft fields or raises ``DraftError``."""
     import anthropic  # noqa: PLC0415 -- only needed with a key
@@ -288,8 +291,9 @@ def _generate(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # no
         raise DraftError("llm_off")
     content = [{"type": "text", "text": generate_draft.build_prompt(request)}]
     answer = ask_claude(client, model, content, system=generate_draft.SYSTEM_PROMPT)
+    servings = answer.get("servings") or request["servings"]
     try:
-        draft = to_draft({**answer, "servings": answer.get("servings") or request["servings"]}, "generated", None)
+        draft = to_draft({**answer, "servings": servings}, "generated", None)
     except DraftError as exc:  # no sensible dish from these ingredients
         raise DraftError("no_dish") from exc
     _write(draft_dir, draft)
@@ -297,7 +301,8 @@ def _generate(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # no
 
 
 def _write(draft_dir: Path, draft: dict[str, Any]) -> None:
-    (draft_dir / "draft.json").write_text(json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8")
+    text = json.dumps(draft, ensure_ascii=False, indent=2)
+    (draft_dir / "draft.json").write_text(text, encoding="utf-8")
 
 
 def _read(path: Path) -> str:
