@@ -35,14 +35,14 @@ public static partial class ReceiptText
 
     /// <summary>Words of lines that are not a bought item: totals, payment, VAT, loyalty, change.</summary>
     private static readonly HashSet<string> NotItems =
-        [with(StringComparer.OrdinalIgnoreCase), "total", "summe", "zwischensumme", "subtotal", "zahlung", "bezahlt", "rückgeld", "rueckgeld",
+        [with(StringComparer.OrdinalIgnoreCase), "total", "summe", "zwischensumme", "subtotal", "zahlung", "bezahlt", "r\u00FCckgeld", "rueckgeld",
          "wechselgeld", "gegeben", "mwst", "ust", "steuer", "netto", "brutto", "karte", "kartenzahlung", "twint",
          "maestro", "visa", "mastercard", "debit", "postfinance", "cumulus", "supercard", "payback", "punkte", "bon",
          "beleg", "kasse", "filiale", "datum", "uhrzeit", "chf", "eur", "betrag", "saldo", "gutschein", "trinkgeld"];
 
     /// <summary>Lines that are bought but are not food: deposit, bags, empties.</summary>
     private static readonly HashSet<string> NotFood =
-        [with(StringComparer.OrdinalIgnoreCase), "depot", "pfand", "leergut", "tragtasche", "tragetasche", "einkaufstasche", "sack", "tüte", "tuete", "gebührensack", "gebuehrensack"];
+        [with(StringComparer.OrdinalIgnoreCase), "depot", "pfand", "leergut", "tragtasche", "tragetasche", "einkaufstasche", "sack", "t\u00FCte", "tuete", "geb\u00FChrensack", "gebuehrensack"];
 
     /// <summary>Words that mark a discount line, taken off the item above.</summary>
     private static readonly HashSet<string> Discounts =

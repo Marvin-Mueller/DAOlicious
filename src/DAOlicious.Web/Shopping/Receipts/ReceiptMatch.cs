@@ -63,13 +63,13 @@ public static partial class ReceiptMatch
 
     private static string Fold(string text) =>
         text.ToUpperInvariant()
-            .Replace("Ä", "A", StringComparison.Ordinal)
-            .Replace("Ö", "O", StringComparison.Ordinal)
-            .Replace("Ü", "U", StringComparison.Ordinal)
+            .Replace("\u00C4", "A", StringComparison.Ordinal)
+            .Replace("\u00D6", "O", StringComparison.Ordinal)
+            .Replace("\u00DC", "U", StringComparison.Ordinal)
             .Replace("AE", "A", StringComparison.Ordinal)
             .Replace("OE", "O", StringComparison.Ordinal)
             .Replace("UE", "U", StringComparison.Ordinal)
-            .Replace("ß", "SS", StringComparison.Ordinal)
+            .Replace("\u00DF", "SS", StringComparison.Ordinal)
             .Replace("É", "E", StringComparison.Ordinal)
             .Replace("È", "E", StringComparison.Ordinal)
             .Replace("À", "A", StringComparison.Ordinal);
