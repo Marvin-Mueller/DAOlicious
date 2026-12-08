@@ -255,11 +255,23 @@ def test_every_market_carries_the_kind_of_its_chain():
     assert markets.kind_of("rossmann") == "drugstore"
     assert markets.kind_of("alnatura") == "organic"
     assert markets.kind_of("denns") == "organic"
-    assert markets.ORGANIC <= set(markets.CHAINS)
+    assert set(markets.CHAINS) >= markets.ORGANIC
     payload = {
         "elements": [
-            {"type": "node", "id": 7, "lat": 47.37, "lon": 8.54, "tags": {"shop": "chemist", "brand": "dm"}},
-            {"type": "node", "id": 8, "lat": 47.37, "lon": 8.54, "tags": {"shop": "supermarket", "brand": "Migros"}},
+            {
+                "type": "node",
+                "id": 7,
+                "lat": 47.37,
+                "lon": 8.54,
+                "tags": {"shop": "chemist", "brand": "dm"},
+            },
+            {
+                "type": "node",
+                "id": 8,
+                "lat": 47.37,
+                "lon": 8.54,
+                "tags": {"shop": "supermarket", "brand": "Migros"},
+            },
         ]
     }
     kinds = {m["chain"]: m["kind"] for m in markets.parse_markets(payload, 47.37, 8.54)}
