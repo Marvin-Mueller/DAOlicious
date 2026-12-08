@@ -243,6 +243,21 @@ public sealed class ShoppingListStore(string filePath, Lock? gate = null)
         return matched;
     }
 
+    /// <summary>
+    /// A planned dish moved to another day: its open lines to buy fresh on the cooking day
+    /// (<see cref="ShoppingEntry.FreshOn"/>) follow it.
+    /// </summary>
+    public void MoveFreshDay(string? recipeId, DateOnly from, DateOnly to) => Change(all =>
+    {
+        for (var i = 0; i < all.Count; i++)
+        {
+            if (all[i] is { Done: false } e && e.RecipeId == recipeId && e.FreshOn == from)
+            {
+                all[i] = e with { FreshOn = to };
+            }
+        }
+    });
+
     /// <summary>Removes every entry of one recipe.</summary>
     public void RemoveRecipe(string? recipeId) => Change(all => all.RemoveAll(e => e.RecipeId == recipeId));
 

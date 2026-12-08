@@ -103,6 +103,17 @@
             </label>
         }
 
+        @if (OffersPantry || View.FromPantry)
+        {
+            <label class="toggle" for="filter-pantry">
+                <span class="toggle__text">
+                    <span>@T["Home.Filter.Pantry"]</span>
+                    <span class="toggle__hint">@T["Home.Filter.Pantry.Hint"]</span>
+                </span>
+                <input type="checkbox" role="switch" class="switch" id="filter-pantry" name="@RecipeListView.PantryParam" value="1" checked="@View.FromPantry" />
+            </label>
+        }
+
         @if (OffersTried)
         {
             <label class="toggle" for="filter-tried">
@@ -194,6 +205,14 @@
                 </a>
             </li>
         }
+        @if (View.FromPantry)
+        {
+            <li>
+                <a class="chip chip--remove" href="@((View with { FromPantry = false }).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.Pantry"]]">
+                    @T["Home.Filter.Pantry"]<Icon Name="x" />
+                </a>
+            </li>
+        }
     </ul>
 }
 
@@ -209,6 +228,9 @@
 
     /// <summary>Some recipe has a seasonal main ingredient: offer "In season" (wish 19c, ADR 0039).</summary>
     [Parameter] public bool OffersSeason { get; set; }
+
+    /// <summary>Something is at home: offer "Cook with what I have" (wish 20d, ADR 0040).</summary>
+    [Parameter] public bool OffersPantry { get; set; }
 
     /// <summary>Someone in the party has dislikes: offer "only what everyone likes".</summary>
     [Parameter] public bool OffersTastes { get; set; }
