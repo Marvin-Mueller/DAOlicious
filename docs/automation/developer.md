@@ -205,7 +205,7 @@ idea agent picks them up); do not touch `ideas.md` (avoids conflicts between par
 
 ### 4d. Build
 
-On the reserved branch. Small, clean commits, push regularly (CI runs on drafts too). Tests
+On the reserved branch. Small, clean commits, push regularly (drafts get no CI; check locally). Tests
 for new logic are mandatory; domain logic stays pure. Before the PR, all affected suites
 green locally: `scripts/check.sh` (everything, like CI) or targeted
 `scripts/check.sh dotnet|python|extension|guardrails`. Which suite is needed when is in the
@@ -332,8 +332,9 @@ normal column by date). The conflict brake there blocks fan-out and successors.
   fails: do not retry, do not loop, do not use `sleep`; the hourly run takes over. Never
   create, change or delete scheduled tasks.
 
-CI is free in the public repo and runs on every push, drafts included. Still use local
-`scripts/check.sh` for quick feedback and only set a PR to "ready" when it is green.
+CI skips drafts: the account runs at most 20 Actions jobs at a time, and every CI run
+competes with all other PRs for them. Use local `scripts/check.sh` while the PR is a draft
+and only set it to "ready" when it is green; "ready" starts the full CI run.
 
 ## Quality criteria of professional apps
 
