@@ -53,7 +53,7 @@
 
 .article__sources li + li { margin-top: var(--space-1); }
 
-.article__sources a { color: inherit; overflow-wrap: anywhere; }
+.article__sources a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
 
 .article__sources p { margin-top: var(--space-3); }
 
