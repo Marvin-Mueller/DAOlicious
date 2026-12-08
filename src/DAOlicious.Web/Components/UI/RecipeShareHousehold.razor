@@ -1,0 +1,69 @@
+@using DAOlicious.Web.Household
+@inject RecipeSharing Sharing
+@inject HouseholdRegistry Households
+
+@* "Send to another household" in the share sheet (wish 17e): only when this household knows
+   another one (household one and the households it started). The receiver gets the recipe
+   in its own list, with this household's note, photos and how it went, never a public link. *@
+@if (_targets.Count > 0 && _fromBook)
+{
+    <p class="hint share-household__book"><Icon Name="book" />@T["Recipe.ShareHousehold.FromBook"]</p>
+}
+else if (_targets.Count > 0)
+{
+    <form class="share-household" method="post" action="@RecipeSharing.Path" data-enhance aria-labelledby="share-household-title">
+        <AntiforgeryToken />
+        <input type="hidden" name="recipeId" value="@RecipeId" />
+        <h3 id="share-household-title" class="share-household__title">@T["Recipe.ShareHousehold.Title"]</h3>
+        <p class="hint">@T["Recipe.ShareHousehold.Hint"]</p>
+        @if (_targets.Count == 1)
+        {
+            <input type="hidden" name="haushalt" value="@_targets[0].Id" />
+            <button type="submit" class="btn btn--secondary btn--block"><Icon Name="home" />@T["Recipe.ShareHousehold.SendTo", NameOf(_targets[0])]</button>
+        }
+        else
+        {
+            <div class="field">
+                <label for="share-household-to" class="field__label">@T["Recipe.ShareHousehold.To"]</label>
+                <select id="share-household-to" name="haushalt" class="input select">
+                    @foreach (var target in _targets)
+                    {
+                        <option value="@target.Id">@NameOf(target)</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn--secondary btn--block"><Icon Name="home" />@T["Recipe.ShareHousehold.Send"]</button>
+        }
+        @if (_sentTo is { } sent)
+        {
+            <p class="hint share-household__done" role="status"><Icon Name="check" />@T["Recipe.ShareHousehold.Sent", NameOf(sent)]</p>
+        }
+    </form>
+}
+
+@code {
+    /// <summary>The recipe to send.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    // Set after sending: the receiving household's id.
+    [SupplyParameterFromQuery(Name = RecipeSharing.SentParam)]
+    private string? Sent { get; set; }
+
+    private IReadOnlyList<ShareTarget> _targets = [];
+    private ShareTarget? _sentTo;
+    private bool _fromBook;
+
+    protected override void OnParametersSet()
+    {
+        var from = Households.For(HttpContext);
+        _targets = Sharing.Targets(from);
+        _sentTo = Sharing.Target(from, Sent);
+        _fromBook = RecipeSharing.IsFromBook(from, RecipeId);
+    }
+
+    // Household one has no name; the others see it as the household that invited them.
+    private string NameOf(ShareTarget target) =>
+        target.Name.Length > 0 ? target.Name : T["Recipe.ShareHousehold.Inviter"];
+}
