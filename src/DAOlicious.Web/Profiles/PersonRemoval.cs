@@ -14,7 +14,8 @@ namespace DAOlicious.Web.Profiles;
 public static class PersonRemoval
 {
     /// <summary>Deletes the person with everything that belongs to them; false when it does not exist or is the last one.</summary>
-    public static bool Delete(string? id, HouseholdFolder household, ProfileStore people, AccountStore accounts, DiaryStore diary, DateTimeOffset now)
+    public static bool Delete(
+        string? id, string householdId, HouseholdFolder household, ProfileStore people, AccountStore accounts, DiaryStore diary, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(household);
         ArgumentNullException.ThrowIfNull(people);
@@ -29,7 +30,7 @@ public static class PersonRemoval
             }
 
             diary.RemovePerson(id, now);
-            foreach (var account in accounts.All().Where(a => string.Equals(a.ProfileId, id, StringComparison.Ordinal)))
+            foreach (var account in accounts.OfHousehold(householdId).Where(a => string.Equals(a.ProfileId, id, StringComparison.Ordinal)))
             {
                 accounts.SetPerson(account.Id, null);
             }
