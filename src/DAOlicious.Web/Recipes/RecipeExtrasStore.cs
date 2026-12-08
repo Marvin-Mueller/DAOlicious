@@ -20,6 +20,7 @@ namespace DAOlicious.Web.Recipes;
 /// Day the heart was switched on (household time zone), for "new favourites" in the monthly
 /// review (ADR 0052); null for favourites from before it was stored and when not a favourite.
 /// </param>
+/// <param name="SharedFrom">Another household sent this recipe (wish 17e); null when it did not.</param>
 public sealed record RecipeExtras(
     string RecipeId,
     bool Favorite = false,
@@ -30,13 +31,14 @@ public sealed record RecipeExtras(
     DateTimeOffset? DeletedAt = null,
     IReadOnlyList<TriedEntry>? Tried = null,
     int? Servings = null,
-    DateOnly? FavoriteSince = null)
+    DateOnly? FavoriteSince = null,
+    RecipeSharedFrom? SharedFrom = null)
 {
     /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty =>
         !Favorite && Tags is null && string.IsNullOrWhiteSpace(Note) && (Photos?.Count ?? 0) == 0 && (Videos?.Count ?? 0) == 0
-        && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null;
+        && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null && SharedFrom is null;
 
     /// <summary>Longest note that is kept.</summary>
     public const int MaxNoteLength = 2000;
@@ -169,6 +171,25 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
     /// <summary>Marks a recipe as deleted (hidden, restorable) or, with null, restores it.</summary>
     public void SetDeleted(string recipeId, DateTimeOffset? deletedAt) =>
         Change(recipeId, e => e with { DeletedAt = deletedAt });
+
+    /// <summary>
+    /// Takes in what another household sent with a recipe (wish 17e): their note and categories
+    /// only where this household has none, the photos appended, a deleted mark lifted, and who
+    /// sent it. Nothing of this household's own is overwritten.
+    /// </summary>
+    public void Receive(string recipeId, RecipeExtras sent, IReadOnlyList<string> photos, RecipeSharedFrom from)
+    {
+        ArgumentNullException.ThrowIfNull(sent);
+        ArgumentNullException.ThrowIfNull(photos);
+        Change(recipeId, e => e with
+        {
+            Note = string.IsNullOrWhiteSpace(e.Note) ? sent.Note : e.Note,
+            Tags = e.Tags ?? sent.Tags,
+            Photos = photos.Count == 0 ? e.Photos : [.. e.Photos ?? [], .. photos],
+            DeletedAt = null,
+            SharedFrom = from,
+        });
+    }
 
     /// <summary>Drops everything stored for a recipe (after the trash purged it).</summary>
     public void Remove(string recipeId) =>
