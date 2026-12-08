@@ -30,19 +30,23 @@ public sealed partial class AccountStore
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    private readonly Lock _lock = new();
+    private readonly Lock _lock;
     private readonly TimeProvider _time;
     private DateTime _stamp = DateTime.MinValue;
     private AccountsFile _data = AccountsFile.Empty;
     private bool _readOnce;
 
     /// <summary>Creates the store for <paramref name="filePath"/>.</summary>
-    public AccountStore(string filePath, TimeProvider time)
+    /// <param name="filePath">Path of <c>accounts.json</c>.</param>
+    /// <param name="time">Clock for invitations and tokens.</param>
+    /// <param name="gate">The household's lock (ADR 0027); without one the store locks on its own.</param>
+    public AccountStore(string filePath, TimeProvider time, Lock? gate = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         ArgumentNullException.ThrowIfNull(time);
         FilePath = filePath;
         _time = time;
+        _lock = gate ?? new();
     }
 
     /// <summary>Path of the JSON file.</summary>

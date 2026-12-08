@@ -6,8 +6,9 @@ namespace DAOlicious.Web.Profiles;
 /// Stores the people (intolerance profiles) in a small JSON file next to the recipe DB.
 /// This is user configuration, not recipe data: the recipe DB stays read-only at runtime.
 /// When the file is missing, a single "Standard" profile (IntoleranceSettings.Default) is used.
+/// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class ProfileStore(string filePath)
+public sealed class ProfileStore(string filePath, Lock? gate = null)
 {
     /// <summary>Id of the built-in fallback profile.</summary>
     public const string DefaultId = "standard";
@@ -15,7 +16,7 @@ public sealed class ProfileStore(string filePath)
     /// <summary>Name of the built-in fallback profile until someone names it.</summary>
     public const string DefaultName = "Standard";
 
-    private readonly Lock _gate = new();
+    private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<PersonProfile> _file = new(filePath);
 
     /// <summary>Path of the JSON file.</summary>
@@ -99,6 +100,16 @@ public sealed class ProfileStore(string filePath)
             all[index] = stored;
             _file.Save(all);
             return stored;
+        }
+    }
+
+    /// <summary>True when the profile exists and is not the last one (the last one cannot be deleted).</summary>
+    public bool CanDelete(string? id)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            return all.Count > 1 && all.Any(p => string.Equals(p.Id, id, StringComparison.Ordinal));
         }
     }
 

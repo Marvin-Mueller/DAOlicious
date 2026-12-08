@@ -6,9 +6,10 @@ namespace DAOlicious.Web.Diary;
 /// <summary>
 /// Every person's food and symptom diary in <c>food-diary.json</c> next to the profiles
 /// (ADR 0025). Health data: read through <see cref="DiaryAccess"/> only. All changes are
-/// serialised; entries older than <see cref="KeepDays"/> are dropped on the next change.
+/// serialised (under the household's gate when one is given, ADR 0027); entries older than
+/// <see cref="KeepDays"/> are dropped on the next change.
 /// </summary>
-public sealed class DiaryStore(string filePath)
+public sealed class DiaryStore(string filePath, Lock? gate = null)
 {
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "food-diary.json";
@@ -16,7 +17,7 @@ public sealed class DiaryStore(string filePath)
     /// <summary>How long entries are kept (two years: enough for the doctor, not forever).</summary>
     public const int KeepDays = 730;
 
-    private readonly Lock _gate = new();
+    private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<DiaryEntry> _file = new(filePath);
 
     /// <summary>Path of the JSON file.</summary>
