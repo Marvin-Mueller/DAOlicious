@@ -3,7 +3,8 @@ namespace DAOlicious.Domain;
 /// <summary>A meal as the hints count it: its foods and whether complaints followed.</summary>
 /// <param name="Foods">Foods of the meal (empty for free text that names nothing known).</param>
 /// <param name="FollowedByComplaints">Complaints came within the window after it (or "not tolerated").</param>
-public sealed record CountedMeal(IReadOnlyList<DiaryFood> Foods, bool FollowedByComplaints);
+/// <param name="On">Day of the meal (local date of the entry, or the day of the answer); null when unknown.</param>
+public sealed record CountedMeal(IReadOnlyList<DiaryFood> Foods, bool FollowedByComplaints, DateOnly? On = null);
 
 /// <summary>One hint: a food or a load class, in how many meals it was and how many were followed by complaints.</summary>
 /// <param name="Food">Canonical food name; null for a load class.</param>
@@ -77,7 +78,8 @@ public static class DiaryPatterns
         [
             .. all.Where(e => e.Kind == DiaryKind.Meal).Select(meal => new CountedMeal(
                 meal.Foods ?? (foodsOfText is not null && meal.Title is { } text ? foodsOfText(text) : []),
-                followed(meal.At))),
+                followed(meal.At),
+                DateOnly.FromDateTime(meal.At.DateTime))),
         ];
     }
 

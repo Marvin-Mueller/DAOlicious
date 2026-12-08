@@ -47,6 +47,7 @@ public static class HouseholdServices
         typeof(MarketNoteStore),
         typeof(ShoppingPriceStore),
         typeof(MarketWalkOrderStore),
+        typeof(Shopping.Receipts.ReceiptAliasStore),
         typeof(PythonMarketLoader),
         typeof(IMarketLoader),
         typeof(ShoppingShareStore),
@@ -84,6 +85,8 @@ public static class HouseholdServices
             household.PathOf(MarketStore.FileName), household.PathOf(MarketStore.FavouritesFileName), household.Gate));
         _ = services.AddSingleton(_ => new MarketNoteStore(household.PathOf(MarketNoteStore.FileName), household.Gate));
         _ = services.AddSingleton(_ => new ShoppingPriceStore(household.PathOf(ShoppingPriceStore.FileName), household.Gate));
+        _ = services.AddSingleton(_ => new Shopping.Receipts.ReceiptAliasStore(
+            household.PathOf(Shopping.Receipts.ReceiptAliasStore.FileName), household.Gate));
         _ = services.AddSingleton(_ => new MarketWalkOrderStore(household.PathOf(MarketWalkOrderStore.FileName), household.Gate));
         _ = services.AddSingleton<PythonMarketLoader>();
         _ = services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
