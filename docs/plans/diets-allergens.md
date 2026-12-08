@@ -15,7 +15,8 @@ automatically, even mixed in one round ("vegan + celiac disease").
 | 1 | Assessment: `FoodTraits` (14 EU allergens, meat, pork, honey, animal rennet, alcohol), knowledge base `traits.json`, substitute with residual load, `flags_version` 4, hardened parser, golden set | PR 1 |
 | 2 | Settings: diet + traits per person, most common on top, the rest with search; "Why?" names gluten, meat …, „Etikett prüfen“ ("check the label") | PR 2 |
 | 3 | Fructose and sorbitol: built as two food traits instead of a load of their own (reasons in `auto-2026-12-07-fructose-sorbitol.md`), sources: Monash FODMAP groups, DGE | PR #28 |
-| 4 | Individual nuts (only hazelnut …), nightshades, legumes, blocking a specific ingredient ("doesn't like coriander") | idea |
+| 4 | Individual nuts (only hazelnut …), nightshades, legumes; blocking a specific ingredient is done as "not tolerated" (#70) and dislikes (#18) | planned, wishes 10a–10d in [more-intolerances.md](more-intolerances.md) |
+| 5 | Hidden fructose, amounts per serving, FODMAP with phases, salicylates, nickel | planned, wishes 7a–9b in [more-intolerances.md](more-intolerances.md) |
 
 ## UX (stage 2, implemented)
 - Per person below the intolerances, **allergies and more**: the most common as
