@@ -2,6 +2,7 @@
 @using DAOlicious.Web.News
 @using DAOlicious.Web.Roadmap
 @inject RoadmapSource Roadmap
+@inject TimeProvider Time
 
 <PageTitle>@T["Page.Title", T["Roadmap.Title"]]</PageTitle>
 
@@ -90,16 +91,20 @@
     </section>
 
     <section class="roadmap__col @Active(Live)" aria-labelledby="col-live">
-        <h2 id="col-live" class="section__title roadmap__title">@T["Roadmap.Live"]<span class="roadmap__count">@_live.Count</span></h2>
-        <ul class="list">
-            @foreach (var (date, title) in _live)
-            {
-                <li class="roadmap-item">
-                    <span class="roadmap-item__title">@title</span>
-                    <time class="roadmap-item__ref" datetime="@date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@date.ToString(T["Roadmap.DateFormat"], T.Language.Culture)</time>
-                </li>
-            }
-        </ul>
+        <h2 id="col-live" class="section__title roadmap__title">@T["Roadmap.Live"]<span class="roadmap__count">@LiveCount</span></h2>
+        @* One fold per day it shipped, the newest open (native details, no JS). *@
+        @foreach (var day in _live)
+        {
+            <details class="roadmap__all" open="@(day == _live[0])">
+                <summary class="roadmap__more">@DayLabel(day.Date)<span class="roadmap__count">@day.Titles.Count</span><Icon Name="chevron-down" Class="roadmap__chevron" /></summary>
+                <ul class="list">
+                    @foreach (var title in day.Titles)
+                    {
+                        <li class="roadmap-item"><span class="roadmap-item__title">@title</span></li>
+                    }
+                </ul>
+            </details>
+        }
         <a href="/neuigkeiten" class="roadmap__more">@T["Roadmap.AllNews"]<Icon Name="chevron-right" /></a>
     </section>
 </div>
@@ -109,22 +114,22 @@
     private const string Planned = "geplant";
     private const string Working = "arbeit";
     private const string Live = "live";
-    private const int LiveShown = 12;
 
     [SupplyParameterFromQuery(Name = "zeige")] private string? Show { get; set; }
 
     private string _show = Working;
     private RoadmapBoard? _board;
-    private List<(DateOnly Date, string Title)> _live = [];
+    private IReadOnlyList<LiveDay> _live = [];
 
     private string PlannedCount => _board is not { BacklogRead: true } ? "" : _board.Planned.Count.ToString(T.Language.Culture);
+    private string LiveCount => _live.Sum(d => d.Titles.Count).ToString(T.Language.Culture);
     private string WorkingCount => _board?.InProgress.Count.ToString(T.Language.Culture) ?? "";
 
     private (string Id, string Label, string Count)[] Columns() =>
     [
         (Planned, T["Roadmap.Planned"], PlannedCount),
         (Working, T["Roadmap.Working"], WorkingCount),
-        (Live, T["Roadmap.Live"], _live.Count.ToString(T.Language.Culture)),
+        (Live, T["Roadmap.Live"], LiveCount),
     ];
 
     private string? Active(string id) => id == _show ? "roadmap__col--active" : null;
@@ -147,9 +152,16 @@
     protected override async Task OnInitializedAsync()
     {
         _show = Show is Planned or Working or Live ? Show : Working;
-        _live = [.. NewsCatalog.Shared.Versions(T.Language)
-            .SelectMany(v => v.Of(ChangeKind.New).Where(e => e.Title is not null).Select(e => (v.Date, e.Title!)))
-            .Take(LiveShown)];
+        _live = LiveList.ByDay(NewsCatalog.Shared.Versions(T.Language));
         _board = await Roadmap.GetAsync();
+    }
+
+    /// <summary>"Today", "Yesterday" or the date; changelog days are UTC days.</summary>
+    private string DayLabel(DateOnly date)
+    {
+        var today = DateOnly.FromDateTime(Time.GetUtcNow().UtcDateTime);
+        return date == today ? T["Roadmap.Today"]
+            : date == today.AddDays(-1) ? T["Roadmap.Yesterday"]
+            : date.ToString(T["Roadmap.DateFormat"], T.Language.Culture);
     }
 }
