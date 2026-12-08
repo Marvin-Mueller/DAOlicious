@@ -1225,5 +1225,10 @@
   "People.Household.Last": "La última persona de la casa se queda. Añade primero a otra persona.",
   "Groups.Household.Edit": "Editar",
   "People.Others": "Otras personas",
-  "People.Others.Hint": "Comen contigo de vez en cuando. En «Hoy para» las encuentras en «Más»."
+  "People.Others.Hint": "Comen contigo de vez en cuando. En «Hoy para» las encuentras en «Más».",
+  "Season.Row": "De temporada",
+  "Season.Line": "De temporada ahora",
+  "Season.Hint": "De temporada en Suiza ahora",
+  "Help.Season.Q": "¿Qué significa «de temporada»?",
+  "Help.Season.A": "Una receta lleva la hoja cuando todos sus ingredientes principales que tienen calendario de temporada llegan frescos de Suiza este mes; la lista de ingredientes marca también cada ingrediente. Lo almacenado, como las manzanas en marzo, no cuenta. Las recetas sin un ingrediente así no llevan hoja, y la temporada nunca cambia el semáforo. Los meses salen de calendarios de temporada públicos (Ebenrain Basilea-Campiña, WWF Suiza, Unión Suiza de Campesinos), más bien ajustados."
 }

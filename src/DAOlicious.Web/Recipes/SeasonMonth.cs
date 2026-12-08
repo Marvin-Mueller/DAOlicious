@@ -1,0 +1,16 @@
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Recipes;
+
+/// <summary>
+/// The month the seasonal marks test (ADR 0039): the household's today, the same date the
+/// "Today for" choice uses. <c>Daolicious:SeasonMonth</c> (1 to 12) fixes it for demos and
+/// end-to-end tests, so screenshots and specs do not depend on the calendar.
+/// </summary>
+public sealed class SeasonMonth(AudienceResolver audiences, IConfiguration configuration)
+{
+    private readonly int? _fixed = int.TryParse(configuration["Daolicious:SeasonMonth"], out var m) && m is >= 1 and <= 12 ? m : null;
+
+    /// <summary>The month to test, 1 to 12.</summary>
+    public int Current => _fixed ?? audiences.Today().Month;
+}

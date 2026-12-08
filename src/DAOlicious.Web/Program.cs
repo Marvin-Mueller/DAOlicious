@@ -60,6 +60,7 @@ _ = builder.Services.AddSingleton(sp => new AudienceResolver(
     sp.GetRequiredService<GroupStore>(),
     sp.GetRequiredService<TimeProvider>(),
     AudienceZone.Find(builder.Configuration["Daolicious:TimeZone"])));
+_ = builder.Services.AddSingleton<DAOlicious.Web.Recipes.SeasonMonth>();
 
 // Accounts with passkeys (ADR 0015), next to the profiles.
 var accountsPath = household.PathOf(AccountStore.FileName);

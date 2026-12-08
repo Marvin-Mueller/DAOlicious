@@ -34,12 +34,14 @@ cp e2e/fixtures/markets.json "$fresh/markets.json"
 [ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$root/data/nutrition-demo.json"
 
 # The app runs the ingest for imports and edits with the same Python as the seed.
-ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" \
+# The seasonal marks (ADR 0039) test a fixed month, so specs do not depend on the calendar:
+# July, when Swiss potatoes and tomatoes are fresh.
+ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" Daolicious__SeasonMonth=7 \
   Daolicious__Ingest__PythonPath="$(command -v "$py")" \
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$port" \
   > "$data/web.log" 2>&1 &
 app=$!
-ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$fresh/recipes.db" \
+ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$fresh/recipes.db" Daolicious__SeasonMonth=7 \
   Daolicious__Ingest__PythonPath="$(command -v "$py")" \
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$fresh_port" \
   > "$fresh/web.log" 2>&1 &

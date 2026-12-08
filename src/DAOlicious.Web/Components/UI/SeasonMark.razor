@@ -1,0 +1,26 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@inject SeasonMonth Month
+
+@* "In season" (ADR 0039): a quiet leaf, never a colour of its own, so green stays the traffic
+   light's. Row = meta item of a list row (recipe in season); line = leaf after an ingredient
+   line that is fresh this month. Nothing is shown out of season. *@
+@if (Line is { } index ? Season?.LineInSeason(index, Month.Current) == true : Season?.InSeason(Month.Current) == true)
+{
+    @if (Line is null)
+    {
+        <span class="row__season"><Icon Name="leaf" />@T["Season.Row"]</span>
+    }
+    else
+    {
+        <span class="ingredients__season"><Icon Name="leaf" /><span class="visually-hidden">@T["Season.Line"]</span></span>
+    }
+}
+
+@code {
+    /// <summary>The stored masks; null = neutral.</summary>
+    [Parameter, EditorRequired] public RecipeSeason? Season { get; set; }
+
+    /// <summary>Index of the ingredient line to mark; null = the recipe as a whole.</summary>
+    [Parameter] public int? Line { get; set; }
+}

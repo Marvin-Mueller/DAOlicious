@@ -1225,5 +1225,10 @@
   "People.Household.Last": "The last person in the household stays in. Add someone else first.",
   "Groups.Household.Edit": "Edit",
   "People.Others": "Other people",
-  "People.Others.Hint": "Eat with you now and then. Under “Cooking for” you find them under “More”."
+  "People.Others.Hint": "Eat with you now and then. Under “Cooking for” you find them under “More”.",
+  "Season.Row": "In season",
+  "Season.Line": "In season now",
+  "Season.Hint": "In season in Switzerland now",
+  "Help.Season.Q": "What does “in season” mean?",
+  "Help.Season.A": "A recipe gets the leaf when all its main ingredients that have a seasonal calendar come fresh from Switzerland this month; the ingredient list marks the single ingredient too. Stored produce, like apples in March, does not count. Recipes without such an ingredient get no leaf, and the season never changes the traffic light. The months come from public seasonal calendars (Ebenrain Basel-Landschaft, WWF Switzerland, Swiss Farmers' Union), kept on the narrow side."
 }
