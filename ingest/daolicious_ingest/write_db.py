@@ -16,7 +16,7 @@ import json
 import sqlite3
 from typing import Any
 
-from daolicious_ingest import departments, techniques
+from daolicious_ingest import departments, storage_rules, techniques
 from daolicious_ingest.categorize import suggest_tags
 from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.rules_stamp import current_stamp
@@ -34,7 +34,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -219,6 +219,10 @@ def create_schema(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE recipe_variants ADD COLUMN techniques_json TEXT")
 
     _create_memberships(conn)
+
+    # How long opened foods keep (ADR 0040 point 5, wish 20d): knowledge for the pantry hint,
+    # replaced from storage_rules.json on every run.
+    storage_rules.write(conn)
 
     # Stamp the schema version last, once every migration above has run. Never lower it:
     # a file stamped by a newer ingest keeps its number (the app reports the mismatch).

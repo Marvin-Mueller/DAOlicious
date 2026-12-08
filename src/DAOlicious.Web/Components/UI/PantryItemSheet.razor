@@ -23,6 +23,17 @@
         <input id="@(SheetId)-opened" name="opened" type="date" class="input" max="@Iso(Today)"
                value="@(Item.Opened is { } opened ? Iso(opened) : null)" />
         <p class="hint">@T["Pantry.Item.Opened.Hint"]</p>
+        @if (Rule is { } rule)
+        {
+            @* The stored rule with its source (transparency, wish 20d); a guide value, never a verdict. *@
+            <p class="hint pantry-sheet__keeps" data-testid="pantry-keeps-rule">
+                <Icon Name="clock" />
+                <span>
+                    @T.Plural("Pantry.Keeps.Rule", rule.OpenedDays)
+                    <a href="@rule.SourceUrl" target="_blank" rel="noopener noreferrer">@T["Pantry.Keeps.Source", rule.Source]</a>
+                </span>
+            </p>
+        }
         <button type="submit" class="btn btn--primary">@T["Common.Save"]</button>
     </form>
     <form method="post" data-enhance data-close-sheet action="@PantryEndpoints.UseUpPath" class="pantry-sheet__used">
@@ -38,6 +49,9 @@
 
     /// <summary>Id of the sheet, the target of the item's row.</summary>
     [Parameter, EditorRequired] public string SheetId { get; set; } = "";
+
+    /// <summary>How long the item keeps once opened, or null when no stored rule fits.</summary>
+    [Parameter] public StorageRule? Rule { get; set; }
 
     /// <summary>The household's today (no opened date in the future).</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }

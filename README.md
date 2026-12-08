@@ -38,9 +38,11 @@ and that is often lacking in histamine intolerance, where the project started.
   marked substitutes, 🔴 *Doesn't suit* when a load-bearing ingredient is the problem
   (tomato in shakshuka) and cannot sensibly be replaced.
 - **Every verdict explains itself.** Each problematic ingredient is listed with the
-  reason, a substitute and where to find it in the shop. No black box. Short articles with
+  reason, a substitute and where to find it in the shop; one tap on the substitute shows
+  how much to use, where it works and the other options. No black box. Short articles with
   public sources explain the background ("why matured foods?", "what is DAO?", "how much
-  lactose is fine?"), one tap behind the reasons and listed in the help.
+  lactose is fine?", allergens and "may contain", FODMAP, salicylates, nickel), one tap
+  behind the reasons and listed in the help.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
   sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts and pine nuts, pork and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
@@ -50,7 +52,8 @@ and that is often lacking in histamine intolerance, where the project started.
   into the ingredient lines with scaled amounts and are named in the steps.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
   amount and substitute follows the strictest verdict at the table. Children get an age
-  group and count as part of a portion, so amounts fit a family.
+  group and count as part of a portion, so amounts fit a family. Guests can also fill
+  in what they can't eat themselves, through a link for one meal of the week plan.
 - **Check an ingredient.** Type it into the search and see at once what it means for
   each person.
 - **Nutri-Score and balanced plate.** Each person picks which score the recipe list
