@@ -53,6 +53,36 @@ public sealed class HouseholdRegistryTests : IDisposable
     }
 
     [Fact]
+    public void NoAppWideService_HoldsAHouseholdStore()
+    {
+        // A singleton that keeps a store would pin household one for everyone (ADR 0036).
+        _ = Directory.CreateDirectory(_dir);
+        IServiceCollection? registered = null;
+        using var factory = new Factory(_dir, services => registered = services);
+        var root = factory.Services; // builds the host, which runs the callback
+        var storeTypes = typeof(HouseholdStores).GetProperties().Select(p => p.PropertyType).Where(t => t != typeof(string)).ToHashSet();
+        var appWide = registered!
+            .Where(d => d.Lifetime == ServiceLifetime.Singleton && !d.ServiceType.IsGenericTypeDefinition
+                && d.ServiceType.Namespace?.StartsWith("DAOlicious", StringComparison.Ordinal) == true
+                && d.ServiceType != typeof(HouseholdRegistry))
+            .Select(d => d.ServiceType)
+            .Distinct()
+            .ToList();
+
+        Assert.NotEmpty(appWide);
+        Assert.All(appWide, type =>
+        {
+            var instance = root.GetRequiredService(type);
+            var held = instance.GetType()
+                .GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+                .Where(f => storeTypes.Contains(f.FieldType))
+                .Select(f => f.Name)
+                .ToList();
+            Assert.True(held.Count == 0, $"{type.Name} holds {string.Join(", ", held)}");
+        });
+    }
+
+    [Fact]
     public void Home_LivesInTheExistingDataDirectory()
     {
         _ = Directory.CreateDirectory(_dir);
@@ -124,12 +154,27 @@ public sealed class HouseholdRegistryTests : IDisposable
         var request = Request(accounts, "a3");
         _ = registry.For(request);
 
-        // The account changes mid-request: the request keeps the household it started with.
-        var changed = accounts.Find("a3")!;
-        changed.HouseholdId = "abcdefghij";
-        Assert.True(accounts.TryUpdate(changed));
+        // The account is replaced mid-request by one of an unknown household: the request
+        // keeps the household it started with, while a new request is refused.
+        Assert.True(accounts.Delete("a3"));
+        Assert.True(accounts.TryCreate(new Account { Id = "a3", Name = "Cleo", SecurityStamp = "s", HouseholdId = "abcdefghij" }));
 
         Assert.Same(registry.Home, registry.For(request));
+        _ = Assert.Throws<UnknownHouseholdException>(() => registry.For(Request(accounts, "a3")));
+    }
+
+    [Fact]
+    public void TryUpdate_KeepsTheHousehold()
+    {
+        // Identity saves name, passkeys and stamp; it never moves an account to another household.
+        var accounts = new AccountStore(AccountsPath, TimeProvider.System);
+        Assert.True(accounts.TryCreate(new Account { Id = "a5", Name = "Dana", SecurityStamp = "s", HouseholdId = "abcdefghij" }));
+        var copy = accounts.Find("a5")!;
+        copy.HouseholdId = null;
+        copy.Name = "Dana B.";
+
+        Assert.True(accounts.TryUpdate(copy));
+        Assert.Equal("abcdefghij", accounts.Find("a5")!.HouseholdId);
     }
 
     [Fact]
@@ -157,12 +202,13 @@ public sealed class HouseholdRegistryTests : IDisposable
         return context;
     }
 
-    private sealed class Factory(string dir) : WebApplicationFactory<Program>
+    private sealed class Factory(string dir, Action<IServiceCollection>? seen = null) : WebApplicationFactory<Program>
     {
         /// <summary>UseSetting: Program.cs reads the paths before Build().</summary>
         protected override void ConfigureWebHost(IWebHostBuilder builder) =>
             builder
                 .UseSetting("Daolicious:DbPath", Path.Combine(dir, "recipes.db"))
-                .UseSetting("Daolicious:ProfilesPath", Path.Combine(dir, "profiles.json"));
+                .UseSetting("Daolicious:ProfilesPath", Path.Combine(dir, "profiles.json"))
+                .ConfigureServices(services => seen?.Invoke(services));
     }
 }

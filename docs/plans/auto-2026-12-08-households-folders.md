@@ -58,7 +58,8 @@ and does not collide with the many open PRs that touch pages:
 - `Household/HouseholdSetup.AddHouseholds`: registers the registry and every store type
   (and `HouseholdFolder`) as transient, picking from `For(current request)`.
 - `AudienceResolver` and `RecipeTrash` depend on stores, so they are transient too (they
-  hold no state of their own).
+  hold no state of their own); `PythonMarketLoader` gets the markets file per search.
+- ADR 0036 gets a dated amendment for the changed decision 3 and the 17c preconditions.
 - `Account.HouseholdId` (null = `home`), copied by `Account.Copy`; nothing sets it yet
   (17c).
 - Unchanged: file names and locations, `accounts.json` in the data root (global account
@@ -77,12 +78,17 @@ I/O added (the account was already read per request for the person). Domain unto
   unchanged, which shows that the wiring is transparent for one household.
 
 ## Risks
-- **A consumer captured a store in a singleton** (would pin household one): the only ones
-  were `AudienceResolver` and `RecipeTrash`, both now transient. Background work
+- **A consumer captured a store in a singleton** (would pin household one): these were
+  `AudienceResolver`, `RecipeTrash` (both now transient) and `PythonMarketLoader` (now gets
+  the household's `markets.json` path with each search, so the rate limit stays app-wide
+  while the file belongs to the household that searched). `HouseholdRegistryTests`
+  checks every singleton of the app for a held store. Background work
   (`ImportJobWorker`, start-up purge and re-rating) runs without a request and uses
   household one; part 2 gives jobs the household id before a second household exists.
 - **Unknown household id** gives a server error instead of a sign-out; no account can
   carry one until 17c, which adds the sign-out.
+- **Requests without an account** (verdict API token, passkey sign-in, shared list link)
+  get household one. Preconditions for 17c are listed in the ADR 0036 amendment.
 
 ## Acceptance criteria
 - No household store is registered as a root singleton; each resolves through the

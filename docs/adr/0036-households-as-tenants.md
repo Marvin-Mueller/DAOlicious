@@ -113,3 +113,24 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   at once. Still worth revisiting if households start writing into each other's data.
 - **Household from a subdomain or path prefix** (`/h/<id>/…`): leaks the household in
   every URL and still needs the account check; the account already says which household.
+
+## Amendment 2026-12-08 (wish 17b, part 1)
+- **Decision 3, how pages get stores:** instead of a scoped `CurrentHousehold` injected into
+  every page, component and endpoint, the store types themselves are registered per request
+  (`Household/HouseholdSetup.AddHouseholds`): each resolution asks `HouseholdRegistry.For`
+  for the request's household and returns that household's cached instance. Pages keep
+  `@inject ProfileStore` and the like. Same boundary, no change to about 60 files that many
+  open PRs touch. Registrations are transient (the registry caches the instances), so code
+  without a request (start-up, background jobs, tests) resolves household one.
+- **No app-wide service holds a household store:** `HouseholdRegistryTests` checks every
+  singleton of the app instead of the architecture test named in Consequences; the
+  architecture rule (no store constructed outside `Household/`) follows in 17b part 3,
+  because the architecture tests are a protected path for the automation.
+- **Preconditions for 17c** (before a second household can exist):
+  - requests without an account resolve to household one and keep it for the request:
+    the verdict API with a token, the passkey sign-in endpoints and the shared shopping
+    link must resolve their household first (decision 6, `links.json`);
+  - import jobs, start-up purge and re-rating carry the household id (17b part 2);
+  - an account with an unknown household is signed out instead of getting a server error;
+  - `accounts.json` still takes household one's gate; as the global account index it needs
+    its own lock (or stays on household one's) — decide in 17c.
