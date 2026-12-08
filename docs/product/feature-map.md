@@ -96,6 +96,7 @@ other gaps).
 | Grouped allergy picker with search | ✅ M | groups and six common chips on the person page (wish 10d, #221) |
 | Product scanner (barcode in the shop, answer per person) | ✅ M | design ADR 0032 (#217), products from Open Food Facts at import (13b, #235), camera sheet (13c, #240), small amounts late on the label (13d, #252), scan to tick off and keep as our product (13e, #254) |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
+| Guests fill in themselves (invite link per meal, deleted the day after) | ✅ M | "Invite guests" on a week-plan day, guest form without account, guest joins the dishes of that meal; ADR 0047, `docs/plans/auto-2026-12-08-guests-invite.md`; menu for everyone is 21c |
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | ✅ M | dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); note per row on the list and filter "Everyone likes it" (#35) |
 | Override your own tolerance per ingredient ("I do tolerate it") | ✅ | per person "tolerates anyway" / "does not tolerate" in the settings; runtime compares names with flags and recipe lines (#70) |
@@ -111,6 +112,7 @@ other gaps).
 | Show/hide red recipes | ✅ | |
 | Search (title, ingredient), typo-tolerant, while typing | ✅ | ADR 0012; multilingual with `recipe_translations` |
 | Check an ingredient (load, substitute and verdict per person of "Today for") | ✅ | in the recipe search, from the flags stored at import, no lookup at runtime (`docs/plans/auto-2026-12-07-look-up-ingredient.md`) |
+| Substitute sheet: amount, where it works, taste, product hint, note and the other substitutes with whom they suit | ✅ | tap the substitute in the "why" rows or in "Check an ingredient"; only what the stored flag carries (36b, ADR 0056, `docs/plans/auto-2026-12-08-substitute-sheet.md`); household learning "Did the substitute work?" follows (36c) |
 | Filter by time, favourites; sorting (best match, A–Z, quickest) | ✅ | filter sheet above the list |
 | Categories: suggested at import, editable, custom | ✅ | ADR 0012 item 5; chips on the recipe page |
 | Filter by category; sort "Newest" | ✅ | filter sheet, a chip on the recipe page leads to the filtered list |
@@ -149,7 +151,7 @@ other gaps).
 | Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; map with "Search this area" up to 25 km and more chains, ADR 0020; household notes per favourite market (`market-notes.json`) |
 | Hints per chain where to find substitute products (own brands lactose/gluten-free) | ✅ M | stage 4, `docs/plans/auto-2026-12-07-shopping-stage-4.md`, maintained by hand in ingest |
 | Own prices ("last paid") per item | ✅ | noted per item while shopping, trip total after saving (#139, #141), per market (#159) |
-| Shopping cost per recipe and for the rest of the week (own paid prices, basics left out, nothing guessed); cost per serving and whole packs needed from the pack size printed on receipts | ✅ | wish 27b stage 1, ADR 0044, `ShoppingCost`, `basics.json` at ingest; 27c: `PackSize` on `PaidPrice` from receipt lines, plan `auto-2026-12-08-budget-per-serving.md`; next: weekly budget and cheaper "Fill the week" (stage 2), typing a pack size by hand |
+| Shopping cost per recipe and for the rest of the week (own paid prices, basics left out, nothing guessed); cost per serving and whole packs needed from the pack size printed on receipts | ✅ | wish 27b stage 1, ADR 0044, `ShoppingCost`, `basics.json` at ingest; 27c: `PackSize` on `PaidPrice` from receipt lines, plan `auto-2026-12-08-budget-per-serving.md`; weekly budget on `/woche` (stage 2 part 1, `plan-settings.json`); next: cheaper "Fill the week" (stage 2 part 2), typing a pack size by hand |
 | Nutrition per person on the recipe page (energy and seven nutrients, share of the reference intake, substitutes of "Today for" counted) | ✅ | ADR 0031, wish 12d; values from the ingest (12c), hidden below 80 % counted lines; next: scores (12e), diary (12f) |
 | Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021); "Untick all" clears the ticks for a second round; the last step asks "How was it?" (tolerated it, stars) for people who have not answered; voice commands and read-aloud on the device only (22b, ADR 0043, `docs/plans/auto-2026-12-08-voice-commands.md`); "So geht's" how-tos for kitchen techniques on the step, tagged at ingest (`techniques_json`), sheet with the how-to, also listed in help (34b, ADR 0054, `docs/plans/auto-2026-12-08-techniques.md`) |
 

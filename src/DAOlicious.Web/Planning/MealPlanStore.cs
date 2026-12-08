@@ -85,6 +85,27 @@ public sealed class MealPlanStore(HouseholdFolder household)
         }
     });
 
+    /// <summary>Sets the party ("Today for" key) of the given entries (guests joining a meal, ADR 0047).</summary>
+    public void SetParties(IReadOnlyDictionary<string, string> keys, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        if (keys.Count == 0)
+        {
+            return;
+        }
+
+        Change(today, all =>
+        {
+            for (var i = 0; i < all.Count; i++)
+            {
+                if (keys.TryGetValue(all[i].Id, out var key))
+                {
+                    all[i] = all[i] with { AudienceKey = key };
+                }
+            }
+        });
+    }
+
     /// <summary>
     /// Saves the meal-prep sheet of one meal: the ticked days eat from it, the others cook fresh,
     /// plus extra freezer portions (<see cref="MealPrep.Save"/>).

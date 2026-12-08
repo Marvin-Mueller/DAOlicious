@@ -1,0 +1,80 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+
+@* All about one substitute (ADR 0056, wish 36b): opened from its name in the "why" rows and in
+   "Check an ingredient". Only what the stored flag carries; a fact without data is left out.
+   Server-rendered like every sheet, so it opens without JavaScript. *@
+<div id="@Id" popover class="sheet swap-sheet" aria-labelledby="@($"{Id}-title")" data-testid="swap-sheet">
+    <div class="sheet__head">
+        <h2 id="@($"{Id}-title")" class="sheet__title">@T["Swap.Sheet.Title", Sub.ToDisplay, Flag.DisplayName]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@Id" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <dl class="facts">
+        <dt>@T["Swap.Sheet.Amount"]</dt>
+        <dd>@T.Amount(Sub)</dd>
+        @if (T.Use(Sub) is { } use)
+        {
+            <dt>@T["Swap.Sheet.Use"]</dt>
+            <dd>@use</dd>
+        }
+        @if (T.Taste(Sub) is { } taste)
+        {
+            <dt>@T["Swap.Sheet.Taste"]</dt>
+            <dd>@taste</dd>
+        }
+        @if (T.Fit(Flag, Sub, People, chosen: true) is { } brings)
+        {
+            <dt>@T["Swap.Sheet.Brings"]</dt>
+            <dd>@brings</dd>
+        }
+        @if (Sub.Note is { Length: > 0 } note)
+        {
+            <dt>@T["Swap.Sheet.Note"]</dt>
+            <dd>@note</dd>
+        }
+    </dl>
+    @if (Sub.Product is { Length: > 0 } product)
+    {
+        <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product</span></p>
+    }
+    @if (Others.Count > 0)
+    {
+        <h3 class="swap-sheet__group">@T["Swap.Sheet.Others"]</h3>
+        <ul class="swap-sheet__others">
+            @foreach (var other in Others)
+            {
+                <li>
+                    <span class="swap-sheet__name">
+                        @(other.LabelCheck ? T["Swap.Sheet.LabelCheck", other.ToDisplay] : other.ToDisplay)
+                        @if (T.SwapDetail(other) is { } detail)
+                        {
+                            <span class="why__detail">@detail</span>
+                        }
+                    </span>
+                    @if (T.Fit(Flag, other, People, chosen: false) is { } fit)
+                    {
+                        <span class="swap-sheet__fit">@fit</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    /// <summary>The flag as evaluated for the people (its stored candidates in <see cref="FlaggedIngredientDto.Alternatives"/>).</summary>
+    [Parameter, EditorRequired] public FlaggedIngredientDto Flag { get; set; } = null!;
+
+    /// <summary>The substitute the row shows.</summary>
+    [Parameter, EditorRequired] public SubstitutionDto Sub { get; set; } = null!;
+
+    /// <summary>The people of "Today for", for whom it is said whether a candidate fits.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    /// <summary>Sheet id (<see cref="SubstituteText.SheetId"/>), the same the opener points at.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>The flag's other stored candidates, in the knowledge base's order.</summary>
+    private IReadOnlyList<SubstitutionDto> Others =>
+        [.. (Flag.Alternatives ?? []).Where(a => !string.Equals(a.ToDisplay, Sub.ToDisplay, StringComparison.OrdinalIgnoreCase))];
+}

@@ -488,6 +488,14 @@ Guided series such as "Low-histamine basics in 5 dishes".
 - A path is a curated list of recipes plus knowledge articles (23) in order, with progress
   per person (cooked, tolerated). Content files, reviewed; recipes from the household's own
   or curated own recipes (no third-party texts republished). Lives in help and knowledge.
+- **Decided (39a, [ADR 0058](../adr/0058-cooking-course-paths-as-content-files-progress-from-answers.md)):**
+  a path is a content file next to the articles (`Articles/Paths/`); a step is either an
+  article or a *kind of dish* from a fixed vocabulary of stored fields (verdict, category,
+  technique, freshness, main ingredient, a load solved by a substitute), filled with the
+  household's own matching recipes, so nothing third-party is republished; progress per
+  person is read from "Vertragen?" answers, no new store; a third help group "Kochkurse",
+  a page `/wissen/kurs/{id}` and one link on the diary's elimination phase card; no badges
+  or streaks.
 
 ## 40 Cookbook pages
 
