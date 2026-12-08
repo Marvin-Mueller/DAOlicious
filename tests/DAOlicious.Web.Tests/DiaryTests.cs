@@ -363,6 +363,8 @@ public sealed partial class DiaryEndpointTests : IDisposable
         {
             _ = builder.ConfigureAppConfiguration((_, config) =>
                 config.AddInMemoryCollection(new Dictionary<string, string?> { ["Daolicious:DbPath"] = ":memory:" }));
+            // The whole household lives in the temp folder (stores are built per household, ADR 0036).
+            _ = builder.UseSetting("Daolicious:ProfilesPath", Path.Combine(dir, "profiles.json"));
             _ = builder.ConfigureServices(services =>
             {
                 _ = services.RemoveAll<ProfileStore>().AddSingleton(new ProfileStore(Path.Combine(dir, "profiles.json")));
