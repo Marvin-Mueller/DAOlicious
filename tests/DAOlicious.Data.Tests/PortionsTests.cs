@@ -14,6 +14,15 @@ public sealed class PortionsTests
     public void Factor_IsPeopleOverPortions_OrOneWhenUnknown(int? servings, int people, double expected) =>
         Assert.Equal(expected, Portions.Factor(servings, people), 3);
 
+    [Theory]
+    [InlineData(2.5, 3)]
+    [InlineData(2.0, 2)]
+    [InlineData(2.0000001, 2)]
+    [InlineData(0.5, 1)]
+    [InlineData(0, 0)]
+    public void ToBuy_RoundsPortionsUp(double portions, int expected) =>
+        Assert.Equal(expected, Portions.ToBuy(portions));
+
     /// <summary>
     /// Amounts and units as the ingest parser stores them (lower-case units; "1 ½" = 1.5,
     /// "2 - 3" = 2); older rows stored only the whole number of "1 ½" (1.0).

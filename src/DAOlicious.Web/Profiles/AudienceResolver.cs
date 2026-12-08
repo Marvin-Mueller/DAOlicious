@@ -41,7 +41,7 @@ public sealed record ActiveAudience(
     public double Portions => PortionFactors.Default.Sum(People, Guests);
 
     /// <summary>Whole portions to buy: <see cref="Portions"/> rounded up.</summary>
-    public int PortionsToBuy => (int)Math.Ceiling(Portions - 0.001);
+    public int PortionsToBuy => DAOlicious.Data.Portions.ToBuy(Portions);
 }
 
 /// <summary>
