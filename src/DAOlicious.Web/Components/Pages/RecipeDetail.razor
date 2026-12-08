@@ -238,7 +238,7 @@ else
         </div>
         @if (_recipe.Ingredients.Any())
         {
-            <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Headcount="_audience.Headcount" Adapted="@(ShowAdapted ? _adapted : null)" />
+            <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="@(ShowAdapted ? _adapted : null)" />
         }
 
         <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" Adapted="@(ShowAdapted ? _adapted : null)" />
@@ -359,7 +359,7 @@ else
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;
-            _factor    = Portions.Factor(_servings, _audience.Headcount);
+            _factor    = Portions.Factor(_servings, _audience.Portions);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
             _loadError = false;
         }

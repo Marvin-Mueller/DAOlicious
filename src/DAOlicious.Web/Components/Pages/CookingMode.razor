@@ -225,7 +225,7 @@ else
             // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
             _recipe = stored?.EvaluatedFor(audience.Settings);
             var extras = Extras.Get(Id);
-            _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Headcount);
+            _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
             _cooking = audience.People;
             _tried = extras.Tried;

@@ -118,7 +118,7 @@ public static class ProfileEndpoints
             {
                 var saved = store.Save(
                     form["id"].ToString(), form["name"].ToString(), ToleratedAmounts.Keep(settings, settings.ToleratedUpTo),
-                    Words(form, "dislikes"), ParseListScore(form["listScore"]));
+                    Words(form, "dislikes"), ParseListScore(form["listScore"]), ParseEnum<AgeGroup>(form["ageGroup"]));
                 // The household switch on the person page (absent in older forms: membership stays).
                 if (IsChecked(form, "householdShown"))
                 {
@@ -163,6 +163,10 @@ public static class ProfileEndpoints
     }
 
     /// <summary>The list score of the person form (wish 12e); absent or unknown = keep the stored one.</summary>
+    private static T? ParseEnum<T>(string? value)
+        where T : struct, Enum =>
+        Enum.TryParse<T>(value, out var parsed) && Enum.IsDefined(parsed) && !int.TryParse(value, out _) ? parsed : null;
+
     private static ListScore? ParseListScore(string? value) =>
         Enum.TryParse<ListScore>(value, out var score) && Enum.IsDefined(score) && !int.TryParse(value, out _) ? score : null;
 
