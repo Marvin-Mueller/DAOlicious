@@ -80,6 +80,7 @@ def current_stamp(repo_root: Path = _REPO_ROOT, package_dir: Path = _PACKAGE_DIR
         *_scorer_files(repo_root),
         repo_root / "data" / "sighi-cache.json",
         repo_root / "data" / "nutrition-cache.json",
+        repo_root / "data" / "nutrition-demo.json",
         *_ingest_files(package_dir),
     ]
     return compute_stamp(files, repo_root)

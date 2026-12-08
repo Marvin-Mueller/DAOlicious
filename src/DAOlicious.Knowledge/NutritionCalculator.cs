@@ -62,7 +62,7 @@ public sealed class NutritionCalculator(NutritionKnowledge knowledge)
 
             var values = food.ForGrams(g);
             var flag = flagOfLine.TryGetValue(i, out var f) ? f : (int?)null;
-            var swaps = flag is { } index ? Swaps(flags[index], g, values) : null;
+            var swaps = flag is { } index ? Swaps(flags[index], line, g, values) : null;
             counted.Add(new NutritionLine(i, Math.Round(g, 1, MidpointRounding.AwayFromZero), values, flag, swaps));
         }
 
@@ -80,14 +80,20 @@ public sealed class NutritionCalculator(NutritionKnowledge knowledge)
         || entry?.Negligible == NutritionNegligible.Always
         || (entry?.Negligible == NutritionNegligible.WithoutAmount && line.Amount is not > 0m);
 
-    /// <summary>One value set per candidate: label check = same food; otherwise the substitute's food at the same grams.</summary>
-    private List<Nutrients?> Swaps(FlaggedIngredient flag, decimal grams, Nutrients original) =>
-        [.. flag.Candidates.Select(c => c.LabelCheck ? original : SubstituteFood(c)?.ForGrams(grams))];
+    /// <summary>
+    /// One value set per candidate: label check = same food; otherwise the substitute's food,
+    /// with the line's amount converted by the substitute's own density or piece weight
+    /// (oat drink for cream), else at the original's grams.
+    /// </summary>
+    private List<Nutrients?> Swaps(FlaggedIngredient flag, NutritionInputLine line, decimal grams, Nutrients original) =>
+        [.. flag.Candidates.Select(c => c.LabelCheck ? original : Substitute(c, line, grams))];
 
-    private Nutrients? SubstituteFood(Substitution candidate)
+    private Nutrients? Substitute(Substitution candidate, NutritionInputLine line, decimal grams)
     {
         var key = candidate.Fixes?.SubstituteKey ?? WithoutParentheses(candidate.ToDisplay);
-        return knowledge.Match(key) is { } entry ? knowledge.Food(entry.Food) : null;
+        return knowledge.Match(key) is { } entry && knowledge.Food(entry.Food) is { } food
+            ? food.ForGrams(NutritionKnowledge.Grams(entry, line.Amount, line.Unit) ?? grams)
+            : null;
     }
 
     private static string WithoutParentheses(string display)

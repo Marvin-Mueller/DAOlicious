@@ -42,11 +42,22 @@ in the app yet.
   **Demo values** (rounded typical values written for the demo), not BLS figures; embedded
   for tests, passed by path for the demo seed and E2E (`DAOLICIOUS_NUTRITION_TABLE`).
 - `data/nutrition-cache.json` (gitignored like the SIGHI cache, private data repo): the BLS
-  table in the same shape; picked up automatically and part of the rules stamp.
+  table in the same shape. One decision for the path, on the Python side that also owns the
+  rules stamp: `score_bridge.nutrition_table_path()` (env `DAOLICIOUS_NUTRITION_TABLE`, else
+  the cache when present, else none) passes `--nutrition-table`; the CLI never searches and
+  fails on a given but missing path. The demo seed uses no table on its own (it runs in
+  production on an empty volume); E2E sets the env to the demo excerpt.
+- **Data step still open:** (1) download BLS 4.0 once and convert it to this shape into the
+  data repo as `nutrition-cache.json`; (2) `.github/workflows/deploy.yml` copies it next to
+  `sighi-cache.json` (protected for the automation, manual); (3) the Dockerfile already copies
+  `data/nutrition-*.json`. Until then `nutrition_json` stays NULL in production.
 - `src/DAOlicious.Knowledge/data/nutrition-foods.json`: ingredient key (normalised, `word`
   or compound `suffix`, longest key wins) → food id, piece weights per unit, density,
   negligible marker. "laktosefrei…" is dropped from names: lactose-free dairy counts with
   the values of the normal product.
+- Matching folds the parser's plurals ("nudeln", "kirschtomaten", "knoblauchzehen"); only heads
+  whose compounds are the same food match as a compound suffix (kartoffel, tomate, zwiebel);
+  counter-entries without a food ("suesskartoffel") beat a shorter head.
 - Grams: g, kg; ml, cl, dl, l, EL (15 ml), TL (5 ml) through the density; the food's own
   units (Zehe, bare count). A pinch, pepper, water and salt without amount are negligible.
 - `nutrition_json` v1: `{"v":1,"coverage":0.67,"lines":[{"i":0,"g":800,"n":[...8]},
@@ -70,8 +81,8 @@ up with `alternatives`, verdict and flags unchanged, no output without a table);
 - Mapping coverage is small (about 40 keys): most real recipes get "rough estimate" or
   nothing until the mapping grows with the BLS import. That is the intended failure mode.
 - Piece weights are rounded and need sources with the BLS import.
-- "Süsskartoffel" counts as potato (compound head) until it gets its own entry; named in
-  the tests.
+- Compound heads stay a risk for new suffix keys; every new suffix key needs counter-cases
+  in `NutritionKnowledgeTests`.
 
 ## Acceptance criteria
 

@@ -18,7 +18,12 @@ public sealed class NutritionKnowledgeTests
     [Theory]
     [InlineData("kartoffel", "kartoffel-roh")]
     [InlineData("festkochende kartoffel", null)] // words before the head are not a compound
-    [InlineData("süsskartoffel", "kartoffel-roh")] // documented limit: the head decides
+    [InlineData("süsskartoffel", null)] // counter-entry: no potato
+    [InlineData("mandelmehl", null)]
+    [InlineData("kokosmehl", null)]
+    [InlineData("sojajoghurt", null)]
+    [InlineData("kokosjoghurt", null)]
+    [InlineData("zucchininudel", null)]
     [InlineData("kirschtomate", "tomate")]
     [InlineData("frühlingszwiebel", "zwiebel")]
     [InlineData("kokosmilch", "kokosmilch")] // longest key wins over "milch"
@@ -30,13 +35,17 @@ public sealed class NutritionKnowledgeTests
     public void Match_FindsTheFoodOrNothing(string name, string? food) =>
         Assert.Equal(food, Demo.Match(name)?.Food);
 
-    [Fact]
-    public void Match_SuessKartoffelIsAKnownLimit_DocumentedInThePlan()
-    {
-        // "süsskartoffel" ends with the compound head "kartoffel"; until the BLS import adds a
-        // sweet potato entry (longer key, wins), it counts as potato. The plan names it.
-        Assert.Equal("kartoffel", Demo.Match("süsskartoffel")?.Key);
-    }
+    /// <summary>Plurals exactly as <c>parse_ingredient</c> hands them over (checked 2026-12-08).</summary>
+    [Theory]
+    [InlineData("nudeln", "teigwaren-roh")]
+    [InlineData("kirschtomaten", "tomate")]
+    [InlineData("knoblauchzehen", "knoblauch")]
+    [InlineData("frühlingszwiebeln", "zwiebel")]
+    [InlineData("kartoffeln", "kartoffel-roh")]
+    [InlineData("eier", "ei")]
+    [InlineData("zucchininudeln", null)]
+    public void Match_FoldsParserPlurals(string name, string? food) =>
+        Assert.Equal(food, Demo.Match(name)?.Food);
 
     [Theory]
     [InlineData("kartoffel", "800", "g", "800")]
@@ -48,7 +57,7 @@ public sealed class NutritionKnowledgeTests
     [InlineData("butter", "1", "EL", "13.65")]
     [InlineData("pflanzenöl", "2", "TL", "9.2")]
     [InlineData("knoblauch", "2", "Zehe", "8")]
-    [InlineData("knoblauch", "1", "Zehen", null)] // plural spelling has no entry: not counted
+    [InlineData("knoblauch", "2", "Zehen", "8")]
     [InlineData("kartoffel", null, "g", null)]
     [InlineData("kartoffel", "0", "g", null)]
     [InlineData("sahne", "1", "Becher", null)]
@@ -76,8 +85,8 @@ public sealed class NutritionKnowledgeTests
     }
 
     [Fact]
-    public void EveryEntry_HasAFoodOrIsNegligible() =>
-        Assert.All(Demo.Entries, e => Assert.True(e.Food is not null || e.Negligible == NutritionNegligible.Always, e.Key));
+    public void CounterEntries_AreNeverNegligible() =>
+        Assert.All(Demo.Entries.Where(e => e.Food is null), e => Assert.NotEqual(NutritionNegligible.WithoutAmount, e.Negligible));
 
     [Fact]
     public void MappingKeys_AreUnique() =>
@@ -88,7 +97,12 @@ public sealed class NutritionKnowledgeTests
 
     [Fact]
     public void Load_WithoutATable_StoresNothing() =>
-        Assert.Null(NutritionKnowledge.Load(tablePath: null, repoRoot: Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))));
+        Assert.Null(NutritionKnowledge.Load(tablePath: null));
+
+    [Fact]
+    public void Load_AGivenButMissingPath_IsAnError() =>
+        Assert.Throws<FileNotFoundException>(() =>
+            NutritionKnowledge.Load(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".json")));
 
     [Fact]
     public void FromJson_RejectsAWrongVectorLength() =>

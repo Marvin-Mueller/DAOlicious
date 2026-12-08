@@ -86,17 +86,13 @@ public sealed class NutritionKnowledge
     public IReadOnlyCollection<string> FoodIds => _foods.Keys;
 
     /// <summary>
-    /// The table at <paramref name="tablePath"/> if given, otherwise <c>data/nutrition-cache.json</c>
-    /// (BLS, private data repo) next to the SIGHI cache; null when neither exists, so production
-    /// never stores values from the demo excerpt. Demo and E2E pass the excerpt's path explicitly.
+    /// The food table at <paramref name="tablePath"/>; null without a path, so no nutrition is
+    /// stored (production never falls back to the demo excerpt). A path that was given but does
+    /// not exist is an error, not a silent "no values".
     /// </summary>
-    public static NutritionKnowledge? Load(string? tablePath, string? repoRoot)
-    {
-        var path = tablePath ?? (repoRoot is null ? null : Path.Combine(repoRoot, "data", "nutrition-cache.json"));
-        return path is not null && File.Exists(path)
-            ? FromJson(File.ReadAllText(path), ReadEmbedded("nutrition-foods.json"))
-            : null;
-    }
+    public static NutritionKnowledge? Load(string? tablePath) =>
+        // File.ReadAllText throws FileNotFoundException for a given but missing path.
+        tablePath is null ? null : FromJson(File.ReadAllText(tablePath), ReadEmbedded("nutrition-foods.json"));
 
     /// <summary>The embedded demo excerpt with the embedded mapping (tests, demo seed).</summary>
     public static NutritionKnowledge LoadDemo() => FromJson(ReadEmbedded("nutrition-demo.json"), ReadEmbedded("nutrition-foods.json"));
@@ -135,29 +131,54 @@ public sealed class NutritionKnowledge
         return new NutritionKnowledge(foods, entries, table.Source ?? "unknown");
     }
 
-    /// <summary>The mapping entry for an ingredient name, or null (not counted).</summary>
+    /// <summary>
+    /// The mapping entry for an ingredient name, or null (not counted). The parser keeps
+    /// plurals ("nudeln", "kirschtomaten"), so the name is also tried without a plural ending;
+    /// the longest key over all forms wins. An entry without a food is a counter-entry
+    /// ("mandelmehl"): it wins over a shorter compound head and leaves the line not counted.
+    /// </summary>
     public NutritionFoodEntry? Match(string canonicalName)
     {
         var name = Normalize(canonicalName);
-        if (name.Length == 0)
-        {
-            return null;
-        }
-
         NutritionFoodEntry? best = null;
-        foreach (var entry in Entries)
+        foreach (var form in Forms(name))
         {
-            var hit = name == entry.Key
-                || (entry.Suffix && name.Length > entry.Key.Length && name.EndsWith(entry.Key, StringComparison.Ordinal)
-                    && char.IsLetter(name[name.Length - entry.Key.Length - 1]));
-            if (hit && (best is null || entry.Key.Length > best.Key.Length))
+            foreach (var entry in Entries)
             {
-                best = entry;
+                if (Hits(form, entry) && (best is null || entry.Key.Length > best.Key.Length))
+                {
+                    best = entry;
+                }
             }
         }
 
         return best;
     }
+
+    /// <summary>Plural endings tried after the name itself ("-en", "-n", "-s", "-e").</summary>
+    private static readonly string[] PluralEndings = ["en", "n", "s", "e"];
+
+    private static IEnumerable<string> Forms(string name)
+    {
+        if (name.Length == 0)
+        {
+            yield break;
+        }
+
+        yield return name;
+        foreach (var ending in PluralEndings)
+        {
+            if (name.Length > ending.Length + 2 && name.EndsWith(ending, StringComparison.Ordinal))
+            {
+                yield return name[..^ending.Length];
+            }
+        }
+    }
+
+    private static bool Hits(string name, NutritionFoodEntry entry) =>
+        name == entry.Key
+        || (entry.Suffix && name.Length > entry.Key.Length && name.EndsWith(entry.Key, StringComparison.Ordinal)
+            && char.IsLetter(name[name.Length - entry.Key.Length - 1]));
 
     /// <summary>Values per 100 g of a food id, or null when the table lacks it.</summary>
     public Nutrients? Food(string? foodId) =>

@@ -4,7 +4,11 @@
 // "key": normalised ingredient name (lower case, ae/oe/ue/ss, "laktosefreie" dropped: a
 // lactose-free dairy product counts with the values of the normal one).
 // "mode": "word" = the whole name; "suffix" = also the head of a compound ("Kirschtomate").
-//   The longest matching key wins. A name nothing matches is "not counted", never guessed.
+//   Only heads whose compounds are the same food get "suffix" (not "mehl": Mandelmehl, not
+//   "joghurt": Sojajoghurt, not "nudel": Zucchininudel). The longest key wins; plurals are
+//   folded ("nudeln" -> "nudel"). A name nothing matches is "not counted", never guessed.
+// An entry without "food" and "negligible" is a counter-entry: it beats a shorter compound
+//   head and leaves the line not counted ("suesskartoffel" is no potato).
 // "food": id in the food table (data/nutrition-demo.json, production: nutrition-cache.json).
 // "units": grams per recipe unit for this food ("" = a bare count or "Stück"); g, kg, ml, l,
 //   dl, cl, EL and TL are converted for every food (ml through "density", default 1.0).
@@ -15,12 +19,20 @@
 {
   "entries": [
     { "key": "kartoffel", "mode": "suffix", "food": "kartoffel-roh", "units": { "": 150 } },
-    { "key": "reis", "mode": "suffix", "food": "reis-roh", "density": 0.85 },
+    { "key": "suesskartoffel", "mode": "word" },
+    { "key": "reis", "mode": "word", "food": "reis-roh", "density": 0.85 },
+    { "key": "basmatireis", "mode": "word", "food": "reis-roh", "density": 0.85 },
+    { "key": "jasminreis", "mode": "word", "food": "reis-roh", "density": 0.85 },
+    { "key": "langkornreis", "mode": "word", "food": "reis-roh", "density": 0.85 },
+    { "key": "risottoreis", "mode": "word", "food": "reis-roh", "density": 0.85 },
     { "key": "teigwaren", "mode": "word", "food": "teigwaren-roh" },
-    { "key": "nudel", "mode": "suffix", "food": "teigwaren-roh" },
+    { "key": "nudel", "mode": "word", "food": "teigwaren-roh" },
+    { "key": "bandnudel", "mode": "word", "food": "teigwaren-roh" },
+    { "key": "spiralnudel", "mode": "word", "food": "teigwaren-roh" },
     { "key": "spaghetti", "mode": "word", "food": "teigwaren-roh" },
     { "key": "penne", "mode": "word", "food": "teigwaren-roh" },
-    { "key": "mehl", "mode": "suffix", "food": "weizenmehl", "density": 0.55 },
+    { "key": "mehl", "mode": "word", "food": "weizenmehl", "density": 0.55 },
+    { "key": "weizenmehl", "mode": "word", "food": "weizenmehl", "density": 0.55 },
     { "key": "butter", "mode": "word", "food": "butter", "density": 0.91 },
     { "key": "sahne", "mode": "word", "food": "sahne-30" },
     { "key": "schlagsahne", "mode": "word", "food": "sahne-30" },
@@ -29,15 +41,17 @@
     { "key": "creme fraiche", "mode": "word", "food": "creme-fraiche" },
     { "key": "milch", "mode": "word", "food": "milch-35", "density": 1.03 },
     { "key": "vollmilch", "mode": "word", "food": "milch-35", "density": 1.03 },
-    { "key": "joghurt", "mode": "suffix", "food": "joghurt-35" },
+    { "key": "joghurt", "mode": "word", "food": "joghurt-35" },
+    { "key": "naturjoghurt", "mode": "word", "food": "joghurt-35" },
     { "key": "magerquark", "mode": "word", "food": "magerquark" },
     { "key": "gouda", "mode": "word", "food": "gouda-jung" },
     { "key": "junger gouda", "mode": "word", "food": "gouda-jung" },
     { "key": "parmesan", "mode": "word", "food": "hartkaese", "density": 0.4 },
     { "key": "hartkaese", "mode": "word", "food": "hartkaese", "density": 0.4 },
     { "key": "ei", "mode": "word", "food": "ei", "units": { "": 55 } },
+    { "key": "eier", "mode": "word", "food": "ei", "units": { "": 55 } },
     { "key": "haehnchenschenkel", "mode": "word", "food": "haehnchenschenkel", "units": { "": 180 } },
-    { "key": "knoblauch", "mode": "word", "food": "knoblauch", "units": { "zehe": 4, "": 40 } },
+    { "key": "knoblauch", "mode": "word", "food": "knoblauch", "units": { "zehe": 4, "zehen": 4, "": 40 } },
     { "key": "knoblauchzehe", "mode": "word", "food": "knoblauch", "units": { "": 4, "zehe": 4 } },
     { "key": "zwiebel", "mode": "suffix", "food": "zwiebel", "units": { "": 80 } },
     { "key": "fruehlingszwiebel", "mode": "word", "food": "zwiebel", "units": { "": 15 } },

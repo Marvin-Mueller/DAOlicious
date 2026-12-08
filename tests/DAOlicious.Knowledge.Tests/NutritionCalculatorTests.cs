@@ -92,6 +92,16 @@ public sealed class NutritionCalculatorTests
     }
 
     [Fact]
+    public void Substitute_UsesItsOwnDensity_ForAVolumeAmount()
+    {
+        // 100 ml cream = 100 g; 100 ml oat drink = 103 g (density 1.03).
+        var flags = new[] { Flag("sahne", Sub("Haferdrink")) };
+        var line = Assert.Single(Calculator.Calculate([new("sahne", 100, "ml")], flags).Lines);
+        Assert.Equal(100m, line.Grams);
+        Assert.Equal(45m * 1.03m, line.Swaps![0]!.EnergyKcal);
+    }
+
+    [Fact]
     public void Flags_GoToTheNextLineWithTheirName_InOrder()
     {
         var flags = new[] { Flag("butter"), Flag("butter") };

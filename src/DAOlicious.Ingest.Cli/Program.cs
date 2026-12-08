@@ -35,9 +35,9 @@ var sighi = sighiCachePath is not null
 // Histamine (SIGHI), lactose, food traits and substitutions in one knowledge base (ADR 0007).
 var knowledge = KnowledgeBase.Create(sighi);
 var names = new NameTranslations();
-// Nutrition (ADR 0031): --nutrition-table, else data/nutrition-cache.json; without a table no
-// nutrition is stored (the demo excerpt is only used when its path is passed).
-var nutritionTable = NutritionKnowledge.Load(ArgValue(args, "--nutrition-table"), RepoRoot());
+// Nutrition (ADR 0031): only with --nutrition-table (score_bridge passes data/nutrition-cache.json
+// when it exists, or DAOLICIOUS_NUTRITION_TABLE); without it no nutrition is stored.
+var nutritionTable = NutritionKnowledge.Load(ArgValue(args, "--nutrition-table"));
 var nutrition = nutritionTable is null ? null : new NutritionCalculator(nutritionTable);
 var processor = new IngestProcessor(knowledge, knowledge, names.For, nutrition);
 
@@ -132,21 +132,6 @@ static string? ArgValue(string[] arguments, string name)
         if (arguments[i] == name)
         {
             return arguments[i + 1];
-        }
-    }
-
-    return null;
-}
-
-// Repository root (the folder with data/recipes-db-contract.json) above the CLI, or null
-// when the CLI runs elsewhere (the demo excerpt is used then).
-static string? RepoRoot()
-{
-    for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-    {
-        if (File.Exists(Path.Combine(dir.FullName, "data", "recipes-db-contract.json")))
-        {
-            return dir.FullName;
         }
     }
 

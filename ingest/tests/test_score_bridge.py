@@ -12,7 +12,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from daolicious_ingest.score_bridge import ScoreBridgeError, cli_binary_dir, score_recipe
+from daolicious_ingest.score_bridge import (
+    ScoreBridgeError,
+    cli_binary_dir,
+    nutrition_table_path,
+    score_recipe,
+)
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -98,6 +103,7 @@ class TestScoreBridgeMocked:
         """Without an explicit path, DAOLICIOUS_SIGHI_CACHE is passed to the CLI."""
         mock_result = MagicMock(returncode=0, stdout=json.dumps(SAMPLE_OUTPUT), stderr="")
         monkeypatch.setenv("DAOLICIOUS_SIGHI_CACHE", "/tmp/demo.json")
+        monkeypatch.delenv("DAOLICIOUS_NUTRITION_TABLE", raising=False)
         with patch("subprocess.run", return_value=mock_result) as mock_run:
             score_recipe(SAMPLE_INPUT, cli_cmd=["fake"])
         assert mock_run.call_args.args[0] == ["fake", "--sighi-cache", "/tmp/demo.json"]
@@ -213,3 +219,24 @@ def test_e2e_score_recipe_with_real_cli(tmp_path):
 
     assert result["verdict"] == 2
     assert result["has_unfixable_core"] is True
+
+
+class TestNutritionTablePath:
+    """One decision for the food table (ADR 0031): env, else the repo cache, else none."""
+
+    def test_environment_wins(self, tmp_path):
+        (tmp_path / "data").mkdir()
+        (tmp_path / "data" / "nutrition-cache.json").write_text("{}")
+        env = {"DAOLICIOUS_NUTRITION_TABLE": "/x/demo.json"}
+        assert nutrition_table_path(tmp_path, env) == "/x/demo.json"
+
+    def test_repo_cache_when_present(self, tmp_path):
+        (tmp_path / "data").mkdir()
+        cache = tmp_path / "data" / "nutrition-cache.json"
+        cache.write_text("{}")
+        assert nutrition_table_path(tmp_path, {}) == str(cache)
+
+    def test_none_without_cache_never_the_demo(self, tmp_path):
+        (tmp_path / "data").mkdir()
+        (tmp_path / "data" / "nutrition-demo.json").write_text("{}")
+        assert nutrition_table_path(tmp_path, {}) is None
