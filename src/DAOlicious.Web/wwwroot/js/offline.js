@@ -8,7 +8,8 @@
 //    localStorage as explicit states (line -> done) and are sent to /einkauf/abgleich as
 //    soon as the server is reachable. The last word per line wins (replaying is harmless);
 //  - keeps own lines typed in without a connection (with an id made on the device, so a
-//    replay adds them once) and sends them along with the ticks.
+//    replay adds them once, and the department picked in the form) and sends them along
+//    with the ticks.
 // Everything works without it: no service worker means the app simply needs a connection.
 (() => {
     const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
@@ -168,9 +169,10 @@
             body.append('key', key);
             body.append('done', String(done));
         }
-        for (const { id, name } of own) {
+        for (const { id, name, department } of own) {
             body.append('ownId', id);
             body.append('ownName', name);
+            body.append('ownDepartment', typeof department === 'string' ? department : ''); // '' = automatic
         }
         return fetch(syncPath, { method: 'POST', body, credentials: 'same-origin' });
     };
@@ -237,8 +239,10 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         if (!name) return;
-        writeOwn([...readOwn(), { id: newId(), name }]);
+        const department = form.elements.department?.value ?? '';
+        writeOwn([...readOwn(), { id: newId(), name, department }]);
         input.value = '';
+        if (form.elements.department) form.elements.department.value = ''; // back to automatic, like after a save online
         applyPending();
     }, true);
 
