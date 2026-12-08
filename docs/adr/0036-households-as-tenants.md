@@ -225,3 +225,15 @@ thread) and the E2E with two signed-in households, which needs the invitation of
   The operator changes the numbers through configuration (`SignUp__Households` …), not code.
 - Deleting a household, abuse handling and the cost check are later stages of 17f
   ([plan](../plans/auto-2026-12-08-public-readiness.md)).
+
+## Amendment 2026-12-08 (wish 17f, stage 2)
+- **Deleting a household** ([plan](../plans/auto-2026-12-08-households-delete.md)): an account
+  of a further household deletes its own, an account of household one any further one (abuse
+  case); household one and the demo household never. The household's name is typed to
+  confirm. `HouseholdDeletion` removes, in this order, the accounts with their device links,
+  tokens and invitations, the `households.json` entry (entries are no longer only added), the
+  cached stores, the recipe memberships (rows and their images only when no other household
+  has them, decision 5), its own photos and its folder last. Backups keep it about 14 days.
+- **Cookies of deleted accounts**: `UnknownHouseholdMiddleware` signs out a sign-in cookie
+  whose account no longer exists, so it never falls back to household one before the
+  stamp check.

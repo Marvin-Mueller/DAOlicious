@@ -125,11 +125,31 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // A household of its own: none of ours (Mika, Alex), and it cannot start further households.
   await expect(neighbour.locator('main')).not.toContainText('Mika');
   await expect(neighbour.locator('main')).not.toContainText('Alex');
-  await expect(neighbour.locator('#haushalte')).toHaveCount(0);
+  await expect(neighbour.locator('#haushalte form[action="/konto/haushalt-einladen"]')).toHaveCount(0);
+  await expect(neighbour.locator('#household-own-heading')).toBeVisible();
   // Kim is the only account of the new household, so it cannot delete itself.
   await expect(neighbour.locator('#zugang .delete-account .hint')).toBeVisible();
+  // The household from the operator's side: listed with its delete step, the used link is gone.
+  await page.goto('/profile');
+  await expect(page.locator('#haushalte [data-testid="households"] .row', { hasText: 'Nachbarn' })).toBeVisible();
+  await expect(page.locator('#haushalte form[action="/konto/einladung-beenden"]')).toHaveCount(0);
+  // Delete the household (wish 17f): a wrong name deletes nothing, its name deletes it and signs out.
+  const deleteHousehold = neighbour.locator('#haushalte [data-testid="household-delete"]');
+  await expect(deleteHousehold.locator('form')).toBeHidden();
+  await deleteHousehold.locator('summary').click();
+  await deleteHousehold.locator('input[name="name"]').fill('Andere');
+  await deleteHousehold.locator('button[type="submit"]').click();
+  await expect(neighbour).toHaveURL(/fehler=haushalt-name/);
+  await expect(neighbour.locator('.notice')).toBeVisible();
+  await deleteHousehold.locator('summary').click();
+  await deleteHousehold.locator('input[name="name"]').fill(' nachbarn ');
+  await deleteHousehold.locator('button[type="submit"]').click();
+  await expect(neighbour).toHaveURL(/\/anmelden\?geloescht=haushalt/);
+  await expect(neighbour.locator('.notice')).toBeVisible();
+  await neighbour.goto('/profile');
+  await expect(neighbour).toHaveURL(/\/anmelden/);
   await neighbourContext.close();
-  // The used link is gone; Mika goes again to keep the shared demo data as it was.
+  // Gone for the operator too; Mika goes again to keep the shared demo data as it was.
   await page.goto('/profile');
   await expect(page.locator('#haushalte .row', { hasText: 'Nachbarn' })).toHaveCount(0);
   await page.locator('#leute a.row', { hasText: 'Mika' }).click();

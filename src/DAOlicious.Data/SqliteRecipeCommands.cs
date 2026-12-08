@@ -50,6 +50,41 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
         return deletion;
     }
 
+    /// <summary>
+    /// Every recipe of a household that is being deleted (wish 17f stage 2): its memberships
+    /// go, and each row only when no other household still has it.
+    /// </summary>
+    /// <returns>One entry per recipe; only rows deleted for good carry their image path.</returns>
+    /// <exception cref="InvalidOperationException">Without a household, or for household one.</exception>
+    public IReadOnlyList<RecipeDeletion> DeleteAll()
+    {
+        if (household is null or RecipeHouseholds.Home)
+        {
+            throw new InvalidOperationException("Only a further household's recipes can be deleted all at once.");
+        }
+
+        List<string> ids = [];
+        using (var conn = new SqliteConnection(connectionString))
+        {
+            conn.Open();
+            if (!RecipeHouseholds.HasTable(conn))
+            {
+                return [];
+            }
+
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT recipe_id FROM recipe_households WHERE household_id = $household";
+            _ = cmd.Parameters.AddWithValue("$household", household);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                ids.Add(reader.GetString(0));
+            }
+        }
+
+        return [.. ids.Select(Delete).OfType<RecipeDeletion>()];
+    }
+
     /// <summary>Deletes the row; returns what it was, or null if the id was not found.</summary>
     private static RecipeDeletion? DeleteRow(SqliteConnection conn, string id, SqliteTransaction? tx)
     {
@@ -60,6 +95,7 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
         _ = cmd.Parameters.AddWithValue("$id", id);
 
         using var reader = cmd.ExecuteReader();
+
         return reader.Read()
             ? new RecipeDeletion(reader.GetString(0), reader.GetString(1), reader.IsDBNull(2) ? null : reader.GetString(2))
             : null;
@@ -73,6 +109,7 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
         cmd.CommandText = "SELECT id, title FROM recipes WHERE id = $id";
         _ = cmd.Parameters.AddWithValue("$id", id);
         using var reader = cmd.ExecuteReader();
+
         return reader.Read() ? new RecipeDeletion(reader.GetString(0), reader.GetString(1), ImagePath: null) : null;
     }
 }

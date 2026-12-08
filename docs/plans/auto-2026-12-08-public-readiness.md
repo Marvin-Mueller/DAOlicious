@@ -1,6 +1,6 @@
 # Ready for the public (wish 17f)
 
-- Status: stage 1 built (this PR); stages 2 and 3 open
+- Status: stages 1 and 2 built (stage 2: [households-delete](auto-2026-12-08-households-delete.md)); stage 3 open
 - Date: 2026-12-08
 - Origin: automatic (developer agent), Marvin's wish 17f in `docs/automation/ideas.md`;
   scope from [big-directions.md](big-directions.md#17-several-households-and-sharing) and
@@ -19,7 +19,7 @@ privacy page still talked as if everyone were in the same household as the opera
 | Mandatory disclaimer | exists: `DisclaimerPreference` shows "no medical promise" on the list and recipe page until confirmed, per browser, so also for every new household; "How we rate" in help. Nothing to add. |
 | Privacy text for third parties | **stage 1**: a "Who runs the app" item under "What the app stores" |
 | Sign-up limits | **stage 1**: `SignUpLimits` (households, open start links per account, accounts per household) |
-| Delete a household | stage 2 (below) |
+| Delete a household | stage 2, built ([plan](auto-2026-12-08-households-delete.md)) |
 | Abuse handling | stage 3 (below) |
 | Cost check on the one machine | stage 3 (below) |
 
@@ -55,7 +55,7 @@ privacy page still talked as if everyone were in the same household as the opera
   the form.
 - Privacy page: `Privacy.Stored.Operator` in all five locales.
 
-## Stage 2: delete a household (next)
+## Stage 2: delete a household (built)
 - Who: any account of that household (never household one), from "Other households" or a
   new line on the privacy page under "Deleting"; household one's accounts can delete
   another household from "Other households" (abuse case).

@@ -1,5 +1,5 @@
 @* What an access action reports when it comes back to the page (passkey added, saved,
-   access removed, passkey failed), read from its query parameters. *@
+   access or a household removed, passkey failed), read from its query parameters. *@
 @if (PasskeyParam == "neu")
 {
     <Notice Kind="success" Toast>@T["Access.Passkey.Added"]</Notice>
@@ -15,6 +15,14 @@
 @if (ErrorParam == "letztes")
 {
     <Notice Kind="error">@T["Access.Delete.Last"]</Notice>
+}
+@if (RemovedParam == "haushalt")
+{
+    <Notice Kind="success" Toast>@T["Household.Delete.Done"]</Notice>
+}
+@if (ErrorParam == "haushalt-name")
+{
+    <Notice Kind="error">@T["Household.Delete.WrongName"]</Notice>
 }
 @if (ErrorParam == "passkey")
 {

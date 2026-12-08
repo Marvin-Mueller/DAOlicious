@@ -10,7 +10,8 @@ namespace DAOlicious.Web.Household;
 /// <list type="bullet">
 /// <item>An account whose household does not exist (any more) is signed out instead of failing
 /// every page with a server error; the request goes on as a stranger, so the access gate sends
-/// it to the sign-in page.</item>
+/// it to the sign-in page. So is a sign-in cookie whose account was deleted (wish 17f): until
+/// the cookie's next stamp check it would otherwise count as household one's.</item>
 /// <item>A request with a personal extension token (<c>X-DAO-Token</c>) or an app token
 /// (<c>Authorization: Bearer</c>) works on that account's household: endpoint parameters are
 /// bound before the endpoint checks the token, so without this they would be household one's.
@@ -27,7 +28,7 @@ public sealed class UnknownHouseholdMiddleware(RequestDelegate next)
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(households);
         ArgumentNullException.ThrowIfNull(accounts);
-        if (SignedIn.Account(context) is { HouseholdId: { } id } && households.Find(id) is null)
+        if (IsGone(context, households))
         {
             await context.RequestServices.GetRequiredService<SignInManager<Account>>().SignOutAsync().ConfigureAwait(false);
             context.User = new ClaimsPrincipal(new ClaimsIdentity());
@@ -45,6 +46,11 @@ public sealed class UnknownHouseholdMiddleware(RequestDelegate next)
 
         await next(context).ConfigureAwait(false);
     }
+
+    private static bool IsGone(HttpContext context, HouseholdRegistry households) =>
+        context.User.Identity?.IsAuthenticated == true
+        && context.User.FindFirstValue(ClaimTypes.NameIdentifier) is { Length: > 0 }
+        && (SignedIn.Account(context) is not { } account || (account.HouseholdId is { } id && households.Find(id) is null));
 
     private static Account? TokenAccount(HttpContext context, AccountStore accounts)
     {

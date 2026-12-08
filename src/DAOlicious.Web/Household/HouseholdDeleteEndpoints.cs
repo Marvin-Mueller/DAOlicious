@@ -1,0 +1,50 @@
+using DAOlicious.Web.Accounts;
+using Microsoft.AspNetCore.Identity;
+
+namespace DAOlicious.Web.Household;
+
+/// <summary>
+/// "Delete household" (wish 17f stage 2): an account deletes its own further household, or an
+/// account of household one deletes another (abuse case), after typing the household's name.
+/// </summary>
+internal static class HouseholdDeleteEndpoints
+{
+    /// <summary>Where the settings list the households.</summary>
+    internal const string Back = AccountEndpoints.SettingsPath + "#haushalte";
+
+    /// <summary>Maps the route.</summary>
+    public static void MapHouseholdDeleteEndpoints(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapPost("/konto/haushalt-loeschen", async (
+            IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users,
+            SignInManager<Account> signIn, HouseholdDeletion deletion) =>
+        {
+            if (AccessEndpoints.Me(ctx, store, users) is not { } me)
+            {
+                return Results.Forbid();
+            }
+
+            var id = form["id"].ToString();
+            if (!HouseholdDeletion.MayDelete(me, id) || deletion.Find(id) is not { } entry)
+            {
+                return Results.LocalRedirect(Back);
+            }
+
+            if (!HouseholdDeletion.IsConfirmed(entry, form["name"]))
+            {
+                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back, "fehler=haushalt-name"));
+            }
+
+            var own = HouseholdInvites.HouseholdOf(me) == id;
+            _ = deletion.Delete(id);
+            if (!own)
+            {
+                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back, "entfernt=haushalt"));
+            }
+
+            await signIn.SignOutAsync().ConfigureAwait(false);
+            ctx.Response.Headers["Clear-Site-Data"] = "\"cache\", \"storage\"";
+            return Results.LocalRedirect(AccountEndpoints.SignInPath + "?geloescht=haushalt");
+        });
+    }
+}

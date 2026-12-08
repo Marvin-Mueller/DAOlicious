@@ -21,6 +21,7 @@ public static class HouseholdSetup
         _ = services.AddHttpContextAccessor();
         _ = services.AddSingleton(sp => SignUpLimits.From(sp.GetRequiredService<IConfiguration>()));
         _ = services.AddSingleton(sp => new HouseholdIndex(home.Directory, sp.GetRequiredService<TimeProvider>()));
+        _ = services.AddSingleton<HouseholdDeletion>();
         _ = services.AddSingleton(sp =>
         {
             var clock = sp.GetRequiredService<TimeProvider>();
@@ -93,4 +94,15 @@ public sealed class SharedRecipes(string dbPath, string photosPath)
     /// <summary>The view of the shared DB for <paramref name="householdId"/>.</summary>
     public HouseholdRecipes For(string householdId) =>
         _byHousehold.GetOrAdd(householdId, id => HouseholdRecipes.At(dbPath, photosPath, id));
+
+    /// <summary>
+    /// Takes a deleted household out of the shared DB (wish 17f stage 2): its memberships go,
+    /// rows only when no other household has them. Its reader is forgotten.
+    /// </summary>
+    /// <returns>One entry per recipe; rows deleted for good carry their image path.</returns>
+    public IReadOnlyList<DAOlicious.Data.RecipeDeletion> DeleteHousehold(string householdId)
+    {
+        _ = _byHousehold.TryRemove(householdId, out _);
+        return new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}", householdId).DeleteAll();
+    }
 }

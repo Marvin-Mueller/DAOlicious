@@ -1,0 +1,5 @@
+/* Households in the settings (wish 17f): the delete confirm opens below its row. */
+.household-delete > summary { list-style: none; width: fit-content; }
+.household-delete > summary::-webkit-details-marker { display: none; }
+.household-delete[open] { padding-bottom: var(--space-3); }
+.household-delete[open] > .hint { margin-block: var(--space-2); }
