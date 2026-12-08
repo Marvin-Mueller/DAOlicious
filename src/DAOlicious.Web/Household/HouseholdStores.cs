@@ -49,6 +49,7 @@ public sealed class HouseholdStores
         Pantry = new PantryStore(folder);
         Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate);
         MealPlan = new MealPlanStore(folder);
+        PlanSettings = new PlanSettingsStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate);
         MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate);
         Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate);
@@ -105,6 +106,9 @@ public sealed class HouseholdStores
 
     /// <summary>The week plan.</summary>
     public MealPlanStore MealPlan { get; }
+
+    /// <summary>Household settings of the week plan (weekly budget, ADR 0044).</summary>
+    public PlanSettingsStore PlanSettings { get; }
 
     /// <summary>Markets near the household and favourites.</summary>
     public MarketStore Markets { get; }
