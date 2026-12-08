@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Profiles;
 /// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
 /// <paramref name="today"/> gives the household's date: guests whose meal is over are left out
-/// of every read (ADR 0047) and deleted by <see cref="Guests.GuestSweep"/>; without it nothing is filtered.
+/// of every read (ADR 0047) and deleted by <see cref="Guests.GuestHost.Sweep"/>; without it nothing is filtered.
 public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOnly>? today = null)
 {
     /// <summary>Id of the built-in fallback profile.</summary>

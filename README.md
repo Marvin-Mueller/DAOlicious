@@ -78,7 +78,8 @@ and that is often lacking in histamine intolerance, where the project started.
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
-  ingredients each step needs, and "Tolerated it?" at the end.
+  ingredients each step needs, and "Tolerated it?" at the end. Hands busy? Say "next" or
+  "start timer", or let it read the step aloud; recognition runs only on the device.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline, and
   shared as an image, as text or on paper.
@@ -87,6 +88,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Food and symptom diary** per person with hints about what often came before
   complaints, a report for the doctor and elimination phases, nutrition per meal and day
   with a CSV export for spreadsheets. Hints only, never a diagnosis.
+- **Meals into Apple Health** on iPhone and iPad: one tap hands a logged meal's nutrition
+  to a Shortcut you set up once; nothing passes through the server.
 
 **Everywhere**
 - **Made for the phone.** Installable PWA that works offline in the shop, passkey

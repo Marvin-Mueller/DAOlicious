@@ -301,6 +301,18 @@ If you merged in this run, check the deploy run on `master` after a few minutes.
 If it fails, the developer agent takes care of it in the next run;
 mention it in your final message.
 
+Then check the live app once, for your last merge of the run only:
+`scripts/live-check.sh <merge sha>` (waits until that version is live, up to 20 minutes,
+then checks health, the demo household's pages and that closed areas stay 403;
+[prod-access.md](prod-access.md)). A newer master version counts as live too: the deploy
+skips a sha when master moved on, so pass the sha only when nothing was merged after it.
+- `live check ok`: nothing to do.
+- Any `FAIL` line other than a 401: open an issue with label `prod-error` in
+  `Marvin-Mueller/DAOlicious-data` (unless one is open for it) with the FAIL lines and the
+  PR link; the developer agent fixes it first. Mention it in your final message.
+- 401 or not reachable: the agent key is missing; say so in your final message once, open
+  no issue.
+
 ## Wrap-up
 
 Marvin does not want to be spammed: no progress reports, no questions. Your last
