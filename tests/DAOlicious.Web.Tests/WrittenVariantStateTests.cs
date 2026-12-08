@@ -18,7 +18,7 @@ public sealed class WrittenVariantStateTests
 
     private static ImportJob Job(ImportJobState state, string swaps = "1=Hafersahne", int minute = 0, string? household = null) =>
         new(Guid.NewGuid(), ImportJobKind.Variant, null, state, new DateTimeOffset(2026, 12, 8, 10, minute, 0, TimeSpan.Zero),
-            VariantOf: "gratin", Swaps: swaps, HouseholdId: household);
+            HouseholdId: household, VariantOf: "gratin", Swaps: swaps);
 
     private static WrittenVariantState State(
         AdaptedRecipe? adapted = null, StoredVariant[]? variants = null, Dictionary<string, bool>? answers = null,
