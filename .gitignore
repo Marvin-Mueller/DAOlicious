@@ -15,6 +15,8 @@ obj/
 # DAOlicious-data (deploy via read token, cloud setup via project repo). The repo
 # only holds the small demo excerpt data/sighi-demo.json. See docs/adr/0007.
 data/sighi-cache.json
+# Nutrition food table (BLS 4.0, ADR 0031) also comes from the private data repo.
+data/nutrition-cache.json
 .data-repo/
 *.local.*
 data/sighi-merkblatt.local.pdf
