@@ -1,0 +1,23 @@
+@using DAOlicious.Web.Household
+@* "Delete household" with a confirm step (wish 17f stage 2): says what goes, and the
+   household's name has to be typed, because nothing brings it back. *@
+<details class="confirm household-delete" data-testid="household-delete">
+    <summary class="btn btn--quiet btn--danger btn--sm">@T["Household.Delete"]</summary>
+    <p class="hint">@T["Household.Delete.Hint"]</p>
+    <form method="post" data-enhance action="/konto/haushalt-loeschen" class="form">
+        <AntiforgeryToken />
+        <input type="hidden" name="id" value="@Entry.Id" />
+        <div class="field">
+            <label for="@InputId" class="field__label">@T["Household.Delete.Type", HouseholdDeletion.ConfirmWord(Entry)]</label>
+            <input id="@InputId" name="name" class="input" required autocomplete="off" spellcheck="false" />
+        </div>
+        <button type="submit" class="btn btn--secondary btn--danger btn--sm">@T["Household.Delete.Confirm"]</button>
+    </form>
+</details>
+
+@code {
+    /// <summary>The household to delete.</summary>
+    [Parameter, EditorRequired] public HouseholdEntry Entry { get; set; } = null!;
+
+    private string InputId => $"household-delete-{Entry.Id}";
+}

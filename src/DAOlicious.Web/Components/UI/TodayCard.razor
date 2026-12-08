@@ -11,7 +11,7 @@
 @* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
    party's traffic light, and fish or meat for the next days that wants buying fresh. Reads
    the stored plan and flags only; hidden when there is nothing to say. With no dinner planned
-   and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/plans/dish-vote.md). *@
+   and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md). *@
 @if (_today.Count > 0 || _fresh.Count > 0 || _offerVote || _vote is { IsOpen: true })
 {
     <section class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">

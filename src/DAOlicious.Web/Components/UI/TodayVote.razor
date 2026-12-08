@@ -6,7 +6,7 @@
 @inject DAOlicious.Web.Guests.VoteGuests VoteGuests
 @inject ILoggerFactory Logs
 
-@* The vote on tonight's dish inside the "Today" card (docs/plans/dish-vote.md): the offer when no dinner is
+@* The vote on tonight's dish inside the "Today" card (docs/features/dish-vote.md): the offer when no dinner is
    planned for a party of two or more, the ballot while it runs (picks stay hidden until the
    end), and after it ends who picked what (only while the winner is tonight's dinner, see
    TodayCard). A candidate that no longer suits the party is struck through. Plain form
@@ -29,6 +29,10 @@ else if (Vote is { IsOpen: true } open)
 {
     <div class="vote" data-testid="vote-ballot">
         <p class="vote__lead">@T["Vote.Lead", T.Text(_party!.Label)]</p>
+        @if (_notice == VoteSwap.NotSwapped)
+        {
+            <p class="vote__lead" role="status" data-testid="vote-not-swapped">@T["Vote.NotSwapped"]</p>
+        }
         @if (_voters.Count > 1)
         {
             <div class="vote__who" role="group" aria-labelledby="vote-who">
@@ -45,7 +49,7 @@ else if (Vote is { IsOpen: true } open)
             <input type="hidden" name="voteId" value="@open.Id" />
             <input type="hidden" name="personId" value="@_voter?.Id" />
             <ul class="list vote__list">
-                @* No button ever shows what someone picked while the vote runs (docs/plans/dish-vote.md, decision 4). *@
+                @* No button ever shows what someone picked while the vote runs (docs/features/dish-vote.md, decision 4). *@
                 @foreach (var candidate in _candidates)
                 {
                     var fits = VoteCount.CanWin(candidate.Verdict) || _loadError;
@@ -56,6 +60,12 @@ else if (Vote is { IsOpen: true } open)
                         @if (_voter is not null && VoteCount.CanWin(candidate.Verdict))
                         {
                             <VotePickButton Id="@candidate.Id" Title="@candidate.Title" />
+                        }
+                        @if (_maySwap)
+                        {
+                            @* Swap through the pick mode (docs/features/dish-vote.md, decision 3); a link, so it sits outside the ballot's buttons. *@
+                            <a href="@($"{VoteSwap.Path}?{VoteSwap.ReplaceParam}={Uri.EscapeDataString(candidate.Id)}")" class="icon-btn vote__swap"
+                               aria-label="@T["Vote.Swap", candidate.Title]" title="@T["Vote.Swap", candidate.Title]"><Icon Name="swap" /></a>
                         }
                     </li>
                 }
@@ -77,6 +87,8 @@ else if (Vote is { IsOpen: true } open)
             }
         </div>
     </div>
+    @* Outside the ballot: its copy status is a status of its own, not the vote's. *@
+    <VoteShare />
 }
 else if (Vote is { Outcome: { } outcome } ended)
 {
@@ -118,6 +130,7 @@ else if (Vote is { IsOpen: false, Outcome: null } && _notice == VoteEndpoints.Al
     private List<Candidate> _candidates = [];
     private bool _loadError;
     private string? _notice;
+    private bool _maySwap;
 
     protected override void OnParametersSet()
     {
@@ -135,6 +148,7 @@ else if (Vote is { IsOpen: false, Outcome: null } && _notice == VoteEndpoints.Al
             : new Candidate(id, id, null))];
         _loadError = recipes.Failed;
         _voters = VoteEndpoints.Voters(HttpContext, _party);
+        _maySwap = VoteSwap.MaySwap(HttpContext, Vote);
         var asked = HttpContext?.Request.Query[VoteEndpoints.VoterParam].ToString();
         // The chosen chip, else the first who has not voted yet (own person first), else the first.
         _voter = _voters.FirstOrDefault(p => p.Id == asked)

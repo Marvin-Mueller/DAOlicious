@@ -13,8 +13,8 @@ public sealed record HouseholdEntry(string Id, string Name, string Directory, Da
 /// <summary>
 /// The global index of further households, <c>households.json</c> in the data root (ADR 0036,
 /// decision 2; wish 17c). Household one is never listed: it is the data root itself, and a
-/// missing index means "only household one". Entries are only added, never moved: a
-/// household's folder stays where it was created.
+/// missing index means "only household one". Entries are never moved: a household's folder
+/// stays where it was created until the household is deleted (wish 17f).
 /// </summary>
 /// <param name="dataRoot">The data root (household one's folder).</param>
 /// <param name="clock">Clock for the creation date.</param>
@@ -75,6 +75,23 @@ public sealed class HouseholdIndex(string dataRoot, TimeProvider clock)
             var entry = new HouseholdEntry(id, trimmed.Length > 60 ? trimmed[..60] : trimmed, $"{Folder}/{id}", clock.GetUtcNow());
             _ = System.IO.Directory.CreateDirectory(DirectoryOf(entry));
             _file.Save([.. entries, entry]);
+            return entry;
+        }
+    }
+
+    /// <summary>Drops a household's entry (wish 17f stage 2); its folder is the caller's to delete.</summary>
+    /// <returns>The dropped entry, or null when it was not listed.</returns>
+    public HouseholdEntry? Remove(string id)
+    {
+        lock (_lock)
+        {
+            var entries = _file.Load(IsValid) ?? [];
+            if (entries.FirstOrDefault(e => string.Equals(e.Id, id, StringComparison.Ordinal)) is not { } entry)
+            {
+                return null;
+            }
+
+            _file.Save([.. entries.Where(e => e != entry)]);
             return entry;
         }
     }
