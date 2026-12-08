@@ -22,6 +22,12 @@ public sealed partial record RecipeListView
     /// <summary>true when words are set under "Ich habe noch".</summary>
     public bool HasHave => HaveWords.Count > 0;
 
+    /// <summary>
+    /// true when the typed words are the only thing narrowing the list (no search, no other
+    /// filter), so an empty list really means "no recipe uses these" and drafting one is worth it.
+    /// </summary>
+    public bool OnlyHaveFilters => HasHave && !HasQuery && FilterCount == HaveWords.Count;
+
     /// <summary>The same view without one of the typed words (its chip's remove link).</summary>
     public RecipeListView WithoutHave(string word) =>
         this with { Have = Clean(HaveWords.Where(w => !string.Equals(w, word, StringComparison.OrdinalIgnoreCase))) };

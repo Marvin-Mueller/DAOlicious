@@ -50,17 +50,20 @@ public sealed class RecipeTriedStoreTests : IDisposable
     }
 
     [Fact]
-    public void Open_IsTodaysPartyWithoutAnAnswer_InPartyOrder()
+    public void Open_IsTodaysPartyWithoutBothAnswers_InPartyOrder()
     {
         var kim = new PersonProfile("kim", "Kim", IntoleranceSettings.Default);
         var robin = new PersonProfile("robin", "Robin", IntoleranceSettings.Default);
         var alex = new PersonProfile("alex", "Alex", IntoleranceSettings.Default);
-        TriedEntry[] tried = [new("robin", false, Day), new("other", true, Day)];
+        TriedEntry[] tried = [new("robin", false, Day), new("alex", true, Day), new("other", true, Day)];
+        RatingEntry[] ratings = [new("robin", 2, Day), new("kim", 5, Day)];
 
-        Assert.Equal([kim, alex], TriedOpen.For(tried, [kim, robin, alex]));
-        Assert.Equal([kim], TriedOpen.For(null, [kim]));
-        Assert.Empty(TriedOpen.For(tried, [robin]));
-        Assert.Empty(TriedOpen.For(tried, []));
+        // Kim rated but did not answer, Alex answered but did not rate, Robin did both.
+        Assert.Equal([kim, alex], TriedOpen.For(tried, [kim, robin, alex], ratings));
+        Assert.Equal([kim], TriedOpen.For(null, [kim], null));
+        Assert.Equal([robin], TriedOpen.For(tried, [robin], null));
+        Assert.Empty(TriedOpen.For(tried, [robin], ratings));
+        Assert.Empty(TriedOpen.For(tried, [], ratings));
     }
 
     [Fact]
@@ -108,7 +111,7 @@ public sealed class RecipeTriedEndpointTests : IDisposable
     }
 
     [Fact]
-    public async Task CookingMode_AsksWhoHasNotAnswered_UntilEveryoneDid()
+    public async Task CookingMode_AsksWhoHasNotAnswered_UntilEveryoneDidBoth()
     {
         var cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/kochen", UriKind.Relative));
 
@@ -120,6 +123,13 @@ public sealed class RecipeTriedEndpointTests : IDisposable
         var resp = await _host.PostAsync("/rezept/vertragen", token,
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("tolerated", "true"));
         Assert.Equal("/recipe/gratin#vertragen", resp.Headers.Location?.OriginalString);
+
+        // Still asked for the stars (ADR 0055), then nothing is left to ask.
+        cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/kochen", UriKind.Relative));
+        Assert.Contains("id=\"vertragen-jetzt\"", cook, StringComparison.Ordinal);
+        Assert.Contains("action=\"/rezept/sterne\"", cook, StringComparison.Ordinal);
+        _ = await _host.PostAsync("/rezept/sterne", token,
+            ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("stars", "3"));
 
         cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/kochen", UriKind.Relative));
         Assert.DoesNotContain("vertragen-jetzt", cook, StringComparison.Ordinal);

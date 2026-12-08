@@ -20,6 +20,7 @@ namespace DAOlicious.Web.Recipes;
 /// Day the heart was switched on (household time zone), for "new favourites" in the monthly
 /// review (ADR 0052); null for favourites from before it was stored and when not a favourite.
 /// </param>
+/// <param name="Ratings">Per person how many stars (1 to 5) they gave the recipe (ADR 0055); null when nobody rated.</param>
 public sealed record RecipeExtras(
     string RecipeId,
     bool Favorite = false,
@@ -30,13 +31,14 @@ public sealed record RecipeExtras(
     DateTimeOffset? DeletedAt = null,
     IReadOnlyList<TriedEntry>? Tried = null,
     int? Servings = null,
-    DateOnly? FavoriteSince = null)
+    DateOnly? FavoriteSince = null,
+    IReadOnlyList<RatingEntry>? Ratings = null)
 {
     /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty =>
         !Favorite && Tags is null && string.IsNullOrWhiteSpace(Note) && (Photos?.Count ?? 0) == 0 && (Videos?.Count ?? 0) == 0
-        && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null;
+        && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null && (Ratings?.Count ?? 0) == 0;
 
     /// <summary>Longest note that is kept.</summary>
     public const int MaxNoteLength = 2000;
@@ -165,6 +167,30 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
     /// <summary>Removes a person's answer.</summary>
     public void RemoveTried(string recipeId, string personId) =>
         Change(recipeId, e => e with { Tried = (e.Tried ?? []).Where(t => t.PersonId != personId).ToList() is { Count: > 0 } rest ? rest : null });
+
+    /// <summary>
+    /// Stores how many stars a person gave the recipe; replaces that person's earlier stars
+    /// (the date moves). Null, a value outside 1 to 5 or the same stars again clear them.
+    /// </summary>
+    public void SetRating(string recipeId, string personId, int? stars, DateOnly on)
+    {
+        if (string.IsNullOrWhiteSpace(personId))
+        {
+            return;
+        }
+
+        Change(recipeId, e =>
+        {
+            var others = (e.Ratings ?? []).Where(r => r.PersonId != personId).ToList();
+            var same = e.Ratings?.Any(r => r.PersonId == personId && r.Stars == stars) == true;
+            if (stars is { } value && RatingEntry.IsValid(value) && !same)
+            {
+                others.Add(new RatingEntry(personId, value, on));
+            }
+
+            return e with { Ratings = others.Count > 0 ? others : null };
+        });
+    }
 
     /// <summary>Marks a recipe as deleted (hidden, restorable) or, with null, restores it.</summary>
     public void SetDeleted(string recipeId, DateTimeOffset? deletedAt) =>

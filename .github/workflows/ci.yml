@@ -1,9 +1,14 @@
 name: CI
 
-# Public repo: Actions minutes on standard GitHub-hosted runners are free, so CI runs in
-# full on every push and PR, drafts included (Marvin, 2026-12-07). The job names are the
-# required status checks of the master ruleset: renaming a job means updating the ruleset.
-# "What changed?" only lists the changed files for the log; it no longer skips anything.
+# Public repo: Actions minutes on standard GitHub-hosted runners are free, but the account
+# runs at most 20 jobs at a time (GitHub Free). With many parallel agent PRs that limit,
+# not the minutes, decides how long CI takes: jobs used to wait 2-12 min for a runner
+# (measured 2026-12-08). So CI starts as few jobs as possible:
+# - Draft PRs get no CI (every job is skipped); "ready for review" starts the full run.
+#   Agents check drafts locally with scripts/check.sh.
+# - "What changed?" no longer takes a runner; the diff stat is logged by Guardrails.
+# The job names are the required status checks of the master ruleset: renaming a job means
+# updating the ruleset. A skipped job counts as passed.
 
 on:
   push:
@@ -21,28 +26,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Kept only because it is a required check of the master ruleset: always skipped (no
+  # runner), which counts as passed. Remove it once the ruleset no longer lists it.
   changes:
     name: What changed?
+    if: false
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
-             || ! git diff --stat "$BASE" HEAD; then
-            echo "No base to compare with: full run."
-          fi
+      - run: "true"
 
   guardrails:
+    if: github.event.pull_request.draft != true
     name: Guardrails (cost cap, data, auto PR limits)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: What changed?
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+             || ! git diff --stat "$BASE" HEAD; then
+            echo "No base to compare with."
+          fi
       - run: bash scripts/guardrails.sh
         env:
           REPO_PRIVATE: ${{ github.event.repository.private }}
@@ -58,6 +66,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
 
   dotnet:
+    if: github.event.pull_request.draft != true
     name: .NET (build, tests, E2E phone + desktop)
     runs-on: ubuntu-latest
     steps:
@@ -90,6 +99,7 @@ jobs:
           retention-days: 3
 
   python:
+    if: github.event.pull_request.draft != true
     name: Python ingest (ruff, mypy, pytest)
     runs-on: ubuntu-latest
     defaults:
@@ -109,6 +119,7 @@ jobs:
       - run: pytest
 
   extension:
+    if: github.event.pull_request.draft != true
     name: Browser extension (typecheck + tests)
     runs-on: ubuntu-latest
     defaults:
@@ -127,6 +138,7 @@ jobs:
       - run: npm run build
 
   docker:
+    if: github.event.pull_request.draft != true
     name: Build Docker image
     runs-on: ubuntu-latest
     steps:

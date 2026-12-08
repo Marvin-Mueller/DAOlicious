@@ -96,7 +96,9 @@
     private ImportJob? _job;
     private int _ahead;
 
-    private string Title => _job is not null && ImportJob.TitleOf(_job.Kind) is { } title ? T.Text(title) : T["Import.Title"];
+    private string Title => _job is null ? T["Import.Title"]
+        : _job.Kind == ImportJobKind.ExtractDraft && IsGenerated ? T["Draft.Job.Generate"]
+        : ImportJob.TitleOf(_job.Kind) is { } title ? T.Text(title) : T["Import.Title"];
 
     private string FailedTitle => _job?.Kind switch
     {
@@ -105,10 +107,16 @@
         _ => T["Import.Failed"],
     };
 
-    // A post without usable caption: open "Paste text" with the link kept.
-    private string RetryDraftAddress => _job?.DraftId is { } id && Drafts.LinkOf(id) is { } link
-        ? $"/import?url={Uri.EscapeDataString(link)}#text"
-        : "/import";
+    private bool IsGenerated => _job?.DraftId is { } id && Drafts.IsGenerated(id);
+
+    // A draft from leftovers: back to the list with the words. A post without usable caption:
+    // open "Paste text" with the link kept.
+    private string RetryDraftAddress => _job?.DraftId switch
+    {
+        { } id when Drafts.GeneratedBackOf(id) is { } back => back,
+        { } id when Drafts.LinkOf(id) is { } link => $"/import?url={Uri.EscapeDataString(link)}#text",
+        _ => "/import",
+    };
 
     private int ElapsedSeconds => _job?.StartedAt is { } started
         ? (int)Math.Max(0, (Time.GetUtcNow() - started).TotalSeconds)

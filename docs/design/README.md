@@ -107,6 +107,7 @@ relative luminance) and writes the result into the PR.
 | Input | `.field`, `.input`, `.field__hint` | forms; font ≥ 16px (otherwise iOS zooms) |
 | Group | `.group` | settings that belong together |
 | Settings overview | `Pages/Profiles.razor`, `css/settings.css` (`.settings`, `.settings__add`) | `/profile` is a short list: one row per person/group with a one-line summary, opening its own page (`/profile/person/{id}`, `/profile/gruppe/{id}`, `neu` adds); short settings (appearance, "So bewerten wir") stay inline. People come as household (default group) and „Weitere Leute“; groups list only the extra circles. Access (passkeys, invitations, sign out) sits on each person page (`Access/PersonAccess.razor`), the overview shows „Zugang“ only for setup, "that's me" or access without a person (`Access/AccessOverview.razor`); a key marks people who sign in themselves. Two columns from 1024px |
+| Star row | `<StarRow>`, `.star-row` (`__star`, `__star--on`, `__words`) in `css/star-row.css`, icon `star` | how much one person liked a dish (ADR 0055): five 44 px submit buttons with `aria-pressed` and a label per star, filled up to the chosen one, the words beside them say "cook again?" („gern wieder“, „geht so“, „lieber nicht wieder“); the chosen star again clears. Plain form with `data-enhance`; never next to the traffic light |
 | Word chips | `<ChipInput>` + `<IngredientSuggestions>`, `.chip-input`, `js/chip-input.js` | free words a person adds and removes ("Mag nicht", "Verträgt trotzdem", "Verträgt nicht"): ticked chips with x, field with "+" and `<datalist>` suggestions; Enter or a picked suggestion adds, a tap removes. Works without JS |
 | Word tags | `.word-tag` (+ `__gloss`) in `css/label-words.css` | a foreign word to read, not to tap (label words under the kitchen card, ADR 0046): static pill on `--color-surface-2`, the word with its `lang`, an optional muted gloss after a middle dot; never a `.chip` (chips are tap targets), never a traffic-light colour |
 | Why rows | `.why` in the `.verdict-panel` (`FlagText`) | one row per tricky ingredient: name (> substitute), one sentence of reason + action; blocking ones first |
@@ -271,6 +272,7 @@ The "Say" and "Don't say" columns are the German UI words.
 | Kategorie | Tag, Label, Schlagwort | category: soup, dessert … or a custom word |
 | Favorit, Favoriten | Lieblingsrezept, Merkliste, Gemerkt | favorite(s): recipe with a heart |
 | Sterne, „hat geschmeckt“ | Bewertung, Rating, Note (for taste) | how much a person liked a dish, one to five stars per person; never the traffic light (ADR 0055) |
+| Ersatz hat geklappt | vertragen, bewährt (for this answer) | the dish worked with the substitute (taste, texture, cooking), one answer per household; tolerance stays „vertragen“ (ADR 0056) |
 | Neuigkeiten | Changelog, Release Notes, Was ist neu | news: page `/neuigkeiten`, hint after updates |
 | Rundgang | Tour, Tutorial, Onboarding | tour: guided step-by-step explanation |
 | Kochmodus, Schritt für Schritt kochen | Kochansicht, Step-Modus | cooking mode: page `/recipe/<id>/kochen`, one step per screen |

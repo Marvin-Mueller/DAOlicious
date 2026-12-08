@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using DAOlicious.Data;
 using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Security;
 using Microsoft.AspNetCore.Identity;
@@ -53,8 +55,14 @@ public static class AppApi
             return Results.Ok(new AppMeResponse(AccountInfo(account, people), DeviceInfo(device)));
         });
 
-        _ = signedIn.MapGet("/household", (HttpContext ctx, ProfileStore people, GroupStore groups) =>
-            Results.Ok(new AppHouseholdResponse(AccountInfo(Device(ctx).Account, people), people.GetAll(), groups.GetAll())));
+        // Household stores are taken after the token check (never as handler parameters, which
+        // are bound before it), so they are the device account's household.
+        _ = signedIn.MapGet("/household", (HttpContext ctx) =>
+        {
+            var people = ctx.RequestServices.GetRequiredService<ProfileStore>();
+            var groups = ctx.RequestServices.GetRequiredService<GroupStore>();
+            return Results.Ok(new AppHouseholdResponse(AccountInfo(Device(ctx).Account, people), people.GetAll(), groups.GetAll()));
+        });
 
         _ = signedIn.MapGet("/recipes", (IRecipeQuery query) =>
             Results.Ok(new AppRecipeListResponse([.. query.Query(RecipeFilter.Default with { HideRed = false }).Select(Summary)])));
@@ -65,6 +73,9 @@ public static class AppApi
             id.Length <= 100 && query.GetById(id) is { } recipe
                 ? Results.Ok(recipe)
                 : Results.Json(new ErrorResponse("not_found"), statusCode: StatusCodes.Status404NotFound));
+
+        // Shopping list, week plan and diary with the outbox sync (18b part 2).
+        _ = signedIn.MapAppShopping().MapAppWeekPlan().MapAppDiary();
 
         return app;
     }
@@ -132,11 +143,16 @@ public static class AppApi
             return Unauthorized();
         }
 
+        // From here on the request counts as the account's (who added a line, whose diaries are
+        // visible) and reads the account's household.
+        http.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, found.Account.Id)], "AppDevice"));
+        _ = http.RequestServices.GetRequiredService<HouseholdRegistry>().Pin(http, found.Account);
         http.Items[DeviceItem] = found;
         return await next(ctx).ConfigureAwait(false);
     }
 
-    private static (Account Account, AppDevice Device) Device(HttpContext ctx) =>
+    /// <summary>The account and device of a request that passed the token check.</summary>
+    internal static (Account Account, AppDevice Device) Device(HttpContext ctx) =>
         ctx.Items[DeviceItem] is ValueTuple<Account, AppDevice> found
             ? found
             : throw new InvalidOperationException("App route without the device filter.");
@@ -148,6 +164,10 @@ public static class AppApi
 
     private static AppRecipeSummary Summary(RecipeListItem item) =>
         new(item.Id, item.Title, item.Verdict, item.ImagePath, item.TotalTimeMinutes, item.Tags ?? [], item.AddedAt);
+
+    /// <summary>The API's error answer for a request it does not accept.</summary>
+    internal static IResult BadRequest() =>
+        Results.Json(new ErrorResponse("bad_request"), statusCode: StatusCodes.Status400BadRequest);
 
     private static IResult Unauthorized() =>
         Results.Json(new ErrorResponse("unauthorized"), statusCode: StatusCodes.Status401Unauthorized);
