@@ -20,7 +20,7 @@ test('Ich habe noch: type two words, see what uses them, remove one', async ({ p
   await expect(sheet).toBeVisible();
   await expect(field).toBeFocused();
   await expectNoHorizontalScroll(page);
-  await sheet.locator('.sheet__actions button[type="submit"]').click();
+  await sheet.locator('button[type="submit"]').click();
 
   await expect(page).toHaveURL(/habe=Reis&habe=Knoblauch/);
   const chicken = page.locator('.recipe-list li', { has: page.locator('a[href="/recipe/green-haehnchen-reis"]') });

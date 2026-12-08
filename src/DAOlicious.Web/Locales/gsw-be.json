@@ -1439,7 +1439,7 @@
   "Home.NotFound.Have": "Kes Rezäpt bruucht das",
   "Home.NotFound.Have.Text": "Keis vo de Rezäpt hie het {0} drin. Nimm es Wort wäg oder setz d Filter zrügg.",
   "Help.Have.Q": "Was choche i mit däm, wo no da isch?",
-  "Help.Have.A": "Im Filter under „I ha no“ tippsch y, was wäg mues, zum Bispiu Zucchetti u Riis. D Lischte zeigt de nume Rezäpt, wo öppis dervo bruuche, zersch die, wo am meischte dervo bruuche u dene am wenigschte fäut. „Reis“ zellt o für Basmatireis, „Hähnchen“ für Hähnchenschenkel. Salz, Pfäffer, Öl u Wasser zelle nie als fäuend. D Ampu blybt, wie si isch: was für „Hüt für“ nid passt, blybt usbländet. Bruucht keis vo dine Rezäpt die Wörter, cha d KI drus e Entwurf schribe (mit Claude-Schlüssel, höchstens füf am Tag). Du luegsch ne aa, u bewärtet wird er bim Spichere wie jedes Rezäpt.",
+  "Help.Have.A": "Im Filter under „I ha no“ tippsch y, was wäg mues, zum Bispiu Zucchini u Reis. D Lischte zeigt de nume Rezäpt, wo öppis dervo bruuche, zersch die, wo am meischte dervo bruuche u dene am wenigschte fäut. „Reis“ zellt o für Basmatireis, „Hähnchen“ für Hähnchenschenkel. Salz, Pfäffer, Öl u Wasser zelle nie als fäuend. D Ampu blybt, wie si isch: was für „Hüt für“ nid passt, blybt usbländet. Bruucht keis vo dine Rezäpt die Wörter, cha d KI drus e Entwurf schribe (mit Claude-Schlüssel, höchstens füf am Tag). Du luegsch ne aa, u bewärtet wird er bim Spichere wie jedes Rezäpt.",
   "Pantry.Recipes": "Choche mit däm, wo deheime isch",
   "Pantry.Recipes.Fit.one": "{0} Rezäpt passt",
   "Pantry.Recipes.Fit.other": "{0} Rezäpt passe",

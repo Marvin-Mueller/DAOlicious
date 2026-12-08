@@ -106,7 +106,7 @@
         @* "Ich habe noch" (wish 28b, ADR 0048): words as chips, recipes that use most of them first. *@
         <div class="field">
             <ChipInput Field="@RecipeListView.HaveParam" Label="@T["Home.Filter.Have"]" Small Values="View.HaveWords"
-                       Max="RecipeListView.MaxHaveWords" Placeholder="@T["Home.Filter.Have.Placeholder"]"
+                       Max="RecipeListView.MaxHaveWords" AddSubmits="false" Placeholder="@T["Home.Filter.Have.Placeholder"]"
                        Hint="@T["Home.Filter.Have.Hint"]" SuggestionsId="have-suggestions" />
             <IngredientSuggestions Id="have-suggestions" Names="HaveSuggestions" />
         </div>

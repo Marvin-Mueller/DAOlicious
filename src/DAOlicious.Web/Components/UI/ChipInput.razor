@@ -25,7 +25,7 @@
                maxlength="@TasteRule.MaxLength" placeholder="@Placeholder"
                autocomplete="off" autocapitalize="sentences" enterkeyhint="done"
                aria-labelledby="@Field-label" aria-describedby="@(Hint is null ? null : $"{Field}-hint")" data-chip-input-field />
-        <button type="submit" class="icon-btn" aria-label="@T["People.Chips.Add"]" data-chip-input-add><Icon Name="plus" /></button>
+        <button type="@(AddSubmits ? "submit" : "button")" class="icon-btn" aria-label="@T["People.Chips.Add"]" data-chip-input-add><Icon Name="plus" /></button>
     </div>
     <template data-chip-input-template>
         <label class="chip chip-input__chip">
@@ -58,6 +58,12 @@
 
     /// <summary>Visible text of a saved word (e.g. with its amount); null = the word itself.</summary>
     [Parameter] public Func<string, string>? Display { get; set; }
+
+    /// <summary>
+    /// "+" submits the form when there is no script (the person pages save the word). False inside
+    /// a form with its own submit button (the filter sheet's "Anzeigen"), so it stays the only one.
+    /// </summary>
+    [Parameter] public bool AddSubmits { get; set; } = true;
 
     /// <summary>At most this many chips (the script stops adding more).</summary>
     [Parameter] public int Max { get; set; } = TasteRule.MaxDislikes;
