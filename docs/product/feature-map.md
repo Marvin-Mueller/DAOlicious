@@ -109,13 +109,14 @@ other gaps).
 | Scale servings to "Today for" (people + guests), recipe page and shopping list | ✅ M | `servings` column from schema.org `recipeYield`, backfill at startup, household correction; `docs/plans/portions.md` |
 | Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche`, stage 1 in `docs/plans/week-plan.md` |
 | "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | plan `auto-2026-12-07-week-plan-fill.md` |
+| Histamine hints in planning: leftovers ("freeze the second portion"), perishable fish and minced meat ("buy on the cooking day or frozen") | ✅ | `leftovers-histamine` (#153), `fresh-fish-timing` (#154); next: `today-card`, `leftovers-cook-once` |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf`, stage 1 in `docs/plans/shopping-list.md` |
 | Shopping list grouped by store department in a default walking order | ✅ | ADR 0024, `ingest/daolicious_ingest/departments.json`, plan `auto-2026-12-07-shopping-aisles.md`; own walking order per market (`market-walk-orders.json`, plan `auto-2026-12-07-shopping-aisles-order.md`); department choice for own entries (#125), move a line to another aisle (#149), remembered for the next add (`shopping-aisles.json`) |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
 | Send the shopping list to Bring! (official deep link, token link) | ✅ M | stage 2, `docs/plans/auto-2026-12-07-shopping-stage-2.md` |
 | Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; map with "Search this area" up to 25 km and more chains, ADR 0020; household notes per favourite market (`market-notes.json`) |
 | Hints per chain where to find substitute products (own brands lactose/gluten-free) | ✅ M | stage 4, `docs/plans/auto-2026-12-07-shopping-stage-4.md`, maintained by hand in ingest |
-| Own prices ("last paid") per item | ✅ | noted per item while shopping, trip total after saving (#139, #141) |
+| Own prices ("last paid") per item | ✅ | noted per item while shopping, trip total after saving (#139, #141), per market (#159) |
 | Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021); "Untick all" clears the ticks for a second round; the last step asks "Tolerated it?" for people who have not answered |
 
 ### Sharing and access

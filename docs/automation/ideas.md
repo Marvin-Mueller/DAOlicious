@@ -28,28 +28,30 @@ Nothing open.
 
 ## Ready (sorted by score)
 
-Rows with an open auto PR are reserved (`more-portals`: #151).
+Rows with an open auto PR are reserved.
 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
-| `leftovers-histamine` | **Leftovers hint for histamine**: histamine builds up in cooked food kept in the fridge; when the week plan has the same dish on two days in a row and the party includes someone histamine-sensitive, show a calm hint on both days ("Freeze the second portion right after cooking"); plain rule over stored flags and the plan, no lookup (feature map gap: planning with guidance) | 3 | 2 | 1 | 1 | 2.5 | |
-| `fresh-fish-timing` | **Buy fish fresh**: fish and minced meat gain histamine fast; the ingest marks such ingredients with a `perishable` trait (knowledge base, skill `maintain-knowledge-base`, contract change), and the shopping list and week plan say "buy on the cooking day or frozen" for histamine-sensitive parties when the dish is later in the week (feature map gap: shopping with guidance) | 3 | 2 | 2 | 1 | 1.7 | |
-| `more-portals` | **Traffic light on more recipe portals**: the browser extension shows the traffic light only on chefkoch.de; extend it to further portals (check ToS/robots.txt per portal). Import by link already covers any schema.org/Recipe site. Reserved by #151 | 3 | 1 | 3 | 1 | 1.0 | |
-| `own-item-department-memory` | **Remember the aisle of own items**: when an own line is moved to another department, use that department the next time the same name is added with "automatic" (small store on the household folder) (idea from #149) | 2 | 0 | 2 | 0 | 1.0 | |
-| `market-default-chain` | **Default market from the chain choice**: with no favourite market set, preselect a market of the chosen chains for a shopping trip (idea from #134) | 1 | 0 | 1 | 0 | 1.0 | |
-| `price-per-market` | **Price per market**: keep the last noted price per item and market, show the one of the current trip's market (idea from #139, #141) | 1 | 0 | 1 | 0 | 1.0 | |
-| `preference-lifetime` | **One lifetime for preferences**: theme and language cookies still use 365 days; use `PreferenceCookie.MaxAge` (400 days) like the others (idea from #147) | 1 | 0 | 1 | 0 | 1.0 | |
-| `e2e-prices-isolation` | **Independent price E2E**: make `shopping-prices.spec.ts` independent of lines other specs tick off, and add `TestResults/` to `.gitignore` (a hang dump nearly got committed) (idea from #146) | 1 | 0 | 1 | 0 | 1.0 | |
-| `dedupe-profile-tests` | **Shared profile store fixture in tests**: one temp-dir profile/group store host for `AudienceTests` and `ProfileTests` (17 + 13 cloned lines) (idea from #131) | 1 | 0 | 1 | 0 | 1.0 | |
-| `cli-path-follows-sdk` | **CLI folder follows the SDK**: derive the target framework of the default CLI path (`score_bridge.py`) and the Dockerfile publish folders from `Directory.Build.props`, so a .NET major bump needs no hand edits (idea from #140) | 1 | 0 | 1 | 0 | 1.0 | |
-| `household-gate-rest` | **Remaining stores on the household folder**: move shopping list, trip, share, prices, markets, market notes, walking orders, recipe extras, groups onto `HouseholdFolder` (ADR 0027 stage 3, one store per PR), then drop the per-store locks (idea from #138, #146) | 1 | 0 | 2 | 1 | 0.3 | |
-| `restore-own-recipes` | **Restore own recipes from the ZIP**: create drafts from the export's text recipes so they can be checked and saved (idea from #136) | 1 | 0 | 2 | 1 | 0.3 | |
-| `restore-diary` | **Restore the diary from the ZIP**: per person, only for the account that may see it (idea from #136) | 1 | 0 | 2 | 1 | 0.3 | |
+| `today-card` | **Today at a glance**: on the recipe list, a small card with today's planned dish(es) from the week plan, the party and their traffic light, plus a line for perishable ingredients of the next days ("Buy the salmon today for Thursday", trait from `fresh-fish-timing`); read-only over the plan and stored flags, hidden when nothing is planned (idea from #154; UX walkthrough: the plan is only reachable via the tab) | 3 | 1 | 2 | 0 | 2.0 | |
+| `leftovers-cook-once` | **Cook once, eat twice**: when the same dish is planned on two days in a row, offer "plan as leftovers": the second day is marked as leftovers and the shopping list counts the amounts once (doubled) instead of two separate lines; the histamine hint from `leftovers-histamine` stays (freeze) (idea from #153) | 3 | 1 | 2 | 0 | 2.0 | |
+| `import-open-drafts` | **Open drafts on the import page**: list unfinished drafts from photo, PDF or text (from `DraftStore`) with "Continue" and "Discard", so a draft is not lost when the person leaves the page (idea from #164) | 2 | 0 | 1 | 0 | 2.0 | |
+| `perishable-cook-day-on-list` | **Cooking day on perishable lines**: once a list entry knows the planned day of its recipe, show "for Thursday: buy on the day or frozen" right on fish and minced-meat lines (idea from #154) | 2 | 2 | 2 | 1 | 1.3 | |
+| `forget-remembered-aisle` | **Forget a remembered aisle**: a small "reset" in the move sheet when a remembered department is shown (idea from #155) | 1 | 0 | 1 | 0 | 1.0 | |
+| `price-other-market` | **Compare market prices**: next to the current market's last price show the other known one ("Coop 2.80 · Migros 2.40") (idea from #159) | 1 | 0 | 1 | 0 | 1.0 | |
+| `total-mixed-prices` | **Honest trip total**: mark the "together" line as partial when it mixes prices from other markets (review note on #159, idea from #166) | 1 | 0 | 1 | 0 | 1.0 | |
+| `price-e2e-retry` | **Price E2E fully retried**: wrap the final "re-add and see the price" step of `shopping-prices.spec.ts` in `toPass` too, or use a line name no other spec clears (idea from #168) | 1 | 0 | 1 | 0 | 1.0 | |
+| `extension-late-jsonld` | **Late recipe data in the extension**: re-check for a schema.org Recipe added after hydration on single-page portals (idea from #151) | 1 | 0 | 1 | 0 | 1.0 | |
+| `extension-any-site` | **Traffic light on any site**: optional host permission per site from the extension's options page, so people add their own portals (check ToS stays with the person; idea from #151) | 2 | 1 | 2 | 1 | 1.0 | |
+| `extension-list-badges` | **Badges on portal list pages**: batch lookup by `web-` ID for recipe cards whose links are known (idea from #151) | 2 | 1 | 3 | 1 | 0.8 | |
+| `household-gate-required` | **Household lock only**: all stores now take the `HouseholdFolder` gate (ADR 0027 stage 3, #163–#174); make the gate parameter required and drop the `gate ?? new()` fallbacks in the remaining stores (profiles, groups, diary, accounts, markets, notes, walking orders, share, extras) | 1 | 0 | 1 | 1 | 0.5 | |
+| `roadmap-titles-localized` | **Roadmap in the UI language**: `/entwicklung` shows the English backlog titles to German users; add optional per-slug title keys in `Locales/*.json` with the English title as fallback (UX walkthrough) | 1 | 0 | 2 | 0 | 0.5 | |
+| `e2e-empty-favourites` | **E2E without favourites**: a second seeded household folder (or test-only reset) so specs cover the empty-favourites state without racing `walk-order.spec.ts` (idea from #158) | 1 | 0 | 2 | 0 | 0.5 | |
 
 ## Recent idea runs
 
 | Date | Source | New entries |
 |---|---|---|
+| 2026-12-08 | UX walkthrough (demo data, phone and desktop, interaction check all calm; market favourite flow skipped without network; roadmap shows English titles in German UI); ideas for later from #151–#174 (offline department picks skipped, reserved by #175; one ID function done in #166); all 13 Ready rows to Done | 14 |
 | 2026-12-08 | Feature map gaps (map almost complete; two histamine gaps in planning and shopping: leftovers and fresh fish); ideas for later from #121–#150 (skipped: print a week range and the sheet check on desktop, too little benefit for the CI time; partial substitute amounts need per-person portions first; diary hints already count meals without complaints); 25 merged entries to Done, `more-portals` reworded (extension traffic light, reserved by #151), feature map status fixed | 12 |
 | 2026-12-07 | Duplication sweep (149 clones incl. tests, 2.3 %; 3 groups entered; dark tokens in `tokens.css` left alone on purpose, the two blocks must stay identical for auto and explicit dark; `app.css` repeats too small and scattered for one row); ideas for later from #93–#120 (`csp-enforce` held back: nothing reports CSP violations yet, so "ran clean" cannot be checked); 27 merged entries and wish 6b to Done | 8 |
 | 2026-12-07 | Feature map gaps (own walking order per market still open); ideas for later from #34–#88; 33 merged entries and all wishes but 6b to Done, feature map status fixed | 15 |
@@ -59,8 +61,6 @@ Rows with an open auto PR are reserved (`more-portals`: #151).
 | 2026-12-07 | Principles and quality (backup, PWA, a11y, error pages checked: a11y and error pages fine); ideas for later from #74, #75, #76; #74, #77 to Done | 7 |
 | 2026-12-07 | Comparison with recipe, planner and histamine apps (web search); issue #70, review note #65; #52, #65, #69 to Done | 7 |
 | 2026-12-07 | UX walkthrough (demo data, phone, all flows calm) plus issue #53, ideas from #62; M rows "Tolerated it?" and fructose/sorbitol added; 12 entries to Done | 9 |
-| 2026-12-07 | Feature map gaps (search, cooking mode, sharing, favourites, onboarding, servings, own tolerance, aisles, portals); M rows tastes and translation added | 16 |
-| 2026-12-07 | Switch to the score backlog (existing candidates scored, review notes #26/#32) | 3 |
 
 ## Manual only (protected paths, the automation must not)
 
@@ -139,4 +139,8 @@ Nothing open. (Login via Google/Apple was replaced by `accounts-passkeys` on 202
 - Restore from the ZIP (#136), split the import module (#137), household folder stages 1–2 (#138, #146)
 - Last paid prices and trip total (#139, #141), configurable CLI path (#140), untick all (#144)
 - Week plan fail-safe query (#143), schema mismatch alert (#148), move a line to another aisle (#149)
+- Leftovers hint (#153), buy fish fresh (#154), traffic light on more portals (#151), remembered aisle (#155)
+- Default market from chains (#158), price per market (#159), cookie lifetime (#156), price E2E (#157)
+- Shared test fixtures (#161, #168), CLI path follows the SDK (#162), one recipe ID function (#166)
+- Household folder stage 3 for every store (#163, #167, #169–#174), restore own recipes and diary (#164, #165)
 - `share-recipe-link` rejected (#133, see rejected.md)
