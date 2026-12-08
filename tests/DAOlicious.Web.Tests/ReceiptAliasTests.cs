@@ -89,13 +89,15 @@ public sealed class ReceiptAliasTests : IDisposable
     {
         var (prices, aliases) = ReceiptCheck.Picked(
         [
-            ("Milch", "", "1.40|M-Budget Drink UHT 1l"),
-            ("Brot", "2.50", "2.20|Brot hell"),
-            ("Reis", "1.95", ""),
-            ("Eier", "", null),
+            ("Milch", "", "1.40|1000 ml|M-Budget Drink UHT 1l", null),
+            ("Brot", "2.50", "2.20|Brot hell", null),
+            ("Reis", "1.95", "", "1000 g"),
+            ("Eier", "", null, "kaputt"),
         ]);
 
-        Assert.Equal([("Milch", "1.40"), ("Brot", "2.50"), ("Reis", "1.95"), ("Eier", "")], prices);
+        Assert.Equal(
+            [("Milch", "1.40", new PackSize(1000m, PackSize.Millilitres)), ("Brot", "2.50", null), ("Reis", "1.95", new PackSize(1000m, PackSize.Grams)), ("Eier", "", null)],
+            prices);
         Assert.Equal([("M-Budget Drink UHT 1l", "Milch"), ("Brot hell", "Brot")], aliases);
     }
 

@@ -76,6 +76,7 @@ else if (_reading is { Lines.Count: > 0 } reading)
                 </label>
                 <input type="hidden" name="name" value="@line.Name" />
                 <input type="hidden" name="line" value="@found?.Name" />
+                <input type="hidden" name="pack" value="@found?.Pack?.Invariant()" />
                 <input id="receipt-price-@i" name="price" type="text" inputmode="decimal" autocomplete="off" maxlength="12"
                        class="input shop-prices__input" value="@(found?.Amount.ToString("0.00", T.Language.Culture))" />
             </div>

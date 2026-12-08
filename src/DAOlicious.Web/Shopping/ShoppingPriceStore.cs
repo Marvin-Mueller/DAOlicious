@@ -13,7 +13,8 @@ namespace DAOlicious.Web.Shopping;
 /// <param name="Amount">Amount paid, more than 0 and below <see cref="Max"/>, two decimals.</param>
 /// <param name="Market">Name of the market of the trip, if one was chosen.</param>
 /// <param name="At">When it was noted.</param>
-public sealed record PaidPrice(string Item, string Name, decimal Amount, string? Market, DateTimeOffset At)
+/// <param name="Pack">What the amount bought, when the receipt printed it (wish 27c); null when typed by hand or unknown.</param>
+public sealed record PaidPrice(string Item, string Name, decimal Amount, string? Market, DateTimeOffset At, PackSize? Pack = null)
 {
     /// <summary>Upper bound of a plausible single price (anything larger is a typo).</summary>
     public const decimal Max = 10_000m;
@@ -158,8 +159,15 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null)
     public int Note(IEnumerable<(string? Name, string? Amount)> typed, string? market, DateTimeOffset at)
     {
         ArgumentNullException.ThrowIfNull(typed);
+        return Note(typed.Select(t => (t.Name, t.Amount, (PackSize?)null)), market, at);
+    }
+
+    /// <summary>As <see cref="Note(IEnumerable{ValueTuple{string, string}}, string?, DateTimeOffset)"/>, with the pack each amount bought (from a receipt).</summary>
+    public int Note(IEnumerable<(string? Name, string? Amount, PackSize? Pack)> typed, string? market, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(typed);
         var noted = new List<PaidPrice>();
-        foreach (var (name, text) in typed)
+        foreach (var (name, text, pack) in typed)
         {
             var key = Key(name);
             if (key.Length == 0 || key.Length > ShoppingListStore.MaxNameLength || !PaidPrice.TryParse(text, out var amount))
@@ -167,7 +175,7 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null)
                 continue;
             }
 
-            noted.Add(new PaidPrice(key, name!.Trim(), amount, string.IsNullOrWhiteSpace(market) ? null : market.Trim(), at));
+            noted.Add(new PaidPrice(key, name!.Trim(), amount, string.IsNullOrWhiteSpace(market) ? null : market.Trim(), at, pack));
         }
 
         if (noted.Count == 0)
@@ -196,5 +204,6 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null)
     private static DateOnly Day(DateTimeOffset at) => DateOnly.FromDateTime(at.UtcDateTime);
 
     private List<PaidPrice> Load() =>
-        [.. _file.Load(p => p is { Item.Length: > 0, Name.Length: > 0 } && p.Amount > 0) ?? []];
+        [.. (_file.Load(p => p is { Item.Length: > 0, Name.Length: > 0 } && p.Amount > 0) ?? [])
+            .Select(p => p.Pack is { Amount: > 0 and <= PackSize.Max, Unit: PackSize.Grams or PackSize.Millilitres or PackSize.Pieces } ? p : p with { Pack = null })];
 }

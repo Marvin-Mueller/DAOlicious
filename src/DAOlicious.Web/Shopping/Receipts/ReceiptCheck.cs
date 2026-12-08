@@ -37,18 +37,23 @@ public static class ReceiptCheck
     }
 
     /// <summary>
-    /// Value of a receipt line in the "which line is it?" choice: the amount (invariant) and the
-    /// printed name, so the save can take the price and remember the line without a stored draft.
+    /// Value of a receipt line in the "which line is it?" choice: the amount (invariant), its pack
+    /// (only when the line prints one) and the printed name, so the save can take the price, its
+    /// pack and remember the line without a stored draft. A line without a pack keeps the old
+    /// <c>amount|name</c> value, so pages loaded before an update still post a known value.
     /// </summary>
     public static string SourceValue(ReceiptLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        return $"{line.Amount.ToString("0.00", CultureInfo.InvariantCulture)}|{line.Name}";
+        var amount = line.Amount.ToString("0.00", CultureInfo.InvariantCulture);
+        return line.Pack is { } pack ? $"{amount}|{pack.Invariant()}|{line.Name}" : $"{amount}|{line.Name}";
     }
 
     /// <summary>
     /// Reads a value of <see cref="SourceValue"/> back; null for empty or tampered input. The
-    /// amount is checked like a typed price, the name only by length (it is only folded to words).
+    /// amount is checked like a typed price, the pack like <see cref="PackSize.Parse"/>, the name
+    /// only by length (it is only folded to words). A value without the pack part ("1.40|Milch",
+    /// a page loaded before an update) still reads, without a pack.
     /// </summary>
     public static ReceiptLine? ParseSource(string? value)
     {
@@ -58,31 +63,41 @@ public static class ReceiptCheck
             return null;
         }
 
-        var name = value[(bar + 1)..].Trim();
-        return name.Length is > 0 and <= 200 ? new ReceiptLine(name, amount) : null;
+        var rest = value[(bar + 1)..];
+        var second = rest.IndexOf('|', StringComparison.Ordinal);
+        PackSize? pack = null;
+        if (second >= 0 && (second == 0 || PackSize.Parse(rest[..second]) is not null))
+        {
+            pack = PackSize.Parse(rest[..second]);
+            rest = rest[(second + 1)..];
+        }
+
+        var name = rest.Trim();
+        return name.Length is > 0 and <= 200 ? new ReceiptLine(name, amount, pack) : null;
     }
 
     /// <summary>
     /// The prices and aliases of a posted receipt check: a row whose price field is empty takes the
-    /// amount of the line picked for it; every picked line is an alias for its item. Rows without a
-    /// pick pass through unchanged.
+    /// amount of the line picked for it; every picked line is an alias for its item. A row's pack
+    /// is the picked line's, else the one of the line matched for it (<c>Pack</c>, wish 27c). Rows
+    /// without a pick pass through unchanged.
     /// </summary>
-    public static (List<(string? Name, string? Amount)> Prices, List<(string? Text, string? Item)> Aliases) Picked(
-        IReadOnlyList<(string? Name, string? Amount, string? Source)> rows)
+    public static (List<(string? Name, string? Amount, PackSize? Pack)> Prices, List<(string? Text, string? Item)> Aliases) Picked(
+        IReadOnlyList<(string? Name, string? Amount, string? Source, string? Pack)> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        var prices = new List<(string?, string?)>(rows.Count);
+        var prices = new List<(string?, string?, PackSize?)>(rows.Count);
         var aliases = new List<(string?, string?)>();
-        foreach (var (name, amount, source) in rows)
+        foreach (var (name, amount, source, pack) in rows)
         {
             if (ParseSource(source) is { } line && !string.IsNullOrWhiteSpace(name))
             {
                 aliases.Add((line.Name, name));
-                prices.Add((name, string.IsNullOrWhiteSpace(amount) ? line.Amount.ToString("0.00", CultureInfo.InvariantCulture) : amount));
+                prices.Add((name, string.IsNullOrWhiteSpace(amount) ? line.Amount.ToString("0.00", CultureInfo.InvariantCulture) : amount, line.Pack));
             }
             else
             {
-                prices.Add((name, amount));
+                prices.Add((name, amount, PackSize.Parse(pack)));
             }
         }
 
