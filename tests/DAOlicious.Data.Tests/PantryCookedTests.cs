@@ -47,6 +47,19 @@ public sealed class PantryCookedTests
     }
 
     [Fact]
+    public void Used_SkipsFrozenDishes_EvenWhenTheTitleNamesAnIngredient()
+    {
+        var dish = new PantryItem(Freezer.Key("r9"), "Kartoffelgratin mit Sahne", [new PantryAmount(3, null)], Freezer.Department, Monday, Source: Freezer.Cooked);
+        var pantry = new[] { dish, Row("Sahne", new PantryAmount(2, "dl")) };
+
+        var uses = Pantry.Used(pantry, [Line("Sahne", 1, "dl")]);
+        var after = Pantry.TakeOut(pantry, uses, [dish.Key, ShoppingList.KeyOf("Sahne")], Thursday);
+
+        Assert.Equal([ShoppingList.KeyOf("Sahne")], uses.Select(u => u.Key));
+        Assert.Equal([dish], after);
+    }
+
+    [Fact]
     public void Used_AnotherUnitOrNoAmount_IsAskedNotGuessed()
     {
         var uses = Pantry.Used(

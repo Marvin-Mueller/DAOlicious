@@ -28,7 +28,9 @@ public static partial class Pantry
     /// uses a row with the same item key or one the row's name covers
     /// (<see cref="PantryCoverage.Covers"/>, "Basmatireis" for "Reis"). Amounts in the row's unit
     /// (or g/kg, ml/l) are taken out, never below zero; everything else marks the row as unclear.
-    /// Staples (salt, pepper, oil, water) are left out. Rows come in pantry order.
+    /// Staples (salt, pepper, oil, water) are left out, and so are frozen dishes
+    /// (<see cref="Freezer.IsDish"/>): they are cooked portions, not ingredients, even when
+    /// their title contains an ingredient word. Rows come in pantry order.
     /// </summary>
     public static IReadOnlyList<PantryUse> Used(IReadOnlyList<PantryItem> pantry, IEnumerable<ShoppingEntry> entries)
     {
@@ -40,7 +42,7 @@ public static partial class Pantry
             .ToList();
         var uses = new List<PantryUse>();
         var claimed = new HashSet<ShoppingEntry>(ReferenceEqualityComparer.Instance);
-        foreach (var item in pantry)
+        foreach (var item in pantry.Where(p => !Freezer.IsDish(p)))
         {
             var used = lines.Where(e => !claimed.Contains(e) && Uses(item, e)).ToList();
             if (used.Count == 0)
