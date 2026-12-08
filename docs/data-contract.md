@@ -28,6 +28,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 |---|---|
 | 1 | First stamped version: `recipes` (20 columns), `recipe_translations`, `ingest_meta` |
 | 2 | `recipes.nutrition_json`: nutrient values per ingredient line, coverage, not-counted and negligible lines ([ADR 0031](adr/0031-nutrition-as-its-own-axis.md), wish 12c); NULL = not computed |
+| 3 | `products`: products from Open Food Facts, one row per barcode (ADR 0032, wish 13b) |
 
 ## Rules
 

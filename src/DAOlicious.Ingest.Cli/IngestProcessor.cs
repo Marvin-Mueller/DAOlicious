@@ -66,7 +66,10 @@ public sealed class IngestProcessor(
             CookTimeMinutes: input.CookTimeMinutes,
             RestTimeMinutes: input.RestTimeMinutes,
             TotalTimeMinutes: input.TotalTimeMinutes,
-            Nutrition: Nutrition(input.Ingredients, candidates));
+            Nutrition: Nutrition(input.Ingredients, candidates))
+        {
+            UnknownIngredients = input.ReportUnknown ? UnknownNames(input.Ingredients) : null,
+        };
     }
 
     /// <summary>Nutrition per line for the stored column; its own axis, never part of the verdict.</summary>
@@ -89,6 +92,13 @@ public sealed class IngestProcessor(
             result.Skipped,
             result.Negligible);
     }
+
+    /// <summary>Lines the knowledge base knows nothing about (no histamine, lactose or trait entry).</summary>
+    private List<string> UnknownNames(IReadOnlyList<IngredientInputDto> lines) =>
+        [.. lines
+            .Where(l => profiles.LookupProfile(l.CanonicalName, l.Raw) is null)
+            .Select(l => l.CanonicalName)
+            .Distinct(StringComparer.Ordinal)];
 
     // -----------------------------------------------------------------------
     // Private mapping helpers
