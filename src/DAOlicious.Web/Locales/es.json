@@ -181,7 +181,7 @@
   "Help.News.Meta": "Lo que ha cambiado",
   "Help.Offline.A": "Sí, para lo esencial: las recetas que ya abriste, tus favoritas y la lista de la compra están guardadas en el móvil. En la tienda puedes marcar artículos sin cobertura; la app sincroniza en cuanto vuelvas a tener conexión. Importar recetas y cambiar ajustes necesita conexión.",
   "Help.Offline.Q": "¿Funciona la app sin internet?",
-  "Help.Scan.A": "En la lista de la compra, toca «Comprobar un producto» y pon el código de barras dentro del marco, o escribe el número que hay debajo. La imagen de la cámara se queda en tu móvil. La lista de ingredientes viene de Open Food Facts (datos abiertos, ODbL); si la app no conoce un ingrediente, dice «No seguro» en lugar de adivinar. Revisa igualmente la etiqueta, las recetas cambian.",
+  "Help.Scan.A": "En la lista de la compra, toca «Comprobar un producto» y pon el código de barras dentro del marco, o escribe el número que hay debajo. La imagen de la cámara se queda en tu móvil. La lista de ingredientes viene de Open Food Facts (datos abiertos, ODbL); si la app no conoce un ingrediente, dice «No seguro» en lugar de adivinar. Revisa igualmente la etiqueta, las recetas cambian. Un poco de fructosa o sorbitol al final de la etiqueta puede dejarlo en amarillo si te van bien pequeñas cantidades: los porcentajes impresos y el tamaño de la ración dan lo máximo que lleva una ración.",
   "Help.Scan.Q": "¿Cómo compruebo un producto en la tienda?",
   "Help.Questions": "Preguntas frecuentes",
   "Help.Roadmap.Meta": "Previsto, en curso, listo",
