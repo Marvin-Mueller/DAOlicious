@@ -10,8 +10,8 @@ Since 2026-12-07 (Marvin's wish: "as fast as possible, in parallel") there are n
 review slots any more. Three roles, each as its own cloud session:
 
 ```
- Idea agent (every 3 h)        Developer agent (hourly,             Review agent (right away when
-                               several runs in parallel)            triggered, hourly as safety net)
+ Idea agent (every 3 h and     Developer agent (nearly nonstop:     Review agent (right away when
+ when the backlog runs dry)    runs fire each other, hourly start)  triggered, hourly as safety net)
  ───────────────────           ───────────────────────────          ──────────────────────────
  gaps, UX walkthrough,
  comparison, principles
@@ -33,7 +33,10 @@ review slots any more. Three roles, each as its own cloud session:
 - **Ideas** ([idea-finder.md](idea-finder.md)): a step of its own, separate from building.
   Collects and scores continuously; the result is the prioritized backlog in
   [ideas.md](ideas.md) with a visible score. Marvin's wishes are always on top.
-- **Developer** ([developer.md](developer.md)): hourly, each run works through tasks one
+- **Developer** ([developer.md](developer.md)): nearly nonstop. A run starts hourly as a
+  safety net; in between runs fire their successors themselves (developer.md section 8:
+  one more run in parallel right after reserving a feature, one successor when a run stops
+  with work left, the idea agent when the backlog runs dry). Each run works through tasks one
   after the other (red deploy/`prod-error` > findings/conflicts on its own PRs > next
   backlog entry) until nothing is left or a stop rule applies (90 minutes, 5 tasks,
   context running low; developer.md section 7). Because runs overlap and manual threads
@@ -94,8 +97,11 @@ the number here.
 - **Claude usage:** every run uses quota from Marvin's Claude plan. Empty runs end after a
   few steps. When the quota is used up, runs are skipped until it renews; nothing is
   lost, the next run carries on.
-- **Schedules:** scheduled tasks run at most hourly. Faster only through firing right away
-  (review trigger).
+- **Schedules:** scheduled tasks run at most hourly (the scheduler rejects shorter
+  intervals). Faster only through firing right away: developer runs chain and fan out
+  (developer.md section 8), developers fire the review. The scheduler also limits how often
+  a task may be fired per hour; when that limit hits, the chain pauses until the next
+  hourly run. Idle runs end the chain, so an empty backlog costs no quota.
 - **Branches** are deleted by GitHub after the merge ("Automatically delete head
   branches"); the cloud proxy refuses branch deletion by agents (403).
 
