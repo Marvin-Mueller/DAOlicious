@@ -36,6 +36,7 @@
         <p class="page-subtitle">@T.Plural("Shopping.Open", _open.Count)@(_recipes.Count > 0 ? " " + T.Plural("Shopping.FromRecipes", _recipes.Count) : "")</p>
     }
 </header>
+<ShopViewSwitch />
 
 @* What the list is for comes first: the recipes, each with the people it was scaled to. *@
 @if (_recipes.Count > 0)
@@ -155,10 +156,7 @@ else
                 }
             </ul>
             <ShopPrices Lines="_done" Prices="_prices" TripMarket="@_trip?.Name" />
-            <form method="post" data-enhance action="/einkauf/erledigte-entfernen">
-                <AntiforgeryToken />
-                <button type="submit" class="btn btn--quiet">@T["Shopping.RemoveDone"]</button>
-            </form>
+            <ShopDoneActions />
         </details>
     }
 

@@ -36,6 +36,7 @@ public sealed class HouseholdStores
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate);
         Aisles = new ShoppingAisleMemory(folder);
         Products = new ShoppingProductStore(folder);
+        Pantry = new PantryStore(folder);
         Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate);
         MealPlan = new MealPlanStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate);
@@ -80,6 +81,9 @@ public sealed class HouseholdStores
 
     /// <summary>"Our product" per item and market.</summary>
     public ShoppingProductStore Products { get; }
+
+    /// <summary>What is at home (pantry, ADR 0040).</summary>
+    public PantryStore Pantry { get; }
 
     /// <summary>Food and symptom diary.</summary>
     public DiaryStore Diary { get; }

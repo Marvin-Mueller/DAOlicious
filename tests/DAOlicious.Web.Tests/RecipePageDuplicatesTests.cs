@@ -61,7 +61,7 @@ public sealed class RecipePageDuplicatesTests : IDisposable
             Assert.Contains("Heute für", html, StringComparison.Ordinal);
         }
 
-        Assert.Contains("href=\"/profile#bewertung\"", page, StringComparison.Ordinal);
+        Assert.Contains("href=\"/wissen/rating?returnUrl=", page, StringComparison.Ordinal);
     }
 
     [Fact]
