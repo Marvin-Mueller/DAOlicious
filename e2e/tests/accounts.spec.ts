@@ -122,6 +122,20 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(neighbour.locator('main')).not.toContainText('Mika');
   await expect(neighbour.locator('main')).not.toContainText('Alex');
   await expect(neighbour.locator('#haushalte')).toHaveCount(0);
+  // Sending a vetted recipe (wish 17e): not theirs yet, then in their list with who sent it.
+  const recipe = '/recipe/green-haehnchen-reis';
+  await neighbour.goto(recipe);
+  await expect(neighbour.locator('.share-btn')).toHaveCount(0);
+  await page.goto(recipe);
+  await page.locator('.share-btn').click();
+  const send = page.locator('#recipe-share form.share-household');
+  await expect(send).toBeVisible();
+  await send.locator('button[type="submit"]').click();
+  await expect(page.locator('#recipe-share')).toBeVisible(); // the sheet stays open with the status
+  await expect(page.locator('#recipe-share .share-household__done')).toContainText('Nachbarn');
+  await neighbour.goto(recipe);
+  await expect(neighbour.locator('.recipe-shared-from')).toBeVisible();
+  await neighbour.goto('/profile');
   const neighbourRemove = neighbour.locator('#zugang .delete-account');
   await neighbourRemove.locator('summary').click();
   await neighbourRemove.locator('form[action="/konto/loeschen"] button').click();

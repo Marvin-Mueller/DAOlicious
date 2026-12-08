@@ -9,5 +9,7 @@
 .share-household .icon,
 .recipe-shared-from .icon { width: 1.125rem; height: 1.125rem; flex: none; }
 .share-household__done,
-.recipe-shared-from { display: flex; align-items: center; gap: var(--space-2); }
+.recipe-shared-from { display: flex; align-items: flex-start; gap: var(--space-2); }
+.share-household__done .icon,
+.recipe-shared-from .icon { margin-top: 0.15em; }
 .share-household__done { margin: var(--space-3) 0 0; }

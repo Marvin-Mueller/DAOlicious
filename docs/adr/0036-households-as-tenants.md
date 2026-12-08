@@ -202,3 +202,11 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   every kept household in turn instead of a global `links.json`; with a handful of households
   this is cheaper than keeping a second index in step. Revisit with 17f (public sign-up).
 
+## Amendment 2026-12-08 (wish 17e)
+- **Sharing as built:** `IRecipeCommands.Share` adds the receiver's membership (an unclaimed
+  row first gets household one's), `Household/RecipeSharing` copies the sender's note and
+  categories where the receiver has none, copies photos under new names and records
+  `SharedFrom` (sender, day, tolerated and answered counts) in the receiver's extras.
+- **Who knows whom:** only household one and the households it started send to each other;
+  there is no list of all households. 17f revisits this if sign-up goes public.
+
