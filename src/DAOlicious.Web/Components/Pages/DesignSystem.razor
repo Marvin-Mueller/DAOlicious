@@ -163,7 +163,7 @@
                 <span class="row__thumb row__thumb--empty" aria-hidden="true">K</span>
                 <span class="row__body">
                     <span class="row__title">Kartoffelgratin mit Sahne</span>
-                    <span class="row__meta"><VerdictBadge Verdict="Verdict.Yellow" /><span class="row__flags">Sahne (Rahm)</span></span>
+                    <span class="row__meta"><VerdictBadge Verdict="Verdict.Yellow" /><span class="row__season"><Icon Name="leaf" />Saison</span><span class="row__flags">Sahne (Rahm)</span></span>
                 </span>
                 <Icon Name="chevron-right" Class="row__chevron" />
             </a>
@@ -188,6 +188,8 @@
         <li class="ingredients__item ingredients__item--warn"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>200 ml Sahne <span class="ingredients__action"><Icon Name="chevron-right" Class="ingredients__arrow" /><span class="visually-hidden">Ersetzen durch</span>laktosefreie Sahne</span></span></CheckLine></li>
         <li class="ingredients__item ingredients__item--stop"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>4 Tomaten <span class="ingredients__action">Kein Ersatz</span></span></CheckLine></li>
     </ul>
+    @* "In season" (ADR 0039): muted leaf as meta item, after a line and as one hint; never green. *@
+    <p class="hint season-hint"><Icon Name="leaf" />Gerade Saison in der Schweiz</p>
     @* Nutrition per person (ADR 0031): collapsed row with the short value, opened table with "vom Tag". *@
     <RecipeNutrition Summary="SampleNutrition" Ingredients="[]" Marks="[]" />
 </section>
