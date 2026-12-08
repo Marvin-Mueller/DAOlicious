@@ -725,7 +725,7 @@
   "Shopping.Recipes": "Para estas recetas",
   "Shopping.RemoveDone": "Quitar lo hecho",
   "Shopping.Prices": "Anotar precios",
-  "Shopping.Prices.Hint": "Escribe lo que pagaste. La próxima vez aparece junto a la línea. Los campos vacíos se quedan como están.",
+  "Shopping.Prices.Hint": "Escribe lo que pagaste. La próxima vez aparece junto a la línea, por supermercado. Los campos vacíos se quedan como están.",
   "Shopping.Prices.Save": "Guardar precios",
   "Shopping.Prices.Noted.one": "{0} precio guardado.",
   "Shopping.Prices.Noted.other": "{0} precios guardados.",
