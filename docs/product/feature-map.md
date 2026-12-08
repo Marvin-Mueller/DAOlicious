@@ -83,7 +83,7 @@ other gaps).
 | Traffic light with reasons ("Why yellow?") | ✅ | |
 | Substitutes per ingredient | ✅ | |
 | Adapted recipe: "Original · Adapted" switch, substitutes in the lines (amount × ratio) and next to the original in the steps | ✅ M | recipe page, print, cooking mode and share text; the list buys the substitute in its amount (15d); ADR 0034 |
-| Written variant where a substitute cooks differently (steps, amounts, times), on request, reviewed once | 🟡 M | stage 1 built (storage, ingest job, re-rating, reader); request, review and display follow; ADR 0034 addendum, `docs/plans/written-version.md` |
+| Written variant where a substitute cooks differently (steps, amounts, times), on request, reviewed once | ✅ M | ask under "Adapted" on the recipe page (with a Claude key), review once, take or drop; recipe page, print, cooking mode and share text show the taken version; German text only; ADR 0034 addendum, [features/written-version.md](../features/written-version.md) |
 | Cooking context (frying vs. dough) | ✅ | |
 | Substitutes that worked for us: "Did the substitute work?" below "How was it?", the household's answers put working substitutes first | ✅ M | recipe page and cooking mode; only reorders, never the traffic light; `substitute-experience.json`, [features/substitutes.md](../features/substitutes.md) |
 | Rating per person (profiles) | ✅ | `/profile` |

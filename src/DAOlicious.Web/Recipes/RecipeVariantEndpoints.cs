@@ -1,0 +1,108 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Recipes;
+
+/// <summary>What the written-version posts need, from the request's services.</summary>
+public sealed record VariantServices(
+    IRecipeQuery Recipes, RecipeExtrasStore Extras, AudienceResolver Audiences, IImportJobScheduler Jobs, DraftReading Reading);
+
+/// <summary>
+/// The written version of an adapted recipe on its page (wish 15c stage 2, ADR 0034): ask for
+/// it once and review it once. Plain form posts, antiforgery-validated (both bind the form).
+/// The swaps always come from the party's adapted view on the server, never from the form, so
+/// only keys the page itself derives reach the job queue.
+/// </summary>
+public static class RecipeVariantEndpoints
+{
+    /// <summary>Asks for the written version for today's party.</summary>
+    public const string RequestPath = "/rezept/fassung/schreiben";
+
+    /// <summary>The household's one-time answer: <c>answer=ja</c> takes it over, anything else declines.</summary>
+    public const string AnswerPath = "/rezept/fassung/antwort";
+
+    /// <summary>How many recent jobs are searched for a running request.</summary>
+    private const int RecentJobs = 50;
+
+    /// <summary>Maps the two posts.</summary>
+    public static IEndpointRouteBuilder MapRecipeVariantEndpoints(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapPost(RequestPath, (IFormCollection form, HttpContext ctx, [AsParameters] VariantServices services) =>
+            Handle(form, ctx, services, (id, state) =>
+            {
+                if (state.Step == WrittenVariantStep.CanRequest)
+                {
+                    _ = services.Jobs.EnqueueVariant(id, state.SwapKey);
+                }
+            }));
+
+        _ = app.MapPost(AnswerPath, (IFormCollection form, HttpContext ctx, [AsParameters] VariantServices services) =>
+            Handle(form, ctx, services, (id, state) =>
+            {
+                // Only the variant the page showed for review: its key must still match.
+                if (state.Variant is { } variant && string.Equals(form["key"].ToString(), variant.Key, StringComparison.Ordinal))
+                {
+                    services.Extras.SetVariantAnswer(id, variant.Key, form["answer"] == "ja");
+                }
+            }));
+
+        return app;
+    }
+
+    private static IResult Handle(IFormCollection form, HttpContext ctx, VariantServices services, Action<string, WrittenVariantState> act)
+    {
+        var id = form["recipeId"].ToString();
+        if (StateFor(id, services.Recipes, services.Extras, services.Audiences.Resolve(ctx), services.Jobs, services.Reading, ctx.RequestServices.CurrentHousehold().Id) is not { } state)
+        {
+            return Results.LocalRedirect("/");
+        }
+
+        act(id, state);
+        return Results.LocalRedirect(RecipeEndpoints.RecipePath(id) + "#fassung");
+    }
+
+    /// <summary>
+    /// The written-version state of a recipe for <paramref name="audience"/>, or null when the
+    /// recipe is unknown. Reads only stored data (no scoring, no network). Only requests of
+    /// <paramref name="householdId"/> count as "being written" (ADR 0036).
+    /// </summary>
+    public static WrittenVariantState? StateFor(
+        string? id, IRecipeQuery recipes, RecipeExtrasStore extras, ActiveAudience audience, IImportJobScheduler jobs, DraftReading reading,
+        string householdId)
+    {
+        ArgumentNullException.ThrowIfNull(recipes);
+        ArgumentNullException.ThrowIfNull(extras);
+        ArgumentNullException.ThrowIfNull(audience);
+        ArgumentNullException.ThrowIfNull(jobs);
+        ArgumentNullException.ThrowIfNull(reading);
+        // Variants are written from the German text (ADR 0008 step 2), so the original decides.
+        if (string.IsNullOrWhiteSpace(id) || recipes.GetById(id, ContentLanguage.Original) is not { } original)
+        {
+            return null;
+        }
+
+        var settings = audience.Settings;
+        var adapted = AdaptedRecipe.For(original.EvaluatedFor(settings));
+        return WrittenVariantState.For(
+            id, adapted, recipes.Variants(id), v => v.On(original).EvaluatedFor(settings).Verdict,
+            extras.Get(id).Variants, jobs.Recent(RecentJobs), householdId, reading.Enabled);
+    }
+
+    /// <summary>
+    /// The accepted written version of <paramref name="state"/>, evaluated for
+    /// <paramref name="audience"/>, ready for the recipe page and cooking mode; null when none
+    /// was accepted. Variant texts are German, so the German original carries id, title and image.
+    /// </summary>
+    public static RecipeDetail? AcceptedVersion(WrittenVariantState state, string id, IRecipeQuery recipes, ActiveAudience audience)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(recipes);
+        ArgumentNullException.ThrowIfNull(audience);
+        return state is { Step: WrittenVariantStep.Accepted, Variant: { } variant }
+            && recipes.GetById(id, ContentLanguage.Original) is { } original
+            ? variant.On(original).EvaluatedFor(audience.Settings)
+            : null;
+    }
+}
