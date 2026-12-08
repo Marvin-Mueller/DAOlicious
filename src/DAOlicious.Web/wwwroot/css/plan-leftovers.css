@@ -1,9 +1,0 @@
-/* Leftovers hint in the week plan (PlanLeftoverHint.razor): quiet text under the meal. */
-.plan-leftover {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-1);
-    font-size: var(--text-sm);
-    color: var(--color-text-2);
-}
-.plan-leftover .icon { flex: none; width: 1rem; height: 1rem; margin-top: 0.15em; }

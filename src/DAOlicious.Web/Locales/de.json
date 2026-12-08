@@ -415,6 +415,7 @@
   "Plan.Empty.Text": "Tippe bei einem Tag auf „+ Rezept“ oder plane direkt auf einer Rezeptseite.",
   "Plan.Empty.Title": "Diese Woche ist noch frei",
   "Plan.For": "Passend für {0}, wie oben unter „Heute für“ gewählt.",
+  "Plan.Fresh": "{0}: erst am Kochtag frisch kaufen oder tiefgekühlt, sonst bildet sich Histamin.",
   "Plan.Gone": "Rezept gelöscht",
   "Plan.Leftovers.Ahead": "Morgen gibt's das nochmal: Friere die zweite Portion gleich nach dem Kochen ein, im Kühlschrank bildet sich Histamin.",
   "Plan.Leftovers.Yesterday": "Reste von gestern? Nimm sie aus dem Tiefkühler, im Kühlschrank bildet sich Histamin. Oder koch frisch.",
