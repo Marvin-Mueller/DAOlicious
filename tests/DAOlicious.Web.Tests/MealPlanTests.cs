@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
@@ -24,7 +25,7 @@ public sealed class MealPlanStoreTests : IDisposable
 
     public MealPlanStoreTests()
     {
-        _store = new MealPlanStore(Path.Combine(_dir, MealPlanStore.FileName));
+        _store = new MealPlanStore(new HouseholdFolder(_dir));
     }
 
     /// <inheritdoc/>
@@ -46,7 +47,7 @@ public sealed class MealPlanStoreTests : IDisposable
         Assert.True(_store.Add(Today, MealSlot.Dinner, "gratin", "Gratin", "alle", Today));
         Assert.True(_store.Add(Today, MealSlot.Lunch, "gratin", "Gratin", "alle", Today));
 
-        Assert.Equal(2, new MealPlanStore(_store.FilePath).GetAll().Count);
+        Assert.Equal(2, new MealPlanStore(new HouseholdFolder(_dir)).GetAll().Count);
     }
 
     [Fact]
@@ -105,7 +106,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         _ = _people.Save(ProfileStore.DefaultId, "Marvin", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
         _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
-        _plan = new MealPlanStore(Path.Combine(_dir, MealPlanStore.FileName));
+        _plan = new MealPlanStore(new HouseholdFolder(_dir));
         _query.Setup("gratin", new RecipeDetail(
             "gratin", "Kartoffelgratin", "manual", Verdict.Yellow, false,
             [new("200 ml Sahne", "sahne", 200, "ml", "Supporting"), new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")],
