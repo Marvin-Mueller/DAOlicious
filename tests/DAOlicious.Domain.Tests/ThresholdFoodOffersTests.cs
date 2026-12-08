@@ -93,4 +93,20 @@ public sealed class ThresholdFoodOffersTests
         Assert.Empty(Offers(meals, dismissed: dismissed));
         _ = Assert.Single(Offers(meals, dismissed: [new("food:Parmesan", Today.AddDays(-40), 2)]));
     }
+
+    [Fact]
+    public void AFoodOnlyBehindAnOfferedTrait_GetsNoOfferOfItsOwn()
+    {
+        var small = new Dictionary<FoodTraits, DoseClass> { [FoodTraits.Fructose] = DoseClass.Small };
+        List<CountedMeal> meals = [.. Enumerable.Range(1, 5).Select(i => new CountedMeal([new DiaryFood("Honig", Doses: small, Grams: 2m)], false, Today.AddDays(-i)))];
+        var avoids = IntoleranceSettings.Default with { Avoid = FoodTraits.Fructose };
+
+        Assert.Equal(FoodTraits.Fructose, Assert.Single(Offers(meals, avoids)).Trait);
+        // "Not now" on the trait does not bring the same honey back as an ingredient offer.
+        Assert.Empty(Offers(meals, avoids, [new("Fructose", Today.AddDays(-1), 5)]));
+        // Larger amounts give no trait offer, so the honey itself is offered with its amount.
+        var large = new Dictionary<FoodTraits, DoseClass> { [FoodTraits.Fructose] = DoseClass.Large };
+        List<CountedMeal> more = [.. Enumerable.Range(1, 5).Select(i => new CountedMeal([new DiaryFood("Honig", Doses: large, Grams: 20m)], false, Today.AddDays(-i)))];
+        Assert.Equal(("Honig", 20), Assert.Single(Offers(more, avoids)) is var o ? (o.Food, o.UpToGrams) : default);
+    }
 }

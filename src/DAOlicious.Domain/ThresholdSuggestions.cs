@@ -85,10 +85,13 @@ public static class ThresholdSuggestions
             .Select(t => Offer(t, recent))
             .OfType<ThresholdOffer>()
             .OrderByDescending(o => o.Tolerated)
-            .ThenBy(o => o.Trait);
+            .ThenBy(o => o.Trait)
+            .ToList();
+        // A trait on offer covers its foods: no second offer for the honey behind "fructose".
+        var offered = traits.Aggregate(FoodTraits.None, (all, o) => all | o.Trait);
         var foods = recent
             .SelectMany(m => m.Foods)
-            .Where(f => CountsAgainst(f, settings) && notByAmount?.Contains(f.Name) != true)
+            .Where(f => CountsAgainst(f, settings, offered) && notByAmount?.Contains(f.Name) != true)
             .Select(f => f.Name)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(name => FoodOffer(name, recent))
@@ -122,9 +125,9 @@ public static class ThresholdSuggestions
     /// <summary>
     /// Whether a food counts against the person by the list in a way an amount can lift: a
     /// histamine or lactose load on an active axis, or an avoided dose-sensitive trait. Foods
-    /// already on the person's own lists are left alone.
+    /// already on the person's own lists are left alone, and so is a trait that has its own offer.
     /// </summary>
-    private static bool CountsAgainst(DiaryFood food, IntoleranceSettings settings)
+    private static bool CountsAgainst(DiaryFood food, IntoleranceSettings settings, FoodTraits offered)
     {
         if (settings.DoesNotTolerate(food.Name) || (settings.Tolerated ?? []).Any(w => TasteRule.MatchesWhole(w, food.Name)))
         {
@@ -136,7 +139,7 @@ public static class ThresholdSuggestions
             .Aggregate(FoodTraits.None, (all, t) => all | t);
         return (settings.HistamineActive && (food.Loads & histamine) != FoodLoads.None)
             || (settings.LactoseActive && food.Loads.HasFlag(FoodLoads.Lactose))
-            || (dosed & settings.EffectiveAvoid & ~settings.SmallAmountsFine) != FoodTraits.None;
+            || (dosed & settings.EffectiveAvoid & ~settings.SmallAmountsFine & ~offered) != FoodTraits.None;
     }
 
     private static ThresholdOffer? FoodOffer(string name, List<CountedMeal> meals)
