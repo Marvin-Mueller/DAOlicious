@@ -28,7 +28,7 @@ item sheet says where the value comes from.
   No new store; the rules are knowledge exported with the DB like other ingest output.
 - **Design system:** the existing muted `.hint` text and the `clock` icon; one small CSS file
   (`pantry-keeps.css`), no traffic-light colours (ADR 0040 point 5).
-- **Architecture:** knowledge in the Python strand, exported at ingest (contract version 7,
+- **Architecture:** knowledge in the Python strand, exported at ingest (contract version 8,
   skill `change-schema`); runtime reads rows (`SqliteStorageRules` in Data) and a pure rule
   (`PantryStorage`) compares dates with today as input. Pages get rules through
   `IStorageRules`.
@@ -37,7 +37,7 @@ item sheet says where the value comes from.
 - `ingest/daolicious_ingest/storage_rules.json` + `storage_rules.py` (`load` validates
   sources, `write` replaces the table), called from `write_db.create_schema`.
 - Contract: table `storage_rules (id, position, words_json, unless_json, opened_days, source,
-  source_url)`, schema version 7 (`SCHEMA_VERSION`, `KnownVersion`, fingerprint).
+  source_url)`, schema version 8 (`SCHEMA_VERSION`, `KnownVersion`, fingerprint).
 - `DAOlicious.Data/PantryStorage.cs`: `StorageRule`, `OpenedHint` (`Soon`, `TooLong`),
   `PantryStorage.For/RuleFor`, `IStorageRules`, `SqliteStorageRules`.
 - Web: `HouseholdRecipes.StorageRules`, registered per request; `PantryOpenedHint.razor` on
@@ -53,7 +53,7 @@ item sheet says where the value comes from.
   ago shows the "too long" line.
 
 ## Risks
-- Schema version race: other open PRs may also take version 7; whichever merges second
+- Schema version race: other open PRs may take the same version; whichever merges second
   renumbers.
 - Matching by name can miss items with unusual names (no hint, harmless) or hit look-alikes
   (handled with `unless`; precision over recall).

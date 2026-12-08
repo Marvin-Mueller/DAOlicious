@@ -89,7 +89,7 @@ tabs, ADR 0025).
   (`words`, `unless`, `opened_days`, `source`) and a `sources` list (title, URL, date read);
   a rule without a listed source fails the ingest. Days are the lower end of the source's
   range. `storage_rules.py` writes them on every ingest run into the table `storage_rules`
-  (data contract version 7); a DB without the table shows no hint.
+  (data contract version 8); a DB without the table shows no hint.
 - **Matching at runtime:** the pantry item's display name against the rule words with the
   dislike rule (`TasteRule.Matches`: whole word, singular, or head of a German compound:
   "Vollmilch" is milk), `unless` words rule out look-alikes ("Kokosmilch"); the first rule in
