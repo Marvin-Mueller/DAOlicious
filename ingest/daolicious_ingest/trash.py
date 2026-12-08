@@ -33,7 +33,7 @@ def deleted_recipe_ids(db_path: str) -> set[str]:
     if not others:
         return deleted_home
     deleted_by: dict[str, set[str]] = {}
-    for recipe_id, households in others.items():
+    for households in others.values():
         for household in households:
             if household not in deleted_by:
                 deleted_by[household] = _deleted_in(

@@ -51,7 +51,9 @@ def test_existing_rows_join_household_one_when_the_table_is_created(tmp_path: Pa
         " verdict INTEGER NOT NULL, has_unfixable_core INTEGER NOT NULL,"
         " ingredients_json TEXT NOT NULL, flags_json TEXT NOT NULL, ingested_at TEXT NOT NULL)"
     )
-    conn.execute("INSERT INTO recipes VALUES ('a', 'Gratin', 'manual', 1, 0, '[]', '[]', '2026-01-01')")
+    conn.execute(
+        "INSERT INTO recipes VALUES ('a', 'Gratin', 'manual', 1, 0, '[]', '[]', '2026-01-01')"
+    )
     create_schema(conn)
     conn.commit()
     conn.close()

@@ -81,7 +81,14 @@ def test_released_fingerprints_are_never_edited():
 
 @pytest.mark.parametrize(
     "table",
-    ["recipes", "recipe_translations", "ingest_meta", "products", "recipe_variants", "recipe_households"],
+    [
+        "recipes",
+        "recipe_translations",
+        "ingest_meta",
+        "products",
+        "recipe_variants",
+        "recipe_households",
+    ],
 )
 def test_fresh_db_has_exactly_the_contract_columns(conn, table):
     create_schema(conn)

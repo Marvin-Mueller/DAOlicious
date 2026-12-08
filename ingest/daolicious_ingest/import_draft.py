@@ -99,13 +99,13 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     *,
     db_path: str,
     ingested_at: str,
+    household: str | None = HOME_HOUSEHOLD,
     draft_name: str,
     score_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     image_fetch_fn: Callable[[str], bytes] | None = None,
     role_classifier: RoleClassifier | None = None,
     translator: translation.RecipeTranslator | None = None,
     translate: bool = True,
-    household: str | None = HOME_HOUSEHOLD,
 ) -> dict[str, Any]:
     """Rate *draft* like a scraped recipe and store it. Returns the enriched dict.
 
