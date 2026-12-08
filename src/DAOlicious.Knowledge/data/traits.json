@@ -3,7 +3,7 @@
   // Traits per ingredient (ADR 0007): 14 EU allergens + diet (meat, pork,
   // honey, animal rennet, alcohol) + fructose, sorbitol and salicylates + nickel + legumes + the
   // FODMAP groups fructans, GOS and mannitol + the eight single tree nuts under TreeNuts
-  // (wish 10a). Own curated data.
+  // (wish 10a) + pine nuts. Own curated data.
   //
   // Sources (details: docs/knowledge-base/sources.md):
   //   [EU]   Regulation (EU) No 1169/2011, Annex II (14 major allergens)
@@ -55,7 +55,7 @@
     { "key": "fruktosefrei", "match": "part",   "removes": ["Fructose"] },
     { "key": "fruchtzuckerfrei", "match": "part", "removes": ["Fructose"] },
     { "key": "sorbitfrei",   "match": "part",   "removes": ["Sorbitol"] },
-    { "key": "nussfrei",     "match": "part",   "removes": ["TreeNuts"] },
+    { "key": "nussfrei",     "match": "part",   "removes": ["TreeNuts"], "removesAlong": ["Nickel"] },
     { "key": "vegan",        "match": "prefix", "removesLactose": true,
       "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "Milk", "Egg", "Honey", "AnimalRennet"] },
     { "key": "pflanzlich",   "match": "prefix", "removesLactose": true,
@@ -526,7 +526,7 @@
     { "key": "macadamianuss", "match": "part",   "contains": ["TreeNuts", "Macadamia", "Nickel"] },
     { "key": "macadamianuesse","match": "part",   "contains": ["TreeNuts", "Macadamia", "Nickel"] },
     { "key": "gianduja",    "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Soy"] },
-    { "key": "pesto",       "match": "part",   "may": ["TreeNuts", "Milk", "AnimalRennet"], "lactose": "Low", "note": "Pesto genovese: pine nuts, often cashew; Parmesan/Pecorino" },
+    { "key": "pesto",       "match": "part",   "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "lactose": "Low", "note": "Pesto genovese: pine nuts, often cashew; Parmesan/Pecorino" },
     { "key": "praline",     "match": "part",   "may": ["TreeNuts", "Milk", "Peanut", "Soy", "Nickel"] },
     { "key": "amaretto",    "match": "part",   "contains": ["Alcohol"], "may": ["TreeNuts"] },
     { "key": "dukkah",      "match": "part",   "contains": ["TreeNuts", "Sesame", "Nickel"] },
@@ -538,6 +538,29 @@
     { "key": "erdmandel",   "match": "part",   "note": "Tuber, not an almond" },
     { "key": "mandarine",   "match": "part" },
     { "key": "nussknacker", "match": "part" },
+
+    // ======================= Pine nuts =======================
+    // Seeds of pine trees, not tree nuts in the sense of the EU list [EU], but an allergy of
+    // their own; "nuts" does not cover them. Cedar and stone-pine nuts ("Zedernnüsse",
+    // "Zirbelnüsse") are pine seeds too, so these entries must be longer than "nuss"/"nuesse".
+    { "key": "pinienkern",  "match": "part",   "contains": ["PineNuts"],
+      "alternatives": [ { "toDisplay": "Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Any", "quality": "Noticeable", "fixes": ["PineNuts"], "note": "Kurz rösten wie Pinienkerne; etwas kräftiger im Geschmack." } ] },
+    { "key": "pinoli",      "match": "word",   "contains": ["PineNuts"] },
+    { "key": "pignoli",     "match": "word",   "contains": ["PineNuts"] },
+    { "key": "zedernuss",   "match": "part",   "contains": ["PineNuts"] },
+    { "key": "zedernuesse", "match": "part",   "contains": ["PineNuts"] },
+    { "key": "zedernnuss",  "match": "part",   "contains": ["PineNuts"] },
+    { "key": "zedernnuesse","match": "part",   "contains": ["PineNuts"] },
+    { "key": "zirbelnuss",  "match": "part",   "contains": ["PineNuts"] },
+    { "key": "zirbelnuesse","match": "part",   "contains": ["PineNuts"] },
+    { "key": "piniennuss",  "match": "part",   "contains": ["PineNuts"] },
+    { "key": "piniennuesse","match": "part",   "contains": ["PineNuts"] },
+    { "key": "pinien nuss", "match": "part",   "contains": ["PineNuts"] },
+    { "key": "pinien nuesse","match": "part",  "contains": ["PineNuts"] },
+    { "key": "zirbennuss",  "match": "part",   "contains": ["PineNuts"] },
+    { "key": "zirbennuesse","match": "part",   "contains": ["PineNuts"] },
+    { "key": "pignolen",    "match": "word",   "contains": ["PineNuts"] },
+    { "key": "pignolien",   "match": "word",   "contains": ["PineNuts"] },
 
     // ======================= Nickel [NI] =======================
     // Foods low-nickel diets agree on. Soy, nuts, peanuts, lupin, oats, buckwheat and cocoa
