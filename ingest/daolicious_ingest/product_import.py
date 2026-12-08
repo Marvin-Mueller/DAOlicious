@@ -28,6 +28,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
+from daolicious_ingest.product_doses import grams_per_serving
 from daolicious_ingest.products import (
     STATE_NOT_FOUND,
     STATE_OK,
@@ -52,7 +53,8 @@ TIMEOUT_S = 10.0
 # Only the fields the rating needs; keeps the answer small.
 FIELDS = (
     "code,product_name,product_name_de,brands,quantity,lang,ingredients_text,"
-    "ingredients_text_de,traces_tags,labels_tags,last_modified_t"
+    "ingredients_text_de,traces_tags,labels_tags,last_modified_t,serving_size,serving_quantity,"
+    "serving_quantity_unit"
 )
 
 #: (status, body) for one GET; status 0 = no answer (timeout, connection).
@@ -126,21 +128,25 @@ def rate_product(parsed: ParsedProduct, score: ScoreFn = score_recipe) -> dict[s
     }
     if parsed.state != STATE_OK:
         return row
+    # Upper bound of each line per serving from the label order (13d); the scorer classes
+    # it like a recipe line of a one-serving dish. Without a bound the line has no amount.
+    grams = grams_per_serving(parsed.lines, parsed.serving_grams)
     enriched = score(
         {
             "id": f"product-{parsed.barcode}",
             "title": parsed.name or parsed.barcode,
             "source_url": f"https://world.openfoodfacts.org/product/{parsed.barcode}",
             "report_unknown": True,
+            "servings": 1,
             "ingredients": [
                 {
                     "raw": line.raw,
                     "canonical_name": line.canonical_name,
-                    "amount": None,
-                    "unit": None,
+                    "amount": amount,
+                    "unit": None if amount is None else "g",
                     "role": "defining",
                 }
-                for line in parsed.lines
+                for line, amount in zip(parsed.lines, grams, strict=True)
             ],
         }
     )
