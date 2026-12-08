@@ -32,6 +32,9 @@ public sealed class Account
     /// <summary>When the extension token was created.</summary>
     public DateTimeOffset? ApiTokenCreatedAt { get; set; }
 
+    /// <summary>Apps signed in with this account, one token each (wish 18b, ADR 0037).</summary>
+    public IReadOnlyList<AppDevice> Devices { get; set; } = [];
+
     /// <summary>
     /// Counts saved changes to name, passkeys and stamp. A change made from an older copy is
     /// refused, so two devices signing in at once never undo each other's passkey update.
@@ -53,6 +56,7 @@ public sealed class Account
         ProfileId = ProfileId,
         ApiTokenHash = ApiTokenHash,
         ApiTokenCreatedAt = ApiTokenCreatedAt,
+        Devices = [.. Devices],
         Version = Version,
     };
 }

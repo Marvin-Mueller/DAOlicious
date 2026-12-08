@@ -1,6 +1,6 @@
 # Receipts, paid prices and products (wishes 11a to 11e)
 
-Status: stage 1 built (11a, pasted text) · Date: 2026-12-08 · Decision: [ADR 0030](../adr/0030-receipts-into-paid-prices.md)
+Status: stage 1 built (11a, pasted text), 11b built ([plan](auto-2026-12-08-receipt-match.md)) · Date: 2026-12-08 · Decision: [ADR 0030](../adr/0030-receipts-into-paid-prices.md)
 
 Where receipts, paid prices and products live, so later stages fit in instead of being
 glued onto `/einkauf`.
