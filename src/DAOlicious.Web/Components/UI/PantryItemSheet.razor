@@ -1,0 +1,51 @@
+@using System.Globalization
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping
+@* Item sheet of "Zu Hause" (ADR 0040, point 4): what is left, when it was opened, used up. *@
+<div id="@SheetId" popover class="sheet pantry-sheet" aria-labelledby="@(SheetId)-title">
+    <div class="sheet__head">
+        <h2 id="@(SheetId)-title" class="sheet__title">@Item.Name</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <form method="post" data-enhance data-close-sheet action="@PantryEndpoints.UpdatePath" class="pantry-sheet__form">
+        <AntiforgeryToken />
+        <input type="hidden" name="key" value="@Item.Key" />
+        <fieldset class="pantry-sheet__amount">
+            <legend class="field__label">@T["Pantry.Item.Left"]</legend>
+            <label for="@(SheetId)-amount" class="visually-hidden">@T["Pantry.Item.Amount"]</label>
+            <input id="@(SheetId)-amount" name="amount" class="input" inputmode="decimal" autocomplete="off"
+                   value="@Amount" placeholder="@T["Pantry.Item.Amount"]" />
+            <label for="@(SheetId)-unit" class="visually-hidden">@T["Pantry.Item.Unit"]</label>
+            <input id="@(SheetId)-unit" name="unit" class="input" maxlength="@PantryStore.MaxUnitLength" autocomplete="off"
+                   value="@Unit" placeholder="@T["Pantry.Item.Unit"]" />
+        </fieldset>
+        <label for="@(SheetId)-opened" class="field__label">@T["Pantry.Item.Opened"]</label>
+        <input id="@(SheetId)-opened" name="opened" type="date" class="input" max="@Iso(Today)"
+               value="@(Item.Opened is { } opened ? Iso(opened) : null)" />
+        <p class="hint">@T["Pantry.Item.Opened.Hint"]</p>
+        <button type="submit" class="btn btn--primary">@T["Common.Save"]</button>
+    </form>
+    <form method="post" data-enhance data-close-sheet action="@PantryEndpoints.UseUpPath" class="pantry-sheet__used">
+        <AntiforgeryToken />
+        <input type="hidden" name="key" value="@Item.Key" />
+        <button type="submit" class="btn btn--quiet"><Icon Name="check" />@T["Pantry.Item.UsedUp"]</button>
+    </form>
+</div>
+
+@code {
+    /// <summary>The item the sheet edits.</summary>
+    [Parameter, EditorRequired] public PantryItem Item { get; set; } = default!;
+
+    /// <summary>Id of the sheet, the target of the item's row.</summary>
+    [Parameter, EditorRequired] public string SheetId { get; set; } = "";
+
+    /// <summary>The household's today (no opened date in the future).</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    // One amount can be edited; several units ("500 g + 1 Stück") start empty with a hint in the row.
+    private string? Amount => Item.Amounts is [var a] ? a.Amount.ToString("0.##", T.Language.Culture) : null;
+
+    private string? Unit => Item.Amounts is [var a] ? a.Unit : null;
+
+    private static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}

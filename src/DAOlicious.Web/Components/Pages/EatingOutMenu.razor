@@ -8,7 +8,6 @@
 @inject DraftStore Drafts
 @inject DraftReading Reading
 @inject TimeProvider Time
-@inject TimeZoneInfo Zone
 
 @* Menu photo (wish 14c, ADR 0033): a photographed menu, read and checked once, each dish
    estimated for "Today for" from its stored flags. Never "fine": only "probably not" or
@@ -181,7 +180,8 @@ else
             : T.Language.Content.Pick(line.Text, null);
 
     // Day the menu was read, in the household's time zone like the rest of the app.
-    private string LocalDate(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, Zone).ToString("d", T.Language.Culture);
+    // The household time zone, as everywhere else in the app (AudienceResolver holds it).
+    private string LocalDate(DateTimeOffset at) => Audiences.ToLocal(at).ToString("d", T.Language.Culture);
 
     private string WhyLine(DishEstimateResult estimate)
     {
