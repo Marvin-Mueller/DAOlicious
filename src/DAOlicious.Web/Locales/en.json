@@ -415,6 +415,7 @@
   "Plan.Empty.Text": "Tap “+ Recipe” on a day or plan right from a recipe page.",
   "Plan.Empty.Title": "This week is still open",
   "Plan.For": "Rated for {0}, as chosen under “Today for” above.",
+  "Plan.Fresh": "{0}: buy fresh on the cooking day or frozen, histamine builds up while it waits.",
   "Plan.Gone": "Recipe deleted",
   "Plan.Leftovers.Ahead": "Also planned for tomorrow: freeze the second portion right after cooking, histamine builds up in the fridge.",
   "Plan.Leftovers.Yesterday": "Leftovers from yesterday? Take them from the freezer, histamine builds up in the fridge. Or cook fresh.",

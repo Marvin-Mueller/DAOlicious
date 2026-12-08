@@ -415,6 +415,7 @@
   "Plan.Empty.Text": "Toca «+ Receta» en un día o planifica desde una receta.",
   "Plan.Empty.Title": "Esta semana aún está libre",
   "Plan.For": "Valorada para {0}, como elegiste arriba en «Hoy para».",
+  "Plan.Fresh": "{0}: cómpralo fresco el día que cocines o congelado; mientras espera se acumula histamina.",
   "Plan.Gone": "Receta borrada",
   "Plan.Leftovers.Ahead": "También está planificado para mañana: congela la segunda porción justo después de cocinar, en la nevera se acumula histamina.",
   "Plan.Leftovers.Yesterday": "¿Sobras de ayer? Sácalas del congelador, en la nevera se acumula histamina. O cocina de nuevo.",
