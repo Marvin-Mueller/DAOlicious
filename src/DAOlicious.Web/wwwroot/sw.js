@@ -27,7 +27,7 @@ const NETWORK_WAIT_MS = 6000;
 const RESTART_WAIT_MS = 45000;
 const RESTART_CODES = [502, 503, 504];
 
-const keepPage = path => path === '/' || path === '/einkauf' || path === '/woche' || path === '/auswaerts' || path === OFFLINE_URL || path.startsWith('/recipe/');
+const keepPage = path => path === '/' || path === '/einkauf' || path === '/einkauf/zuhause' || path === '/woche' || path === '/auswaerts' || path === OFFLINE_URL || path.startsWith('/recipe/');
 // The kitchen card (/auswaerts) is pinned: restaurants often have no signal (ADR 0033).
 const pinned = path => path === '/' || path === '/einkauf' || path === '/auswaerts' || path === OFFLINE_URL;
 const bypass = path => /^\/(_blazor|api|ops|healthz|teilen)(\/|$)/.test(path);

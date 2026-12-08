@@ -76,7 +76,7 @@ public sealed class DisclaimerTests : IDisposable
     {
         var html = await Get($"/recipe/{TestData.ValidId}", null);
 
-        const string Link = "href=\"/profile#bewertung\"";
+        const string Link = "href=\"/wissen/rating?";
         var first = html.IndexOf(Link, StringComparison.Ordinal);
         Assert.True(first >= 0);
         Assert.Equal(-1, html.IndexOf(Link, first + 1, StringComparison.Ordinal));

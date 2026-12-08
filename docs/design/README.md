@@ -124,6 +124,7 @@ relative luminance) and writes the result into the PR.
 | Camera viewport | `.scan-view` (`__video`, `__frame`, `__hint`, `__torch` with `aria-pressed`) in `css/scanner.css`, tokens `--color-media`, `--color-on-media` | live camera image in a sheet (product scanner, `<ProductScanSheet>`, `js/scanner.js`; later the pantry scan): 4:3, rounded, a wide frame where the code goes, the hint on the image, the torch only when the camera offers one; hidden until the camera runs, so without a camera only the number field below shows |
 | Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
+| Status pill | `.status-pill` (`role="status"`, css/connection.css) | a short floating "what just happened" that needs no action: the server is restarting, a voice command was heard in the cooking mode (`.cook-voice__pill` sits below the cooking bar); never for errors that need a next step (Notice) |
 | Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, bowl, basket, map; picked from `IconName`/`Error`), what's going on + next step |
 | Icon | `<Icon Name="…">` | line icons 24px, 1.75 stroke; add new icons only there |
 | Progress | `progress.progress` | import running |
@@ -131,6 +132,8 @@ relative luminance) and writes the result into the PR.
 | Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
 | Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/anleitung/teilen`, `/anleitung/timer`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
 | Kitchen card | `/auswaerts`, `css/eating-out.css`: `.allergy-card` (`__title`, `__heading`, `__list`, `__thanks`, `__note`, `--full`), `js/allergy-card.js` | text for third parties (restaurant staff): calm surface, large type, high contrast; "Vollbild zeigen" fills the screen and keeps it awake; sentences from reviewed templates, never UI keys (ADR 0033) |
+| "More on this" line | `<RecipeArticles>`, `.verdict-panel__more` (css/articles.css): label plus short article titles as underlined links, each at least `--tap-min` high, wrapping like words | one quiet line at the end of the verdict panel linking background articles (ADR 0041) |
+| Article | `/wissen/{id}`, `.back-link`, then `.article` with `__body` (paragraphs, lists, bold from `ArticleMarkup`), `__disclaimer`, `__sources` (numbered, small, muted, with the "reviewed" month) | sourced background text; reuse for travel packs, techniques and course paths |
 | Questions | `.faq`, `details.faq__item` | short answers on „Hilfe und Feedback“ (`/hilfe`) |
 | Roadmap board | `/entwicklung`, `css/roadmap.css`: `.roadmap__col`, `.roadmap-item`, `.roadmap-tag` (`--wish`, `--you`, `--rework`) | glanceable status columns: one per segment on phones, side by side from 64rem; a title and one tag per row |
 

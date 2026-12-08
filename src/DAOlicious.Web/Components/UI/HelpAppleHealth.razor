@@ -1,0 +1,23 @@
+@using DAOlicious.Web.Diary
+@* Help answer with the one-time set-up of the "DAOlicious Health" Shortcut (wish 12h). Steps
+   need a list, so it is its own FAQ item; the diary's hint links here (#health). Opens on its
+   own when the page is reached through that link (js/apple-health.js). *@
+
+<details class="faq__item" id="health" data-tour="@Tour">
+    <summary class="faq__q">@T["Help.Health.Q"]<Icon Name="chevron-down" Class="faq__chevron" /></summary>
+    <div class="faq__a">
+        <p>@T["Help.Health.A"]</p>
+        <ol class="faq__steps">
+            <li>@T["Help.Health.Step1", AppleHealth.ShortcutName]</li>
+            <li>@T["Help.Health.Step2"]</li>
+            <li>@T["Help.Health.Step3"]</li>
+            <li>@T["Help.Health.Step4"]</li>
+        </ol>
+        <p>@T["Help.Health.Keys"] <code class="faq__code">@string.Join(", ", AppleHealth.Keys)</code></p>
+    </div>
+</details>
+
+@code {
+    /// <summary>"Show me" target of the news item (set by the help page, which News checks).</summary>
+    [Parameter] public string? Tour { get; set; }
+}

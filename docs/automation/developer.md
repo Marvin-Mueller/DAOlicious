@@ -59,6 +59,8 @@ First read `CLAUDE.md`, `docs/automation/README.md` and this document in full.
   - Caused by secrets, the Fly account or cost: open an issue with label
     `auto:needs-human` (unless one is already open) and stop. Do not guess, change nothing
     on Fly.
+- After your fix for a `prod-error` is merged and deployed, `scripts/live-check.sh` must pass
+  before you close the issue ([prod-access.md](prod-access.md)).
 - If there is already an open, unlocked PR for it: continue as in section 2.
 
 ## 2. Open auto PR needs work

@@ -206,6 +206,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
         Assert.Matches(@"400 von 2\S{0,8}000 kcal", page);
         Assert.Contains("diary-item__energy\">400 kcal", page, StringComparison.Ordinal);
+        Assert.Contains("href=\"shortcuts://run-shortcut?name=DAOlicious%20Health&amp;input=text&amp;text=", page, StringComparison.Ordinal);
 
         var report = await _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}", UriKind.Relative));
         Assert.Contains("Durchschnitt pro Tag, aus 1 Tag mit erfassten Mahlzeiten.", report, StringComparison.Ordinal);
