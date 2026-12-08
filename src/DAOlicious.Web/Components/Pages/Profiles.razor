@@ -160,7 +160,7 @@
             parts.Add(T["People.Lactose"]);
         }
 
-        parts.AddRange(TraitText.Common.Concat(TraitText.More).Where(t => s.Avoid.HasFlag(t)).Select(t => T.TraitName(t)));
+        parts.AddRange(TraitText.Choices.Where(t => s.Avoid.HasFlag(t)).Select(t => T.TraitName(t)));
         if (s.Diet != Diet.Omnivore)
         {
             parts.Add(T.DietName(s.Diet));

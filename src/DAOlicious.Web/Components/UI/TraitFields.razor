@@ -6,9 +6,11 @@
     <legend class="group__legend">@T["People.Allergies"]</legend>
     <p class="hint">@T["People.Allergies.Hint"]</p>
     @Chips(TraitText.Common)
-    <details class="more" open="@TraitText.More.Any(t => Avoid.HasFlag(t))">
+    <details class="more" open="@TraitText.More.Concat(TraitText.SingleNuts).Any(t => Avoid.HasFlag(t))">
         <summary class="more__summary">@T["People.Allergies.More"]<Icon Name="chevron-down" /></summary>
         @Chips(TraitText.More)
+        <p class="hint more__subhint">@T["People.Allergies.SingleNuts"]</p>
+        @Chips(TraitText.SingleNuts)
     </details>
 </fieldset>
 <fieldset class="group__set diet">
