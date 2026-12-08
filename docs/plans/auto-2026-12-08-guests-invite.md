@@ -39,8 +39,11 @@ separate guest-dinner page, a public menu page. Rejected there for the reasons g
   `IsOver(today)` (day passed, or a week after a "keep" without the host's answer).
   The meal is not repeated on the guest: the invitation holds it.
 - `Web/Guests/GuestInviteStore`: invitations per day and meal, SHA-256 of the token only;
-  a new link for the same meal replaces the token (the old one stops working), answers and
-  parties stay.
+  a new link for the same meal replaces the token (the old one takes no new answers), answers
+  and parties stay. Replaced token hashes are kept (`RetiredHashes`, last 10) only so that a
+  guest who already answered keeps their page to change or withdraw (edit cookie); the same
+  holds after "end link", until the meal is over. The strip and the sheet say this where the
+  host decides (review round 1).
 - `Web/Guests/GuestHost`: answer, remove, end, sweep, all under the household gate. The
   guest joins the party of every dish of that day and meal; the invitation remembers each
   dish's party before the guests and the key it last wrote (`GuestParty`), and gives the
@@ -62,10 +65,15 @@ separate guest-dinner page, a public menu page. Rejected there for the reasons g
   the dated guest and the party of that meal only, last guest leaving restores the party
   but not a hand-edited one, "alle" excludes guests, ended/past/full links take no answer,
   a guest save never overwrites a household person, past guests vanish for readers and
-  the sweep, the pure party rule.
+  the sweep, the pure party rule; replaced and ended links still let an answered guest
+  change (never a new one, never after the meal); the settings choice keeps a guest as a
+  household person who counts for "alle", or deletes only guests.
 - E2E (`plan-guests.spec.ts`, phone): plan a dish, make the link in the sheet, a second
   browser context answers, the host sees the guest in the strip and at the dish, the guest
-  withdraws, the ended link shows the calm page.
+  withdraws, the ended link shows the calm page; the host's × removes a guest from strip and
+  dish; "Neuer Link" opens the sheet with a new link, the old link shows the calm page to
+  others, while the guest who answered changes their prefilled answer through it (still one
+  guest in the strip).
 
 ## Risks
 - Third-party health data: consent is required, deletion the day after, privacy text

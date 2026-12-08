@@ -13,7 +13,7 @@ namespace DAOlicious.Web.Guests;
 /// </summary>
 public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, MealPlanStore plan, AudienceResolver audiences)
 {
-    /// <summary>Saves a new answer or changes one (same device). Null when the link is closed or full.</summary>
+    /// <summary>Saves a new answer or changes one (same device). Null when the link is closed or full, or the meal is over.</summary>
     /// <param name="invite">The invitation behind the link.</param>
     /// <param name="guestId">The guest's id when they change their answer, else null.</param>
     /// <param name="name">The guest's name.</param>
@@ -28,8 +28,10 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
         var today = audiences.Today();
         lock (invites.Gate)
         {
-            if (Fresh(invite) is not { } current || !current.IsOpen(today)
-                || (guestId is null && current.Answers.Count >= Portions.MaxGuests))
+            // A new answer needs an open link; a guest who answered may change theirs until the meal.
+            if (Fresh(invite) is not { } current || !current.CanChange(today)
+                || (guestId is null && (!current.IsOpen(today) || current.Answers.Count >= Portions.MaxGuests))
+                || (guestId is not null && !current.Answers.Contains(guestId)))
             {
                 return null;
             }
@@ -89,6 +91,19 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
             _ = people.RemoveWhere(p => p.IsPastGuest(today));
             _ = invites.RemoveWhere(i => i.Day < today);
         }
+    }
+
+    /// <summary>
+    /// The host's choice on a guest of a past meal who asked to stay (settings, "Gäste"):
+    /// <paramref name="keep"/> turns them into a household person, otherwise they are deleted.
+    /// Never touches a household person. Returns false when nothing changed.
+    /// </summary>
+    public static bool Decide(ProfileStore people, string? guestId, bool keep)
+    {
+        ArgumentNullException.ThrowIfNull(people);
+        return keep
+            ? people.KeepGuest(guestId)
+            : people.RemoveWhere(p => p.Id == guestId && p.Guest is not null).Count > 0;
     }
 
     /// <summary>The guests of an invitation who still exist, in answer order.</summary>

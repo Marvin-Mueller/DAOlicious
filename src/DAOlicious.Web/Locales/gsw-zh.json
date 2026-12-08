@@ -1360,10 +1360,11 @@
   "Guests.Invite": "Gäst ilade",
   "Guests.Sheet.Title": "Gäst ilade",
   "Guests.Sheet.Hint": "Dini Gäst säged im Link sälber, was sie nöd vertraged. D Ample rächnet dänn für alli am Tisch.",
+  "Guests.Sheet.Replaces": "Hät d Mahlziit scho en Link, gilt de alt dänn nüme. Wer scho g'antwortet hät, bliibt debii.",
   "Guests.Meal": "Mahlziit",
   "Guests.Create": "Link mache",
   "Guests.Link": "Link für dini Gäst",
-  "Guests.Link.Hint": "Gilt bis am Änd vom Tag. Gäst gsehnd nur s Formular, kei Rezäpt und kei Aagabe vo andere.",
+  "Guests.Link.Hint": "Gilt bis am Änd vom Ässenstag. Gäst gsehnd nur s Formular, kei Rezäpt und kei Aagabe vo andere.",
   "Guests.Link.Copy": "Link kopiere",
   "Guests.Link.Copied": "Link kopiert.",
   "Guests.Link.ShareTitle": "Was verträisch du nöd?",
@@ -1371,7 +1372,7 @@
   "Guests.Strip.Lunch": "Gäst zum Zmittag",
   "Guests.Strip.Dinner": "Gäst zum Znacht",
   "Guests.Strip.None": "No kei Antwort.",
-  "Guests.Strip.Open": "De Link gilt bis am Änd vom Tag. Dänn werded d Aagabe glöscht.",
+  "Guests.Strip.Open": "De Link gilt bis am Änd vom Ässenstag. En neue Link ersetzt ihn; wer scho g'antwortet hät, bliibt debii.",
   "Guests.Strip.Ended": "Link beändet. D Aagabe werded nach em Ässe glöscht.",
   "Guests.NewLink": "Neue Link",
   "Guests.End": "Link beände",
@@ -1405,5 +1406,5 @@
   "Help.Season.Q": "Was heisst „Saison“?",
   "Help.Season.A": "Es Rezäpt hät s Blatt, wänn all Hauptzuetaate, wo en Saisonkaländer händ, dä Monet frisch us de Schwiiz chömed; i de Zuetaateliste staht s au bi de einzelne Zuetaat. Lagerwar wie Öpfel im März zellt nöd. Rezäpt ohni so e Zuetaat überchömed kei Blatt, und d Saison änderet nie d Ample. D Mönet sind vorsichtig nach öffentliche Saisonkaländer zämegstellt (Ebenrain Baselland, WWF Schwiiz, Schwiizer Puureverband) und eher knapp gfasst; einzelni Mönet chönd abwiiche. De Filter „Saison“ zeigt nume so Rezäpt, und „Wuche fülle“ nimmt si zerscht, wänn s susch gliich guet passed.",
   "Help.Guests.Q": "Wie lad ich Gäst ii?",
-  "Help.Guests.A": "Im Wucheplan tippsch amne Tag uf „Gäst ilade“, wählsch Zmittag oder Znacht und teilsch de Link. Dini Gäst säged drin ohni Konto, was sie nöd vertraged oder nöd möged, und chömed dänn a de Tisch vo jedem Gricht vo dere Mahlziit. De Link gilt bis am Änd vom Tag; am Tag nach em Ässe werded d Aagabe glöscht, ussert öpper will fürs nächscht Mal bliibe."
+  "Help.Guests.A": "Im Wucheplan tippsch amne Tag uf „Gäst ilade“, wählsch Zmittag oder Znacht und teilsch de Link. Dini Gäst säged drin ohni Konto, was sie nöd vertraged oder nöd möged, und chömed dänn a de Tisch vo jedem Gricht vo dere Mahlziit. De Link gilt bis am Änd vom Ässenstag. En neue Link ersetzt ihn; wer scho g'antwortet hät, bliibt debii und chan sini Aagabe wiiter ändere. Am Tag nach em Ässe werded d Aagabe glöscht, ussert öpper will fürs nächscht Mal bliibe."
 }

@@ -124,8 +124,13 @@
             ctx.Response.Headers.CacheControl = "no-store";
         }
 
-        // An unknown, ended or past link looks the same: nothing about the household.
-        _invite = Invites.Find(Token) is { } found && found.IsOpen(Audiences.Today()) ? found : null;
-        _mine = _invite is not null && HttpContext is not null ? GuestEndpoints.OwnGuest(HttpContext, _invite, Host) : null;
+        // An unknown, ended or past link looks the same: nothing about the household. A guest who
+        // already answered keeps their page until the meal, also after "new link" or "end link".
+        var today = Audiences.Today();
+        var link = Invites.Lookup(Token);
+        _mine = link is { Invite: var found } && found.CanChange(today) && HttpContext is not null
+            ? GuestEndpoints.OwnGuest(HttpContext, found, Host)
+            : null;
+        _invite = _mine is not null || link is { Current: true, Invite: var open } && open.IsOpen(today) ? link?.Invite : null;
     }
 }

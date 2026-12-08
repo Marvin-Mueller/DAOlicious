@@ -66,10 +66,7 @@ public static class GuestEndpoints
         // A guest of a past meal who asked to stay: the host keeps them as a person or deletes them now.
         _ = app.MapPost("/profile/gast", (IFormCollection form, ProfileStore people) =>
         {
-            var id = form["id"].ToString();
-            _ = form["keep"].ToString() == "1"
-                ? people.KeepGuest(id)
-                : people.RemoveWhere(p => p.Id == id && p.Guest is not null).Count > 0;
+            _ = GuestHost.Decide(people, form["id"].ToString(), keep: form["keep"].ToString() == "1");
             return Results.LocalRedirect("/profile#gaeste");
         });
 
@@ -82,9 +79,17 @@ public static class GuestEndpoints
                 return Results.StatusCode(StatusCodes.Status429TooManyRequests);
             }
 
-            if (invites.Find(token) is not { } invite)
+            if (invites.Lookup(token) is not { } link)
             {
                 throttle.RecordFailure(client);
+                return Results.LocalRedirect(PageUrl(token));
+            }
+
+            var invite = link.Invite;
+            var mine = OwnGuest(ctx, invite, host);
+            if (!link.Current && mine is null)
+            {
+                // A replaced link takes no new answers; it only keeps the page of who already answered.
                 return Results.LocalRedirect(PageUrl(token));
             }
 
@@ -94,7 +99,6 @@ public static class GuestEndpoints
                 return Results.LocalRedirect($"{PageUrl(token)}?fehler=1");
             }
 
-            var mine = OwnGuest(ctx, invite, host);
             var secret = mine is null ? GuestInviteStore.NewSecret() : ctx.Request.Cookies[EditCookiePrefix + invite.Id]!;
             var settings = ProfileEndpoints.GuestSettings(form);
             var keep = string.Equals(form["keep"].ToString(), "true", StringComparison.OrdinalIgnoreCase);
@@ -117,7 +121,7 @@ public static class GuestEndpoints
         _ = app.MapPost($"{GuestPath}/{{token}}/zurueckziehen", (string token, IFormCollection _, HttpContext ctx, GuestInviteStore invites, GuestHost host) =>
         {
             NoTrace(ctx);
-            if (invites.Find(token) is { } invite && OwnGuest(ctx, invite, host) is { } mine && host.Remove(invite, mine.Id))
+            if (invites.Lookup(token) is { Invite: var invite } && OwnGuest(ctx, invite, host) is { } mine && host.Remove(invite, mine.Id))
             {
                 ctx.Response.Cookies.Delete(EditCookiePrefix + invite.Id, new CookieOptions { Path = GuestPath });
             }

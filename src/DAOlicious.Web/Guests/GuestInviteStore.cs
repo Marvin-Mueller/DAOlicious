@@ -38,8 +38,18 @@ public sealed record GuestInvite(
     /// <summary>Per planned dish of that meal: its party before the guests and the one last written.</summary>
     public IReadOnlyDictionary<string, GuestParty> Parties { get; init; } = new Dictionary<string, GuestParty>();
 
+    /// <summary>
+    /// Hashes of the links this invitation had before "new link" (newest last, at most
+    /// <see cref="GuestInviteStore.MaxRetired"/>). They take no new answers, but a guest who
+    /// already answered keeps their page to change or withdraw through them.
+    /// </summary>
+    public IReadOnlyList<string> RetiredHashes { get; init; } = [];
+
     /// <summary>True while guests can answer: not ended by the host and the day not over.</summary>
     public bool IsOpen(DateOnly today) => !Ended && Day >= today;
+
+    /// <summary>True while a guest who answered can still change or withdraw: the day is not over.</summary>
+    public bool CanChange(DateOnly today) => Day >= today;
 }
 
 /// <summary>
@@ -53,6 +63,9 @@ public sealed class GuestInviteStore(string filePath, TimeProvider clock, Lock? 
     public const string FileName = "guest-invites.json";
 
     private const int TokenBytes = 24;
+
+    /// <summary>How many earlier links of one invitation still open the page of a guest who answered.</summary>
+    public const int MaxRetired = 10;
 
     /// <summary>How far ahead a meal can be planned, and so how long a link can live (days).</summary>
     public const int MaxDaysAhead = Planning.MealPlanEndpoints.DaysAhead;
@@ -91,7 +104,14 @@ public sealed class GuestInviteStore(string filePath, TimeProvider clock, Lock? 
             var all = Load();
             var index = all.FindIndex(i => i.Day == day && i.Meal == meal);
             var invite = index >= 0
-                ? all[index] with { TokenHash = Hash(token), Ended = false, CreatedBy = createdBy, Language = language }
+                ? all[index] with
+                {
+                    TokenHash = Hash(token),
+                    Ended = false,
+                    CreatedBy = createdBy,
+                    Language = language,
+                    RetiredHashes = [.. all[index].RetiredHashes.Append(all[index].TokenHash).TakeLast(MaxRetired)],
+                }
                 : new GuestInvite(StoreText.NewId(), Hash(token), day, meal, createdBy, clock.GetUtcNow(), Language: language);
             if (index >= 0)
             {
@@ -107,8 +127,14 @@ public sealed class GuestInviteStore(string filePath, TimeProvider clock, Lock? 
         }
     }
 
-    /// <summary>The invitation behind a link token (constant-time compare of the hashes), or null.</summary>
-    public GuestInvite? Find(string? token)
+    /// <summary>The invitation behind a current link token (constant-time compare of the hashes), or null.</summary>
+    public GuestInvite? Find(string? token) => Lookup(token) is { Current: true } found ? found.Invite : null;
+
+    /// <summary>
+    /// The invitation behind a link token, current or replaced by "new link"; <c>Current</c> is
+    /// false for a replaced one (it only opens the page of a guest who already answered).
+    /// </summary>
+    public (GuestInvite Invite, bool Current)? Lookup(string? token)
     {
         if (string.IsNullOrEmpty(token) || token.Length > 64)
         {
@@ -116,8 +142,25 @@ public sealed class GuestInviteStore(string filePath, TimeProvider clock, Lock? 
         }
 
         var hash = Encoding.ASCII.GetBytes(Hash(token));
-        return GetAll().FirstOrDefault(i =>
-            CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(i.TokenHash), hash));
+        bool Same(string stored)
+        {
+            return CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(stored), hash);
+        }
+
+        foreach (var invite in GetAll())
+        {
+            if (Same(invite.TokenHash))
+            {
+                return (invite, true);
+            }
+
+            if (invite.RetiredHashes.Any(Same))
+            {
+                return (invite, false);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Replaces one invitation (matched by id); returns false when it is gone.</summary>

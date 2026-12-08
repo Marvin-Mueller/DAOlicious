@@ -1360,10 +1360,11 @@
   "Guests.Invite": "Invitar",
   "Guests.Sheet.Title": "Invitar a tus invitados",
   "Guests.Sheet.Hint": "Tus invitados indican en el enlace qué no toleran. El semáforo valora entonces para todos en la mesa.",
+  "Guests.Sheet.Replaces": "Si la comida ya tiene un enlace, el anterior deja de funcionar. Quien ya respondió sigue en la mesa.",
   "Guests.Meal": "Comida",
   "Guests.Create": "Crear enlace",
   "Guests.Link": "Enlace para tus invitados",
-  "Guests.Link.Hint": "Válido hasta el final del día. Los invitados solo ven el formulario, ni recetas ni datos de otras personas.",
+  "Guests.Link.Hint": "Válido hasta el final del día de la comida. Los invitados solo ven el formulario, ni recetas ni datos de otras personas.",
   "Guests.Link.Copy": "Copiar enlace",
   "Guests.Link.Copied": "Enlace copiado.",
   "Guests.Link.ShareTitle": "¿Qué no toleras?",
@@ -1371,7 +1372,7 @@
   "Guests.Strip.Lunch": "Invitados a la comida",
   "Guests.Strip.Dinner": "Invitados a la cena",
   "Guests.Strip.None": "Aún no hay respuestas.",
-  "Guests.Strip.Open": "El enlace es válido hasta el final del día. Después se borran las respuestas.",
+  "Guests.Strip.Open": "El enlace es válido hasta el final del día de la comida. Un enlace nuevo lo sustituye; quien ya respondió sigue en la mesa.",
   "Guests.Strip.Ended": "Enlace cerrado. Las respuestas se borran después de la comida.",
   "Guests.NewLink": "Nuevo enlace",
   "Guests.End": "Cerrar enlace",
@@ -1405,5 +1406,5 @@
   "Help.Season.Q": "¿Qué significa «de temporada»?",
   "Help.Season.A": "Una receta lleva la hoja cuando todos sus ingredientes principales que tienen calendario de temporada llegan frescos de Suiza este mes; la lista de ingredientes marca también cada ingrediente. Lo almacenado, como las manzanas en marzo, no cuenta. Las recetas sin un ingrediente así no llevan hoja, y la temporada nunca cambia el semáforo. Los meses se han recopilado con cuidado a partir de calendarios de temporada públicos (Ebenrain Basilea-Campiña, WWF Suiza, Unión Suiza de Campesinos), más bien ajustados; algún mes puede variar. El filtro «De temporada» muestra solo esas recetas, y «Llenar la semana» las elige primero cuando por lo demás encajan igual de bien.",
   "Help.Guests.Q": "¿Cómo invito a alguien a comer?",
-  "Help.Guests.A": "En el plan semanal, toca «Invitar» en un día, elige comida o cena y comparte el enlace. Tus invitados indican en él, sin cuenta, qué no toleran o qué no les gusta, y se suman a la mesa de cada plato de esa comida. El enlace vale hasta el final del día; las respuestas se borran al día siguiente, salvo que alguien quiera quedarse para la próxima vez."
+  "Help.Guests.A": "En el plan semanal, toca «Invitar» en un día, elige comida o cena y comparte el enlace. Tus invitados indican en él, sin cuenta, qué no toleran o qué no les gusta, y se suman a la mesa de cada plato de esa comida. El enlace vale hasta el final del día de la comida. Un enlace nuevo lo sustituye; quien ya respondió sigue en la mesa y puede cambiar sus datos. Las respuestas se borran al día siguiente, salvo que alguien quiera quedarse para la próxima vez."
 }

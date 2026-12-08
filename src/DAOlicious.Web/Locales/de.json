@@ -1360,10 +1360,11 @@
   "Guests.Invite": "Gäste einladen",
   "Guests.Sheet.Title": "Gäste einladen",
   "Guests.Sheet.Hint": "Deine Gäste sagen im Link selbst, was sie nicht vertragen. Die Ampel rechnet dann für alle am Tisch.",
+  "Guests.Sheet.Replaces": "Hat die Mahlzeit schon einen Link, gilt der bisherige danach nicht mehr. Wer schon geantwortet hat, bleibt dabei.",
   "Guests.Meal": "Mahlzeit",
   "Guests.Create": "Link erstellen",
   "Guests.Link": "Link für deine Gäste",
-  "Guests.Link.Hint": "Gilt bis zum Ende des Tages. Gäste sehen nur das Formular, keine Rezepte und keine Angaben von anderen.",
+  "Guests.Link.Hint": "Gilt bis zum Ende des Essenstags. Gäste sehen nur das Formular, keine Rezepte und keine Angaben von anderen.",
   "Guests.Link.Copy": "Link kopieren",
   "Guests.Link.Copied": "Link kopiert.",
   "Guests.Link.ShareTitle": "Was verträgst du nicht?",
@@ -1371,7 +1372,7 @@
   "Guests.Strip.Lunch": "Gäste zum Mittagessen",
   "Guests.Strip.Dinner": "Gäste zum Abendessen",
   "Guests.Strip.None": "Noch keine Antwort.",
-  "Guests.Strip.Open": "Der Link gilt bis zum Ende des Tages. Danach werden die Angaben gelöscht.",
+  "Guests.Strip.Open": "Der Link gilt bis zum Ende des Essenstags. Ein neuer Link ersetzt ihn; wer schon geantwortet hat, bleibt dabei.",
   "Guests.Strip.Ended": "Link beendet. Die Angaben werden nach dem Essen gelöscht.",
   "Guests.NewLink": "Neuer Link",
   "Guests.End": "Link beenden",
@@ -1405,5 +1406,5 @@
   "Help.Season.Q": "Was heisst „Saison“?",
   "Help.Season.A": "Ein Rezept hat das Blatt, wenn alle Hauptzutaten, die einen Saisonkalender haben, diesen Monat frisch aus der Schweiz kommen; in der Zutatenliste steht es auch an der einzelnen Zutat. Lagerware wie Äpfel im März zählt nicht. Rezepte ohne solche Zutat bekommen kein Blatt, und Saison ändert nie die Ampel. Die Monate sind vorsichtig nach öffentlichen Saisonkalendern zusammengestellt (Ebenrain Basel-Landschaft, WWF Schweiz, Schweizer Bauernverband) und eher knapp gefasst; einzelne Monate können abweichen. Der Filter „In Saison“ zeigt nur solche Rezepte, und „Woche füllen“ nimmt sie zuerst, wenn sie sonst gleich gut passen.",
   "Help.Guests.Q": "Wie lade ich Gäste ein?",
-  "Help.Guests.A": "Im Wochenplan tippst du an einem Tag auf „Gäste einladen“, wählst Mittag- oder Abendessen und teilst den Link. Deine Gäste sagen darin ohne Konto, was sie nicht vertragen oder nicht mögen, und kommen dann an den Tisch jedes Gerichts dieser Mahlzeit. Der Link gilt bis zum Ende des Tages; am Tag nach dem Essen werden die Angaben gelöscht, außer jemand will für nächstes Mal bleiben."
+  "Help.Guests.A": "Im Wochenplan tippst du an einem Tag auf „Gäste einladen“, wählst Mittag- oder Abendessen und teilst den Link. Deine Gäste sagen darin ohne Konto, was sie nicht vertragen oder nicht mögen, und kommen dann an den Tisch jedes Gerichts dieser Mahlzeit. Der Link gilt bis zum Ende des Essenstags. Ein neuer Link ersetzt ihn; wer schon geantwortet hat, bleibt dabei und kann seine Angaben weiter ändern. Am Tag nach dem Essen werden die Angaben gelöscht, außer jemand will für nächstes Mal bleiben."
 }

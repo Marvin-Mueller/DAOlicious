@@ -167,6 +167,65 @@ public sealed class GuestInviteTests : IDisposable
         Assert.Null(_people.Find(kept.Id)?.Guest);
     }
 
+    [Fact]
+    public void Decide_KeepMakesTheGuestAHouseholdPerson_WhoCountsForEveryone()
+    {
+        var (old, _) = _invites.Open(Day.AddDays(-1), MealSlot.Dinner, "", null);
+        var tom = _people.SaveGuest(null, "Tom", Histamine, [], new GuestVisit(old.Id, Day.AddDays(-1), Keep: true))!;
+        var resolver = AudienceTestData.Resolver(_people, _groups, Noon);
+        Assert.DoesNotContain(resolver.Resolve(AudienceResolver.AllKey).People, p => p.Id == tom.Id);
+
+        Assert.True(GuestHost.Decide(_people, tom.Id, keep: true));
+
+        Assert.Null(_people.Find(tom.Id)?.Guest);
+        Assert.Contains(resolver.Resolve(AudienceResolver.AllKey).People, p => p.Id == tom.Id);
+        Assert.False(GuestHost.Decide(_people, _robin.Id, keep: true));
+    }
+
+    [Fact]
+    public void Decide_DeleteRemovesOnlyGuests_NeverAHouseholdPerson()
+    {
+        var (old, _) = _invites.Open(Day.AddDays(-1), MealSlot.Dinner, "", null);
+        var tom = _people.SaveGuest(null, "Tom", Histamine, [], new GuestVisit(old.Id, Day.AddDays(-1), Keep: true))!;
+
+        Assert.False(GuestHost.Decide(_people, _robin.Id, keep: false));
+        Assert.False(GuestHost.Decide(_people, _marvin.Id, keep: false));
+        Assert.True(GuestHost.Decide(_people, tom.Id, keep: false));
+
+        Assert.Null(_people.Find(tom.Id));
+        Assert.NotNull(_people.Find(_robin.Id));
+        Assert.NotNull(_people.Find(_marvin.Id));
+    }
+
+    [Fact]
+    public void ReplacedLink_TakesNoNewAnswers_ButTheGuestWhoAnsweredCanStillChange()
+    {
+        var (invite, first) = _invites.Open(Day, MealSlot.Dinner, "Robin", "de");
+        var lena = Host().Answer(invite, null, "Lena", Histamine, [], keep: false, "hash")!;
+
+        var (_, second) = _invites.Open(Day, MealSlot.Dinner, "Robin", "de");
+
+        Assert.Null(_invites.Find(first));
+        Assert.Equal((invite.Id, false), _invites.Lookup(first) is { } old ? (old.Invite.Id, old.Current) : default);
+        Assert.Equal((invite.Id, true), _invites.Lookup(second) is { } now ? (now.Invite.Id, now.Current) : default);
+        var changed = Host().Answer(_invites.Lookup(first)!.Value.Invite, lena.Id, "Lena B.", Histamine, [], keep: false, "hash");
+        Assert.Equal("Lena B.", changed?.Name);
+        _ = Assert.Single(_invites.GetAll()[0].Answers);
+    }
+
+    [Fact]
+    public void EndedLink_TakesNoNewAnswers_ButLetsAnAnsweredGuestChangeUntilTheMeal()
+    {
+        var (invite, _) = _invites.Open(Day, MealSlot.Dinner, "Robin", "de");
+        var lena = Host().Answer(invite, null, "Lena", Histamine, [], keep: false, "hash")!;
+        Host().End(invite);
+
+        Assert.Null(Host().Answer(invite, null, "Kim", Histamine, [], keep: false, "other"));
+        Assert.Equal("Lena B.", Host().Answer(invite, lena.Id, "Lena B.", Histamine, [], keep: false, "hash")?.Name);
+        Assert.Null(Host(Noon.AddDays(1)).Answer(invite, lena.Id, "Lena C.", Histamine, [], keep: false, "hash"));
+        Assert.Null(Host().Answer(invite, _robin.Id, "Hacked", Histamine, [], keep: false, "hash"));
+    }
+
     [Theory]
     [InlineData("alle", "alle", 0, "alle")]
     [InlineData("alle", "alle", 1, "a,b,g1")]
