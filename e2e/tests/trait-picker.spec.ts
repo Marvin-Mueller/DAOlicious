@@ -23,6 +23,11 @@ test('The search inside "All" filters the allergy chips', async ({ page }) => {
   await search.press('Enter');
   await expect(page).toHaveURL(/\/profile\/person\/neu/);
 
+  // Fructose lives in the sugars group, not among the six common chips (ADR 0029).
+  await search.fill('fruk');
+  await expect(all.locator('[data-trait-group]', { hasText: 'Zucker' })).toBeVisible();
+  await expect(page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Fructose"]') })).toBeVisible();
+
   await search.fill('xyz');
   await expect(all.locator('[data-trait-none]')).toBeVisible();
 
@@ -51,6 +56,10 @@ test('A trait ticked deep in the picker leads it after saving', async ({ page },
   await expect(sesame).toHaveCount(1);
   await expect(page.locator('.traits__chosen input[value="Sesame"]')).toBeChecked();
   await expect(page.locator('details.traits__all')).not.toHaveAttribute('open', '');
+  // While searching, a label without matching chips under it hides with them.
+  await page.locator('details.traits__all .more__summary').click();
+  await page.locator('details.traits__all').getByRole('searchbox').fill('senf');
+  await expect(page.getByText('Ausgewählt', { exact: true })).toBeHidden();
 
   // Clean up.
   await page.locator('form[action="/profile/loeschen"] button').click();

@@ -17,11 +17,11 @@
         for (const chip of picker.querySelectorAll('[data-trait-chip]')) {
             chip.hidden = query !== '' && !fold(chip.textContent).includes(query);
         }
-        // Hide what has no visible chip left: chip rows, families, groups.
+        // Hide what has no visible chip left: chip rows, labelled parts, families, groups.
         for (const row of picker.querySelectorAll('.chip-choices')) {
             row.hidden = !row.querySelector('[data-trait-chip]:not([hidden])');
         }
-        for (const part of picker.querySelectorAll('[data-trait-family], [data-trait-group]')) {
+        for (const part of picker.querySelectorAll('[data-trait-part], [data-trait-family], [data-trait-group]')) {
             part.hidden = !part.querySelector('[data-trait-chip]:not([hidden])');
         }
         const none = picker.querySelector('[data-trait-none]');

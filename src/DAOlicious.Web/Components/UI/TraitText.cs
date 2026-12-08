@@ -18,7 +18,6 @@ public static class TraitText
     public static readonly FoodTraits[] Common =
         [
             FoodTraits.Gluten, FoodTraits.Milk, FoodTraits.Egg, FoodTraits.TreeNuts, FoodTraits.Peanut, FoodTraits.Soy,
-            FoodTraits.Fructose, FoodTraits.Sorbitol,
         ];
 
     /// <summary>

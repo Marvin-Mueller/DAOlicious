@@ -9,11 +9,22 @@
     <p class="hint">@T["People.Allergies.Hint"]</p>
     @if (Chosen.Length > 0)
     {
-        <p class="traits__label">@T["People.Allergies.Chosen"]</p>
-        @Chips(Chosen, "traits__chosen")
-        <p class="traits__label">@T["People.Allergies.Common"]</p>
+        <div data-trait-part>
+            <p class="traits__label">@T["People.Allergies.Chosen"]</p>
+            @Chips(Chosen, "traits__chosen")
+        </div>
     }
-    @Chips(TraitText.Common.Where(Offered), "traits__common")
+    @if (CommonOffered.Length > 0)
+    {
+        @* The label only once something is chosen: a new person sees the calm start of before. *@
+        <div data-trait-part>
+            @if (Chosen.Length > 0)
+            {
+                <p class="traits__label">@T["People.Allergies.Common"]</p>
+            }
+            @Chips(CommonOffered, "traits__common")
+        </div>
+    }
     <details class="more traits__all">
         <summary class="more__summary">@T["People.Allergies.All", TraitText.Choices.Length]<Icon Name="chevron-down" /></summary>
         <label class="search traits__search" hidden data-trait-search-box>
@@ -74,6 +85,9 @@
 
     /// <summary>Chosen traits in catalogue order; they lead the picker wherever they live in it.</summary>
     private FoodTraits[] Chosen => [.. TraitText.Choices.Where(t => Avoid.HasFlag(t))];
+
+    /// <summary>Common traits not chosen yet.</summary>
+    private FoodTraits[] CommonOffered => [.. TraitText.Common.Where(Offered)];
 
     /// <summary>Not chosen yet, so still offered further down.</summary>
     private bool Offered(FoodTraits trait) => !Avoid.HasFlag(trait);

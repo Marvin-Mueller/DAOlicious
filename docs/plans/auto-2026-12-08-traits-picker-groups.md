@@ -28,14 +28,14 @@ Restructured: "Own experience" moves below the picker on the person page (ADR 00
 changelog says so.
 
 ## Design
-- Chosen traits as ticked chips under "Selected", then "Common" (the common chips not chosen),
+- Chosen traits as ticked chips under "Selected", then "Common" (the six common chips of ADR 0029 not chosen yet; fructose and sorbitol move to "Sugars"),
   then "All N" (N = every selectable trait). Inside: search field (shown only with JS), groups
   "Allergens (EU)", "Sugars", "Plant families", "Other" with the remaining chips; single nuts indented under
   their family hint. Empty groups are not rendered.
 - Every trait renders exactly once, so one checkbox per trait reaches the form (ticking a
   chip never leaves a second, stale copy).
 - `js/trait-picker.js`: filters chips by name (accents folded) while typing, hides empty
-  rows, families and groups, shows "Nothing found."; Enter does not submit the form.
+  rows, labelled parts ("Selected", "Common"), families and groups, shows "Nothing found."; Enter does not submit the form.
 
 ## Tests
 - Unit (`TraitTextTests`): catalogue offers every non-diet trait once, family members only
