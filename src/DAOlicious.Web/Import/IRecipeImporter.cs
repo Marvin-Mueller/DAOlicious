@@ -44,4 +44,16 @@ public interface IRecipeImporter
     /// (Open Food Facts, ADR 0032). <paramref name="barcode"/> is digits only.
     /// </summary>
     Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct);
+
+    /// <summary>
+    /// Reads the menu photos in a draft folder into <c>menu.json</c> via
+    /// <c>daolicious_ingest.menu_photo</c> (Claude, wish 14c, ADR 0033).
+    /// </summary>
+    Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct);
+
+    /// <summary>
+    /// Rates the checked <c>menu.json</c> of a draft folder into <c>dishes.json</c> via
+    /// <c>daolicious_ingest.menu_photo --rate</c> (flags per dish, likely hidden ingredients).
+    /// </summary>
+    Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct);
 }

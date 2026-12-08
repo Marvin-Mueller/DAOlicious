@@ -1,0 +1,6 @@
+{"v": 1, "language": "it", "dishes": [
+ {"name": "Risotto ai funghi porcini", "type": "risotto", "lines": [{"text": "funghi porcini", "de": "Steinpilz", "main": true}, {"text": "prezzemolo", "de": "Petersilie", "main": false}]},
+ {"name": "Spaghetti al pomodoro", "type": "pasta", "lines": [{"text": "pomodoro", "de": "Tomate", "main": true}, {"text": "basilico", "de": "Basilikum", "main": false}]},
+ {"name": "Insalata verde", "type": "salad", "lines": [{"text": "lattuga", "de": "Kopfsalat", "main": true}]},
+ {"name": "Panna cotta", "type": "dessert", "lines": [{"text": "panna", "de": "Rahm", "main": true}, {"text": "frutti di bosco", "de": "Beeren", "main": false}]}
+]}
