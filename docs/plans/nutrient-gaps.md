@@ -2,6 +2,18 @@
 
 > Feature design, formerly ADR 0063 (2026-12-08). Open stages are in [`ideas.md`](../automation/ideas.md); once the feature is live, this plan is deleted and what lasts moves to `docs/features/`.
 
+## Stages
+| Stage | What | State |
+|---|---|---|
+| 44a | Design (this plan, mock-up) | done (#356) |
+| 44b stage 1 | Fibre: `NutrientGaps` and `GapRecipes` (Domain), `NutrientGapRecipes` and the `DiaryNutrientGap` block in the phase card, help answer | built (`auto/nutrient-gaps`) |
+| 44b stage 2 | Calcium: `nutrition_json` v2 with calcium as the ninth value (point 2, `change-schema`), then `GapNutrient.Calcium` with its reference (120 mg) in the same block | next |
+| 44b stage 3 | The sourced reminder at the start of low FODMAP (point 7), only once the wording is checked against a source | open |
+
+Stage 1 ships fibre alone because fibre is already stored per line (ADR 0031): it needs no
+contract change and no schema version, and calcium adds one `GapNutrient` value and one
+reference without changing the logic or the block.
+
 ## Context
 Wish 44 ([big-directions.md](../plans/big-directions.md#44-nutrient-gaps-during-elimination)):
 during an elimination phase a removed food group can leave a gap (dairy: calcium; wheat,
