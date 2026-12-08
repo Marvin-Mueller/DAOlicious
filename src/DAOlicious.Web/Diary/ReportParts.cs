@@ -1,3 +1,5 @@
+using DAOlicious.Web.Localization;
+
 namespace DAOlicious.Web.Diary;
 
 /// <summary>
@@ -45,6 +47,17 @@ public sealed record ReportParts(bool Settings, bool Overview, bool Nutrition, b
 
     /// <summary>The query value of these parts (comma list, empty when every part is off).</summary>
     public string ToQuery() => string.Join(',', Words.Where(Has));
+
+    /// <summary>The text naming the part of a query word.</summary>
+    public static TextRef Label(string word) => word switch
+    {
+        "einstellungen" => new TextRef("Diary.Report.Parts.einstellungen"),
+        "uebersicht" => new TextRef("Diary.Report.Parts.uebersicht"),
+        "naehrwerte" => new TextRef("Diary.Report.Parts.naehrwerte"),
+        "eintraege" => new TextRef("Diary.Report.Parts.eintraege"),
+        "notizen" => new TextRef("Diary.Report.Parts.notizen"),
+        _ => throw new ArgumentOutOfRangeException(nameof(word), word, "Unknown report part."),
+    };
 
     /// <summary>Whether the part named by a query word is in.</summary>
     public bool Has(string word) => word switch

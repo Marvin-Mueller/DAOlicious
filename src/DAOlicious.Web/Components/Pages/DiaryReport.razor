@@ -231,7 +231,7 @@
     }
 
     private string PartNames(bool included) => string.Join(", ",
-        ReportParts.Words.Where(w => _parts.Has(w) == included).Select(w => T[$"Diary.Report.Parts.{w}"]));
+        ReportParts.Words.Where(w => _parts.Has(w) == included).Select(w => T.Text(ReportParts.Label(w))));
 
     private string PartsSummary() =>
         _parts.ToQuery().Length == 0 ? T["Diary.Report.Parts.Nothing"]

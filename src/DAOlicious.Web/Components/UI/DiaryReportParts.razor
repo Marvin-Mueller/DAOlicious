@@ -47,20 +47,20 @@
         var id = $"report-part-{word}";
         <label class="toggle@(kind)" for="@id">
             <span class="toggle__text">
-                <span>@T[$"Diary.Report.Parts.{word}"]</span>
+                <span>@T.Text(ReportParts.Label(word))</span>
                 @if (Hint(word) is { } hint)
                 {
-                    <span class="toggle__hint">@T[hint]</span>
+                    <span class="toggle__hint">@T.Text(hint)</span>
                 }
             </span>
             <input type="checkbox" role="switch" class="switch" id="@id" name="@ReportParts.QueryName" value="@word" checked="@Parts.Has(word)" />
         </label>
     };
 
-    private static string? Hint(string word) => word switch
+    private static TextRef? Hint(string word) => word switch
     {
-        "einstellungen" => "Diary.Report.Parts.einstellungen.Hint",
-        "notizen" => "Diary.Report.Parts.notizen.Hint",
+        "einstellungen" => new TextRef("Diary.Report.Parts.einstellungen.Hint"),
+        "notizen" => new TextRef("Diary.Report.Parts.notizen.Hint"),
         _ => null,
     };
 }
