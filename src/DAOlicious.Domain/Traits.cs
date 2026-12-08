@@ -3,7 +3,8 @@ namespace DAOlicious.Domain;
 /// <summary>
 /// Qualitative food traits of an ingredient (ADR 0007): the 14 EU allergens
 /// (Regulation (EU) No 1169/2011, Annex II), diet-relevant traits and sugars that matter for
-/// an intolerance (fructose, sorbitol and the other FODMAP groups), salicylates and plant families (nightshades).
+/// an intolerance (fructose, sorbitol and the other FODMAP groups), salicylates, plant families (nightshades)
+/// and nickel for a diagnosed nickel allergy.
 /// Like the histamine load they belong to the ingredient, never to the recipe line.
 /// Values are persisted by name, so the bit positions may change; names may not.
 /// </summary>
@@ -104,6 +105,13 @@ public enum FoodTraits : long
     /// vary with variety and ripeness, so the data is less certain than the histamine list.
     /// </summary>
     Salicylates = 1L << 30,
+
+    /// <summary>
+    /// Nickel-rich foods that low-nickel diets agree on (cocoa, soy, legumes, nuts, oats, whole
+    /// grain, buckwheat; canned food depends on the product): relevant for a systemic nickel
+    /// allergy diagnosed by a doctor. Content varies with soil and cookware.
+    /// </summary>
+    Nickel = 1L << 31,
 
     // --- Single tree nuts (subsets of TreeNuts, like Pork under Meat) ---
 

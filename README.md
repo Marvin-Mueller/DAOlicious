@@ -60,6 +60,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your
   favourite markets, opening hours and the prices you paid.
+- **Nutrition per person** at the end of the ingredients, counted with the substitutes
+  of the people you cook for, as an estimate from public tables.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
   ingredients each step needs, and "Tolerated it?" at the end.
 

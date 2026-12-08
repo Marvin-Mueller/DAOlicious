@@ -70,7 +70,8 @@ public class TraitMatcherTests
     [Fact]
     public void LongestMatch_Wins_BuckwheatIsGlutenFree()
     {
-        Assert.Equal(FoodTraits.None, Matcher.Match("buchweizen").Contains);
+        Assert.False(Matcher.Match("buchweizen").Contains.HasFlag(FoodTraits.Gluten));
+        Assert.False(Matcher.Match("buchweizen").Contains.HasFlag(FoodTraits.Fructans));
         Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans, Matcher.Match("weizen").Contains);
     }
 

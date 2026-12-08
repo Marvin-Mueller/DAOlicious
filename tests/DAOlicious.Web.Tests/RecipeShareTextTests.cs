@@ -153,4 +153,28 @@ public sealed class RecipeShareTextTests
         Assert.Contains("- 400 ml Rahm → Laktosefreier Rahm", text, StringComparison.Ordinal);
         Assert.DoesNotContain("200 ml", text, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Share_FollowsTheAdaptedView_WhenThePageShowsIt()
+    {
+        var recipe = Recipe(
+            [Line("200 ml Rahm", "rahm"), Line("1 Zwiebel", "zwiebel")],
+            [Flag("Rahm", "main", new("Laktosefreier Rahm", "", "Equivalent", "", Ratio: 0.5), "rahm")]);
+        var adapted = AdaptedRecipe.For(recipe);
+
+        var text = German.RecipeShare(recipe, "Person A", adapted: adapted);
+
+        Assert.Contains("- 200 ml Laktosefreier Rahm (statt Rahm)\n", text, StringComparison.Ordinal);
+        Assert.Contains("- 1 Zwiebel\n", text, StringComparison.Ordinal);
+        Assert.Contains("2. Rahm → Laktosefreier Rahm (Menge × 0,5) dazu.", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("→ Laktosefreier Rahm\n", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Query_CarriesTheChosenVersionToCookingMode()
+    {
+        Assert.Equal("", RecipeAdaptSwitch.Query(untranslated: false, asWritten: false));
+        Assert.Equal("?fassung=original", RecipeAdaptSwitch.Query(untranslated: false, asWritten: true));
+        Assert.Equal("?original=1&fassung=original", RecipeAdaptSwitch.Query(untranslated: true, asWritten: true));
+    }
 }
