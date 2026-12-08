@@ -114,6 +114,23 @@ public sealed class MealPlanTests
     }
 
     [Fact]
+    public void ShoppingEntries_ChildPortions_BuyWholePortionsRoundedUp()
+    {
+        // Two adults and a toddler eat 2.5 portions: bought as 3 of the recipe's 4 (ADR 0045).
+        var cooking = new PlannedCooking(Gratin() with { Servings = 4 }, [Guest, LactoseOnly], Portions: 2.5);
+        var byRecipe = MealPlan.ShoppingEntries([cooking], NewId);
+
+        Assert.Equal(3, cooking.Headcount);
+        var entries = Assert.Single(byRecipe).Value;
+        Assert.Contains(ShoppingList.Merge(entries), l => l.Name == "Kartoffeln" && l.Quantity == "600 g");
+        Assert.All(entries, e => Assert.Equal(3, e.Portions));
+    }
+
+    [Fact]
+    public void Headcount_WithoutPortions_IsOnePerPerson() =>
+        Assert.Equal(2, new PlannedCooking(Gratin(), [Guest, LactoseOnly]).Headcount);
+
+    [Fact]
     public void ShoppingEntries_CookingForLeftovers_WithoutServings_BuysTheRecipePerMeal()
     {
         var byRecipe = MealPlan.ShoppingEntries([new PlannedCooking(Gratin(), [Guest], Portions: 2, Meals: 2)], NewId);
