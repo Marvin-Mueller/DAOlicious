@@ -119,6 +119,7 @@ public sealed record DiaryFood(string Name, FoodLoads Loads = FoodLoads.None);
 /// <param name="Note">Short note.</param>
 /// <param name="Phase">The phase that starts (phase entries only; <see cref="DietPhase.None"/> ends the diet).</param>
 /// <param name="IsTest">The meal tests one food in the test phase (meal entries only).</param>
+/// <param name="Nutrition">Values of the eaten serving at logging time (meals from the collection only, ADR 0031).</param>
 public sealed record DiaryEntry(
     string Id,
     string PersonId,
@@ -131,7 +132,8 @@ public sealed record DiaryEntry(
     int Strength = 0,
     string? Note = null,
     DietPhase Phase = DietPhase.None,
-    bool IsTest = false)
+    bool IsTest = false,
+    MealNutrition? Nutrition = null)
 {
     /// <summary>Longest note and meal text that is kept.</summary>
     public const int MaxTextLength = 300;

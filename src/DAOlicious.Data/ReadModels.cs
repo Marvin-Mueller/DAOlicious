@@ -71,7 +71,15 @@ public sealed record RecipeDetail(
     /// After evaluation for an audience: flags the list counts but someone tolerates by own
     /// experience, so they no longer count (kept as reasons: "why green?"); null before evaluation.
     /// </summary>
-    IReadOnlyList<FlaggedIngredientDto>? ToleratedFlags = null);
+    IReadOnlyList<FlaggedIngredientDto>? ToleratedFlags = null,
+    /// <summary>Stored nutrient values per line (nutrition_json, ADR 0031); null = not computed.</summary>
+    StoredNutrition? Nutrition = null,
+    /// <summary>
+    /// After evaluation for an audience: per stored flag (index into the flags as read from the
+    /// DB), the position of the candidate the audience uses, or null when the original stays.
+    /// Null before evaluation.
+    /// </summary>
+    IReadOnlyList<int?>? ChosenCandidates = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).

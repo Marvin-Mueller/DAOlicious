@@ -203,7 +203,54 @@ public static class RecipeEvaluation
         var (verdict, unfixable, relevant) = Evaluate(detail.Flags, detail.Ingredients, audience);
         IReadOnlyList<FlaggedIngredientDto> tolerated =
             [.. detail.Flags.Where(f => VerdictRule.IsLiftedByOwnExperience(ToDomain(f), audience))];
-        return detail with { Verdict = verdict, HasUnfixableCore = unfixable, Flags = relevant, ToleratedFlags = tolerated };
+        return detail with
+        {
+            Verdict = verdict,
+            HasUnfixableCore = unfixable,
+            Flags = relevant,
+            ToleratedFlags = tolerated,
+            ChosenCandidates = ChosenCandidates(detail.Flags, audience),
+        };
+    }
+
+    /// <summary>
+    /// Per stored flag, the position of the candidate the audience uses (the same choice as the
+    /// ingredient list and the shopping list), or null when the flag does not concern anyone or
+    /// no candidate works for everyone: then the original line stays.
+    /// </summary>
+    public static IReadOnlyList<int?> ChosenCandidates(IReadOnlyList<FlaggedIngredientDto> flags, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(flags);
+        ArgumentNullException.ThrowIfNull(audience);
+        return [.. flags.Select(dto =>
+        {
+            var domain = ToDomain(dto);
+            if (!VerdictRule.IsProblematicForAny(domain, audience)
+                || VerdictRule.ChooseSubstitution(domain, audience) is not { } chosen)
+            {
+                return (int?)null;
+            }
+
+            var index = domain.Candidates.ToList().IndexOf(chosen);
+            return index >= 0 ? index : null;
+        })];
+    }
+
+    /// <summary>
+    /// Nutrition of one serving of an evaluated recipe (ADR 0031): the stored values with the
+    /// audience's substitutes, divided by <paramref name="servings"/> (the household's correction
+    /// first). Null when nothing is stored or the servings are unknown.
+    /// </summary>
+    public static NutritionPerServing? NutritionPerServing(this RecipeDetail evaluated, int? servings)
+    {
+        ArgumentNullException.ThrowIfNull(evaluated);
+        if (evaluated.Nutrition is not { } stored)
+        {
+            return null;
+        }
+
+        var chosen = evaluated.ChosenCandidates ?? [];
+        return NutritionSummary.For(stored, flag => flag >= 0 && flag < chosen.Count ? chosen[flag] : null, servings);
     }
 
     /// <summary>

@@ -58,7 +58,10 @@ public sealed record RecipeOutputDto(
     [property: JsonPropertyName("cook_time_minutes")] int? CookTimeMinutes = null,
     [property: JsonPropertyName("rest_time_minutes")] int? RestTimeMinutes = null,
     [property: JsonPropertyName("total_time_minutes")] int? TotalTimeMinutes = null,
-    [property: JsonPropertyName("flags_version")] int FlagsVersion = RecipeOutputDto.CurrentFlagsVersion)
+    [property: JsonPropertyName("flags_version")] int FlagsVersion = RecipeOutputDto.CurrentFlagsVersion,
+    // Nutrition per line (ADR 0031), stored in its own column nutrition_json; null = not computed.
+    [property: JsonPropertyName("nutrition"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    NutritionOutputDto? Nutrition = null)
 {
     /// <summary>
     /// 2 = flags hold every potentially problematic ingredient (per-person evaluation);
@@ -113,3 +116,28 @@ public sealed record LoadOutputDto(
     [property: JsonPropertyName("lactose")] string Lactose,
     [property: JsonPropertyName("contains")] IReadOnlyList<string> Contains,
     [property: JsonPropertyName("may_contain")] IReadOnlyList<string> MayContain);
+
+/// <summary>
+/// Nutrition of a recipe, version 1 of <c>nutrition_json</c> (ADR 0031): values for the recipe's
+/// own servings (the runtime divides by the <c>servings</c> column), coverage = counted lines /
+/// lines that are not negligible.
+/// </summary>
+public sealed record NutritionOutputDto(
+    [property: JsonPropertyName("v")] int Version,
+    [property: JsonPropertyName("coverage")] decimal Coverage,
+    [property: JsonPropertyName("lines")] IReadOnlyList<NutritionLineOutputDto> Lines,
+    [property: JsonPropertyName("skipped")] IReadOnlyList<int> Skipped,
+    [property: JsonPropertyName("negligible")] IReadOnlyList<int> Negligible);
+
+/// <summary>
+/// A counted line: index into the ingredients, grams, the eight values (kcal, fat, saturates,
+/// carbohydrate, sugars, fibre, protein, salt). A flagged line names its flag and one vector per
+/// candidate in the flag's <c>alternatives</c> order (null = that substitute is not counted).
+/// </summary>
+public sealed record NutritionLineOutputDto(
+    [property: JsonPropertyName("i")] int Index,
+    [property: JsonPropertyName("g")] decimal Grams,
+    [property: JsonPropertyName("n")] IReadOnlyList<decimal> Values,
+    [property: JsonPropertyName("flag"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Flag = null,
+    [property: JsonPropertyName("swaps"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<IReadOnlyList<decimal>?>? Swaps = null);

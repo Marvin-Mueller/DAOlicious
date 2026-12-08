@@ -38,7 +38,16 @@ public static class DiaryEndpoints
             var meal = MealFrom(recipeId, form["what"].ToString(), recipes, language)
                 ?? (recipes.Failed ? PlannedFallback(recipeId, services.GetRequiredService<MealPlanStore>()) : null);
             if (meal is null
-                || !services.GetRequiredService<DiaryStore>().Add(meal with { PersonId = person.Id, At = at, Note = form["note"].ToString(), IsTest = form["test"] == "true" }, now))
+                || !services.GetRequiredService<DiaryStore>().Add(
+                    meal with
+                    {
+                        PersonId = person.Id,
+                        At = at,
+                        Note = form["note"].ToString(),
+                        IsTest = form["test"] == "true",
+                        Nutrition = NutritionOf(meal.RecipeId, person.Settings, recipes, services.GetRequiredService<RecipeExtrasStore>()),
+                    },
+                    now))
             {
                 return "fehlt";
             }
@@ -151,6 +160,25 @@ public static class DiaryEndpoints
         }
 
         return text is null ? null : new DiaryEntry("", "", default, DiaryKind.Meal, Title: text);
+    }
+
+    /// <summary>
+    /// The values of one serving of the recipe for this person, as the recipe page shows them
+    /// for the person alone (their substitutes, the household's servings correction first);
+    /// null for free text or when the recipe has no values to show (ADR 0031, point 8).
+    /// </summary>
+    public static MealNutrition? NutritionOf(string? recipeId, IntoleranceSettings settings, IRecipeQuery recipes, RecipeExtrasStore extras)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(recipes);
+        ArgumentNullException.ThrowIfNull(extras);
+        if (string.IsNullOrWhiteSpace(recipeId) || recipes.GetById(recipeId) is not { } recipe)
+        {
+            return null;
+        }
+
+        var servings = extras.Get(recipe.Id).Servings ?? recipe.Servings;
+        return DiaryNutrition.Snapshot(recipe.EvaluatedFor([settings]).NutritionPerServing(servings));
     }
 
     /// <summary>The time field as a moment in the household's zone; empty, broken or future values mean now.</summary>

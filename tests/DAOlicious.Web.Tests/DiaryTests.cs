@@ -119,7 +119,8 @@ public sealed partial class DiaryEndpointTests : IDisposable
             [new("4 Tomaten", "Tomate", 4, null, "Defining"), new("2 Eier", "Ei", 2, null, "Defining")],
             [new("Tomate", "Defining", "Avoid", ["HistamineLiberator"], false, "None", null, CanonicalName: "Tomate")], []));
         _query.Add(new RecipeDetail("pasta", "Pasta mit Zucchini", "manual", Verdict.Green, false,
-            [new("1 Zucchini", "Zucchini", 1, null, "Defining")], [], []));
+            [new("1 Zucchini", "Zucchini", 1, null, "Defining")], [], [], Servings: 2,
+            Nutrition: new StoredNutrition(1m, [new StoredNutritionLine(0, 400m, new Nutrients(800m, 20m, 4m, 120m, 8m, 10m, 30m, 1.2m))], [], [])));
         _factory = new DiaryFactory(_dir, _query);
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
@@ -190,6 +191,26 @@ public sealed partial class DiaryEndpointTests : IDisposable
         Assert.Equal(2, meals.Count);
         Assert.Contains(meals, m => m is { Title: "Käsebrot", RecipeId: null, Foods: null });
         Assert.Contains(meals, m => m is { RecipeId: "pasta", Title: "Pasta mit Zucchini" });
+    }
+
+    [Fact]
+    public async Task Meal_FromARecipe_KeepsOneServingsValues_ShowsTheDayTotal_AndTheReportAverage()
+    {
+        _ = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("recipeId", "pasta"));
+        _ = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("what", "Käsebrot"));
+
+        var meals = Diary.For(ProfileStore.DefaultId);
+        Assert.Equal(400m, Assert.Single(meals, m => m.RecipeId == "pasta").Nutrition?.Values.EnergyKcal);
+        Assert.Null(Assert.Single(meals, m => m.RecipeId is null).Nutrition);
+
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+        Assert.Matches(@"400 von 2\S{0,8}000 kcal", page);
+        Assert.Contains("diary-item__energy\">400 kcal", page, StringComparison.Ordinal);
+
+        var report = await _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}", UriKind.Relative));
+        Assert.Contains("Durchschnitt pro Tag, aus 1 Tag mit erfassten Mahlzeiten.", report, StringComparison.Ordinal);
+        Assert.Contains("1 Mahlzeit ohne Werte", report, StringComparison.Ordinal);
+        Assert.Contains("Pasta mit Zucchini · 400 kcal", report, StringComparison.Ordinal);
     }
 
     [Fact]
