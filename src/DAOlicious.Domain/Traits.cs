@@ -87,7 +87,6 @@ public enum FoodTraits : long
     Sorbitol = 1L << 26,
 
     // --- Single tree nuts (subsets of TreeNuts, like Pork under Meat) ---
-    // Bits 40-47 keep clear of the traits other stages add from bit 27 upwards.
 
     /// <summary>Almond (subset of <see cref="TreeNuts"/>).</summary>
     Almond = 1L << 40,
@@ -112,6 +111,36 @@ public enum FoodTraits : long
 
     /// <summary>Macadamia (subset of <see cref="TreeNuts"/>).</summary>
     Macadamia = 1L << 47,
+
+    // --- Plant families ---
+
+    /// <summary>
+    /// Legumes (Fabaceae) eaten as food: beans, lentils, peas, chickpeas, fenugreek.
+    /// Soy, peanut and lupin keep their own allergen traits; avoiding legumes covers them
+    /// too (<see cref="TraitFamilies"/>), so they are not flagged twice.
+    /// </summary>
+    Legumes = 1L << 48,
+}
+
+/// <summary>
+/// Traits that cover others (ADR 0007): avoiding a family also avoids its members that carry a
+/// trait of their own. The ingredient keeps only its most specific trait, so the "why?" text
+/// names soy, not "soy and legumes", and recipes rated before the family existed need no new flags.
+/// The one place for "avoiding X also avoids Y": new trait hierarchies add their rule here
+/// instead of a mechanism of their own.
+/// </summary>
+public static class TraitFamilies
+{
+    /// <summary>Legumes with an allergen trait of their own.</summary>
+    private const FoodTraits LegumeAllergens = FoodTraits.Soy | FoodTraits.Peanut | FoodTraits.Lupin;
+
+    /// <summary>
+    /// The avoided traits plus every member of an avoided family: legumes cover soy, peanut
+    /// and lupin; nuts cover the eight single nuts (<see cref="TreeNutKinds"/>, whose ingest
+    /// side also marks generic nuts as "may be any nut").
+    /// </summary>
+    public static FoodTraits Expand(FoodTraits avoided) =>
+        TreeNutKinds.WithKinds(avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens : avoided);
 }
 
 /// <summary>
@@ -125,6 +154,13 @@ public static class TreeNutKinds
     public const FoodTraits All =
         FoodTraits.Almond | FoodTraits.Hazelnut | FoodTraits.Walnut | FoodTraits.Cashew
         | FoodTraits.Pecan | FoodTraits.BrazilNut | FoodTraits.Pistachio | FoodTraits.Macadamia;
+
+    /// <summary>
+    /// For what a substitute fixes or a qualifier removes: "nuts" means every single nut too
+    /// ("nussfrei", a substitute that fixes nuts). Contained traits use <see cref="Normalize"/>.
+    /// </summary>
+    public static FoodTraits WithKinds(FoodTraits traits) =>
+        traits.HasFlag(FoodTraits.TreeNuts) ? traits | All : traits;
 
     /// <summary>
     /// Keeps parent and children consistent: a named single nut always carries

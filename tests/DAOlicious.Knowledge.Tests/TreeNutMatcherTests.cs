@@ -33,6 +33,35 @@ public class TreeNutMatcherTests
         Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (TreeNutKinds.All | FoodTraits.TreeNuts));
     }
 
+    [Fact]
+    public void NutsWithoutOneKind_StillContainNuts()
+    {
+        var match = Matcher.Match(string.Empty, "200 g gemischte Nüsse (ohne Mandeln)");
+
+        Assert.Equal(FoodTraits.TreeNuts, match.Contains);
+        Assert.Equal(TreeNutKinds.All & ~FoodTraits.Almond, match.MayContain);
+    }
+
+    [Fact]
+    public void NutFree_RemovesEveryNut()
+    {
+        var match = Matcher.Match(string.Empty, "100 g nussfreie Schokolade");
+
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (TreeNutKinds.All | FoodTraits.TreeNuts));
+    }
+
+    [Fact]
+    public void SubstituteThatFixesNuts_FixesEverySingleNut()
+    {
+        const string json = """
+            { "entries": [ { "key": "x", "match": "word", "contains": ["TreeNuts"],
+              "alternatives": [ { "toDisplay": "y", "fixes": ["TreeNuts"] } ] } ] }
+            """;
+        var entry = TraitMatcher.LoadFromJson(json).Entries[0];
+
+        Assert.Equal(FoodTraits.TreeNuts | TreeNutKinds.All, entry.Alternatives[0].FixesTraits);
+    }
+
     [Theory]
     [InlineData("Muskatnüsse")]
     [InlineData("Kokosnüsse")]

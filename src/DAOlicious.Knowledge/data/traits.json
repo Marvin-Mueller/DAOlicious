@@ -1,8 +1,8 @@
 {
   // -------------------------------------------------------------------------
   // Traits per ingredient (ADR 0007): 14 EU allergens + diet (meat, pork,
-  // honey, animal rennet, alcohol) + fructose and sorbitol + the eight single
-  // tree nuts under TreeNuts (wish 10a). Own curated data.
+  // honey, animal rennet, alcohol) + fructose and sorbitol + legumes + the eight
+  // single tree nuts under TreeNuts (wish 10a). Own curated data.
   //
   // Sources (details: docs/knowledge-base/sources.md):
   //   [EU]   Regulation (EU) No 1169/2011, Annex II (14 major allergens)
@@ -14,6 +14,7 @@
   //          clinic patient leaflets on fructose malabsorption
   //   [EUZ]  Council Directive 2001/111/EC (sugars): naming of glucose-fructose and
   //          fructose-glucose syrup by the 50 % fructose threshold
+  //   [BOT]  Botanical family Fabaceae (Leguminosae): pulses and fenugreek
   //   [PDO]  PDO/AOP product specifications (Parmigiano Reggiano, Grana Padano,
   //          Pecorino Romano, Gruyère, Sbrinz: animal rennet required;
   //          Grana Padano: lysozyme from egg permitted)
@@ -42,6 +43,7 @@
     { "key": "fruktosefrei", "match": "part",   "removes": ["Fructose"] },
     { "key": "fruchtzuckerfrei", "match": "part", "removes": ["Fructose"] },
     { "key": "sorbitfrei",   "match": "part",   "removes": ["Sorbitol"] },
+    { "key": "nussfrei",     "match": "part",   "removes": ["TreeNuts"] },
     { "key": "vegan",        "match": "prefix", "removesLactose": true,
       "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "Milk", "Egg", "Honey", "AnimalRennet"] },
     { "key": "pflanzlich",   "match": "prefix", "removesLactose": true,
@@ -94,9 +96,9 @@
     { "key": "reismehl",            "match": "part" },
     { "key": "maismehl",            "match": "part" },
     { "key": "kartoffelmehl",       "match": "part" },
-    { "key": "kichererbsenmehl",    "match": "part" },
-    { "key": "erbsenmehl",          "match": "part" },
-    { "key": "linsenmehl",          "match": "part" },
+    { "key": "kichererbsenmehl",    "match": "part", "contains": ["Legumes"] },
+    { "key": "erbsenmehl",          "match": "part", "contains": ["Legumes"] },
+    { "key": "linsenmehl",          "match": "part", "contains": ["Legumes"] },
     { "key": "hirsemehl",           "match": "part" },
     { "key": "teffmehl",            "match": "part" },
     { "key": "quinoamehl",          "match": "part" },
@@ -154,7 +156,7 @@
     { "key": "eierteigwaren", "match": "part", "contains": ["Gluten", "Egg"] },
     { "key": "nudel",       "match": "part",   "contains": ["Gluten"], "may": ["Egg"],
       "alternatives": [ { "toDisplay": "Glutenfreie Nudeln", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten"], "note": "Aus Mais, Reis oder Linsen; etwas kürzer kochen." } ] },
-    { "key": "glasnudel",   "match": "part",   "note": "Mung bean starch" },
+    { "key": "glasnudel",   "match": "part",   "may": ["Legumes"], "note": "Mung bean or pea starch, or potato or sweet potato starch" },
     { "key": "zucchininudel","match": "part" },
     { "key": "gemuesenudel","match": "part" },
     { "key": "konjaknudel", "match": "part" },
@@ -349,6 +351,7 @@
     { "key": "tofu",        "match": "part",   "contains": ["Soy"] },
     { "key": "tempeh",      "match": "part",   "contains": ["Soy"] },
     { "key": "edamame",     "match": "part",   "contains": ["Soy"] },
+    { "key": "sojabohne",   "match": "part",   "contains": ["Soy"], "note": "Swallows \"bohne\": soy covers legumes at runtime" },
     { "key": "miso",        "match": "part",   "contains": ["Soy"], "may": ["Gluten"] },
     { "key": "hoisin",      "match": "part",   "contains": ["Soy"], "may": ["Gluten", "Sesame"] },
     { "key": "teriyaki",    "match": "part",   "contains": ["Soy", "Gluten"], "may": ["Alcohol", "Sesame"] },
@@ -369,7 +372,7 @@
     { "key": "reismilch",   "match": "part" },
     { "key": "sojamilch",   "match": "part",   "contains": ["Soy"] },
     { "key": "dinkelmilch", "match": "part",   "contains": ["Gluten"] },
-    { "key": "erbsenmilch", "match": "part" },
+    { "key": "erbsenmilch", "match": "part",   "contains": ["Legumes"] },
     { "key": "pflanzenmilch", "match": "part" },
     { "key": "drink",       "match": "suffix", "note": "Plant drinks (oat, soy, almond drink): the trait comes from the start of the word" },
     { "key": "sahne",       "match": "part",   "contains": ["Milk"], "lactose": "High",
@@ -416,7 +419,7 @@
     { "key": "sheabutter",  "match": "part" },
     { "key": "mandelbutter","match": "part",   "contains": ["TreeNuts", "Almond"] },
     { "key": "cashewbutter","match": "part",   "contains": ["TreeNuts", "Cashew"] },
-    { "key": "butterbohne", "match": "part" },
+    { "key": "butterbohne", "match": "part",   "contains": ["Legumes"] },
     { "key": "butternut",   "match": "part",   "note": "Squash variety" },
     { "key": "fett",        "match": "word",   "may": ["Milk"], "note": "\"Fett für die Form\": butter or margarine" },
     { "key": "margarine",   "match": "part",   "may": ["Milk"], "note": "Some margarine contains buttermilk or whey" },
@@ -497,6 +500,7 @@
     { "key": "pecannuesse",   "match": "part",   "contains": ["TreeNuts", "Pecan"] },
     { "key": "paranuss",    "match": "part",   "contains": ["TreeNuts", "BrazilNut"] },
     { "key": "paranuesse",  "match": "part",   "contains": ["TreeNuts", "BrazilNut"] },
+    { "key": "para",        "match": "word",   "contains": ["TreeNuts", "BrazilNut"], "note": "\"Para-Nüsse\" (the hyphen splits the word)" },
     { "key": "pistazie",    "match": "part",   "contains": ["TreeNuts", "Pistachio"] },
     { "key": "macadamia",   "match": "part",   "contains": ["TreeNuts", "Macadamia"] },
     { "key": "macadamianuss", "match": "part",   "contains": ["TreeNuts", "Macadamia"] },
@@ -538,7 +542,7 @@
     { "key": "gewuerzmischung","match": "part","may": ["Celery", "Mustard"] },
     { "key": "gewuerzsalz", "match": "part",   "may": ["Celery"] },
     { "key": "kraeutersalz","match": "part",   "may": ["Celery"] },
-    { "key": "curry",       "match": "part",   "may": ["Celery", "Mustard"] },
+    { "key": "curry",       "match": "part",   "may": ["Celery", "Mustard", "Legumes"], "note": "Curry powder often contains fenugreek" },
     { "key": "currypaste",  "match": "part",   "may": ["Fish", "Crustaceans", "Celery", "Mustard"], "note": "Thai curry pastes often contain shrimp paste" },
     { "key": "fixprodukt",  "match": "part",   "may": ["Gluten", "Milk", "Celery", "Soy", "Mustard"] },
     { "key": "fix fuer",    "match": "word",   "may": ["Gluten", "Milk", "Celery", "Soy", "Mustard"] },
@@ -552,7 +556,7 @@
     { "key": "sesam",       "match": "part",   "contains": ["Sesame"] },
     { "key": "tahin",       "match": "part",   "contains": ["Sesame"] },
     { "key": "gomasio",     "match": "part",   "contains": ["Sesame"] },
-    { "key": "hummus",      "match": "part",   "may": ["Sesame"] },
+    { "key": "hummus",      "match": "part",   "contains": ["Legumes"], "may": ["Sesame"] },
     { "key": "zaatar",      "match": "part",   "may": ["Sesame"] },
     { "key": "halva",       "match": "part",   "contains": ["Sesame"] },
     { "key": "halwa",       "match": "part",   "contains": ["Sesame"] },
@@ -575,6 +579,33 @@
     { "key": "lupine",      "match": "part",   "contains": ["Lupin"] },
     { "key": "lupinen",     "match": "prefix", "contains": ["Lupin"] },
 
+    // ======================= Legumes [BOT] =======================
+    // Beans, lentils, peas, chickpeas, fenugreek. Soy, peanut and lupin keep their own
+    // allergen traits; avoiding legumes covers them at runtime (TraitFamilies), so their
+    // entries do not repeat "Legumes". Carob and guar gum, tamarind and liquorice are
+    // Fabaceae too but are not what a legume-free diet means: left out on purpose.
+    { "key": "bohne",       "match": "part",   "contains": ["Legumes"] },
+    { "key": "cannellini",  "match": "part",   "contains": ["Legumes"] },
+    { "key": "borlotti",    "match": "part",   "contains": ["Legumes"] },
+    { "key": "erbse",       "match": "part",   "contains": ["Legumes"] },
+    { "key": "zuckerschote","match": "part",   "contains": ["Legumes"], "note": "Snow peas" },
+    { "key": "kefe",        "match": "prefix", "contains": ["Legumes"], "note": "Swiss for snow peas" },
+    { "key": "linse",       "match": "part",   "contains": ["Legumes"] },
+    { "key": "dal",         "match": "word",   "contains": ["Legumes"], "note": "Indian lentil dish" },
+    { "key": "dhal",        "match": "word",   "contains": ["Legumes"] },
+    { "key": "falafel",     "match": "part",   "contains": ["Legumes"] },
+    { "key": "bockshornklee","match": "part",  "contains": ["Legumes"] },
+    { "key": "methi",       "match": "word",   "contains": ["Legumes"], "note": "Fenugreek leaves" },
+    // Not legumes despite the word part
+    { "key": "bohnenkraut", "match": "part",   "note": "Savory, a herb" },
+    { "key": "kakaobohne",  "match": "part" },
+    { "key": "kaffeebohne", "match": "part" },
+    { "key": "vanillebohne","match": "part" },
+    { "key": "tonkabohne",  "match": "part" },
+    { "key": "geleebohne",  "match": "part",   "note": "Jelly beans" },
+    { "key": "schokobohne", "match": "part" },
+    { "key": "schokoladenbohne", "match": "part" },
+
     // ======================= Meat and poultry [PV] =======================
     { "key": "fleisch",     "match": "part",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
@@ -589,8 +620,8 @@
     { "key": "sojahack",    "match": "part",   "contains": ["Soy"] },
     { "key": "sojagranulat","match": "part",   "contains": ["Soy"] },
     { "key": "tofuhack",    "match": "part",   "contains": ["Soy"] },
-    { "key": "linsenhack",  "match": "part" },
-    { "key": "erbsenhack",  "match": "part" },
+    { "key": "linsenhack",  "match": "part",   "contains": ["Legumes"] },
+    { "key": "erbsenhack",  "match": "part",   "contains": ["Legumes"] },
     { "key": "veggiehack",  "match": "part",   "may": ["Soy", "Gluten"] },
     { "key": "veganhack",   "match": "part",   "may": ["Soy", "Gluten"] },
     { "key": "gemuesehack", "match": "part" },
@@ -809,7 +840,7 @@
     { "key": "speck",       "match": "part",   "contains": ["Meat", "Pork"],
       "alternatives": [ { "toDisplay": "Räuchertofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gewürfelt und knusprig angebraten." } ] },
     { "key": "putenspeck",  "match": "part",   "contains": ["Meat"] },
-    { "key": "speckbohne",  "match": "part",   "note": "Bean variety" },
+    { "key": "speckbohne",  "match": "part",   "contains": ["Legumes"], "note": "Bean variety" },
     { "key": "bacon",       "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "pancetta",    "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "guanciale",   "match": "part",   "contains": ["Meat", "Pork"] },
