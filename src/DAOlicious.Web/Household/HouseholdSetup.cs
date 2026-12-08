@@ -19,6 +19,7 @@ public static class HouseholdSetup
         this IServiceCollection services, HouseholdFolder home, string profilesFileName, string? homeDrafts = null, TimeZoneInfo? zone = null)
     {
         _ = services.AddHttpContextAccessor();
+        _ = services.AddSingleton(sp => SignUpLimits.From(sp.GetRequiredService<IConfiguration>()));
         _ = services.AddSingleton(sp => new HouseholdIndex(home.Directory, sp.GetRequiredService<TimeProvider>()));
         _ = services.AddSingleton(sp =>
         {
@@ -41,6 +42,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.MealPlan);
         PerRequest(services, h => h.Votes);
         PerRequest(services, h => h.PlanSettings);
+        PerRequest(services, h => h.Occasions);
         PerRequest(services, h => h.Markets);
         PerRequest(services, h => h.MarketNotes);
         PerRequest(services, h => h.Prices);

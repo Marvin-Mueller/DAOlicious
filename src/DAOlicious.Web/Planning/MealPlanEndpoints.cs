@@ -67,6 +67,16 @@ public static class MealPlanEndpoints
     /// <summary>Whether a day can be planned: today up to <see cref="DaysAhead"/> days ahead.</summary>
     public static bool CanPlan(DateOnly day, DateOnly today) => day >= today && day <= today.AddDays(DaysAhead);
 
+    /// <summary>
+    /// The day and meal a form posts (<c>day</c>, <c>meal</c>) when that day can still be
+    /// planned (<see cref="CanPlan"/>); null when missing, malformed or out of the window.
+    /// </summary>
+    public static (DateOnly Day, MealSlot Meal)? PlannableSlot(IFormCollection form, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        return ParseDay(form["day"]) is { } day && ParseMeal(form["meal"]) is { } meal && CanPlan(day, today) ? (day, meal) : null;
+    }
+
     /// <summary>ISO form of a day for URLs and form values ("2026-12-08").</summary>
     public static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -75,6 +85,7 @@ public static class MealPlanEndpoints
     {
         _ = app.MapFreezerEndpoints();
         _ = app.MapPlanBudgetEndpoints();
+        _ = app.MapOccasionEndpoints();
 
         // "+" on a day: remember day and meal, then choose the recipe from the list.
         _ = app.MapGet("/woche/waehlen", (HttpContext ctx, string? tag, string? mahlzeit, AudienceResolver audiences) =>

@@ -1,0 +1,59 @@
+import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+
+// Occasions on the week plan (wish 33b, ADR 0053): "Anlass" names a day's meal with a serving
+// time, the dish of that meal shows its course, "Ablauf" opens the timeline counted back from
+// the time (or names the dish under "Zeit fehlt"), and removing the occasion keeps the dish.
+// Runs in the second household of scripts/e2e.sh (project "handy-fresh"), so the shared week
+// plan never shows an occasion.
+
+const recipe = '/recipe/yellow-kartoffelstock';
+
+test('Week plan: an occasion gets a name, a time and a timeline', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+  // Plan the dish for today's dinner.
+  await page.goto(recipe);
+  await page.locator('.plan-cta > summary').click();
+  const day = (await page.locator('form[action="/woche/planen"] select[name=day] option').first().getAttribute('value'))!;
+  await page.locator('form[action="/woche/planen"] select[name=meal]').selectOption('Dinner');
+  await afterPost(page, () => page.locator('form[action="/woche/planen"] button[type=submit]').click());
+
+  await page.goto(`/woche?ab=${day}`);
+  const sheet = page.locator(`#occasion-${day}`);
+  await afterPost(page, async () => {
+    await page.locator(`.plan-day__occasion[popovertarget="occasion-${day}"]`).click();
+    await expect(sheet).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await sheet.getByLabel('Anlass', { exact: true }).fill('Geburtstag');
+    await sheet.getByLabel('Essen um').fill('23:30');
+    await sheet.locator('label.segmented__item', { hasText: 'Abendessen' }).click();
+    await sheet.getByRole('button', { name: 'Anlass speichern' }).click();
+  });
+
+  const block = page.getByTestId('plan-occasion');
+  await expect(block).toContainText('Geburtstag');
+  await expect(block).toContainText('Abendessen');
+  await expect(sheet).toBeHidden();
+  const meal = page.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
+  await expect(meal.locator('.plan-meal__slot')).toHaveText(/Vorspeise|Hauptgang|Dessert/);
+
+  // The timeline names a start time or says that the dish has no time.
+  await block.getByRole('button', { name: 'Ablauf für Geburtstag' }).click();
+  const timeline = page.getByTestId('plan-timeline');
+  await expect(timeline).toBeVisible();
+  await expect(timeline.getByTestId('timeline-line').or(timeline.getByTestId('timeline-missing')).first()).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await timeline.getByRole('button', { name: 'Fertig' }).click();
+  await expect(timeline).toBeHidden();
+
+  // Removing the occasion keeps the dish, which shows its meal again.
+  await afterPost(page, () => block.getByRole('button', { name: 'Anlass entfernen' }).click());
+  await expect(page.getByTestId('plan-occasion')).toHaveCount(0);
+  await expect(meal.locator('.plan-meal__slot')).toHaveText('Abendessen');
+
+  // Tidy up.
+  await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').first().click());
+  await expect(meal).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
