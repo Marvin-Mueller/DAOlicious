@@ -2,7 +2,7 @@
 
 Status: done (docs only) · 2026-12-08 · origin: automatic (developer agent), wish 47a
 (`restock-design`), direction 47 of [big-directions.md](big-directions.md#47-restock-the-basics).
-Decision: [ADR 0068](../adr/0068-restock-staples-as-a-pantry-flag.md).
+Decision: [ADR 0068](../adr/0068-restock-staples-by-item-key.md).
 Mock-up: [`docs/design/mockups/restock.js`](../design/mockups/restock.js).
 
 ## Problem and benefit
