@@ -17,7 +17,7 @@ under "Needs Marvin" read `- YYYY-MM-DD · **Title**: …` and go once they are 
 
 ## Marvin's wishes (always first, in this order)
 
-As of 2026-12-08. Wishes 0a to 6b are done (see "Done"). Wishes 7a to 10d come from Marvin
+As of 2026-12-08. Wishes 0a to 6b and 7a are done (see "Done"). Wishes 7a to 10d come from Marvin
 asking for more intolerances (2026-12-08); shared scope, sources, accuracy and medical limits
 for all of them are in [more-intolerances.md](../plans/more-intolerances.md) (read it before planning one).
 Wishes 11a to 11e (prices and products from receipts and the chains' websites) are from 2026-12-08 too.
@@ -42,7 +42,6 @@ add per-person options (Marvin, 2026-12-08: features are not bolted on, the app 
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
 | 7· | `intolerance-settings-fit` | **Intolerance settings that scale** (fit stage, docs and design only): plan plus ADR for how a person's intolerance settings grow from a dozen chips to about 40 traits with per-trait options, before any of them is built: one picker for allergens, sugars, FODMAP groups and plant families (groups, search, common choices on top) instead of new sections; per-trait options such as "small amounts are fine" and test results from FODMAP reintroduction live inside the trait, not as a separate switch list; "low FODMAP" is a preset that ticks six traits, not a new concept; FODMAP phases reuse the diary phases (ADR 0025) instead of a second kind of phase; how the recipe's "why?" panel stays short with more traits. Phone mock-ups light and dark of the person page and the picker | |
-| 7a | `fructose-hidden-sugars` | **Hidden fructose**: fructose and sorbitol in processed ingredients ("Fruktose-Glukose-Sirup" contains, "Glukose-Fruktose-Sirup" depends on the product, apple and pear juice, concentrates and "Dicksaft"), knowledge base and golden set only |  |
 | 7b | `trait-dose` | **Small amounts are fine**: ingest stores an amount class per flag (`small`/`large`/`unknown`) from the amount per serving and a per-trait threshold from a published source; per person and trait a switch "small amounts are fine" (first fructose, sorbitol), the runtime skips `small` flags, `unknown` always counts. Flag contract change (`change-schema` skill, ADR, `flags_version`); the switch's place follows the fit stage | `intolerance-settings-fit` |
 | 8a | `fodmap-groups` | **FODMAP groups**: traits `Fructans`, `Gos`, `Mannitol` (with fructose, sorbitol and lactose all six groups), choice "low FODMAP" per person avoids all six, each group also alone; substitutes garlic oil and green of spring onion; sources only published groups and public leaflets, never Monash app values | `intolerance-settings-fit` |
 | 8b | `fodmap-phases` | **FODMAP phases**: elimination, reintroduction one group at a time with the diary's test-food marker, personal result per group into the profile; reuses the diary phases (ADR 0025), guidance only, with dietitian and doctor note | `fodmap-groups`, `intolerance-settings-fit` |
@@ -173,14 +172,18 @@ Rows with an open auto PR are reserved.
 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
-| `today-card` | **Today at a glance**: on the recipe list, a small card with today's planned dish(es) from the week plan, the party and their traffic light, plus a line for perishable ingredients of the next days ("Buy the salmon today for Thursday", trait from `fresh-fish-timing`); read-only over the plan and stored flags, hidden when nothing is planned (idea from #154; UX walkthrough: the plan is only reachable via the tab) | 3 | 1 | 2 | 0 | 2.0 | |
-| `import-open-drafts` | **Open drafts on the import page**: list unfinished drafts from photo, PDF or text (from `DraftStore`) with "Continue" and "Discard", so a draft is not lost when the person leaves the page (idea from #164) | 2 | 0 | 1 | 0 | 2.0 | |
-| `perishable-cook-day-on-list` | **Cooking day on perishable lines**: once a list entry knows the planned day of its recipe, show "for Thursday: buy on the day or frozen" right on fish and minced-meat lines (idea from #154) | 2 | 2 | 2 | 1 | 1.3 | |
-| `forget-remembered-aisle` | **Forget a remembered aisle**: a small "reset" in the move sheet when a remembered department is shown (idea from #155) | 1 | 0 | 1 | 0 | 1.0 | |
-| `price-other-market` | **Compare market prices**: next to the current market's last price show the other known one ("Coop 2.80 · Migros 2.40") (idea from #159) | 1 | 0 | 1 | 0 | 1.0 | |
-| `total-mixed-prices` | **Honest trip total**: mark the "together" line as partial when it mixes prices from other markets (review note on #159, idea from #166) | 1 | 0 | 1 | 0 | 1.0 | |
-| `price-e2e-retry` | **Price E2E fully retried**: wrap the final "re-add and see the price" step of `shopping-prices.spec.ts` in `toPass` too, or use a line name no other spec clears (idea from #168) | 1 | 0 | 1 | 0 | 1.0 | |
-| `extension-late-jsonld` | **Late recipe data in the extension**: re-check for a schema.org Recipe added after hydration on single-page portals (idea from #151) | 1 | 0 | 1 | 0 | 1.0 | |
+| `plan-move-dish` | **Move a planned dish**: "Move" on a week-plan entry picks another day or meal within the plan window; party, leftovers mark and shopping lines follow (common in planner apps; today only remove and re-add) | 3 | 0 | 1 | 0 | 3.0 |  |
+| `today-card-cooked` | **Cooked it from the card**: a "Cooked" tap on today's dish in the today card logs it in the food diary for the party, same entry as after the cooking mode (idea from #177) | 2 | 1 | 1 | 0 | 3.0 |  |
+| `thaw-in-fridge` | **Thaw in the fridge tonight**: the today card says "frozen fish for tomorrow: move it to the fridge tonight" for fish and minced meat planned tomorrow; thawing at room temperature lets histamine build up (idea from #177, trait from `fresh-fish-timing`) | 2 | 1 | 1 | 0 | 3.0 |  |
+| `list-pick-ingredients` | **Skip what you have**: "Add to shopping list" opens a short sheet with the lines (substitutes already applied) to untick what is at home; salt, pepper, oil and water start unticked; first step before the pantry (wish 20) can preselect (common in list apps) | 3 | 1 | 2 | 0 | 2.0 |  |
+| `plan-notes` | **Notes in the week plan**: a free-text entry per day and meal ("eating out", "at grandma's"); "Fill the week" skips those slots, the shopping list ignores them (common in planner apps) | 2 | 0 | 1 | 0 | 2.0 |  |
+| `plan-calendar-export` | **Week plan into the calendar**: download the planned week as an `.ics` file (dish, meal time, party), no subscription link (common in planner apps) | 2 | 0 | 1 | 0 | 2.0 |  |
+| `cook-once-portions` | **Cook for leftovers on the recipe page**: opened from a cooking day marked "cook once", the portions start at the planned total (idea from #180) | 2 | 0 | 1 | 0 | 2.0 |  |
+| `import-autosave` | **Drafts saved while typing**: the import check page stores its fields on blur, so leaving mid-edit loses nothing (idea from #181) | 2 | 0 | 1 | 0 | 2.0 |  |
+| `cook-day-in-share-print` | **Cooking day in shared list**: the "for Thursday: buy on the day or frozen" note also in the shared text and print view of the list (idea from #182) | 1 | 1 | 1 | 0 | 2.0 |  |
+| `remembered-aisles-settings` | **Remembered aisles in the settings**: list all remembered items with "forget" per row (idea from #183) | 1 | 0 | 1 | 0 | 1.0 |  |
+| `cheapest-last-time` | **Cheapest last time**: mark the lowest of the shown market prices subtly when the difference is notable (idea from #184) | 1 | 0 | 1 | 0 | 1.0 |  |
+| `fallback-price-market` | **Market on fallback prices**: in "Note prices", a small market name next to a placeholder price from another market (idea from #185) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `extension-any-site` | **Traffic light on any site**: optional host permission per site from the extension's options page, so people add their own portals (check ToS stays with the person; idea from #151) | 2 | 1 | 2 | 1 | 1.0 | |
 | `extension-list-badges` | **Badges on portal list pages**: batch lookup by `web-` ID for recipe cards whose links are known (idea from #151) | 2 | 1 | 3 | 1 | 0.8 | |
 | `household-gate-required` | **Household lock only**: all stores now take the `HouseholdFolder` gate (ADR 0027 stage 3, #163–#174); make the gate parameter required and drop the `gate ?? new()` fallbacks in the remaining stores (profiles, groups, diary, accounts, markets, notes, walking orders, share, extras) | 1 | 0 | 1 | 1 | 0.5 | |
@@ -191,6 +194,7 @@ Rows with an open auto PR are reserved.
 
 | Date | Source | New entries |
 |---|---|---|
+| 2026-12-08 | Comparison with planner and list apps (web search: Paprika, AnyList, Plan to Eat, Mealime, Samsung Food; most of their features exist or sit in wishes 13a–47b of #196; new: move a dish, notes and calendar in the plan, skip what you have); ideas for later from #175–#191 (skipped: extension "check again" from #188, too vague; mannitol from #191 belongs to `fodmap-groups`); 9 Ready rows and wish 7a to Done; architecture check and duplication sweep not due | 12 |
 | 2026-12-08 | UX walkthrough (demo data, phone and desktop, interaction check all calm; market favourite flow skipped without network; roadmap shows English titles in German UI); ideas for later from #151–#174 (offline department picks skipped, reserved by #175; one ID function done in #166); all 13 Ready rows to Done | 14 |
 | 2026-12-08 | Feature map gaps (map almost complete; two histamine gaps in planning and shopping: leftovers and fresh fish); ideas for later from #121–#150 (skipped: print a week range and the sheet check on desktop, too little benefit for the CI time; partial substitute amounts need per-person portions first; diary hints already count meals without complaints); 25 merged entries to Done, `more-portals` reworded (extension traffic light, reserved by #151), feature map status fixed | 12 |
 | 2026-12-07 | Duplication sweep (149 clones incl. tests, 2.3 %; 3 groups entered; dark tokens in `tokens.css` left alone on purpose, the two blocks must stay identical for auto and explicit dark; `app.css` repeats too small and scattered for one row); ideas for later from #93–#120 (`csp-enforce` held back: nothing reports CSP violations yet, so "ran clean" cannot be checked); 27 merged entries and wish 6b to Done | 8 |
@@ -200,7 +204,6 @@ Rows with an open auto PR are reserved.
 | 2026-12-07 | Feature map gaps (new public repo: wishes stage 3/4 to Done, `shopping-live` in progress #1; disclaimer only on the profile page, PDF export, a11y 🟡) | 3 |
 | 2026-12-07 | Principles and quality (backup, PWA, a11y, error pages checked: a11y and error pages fine); ideas for later from #74, #75, #76; #74, #77 to Done | 7 |
 | 2026-12-07 | Comparison with recipe, planner and histamine apps (web search); issue #70, review note #65; #52, #65, #69 to Done | 7 |
-| 2026-12-07 | UX walkthrough (demo data, phone, all flows calm) plus issue #53, ideas from #62; M rows "Tolerated it?" and fructose/sorbitol added; 12 entries to Done | 9 |
 
 ## Manual only (protected paths, the automation must not)
 
@@ -284,3 +287,6 @@ Rows with an open auto PR are reserved.
 - Shared test fixtures (#161, #168), CLI path follows the SDK (#162), one recipe ID function (#166)
 - Household folder stage 3 for every store (#163, #167, #169–#174), restore own recipes and diary (#164, #165)
 - `share-recipe-link` rejected (#133, see rejected.md)
+- Open drafts on the import page (#181), today card (#177), cook once eat twice (#180), cooking day on perishable lines (#182)
+- Forget a remembered aisle (#183), compare market prices (#184), honest trip total (#185), price E2E retried (#186)
+- Late recipe data in the extension (#188), hidden fructose (wish 7a, #191)
