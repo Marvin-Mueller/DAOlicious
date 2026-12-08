@@ -53,7 +53,7 @@ public sealed partial class RecipeTrash(
         foreach (var entry in extras.GetAll().Values.Where(e => e.DeletedAt is { } at && at <= due))
         {
             var row = commands.Delete(entry.RecipeId);
-            DeleteImage(row?.ImagePath);
+            DeleteImage(paths.ImagesPath, row?.ImagePath, logger);
             foreach (var photo in entry.Photos ?? [])
             {
                 photos.Delete(photo);
@@ -71,7 +71,7 @@ public sealed partial class RecipeTrash(
     /// Removes the recipe's downloaded image. Only plain file names under <c>/recipe-images/</c>
     /// are touched, so a stored path can never point outside the images folder.
     /// </summary>
-    private void DeleteImage(string? imagePath)
+    internal static void DeleteImage(string imagesPath, string? imagePath, ILogger logger)
     {
         if (imagePath?.StartsWith(ImageWebPrefix, StringComparison.Ordinal) != true)
         {
@@ -86,7 +86,7 @@ public sealed partial class RecipeTrash(
 
         try
         {
-            File.Delete(Path.Combine(paths.ImagesPath, name));
+            File.Delete(Path.Combine(imagesPath, name));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

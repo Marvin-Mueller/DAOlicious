@@ -36,9 +36,10 @@ scrolls sideways by 17 px because the five tab bar labels no longer fit, the rec
    with labels underneath that wrap to two lines or shrink to `--text-xs` minimum, then icons
    only with the label as accessible name below a width threshold (container query); the
    recipe page's 132 px overflow is found and fixed. Tap targets stay at least 44 px.
-3. **Read-aloud stays in the cooking mode (45c)**: one more choice in the voice menu, "Neue
-   Schritte vorlesen" (read each new step aloud when it opens), per device in
-   `localStorage` like the voice switch, off by default, same local-voices-only rule as
+3. **Read-aloud stays in the cooking mode (45c, built)**: one more switch in the cooking bar next
+   to the microphone, "Neue Schritte vorlesen" (read each new step aloud when it opens), per
+   device in `localStorage` like the voice switch, off by default; it needs only a local voice,
+   so it shows on the iPhone too, where the microphone stays hidden; same local-voices-only rule as
    [features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md). No reader elsewhere: the operating system's screen reader covers the rest, and
    the a11y gate keeps pages readable for it.
 4. **Plain language is an overlay on the existing keys, not a sixth language.** A device switch
@@ -137,8 +138,8 @@ Measured with the root font size raised on the phone (390 px, demo data):
   shows icons only below 360 px; list thumbnails keep 56 px, stars shrink to the 44 px floor,
   accent names sit beside their swatch, long words in steps and list titles may break.
   Gate: `e2e/tests/text-size.spec.ts` (17 pages at 320 px with *Sehr gross*, axe on three).
-- **45c Read new steps aloud:** a choice "Neue Schritte vorlesen" in the cooking mode's voice
-  menu, per device (`localStorage`), off by default; reads each step when it opens, stops when
+- **45c Read new steps aloud (built):** a switch "Neue Schritte vorlesen" (icon `speaker-steps`)
+  next to the cooking mode's microphone, per device (`localStorage`), off by default; reads each step when it opens, stops when
   the mode closes; local voices only ([features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md)). E2E with a stubbed `speechSynthesis`.
 - **45d Plain language:** switch "Einfache Sprache" (cookie `dao-plain`), `Texts` resolves
   `Key.Plain` first. The plain set (about 25 keys): verdict labels and their one-line meanings,
