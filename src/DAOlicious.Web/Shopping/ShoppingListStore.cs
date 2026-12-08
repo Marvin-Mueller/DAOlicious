@@ -203,26 +203,35 @@ public sealed class ShoppingListStore(string filePath)
     /// <summary>
     /// Moves a merged line to another store department (another aisle): every entry of the line
     /// gets it, so the line sits under that heading and in the walking order. Unknown departments
-    /// and keys change nothing.
+    /// and keys change nothing. Returns whether the list has a line with <paramref name="key"/>
+    /// (moved, or already in that department).
     /// </summary>
-    public void Move(string? key, string? department)
+    public bool Move(string? key, string? department)
     {
         if (string.IsNullOrEmpty(key) || department is null || !ShoppingDepartments.Order.Contains(department, StringComparer.Ordinal))
         {
-            return;
+            return false;
         }
 
         var stored = KnownDepartment(department);
+        var matched = false;
         Change(all =>
         {
             for (var i = 0; i < all.Count; i++)
             {
-                if (ShoppingList.KeyOf(all[i].Name) == key && all[i].Department != stored)
+                if (ShoppingList.KeyOf(all[i].Name) != key)
+                {
+                    continue;
+                }
+
+                matched = true;
+                if (all[i].Department != stored)
                 {
                     all[i] = all[i] with { Department = stored };
                 }
             }
         });
+        return matched;
     }
 
     /// <summary>Removes every entry of one recipe.</summary>
