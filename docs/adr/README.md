@@ -58,3 +58,4 @@ Briefly, with a reason.
 - [0024 Store department per ingredient, set by the ingest](0024-store-departments.md)
 - [0025 Food and symptom diary: own store per person, hints from counting](0025-food-diary.md)
 - [0026 Versioned contract for recipes.db](0026-versioned-db-contract.md)
+- [0027 Household data: plain JSON files in one household folder behind one gate](0027-household-data-folder.md)

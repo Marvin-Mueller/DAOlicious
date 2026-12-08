@@ -4,6 +4,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
@@ -367,7 +368,8 @@ public sealed partial class DiaryEndpointTests : IDisposable
                 _ = services.RemoveAll<ProfileStore>().AddSingleton(new ProfileStore(Path.Combine(dir, "profiles.json")));
                 _ = services.RemoveAll<DiaryStore>().AddSingleton(new DiaryStore(Path.Combine(dir, DiaryStore.FileName)));
                 _ = services.RemoveAll<RecipeExtrasStore>().AddSingleton(new RecipeExtrasStore(Path.Combine(dir, RecipeExtrasStore.FileName)));
-                _ = services.RemoveAll<MealPlanStore>().AddSingleton(new MealPlanStore(Path.Combine(dir, MealPlanStore.FileName)));
+                // All household stores share the temp folder and its gate (ADR 0027).
+                _ = services.RemoveAll<HouseholdFolder>().AddSingleton(new HouseholdFolder(dir));
                 _ = services.RemoveAll<IRecipeQuery>().AddSingleton(query);
             });
         }
