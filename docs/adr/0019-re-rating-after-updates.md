@@ -40,9 +40,9 @@ do on every start. The machine on Fly starts often (it sleeps without traffic, A
    without rule changes does not re-rate.
 6. ~~"Re-rate all" stays as the manual way that additionally reloads from the source.~~
    Amended 2026-12-07: the "Re-rate all" button is gone (see `docs/product/rejected.md`).
-   A single recipe can still be fetched again with "Re-rate" on its page (prominent in the
-   "old rating" notice, otherwise quiet next to "Original"); reloading everything from the sources stays a command-line task
-   (`import_recipes --refresh-all`).
+   Amended 2026-12-08: the per-recipe "Re-rate" is gone too; the "old rating" notice only
+   warns. Importing the same address again refreshes a single recipe; reloading everything
+   from the sources stays a command-line task (`import_recipes --refresh-all`).
 
 ## Consequences
 - PRs that change the rating need to do nothing and need not ask Marvin to tap anything.
