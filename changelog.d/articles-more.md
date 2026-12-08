@@ -1,5 +1,6 @@
 ---
-kind: new
+kind: improved
+spot: /recipe/* recipe-articles
 ---
 
 ## en
