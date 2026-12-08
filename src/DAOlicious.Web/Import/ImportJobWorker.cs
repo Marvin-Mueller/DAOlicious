@@ -63,9 +63,9 @@ public sealed partial class ImportJobWorker(
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
                 ImportJobKind.ExtractDraft => await ExtractAsync(scope, importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
-                    scope.ServiceProvider.GetRequiredService<DraftStore>().DraftFileOf(job.DraftId!), ct).ConfigureAwait(false),
+                    scope.ServiceProvider.GetRequiredService<DraftStore>().DraftFileOf(job.DraftId!), job.HouseholdId, ct).ConfigureAwait(false),
                 ImportJobKind.Product => await importer.ImportProductAsync(job.Barcode ?? string.Empty, ct).ConfigureAwait(false),
-                ImportJobKind.Recipe => await importer.ImportAsync(job.Url ?? string.Empty, progress, ct).ConfigureAwait(false),
+                ImportJobKind.Recipe => await importer.ImportAsync(job.Url ?? string.Empty, job.HouseholdId, progress, ct).ConfigureAwait(false),
                 _ => throw new InvalidOperationException($"Unknown job kind {job.Kind}."),
             };
         }
@@ -80,8 +80,12 @@ public sealed partial class ImportJobWorker(
         // Importing a recipe again that sits in the trash brings it back (ADR 0013).
         if (outcome.IsSuccess && job.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft && outcome.RecipeId is { } recipeId)
         {
+            // The importing household's extras, not the app's (a job runs outside any request).
             using var scope = scopeFactory.CreateScope();
-            scope.ServiceProvider.GetService<Recipes.RecipeExtrasStore>()?.SetDeleted(recipeId, null);
+            var extras = job.HouseholdId is null
+                ? scope.ServiceProvider.GetService<Recipes.RecipeExtrasStore>()
+                : scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId)?.Extras;
+            extras?.SetDeleted(recipeId, null);
         }
 
         // A saved draft is no longer open on the import page.

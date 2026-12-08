@@ -13,13 +13,14 @@ public interface IRecipeImporter
     /// Imports a single Chefkoch recipe URL by invoking the Python pipeline as a subprocess.
     /// </summary>
     /// <param name="url">The Chefkoch recipe URL to import.</param>
+    /// <param name="householdId">The household the recipe joins (ADR 0036); null = household one.</param>
     /// <param name="progress">Optional receiver for progress lines reported by the pipeline.</param>
     /// <param name="ct">Cancellation token; also respected as a timeout signal.</param>
     /// <returns>
     /// An <see cref="ImportOutcome"/> that is never null. Expected failures (invalid URL,
     /// process error, timeout) are represented as result values, not exceptions.
     /// </returns>
-    Task<ImportOutcome> ImportAsync(string url, IProgress<ImportProgress>? progress, CancellationToken ct);
+    Task<ImportOutcome> ImportAsync(string url, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct);
 
     /// <summary>
     /// Re-rates the stored recipes whose rating is older than the installed rules via
@@ -36,8 +37,11 @@ public interface IRecipeImporter
     /// </summary>
     Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct);
 
-    /// <summary>Rates and stores a checked draft via <c>daolicious_ingest.import_draft</c>.</summary>
-    Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct);
+    /// <summary>
+    /// Rates and stores a checked draft via <c>daolicious_ingest.import_draft</c> for
+    /// <paramref name="householdId"/> (null = household one).
+    /// </summary>
+    Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct);
 
     /// <summary>
     /// Fetches, rates and stores one product via <c>daolicious_ingest.product_import</c>

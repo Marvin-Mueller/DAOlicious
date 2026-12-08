@@ -120,7 +120,9 @@ _ = builder.Services.AddSingleton(new DraftReading(
 // Imports run in the background, one at a time: pages and the API only
 // enqueue a job and show its progress instead of blocking the request.
 _ = builder.Services.AddSingleton(TimeProvider.System);
-_ = builder.Services.AddSingleton<ImportJobScheduler>();
+// Jobs import for the household of the request that started them (ADR 0036, wish 17c).
+_ = builder.Services.AddSingleton(sp => new ImportJobScheduler(
+    sp.GetRequiredService<TimeProvider>(), () => sp.GetService<IHttpContextAccessor>()?.HttpContext is { } ctx ? sp.CurrentHousehold().Id : null));
 _ = builder.Services.AddSingleton<IImportJobScheduler>(sp => sp.GetRequiredService<ImportJobScheduler>());
 _ = builder.Services.AddHostedService<ImportJobWorker>();
 // After an update: re-rate recipes rated with older rules (from stored lines, no fetching).
