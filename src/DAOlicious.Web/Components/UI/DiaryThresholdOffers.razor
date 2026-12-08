@@ -69,10 +69,7 @@
                 </div>
             </form>
         }
-        <p class="hint">@T["Diary.Offer.How", ThresholdSuggestions.MinTolerated, ThresholdSuggestions.WindowDays]@if (Offers.Any(o => o.Food is not null))
-            {
-                @(" ")@T["Diary.Offer.HowFood"]
-            }</p>
+        <p class="hint">@How</p>
     </div>
 }
 @switch (Saved)
@@ -97,6 +94,11 @@
 
     /// <summary>The amount the person's settings now hold for a food (for the "Saved" line after "Yes").</summary>
     [Parameter] public Func<string, int?>? UpTo { get; set; }
+
+    /// <summary>How the offers come about; with an ingredient offer also how its amount is chosen.</summary>
+    private string How =>
+        T["Diary.Offer.How", ThresholdSuggestions.MinTolerated, ThresholdSuggestions.WindowDays]
+        + (Offers.Any(o => o.Food is not null) ? " " + T["Diary.Offer.HowFood"] : "");
 
     /// <summary>The food just saved with an amount, from the page's confirmation.</summary>
     private string? SavedFood =>
