@@ -43,3 +43,21 @@ draft system, without a new tab and without keeping more than needed.
 - Matching is a plain heuristic (words, compound parts, umlaut folding); receipt lines it
   misses are listed under the form so a price can still be typed. 11b adds an alias memory.
 - Receipts without a list (nothing on the shopping list) cannot be noted yet; the page says so.
+
+## Amendment 2026-12-08 (stage 2, `receipt-photo-pdf`)
+
+- Point 4 is built as decided: the receipt page has a "Foto oder PDF" upload above the paste
+  form. The upload becomes a draft folder marked `kind.txt` = `receipt`; the job kind
+  `ExtractReceipt` runs `extract_draft`, which hands such folders to `receipt_extract`.
+  The ingest writes only the read text (`receipt.json`); the web app then reads it with the
+  same `ReceiptText` heuristic as pasted text, so there is one parser and one check form.
+- PDFs with a text layer (the chains' digital receipts) are read with `pypdf`, without
+  Claude and without a key. Photos and scanned PDFs need one Claude call; its prompt asks
+  for shop, date, item lines and total only and leaves out card numbers, cashier names and
+  addresses (point 5).
+- Lifetime: the upload is deleted right after reading (as for recipe drafts); the folder
+  with the text is deleted when the prices are saved (the check form posts the folder id in
+  the existing marker field), otherwise after the draft lifetime (3 days). Receipt folders
+  never show as open recipe drafts, and receipt jobs not in the import page's recent list.
+- New ingest dependency `pypdf` (BSD, pure Python, no cost, no account).
+

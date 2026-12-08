@@ -19,8 +19,10 @@ CLI (used by the web app)::
 
 The folder holds ``input/`` (uploaded files), optional ``text.txt`` and
 ``url.txt``, or ``generate.json`` for a recipe drafted from leftovers
-(``generate_draft``, wish 28c). On success ``draft.json`` is written next to them and ``Draft: ok``
-printed; on failure ``Error-Code: <code>`` and exit code 1.
+(``generate_draft``, wish 28c). A folder with ``kind.txt`` = ``receipt`` is a
+receipt photo or PDF instead (``receipt_extract``, ADR 0030); it writes
+``receipt.json``. On success ``draft.json`` is written next to the inputs and
+``Draft: ok`` printed; on failure ``Error-Code: <code>`` and exit code 1.
 """
 
 from __future__ import annotations
@@ -351,8 +353,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dir", required=True, help="Draft folder (input/, text.txt, url.txt)")
     args = parser.parse_args(argv)
     model = os.environ.get("DAOLICIOUS_LLM_MODEL", "").strip() or DEFAULT_MODEL
+    folder = Path(args.dir)
     try:
-        extract(Path(args.dir), client=default_client(), model=model)
+        if _read(folder / "kind.txt") == "receipt":
+            # Imported here: receipt_extract imports this module (no cycle at load time).
+            from daolicious_ingest.receipt_extract import extract_receipt  # noqa: PLC0415
+
+            extract_receipt(folder, client=default_client(), model=model)
+        else:
+            extract(folder, client=default_client(), model=model)
     except DraftError as exc:
         _log.error("%s", exc)
         print(f"Error-Code: {exc.code}", flush=True)
@@ -366,4 +375,9 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # Run main() of the package module, not of this __main__ copy: receipt_extract raises
+    # daolicious_ingest.extract_draft.DraftError, which this copy's except clause would not
+    # recognise (a different class object), so every receipt failure would end in a traceback.
+    from daolicious_ingest.extract_draft import main as _package_main
+
+    sys.exit(_package_main())

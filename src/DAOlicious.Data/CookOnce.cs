@@ -43,8 +43,9 @@ public static class CookOnce
         {
             return m switch
             {
-                { CookedIn: { } id } => byId.TryGetValue(id, out var batch) && batch.RecipeId == m.RecipeId && IsBefore(batch, m) ? batch : null,
-                { Leftovers: true } => byRecipeDay[(m.RecipeId, m.Day.AddDays(-1))].OrderByDescending(e => e.Meal).FirstOrDefault(),
+                { FromFreezer: true } => null,
+                { CookedIn: { } id } => byId.TryGetValue(id, out var batch) && !batch.FromFreezer && batch.RecipeId == m.RecipeId && IsBefore(batch, m) ? batch : null,
+                { Leftovers: true } => byRecipeDay[(m.RecipeId, m.Day.AddDays(-1))].Where(e => !e.FromFreezer).OrderByDescending(e => e.Meal).FirstOrDefault(),
                 _ => null,
             };
         }
@@ -80,7 +81,8 @@ public static class CookOnce
     /// The meals of <paramref name="shown"/> that are actually cooked, each with the leftover
     /// meals of the whole <paramref name="plan"/> it feeds. Leftover meals themselves are left
     /// out: they are bought with their cooking day, or were bought already when that day is
-    /// not shown (in the past or in the week before).
+    /// not shown (in the past or in the week before). Meals eaten from the freezer are not
+    /// cooked at all.
     /// </summary>
     public static IReadOnlyList<Cooking> Cookings(IEnumerable<PlannedMeal> shown, IEnumerable<PlannedMeal> plan)
     {
@@ -94,7 +96,7 @@ public static class CookOnce
             m => (IReadOnlyList<PlannedMeal>)[.. meals.Where(l => cookedIn.TryGetValue(l.Id, out var s) && s.Id == m.Id).OrderBy(l => l.Day).ThenBy(l => l.Meal)],
             StringComparer.Ordinal);
         return [.. shown
-            .Where(m => !cookedIn.ContainsKey(m.Id))
+            .Where(m => !m.FromFreezer && !cookedIn.ContainsKey(m.Id))
             .Select(m => new Cooking(m, fed.TryGetValue(m.Id, out var leftovers) ? leftovers : []))];
     }
 }

@@ -29,6 +29,7 @@ public sealed class HouseholdStores
         ArgumentNullException.ThrowIfNull(clock);
         Id = id;
         Folder = folder;
+        ProfilesFileName = profilesFileName;
         Recipes = recipes;
         var gate = folder.Gate;
         People = new ProfileStore(folder.PathOf(profilesFileName), gate);
@@ -63,6 +64,9 @@ public sealed class HouseholdStores
     /// reads the app's shared <c>recipes.db</c> (ADR 0036 decision 5).
     /// </summary>
     public HouseholdRecipes? Recipes { get; }
+
+    /// <summary>File name of the people in <see cref="Folder"/> (<c>profiles.json</c> unless configured).</summary>
+    public string ProfilesFileName { get; }
 
     /// <summary>The household's folder and gate.</summary>
     public HouseholdFolder Folder { get; }

@@ -35,17 +35,17 @@ public static class DataRestore
 
     /// <summary>The data files a restore may write, by name (same set the export writes).</summary>
     public static IReadOnlyList<string> Restorable { get; } =
-        [.. new[] { "profiles.json", "groups.json" }
+        [.. new[] { HouseholdFiles.ProfilesEntry, Household.HouseholdStores.GroupsFileName }
             .Concat(DataFiles.NextToProfiles.Except(DataExport.Excluded, StringComparer.Ordinal))
             .Distinct(StringComparer.Ordinal)];
 
     /// <summary>Checks the ZIP and, if it is a DAOlicious export, replaces the household files.</summary>
-    /// <param name="paths">Where the data files are.</param>
+    /// <param name="household">The restoring account's household: only its files are written (ADR 0036, decision 9).</param>
     /// <param name="zip">The uploaded ZIP.</param>
     /// <param name="now">Time of the restore (names the backup folder).</param>
-    public static RestoreResult Restore(OpsPaths paths, Stream zip, DateTimeOffset now)
+    public static RestoreResult Restore(HouseholdFiles household, Stream zip, DateTimeOffset now)
     {
-        ArgumentNullException.ThrowIfNull(paths);
+        ArgumentNullException.ThrowIfNull(household);
         ArgumentNullException.ThrowIfNull(zip);
 
         Dictionary<string, byte[]> files;
@@ -104,11 +104,10 @@ public static class DataRestore
             return RestoreResult.Failed(RestoreProblem.Unreadable);
         }
 
-        var configDir = Path.GetDirectoryName(Path.GetFullPath(paths.ProfilesPath))!;
-        var backup = Path.Combine(configDir, BackupFolder, now.UtcDateTime.ToString("yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture));
+        var backup = Path.Combine(household.Directory, BackupFolder, now.UtcDateTime.ToString("yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture));
         foreach (var name in Restorable)
         {
-            var target = Target(paths, configDir, name);
+            var target = household.PathOf(name);
             if (File.Exists(target))
             {
                 _ = Directory.CreateDirectory(backup);
@@ -119,7 +118,7 @@ public static class DataRestore
         // A restore is a snapshot: files the export did not have are moved away (they are in the backup).
         foreach (var name in Restorable)
         {
-            var target = Target(paths, configDir, name);
+            var target = household.PathOf(name);
             if (files.TryGetValue(name, out var content))
             {
                 var tmp = target + ".restore.tmp";
@@ -135,13 +134,6 @@ public static class DataRestore
 
         return new RestoreResult(null, files.Count, [.. recipes.Where(r => !string.IsNullOrWhiteSpace(r.Id))], diary);
     }
-
-    private static string Target(OpsPaths paths, string configDir, string name) => name switch
-    {
-        "profiles.json" => paths.ProfilesPath,
-        "groups.json" => paths.GroupsPath,
-        _ => Path.Combine(configDir, name),
-    };
 
     /// <summary>Reads one entry with a hard size limit (null when too large) and checks that it is JSON.</summary>
     private static byte[]? ReadJson(ZipArchiveEntry entry)

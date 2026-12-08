@@ -57,6 +57,21 @@ public static class PlanDates
         };
     }
 
+    /// <summary>
+    /// A recent day as the pantry says it: "heute", this week by weekday ("Mo"), older by date
+    /// ("3. Dez."). Used for "seit …", "offen seit …" and "eingefroren …".
+    /// </summary>
+    public static string Since(DateOnly day, DateOnly today, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return (today.DayNumber - day.DayNumber) switch
+        {
+            0 => t["Pantry.Today"],
+            > 0 and < 7 => ShortWeekday(day, t),
+            _ => day.ToString(t.Language.Culture.DateTimeFormat.MonthDayPattern, t.Language.Culture),
+        };
+    }
+
     /// <summary>"7.–13. Dezember" style range of a week, built from the two dates.</summary>
     public static string Week(DateOnly weekStart, Texts t)
     {

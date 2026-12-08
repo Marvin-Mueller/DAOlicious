@@ -89,12 +89,11 @@ public sealed class DataRestoreOwnRecipesTests : IDisposable
     {
         _query.Items.Add(new RecipeListItem(recipe.Id, recipe.Title, recipe.SourceUrl, recipe.Verdict, false, []));
         _query.Setup(recipe.Id, recipe);
-        var paths = new OpsPaths(Path.Combine(_dir, "recipes.db"), Path.Combine(_dir, "profiles.json"),
-            Path.Combine(_dir, "groups.json"), Path.Combine(_dir, "recipe-images"), "test", Now);
+        var files = new HouseholdFiles("home", _dir, Path.Combine(_dir, "profiles.json"));
         using var zip = new MemoryStream();
-        _ = DataExport.Write(paths, _query, new Dictionary<string, RecipeExtras>(StringComparer.Ordinal), zip, Now);
+        _ = DataExport.Write(files, "test", _query, new Dictionary<string, RecipeExtras>(StringComparer.Ordinal), zip, Now);
         zip.Position = 0;
-        var result = DataRestore.Restore(paths, zip, Now);
+        var result = DataRestore.Restore(files, zip, Now);
         Assert.Null(result.Problem);
         return result;
     }
