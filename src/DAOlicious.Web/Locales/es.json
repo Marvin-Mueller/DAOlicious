@@ -725,6 +725,8 @@
   "Shopping.Prices.None": "No has escrito ningún precio.",
   "Shopping.Prices.Last": "La última vez {0}",
   "Shopping.Prices.LastAt": "La última vez {0} en {1}",
+  "Shopping.Prices.Total": "En total {0}",
+  "Shopping.Prices.TotalPartial": "En total {0}, de {1} de {2} artículos",
   "Shopping.RemoveRecipe": "Quitar {0} de la lista",
   "Shopping.Replaces": "en lugar de {0}",
   "Shopping.ProductHint": "Al comprar: ",

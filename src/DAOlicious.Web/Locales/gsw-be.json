@@ -725,6 +725,8 @@
   "Shopping.Prices.None": "Ke Prys ytreit.",
   "Shopping.Prices.Last": "Zletscht {0}",
   "Shopping.Prices.LastAt": "Zletscht {0} bim {1}",
+  "Shopping.Prices.Total": "Zäme {0}",
+  "Shopping.Prices.TotalPartial": "Zäme {0}, für {1} vo {2} Artikle",
   "Shopping.RemoveRecipe": "{0} vo dr Lischte näh",
   "Shopping.Replaces": "statt {0}",
   "Shopping.ProductHint": "Bim Ichoufe: ",

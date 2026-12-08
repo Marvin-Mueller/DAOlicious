@@ -5,3 +5,4 @@
 .shop-prices__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .shop-prices__input { flex: 0 0 7rem; width: 7rem; min-height: 44px; text-align: right; font-variant-numeric: tabular-nums; }
 .shop-item__note--price { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.shop-prices__total { margin: var(--space-3) 0; font-weight: 600; font-variant-numeric: tabular-nums; }

@@ -39,8 +39,10 @@ test('Shopping list: a noted price shows on the line next time', async ({ page }
 
   // The confirmation shows where the price was typed, the field keeps the amount.
   await expect(page.locator('#shop-prices')).toHaveAttribute('open', '');
-  await expect(page.locator('#shop-prices [role=status]')).toContainText('1 Preis gespeichert');
+  await expect(page.locator('#shop-prices [role=status]')).toContainText(/\d+ Preise? gespeichert/);
   await expect(page.locator('#shop-prices').getByLabel(item)).toHaveValue('2.40');
+  // A "together" line sums the noted prices (other specs may tick off lines too, so no exact sum).
+  await expect(page.locator('.shop-prices__total')).toBeVisible();
 
   // Clear the ticked-off lines, put the item on the list again: the line shows the price.
   await afterPost(page, () => page.locator('form[action="/einkauf/erledigte-entfernen"] button').tap());

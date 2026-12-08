@@ -82,5 +82,18 @@ public sealed class ShoppingPriceTests : IDisposable
         Assert.NotNull(ShoppingPriceStore.For(all, "Neu"));
     }
 
+    [Fact]
+    public void Total_SumsTheKnownPrices_EachItemOnce()
+    {
+        var store = Store();
+        _ = store.Note([("Reis", "2.40"), ("Milch", "1.95")], null, Now);
+
+        var (sum, known, items) = ShoppingPriceStore.Total(store.All(), ["Reis", "reis ", "Milch", "Brot"]);
+
+        Assert.Equal(4.35m, sum);
+        Assert.Equal(2, known);
+        Assert.Equal(3, items);
+    }
+
     private ShoppingPriceStore Store() => new(Path.Combine(_dir, ShoppingPriceStore.FileName));
 }
