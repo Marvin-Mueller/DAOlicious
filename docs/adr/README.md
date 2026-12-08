@@ -95,5 +95,6 @@ Briefly, with a reason.
 - [0061 Plate photo: today's dishes first, a photo only picks among the household's own recipes](0061-plate-photo-matches-own-recipes.md)
 - [0063 Nutrient gaps: compare the person with their own weeks before the phase, fibre and calcium only](0063-nutrient-gaps-compare-the-person-with-themselves.md)
 - [0062 Our version of a recipe: a household base text next to the original](0062-our-version-as-a-household-base-variant.md)
+- [0069 Accessibility for everyone: text size and plain language as device display settings](0069-display-settings-for-text-size-and-plain-language.md)
 - [0066 Restaurant memory: a household store next to the menus, answers like "Tolerated it?"](0066-restaurant-memory-as-a-household-store.md)
 - [0064 Shopping together: a split of the trip on top of the live list, no new channel](0064-shopping-together-splits-the-trip.md)
