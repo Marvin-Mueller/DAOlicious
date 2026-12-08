@@ -54,7 +54,7 @@ public sealed partial class DiaryEndpointTests
     public async Task RecipeDbFailsAfterRender_APlannedChip_IsLoggedWithThePlannedTitle()
     {
         var today = DateOnly.FromDateTime(DateTime.Now);
-        Assert.True(_factory.Services.GetRequiredService<MealPlanStore>().Add(today, MealSlot.Dinner, "shak", "Shakshuka", "alle", today));
+        Assert.True(_factory.Services.OfHome<MealPlanStore>().Add(today, MealSlot.Dinner, "shak", "Shakshuka", "alle", today));
         _query.Failure = new InvalidOperationException("database is locked");
 
         var resp = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("recipeId", "shak"), ("what", ""));

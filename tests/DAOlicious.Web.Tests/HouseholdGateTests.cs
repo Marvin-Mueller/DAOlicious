@@ -46,9 +46,10 @@ public sealed class HouseholdGateTests : IDisposable
     {
         _ = Directory.CreateDirectory(_dir);
         using var factory = new GateFactory(_dir);
-        var gate = factory.Services.GetRequiredService<HouseholdFolder>().Gate;
+        using var scope = factory.Services.CreateScope();
+        var gate = scope.ServiceProvider.GetRequiredService<HouseholdFolder>().Gate;
 
-        var locks = LockFields(factory.Services.GetRequiredService(store));
+        var locks = LockFields(scope.ServiceProvider.GetRequiredService(store));
 
         Assert.NotEmpty(locks);
         Assert.All(locks, l => Assert.True(gate == l, $"{store.Name} has a lock of its own"));

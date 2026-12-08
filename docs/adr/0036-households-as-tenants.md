@@ -1,6 +1,6 @@
 # 0036. Several households: the household folder is the tenant, recipes join by membership
 
-- Status: proposed
+- Status: accepted (decision 3 built 2026-12-08, see the note at the end)
 - Date: 2026-12-08
 
 ## Context
@@ -113,3 +113,14 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   at once. Still worth revisiting if households start writing into each other's data.
 - **Household from a subdomain or path prefix** (`/h/<id>/…`): leaks the household in
   every URL and still needs the account check; the account already says which household.
+
+## Implementation note (2026-12-08, stage 17b part 1)
+Decision 3 is built without touching every page: `HouseholdServices` builds each household's
+stores in a service provider of its own (one instance per household, so caches and the gate
+survive), and the root container registers every type of `HouseholdServices.Types` as a
+*scoped* forward to the request's household (`CurrentHousehold`). Pages and endpoints keep
+injecting `ProfileStore` and friends. Services built only from stores (verdict audience,
+recipe trash, ingredient check) are scoped in the root, so they always see the request's
+stores. A test pins that no household type is a root singleton. A household names its own
+recipe DB in `HouseholdSetup`; `home` keeps `recipes.db`. Recipe memberships (decision 5)
+follow with the first household that shares the DB.
