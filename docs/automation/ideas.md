@@ -22,6 +22,11 @@ asking for more intolerances (2026-12-08); shared scope, sources, accuracy and m
 for all of them are in [more-intolerances.md](../plans/more-intolerances.md) (read it before planning one).
 Wishes 11a to 11e (prices and products from receipts and the chains' websites) are from 2026-12-08 too.
 Fit, not bolt-on (Marvin, 2026-12-08): prices, products and receipts touch the list, the trip, markets and import. 11a therefore starts with a short plan (`docs/plans/receipts-prices.md`) and an ADR: where receipts, paid prices and products live in the information architecture and navigation (no new tab or button glued onto `/einkauf` without checking the whole shopping flow), how the receipt draft reuses the import drafts instead of a second draft system, and how `PaidPrice` grows (date, source, product) instead of a parallel store. Later stages follow that plan; when one no longer fits, update plan and ADR first.
+Wishes 13a to 18e are the six direction-setting features Marvin approved on 2026-12-08
+(product scanner, eating out, rewritten recipes, personal thresholds, several households,
+native app); shared rules, architecture and order are in [big-directions.md](../plans/big-directions.md).
+Every feature starts with its `a` row (design and architecture, docs only); the six `a` rows
+are independent and can run in parallel.
 Rows without a dependency can be built in parallel.
 
 | # | Slug | Wish | Depends on |
@@ -42,6 +47,33 @@ Rows without a dependency can be built in parallel.
 | 11c | `preferred-product` | **My product per ingredient**: remember the concrete product the household buys per ingredient and market (for example a lactose-free milk brand at Coop), learned from receipts (11b) or set by hand; the shopping-list line shows it next to the item, the trip shows the one for the chosen market. Pure display, no tolerance claim about the product (no medical promise); a product name that says "lactose-free" may give a small hint, never a different verdict. | 11b |
 | 11d | `shop-sites-research` | **Check the chains' websites (research only)**: for Migros, Coop, Denner, Aldi Suisse, Lidl Switzerland, Volg, Spar and Farmy (and Edeka, REWE for Germany) check official APIs or open data, terms of use, robots.txt and how stable the product pages are; also open sources such as Open Food Facts (product names, barcodes; ODbL). Result: `docs/plans/shop-sites.md` with a verdict per chain (allowed and stable / only with permission / ruled out). Per-store availability is almost never public, note it per chain. Every chain ruled out entirely goes into `docs/product/rejected.md` with date and reason, and Marvin is told. Note: live prices were rejected on 2026-12-07 for lack of APIs; this re-check is per chain and does not reopen scraping against the terms. Docs only, no code. | |
 | 11e | `shop-sites-import` | **Product data from cleared chains**: only for chains 11d marks as allowed and stable: an ingest job (Python, on a button press, rate-limited, tool character) fetches product name and current price for the items on the list and stores them next to the paid prices, marked as "from the shop's site" with date. Runtime reads only the stored data. If 11d clears no chain, this wish moves to Done as dropped (with the rejected.md rows from 11d). | 11d |
+| 13a | `scanner-design` | **Product scanner: design**: no code; ADR "products as one-line-per-ingredient recipes" (Open Food Facts lookup as an ingest job, `products` table with `flags_json`, label order to amount class, never Green on missing data), scanning in the PWA (native `BarcodeDetector` or a WebAssembly reader), where "Scan" sits (trip, list, app-icon shortcut, no new tab), mockups light and dark ([big-directions.md](../plans/big-directions.md#13-product-scanner-in-the-shop)) |  |
+| 13b | `scanner-ingest` | **Products at import**: Python job fetches a barcode from Open Food Facts (own User-Agent, rate-limited, ODbL attribution), parses the ingredient list, flags it with the knowledge base and stores it; contract change (`change-schema` skill) | `scanner-design` |
+| 13c | `scanner-camera` | **Scan in the shop**: camera sheet with continuous scanning and torch, result card per person of "Today for" with the "why", data date and "check the label"; unknown barcode starts the job with a calm progress state | `scanner-ingest` |
+| 13d | `scanner-small-amounts` | **Products with small amounts**: label order and amount class make Yellow possible where a person has "small amounts are fine" | `scanner-camera`, `trait-dose` |
+| 13e | `scanner-my-product` | **Scan to tick off**: a scanned product ticks its shopping-list line and can be kept as the household's product for that ingredient (store shared with 11c) | `scanner-camera` |
+| 14a | `eating-out-design` | **Eating out: design**: no code; ADR for the allergy card (fixed reviewed sentence templates per language as data, filled at runtime) and the menu photo (vision call at ingest, reviewed draft, dishes never better than "ask"), where it lives, mockups ([big-directions.md](../plans/big-directions.md#14-eating-out)) |  |
+| 14b | `allergy-card` | **Allergy card**: per person or "Today for", full-screen card with what to avoid and questions for the staff in de, en, es, fr, it, pt; share as image; no AI | `eating-out-design` |
+| 14c | `menu-photo` | **Menu photo**: one vision call per menu into a draft (dishes, described ingredients, language), the household checks it, each dish rated from its likely ingredients plus a curated table of hidden ingredients per dish type ("probably fine, ask about X" / "probably not") | `allergy-card` |
+| 14d | `menu-questions` | **Questions per dish**: from a dish's open points, the card adds the exact questions in the menu's language | `menu-photo` |
+| 15a | `rewrite-design` | **Adapted recipes: design**: no code; ADR for recipe variants (keyed by recipe and trait set, rated by the same pipeline, reviewed once), the "Original · Adapted" switch that cooking mode, print, share and list follow, mockups ([big-directions.md](../plans/big-directions.md#15-rewrite-whole-recipes)) |  |
+| 15b | `rewrite-deterministic` | **Adapted amounts and step names**: substitute ratios scale amounts, steps name the substitute where they name the original (safe string matches only); no LLM | `rewrite-design` |
+| 15c | `rewrite-llm` | **Adapted steps and cooking times**: one LLM call at ingest per recipe and party rewrites steps where a substitute cooks differently, stored as a variant, every change listed, reviewed once before it shows | `rewrite-deterministic` |
+| 15d | `rewrite-everywhere` | **Adapted version everywhere**: cooking mode, print, share text and shopping list follow the chosen version | `rewrite-deterministic` |
+| 16a | `thresholds-design` | **Personal thresholds: design**: no code; counting rule (N tolerated small-amount meals, none not tolerated, time window), suggestion in the diary hints, per-ingredient "small amounts are fine", texts without diagnosis ([big-directions.md](../plans/big-directions.md#16-learn-personal-thresholds)) |  |
+| 16b | `thresholds-suggest` | **Suggest a threshold**: diary hint "You tolerated small amounts of X n times. Count small amounts as fine?", yes writes the setting, undo anytime; nothing changes without the person | `thresholds-design`, `trait-dose` |
+| 16c | `thresholds-ingredient` | **Small amounts per ingredient**: widen the "small amounts are fine" switch from traits to single ingredients (parmesan, not all aged cheese) | `thresholds-suggest` |
+| 17a | `households-design` | **Several households: design**: no code; ADR household as tenant (`households/<id>/` from ADR 0027, shared recipe DB, account in one household, invite by link plus passkey, isolation architecture test), migration of today's folder, closes the household-store risk of the architecture review ([big-directions.md](../plans/big-directions.md#17-several-households-and-sharing)) |  |
+| 17b | `households-folders` | **Stores per household**: stores resolved per request's household instead of singletons, today's data becomes household one, backup and export per household | `households-design` |
+| 17c | `households-invite` | **Invite another household**: admin creates a new household with an invite link; the invitee registers a passkey into it | `households-folders` |
+| 17d | `households-isolation` | **Household isolation checks**: architecture and E2E tests that no page or API reads another household's data | `households-folders` |
+| 17e | `households-share-recipes` | **Share vetted recipes**: send a recipe with own notes, photos and "tolerated" marks to another household's account; the receiver gets a copy; no public link | `households-invite` |
+| 17f | `public-readiness` | **Ready for the public**: mandatory disclaimer, privacy text for third parties, sign-up limits and abuse handling, delete a household, cost check on the one Fly machine (never more machines without Marvin) | `households-isolation` |
+| 18a | `native-design` | **Native app: decision basis**: no code; ADR Capacitor vs. MAUI Hybrid, API needs, passkeys in a web view, Watch companion for the cooking mode as a narrow Swift exception or not, release path next to Fly, costs ([big-directions.md](../plans/big-directions.md#18-native-app)); stages 18b–18e wait for Marvin's account decision (Needs Marvin) |  |
+| 18b | `native-api` | **API for the app**: the data the app needs behind authenticated endpoints | `native-design`, Marvin |
+| 18c | `native-shell` | **iOS app shell**: the web app in the chosen shell, native barcode scanner for 13, TestFlight for the household | `native-api` |
+| 18d | `native-widgets-health` | **Widgets and Apple Health**: shopping list and today's dish widgets, diary nutrition written to Health directly (replaces the shortcut of 12h) | `native-shell` |
+| 18e | `native-watch` | **Cooking mode on the Watch**: steps and timers on the wrist, if 18a keeps it | `native-shell` |
 
 ## In progress (manual threads, do not duplicate)
 
@@ -92,7 +124,7 @@ Rows with an open auto PR are reserved.
 
 ## Needs Marvin
 
-Nothing open. (Login via Google/Apple was replaced by `accounts-passkeys` on 2026-12-07.)
+- 2026-12-08 · **Apple developer account**: the native app (wishes 18b–18e) needs an Apple developer account (99 USD per year; Google Play 25 USD once for Android). Marvin decides; 18a runs before.
 
 ## Done
 
