@@ -23,5 +23,4 @@ Design, fit, architecture, tests and acceptance criteria: see
 
 ## Deviations from the design
 
-- The sheet is a full GET navigation, not an enhanced one: the report starts at the top
-  again, which matches reading it from the top before printing.
+- None.
