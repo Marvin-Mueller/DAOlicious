@@ -1499,6 +1499,8 @@
   "Privacy.Stored.Plans": "Iichaufsliste, Wucheplan und d Märkt, wo ihr gwählt händ.",
   "Privacy.Stored.Accounts.Title": "Aamäldig",
   "Privacy.Stored.Accounts": "Zum Biispiil din Name, d Näme vo dine Grät und de öffentlich Teil vo dim Passkey. Passwörter gits keini: De Passkey sälber verlaat dis Grät nie.",
+  "Privacy.Stored.Operator.Title": "Wer d App betriibt",
+  "Privacy.Stored.Operator": "Hät dich öpper zu me eigete Hushalt iiglade, dänn betriibt die Person d App: Dini Date sind uf irem Server und i irne Sicherige, und si luegt si nur aa, zum Fehler flicke. Anderi Hushält gsehnd si nie. Wie vill Hushält und Konte d App uufnimmt, isch begränzt, damit si uf eme chliine Server blibt.",
   "Privacy.Stored.Where": "Alles liit uf em eigete Server vo de App (Fly.io, Rächezäntrum in Frankfurt) und i de tägliche Sicherig imene private Beriich bi GitHub.",
   "Privacy.Browser": "I dim Browser",
   "Privacy.Browser.Cookies.Title": "Cookies",

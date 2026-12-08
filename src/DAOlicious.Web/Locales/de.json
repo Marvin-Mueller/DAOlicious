@@ -1499,6 +1499,8 @@
   "Privacy.Stored.Plans": "Einkaufsliste, Wochenplan und die Märkte, die ihr gewählt habt.",
   "Privacy.Stored.Accounts.Title": "Anmeldung",
   "Privacy.Stored.Accounts": "Zum Beispiel dein Name, die Namen deiner Geräte und der öffentliche Teil deines Passkeys. Passwörter gibt es keine: Der Passkey selbst verlässt dein Gerät nie.",
+  "Privacy.Stored.Operator.Title": "Wer die App betreibt",
+  "Privacy.Stored.Operator": "Hat dich jemand zu einem eigenen Haushalt eingeladen, betreibt diese Person die App: Deine Daten liegen auf ihrem Server und in ihren Sicherungen, und sie schaut sie nur an, um Fehler zu beheben. Andere Haushalte sehen sie nie. Wie viele Haushalte und Konten die App aufnimmt, ist begrenzt, damit sie auf einem kleinen Server bleibt.",
   "Privacy.Stored.Where": "Alles liegt auf dem eigenen Server der App (Fly.io, Rechenzentrum in Frankfurt) und in einer täglichen Sicherung in einem privaten Bereich bei GitHub.",
   "Privacy.Browser": "In deinem Browser",
   "Privacy.Browser.Cookies.Title": "Cookies",

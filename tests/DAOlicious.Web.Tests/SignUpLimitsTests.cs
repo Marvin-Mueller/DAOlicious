@@ -70,7 +70,7 @@ public sealed class SignUpLimitsTests : IDisposable
         var invitation = new Invitation("i", "h", "Kim", null, "a1", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow.AddDays(7), NewHousehold: "Zweiter");
 
         Assert.Null(HouseholdInvites.Join(invitation, registry, new SignUpLimits(Households: 1)));
-        Assert.Single(registry.Index.All());
+        _ = Assert.Single(registry.Index.All());
         Assert.NotNull(HouseholdInvites.Join(invitation, registry, new SignUpLimits(Households: 2)));
     }
 

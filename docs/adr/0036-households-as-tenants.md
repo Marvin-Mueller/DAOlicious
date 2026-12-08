@@ -201,3 +201,13 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
 - **Decision 6 changed:** the public shopping share link asks the request's household, then
   every kept household in turn instead of a global `links.json`; with a handful of households
   this is cheaper than keeping a second index in step. Revisit with 17f (public sign-up).
+
+## Amendment 2026-12-08 (wish 17f, stage 1)
+- **Sign-up limits** (decisions 7 and 10): `SignUpLimits` caps further households
+  (default 20), open links that start a household per account (3) and accounts per
+  household, open invitations for new accounts included (12; device links do not count).
+  An open start link reserves its household, so a link already handed out can still be
+  used; the redemption checks the household limit once more and creates nothing beyond it.
+  The operator changes the numbers through configuration (`SignUp__Households` …), not code.
+- Deleting a household, abuse handling and the cost check are later stages of 17f
+  ([plan](../plans/auto-2026-12-08-public-readiness.md)).
