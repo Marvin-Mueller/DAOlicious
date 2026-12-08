@@ -27,6 +27,7 @@ from typing import Any
 
 from daolicious_ingest import departments
 from daolicious_ingest.importer import _build_recipe_dict
+from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.llm_variant import (
     Change,
@@ -53,6 +54,12 @@ _TIME_KEYS: tuple[str, ...] = (
 )
 
 ScoreFn = Callable[[dict[str, Any]], dict[str, Any]]
+ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
+
+_KEY_SEPARATORS = ("|", "=")
+#: ``ingest_meta`` key prefix: a variant that failed to re-rate under a stamp is not retried
+#: until the stamp changes (same rule as recipes in rerate.py).
+_FAILED_PREFIX = "variant_failed:"
 
 
 def swaps_key(swaps: Sequence[Swap]) -> str:
@@ -95,21 +102,26 @@ def base_source(row: dict[str, Any]) -> RecipeSource:
 def swaps_for(row: dict[str, Any], picks: dict[int, str]) -> tuple[Swap, ...]:
     """Swaps from ``line index -> substitute``; the original is the line's stored name.
 
-    Raises ValueError for a line the recipe does not have.
+    Raises ValueError for a line the recipe does not have, and for a substitute that holds
+    a separator of the key (``|`` or ``=``).
     """
     ingredients = json.loads(row["ingredients_json"] or "[]")
     swaps = []
     for line, substitute in sorted(picks.items()):
         if not 0 <= line < len(ingredients) or not substitute.strip():
             raise ValueError(f"No ingredient line {line} to swap.")
+        if any(sep in substitute for sep in _KEY_SEPARATORS):
+            raise ValueError(f"Substitute {substitute!r} holds a key separator (| or =).")
         item = ingredients[line]
         original = str(item.get("canonical_name") or item.get("name") or item.get("raw") or "")
         swaps.append(Swap(line, original, substitute.strip()))
     return tuple(swaps)
 
 
-def rate(row: dict[str, Any], variant: WrittenVariant, score_fn: ScoreFn) -> dict[str, Any]:
-    """Rate the variant's lines with the same pipeline as an import (roles, scorer)."""
+def variant_input(
+    row: dict[str, Any], variant: WrittenVariant, classifier: RoleClassifier | None
+) -> dict[str, Any]:
+    """Scorer input of a variant, built like an import (roles with the same classifier)."""
     raw = {
         "title": row["title"],
         "source_url": row["source_url"],
@@ -118,7 +130,21 @@ def rate(row: dict[str, Any], variant: WrittenVariant, score_fn: ScoreFn) -> dic
         "servings": row["servings"],
         **dict(zip(_TIME_KEYS, variant.times, strict=True)),
     }
-    enriched = score_fn(_build_recipe_dict(str(row["source_url"]), str(row["id"]), raw, None))
+    return _build_recipe_dict(str(row["source_url"]), str(row["id"]), raw, classifier)
+
+
+def rate(
+    row: dict[str, Any],
+    variant: WrittenVariant,
+    score_fn: ScoreFn,
+    classifier: RoleClassifier | None = None,
+) -> dict[str, Any]:
+    """Rate the variant's lines with the same pipeline as an import (roles, scorer).
+
+    Pass the same role classifier as the base's import, so a line the variant did not
+    touch keeps its structural role (and the variant its Red/Yellow decision).
+    """
+    enriched = score_fn(variant_input(row, variant, classifier))
     departments.annotate(enriched)
     return enriched
 
@@ -174,9 +200,22 @@ def stale_variants(conn: sqlite3.Connection) -> list[tuple[str, str, str]]:
     stale = []
     for recipe_id, base, concerns, source_hash in rows:
         row = read_base(conn, recipe_id)
-        if row is None or base_source(row).source_hash() != source_hash:
+        try:
+            current = None if row is None else base_source(row).source_hash()
+        except (ValueError, TypeError, AttributeError):
+            current = None  # unreadable base: the variant cannot be trusted either
+        if current != source_hash:
             stale.append((recipe_id, base, concerns))
     return stale
+
+
+def variants_due(conn: sqlite3.Connection, stamp: str) -> bool:
+    """True when any stored variant was rated under other rules than *stamp*."""
+    row = conn.execute(
+        "SELECT 1 FROM recipe_variants WHERE rules_stamp IS NULL OR rules_stamp <> ? LIMIT 1",
+        (stamp,),
+    ).fetchone()
+    return row is not None
 
 
 def _stored_variant(row: sqlite3.Row) -> WrittenVariant:
@@ -193,13 +232,19 @@ def _stored_variant(row: sqlite3.Row) -> WrittenVariant:
     )
 
 
-def refresh_variants(conn: sqlite3.Connection, stamp: str, score_fn: ScoreFn) -> tuple[int, int]:
+def refresh_variants(
+    conn: sqlite3.Connection,
+    stamp: str,
+    score_many: ScoreMany,
+    classifier: RoleClassifier | None = None,
+) -> tuple[int, int]:
     """Keep stored variants true after an update (ADR 0034, decision 3; ADR 0019).
 
-    A variant whose base text changed is removed (the app falls back to the derived view
-    until a new one is written on request); one rated under older rules is re-rated from its
-    stored lines. Returns (removed, re-rated); a variant that fails to re-rate is logged and
-    kept. Commit is the caller's responsibility.
+    A variant whose base text changed (or cannot be read) is removed: the app falls back to
+    the derived view until a new one is written on request. Variants rated under older rules
+    are re-rated from their stored lines in one scorer batch, with the role classifier of the
+    re-rating. Returns (removed, re-rated). A variant that fails to re-rate is logged, kept and
+    not retried until the stamp changes. Commit is the caller's responsibility.
     """
     removed = 0
     for recipe_id, base, concerns in stale_variants(conn):
@@ -216,17 +261,26 @@ def refresh_variants(conn: sqlite3.Connection, stamp: str, score_fn: ScoreFn) ->
         ).fetchall()
     finally:
         conn.row_factory = None
-    rerated = 0
+    batch: list[tuple[sqlite3.Row, WrittenVariant, dict[str, Any]]] = []
     for row in rows:
+        failed_key = _FAILED_PREFIX + f"{row['recipe_id']}|{row['base']}|{row['concerns']}"
+        if _failed_under(conn, failed_key, stamp):
+            continue
         base_row = read_base(conn, row["recipe_id"])
         if base_row is None:
             continue
         try:
             variant = _stored_variant(row)
-            enriched = rate(base_row, variant, score_fn)
-        except Exception as exc:
-            _log.warning("Variant %s (%s) not re-rated: %s", row["recipe_id"], row["concerns"], exc)
+            batch.append((row, variant, variant_input(base_row, variant, classifier)))
+        except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+            _mark_failed(conn, failed_key, stamp, exc)
+    rerated = 0
+    for (row, variant, _), enriched in zip(batch, _score_all(batch, score_many), strict=True):
+        if isinstance(enriched, Exception):
+            key = _FAILED_PREFIX + f"{row['recipe_id']}|{row['base']}|{row['concerns']}"
+            _mark_failed(conn, key, stamp, enriched)
             continue
+        departments.annotate(enriched)
         enriched["rules_stamp"] = stamp
         upsert_variant(
             conn,
@@ -242,6 +296,35 @@ def refresh_variants(conn: sqlite3.Connection, stamp: str, score_fn: ScoreFn) ->
     return removed, rerated
 
 
+def _score_all(
+    batch: list[tuple[sqlite3.Row, WrittenVariant, dict[str, Any]]], score_many: ScoreMany
+) -> list[dict[str, Any] | Exception]:
+    """One scorer run for all; if that fails, one by one so one bad variant stays alone."""
+    inputs = [scorer_in for _, _, scorer_in in batch]
+    if not inputs:
+        return []
+    try:
+        return list(score_many(inputs))
+    except Exception:
+        results: list[dict[str, Any] | Exception] = []
+        for item in inputs:
+            try:
+                results.append(score_many([item])[0])
+            except Exception as exc:
+                results.append(exc)
+        return results
+
+
+def _failed_under(conn: sqlite3.Connection, key: str, stamp: str) -> bool:
+    row = conn.execute("SELECT value FROM ingest_meta WHERE key = ?", (key,)).fetchone()
+    return row is not None and row[0] == stamp
+
+
+def _mark_failed(conn: sqlite3.Connection, key: str, stamp: str, reason: object) -> None:
+    _log.warning("%s not re-rated: %s", key.removeprefix(_FAILED_PREFIX), reason)
+    conn.execute("INSERT OR REPLACE INTO ingest_meta (key, value) VALUES (?, ?)", (key, stamp))
+
+
 def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
     db_path: str,
     recipe_id: str,
@@ -250,6 +333,7 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
     writer: VariantWriter | None = None,
     score_fn: ScoreFn | None = None,
     now_fn: Callable[[], str] | None = None,
+    role_classifier: RoleClassifier | None = None,
 ) -> str:
     """Write, rate and store one variant. Returns ``written``, ``missing``, ``off`` or ``failed``.
 
@@ -273,7 +357,10 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
         variant = writer.write(VariantSource(recipe, times, swaps))
         if variant is None:
             return "failed"
-        enriched = rate(row, variant, score_fn or score_recipe)
+        classifier = (
+            role_classifier if role_classifier is not None else default_role_classifier(db_path)
+        )
+        enriched = rate(row, variant, score_fn or score_recipe, classifier)
         written_at = (now_fn or _now)()
         upsert_variant(
             conn,

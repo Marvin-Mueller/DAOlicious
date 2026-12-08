@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from daolicious_ingest import write_variant as write_variant_module
 from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.llm_variant import (
     Change,
@@ -37,6 +38,11 @@ SOURCE = VariantSource(
     (15, 40, None, 55),
     (Swap(1, "sahne", "Hafersahne"),),
 )
+
+
+CHANGE_NEW = {"kind": "new_ingredient", "where": 2, "reason": "Hafersahne dickt weniger ein."}
+CHANGE_STEP = {"kind": "step", "where": 1, "reason": "Stärke bindet die Hafersahne."}
+CHANGE_TIME = {"kind": "time", "where": -1, "reason": "Braucht etwas länger."}
 
 
 def _answer(**overrides: Any) -> str:
@@ -133,6 +139,20 @@ def test_round_trip_through_the_cache_format():
         {"changes": [{"kind": "time", "where": 0, "reason": "Länger."}]},
         # nothing listed
         {"changes": []},
+        # a changed step, a changed time or a new line left unlisted
+        {"changes": [CHANGE_NEW, CHANGE_TIME]},
+        {"changes": [CHANGE_NEW, CHANGE_STEP]},
+        {"changes": [CHANGE_STEP, CHANGE_TIME]},
+        # "ingredient" must point at a swapped line, "new_ingredient" at a new one
+        {
+            "changes": [
+                CHANGE_NEW,
+                CHANGE_STEP,
+                CHANGE_TIME,
+                {**CHANGE_NEW, "kind": "ingredient", "where": 0},
+            ]
+        },
+        {"changes": [{**CHANGE_NEW, "where": 1}, CHANGE_STEP, CHANGE_TIME]},
     ],
 )
 def test_answers_that_do_not_fit_the_recipe_are_discarded(overrides):
@@ -315,7 +335,29 @@ def _write(db: str) -> None:
     assert result == "written"
 
 
-def test_refresh_rerates_variants_of_older_rules_from_their_stored_lines(db):
+def _many(score: Any) -> Any:
+    calls: list[int] = []
+
+    def score_many(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        calls.append(len(recipes))
+        return [score(r) for r in recipes]
+
+    score_many.calls = calls  # type: ignore[attr-defined]
+    return score_many
+
+
+class _Roles:
+    """Role classifier stand-in that only records which names it was asked about."""
+
+    def __init__(self) -> None:
+        self.seen: list[str] = []
+
+    def classify(self, recipe: Any, names: Any) -> dict[str, str]:
+        self.seen.extend(names)
+        return {}
+
+
+def test_refresh_rerates_variants_of_older_rules_in_one_batch(db):
     _write(db)
     seen: list[dict[str, Any]] = []
 
@@ -323,16 +365,18 @@ def test_refresh_rerates_variants_of_older_rules_from_their_stored_lines(db):
         seen.append(recipe)
         return {**_score(recipe), "verdict": 1}
 
+    many = _many(score)
     conn = sqlite3.connect(db)
-    assert refresh_variants(conn, "new-stamp", score) == (0, 1)
+    assert refresh_variants(conn, "new-stamp", many) == (0, 1)
     conn.commit()
+    assert many.calls == [1]
     assert [i["raw"] for i in seen[0]["ingredients"]][2] == "1 TL Maisstärke"
     (row,) = _rows(db)
     assert (row["verdict"], row["rules_stamp"]) == (1, "new-stamp")
     assert json.loads(row["changes_json"])[2]["kind"] == "time"
     assert [line["replaces"] for line in json.loads(row["ingredients_json"])] == [0, 1, -1, 2]
     # Same stamp again: nothing to do.
-    assert refresh_variants(conn, "new-stamp", score) == (0, 0)
+    assert refresh_variants(conn, "new-stamp", many) == (0, 0)
     conn.close()
 
 
@@ -340,19 +384,88 @@ def test_refresh_removes_variants_whose_recipe_changed(db):
     _write(db)
     conn = sqlite3.connect(db)
     conn.execute("UPDATE recipes SET title = 'Gratin neu' WHERE id = 'gratin'")
-    assert refresh_variants(conn, "s", _score) == (1, 0)
+    assert refresh_variants(conn, "s", _many(_score)) == (1, 0)
     conn.commit()
     conn.close()
     assert _rows(db) == []
 
 
-def test_a_variant_that_fails_to_rerate_is_kept(db):
+def test_refresh_removes_variants_of_an_unreadable_recipe(db):
+    _write(db)
+    conn = sqlite3.connect(db)
+    conn.execute("UPDATE recipes SET ingredients_json = '[1, 2' WHERE id = 'gratin'")
+    assert refresh_variants(conn, "s", _many(_score)) == (1, 0)
+    conn.close()
+
+
+def test_a_variant_that_fails_to_rerate_is_kept_and_not_retried_under_the_same_stamp(db):
     _write(db)
 
     def broken(recipe: dict[str, Any]) -> dict[str, Any]:
         raise RuntimeError("scorer down")
 
+    many = _many(broken)
     conn = sqlite3.connect(db)
-    assert refresh_variants(conn, "s", broken) == (0, 0)
+    assert refresh_variants(conn, "s", many) == (0, 0)
+    assert refresh_variants(conn, "s", many) == (0, 0)
+    assert many.calls == [1, 1]  # batch, then one by one; the second run skips it
+    assert refresh_variants(conn, "s2", _many(_score)) == (0, 1)
     conn.close()
     assert len(_rows(db)) == 1
+
+
+def test_an_edited_recipe_loses_its_variants_a_rerated_one_keeps_them(db):
+    _write(db)
+    conn = sqlite3.connect(db)
+    base = {
+        "id": "gratin",
+        "title": "Kartoffelgratin",
+        "source_url": "https://example.org/gratin",
+        "verdict": 1,
+        "has_unfixable_core": False,
+        "ingredients": [{"raw": line} for line in LINES],
+        "flags": [],
+        "instructions": list(STEPS),
+    }
+    upsert_recipe(conn, base, NOW)  # same text (re-rating): kept
+    conn.commit()
+    assert len(_rows(db)) == 1
+    upsert_recipe(conn, {**base, "instructions": ["Anders backen.", STEPS[1]]}, NOW)
+    conn.commit()
+    conn.close()
+    assert _rows(db) == []
+
+
+def test_the_role_classifier_reaches_the_variant(db, monkeypatch):
+    roles = _Roles()
+    seen: list[Any] = []
+    real = write_variant_module._build_recipe_dict
+
+    def spy(url: str, recipe_id: str, raw: dict[str, Any], classifier: Any) -> dict[str, Any]:
+        seen.append(classifier)
+        return real(url, recipe_id, raw, classifier)
+
+    monkeypatch.setattr(write_variant_module, "_build_recipe_dict", spy)
+    result = write_variant(
+        db,
+        "gratin",
+        {1: "Hafersahne"},
+        writer=_Writer(_answer()),
+        score_fn=_score,
+        role_classifier=roles,
+    )
+    assert result == "written"
+    assert seen == [roles]
+    conn = sqlite3.connect(db)
+    refresh_variants(conn, "new-stamp", _many(_score), roles)
+    conn.close()
+    assert seen == [roles, roles]
+
+
+@pytest.mark.parametrize("substitute", ["Hafer|sahne", "Hafer=sahne"])
+def test_a_substitute_may_not_hold_a_key_separator(db, substitute):
+    conn = sqlite3.connect(db)
+    conn.row_factory = sqlite3.Row
+    row = dict(conn.execute("SELECT * FROM recipes").fetchone())
+    with pytest.raises(ValueError, match="separator"):
+        swaps_for(row, {1: substitute})

@@ -87,7 +87,11 @@ _CHANGE_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
         "kind": {"type": "string", "enum": list(CHANGE_KINDS)},
-        "where": {"type": "integer"},
+        "where": {
+            "type": "integer",
+            "description": "Index in the returned ingredients (ingredient, new_ingredient), "
+            "step index (step) or -1 (time).",
+        },
         "reason": {"type": "string"},
     },
     "required": ["kind", "where", "reason"],
@@ -193,70 +197,100 @@ def build_prompt(source: VariantSource) -> str:
         "Adapt this recipe for the given swaps. Return every ingredient line with 'replaces' = "
         "index of the original line it stands for (-1 for a new helper ingredient), exactly "
         f"{len(source.recipe.instructions)} instructions, the times (null where unknown) and "
-        "every change. 'where' is the ingredient index for ingredient changes, the step index "
-        "for step changes and -1 for time changes.\n\n"
+        "every change: every step you changed ('step'), every new helper line ('new_ingredient'), "
+        "any changed time ('time'). 'where' is the index of the line in YOUR ingredient list for "
+        "ingredient and new_ingredient changes, the step index for step changes and -1 for time "
+        "changes. An answer that changes something without listing it is discarded.\n\n"
         + json.dumps(payload, ensure_ascii=False, indent=1)
     )
 
 
-def parse_variant(text: str, source: VariantSource) -> WrittenVariant | None:  # noqa: PLR0911
-    """Validate an answer against the base; None when it does not fit line by line.
+def parse_variant(text: str, source: VariantSource) -> WrittenVariant | None:
+    """Validate an answer against the base; None when it does not fit or hides a change.
 
-    Every base line must come back exactly once and in order, the swapped lines must have
-    changed and the others must stay word for word; steps keep their number; at most two
-    new lines; every change names a known kind and a valid place, and has a reason.
+    Every base line comes back exactly once and in order, the swapped lines changed and the
+    others stay word for word; steps keep their number; at most two new lines. And nothing
+    changes unlisted (transparency, ADR 0034 decision 5): every step that differs has a
+    ``step`` change, changed times a ``time`` change, every new line a ``new_ingredient``
+    change; ``ingredient`` changes point at a swapped line. Every change has a reason.
     """
     data = json.loads(text)
-    base = source.recipe
-    lines = [
+    lines = tuple(
         (str(entry.get("text", "")).strip(), int(entry.get("replaces", -1)))
         for entry in data.get("ingredients", [])
-    ]
+    )
     steps = tuple(str(step).strip() for step in data.get("instructions", []))
-    if any(not t for t, _ in lines) or any(not s for s in steps):
-        return None
-    if len(steps) != len(base.instructions):
-        return None
-    kept = [r for _, r in lines if r >= 0]
-    if kept != list(range(len(base.ingredient_lines))):
-        return None
-    if len(lines) - len(kept) > _MAX_NEW_LINES:
-        return None
-    swapped = {s.line for s in source.swaps}
-    for line_text, replaces in lines:
-        if replaces < 0:
-            continue
-        same = line_text == base.ingredient_lines[replaces]
-        if same == (replaces in swapped):
-            return None  # a swap was not made, or an untouched line was rewritten
     raw_times = data.get("times") or {}
     times = tuple(_minutes(raw_times.get(key)) for key in _TIME_KEYS)
-    changes: list[Change] = []
-    for entry in data.get("changes", []):
-        change = Change(
+    changes = tuple(
+        Change(
             str(entry.get("kind", "")),
             int(entry.get("where", -1)),
             str(entry.get("reason", "")).strip(),
         )
-        if change.kind not in CHANGE_KINDS or not change.reason:
-            return None
-        if not _valid_place(change, len(lines), len(steps)):
-            return None
-        changes.append(change)
-    if not changes:
+        for entry in data.get("changes", [])
+    )
+    variant = WrittenVariant(lines, steps, times, changes)
+    if not _fits_base(variant, source) or not _lists_every_change(variant, source):
         return None
-    return WrittenVariant(tuple(lines), steps, times, tuple(changes))
+    return variant
+
+
+def _fits_base(variant: WrittenVariant, source: VariantSource) -> bool:
+    """Lines and steps line up with the base, swaps made, untouched lines word for word."""
+    base = source.recipe
+    if any(not t for t, _ in variant.ingredients) or any(not s for s in variant.instructions):
+        return False
+    if len(variant.instructions) != len(base.instructions):
+        return False
+    kept = [r for _, r in variant.ingredients if r >= 0]
+    if kept != list(range(len(base.ingredient_lines))):
+        return False
+    if len(variant.ingredients) - len(kept) > _MAX_NEW_LINES:
+        return False
+    swapped = {s.line for s in source.swaps}
+    return all(
+        (text == base.ingredient_lines[replaces]) != (replaces in swapped)
+        for text, replaces in variant.ingredients
+        if replaces >= 0
+    )
+
+
+def _lists_every_change(variant: WrittenVariant, source: VariantSource) -> bool:
+    """Every change has a known kind, a valid place and a reason, and none is left out."""
+    swapped = {s.line for s in source.swaps}
+    new_lines = {i for i, (_, r) in enumerate(variant.ingredients) if r < 0}
+    swap_lines = {i for i, (_, r) in enumerate(variant.ingredients) if r in swapped}
+    places: dict[str, set[int]] = {kind: set() for kind in CHANGE_KINDS}
+    for change in variant.changes:
+        if change.kind not in CHANGE_KINDS or not change.reason:
+            return False
+        valid = {
+            "ingredient": swap_lines,
+            "new_ingredient": new_lines,
+            "step": set(range(len(variant.instructions))),
+            "time": {-1},
+        }[change.kind]
+        if change.where not in valid:
+            return False
+        places[change.kind].add(change.where)
+    changed_steps = {
+        i
+        for i, (step, before) in enumerate(
+            zip(variant.instructions, source.recipe.instructions, strict=True)
+        )
+        if step != before
+    }
+    return (
+        bool(variant.changes)
+        and changed_steps <= places["step"]
+        and new_lines <= places["new_ingredient"]
+        and (variant.times == source.times or bool(places["time"]))
+    )
 
 
 def _minutes(value: object) -> int | None:
     return value if isinstance(value, int) and value >= 0 else None
-
-
-def _valid_place(change: Change, line_count: int, step_count: int) -> bool:
-    if change.kind == "time":
-        return change.where == -1
-    limit = step_count if change.kind == "step" else line_count
-    return 0 <= change.where < limit
 
 
 # ─── Cache ────────────────────────────────────────────────────────────────────

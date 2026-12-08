@@ -225,32 +225,42 @@ def rerate_stale(  # noqa: PLR0913 -- all keyword parameters are injection point
         _forget_old_failures(conn, effective_stamp)
         conn.commit()
         ids = stale_ids(conn, effective_stamp)
+        variants_due = write_variant.variants_due(conn, effective_stamp)
+        classifier = (
+            role_classifier
+            if role_classifier is not None
+            else default_role_classifier(db_path)
+            if ids or variants_due
+            else None
+        )
         rerated, failed = _rerate_ids(
             conn,
             ids,
             stamp=effective_stamp,
             now_fn=now_fn,
             score_many=effective_score,
-            classifier=(
-                role_classifier
-                if role_classifier is not None
-                else default_role_classifier(db_path)
-                if ids
-                else None
-            ),
+            classifier=classifier,
             progress_fn=progress_fn,
             batch_size=batch_size,
         )
-        # Written variants (ADR 0034) follow their recipe: stale ones go, old ratings renew.
-        write_variant.refresh_variants(
-            conn, effective_stamp, lambda recipe: effective_score([recipe])[0]
-        )
-        conn.commit()
+        _refresh_variants(conn, effective_stamp, effective_score, classifier)
     finally:
         conn.close()
 
     translated = _translate_once(db_path, effective_stamp, translator)
     return RerateSummary(rerated, failed, translated)
+
+
+def _refresh_variants(
+    conn: sqlite3.Connection, stamp: str, score_many: ScoreMany, classifier: RoleClassifier | None
+) -> None:
+    """Written variants (ADR 0034) follow their recipe; a problem there never stops a start."""
+    try:
+        write_variant.refresh_variants(conn, stamp, score_many, classifier)
+        conn.commit()
+    except (sqlite3.Error, ValueError, TypeError) as exc:
+        conn.rollback()
+        _warn(f"written variants not refreshed: {exc}")
 
 
 def _rerate_ids(  # noqa: PLR0913 -- internal helper, keyword-only
