@@ -240,6 +240,10 @@ Hands-free "next", "back", "repeat", "start timer" while cooking.
   de), so recognition is reliable; everything else is ignored.
 - **Where it lives:** one switch in the cooking mode's toolbar; wake lock already keeps the
   screen on (ADR 0021).
+- **Decided (22a, [ADR 0043](../adr/0043-voice-in-the-cooking-mode-on-device-only.md)):**
+  on-device recognition only (`processLocally`, no cloud fallback, so no iPhone commands
+  until WebKit or the native app offers it), fixed phrases as locale keys, read-aloud with
+  local voices only, off by default per device.
 
 ## 23 Knowledge
 
