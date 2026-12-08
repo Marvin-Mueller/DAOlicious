@@ -74,3 +74,4 @@ Briefly, with a reason.
 - [0044 Budget planning: shopping cost from the household's paid prices](0044-budget-from-paid-prices.md)
 - [0040 Pantry: "Zu Hause" is the shopping list's third state, inside the Shopping tab](0040-pantry-as-the-shopping-lists-third-state.md)
 - [0043 Voice in the cooking mode: on-device recognition only, fixed commands, browser only](0043-voice-in-the-cooking-mode-on-device-only.md)
+- [0049 Sharing the diary with a doctor: the report stays a document the person hands over, no read-only link](0049-doctor-report-stays-a-document.md)
