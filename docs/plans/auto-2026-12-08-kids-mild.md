@@ -39,7 +39,7 @@ this, but nothing told the cook to set a portion aside before seasoning.
 - Ingest: `tastes.is_hot(name, raw)`, `annotate_line` sets `tastes: ["hot"]` or removes it;
   called from `departments.annotate`, so import, re-rating and the demo seed stamp it.
 - Data: `RecipeIngredientDto.Tastes` (null on old rows), `Hot`.
-- Domain: `PersonProfile.Mild`, `PersonProfile.MildByDefault(AgeGroup)`,
+- Domain: `PersonProfile.Mild` (`bool?`), `LikesMild()`, `PersonProfile.MildByDefault(AgeGroup)`,
   `TasteRule.FindHot(people, hotLines)`, `TasteNote.Hot`.
 - Web: `ProfileStore.Save(mild:)` (preset when a band of 1 to 6 years is chosen),
   `mildShown`/`mild` form fields, switch under the dislikes, notes "Scharf für Mia" with
@@ -50,7 +50,8 @@ this, but nothing told the cook to set a portion aside before seasoning.
 
 No migration. The new `tastes.json` changes the rules stamp, so the first start after the
 deploy re-rates the stored recipes and stamps the hot lines (ADR 0019). Until then no line
-is hot and nothing changes. `profiles.json` gains `mild` (missing = off).
+is hot and nothing changes. `profiles.json` gains `mild` (missing = the age band decides: on for 1 to 6 years, off
+otherwise, so existing child profiles are covered).
 
 ## Test strategy
 

@@ -139,7 +139,7 @@ public static class TasteRule
     }
 
     /// <summary>
-    /// One note per person who likes it mild (<see cref="PersonProfile.Mild"/>) and per line the
+    /// One note per person who likes it mild (<see cref="PersonProfile.LikesMild"/>) and per line the
     /// ingest stamped hot, in the order of the people and the lines. Only reads the stamps.
     /// </summary>
     public static IReadOnlyList<TasteNote> FindHot(IEnumerable<PersonProfile> people, IEnumerable<string?> hotNames)
@@ -147,7 +147,7 @@ public static class TasteRule
         ArgumentNullException.ThrowIfNull(people);
         ArgumentNullException.ThrowIfNull(hotNames);
         var names = NonEmpty(hotNames).Distinct(StringComparer.Ordinal).ToList();
-        return [.. people.Where(p => p.Mild).SelectMany(p => names.Select(n => new TasteNote(p.Name, "", n, Hot: true)))];
+        return [.. people.Where(p => p.LikesMild()).SelectMany(p => names.Select(n => new TasteNote(p.Name, "", n, Hot: true)))];
     }
 
     private static List<string> NonEmpty(IEnumerable<string?> names) =>

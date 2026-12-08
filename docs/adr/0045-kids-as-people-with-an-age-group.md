@@ -117,5 +117,8 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
   the same Python helpers as the basics. A new or changed list changes the rules stamp, so old
   rows are re-stamped automatically (ADR 0019). The canonical name and the raw text both count,
   because the parser can drop "scharf" from "Paprikapulver, scharf".
-- **Preset:** choosing "1 bis 3 Jahre" or "4 bis 6 Jahre" when the person was in another band
-  switches "Mag es mild" on in the same save; afterwards the switch alone decides.
+- **Preset:** `mild` is stored only once the switch was saved; while it is missing the band
+  decides (`PersonProfile.LikesMild()`: on for "1 bis 3 Jahre" and "4 bis 6 Jahre"), so
+  children saved before the switch existed are covered too. Choosing a band of 1 to 6 years
+  when the person was in another band clears the stored switch (the band's default applies);
+  afterwards the switch alone decides. This replaces "default off" in point 4 for children.
