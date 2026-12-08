@@ -40,7 +40,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Every verdict explains itself.** Each problematic ingredient is listed with the
   reason, a substitute and where to find it in the shop. No black box. Short articles with
   public sources explain the background ("why matured foods?", "what is DAO?", "how much
-  lactose is fine?"), one tap behind the reasons and listed in the help.
+  lactose is fine?", allergens and "may contain", FODMAP, salicylates, nickel), one tap
+  behind the reasons and listed in the help.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
   sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts and pine nuts, pork and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
