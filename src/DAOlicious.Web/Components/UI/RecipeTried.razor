@@ -11,7 +11,7 @@
 <section id="@(OnlyOpen ? "vertragen-jetzt" : "vertragen")" class="section tried @(OnlyOpen ? "tried--open" : "")" aria-labelledby="@HeadingId">
     <h2 id="@HeadingId" class="section__title">@T["Recipe.Tried"]</h2>
     <p class="hint tried__hint">@(OnlyOpen ? T["Cook.Tried.Hint"] : T["Recipe.Tried.Hint"])</p>
-    <ul class="tried__list">
+    <ul class="tried__list" data-tour="recipe-stars">
         @foreach (var (person, entry, i) in Rows())
         {
             var stars = StarsOf(person);
