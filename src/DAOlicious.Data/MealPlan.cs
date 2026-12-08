@@ -60,8 +60,9 @@ public sealed record PlannedMeal(
 /// <param name="Recipe">The stored recipe.</param>
 /// <param name="People">The party of that meal.</param>
 /// <param name="Portions">
-/// Portions to cook when more than the party eats from it (leftovers for later days,
-/// <see cref="CookOnce"/>); null means one per person.
+/// Portions eaten from this cooking: the party's portions (children count part of a portion by
+/// their age band, ADR 0045) plus leftovers for later days and the freezer (<see cref="CookOnce"/>);
+/// null means one per person.
 /// </param>
 /// <param name="Meals">
 /// Meals this cooking feeds (itself plus its leftovers). Without a known number of servings
@@ -69,10 +70,10 @@ public sealed record PlannedMeal(
 /// </param>
 /// <param name="Day">Cooking day, if known (marks lines to buy fresh, <see cref="ShoppingEntry.FreshOn"/>).</param>
 public sealed record PlannedCooking(
-    RecipeDetail Recipe, IReadOnlyList<ShoppingPerson> People, int? Portions = null, int Meals = 1, DateOnly? Day = null)
+    RecipeDetail Recipe, IReadOnlyList<ShoppingPerson> People, double? Portions = null, int Meals = 1, DateOnly? Day = null)
 {
-    /// <summary>Portions bought and cooked for this meal.</summary>
-    public int Headcount => Portions ?? People.Count;
+    /// <summary>Whole portions bought and cooked for this meal: <see cref="Portions"/> rounded up, like a single recipe.</summary>
+    public int Headcount => DAOlicious.Data.Portions.ToBuy(Portions ?? People.Count);
 }
 
 /// <summary>

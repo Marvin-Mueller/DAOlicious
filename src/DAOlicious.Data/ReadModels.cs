@@ -88,7 +88,9 @@ public sealed record RecipeDetail(
     /// </summary>
     IReadOnlyList<int?>? ChosenCandidates = null,
     /// <summary>Month masks stored at ingest (season_json, ADR 0039); null = no seasonal line or an older row.</summary>
-    RecipeSeason? Season = null);
+    RecipeSeason? Season = null,
+    /// <summary>Kitchen techniques per step, tagged at ingest (techniques_json, ADR 0054); null = none or an older row.</summary>
+    IReadOnlyList<StepTechnique>? Techniques = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).
