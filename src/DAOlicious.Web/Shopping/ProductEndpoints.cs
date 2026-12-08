@@ -30,6 +30,12 @@ public static class ProductEndpoints
     /// <summary>Query key set when the per-minute limit was reached.</summary>
     public const string BusyParam = "warte";
 
+    /// <summary>Where a scanned product ticks its list line off (wish 13e).</summary>
+    public const string TickPath = "/einkauf/produkt-abhaken";
+
+    /// <summary>Query key of the line just ticked off from the scan answer (its merge key).</summary>
+    public const string TickedParam = "abgehakt";
+
     /// <summary>Stored products older than this are fetched again in the background (ADR 0032, item 7).</summary>
     public static readonly TimeSpan RefreshAfter = TimeSpan.FromDays(30);
 
@@ -47,7 +53,44 @@ public static class ProductEndpoints
     {
         _ = app.MapPost(Path, ([FromForm] string? code, IProductQuery products, IImportJobScheduler jobs, TimeProvider time) =>
             Results.LocalRedirect(Check(code, products, jobs, time)));
+        _ = app.MapPost(TickPath, (IFormCollection form, IProductQuery products, ShoppingListStore list, ShoppingProductStore kept,
+            MarketStore markets, TimeProvider time) =>
+            Results.LocalRedirect(Tick(form, products, list, kept, markets, time)));
         return app;
+    }
+
+    /// <summary>
+    /// Ticks the line <c>key</c> off for the scanned <c>code</c> and, with <c>keep=1</c>, keeps the
+    /// product as the household's product for that item at the trip's market (the store of wish
+    /// 11c, with the barcode). The product name comes from the stored product, never from the
+    /// form. Returns the scan answer again, with the ticked line confirmed.
+    /// </summary>
+    public static string Tick(IFormCollection form, IProductQuery products, ShoppingListStore list, ShoppingProductStore kept,
+        MarketStore markets, TimeProvider time)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        ArgumentNullException.ThrowIfNull(products);
+        ArgumentNullException.ThrowIfNull(list);
+        ArgumentNullException.ThrowIfNull(kept);
+        ArgumentNullException.ThrowIfNull(markets);
+        ArgumentNullException.ThrowIfNull(time);
+        var key = form["key"].ToString();
+        if (Gtin.Normalise(form["code"].ToString()) is not { } barcode
+            || products.Find(barcode) is not { } product
+            || ShoppingList.Merge(list.GetAll()).FirstOrDefault(l => l.Key == key) is not { } line)
+        {
+            return ShoppingEndpoints.PagePath;
+        }
+
+        list.SetDone([(line.Key, true)]);
+        if (form["keep"] == "1" && product.Name.Length > 0)
+        {
+            var name = ShoppingProductStore.Shorten(product.Name);
+            var market = MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name;
+            _ = kept.Set(line.Name, name, market, time.GetUtcNow(), barcode);
+        }
+
+        return $"{ShoppingEndpoints.PagePath}?{ScanParam}={barcode}&{TickedParam}={Uri.EscapeDataString(line.Key)}";
     }
 
     /// <summary>Looks the barcode up, starts the job where needed and returns where the sheet goes next.</summary>
