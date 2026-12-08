@@ -1,7 +1,8 @@
 @using DAOlicious.Web.Shopping
 @* What shopping for a recipe or the rest of the week would cost, from the household's own
    paid prices (ShoppingCost, ADR 0044). One quiet hint under the shopping button; nothing
-   when no counted item has a price. Muted text, never the traffic-light colours. *@
+   when no counted item has a price. Muted text, never the traffic-light colours. On the recipe
+   page it adds the cost per serving when the pack sizes are known (wish 27c). *@
 @if (!Cost.NoPrices)
 {
     <p class="hint shop-cost" data-testid="shop-cost">
@@ -20,6 +21,10 @@
         @if (Cost.Estimable && Cost.Unpriced == 0 && Cost.BasicsLeftOut > 0)
         {
             @(" ")@T["Shopping.Cost.NoBasics"]
+        }
+        @if (Cost.PerServing is { } perServing)
+        {
+            @(" ")<span class="shop-cost__serving" data-testid="shop-cost-serving">@T["Shopping.Cost.PerServing", perServing.ToString("0.00", T.Language.Culture)]</span>
         }
     </p>
 }

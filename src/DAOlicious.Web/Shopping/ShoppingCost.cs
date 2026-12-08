@@ -5,17 +5,34 @@ namespace DAOlicious.Web.Shopping;
 /// <summary>
 /// What a recipe or a planned week would cost to shop for (ADR 0044): the sum of the
 /// household's last paid prices of the items it would put on the shopping list, each item
-/// once, as a whole pack. Lines usually at home (<see cref="ShoppingEntry.Basic"/>) are left
-/// out; items without a price are counted, never estimated.
+/// once, as a whole pack, or as many packs as the lines need when the price knows its pack
+/// size (wish 27c). Lines usually at home (<see cref="ShoppingEntry.Basic"/>) are left out;
+/// items without a price are counted, never estimated.
 /// </summary>
-/// <param name="Sum">Sum of the known last paid prices.</param>
+/// <param name="Sum">What shopping costs: the known last paid prices, times the packs needed.</param>
 /// <param name="Priced">Items with a price.</param>
 /// <param name="Unpriced">Items without a price.</param>
 /// <param name="BasicsLeftOut">Items left out because they are usually at home.</param>
-public sealed record ShoppingCost(decimal Sum, int Priced, int Unpriced, int BasicsLeftOut)
+/// <param name="Used">
+/// What the lines use of it: the used share of each pack where its size is known
+/// (200 ml of a 1 l pack = a fifth of its price), the whole price otherwise.
+/// </param>
+/// <param name="Shared">Priced items whose used share is known (pack size and line amount in units that convert).</param>
+/// <param name="Portions">Portions the lines are for (recipe page); null for a week.</param>
+public sealed record ShoppingCost(
+    decimal Sum, int Priced, int Unpriced, int BasicsLeftOut, decimal Used = 0, int Shared = 0, int? Portions = null)
 {
     /// <summary>No price for any counted item: nothing to show.</summary>
     public bool NoPrices => Priced == 0;
+
+    /// <summary>
+    /// Cost per serving (wish 27c): what the lines use divided by the portions, shown only when
+    /// the sum is shown and at least half of the priced items know their used share, so a
+    /// price of whole packs is not passed off as a serving price. Null otherwise.
+    /// </summary>
+    public decimal? PerServing => Estimable && Portions is > 0 && Shared * 2 >= Priced
+        ? decimal.Round(Used / Portions.Value, 2, MidpointRounding.AwayFromZero)
+        : null;
 
     /// <summary>
     /// The sum is shown only when at least half of the counted items have a price, so a nearly
@@ -33,14 +50,47 @@ public sealed record ShoppingCost(decimal Sum, int Priced, int Unpriced, int Bas
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(prices);
         var items = entries
-            .Select(e => (Key: ShoppingPriceStore.Key(e.Name), e.Basic))
+            .Select(e => (Key: ShoppingPriceStore.Key(e.Name), Entry: e))
             .Where(e => e.Key.Length > 0)
             .GroupBy(e => e.Key, StringComparer.Ordinal)
-            .Select(g => (g.Key, Basic: g.All(e => e.Basic)))
+            .Select(g => (g.Key, Basic: g.All(e => e.Entry.Basic), Needed: Needed(g.Select(e => e.Entry))))
             .ToList();
-        var counted = items.Where(i => !i.Basic).Select(i => i.Key).ToList();
-        var total = ShoppingPriceStore.Total(prices, counted);
-        return new ShoppingCost(total.Sum, total.Known, total.Items - total.Known, items.Count - counted.Count);
+        var counted = items.Where(i => !i.Basic).ToList();
+        decimal sum = 0, used = 0;
+        var priced = 0;
+        var shared = 0;
+        foreach (var (key, _, needed) in counted)
+        {
+            if (ShoppingPriceStore.For(prices, key) is not { } price)
+            {
+                continue;
+            }
+
+            priced++;
+            if (needed is not null && price.Pack?.Share(needed) is { } share)
+            {
+                // A whole number of packs is bought; the share is what the lines use of them.
+                shared++;
+                sum += Math.Max(1, Math.Ceiling(share - 0.01m)) * price.Amount;
+                used += decimal.Round(share * price.Amount, 2, MidpointRounding.AwayFromZero);
+            }
+            else
+            {
+                sum += price.Amount;
+                used += price.Amount;
+            }
+        }
+
+        return new ShoppingCost(sum, priced, counted.Count - priced, items.Count - counted.Count, used, shared);
+    }
+
+    /// <summary>What the entries of one item need together in base units; null when one has no amount or the units differ.</summary>
+    private static PackSize? Needed(IEnumerable<ShoppingEntry> entries)
+    {
+        var sizes = entries.Select(e => PackSize.OfLine(e.Amount, e.Unit)).ToList();
+        return sizes.Count > 0 && sizes.All(s => s is not null) && sizes.Select(s => s!.Unit).Distinct(StringComparer.Ordinal).Count() == 1
+            ? new PackSize(sizes.Sum(s => s!.Amount), sizes[0]!.Unit)
+            : null;
     }
 
     /// <summary>Cost of one recipe for "Today for", the same lines "Add to shopping list" adds.</summary>
@@ -61,8 +111,13 @@ public sealed record ShoppingCost(decimal Sum, int Priced, int Unpriced, int Bas
     /// <summary>Cost of one recipe for a party, the same lines "Add to shopping list" would add.</summary>
     public static ShoppingCost ForRecipe(
         RecipeDetail recipe, IReadOnlyList<ShoppingPerson> party, int? headcount, int? servings,
-        IReadOnlyDictionary<string, PaidPrice> prices) =>
-        Of(ShoppingList.FromRecipe(recipe, party, NoId, headcount, servings), prices);
+        IReadOnlyDictionary<string, PaidPrice> prices)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        // The lines are scaled to the headcount; unscaled they serve the recipe's (or the household's) servings.
+        var portions = headcount is > 0 && (servings ?? recipe.Servings) is > 0 ? headcount : servings ?? recipe.Servings;
+        return Of(ShoppingList.FromRecipe(recipe, party, NoId, headcount, servings), prices) with { Portions = portions };
+    }
 
     /// <summary>Ids are not needed for a sum.</summary>
     public static string NoId() => "";

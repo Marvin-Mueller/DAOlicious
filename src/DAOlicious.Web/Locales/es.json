@@ -1477,6 +1477,7 @@
   "Shopping.Cost.Unpriced.other": "Compra aprox. {1} · {0} ingredientes sin precio",
   "Shopping.Cost.TooFew": "Aún faltan precios para una estimación",
   "Shopping.Cost.NoBasics": "· sin básicos",
+  "Shopping.Cost.PerServing": "· aprox. {0} por ración",
   "Help.Cost.Q": "¿Cómo calcula la app el coste de la compra?",
   "Help.Cost.A": "Con los precios que anotasteis al comprar o sacasteis de un tique: por ingrediente el último precio pagado, por paquete entero, con los sustitutos que necesita «Hoy para». Lo básico como sal, pimienta, aceite, vinagre, azúcar, harina y especias secas no cuenta. Los ingredientes sin precio nunca se estiman, solo se cuentan; si menos de la mitad tiene precio, la app no muestra importe.",
   "Pantry.Switch.Label": "Lista de la compra o en casa",

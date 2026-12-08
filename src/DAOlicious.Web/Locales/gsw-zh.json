@@ -1477,6 +1477,7 @@
   "Shopping.Cost.Unpriced.other": "Ichauf öppe {1} · {0} Zuetate ohni Pris",
   "Shopping.Cost.TooFew": "No z wenig Priise für e Schätzig",
   "Shopping.Cost.NoBasics": "· ohni Grundzuetate",
+  "Shopping.Cost.PerServing": "· pro Portion öppe {0}",
   "Help.Cost.Q": "Wie rächnet d App de Ichauf us?",
   "Help.Cost.A": "Us de Priise, wo ihr bim Poschte notiert oder vom Kassezettel übernoh händ: pro Zuetat de zletscht zahlti Pris, als ganzi Packig, mit em Ersatz, wo „Hüt für“ bruucht. Grundzuetate wie Salz, Pfäffer, Öl, Essig, Zucker, Mehl und tröchneti Gwürz zelled nöd mit. Zuetate ohni Pris wärded nie gschätzt, nur zellt; hät weniger als d Hälfti en Pris, zeigt d App kein Betrag.",
   "Pantry.Switch.Label": "Iichaufsliste oder dehei",
