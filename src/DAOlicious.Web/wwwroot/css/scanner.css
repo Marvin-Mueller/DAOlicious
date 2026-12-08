@@ -79,3 +79,12 @@
 .scan-answer__unsure { font-size: var(--text-sm); color: var(--color-text-2); }
 .scan-answer__source { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
 .scan-answer__actions { flex-wrap: wrap; }
+
+/* Scan to tick off (wish 13e): the open lines the product probably is, each with its tick
+   button and "keep as our product" below; the confirmation of a ticked line above them. */
+.scan-lines { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.scan-lines__title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-strong); color: var(--color-text-2); }
+.scan-lines__done { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text); }
+.scan-lines__item { display: grid; gap: var(--space-2); justify-items: start; }
+.scan-lines__keep { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--text-sm); color: var(--color-text-2); }
+.scan-lines__keep input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-accent); }

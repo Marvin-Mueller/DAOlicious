@@ -60,9 +60,9 @@
 
 ## Risks
 
-- When 13e (#254, scan to tick off) lands, both add to the same answer card; the merge is
-  two neighbouring blocks. "Matches no open line" is left to the person: if a list line
-  matches, 13e offers ticking it, which then goes home with "Einräumen".
+- 13e (#254, scan to tick off) sits in the same answer: its "Auf deiner Liste" block comes
+  first, the confirmation and "Zu Hause einräumen" after it. "Matches no open line" is left
+  to the person: a ticked line goes home with "Einräumen", an unlisted product with this.
 
 ## Acceptance criteria
 
@@ -73,4 +73,4 @@
 ## Out of scope
 
 - Scanning from the "Zu Hause" page itself; offline queueing (20b part 2).
-- Hiding the button when 13e finds a matching open line (after #254 is merged).
+- Hiding the button when 13e finds a matching open line.

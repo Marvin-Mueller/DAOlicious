@@ -92,6 +92,11 @@
         <p class="scan-answer__source">@T["Scan.Source", Product.DataDate.ToString("d", T.Language.Culture)]</p>
     }
 
+    @if (Product.Name.Length > 0 && _answer.State != ProductState.NotFound)
+    {
+        <ProductScanLines ProductName="@Product.Name" Barcode="@Product.Barcode" />
+    }
+
     @if (Stocked == 1)
     {
         <p class="scan-answer__stocked" role="status">

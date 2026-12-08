@@ -71,11 +71,13 @@ and that is often lacking in histamine intolerance, where the project started.
   A product scanned in the shop goes in straight from its answer, with its package size.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether
   it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
-  an ingredient the app does not know makes it "not sure", never green.
+  an ingredient the app does not know makes it "not sure", never green. A scanned product
+  on your list ticks its line off and can be kept as your product for that item.
 - **Nutrition per person** at the end of the ingredients, counted with the substitutes
   of the people you cook for, as an estimate from public tables.
 - **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland
-  this month, from public seasonal calendars; it never changes the traffic light.
+  this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
+  It never changes the traffic light.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
   ingredients each step needs, and "Tolerated it?" at the end.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
