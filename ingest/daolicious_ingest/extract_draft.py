@@ -331,6 +331,6 @@ if __name__ == "__main__":
     # Run main() of the package module, not of this __main__ copy: receipt_extract raises
     # daolicious_ingest.extract_draft.DraftError, which this copy's except clause would not
     # recognise (a different class object), so every receipt failure would end in a traceback.
-    from daolicious_ingest.extract_draft import main as _package_main  # noqa: PLC0415
+    from daolicious_ingest.extract_draft import main as _package_main
 
     sys.exit(_package_main())
