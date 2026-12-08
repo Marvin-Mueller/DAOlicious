@@ -1643,6 +1643,8 @@
   "Pantry.Recipes.AlmostOnly.other": "{0} Rezepte: fast alles da",
   "Help.Pantry.Q": "Wie findet „Kochen mit dem, was da ist“ Rezepte?",
   "Help.Pantry.A": "Die App vergleicht die Namen unter „Zu Hause“ mit den Zutaten der Rezepte, ohne Mengen: „Basmatireis“ zählt für Reis, „Tomaten“ für Tomate. Salz, Pfeffer, Öl und Wasser zählen immer als vorhanden. Es erscheinen Rezepte, für die mindestens eine Zutat da ist, zuerst die, die für „Heute für“ passen, dann die, denen am wenigsten fehlt. Das ändert nie die Ampel.",
+  "Help.PantryKeeps.Q": "Woher weiss die App, wie lange Geöffnetes hält?",
+  "Help.PantryKeeps.A": "Bei Milch, Rahm, Joghurt, Frischkäse, Hartkäse, Butter, Speck, Würstchen, Aufschnitt und Mayonnaise kennt die App einen Richtwert, wie lange es offen und gekühlt meist gut bleibt, jeweils mit Quelle (im Blatt des Artikels verlinkt). Trägst du „Geöffnet am“ ein, zeigt „Zu Hause“ an den letzten Tagen und danach eine ruhige Zeile mit Uhr. Das ist ein Richtwert aus Lebensmittel-Tabellen, keine Garantie und keine Aussage zu Histamin: Schau und riech trotzdem selbst. Die Ampel ändert sich dadurch nie.",
   "Home.Generate.Action": "Rezept daraus entwerfen",
   "Home.Generate.Hint": "Die KI schreibt einen Entwurf, der wie jedes Rezept bewertet wird. Du prüfst ihn, bevor er gespeichert wird.",
   "Home.Generate.Limit": "In den letzten 24 Stunden sind schon {0} Entwürfe entstanden. Später geht es wieder.",

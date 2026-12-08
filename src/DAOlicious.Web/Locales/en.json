@@ -1643,6 +1643,8 @@
   "Pantry.Recipes.AlmostOnly.other": "{0} recipes: almost everything there",
   "Help.Pantry.Q": "How does \"Cook with what's at home\" find recipes?",
   "Help.Pantry.A": "The app compares the names under \"At home\" with the recipes' ingredient names, which are stored in German, without amounts: \"Basmatireis\" counts for rice (Reis), \"Tomaten\" for tomato (Tomate). Salt, pepper, oil and water always count as there. You see recipes with at least one ingredient at home, those that suit \"Cooking for\" first, then those missing the least. It never changes the traffic light.",
+  "Help.PantryKeeps.Q": "How does the app know how long opened food keeps?",
+  "Help.PantryKeeps.A": "For milk, cream, yogurt, cream cheese, hard cheese, butter, bacon, sausages, cold cuts and mayonnaise the app knows a guide value for how long they usually keep open in the fridge, each with its source (linked in the item's sheet). When you fill in “Opened on”, “At home” shows a quiet line with a clock on the last days and afterwards. It is a guide value from food storage charts, no guarantee and no statement about histamine: still look and smell for yourself. It never changes the traffic light.",
   "Home.Generate.Action": "Draft a recipe from these",
   "Home.Generate.Hint": "The AI writes a draft that is rated like any recipe. You check it before it is saved.",
   "Home.Generate.Limit": "{0} drafts have been written in the last 24 hours already. You can draft again later.",

@@ -2,12 +2,14 @@
   "$comment": "How long an opened, refrigerated food keeps (ADR 0040 point 5, wish 20d). Exported into recipes.db (table storage_rules) by every ingest run; the app compares a pantry item's opened date with these days and shows a quiet hint, never a verdict. Every rule names a source from `sources`; no rule without one. Days are the LOWER end of the source's range. `words` are German food names matched like dislikes (whole word, singular, or the head of a compound: \"vollmilch\" -> \"milch\"); `unless` words rule a name out (\"kokosmilch\" is no milk). The first matching rule wins, so narrower rules come first. A stricter value for histamine-sensitive households needs a source of its own; none is listed yet.",
   "sources": {
     "osu-hyg5403": {
-      "title": "Ohio State University Extension, fact sheet HYG-5403 (refrigerator storage chart)",
-      "url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+      "title": "Ohio State University Extension, HYG-5403",
+      "url": "https://ohioline.osu.edu/factsheet/HYG-5403",
+      "read": "2026-12-08"
     },
     "foodsafety-cold": {
-      "title": "FoodSafety.gov (U.S. HHS), Cold Food Storage Chart, reviewed 2023-09-19",
-      "url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts"
+      "title": "FoodSafety.gov, Cold Food Storage Chart",
+      "url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "read": "2026-12-08 (page reviewed 2023-09-19)"
     }
   },
   "rules": [

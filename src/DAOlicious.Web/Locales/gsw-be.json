@@ -1643,6 +1643,8 @@
   "Pantry.Recipes.AlmostOnly.other": "{0} Rezäpt: fasch aues da",
   "Help.Pantry.Q": "Wie fingt „Choche mit däm, wo deheime isch“ Rezäpt?",
   "Help.Pantry.A": "D App vergliicht d Näme under „Deheime“ mit de Zuetate vo de Rezäpt, ohni Mängine: „Basmatireis“ zellt für Reis, „Tomate“ für Tomate. Salz, Pfäffer, Öl u Wasser zelle geng aus da. Es chöme Rezäpt, für die mindestens ei Zuetat da isch, zersch die, wo für „Hüt für“ passe, när die, wo am wenigschte fäut. D Ampele änderet sech nie.",
+  "Help.PantryKeeps.Q": "Wohär weiss d App, wie lang Offnigs hebt?",
+  "Help.PantryKeeps.A": "Bi Miuch, Rahm, Joghurt, Frischchäs, Hartchäs, Butter, Speck, Würschtli, Ufschnitt u Mayonnaise kennt d App e Richtwärt, wie lang s offe u kühl meischt guet blybt, jedes Mau mit Quelle (im Blatt vom Artikel verlinkt). Treisch du „Geöffnet am“ y, zeigt „Zu Hause“ a de letschte Täg u när e ruhigi Zyle mit ere Uhr. Das isch e Richtwärt us Läbesmittu-Tabäue, kei Garantie u kei Ussag zu Histamin: Lueg u schmöck glych säuber. D Ampu änderet sech drdür nie.",
   "Home.Generate.Action": "Es Rezäpt drus entwärfe",
   "Home.Generate.Hint": "D KI schribt e Entwurf, wo wie jedes Rezäpt bewärtet wird. Du luegsch ne aa, bevor er gspicheret wird.",
   "Home.Generate.Limit": "I de letschte 24 Stund si scho {0} Entwürf entstande. Speter geit s wieder.",

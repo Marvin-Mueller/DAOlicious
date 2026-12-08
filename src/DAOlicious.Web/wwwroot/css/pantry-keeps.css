@@ -7,4 +7,4 @@
 .pantry-sheet__keeps .icon { flex: none; width: 1rem; height: 1rem; }
 .pantry-sheet__keeps { display: flex; align-items: flex-start; gap: var(--space-2); }
 .pantry-sheet__keeps .icon { margin-top: 0.15em; }
-.pantry-sheet__keeps a { color: inherit; }
+.pantry-sheet__keeps a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

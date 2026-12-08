@@ -42,7 +42,7 @@
 else
 {
     <PantryRecipesLink Items="_items" />
-    <div class="shop-groups" role="group" aria-label="@T["Pantry.Title"]">
+    <div class="shop-groups" role="group" aria-label="@T["Pantry.Title"]" data-tour="pantry-items">
         @foreach (var (department, items) in _groups)
         {
             <section class="shop-group" aria-labelledby="pantry-dept-@department">

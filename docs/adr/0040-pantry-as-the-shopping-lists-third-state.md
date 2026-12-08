@@ -83,3 +83,21 @@ tabs, ADR 0025).
   "etwas"); asking where unsure is calmer than wrong numbers.
 - **Best-before dates per item**: much typing for little benefit; the opened date plus
   source-backed rules cover the histamine case.
+
+## Amendment 2026-12-08 (wish 20d part 2, opened hint)
+- **Rules as built:** `ingest/daolicious_ingest/storage_rules.json` holds one row per food group
+  (`words`, `unless`, `opened_days`, `source`) and a `sources` list (title, URL, date read);
+  a rule without a listed source fails the ingest. Days are the lower end of the source's
+  range. `storage_rules.py` writes them on every ingest run into the table `storage_rules`
+  (data contract version 7); a DB without the table shows no hint.
+- **Matching at runtime:** the pantry item's display name against the rule words with the
+  dislike rule (`TasteRule.Matches`: whole word, singular, or head of a German compound:
+  "Vollmilch" is milk), `unless` words rule out look-alikes ("Kokosmilch"); the first rule in
+  file order wins, so narrower rules come first ("Sauerrahm" before "Rahm"). This is a word
+  comparison over stored rows, no knowledge base lookup.
+- **What shows:** the pure `PantryStorage.For` (today as input) gives the days open; the row
+  shows the clock line only on the rule's last two days ("bald aufbrauchen") and afterwards
+  ("länger offen als die üblichen 5 Tage"). The item sheet names the rule as a guide value
+  with its linked source, also for closed items. Frozen dishes get no hint.
+- **Histamine:** no stricter value is stored yet. The searched food-safety sources give general
+  storage times only; a histamine-specific value comes only with a source of its own.

@@ -1643,6 +1643,8 @@
   "Pantry.Recipes.AlmostOnly.other": "{0} recetas: casi todo en casa",
   "Help.Pantry.Q": "¿Cómo encuentra recetas «Cocinar con lo que hay»?",
   "Help.Pantry.A": "La app compara los nombres de «En casa» con los nombres de los ingredientes de las recetas, que se guardan en alemán, sin cantidades: «Basmatireis» cuenta como arroz (Reis), «Tomaten» como tomate (Tomate). Sal, pimienta, aceite y agua cuentan siempre como disponibles. Ves las recetas con al menos un ingrediente en casa, primero las que encajan con «Hoy para» y luego las que menos faltan. Nunca cambia el semáforo.",
+  "Help.PantryKeeps.Q": "¿Cómo sabe la app cuánto aguanta algo abierto?",
+  "Help.PantryKeeps.A": "Para leche, nata, yogur, queso crema, queso curado, mantequilla, beicon, salchichas, embutido en lonchas y mayonesa la app conoce un valor orientativo de cuánto suelen aguantar abiertos en la nevera, cada uno con su fuente (enlazada en la hoja del artículo). Si rellenas «Abierto el», «En casa» muestra una línea discreta con un reloj en los últimos días y después. Es un valor orientativo de tablas de conservación, no una garantía ni una afirmación sobre la histamina: míralo y huélelo igualmente. Nunca cambia el semáforo.",
   "Home.Generate.Action": "Crear un borrador de receta con esto",
   "Home.Generate.Hint": "La IA escribe un borrador que se valora como cualquier receta. Lo revisas antes de guardarlo.",
   "Home.Generate.Limit": "En las últimas 24 horas ya se han escrito {0} borradores. Podrás volver a hacerlo más tarde.",
