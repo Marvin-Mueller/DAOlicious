@@ -196,6 +196,7 @@ else
     private string _version = "";
     private string? _bringUrl;
     private bool _showAddedBy;
+    private DateOnly _today;
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
     private bool _hasSubstitutes;
@@ -211,6 +212,7 @@ else
     protected override void OnInitialized()
     {
         _version = Store.Version; // before reading: a change in between only costs one extra reload
+        _today = Audiences.Today();
         var entries = Store.GetAll();
         _lines = ShoppingList.Merge(entries);
         _lastMarket = Store.LastTripMarketId();
@@ -367,6 +369,10 @@ else
                         <span class="shop-item__note shop-item__note--product">
                             <Icon Name="tag" /><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@string.Join(" · ", hints)
                         </span>
+                    }
+                    @if (!line.Done && line.FreshOn is { Count: > 0 } freshOn)
+                    {
+                        <ShopFreshNote Days="freshOn" Today="_today" />
                     }
                     @if (!line.Done && ShoppingPriceStore.For(_prices, line.Name) is { } paid)
                     {

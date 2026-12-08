@@ -36,7 +36,8 @@ public sealed record PlannedMeal(
 /// <summary>A recipe of the plan together with the people it is cooked for.</summary>
 /// <param name="Recipe">The stored recipe.</param>
 /// <param name="People">The party of that meal.</param>
-public sealed record PlannedCooking(RecipeDetail Recipe, IReadOnlyList<ShoppingPerson> People);
+/// <param name="Day">Cooking day, if known (marks lines to buy fresh, <see cref="ShoppingEntry.FreshOn"/>).</param>
+public sealed record PlannedCooking(RecipeDetail Recipe, IReadOnlyList<ShoppingPerson> People, DateOnly? Day = null);
 
 /// <summary>
 /// Pure week-plan logic on the runtime path: weeks start on Monday, and planned meals turn
@@ -96,7 +97,7 @@ public static class MealPlan
             }
 
             list.AddRange(ShoppingList.FromRecipe(
-                meal.Recipe, meal.People, newId, meal.People.Count, servingsOf?.Invoke(meal.Recipe.Id)));
+                meal.Recipe, meal.People, newId, meal.People.Count, servingsOf?.Invoke(meal.Recipe.Id), meal.Day));
         }
 
         // A recipe planned twice is bought for both meals: "for 4 people", not "for 2".

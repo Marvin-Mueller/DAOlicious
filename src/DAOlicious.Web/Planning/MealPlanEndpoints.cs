@@ -169,7 +169,7 @@ public static class MealPlanEndpoints
                 .Select(m => (Meal: m, Recipe: recipes.GetById(m.RecipeId, language)))
                 .Where(m => m.Recipe is not null)
                 .Select(m => new PlannedCooking(m.Recipe!, [.. audiences.Resolve(m.Meal.AudienceKey).People
-                    .Select(p => new ShoppingPerson(p.Name, p.Settings))]))
+                    .Select(p => new ShoppingPerson(p.Name, p.Settings))], m.Meal.Day))
                 .ToList();
 
             var byRecipe = MealPlan.ShoppingEntries(meals, StoreText.NewId, id => extras.Get(id).Servings);
