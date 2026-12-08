@@ -289,14 +289,14 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8").strip() if path.is_file() else ""
 
 
-def default_client() -> Any:  # noqa: ANN401 -- anthropic.Anthropic or None
-    """Claude client when ``ANTHROPIC_API_KEY`` is set, else None."""
+def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN401 -- anthropic.Anthropic or None
+    """Claude client when ``ANTHROPIC_API_KEY`` is set, else None (*timeout_s* per request)."""
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not key:
         return None
     import anthropic  # noqa: PLC0415
 
-    return anthropic.Anthropic(api_key=key, timeout=_REQUEST_TIMEOUT_S, max_retries=1)
+    return anthropic.Anthropic(api_key=key, timeout=timeout_s, max_retries=1)
 
 
 def main(argv: list[str] | None = None) -> int:

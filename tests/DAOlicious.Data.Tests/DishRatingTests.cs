@@ -36,12 +36,25 @@ public sealed class DishRatingTests
         DishLine[] lines = [new("steinpilz", "Defining"), new("Butter", "Supporting")];
 
         var main = DishRating.For("[]", [], lines, party);
-        var likely = DishRating.For("[]", ["Butter"], [new("Butter", "Supporting")], [IntoleranceSettings.Default with { NotTolerated = ["Butter"] }]);
+        var likely = DishRating.For("[]", [], [new("Butter", "Supporting", Likely: true)], [IntoleranceSettings.Default with { NotTolerated = ["Butter"] }]);
 
         Assert.Equal(DishAnswer.ProbablyNot, main.Answer);
         Assert.Equal(new DishPoint("Steinpilz", false, true), Assert.Single(main.Points));
         Assert.Equal(DishAnswer.Ask, likely.Answer);
         Assert.True(Assert.Single(likely.Points).Likely);
+    }
+
+    [Fact]
+    public void OwnExperienceOnALikelyLineTheIngestDidNotFlag_StaysLikely()
+    {
+        // Zucker is a likely dessert line that no list flags, so it is not in the stored likely names.
+        var party = new[] { IntoleranceSettings.Default with { NotTolerated = ["Zucker"] } };
+        DishLine[] lines = [new("Rahm", "Defining"), new("Zucker", "Supporting", Likely: true)];
+
+        var result = DishRating.For("[]", [], lines, party);
+
+        Assert.Equal(DishAnswer.Ask, result.Answer);
+        Assert.Equal(new DishPoint("Zucker", Likely: true), Assert.Single(result.Points));
     }
 
     [Fact]

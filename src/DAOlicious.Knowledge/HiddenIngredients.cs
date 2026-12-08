@@ -57,9 +57,27 @@ public sealed class HiddenIngredients
     {
         ArgumentNullException.ThrowIfNull(dishName);
         var name = TraitMatcher.Fold(dishName);
-        var padded = $" {name} ";
         var named = new HashSet<DishType>();
-        foreach (var word in name.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+
+        // Phrases first; their words are then used up, so "sauce demi-glace" is a sauce, not a "glace".
+        var rest = $" {name} ";
+        foreach (var type in Types)
+        {
+            foreach (var phrase in type.Keywords.Where(k => k.Contains(' ', StringComparison.Ordinal)))
+            {
+                foreach (var ending in PluralEndings)
+                {
+                    var match = $" {phrase}{ending} ";
+                    if (rest.Contains(match, StringComparison.Ordinal))
+                    {
+                        _ = named.Add(type);
+                        rest = rest.Replace(match, "  ", StringComparison.Ordinal);
+                    }
+                }
+            }
+        }
+
+        foreach (var word in rest.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             var best = Types
                 .SelectMany(t => t.Keywords.Where(k => !k.Contains(' ', StringComparison.Ordinal) && EndsWord(word, k)).Select(k => (Type: t, k.Length)))
@@ -68,14 +86,6 @@ public sealed class HiddenIngredients
             if (best.Type is not null)
             {
                 _ = named.Add(best.Type);
-            }
-        }
-
-        foreach (var type in Types)
-        {
-            if (type.Keywords.Any(k => k.Contains(' ', StringComparison.Ordinal) && PluralEndings.Any(e => padded.Contains($" {k}{e} ", StringComparison.Ordinal))))
-            {
-                _ = named.Add(type);
             }
         }
 
