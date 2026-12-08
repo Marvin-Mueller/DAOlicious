@@ -330,9 +330,13 @@ public static class ShoppingList
             || string.Equals(stem, line.CanonicalName.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>The recipe's own wording; the SIGHI name only appears in "instead of …".</summary>
-    private static string NameOf(RecipeIngredientDto line)
+    /// <summary>
+    /// What a line is, without amount, in the recipe's own wording (also used for "not counted"
+    /// in the nutrition note); the SIGHI name only appears in "instead of …".
+    /// </summary>
+    public static string NameOf(RecipeIngredientDto line)
     {
+        ArgumentNullException.ThrowIfNull(line);
         // The recipe's own wording ("Zucchini") is more precise than a generic canonical name.
         var name = string.IsNullOrWhiteSpace(line.Item) ? WithoutQuantity(line.RawText, line.Unit) : line.Item.Trim();
         if (name.Length == 0)
