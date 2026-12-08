@@ -2,6 +2,7 @@ using DAOlicious.Data;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
@@ -138,6 +139,22 @@ public sealed class HouseholdFolderTests : IDisposable
             blocked: () => markets.ToggleFavourite("way/2"));
 
         Assert.Equal(["node/1", "way/2"], markets.FavouriteIds().Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task RecipeExtras_WaitForTheHouseholdGate()
+    {
+        var household = new HouseholdFolder(_dir);
+        var extras = new RecipeExtrasStore(household.PathOf(RecipeExtrasStore.FileName), household.Gate);
+
+        await AssertWaitsForGate(
+            household,
+            whileHeld: () => extras.SetFavorite("gratin", favorite: true),
+            blocked: () => extras.SetNote("gratin", "Mit Hafermilch"));
+
+        var gratin = extras.Get("gratin");
+        Assert.True(gratin.Favorite);
+        Assert.Equal("Mit Hafermilch", gratin.Note);
     }
 
     [Fact]

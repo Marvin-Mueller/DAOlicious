@@ -114,7 +114,7 @@ _ = builder.Services.AddSingleton<RecipeTrash>();
 _ = builder.Services.AddSingleton(new RecipePhotoStore(
     Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
 _ = builder.Services.AddSingleton(new RecipeExtrasStore(
-    household.PathOf(RecipeExtrasStore.FileName)));
+    household.PathOf(RecipeExtrasStore.FileName), household.Gate));
 
 // ---------------------------------------------------------------------------
 // DAOlicious: register recipe importer (on-demand ingest, delegates to Python)
