@@ -100,7 +100,8 @@ and that is often lacking in histamine intolerance, where the project started.
 
 **Everywhere**
 - **Made for the phone.** Installable PWA that works offline in the shop, passkey
-  sign-in with invitations for the household, light and dark mode with accent colours,
+  sign-in with invitations for the household, a separate household of their own for
+  friends and family, light and dark mode with accent colours,
   multilingual (English, German, Spanish, Swiss Standard German, Zurich and Bernese
   German), print view, data export and restore.
 

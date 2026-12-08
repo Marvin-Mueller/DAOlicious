@@ -1305,6 +1305,8 @@
   "Household.Invite.NameHint": "Zum Bischpiu «Familie Muster». Dr Link giut 7 Täg u nume einisch.",
   "Household.Invite.Button": "Link für e nöie Hushalt mache",
   "Household.Invite.For": "Nöie Hushalt: {0}",
+  "Help.Households.Q": "Chöi Fründe oder Familie d App o bruuche?",
+  "Help.Households.A": "Ja, mit emne eigete Hushalt: I de Iistellige unger «Wiiteri Hushält» machsch e Link. Wär ne uftuet, leit e Passkey a u überchunnt eigeti Lüt, Liste, Wucheplan, Tagebuech u Rezäpt. Dihr gseht nüt vonenang. Wär zu öiem eigete Hushalt söu ghöre, ladsch statt däm uf sire Personesite i.",
   "Invite.Invalid": "Dä Link isch abgloffe oder scho brucht worde. Frag nach emne nöie.",
   "Invite.ToSignIn": "Zum Aamäude",
   "Invite.Name": "Di Name",

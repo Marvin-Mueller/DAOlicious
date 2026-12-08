@@ -99,6 +99,41 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(guest.locator('.notice')).toBeVisible(); // used once, then invalid
   await guestContext.close();
 
+  // Another household (wish 17c): a link from the overview starts a fresh, separate household.
+  await page.goto('/profile/person/neu');
+  await page.locator('#name').fill('Mika');
+  await page.locator('.person-form__footer button').click();
+  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await page.locator('#household-name').fill('Nachbarn');
+  await page.locator('#haushalte form[action="/konto/haushalt-einladen"] button').click();
+  const householdLink = await page.locator('#household-link').inputValue();
+  expect(householdLink).toContain('/einladung/');
+  await expect(page.locator('#haushalte .row', { hasText: 'Nachbarn' })).toBeVisible();
+
+  const neighbourContext = await browser.newContext();
+  const neighbour = await neighbourContext.newPage();
+  await virtualAuthenticator(neighbour);
+  await neighbour.goto(householdLink);
+  await expect(neighbour.locator('.page-subtitle')).toContainText('Nachbarn');
+  await neighbour.locator('#invite-name').fill('Kim');
+  await neighbour.locator('form[data-passkey="create"] button[type="submit"]').click();
+  await expect(neighbour).toHaveURL(/\/profile\?willkommen=1/);
+  // A household of its own: none of ours (Mika, Alex), and it cannot start further households.
+  await expect(neighbour.locator('main')).not.toContainText('Mika');
+  await expect(neighbour.locator('main')).not.toContainText('Alex');
+  await expect(neighbour.locator('#haushalte')).toHaveCount(0);
+  const neighbourRemove = neighbour.locator('#zugang .delete-account');
+  await neighbourRemove.locator('summary').click();
+  await neighbourRemove.locator('form[action="/konto/loeschen"] button').click();
+  await expect(neighbour).toHaveURL(/\/anmelden\?geloescht=1/);
+  await neighbourContext.close();
+  // The used link is gone; Mika goes again to keep the shared demo data as it was.
+  await page.goto('/profile');
+  await expect(page.locator('#haushalte .row', { hasText: 'Nachbarn' })).toHaveCount(0);
+  await page.locator('#leute a.row', { hasText: 'Mika' }).click();
+  await page.locator('form[action="/profile/loeschen"] button').click();
+  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+
   // Sign out and back in with the first passkey.
   await page.goto('/profile/person/standard');
   await page.locator('form[action="/konto/abmelden"] button').click();

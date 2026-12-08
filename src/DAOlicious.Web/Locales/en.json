@@ -1305,6 +1305,8 @@
   "Household.Invite.NameHint": "For example “The Millers”. The link works for 7 days and only once.",
   "Household.Invite.Button": "Create a link for a new household",
   "Household.Invite.For": "New household: {0}",
+  "Help.Households.Q": "Can friends or family use the app too?",
+  "Help.Households.A": "Yes, with a household of their own: in Settings, “Other households” creates a link. Whoever opens it creates a passkey and gets their own people, lists, week plan, diary and recipes. Neither of you sees the other's. To add someone to your own household, invite them from their person page instead.",
   "Invite.Invalid": "This link has expired or was already used. Ask for a new one.",
   "Invite.ToSignIn": "Go to sign-in",
   "Invite.Name": "Your name",
