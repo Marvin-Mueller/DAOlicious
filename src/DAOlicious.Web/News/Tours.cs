@@ -60,8 +60,16 @@ public static class Tours
         new("plan-shop", new TextRef("Tour.PlanShop.Title"), new TextRef("Tour.PlanShop.Text"), "/woche"),
     ]);
 
+    /// <summary>Diary: its own tab, logging in two taps, the report for the doctor.</summary>
+    public static readonly Tour Diary = new("tagebuch", "/tagebuch", new TextRef("Tour.Diary.Name"),
+    [
+        new("nav-diary", new TextRef("Tour.Diary.Title"), new TextRef("Tour.Diary.Text"), "/tagebuch"),
+        new("diary-add", new TextRef("Tour.DiaryAdd.Title"), new TextRef("Tour.DiaryAdd.Text"), "/tagebuch"),
+        new("diary-report", new TextRef("Tour.DiaryReport.Title"), new TextRef("Tour.DiaryReport.Text"), "/tagebuch"),
+    ]);
+
     /// <summary>All tours.</summary>
-    public static IReadOnlyList<Tour> All { get; } = [Start, Audience, Shopping, Plan];
+    public static IReadOnlyList<Tour> All { get; } = [Start, Audience, Shopping, Plan, Diary];
 
     /// <summary>The tour with this id, or null.</summary>
     public static Tour? Find(string? id) => All.FirstOrDefault(t => t.Id == id);

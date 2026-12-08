@@ -2,12 +2,14 @@
 
 @* Places, not actions (importing is the "+" on the recipe list). Same destinations, two
    presentations: inline links in the top bar on wide screens, a bottom tab bar on phones
-   (thumb reach). CSS decides which one shows. A tab stays active on the pages below it
+   (thumb reach), at most five. The diary is a tab because it is daily use (ADR 0025).
+   CSS decides which one shows. A tab stays active on the pages below it
    (recipe, import), like in a native app. *@
 <nav class="@(Variant == "tabs" ? "tabbar" : "topnav")" aria-label="@(Variant == "tabs" ? T["Nav.Main"] : T["Nav.MainTop"])">
     @Item("/", "book", T["Nav.Recipes"], IsRecipes, null)
     @Item("/woche", "calendar", T["Nav.Plan"], Path.StartsWith("woche", StringComparison.Ordinal), "nav-plan")
     @Item("/einkauf", "basket", T["Nav.Shopping"], Path.StartsWith("einkauf", StringComparison.Ordinal), "nav-shopping")
+    @Item(DAOlicious.Web.Diary.DiaryEndpoints.PagePath, "notebook", T["Nav.Diary"], Path.StartsWith("tagebuch", StringComparison.Ordinal), "nav-diary")
     @Item("/profile", "settings", T["Nav.Settings"], IsSettings, "nav-settings")
 </nav>
 
