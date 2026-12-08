@@ -1,17 +1,7 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
-import type { Page } from '@playwright/test';
+import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 // Own entries on the shopping list: the department picker next to the field puts a line
 // under the picked heading. The list is shared server state, so only the phone run taps it.
-
-async function afterPost(page: Page, action: () => Promise<void>): Promise<void> {
-  const done = page.evaluate(() => new Promise<void>(resolve => {
-    (window as unknown as { Blazor: { addEventListener: (e: string, f: () => void) => void } })
-      .Blazor.addEventListener('enhancedload', () => resolve());
-  }));
-  await action();
-  await done;
-}
 
 test('Own entry: a picked department puts the line under that heading', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
