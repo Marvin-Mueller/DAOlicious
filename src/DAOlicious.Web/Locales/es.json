@@ -416,6 +416,8 @@
   "Plan.Empty.Title": "Esta semana aún está libre",
   "Plan.For": "Valorada para {0}, como elegiste arriba en «Hoy para».",
   "Plan.Gone": "Receta borrada",
+  "Plan.Leftovers.Ahead": "También está planificado para mañana: congela la segunda porción justo después de cocinar, en la nevera se acumula histamina.",
+  "Plan.Leftovers.Yesterday": "¿Sobras de ayer? Sácalas del congelador, en la nevera se acumula histamina. O cocina de nuevo.",
   "Plan.LoadError": "Las recetas no están disponibles ahora",
   "Plan.LoadError.Text": "Tu plan está aquí, solo faltan los semáforos y la compra por ahora. Vuelve a intentarlo más tarde.",
   "Plan.Meal.Breakfast": "Desayuno",
