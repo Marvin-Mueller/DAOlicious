@@ -56,6 +56,7 @@ public sealed class RecipeScorer(
             // The cooking context (determined during ingest) only steers which
             // substitution fits; it never changes the intrinsic load.
             var load = profile.ToLoad();
+            var content = doses?.Lookup(ingredient.CanonicalName);
             var candidates = substitutions
                 .FindAll(ingredient.CanonicalName, ingredient.RawText, ingredient.Context)
                 .Select(s => s with { Remaining = RemainingLoad(s, load) })
@@ -72,8 +73,9 @@ public sealed class RecipeScorer(
                 Contains: load.Contains,
                 MayContain: load.MayContain,
                 Alternatives: candidates,
-                CanonicalName: ingredient.CanonicalName));
-            doseLines.Add(new DoseLine(load.AnyTraits, ingredient.Amount, doses?.Lookup(ingredient.CanonicalName)));
+                CanonicalName: ingredient.CanonicalName,
+                Grams: RoundGrams(TraitDoseRule.GramsPerServing(ingredient.Amount, servings, content))));
+            doseLines.Add(new DoseLine(load.AnyTraits, ingredient.Amount, content));
         }
 
         if (doses is null)
@@ -85,6 +87,10 @@ public sealed class RecipeScorer(
         var classes = TraitDoseRule.ClassifyRecipe(doseLines, servings, doses.Thresholds);
         return [.. flags.Select((flag, i) => flag with { Doses = classes[i] })];
     }
+
+    /// <summary>Grams per serving as stored (one decimal); null stays unknown.</summary>
+    public static decimal? RoundGrams(decimal? grams) =>
+        grams is { } g ? Math.Round(g, 1, MidpointRounding.AwayFromZero) : null;
 
     /// <summary>
     /// The load a substitute still carries: whatever it does not fix stays from the original,
