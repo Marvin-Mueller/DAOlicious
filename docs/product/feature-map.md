@@ -24,7 +24,7 @@ turn into clutter.
   pick "Today for" who is eating; groups such as "Household" with a default. Private for
   now, public later.
 - Used mainly **on mobile** (shopping, cooking in the kitchen), import also on the
-  desktop via the Chefkoch extension.
+  desktop via the browser extension (Chefkoch and Swiss portals).
 
 ## Guardrails for features
 
@@ -123,6 +123,7 @@ other gaps).
 |---|---|---|
 | Sign-in with passkeys, invitations, own token for the extension (ADR 0015; site password only for `/ops`) | ✅ | |
 | Browser extension for chefkoch.de | ✅ | |
+| Extension traffic light on more portals (Fooby, Betty Bossi, Swissmilk, Migusto, GuteKüche; schema.org/Recipe pages) | ✅ | `more-portals` |
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | PDF via the print view (#44); a public link was rejected (`rejected.md`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |

@@ -46,7 +46,7 @@ export function isVerdict(value: unknown): value is Verdict {
  */
 export interface VerdictRequest {
   type: "verdict";
-  /** Full Chefkoch recipe detail URL, e.g. https://www.chefkoch.de/rezepte/<id>/... */
+  /** Full recipe page URL: Chefkoch (https://www.chefkoch.de/rezepte/<id>/...) or another portal. */
   url: string;
 }
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -109,6 +111,13 @@ class TestIds:
 
     def test_canonical_url_keeps_meaningful_query(self) -> None:
         assert canonical_url("https://Example.com/r?id=5&fbclid=x") == "https://example.com/r?id=5"
+
+    def test_shared_fixture_matches(self) -> None:
+        # The C# WebRecipeId reads the same file; the Verdict API relies on both agreeing.
+        fixture = Path(__file__).parent / "fixtures" / "web_recipe_ids.json"
+        for case in json.loads(fixture.read_text(encoding="utf-8"))["cases"]:
+            assert canonical_url(case["url"].strip()) == case["canonical"], case["url"]
+            assert recipe_id_for_url(case["url"]) == case["id"], case["url"]
 
     def test_social_hosts(self) -> None:
         assert is_social_url("https://www.instagram.com/p/abc/")
