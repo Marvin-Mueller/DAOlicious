@@ -1,3 +1,4 @@
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
@@ -9,7 +10,7 @@ public sealed class ShoppingAisleMemoryTests : IDisposable
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-aisles-" + Guid.NewGuid().ToString("N"));
 
-    private ShoppingAisleMemory NewMemory() => new(Path.Combine(_dir, ShoppingAisleMemory.FileName));
+    private ShoppingAisleMemory NewMemory() => new(new HouseholdFolder(_dir));
 
     /// <inheritdoc/>
     public void Dispose()
@@ -66,5 +67,23 @@ public sealed class ShoppingAisleMemoryTests : IDisposable
 
         Assert.Null(memory.For("Item 0"));
         Assert.Equal("pantry", memory.For($"Item {ShoppingAisleMemory.MaxItems}"));
+    }
+
+    [Fact]
+    public void ChoosingTheSameDepartmentAgain_KeepsAnItemInRegularUse()
+    {
+        var memory = NewMemory();
+        memory.Remember("Hafermilch", "drinks", Noon);
+        for (var i = 1; i < ShoppingAisleMemory.MaxItems; i++)
+        {
+            memory.Remember($"Item {i}", "pantry", Noon.AddMinutes(i));
+        }
+
+        // Picked again this week: it counts as recent, so the next newcomer evicts "Item 1".
+        memory.Remember("Hafermilch", "drinks", Noon.AddDays(1));
+        memory.Remember("Newcomer", "pantry", Noon.AddDays(2));
+
+        Assert.Equal("drinks", memory.For("Hafermilch"));
+        Assert.Null(memory.For("Item 1"));
     }
 }

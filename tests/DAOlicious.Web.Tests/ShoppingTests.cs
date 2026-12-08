@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
@@ -396,8 +397,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
                 _ = services.RemoveAll<ShoppingListStore>();
                 _ = services.RemoveAll<ShoppingShareStore>();
                 _ = services.RemoveAll<ShoppingAisleMemory>();
-                _ = services.AddSingleton(new ShoppingAisleMemory(
-                    Path.Combine(Path.GetDirectoryName(list.FilePath)!, ShoppingAisleMemory.FileName)));
+                _ = services.AddSingleton(new ShoppingAisleMemory(new HouseholdFolder(Path.GetDirectoryName(list.FilePath)!)));
                 _ = services.AddSingleton(query);
                 _ = services.AddSingleton(people);
                 _ = services.AddSingleton(new GroupStore(Path.Combine(Path.GetDirectoryName(people.FilePath)!, "groups.json")));

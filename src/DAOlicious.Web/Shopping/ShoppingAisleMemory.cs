@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
@@ -13,10 +14,10 @@ public sealed record RememberedAisle(string Item, string Department, DateTimeOff
 /// Where the household sorts its own items, in <c>shopping-aisles.json</c> next to the
 /// profiles (also in the backup and the export): learnt when a line is moved to another
 /// department or a department is picked when adding it, used the next time the same item is
-/// added with "automatic" before the guess from the recipe DB. Kept across trips.
-/// Runtime path: file reads and writes only.
+/// added with "automatic" before the guess from the recipe DB. Kept across trips. All changes
+/// are serialised under the household's gate (ADR 0027). Runtime path: file reads and writes only.
 /// </summary>
-public sealed class ShoppingAisleMemory(string filePath)
+public sealed class ShoppingAisleMemory(HouseholdFolder household)
 {
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "shopping-aisles.json";
@@ -24,8 +25,8 @@ public sealed class ShoppingAisleMemory(string filePath)
     /// <summary>Most items kept; the oldest go first.</summary>
     public const int MaxItems = 500;
 
-    private readonly Lock _gate = new();
-    private readonly JsonListFile<RememberedAisle> _file = new(filePath);
+    private readonly Lock _gate = household.Gate;
+    private readonly JsonListFile<RememberedAisle> _file = household.ListFile<RememberedAisle>(FileName);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
@@ -47,7 +48,8 @@ public sealed class ShoppingAisleMemory(string filePath)
 
     /// <summary>
     /// Remembers <paramref name="department"/> for the item <paramref name="name"/> (a name or
-    /// its merge key). Unknown departments, empty and overlong names are ignored.
+    /// its merge key). Unknown departments, empty and overlong names are ignored. Choosing the
+    /// same department again refreshes the entry, so items in regular use are evicted last.
     /// </summary>
     public void Remember(string? name, string? department, DateTimeOffset at)
     {
@@ -61,7 +63,7 @@ public sealed class ShoppingAisleMemory(string filePath)
         lock (_gate)
         {
             var all = Load();
-            if (all.FirstOrDefault(a => a.Item == key)?.Department == department)
+            if (all.FirstOrDefault(a => a.Item == key) is { } known && known.Department == department && known.At >= at)
             {
                 return;
             }

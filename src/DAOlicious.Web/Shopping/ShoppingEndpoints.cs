@@ -102,9 +102,12 @@ public static class ShoppingEndpoints
 
         _ = app.MapPost(MovePath, (IFormCollection form, ShoppingListStore list, ShoppingAisleMemory memory, TimeProvider time) =>
         {
-            list.Move(form["key"].ToString(), form["department"].ToString());
-            // The next time this item is added on "automatic", it goes where it was moved to.
-            memory.Remember(form["key"].ToString(), form["department"].ToString(), time.GetUtcNow());
+            // The next time this item is added on "automatic", it goes where it was moved to; a
+            // stale sheet whose line is gone teaches nothing.
+            if (list.Move(form["key"].ToString(), form["department"].ToString()))
+            {
+                memory.Remember(form["key"].ToString(), form["department"].ToString(), time.GetUtcNow());
+            }
             return Results.LocalRedirect(PagePath);
         });
 
