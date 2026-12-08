@@ -59,7 +59,7 @@ computed without guessing, and how far ahead it can be planned.
    short as the recipe allows). Without rule rows nothing is moved ahead except what the
    recipe says. No rule without a source; the hint is text, never a verdict change.
 5. **Shown where it is used.** "Ablauf" opens the timeline as a sheet from the occasion
-   block on `/woche`, from the "Today" card on the day ([plans/dish-vote.md](../plans/dish-vote.md)'s card shows the
+   block on `/woche`, from the "Today" card on the day ([features/dish-vote.md](dish-vote.md)'s card shows the
    occasion's name and serving time) and from the day before ("Morgen: Weihnachten, am
    Vortag: Dessert"). It prints with the existing print styles. The cooking mode is not
    changed in this design.

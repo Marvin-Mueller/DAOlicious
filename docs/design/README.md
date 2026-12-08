@@ -75,6 +75,23 @@ bg / surface / surface-2 / soft, on-accent on accent):
 | Pflaume | 7.3 / 7.8 / 6.7 / 6.4, 7.8 | 8.1 / 7.5 / 6.8 / 6.8, 7.8 |
 | Rote Bete | 6.9 / 7.4 / 6.4 / 6.1, 7.4 | 7.8 / 7.2 / 6.6 / 6.7, 7.5 |
 
+### Text size
+
+Under Settings → Darstellung the person picks **Normal**, **Gross** (125 %) or **Sehr gross**
+(150 %) for this device (wish 45b, [plans/display-settings.md](../plans/display-settings.md)).
+`/darstellung?text=normal|gross|sehr-gross` sets the cookie `dao-text`, `App.razor` writes
+`data-text="large|larger"` onto `<html>`, and `tokens.css` raises the root size; everything in
+`rem` follows, media queries keep their breakpoints. Rules for building with it:
+- Size text, spacing and tap targets in `rem` (they grow); a hard minimum that must not grow
+  is `--tap-floor` (44 px). Pictures without text may keep their pixel size.
+- `--text-2xl` and `--text-3xl` keep their normal pixel size at every text size: they are
+  large already.
+- Large-text exceptions live in `css/text-size.css` under `:root[data-text]`, never on a page.
+  Tab bar: labels grow only while the longest one fits (`3cqi`), below 360 px icons only, the
+  label stays the link's accessible name.
+- Every page must hold at 320 px with *Sehr gross* without sideways scrolling: a new main page
+  goes into the list in `e2e/tests/text-size.spec.ts`.
+
 ### Contrast (checked, WCAG AA)
 
 Text ≥ 4.5:1, large text and UI elements (switch, traffic-light dot) ≥ 3:1, in both
@@ -86,7 +103,7 @@ relative luminance) and writes the result into the PR.
 | Building block | Where | When |
 |---|---|---|
 | Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/hilfe`); from 768px also the navigation |
-| Bottom tab bar | `Layout/NavMenu.razor` (`Variant="tabs"`) | places only (recipes, week, shopping, diary, settings), max. 5 tabs (full since the diary tab, ADR 0025). At the top on desktop |
+| Bottom tab bar | `Layout/NavMenu.razor` (`Variant="tabs"`) | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). At the top on desktop. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2) |
 | Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
 | Section | `.section`, `.section__title` | structure within a page |
 | List/row | `.list`, `.row` (`__thumb`, `__title`, `__meta`, `__chevron`) | everything you tap to go deeper |
@@ -144,7 +161,7 @@ relative luminance) and writes the result into the PR.
 | "More on this" line | `<RecipeArticles>`, `.verdict-panel__more` (css/articles.css): label plus short article titles as underlined links, each at least `--tap-min` high, wrapping like words | one quiet line at the end of the verdict panel linking background articles (ADR 0041) |
 | Article | `/wissen/{id}`, `.back-link`, then `.article` with `__body` (paragraphs, lists, bold from `ArticleMarkup`), `__disclaimer`, `__sources` (numbered, small, muted, with the "reviewed" month) | sourced background text; reuse for travel packs, techniques and course paths |
 | Step list | `.steps-list` (css/course-paths.css): `ol` with a numbered accent circle per item, `__body` holding a `__why` line and the step's content (list rows, `<Notice>`), `.path-progress` (`--warn`) for quiet per-person lines | ordered "do this, then this" content in the article family: the cooking course path `/wissen/kurs/{id}` ([features/course-paths.md](../features/course-paths.md)) |
-| Today card | `<TodayCard>`, `.today-card` (css/today-card.css), vote inside `<TodayVote>` (css/today-vote.css: `.vote`, `.vote__row`, `.vote__pick` with `aria-pressed`) | recipe list under "Today for": today's dishes, fresh-buying hints and the vote on tonight's dish ([plans/dish-vote.md](../plans/dish-vote.md)). Card variant on the soft `--color-accent-soft` surface: `btn--secondary` and chosen chips take `--color-surface` (chips with an accent outline), so they do not vanish into the card; reuse it for any control on a soft card |
+| Today card | `<TodayCard>`, `.today-card` (css/today-card.css), vote inside `<TodayVote>` (css/today-vote.css: `.vote`, `.vote__row`, `.vote__pick` with `aria-pressed`, `.vote__swap` icon link, `.vote__share` share row) | recipe list under "Today for": today's dishes, fresh-buying hints and the vote on tonight's dish ([features/dish-vote.md](../features/dish-vote.md)). Card variant on the soft `--color-accent-soft` surface: `btn--secondary` and chosen chips take `--color-surface` (chips with an accent outline), so they do not vanish into the card; reuse it for any control on a soft card |
 | Questions | `.faq`, `details.faq__item` | short answers on „Hilfe und Feedback“ (`/hilfe`) |
 | Roadmap board | `/entwicklung`, `css/roadmap.css`: `.roadmap__col`, `.roadmap-item`, `.roadmap-tag` (`--wish`, `--you`, `--rework`) | glanceable status columns: one per segment on phones, side by side from 64rem; a title and one tag per row |
 

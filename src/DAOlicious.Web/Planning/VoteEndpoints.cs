@@ -10,7 +10,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// Form posts of the vote on tonight's dish (docs/plans/dish-vote.md), shown in the "Today" card on the
+/// Form posts of the vote on tonight's dish (docs/features/dish-vote.md), shown in the "Today" card on the
 /// recipe list. Antiforgery-validated by <c>UseAntiforgery()</c> (every handler reads the
 /// form). Candidates and verdicts come from stored flags and the party's settings only; the
 /// winner becomes a normal week-plan entry.
@@ -35,7 +35,7 @@ public static class VoteEndpoints
     /// <summary>Query parameter that picks who votes on this device ("Wer wählt?").</summary>
     public const string VoterParam = "waehlt";
 
-    /// <summary>The meal a vote is for (docs/plans/dish-vote.md, decision 1: tonight's dinner).</summary>
+    /// <summary>The meal a vote is for (docs/features/dish-vote.md, decision 1: tonight's dinner).</summary>
     public const MealSlot Meal = MealSlot.Dinner;
 
     /// <summary>Whether a vote can be offered: a party of two or more and no dinner planned on the day.</summary>
@@ -59,6 +59,8 @@ public static class VoteEndpoints
     /// <summary>Maps the vote routes.</summary>
     public static IEndpointRouteBuilder MapVoteEndpoints(this IEndpointRouteBuilder app)
     {
+        _ = app.MapVoteSwapEndpoints();
+
         _ = app.MapPost("/heute/wahl/starten", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
             MealPlanStore plan, RecipeExtrasStore extras, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>
@@ -126,7 +128,7 @@ public static class VoteEndpoints
 
     /// <summary>
     /// One person's ballot (a household person here, a guest on the invitation page): only a
-    /// candidate that still suits the whole party takes it (docs/plans/dish-vote.md, decision 3); the last
+    /// candidate that still suits the whole party takes it (docs/features/dish-vote.md, decision 3); the last
     /// ballot of the party decides. Returns the notice for the page, or null.
     /// </summary>
     public static string? Cast(

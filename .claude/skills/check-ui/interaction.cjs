@@ -12,7 +12,7 @@ const base = process.argv[2] || 'http://localhost:5241';
 const paths = [
   ['Filter all', '/', p => p.locator('.segmented a', { hasText: 'Alle' })],
   ['Open recipe', '/', p => p.locator('.list a').first()],
-  ['Tab settings', '/', p => p.locator('.tabbar a[href="/profile"]')],
+  ['Household button', '/', p => p.locator('a.topbar__me')],
   ['Theme dark', '/profile', p => p.locator('a.segmented__item', { hasText: 'Dunkel' })],
   ['Open person', '/profile', p => p.locator('a.row[href^="/profile/person/"]').first()],
   // "Mag nicht": Enter turns the word into a chip without a request, then save.

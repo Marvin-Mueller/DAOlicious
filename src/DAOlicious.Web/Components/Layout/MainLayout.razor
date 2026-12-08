@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject NavigationManager Nav
+@inject DAOlicious.Web.Profiles.AudienceResolver Audiences
 
 <a class="skip-link" href="#main">@T["Layout.SkipToContent"]</a>
 
@@ -16,6 +17,19 @@
            at the top right. Active on its pages (help, news). *@
         <a href="/hilfe" class="icon-btn topbar__help" aria-label="@T["Help.Title"]" aria-current="@(IsHelp ? "page" : null)" data-tour="help">
             <Icon Name="help" />
+        </a>
+        @* Household and settings: set up once, changed rarely, so the round button at the far
+           right that iOS apps use for the profile, not a tab. Shows the initial of the person
+           signed in on this device; without one, the people icon. *@
+        <a href="/profile" class="topbar__me" aria-label="@T["Nav.Settings.Button"]" aria-current="@(IsSettings ? "page" : null)" data-tour="nav-settings">
+            @if (Initial is { } initial)
+            {
+                <span class="topbar__initial" aria-hidden="true">@initial</span>
+            }
+            else
+            {
+                <Icon Name="users" />
+            }
         </a>
     </div>
 </header>
@@ -53,6 +67,21 @@
         {
             var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
             return path is "hilfe" or "entwicklung" || path.StartsWith("neuigkeiten", StringComparison.Ordinal);
+        }
+    }
+
+    private bool IsSettings => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].StartsWith("profile", StringComparison.Ordinal);
+
+    // First letter of the signed-in person's name, upper case in the page's language.
+    private string? Initial
+    {
+        get
+        {
+            var id = DAOlicious.Web.Accounts.SignedIn.PersonId(Http);
+            var name = id is null ? null : Audiences.People.FirstOrDefault(p => p.Id == id)?.Name?.Trim();
+            return string.IsNullOrEmpty(name)
+                ? null
+                : System.Globalization.StringInfo.GetNextTextElement(name).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
         }
     }
 

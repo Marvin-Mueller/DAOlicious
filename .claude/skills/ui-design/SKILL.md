@@ -19,7 +19,7 @@ First read `docs/product/principles.md`: Marvin's standing requirements, they al
 3. Only if nothing fits, build a new building block: in `app.css` (tokens only) and,
    if it needs markup, as a component under `Components/UI/`. Add it to `/design`
    and enter it in the building block table in `docs/design/README.md`.
-4. **Fit, not bolted on** (principles item 3, `docs/automation/developer.md` section
+4. **Fit, not bolted on** (principles item 3, `docs/automation/developer-build.md` section
    4b): where does the feature belong in the flow recipe → shopping → cooking? If it
    does not fit the existing pages, navigation or building blocks, adapt those first
    (restructure, extend the design system) instead of adding a page, button or

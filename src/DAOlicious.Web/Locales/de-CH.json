@@ -5,5 +5,8 @@
   "Theme.Accent.Plum": "Zwetschge",
   "Trait.Walnut": "Baumnüsse",
   "Nutrition.Short": "≈ {0} kcal · {1} g Eiweiss",
-  "Nutrition.Protein": "Eiweiss"
+  "Nutrition.Protein": "Eiweiss",
+  "Theme.TextSize": "Textgrösse",
+  "Theme.TextSize.Large": "Gross",
+  "Theme.TextSize.Larger": "Sehr gross"
 }

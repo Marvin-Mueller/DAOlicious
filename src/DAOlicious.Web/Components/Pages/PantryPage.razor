@@ -3,6 +3,7 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Planning
 @inject PantryStore Store
+@inject StapleStore Staples
 @inject AudienceResolver Audiences
 @inject IStorageRules StorageRules
 
@@ -72,12 +73,13 @@ else
     </div>
     @foreach (var item in _items)
     {
-        <PantryItemSheet Item="item" SheetId="@SheetId(item)" Today="_today" Rule="PantryStorage.RuleFor(item.Name, _rules)" />
+        <PantryItemSheet Item="item" SheetId="@SheetId(item)" Today="_today" Rule="PantryStorage.RuleFor(item.Name, _rules)" Staple="_staples.GetValueOrDefault(item.Key)" />
     }
 }
 
 @code {
     private IReadOnlyList<PantryItem> _items = [];
+    private Dictionary<string, Staple> _staples = [];
     private IReadOnlyList<(string Department, IReadOnlyList<PantryItem> Items)> _groups = [];
     private int _opened;
     private DateOnly _today;
@@ -88,6 +90,7 @@ else
     {
         _today = Audiences.Today();
         _items = Store.All();
+        _staples = Staples.All().ToDictionary(s => s.Key, StringComparer.Ordinal);
         _rules = _items.Count > 0 ? StorageRules.All() : [];
         _groups = Pantry.ByDepartment(_items);
         _opened = _items.Count(i => i.Opened is not null);
