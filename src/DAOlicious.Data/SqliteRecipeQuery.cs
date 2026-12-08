@@ -9,8 +9,12 @@ namespace DAOlicious.Data;
 /// Runtime path: reads recipes from SQLite via pre-computed fields.
 /// No scoring, no writing, no network — deterministic.
 /// The list reads and parses all rows once and keeps them until the file changes (Rows.cs).
+/// With a <paramref name="household"/>, only the recipes that household has show (memberships,
+/// <see cref="RecipeHouseholds"/>); without one, every row (a household's own DB, tools, tests).
 /// </summary>
-public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipeQuery
+/// <param name="connectionString">The recipe DB.</param>
+/// <param name="household">The household whose recipes to read, or null for all rows.</param>
+public sealed partial class SqliteRecipeQuery(string connectionString, string? household = null) : IRecipeQuery
 {
     /// <summary>The database file, for the change stamp of the cached list rows; null in memory.</summary>
     private readonly string? _databaseFile = DatabaseFile(connectionString);
@@ -37,7 +41,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
         }
 
         // Rows come sorted by stored verdict and title, so filtering keeps the order.
-        List<RecipeListItem> results = [.. ListRows()
+        List<RecipeListItem> results = [.. HouseholdRows()
             .Where(r => Matches(filter, r.StoredVerdict, r.StoredUnfixableCore))
             .Select(r => Item(r, r.StoredVerdict, r.StoredUnfixableCore, Summary(r.DefaultRelevant, language), r.Scores?.Default))];
         return Localize(results, language);
@@ -81,6 +85,11 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
     public RecipeDetail? GetById(string id, ContentLanguage? language = null)
     {
         using var conn = OpenConnection();
+        if (household is not null && !RecipeHouseholds.Sees(conn, household, id))
+        {
+            return null;
+        }
+
         using var cmd = conn.CreateCommand();
         // FlagsVersionExpression returns a fixed column name or literal — no user input.
 #pragma warning disable CA2100
@@ -153,7 +162,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
     {
         var language = filter.Language ?? ContentLanguage.Original;
         var results = new List<RecipeListItem>();
-        foreach (var row in ListRows())
+        foreach (var row in HouseholdRows())
         {
             var (verdict, unfixable, relevant) = RecipeEvaluation.Evaluate(row.Flags, row.Ingredients, audience);
             if (Matches(filter, verdict, unfixable))
@@ -166,6 +175,36 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
             .OrderBy(r => r.Verdict)
             .ThenBy(r => r.Title, StringComparer.Ordinal)];
     }
+
+    /// <summary>
+    /// The cached rows the household has (all of them without a household). The membership
+    /// table lives in the same file, so the filtered list is kept as long as the cached rows
+    /// are the same instance (unchanged file stamp, Rows.cs) and is read again with them.
+    /// </summary>
+    private IReadOnlyList<ListRow> HouseholdRows()
+    {
+        var rows = ListRows();
+        if (household is null)
+        {
+            return rows;
+        }
+
+        if (Volatile.Read(ref _householdRows) is { } cached && ReferenceEquals(cached.All, rows))
+        {
+            return cached.Visible;
+        }
+
+        using var conn = OpenConnection();
+        var visible = RecipeHouseholds.Visibility(conn, household);
+        List<ListRow> mine = [.. rows.Where(r => visible(r.Id))];
+        Volatile.Write(ref _householdRows, new HouseholdSnapshot(rows, mine));
+        return mine;
+    }
+
+    private HouseholdSnapshot? _householdRows;
+
+    /// <summary>The household's rows, filtered from exactly the cached list <paramref name="All"/>.</summary>
+    private sealed record HouseholdSnapshot(IReadOnlyList<ListRow> All, IReadOnlyList<ListRow> Visible);
 
     // -----------------------------------------------------------------------
     // Helpers — query building

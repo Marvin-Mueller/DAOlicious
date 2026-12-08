@@ -35,6 +35,18 @@ def test_unless_rules_out_steeping_tea_and_marinating():
     assert techniques.tag(steps) == []
 
 
+def test_ziehen_lassen_is_poaching_only_in_a_liquid():
+    steps = [
+        "Die Sauce 10 Minuten ziehen lassen.",
+        "Die Gewürze im Öl ziehen lassen.",
+        "Die Suppe vom Herd nehmen und ziehen lassen.",
+        "Die Klösse ins siedende Salzwasser geben und 15 Minuten ziehen lassen.",
+        "Den Fisch in der Gemüsebrühe ziehen lassen.",
+    ]
+
+    assert [(t["step"], t["id"]) for t in techniques.tag(steps)] == [(3, "poach"), (4, "poach")]
+
+
 def test_unless_only_counts_in_the_same_sentence():
     steps = ["Salat waschen. Das Ei im siedenden Wasser 4 Minuten pochieren."]
 

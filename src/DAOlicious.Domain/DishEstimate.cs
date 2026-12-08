@@ -17,7 +17,16 @@ public enum DishAnswer
 /// <param name="Name">Name of the ingredient as the rating names it.</param>
 /// <param name="Likely">Not on the menu, only probable for this kind of dish.</param>
 /// <param name="Blocking">This point alone makes the dish "probably not".</param>
-public sealed record DishPoint(string Name, bool Likely, bool Blocking = false);
+/// <param name="CanonicalName">
+/// The flag's canonical (German) name. It stays when <paramref name="Name"/> is replaced by a
+/// display name in the UI language, so matching against dish lines and food keys does not
+/// depend on the shown language.
+/// </param>
+public sealed record DishPoint(string Name, bool Likely, bool Blocking = false, string? CanonicalName = null)
+{
+    /// <summary>The name to match dish lines and food keys with: the canonical name, else <see cref="Name"/>.</summary>
+    public string Key => CanonicalName ?? Name;
+}
 
 /// <summary>The estimate for one dish and a party: the answer and the points behind it, described ones first.</summary>
 public sealed record DishEstimateResult(DishAnswer Answer, IReadOnlyList<DishPoint> Points);
@@ -46,7 +55,7 @@ public static class DishEstimate
             .Select(flag =>
             {
                 var likely = isLikely(flag);
-                return new DishPoint(flag.CanonicalName ?? flag.DisplayName, likely, Blocking: !likely && VerdictRule.ContributionOf(flag) == Verdict.Red);
+                return new DishPoint(flag.CanonicalName ?? flag.DisplayName, likely, Blocking: !likely && VerdictRule.ContributionOf(flag) == Verdict.Red, flag.CanonicalName);
             })
             .GroupBy(p => (Name: p.Name.ToUpperInvariant(), p.Likely))
             .Select(g => g.First() with { Blocking = g.Any(p => p.Blocking) })

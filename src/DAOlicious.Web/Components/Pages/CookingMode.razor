@@ -218,6 +218,7 @@ else
     // Today's party and the stored answers: the last screen asks who has not answered yet.
     private IReadOnlyList<DAOlicious.Domain.PersonProfile> _cooking = [];
     private IReadOnlyList<TriedEntry>? _tried;
+    private IReadOnlyList<RatingEntry>? _ratings;
 
     // Amounts for everyone at the table, guests included, as on the recipe page (portions.md).
     private double _factor = 1.0;
@@ -235,6 +236,7 @@ else
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
             _cooking = audience.People;
             _tried = extras.Tried;
+            _ratings = extras.Ratings;
             _loadError = false;
         }
         catch (Exception ex)
@@ -302,10 +304,10 @@ else
 
     private sealed record CookScreen(int Step, int Part, int PartCount, string Text, string? Note, IReadOnlyList<string> Parts);
 
-    /// <summary>"Tolerated it?" on the last screen, only for today's people without an answer (backlog cooking-tolerated).</summary>
+    /// <summary>"How was it?" on the last screen, only for today's people who still owe the yes/no or the stars.</summary>
     private RenderFragment AskTried() => __builder =>
     {
-        <RecipeTried RecipeId="@_recipe!.Id" People="_cooking" Cooking="_cooking" Tried="_tried" OnlyOpen="true" />
+        <RecipeTried RecipeId="@_recipe!.Id" People="_cooking" Cooking="_cooking" Tried="_tried" Ratings="_ratings" OnlyOpen="true" />
     };
 
     /// <summary>Reads the screen aloud with a voice on the device (js/cook-voice.js shows it only then, ADR 0043).</summary>

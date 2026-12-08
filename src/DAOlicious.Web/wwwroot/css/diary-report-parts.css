@@ -1,0 +1,22 @@
+/* ---------------------------------------------------------------------------
+   Parts of the doctor report (ADR 0051, wish 29b): a muted line under the tools says what
+   is in and what is left out (screen only); the footer line ends the document on screen
+   and on paper and says when, for whom and with which parts it was made.
+--------------------------------------------------------------------------- */
+
+.diary-report__parts {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+.diary-report__footer {
+    margin-top: var(--space-6);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-line);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+
+@media print {
+    .diary-report__parts { display: none !important; }
+}

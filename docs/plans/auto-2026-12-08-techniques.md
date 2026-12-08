@@ -29,7 +29,7 @@ matters in a how-to.
    a step" pill (`css/howto.css`), added to `docs/design/README.md`.
 4. **Architecture:** pure ingest module (`techniques.py`, `techniques.json`) called from
    `upsert_recipe` and `upsert_variant`, so import, re-rating and the demo seed all tag; one
-   nullable column on two tables (schema version 6); C# reads it into
+   nullable column on two tables (schema version 7); C# reads it into
    `RecipeDetail.Techniques`; pure `StepHowTos` places tags on screens. No runtime matching.
 
 ## Design
@@ -54,7 +54,7 @@ matters in a how-to.
 - Wrong tags: precision-first vocabulary, `unless` words, tests per pattern.
 - Offsets are code points in Python and UTF-16 units in C#: equal for German text; anything
   else falls back to the first screen of the step.
-- Schema version race with #314 (also version 6): whichever merges second renumbers to 7.
+- Schema version race with #314 (also version 6): #314 merged first, so this PR is schema version 7.
 
 ## Acceptance criteria
 - The demo pasta shows "So geht's: Anschwitzen" on step 3 and "Al dente" on step 1; the sheet

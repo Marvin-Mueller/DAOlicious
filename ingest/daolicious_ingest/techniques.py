@@ -14,7 +14,9 @@ ids to how-to articles and places them on a step's screen; it never matches word
 
 Precision beats recall: a missed tag costs nothing, a wrong tag shows a how-to that does not
 fit. An ``unless`` pattern in the same sentence as the match rules it out ("Tee 5 Minuten
-ziehen lassen" is no poaching).
+ziehen lassen" is no poaching). A pattern may also name ``needs`` words, one of which must be
+in the same sentence ("ziehen lassen" is poaching only next to "wasser", "brühe", ...; a
+sauce or spices in oil "ziehen lassen" are not).
 
 Pure, no I/O beyond reading the vocabulary once, no LLM.
 """
@@ -39,14 +41,28 @@ _SENTENCE_END = re.compile(r"[.!?;](?:\s|$)")
 
 
 @dataclass(frozen=True)
+class _Pattern:
+    regex: re.Pattern[str]
+    needs: tuple[re.Pattern[str], ...]
+
+
+@dataclass(frozen=True)
 class _Technique:
     id: str
-    patterns: tuple[re.Pattern[str], ...]
+    patterns: tuple[_Pattern, ...]
     unless: tuple[re.Pattern[str], ...]
 
 
 def _word(pattern: str) -> re.Pattern[str]:
     return re.compile(r"(?<![\w])(?:" + pattern + r")(?![\w])")
+
+
+def _pattern(entry: str | dict[str, Any]) -> _Pattern:
+    if isinstance(entry, str):
+        return _Pattern(_word(entry), ())
+    # A needs word may end a compound ("salzwasser", "gemüsebrühe"), so no leading boundary.
+    needs = tuple(re.compile(r"(?:" + n + r")(?![\w])") for n in entry["needs"])
+    return _Pattern(_word(entry["pattern"]), needs)
 
 
 @cache
@@ -55,7 +71,7 @@ def _vocabulary() -> tuple[_Technique, ...]:
     return tuple(
         _Technique(
             id=entry["id"],
-            patterns=tuple(_word(p) for p in entry["patterns"]),
+            patterns=tuple(_pattern(p) for p in entry["patterns"]),
             unless=tuple(_word(p) for p in entry.get("unless", [])),
         )
         for entry in data["techniques"]
@@ -77,10 +93,12 @@ def _sentence(text: str, at: int) -> str:
 
 
 def _first_match(technique: _Technique, step: str) -> int | None:
-    hits = sorted(m.start() for p in technique.patterns for m in p.finditer(step))
-    for at in hits:
+    hits = sorted((m.start(), p.needs) for p in technique.patterns for m in p.regex.finditer(step))
+    for at, needs in hits:
         sentence = _sentence(step, at)
-        if not any(u.search(sentence) for u in technique.unless):
+        if any(u.search(sentence) for u in technique.unless):
+            continue
+        if not needs or any(n.search(sentence) for n in needs):
             return at
     return None
 

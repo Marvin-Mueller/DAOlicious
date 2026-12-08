@@ -22,6 +22,16 @@ public sealed class RecipeHaveFilterTests
     private static RecipeListView View(string query) =>
         RecipeListView.From(new QueryCollection(Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(query)));
 
+    [Theory]
+    [InlineData("?habe=Reis&habe=Zucchini", true)]
+    [InlineData("?habe=Reis&showRed=true", true)]
+    [InlineData("?habe=Reis&zeit=30", false)]
+    [InlineData("?habe=Reis&kategorie=suppe", false)]
+    [InlineData("?habe=Reis&q=pfanne", false)]
+    [InlineData("?zeit=30", false)]
+    public void OnlyHaveFilters_OnlyWhenTheWordsAloneNarrowTheList(string query, bool expected) =>
+        Assert.Equal(expected, View(query).OnlyHaveFilters);
+
     [Fact]
     public void Have_KeepsRecipesUsingAWord_MostUsedFirstThenFewestMissing()
     {
