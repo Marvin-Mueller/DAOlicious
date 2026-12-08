@@ -60,7 +60,7 @@
   "Cook.Uses": "Dafür brauchst du",
   "Cook.Voice.Cloud": "Sprachsteuerung geht auf diesem Gerät nur über das Internet. Darum bleibt sie aus.",
   "Cook.Voice.Denied": "Ohne Mikrofon geht die Sprachsteuerung nicht.",
-  "Cook.Voice.Intro.Download": "Beim ersten Mal lädt der Browser sein Sprachpaket aufs Gerät, einmalig.",
+  "Cook.Voice.Download": "Der Browser lädt sein Sprachpaket aufs Gerät, einmalig.",
   "Cook.Voice.Intro.Go": "Los geht's",
   "Cook.Voice.Intro.Off": "„Stopp“, damit nicht mehr zugehört wird",
   "Cook.Voice.Intro.Private": "Was du sagst, bleibt auf dem Gerät. Nichts geht ins Internet.",

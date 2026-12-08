@@ -60,7 +60,7 @@
   "Cook.Uses": "You'll need",
   "Cook.Voice.Cloud": "On this device, voice control only works over the internet, so it stays off.",
   "Cook.Voice.Denied": "Voice control needs the microphone.",
-  "Cook.Voice.Intro.Download": "The first time, the browser loads its speech pack onto the device, once.",
+  "Cook.Voice.Download": "The browser is loading its speech pack onto the device, once.",
   "Cook.Voice.Intro.Go": "Let's go",
   "Cook.Voice.Intro.Off": "“stop listening” to end it",
   "Cook.Voice.Intro.Private": "What you say stays on this device. Nothing goes to the internet.",

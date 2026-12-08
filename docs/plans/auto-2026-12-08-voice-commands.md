@@ -40,12 +40,15 @@ in this stage:
    Domain, Data, ingest, API or the extension; no network, no LLM.
 
 ## Design
-- **Availability:** `SpeechRecognition.available({langs, processLocally: true})` decides;
-  "available" or "downloadable" shows the switch, anything else (or no API) hides it. The
+- **Availability:** the switch shows wherever `SpeechRecognition.available` exists; the
+  question `available({langs, processLocally: true})` is asked only on the first tap, never
+  on page load (some Chromium builds without a speech engine crash the tab on it, and the
+  cooking mode must never be at risk from an optional feature). "unavailable" says "only over
+  the internet" and puts the switch away for the visit. The
   recognizer is created with `processLocally = true`; if the browser does not keep that
   flag, voice switches off with the "only over the internet" pill. Errors `network` and
   `language-not-supported` switch it off the same way; never a cloud fallback.
-  "downloadable": the first-use sheet adds one line, and switching on calls
+  "downloadable": a pill says the browser loads its speech pack, and switching on calls
   `SpeechRecognition.install(...)` (the browser's own model, not from our server).
 - **Read-aloud:** shown only when `speechSynthesis` offers a voice marked `localService` for
   the UI language (exact culture first, then base language). Recognition pauses while it

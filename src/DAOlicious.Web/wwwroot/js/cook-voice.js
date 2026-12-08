@@ -42,7 +42,10 @@
     const Recognition = () => [window.SpeechRecognition, window.webkitSpeechRecognition]
         .find(R => typeof R === 'function' && typeof R.available === 'function') ?? null;
 
-    // "available", "downloadable" or "unavailable" for recognition on the device.
+    // "available", "downloadable" or "unavailable" for recognition on the device. Asked only
+    // after a tap on the switch, never on page load: in some Chromium builds without a speech
+    // engine this very call crashes the tab, and the cooking mode must never be at risk from
+    // an optional feature.
     const availability = async lang => {
         const R = Recognition();
         if (!R) return 'unavailable';
@@ -71,7 +74,6 @@
     let idle = 0;
     let restarts = [];
     let pillTimer = 0;
-    let support = 'unavailable';
 
     const phrases = () => Object.fromEntries(actions.map(a => {
         const key = `say${a.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())}`;
@@ -203,11 +205,20 @@
     const switchOn = async () => {
         const R = Recognition();
         if (!R) return;
-        if (support === 'downloadable') {
+        const lang = data().lang;
+        let state = await availability(lang);
+        if (state === 'downloadable') {
             // The browser loads its own speech pack, once, onto the device (never from us).
-            try { support = await R.install({ langs: [data().lang], processLocally: true }) ? 'available' : 'downloadable'; }
-            catch { support = 'downloadable'; }
-            if (support !== 'available') { pill(text('cloud'), 4000); return; }
+            pill(text('download'), 4000);
+            try { state = await R.install({ langs: [lang], processLocally: true }) ? 'available' : 'unavailable'; }
+            catch { state = 'unavailable'; }
+        }
+        if (state !== 'available') {
+            // Only over the internet here: say so once and put the switch away for this visit.
+            const button = toggle();
+            if (button) button.hidden = true;
+            pill(text('cloud'), 4000);
+            return;
         }
         setOn(true, text('listening'));
     };
@@ -219,7 +230,6 @@
             try { seen = localStorage.getItem(introKey) === '1'; } catch { /* ask again */ }
             const intro = $('[data-voice-intro]');
             if (!seen && intro?.showPopover) {
-                $('[data-voice-download]', intro).hidden = support !== 'downloadable';
                 intro.showPopover();
                 return;
             }
@@ -244,7 +254,7 @@
         for (const b of $$('[data-voice-read]')) b.hidden = !can;
     };
 
-    const init = async () => {
+    const init = () => {
         if (!toggle()) {
             // Left the cooking mode: nothing keeps listening or speaking.
             if (on) setOn(false);
@@ -255,9 +265,10 @@
         stopListening();
         showState();
         showReadButtons();
-        support = await availability(data().lang);
+        // Shown wherever the browser could recognise on the device; whether it really can is
+        // asked on the first tap (see availability).
         const button = toggle();
-        if (button) button.hidden = support === 'unavailable';
+        if (button) button.hidden = !Recognition();
     };
 
     window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (toggle()) showReadButtons(); });

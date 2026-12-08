@@ -60,7 +60,7 @@
   "Cook.Uses": "Necesitas",
   "Cook.Voice.Cloud": "En este dispositivo, el control por voz solo funciona por internet, así que sigue desactivado.",
   "Cook.Voice.Denied": "El control por voz necesita el micrófono.",
-  "Cook.Voice.Intro.Download": "La primera vez, el navegador carga su paquete de voz en el dispositivo, una sola vez.",
+  "Cook.Voice.Download": "El navegador carga su paquete de voz en el dispositivo, una sola vez.",
   "Cook.Voice.Intro.Go": "Empezar",
   "Cook.Voice.Intro.Off": "«deja de escuchar» para terminar",
   "Cook.Voice.Intro.Private": "Lo que dices se queda en el dispositivo. Nada va a internet.",

@@ -13,8 +13,8 @@ async function stubSpeech(page: Page, fake: Fake) {
   await page.addInitScript(({ state, voices }) => {
     const w = window as unknown as Record<string, unknown>;
     class FakeRecognition {
-      static available = async () => state;
-      static install = async () => true;
+      static available = async () => { w.__probes = ((w.__probes as number) ?? 0) + 1; return state; };
+      static install = async () => { w.__installed = true; return true; };
       lang = '';
       continuous = false;
       interimResults = false;
@@ -114,7 +114,8 @@ test('Read-aloud speaks the current step with a voice on the device', async ({ p
   expect(spoken).toHaveLength(1);
   expect(spoken[0]).toContain('Schritt 1 von 5, Teil 2 von 2.');
   expect(spoken[0]).toContain('25–30 Minuten gar ziehen lassen');
-  expect(spoken[0]).toContain('Dafür brauchst du: 100 g Hähnchenschenkel');
+  // The amount follows "Today for", so only the name is checked.
+  expect(spoken[0]).toMatch(/Dafür brauchst du: .*Hähnchenschenkel/);
 });
 
 test('Without speech on the device there is no microphone and no read-aloud', async ({ page }) => {
@@ -125,11 +126,35 @@ test('Without speech on the device there is no microphone and no read-aloud', as
   await expect(page.locator('#schritt-1 [data-voice-read]')).toBeHidden();
 });
 
-test('Cloud-only recognition keeps the microphone hidden', async ({ page }) => {
+test('Opening the cooking mode never asks the speech engine', async ({ page }) => {
+  // Some Chromium builds without an engine crash the tab on that question, so it waits for a tap.
+  await stubSpeech(page, { state: 'available', voices: true });
+  await page.goto(`${recipe}/kochen`);
+  await expect(page.locator('[data-voice-toggle]')).toBeVisible();
+  await page.locator('#schritt-0 a.btn--primary').click();
+  await expect(page.locator('#schritt-1')).toHaveClass(/is-current/);
+  expect(await page.evaluate(() => (window as unknown as { __probes?: number }).__probes ?? 0)).toBe(0);
+});
+
+test('Cloud-only recognition says so on the first tap and puts the microphone away', async ({ page }) => {
   await stubSpeech(page, { state: 'unavailable', voices: true });
   await page.goto(`${recipe}/kochen`);
   await expect(page.locator('#schritt-0 [data-voice-read]')).toBeVisible();
-  await expect(page.locator('[data-voice-toggle]')).toBeHidden();
+  const mic = page.locator('[data-voice-toggle]');
+  await mic.click();
+  await page.locator('#voice-intro [data-voice-go]').click();
+  await expect(page.locator('[data-voice-pill]')).toHaveText('Sprachsteuerung geht auf diesem Gerät nur über das Internet. Darum bleibt sie aus.');
+  await expect(mic).toBeHidden();
+  expect(await page.evaluate(() => (window as unknown as { __rec?: unknown }).__rec ?? null)).toBeNull();
+});
+
+test('A speech pack the browser still has to load is installed on the first switch-on', async ({ page }) => {
+  await stubSpeech(page, { state: 'downloadable', voices: false });
+  await page.goto(`${recipe}/kochen`);
+  await page.locator('[data-voice-toggle]').click();
+  await page.locator('#voice-intro [data-voice-go]').click();
+  await expect(page.locator('[data-voice-toggle]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => (window as unknown as { __installed?: boolean }).__installed)).toBe(true);
 });
 
 test('Commands match at the end of what was said, without accents or punctuation', async ({ page }) => {

@@ -1,6 +1,7 @@
 @* Voice in the cooking mode (ADR 0043, wish 22b): the switch in the cooking bar, the sheet
    shown on the first switch-on, and the status pill. js/cook-voice.js reveals the switch
-   only where the browser recognises speech on the device, never through a cloud service.
+   where the browser offers on-device recognition and checks it on the first tap; it never
+   uses a cloud service.
    The command phrases are UI texts (Locales, "|" between alternatives), so the script
    holds no language data. Without JavaScript nothing of this shows. *@
 <button type="button" class="icon-btn cook-voice" data-voice-toggle hidden aria-pressed="false"
@@ -16,7 +17,7 @@
         data-text-stop-timer="@T["Cook.Voice.TimerStopped"]" data-text-no-timer="@T["Cook.Voice.NoTimer"]"
         data-text-stopped="@T["Cook.Voice.Stopped"]" data-text-listening="@T["Cook.Voice.Listening"]"
         data-text-paused="@T["Cook.Voice.Paused"]" data-text-denied="@T["Cook.Voice.Denied"]"
-        data-text-cloud="@T["Cook.Voice.Cloud"]" data-text-uses="@T["Cook.Uses"]">
+        data-text-cloud="@T["Cook.Voice.Cloud"]" data-text-download="@T["Cook.Voice.Download"]" data-text-uses="@T["Cook.Uses"]">
     <Icon Name="mic" />
 </button>
 
@@ -33,7 +34,6 @@
         <li>@T["Cook.Voice.Intro.Off"]</li>
     </ul>
     <p class="hint">@T["Cook.Voice.Intro.Private"]</p>
-    <p class="hint" data-voice-download hidden>@T["Cook.Voice.Intro.Download"]</p>
     <button type="button" class="btn btn--primary" data-voice-go>@T["Cook.Voice.Intro.Go"]</button>
 </div>
 
