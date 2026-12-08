@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Diary;
@@ -48,33 +49,44 @@ public static class DiaryText
         return entry.Kind switch
         {
             DiaryKind.Complaint => ComplaintList(entry.Complaints, t),
-            DiaryKind.Phase => entry.Phase == DietPhase.None ? t["Diary.Phase.Ended"] : Phase(entry.Phase, t),
+            DiaryKind.Phase => entry.Phase == DietPhase.None ? t["Diary.Phase.Ended"] : Phase(entry.Phase, t, entry.Diet),
             DiaryKind.Meal or DiaryKind.ThresholdDismissed or _ => entry.Title ?? "",
         };
     }
 
-    /// <summary>Name of an elimination diet phase.</summary>
-    public static string Phase(DietPhase phase, Texts t)
+    /// <summary>Name of an elimination diet phase (low FODMAP phases say so).</summary>
+    public static string Phase(DietPhase phase, Texts t, EliminationDiet diet = EliminationDiet.Histamine)
     {
         ArgumentNullException.ThrowIfNull(t);
-        return phase switch
+        var name = phase switch
         {
             DietPhase.Avoidance => t["Diary.Phase.Avoidance"],
             DietPhase.Testing => t["Diary.Phase.Testing"],
-            DietPhase.LongTerm or DietPhase.None or _ => t["Diary.Phase.LongTerm"],
+            DietPhase.LongTerm or DietPhase.None or _ => diet == EliminationDiet.LowFodmap ? t["Diary.Fodmap.LongTerm"] : t["Diary.Phase.LongTerm"],
         };
+        return diet == EliminationDiet.LowFodmap ? t["Diary.Fodmap.Phase", name] : name;
     }
 
     /// <summary>What to do in a phase.</summary>
-    public static string PhaseText(DietPhase phase, Texts t)
+    public static string PhaseText(DietPhase phase, Texts t, EliminationDiet diet = EliminationDiet.Histamine)
     {
         ArgumentNullException.ThrowIfNull(t);
-        return phase switch
+        return (diet, phase) switch
         {
-            DietPhase.Avoidance => t["Diary.Phase.Avoidance.Text"],
-            DietPhase.Testing => t["Diary.Phase.Testing.Text"],
-            DietPhase.LongTerm or DietPhase.None or _ => t["Diary.Phase.LongTerm.Text"],
+            (EliminationDiet.LowFodmap, DietPhase.Avoidance) => t["Diary.Fodmap.Avoidance.Text"],
+            (EliminationDiet.LowFodmap, DietPhase.Testing) => t["Diary.Fodmap.Testing.Text", FodmapPhases.DaysPerGroup],
+            (EliminationDiet.LowFodmap, _) => t["Diary.Fodmap.LongTerm.Text"],
+            (_, DietPhase.Avoidance) => t["Diary.Phase.Avoidance.Text"],
+            (_, DietPhase.Testing) => t["Diary.Phase.Testing.Text"],
+            _ => t["Diary.Phase.LongTerm.Text"],
         };
+    }
+
+    /// <summary>Name of a FODMAP group: the trait's name, lactose its own word.</summary>
+    public static string Group(FodmapGroup group, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return group == FodmapGroup.Lactose ? t["Diary.Fodmap.Lactose"] : t.TraitName(FodmapPhases.Trait(group));
     }
 
     /// <summary>How many foods of a meal carry a histamine or lactose load.</summary>

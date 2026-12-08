@@ -3,7 +3,8 @@ namespace DAOlicious.Domain;
 /// <summary>The current phase of an elimination diet and since when.</summary>
 /// <param name="Phase">The phase.</param>
 /// <param name="Since">When it started.</param>
-public sealed record CurrentPhase(DietPhase Phase, DateTimeOffset Since)
+/// <param name="Diet">Which elimination diet it belongs to.</param>
+public sealed record CurrentPhase(DietPhase Phase, DateTimeOffset Since, EliminationDiet Diet = EliminationDiet.Histamine)
 {
     /// <summary>Day of the phase, counting the start day as day 1.</summary>
     public int Day(DateOnly today, Func<DateTimeOffset, DateOnly> localDate)
@@ -33,7 +34,7 @@ public static class DiaryPhases
     {
         ArgumentNullException.ThrowIfNull(entries);
         var latest = entries.Where(e => e.Kind == DiaryKind.Phase).MaxBy(e => e.At);
-        return latest is { Phase: not DietPhase.None } ? new CurrentPhase(latest.Phase, latest.At) : null;
+        return latest is { Phase: not DietPhase.None } ? new CurrentPhase(latest.Phase, latest.At, latest.Diet) : null;
     }
 
     /// <summary>Test meals by food (case ignored), in the order of the first test, with complaints afterwards.</summary>
