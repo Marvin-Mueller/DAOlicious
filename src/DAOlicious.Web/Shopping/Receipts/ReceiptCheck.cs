@@ -90,6 +90,37 @@ public static class ReceiptCheck
     }
 
     /// <summary>
+    /// The products to keep from a posted receipt check (wish 11c): for each row whose index the
+    /// person ticked in <paramref name="keep"/>, the item and the printed name of its receipt line,
+    /// the matched one (<c>Line</c>) or else the one picked for it (<c>Source</c>). Rows without a
+    /// line, unknown or repeated indices and overlong names are skipped.
+    /// </summary>
+    public static IReadOnlyList<(string Item, string Product)> Kept(
+        IReadOnlyList<(string? Name, string? Line, string? Source)> rows, IEnumerable<string?> keep)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(keep);
+        var kept = new List<(string, string)>();
+        var seen = new HashSet<int>();
+        foreach (var value in keep)
+        {
+            if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var i) || i >= rows.Count || !seen.Add(i))
+            {
+                continue;
+            }
+
+            var (name, line, source) = rows[i];
+            var product = string.IsNullOrWhiteSpace(line) ? ParseSource(source)?.Name : line.Trim();
+            if (!string.IsNullOrWhiteSpace(name) && product is { Length: > 0 and <= ShoppingProductStore.MaxProductLength })
+            {
+                kept.Add((name, product));
+            }
+        }
+
+        return kept;
+    }
+
+    /// <summary>
     /// When a price from the receipt counts as paid: noon (UTC) of the confirmed date; today,
     /// an unreadable date, one in the future or one older than <see cref="MaxAge"/> give <paramref name="now"/>.
     /// </summary>

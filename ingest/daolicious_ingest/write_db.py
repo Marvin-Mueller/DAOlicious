@@ -11,12 +11,14 @@ Design principle (CLAUDE.md):
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sqlite3
 from typing import Any
 
 from daolicious_ingest import departments
 from daolicious_ingest.categorize import suggest_tags
+from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.rules_stamp import current_stamp
 
 # ---------------------------------------------------------------------------
@@ -32,7 +34,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -177,6 +179,33 @@ def create_schema(conn: sqlite3.Connection) -> None:
         )
     """)
 
+    # Written variants of a recipe (ADR 0034 with addendum, wish 15c, write_variant.py): one row
+    # per recipe, base (``original``; ``own`` for wish 43) and the swaps it resolves, stored in
+    # ``concerns`` as ``line=substitute`` by line, joined with ``|``. Lines (each with
+    # ``replaces``) and flags in the same format as ``recipes``; changes_json lists every change
+    # with its reason; source_hash is the hash of the base text it was written from.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS recipe_variants (
+            recipe_id           TEXT NOT NULL,
+            base                TEXT NOT NULL,
+            concerns            TEXT NOT NULL,
+            ingredients_json    TEXT NOT NULL,
+            instructions_json   TEXT NOT NULL,
+            flags_json          TEXT NOT NULL,
+            changes_json        TEXT NOT NULL,
+            verdict             INTEGER NOT NULL,
+            prep_time_minutes   INTEGER,
+            cook_time_minutes   INTEGER,
+            rest_time_minutes   INTEGER,
+            total_time_minutes  INTEGER,
+            flags_version       INTEGER,
+            rules_stamp         TEXT,
+            source_hash         TEXT NOT NULL,
+            written_at          TEXT NOT NULL,
+            PRIMARY KEY (recipe_id, base, concerns)
+        )
+    """)
+
     # Stamp the schema version last, once every migration above has run. Never lower it:
     # a file stamped by a newer ingest keeps its number (the app reports the mismatch).
     (stored,) = conn.execute("PRAGMA user_version").fetchone()
@@ -259,6 +288,30 @@ def upsert_recipe(
             _nutrition(enriched_recipe),
         ),
     )
+    _drop_stale_variants(conn, enriched_recipe)
+
+
+def _drop_stale_variants(conn: sqlite3.Connection, enriched_recipe: dict[str, Any]) -> None:
+    """A recipe written with other text (edit, re-import) loses its written variants.
+
+    Their lines and swap keys point at the old text (ADR 0034 addendum); the app falls back
+    to the derived view until one is written again. Re-rating keeps the text and the variants.
+    """
+    source = RecipeSource(
+        str(enriched_recipe["title"]),
+        tuple(
+            str(item.get("raw", "")).strip()
+            for item in enriched_recipe.get("ingredients", [])
+            if isinstance(item, dict)
+        ),
+        tuple(str(step) for step in enriched_recipe.get("instructions", [])),
+    )
+    # A table not created yet (schema older than version 4) has nothing to drop.
+    with contextlib.suppress(sqlite3.OperationalError):
+        conn.execute(
+            "DELETE FROM recipe_variants WHERE recipe_id = ? AND source_hash <> ?",
+            (enriched_recipe["id"], source.source_hash()),
+        )
 
 
 def _nutrition(enriched_recipe: dict[str, Any]) -> str | None:

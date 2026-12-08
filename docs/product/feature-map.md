@@ -81,6 +81,7 @@ other gaps).
 | Traffic light with reasons ("Why yellow?") | ✅ | |
 | Substitutes per ingredient | ✅ | |
 | Adapted recipe: "Original · Adapted" switch, substitutes in the lines (amount × ratio) and next to the original in the steps | ✅ M | recipe page, print, cooking mode and share text; the list buys the substitute in its amount (15d, `docs/plans/auto-2026-12-08-rewrite-everywhere.md`); ADR 0034, `docs/plans/auto-2026-12-08-rewrite-deterministic.md` |
+| Written variant where a substitute cooks differently (steps, amounts, times), on request, reviewed once | 🟡 M | stage 1 built (storage, ingest job, re-rating, reader); request, review and display follow; ADR 0034 addendum, `docs/plans/auto-2026-12-08-rewrite-llm.md` |
 | Cooking context (frying vs. dough) | ✅ | |
 | Rating per person (profiles) | ✅ | `/profile` |
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
@@ -96,7 +97,7 @@ other gaps).
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | ✅ M | dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); note per row on the list and filter "Everyone likes it" (#35) |
 | Override your own tolerance per ingredient ("I do tolerate it") | ✅ | per person "tolerates anyway" / "does not tolerate" in the settings; runtime compares names with flags and recipe lines (#70) |
-| **Food and symptom diary** per person (meals, complaints, hints, report for the doctor, elimination phases) | ✅ M | `/tagebuch` (own tab since `diary-tab`), ADR 0025, plan `food-diary.md`; hints only, never a diagnosis; stages 1–4 built (#105, #113); offers to count small amounts of an avoided trait as fine from the counts (wish 16b, ADR 0035) |
+| **Food and symptom diary** per person (meals, complaints, hints, report for the doctor, elimination phases) | ✅ M | `/tagebuch` (own tab since `diary-tab`), ADR 0025, plan `food-diary.md`; hints only, never a diagnosis; stages 1–4 built (#105, #113); nutrition per meal, day total and report averages (`nutrition-diary`, wish 12f); offers to count small amounts of an avoided trait as fine from the counts (wish 16b, ADR 0035) |
 | **Eating out: kitchen card** (what to leave out and what to ask, in the restaurant's language) | ✅ M | `/auswaerts` under Recipes, from the "Today for" sheet, the person page and the app icon; fixed templates in de, en, es, fr, it, pt (es–pt unchecked), offline, ADR 0033, plan `auto-2026-12-08-allergy-card.md`; menu photo (14c) still open |
 | **Nutri-Score and balanced plate** in the recipe list, chosen per person | ✅ M | computed at import for the original and the default substitution (2023 Nutri-Score method, SGE plate), neutral badge, person page "Nährwerte"; shows once the food table is in the private data repo (ADR 0031, plan `auto-2026-12-08-nutrition-scores.md`) |
 | Disclaimer / note "test your individual threshold" | ✅ | once on the first visit (list or recipe page), then behind "How we rate" next to the traffic light (#40) |
@@ -127,6 +128,7 @@ other gaps).
 | Check a product in the shop: barcode by camera or number, answer for "Today for" with the why, never green on missing data | ✅ | wish 13c, ADR 0032, `ProductScanSheet`, `js/scanner.js`, plan `auto-2026-12-08-scanner-camera.md` |
 | Products with small amounts: label percentages and serving size give an upper bound per serving, Yellow where a person takes small amounts | ✅ | wish 13d, ADR 0032 (addendum 13d), `product_doses.py`, `ProductAnswer.Lifted`, plan `auto-2026-12-08-scanner-small-amounts.md` |
 | Our product per item and market (household memory, set in the item sheet) | ✅ | wish 11c, `shopping-products.json`, plan `auto-2026-12-08-preferred-product.md` |
+| Our product learned from a receipt (switch on the receipt check, never over a hand-set product) | ✅ | wish 11c, plan `auto-2026-12-08-preferred-product-receipts.md` |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
 | Send the shopping list to Bring! (official deep link, token link) | ✅ M | stage 2, `docs/plans/auto-2026-12-07-shopping-stage-2.md` |
 | Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; map with "Search this area" up to 25 km and more chains, ADR 0020; household notes per favourite market (`market-notes.json`) |

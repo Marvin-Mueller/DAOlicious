@@ -16,6 +16,9 @@ public static class OneTimeSecret
     /// <summary>Kind for a new invitation or device link.</summary>
     public const string InvitationLink = "link";
 
+    /// <summary>Kind for a new agent key (ADR 0038).</summary>
+    public const string AgentKey = "agent";
+
     private const string Purpose = "DAOlicious.Accounts.OneTimeSecret";
 
     /// <summary>Stores <paramref name="secret"/> of a <paramref name="kind"/> for the next view of <paramref name="path"/>.</summary>

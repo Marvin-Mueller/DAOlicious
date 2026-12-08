@@ -46,7 +46,7 @@ public class KnowledgeBaseTests
     public void Profile_UsesRawText_WhenCanonicalIsBroken()
     {
         var profile = Kb.LookupProfile(string.Empty, "1 TL, gehäuft Paniermehl");
-        Assert.Equal(FoodTraits.Gluten, profile?.Contains);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans, profile?.Contains);
     }
 
     [Theory]
@@ -150,6 +150,43 @@ public class KnowledgeBaseTests
         var glucose = Assert.Single(flag.Candidates, c => c.ToDisplay == "Glukosesirup");
 
         Assert.Equal(FoodTraits.None, glucose.Remaining!.AnyTraits);
+    }
+
+    [Fact]
+    public void Garlic_GarlicOilSolvesFructans()
+    {
+        var flag = FlagFor("2 Knoblauchzehen", "knoblauchzehe");
+        var oil = Assert.Single(flag.Candidates, c => c.ToDisplay == "Knoblauchöl");
+
+        Assert.Equal(FoodTraits.Fructans, flag.Contains);
+        Assert.Equal(FoodTraits.None, oil.Remaining!.AnyTraits);
+    }
+
+    [Fact]
+    public void Onion_SpringOnionGreenSolvesFructans()
+    {
+        var flag = FlagFor("1 Zwiebel", "zwiebel");
+        var green = Assert.Single(flag.Candidates, c => c.ToDisplay == "Frühlingszwiebelgrün");
+
+        Assert.Equal(FoodTraits.None, green.Remaining!.AnyTraits);
+    }
+
+    [Fact]
+    public void Flour_GlutenFreeMixSolvesGlutenAndFructans()
+    {
+        var flag = FlagFor("200 g Mehl", "mehl");
+        var mix = Assert.Single(flag.Candidates, c => c.ToDisplay == "Glutenfreie Mehlmischung");
+
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans, flag.Contains);
+        Assert.Equal(FoodTraits.None, mix.Remaining!.AnyTraits);
+    }
+
+    [Fact]
+    public void Lentils_AsMeatSubstitute_BringGosAlong()
+    {
+        var own = Kb.LookupProfile("linse", "Rote Linsen")!;
+
+        Assert.Equal(FoodTraits.Gos | FoodTraits.Legumes | FoodTraits.Nickel, own.Contains);
     }
 
     [Fact]
