@@ -43,7 +43,8 @@ public enum RecipeSort
 /// <param name="OnlyLiked">Only recipes without anything a person of the party does not like (tastes, ADR 0006).</param>
 /// <param name="OnlyInSeason">Only recipes whose main ingredients are fresh this month (stored masks, ADR 0039).</param>
 /// <param name="FromPantry">"Cook with what I have": only recipes the pantry covers in part, fewest missing first (wish 20d, ADR 0040).</param>
-public sealed record RecipeListView(
+/// <param name="Have">Words typed under "Ich habe noch" (wish 28b, ADR 0048); null or empty = off. See <c>RecipeListView.Have.cs</c>.</param>
+public sealed partial record RecipeListView(
     string? Query = null,
     bool ShowRed = false,
     int? MaxMinutes = null,
@@ -54,7 +55,8 @@ public sealed record RecipeListView(
     bool OnlyLiked = false,
     bool OnlyTriedByAll = false,
     bool OnlyInSeason = false,
-    bool FromPantry = false)
+    bool FromPantry = false,
+    IReadOnlyList<string>? Have = null)
 {
     /// <summary>Diets offered in the filter sheet with their URL value and text key.</summary>
     public static readonly IReadOnlyList<(Diet Diet, string Value, TextRef Label)> DietOptions =
@@ -79,11 +81,11 @@ public sealed record RecipeListView(
     /// <summary>Number of active filters besides the search and the verdict segment (for the filter button).</summary>
     public int FilterCount =>
         (MaxMinutes is null ? 0 : 1) + (OnlyFavorites ? 1 : 0) + (Category is null ? 0 : 1) + (Diet is null ? 0 : 1) + (OnlyLiked ? 1 : 0) + (OnlyTriedByAll ? 1 : 0)
-        + (OnlyInSeason ? 1 : 0) + (FromPantry ? 1 : 0);
+        + (OnlyInSeason ? 1 : 0) + (FromPantry ? 1 : 0) + HaveWords.Count;
 
     /// <summary>The same view without filters and with the default order (search and segment stay).</summary>
     public RecipeListView WithoutFilters() =>
-        this with { MaxMinutes = null, OnlyFavorites = false, Category = null, Diet = null, OnlyLiked = false, OnlyTriedByAll = false, OnlyInSeason = false, FromPantry = false, Sort = RecipeSort.Fit };
+        this with { MaxMinutes = null, OnlyFavorites = false, Category = null, Diet = null, OnlyLiked = false, OnlyTriedByAll = false, OnlyInSeason = false, FromPantry = false, Have = null, Sort = RecipeSort.Fit };
 
     /// <summary>true when a search text is set.</summary>
     public bool HasQuery => !string.IsNullOrWhiteSpace(Query);
@@ -127,7 +129,8 @@ public sealed record RecipeListView(
             query["schmeckt"] == "1",
             query["vertragen"] == "1",
             query["saison"] == "1",
-            query[PantryParam] == "1");
+            query[PantryParam] == "1",
+            ReadHave(query[HaveParam]));
     }
 
     /// <summary>URL of this view on the recipe list (only non-default values appear).</summary>
@@ -190,7 +193,7 @@ public sealed record RecipeListView(
             parameters["sort"] = sort;
         }
 
-        return QueryHelpers.AddQueryString("/", parameters);
+        return WithHave(QueryHelpers.AddQueryString("/", parameters));
     }
 #pragma warning restore CA1055
 
@@ -260,7 +263,7 @@ public sealed record RecipeListView(
                 && (!OnlyInSeason || (month is { } m && r.Season?.InSeason(m) == true))
                 && (Category is null || RecipeTags.Has(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)), Category)))
             .Select(r => (Recipe: r, Score: search.Score(r.Title, SearchTerms(r, extras)), Home: AtHome(r, pantry)))
-            .Where(x => x.Score > 0 && (!FromPantry || x.Home.Counts));
+            .Where(x => x.Score > 0 && (!(FromPantry || HasHave) || x.Home.Counts));
 
         var titles = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase);
         var ordered = Sort switch
@@ -274,6 +277,10 @@ public sealed record RecipeListView(
             // Taste is an explicit choice, never the default order (ADR 0055); then as by fit.
             RecipeSort.Stars => hits.OrderBy(x => Stars(x.Recipe).Group).ThenByDescending(x => Stars(x.Recipe).Lowest)
                 .ThenByDescending(x => Stars(x.Recipe).Mean).ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict),
+            // Typed words: the recipes that use most of them first, then fewest missing, then the
+            // traffic light (ADR 0048 point 2); Red is already filtered out for the party.
+            RecipeSort.Fit or _ when HasHave => hits.OrderByDescending(x => x.Score).ThenByDescending(x => x.Home.Covered.Count)
+                .ThenBy(x => x.Home.Missing.Count).ThenBy(x => x.Recipe.Verdict),
             // The traffic light first as everywhere, then what is missing least (ADR 0040 point 6).
             RecipeSort.Fit or _ when FromPantry => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict)
                 .ThenBy(x => x.Home.Missing.Count).ThenByDescending(x => x.Home.Covered.Count),
@@ -288,9 +295,4 @@ public sealed record RecipeListView(
         }
     }
 
-    /// <summary>What of the recipe is at home; no match when the filter is off or nothing is at home.</summary>
-    public PantryMatch AtHome(RecipeListItem recipe, IReadOnlyList<PantryItem>? pantry) =>
-        FromPantry && pantry is { Count: > 0 } && recipe is not null
-            ? PantryCoverage.Of(recipe.CanonicalNames, pantry)
-            : PantryMatch.None;
 }
