@@ -96,6 +96,8 @@
     <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open />
 }
 
+<DiaryNutritionReport Entries="_entries" LocalDate="Audiences.LocalDate" />
+
 <section class="section" aria-labelledby="report-entries">
     <h2 id="report-entries" class="section__title">@T["Diary.Report.Entries"]</h2>
     @if (_entries.Count == 0)
@@ -130,6 +132,10 @@
                                 @if (entry.IsTest)
                                 {
                                     @($" ({T["Diary.Meal.Test.Badge"]})")
+                                }
+                                @if (entry.Nutrition is { } eaten)
+                                {
+                                    @($" · {T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]}")
                                 }
                             }
                             @if (entry.Note is { Length: > 0 } note)

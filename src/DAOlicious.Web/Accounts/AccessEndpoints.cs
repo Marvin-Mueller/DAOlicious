@@ -17,6 +17,7 @@ internal static class AccessEndpoints
     public static void MapAccessEndpoints(this IEndpointRouteBuilder app)
     {
         MapManageEndpoints(app);
+        MapAgentKeyEndpoints(app);
 
         // Invite a person from their page: the link (secret token) is shown once there, and
         // the new account becomes that person.
@@ -165,6 +166,35 @@ internal static class AccessEndpoints
             }
 
             store.RevokeApiToken(me.Id);
+            return Results.LocalRedirect(Back(form, me));
+        });
+    }
+
+    /// <summary>
+    /// The household's agent key for automated checks (ADR 0038): any account may create,
+    /// renew or delete it; the key is shown once on the page the form came from.
+    /// </summary>
+    private static void MapAgentKeyEndpoints(IEndpointRouteBuilder app)
+    {
+        _ = app.MapPost("/konto/agent", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        {
+            if (Me(ctx, store, users) is not { } me || store.CreateAgentKey(me.Id) is not { } key)
+            {
+                return Results.Forbid();
+            }
+
+            OneTimeSecret.Put(ctx, OneTimeSecret.AgentKey, key, AccountEndpoints.SettingsPath);
+            return Results.LocalRedirect(Back(form, me));
+        });
+
+        _ = app.MapPost("/konto/agent-entfernen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        {
+            if (Me(ctx, store, users) is not { } me)
+            {
+                return Results.Forbid();
+            }
+
+            store.RevokeAgentKey();
             return Results.LocalRedirect(Back(form, me));
         });
     }

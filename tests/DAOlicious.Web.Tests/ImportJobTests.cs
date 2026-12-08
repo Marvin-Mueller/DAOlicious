@@ -43,6 +43,8 @@ internal sealed class BlockingImporter : IRecipeImporter
 
     public Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct) => RunAsync(null, ct);
 
+    public Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct) => RunAsync(null, ct);
+
     private Task<ImportOutcome> RunAsync(IProgress<ImportProgress>? progress, CancellationToken ct)
     {
         if (ProgressToReport is not null)
@@ -69,6 +71,9 @@ internal sealed class ThrowingImporter : IRecipeImporter
         throw new InvalidOperationException("kaputt");
 
     public Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct) =>
+        throw new InvalidOperationException("kaputt");
+
+    public Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct) =>
         throw new InvalidOperationException("kaputt");
 }
 

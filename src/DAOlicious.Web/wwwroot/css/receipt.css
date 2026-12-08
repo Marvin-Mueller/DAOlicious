@@ -11,3 +11,5 @@
 /* An item without a matched line: pick the line once, right under its price row (wish 11b). */
 .receipt-check__pick { margin-top: calc(-1 * var(--space-2)); }
 .receipt-check__pick .select { width: 100%; }
+/* "Keep as our product" under an item's row (wish 11c): a quiet switch, the line's own width. */
+.receipt-check__keep { margin-top: calc(-1 * var(--space-2)); font-size: var(--text-sm); color: var(--color-text-2); }

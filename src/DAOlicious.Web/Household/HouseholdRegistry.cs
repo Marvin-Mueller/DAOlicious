@@ -1,0 +1,72 @@
+using DAOlicious.Web.Accounts;
+
+namespace DAOlicious.Web.Household;
+
+/// <summary>
+/// Knows every household and hands out its stores (ADR 0036, decision 3). Today there is
+/// exactly one, household one (<see cref="HomeId"/>) in the existing data directory; the
+/// index of further households (<c>households.json</c>) comes with wish 17c.
+/// </summary>
+/// <param name="home">The stores of household one.</param>
+public sealed class HouseholdRegistry(HouseholdStores home)
+{
+    /// <summary>Id of household one, the existing data directory; also for accounts without a household.</summary>
+    public const string HomeId = "home";
+
+    private static readonly object CurrentKey = new();
+
+    /// <summary>Household one.</summary>
+    public HouseholdStores Home { get; } = home;
+
+    /// <summary>The household with this id, or null when there is none.</summary>
+    /// <param name="id">Household id; null or empty means household one.</param>
+    public HouseholdStores? Find(string? id) =>
+        string.IsNullOrEmpty(id) || id == HomeId ? Home : null;
+
+    /// <summary>
+    /// The household of a request: the signed-in account's household, household one without
+    /// an account (site password, open instance) and outside a request (start-up, background
+    /// jobs, tests). Remembered for the rest of the request.
+    /// </summary>
+    /// <exception cref="UnknownHouseholdException">The account names a household that does not exist.</exception>
+    public HouseholdStores For(HttpContext? context)
+    {
+        if (context is null)
+        {
+            return Home;
+        }
+
+        if (context.Items.TryGetValue(CurrentKey, out var known) && known is HouseholdStores remembered)
+        {
+            return remembered;
+        }
+
+        var id = SignedIn.Account(context)?.HouseholdId;
+        var stores = Find(id) ?? throw new UnknownHouseholdException(id!);
+        context.Items[CurrentKey] = stores;
+        return stores;
+    }
+}
+
+/// <summary>An account points at a household the registry does not know (never shown as data of another).</summary>
+public sealed class UnknownHouseholdException : InvalidOperationException
+{
+    /// <summary>Without details.</summary>
+    public UnknownHouseholdException()
+        : base("Unknown household.")
+    {
+    }
+
+    /// <summary>For the household id that is unknown.</summary>
+    /// <param name="id">The unknown id.</param>
+    public UnknownHouseholdException(string id)
+        : base($"Unknown household '{id}'.")
+    {
+    }
+
+    /// <summary>With an inner exception.</summary>
+    public UnknownHouseholdException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
+}

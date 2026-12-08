@@ -111,6 +111,16 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
         DraftCalls.Add(draftFile);
         return Task.FromResult(_outcome);
     }
+
+    /// <summary>Barcodes passed to <see cref="ImportProductAsync"/>, in call order.</summary>
+    public List<string> ProductCalls { get; } = [];
+
+    /// <inheritdoc/>
+    public Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct)
+    {
+        ProductCalls.Add(barcode);
+        return Task.FromResult(_outcome);
+    }
 }
 
 /// <summary>
