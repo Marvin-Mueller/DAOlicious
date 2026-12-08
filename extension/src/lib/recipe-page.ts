@@ -11,46 +11,58 @@
 
 import { extractRecipeId } from "./chefkoch-id";
 
-/** True when one of the page's JSON-LD blocks describes a schema.org Recipe. */
+/**
+ * True when the page's JSON-LD describes exactly one schema.org Recipe. A list page that
+ * publishes several recipes is no single recipe and gets no traffic light.
+ */
 export function hasRecipeJsonLd(doc: Document | ParentNode = document): boolean {
   const scripts = doc.querySelectorAll?.('script[type="application/ld+json"]') ?? [];
+  let recipes = 0;
   for (const script of Array.from(scripts)) {
     try {
-      if (containsRecipe(JSON.parse(script.textContent ?? ""), 0)) {
-        return true;
-      }
+      recipes += countRecipes(JSON.parse(script.textContent ?? ""), 0);
     } catch {
       // Broken JSON on the portal: not our recipe signal, keep looking.
     }
   }
-  return false;
+  return recipes === 1;
 }
 
-/** True for a page that should get the traffic light next to its title. */
+/**
+ * True for a page that should get the traffic light next to its title. Chefkoch is
+ * decided by its URL alone; every other portal by its JSON-LD (some, like Fooby, use
+ * Chefkoch-like `/rezepte/<n>/` paths, so the Chefkoch rule must not apply there).
+ */
 export function isRecipePage(url: string, doc: Document | ParentNode = document): boolean {
-  return extractRecipeId(url) !== null || (!isChefkoch(url) && hasRecipeJsonLd(doc));
+  return isChefkoch(url) ? extractRecipeId(url) !== null : hasRecipeJsonLd(doc);
 }
 
 function isChefkoch(url: string): boolean {
   try {
-    return new URL(url).hostname.endsWith("chefkoch.de");
+    const host = new URL(url).hostname;
+    return host === "chefkoch.de" || host.endsWith(".chefkoch.de");
   } catch {
     return false;
   }
 }
 
-/** Walks arrays, `@graph` and nested objects (depth-limited) looking for `@type: Recipe`. */
-function containsRecipe(node: unknown, depth: number): boolean {
+/** `Recipe`, `schema:Recipe`, `https://schema.org/Recipe` and similar spellings. */
+function isRecipeType(type: unknown): boolean {
+  return typeof type === "string" && /(^|[/:#])Recipe$/.test(type);
+}
+
+/** Counts Recipe nodes in arrays, `@graph` and nested objects (depth-limited). */
+function countRecipes(node: unknown, depth: number): number {
   if (depth > 4 || node === null || typeof node !== "object") {
-    return false;
+    return 0;
   }
   if (Array.isArray(node)) {
-    return node.some((item) => containsRecipe(item, depth + 1));
+    return node.reduce<number>((sum, item) => sum + countRecipes(item, depth + 1), 0);
   }
   const record = node as Record<string, unknown>;
   const type = record["@type"];
-  if (type === "Recipe" || (Array.isArray(type) && type.includes("Recipe"))) {
-    return true;
+  if (isRecipeType(type) || (Array.isArray(type) && type.some(isRecipeType))) {
+    return 1;
   }
-  return containsRecipe(record["@graph"], depth + 1) || containsRecipe(record["mainEntity"], depth + 1);
+  return countRecipes(record["@graph"], depth + 1) + countRecipes(record["mainEntity"], depth + 1);
 }

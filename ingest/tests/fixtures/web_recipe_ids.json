@@ -80,6 +80,16 @@
       "url": "https://example.com/rezepte/123/not-chefkoch",
       "canonical": "https://example.com/rezepte/123/not-chefkoch",
       "id": "web-6e311f4117fcf07b"
+    },
+    {
+      "url": "https://example.com/r?q=K%FCrbis",
+      "canonical": "https://example.com/r?q=K%EF%BF%BDrbis",
+      "id": "web-c71759c0fb33c45c"
+    },
+    {
+      "url": "https://example.com/r?q=K%C3%BCrbis%E2&x=%C3%A9t%C3",
+      "canonical": "https://example.com/r?q=K%C3%BCrbis%EF%BF%BD&x=%C3%A9t%EF%BF%BD",
+      "id": "web-df7cb6f3c7971729"
     }
   ]
 }

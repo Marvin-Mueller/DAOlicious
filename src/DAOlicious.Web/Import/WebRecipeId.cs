@@ -35,6 +35,26 @@ public static partial class WebRecipeId
             : ForAddress(address);
 
     /// <summary>
+    /// Rewrites any Chefkoch link (<c>http://</c>, without <c>www.</c>, <c>m.chefkoch.de</c>) to
+    /// the canonical <c>https://www.chefkoch.de</c> form the ingest maps to
+    /// <c>chefkoch-&lt;digits&gt;</c>, so the same recipe is never stored twice under a
+    /// <c>web-</c> ID. Other links are returned unchanged.
+    /// </summary>
+    public static string? NormalizeChefkoch(string? address) =>
+        address is not null
+        && Uri.TryCreate(address.Trim(), UriKind.Absolute, out var uri)
+        && uri.Scheme is "http" or "https"
+        && IsChefkochHost(uri.Host)
+            ? "https://www.chefkoch.de" + uri.PathAndQuery + uri.Fragment
+            : address;
+
+    /// <summary>True for chefkoch.de and every subdomain of it.</summary>
+    public static bool IsChefkochHost(string? host) =>
+        host is { } name
+        && (name.Equals("chefkoch.de", StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith(".chefkoch.de", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
     /// The <c>web-…</c> ID of <paramref name="address"/>, or null when it is not an absolute
     /// http(s) URL with a host name.
     /// </summary>
@@ -157,8 +177,42 @@ public static partial class WebRecipeId
         return string.Join('&', pairs);
     }
 
-    private static string Decode(string part) =>
-        Uri.UnescapeDataString(part.Replace('+', ' '));
+    /// <summary>
+    /// <c>unquote(part.replace('+', ' '), errors="replace")</c>: %-escapes become bytes, the
+    /// whole is read as UTF-8 and invalid sequences become U+FFFD (as in Python), so the ID
+    /// still matches for links with Latin-1 escapes such as <c>%FC</c>.
+    /// </summary>
+    private static string Decode(string part)
+    {
+        var text = part.Replace('+', ' ');
+        if (!text.Contains('%', StringComparison.Ordinal))
+        {
+            return text;
+        }
+
+        var bytes = new List<byte>(text.Length);
+        Span<byte> utf8 = stackalloc byte[4];
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '%' && i + 2 < text.Length && Uri.IsHexDigit(text[i + 1]) && Uri.IsHexDigit(text[i + 2]))
+            {
+                bytes.Add((byte)((Uri.FromHex(text[i + 1]) << 4) | Uri.FromHex(text[i + 2])));
+                i += 2;
+                continue;
+            }
+
+            var length = char.IsSurrogatePair(text, i) ? 2 : 1;
+            var written = Encoding.UTF8.GetBytes(text.AsSpan(i, length), utf8);
+            for (var b = 0; b < written; b++)
+            {
+                bytes.Add(utf8[b]);
+            }
+
+            i += length - 1;
+        }
+
+        return Encoding.UTF8.GetString([.. bytes]);
+    }
 
     /// <summary>
     /// quote_plus(safe=''): everything but RFC 3986 unreserved characters is %-encoded

@@ -42,6 +42,21 @@ public sealed class WebRecipeIdTests
     public void NoIdForAnythingButAWebLink(string? url) =>
         Assert.Null(WebRecipeId.RecipeIdFor(url));
 
+    [Theory]
+    [InlineData("http://www.chefkoch.de/rezepte/123/x.html")]
+    [InlineData("https://chefkoch.de/rezepte/123/x.html")]
+    [InlineData("https://m.chefkoch.de/rezepte/123/x.html")]
+    [InlineData("HTTPS://WWW.CHEFKOCH.DE/rezepte/123/x.html")]
+    public void ChefkochLinksInAnyFormKeepTheChefkochId(string url) =>
+        Assert.Equal("chefkoch-123", WebRecipeId.RecipeIdFor(WebRecipeId.NormalizeChefkoch(url)));
+
+    [Theory]
+    [InlineData("https://fooby.ch/de/rezepte/21359/risotto")]
+    [InlineData("https://notchefkoch.de/rezepte/123/x.html")]
+    [InlineData("not a link")]
+    public void OtherLinksAreNotNormalised(string url) =>
+        Assert.Equal(url, WebRecipeId.NormalizeChefkoch(url));
+
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

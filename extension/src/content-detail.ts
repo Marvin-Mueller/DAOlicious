@@ -4,6 +4,7 @@
  *
  * Data flow:
  *  1. isRecipePage(location.href, document) → no recipe → no-op.
+ *     On client-side navigation to another URL everything starts over (badge removed).
  *  2. Find the title element defensively via selectors.ts → not found → no-op.
  *  3. Idempotency check via data-dao-injected on the title.
  *  4. Inject a spinner inline next to the title.
@@ -41,8 +42,10 @@ const BADGE_MARKER = "data-dao-badge";
 const PHASE_MARKER = "data-dao-phase";
 
 // ---------------------------------------------------------------------------
-// Module state: the verdict is fetched exactly ONCE; render() is idempotent and
-// may run any number of times (e.g. when the SPA re-renders the title).
+// Module state: the verdict is fetched exactly ONCE per page URL; render() is
+// idempotent and may run any number of times (e.g. when the SPA re-renders the title).
+// When a portal navigates client-side (history API), the observer notices the new URL,
+// drops the old badge and starts over, so no verdict ever sits next to another dish.
 // ---------------------------------------------------------------------------
 
 type BadgeState =
@@ -57,6 +60,8 @@ type BadgeState =
 
 let state: BadgeState = { phase: "loading" };
 let requested = false;
+/** URL the current state belongs to (set when initDetailPage runs). */
+let pageUrl: string | null = null;
 let observer: MutationObserver | null = null;
 let renderTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -84,6 +89,9 @@ function buildBadgeNode(): HTMLElement {
  * (prevents flicker and endless loops with the MutationObserver).
  */
 function render(): void {
+  if (location.href !== pageUrl) {
+    return; // navigated away: the state belongs to the previous page
+  }
   const titleEl = findRecipeTitleElement(document);
   if (titleEl === null) {
     return;
@@ -113,10 +121,27 @@ function startObserver(): void {
     }
     renderTimer = setTimeout(() => {
       renderTimer = null;
+      if (location.href !== pageUrl) {
+        void restartForNewPage();
+        return;
+      }
       render();
     }, 50);
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
+}
+
+/**
+ * Client-side navigation to another URL: remove every badge of the previous page,
+ * forget its verdict and run the detection again for the new page.
+ */
+async function restartForNewPage(): Promise<void> {
+  for (const badge of Array.from(document.querySelectorAll(`[${BADGE_MARKER}]`))) {
+    badge.remove();
+  }
+  state = { phase: "loading" };
+  requested = false;
+  await initDetailPage();
 }
 
 /**
@@ -157,8 +182,11 @@ export function stopDetailPage(): void {
  * verdict (exactly once) and keeps the badge stable across SPA re-renders.
  */
 export async function initDetailPage(): Promise<void> {
+  const requestUrl = location.href;
+  pageUrl = requestUrl;
+
   // 1. Only single recipes: a Chefkoch recipe URL, or a portal page with a schema.org Recipe
-  if (!isRecipePage(location.href, document)) {
+  if (!isRecipePage(requestUrl, document)) {
     // Not a recipe (e.g. category page) → graceful no-op
     return;
   }
@@ -181,25 +209,34 @@ export async function initDetailPage(): Promise<void> {
   requested = true;
 
   // 5. Send the VerdictRequest
-  const request: VerdictRequest = { type: "verdict", url: location.href };
+  const request: VerdictRequest = { type: "verdict", url: requestUrl };
   let response: unknown;
   try {
     response = await browser.runtime.sendMessage(request);
   } catch {
+    if (requestUrl !== pageUrl) {
+      return; // navigated away meanwhile; the new page has its own request
+    }
     // Communication error with the worker (e.g. extension reload) → error badge
     state = { phase: "error", message: "Extension-Worker nicht erreichbar" };
     render();
     return;
   }
 
-  // 6. Evaluate the answer → set state → re-render
+  // 6. Evaluate the answer → set state → re-render (only for the page that asked)
+  const detailUrl = isVerdictOkResponse(response)
+    // The server names the stored ID (portal IDs are hashes only it computes).
+    ? await resolveDetailUrl(response.id)
+    : undefined;
+  if (requestUrl !== pageUrl) {
+    return; // navigated away meanwhile; never show this verdict next to another dish
+  }
   if (isVerdictOkResponse(response)) {
     state = {
       phase: "ok",
       verdict: response.verdict,
       flagSummary: response.flagSummary,
-      // The server names the stored ID (portal IDs are hashes only it computes).
-      detailUrl: await resolveDetailUrl(response.id),
+      detailUrl,
     };
   } else if (isErrorResponse(response)) {
     state = { phase: "error", message: errorCodeToMessage(response.error, response.detail) };

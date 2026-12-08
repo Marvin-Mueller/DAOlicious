@@ -425,6 +425,30 @@ public sealed class VerdictEndpointsTests : IDisposable
         Assert.Equal(0, _importer.ImportCallCount);
     }
 
+    [Theory]
+    [InlineData("http://www.chefkoch.de/rezepte/123456/Shakshuka.html")]
+    [InlineData("https://chefkoch.de/rezepte/123456/Shakshuka.html")]
+    [InlineData("https://m.chefkoch.de/rezepte/123456/Shakshuka.html")]
+    public async Task RecipeVerdict_NonCanonicalChefkochLink_FindsTheChefkochRow(string url)
+    {
+        _query.Setup("chefkoch-123456", TestData.MakeDetail("chefkoch-123456", Verdict.Green));
+
+        var resp = await PostVerdictAsync(_client, new { url });
+
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        Assert.Equal("chefkoch-123456", (await ParseJsonAsync(resp)).GetProperty("id").GetString());
+        Assert.Equal(0, _importer.ImportCallCount);
+    }
+
+    [Fact]
+    public async Task RecipeVerdict_ChefkochPageWithoutRecipe_Returns400_ImporterNotCalled()
+    {
+        var resp = await PostVerdictAsync(_client, new { url = "https://www.chefkoch.de/rezepte/kategorien/" });
+
+        await AssertErrorAsync(resp, HttpStatusCode.BadRequest, "invalid_url");
+        Assert.Equal(0, _importer.ImportCallCount);
+    }
+
     [Fact]
     public async Task Batch_AcceptsWebIds()
     {
