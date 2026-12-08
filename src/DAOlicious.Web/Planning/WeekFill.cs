@@ -120,7 +120,7 @@ public static class WeekFill
     private static bool InSeason(RecipeListItem recipe, DateOnly day) => recipe.Season?.InSeason(day.Month) == true;
 
     /// <summary>Main ingredients that count for variety, as stored by the ingest.</summary>
-    private static HashSet<string> MainsOf(RecipeListItem recipe) =>
+    internal static HashSet<string> MainsOf(RecipeListItem recipe) =>
         [with(StringComparer.OrdinalIgnoreCase), .. (recipe.MainIngredients ?? [])
             .Where(n => !string.IsNullOrWhiteSpace(n))
             .Select(n => n.Trim())];
@@ -138,7 +138,7 @@ public static class WeekFill
     };
 
     /// <summary>FNV-1a over week and id: stable across processes (string.GetHashCode is randomised per process).</summary>
-    private static uint Shuffle(string seed, string id)
+    internal static uint Shuffle(string seed, string id)
     {
         var hash = 2166136261u;
         foreach (var c in $"{seed}|{id}")
