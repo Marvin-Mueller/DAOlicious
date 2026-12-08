@@ -213,4 +213,18 @@ public class TraitVerdictTests
         Assert.Equal(Verdict.Yellow, VerdictRule.Evaluate([curry], nightshades).Verdict);
         Assert.Equal(Verdict.Green, VerdictRule.Evaluate([tomato, curry], Nothing with { Avoid = FoodTraits.Fructose }).Verdict);
     }
+
+    [Fact]
+    public void EveryNamedSingleTrait_HasItsOwnBit()
+    {
+        // C# accepts duplicate enum values silently; parallel stages picking the same bit
+        // would make HasFlag true for the wrong trait.
+        var singles = Enum.GetNames<FoodTraits>()
+            .Select(Enum.Parse<FoodTraits>)
+            .Where(t => long.IsPow2((long)t))
+            .Select(t => (long)t)
+            .ToList();
+
+        Assert.Equal(singles.Count, singles.Distinct().Count());
+    }
 }

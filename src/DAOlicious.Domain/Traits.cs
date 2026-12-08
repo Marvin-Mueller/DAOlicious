@@ -91,9 +91,9 @@ public enum FoodTraits : long
     /// <summary>
     /// Nightshades (Solanaceae): tomato, potato (not sweet potato), bell pepper, chili, paprika
     /// and cayenne powder, aubergine, goji, tomatillo, physalis. Black pepper is no nightshade.
-    /// The bit sits apart from the other new traits so parallel stages do not collide.
+    /// Bit 49: 27-31 and 40-48 are taken by parallel stages (FODMAP, salicylates, nickel, tree nuts, legumes).
     /// </summary>
-    Nightshades = 1L << 45,
+    Nightshades = 1L << 49,
 }
 
 /// <summary>Diet of a person. A preset that expands to avoided <see cref="FoodTraits"/>.</summary>

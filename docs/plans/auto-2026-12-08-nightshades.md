@@ -19,12 +19,12 @@ dish is Red, a curry powder is "check the label".
   usually carry the dish and a swap changes it a lot; Red stays honest. Can come later as a
   knowledge-base entry per substitute.
 - **Next free bit after the highest on master** (more-intolerances.md): four trait stages
-  run in parallel (FODMAP 27–29, salicylates, nickel, single nuts). The trait takes bit 45
+  run in parallel (FODMAP 27–29, salicylates, nickel, single nuts). The trait takes bit 49
   instead, so parallel PRs do not fight over the same bit; names are persisted, bits are not.
 
 ## Design (knowledge base, one trait, texts)
 
-- `FoodTraits.Nightshades = 1L << 45` (Domain, plant families).
+- `FoodTraits.Nightshades = 1L << 49` (Domain, plant families).
 - `traits.json`, new section "Nightshades [SOL]":
   - contains: tomato (incl. passata, pelati, pomodoro, ketchup, tomatillo), potato (Kartoffel,
     Erdapfel, Härdöpfel, Rösti, Pommes, potato flour and purée), bell pepper and chili
