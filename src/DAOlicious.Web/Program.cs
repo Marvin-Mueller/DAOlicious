@@ -65,7 +65,13 @@ var household = new HouseholdFolder(Path.GetDirectoryName(Path.GetFullPath(profi
 _ = builder.Services.AddSingleton(TimeProvider.System);
 // Today's choice resets at night in this zone; per request like the stores it reads.
 var audienceZone = AudienceZone.Find(builder.Configuration["Daolicious:TimeZone"]);
-_ = builder.Services.AddHouseholds(household, Path.GetFileName(profilesPath), audienceZone);
+// Drafts from photos, PDFs, text and posts (ADR 0011): household one's in folders next to the
+// DB, read by the Python ingest; further households keep theirs in their folder (wish 17c).
+_ = builder.Services.AddHouseholds(
+    household,
+    Path.GetFileName(profilesPath),
+    Path.Combine(Path.GetDirectoryName(dbAbsPath)!, HouseholdStores.DraftsFolderName),
+    audienceZone);
 var groupsPath = household.PathOf(HouseholdStores.GroupsFileName);
 _ = builder.Services.AddTransient(sp => new AudienceResolver(
     sp.GetRequiredService<ProfileStore>(),
@@ -115,10 +121,7 @@ _ = builder.Services
     })
     .AddScoped<IRecipeImporter, PythonRecipeImporter>();
 
-// Drafts from photos, PDFs, text and posts (ADR 0011): folders next to the DB, read by
-// the Python ingest. Without a Claude key the app hides these sources.
-_ = builder.Services.AddSingleton(sp => new DraftStore(
-    Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "import-drafts"), sp.GetRequiredService<TimeProvider>()));
+// Without a Claude key the app hides the draft sources (photos, PDFs, text and posts).
 // DAOLICIOUS_LLM_FIXTURE: a fixed answer for end-to-end tests (scripts/e2e.sh), no request leaves.
 _ = builder.Services.AddSingleton(new DraftReading(
     !string.IsNullOrWhiteSpace(builder.Configuration["ANTHROPIC_API_KEY"])
@@ -127,7 +130,9 @@ _ = builder.Services.AddSingleton(new DraftReading(
 // Imports run in the background, one at a time: pages and the API only
 // enqueue a job and show its progress instead of blocking the request.
 _ = builder.Services.AddSingleton(TimeProvider.System);
-_ = builder.Services.AddSingleton<ImportJobScheduler>();
+// Jobs import for the household of the request that started them (ADR 0036, wish 17c).
+_ = builder.Services.AddSingleton(sp => new ImportJobScheduler(
+    sp.GetRequiredService<TimeProvider>(), () => sp.GetService<IHttpContextAccessor>()?.HttpContext is { } ctx ? sp.CurrentHousehold().Id : null));
 _ = builder.Services.AddSingleton<IImportJobScheduler>(sp => sp.GetRequiredService<ImportJobScheduler>());
 _ = builder.Services.AddHostedService<ImportJobWorker>();
 // After an update: re-rate recipes rated with older rules (from stored lines, no fetching).
@@ -258,6 +263,7 @@ _ = app.MapHealthChecks("/healthz");
 // empty (local dev).
 // ---------------------------------------------------------------------------
 _ = app.UseAuthentication();
+_ = app.UseMiddleware<DAOlicious.Web.Household.UnknownHouseholdMiddleware>();
 var sitePassword = new SitePasswordOptions();
 app.Configuration.GetSection("Daolicious:Auth").Bind(sitePassword);
 sitePassword.IsDevelopment = app.Environment.IsDevelopment();

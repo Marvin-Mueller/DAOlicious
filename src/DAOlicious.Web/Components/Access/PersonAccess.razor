@@ -14,17 +14,7 @@
         <AccessNotices />
         @if (_newLink is not null)
         {
-            <div class="group access-link">
-                <p class="group__title">@T["Access.Link.Title"]</p>
-                <p class="hint">@T["Access.Link.Hint"]</p>
-                <label for="access-link" class="visually-hidden">@T["Access.Link.Title"]</label>
-                <input id="access-link" class="input" readonly value="@_newLink" />
-                <div class="sheet__actions" data-share-from="access-link" data-share-title="@T["Access.Link.Title"]">
-                    <button type="button" class="btn btn--secondary" data-share hidden><Icon Name="share" />@T["Access.Link.Share"]</button>
-                    <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Access.Link.Copy"]</button>
-                    <p class="hint" role="status" data-copy-status="@T["Access.Link.Copied"]"></p>
-                </div>
-            </div>
+            <InvitationLink Id="access-link" Link="@_newLink" />
         }
 
         @if (_account is not null && _account.Id == _me.Id)
@@ -118,8 +108,8 @@
         _account = ctx.RequestServices.CurrentAccounts().FirstOrDefault(a => a.ProfileId == Person.Id);
         _meLinked = _me.ProfileId is { } mine && ctx.RequestServices.GetRequiredService<ProfileStore>().GetAll().Any(p => p.Id == mine);
         // Everything open for this person: invitations made for them and device links of their account.
-        _invitations = [.. Accounts.OpenInvitations().Where(i =>
-            i.ForProfileId == Person.Id || (_account is { } a && i.ForAccountId == a.Id))];
+        _invitations = [.. Accounts.OpenInvitations().Where(i => HouseholdInvites.BelongsTo(i, _me)
+            && (i.ForProfileId == Person.Id || (_account is { } a && i.ForAccountId == a.Id)))];
         _newLink = OneTimeSecret.Take(ctx, OneTimeSecret.InvitationLink, AccountEndpoints.SettingsPath) is { } token
             && Accounts.FindInvitation(token) is not null
                 ? $"{AccountEndpoints.Origin(ctx.Request)}{AccountEndpoints.InvitationPath}/{token}"

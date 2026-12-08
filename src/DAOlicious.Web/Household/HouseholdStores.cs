@@ -22,6 +22,10 @@ public sealed class HouseholdStores
     /// <param name="clock">Clock for stores that stamp entries (share link).</param>
     /// <param name="profilesFileName">File name of the people, <c>profiles.json</c> unless configured.</param>
     /// <param name="recipes">The household's own recipe DB, or null for the app's shared one.</param>
+    /// <param name="draftsRoot">
+    /// Folder of the household's import drafts (ADR 0011); null = <c>import-drafts</c> in its
+    /// folder. Household one keeps its drafts next to the recipe DB, where they always were.
+    /// </param>
     /// <param name="zone">The household's time zone for its "today" (UTC when not given).</param>
     public HouseholdStores(
         string id,
@@ -29,6 +33,7 @@ public sealed class HouseholdStores
         TimeProvider clock,
         string profilesFileName = "profiles.json",
         HouseholdRecipes? recipes = null,
+        string? draftsRoot = null,
         TimeZoneInfo? zone = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
@@ -59,10 +64,17 @@ public sealed class HouseholdStores
         WalkOrders = new MarketWalkOrderStore(folder.PathOf(MarketWalkOrderStore.FileName), gate);
         Share = new ShoppingShareStore(folder.PathOf(ShoppingShareStore.FileName), clock, gate);
         Extras = new RecipeExtrasStore(folder.PathOf(RecipeExtrasStore.FileName), gate);
+        Drafts = new Import.DraftStore(draftsRoot ?? folder.PathOf(DraftsFolderName), clock);
         GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate);
         Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate);
         SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate);
     }
+
+    /// <summary>Folder name of the import drafts inside a household's folder.</summary>
+    public const string DraftsFolderName = "import-drafts";
+
+    /// <summary>The household's import drafts from photos, PDFs and text (ADR 0011), private to it (ADR 0036).</summary>
+    public Import.DraftStore Drafts { get; }
 
     /// <summary>File name of the saved groups.</summary>
     public const string GroupsFileName = "groups.json";

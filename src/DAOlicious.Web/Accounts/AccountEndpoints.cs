@@ -141,7 +141,7 @@ public static class AccountEndpoints
     {
         if (invitation?.ForProfileId is not { } id
             || people.GetAll().All(p => p.Id != id)
-            || store.All().Any(a => a.ProfileId == id))
+            || store.OfHousehold(Household.HouseholdInvites.HouseholdOf(account)).Any(a => a.Id != account.Id && a.ProfileId == id))
         {
             return false;
         }
@@ -156,7 +156,7 @@ public static class AccountEndpoints
     /// </summary>
     private static void LinkPersonByName(AccountStore store, Profiles.ProfileStore people, Account account)
     {
-        var taken = store.All().Select(a => a.ProfileId).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var taken = store.OfHousehold(Household.HouseholdInvites.HouseholdOf(account)).Select(a => a.ProfileId).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var match = people.GetAll().Where(p => !taken.Contains(p.Id)
             && string.Equals(p.Name.Trim(), account.Name.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
         if (match.Count == 1)
@@ -197,9 +197,22 @@ public static class AccountEndpoints
             return failed;
         }
 
+        // A new account joins the invitation's household, or a fresh one for a link that
+        // starts a household (wish 17c); its people are that household's, not the request's.
+        var household = target.IsNew ? Household.HouseholdInvites.Join(target.Invitation, ctx.RequestServices.GetRequiredService<Household.HouseholdRegistry>()) : null;
+        if (target.IsNew && household is null)
+        {
+            if (target.Invitation is { } kept)
+            {
+                store.RestoreInvitation(kept);
+            }
+
+            return failed;
+        }
+
         var passkey = attestation.Passkey;
         passkey.Name = DeviceName.From(ctx.Request.Headers.UserAgent.ToString());
-        if (await SaveAsync(target, entity, passkey, signIn.UserManager).ConfigureAwait(false) is not { } account)
+        if (await SaveAsync(target, entity, passkey, signIn.UserManager, household?.Id).ConfigureAwait(false) is not { } account)
         {
             // Not saved (e.g. the account changed at the same moment): the link stays usable.
             if (target.Invitation is { } unused)
@@ -210,9 +223,9 @@ public static class AccountEndpoints
             return failed;
         }
 
-        if (target.IsNew && !LinkInvitedPerson(store, people, account, target.Invitation))
+        if (household is not null && !LinkInvitedPerson(store, household.People, account, target.Invitation))
         {
-            LinkPersonByName(store, people, account);
+            LinkPersonByName(store, household.People, account);
         }
 
         await signIn.SignInAsync(account, isPersistent: true).ConfigureAwait(false);
@@ -229,7 +242,8 @@ public static class AccountEndpoints
     internal static string WelcomePath(string? profileId) =>
         WithQuery(MinePath(profileId), "willkommen=1");
 
-    private static async Task<Account?> SaveAsync(PasskeyTarget target, PasskeyUserEntity entity, UserPasskeyInfo passkey, UserManager<Account> users)
+    private static async Task<Account?> SaveAsync(
+        PasskeyTarget target, PasskeyUserEntity entity, UserPasskeyInfo passkey, UserManager<Account> users, string? householdId)
     {
         Account? account;
         if (target.IsNew)
@@ -242,6 +256,7 @@ public static class AccountEndpoints
                 CreatedAt = DateTimeOffset.UtcNow,
                 Passkeys = [AccountUserStore.ToStored(passkey)],
                 OnlyAsFirst = target.Invitation is null,
+                HouseholdId = householdId is Household.HouseholdRegistry.HomeId ? null : householdId,
             };
             return (await users.CreateAsync(account).ConfigureAwait(false)).Succeeded ? account : null;
         }
