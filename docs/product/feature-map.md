@@ -92,7 +92,7 @@ other gaps).
 | Nightshades (tomato, potato, pepper, aubergine, chilli) | ✅ M | avoidable trait under "More" (wish 10b, #201) |
 | Salicylates (foods high in every source) | ✅ M | trait under "More"; "why?" says the data is less certain than SIGHI (wish 9a, #198) |
 | Grouped allergy picker with search | ✅ M | groups and six common chips on the person page (wish 10d, #221) |
-| Product scanner (barcode in the shop, answer per person) | 🟡 M | design ADR 0032 (#217), products from Open Food Facts at import (13b, #235); camera sheet 13c in progress |
+| Product scanner (barcode in the shop, answer per person) | ✅ M | design ADR 0032 (#217), products from Open Food Facts at import (13b, #235), camera sheet (13c, #240), small amounts late on the label (13d, #252), scan to tick off and keep as our product (13e, #254) |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | ✅ M | dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); note per row on the list and filter "Everyone likes it" (#35) |
@@ -150,7 +150,7 @@ other gaps).
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | PDF via the print view (#44); a public link was rejected (`rejected.md`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |
-| Several households (family and friends with their own data, share vetted recipes) | ⬜ M | design and ADR 0036 (#239); stages 17b–17f in `docs/plans/auto-2026-12-08-households-design.md` |
+| Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263); stages 17b parts 2–3 and 17c–17f in `docs/plans/auto-2026-12-08-households-design.md` |
 | Print a recipe or save it as PDF (ingredients with the substitute for the chosen party, reasons as numbered notes) | ✅ M | print view, `docs/plans/auto-2026-12-07-print-recipe.md` |
 
 ### Usability and accessibility
