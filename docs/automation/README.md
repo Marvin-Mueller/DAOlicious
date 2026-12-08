@@ -78,7 +78,7 @@ review slots any more. Three roles, each as its own cloud session:
 | Label | Meaning |
 |---|---|
 | `auto` | PR goes through the automation (branch `auto/...` or handed over to review by a thread) |
-| Draft PR | in progress; reserves the idea, CI already runs on every push |
+| Draft PR | in progress; reserves the idea, no CI yet (checked locally) |
 | `auto:review-requested` | "ready", waiting for the reviewer |
 | `auto:changes-requested` | reviewer has findings or there is a conflict; the reviewer fires the developer right away |
 | `auto:in-progress` | a developer run is working on it right now (lock, expires after 2 h) |
@@ -141,9 +141,11 @@ nothing and say so in the final message.
 
 ## Limits (honestly)
 
-- **GitHub Actions minutes:** free on standard runners since the repo is public, so CI runs
-  in full on every push, drafts included. Still run `scripts/check.sh` locally before
-  "ready": it is faster than waiting for CI. The private repo `DAOlicious-data` still has
+- **GitHub Actions minutes:** free on standard runners since the repo is public. The real
+  limit is concurrency: GitHub Free runs at most 20 jobs at a time for the whole account,
+  and CI, CodeQL, deploy and the footer workflow share them. So CI skips drafts and runs in
+  full on "ready", every later push and every master push. Run `scripts/check.sh` locally
+  before "ready": it is faster than waiting for a runner. The private repo `DAOlicious-data` still has
   limited minutes (see operations.md).
 - **Claude usage:** every run uses quota from Marvin's Claude plan. Empty runs end after a
   few steps. When the quota is used up, runs are skipped until it renews; nothing is

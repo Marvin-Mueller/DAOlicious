@@ -126,11 +126,15 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                                 {
                                     <PlanCookOnceHint Portions="meal.CookFor" Freezer="meal.Entry.FreezerPortions" ForTomorrow="meal.ForTomorrow" CookedOn="meal.CookedOn" />
                                 }
+                                @if (meal.Entry.FromFreezer)
+                                {
+                                    <PlanFreezerHint Meal="meal.Entry" />
+                                }
                                 @if (!past && meal.Leftover is { } leftover)
                                 {
                                     <PlanLeftoverHint Role="leftover" />
                                 }
-                                @if (day > _today && meal.Leftover?.EatsEarlierCooking() != true && meal.Fresh.Count > 0)
+                                @if (day > _today && !meal.Entry.FromFreezer && meal.Leftover?.EatsEarlierCooking() != true && meal.Fresh.Count > 0)
                                 {
                                     <PlanFreshHint Items="meal.Fresh" />
                                 }
@@ -148,6 +152,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                                 <PlanMoveSheet Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today"
                                                Tour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
                             }
+                            <PlanFreezer Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" />
                             <form method="post" data-enhance action="/woche/entfernen">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="id" value="@meal.Entry.Id" />
@@ -243,7 +248,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                 };
         }).Select(m => WithCookOnce(m, plan, cookedIn))];
         _loadError = recipes.Failed;
-        _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null && !m.FromLeftovers);
+        _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null && !m.FromLeftovers && !m.Entry.FromFreezer);
         _openEvenings = WeekFill.OpenEvenings(plan, _weekStart, _today).Count;
         // What "Add the week" would buy, priced from the household's own notes (ADR 0044).
         _cost = _upcoming == 0 || _loadError

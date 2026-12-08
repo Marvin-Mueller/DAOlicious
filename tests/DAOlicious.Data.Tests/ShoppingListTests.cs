@@ -116,6 +116,12 @@ public sealed class ShoppingListTests
     [InlineData("1 1/2 EL Öl", 1.5, "EL", "Öl")]
     [InlineData("Salz", null, null, "Salz")]
     [InlineData("200 g", 200.0, "g", "Mehl")]
+    // The ingest normalises "1 kg" to 1000 g and "2 Esslöffel" to "el": the written unit word still goes.
+    [InlineData("1 kg Kartoffeln", 1000.0, "g", "Kartoffeln")]
+    [InlineData("2 Esslöffel Öl", 2.0, "el", "Öl")]
+    [InlineData("1 Liter Milch", 1000.0, "ml", "Milch")]
+    [InlineData("2 Zehen Knoblauch", 2.0, "zehe", "Knoblauch")]
+    [InlineData("3 Eier", 3.0, null, "Eier")]
     public void UnflaggedLine_Name(string raw, double? amount, string? unit, string expected)
     {
         var recipe = Gratin() with { Ingredients = [new(raw, "mehl", amount, unit, "Supporting")], Flags = [] };

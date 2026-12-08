@@ -1,0 +1,39 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Shopping
+@* The freezer step of a planned meal (wish 24c, ADR 0042 point 5): a cooked batch puts its
+   freezer portions into "At home", a meal from the freezer takes its portions out from the
+   evening before. One quiet button, like "Vorkochen"; nothing moves without the tap. *@
+@if (Freezer.CanPutIn(Meal, Today))
+{
+    <PlanMealForm Action="@FreezerEndpoints.PutInPath" MealId="@Meal.Id" WeekStart="WeekStart" Tour="plan-freezer"
+                  Label="@($"{T.Plural("Freezer.PutIn", Meal.FreezerPortions)} ({Title})")">
+        <Icon Name="snowflake" />@T.Plural("Freezer.PutIn", Meal.FreezerPortions)
+    </PlanMealForm>
+}
+else if (Freezer.CanTakeOut(Meal, Today))
+{
+    <PlanMealForm Action="@FreezerEndpoints.TakeOutPath" MealId="@Meal.Id" WeekStart="WeekStart" Label="@T["Freezer.TakeOut.Label", Title]">
+        <Icon Name="snowflake" />@T["Freezer.TakeOut"]
+    </PlanMealForm>
+}
+else if (Meal is { FreezerDone: true, FromFreezer: false, FreezerPortions: > 0 })
+{
+    <p class="plan-meal-prep plan-freezer-done">
+        <a href="@PantryEndpoints.PagePath"><Icon Name="snowflake" />@T["Freezer.PutIn.Done"]</a>
+    </p>
+}
+
+@code {
+    /// <summary>The household's today.</summary>
+    [Parameter] public DateOnly Today { get; set; }
+
+    /// <summary>The planned meal with its freezer fields.</summary>
+    [Parameter, EditorRequired] public PlannedMeal Meal { get; set; } = null!;
+
+    /// <summary>Dish title for the accessible names.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Shown week, to come back to it.</summary>
+    [Parameter] public DateOnly WeekStart { get; set; }
+}

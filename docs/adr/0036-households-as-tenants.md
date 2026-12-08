@@ -201,4 +201,3 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
 - **Decision 6 changed:** the public shopping share link asks the request's household, then
   every kept household in turn instead of a global `links.json`; with a handful of households
   this is cheaper than keeping a second index in step. Revisit with 17f (public sign-up).
-

@@ -1,0 +1,12 @@
+@using DAOlicious.Data
+@* Quiet line on a meal eaten from the freezer (wish 24c): nothing to cook or buy, and once the
+   portions are taken out, how to thaw them (histamine: in the fridge, eat that day). *@
+<span class="plan-hint">
+    <Icon Name="snowflake" />
+    <span>@(Meal.FreezerDone ? T["Freezer.TakenOut"] : T["Freezer.FromFreezer"])</span>
+</span>
+
+@code {
+    /// <summary>The meal eaten from the freezer.</summary>
+    [Parameter, EditorRequired] public PlannedMeal Meal { get; set; } = null!;
+}

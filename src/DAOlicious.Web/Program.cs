@@ -115,8 +115,10 @@ _ = builder.Services
     .AddScoped<IRecipeImporter, PythonRecipeImporter>();
 
 // Without a Claude key the app hides the draft sources (photos, PDFs, text and posts).
+// DAOLICIOUS_LLM_FIXTURE: a fixed answer for end-to-end tests (scripts/e2e.sh), no request leaves.
 _ = builder.Services.AddSingleton(new DraftReading(
-    !string.IsNullOrWhiteSpace(builder.Configuration["ANTHROPIC_API_KEY"])));
+    !string.IsNullOrWhiteSpace(builder.Configuration["ANTHROPIC_API_KEY"])
+    || !string.IsNullOrWhiteSpace(builder.Configuration["DAOLICIOUS_LLM_FIXTURE"])));
 
 // Imports run in the background, one at a time: pages and the API only
 // enqueue a job and show its progress instead of blocking the request.
