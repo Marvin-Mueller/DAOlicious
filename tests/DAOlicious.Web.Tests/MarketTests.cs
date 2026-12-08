@@ -501,8 +501,11 @@ public sealed partial class MarketEndpointsTests : IDisposable
                 _ = services.AddSingleton(loader);
                 _ = services.RemoveAll<MarketWalkOrderStore>();
                 _ = services.AddSingleton(new MarketWalkOrderStore(Path.Combine(dir, MarketWalkOrderStore.FileName)));
+                // Paid prices and receipt aliases in the test folder, never in the repository's data folder.
                 _ = services.RemoveAll<ShoppingPriceStore>();
                 _ = services.AddSingleton(new ShoppingPriceStore(Path.Combine(dir, ShoppingPriceStore.FileName)));
+                _ = services.RemoveAll<Shopping.Receipts.ReceiptAliasStore>();
+                _ = services.AddSingleton(new Shopping.Receipts.ReceiptAliasStore(Path.Combine(dir, Shopping.Receipts.ReceiptAliasStore.FileName)));
                 _ = services.AddScoped<IRecipeImporter>(_ => new FakeRecipeImporter());
             });
         }

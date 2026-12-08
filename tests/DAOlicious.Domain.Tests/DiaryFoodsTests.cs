@@ -24,6 +24,25 @@ public sealed class DiaryFoodsTests
             foods);
     }
 
+    [Fact]
+    public void Snapshot_KeepsTheDoseClasses_SmallOnlyWhenEveryFlagSaysSmall()
+    {
+        var small = new Dictionary<FoodTraits, DoseClass> { [FoodTraits.Fructose] = DoseClass.Small };
+        var foods = DiaryFoods.Snapshot(
+            ["Honig", "Apfel", "Birne", "Reis"],
+            [
+                Flag("Honig") with { Contains = FoodTraits.Fructose, Doses = small },
+                Flag("Apfel") with { Contains = FoodTraits.Fructose | FoodTraits.Sorbitol, Doses = small },
+                Flag("Birne") with { Contains = FoodTraits.Fructose, Doses = small },
+                Flag("Birne") with { Contains = FoodTraits.Fructose, Doses = new Dictionary<FoodTraits, DoseClass> { [FoodTraits.Fructose] = DoseClass.Large } },
+            ]);
+
+        Assert.Equal(DoseClass.Small, foods[0].Doses![FoodTraits.Fructose]);
+        Assert.Equal(DoseClass.Unknown, foods[1].Doses![FoodTraits.Sorbitol]);
+        Assert.Equal(DoseClass.Large, foods[2].Doses![FoodTraits.Fructose]);
+        Assert.Null(foods[3].Doses);
+    }
+
     [Theory]
     [InlineData(ToleranceClass.Avoid, HistamineMechanisms.None, false, LactoseLoad.None, FoodLoads.Histamine)]
     [InlineData(ToleranceClass.Avoid, HistamineMechanisms.GutPermeability, false, LactoseLoad.None, FoodLoads.Histamine)]

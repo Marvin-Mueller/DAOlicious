@@ -92,7 +92,7 @@ other gaps).
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | ✅ M | dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); note per row on the list and filter "Everyone likes it" (#35) |
 | Override your own tolerance per ingredient ("I do tolerate it") | ✅ | per person "tolerates anyway" / "does not tolerate" in the settings; runtime compares names with flags and recipe lines (#70) |
-| **Food and symptom diary** per person (meals, complaints, hints, report for the doctor, elimination phases) | ✅ M | `/tagebuch` (own tab since `diary-tab`), ADR 0025, plan `food-diary.md`; hints only, never a diagnosis; stages 1–4 built (#105, #113); nutrition per meal, day total and report averages (`nutrition-diary`, wish 12f) |
+| **Food and symptom diary** per person (meals, complaints, hints, report for the doctor, elimination phases) | ✅ M | `/tagebuch` (own tab since `diary-tab`), ADR 0025, plan `food-diary.md`; hints only, never a diagnosis; stages 1–4 built (#105, #113); nutrition per meal, day total and report averages (`nutrition-diary`, wish 12f); offers to count small amounts of an avoided trait as fine from the counts (wish 16b, ADR 0035) |
 | **Eating out: kitchen card** (what to leave out and what to ask, in the restaurant's language) | ✅ M | `/auswaerts` under Recipes, from the "Today for" sheet, the person page and the app icon; fixed templates in de, en, es, fr, it, pt (es–pt unchecked), offline, ADR 0033, plan `auto-2026-12-08-allergy-card.md`; menu photo (14c) still open |
 | **Nutri-Score and balanced plate** in the recipe list, chosen per person | ✅ M | computed at import for the original and the default substitution (2023 Nutri-Score method, SGE plate), neutral badge, person page "Nährwerte"; shows once the food table is in the private data repo (ADR 0031, plan `auto-2026-12-08-nutrition-scores.md`) |
 | Disclaimer / note "test your individual threshold" | ✅ | once on the first visit (list or recipe page), then behind "How we rate" next to the traffic light (#40) |
@@ -150,7 +150,7 @@ other gaps).
 | Installable as an app (PWA) | ✅ | manifest + icons; shortcuts on the app icon (shopping list, week plan, import) in the UI language, manifest served per language (`Pwa/AppManifest.cs`) |
 | Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
 | Shopping list offline (tick off, sync later) | ✅ | ADR 0017 |
-| Native apps (App Store, Play Store) | ⬜ | decided: one .NET MAUI codebase with native screens, Swift extensions for Watch and widgets (ADR 0037); stages 18b to 18g |
+| Native apps (App Store, Play Store) | ⬜ | decided: one .NET MAUI codebase with native screens, Swift extensions for Watch and widgets (ADR 0037); stages 18b to 18g; 18b part 1 (device tokens, passkey sign-in, read API `/api/app/v1`) built |
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |

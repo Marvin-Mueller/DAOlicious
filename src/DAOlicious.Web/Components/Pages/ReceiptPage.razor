@@ -4,6 +4,7 @@
 @inject ShoppingListStore Store
 @inject MarketStore Markets
 @inject AudienceResolver Audiences
+@inject ReceiptAliasStore Aliases
 @* Prices from a receipt (wish 11a, ADR 0030): paste the receipt's text, check what was read,
    save it through the same "Note prices" form as typing by hand. The text is not kept. *@
 
@@ -53,6 +54,10 @@ else if (_reading is { Lines.Count: > 0 } reading)
             </div>
         </div>
         <p class="hint">@T["Receipt.Check"]</p>
+        @if (_unmatched.Count > 0 && _items.Any(l => !_matched.ContainsKey(l.Name)))
+        {
+            <p id="receipt-source-hint" class="hint">@T["Receipt.Source.Hint"]</p>
+        }
         @foreach (var (line, i) in _items.Select((l, i) => (l, i)))
         {
             var found = _matched.GetValueOrDefault(line.Name);
@@ -68,6 +73,24 @@ else if (_reading is { Lines.Count: > 0 } reading)
                 <input id="receipt-price-@i" name="price" type="text" inputmode="decimal" autocomplete="off" maxlength="12"
                        class="input shop-prices__input" value="@(found?.Amount.ToString("0.00", T.Language.Culture))" />
             </div>
+            @if (found is null && _unmatched.Count > 0)
+            {
+                @* No line found: the person picks it once; saving remembers it for the next receipt (wish 11b). *@
+                <div class="receipt-check__pick">
+                    <label for="receipt-source-@i" class="visually-hidden">@T["Receipt.Source", line.Name]</label>
+                    <select id="receipt-source-@i" name="source" class="input select" aria-describedby="receipt-source-hint">
+                        <option value="" selected>@T["Receipt.Source.None"]</option>
+                        @foreach (var rest in _unmatched)
+                        {
+                            <option value="@ReceiptCheck.SourceValue(rest)">@rest.Name · @rest.Amount.ToString("0.00", T.Language.Culture)</option>
+                        }
+                    </select>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" name="source" value="" />
+            }
         }
         @if (_unmatched.Count > 0)
         {
@@ -135,7 +158,7 @@ else
     private void Read()
     {
         _reading = ReceiptText.Read(Text);
-        (_matched, _unmatched) = ReceiptMatch.Match(_items.Select(l => l.Name), _reading.Lines);
+        (_matched, _unmatched) = ReceiptMatch.Match(_items.Select(l => l.Name), _reading.Lines, Aliases.All());
         var trip = MarketTrip.Chosen(_favourites, Store.TripMarketId());
         _market = ReceiptCheck.Preselect(_favourites, trip, _reading.Chain);
         _date = _reading.Date is { } printed && printed <= _today ? printed : _today;
