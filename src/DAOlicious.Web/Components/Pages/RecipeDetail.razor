@@ -261,11 +261,7 @@ else
             <RecipeIngredients Recipe="ShownRecipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="ShownAdapted" />
         }
 
-<<<<<<< HEAD
-        <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" OwnPhotoSteps="@([.. _extras.StepPhotos?.Select(p => p.Step) ?? []])" Adapted="@(ShowAdapted ? _adapted : null)" />
-=======
-        <RecipeSteps Recipe="ShownRecipe" CookUrl="@CookUrl" Adapted="ShownAdapted" />
->>>>>>> origin/master
+        <RecipeSteps Recipe="ShownRecipe" CookUrl="@CookUrl" Adapted="ShownAdapted" OwnPhotoSteps="OwnPhotoSteps" />
 
         @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
         @if (_recipe.Verdict == Verdict.Yellow)

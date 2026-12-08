@@ -107,6 +107,7 @@ else
                 var used = StepIngredients.For(screen.Text, _recipe.Ingredients);
                 @* Pictures on a step's last part; the household's own one replaces the source's (docs/features/step-media.md). *@
                 var lastPart = screen.Part == screen.PartCount;
+                var ownPart = lastPart && _ownPhotos;
                 <li class="cook-step" id="schritt-@n" data-step>
                     <p class="cook-step__label">
                         @T["Cook.Step", screen.Step, steps]
@@ -136,7 +137,7 @@ else
                         }
                     </p>
                     <CookStepMedia Media="@(lastPart ? StepMedia.At(_recipe.StepMedia, screen.Step - 1, steps) : null)" Step="screen.Step" SourceUrl="@_recipe.SourceUrl"
-                                   RecipeId="@_recipe.Id" Screen="n" Own="@(lastPart ? _extras.StepPhotoOf(screen.Step) : null)" CanAdd="@(lastPart && _extras.PhotoCount < RecipePhotoStore.MaxPerRecipe)"
+                                   RecipeId="@_recipe.Id" Screen="n" Own="@(ownPart ? _extras.StepPhotoOf(screen.Step) : null)" CanAdd="@(ownPart && _extras.PhotoCount < RecipePhotoStore.MaxPerRecipe)"
                                    Original="@OriginalRaw" Version="@VersionRaw" />
                     <CookHowTos Ids="HowTosOf(screen)" Tour="@(n == firstHowTo ? "cook-howto" : null)" />
                     @if (KidsCanHelp(screen))
@@ -239,6 +240,7 @@ else
 
     // The household's extras of this recipe: own step pictures and the photo limit.
     private RecipeExtras _extras = new("");
+    private bool _ownPhotos = true;
     private IReadOnlyList<RatingEntry>? _ratings;
 
     // Amounts for everyone at the table, guests included, as on the recipe page.
@@ -253,6 +255,7 @@ else
             // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
             _recipe = stored?.EvaluatedFor(audience.Settings);
             var extras = _extras = Extras.Get(Id);
+            _ownPhotos = true;
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
             // An accepted written version (wish 15c) is what the recipe page shows under "Angepasst".
@@ -260,6 +263,8 @@ else
                 && RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, audience, Jobs, Reading, Services.CurrentHousehold().Id) is { } written
                 && RecipeVariantEndpoints.AcceptedVersion(written, Id, RecipeQuery, audience) is { } version)
             {
+                // Own step pictures follow the stored step numbers: only while the counts still match.
+                _ownPhotos = version.Instructions.Count == _recipe!.Instructions.Count;
                 _recipe = version;
                 _adapted = null;
             }
