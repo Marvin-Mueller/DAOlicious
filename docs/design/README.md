@@ -86,7 +86,7 @@ relative luminance) and writes the result into the PR.
 | Building block | Where | When |
 |---|---|---|
 | Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/hilfe`); from 768px also the navigation |
-| Bottom tab bar | `Layout/NavMenu.razor` (`Variant="tabs"`) | places only (recipes, week, shopping, diary, settings), max. 5 tabs (full since the diary tab, ADR 0025). At the top on desktop |
+| Bottom tab bar | `Layout/NavMenu.razor` (`Variant="tabs"`) | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). At the top on desktop. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2) |
 | Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
 | Section | `.section`, `.section__title` | structure within a page |
 | List/row | `.list`, `.row` (`__thumb`, `__title`, `__meta`, `__chevron`) | everything you tap to go deeper |

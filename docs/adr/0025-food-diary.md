@@ -51,3 +51,20 @@ place must replace one or move under another. The Settings row and its "Health" 
 are gone, the app-icon shortcut and the "Tolerated it?" link already pointed at
 `/tagebuch`. Visibility (rule 2) is unchanged: an account without a visible diary sees
 the empty state, as before.
+
+## Addendum 2 2026-12-08: settings leave the tab bar
+
+Marvin asked whether Settings belongs in the main navigation. Most of `/profile` is the
+household (people and what they tolerate, guests, access, invites, groups); the rest is
+language, theme, accent and "How we rate". It is set up once and changed rarely: who eats
+today is picked daily with the "Today for" chips, guests are added there too. So it is not
+a place of the daily flow. The tab bar now holds four places (Recipes, Week, Shopping,
+Diary); household and settings sit behind a round button at the far right of the top bar
+with the signed-in person's initial (the people icon without one), as iOS apps place the
+profile. Help stays the "?" next to it. The page and its address `/profile` are unchanged;
+the tour target `nav-settings` moved to the button.
+
+The freed slot goes to eating out (`/auswaerts`, ADR 0033). It used to hang off the "Today
+for" sheet and the person page, which nobody would search under Recipes, and the household
+eats out often. The tabs are now Recipes, Week, Shopping, Eating out, Diary: full again,
+so a sixth place must still replace one or move under another.
