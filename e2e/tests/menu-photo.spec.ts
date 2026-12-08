@@ -10,6 +10,8 @@ test('The menu half shows each dish with its estimate, the why on tap, and delet
   await page.locator('.eat__tabs a', { hasText: 'Speisekarte' }).click();
   await expect(page).toHaveURL(/\/auswaerts\/speisekarte$/);
   await expect(page.locator('.eat__tabs a[aria-current="page"]')).toHaveText('Speisekarte');
+  // The review test below may have added a newer menu; this one looks at the fixture menu.
+  await page.goto('/auswaerts/speisekarte?karte=demo-menu');
 
   const dishes = page.locator('.menu-dish');
   await expect(dishes).toHaveCount(4);
@@ -40,4 +42,26 @@ test('The menu half shows each dish with its estimate, the why on tap, and delet
   await page.locator('.notice--toast button', { hasText: 'Rückgängig' }).click();
   await expect(page).toHaveURL(/karte=demo-menu/);
   await expect(page.locator('.menu-dish')).toHaveCount(4);
+});
+
+test('A read menu is checked, a dish left out and a line fixed, then every dish is estimated', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/auswaerts/speisekarte/entwurf/0000000000000000000000000000014c');
+  await expect(page.locator('h1')).toHaveText('Gerichte prüfen');
+  await expect(page.locator('#menu-language')).toHaveValue('it');
+
+  // Leave out the salad and add the vanilla the menu did not name to the panna cotta.
+  await page.locator('label[for="dish-remove-2"]').click();
+  await expect(page.locator('#dish-remove-2')).toBeChecked();
+  await page.locator('#dish-lines-3').fill('Rahm\nBeeren\nVanille');
+  await expectNoHorizontalScroll(page);
+  await page.getByRole('button', { name: 'Gerichte einschätzen' }).click();
+
+  // The rating job runs the ingest (demo excerpt), then the menu shows with three dishes.
+  await expect(page).toHaveURL(/\/auswaerts\/speisekarte\?entwurf=0000000000000000000000000000014c/, { timeout: 60_000 });
+  const dishes = page.locator('.menu-dish');
+  await expect(dishes).toHaveCount(3);
+  await expect(dishes.filter({ hasText: 'Insalata verde' })).toHaveCount(0);
+  await dishes.filter({ hasText: 'Panna cotta' }).locator('summary').click();
+  await expect(dishes.filter({ hasText: 'Panna cotta' }).getByText(/Auf der Karte: .*Vanille/)).toBeVisible();
 });

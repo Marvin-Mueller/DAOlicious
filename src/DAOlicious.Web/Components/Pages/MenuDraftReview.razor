@@ -45,6 +45,8 @@ else
             </select>
         </div>
 
+        <p id="menu-lines-hint" class="hint">@T["Menu.Review.Lines.Hint"]</p>
+
         @for (var i = 0; i < _menu.Dishes.Count; i++)
         {
             var dish = _menu.Dishes[i];
@@ -65,8 +67,6 @@ else
                 </label>
             </fieldset>
         }
-        <p id="menu-lines-hint" class="field__hint">@T["Menu.Review.Lines.Hint"]</p>
-
         <div class="actions">
             <button type="submit" class="btn btn--primary">@T["Menu.Review.Rate"]</button>
         </div>

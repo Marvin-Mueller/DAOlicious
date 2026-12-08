@@ -79,3 +79,7 @@
 .menu-review__dish {
     margin-block: var(--space-4);
 }
+
+.menu-review__dish .field + .field {
+    margin-block-start: var(--space-3);
+}
