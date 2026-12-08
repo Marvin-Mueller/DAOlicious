@@ -26,6 +26,13 @@ Wishes 12a to 12h come from Marvin asking for nutrition values, a score and trac
 (2026-12-08); sources, scores and limits are in [nutrition.md](../plans/nutrition.md), 12a moves the diary,
 the home of tracking, into the main navigation, and 12b (design and architecture) comes before
 any nutrition code.
+Wishes 48a to 48f (one shopping trip across several markets, Marvin 2026-12-08) extend the
+market trip (#74), prices per market (#159) and the own walking order per market (#102)
+instead of adding a second shopping flow: one list, each line may carry a market, the trip
+becomes a sequence of markets. Shopping together in different markets (42c, PR #196) reuses
+48b's per-line market instead of its own split, and adds only who shops which part. No
+guessed stock or shelf data: suggestions come only from the household's own prices, products
+and receipts (#159, 11a to 11c) and from the kind of shop (drugstore, organic).
 Rows without a dependency can be built in parallel. Wish 7· comes first for the rows that
 add per-person options (Marvin, 2026-12-08: features are not bolted on, the app adapts).
 
@@ -56,6 +63,12 @@ add per-person options (Marvin, 2026-12-08: features are not bolted on, the app 
 | 12f | `nutrition-diary` | **Track nutrition in the diary**: logged meals keep the eaten portion's values, day and week totals per person against reference intake or an own target, totals in the doctor report; no second log | `nutrition-recipe-page` |
 | 12g | `nutrition-export` | **Nutrition CSV export**: diary nutrients per meal and per day for a period, for spreadsheets and other tracking apps | `nutrition-diary` |
 | 12h | `apple-health-shortcut` | **Add to Apple Health**: diary button opens a one-time iOS Shortcut with the meal as JSON, the shortcut writes the nutrients to Health; help page with set-up steps | `nutrition-diary` |
+| 48a | `multi-market-design` | **Shop across markets: design**: no code; short plan (`docs/plans/multi-market.md`) plus ADR: a line's market lives on the line in `shopping-list.json` (empty = anywhere), the trip holds an ordered list of markets instead of one, `/einkauf` shows one section per market, each in that market's own walking order (#102, ADR 0024), "anywhere" lines last; how 11c's product per market, #159's prices and 42c (together in different markets) build on the same field; walk the whole shopping flow (list, trip, markets, share, Bring!, print, offline sync ADR 0017) so nothing is glued on; phone mockups light and dark with the `ui-design` skill |  |
+| 48b | `line-market` | **Which market for each item**: per line a quiet "where" choice from the trip's markets (default the current trip market), the list groups by market sections in their walking order, sharing, print and Bring! follow the sections | `multi-market-design` |
+| 48c | `market-suggest` | **Suggested market per item**: per line a suggestion from the household's own data only, in this order: own product at a market (11c), lower last paid price (#159, receipts 11a), shop kind (lactose-free and free-from items to a drugstore or organic market when one is on the trip); the reason shows ("2.40 at Migros last time"), accept per line or all; pure ranking at runtime over stored data, never a stock claim | `line-market` |
+| 48d | `multi-market-route` | **Route through the markets**: order the trip's markets (open now and closing soonest first, then distance), one "Route" link with all stops, the total per market and for the whole trip (#166) | `line-market` |
+| 48e | `shop-kinds` | **Kind of shop**: markets carry a kind (supermarket, drugstore, organic) from the chain list in `markets.py`; chain chips group by kind, 48c uses it | `multi-market-design` |
+| 48f | `own-market` | **Shops that are no chain**: add an Asian shop, farm shop or health-food store that the chain search does not find (tap on the map or by name and address) as a household market, so lines can go there too | `multi-market-design` |
 
 ## In progress (manual threads, do not duplicate)
 
