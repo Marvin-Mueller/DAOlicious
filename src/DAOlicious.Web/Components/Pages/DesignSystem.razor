@@ -237,6 +237,8 @@
         <button type="button" class="icon-btn cook-read" aria-label="Vorlesen"><Icon Name="speaker" /></button>
     </div>
     <p class="status-pill status-pill--inline" role="status">Weiter</p>
+    @* Step media (ADR 0060): a step's picture sits here full width; a step video is only this link. *@
+    <CookStepMedia Media="@(new DAOlicious.Data.StepMedia(null, "https://www.example.org/video"))" Step="2" />
 </section>
 
 <section class="section" aria-labelledby="ds-scan">

@@ -1,0 +1,81 @@
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Household
+@using Microsoft.AspNetCore.Identity
+@inject AccountStore Accounts
+@* Another household for friends or family (wish 17c, ADR 0036 decision 7): only accounts of
+   household one may start one. The link is shown once; open links can be ended here. *@
+@if (_me is not null)
+{
+    <section class="section household-invite" id="haushalte" aria-labelledby="household-invite-heading" data-tour="household-invite">
+        <h2 id="household-invite-heading" class="section__title">@T["Household.Invite.Title"]</h2>
+        <p class="hint">@T["Household.Invite.Hint"]</p>
+        @if (_newLink is not null)
+        {
+            <InvitationLink Id="household-link" Link="@_newLink" />
+        }
+        @if (_open.Count > 0)
+        {
+            <ul class="list">
+                @foreach (var i in _open)
+                {
+                    <InvitationRow Invitation="i" Back="@Back" Title="@T["Household.Invite.For", i.NewHousehold ?? ""]" />
+                }
+            </ul>
+        }
+        @if (_limit is SignUpLimit.OpenLinksOfAccount)
+        {
+            <p class="hint" data-testid="household-links-full">@T["SignUp.Full.OpenLinks", _limits.OpenStartLinks]</p>
+        }
+        else if (_limit is not SignUpLimit.None)
+        {
+            <p class="hint" data-testid="household-full">@T["SignUp.Full.Households"]</p>
+        }
+        else
+        {
+            <form method="post" data-enhance action="/konto/haushalt-einladen" class="form">
+                <AntiforgeryToken />
+                <input type="hidden" name="zurueck" value="@Back" />
+                <div class="field">
+                    <label for="household-name" class="field__label">@T["Household.Invite.Name"]</label>
+                    <input id="household-name" name="haushalt" class="input" required maxlength="@HouseholdInvites.MaxNameLength"
+                           autocomplete="off" aria-describedby="household-name-hint" />
+                    <p id="household-name-hint" class="field__hint">@T["Household.Invite.NameHint"]</p>
+                </div>
+                <button type="submit" class="btn btn--secondary">@T["Household.Invite.Button"]</button>
+            </form>
+        }
+    </section>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private const string Back = AccountEndpoints.SettingsPath + "#haushalte";
+
+    private Account? _me;
+    private IReadOnlyList<Invitation> _open = [];
+    private string? _newLink;
+
+    // Sign-up limit reached (wish 17f): no form, a quiet hint that names the true reason.
+    private SignUpLimit _limit;
+    private SignUpLimits _limits = new();
+
+    protected override void OnInitialized()
+    {
+        if (HttpContext is not { } ctx
+            || AccessEndpoints.Me(ctx, Accounts, ctx.RequestServices.GetRequiredService<UserManager<Account>>()) is not { } me
+            || !HouseholdInvites.MayStartHousehold(me))
+        {
+            return;
+        }
+
+        _me = me;
+        _limits = ctx.RequestServices.GetRequiredService<SignUpLimits>();
+        _limit = HouseholdInvites.StartLinkLimit(me, Accounts, ctx.RequestServices.GetRequiredService<HouseholdRegistry>(), _limits);
+        _open = [.. Accounts.OpenInvitations().Where(i => i.StartsHousehold && HouseholdInvites.BelongsTo(i, me))];
+        _newLink = OneTimeSecret.Take(ctx, OneTimeSecret.HouseholdLink, AccountEndpoints.SettingsPath) is { } token
+            && Accounts.FindInvitation(token) is not null
+                ? $"{AccountEndpoints.Origin(ctx.Request)}{AccountEndpoints.InvitationPath}/{token}"
+                : null;
+    }
+}

@@ -93,5 +93,7 @@ Briefly, with a reason.
 - [0057 "Surprise me" fills the week from dishes everyone liked, as a mode of "Fill the week"](0057-surprise-me-fills-the-week-from-dishes-everyone-liked.md)
 - [0058 Cooking course paths: content files that point at kinds of dishes, progress read from "Vertragen?"](0058-cooking-course-paths-as-content-files-progress-from-answers.md)
 - [0061 Plate photo: today's dishes first, a photo only picks among the household's own recipes](0061-plate-photo-matches-own-recipes.md)
+- [0063 Nutrient gaps: compare the person with their own weeks before the phase, fibre and calcium only](0063-nutrient-gaps-compare-the-person-with-themselves.md)
 - [0062 Our version of a recipe: a household base text next to the original](0062-our-version-as-a-household-base-variant.md)
+- [0066 Restaurant memory: a household store next to the menus, answers like "Tolerated it?"](0066-restaurant-memory-as-a-household-store.md)
 - [0064 Shopping together: a split of the trip on top of the live list, no new channel](0064-shopping-together-splits-the-trip.md)
