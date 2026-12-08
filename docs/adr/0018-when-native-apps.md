@@ -1,6 +1,6 @@
 # 0018. When a native app becomes worth it
 
-- Status: accepted
+- Status: accepted; the criteria are met, the path is [0037](0037-native-app-with-dotnet-maui.md)
 - Date: 2026-12-07
 - Extends: [ADR 0004](0004-platform-strategy.md)
 

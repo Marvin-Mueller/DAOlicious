@@ -135,6 +135,7 @@ other gaps).
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | PDF via the print view (#44); a public link was rejected (`rejected.md`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |
+| Several households (family and friends with their own data, share vetted recipes) | ⬜ M | design and ADR 0036 (#239); stages 17b–17f in `docs/plans/auto-2026-12-08-households-design.md` |
 | Print a recipe or save it as PDF (ingredients with the substitute for the chosen party, reasons as numbered notes) | ✅ M | print view, `docs/plans/auto-2026-12-07-print-recipe.md` |
 
 ### Usability and accessibility
@@ -145,7 +146,7 @@ other gaps).
 | Installable as an app (PWA) | ✅ | manifest + icons; shortcuts on the app icon (shopping list, week plan, import) in the UI language, manifest served per language (`Pwa/AppManifest.cs`) |
 | Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
 | Shopping list offline (tick off, sync later) | ✅ | ADR 0017 |
-| Native apps (App Store, Play Store) | ⬜ | only on the criteria of ADR 0018 |
+| Native apps (App Store, Play Store) | ⬜ | decided: one .NET MAUI codebase with native screens, Swift extensions for Watch and widgets (ADR 0037); stages 18b to 18g |
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |

@@ -1,0 +1,131 @@
+using DAOlicious.Domain;
+using DAOlicious.Knowledge;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>Per-line values, coverage and substitute vectors at ingest (ADR 0031, wish 12c).</summary>
+public sealed class NutritionCalculatorTests
+{
+    private static readonly NutritionCalculator Calculator = new(NutritionKnowledge.LoadDemo());
+
+    private static FlaggedIngredient Flag(string canonical, params Substitution[] candidates) =>
+        new("X", StructuralRole.Supporting, ToleranceClass.WellTolerated, HistamineMechanisms.None, false,
+            LactoseLoad.High, candidates.FirstOrDefault(), Alternatives: candidates, CanonicalName: canonical);
+
+    private static Substitution Sub(string to, bool labelCheck = false, string? key = null) =>
+        new("x", to, CookingContext.Any, SubstitutionQuality.Equivalent, "")
+        {
+            LabelCheck = labelCheck,
+            Fixes = key is null ? null : new SubstitutionFixes(false, true, FoodTraits.None, key),
+        };
+
+    [Fact]
+    public void CountedLine_HasGramsAndValuesForTheWholeRecipe()
+    {
+        var result = Calculator.Calculate([new("kartoffel", 800, "g")], []);
+        var line = Assert.Single(result.Lines);
+        Assert.Equal(0, line.Index);
+        Assert.Equal(800m, line.Grams);
+        Assert.Equal(560m, line.Values.EnergyKcal);
+        Assert.Equal(16.0m, line.Values.Protein);
+        Assert.Null(line.Flag);
+        Assert.Null(line.Swaps);
+        Assert.Equal(1m, result.Coverage);
+    }
+
+    [Fact]
+    public void UnknownFoodOrUnit_IsNotCounted_AndLowersCoverage()
+    {
+        var result = Calculator.Calculate(
+            [new("kartoffel", 800, "g"), new("drachenfrucht", 1, null), new("sahne", 1, "Becher")], []);
+        Assert.Equal([1, 2], result.Skipped);
+        Assert.Equal(0.33m, result.Coverage);
+    }
+
+    [Fact]
+    public void PinchPepperWaterAndSaltWithoutAmount_AreNegligible_AndKeepCoverage()
+    {
+        var result = Calculator.Calculate(
+            [new("kartoffel", 800, "g"), new("salz", null, null), new("pfeffer", 1, "TL"),
+             new("wasser", 500, "ml"), new("zucker", 1, "Prise")], []);
+        Assert.Equal([1, 2, 3, 4], result.Negligible);
+        Assert.Empty(result.Skipped);
+        Assert.Equal(1m, result.Coverage);
+    }
+
+    [Fact]
+    public void SaltWithAnAmount_IsCounted()
+    {
+        var line = Assert.Single(Calculator.Calculate([new("salz", 1, "TL")], []).Lines);
+        Assert.Equal(6m, line.Values.Salt);
+    }
+
+    [Fact]
+    public void OnlyNegligibleLines_GiveCoverageZero() =>
+        Assert.Equal(0m, Calculator.Calculate([new("wasser", 1, "l")], []).Coverage);
+
+    [Fact]
+    public void FlaggedLine_NamesItsFlag_AndHasOneVectorPerCandidate()
+    {
+        var flags = new[]
+        {
+            Flag("sahne", Sub("Laktosefreie Sahne"), Sub("Kokosmilch (vollfett)"), Sub("Sahne", labelCheck: true), Sub("Hafer-Kochcreme")),
+        };
+        var result = Calculator.Calculate([new("kartoffel", 800, "g"), new("sahne", 200, "ml")], flags);
+
+        var cream = result.Lines[1];
+        Assert.Equal(0, cream.Flag);
+        var swaps = cream.Swaps!;
+        Assert.Equal(4, swaps.Count);
+        Assert.Equal(cream.Values, swaps[0]); // lactose-free: same values as the normal product
+        Assert.Equal(394m, swaps[1]!.EnergyKcal); // coconut milk at the same 200 g
+        Assert.Equal(cream.Values, swaps[2]); // check the label: same food
+        Assert.Null(swaps[3]); // no food for the substitute: not counted for that candidate
+    }
+
+    [Fact]
+    public void SubstituteKey_FromTheKnowledgeBase_Wins()
+    {
+        var flags = new[] { Flag("milch", Sub("Pflanzendrink nach Wahl", key: "haferdrink")) };
+        var line = Assert.Single(Calculator.Calculate([new("milch", 100, "ml")], flags).Lines);
+        Assert.Equal(45m * 1.03m, line.Swaps![0]!.EnergyKcal);
+    }
+
+    [Fact]
+    public void Substitute_UsesItsOwnDensity_ForAVolumeAmount()
+    {
+        // 100 ml cream = 100 g; 100 ml oat drink = 103 g (density 1.03).
+        var flags = new[] { Flag("sahne", Sub("Haferdrink")) };
+        var line = Assert.Single(Calculator.Calculate([new("sahne", 100, "ml")], flags).Lines);
+        Assert.Equal(100m, line.Grams);
+        Assert.Equal(45m * 1.03m, line.Swaps![0]!.EnergyKcal);
+    }
+
+    [Fact]
+    public void Flags_GoToTheNextLineWithTheirName_InOrder()
+    {
+        var flags = new[] { Flag("butter"), Flag("butter") };
+        var result = Calculator.Calculate(
+            [new("butter", 10, "g"), new("kartoffel", 100, "g"), new("butter", 20, "g")], flags);
+        Assert.Equal(0, result.Lines[0].Flag);
+        Assert.Null(result.Lines[1].Flag);
+        Assert.Equal(1, result.Lines[2].Flag);
+    }
+
+    [Fact]
+    public void FlagOnANotCountedLine_IsSkipped_WithoutSwaps()
+    {
+        var result = Calculator.Calculate([new("sahne", 1, "Becher")], [Flag("sahne", Sub("Laktosefreie Sahne"))]);
+        Assert.Empty(result.Lines);
+        Assert.Equal([0], result.Skipped);
+    }
+
+    [Fact]
+    public void SameInput_SameResult()
+    {
+        NutritionInputLine[] lines = [new("kartoffel", 800, "g"), new("butter", 1, "EL")];
+        Assert.Equal(
+            Calculator.Calculate(lines, []).Lines.Select(l => l.Values),
+            Calculator.Calculate(lines, []).Lines.Select(l => l.Values));
+    }
+}

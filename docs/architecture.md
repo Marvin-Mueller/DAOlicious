@@ -65,9 +65,9 @@ page in the same PR.
 
 | Store | Written by | Notes |
 |---|---|---|
-| `recipes.db` (SQLite) | Python ingest; runtime only deletes (trash) | recipes, flags, translations; contract above |
+| `recipes.db` (SQLite) | Python ingest; runtime only deletes (trash) | recipes, flags, nutrition per line (`nutrition_json`, ADR 0031), translations; contract above |
 | `llm-role-cache.sqlite` | ingest | cache of borderline role decisions |
-| JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `markets.json`, `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`, `shopping-prices.json`, `shopping-aisles.json`, `shopping-products.json`, `accounts.json` | the web app (one store class each, atomic write-then-move); paths and the shared lock come from `Household/HouseholdFolder` (ADR 0027, stores move onto it one by one, the others still lock per store) | household state; one household (one folder); all listed in `DataFiles` and in the daily backup |
+| JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `markets.json`, `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`, `shopping-prices.json`, `shopping-aisles.json`, `shopping-products.json`, `accounts.json` | the web app (one store class each, atomic write-then-move); paths and the shared lock come from `Household/HouseholdFolder` (ADR 0027, stores move onto it one by one, the others still lock per store) | household state; one household (one folder) today, several planned as tenants (ADR 0036: `households/<id>/`, recipes by membership); all listed in `DataFiles` and in the daily backup |
 | `recipe-images/`, own photos | ingest / web app | photos only in the backup with `?bilder=1`; Fly volume snapshots cover them |
 | `ops/` (`errors.jsonl`, feedback) | web app | operations, ADR 0009 |
 
@@ -110,5 +110,8 @@ Release process: `docs/automation/README.md`.
 
 ## Platforms
 
-Web app first, installable on the phone as a PWA; native apps only on concrete
-need via .NET MAUI Blazor Hybrid ([ADR 0004](adr/0004-platform-strategy.md)).
+Web app first, installable on the phone as a PWA ([ADR 0004](adr/0004-platform-strategy.md)).
+The native app is one .NET MAUI codebase for iOS, iPadOS, Android and macOS with native
+screens, the shared `DAOlicious.Domain` rating offline on the device and small Swift
+extensions for Watch and widgets ([ADR 0037](adr/0037-native-app-with-dotnet-maui.md),
+wishes 18b to 18g); the PWA stays.
