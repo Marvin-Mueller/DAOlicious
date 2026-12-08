@@ -114,8 +114,10 @@ _ = builder.Services
 // the Python ingest. Without a Claude key the app hides these sources.
 _ = builder.Services.AddSingleton(sp => new DraftStore(
     Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "import-drafts"), sp.GetRequiredService<TimeProvider>()));
+// DAOLICIOUS_LLM_FIXTURE: a fixed answer for end-to-end tests (scripts/e2e.sh), no request leaves.
 _ = builder.Services.AddSingleton(new DraftReading(
-    !string.IsNullOrWhiteSpace(builder.Configuration["ANTHROPIC_API_KEY"])));
+    !string.IsNullOrWhiteSpace(builder.Configuration["ANTHROPIC_API_KEY"])
+    || !string.IsNullOrWhiteSpace(builder.Configuration["DAOLICIOUS_LLM_FIXTURE"])));
 
 // Imports run in the background, one at a time: pages and the API only
 // enqueue a job and show its progress instead of blocking the request.

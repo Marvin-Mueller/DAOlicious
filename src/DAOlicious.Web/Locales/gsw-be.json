@@ -1439,7 +1439,7 @@
   "Home.NotFound.Have": "Kes Rezäpt bruucht das",
   "Home.NotFound.Have.Text": "Keis vo de Rezäpt hie het {0} drin. Nimm es Wort wäg oder setz d Filter zrügg.",
   "Help.Have.Q": "Was choche i mit däm, wo no da isch?",
-  "Help.Have.A": "Im Filter under „I ha no“ tippsch y, was wäg mues, zum Bispiu Zucchetti u Riis. D Lischte zeigt de nume Rezäpt, wo öppis dervo bruuche, zersch die, wo am meischte dervo bruuche u dene am wenigschte fäut. „Reis“ zellt o für Basmatireis, „Hähnchen“ für Hähnchenschenkel. Salz, Pfäffer, Öl u Wasser zelle nie als fäuend. D Ampu blybt, wie si isch: was für „Hüt für“ nid passt, blybt usbländet.",
+  "Help.Have.A": "Im Filter under „I ha no“ tippsch y, was wäg mues, zum Bispiu Zucchetti u Riis. D Lischte zeigt de nume Rezäpt, wo öppis dervo bruuche, zersch die, wo am meischte dervo bruuche u dene am wenigschte fäut. „Reis“ zellt o für Basmatireis, „Hähnchen“ für Hähnchenschenkel. Salz, Pfäffer, Öl u Wasser zelle nie als fäuend. D Ampu blybt, wie si isch: was für „Hüt für“ nid passt, blybt usbländet. Bruucht keis vo dine Rezäpt die Wörter, cha d KI drus e Entwurf schribe (mit Claude-Schlüssel, höchstens füf am Tag). Du luegsch ne aa, u bewärtet wird er bim Spichere wie jedes Rezäpt.",
   "Pantry.Recipes": "Choche mit däm, wo deheime isch",
   "Pantry.Recipes.Fit.one": "{0} Rezäpt passt",
   "Pantry.Recipes.Fit.other": "{0} Rezäpt passe",
@@ -1448,5 +1448,12 @@
   "Pantry.Recipes.AlmostOnly.one": "{0} Rezäpt: fasch aues da",
   "Pantry.Recipes.AlmostOnly.other": "{0} Rezäpt: fasch aues da",
   "Help.Pantry.Q": "Wie fingt „Choche mit däm, wo deheime isch“ Rezäpt?",
-  "Help.Pantry.A": "D App vergliicht d Näme under „Deheime“ mit de Zuetate vo de Rezäpt, ohni Mängine: „Basmatireis“ zellt für Reis, „Tomate“ für Tomate. Salz, Pfäffer, Öl u Wasser zelle geng aus da. Es chöme Rezäpt, für die mindestens ei Zuetat da isch, zersch die, wo für „Hüt für“ passe, när die, wo am wenigschte fäut. D Ampele änderet sech nie."
+  "Help.Pantry.A": "D App vergliicht d Näme under „Deheime“ mit de Zuetate vo de Rezäpt, ohni Mängine: „Basmatireis“ zellt für Reis, „Tomate“ für Tomate. Salz, Pfäffer, Öl u Wasser zelle geng aus da. Es chöme Rezäpt, für die mindestens ei Zuetat da isch, zersch die, wo für „Hüt für“ passe, när die, wo am wenigschte fäut. D Ampele änderet sech nie.",
+  "Home.Generate.Action": "Es Rezäpt drus entwärfe",
+  "Home.Generate.Hint": "D KI schribt e Entwurf, wo wie jedes Rezäpt bewärtet wird. Du luegsch ne aa, bevor er gspicheret wird.",
+  "Home.Generate.Limit": "Hütt si scho {0} Entwürf entstande. Morn geit s wieder.",
+  "Draft.Generated": "Vo dr KI entworfe",
+  "Draft.Generated.Text": "Lueg Zuetate, Mängine u Schritt aa. Bewärtet wird bim Spichere, wie bi jedem Rezäpt.",
+  "Recipe.Generated": "Vo dr KI entworfe, vo dir aagluegt",
+  "Draft.Error.NoDish": "Us dene Zuetate het sech kes Rezäpt la entwärfe. Nimm es Wort derzue oder wäg."
 }

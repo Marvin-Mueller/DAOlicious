@@ -1439,7 +1439,7 @@
   "Home.NotFound.Have": "Kein Rezept braucht das",
   "Home.NotFound.Have.Text": "Keines der Rezepte hier enthält {0}. Nimm ein Wort weg oder setz die Filter zurück.",
   "Help.Have.Q": "Was koche ich mit dem, was noch da ist?",
-  "Help.Have.A": "Im Filter unter „Ich habe noch“ tippst du ein, was weg muss, zum Beispiel Zucchini und Reis. Die Liste zeigt dann nur Rezepte, die etwas davon brauchen, zuerst die, die am meisten davon verwenden und denen am wenigsten fehlt. „Reis“ zählt auch für Basmatireis, „Hähnchen“ für Hähnchenschenkel. Salz, Pfeffer, Öl und Wasser zählen nie als fehlend. Die Ampel bleibt, wie sie ist: was für „Heute für“ nicht passt, bleibt ausgeblendet.",
+  "Help.Have.A": "Im Filter unter „Ich habe noch“ tippst du ein, was weg muss, zum Beispiel Zucchini und Reis. Die Liste zeigt dann nur Rezepte, die etwas davon brauchen, zuerst die, die am meisten davon verwenden und denen am wenigsten fehlt. „Reis“ zählt auch für Basmatireis, „Hähnchen“ für Hähnchenschenkel. Salz, Pfeffer, Öl und Wasser zählen nie als fehlend. Die Ampel bleibt, wie sie ist: was für „Heute für“ nicht passt, bleibt ausgeblendet. Braucht keines deiner Rezepte die Wörter, kann die KI daraus einen Entwurf schreiben (mit Claude-Schlüssel, höchstens fünf am Tag). Du prüfst ihn, und bewertet wird er beim Speichern wie jedes Rezept.",
   "Pantry.Recipes": "Kochen mit dem, was da ist",
   "Pantry.Recipes.Fit.one": "{0} Rezept passt",
   "Pantry.Recipes.Fit.other": "{0} Rezepte passen",
@@ -1448,5 +1448,12 @@
   "Pantry.Recipes.AlmostOnly.one": "{0} Rezept: fast alles da",
   "Pantry.Recipes.AlmostOnly.other": "{0} Rezepte: fast alles da",
   "Help.Pantry.Q": "Wie findet „Kochen mit dem, was da ist“ Rezepte?",
-  "Help.Pantry.A": "Die App vergleicht die Namen unter „Zu Hause“ mit den Zutaten der Rezepte, ohne Mengen: „Basmatireis“ zählt für Reis, „Tomaten“ für Tomate. Salz, Pfeffer, Öl und Wasser zählen immer als vorhanden. Es erscheinen Rezepte, für die mindestens eine Zutat da ist, zuerst die, die für „Heute für“ passen, dann die, denen am wenigsten fehlt. Das ändert nie die Ampel."
+  "Help.Pantry.A": "Die App vergleicht die Namen unter „Zu Hause“ mit den Zutaten der Rezepte, ohne Mengen: „Basmatireis“ zählt für Reis, „Tomaten“ für Tomate. Salz, Pfeffer, Öl und Wasser zählen immer als vorhanden. Es erscheinen Rezepte, für die mindestens eine Zutat da ist, zuerst die, die für „Heute für“ passen, dann die, denen am wenigsten fehlt. Das ändert nie die Ampel.",
+  "Home.Generate.Action": "Rezept daraus entwerfen",
+  "Home.Generate.Hint": "Die KI schreibt einen Entwurf, der wie jedes Rezept bewertet wird. Du prüfst ihn, bevor er gespeichert wird.",
+  "Home.Generate.Limit": "Heute sind schon {0} Entwürfe entstanden. Morgen geht es wieder.",
+  "Draft.Generated": "Von der KI entworfen",
+  "Draft.Generated.Text": "Prüfe Zutaten, Mengen und Schritte. Bewertet wird beim Speichern, wie bei jedem Rezept.",
+  "Recipe.Generated": "Von der KI entworfen, von dir geprüft",
+  "Draft.Error.NoDish": "Aus diesen Zutaten liess sich kein Rezept entwerfen. Nimm ein Wort dazu oder weg."
 }

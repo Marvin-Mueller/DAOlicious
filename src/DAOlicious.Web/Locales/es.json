@@ -1439,7 +1439,7 @@
   "Home.NotFound.Have": "Ninguna receta lo necesita",
   "Home.NotFound.Have.Text": "Ninguna de las recetas de aquí lleva {0}. Quita una palabra o restablece los filtros.",
   "Help.Have.Q": "¿Qué cocino con lo que me queda?",
-  "Help.Have.A": "En el filtro, escribe en «Todavía tengo» lo que quieres aprovechar, por ejemplo calabacín y arroz. La lista muestra solo las recetas que necesitan algo de eso, primero las que más lo usan y a las que menos les falta. «Reis» cuenta también para «Basmatireis» y «Hähnchen» para «Hähnchenschenkel», porque los ingredientes se guardan en alemán. Sal, pimienta, aceite y agua nunca cuentan como que faltan. El semáforo no cambia: lo que no va bien para «Hoy para» sigue oculto.",
+  "Help.Have.A": "En el filtro, escribe en «Todavía tengo» lo que quieres aprovechar, por ejemplo calabacín y arroz. La lista muestra solo las recetas que necesitan algo de eso, primero las que más lo usan y a las que menos les falta. «Reis» cuenta también para «Basmatireis» y «Hähnchen» para «Hähnchenschenkel», porque los ingredientes se guardan en alemán. Sal, pimienta, aceite y agua nunca cuentan como que faltan. El semáforo no cambia: lo que no va bien para «Hoy para» sigue oculto. Si ninguna de tus recetas usa esas palabras, la IA puede escribir un borrador con ellas (con clave de Claude, cinco al día como máximo). Lo revisas y se valora al guardarlo, como cualquier receta.",
   "Pantry.Recipes": "Cocinar con lo que hay",
   "Pantry.Recipes.Fit.one": "{0} receta encaja",
   "Pantry.Recipes.Fit.other": "{0} recetas encajan",
@@ -1448,5 +1448,12 @@
   "Pantry.Recipes.AlmostOnly.one": "{0} receta: casi todo en casa",
   "Pantry.Recipes.AlmostOnly.other": "{0} recetas: casi todo en casa",
   "Help.Pantry.Q": "¿Cómo encuentra recetas «Cocinar con lo que hay»?",
-  "Help.Pantry.A": "La app compara los nombres de «En casa» con los ingredientes de las recetas, sin cantidades: «arroz basmati» cuenta como arroz, «tomates» como tomate. Sal, pimienta, aceite y agua cuentan siempre como disponibles. Ves las recetas con al menos un ingrediente en casa, primero las que encajan con «Hoy para» y luego las que menos faltan. Nunca cambia el semáforo."
+  "Help.Pantry.A": "La app compara los nombres de «En casa» con los ingredientes de las recetas, sin cantidades: «arroz basmati» cuenta como arroz, «tomates» como tomate. Sal, pimienta, aceite y agua cuentan siempre como disponibles. Ves las recetas con al menos un ingrediente en casa, primero las que encajan con «Hoy para» y luego las que menos faltan. Nunca cambia el semáforo.",
+  "Home.Generate.Action": "Crear un borrador de receta con esto",
+  "Home.Generate.Hint": "La IA escribe un borrador que se valora como cualquier receta. Lo revisas antes de guardarlo.",
+  "Home.Generate.Limit": "Hoy ya se han escrito {0} borradores. Mañana podrás volver a hacerlo.",
+  "Draft.Generated": "Borrador de la IA",
+  "Draft.Generated.Text": "Revisa ingredientes, cantidades y pasos. Se valora al guardarla, como cualquier receta.",
+  "Recipe.Generated": "Borrador de la IA, revisado por ti",
+  "Draft.Error.NoDish": "No se pudo crear una receta con estos ingredientes. Añade o quita una palabra."
 }

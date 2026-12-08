@@ -9,7 +9,7 @@ Draft contract (JSON)::
     {"title": str, "ingredients": [str], "instructions": [str],
      "prep_time_minutes": int|null, "cook_time_minutes": int|null,
      "total_time_minutes": int|null, "servings": int|null,
-     "source_kind": "photo"|"text"|"social"|"edited",
+     "source_kind": "photo"|"text"|"social"|"edited"|"generated",
      "source_url": str, "image_url": str|null, "id": str (optional)}
 
 With ``id`` the existing row is replaced and keeps its image unless the draft
@@ -49,7 +49,7 @@ from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
 #: Origins whose recipes are fetched again by "refresh all"; all others are re-rated
 #: from their stored lines.
 WEB_ORIGINS = frozenset({"chefkoch", "web"})
-DRAFT_ORIGINS = frozenset({"photo", "text", "social", "edited"})
+DRAFT_ORIGINS = frozenset({"photo", "text", "social", "edited", "generated"})
 
 _ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
 _TIME_KEYS = ("prep_time_minutes", "cook_time_minutes", "rest_time_minutes", "total_time_minutes")

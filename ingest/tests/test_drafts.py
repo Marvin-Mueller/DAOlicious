@@ -406,3 +406,82 @@ def test_import_draft_can_leave_translation_to_refresh_all(tmp_path: Path) -> No
         translate=False,
     )  # type: ignore[arg-type]
     assert translator.titles == []
+
+
+# --- generate_draft (wish 28c) ----------------------------------------------------------
+
+GENERATED = {"is_recipe": True, "title": "Reis-Pfanne mit Zucchini",
+             "ingredients": ["200 g Reis", "1 Zucchini", "1 EL Rapsöl"],
+             "instructions": ["Reis kochen.", "Zucchini anbraten, mischen."],
+             "prep_time_minutes": 10, "cook_time_minutes": 20, "total_time_minutes": 30,
+             "servings": None, "uncertain": []}  # fmt: skip
+
+
+def _generate_request(tmp_path: Path, request: dict[str, Any]) -> Path:
+    (tmp_path / "generate.json").write_text(json.dumps(request), encoding="utf-8")
+    return tmp_path
+
+
+def test_generated_draft_from_leftovers(tmp_path: Path) -> None:
+    folder = _generate_request(tmp_path, {"words": ["Reis", "Zucchini"],
+                                          "avoid": ["histamine", "trait:Gluten", "diet:Vegan"],
+                                          "servings": 3})  # fmt: skip
+    client = FakeClient(GENERATED)
+    draft = extract(folder, client=client, model="m")
+    assert draft["source_kind"] == "generated"
+    assert draft["servings"] == 3  # the asked portions when the answer gives none
+    assert draft["source_url"] == ""
+    assert json.loads((folder / "draft.json").read_text(encoding="utf-8"))["title"] == "Reis-Pfanne mit Zucchini"
+    request = client.requests[0]
+    prompt = request["messages"][0]["content"][0]["text"]
+    assert "Reis, Zucchini" in prompt
+    assert "low-histamine" in prompt and "no gluten" in prompt and "vegan diet" in prompt
+    assert "Servings: 3." in prompt
+    assert "household that manages food" in request["system"]
+
+
+def test_generate_request_drops_unknown_keys_and_needs_words(tmp_path: Path) -> None:
+    from daolicious_ingest.generate_draft import GenerateError, read_request  # noqa: PLC0415
+
+    path = _generate_request(tmp_path, {"words": [" Reis ", ""], "avoid": ["trait:Gluten", "Anna", "x:y"],
+                                        "servings": True}) / "generate.json"  # fmt: skip
+    assert read_request(path) == {"words": ["Reis"], "avoid": ["trait:Gluten"], "servings": 2}
+    path.write_text(json.dumps({"words": [], "avoid": []}), encoding="utf-8")
+    with pytest.raises(GenerateError):
+        read_request(path)
+
+
+def test_generate_without_key_or_words_fails_with_a_code(tmp_path: Path) -> None:
+    folder = _generate_request(tmp_path, {"words": ["Reis"], "avoid": []})
+    with pytest.raises(DraftError) as off:
+        extract(folder, client=None)
+    assert off.value.code == "llm_off"
+    _generate_request(tmp_path, {"words": [], "avoid": []})
+    with pytest.raises(DraftError) as empty:
+        extract(folder, client=FakeClient(GENERATED))
+    assert empty.value.code == "no_dish"
+
+
+def test_no_dish_possible_is_not_a_recipe(tmp_path: Path) -> None:
+    folder = _generate_request(tmp_path, {"words": ["Salz"], "avoid": []})
+    with pytest.raises(DraftError) as err:
+        extract(folder, client=FakeClient({**GENERATED, "is_recipe": False}))
+    assert err.value.code == "no_dish"
+
+
+def test_fixture_client_answers_without_a_request(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from daolicious_ingest.extract_draft import default_client  # noqa: PLC0415
+
+    fixture = tmp_path / "answer.json"
+    fixture.write_text(json.dumps(GENERATED), encoding="utf-8")
+    monkeypatch.setenv("DAOLICIOUS_LLM_FIXTURE", str(fixture))
+    folder = _generate_request(tmp_path, {"words": ["Reis"], "avoid": []})
+    assert extract(folder, client=default_client(), model="m")["title"] == "Reis-Pfanne mit Zucchini"
+
+
+def test_generated_draft_is_stored_with_its_origin(tmp_path: Path) -> None:
+    db = str(tmp_path / "r.db")
+    draft = {**DRAFT, "source_kind": "generated", "source_url": ""}
+    out = import_draft(draft, db_path=db, ingested_at=NOW, draft_name="beef",
+                       score_fn=_score, role_classifier=_NoRoles())  # fmt: skip
+    assert out["origin"] == "generated"

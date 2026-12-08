@@ -46,8 +46,10 @@ ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" Daolici
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$port" \
   > "$data/web.log" 2>&1 &
 app=$!
+# The fresh household also drafts recipes with a fixed answer instead of Claude (wish 28c):
+# the reading job runs for real, only the model's reply comes from the fixture file.
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$fresh/recipes.db" Daolicious__SeasonMonth=7 \
-  Daolicious__Ingest__PythonPath="$(command -v "$py")" \
+  Daolicious__Ingest__PythonPath="$(command -v "$py")" DAOLICIOUS_LLM_FIXTURE="$root/e2e/fixtures/generated-draft.json" \
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$fresh_port" \
   > "$fresh/web.log" 2>&1 &
 fresh_app=$!

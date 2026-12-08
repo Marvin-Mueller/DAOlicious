@@ -113,6 +113,10 @@ else if (!_recipes.Any())
                 }
             </ChildContent>
             <Actions>
+                @if (_view.HasHave && !_view.HasQuery)
+                {
+                    <RecipeLeftoverDraft Words="_view.HaveWords" Back="@_view.Url()" />
+                }
                 @if (_view.FilterCount > 0)
                 {
                     <a href="@((_view.WithoutFilters() with { Sort = _view.Sort }).Url())" class="btn btn--secondary">@T["Home.Filter.Reset"]</a>

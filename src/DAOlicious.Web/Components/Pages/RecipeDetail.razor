@@ -231,6 +231,10 @@ else
                     <span class="recipe__edited">@T["Recipe.Edited"]</span>
                 }
             }
+            @if (_recipe.Origin == "generated")
+            {
+                <span class="recipe__edited">@T["Recipe.Generated"]</span>
+            }
             @* Shown by js/print.js; without script the browser menu prints the same view (css/print.css). *@
             <button type="button" class="btn btn--quiet" data-print hidden data-tour="print"><Icon Name="printer" />@T["Recipe.Print"]</button>
         </div>
