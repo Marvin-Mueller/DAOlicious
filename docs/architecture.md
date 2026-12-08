@@ -107,9 +107,14 @@ they check for themselves.
 The native app (ADR 0037) talks to `/api/app/v1` (`Api/AppApi.cs`, contract in
 `Api/AppApiContracts.cs`): it signs in with the same passkeys and gets a token per device
 (`Authorization: Bearer daoapp_…`, only its hash in `accounts.json`, `AppDevice`), which ends
-with sign-out or when the account's security stamp changes. The routes only read stored data
-(recipes with their stored flags, people, groups); the app rates on the device with
-`DAOlicious.Domain`. A breaking change gets a new version prefix.
+with sign-out or when the account's security stamp changes. Recipes are read only (stored
+flags, people, groups); the app rates on the device with `DAOlicious.Domain`. Shopping list,
+week plan and diary (`Api/AppApiSync.cs`, `Api/AppApiDiary.cs`) are read and written through
+an outbox sync: the app sends its changes in order, each safe to replay (explicit states, ids
+made on the device), and gets the fresh state back; the shopping part shares `ShoppingSync`
+with the PWA's offline sync (ADR 0017). The token check fixes the request's account and
+household (`HouseholdRegistry.Pin`), so household stores are taken from the request services
+after it, never as handler parameters. A breaking change gets a new version prefix.
 
 ## Operations
 
