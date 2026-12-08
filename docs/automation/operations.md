@@ -26,7 +26,8 @@ names into public PRs, commits or comments, only describe them in your own words
 
 ## Reading the status (agents)
 
-`GET /ops/status` (site password, user `dao`, machines only) returns JSON:
+`GET /ops/status` (site password, user `dao`, machines only; from a cloud session the agent
+key, see [prod-access.md](prod-access.md)) returns JSON:
 
 - `version`: deployed commit (`rollback-<sha>` after a rollback)
 - `health`, `healthDetail`: like `/healthz`, with the recipe count
