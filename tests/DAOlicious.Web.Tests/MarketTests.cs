@@ -501,6 +501,8 @@ public sealed partial class MarketEndpointsTests : IDisposable
                 _ = services.AddSingleton(loader);
                 _ = services.RemoveAll<MarketWalkOrderStore>();
                 _ = services.AddSingleton(new MarketWalkOrderStore(Path.Combine(dir, MarketWalkOrderStore.FileName)));
+                _ = services.RemoveAll<ShoppingPriceStore>();
+                _ = services.AddSingleton(new ShoppingPriceStore(Path.Combine(dir, ShoppingPriceStore.FileName)));
                 _ = services.AddScoped<IRecipeImporter>(_ => new FakeRecipeImporter());
             });
         }

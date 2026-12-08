@@ -62,6 +62,7 @@ Briefly, with a reason.
 - [0028 Amount class per flag for dose-sensitive traits](0028-dose-class-per-flag.md)
 - [0033 Eating out: allergy card from reviewed templates, menu photo as a reviewed draft](0033-eating-out.md)
 - [0029 Intolerance settings that scale: one picker, options inside the trait](0029-intolerance-settings-that-scale.md)
+- [0030 Receipts feed the paid prices, through the "Note prices" form](0030-receipts-into-paid-prices.md)
 - [0032 Products as one-line-per-ingredient recipes](0032-products-as-one-line-per-ingredient-recipes.md)
 - [0034 Adapted recipes: variants next to the original, one switch the whole app follows](0034-recipe-variants.md)
 - [0036 Several households: the household folder is the tenant, recipes join by membership](0036-households-as-tenants.md)
