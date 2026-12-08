@@ -55,16 +55,21 @@ public interface IProductQuery
 /// <summary>Answer and "why" rows of a product for an audience: the pure rule plus the stored flags.</summary>
 public static class ProductEvaluation
 {
-    /// <summary>The answer and the stored flags behind its problems (label order).</summary>
+    /// <summary>The answer and the stored flags behind its problems, or behind a Yellow from small amounts (label order).</summary>
     public static (ProductAnswer Answer, IReadOnlyList<FlaggedIngredientDto> Reasons) Evaluate(
         ProductReadModel product, IReadOnlyList<IntoleranceSettings> audience)
     {
         ArgumentNullException.ThrowIfNull(product);
         ArgumentNullException.ThrowIfNull(audience);
         var answer = ProductAnswer.For(product.Facts, audience);
-        IReadOnlyList<FlaggedIngredientDto> reasons = answer.Problems.Count == 0
-            ? []
-            : [.. product.Flags.Where(f => VerdictRule.IsProblematicForAny(RecipeEvaluation.ToDomain(f), audience))];
+        IReadOnlyList<FlaggedIngredientDto> reasons = answer switch
+        {
+            { Problems.Count: > 0 } =>
+                [.. product.Flags.Where(f => VerdictRule.IsProblematicForAny(RecipeEvaluation.ToDomain(f), audience))],
+            { Lifted.Count: > 0 } =>
+                [.. product.Flags.Where(f => VerdictRule.IsLiftedBySmallAmount(RecipeEvaluation.ToDomain(f), audience))],
+            _ => [],
+        };
         return (answer, reasons);
     }
 }
