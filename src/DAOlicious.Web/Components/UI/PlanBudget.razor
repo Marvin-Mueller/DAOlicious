@@ -1,0 +1,57 @@
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Shopping
+@* The household's weekly budget on the week plan (wish 27b stage 2, ADR 0044 points 6 and 7):
+   one quiet line under the week's shopping cost, "of 120" or "12.30 over budget" in muted
+   text (never the traffic-light colours), and a sheet with one number field. *@
+<div class="plan-budget" data-tour="plan-budget">
+    <p class="hint plan-budget__line" data-testid="plan-budget">
+        @if (Budget is { } budget)
+        {
+            @if (new PlanSettings(budget).Over(Cost) is { } over)
+            {
+                @T["Plan.Budget.Over", Money(over), Money(budget)]
+            }
+            else
+            {
+                @T["Plan.Budget.Of", Money(budget)]
+            }
+        }
+        <button type="button" class="btn btn--quiet plan-budget__edit" popovertarget="plan-budget-sheet">
+            @(Budget is null ? T["Plan.Budget.Set"] : T["Plan.Budget.Change"])
+        </button>
+    </p>
+    <form id="plan-budget-sheet" popover class="sheet" method="post" action="@PlanBudgetEndpoints.Path" data-enhance aria-labelledby="plan-budget-title">
+        <AntiforgeryToken />
+        <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
+        <div class="sheet__head">
+            <h2 id="plan-budget-title" class="sheet__title">@T["Plan.Budget.Title"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="plan-budget-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
+        </div>
+        <p class="hint">@T["Plan.Budget.Hint"]</p>
+        <div class="field">
+            <label for="plan-budget-amount" class="field__label">@T["Plan.Budget.Amount"]</label>
+            <input id="plan-budget-amount" name="amount" class="input" inputmode="decimal" autocomplete="off" required
+                   value="@(Budget is { } b ? Money(b) : null)" />
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn--primary">@T["Common.Save"]</button>
+            @if (Budget is not null)
+            {
+                <button type="submit" name="remove" value="1" formnovalidate class="btn btn--quiet">@T["Plan.Budget.Remove"]</button>
+            }
+        </div>
+    </form>
+</div>
+
+@code {
+    /// <summary>The household's weekly budget, or null.</summary>
+    [Parameter] public decimal? Budget { get; set; }
+
+    /// <summary>What the rest of the week would cost (null when nothing is planned from today).</summary>
+    [Parameter] public ShoppingCost? Cost { get; set; }
+
+    /// <summary>Monday of the shown week (the form comes back to it).</summary>
+    [Parameter] public DateOnly WeekStart { get; set; }
+
+    private string Money(decimal amount) => amount.ToString("0.00", T.Language.Culture);
+}

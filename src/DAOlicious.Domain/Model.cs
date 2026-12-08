@@ -286,6 +286,38 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     /// amounts; intolerances and the verdict are the same as for adults.
     /// </summary>
     public AgeGroup AgeGroup { get; init; }
+
+    /// <summary>
+    /// Set when the person is a guest who answered an invitation for one meal (ADR 0047);
+    /// null for the household's own people (and in every older <c>profiles.json</c>).
+    /// </summary>
+    public GuestVisit? Guest { get; init; }
+
+    /// <summary>True for a guest whose meal day lies before <paramref name="today"/> (and who is not kept).</summary>
+    public bool IsPastGuest(DateOnly today) => Guest is { } visit && visit.IsOver(today);
+}
+
+/// <summary>
+/// Marks a person as a guest of one meal (ADR 0047): they answered an invitation link and
+/// are deleted the day after, unless they asked to be kept and the host confirms.
+/// </summary>
+/// <param name="InviteId">The invitation they answered.</param>
+/// <param name="Day">Day of the meal (household's local date).</param>
+/// <param name="Keep">The guest asked to be kept for next time; the host decides.</param>
+/// <param name="EditHash">SHA-256 of the edit secret in the guest's cookie (base64url).</param>
+public sealed record GuestVisit(string InviteId, DateOnly Day, bool Keep = false, string? EditHash = null)
+{
+    /// <summary>How long a kept guest waits for the host's decision after the meal.</summary>
+    public const int KeepDecisionDays = 7;
+
+    /// <summary>
+    /// True once the meal day is over. A guest who asked to be kept stays until the host
+    /// decides, at most <see cref="KeepDecisionDays"/> days.
+    /// </summary>
+    public bool IsOver(DateOnly today) => Keep ? Day.AddDays(KeepDecisionDays) < today : Day < today;
+
+    /// <summary>True when the guest asked to be kept and the meal is over (waiting for the host).</summary>
+    public bool AwaitsKeepDecision(DateOnly today) => Keep && Day < today && !IsOver(today);
 }
 
 /// <summary>

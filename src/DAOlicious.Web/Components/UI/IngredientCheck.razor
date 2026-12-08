@@ -23,7 +23,7 @@
                         @if (advice.Substitution is { LabelCheck: false } sub)
                         {
                             <span>@T["Swap.ReplaceWith"]</span>
-                            <SwapTarget Sub="sub" />
+                            <SwapTarget Sub="sub" SheetId="@SubstituteText.SheetId("check", advice.Flag, sub)" />
                         }
                         else
                         {
@@ -34,6 +34,11 @@
                 </li>
             }
         </ul>
+        @* One sheet per substitute, also when it is the answer for several people. *@
+        @foreach (var sub in _advice.Select(a => a.Advice.Substitution).OfType<SubstitutionDto>().Where(s => !s.LabelCheck).DistinctBy(s => s.ToDisplay))
+        {
+            <SubstituteSheet Flag="_advice[0].Advice.Flag" Sub="sub" People="Audience.People" Id="@SubstituteText.SheetId("check", _advice[0].Advice.Flag, sub)" />
+        }
         <p class="hint ingredient-check__hint">@T["Ingredient.Hint"]</p>
     </section>
 }

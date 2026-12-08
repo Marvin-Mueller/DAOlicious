@@ -125,3 +125,11 @@ Four things have to be settled before any code:
   scaled to) only when the sum itself is shown and at least half of the priced items know
   their share, so a price of whole packs is never passed off as a serving price. The week
   shows no serving price.
+
+## Amendment 2026-12-08 (wish 27b stage 2, part 1)
+
+Point 7 is built as decided: `PlanSettingsStore` (`plan-settings.json`, one record) in the
+household folder, in `DataFiles` and `deploy/restore-data.sh`; set on `/woche` in a sheet
+(`POST /woche/budget`). The line shows "Budget 120.00 pro Woche", or how far the estimated
+week is over it; with too few prices (point 3) it shows only the budget. Point 8 ("Fill the
+week" by cost) follows as part 2 on the same field.
