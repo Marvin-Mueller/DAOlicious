@@ -40,6 +40,26 @@ public sealed class RecipeDbContractTests : IDisposable
     }
 
     [Fact]
+    public void ReadSide_ReadsATranslationFromTheContractColumns()
+    {
+        using var contract = Contract();
+        CreateFromContract(contract);
+        using (var conn = Open())
+        {
+            conn.Execute("""
+                INSERT INTO recipe_translations (recipe_id, lang, title, ingredients_json, instructions_json, source_hash)
+                VALUES ('a', 'en', 'Gratin (English)', '[]', '["Bake."]', 'h')
+                """);
+        }
+
+        var query = new SqliteRecipeQuery($"Data Source={Db};Pooling=False");
+        var detail = query.GetById("a", new ContentLanguage(["en"]));
+        Assert.True(detail?.IsTranslated);
+        Assert.Equal("Gratin (English)", detail?.Title);
+        Assert.Equal(["Bake."], detail?.Instructions);
+    }
+
+    [Fact]
     public void ReadVersion_IsZeroForAFileFromBeforeTheVersion()
     {
         using (var conn = Open())

@@ -13,8 +13,12 @@ public static class OpsEndpoints
     public static IEndpointRouteBuilder MapOpsEndpoints(this IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
+
+        // The paths come from the startup configuration and are resolved once here, not as a
+        // handler parameter: code scanning treats every handler parameter as request input.
+        var paths = app.ServiceProvider.GetRequiredService<OpsPaths>();
         _ = app.MapGet("/ops/status", async (
-            OpsPaths paths, ErrorJournal journal, RequestTimings timings, HealthCheckService health, TimeProvider time,
+            ErrorJournal journal, RequestTimings timings, HealthCheckService health, TimeProvider time,
             CancellationToken ct) =>
         {
             var now = time.GetUtcNow();
@@ -50,16 +54,13 @@ public static class OpsEndpoints
         });
 
         // Backup bundle (?bilder=1 includes the recipe images), built in a temp file so a failure returns 500 instead of a cut download.
-        // The paths come from the startup configuration and are resolved once here, not as a
-        // handler parameter: code scanning treats every handler parameter as request input.
-        var backupPaths = app.ServiceProvider.GetRequiredService<OpsPaths>();
         _ = app.MapGet("/ops/backup", (HttpContext ctx, TimeProvider time, string? bilder) =>
         {
             var file = Path.Combine(Path.GetTempPath(), $"dao-backup-{Guid.NewGuid():N}.tar.gz");
             long recipes;
             using (var output = File.Create(file))
             {
-                recipes = BackupArchive.Write(backupPaths, bilder is "1" or "true", output);
+                recipes = BackupArchive.Write(paths, bilder is "1" or "true", output);
             }
 
             ctx.Response.Headers["X-Recipe-Count"] = recipes.ToString(System.Globalization.CultureInfo.InvariantCulture);

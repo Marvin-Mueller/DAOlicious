@@ -34,5 +34,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 - The reader keeps working without a new column (`ColumnOrNull`, `pragma_table_info`).
 - A new table or column changes, in one PR: the contract file (and the table above),
   `SCHEMA_VERSION`, `RecipeDbSchema.KnownVersion`, the migration in `create_schema`, the reader.
+  The contract keeps a fingerprint of the tables per schema version (`tablesFingerprints`,
+  frozen in `test_db_contract.py`), so a changed table list without a new version fails CI.
   A new `flags_json` format raises `flagsVersion` in the contract and in both constants.
   Step by step: skill `.claude/skills/change-schema`.

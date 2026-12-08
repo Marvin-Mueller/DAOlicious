@@ -13,8 +13,11 @@ able to read existing files. Never recreate tables or delete data.
 
 0. **Contract:** `data/recipes-db-contract.json` (and the version table in
    `docs/data-contract.md`, ADR 0026). A new table or column raises `schemaVersion` there,
-   `SCHEMA_VERSION` in `write_db.py` and `RecipeDbSchema.KnownVersion` in C#; the contract
-   tests on both sides fail until all three agree.
+   `SCHEMA_VERSION` in `write_db.py` and `RecipeDbSchema.KnownVersion` in C#. The contract
+   tests on both sides fail until all three agree, and `test_db_contract.py` fails when the
+   tables change without a new version: add the new version's fingerprint to
+   `tablesFingerprints` in the contract and to `RELEASED_FINGERPRINTS` in the test (the test
+   message prints what to do); never edit a released fingerprint.
 
 1. **Write:** `ingest/daolicious_ingest/write_db.py`
    - add the column to `CREATE TABLE IF NOT EXISTS` **and**
