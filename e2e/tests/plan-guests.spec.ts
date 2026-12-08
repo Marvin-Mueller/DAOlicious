@@ -66,7 +66,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   const suggest = strip.getByRole('button', { name: 'Menü für alle vorschlagen' });
   const notice = strip.locator('.plan-guests__notice');
   await afterPost(page, () => suggest.click());
-  await expect(notice).toHaveText(/Gänge? für alle eingeplant\./);
+  await expect(notice).toHaveText(/(Gang|Gänge) für alle eingeplant\./);
   await expect(notice).toBeInViewport();
   await expect(suggest).toBeInViewport();
   const courses = await meals.count();

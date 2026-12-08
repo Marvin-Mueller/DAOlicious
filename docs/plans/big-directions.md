@@ -584,6 +584,11 @@ ones.
   in the cooking mode (shares the speech synthesis of 22), a plain-language variant of the
   key texts (verdict, "why", disclaimer) as an optional locale-like setting. The a11y gate
   in CI (#120, #130) grows with each.
+- Design (45a, [ADR 0069](../adr/0069-display-settings-for-text-size-and-plain-language.md),
+  plan `auto-2026-12-08-a11y-plus-design.md`): text size and plain language are device display
+  settings next to theme and accent; plain language is a `.Plain` overlay on a small key set,
+  not a locale; read-aloud of each new step is a cooking-mode choice. Measured: the layout
+  holds at 150 %, breaks at 200 % (tab bar, recipe page).
 
 ## 46 Restaurant memory
 
@@ -603,6 +608,10 @@ ones.
   pantry (20) says one is running low or was used up in cooking, it goes onto the shopping
   list automatically (a quiet line "restock"), and into the daily reminder (30) only if
   the person opted in.
+- **Design (47a):** [ADR 0068](../adr/0068-restock-staples-by-item-key.md), plan
+  [auto-2026-12-08-restock-design.md](auto-2026-12-08-restock-design.md): `staples.json`
+  per household (item keys), marked in the two item sheets, a restock line is added when a
+  pantry change crosses into "used up" or below "Nachkaufen ab", never on a timer.
 
 ## Order and dependencies
 

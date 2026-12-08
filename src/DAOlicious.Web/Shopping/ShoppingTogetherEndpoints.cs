@@ -46,7 +46,7 @@ public static class ShoppingTogetherEndpoints
             return Results.LocalRedirect(Back);
         });
 
-        _ = app.MapPost(EndPath, (ShoppingListStore list) =>
+        _ = app.MapPost(EndPath, (IFormCollection _, ShoppingListStore list) =>
         {
             list.EndTogether();
             return Results.LocalRedirect(Back);
