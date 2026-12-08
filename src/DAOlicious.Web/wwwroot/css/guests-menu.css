@@ -2,6 +2,8 @@
 
 .plan-guests__menu {
     margin-block: var(--space-2);
+    /* Scrolled to after a tap (data-scroll-here): clear of the top bar. */
+    scroll-margin-top: calc(var(--topbar-h) + var(--space-4));
 }
 
 /* The outcome of the tap, right under the button (the post keeps the scroll position). */
