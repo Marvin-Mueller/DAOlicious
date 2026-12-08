@@ -4,7 +4,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Names of diets and food traits (allergens, single nuts, pork, alcohol, fructose, sorbitol, FODMAP groups, salicylates, nickel, legumes, nightshades) from the person's view, and the
+/// Names of diets and food traits (allergens, single nuts, pine nuts, pork, alcohol, fructose, sorbitol, FODMAP groups, salicylates, nickel, legumes, nightshades) from the person's view, and the
 /// order in which they are offered (ADR 0007). The one place for these labels: settings,
 /// guest sheet and the reasons under "Why?" all use it, in sentence form (<see cref="TraitWord"/>)
 /// or as a standalone name (<see cref="TraitName"/>).
@@ -49,15 +49,19 @@ public static class TraitText
         new(new TextRef("People.Allergies.Group.Sugars"),
         [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol]),
         new(new TextRef("People.Allergies.Group.Plants"), [FoodTraits.Legumes, FoodTraits.Nightshades]),
-        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
+        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PineNuts, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
     ];
 
     /// <summary>
     /// A caution shown right under a trait's chip block wherever the trait appears in the picker
     /// (chosen, common or its group), so it is seen when the trait is offered and once it is chosen.
     /// </summary>
-    public static TextRef? Hint(FoodTraits trait) =>
-        trait == FoodTraits.Nickel ? new TextRef("People.Allergies.Nickel.Hint") : null;
+    public static TextRef? Hint(FoodTraits trait) => trait switch
+    {
+        FoodTraits.Nickel => new TextRef("People.Allergies.Nickel.Hint"),
+        FoodTraits.PineNuts => new TextRef("People.Allergies.PineNuts.Hint"),
+        _ => null,
+    };
 
     /// <summary>Members of a family parent, shown indented under it (empty for any other trait).</summary>
     public static IReadOnlyList<FoodTraits> Members(FoodTraits parent) =>
@@ -133,6 +137,7 @@ public static class TraitText
             FoodTraits.Salicylates => t["Trait.Salicylates"],
             FoodTraits.Legumes => t["Trait.Legumes"],
             FoodTraits.Nightshades => t["Trait.Nightshades"],
+            FoodTraits.PineNuts => t["Trait.PineNuts"],
             FoodTraits.None => "",
             _ => trait.ToString(),
         };
