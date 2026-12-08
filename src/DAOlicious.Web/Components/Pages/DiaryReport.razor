@@ -28,7 +28,7 @@
 
 <div class="diary-report__tools">
     <nav class="segmented" aria-label="@T["Diary.Report.Period"]">
-        @foreach (var weeks in Periods)
+        @foreach (var weeks in DiaryPeriod.Choices)
         {
             <a href="@($"{ReportPath}?person={Uri.EscapeDataString(_person.Id)}&wochen={weeks}")" class="segmented__item"
                aria-current="@(weeks == _weeks ? "page" : null)">@T.Plural("Diary.Report.Weeks", weeks)</a>
@@ -96,7 +96,7 @@
     <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open />
 }
 
-<DiaryNutritionReport Entries="_entries" LocalDate="Audiences.LocalDate" />
+<DiaryNutritionReport Entries="_entries" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" Weeks="_weeks" />
 
 <section class="section" aria-labelledby="report-entries">
     <h2 id="report-entries" class="section__title">@T["Diary.Report.Entries"]</h2>
@@ -155,8 +155,6 @@
     /// <summary>Path of the report.</summary>
     public const string ReportPath = "/tagebuch/bericht";
 
-    private static readonly int[] Periods = [2, 4, 12];
-
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
@@ -183,9 +181,9 @@
             return;
         }
 
-        _weeks = int.TryParse(WeeksParam, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var w) && Periods.Contains(w) ? w : 4;
+        _weeks = DiaryPeriod.Weeks(WeeksParam);
         _today = Audiences.Today();
-        _from = _today.AddDays(-7 * _weeks + 1);
+        _from = DiaryPeriod.From(_today, _weeks);
         _entries = [.. Diary.For(_person.Id).Where(e => Audiences.LocalDate(e.At) >= _from)];
         var all = Diary.For(_person.Id);
         _phase = DiaryPhases.Current(all);

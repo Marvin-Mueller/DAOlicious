@@ -109,7 +109,7 @@ public static class DiaryEndpoints
             return saved.Id == person.Id ? "gemerkt" : "fehlt";
         });
 
-        return app;
+        return app.MapDiaryExportEndpoints();
     }
 
     /// <summary>The recipes for a diary post: an unreadable recipe DB never loses the entry (a meal stays free text).</summary>
