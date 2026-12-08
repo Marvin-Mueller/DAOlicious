@@ -107,6 +107,10 @@
                                 <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
                                 <span class="plan-meal__title row__title">@meal.Title</span>
                                 <PlanMealMeta Verdict="meal.Verdict" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
+                                @if (!past && (meal.FromLeftovers || meal.CookFor is not null))
+                                {
+                                    <PlanCookOnceHint Portions="meal.CookFor" />
+                                }
                                 @if (!past && meal.Leftover is { } leftover)
                                 {
                                     <PlanLeftoverHint Role="leftover" />
@@ -116,6 +120,10 @@
                                     <PlanFreshHint Items="meal.Fresh" />
                                 }
                             </a>
+                            @if (!past && meal.CanBeLeftovers)
+                            {
+                                <PlanCookOnceToggle Meal="meal.Entry" Title="@meal.Title" Marked="meal.FromLeftovers" WeekStart="_weekStart" />
+                            }
                             <form method="post" data-enhance action="/woche/entfernen">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="id" value="@meal.Entry.Id" />
@@ -154,6 +162,15 @@
     {
         /// <summary>Fish and meat to buy on the cooking day (histamine-sensitive party only).</summary>
         public IReadOnlyList<string> Fresh { get; init; } = [];
+
+        /// <summary>Eaten from the cooking of the day before (cook once, eat twice).</summary>
+        public bool FromLeftovers { get; init; }
+
+        /// <summary>The same dish is planned the day before, so this meal can be leftovers.</summary>
+        public bool CanBeLeftovers { get; init; }
+
+        /// <summary>Portions to cook when later meals eat the leftovers.</summary>
+        public int? CookFor { get; init; }
     }
 
     private DateOnly _today;
@@ -177,6 +194,7 @@
         var leftovers = Leftovers.Roles(
             plan.Where(m => m.Day >= _weekStart.AddDays(-1) && m.Day <= _weekStart.AddDays(7)),
             m => Audiences.Resolve(m.AudienceKey).Settings.Any(s => s.HistamineActive));
+        var cookedIn = CookOnce.CookedIn(plan);
         _meals = [.. MealPlan.InWeek(plan, _weekStart).Select(entry =>
         {
             var party = Audiences.Resolve(entry.AudienceKey);
@@ -188,11 +206,23 @@
                 {
                     Fresh = party.Settings.Any(p => p.HistamineActive) ? FreshBuying.Items(recipe) : [],
                 };
-        })];
+        }).Select(m => WithCookOnce(m, plan, cookedIn))];
         _loadError = recipes.Failed;
-        _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null);
+        _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null && !m.FromLeftovers);
         _openEvenings = WeekFill.OpenEvenings(plan, _weekStart, _today).Count;
         _party = Audiences.Resolve(HttpContext).Label;
+    }
+
+    // Cook once, eat twice: leftovers of the day before, or cooking for later leftovers.
+    private ShownMeal WithCookOnce(ShownMeal meal, IReadOnlyList<PlannedMeal> plan, IReadOnlyDictionary<string, PlannedMeal> cookedIn)
+    {
+        var fed = plan.Where(l => cookedIn.TryGetValue(l.Id, out var source) && source.Id == meal.Entry.Id).ToList();
+        return meal with
+        {
+            FromLeftovers = cookedIn.ContainsKey(meal.Entry.Id),
+            CanBeLeftovers = CookOnce.CanBeLeftovers(meal.Entry, plan),
+            CookFor = fed.Count == 0 ? null : fed.Prepend(meal.Entry).Sum(m => Audiences.Resolve(m.AudienceKey).People.Count),
+        };
     }
 
     // Fill the day in the natural order: dinner first, then lunch, then breakfast.
