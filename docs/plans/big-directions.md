@@ -1,8 +1,8 @@
 # Plan: direction-setting features
 
-Status: planned · Date: 2026-12-08 · Origin: Marvin approved four rounds of ideas ("Alle bitte", "Auch alle bitte", "Ja bitte" twice)
+Status: planned · Date: 2026-12-08 · Origin: Marvin approved five rounds of ideas ("Alle bitte", "Auch alle bitte", "Ja bitte" three times)
 
-The backlog rows are wishes 13a–40b in [`docs/automation/ideas.md`](../automation/ideas.md).
+The backlog rows are wishes 13a–47b in [`docs/automation/ideas.md`](../automation/ideas.md).
 This file holds what the rows share: why each feature matters, how it fits the
 architecture (ADR 0001: ingest expensive and offline, runtime cheap and read-only), the
 limits every stage keeps, and the order. Each stage still writes its own
@@ -397,6 +397,69 @@ several pages into one reviewed draft.
   author and page, shown where the link would be, so the household finds the original.
   The book's text and photos stay private to the household (never shared outside it, also
   not through 17e).
+- **Meal kits:** recipe cards from meal-kit boxes work the same way through the photo
+  import; a line in the import help says so (40c), no feature of its own.
+
+## 41 Step photos and videos in the cooking mode
+
+- Where the source's schema.org data has images or a video per step (`HowToStep.image`,
+  `video`), ingest stores the reference per step (same handling and size limits as the
+  recipe image, `recipe_images.py`); own photos per step can be added like recipe media
+  (#60). The cooking mode shows them under the step, tap to enlarge. No hosting of
+  third-party videos: a video is a link to the source.
+
+## 42 Shopping together, live
+
+Two or more people tick the same list at the same time, in the same market or in different
+ones.
+
+- **Same market:** the trip splits the list by department (ADR 0024 walking order): each
+  person takes aisles ("you: produce and dairy, me: the rest"), sees the others' ticks live
+  and what is still open in their part.
+- **Different markets:** the list splits by market (each line goes to the market where it
+  is cheapest or available, from paid prices and chains, #158, #159, or by hand); each
+  person shops their market's part.
+- **Sync:** live updates over one server push channel (Server-Sent Events from the
+  existing app; no new service), on top of the offline sync of ADR 0017: changes are
+  explicit states with ids, so ticks made offline merge without conflicts when the phone is
+  back online. One machine stays one machine (cost brake).
+- **Where it lives:** in the trip ("Shop together"), not a new page.
+
+## 43 Our version of a recipe
+
+- A saved household variant next to the original ("Original · Our version"), using the
+  variant model of 15 (15a decides it for both). Editing a recipe today (#63) changes it in
+  place; "our version" keeps the original intact and re-rated separately. The adapted
+  version of 15 and our version can coexist; the ADR decides how they stack.
+
+## 44 Nutrient gaps during elimination
+
+- During an elimination phase (diary, ADR 0025) a removed food group can leave a gap
+  (dairy: calcium; grains: fibre). From the nutrition values (12c) the diary shows a calm
+  hint "Calcium is low this week" with recipes from the household that cover it and suit
+  the person. Reference intake from the same published source as 12; wording without
+  medical claim, with the dietitian note. Counting only.
+
+## 45 Accessibility for everyone
+
+- Large text mode (beyond the browser zoom: layout tested at 200 %), read-aloud of steps
+  in the cooking mode (shares the speech synthesis of 22), a plain-language variant of the
+  key texts (verdict, "why", disclaimer) as an optional locale-like setting. The a11y gate
+  in CI (#120, #130) grows with each.
+
+## 46 Restaurant memory
+
+- Per household: restaurants visited (name, place, optional map point from OpenStreetMap
+  like markets, ADR 0014), what each person ordered and whether it was tolerated (same
+  "Tolerated it?" answers). Shown in "Eating out" (14) before the next visit. No ratings
+  of restaurants for others, no public data.
+
+## 47 Restock the basics
+
+- The household marks its staple substitutes (lactose-free milk, oat cream). When the
+  pantry (20) says one is running low or was used up in cooking, it goes onto the shopping
+  list automatically (a quiet line "restock"), and into the daily reminder (30) only if
+  the person opted in.
 
 ## Order and dependencies
 
@@ -436,3 +499,12 @@ several pages into one reviewed draft.
 | 38b | 38a | |
 | 39b | 39a, 23b | |
 | 40b | 40a | |
+| 40c | – | |
+| 41a–47a | – | each other and all other `a` stages |
+| 41b | 41a | |
+| 42b, 42c | 42a | |
+| 43b | 43a, 15a | |
+| 44b | 44a, 12f, 8b or diary phases | |
+| 45b–45d | 45a; 45c also 22a | |
+| 46b | 46a, 14b | |
+| 47b | 47a, 20b | |

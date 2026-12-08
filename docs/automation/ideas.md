@@ -22,11 +22,13 @@ asking for more intolerances (2026-12-08); shared scope, sources, accuracy and m
 for all of them are in [more-intolerances.md](../plans/more-intolerances.md) (read it before planning one).
 Wishes 11a to 11e (prices and products from receipts and the chains' websites) are from 2026-12-08 too.
 Fit, not bolt-on (Marvin, 2026-12-08): prices, products and receipts touch the list, the trip, markets and import. 11a therefore starts with a short plan (`docs/plans/receipts-prices.md`) and an ADR: where receipts, paid prices and products live in the information architecture and navigation (no new tab or button glued onto `/einkauf` without checking the whole shopping flow), how the receipt draft reuses the import drafts instead of a second draft system, and how `PaidPrice` grows (date, source, product) instead of a parallel store. Later stages follow that plan; when one no longer fits, update plan and ADR first.
-Wishes 13a to 40b are direction-setting features Marvin approved on 2026-12-08 (product
+Wishes 13a to 47b are direction-setting features Marvin approved on 2026-12-08 (product
 scanner, eating out, rewritten recipes, personal thresholds, several households, native app,
 seasonal, pantry, cooking for guests, voice, knowledge, meal prep, travel, kids, budget,
 leftover recipes, sharing with a doctor, reminders, voting, monthly review, occasions,
-techniques, rating, substitutes, surprise me, plate photo, course paths, cookbook pages); shared rules, architecture
+techniques, rating, substitutes, surprise me, plate photo, course paths, cookbook pages,
+step media, shopping together, our version, nutrient gaps, accessibility, restaurant memory,
+restocking); shared rules, architecture
 and order are in [big-directions.md](../plans/big-directions.md). Every feature starts with
 its `a` row (design and architecture, docs only); all `a` rows are independent and can run
 in parallel.
@@ -128,6 +130,24 @@ Rows without a dependency can be built in parallel.
 | 39b | `course-paths` | **Low-histamine basics**: first path with progress | `course-paths-design`, `knowledge-articles` |
 | 40a | `cookbook-design` | **Cookbook pages: design**: no code; multi-page photo import exists (ADR 0011), gap is a book source (title, author, page) instead of a URL, kept private to the household ([big-directions.md](../plans/big-directions.md#40-cookbook-pages)) |  |
 | 40b | `cookbook-source` | **From a book**: draft and recipe page show the book, author and page as source | `cookbook-design` |
+| 40c | `meal-kit-help` | **Meal-kit cards**: one line in the import help that recipe cards from meal-kit boxes work through the photo import (texts in all locales) |  |
+| 41a | `step-media-design` | **Step photos and videos: design**: no code; step images and video links from schema.org `HowToStep` at ingest (same limits as recipe images), own step photos like recipe media, place under the step in the cooking mode, mockups ([big-directions.md](../plans/big-directions.md#41-step-photos-and-videos-in-the-cooking-mode)) |  |
+| 41b | `step-media` | **Pictures per step**: stored step images and video links, own step photos, shown in the cooking mode | `step-media-design` |
+| 42a | `shop-together-design` | **Shopping together: design**: no code; ADR live updates over Server-Sent Events on top of the offline sync (ADR 0017), split by department in the same market and by market across markets, "Shop together" in the trip, one machine stays, mockups ([big-directions.md](../plans/big-directions.md#42-shopping-together-live)) |  |
+| 42b | `shop-together-same-market` | **Together in one market**: live ticks for everyone, aisles split between people, open items per person | `shop-together-design` |
+| 42c | `shop-together-markets` | **Together in different markets**: lines split by market (cheapest or by hand), each person shops their part, live ticks | `shop-together-design` |
+| 43a | `our-version-design` | **Our version: design**: no code; household variant next to the original on the variant model of 15a, how it stacks with the adapted version, re-rating ([big-directions.md](../plans/big-directions.md#43-our-version-of-a-recipe)) | `rewrite-design` |
+| 43b | `our-version` | **Our version**: save changes as the household's version, original stays one tap away | `our-version-design` |
+| 44a | `nutrient-gaps-design` | **Nutrient gaps: design**: no code; which gaps per removed group, reference intake source, hint wording without medical claim, recipe suggestions ([big-directions.md](../plans/big-directions.md#44-nutrient-gaps-during-elimination)) |  |
+| 44b | `nutrient-gaps` | **Gap hints in elimination phases**: calm weekly hint with covering recipes that suit the person | `nutrient-gaps-design`, `nutrition-diary` |
+| 45a | `a11y-plus-design` | **Accessibility for everyone: design**: no code; large text mode (200 %), read-aloud in the cooking mode, plain-language texts as a setting, gate extensions ([big-directions.md](../plans/big-directions.md#45-accessibility-for-everyone)) |  |
+| 45b | `large-text` | **Large text**: setting for larger text, every page checked at 200 % | `a11y-plus-design` |
+| 45c | `read-aloud` | **Read steps aloud**: speech synthesis in the cooking mode | `a11y-plus-design`, `voice-design` |
+| 45d | `plain-language` | **Plain language**: simpler texts for verdict, "why" and disclaimer as a setting | `a11y-plus-design` |
+| 46a | `restaurant-memory-design` | **Restaurant memory: design**: no code; restaurants per household with what each person ordered and tolerated, shown in "Eating out", private ([big-directions.md](../plans/big-directions.md#46-restaurant-memory)) |  |
+| 46b | `restaurant-memory` | **Where it went well**: remember restaurants, orders and tolerance per person | `restaurant-memory-design`, `allergy-card` |
+| 47a | `restock-design` | **Restock the basics: design**: no code; staples per household, low or used up in the pantry adds a quiet "restock" line, reminder only opt-in ([big-directions.md](../plans/big-directions.md#47-restock-the-basics)) |  |
+| 47b | `restock` | **Never out of oat cream**: staples go onto the list when they run low | `restock-design`, `pantry-store` |
 
 ## In progress (manual threads, do not duplicate)
 
