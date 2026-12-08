@@ -66,6 +66,7 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
   await expect(meal.locator('.plan-meal__title')).toBeVisible();
   // No controls on paper: neither the meal's forms nor its buttons (meal prep, cook fresh, remove).
   for (const control of await meal.locator('form, button').all()) await expect(control).toBeHidden();
+  await expect(meal.locator('[data-plan-move]')).toBeHidden();
   await expect(print).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 

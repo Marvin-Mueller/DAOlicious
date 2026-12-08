@@ -1,0 +1,5 @@
+/* "Cook with what I have" (wish 20d): the quiet line under a recipe row and the entry on "Zu Hause". */
+.row__pantry { flex-basis: 100%; display: inline-flex; align-items: baseline; gap: var(--space-1); color: var(--color-text-2); }
+.row__pantry .icon { width: 0.875rem; height: 0.875rem; flex: none; align-self: center; }
+.pantry-recipes { margin-block-end: var(--space-4); border-block-end: 1px solid var(--color-line); }
+.pantry-recipes__icon { flex: none; color: var(--color-accent); }
