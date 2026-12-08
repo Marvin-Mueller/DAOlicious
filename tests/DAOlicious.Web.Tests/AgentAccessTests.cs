@@ -1,9 +1,12 @@
 using System.Net;
 using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Security;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -83,6 +86,47 @@ public sealed class AgentAccessTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, HttpMethod.Post, "/ops/feedback/erledigt", key)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, HttpMethod.Post, "/ops/status", key)).StatusCode);
+    }
+
+    [Fact]
+    public async Task WithTheDemoHouseholdTheAgentSeesOnlyMadeUpPeople()
+    {
+        var key = StoreWithAccount().CreateAgentKey("a1")!;
+        await using var factory = new HostedFactory(_dir);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var registry = factory.Services.GetRequiredService<HouseholdRegistry>();
+        _ = registry.Home.Get<ProfileStore>().Save(null, "Robin", DAOlicious.Domain.IntoleranceSettings.Default);
+        var demoDir = Path.Combine(_dir, "households", HouseholdRegistry.DemoId);
+        registry.UseDemo(new HouseholdSetup(
+            HouseholdRegistry.DemoId, new HouseholdFolder(demoDir), Path.Combine(demoDir, "profiles.json"),
+            Path.Combine(demoDir, "recipes.db"), Path.Combine(demoDir, "recipe-photos")));
+        AgentDemoHousehold.Fill(registry.Demo!);
+
+        foreach (var path in new[] { "/", "/profile", "/woche", "/einkauf", "/tagebuch" })
+        {
+            using var page = await SendAsync(client, HttpMethod.Get, path, key);
+            var html = await page.Content.ReadAsStringAsync();
+            Assert.True(page.StatusCode == HttpStatusCode.OK, $"{path}: {page.StatusCode}");
+            Assert.DoesNotContain("Robin", html, StringComparison.Ordinal);
+        }
+
+        var settings = await (await SendAsync(client, HttpMethod.Get, "/profile", key)).Content.ReadAsStringAsync();
+        Assert.Contains("Sam", settings, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"zugang\"", settings, StringComparison.Ordinal);
+
+        // Accounts, imports, exports, feedback, backups and outbound links stay closed.
+        foreach (var (method, path) in new[]
+        {
+            (HttpMethod.Post, "/konto/agent"), (HttpMethod.Get, "/import"), (HttpMethod.Get, "/daten/export"),
+            (HttpMethod.Post, "/daten/import"), (HttpMethod.Post, "/feedback"), (HttpMethod.Get, "/ops/backup"),
+            (HttpMethod.Post, "/einkauf/bring"), (HttpMethod.Post, "/einkauf/maerkte"), (HttpMethod.Get, "/recipe-images/x.jpg"),
+        })
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, method, path, key)).StatusCode);
+        }
+
+        // Without the key, a person still works on home.
+        Assert.DoesNotContain(registry.Home.Get<ProfileStore>().GetAll(), p => p.Name == "Sam");
     }
 
     [Fact]

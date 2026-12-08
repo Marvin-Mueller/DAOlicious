@@ -101,6 +101,9 @@ _ = builder.Services.AddSingleton<IImportJobScheduler>(sp => sp.GetRequiredServi
 _ = builder.Services.AddHostedService<ImportJobWorker>();
 // After an update: re-rate recipes rated with older rules (from stored lines, no fetching).
 _ = builder.Services.AddHostedService<ReevaluateOnStartup>();
+// The agent's demo household (ADR 0038 stage 2): rebuilt from the demo recipes after every start.
+_ = builder.Services.Configure<AgentDemoOptions>(builder.Configuration.GetSection("Daolicious:AgentDemo"));
+_ = builder.Services.AddHostedService<AgentDemoHousehold>();
 
 // ---------------------------------------------------------------------------
 // DAOlicious: Verdict API options — set token via User Secrets or

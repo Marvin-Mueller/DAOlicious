@@ -34,15 +34,23 @@ even read-only, until they have a demo household of their own.
    15 minutes and client). A valid key on a path or method outside the agent's scope is a
    403. Only then does the request get an identity with authentication type `agent`, which
    has no account, no person and no passkey.
-4. **Stage 1 scope: `GET /ops/status` only** (version, health, error counts, disk, timings).
+4. **Stage 1 scope (always): `GET /ops/status`** (version, health, error counts, disk, timings).
    No page, no backup (`/ops/backup`), no feedback (`/ops/feedback`), no API, nothing that
    changes state.
-5. **Stage 2 scope: a demo household of the agent's own.** Once stores are resolved per
-   household (ADR 0036, stage 17b), the instance gets a demo household with made-up people
-   and the CC0 demo recipes, and the agent identity resolves to that household and never to
-   `home`. There it may read and write like a person (E2E flows on the live app). The stage-1
-   allowlist then grows by the household's pages; `home` stays closed. Agent requests do not
-   count as use for the deploy's quiet-moment wait (`timings.lastRequestAt`).
+5. **Stage 2 scope: a demo household of the agent's own** (built with ADR 0036 stage 17b
+   part 1). After every start the app rebuilds `households/agent-demo/` next to the data:
+   the demo recipes in a recipe DB of its own (`ingest/seed_demo.py`, the same seed as E2E and
+   the README screenshots) and two made-up people, Alex and Sam, in the household group
+   (`AgentDemoHousehold`, production only, about 20 s after the start). While it is ready, the
+   agent's requests resolve to that household (`HouseholdRegistry.For`) and the key opens the
+   app's pages and forms in the areas listed in `AgentAccessMiddleware.IsOpenToAgent`
+   (recipes, plan, shopping list, people and groups, diary, eating out, help, news), reading
+   and writing. Still closed: accounts and access (also hidden on the settings pages), import,
+   export and restore, feedback, backups, the API, recipe images of `home`, and the two
+   outbound actions (Bring! link, market search). The agent never falls back to `home`: with
+   no demo household it gets stage 1 only. A restart throws away what an agent changed.
+   Agent requests do not count as use for the deploy's quiet-moment wait
+   (`timings.lastRequestAt`).
 
 ## Consequences
 - Agents check the live app with

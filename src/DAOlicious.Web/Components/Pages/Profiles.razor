@@ -61,7 +61,11 @@
         </section>
     }
 
-    <AccessOverview />
+    @if (!IsAgent)
+    {
+        @* The agent works in its demo household and never sees who has access (ADR 0038). *@
+        <AccessOverview />
+    }
 
     @* The extra circles (the household is the section above). Always shown, so groups left
        over from earlier stay reachable; adding one needs two people. *@
@@ -119,6 +123,8 @@
     private bool GroupSaved => GroupSavedParam == "1";
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private bool IsAgent => HttpContext is { } ctx && DAOlicious.Web.Security.AgentAccessMiddleware.IsAgent(ctx);
 
     private IReadOnlyList<PersonProfile> _people = [];
     private IReadOnlyList<CookingGroup> _groups = [];
