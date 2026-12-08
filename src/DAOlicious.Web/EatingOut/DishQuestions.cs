@@ -10,7 +10,10 @@ namespace DAOlicious.Web.EatingOut;
 /// be named, and a dish without points, gets the general "what is in it" question. A described
 /// point that is load-bearing (<see cref="DishPoint.Blocking"/>) is never asked about: by the
 /// central domain rule it cannot sensibly be left out, which is why the dish is "probably not";
-/// a dish with only such points gets no questions at all. Pure.
+/// a dish with only such points gets no questions at all. A point whose line carries the dish
+/// (role "Defining", e.g. the cream of a panna cotta) is replaceable at most by a substitute,
+/// never left out, so "without" would be the wrong question: it falls back to the general one,
+/// which lets the kitchen name its substitute. Pure.
 /// </summary>
 public static class DishQuestions
 {
@@ -60,6 +63,7 @@ public static class DishQuestions
 
     private static Question? Without(DishPoint point, SavedDish dish) =>
         dish.Lines.FirstOrDefault(l => !l.Likely && string.Equals(l.CanonicalName, point.Name, StringComparison.OrdinalIgnoreCase)) is { } line
+            && !string.Equals(line.Role, nameof(StructuralRole.Defining), StringComparison.OrdinalIgnoreCase)
             ? new Question(WithoutKey, line.Text)
             : null;
 

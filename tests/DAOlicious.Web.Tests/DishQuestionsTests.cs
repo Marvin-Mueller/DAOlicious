@@ -23,6 +23,16 @@ public sealed class DishQuestionsTests
     }
 
     [Fact]
+    public void DefiningPoint_IsNotAskedWithout_ButByTheGeneralQuestion()
+    {
+        // Cream carries a panna cotta: replaceable by lactose-free cream, never left out.
+        var dish = Dish(new("panna", false, "rahm", "Defining"), new("frutti di bosco", false));
+        var estimate = new DishEstimateResult(DishAnswer.Ask, [new("rahm", Likely: false)]);
+
+        Assert.Equal([Italian[DishQuestions.HowKey]], DishQuestions.For(dish, estimate, Italian));
+    }
+
+    [Fact]
     public void LoadBearingPoint_IsNeverAskedAbout_OnlyTheOthers()
     {
         // The tomato carries the dish: "without tomato" would suggest a swap the rating says does not work.

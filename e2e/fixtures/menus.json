@@ -10,34 +10,40 @@
           {
             "text": "funghi porcini",
             "likely": false,
-            "canonical_name": "steinpilz"
+            "canonicalName": "steinpilz"
           },
           {
             "text": "prezzemolo",
             "likely": false
           },
           {
+            "text": "panna",
+            "likely": false,
+            "canonicalName": "rahm",
+            "role": "Supporting"
+          },
+          {
             "text": "Gemüsebouillon",
             "likely": true,
-            "canonical_name": "Gemüsebouillon"
+            "canonicalName": "Gemüsebouillon"
           },
           {
             "text": "Butter",
             "likely": true,
-            "canonical_name": "Butter"
+            "canonicalName": "Butter"
           },
           {
             "text": "Parmesan",
             "likely": true,
-            "canonical_name": "Parmesan"
+            "canonicalName": "Parmesan"
           },
           {
             "text": "Weißwein",
             "likely": true,
-            "canonical_name": "Weißwein"
+            "canonicalName": "Weißwein"
           }
         ],
-        "flagsJson": "[{\"display_name\": \"Steinpilz\", \"role\": \"defining\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"None\", \"suggested_substitution\": null, \"contains\": [\"Mannitol\"], \"may_contain\": [], \"alternatives\": [], \"canonical_name\": \"steinpilz\", \"display_names\": null}, {\"display_name\": \"Gemüsebouillon\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"None\", \"suggested_substitution\": {\"to_display\": \"Gemüsebrühe\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Für eine fleischlose Variante.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [], \"may_contain\": [\"Gluten\", \"Celery\", \"Fructans\"]}, \"label_check\": false, \"to_display_names\": null, \"note_names\": null}, \"contains\": [], \"may_contain\": [\"Gluten\", \"Celery\", \"Meat\", \"Fructans\"], \"alternatives\": [{\"to_display\": \"Gemüsebrühe\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Für eine fleischlose Variante.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [], \"may_contain\": [\"Gluten\", \"Celery\", \"Fructans\"]}, \"label_check\": false, \"to_display_names\": null, \"note_names\": null}, {\"to_display\": \"Gemüsebouillon\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Je nach Produkt. Beim Kauf auf das Etikett achten.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [], \"may_contain\": []}, \"label_check\": true, \"to_display_names\": null, \"note_names\": null}], \"canonical_name\": \"Gemüsebouillon\", \"display_names\": null}, {\"display_name\": \"Butter\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"Low\", \"suggested_substitution\": null, \"contains\": [\"Milk\"], \"may_contain\": [], \"alternatives\": [], \"canonical_name\": \"Butter\", \"display_names\": {\"en\": \"Butter\", \"es\": \"Mantequilla\"}}, {\"display_name\": \"Parmesan\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"Low\", \"suggested_substitution\": {\"to_display\": \"Vegetarischer Hartkäse (mikrobielles Lab)\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Italienischer Hartkäse ohne tierisches Lab.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"Low\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": null, \"note_names\": null}, \"contains\": [\"Milk\", \"AnimalRennet\"], \"may_contain\": [], \"alternatives\": [{\"to_display\": \"Vegetarischer Hartkäse (mikrobielles Lab)\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Italienischer Hartkäse ohne tierisches Lab.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"Low\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": null, \"note_names\": null}], \"canonical_name\": \"Parmesan\", \"display_names\": {\"en\": \"Parmesan\", \"es\": \"Parmesano\"}}, {\"display_name\": \"Weißwein\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"None\", \"suggested_substitution\": null, \"contains\": [\"Sulphites\", \"Alcohol\", \"Salicylates\"], \"may_contain\": [], \"alternatives\": [], \"canonical_name\": \"Weißwein\", \"display_names\": null}]",
+        "flagsJson": "[{\"display_name\": \"Steinpilz\", \"role\": \"defining\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"None\", \"suggested_substitution\": null, \"contains\": [\"Mannitol\"], \"may_contain\": [], \"alternatives\": [], \"canonical_name\": \"steinpilz\", \"display_names\": null}, {\"display_name\": \"Sahne (Rahm)\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"High\", \"suggested_substitution\": {\"to_display\": \"Laktosefreie Sahne\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Identisches Verhalten beim Aufschlagen und in Saucen.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": {\"en\": \"Lactose-free cream\", \"es\": \"Nata sin lactosa\", \"de-CH\": \"Laktosefreier Rahm\"}, \"note_names\": {\"en\": \"Whips and works in sauces the same way.\", \"es\": \"Se monta y funciona en salsas igual.\"}, \"product\": \"Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.\", \"product_names\": {\"en\": \"In the chiller next to the regular product, often in the store brand's lactose-free range.\", \"es\": \"En la nevera junto al producto normal, a menudo en la línea sin lactosa de la marca propia.\"}}, \"contains\": [\"Milk\"], \"may_contain\": [], \"alternatives\": [{\"to_display\": \"Laktosefreie Sahne\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Identisches Verhalten beim Aufschlagen und in Saucen.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": {\"en\": \"Lactose-free cream\", \"es\": \"Nata sin lactosa\", \"de-CH\": \"Laktosefreier Rahm\"}, \"note_names\": {\"en\": \"Whips and works in sauces the same way.\", \"es\": \"Se monta y funciona en salsas igual.\"}, \"product\": \"Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.\", \"product_names\": {\"en\": \"In the chiller next to the regular product, often in the store brand's lactose-free range.\", \"es\": \"En la nevera junto al producto normal, a menudo en la línea sin lactosa de la marca propia.\"}}], \"canonical_name\": \"rahm\", \"display_names\": {\"en\": \"Cream\", \"es\": \"Nata\", \"de-CH\": \"Rahm\"}}, {\"display_name\": \"Gemüsebouillon\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"None\", \"suggested_substitution\": {\"to_display\": \"Gemüsebrühe\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Für eine fleischlose Variante.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [], \"may_contain\": [\"Gluten\", \"Celery\", \"Fructans\"]}, \"label_check\": false, \"to_display_names\": null, \"note_names\": null}, \"contains\": [], \"may_contain\": [\"Gluten\", \"Celery\", \"Meat\", \"Fructans\"], \"alternatives\": [{\"to_display\": \"Gemüsebrühe\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Für eine fleischlose Variante.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [], \"may_contain\": [\"Gluten\", \"Celery\", \"Fructans\"]}, \"label_check\": false, \"to_display_names\": null, \"note_names\": null}, {\"to_display\": \"Gemüsebouillon\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Je nach Produkt. Beim Kauf auf das Etikett achten.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [], \"may_contain\": []}, \"label_check\": true, \"to_display_names\": null, \"note_names\": null}], \"canonical_name\": \"Gemüsebouillon\", \"display_names\": null}, {\"display_name\": \"Butter\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"Low\", \"suggested_substitution\": null, \"contains\": [\"Milk\"], \"may_contain\": [], \"alternatives\": [], \"canonical_name\": \"Butter\", \"display_names\": {\"en\": \"Butter\", \"es\": \"Mantequilla\"}}, {\"display_name\": \"Parmesan\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"Low\", \"suggested_substitution\": {\"to_display\": \"Vegetarischer Hartkäse (mikrobielles Lab)\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Italienischer Hartkäse ohne tierisches Lab.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"Low\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": null, \"note_names\": null}, \"contains\": [\"Milk\", \"AnimalRennet\"], \"may_contain\": [], \"alternatives\": [{\"to_display\": \"Vegetarischer Hartkäse (mikrobielles Lab)\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Italienischer Hartkäse ohne tierisches Lab.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"Low\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": null, \"note_names\": null}], \"canonical_name\": \"Parmesan\", \"display_names\": {\"en\": \"Parmesan\", \"es\": \"Parmesano\"}}, {\"display_name\": \"Weißwein\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"None\", \"suggested_substitution\": null, \"contains\": [\"Sulphites\", \"Alcohol\", \"Salicylates\"], \"may_contain\": [], \"alternatives\": [], \"canonical_name\": \"Weißwein\", \"display_names\": null}]",
         "likely": [
           "Gemüsebouillon",
           "Butter",
@@ -52,7 +58,8 @@
           {
             "text": "pomodoro",
             "likely": false,
-            "canonical_name": "tomate"
+            "canonicalName": "tomate",
+            "role": "Defining"
           },
           {
             "text": "basilico",
@@ -61,12 +68,12 @@
           {
             "text": "Parmesan",
             "likely": true,
-            "canonical_name": "Parmesan"
+            "canonicalName": "Parmesan"
           },
           {
             "text": "Butter",
             "likely": true,
-            "canonical_name": "Butter"
+            "canonicalName": "Butter"
           }
         ],
         "flagsJson": "[{\"display_name\": \"Tomate\", \"role\": \"defining\", \"histamine_class\": \"Avoid\", \"mechanisms\": [\"HighHistamineContent\", \"HistamineLiberator\"], \"freshness_dependent\": false, \"lactose\": \"None\", \"suggested_substitution\": null, \"contains\": [\"Nightshades\"], \"may_contain\": [], \"alternatives\": [], \"canonical_name\": \"tomate\", \"display_names\": {\"en\": \"Tomato\", \"es\": \"Tomate\"}}, {\"display_name\": \"Parmesan\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"Low\", \"suggested_substitution\": {\"to_display\": \"Vegetarischer Hartkäse (mikrobielles Lab)\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Italienischer Hartkäse ohne tierisches Lab.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"Low\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": null, \"note_names\": null}, \"contains\": [\"Milk\", \"AnimalRennet\"], \"may_contain\": [], \"alternatives\": [{\"to_display\": \"Vegetarischer Hartkäse (mikrobielles Lab)\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Italienischer Hartkäse ohne tierisches Lab.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"Low\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": null, \"note_names\": null}], \"canonical_name\": \"Parmesan\", \"display_names\": {\"en\": \"Parmesan\", \"es\": \"Parmesano\"}}, {\"display_name\": \"Butter\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"Low\", \"suggested_substitution\": null, \"contains\": [\"Milk\"], \"may_contain\": [], \"alternatives\": [], \"canonical_name\": \"Butter\", \"display_names\": {\"en\": \"Butter\", \"es\": \"Mantequilla\"}}]",
@@ -86,12 +93,12 @@
           {
             "text": "Essig",
             "likely": true,
-            "canonical_name": "Essig"
+            "canonicalName": "Essig"
           },
           {
             "text": "Senf",
             "likely": true,
-            "canonical_name": "Senf"
+            "canonicalName": "Senf"
           }
         ],
         "flagsJson": "[{\"display_name\": \"Senf\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"None\", \"suggested_substitution\": null, \"contains\": [\"Mustard\"], \"may_contain\": [], \"alternatives\": [], \"canonical_name\": \"Senf\", \"display_names\": null}]",
@@ -106,7 +113,8 @@
           {
             "text": "panna",
             "likely": false,
-            "canonical_name": "rahm"
+            "canonicalName": "rahm",
+            "role": "Defining"
           },
           {
             "text": "frutti di bosco",
@@ -115,17 +123,17 @@
           {
             "text": "Milch",
             "likely": true,
-            "canonical_name": "Milch"
+            "canonicalName": "Milch"
           },
           {
             "text": "Ei",
             "likely": true,
-            "canonical_name": "Ei"
+            "canonicalName": "Ei"
           },
           {
             "text": "Zucker",
             "likely": true,
-            "canonical_name": "Zucker"
+            "canonicalName": "Zucker"
           }
         ],
         "flagsJson": "[{\"display_name\": \"Sahne (Rahm)\", \"role\": \"defining\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"High\", \"suggested_substitution\": {\"to_display\": \"Laktosefreie Sahne\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Identisches Verhalten beim Aufschlagen und in Saucen.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": {\"en\": \"Lactose-free cream\", \"es\": \"Nata sin lactosa\", \"de-CH\": \"Laktosefreier Rahm\"}, \"note_names\": {\"en\": \"Whips and works in sauces the same way.\", \"es\": \"Se monta y funciona en salsas igual.\"}, \"product\": \"Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.\", \"product_names\": {\"en\": \"In the chiller next to the regular product, often in the store brand's lactose-free range.\", \"es\": \"En la nevera junto al producto normal, a menudo en la línea sin lactosa de la marca propia.\"}}, \"contains\": [\"Milk\"], \"may_contain\": [], \"alternatives\": [{\"to_display\": \"Laktosefreie Sahne\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Identisches Verhalten beim Aufschlagen und in Saucen.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": {\"en\": \"Lactose-free cream\", \"es\": \"Nata sin lactosa\", \"de-CH\": \"Laktosefreier Rahm\"}, \"note_names\": {\"en\": \"Whips and works in sauces the same way.\", \"es\": \"Se monta y funciona en salsas igual.\"}, \"product\": \"Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.\", \"product_names\": {\"en\": \"In the chiller next to the regular product, often in the store brand's lactose-free range.\", \"es\": \"En la nevera junto al producto normal, a menudo en la línea sin lactosa de la marca propia.\"}}], \"canonical_name\": \"rahm\", \"display_names\": {\"en\": \"Cream\", \"es\": \"Nata\", \"de-CH\": \"Rahm\"}}, {\"display_name\": \"Milch\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"High\", \"suggested_substitution\": {\"to_display\": \"Laktosefreie Milch\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Laktosefrei erhältlich, geschmacklich identisch.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": {\"en\": \"Lactose-free milk\", \"es\": \"Leche sin lactosa\"}, \"note_names\": {\"en\": \"Available lactose-free, tastes the same.\", \"es\": \"Existe sin lactosa, con el mismo sabor.\"}, \"product\": \"Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut.\", \"product_names\": {\"en\": \"Sold fresh in the chiller and as long-life milk; both work equally well for cooking and baking.\", \"es\": \"Se vende fresca en la nevera y como leche de larga duración; para cocinar y hornear sirven igual.\"}}, \"contains\": [\"Milk\"], \"may_contain\": [], \"alternatives\": [{\"to_display\": \"Laktosefreie Milch\", \"context\": \"Any\", \"quality\": \"Equivalent\", \"note\": \"Laktosefrei erhältlich, geschmacklich identisch.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [\"Milk\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": {\"en\": \"Lactose-free milk\", \"es\": \"Leche sin lactosa\"}, \"note_names\": {\"en\": \"Available lactose-free, tastes the same.\", \"es\": \"Existe sin lactosa, con el mismo sabor.\"}, \"product\": \"Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut.\", \"product_names\": {\"en\": \"Sold fresh in the chiller and as long-life milk; both work equally well for cooking and baking.\", \"es\": \"Se vende fresca en la nevera y como leche de larga duración; para cocinar y hornear sirven igual.\"}}, {\"to_display\": \"Haferdrink\", \"context\": \"Any\", \"quality\": \"Acceptable\", \"note\": \"Leicht süsslich; in Saucen und zum Backen gut.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [\"Gluten\", \"Nickel\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": {\"en\": \"Oat drink\", \"es\": \"Bebida de avena\"}, \"note_names\": null}, {\"to_display\": \"Sojadrink\", \"context\": \"Any\", \"quality\": \"Acceptable\", \"note\": \"Neutral, schäumt und bindet ähnlich wie Milch.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [\"Soy\", \"Nickel\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": {\"en\": \"Soy drink\", \"es\": \"Bebida de soja\"}, \"note_names\": null}, {\"to_display\": \"Mandeldrink\", \"context\": \"Any\", \"quality\": \"Noticeable\", \"note\": \"Dünner und nussig.\", \"remaining\": {\"histamine_class\": \"WellTolerated\", \"freshness_dependent\": false, \"lactose\": \"None\", \"contains\": [\"TreeNuts\", \"Nickel\", \"Almond\"], \"may_contain\": []}, \"label_check\": false, \"to_display_names\": {\"en\": \"Almond drink\", \"es\": \"Bebida de almendra\"}, \"note_names\": null}], \"canonical_name\": \"Milch\", \"display_names\": {\"en\": \"Milk\", \"es\": \"Leche\"}}, {\"display_name\": \"Eier (Huhn)\", \"role\": \"supporting\", \"histamine_class\": \"WellTolerated\", \"mechanisms\": [], \"freshness_dependent\": false, \"lactose\": \"None\", \"suggested_substitution\": null, \"contains\": [\"Egg\"], \"may_contain\": [], \"alternatives\": [], \"canonical_name\": \"Ei\", \"display_names\": {\"en\": \"Eggs (chicken)\", \"es\": \"Huevos (gallina)\"}}]",

@@ -60,6 +60,11 @@ menu's language, ready to show the staff, built from the dish's open points.
   question box at all (decided against the general "how" question: it adds nothing to
   "probably not"). Likely points are still asked ("is there X in it?"), because asking
   whether something is there never suggests a swap.
+- **Defining points are not asked "without"** (review round 2): a described point whose line
+  carries the dish (role `Defining`, e.g. the cream of a panna cotta) may be replaceable by a
+  substitute (lactose-free cream, so not blocking), but it is never left out. Such a point
+  falls back to the general "how" question, which lets the kitchen name its substitute. The
+  E2E fixture shows "without" on the cream that finishes the risotto (role `Supporting`).
 - Likely points only produce questions when they are flagged for "Today for", exactly as the
   estimate lists them; a likely ingredient that is fine for the party is not asked about.
 - UI: under the reasons in the open row, heading "Ask the staff" (UI language), the
