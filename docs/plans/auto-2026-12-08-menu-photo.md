@@ -1,6 +1,6 @@
 # Plan: menu photo (wish 14c)
 
-- Status: in progress (automatic, developer agent), 2026-12-08; parts 1 and 2 of 3 built, rebuilt on master after #231 landed
+- Status: in progress (automatic, developer agent), 2026-12-08; parts 1, 2 and 3a built (3b: the page is next), rebuilt on master after #231 landed
 - Origin: Marvin's wish 14c in `docs/automation/ideas.md`; ADR 0033 point 2; design
   `docs/plans/auto-2026-12-08-eating-out-design.md` ("Speisekarte", "Domain sketch", "Data")
 - Built on #231 (allergy card, `/auswaerts` with the segmented control), merged
@@ -54,13 +54,28 @@ same rating as recipes.
      `HiddenIngredients.For` lines with `likely: true`, flags every dish like a recipe,
      writes `{ "v": 1, "dishes": [{ "name", "lines": [{ "text", "likely" }], "flags_json",
      "flags_version" }] }`; contract tested on both sides (ADR 0026 style).
-3. **Next** — Web (error codes `llm_off`, `not_menu`, `unreadable`, `rating_failed` need texts):
-   - `EatingOut/MenuStore` (`menus.json`, household gate, last ten listed, delete), backup
-     and `DataFiles`; `PythonMenuReader` job; `DraftStore` kind `menu` with a menu variant of
-     the review page; "Speisekarte" tab: empty state with "Speisekarte fotografieren", no-key
-     notice, progress, dish rows with the estimate badge and one "why" line, sheet with the
-     "why" per person of the party; texts in all locales; changelog fragment, tour step,
-     help line; E2E on the phone with a stubbed job result; a11y and sheets specs get the tab.
+3. Web:
+   - **Done (3a)** jobs `ReadMenu`/`RateMenu` (`IRecipeImporter.ReadMenuAsync`/`RateMenuAsync`
+     run `menu_photo` and `menu_photo --rate`; the photo is deleted after reading like the
+     photo import's inputs); `DraftStore.ReadMenu`/`WriteMenu`/`ReadDishesJson` (menu drafts
+     share the draft folders, `menu.json` instead of `draft.json`, so they never show among
+     open recipe drafts); `EatingOut/MenuStore` (`menus.json` in the household folder, in
+     `DataFiles` and the backup, newest ten shown, 50 kept, remove with undo; adding the same
+     draft twice keeps one); Data `DishRating.For(flagsJson, likely, party)` =
+     `VerdictRule` + `DishEstimate`; error codes `not_menu`, `rating_failed`, `unreadable`
+     with texts. Tests: `MenuDraftTests` (Web), `DishRatingTests` (Data).
+     The rate job leaves `dishes.json` in the draft folder; the page (in the request, so
+     the household is known) moves it into `MenuStore` once the job succeeded and marks the
+     draft saved, so jobs need no household.
+   - **Next (3b)** "Speisekarte" half of `/auswaerts`: empty state with "Speisekarte
+     fotografieren" (upload form like the photo import, `DraftStore.CreateAsync` +
+     `EnqueueReadMenu`), no-key notice, progress (reuse the import status polling), menu
+     variant of the draft review (dish names and lines editable, dishes removable, language;
+     saving writes `menu.json` and enqueues `RateMenu`), dish rows with the estimate badge
+     and one "why" line for "Today for", sheet with the points per person, "Letzte
+     Speisekarten" with delete and undo; texts in all locales; changelog fragment, tour
+     step, help line, README feature line; E2E on the phone with a seeded `menus.json`
+     (no vision call in CI); a11y and sheets specs get the tab.
 
 ## Test strategy
 

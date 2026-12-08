@@ -22,6 +22,12 @@ public enum ImportJobKind
 
     /// <summary>Fetch, rate and store one product from Open Food Facts (ADR 0032, wish 13c).</summary>
     Product = 5,
+
+    /// <summary>Read a menu photo into a menu draft (Claude, wish 14c, ADR 0033).</summary>
+    ReadMenu = 6,
+
+    /// <summary>Rate the dishes of a menu draft the household has checked (wish 14c).</summary>
+    RateMenu = 7,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>

@@ -121,6 +121,23 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
         ProductCalls.Add(barcode);
         return Task.FromResult(_outcome);
     }
+
+    /// <summary>Menu folders handed over, with "read:" or "rate:" in front, in call order.</summary>
+    public List<string> MenuCalls { get; } = [];
+
+    /// <inheritdoc/>
+    public Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct)
+    {
+        MenuCalls.Add("read:" + draftFolder);
+        return Task.FromResult(_outcome);
+    }
+
+    /// <inheritdoc/>
+    public Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct)
+    {
+        MenuCalls.Add("rate:" + draftFolder);
+        return Task.FromResult(_outcome);
+    }
 }
 
 /// <summary>
