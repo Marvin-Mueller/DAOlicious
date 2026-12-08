@@ -1,0 +1,510 @@
+# Plan: direction-setting features
+
+Status: planned · Date: 2026-12-08 · Origin: Marvin approved five rounds of ideas ("Alle bitte", "Auch alle bitte", "Ja bitte" three times)
+
+The backlog rows are wishes 13a–47b in [`docs/automation/ideas.md`](../automation/ideas.md).
+This file holds what the rows share: why each feature matters, how it fits the
+architecture (ADR 0001: ingest expensive and offline, runtime cheap and read-only), the
+limits every stage keeps, and the order. Each stage still writes its own
+`docs/plans/auto-…` plan before building.
+
+## Rules for all of them
+
+- **Fit, not bolt-on** (principles item 3). Every feature starts with a design and
+  architecture stage (the `a` row): ADR, place in the information architecture and
+  navigation, phone mockups light and dark with the `ui-design` skill. No code before it
+  is merged. When a later stage no longer fits, update plan and ADR first.
+- **Runtime stays read-only.** Network lookups (Open Food Facts), vision calls (menu photos)
+  and LLM rewrites are ingest jobs in the Python strand, started by a person like the
+  photo import (ADR 0011), with a reviewed draft where errors could go unseen. The runtime
+  only compares stored flags with the profile (`VerdictRule`).
+- **No medical promise.** Green still means "tolerable according to the list". Nothing
+  here diagnoses, and nothing changes a person's settings without the person deciding
+  (rejected.md, 2026-12-07 rows).
+- **Same rating everywhere.** Products, menu dishes and rewritten recipes are rated by the
+  same knowledge base and `VerdictRule` as recipes, with the same "why" (`FlaggedIngredient`).
+  No second rating path.
+- **Parallel first.** All `a` stages are docs only and independent, so they can run at
+  the same time (boost until 2026-12-10). Code stages wait for their `a` stage.
+
+## 13 Product scanner in the shop
+
+Scan a barcode, see per person whether the product fits. Makes the detection useful beyond
+recipes and is the feature the market trip (ADR 0024) is missing.
+
+- **Source:** Open Food Facts (ODbL, share-alike on the database, attribution required; a
+  custom User-Agent naming the app is required, read limits apply; see
+  [API docs](https://openfoodfacts.github.io/openfoodfacts-server/api/)). Ingredient text,
+  allergens and "may contain" tags come from there. No shop scraping (rejected.md
+  2026-12-07 stays).
+- **Architecture:** a product is a small "recipe" with one line per ingredient of its
+  ingredient list. An unknown barcode starts an ingest job (fetch, parse the ingredient
+  text, flag with the knowledge base, store in a `products` table with `flags_json` and
+  `flags_version`), exactly like a link import. Known barcodes are answered from the DB.
+  The roles axis does not apply (every ingredient of a product is load-bearing: you cannot
+  take it out), so a product is Green or Red, Yellow only when "small amounts are fine"
+  (wish 7b) and the label order puts the ingredient late. The ADR decides how the label
+  order maps to the amount class.
+- **Scanning:** Safari still has no `BarcodeDetector`
+  ([caniuse](https://caniuse.com/mdn-api_barcodedetector)); the PWA uses a WebAssembly
+  reader (ZXing-based, MIT/Apache) as fallback and the native detector where present. The
+  native app (18) scans with the OS camera later.
+- **Where it lives:** in the trip and the shopping list ("Scan"), and as an app-icon
+  shortcut; not a new tab. A scanned product can be ticked off a list line and remembered
+  as "my product" (wish 11c shares that store).
+- **Limits:** product data is crowd-sourced and can be stale. The answer always shows the
+  data date, "check the label", and "unknown" when the ingredient list is missing; never
+  Green on missing data.
+
+## 14 Eating out
+
+Photograph a menu; the app estimates each dish per person and prints an allergy card with
+questions for the staff in the local language.
+
+- **Allergy card first** (14b): needs no AI. Per person (or "Today for"), the card lists
+  what must be avoided and the questions to ask ("Is there cream in the sauce?", "Is the
+  fish fresh or thawed?"). Sentences are fixed, reviewed templates per language in a data
+  file (not UI locale keys, ADR 0008 covers the UI only), filled from the profile at
+  runtime. Languages start with the travel ones (de, en, es, fr, it, pt), each translation
+  reviewed once; no machine translation at runtime. Show full screen, shareable as image.
+- **Menu photo** (14c): ingest job with one vision call (like photo import, off without
+  `ANTHROPIC_API_KEY`): dish names, described ingredients and the menu's language into a
+  draft the person checks. Each dish is rated from its *likely* ingredients and is never
+  better than "ask": the app marks dishes as "probably fine, ask about X" or "probably
+  not", never Green. Typical hidden ingredients per dish type (stock, cream, aged cheese,
+  wine in sauces) come from a small curated table in the knowledge base.
+- **Where it lives:** one entry "Eating out" in the main navigation's overflow or the
+  plan tab, decided in 14a; the card also from a person's settings.
+- **Limits:** kitchens vary; the text says the estimate is a starting point for the
+  conversation, not a promise.
+
+## 15 Rewrite whole recipes
+
+Instead of a substitute per line, a full compatible version with adjusted amounts, steps and
+cooking times.
+
+- **Deterministic first** (15b): substitutes already carry a ratio; amounts follow, and the
+  steps text gets the substitute name where the original is named (string match on the
+  ingredient line's name, safe cases only). Runs at runtime as plain text replacement over
+  stored data, no LLM.
+- **LLM rewrite at ingest** (15c): for a party's trait set, one call rewrites steps and
+  cooking times where a substitute cooks differently (oat cream does not reduce like
+  cream; lactose-free cheese melts differently). Stored as a variant of the recipe
+  (`recipe_variants`, keyed by recipe and trait set), rated again by the same pipeline,
+  shown only after the household reviews it once. Never at runtime.
+- **Where it lives:** on the recipe page as a switch "Original · Adapted for …", which the
+  cooking mode, print, share and shopping list follow. No second recipe in the list.
+- **Limits:** the original stays one tap away; the variant names every change it made.
+
+## 16 Learn personal thresholds
+
+From the diary and "Tolerated it?", the app notices what a person tolerates in small
+amounts, without a diagnosis.
+
+- **Counting, not inference** (rejected.md: no diagnosis, no LLM over the diary). The rule:
+  when a person marked meals with a flagged ingredient (or trait) of amount class `small`
+  as tolerated at least N times and never as not tolerated within the same window, the
+  person sees a suggestion: "You tolerated small amounts of parmesan 5 times. Count small
+  amounts as fine?" Nothing changes until the person says yes; undo anytime.
+- **Builds on** wish 7b (`trait-dose`: amount class per flag and the "small amounts are
+  fine" switch) and the existing learning from "not tolerated" (#79) and own tolerance
+  (#70). It widens the switch from traits to single ingredients.
+- **Where it lives:** the suggestion appears in the diary's hints (ADR 0025), the setting
+  in the person's tolerance section. No new place.
+- **Limits:** text says "your notes suggest", with the doctor note from the diary.
+
+## 17 Several households and sharing
+
+Family and friends get their own households and share vetted recipes. The step towards a
+public app.
+
+- **ADR first** (17a): household as the tenant boundary. ADR 0027 already planned
+  `households/<id>/` with the same file names; the recipe DB stays shared (recipes are
+  global, verdicts are per person), everything personal stays in the household folder.
+  Accounts (ADR 0015) belong to exactly one household; invitations by link plus passkey.
+  Isolation is tested: no request reads another household's folder (architecture test).
+  The architecture review's open household-store risk is closed here.
+- **Sharing vetted recipes** (17e): a household sends a recipe with its own notes, photos
+  and "tolerated" marks to another household by account, not by a public link
+  (`share-recipe-link` stays rejected: no unauthenticated page, no republishing). The
+  receiver gets a copy in their household.
+- **Public readiness** (17f): disclaimer mandatory, privacy text for third parties,
+  sign-up limits and abuse handling, data deletion per household, cost check on the one
+  Fly machine (cost brake stays; more machines only with Marvin).
+- **Limits:** no social feed, no public profiles.
+
+## 18 Native app
+
+Widgets, barcode camera, Apple Health directly and an Apple Watch for the cooking mode.
+
+- ADR 0018's criteria are met by now: scanner (13), widgets, Apple Health (wish 12h),
+  timers on the lock screen.
+- **ADR first** (18a, docs only): Capacitor wrapper around the existing web app vs. .NET
+  MAUI Blazor Hybrid (ADR 0004), what each needs (API, offline, passkeys in a web view),
+  the Watch question (no cross-platform watchOS path: a small Swift companion just for
+  cooking steps and timers would be a narrow exception to the rejected "separate Swift
+  apps" line, decided in the ADR), and the release path next to Fly.
+- **Needs Marvin:** Apple developer account (99 USD per year) and, for Android, Google Play
+  (25 USD once). Only 18a runs before that decision.
+- **Stages after the decision:** API for the app's data, iOS shell with native scanner,
+  widgets (shopping list, today's dish), HealthKit write for the diary's nutrition, Watch
+  companion for the cooking mode.
+
+## 19 Seasonal and regional
+
+Prefer what is in season where the household lives; highlight fresh, low-histamine choices.
+
+- **Data:** a seasonal calendar per ingredient and region (Switzerland first, Germany
+  next) from published public calendars, as knowledge base data with sources. Pure lookup
+  by month at runtime (the month is input, so the result stays deterministic).
+- **Where it lives:** a quiet "in season" mark on ingredient lines and recipe cards, a sort
+  and filter option in the list, and "Fill the week" preferring seasonal recipes. Seasonal
+  never outranks the traffic light.
+- **Histamine angle:** fresh, in-season produce bought and cooked soon is the low-histamine
+  case; the hint names that only where the knowledge base agrees (no new claim).
+
+## 20 Pantry
+
+The app knows what is at home, suggests recipes from it and warns about opened items that
+have been open too long.
+
+- **One store, not three:** the pantry extends the shopping list's model (ADR 0027 household
+  folder): ticking off a trip line or scanning a product (13) moves it into the pantry; cooking
+  a recipe (cooking mode "done") takes amounts out. No separate inventory app.
+- **Recipes from what is there:** a list filter "Cook with what I have" ranks recipes by
+  how many lines the pantry covers, per party, plain matching on stored ingredient names.
+- **Opened too long:** an item can be marked "opened" (date); a per-food storage rule in
+  the knowledge base (histamine rises in opened fish cans, cheese, sauces; source-backed
+  days) gives a quiet hint, never a verdict change. Same rule data as meal prep (24).
+- **Where it lives:** inside the Shopping tab ("At home" next to the list), not a new tab;
+  decided in 20a with the whole shopping flow.
+
+## 21 Cooking for guests
+
+Guests enter their intolerances through an invite link; the app plans a menu that suits
+everyone.
+
+- **Guest without account:** an invite link (signed, expires, one dinner) opens a short
+  form for the guest's intolerances and dislikes; the answers become a guest person in the
+  household for that date ("Today for" guests already exist, ADR 0006), deleted after the
+  dinner unless the host keeps them. No account, no public recipe page (rejected
+  `share-recipe-link` stays: the form shows no recipe text).
+- **Menu for everyone:** starter, main, dessert suggested from recipes Green or Yellow for
+  the whole party (strictest verdict, as today), onto the week plan and shopping list.
+- **Relation to 17:** guests are not households; a guest who later wants an account gets
+  one through 17c.
+- **Privacy:** the guest's health data stays in the host household's folder, the form says
+  so and who sees it; deleted with the event.
+
+## 22 Voice in the cooking mode
+
+Hands-free "next", "back", "repeat", "start timer" while cooking.
+
+- **On the device only:** the browser's speech recognition where it runs on the device;
+  no audio leaves the device, no server call, no LLM. Where the browser only offers cloud
+  recognition, the feature says so and stays off by default. Read-aloud of steps with the
+  browser's speech synthesis.
+- **Small fixed command set** per UI language (de, en, es and the Swiss variants map to
+  de), so recognition is reliable; everything else is ignored.
+- **Where it lives:** one switch in the cooking mode's toolbar; wake lock already keeps the
+  screen on (ADR 0021).
+
+## 23 Knowledge
+
+Short, vetted explanations with sources, reachable from every verdict.
+
+- **Content:** short articles per topic (why aged cheese, why leftovers, what DAO is, what
+  "small amounts" means, FODMAP groups), written from the sources already in
+  `docs/knowledge-base/sources.md`, each with sources and a date, reviewed in the PR like
+  knowledge base data. No medical advice beyond the sources; the disclaimer applies.
+- **Reachable from the "why":** a `FlaggedIngredient` reason links to the article of its
+  trait or rule; the help section lists all of them. Articles are content files in the
+  web project, translated like the news files.
+- **Not a blog:** no feed, no new tab; reached from the verdict and the help.
+
+## 24 Meal prep
+
+Cook once, freeze in portions, with histamine storage rules.
+
+- **Builds on** the leftovers hint (#153) and the closed `leftovers-cook-once` attempt
+  (#180): this feature absorbs `leftovers-cook-once` and widens it from "two days in a
+  row" to batch cooking for several days.
+- **Plan:** choose a recipe and a portion count; the week plan gets "from the freezer"
+  entries, the shopping list counts the amounts once.
+- **Storage rules:** freeze right after cooling, thaw in the fridge, eat within a day after
+  thawing, for histamine-sensitive parties stricter times; per-food rule data shared with
+  the pantry (20), with sources.
+- **Freezer:** frozen portions are pantry items (20) with a frozen date, so "what is in the
+  freezer" is one view.
+
+## 25 Travel mode
+
+Allergy cards, typical dishes and shop tips for the destination, available offline.
+
+- **Extends eating out (14):** the allergy card's languages and templates are reused; travel
+  adds a destination: typical dishes of that cuisine with their usual hidden ingredients
+  (the curated table from 14c, grown per cuisine), and shelf words to look for in shops
+  ("senza lattosio", "sans lactose").
+- **Offline:** the chosen destination's pack (cards, dish table, shop words) is cached by
+  the service worker (ADR 0017) before the trip.
+- **Data:** curated, reviewed data files with sources, no machine translation at runtime.
+
+## 26 Kids profiles
+
+Child-appropriate portions, milder spices and recipes kids can help with.
+
+- **A person with an age group,** not a new kind of profile: portion factor by age group
+  from a published reference (the portions feature, PR 33, already scales per party),
+  optional "mild" preference that marks hot spices like a taste (tastes, #18), and a
+  "kids can help" tag on steps that are safe (stirring, washing, no knives or heat), set at
+  ingest.
+- **No health claims about children;** intolerance settings work the same as for adults.
+
+## 27 Budget planning
+
+Plan the week against what the household actually pays.
+
+- **Uses the paid prices** (#139, #159, wishes 11a–11c): an estimated cost per recipe and
+  serving from the last paid prices, "unknown" where none is known, never guessed.
+- **Where it lives:** an optional weekly budget in the week plan; "Fill the week" can
+  prefer cheaper recipes; the trip total already exists. Pure arithmetic over stored data.
+
+## 28 Recipe from leftovers
+
+"I still have X, Y, Z": find a recipe, or build one.
+
+- **Find first** (28b): a search with the given ingredients (or the pantry's "opened"
+  items, 20) ranks stored recipes by coverage for the party. Plain matching, runtime.
+- **Build** (28c): when nothing fits, an ingest job asks the LLM for a recipe from those
+  ingredients and the party's restrictions; the result is a draft of an own recipe (ADR
+  0011 draft), rated by the normal pipeline, marked "generated", saved only after review.
+
+## 29 Sharing with a doctor or dietitian
+
+Read-only access to a person's diary report, with explicit consent.
+
+- **Builds on** `DiaryAccess` (ADR 0025: the diary is personal) and the doctor report.
+- **Consent and control:** the person (only they, not the household admin) creates an
+  access for one recipient: period, what is included, expiry (default 30 days), revocable
+  at any time, every view logged and visible to the person.
+- **Access:** a signed, expiring link to a read-only report page, `noindex`, no recipe
+  texts, no other household data. Alternatively the existing PDF; the ADR weighs whether a
+  link is worth the extra unauthenticated page (the reason `share-recipe-link` was
+  rejected); if not, the feature is the PDF plus consent log and goes to rejected.md.
+
+## 30 Reminders without spam
+
+Only reminders that save food or health: "freeze the fish today", "the opened sauce is due".
+
+- **Opt-in per person and kind,** at most one bundled reminder per day, quiet hours. The
+  minimal-notifications principle wins over completeness.
+- **Channel:** web push for the installed PWA (iOS 16.4+ supports it for home-screen apps);
+  later native (18). Sending needs a VAPID key pair stored as a Fly secret: **ask Marvin**
+  before creating it (project rule on secrets).
+- **Sources of reminders:** perishable lines with a cooking day (#154, #182), pantry
+  "opened" (20), freezer dates (24). A scheduled job in the app decides from stored data;
+  no LLM.
+
+## 31 Vote on tonight's dish
+
+Everyone in the party picks from two or three suitable suggestions.
+
+- Suggestions are Green or Yellow for the whole party; each person of the household votes
+  on their own phone (accounts, ADR 0015), the winner goes into the week plan. Guests
+  (21) can vote through their invite link. No new tab: from the recipe list's "Today for".
+
+## 32 Monthly review
+
+What was cooked, what was tolerated, which recipes became favourites. Counting only.
+
+- Plain counts over the week plan, cooking mode "done", "Tolerated it?" and favourites
+  for one month, per person; no scores, no inference, no diagnosis (rejected.md). Lives
+  in the diary (its own tab from 12a) as a month card; shareable as an image.
+
+## 33 Occasions and holiday menus
+
+A menu for an occasion (Christmas, birthday, Easter) with a prep timeline.
+
+- A menu is a small set of week-plan entries (starter, main, dessert) for one date and
+  party, suggested like the guest menu (21c). The timeline is computed from stored step
+  times (own recipe times #116, cooking mode timers): what can be prepared a day ahead
+  (histamine rules from 24 decide what must not), what starts when, backwards from the
+  serving time. Pure arithmetic over stored data.
+
+## 34 Technique how-tos in the cooking mode
+
+When a step needs a technique (fold in, emulsify, blind-bake), a short how-to opens right
+there.
+
+- Techniques are tagged on steps at ingest (keyword list first, LLM only for borderline
+  cases, like the structural role); the how-to texts are content files like the knowledge
+  articles (23), with the same review and sources rules. No video hosting.
+
+## 35 Rating per person
+
+Stars, "cook again?", a taste axis separate from tolerance.
+
+- Belongs to the person like tastes (ADR 0006, "Tastes" section): taste never changes the
+  traffic light. Stored per person and recipe in the household folder (recipe extras),
+  shown next to "Tolerated it?" after cooking, not a second prompt.
+- Feeds "Surprise me" (37), the monthly review (32) and the sort order "liked by everyone".
+
+## 36 Substitutes: look up and learn
+
+"What instead of parmesan?" and the household's own experience with substitutes.
+
+- **Mostly built:** "Check an ingredient" (#53) already answers "can I eat X, which
+  substitute helps" from the recipe search. The gap is depth: ratio, where a substitute
+  works and where not ("not for baking"), and the product hint (#98), in one sheet from
+  the check and from every substitute on a recipe page. No new page (#53 decided that).
+- **Household learning:** after cooking with a substitute, the "Tolerated it?" step also
+  asks "Did the substitute work?" (one tap, optional). Liked substitutes are offered first
+  for that household; a substitute that did not work moves down. Counting only, per
+  household, never changes the knowledge base.
+
+## 37 Surprise me
+
+A week plan from favourites everyone likes and tolerates.
+
+- A mode of "Fill the week" (#48, #107): picks from recipes rated well by every person of
+  the party (35) and Green (Yellow only if the party allows substitutes), still with the
+  stable order per week (determinism). Variety rules from #107 apply.
+
+## 38 Plate photo into the diary
+
+Photograph the finished plate; the app recognises the recipe and logs it.
+
+- Usually the dish was planned or cooked today: the diary suggests that first without any
+  photo. The photo path is an ingest job (one vision call, off without `ANTHROPIC_API_KEY`)
+  that only matches against the household's own recipes and returns candidates; the person
+  picks one. No guess at ingredients of unknown dishes, no nutrition estimate from a photo.
+  The photo is deleted after matching.
+
+## 39 Cooking course paths
+
+Guided series such as "Low-histamine basics in 5 dishes".
+
+- A path is a curated list of recipes plus knowledge articles (23) in order, with progress
+  per person (cooked, tolerated). Content files, reviewed; recipes from the household's own
+  or curated own recipes (no third-party texts republished). Lives in help and knowledge.
+
+## 40 Cookbook pages
+
+Photographing cookbook pages mostly works already: photo and PDF import (ADR 0011) take
+several pages into one reviewed draft.
+
+- **Gap:** a book is a source without a URL. The draft gets "From a book" with title,
+  author and page, shown where the link would be, so the household finds the original.
+  The book's text and photos stay private to the household (never shared outside it, also
+  not through 17e).
+- **Meal kits:** recipe cards from meal-kit boxes work the same way through the photo
+  import; a line in the import help says so (40c), no feature of its own.
+
+## 41 Step photos and videos in the cooking mode
+
+- Where the source's schema.org data has images or a video per step (`HowToStep.image`,
+  `video`), ingest stores the reference per step (same handling and size limits as the
+  recipe image, `recipe_images.py`); own photos per step can be added like recipe media
+  (#60). The cooking mode shows them under the step, tap to enlarge. No hosting of
+  third-party videos: a video is a link to the source.
+
+## 42 Shopping together, live
+
+Two or more people tick the same list at the same time, in the same market or in different
+ones.
+
+- **Same market:** the trip splits the list by department (ADR 0024 walking order): each
+  person takes aisles ("you: produce and dairy, me: the rest"), sees the others' ticks live
+  and what is still open in their part.
+- **Different markets:** the list splits by market (each line goes to the market where it
+  is cheapest or available, from paid prices and chains, #158, #159, or by hand); each
+  person shops their market's part.
+- **Sync:** live updates over one server push channel (Server-Sent Events from the
+  existing app; no new service), on top of the offline sync of ADR 0017: changes are
+  explicit states with ids, so ticks made offline merge without conflicts when the phone is
+  back online. One machine stays one machine (cost brake).
+- **Where it lives:** in the trip ("Shop together"), not a new page.
+
+## 43 Our version of a recipe
+
+- A saved household variant next to the original ("Original · Our version"), using the
+  variant model of 15 (15a decides it for both). Editing a recipe today (#63) changes it in
+  place; "our version" keeps the original intact and re-rated separately. The adapted
+  version of 15 and our version can coexist; the ADR decides how they stack.
+
+## 44 Nutrient gaps during elimination
+
+- During an elimination phase (diary, ADR 0025) a removed food group can leave a gap
+  (dairy: calcium; grains: fibre). From the nutrition values (12c) the diary shows a calm
+  hint "Calcium is low this week" with recipes from the household that cover it and suit
+  the person. Reference intake from the same published source as 12; wording without
+  medical claim, with the dietitian note. Counting only.
+
+## 45 Accessibility for everyone
+
+- Large text mode (beyond the browser zoom: layout tested at 200 %), read-aloud of steps
+  in the cooking mode (shares the speech synthesis of 22), a plain-language variant of the
+  key texts (verdict, "why", disclaimer) as an optional locale-like setting. The a11y gate
+  in CI (#120, #130) grows with each.
+
+## 46 Restaurant memory
+
+- Per household: restaurants visited (name, place, optional map point from OpenStreetMap
+  like markets, ADR 0014), what each person ordered and whether it was tolerated (same
+  "Tolerated it?" answers). Shown in "Eating out" (14) before the next visit. No ratings
+  of restaurants for others, no public data.
+
+## 47 Restock the basics
+
+- The household marks its staple substitutes (lactose-free milk, oat cream). When the
+  pantry (20) says one is running low or was used up in cooking, it goes onto the shopping
+  list automatically (a quiet line "restock"), and into the daily reminder (30) only if
+  the person opted in.
+
+## Order and dependencies
+
+| Stage | Depends on | Parallel with |
+|---|---|---|
+| 13a, 14a, 15a, 16a, 17a, 18a | – | each other |
+| 13b–13e | 13a; 13d also wish 7b | 14, 15, 17 |
+| 14b | 14a | 13, 15 |
+| 14c, 14d | 14b | |
+| 15b | 15a | |
+| 15c, 15d | 15b | |
+| 16b, 16c | 16a, wish 7b | |
+| 17b–17f | 17a, in order | |
+| 18b–18e | 18a and Marvin's account decision | |
+| 19a, 20a, 21a, 22a, 23a, 24a | – | each other and the first six `a` stages |
+| 19b, 19c | 19a | |
+| 20b–20d | 20a; 20c also 13c | |
+| 21b, 21c | 21a | |
+| 22b | 22a | |
+| 23b | 23a | |
+| 24b, 24c | 24a; 24c also 20b | |
+| 25a–32a | – | each other and all other `a` stages |
+| 25b | 25a, 14b | |
+| 26b | 26a | |
+| 27b | 27a | |
+| 28b, 28c | 28a; 28c also 28b | |
+| 29b | 29a | |
+| 30b | 30a, Marvin (VAPID secret) | |
+| 31b | 31a; guest votes also 21b | |
+| 32b | 32a | |
+| 33a–40a | – | each other and all other `a` stages |
+| 33b | 33a, 21c | |
+| 34b | 34a, 23a | |
+| 35b | 35a | |
+| 36b, 36c | 36a | |
+| 37b | 37a, 35b | |
+| 38b | 38a | |
+| 39b | 39a, 23b | |
+| 40b | 40a | |
+| 40c | – | |
+| 41a–47a | – | each other and all other `a` stages |
+| 41b | 41a | |
+| 42b, 42c | 42a | |
+| 43b | 43a, 15a | |
+| 44b | 44a, 12f, 8b or diary phases | |
+| 45b–45d | 45a; 45c also 22a | |
+| 46b | 46a, 14b | |
+| 47b | 47a, 20b | |
