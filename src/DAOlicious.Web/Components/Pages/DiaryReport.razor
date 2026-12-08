@@ -69,7 +69,7 @@
         @if (_person.Settings.Tolerated is { Count: > 0 } yes)
         {
             <dt>@T["People.Tolerated"]</dt>
-            <dd>@string.Join(", ", yes)</dd>
+            <dd>@string.Join(", ", yes.Select(w => _person.Settings.UpTo(w) is { } g ? T["People.Tolerated.UpTo", w, g] : w))</dd>
         }
     </dl>
 </section>

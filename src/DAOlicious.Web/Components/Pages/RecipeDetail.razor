@@ -133,7 +133,7 @@ else
                     {
                         <li class="why__item why__item--ok">
                             <p class="why__head"><strong>@flag.DisplayName</strong></p>
-                            <p class="why__reason">@T["Why.Tolerated"]</p>
+                            <p class="why__reason">@(UpTo(flag) is { } grams ? T["Why.ToleratedUpTo", grams] : T["Why.Tolerated"])</p>
                         </li>
                     }
                 </ul>
@@ -273,6 +273,10 @@ else
 }
 
 @code {
+    /// <summary>The smallest "tolerated up to" amount someone of the party set for this line (ADR 0035), if any.</summary>
+    private int? UpTo(FlaggedIngredientDto flag) =>
+        _audience.Settings.Select(s => s.UpToFor(flag.CanonicalName)).OfType<int>().Order().FirstOrDefault() is var g and > 0 ? g : null;
+
     [Parameter] public string Id { get; set; } = "";
 
     /// <summary>Text of a verdict without remaining reasons: own experience, small amounts (ADR 0028) or the plain explanation.</summary>

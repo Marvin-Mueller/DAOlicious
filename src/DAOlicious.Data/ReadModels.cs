@@ -117,7 +117,9 @@ public sealed record FlaggedIngredientDto(
     /// <summary>Knowledge-base name in other languages (code → text), stored by ingest; null = German only.</summary>
     IReadOnlyDictionary<string, string>? DisplayNames = null,
     /// <summary>Amount class per dose-sensitive trait ("Fructose" → "small", flags_version 5); null = none decided.</summary>
-    IReadOnlyDictionary<string, string>? Doses = null);
+    IReadOnlyDictionary<string, string>? Doses = null,
+    /// <summary>Grams of the food per serving (flags_version 6, ADR 0035); null = unknown.</summary>
+    decimal? Grams = null);
 
 /// <summary>
 /// Substitution suggestion from flags_json.

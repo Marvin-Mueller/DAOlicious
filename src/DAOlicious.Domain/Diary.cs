@@ -113,7 +113,12 @@ public enum DietPhase
 /// when the meal was logged; a trait the food has without a decided class is
 /// <see cref="DoseClass.Unknown"/>. Null for older entries and foods without such a trait.
 /// </param>
-public sealed record DiaryFood(string Name, FoodLoads Loads = FoodLoads.None, IReadOnlyDictionary<FoodTraits, DoseClass>? Doses = null);
+/// <param name="Grams">
+/// Grams of the food per serving as stored when the meal was logged (ADR 0035 rule 7; the
+/// flagged lines of that name added up). Null when unknown, for unflagged foods and older entries.
+/// </param>
+public sealed record DiaryFood(
+    string Name, FoodLoads Loads = FoodLoads.None, IReadOnlyDictionary<FoodTraits, DoseClass>? Doses = null, decimal? Grams = null);
 
 /// <summary>
 /// One entry of a person's food and symptom diary (ADR 0025). A meal names a recipe (with a
@@ -200,6 +205,7 @@ public static class DiaryFoods
         ArgumentNullException.ThrowIfNull(flags);
         var loads = new Dictionary<string, FoodLoads>(StringComparer.OrdinalIgnoreCase);
         var doses = new Dictionary<string, Dictionary<FoodTraits, DoseClass>>(StringComparer.OrdinalIgnoreCase);
+        var grams = new Dictionary<string, decimal?>(StringComparer.OrdinalIgnoreCase);
         var order = new List<string>();
         foreach (var name in lineNames)
         {
@@ -211,10 +217,12 @@ public static class DiaryFoods
             if (Add(flag.CanonicalName, LoadsOf(flag)) is { } key)
             {
                 AddDoses(doses, key, DosesOf(flag));
+                // Two lines of one food add up; one unknown line makes the sum unknown.
+                grams[key] = grams.TryGetValue(key, out var sum) ? sum + flag.Grams : flag.Grams;
             }
         }
 
-        return [.. order.Select(n => new DiaryFood(n, loads[n], doses.GetValueOrDefault(n)))];
+        return [.. order.Select(n => new DiaryFood(n, loads[n], doses.GetValueOrDefault(n), grams.GetValueOrDefault(n)))];
 
         string? Add(string? name, FoodLoads load)
         {
