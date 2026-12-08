@@ -1,4 +1,5 @@
 @using DAOlicious.Web.Diary
+@using DAOlicious.Web.Articles
 @using DAOlicious.Web.Planning
 
 @* Elimination diet in phases (ADR 0025, stage 4): avoid, test one food at a time, long-term
@@ -54,6 +55,11 @@ else
                     </li>
                 }
             </ul>
+        }
+        @foreach (var path in CoursePathCatalog.Shared.For(Current.Diet))
+        {
+            @* The one contextual way into a cooking course (ADR 0058 point 4): the moment a stricter diet starts. *@
+            <p class="diary-phase__path"><a href="@CoursePathCatalog.Href(path.Id, "/tagebuch")" data-phase-path>@T["Paths.ForPhase", CoursePathCatalog.Text(path, T.Language).Title]</a></p>
         }
         <div class="diary-phase__actions">
             @if (Current.Phase == DietPhase.Avoidance)

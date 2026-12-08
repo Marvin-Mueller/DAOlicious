@@ -18,12 +18,19 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     private readonly Channel<Guid> _channel = Channel.CreateUnbounded<Guid>(
         new UnboundedChannelOptions { SingleReader = true });
     private readonly TimeProvider _time;
+    private readonly Func<string?> _household;
 
     /// <summary>Creates the queue. <paramref name="time"/> is injectable for tests.</summary>
-    public ImportJobScheduler(TimeProvider time)
+    /// <param name="time">The clock.</param>
+    /// <param name="household">
+    /// The household a new job imports for: the request's (ADR 0036, wish 17c); null or
+    /// missing = household one.
+    /// </param>
+    public ImportJobScheduler(TimeProvider time, Func<string?>? household = null)
     {
         ArgumentNullException.ThrowIfNull(time);
         _time = time;
+        _household = household ?? (() => null);
     }
 
     /// <inheritdoc />
@@ -189,6 +196,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     private ImportJob Enqueue(ImportJobKind kind, string? url, string? draftId = null, string? barcode = null)
     {
         ImportJob job;
+        var household = _household() is { } id and not Household.HouseholdRegistry.HomeId ? id : null;
         lock (_gate)
         {
             PruneLocked();
@@ -196,13 +204,14 @@ public sealed class ImportJobScheduler : IImportJobScheduler
             var existing = _jobs.Values.FirstOrDefault(j =>
                 !j.IsFinished && j.Kind == kind && string.Equals(j.Url, url, StringComparison.Ordinal)
                 && string.Equals(j.DraftId, draftId, StringComparison.Ordinal)
-                && string.Equals(j.Barcode, barcode, StringComparison.Ordinal));
+                && string.Equals(j.Barcode, barcode, StringComparison.Ordinal)
+                && string.Equals(j.HouseholdId, household, StringComparison.Ordinal));
             if (existing is not null)
             {
                 return existing;
             }
 
-            job = new ImportJob(Guid.NewGuid(), kind, url, ImportJobState.Queued, _time.GetUtcNow(), DraftId: draftId, Barcode: barcode);
+            job = new ImportJob(Guid.NewGuid(), kind, url, ImportJobState.Queued, _time.GetUtcNow(), DraftId: draftId, Barcode: barcode, HouseholdId: household);
             _jobs[job.Id] = job;
             _completions[job.Id] = new TaskCompletionSource<ImportJob>(
                 TaskCreationOptions.RunContinuationsAsynchronously);

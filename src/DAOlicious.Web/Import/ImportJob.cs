@@ -69,13 +69,18 @@ public sealed record ImportJob(
     ImportProgress? Progress = null,
     ImportOutcome? Outcome = null,
     string? DraftId = null,
-    string? Barcode = null)
+    string? Barcode = null,
+    string? HouseholdId = null)
 {
     /// <summary>
     /// Stable recipe ID derived from <see cref="Url"/> (for example
     /// <c>chefkoch-123</c>), or null for jobs without a URL.
     /// </summary>
     public string? RecipeId => Outcome?.RecipeId ?? WebRecipeId.RecipeIdFor(Url);
+
+    /// <summary>Whether the job imports for this household (ADR 0036; no household = household one).</summary>
+    public bool IsFor(string householdId) =>
+        string.Equals(HouseholdId ?? Household.HouseholdRegistry.HomeId, householdId, StringComparison.Ordinal);
 
     /// <summary>True once the job has succeeded or failed.</summary>
     public bool IsFinished => State is ImportJobState.Succeeded or ImportJobState.Failed;

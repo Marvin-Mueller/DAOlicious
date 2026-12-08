@@ -35,12 +35,21 @@ public static class ShoppingShareEndpoints
         });
 
         _ = app.MapGet($"{ShoppingSharePage.PathPrefix}/{{token}}", (
-            string token, HttpContext ctx, ShoppingShareStore share, ShoppingListStore list) =>
+            string token, HttpContext ctx, ShoppingShareStore share, ShoppingListStore list, Household.HouseholdRegistry households) =>
         {
             ctx.Response.Headers.CacheControl = "no-store";
             ctx.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
             ctx.Response.Headers["Referrer-Policy"] = "no-referrer";
-            if (share.Find(token) is not { } active)
+            // Nobody is signed in here: the link itself says whose list it is (ADR 0036,
+            // decision 6). The request's household first, then the further ones in turn.
+            var active = share.Find(token);
+            if (active is null && households.OwnerOfShareLink(token) is { } owner)
+            {
+                active = owner.Share.Find(token);
+                list = owner.ShoppingList;
+            }
+
+            if (active is null)
             {
                 return Results.NotFound();
             }

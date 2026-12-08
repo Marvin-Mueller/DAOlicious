@@ -430,7 +430,14 @@ public sealed class NewsTests : IDisposable
                 continue;
             }
 
-            var markup = page + string.Concat(files.Where(f => page.Contains($"<{f.Key}", StringComparison.Ordinal)).Select(f => f.Value));
+            // The page and the components it renders, also nested ones (help: page > settings > articles).
+            var markup = page;
+            for (var depth = 0; depth < 3; depth++)
+            {
+                var current = markup;
+                markup = page + string.Concat(files.Where(f => current.Contains($"<{f.Key}", StringComparison.Ordinal)).Select(f => f.Value));
+            }
+
             if (spot.Target is { } target && !markup.Contains($"\"{target}\"", StringComparison.Ordinal))
             {
                 problems.Add($"{target} not on {spot.Path}");
