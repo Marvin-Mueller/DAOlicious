@@ -84,7 +84,7 @@ other gaps).
 | Rating per person (profiles) | ✅ | `/profile` |
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
 | Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; ADR 0007, `docs/plans/diets-allergens.md` |
-| Fructose and sorbitol | ✅ M | food traits like the allergens, chips under "Allergies and more"; plan `auto-2026-12-07-fructose-sorbitol.md` |
+| Fructose and sorbitol | ✅ M | food traits like the allergens, chips under "Allergies and more"; plan `auto-2026-12-07-fructose-sorbitol.md`; "small amounts are fine" per person (ADR 0028) |
 | Single tree nuts (almond, hazelnut, … under "nuts") | ✅ M | sub-traits like pork under meat, chips under "More"; plan `auto-2026-12-08-single-tree-nuts.md` |
 | Legumes | ✅ M | trait under "More"; avoiding legumes also avoids soy, peanut and lupin (`TraitFamilies`); plan `auto-2026-12-08-legumes.md` |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
@@ -146,7 +146,7 @@ other gaps).
 | Installable as an app (PWA) | ✅ | manifest + icons; shortcuts on the app icon (shopping list, week plan, import) in the UI language, manifest served per language (`Pwa/AppManifest.cs`) |
 | Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
 | Shopping list offline (tick off, sync later) | ✅ | ADR 0017 |
-| Native apps (App Store, Play Store) | ⬜ | only on the criteria of ADR 0018 |
+| Native apps (App Store, Play Store) | ⬜ | decided: one .NET MAUI codebase with native screens, Swift extensions for Watch and widgets (ADR 0037); stages 18b to 18g |
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |

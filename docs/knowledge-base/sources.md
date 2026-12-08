@@ -10,7 +10,9 @@
 | FM | Monash University FODMAP research (food groups "excess fructose" and "sorbitol"); DGE and clinic patient leaflets on fructose malabsorption | fructose and sorbitol: only clearly high sources (apple, pear, mango, watermelon, cherries, figs, dates, raisins, asparagus, honey, agave; sorbitol in apple, pear, stone fruit, blackberries, avocado, E 420); hidden in processed ingredients: apple and pear juice, concentrates and "Dicksaft", Swiss "Süssmost" (contains), generic fruit juice and fruit sweetener (depends on the product). Balanced fruit (banana, berries, citrus) stays unflagged |
 | BOT | Botanical family Fabaceae (Leguminosae); EU Regulation 1169/2011 Annex II for the three legumes with an allergen trait of their own (soy, peanut, lupin) | legumes: beans (incl. green beans), lentils, peas (incl. snow peas), chickpeas, fenugreek, and dishes made from them (hummus, falafel, dal); curry powder (often fenugreek) and glass noodles (mung bean or pea starch, or potato starch) depend on the product. Soy, peanut and lupin keep only their own trait; avoiding legumes covers them at runtime. Left out on purpose: carob and guar gum, tamarind, liquorice. Counterexamples: cocoa, coffee, vanilla and tonka beans, jelly beans, savory ("Bohnenkraut") |
 | EUZ | Council Directive 2001/111/EC relating to certain sugars intended for human consumption (Annex, "glucose syrup"); German Zuckerartenverordnung | naming of fructose syrups: more than 50 % fructose in the dry matter is "Fruktose-Glukose-Sirup" (contains fructose), otherwise "Glukose-Fruktose-Sirup" (up to 50 %, depends on the product) |
+| BLS | Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut, 2025, DOI 10.25826/Data20251217-134202-0, CC BY 4.0 | nutrient values per 100 g (`data/nutrition-cache.json`, private data repo; ADR 0031). Not imported yet: the demo excerpt `data/nutrition-demo.json` holds rounded typical values written for the demo, not BLS figures |
 | PDO | PDO product specifications (g.U./AOP) | calf rennet mandatory: Parmigiano Reggiano, Grana Padano (additionally lysozyme from egg), Pecorino Romano, Gruyère, Sbrinz |
+| SOL | Botanical family Solanaceae: USDA GRIN Taxonomy (family pages), Royal Botanic Gardens Kew "Plants of the World Online" | nightshades: tomato and tomatillo, potato, bell pepper and chili (Capsicum, incl. paprika and cayenne powder), aubergine, goji (Lycium), physalis (contains); spice mixes, curry, sauces like salsa and sugo, kimchi, gnocchi and croquettes (depends on the product). Counterexamples: sweet potato (Convolvulaceae), black pepper (Piperaceae), allspice ("Piment", Myrtaceae), nutmeg |
 
 ## Rules for new entries (`traits.json`)
 - "Contains" only if the product practically does not exist without the trait;
@@ -36,3 +38,16 @@ alcoholic ingredients, then the head of the compound ("Gemüsebrühe" → "Brüh
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Every new
 case goes with `H=` into the golden set, which runs through the real parser
 (`traits-golden.canonical.tsv`, regenerate with `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py`).
+
+## Dose data (`trait-doses.json`, ADR 0028)
+
+| Abbr. | Source | Used for |
+|---|---|---|
+| VA | Varney J. et al. (2017), "FODMAPs: food composition, defining cutoff values and international application", J Gastroenterol Hepatol 32 Suppl 1:53–61 (PMID 28244665); the per-serving cut-offs as cited in later reviews: excess fructose < 0.15 g, polyols < 0.4 g | thresholds per serving: fructose 0.15 g; sorbitol 0.2 g, half the polyol cut-off, because mannitol may come on top (conservative). Only the published group cut-offs, never per-food values from the Monash app |
+| FDC | USDA FoodData Central, SR Legacy (public domain, CC0) | excess fructose (fructose minus glucose) per 100 g and typical piece and spoon weights: honey (FDC 169640), apple (NDB 09003), pear (NDB 09252). Rounded up |
+
+- A food gets a content value only from a citable composition table; without one its amount
+  stays "unknown" and always counts. Sorbitol has a threshold but no content values yet
+  (USDA does not list sugar alcohols), so every sorbitol line is "unknown" for now.
+- Spoon and piece weights err on the heavy side, so a line is rather "large" than wrongly
+  "small".

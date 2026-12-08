@@ -34,7 +34,7 @@ same knowledge base and scorer as recipe lines, store the result. No UI yet.
 3. **Design system:** n/a (no UI).
 4. **Code architecture:** Python ingest only fetches, parses and writes (`products.py` pure,
    `product_import.py` with injectable network and scorer); rating stays in C#
-   (`IngestProcessor` reports unknown lines). Contract version 2 on both sides.
+   (`IngestProcessor` reports unknown lines). Contract version 3 on both sides (version 2 went to nutrition, #227).
 
 ## Design
 
@@ -46,7 +46,7 @@ same knowledge base and scorer as recipe lines, store the result. No UI yet.
   User-Agent, 10 s timeout, one retry on 5xx or no answer, 404 = not found; `rate_product`
   scores the lines with role `defining`, drops substitutes, computes coverage (recognised
   lines ÷ all lines); `upsert_product`; CLI `python -m daolicious_ingest.product_import`.
-- Table `products` (contract v2): barcode, name, brand, quantity, state, lines_json,
+- Table `products` (contract v3): barcode, name, brand, quantity, state, lines_json,
   flags_json, unknown_json, traces_json, coverage, lactose_free, flags_version, rules_stamp,
   source_modified, fetched_at. No images.
 

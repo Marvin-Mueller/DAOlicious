@@ -23,7 +23,8 @@ CONTRACT_PATH = Path(__file__).resolve().parents[2] / "data" / "recipes-db-contr
 # here and in the contract). Never edit a released line.
 RELEASED_FINGERPRINTS = {
     1: "4692f44f7873d8edd51b27f4720bf285f2dc475bc1cada486872a1c49dade019",
-    2: "99c73a5f369f51fa0dfd8f9e559481963f9d857b718621ed717094f8ea963fee",
+    2: "a03d6cf9c5f6e0be4d6ec3aaada86a3d69c5e9553e6b28fe1d22cfd119f78efc",
+    3: "e575a71069491805445906ce82a188870faba3df9dd788ddf490c0a004ef3567",
 }
 
 

@@ -11,10 +11,10 @@ namespace DAOlicious.Data;
 public static class RecipeDbSchema
 {
     /// <summary>Newest schema version this read side knows (<c>SCHEMA_VERSION</c> in <c>write_db.py</c>).</summary>
-    public const int KnownVersion = 2;
+    public const int KnownVersion = 3;
 
     /// <summary>Newest <c>flags_json</c> format this read side understands (<c>RecipeOutputDto.CurrentFlagsVersion</c>).</summary>
-    public const int FlagsVersion = 4;
+    public const int FlagsVersion = 5;
 
     /// <summary>
     /// Schema version stamped in the file: 0 = from before the version existed, null = the

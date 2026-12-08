@@ -29,6 +29,7 @@ else
     @* Blocking ingredients first: they decide the red verdict. *@
     var flags = _recipe.Flags.OrderByDescending(FlagText.Blocks).ToList();
     var tolerated = _recipe.ToleratedFlags ?? [];
+    var small = _recipe.SmallAmountFlags ?? [];
 
     @if (_extras.DeletedAt is not null)
     {
@@ -89,7 +90,7 @@ else
             </p>
             @if (flags.Count == 0)
             {
-                <p class="verdict-panel__text">@(tolerated.Count > 0 ? T["Verdict.Green.Own"] : T.Explanation(_recipe.Verdict))</p>
+                <p class="verdict-panel__text">@GreenText(tolerated.Count > 0, small.Count > 0)</p>
             }
             else
             {
@@ -137,6 +138,7 @@ else
                     }
                 </ul>
             }
+            <RecipeSmallAmounts Flags="small" />
             <p class="verdict-panel__audience">
                 @* The "Today for" chips right below already show who it is rated for. *@
                 <a href="/profile#bewertung" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
@@ -267,6 +269,17 @@ else
 
 @code {
     [Parameter] public string Id { get; set; } = "";
+
+    /// <summary>Text of a verdict without remaining reasons: own experience, small amounts (ADR 0028) or the plain explanation.</summary>
+    private string GreenText(bool ownExperience, bool smallAmounts)
+    {
+        if (ownExperience)
+        {
+            return T["Verdict.Green.Own"];
+        }
+
+        return smallAmounts ? T["Verdict.Green.Small"] : T.Explanation(_recipe!.Verdict);
+    }
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 

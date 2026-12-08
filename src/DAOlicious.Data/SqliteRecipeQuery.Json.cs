@@ -98,7 +98,8 @@ public sealed partial class SqliteRecipeQuery
                     f.MayContain ?? [],
                     f.Alternatives is null ? null : [.. f.Alternatives.Select(ToDto).OfType<SubstitutionDto>()],
                     string.IsNullOrWhiteSpace(f.CanonicalName) ? null : f.CanonicalName,
-                    f.DisplayNames))];
+                    f.DisplayNames,
+                    f.Doses))];
         }
         catch (JsonException ex)
         {
@@ -158,6 +159,7 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("alternatives")] public SubstitutionJson[]? Alternatives { get; set; }
         [JsonPropertyName("canonical_name")] public string? CanonicalName { get; set; }
         [JsonPropertyName("display_names")] public Dictionary<string, string>? DisplayNames { get; set; }
+        [JsonPropertyName("doses")] public Dictionary<string, string>? Doses { get; set; }
     }
 
     private sealed class SubstitutionJson

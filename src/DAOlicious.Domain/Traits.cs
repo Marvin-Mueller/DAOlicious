@@ -3,7 +3,7 @@ namespace DAOlicious.Domain;
 /// <summary>
 /// Qualitative food traits of an ingredient (ADR 0007): the 14 EU allergens
 /// (Regulation (EU) No 1169/2011, Annex II), diet-relevant traits and sugars that matter for
-/// an intolerance (fructose, sorbitol).
+/// an intolerance (fructose, sorbitol) and plant families (nightshades).
 /// Like the histamine load they belong to the ingredient, never to the recipe line.
 /// Values are persisted by name, so the bit positions may change; names may not.
 /// </summary>
@@ -113,6 +113,13 @@ public enum FoodTraits : long
     Macadamia = 1L << 47,
 
     // --- Plant families ---
+
+    /// <summary>
+    /// Nightshades (Solanaceae): tomato, potato (not sweet potato), bell pepper, chili, paprika
+    /// and cayenne powder, aubergine, goji, tomatillo, physalis. Black pepper is no nightshade.
+    /// Bit 49: 27-31 and 40-48 are taken by parallel stages (FODMAP, salicylates, nickel, tree nuts, legumes).
+    /// </summary>
+    Nightshades = 1L << 49,
 
     /// <summary>
     /// Legumes (Fabaceae) eaten as food: beans, lentils, peas, chickpeas, fenugreek.

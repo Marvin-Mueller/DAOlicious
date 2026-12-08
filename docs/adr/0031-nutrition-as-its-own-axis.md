@@ -40,9 +40,14 @@ Three forces shape it:
 3. **Own column, not `flags_json`.** A new column `nutrition_json` on `recipes` (all lines,
    not only flagged ones), contract change through the `change-schema` skill
    ([ADR 0026](0026-versioned-db-contract.md)) in stage 12c. Shape, version 1:
-   `{"v":1,"servings":4,"coverage":0.9,"lines":[{"i":0,"g":800,"n":[...8]},
+   `{"v":1,"coverage":0.9,"lines":[{"i":0,"g":800,"n":[...8]},
    {"i":1,"g":200,"n":[...8],"flag":0,"swaps":[[...8], ...]}],"skipped":[5],
    "negligible":[6],"scores":{...}}`.
+   *Amended 2026-12-08 (stage 12c):* no `servings` inside the JSON; the runtime divides by
+   the existing `servings` column, so the two can never disagree. `scores` arrives with 12e.
+   A swap is `null` when the substitute's food is not in the table (not counted for that
+   candidate). Without a food table at ingest the column stays NULL: production never
+   stores values from the demo excerpt.
 4. **Coverage is stored, not guessed, and counts lines.** Grams are unknown for exactly the
    lines that were not counted ("2 Zwiebeln" without a piece weight, "etwas Öl"), so a
    weight share would hide them. `coverage` = counted lines / all lines that are not
