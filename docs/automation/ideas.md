@@ -22,9 +22,10 @@ asking for more intolerances (2026-12-08); shared scope, sources, accuracy and m
 for all of them are in [more-intolerances.md](../plans/more-intolerances.md) (read it before planning one).
 Wishes 11a to 11e (prices and products from receipts and the chains' websites) are from 2026-12-08 too.
 Fit, not bolt-on (Marvin, 2026-12-08): prices, products and receipts touch the list, the trip, markets and import. 11a therefore starts with a short plan (`docs/plans/receipts-prices.md`) and an ADR: where receipts, paid prices and products live in the information architecture and navigation (no new tab or button glued onto `/einkauf` without checking the whole shopping flow), how the receipt draft reuses the import drafts instead of a second draft system, and how `PaidPrice` grows (date, source, product) instead of a parallel store. Later stages follow that plan; when one no longer fits, update plan and ADR first.
-Wishes 13a to 24c are direction-setting features Marvin approved on 2026-12-08 (product
+Wishes 13a to 32b are direction-setting features Marvin approved on 2026-12-08 (product
 scanner, eating out, rewritten recipes, personal thresholds, several households, native app,
-seasonal, pantry, cooking for guests, voice, knowledge, meal prep); shared rules, architecture
+seasonal, pantry, cooking for guests, voice, knowledge, meal prep, travel, kids, budget,
+leftover recipes, sharing with a doctor, reminders, voting, monthly review); shared rules, architecture
 and order are in [big-directions.md](../plans/big-directions.md). Every feature starts with
 its `a` row (design and architecture, docs only); all `a` rows are independent and can run
 in parallel.
@@ -92,6 +93,23 @@ Rows without a dependency can be built in parallel.
 | 24a | `meal-prep-design` | **Meal prep: design**: no code; batch cooking for several days with "from the freezer" plan entries and one shopping amount, source-backed storage rules shared with the pantry, absorbs `leftovers-cook-once` (#180 closed), mockups ([big-directions.md](../plans/big-directions.md#24-meal-prep)) |  |
 | 24b | `meal-prep-plan` | **Cook once, eat several times**: choose recipe and portions, plan gets freezer entries, list counts the amounts once, storage hints for histamine-sensitive parties | `meal-prep-design` |
 | 24c | `meal-prep-freezer` | **What is in the freezer**: frozen portions as pantry items with a frozen date | `meal-prep-plan`, `pantry-store` |
+| 25a | `travel-design` | **Travel mode: design**: no code; destination packs (allergy card languages from 14, typical dishes with hidden ingredients per cuisine, shop shelf words), offline caching (ADR 0017), curated sourced data, mockups ([big-directions.md](../plans/big-directions.md#25-travel-mode)) |  |
+| 25b | `travel-packs` | **Travel packs**: pick a destination, its card, dish table and shop words are cached for offline use | `travel-design`, `allergy-card` |
+| 26a | `kids-design` | **Kids profiles: design**: no code; age group on a person, portion factor from a published reference, "mild" as a taste, "kids can help" step tag at ingest, mockups ([big-directions.md](../plans/big-directions.md#26-kids-profiles)) |  |
+| 26b | `kids-profiles` | **Kids in the household**: age group per person scales portions, "mild" marks hot spices, steps kids can help with are marked | `kids-design` |
+| 27a | `budget-design` | **Budget planning: design**: no code; cost per recipe and serving from paid prices ("unknown", never guessed), weekly budget in the plan, cheaper preference in "Fill the week", mockups ([big-directions.md](../plans/big-directions.md#27-budget-planning)) |  |
+| 27b | `budget-week` | **Week within budget**: estimated cost per recipe, optional weekly budget, "Fill the week" can prefer cheaper recipes | `budget-design` |
+| 28a | `leftover-recipes-design` | **Recipe from leftovers: design**: no code; search by given or pantry ingredients first, LLM-built recipe only as a reviewed own-recipe draft at ingest, mockups ([big-directions.md](../plans/big-directions.md#28-recipe-from-leftovers)) |  |
+| 28b | `leftover-recipes-find` | **I still have X, Y, Z**: enter ingredients (or take opened pantry items), stored recipes ranked by coverage for the party | `leftover-recipes-design` |
+| 28c | `leftover-recipes-build` | **Build a recipe from leftovers**: when nothing fits, an ingest job drafts a recipe from those ingredients and the party's restrictions, rated normally, marked "generated", saved after review | `leftover-recipes-find` |
+| 29a | `care-share-design` | **Sharing with a doctor: design**: no code; ADR on consent (only the person, period, content, expiry, revoke, view log) and whether a read-only link is worth an extra unauthenticated page or the PDF stays; if dropped, rejected.md ([big-directions.md](../plans/big-directions.md#29-sharing-with-a-doctor-or-dietitian)) |  |
+| 29b | `care-share` | **Share the report with consent**: per ADR, a revocable expiring access to the diary report, every view visible to the person | `care-share-design` |
+| 30a | `reminders-design` | **Reminders: design**: no code; opt-in per person and kind, one bundled reminder a day, quiet hours, web push for the installed app, reminder sources (perishable lines, opened pantry items, freezer dates) ([big-directions.md](../plans/big-directions.md#30-reminders-without-spam)) |  |
+| 30b | `reminders-push` | **Reminders that save food**: daily bundled push from stored data; needs a VAPID key pair as a Fly secret, ask Marvin before creating it | `reminders-design`, Marvin |
+| 31a | `vote-design` | **Vote on tonight's dish: design**: no code; two or three Green/Yellow suggestions for the party, votes per account (and guests via invite), winner into the plan, place in "Today for", mockups ([big-directions.md](../plans/big-directions.md#31-vote-on-tonights-dish)) |  |
+| 31b | `vote-dish` | **Vote together**: start a vote, everyone picks on their phone, the winner goes into the week plan | `vote-design` |
+| 32a | `month-review-design` | **Monthly review: design**: no code; plain counts (cooked, tolerated, new favourites) per person and month, card in the diary, share as image, no inference ([big-directions.md](../plans/big-directions.md#32-monthly-review)) |  |
+| 32b | `month-review` | **Your month**: month card in the diary with counts per person | `month-review-design` |
 
 ## In progress (manual threads, do not duplicate)
 

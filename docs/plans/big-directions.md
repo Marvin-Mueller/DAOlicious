@@ -1,8 +1,8 @@
 # Plan: direction-setting features
 
-Status: planned · Date: 2026-12-08 · Origin: Marvin approved two rounds of six ideas ("Alle bitte", "Auch alle bitte")
+Status: planned · Date: 2026-12-08 · Origin: Marvin approved three rounds of ideas ("Alle bitte", "Auch alle bitte", "Ja bitte")
 
-The backlog rows are wishes 13a–24c in [`docs/automation/ideas.md`](../automation/ideas.md).
+The backlog rows are wishes 13a–32b in [`docs/automation/ideas.md`](../automation/ideas.md).
 This file holds what the rows share: why each feature matters, how it fits the
 architecture (ADR 0001: ingest expensive and offline, runtime cheap and read-only), the
 limits every stage keeps, and the order. Each stage still writes its own
@@ -237,6 +237,90 @@ Cook once, freeze in portions, with histamine storage rules.
 - **Freezer:** frozen portions are pantry items (20) with a frozen date, so "what is in the
   freezer" is one view.
 
+## 25 Travel mode
+
+Allergy cards, typical dishes and shop tips for the destination, available offline.
+
+- **Extends eating out (14):** the allergy card's languages and templates are reused; travel
+  adds a destination: typical dishes of that cuisine with their usual hidden ingredients
+  (the curated table from 14c, grown per cuisine), and shelf words to look for in shops
+  ("senza lattosio", "sans lactose").
+- **Offline:** the chosen destination's pack (cards, dish table, shop words) is cached by
+  the service worker (ADR 0017) before the trip.
+- **Data:** curated, reviewed data files with sources, no machine translation at runtime.
+
+## 26 Kids profiles
+
+Child-appropriate portions, milder spices and recipes kids can help with.
+
+- **A person with an age group,** not a new kind of profile: portion factor by age group
+  from a published reference (the portions feature, PR 33, already scales per party),
+  optional "mild" preference that marks hot spices like a taste (tastes, #18), and a
+  "kids can help" tag on steps that are safe (stirring, washing, no knives or heat), set at
+  ingest.
+- **No health claims about children;** intolerance settings work the same as for adults.
+
+## 27 Budget planning
+
+Plan the week against what the household actually pays.
+
+- **Uses the paid prices** (#139, #159, wishes 11a–11c): an estimated cost per recipe and
+  serving from the last paid prices, "unknown" where none is known, never guessed.
+- **Where it lives:** an optional weekly budget in the week plan; "Fill the week" can
+  prefer cheaper recipes; the trip total already exists. Pure arithmetic over stored data.
+
+## 28 Recipe from leftovers
+
+"I still have X, Y, Z": find a recipe, or build one.
+
+- **Find first** (28b): a search with the given ingredients (or the pantry's "opened"
+  items, 20) ranks stored recipes by coverage for the party. Plain matching, runtime.
+- **Build** (28c): when nothing fits, an ingest job asks the LLM for a recipe from those
+  ingredients and the party's restrictions; the result is a draft of an own recipe (ADR
+  0011 draft), rated by the normal pipeline, marked "generated", saved only after review.
+
+## 29 Sharing with a doctor or dietitian
+
+Read-only access to a person's diary report, with explicit consent.
+
+- **Builds on** `DiaryAccess` (ADR 0025: the diary is personal) and the doctor report.
+- **Consent and control:** the person (only they, not the household admin) creates an
+  access for one recipient: period, what is included, expiry (default 30 days), revocable
+  at any time, every view logged and visible to the person.
+- **Access:** a signed, expiring link to a read-only report page, `noindex`, no recipe
+  texts, no other household data. Alternatively the existing PDF; the ADR weighs whether a
+  link is worth the extra unauthenticated page (the reason `share-recipe-link` was
+  rejected); if not, the feature is the PDF plus consent log and goes to rejected.md.
+
+## 30 Reminders without spam
+
+Only reminders that save food or health: "freeze the fish today", "the opened sauce is due".
+
+- **Opt-in per person and kind,** at most one bundled reminder per day, quiet hours. The
+  minimal-notifications principle wins over completeness.
+- **Channel:** web push for the installed PWA (iOS 16.4+ supports it for home-screen apps);
+  later native (18). Sending needs a VAPID key pair stored as a Fly secret: **ask Marvin**
+  before creating it (project rule on secrets).
+- **Sources of reminders:** perishable lines with a cooking day (#154, #182), pantry
+  "opened" (20), freezer dates (24). A scheduled job in the app decides from stored data;
+  no LLM.
+
+## 31 Vote on tonight's dish
+
+Everyone in the party picks from two or three suitable suggestions.
+
+- Suggestions are Green or Yellow for the whole party; each person of the household votes
+  on their own phone (accounts, ADR 0015), the winner goes into the week plan. Guests
+  (21) can vote through their invite link. No new tab: from the recipe list's "Today for".
+
+## 32 Monthly review
+
+What was cooked, what was tolerated, which recipes became favourites. Counting only.
+
+- Plain counts over the week plan, cooking mode "done", "Tolerated it?" and favourites
+  for one month, per person; no scores, no inference, no diagnosis (rejected.md). Lives
+  in the diary (its own tab from 12a) as a month card; shareable as an image.
+
 ## Order and dependencies
 
 | Stage | Depends on | Parallel with |
@@ -257,3 +341,12 @@ Cook once, freeze in portions, with histamine storage rules.
 | 22b | 22a | |
 | 23b | 23a | |
 | 24b, 24c | 24a; 24c also 20b | |
+| 25a–32a | – | each other and all other `a` stages |
+| 25b | 25a, 14b | |
+| 26b | 26a | |
+| 27b | 27a | |
+| 28b, 28c | 28a; 28c also 28b | |
+| 29b | 29a | |
+| 30b | 30a, Marvin (VAPID secret) | |
+| 31b | 31a; guest votes also 21b | |
+| 32b | 32a | |
