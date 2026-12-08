@@ -7,8 +7,8 @@ merge, add new ideas as a line.
 
 ## Target picture
 
-DAOlicious is the recipe collection for a household with histamine and lactose
-intolerance. You should see **on the phone, in seconds** what you can cook today, why a
+DAOlicious is the recipe collection for a household with food intolerances, allergies
+and diets, rated per person (it started with histamine and lactose). You should see **on the phone, in seconds** what you can cook today, why a
 recipe is yellow or red and what to replace, and keep your own collection as easily as in
 a normal recipe app.
 

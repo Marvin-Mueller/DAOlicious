@@ -1,7 +1,8 @@
 # DAOlicious browser extension
 
 A cross-platform browser extension (Chromium, Firefox, Safari) that shows a
-tolerability traffic light (green/yellow/red) for histamine and lactose intolerance
+tolerability traffic light (green/yellow/red) for your household (intolerances, allergens
+and diets from the people in the app)
 on [chefkoch.de](https://www.chefkoch.de) and on the Swiss portals Fooby, Betty Bossi,
 Swissmilk, Migusto and GuteKüche, right next to the recipe title.
 

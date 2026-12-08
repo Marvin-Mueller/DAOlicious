@@ -270,7 +270,8 @@ The "Say" and "Don't say" columns are the German UI words.
 ## Decisions (2026-12-06)
 
 Marvin approved the direction: inviting, very intuitive, elegant, with character.
-The unique selling point is the precise detection of histamine/lactose problems,
+The unique selling point is the precise detection of intolerance problems per person
+(histamine and lactose first, allergens, diets and more since),
 so **the assessment is the heart of the UI**:
 
 1. **Traffic light as the defining element.** In every list row directly below the title
