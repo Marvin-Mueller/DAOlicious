@@ -298,9 +298,15 @@ normal column by date). The conflict brake there blocks fan-out and successors.
 - **Successor** (once, at the very end of the run): fire one developer run if you stopped
   because of the 90-minute, 5-task or context rule **and** there is still work (a free
   backlog entry, a PR needing work, a red deploy).
-- **Never fire** when you stopped because nothing applies, because of the open-PR limit, the conflict brake,
-  `.automation-paused`, a repeating error or `auto:needs-human`, or when you are a run that
-  is only cleaning up. Idle runs end the chain; the hourly run restarts it.
+- **Never fire** a developer run when your run neither reserved an entry nor worked on a
+  PR (an idle run never starts a successor or a fan-out, whatever the reason), nor when you
+  stopped because nothing applies, because of the open-PR limit, the conflict brake,
+  `.automation-paused`, a repeating error or `auto:needs-human`. Idle runs end the chain;
+  the hourly run restarts it.
+- **At the open-PR limit, help the review instead:** if you stop because of the open-PR
+  limit and at least **3** PRs with `auto:review-requested` have no active lock, fire the
+  scheduled task "DAOlicious review agent" once (without text) and stop. Review is then
+  the bottleneck, another developer would only hit the same limit.
 - **Backlog running dry:** when free "Ready" entries drop below the idea-agent threshold
   (check after reserving in 4a and at the end of the run), fire the scheduled task
   "DAOlicious idea agent" once (without text) instead of waiting for its next slot, but
