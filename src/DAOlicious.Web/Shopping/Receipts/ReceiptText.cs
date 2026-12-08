@@ -6,7 +6,11 @@ namespace DAOlicious.Web.Shopping.Receipts;
 /// <summary>One bought item of a receipt: the name as printed and what it cost in total.</summary>
 /// <param name="Name">Name as printed on the receipt ("M-Budget Vollmilch UHT 1l").</param>
 /// <param name="Amount">Line total after discounts on that line, more than 0.</param>
-public sealed record ReceiptLine(string Name, decimal Amount);
+/// <param name="Pack">
+/// What the total bought, when the receipt prints it: the size in the name times the packs on
+/// the line, or the weight of a weighed row (wish 27c); null otherwise.
+/// </param>
+public sealed record ReceiptLine(string Name, decimal Amount, PackSize? Pack = null);
 
 /// <summary>What could be read from a receipt: the bought items, the chain and the date, if printed.</summary>
 /// <param name="Lines">Bought items in receipt order; totals, payment, VAT, deposits and bags are left out.</param>
@@ -93,7 +97,7 @@ public static partial class ReceiptText
                 // "0.512 kg x 2.90 1.48" or "2 Stk x 1.19": the total belongs to the name row above.
                 if (pendingName is not null && lines.Count < MaxLines)
                 {
-                    lines.Add(new ReceiptLine(pendingName, total));
+                    lines.Add(new ReceiptLine(pendingName, total, ContinuationPack(row, pendingName)));
                     discountTarget = lines.Count - 1;
                 }
 
@@ -187,7 +191,35 @@ public static partial class ReceiptText
             || !decimal.TryParse(number, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount)
             || amount == 0 || Math.Abs(amount) >= PaidPrice.Max
             ? null
-            : new ReceiptLine(name, amount);
+            : new ReceiptLine(name, amount, PackSize.InName(name, Count(match.Groups["numbers"].Value, amount)));
+    }
+
+    /// <summary>
+    /// Packs on an item row: "2 1.65 3.30" (quantity, unit price, total) is 2 when quantity times
+    /// unit price gives the total; any other row is one pack.
+    /// </summary>
+    private static int Count(string numbers, decimal total)
+    {
+        var parts = numbers.Split([' ', 'x', '\u00D7'], StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 2
+            && int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var count) && count is > 1 and < 100
+            && decimal.TryParse(parts[1].Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var unit)
+            && Math.Abs((count * unit) - total) <= 0.01m
+                ? count
+                : 1;
+    }
+
+    /// <summary>
+    /// The pack of a weighed or quantity row: the weight of "0.512 kg x 2.90", or the size in the
+    /// name above times the pieces of "2 Stk x 1.19".
+    /// </summary>
+    private static PackSize? ContinuationPack(string row, string name)
+    {
+        var match = ContinuationRow().Match(row);
+        var pieces = int.TryParse(match.Groups["q"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var count) && count is > 0 and < 100
+            ? PackSize.InName(name, count)
+            : null;
+        return PackSize.Weighed(match.Groups["q"].Value, match.Groups["u"].Value) is { Unit: PackSize.Grams } weight ? weight : pieces;
     }
 
     /// <summary>Chain key when <paramref name="row"/> names one as a word ("Migros Zürich HB", "COOP").</summary>
@@ -223,11 +255,11 @@ public static partial class ReceiptText
 
     // Name (sizes glued to their number, "1kg", stay in it), then optional quantity and unit price, then the line total with an
     // optional VAT code ("A", "1", "*") at the end. The total may carry a sign ("-0.50", "0.50-").
-    [GeneratedRegex(@"^(?<name>.*?[\p{L}].*?)(?:\s+\d+(?:[.,]\d+)?(?:\s*[x×])?){0,3}\s+(?<price>-?\d{1,5}[.,]\d{2}-?|-?\d{1,5}\.–)(?:\s*[A-Za-z0-9*]{1,2})?$")]
+    [GeneratedRegex(@"^(?<name>.*?[\p{L}].*?)(?<numbers>(?:\s+\d+(?:[.,]\d+)?(?:\s*[x×])?){0,3})\s+(?<price>-?\d{1,5}[.,]\d{2}-?|-?\d{1,5}\.–)(?:\s*[A-Za-z0-9*]{1,2})?$")]
     private static partial Regex ItemRow();
 
     // Quantity with an optional unit, "x", unit price, optional total and VAT code: "0.512 kg x 2.90 1.48 A", "2 Stk x 1,19".
-    [GeneratedRegex(@"^(?<q>\d{1,4}(?:[.,]\d{1,3})?)\s*(?:kg|g|stk\.?|st\.?|pce?\.?)?\s*[x×]\s*(?<unit>\d{1,5}[.,]\d{2})(?:\s+(?<total>\d{1,5}[.,]\d{2}))?(?:\s*[A-Za-z0-9*]{1,2})?$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(?<q>\d{1,4}(?:[.,]\d{1,3})?)\s*(?<u>kg|g|stk\.?|st\.?|pce?\.?)?\s*[x×]\s*(?<unit>\d{1,5}[.,]\d{2})(?:\s+(?<total>\d{1,5}[.,]\d{2}))?(?:\s*[A-Za-z0-9*]{1,2})?$", RegexOptions.IgnoreCase)]
     private static partial Regex ContinuationRow();
 
     [GeneratedRegex(@"(?<!\d)(?:[01]?\d|2[0-3]):[0-5]\d(?!\d)")]

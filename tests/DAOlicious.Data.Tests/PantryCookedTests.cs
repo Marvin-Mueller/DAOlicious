@@ -1,0 +1,176 @@
+namespace DAOlicious.Data.Tests;
+
+/// <summary>"Was ist aufgebraucht?" after cooking (wish 20b part 2, ADR 0040 point 4).</summary>
+public sealed class PantryCookedTests
+{
+    private static readonly DateOnly Monday = new(2026, 12, 7);
+    private static readonly DateOnly Thursday = new(2026, 12, 10);
+
+    private static ShoppingEntry Line(string name, double? amount, string? unit) =>
+        new(Guid.NewGuid().ToString("N"), name, amount, unit, null, [], false, "r1", "Gratin", false);
+
+    private static PantryItem Row(string name, params PantryAmount[] amounts) =>
+        new(ShoppingList.KeyOf(name), name, amounts, "dairy", Monday);
+
+    [Fact]
+    public void Used_TakesOutTheSameUnit_AndKeepsTheRest()
+    {
+        var use = Assert.Single(Pantry.Used([Row("Kartoffeln", new PantryAmount(1000, "g"))], [Line("Kartoffeln", 300, "g")]));
+
+        Assert.Equal([new PantryAmount(300, "g")], use.Taken);
+        Assert.Equal([new PantryAmount(700, "g")], use.Left);
+        Assert.False(use.Unclear);
+        Assert.False(use.UsedUp);
+    }
+
+    [Fact]
+    public void Used_NeverGoesBelowZero_AndThenTheRowIsUsedUp()
+    {
+        var use = Assert.Single(Pantry.Used([Row("Hafermilch", new PantryAmount(200, "ml"))], [Line("Hafermilch", 500, "ml")]));
+
+        Assert.Equal([new PantryAmount(200, "ml")], use.Taken);
+        Assert.Empty(use.Left);
+        Assert.True(use.UsedUp);
+    }
+
+    [Theory]
+    [InlineData(250, "g", 1, "kg", 0.75)]
+    [InlineData(0.5, "kg", 800, "g", 300)]
+    [InlineData(2, "dl", 1, "l", 0.8)]
+    [InlineData(3, null, 6, null, 3)]
+    public void Used_ConvertsGramsAndLitres(double used, string? usedUnit, double have, string? haveUnit, double left)
+    {
+        var use = Assert.Single(Pantry.Used([Row("Mehl", new PantryAmount(have, haveUnit))], [Line("Mehl", used, usedUnit)]));
+
+        Assert.Equal([new PantryAmount(left, haveUnit)], use.Left);
+        Assert.False(use.Unclear);
+    }
+
+    [Fact]
+    public void Used_SkipsFrozenDishes_EvenWhenTheTitleNamesAnIngredient()
+    {
+        var dish = new PantryItem(Freezer.Key("r9"), "Kartoffelgratin mit Sahne", [new PantryAmount(3, null)], Freezer.Department, Monday, Source: Freezer.Cooked);
+        var pantry = new[] { dish, Row("Sahne", new PantryAmount(2, "dl")) };
+
+        var uses = Pantry.Used(pantry, [Line("Sahne", 1, "dl")]);
+        var after = Pantry.TakeOut(pantry, uses, [dish.Key, ShoppingList.KeyOf("Sahne")], Thursday);
+
+        Assert.Equal([ShoppingList.KeyOf("Sahne")], uses.Select(u => u.Key));
+        Assert.Equal([dish], after);
+    }
+
+    [Fact]
+    public void Used_AnotherUnitOrNoAmount_IsAskedNotGuessed()
+    {
+        var uses = Pantry.Used(
+            [Row("Butter", new PantryAmount(250, "g")), Row("Zwiebeln"), Row("Rahm", new PantryAmount(2, "dl"))],
+            [Line("Butter", 2, "EL"), Line("Zwiebeln", 2, null), Line("Rahm", null, null)]);
+
+        Assert.All(uses, u => Assert.True(u.Unclear));
+        Assert.All(uses, u => Assert.Empty(u.Taken));
+        Assert.Equal(["BUTTER", "ZWIEBELN", "RAHM"], uses.Select(u => u.Key));
+    }
+
+    [Fact]
+    public void Used_MatchesTheGeneralNameAndPlurals_LeavesOutStaplesAndOtherItems()
+    {
+        var pantry = new[] { Row("Basmatireis", new PantryAmount(1, "kg")), Row("Salz"), Row("Tomaten"), Row("Gouda") };
+
+        var uses = Pantry.Used(pantry, [Line("Reis", 200, "g"), Line("Salz", 1, "TL"), Line("Tomate", 2, null), Line("Lauch", 1, null)]);
+
+        Assert.Equal(["Basmatireis", "Tomaten"], uses.Select(u => u.Name));
+        Assert.Equal([new PantryAmount(0.8, "kg")], uses[0].Left);
+    }
+
+    [Fact]
+    public void Used_SumsSeveralLinesOfOneItem_AndCountsEachLineOnce()
+    {
+        var pantry = new[] { Row("Milch", new PantryAmount(1, "l")), Row("Milch laktosefrei", new PantryAmount(1, "l")) };
+
+        var uses = Pantry.Used(pantry, [Line("Milch", 300, "ml"), Line("Milch", 200, "ml")]);
+
+        var use = Assert.Single(uses);
+        Assert.Equal([new PantryAmount(0.5, "l")], use.Taken);
+        Assert.Equal([new PantryAmount(0.5, "l")], use.Left);
+    }
+
+    [Fact]
+    public void Used_EmptyPantryOrNoLines_UsesNothing()
+    {
+        Assert.Empty(Pantry.Used([], [Line("Milch", 1, "l")]));
+        Assert.Empty(Pantry.Used([Row("Milch")], []));
+    }
+
+    [Fact]
+    public void TakeOut_RemovesUsedUpAndTickedRows_KeepsTheRestOpened()
+    {
+        var opened = Row("Gouda", new PantryAmount(200, "g")) with { Opened = Monday };
+        var pantry = new[] { Row("Kartoffeln", new PantryAmount(1000, "g")), Row("Hafermilch", new PantryAmount(200, "ml")), Row("Zwiebeln"), opened, Row("Lauch") };
+        var uses = Pantry.Used(pantry, [Line("Kartoffeln", 300, "g"), Line("Hafermilch", 500, "ml"), Line("Zwiebeln", 2, null), Line("Gouda", 50, "g")]);
+
+        var after = Pantry.TakeOut(pantry, uses, ["ZWIEBELN", "LAUCH"], Thursday);
+
+        Assert.Equal(["Kartoffeln", "Gouda", "Lauch"], after.Select(p => p.Name));
+        Assert.Equal([new PantryAmount(700, "g")], after[0].Amounts);
+        Assert.Equal(Thursday, after[0].Opened);
+        Assert.Equal(Monday, after[1].Opened);
+        Assert.Same(pantry[4], after[2]);
+    }
+
+    [Fact]
+    public void TakeOut_AnOpenedUnclearRowNotTicked_StaysAsItIs()
+    {
+        var pantry = new[] { Row("Butter", new PantryAmount(250, "g")) with { Opened = Monday } };
+        var uses = Pantry.Used(pantry, [Line("Butter", 2, "EL")]);
+
+        Assert.Same(pantry[0], Assert.Single(Pantry.TakeOut(pantry, uses, [], Thursday)));
+    }
+
+    private static RecipeDetail Gratin(Domain.Verdict verdict = Domain.Verdict.Yellow) =>
+        new("r", "Gratin", "https://example.org/r", verdict, false,
+            [
+                new("800 g Kartoffeln", "kartoffel", 800, "g", "Base"),
+                new("200 ml Sahne", "sahne", 200, "ml", "Supporting"),
+            ],
+            [new("Sahne", "Supporting", "WellTolerated", [], false, "High",
+                new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", ""), CanonicalName: "sahne")],
+            []);
+
+    [Fact]
+    public void Cooked_KeepsFractionalPortions_AsTheCookingModeShows()
+    {
+        // 2.5 portions of a 4-portion recipe: 500 g, not the 600 g of buying for 3.
+        var recipe = Gratin();
+        var factor = Portions.Factor(4, 2.5);
+
+        var lines = Pantry.Cooked(recipe, factor, AdaptedRecipe.For(recipe, factor));
+
+        Assert.Equal(("Kartoffeln", 500.0), (lines[0].Name, lines[0].Amount!.Value));
+        Assert.Equal(("Laktosefreie Sahne", 125.0, "ml"), (lines[1].Name, lines[1].Amount!.Value, lines[1].Unit));
+    }
+
+    [Fact]
+    public void Cooked_AsWrittenOrRed_TakesTheOriginal()
+    {
+        var asWritten = Pantry.Cooked(Gratin(), 1, null);
+        var red = Gratin(Domain.Verdict.Red);
+        var redLines = Pantry.Cooked(red, 1, AdaptedRecipe.For(red));
+
+        Assert.Equal(["Kartoffeln", "Sahne"], asWritten.Select(l => l.Name));
+        Assert.Equal(["Kartoffeln", "Sahne"], redLines.Select(l => l.Name));
+        var pantry = new[] { Row("Sahne", new PantryAmount(500, "ml")), Row("Laktosefreie Sahne", new PantryAmount(500, "ml")) };
+        Assert.Equal(["Sahne"], Pantry.Used(pantry, asWritten).Select(u => u.Name));
+    }
+
+    [Fact]
+    public void TakeOut_AnUnclearRowNotTicked_CountsAsOpened()
+    {
+        var pantry = new[] { Row("Butter", new PantryAmount(250, "g")) };
+        var uses = Pantry.Used(pantry, [Line("Butter", 2, "EL")]);
+
+        var after = Assert.Single(Pantry.TakeOut(pantry, uses, [], Thursday));
+
+        Assert.Equal(pantry[0].Amounts, after.Amounts);
+        Assert.Equal(Thursday, after.Opened);
+    }
+}

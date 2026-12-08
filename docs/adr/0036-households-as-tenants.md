@@ -134,3 +134,94 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   - an account with an unknown household is signed out instead of getting a server error;
   - `accounts.json` still takes household one's gate; as the global account index it needs
     its own lock (or stays on household one's) — decide in 17c.
+
+## Amendment 2026-12-08 (wish 17b, part 2)
+- **Memberships as built:** `recipe_households (recipe_id, household_id, added_at)`, schema 6
+  ([data contract](../data-contract.md)). Every ingest run (`create_schema`) gives each row
+  without a membership a `home` one: the rows that existed when the table came, and rows an
+  older ingest or a rollback wrote later. The read side also counts a row **without any membership** as household one's,
+  and every row of a file without the table (an older file after a rollback of the ingest),
+  so household one never loses a recipe to a missing migration step.
+- **Read side:** `SqliteRecipeQuery` and `SqliteRecipeCommands` take an optional household;
+  `SharedRecipes.For(id)` builds one reader per household of the shared DB (row cache per
+  household), a household with a DB of its own (the agent's demo household) reads all its
+  rows. `GetById` and `Variants` return nothing for another household's recipe, and the
+  ingredient check counts and finds only the household's recipes. The filtered list is cached
+  with the row cache (same file stamp). Still open: the ingredient name suggestions
+  (`IngredientNames`) read every row, so another household's unusual ingredient names can be
+  suggested (names only, never a recipe); each household reader parses its own copy of all
+  rows (one shared unfiltered cache before 17c adds many households).
+- **Purge:** a household's purge removes its membership; the row and its image go only when
+  no household has it any more. `trash.py` skips a recipe in "refresh all" only when every
+  household that has it marked it deleted (`households/<id>/recipe-extras.json` for others).
+- **Writers:** `import_recipes`, `import_draft` take `--household` (default `home`);
+  re-rating and "refresh all" add no membership. A link import of a recipe that is already
+  stored and that anyone but the importing household alone has only adds the membership (no
+  scrape, no scoring, the shared row stays as it is; decision 5); a recipe only the importing
+  household has is fetched again as before. "Refresh all" carries the memberships over when a
+  recipe lands under a new id (canonical URL changed). Editing (`import_draft`) a recipe that
+  another household has too is refused for now (`SharedRecipeError`); writing a copy per
+  household is open for 17c. Still open for 17c: the web app's import
+  jobs pass the request's household (today every job imports for `home`, the only one).
+
+## Amendment 2026-12-08 (wish 17b, part 3)
+- **Decision 9 as built:** `Operations/HouseholdFiles` names one household's files (its
+  folder, its people file, groups and every file of `DataFiles.NextToProfiles`).
+  `HouseholdRegistry.Kept` lists the households whose data is kept: household one today,
+  17c adds the ones of `households.json`. The agent's demo household is not kept: it is
+  rebuilt from demo data after every start (ADR 0038).
+- **Backup:** `/ops/backup` writes household one's files at the top of the bundle as before
+  (old bundles and `deploy/restore-data.sh` keep working) and every further kept household's
+  files under `households/<id>/`, the same layout as on the volume. `restore-data.sh` puts
+  those back into `households/<id>/`. The recipe DB in the bundle holds every household's
+  memberships, so a whole-volume restore brings them back too.
+- **Export and ZIP restore** act on the request's household only: the ZIP holds its files
+  and its recipes (the household's reader of the shared DB), the restore writes into its
+  folder and keeps the replaced files in its own `restore-backup/`.
+- **Still open:** recipe photos and import drafts stay in the data root, shared by all
+  households (photo names are random, a recipe's photos follow its extras); moving them into
+  the household folder belongs to 17c. The restore queues missing recipes as import jobs for
+  `home` until import jobs carry the household (see the part 2 amendment).
+
+## Amendment 2026-12-08 (wish 17c, in progress)
+- **Index as built:** `Household/HouseholdIndex` reads `households.json`; an entry counts only
+  when its directory is exactly `households/<id>`, so a hand-edited index cannot point at
+  household one's folder. `HouseholdRegistry` builds a listed household on first use and keeps
+  it; `Kept` lists them for the backup.
+- **Invitations:** `Invitation.HouseholdId` (the inviter's, null = household one) and
+  `Invitation.NewHousehold` (name). The new household is created when its first passkey is
+  saved (`HouseholdInvites.Join`), so an unused link leaves nothing behind. Only accounts of
+  household one may start a household; accounts see and end only their household's
+  invitations.
+- **Preconditions met:** an account of an unknown household is signed out
+  (`UnknownHouseholdMiddleware`); requests with an extension or app token are pinned to that
+  account's household before endpoint parameters are bound; import jobs carry the household
+  (`--household` for link import and saved drafts); import drafts live per household
+  (household one's stay next to the DB); the accounts index keeps household one's gate.
+- **Decision 6 changed:** the public shopping share link asks the request's household, then
+  every kept household in turn instead of a global `links.json`; with a handful of households
+  this is cheaper than keeping a second index in step. Revisit with 17f (public sign-up).
+- **Account actions stay in the household:** removing another account works only for an
+  account of the same household (`HouseholdInvites.MayRemove`), and "delete my account" counts
+  only the own household's accounts, so no household is left without access. The agent key
+  (ADR 0038) is app-wide and belongs to the operator: only accounts of household one see the
+  card and may create, renew or revoke it (`HouseholdInvites.IsOperator`).
+
+## Amendment 2026-12-08 (wish 17d)
+
+Point 8 is partly in place. `HouseholdIsolationTests` (Web tests) checks, generically over
+`HouseholdStores`, that every store of a household is its own instance with every path inside
+its folder, that a request is served exactly its household's stores, that pages of the demo
+household (ADR 0038) never show household one's data, and that writes of one household leave
+the other's files unchanged. Still open: the architecture test (protected path, manual
+thread) and the E2E with two signed-in households, which needs the invitation of 17c.
+
+## Amendment 2026-12-08 (wish 17f, stage 1)
+- **Sign-up limits** (decisions 7 and 10): `SignUpLimits` caps further households
+  (default 20), open links that start a household per account (3) and accounts per
+  household, open invitations for new accounts included (12; device links do not count).
+  An open start link reserves its household, so a link already handed out can still be
+  used; the redemption checks the household limit once more and creates nothing beyond it.
+  The operator changes the numbers through configuration (`SignUp__Households` …), not code.
+- Deleting a household, abuse handling and the cost check are later stages of 17f
+  ([plan](../plans/auto-2026-12-08-public-readiness.md)).

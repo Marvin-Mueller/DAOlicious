@@ -16,6 +16,9 @@ public static class ArticleFile
     /// <summary>Most words of body per language: articles stay short (ADR 0041).</summary>
     public const int MaxWords = 180;
 
+    /// <summary>Most words of a technique how-to per language: three to five short steps (ADR 0054).</summary>
+    public const int MaxTechniqueWords = 120;
+
     /// <summary>Parses <paramref name="text"/>; throws <see cref="FormatException"/> naming the file.</summary>
     public static Article Parse(string name, string text)
     {
@@ -39,14 +42,30 @@ public static class ArticleFile
                 : throw new FormatException($"Articles/{name}.md: missing text for {code}");
         }
 
+        var kind = file.Meta.GetValueOrDefault("kind", Article.Knowledge);
+        if (kind is not (Article.Knowledge or Article.Technique))
+        {
+            throw new FormatException($"Articles/{name}.md: kind must be {Article.Knowledge} or {Article.Technique}");
+        }
+
+        // A how-to that only says how to handle food in the pan is the app's own kitchen advice
+        // and needs no source; background knowledge always does (ADR 0054, decision 3).
         var topics = Words(file.Meta.GetValueOrDefault("topics", ""));
         var sources = Words(file.Meta.GetValueOrDefault("sources", ""));
-        return topics.Count == 0 || sources.Count == 0
-            ? throw new FormatException($"Articles/{name}.md: needs at least one topic and one source")
-            : new Article(id, topics, sources, reviewed, texts);
+        return topics.Count == 0 || (sources.Count == 0 && kind == Article.Knowledge)
+            ? throw new FormatException($"Articles/{name}.md: needs at least one topic and, as knowledge, one source")
+            : new Article(id, topics, sources, reviewed, texts, kind);
     }
 
-    private static ArticleText? Section(IReadOnlyList<string> lines)
+    private static ArticleText? Section(IReadOnlyList<string> lines) =>
+        Heading(lines) is var (title, shortTitle, body) && body.Count > 0 ? new ArticleText(title, shortTitle, body) : null;
+
+    /// <summary>
+    /// The head of a language section shared by articles and course paths (ADR 0058): the
+    /// <c># Title</c> line, the <c>short:</c> line and the body lines after them (leading and
+    /// trailing blank lines dropped); null when the title or the short title is missing.
+    /// </summary>
+    internal static (string Title, string ShortTitle, List<string> Body)? Heading(IReadOnlyList<string> lines)
     {
         string? title = null, shortTitle = null;
         var body = new List<string>();
@@ -72,9 +91,7 @@ public static class ArticleFile
             body.RemoveAt(body.Count - 1);
         }
 
-        return title is { Length: > 0 } && shortTitle is { Length: > 0 } && body.Count > 0
-            ? new ArticleText(title, shortTitle, body)
-            : null;
+        return title is { Length: > 0 } && shortTitle is { Length: > 0 } ? (title, shortTitle, body) : null;
     }
 
     private static List<string> Words(string value) => [.. value.Split(' ', StringSplitOptions.RemoveEmptyEntries)];

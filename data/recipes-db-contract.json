@@ -1,6 +1,6 @@
 {
   "$comment": "Contract of recipes.db between the Python ingest (writes, write_db.py) and the C# runtime (reads, DAOlicious.Data). Tested on both sides (test_db_contract.py, RecipeDbContractTests, FlagsVersionContractTests). Change it only together with both sides: docs/data-contract.md, skill change-schema.",
-  "schemaVersion": 5,
+  "schemaVersion": 9,
   "flagsVersion": 6,
   "$tablesFingerprints": "SHA-256 of the canonical JSON of \"tables\" (sorted keys, no spaces) per schema version. A released entry is never edited: changing the tables needs a new schemaVersion with its own entry (test_db_contract.py).",
   "tablesFingerprints": {
@@ -8,7 +8,11 @@
     "2": "a03d6cf9c5f6e0be4d6ec3aaada86a3d69c5e9553e6b28fe1d22cfd119f78efc",
     "3": "e575a71069491805445906ce82a188870faba3df9dd788ddf490c0a004ef3567",
     "4": "8159f023fc0ba22104b06ff6e816375469abd60806fa5dc13af2e53054d0845b",
-    "5": "a2e2567cd3f83da24cc579e5b7d8282c553ccc9be9ef89a7b95643d6ee32f9ac"
+    "5": "a2e2567cd3f83da24cc579e5b7d8282c553ccc9be9ef89a7b95643d6ee32f9ac",
+    "6": "29eac2baee92d4fa8ffbde842646cbf962fdffcfc38b2c413e28251051299c48",
+    "7": "aa239d773dd7fe3227b34f48304d2184298152e68ce7c4364d6cf5b0920ac294",
+    "8": "c786bfeeb3ab66e281159ee903c65c5f33ef435feecbe5ec9bd1808a96feb857",
+    "9": "fcd7ddd2e4e3cf343744f97e2549d418a3c3c6177919aad429c6a486668945f9"
   },
   "tables": {
     "recipes": [
@@ -33,7 +37,9 @@
       { "name": "rules_stamp", "type": "TEXT" },
       { "name": "servings", "type": "INTEGER" },
       { "name": "nutrition_json", "type": "TEXT" },
-      { "name": "season_json", "type": "TEXT" }
+      { "name": "season_json", "type": "TEXT" },
+      { "name": "techniques_json", "type": "TEXT" },
+      { "name": "step_media_json", "type": "TEXT" }
     ],
     "recipe_translations": [
       { "name": "recipe_id", "type": "TEXT" },
@@ -80,7 +86,22 @@
       { "name": "flags_version", "type": "INTEGER" },
       { "name": "rules_stamp", "type": "TEXT" },
       { "name": "source_hash", "type": "TEXT" },
-      { "name": "written_at", "type": "TEXT" }
+      { "name": "written_at", "type": "TEXT" },
+      { "name": "techniques_json", "type": "TEXT" }
+    ],
+    "recipe_households": [
+      { "name": "recipe_id", "type": "TEXT" },
+      { "name": "household_id", "type": "TEXT" },
+      { "name": "added_at", "type": "TEXT" }
+    ],
+    "storage_rules": [
+      { "name": "id", "type": "TEXT" },
+      { "name": "position", "type": "INTEGER" },
+      { "name": "words_json", "type": "TEXT" },
+      { "name": "unless_json", "type": "TEXT" },
+      { "name": "opened_days", "type": "INTEGER" },
+      { "name": "source", "type": "TEXT" },
+      { "name": "source_url", "type": "TEXT" }
     ]
   }
 }

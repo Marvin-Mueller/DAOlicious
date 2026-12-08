@@ -107,9 +107,13 @@ else
                                 {
                                     <Icon Name="chevron-right" Class="why__arrow" />
                                     <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
-                                    <SwapTarget Sub="sub" />
+                                    <SwapTarget Sub="sub" SheetId="@SubstituteText.SheetId("swap", flag, sub)" />
                                 }
                             </p>
+                            @if (FlagText.HasSwap(flag) && flag.SuggestedSubstitution is { } sheetSub)
+                            {
+                                <SubstituteSheet Flag="flag" Sub="sheetSub" People="_audience.People" Id="@SubstituteText.SheetId("swap", flag, sheetSub)" />
+                            }
                             <p class="why__reason">
                                 @T.Reason(flag, RecipeEvaluation.ConcernsFor(flag, _audience.Settings))
                                 @T.WithoutSwap(flag)
@@ -169,12 +173,12 @@ else
                     @foreach (var (note, line) in _tastes)
                     {
                         <li>
-                            <strong>@T["Recipe.Taste.Line", note.Person, note.Dislike]</strong>
+                            <strong>@(note.Hot ? T["Recipe.Taste.Hot", note.Person] : T["Recipe.Taste.Line", note.Person, note.Dislike])</strong>
                             <span class="taste__line">@T["Recipe.Taste.InRecipe", line]</span>
                         </li>
                     }
                 </ul>
-                <p class="hint">@T["Recipe.Taste.Hint"]</p>
+                <p class="hint">@(_tastes.Any(t => t.Note.Hot) ? T["Recipe.Taste.HotHint"] : T["Recipe.Taste.Hint"])</p>
             </section>
         }
 
@@ -238,6 +242,10 @@ else
                     <span class="recipe__edited">@T["Recipe.Edited"]</span>
                 }
             }
+            @if (_recipe.Origin == "generated")
+            {
+                <span class="recipe__edited">@T["Recipe.Generated"]</span>
+            }
             @* Shown by js/print.js; without script the browser menu prints the same view (css/print.css). *@
             <button type="button" class="btn btn--quiet" data-print hidden data-tour="print"><Icon Name="printer" />@T["Recipe.Print"]</button>
         </div>
@@ -245,7 +253,7 @@ else
         </div>
         @if (_recipe.Ingredients.Any())
         {
-            <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Headcount="_audience.Headcount" Adapted="@(ShowAdapted ? _adapted : null)" />
+            <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="@(ShowAdapted ? _adapted : null)" />
         }
 
         <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" Adapted="@(ShowAdapted ? _adapted : null)" />
@@ -258,7 +266,8 @@ else
 
         <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
 
-        <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Suspects="_suspects" />
+        <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects" />
+        <RecipeSubstituteWorked RecipeId="@_recipe.Id" Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
 
         <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
 
@@ -367,7 +376,7 @@ else
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;
-            _factor    = Portions.Factor(_servings, _audience.Headcount);
+            _factor    = Portions.Factor(_servings, _audience.Portions);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
             // What "Add to shopping list" would buy, priced from the household's own notes (ADR 0044).
             // The list adds lines in the UI content language, so price those names, also under "show original".

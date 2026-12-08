@@ -11,7 +11,8 @@
     color: var(--color-text-2);
 }
 
-.verdict-panel__more a {
+.verdict-panel__more a,
+.diary-phase__path a {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap-min);
@@ -21,8 +22,10 @@
 }
 
 .article__body p,
+.article__body ol,
 .article__body ul { margin-top: var(--space-3); line-height: var(--leading-body); }
 
+.article__body ol,
 .article__body ul { padding-inline-start: var(--space-5); }
 
 .article__body li + li { margin-top: var(--space-1); }

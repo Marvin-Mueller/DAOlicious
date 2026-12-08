@@ -1,0 +1,104 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+@* Occasions of one day (wish 33b, ADR 0053): a soft block per named meal with its serving
+   time, "Ablauf" (timeline sheet) and change/remove; and the "Anlass" sheet that names a
+   meal (opened by <see cref="SheetIdOf"/> from the day's actions). The dishes stay ordinary
+   plan rows; their slot label shows the course instead. *@
+@foreach (var view in Occasions)
+{
+    var occasion = view.Occasion;
+    <section id="@($"occasion-{occasion.Id}")" class="plan-occasion" aria-labelledby="@($"occasion-{occasion.Id}-title")" data-testid="plan-occasion">
+        <div class="plan-occasion__head">
+            <h3 id="@($"occasion-{occasion.Id}-title")" class="plan-occasion__title">@occasion.Name</h3>
+            <p class="plan-occasion__meta">@T["Plan.Occasion.Meta", PlanDates.Meal(occasion.Meal, T), Clock(occasion.ServeAt)]</p>
+        </div>
+        @if (view.Courses.Count == 0)
+        {
+            <p class="hint">@T["Plan.Occasion.NoDishes"]</p>
+        }
+        <div class="plan-occasion__actions">
+            <PlanTimelineSheet View="view" Today="Today" />
+            @if (!Past)
+            {
+                <button type="button" class="btn btn--quiet btn--sm" popovertarget="@SheetId" aria-label="@T["Plan.Occasion.Edit.Label", occasion.Name]"><Icon Name="pencil" />@T["Plan.Occasion.Edit"]</button>
+                <form method="post" data-enhance action="@OccasionEndpoints.RemovePath">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="id" value="@occasion.Id" />
+                    <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Plan.Occasion.Remove"]" title="@T["Plan.Occasion.Remove.Hint"]"><Icon Name="x" /></button>
+                </form>
+            }
+        </div>
+    </section>
+}
+
+@if (CanPlan)
+{
+    <div id="@SheetId" popover class="sheet" aria-labelledby="@($"{SheetId}-title")">
+        <div class="sheet__head">
+            <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Plan.Occasion.Sheet.Title"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+        </div>
+        <p class="hint">@T["Plan.Occasion.Sheet.Hint", PlanDates.Relative(Day, Today, T)]</p>
+        <form method="post" data-enhance data-close-sheet action="@OccasionEndpoints.SetPath" class="form">
+            <AntiforgeryToken />
+            <input type="hidden" name="day" value="@MealPlanEndpoints.Iso(Day)" />
+            <div class="field">
+                <label for="@($"{SheetId}-name")" class="field__label">@T["Plan.Occasion.Name"]</label>
+                <input id="@($"{SheetId}-name")" name="name" class="input" required maxlength="@Occasion.MaxName" autocomplete="off"
+                       list="@($"{SheetId}-names")" placeholder="@T["Plan.Occasion.Name.Placeholder"]" value="@Current?.Name" />
+                <datalist id="@($"{SheetId}-names")">
+                    <option value="@T["Plan.Occasion.Suggest.Christmas"]"></option>
+                    <option value="@T["Plan.Occasion.Suggest.Birthday"]"></option>
+                    <option value="@T["Plan.Occasion.Suggest.Easter"]"></option>
+                    <option value="@T["Plan.Occasion.Suggest.Brunch"]"></option>
+                </datalist>
+            </div>
+            <div class="field">
+                <label for="@($"{SheetId}-time")" class="field__label">@T["Plan.Occasion.Time"]</label>
+                <input id="@($"{SheetId}-time")" name="time" type="time" class="input plan-occasion__time" required value="@TimeValue" />
+            </div>
+            <fieldset class="field">
+                <legend class="field__label">@T["Plan.Occasion.Meal"]</legend>
+                <div class="segmented segmented--fill segmented--radio">
+                    @foreach (var slot in new[] { MealSlot.Breakfast, MealSlot.Lunch, MealSlot.Dinner })
+                    {
+                        <label class="segmented__item">
+                            <input type="radio" name="meal" value="@slot" checked="@(slot == (Current?.Meal ?? Meal))" class="visually-hidden" />@PlanDates.Meal(slot, T)
+                        </label>
+                    }
+                </div>
+            </fieldset>
+            <button type="submit" class="btn btn--primary btn--block">@T["Plan.Occasion.Save"]</button>
+        </form>
+    </div>
+}
+
+@code {
+    /// <summary>The day.</summary>
+    [Parameter, EditorRequired] public DateOnly Day { get; set; }
+
+    /// <summary>The household's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>The day's occasions with their timelines.</summary>
+    [Parameter] public IReadOnlyList<OccasionView> Occasions { get; set; } = [];
+
+    /// <summary>Whether the day can still be planned.</summary>
+    [Parameter] public bool CanPlan { get; set; }
+
+    /// <summary>The meal preselected for a new occasion.</summary>
+    [Parameter] public MealSlot Meal { get; set; } = MealSlot.Dinner;
+
+    private bool Past => Day < Today;
+
+    private Occasion? Current => Occasions.Count > 0 ? Occasions[0].Occasion : null;
+
+    private string SheetId => SheetIdOf(Day);
+
+    /// <summary>Id of a day's "Anlass" sheet, for the button in the day's actions.</summary>
+    public static string SheetIdOf(DateOnly day) => $"occasion-{MealPlanEndpoints.Iso(day)}";
+
+    private string TimeValue => (Current?.ServeAt ?? OccasionEndpoints.DefaultServeAt).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    private string Clock(TimeOnly time) => time.ToString("t", T.Language.Culture);
+}

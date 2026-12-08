@@ -13,11 +13,23 @@ public static class HouseholdSetup
     /// <param name="services">The app's services.</param>
     /// <param name="home">Folder of household one (the existing data directory).</param>
     /// <param name="profilesFileName">File name of the people in that folder.</param>
-    public static IServiceCollection AddHouseholds(this IServiceCollection services, HouseholdFolder home, string profilesFileName)
+    /// <param name="homeDrafts">Folder of household one's import drafts (next to the recipe DB); null = in its folder.</param>
+    /// <param name="zone">The household's time zone (its "today", e.g. when a guest's meal is over).</param>
+    public static IServiceCollection AddHouseholds(
+        this IServiceCollection services, HouseholdFolder home, string profilesFileName, string? homeDrafts = null, TimeZoneInfo? zone = null)
     {
         _ = services.AddHttpContextAccessor();
-        _ = services.AddSingleton(sp => new HouseholdRegistry(
-            new HouseholdStores(HouseholdRegistry.HomeId, home, sp.GetRequiredService<TimeProvider>(), profilesFileName)));
+        _ = services.AddSingleton(sp => SignUpLimits.From(sp.GetRequiredService<IConfiguration>()));
+        _ = services.AddSingleton(sp => new HouseholdIndex(home.Directory, sp.GetRequiredService<TimeProvider>()));
+        _ = services.AddSingleton(sp =>
+        {
+            var clock = sp.GetRequiredService<TimeProvider>();
+            // Further households (wish 17c) use the same file names in households/<id>/.
+            return new HouseholdRegistry(
+                new HouseholdStores(HouseholdRegistry.HomeId, home, clock, profilesFileName, draftsRoot: homeDrafts, zone: zone),
+                sp.GetRequiredService<HouseholdIndex>(),
+                (entry, dir) => new HouseholdStores(entry.Id, new HouseholdFolder(dir), clock, profilesFileName, zone: zone));
+        });
 
         PerRequest(services, h => h.Folder);
         PerRequest(services, h => h.People);
@@ -28,6 +40,9 @@ public static class HouseholdSetup
         PerRequest(services, h => h.Pantry);
         PerRequest(services, h => h.Diary);
         PerRequest(services, h => h.MealPlan);
+        PerRequest(services, h => h.Votes);
+        PerRequest(services, h => h.PlanSettings);
+        PerRequest(services, h => h.Occasions);
         PerRequest(services, h => h.Markets);
         PerRequest(services, h => h.MarketNotes);
         PerRequest(services, h => h.Prices);
@@ -35,6 +50,10 @@ public static class HouseholdSetup
         PerRequest(services, h => h.WalkOrders);
         PerRequest(services, h => h.Share);
         PerRequest(services, h => h.Extras);
+        PerRequest(services, h => h.Drafts);
+        PerRequest(services, h => h.GuestInvites);
+        PerRequest(services, h => h.Menus);
+        PerRequest(services, h => h.SubstituteExperience);
         return services;
     }
 
@@ -48,13 +67,30 @@ public static class HouseholdSetup
 
     /// <summary>The request's recipe DB: the household's own, else the shared one.</summary>
     public static HouseholdRecipes CurrentRecipes(this IServiceProvider services) =>
-        services.CurrentHousehold().Recipes ?? services.GetRequiredService<SharedRecipes>().Value;
+        services.CurrentHousehold() is var household && household.Recipes is { } own
+            ? own
+            : services.GetRequiredService<SharedRecipes>().For(household.Id);
 
     private static void PerRequest<T>(IServiceCollection services, Func<HouseholdStores, T> pick)
         where T : class =>
         services.AddTransient(sp => pick(sp.CurrentHousehold()));
 }
 
-/// <summary>The app's shared recipe DB (<c>recipes.db</c>), read by every household without one of its own.</summary>
-/// <param name="Value">Query, commands, products and photos of the shared DB.</param>
-public sealed record SharedRecipes(HouseholdRecipes Value);
+/// <summary>
+/// The app's shared recipe DB (<c>recipes.db</c>), read by every household without one of its
+/// own. Each household sees the recipes it is a member of (ADR 0036 decision 5); the readers
+/// are built once per household and kept, so their row caches live as long as the app.
+/// </summary>
+/// <param name="dbPath">The shared recipe DB.</param>
+/// <param name="photosPath">The folder of own recipe photos next to it.</param>
+public sealed class SharedRecipes(string dbPath, string photosPath)
+{
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, HouseholdRecipes> _byHousehold = new(StringComparer.Ordinal);
+
+    /// <summary>Household one's view of the shared DB.</summary>
+    public HouseholdRecipes Value => For(HouseholdRegistry.HomeId);
+
+    /// <summary>The view of the shared DB for <paramref name="householdId"/>.</summary>
+    public HouseholdRecipes For(string householdId) =>
+        _byHousehold.GetOrAdd(householdId, id => HouseholdRecipes.At(dbPath, photosPath, id));
+}

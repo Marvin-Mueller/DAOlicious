@@ -34,16 +34,20 @@ internal sealed class BlockingImporter : IRecipeImporter
     public void Release(ImportOutcome outcome) => _release.TrySetResult(outcome);
 
     public Task<ImportOutcome> ImportAsync(
-        string url, IProgress<ImportProgress>? progress, CancellationToken ct) => RunAsync(progress, ct);
+        string url, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct) => RunAsync(progress, ct);
 
     public Task<ImportOutcome> ReevaluateAsync(
         IProgress<ImportProgress>? progress, CancellationToken ct) => RunAsync(progress, ct);
 
     public Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct) => RunAsync(null, ct);
 
-    public Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct) => RunAsync(null, ct);
+    public Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct) => RunAsync(null, ct);
 
     public Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct) => RunAsync(null, ct);
+
+    public Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct) => RunAsync(null, ct);
+
+    public Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct) => RunAsync(null, ct);
 
     private Task<ImportOutcome> RunAsync(IProgress<ImportProgress>? progress, CancellationToken ct)
     {
@@ -60,7 +64,7 @@ internal sealed class BlockingImporter : IRecipeImporter
 internal sealed class ThrowingImporter : IRecipeImporter
 {
     public Task<ImportOutcome> ImportAsync(
-        string url, IProgress<ImportProgress>? progress, CancellationToken ct) =>
+        string url, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct) =>
         throw new InvalidOperationException("kaputt");
 
     public Task<ImportOutcome> ReevaluateAsync(
@@ -70,10 +74,16 @@ internal sealed class ThrowingImporter : IRecipeImporter
     public Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct) =>
         throw new InvalidOperationException("kaputt");
 
-    public Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct) =>
+    public Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct) =>
         throw new InvalidOperationException("kaputt");
 
     public Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct) =>
+        throw new InvalidOperationException("kaputt");
+
+    public Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct) =>
+        throw new InvalidOperationException("kaputt");
+
+    public Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct) =>
         throw new InvalidOperationException("kaputt");
 }
 

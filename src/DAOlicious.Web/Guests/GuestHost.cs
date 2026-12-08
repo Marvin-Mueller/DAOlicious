@@ -1,0 +1,217 @@
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Planning;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Guests;
+
+/// <summary>
+/// What happens when guests answer or leave (ADR 0047): the guest is saved as a dated person,
+/// joins the party of every dish planned for that meal, and the dish gets its own party back
+/// when the last guest is gone. Invitations, people and the plan change in one step under the
+/// household's gate (ADR 0027), so nobody sees a guest without the party or the other way round.
+/// </summary>
+public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, MealPlanStore plan, AudienceResolver audiences)
+{
+    /// <summary>Saves a new answer or changes one (same device). Null when the link is closed or full, or the meal is over.</summary>
+    /// <param name="invite">The invitation behind the link.</param>
+    /// <param name="guestId">The guest's id when they change their answer, else null.</param>
+    /// <param name="name">The guest's name.</param>
+    /// <param name="settings">What they do not tolerate.</param>
+    /// <param name="dislikes">What they do not like.</param>
+    /// <param name="keep">They want to be kept for next time.</param>
+    /// <param name="editHash">Hash of the edit secret in their cookie.</param>
+    public PersonProfile? Answer(
+        GuestInvite invite, string? guestId, string name, IntoleranceSettings settings, IReadOnlyList<string> dislikes, bool keep, string editHash)
+    {
+        ArgumentNullException.ThrowIfNull(invite);
+        var today = audiences.Today();
+        lock (invites.Gate)
+        {
+            // A new answer needs an open link; a guest who answered may change theirs until the meal.
+            if (Fresh(invite) is not { } current || !current.CanChange(today)
+                || (guestId is null && (!current.IsOpen(today) || current.Answers.Count >= Portions.MaxGuests))
+                || (guestId is not null && !current.Answers.Contains(guestId)))
+            {
+                return null;
+            }
+
+            var visit = new GuestVisit(current.Id, current.Day, keep, editHash);
+            if (people.SaveGuest(guestId, name, settings, dislikes, visit) is not { } guest)
+            {
+                return null;
+            }
+
+            var answers = current.Answers.Contains(guest.Id) ? current.Answers : [.. current.Answers, guest.Id];
+            Rejoin(current with { Answers = answers }, today);
+            return guest;
+        }
+    }
+
+    /// <summary>Removes a guest and their place at the table (withdrawn by the guest or removed by the host).</summary>
+    public bool Remove(GuestInvite invite, string? guestId)
+    {
+        ArgumentNullException.ThrowIfNull(invite);
+        lock (invites.Gate)
+        {
+            if (Fresh(invite) is not { } current || guestId is null || !current.Answers.Contains(guestId))
+            {
+                return false;
+            }
+
+            _ = people.RemoveWhere(p => p.Id == guestId && p.Guest?.InviteId == current.Id);
+            Rejoin(current with { Answers = [.. current.Answers.Where(a => a != guestId)] }, audiences.Today());
+            return true;
+        }
+    }
+
+    /// <summary>Ends the link early; the guests who answered stay until the meal is over.</summary>
+    public void End(GuestInvite invite)
+    {
+        ArgumentNullException.ThrowIfNull(invite);
+        lock (invites.Gate)
+        {
+            if (Fresh(invite) is { } current)
+            {
+                _ = invites.Update(current with { Ended = true });
+            }
+        }
+    }
+
+    /// <summary>
+    /// Plans the suggested menu for the meal (wish 21c): each dish for the host's own people,
+    /// then the guests join it like every other dish of the meal. Returns how many were planned,
+    /// or null when the invitation is gone or its meal is past (nothing to report then).
+    /// </summary>
+    /// <param name="invite">The meal's invitation.</param>
+    /// <param name="dishes">The suggested recipes (id and title), in course order.</param>
+    /// <param name="ownKey">Party key of the household people at the table ("Today for").</param>
+    public int? PlanMenu(GuestInvite invite, IReadOnlyList<(string Id, string Title)> dishes, string ownKey)
+    {
+        ArgumentNullException.ThrowIfNull(invite);
+        ArgumentNullException.ThrowIfNull(dishes);
+        var today = audiences.Today();
+        lock (invites.Gate)
+        {
+            if (Fresh(invite) is not { } current || current.Day < today)
+            {
+                return null;
+            }
+
+            var planned = dishes.Count(d => plan.Add(current.Day, current.Meal, d.Id, d.Title, ownKey, today));
+            Rejoin(current, today);
+            return planned;
+        }
+    }
+
+    /// <summary>
+    /// Seats the guests of a meal at a dish planned after they answered (the winner of a vote,
+    /// ADR 0050 decision 8): the same as when a guest answers, so the dish gets its own party
+    /// back once the last guest is gone. Does nothing without an invitation or answers.
+    /// </summary>
+    public void Seat(DateOnly day, MealSlot meal)
+    {
+        lock (invites.Gate)
+        {
+            if (invites.For(day, meal) is { Answers.Count: > 0 } current)
+            {
+                Rejoin(current, audiences.Today());
+            }
+        }
+    }
+
+    /// <summary>
+    /// Deletes guests whose meal is over (not the kept ones the host still decides on) and
+    /// the invitations of past days. Runs at start-up and when the week plan is shown.
+    /// </summary>
+    public static void Sweep(GuestInviteStore invites, ProfileStore people, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(invites);
+        ArgumentNullException.ThrowIfNull(people);
+        lock (invites.Gate)
+        {
+            _ = people.RemoveWhere(p => p.IsPastGuest(today));
+            _ = invites.RemoveWhere(i => i.Day < today);
+        }
+    }
+
+    /// <summary>
+    /// The host's choice on a guest of a past meal who asked to stay (settings, "Gäste"):
+    /// <paramref name="keep"/> turns them into a household person, otherwise they are deleted.
+    /// Never touches a household person. Returns false when nothing changed.
+    /// </summary>
+    public static bool Decide(ProfileStore people, string? guestId, bool keep)
+    {
+        ArgumentNullException.ThrowIfNull(people);
+        return keep
+            ? people.KeepGuest(guestId)
+            : people.RemoveWhere(p => p.Id == guestId && p.Guest is not null).Count > 0;
+    }
+
+    /// <summary>The guests of an invitation who still exist, in answer order.</summary>
+    public IReadOnlyList<PersonProfile> GuestsOf(GuestInvite invite)
+    {
+        ArgumentNullException.ThrowIfNull(invite);
+        var all = people.GetAll();
+        return [.. invite.Answers.Select(id => all.FirstOrDefault(p => p.Id == id && p.Guest?.InviteId == invite.Id)).OfType<PersonProfile>()];
+    }
+
+    private GuestInvite? Fresh(GuestInvite invite) => invites.GetAll().FirstOrDefault(i => i.Id == invite.Id);
+
+    /// <summary>Writes the guests into the party of every dish of that meal and stores the invitation.</summary>
+    private void Rejoin(GuestInvite invite, DateOnly today)
+    {
+        var guests = GuestsOf(invite).Select(p => p.Id).ToList();
+        var keys = new Dictionary<string, string>(StringComparer.Ordinal);
+        var parties = new Dictionary<string, GuestParty>(StringComparer.Ordinal);
+        foreach (var dish in plan.GetAll().Where(m => m.Day == invite.Day && m.Meal == invite.Meal))
+        {
+            var note = invite.Parties.TryGetValue(dish.Id, out var known) ? known : new GuestParty(dish.AudienceKey, dish.AudienceKey);
+            var own = audiences.Resolve(note.Before).People.Where(p => p.Guest is null).Select(p => p.Id).ToList();
+            if (GuestParties.Next(note, dish.AudienceKey, own, guests) is not { } next)
+            {
+                continue; // the host changed this dish's party by hand: it stays as it is
+            }
+
+            if (next != dish.AudienceKey)
+            {
+                keys[dish.Id] = next;
+            }
+
+            if (guests.Count > 0)
+            {
+                parties[dish.Id] = note with { Written = next };
+            }
+        }
+
+        plan.SetParties(keys, today);
+        _ = invites.Update(invite with { Answers = guests, Parties = parties });
+    }
+}
+
+/// <summary>The party of a dish with guests (ADR 0047, decision 4); pure.</summary>
+public static class GuestParties
+{
+    /// <summary>
+    /// The new party key of a dish: its own people plus the guests, or its party from before
+    /// once no guest is left. Null when the host changed the party by hand since the app last
+    /// wrote it (then the dish is left alone).
+    /// </summary>
+    /// <param name="note">The dish's party before the guests and the key last written.</param>
+    /// <param name="current">The dish's party key now.</param>
+    /// <param name="own">The household people of the party before the guests.</param>
+    /// <param name="guests">The guests of the meal, in answer order.</param>
+    public static string? Next(GuestParty note, string current, IReadOnlyList<string> own, IReadOnlyList<string> guests)
+    {
+        ArgumentNullException.ThrowIfNull(note);
+        ArgumentNullException.ThrowIfNull(own);
+        ArgumentNullException.ThrowIfNull(guests);
+        if (!string.Equals(current ?? "", note.Written ?? "", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var joined = string.Join(',', own.Concat(guests).Distinct(StringComparer.Ordinal));
+        return guests.Count == 0 ? note.Before : joined;
+    }
+}

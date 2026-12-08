@@ -157,6 +157,8 @@ else
             @Toggle("household", _inHousehold, T["People.Household"],
                 _lastInHousehold ? T["People.Household.Last"] : T["People.Household.Hint"], master: true, disabled: _lastInHousehold)
         </div>
+        @* Who the person is comes before what they avoid (ADR 0045): child or adult. *@
+        <PersonAgeGroup Value="_person?.AgeGroup ?? AgeGroup.Adult" Name="@name" />
         <fieldset class="group__set">
             <legend class="group__legend">@T["People.Intolerances"]</legend>
             <div class="toggle-group">
@@ -203,6 +205,11 @@ else
         <div class="group__set">
             <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
                        Hint="@T["People.Dislikes.Hint"]" Values="dislikes" SuggestionsId="@SuggestionsId" />
+            @* Taste, like the dislikes (ADR 0045 point 4): hot lines get a quiet note, never a colour. *@
+            <input type="hidden" name="mildShown" value="true" />
+            <div data-tour="person-mild">
+                @Toggle("mild", _person?.LikesMild() ?? false, T["People.Mild"], T["People.Mild.Hint"])
+            </div>
         </div>
         <IngredientSuggestions Id="@SuggestionsId" Names="_suggestions" />
     };

@@ -71,7 +71,7 @@ public static class AllergyCard
         FoodTraits.Gluten | FoodTraits.Egg | FoodTraits.Milk | FoodTraits.Mustard | FoodTraits.Soy | FoodTraits.Sesame
         | FoodTraits.Fish | FoodTraits.TreeNuts | FoodTraits.Peanut | FoodTraits.Alcohol | FoodTraits.Sulphites
         | FoodTraits.Honey | FoodTraits.Fructose | FoodTraits.Celery | FoodTraits.Nightshades | FoodTraits.Legumes
-        | FoodTraits.Lupin | FoodTraits.Fructans;
+        | FoodTraits.Lupin | FoodTraits.Fructans | FoodTraits.PineNuts;
 
     /// <summary>Traits a shared fryer passes on.</summary>
     private const FoodTraits InFryer = FoodTraits.Gluten | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs;
@@ -80,7 +80,7 @@ public static class AllergyCard
     private const FoodTraits Traces =
         FoodTraits.Gluten | FoodTraits.Crustaceans | FoodTraits.Egg | FoodTraits.Fish | FoodTraits.Peanut
         | FoodTraits.Soy | FoodTraits.Milk | FoodTraits.TreeNuts | FoodTraits.Celery | FoodTraits.Mustard
-        | FoodTraits.Sesame | FoodTraits.Lupin | FoodTraits.Molluscs | TreeNutKinds.All;
+        | FoodTraits.Sesame | FoodTraits.Lupin | FoodTraits.Molluscs | TreeNutKinds.All | FoodTraits.PineNuts;
 
     /// <summary>Traits that wine, vinegar and soy sauce bring.</summary>
     private const FoodTraits InWine = FoodTraits.Alcohol | FoodTraits.Sulphites;

@@ -92,6 +92,10 @@
             <button type="button" class="btn btn--quiet" popovertarget="ds-sheet" popovertargetaction="hide">Schliessen</button>
         </div>
         <p class="hint">Natives Popover, ohne JS. Für kurze Eingaben direkt dort, wo man gerade ist.</p>
+        <dl class="facts">
+            <dt>Menge</dt><dd>gleiche Menge</dd>
+            <dt>Wofür</dt><dd>nur in Saucen</dd>
+        </dl>
     </div>
 </section>
 
@@ -156,6 +160,22 @@
     <TraitFields Avoid="FoodTraits.Fructose | FoodTraits.Hazelnut" />
 </section>
 
+<section class="section" aria-labelledby="ds-stars">
+    <h2 id="ds-stars" class="section__title">Sterne pro Person</h2>
+    <p class="hint"><code>&lt;StarRow&gt;</code> (ADR 0055): fünf 44-px-Knöpfe mit <code>aria-pressed</code>, die Worte sagen „wieder kochen?“. Nie die Ampel.</p>
+    <div class="star-row">
+        <span class="star-row__stars">
+            @for (var i = 1; i <= 5; i++)
+            {
+                <button type="button" class="star-row__star @(i <= 4 ? "star-row__star--on" : "")" aria-pressed="@(i == 4 ? "true" : "false")" aria-label="@i von 5 Sternen">
+                    <Icon Name="star" Class="@(i <= 4 ? "icon--filled" : null)" />
+                </button>
+            }
+        </span>
+        <span class="star-row__words">gern wieder</span>
+    </div>
+</section>
+
 <section class="section" aria-labelledby="ds-list">
     <h2 id="ds-list" class="section__title">Liste</h2>
     <ul class="list">
@@ -217,6 +237,8 @@
         <button type="button" class="icon-btn cook-read" aria-label="Vorlesen"><Icon Name="speaker" /></button>
     </div>
     <p class="status-pill status-pill--inline" role="status">Weiter</p>
+    @* Step media (ADR 0060): a step's picture sits here full width; a step video is only this link. *@
+    <CookStepMedia Media="@(new DAOlicious.Data.StepMedia(null, "https://www.example.org/video"))" Step="2" />
 </section>
 
 <section class="section" aria-labelledby="ds-scan">
@@ -227,6 +249,38 @@
         <p class="scan-view__hint">Strichcode in den Rahmen halten</p>
         <button type="button" class="icon-btn scan-view__torch" aria-pressed="false" aria-label="Licht"><Icon Name="flashlight" /></button>
     </div>
+</section>
+
+<section class="section" aria-labelledby="ds-attached">
+    <h2 id="ds-attached" class="section__title">An der Mahlzeit</h2>
+    @* Something attached to one meal of the week plan (guests, ADR 0047; later meal prep and
+       voting): a quiet sunken block above the day's actions, never a card of its own. *@
+    <section class="plan-guests" aria-labelledby="ds-attached-sample">
+        <h3 id="ds-attached-sample" class="plan-guests__title"><Icon Name="users" />Gäste zum Abendessen</h3>
+        <ul class="plan-guests__names"><li class="plan-guests__guest"><span>Lena</span></li><li class="plan-guests__guest"><span>Tom</span></li></ul>
+        <p class="hint">Der Link gilt bis zum Ende des Tages. Danach werden die Angaben gelöscht.</p>
+        <div class="plan-guests__actions"><button type="button" class="btn btn--quiet btn--sm"><Icon Name="share" />Neuer Link</button></div>
+    </section>
+</section>
+
+<section class="section" aria-labelledby="ds-timeline">
+    <h2 id="ds-timeline" class="section__title">Ablauf</h2>
+    @* Steps against the clock (occasions, ADR 0053): time column plus text, short group headings. *@
+    <h3 class="plan-guests__title plan-timeline__group">Am Tag</h3>
+    <ol class="timeline">
+        <li class="timeline__line"><span class="timeline__time">16:30</span><span class="timeline__text"><span class="timeline__title">Rinderbraten beginnen</span><span class="timeline__meta">Hauptgang · 2 Std. 30 Min., fertig um 19:00</span></span></li>
+        <li class="timeline__line"><span class="timeline__time">18:10</span><span class="timeline__text"><span class="timeline__title">Kürbissuppe beginnen</span><span class="timeline__meta">Vorspeise · 20 Min., fertig um 18:30</span></span></li>
+    </ol>
+</section>
+
+<section class="section" aria-labelledby="ds-numbers">
+    <h2 id="ds-numbers" class="section__title">Zahlenreihe</h2>
+    @* Up to three large counts with a label under each (ADR 0052, monthly review). Plain numbers, no traffic-light colours. *@
+    <dl class="number-row">
+        <div><dt>gekocht</dt><dd>18</dd></div>
+        <div><dt>neu ausprobiert</dt><dd>5</dd></div>
+        <div><dt>neue Favoriten</dt><dd>2</dd></div>
+    </dl>
 </section>
 
 <section class="section" aria-labelledby="ds-notices">

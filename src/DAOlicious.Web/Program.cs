@@ -5,6 +5,8 @@ using DAOlicious.Web.Api;
 using DAOlicious.Web.Appearance;
 using DAOlicious.Web.Components;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.EatingOut;
+using DAOlicious.Web.Guests;
 using DAOlicious.Web.Health;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
@@ -36,10 +38,12 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
 // Products checked in the shop (ADR 0032) live in the same database, written only by the ingest.
 // A household with a DB of its own (the agent's demo household, ADR 0038) reads that one, so
 // each of these resolves per request like the household's stores.
-_ = builder.Services.AddSingleton(new SharedRecipes(HouseholdRecipes.At(
-    dbAbsPath, Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName))));
-_ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Query);
+_ = builder.Services.AddSingleton(new SharedRecipes(
+    dbAbsPath, Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
+// With the household's substitute experience (wish 36c): every reader picks the same substitute.
+_ = builder.Services.AddTransient<IRecipeQuery>(sp => new RankedRecipeQuery(sp.CurrentRecipes().Query, sp.CurrentHousehold().SubstituteExperience));
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Products);
+_ = builder.Services.AddTransient(sp => sp.CurrentRecipes().StorageRules);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Commands);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Photos);
 // The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.
@@ -59,10 +63,16 @@ profilesPath = string.IsNullOrWhiteSpace(profilesPath)
 // endpoints inject the store types as before, each one is the request's household's.
 var household = new HouseholdFolder(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!);
 _ = builder.Services.AddSingleton(TimeProvider.System);
-_ = builder.Services.AddHouseholds(household, Path.GetFileName(profilesPath));
-var groupsPath = household.PathOf(HouseholdStores.GroupsFileName);
 // Today's choice resets at night in this zone; per request like the stores it reads.
 var audienceZone = AudienceZone.Find(builder.Configuration["Daolicious:TimeZone"]);
+// Drafts from photos, PDFs, text and posts (ADR 0011): household one's in folders next to the
+// DB, read by the Python ingest; further households keep theirs in their folder (wish 17c).
+_ = builder.Services.AddHouseholds(
+    household,
+    Path.GetFileName(profilesPath),
+    Path.Combine(Path.GetDirectoryName(dbAbsPath)!, HouseholdStores.DraftsFolderName),
+    audienceZone);
+var groupsPath = household.PathOf(HouseholdStores.GroupsFileName);
 _ = builder.Services.AddTransient(sp => new AudienceResolver(
     sp.GetRequiredService<ProfileStore>(),
     sp.GetRequiredService<GroupStore>(),
@@ -95,6 +105,8 @@ _ = builder.Services.AddSingleton<RoadmapSource>();
 // Recipe commands, trash and photos; what the household adds to recipes (favourites, notes,
 // tags) is its RecipeExtrasStore, outside recipes.db, so re-rating keeps it (ADR 0012).
 _ = builder.Services.AddTransient<RecipeTrash>();
+_ = builder.Services.AddTransient<DAOlicious.Web.Guests.GuestHost>();
+_ = builder.Services.AddTransient<DAOlicious.Web.Guests.VoteGuests>();
 
 // ---------------------------------------------------------------------------
 // DAOlicious: register recipe importer (on-demand ingest, delegates to Python)
@@ -110,17 +122,18 @@ _ = builder.Services
     })
     .AddScoped<IRecipeImporter, PythonRecipeImporter>();
 
-// Drafts from photos, PDFs, text and posts (ADR 0011): folders next to the DB, read by
-// the Python ingest. Without a Claude key the app hides these sources.
-_ = builder.Services.AddSingleton(sp => new DraftStore(
-    Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "import-drafts"), sp.GetRequiredService<TimeProvider>()));
+// Without a Claude key the app hides the draft sources (photos, PDFs, text and posts).
+// DAOLICIOUS_LLM_FIXTURE: a fixed answer for end-to-end tests (scripts/e2e.sh), no request leaves.
 _ = builder.Services.AddSingleton(new DraftReading(
-    !string.IsNullOrWhiteSpace(builder.Configuration["ANTHROPIC_API_KEY"])));
+    !string.IsNullOrWhiteSpace(builder.Configuration["ANTHROPIC_API_KEY"])
+    || !string.IsNullOrWhiteSpace(builder.Configuration["DAOLICIOUS_LLM_FIXTURE"])));
 
 // Imports run in the background, one at a time: pages and the API only
 // enqueue a job and show its progress instead of blocking the request.
 _ = builder.Services.AddSingleton(TimeProvider.System);
-_ = builder.Services.AddSingleton<ImportJobScheduler>();
+// Jobs import for the household of the request that started them (ADR 0036, wish 17c).
+_ = builder.Services.AddSingleton(sp => new ImportJobScheduler(
+    sp.GetRequiredService<TimeProvider>(), () => sp.GetService<IHttpContextAccessor>()?.HttpContext is { } ctx ? sp.CurrentHousehold().Id : null));
 _ = builder.Services.AddSingleton<IImportJobScheduler>(sp => sp.GetRequiredService<ImportJobScheduler>());
 _ = builder.Services.AddHostedService<ImportJobWorker>();
 // After an update: re-rate recipes rated with older rules (from stored lines, no fetching).
@@ -225,6 +238,10 @@ catch (Microsoft.Data.Sqlite.SqliteException)
     // No DB yet or locked by an import: the next delete purges.
 }
 
+// Guests whose meal is over go for good (ADR 0047); also whenever the week plan is shown.
+var homeHousehold = app.Services.GetRequiredService<HouseholdRegistry>().Home;
+GuestHost.Sweep(homeHousehold.GuestInvites, homeHousehold.People, app.Services.GetRequiredService<AudienceResolver>().Today());
+
 // Server time per page area for /ops/status (first, so it covers the whole pipeline).
 _ = app.UseRequestTimings();
 
@@ -247,6 +264,7 @@ _ = app.MapHealthChecks("/healthz");
 // empty (local dev).
 // ---------------------------------------------------------------------------
 _ = app.UseAuthentication();
+_ = app.UseMiddleware<DAOlicious.Web.Household.UnknownHouseholdMiddleware>();
 var sitePassword = new SitePasswordOptions();
 app.Configuration.GetSection("Daolicious:Auth").Bind(sitePassword);
 sitePassword.IsDevelopment = app.Environment.IsDevelopment();
@@ -294,12 +312,16 @@ app.MapShoppingPriceEndpoints();
 app.MapPantryEndpoints();
 app.MapProductEndpoints();
 app.MapMealPlanEndpoints();
+app.MapVoteEndpoints();
+app.MapGuestEndpoints();
 app.MapDiaryEndpoints();
 app.MapShoppingShareEndpoints();
 app.MapShoppingLiveEndpoints();
 app.MapMarketEndpoints();
 app.MapRecipeEndpoints();
+app.MapSubstituteWorked();
 app.MapDraftEndpoints();
+app.MapMenuEndpoints();
 app.MapAccountEndpoints();
 
 // Verdict API — extension/browser-facing endpoints.

@@ -1,9 +1,11 @@
 @page "/import"
 @using DAOlicious.Web.Import
+@using DAOlicious.Web.Household
 @inject IImportJobScheduler Jobs
 @inject NavigationManager Nav
 @inject DraftStore Drafts
 @inject DraftReading Reading
+@inject IServiceProvider Services
 
 <PageTitle>@T["Page.Title", T["Import.Title"]]</PageTitle>
 
@@ -61,7 +63,7 @@
                 <Icon Name="camera" />@T["Draft.Photo"]
                 <input type="file" name="files" accept="image/*,application/pdf" multiple class="upload__input" />
             </label>
-            <p class="hint">@T["Draft.Photo.Hint"]</p>
+            <p class="hint" data-tour="import-photo">@T["Draft.Photo.Hint"]</p>
             <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
         </form>
 
@@ -165,7 +167,15 @@
     {
         Url ??= SocialUrl is null ? Prefill : null;
         // The check after each start shows up only when it actually re-rated something.
-        _recent = [.. Jobs.Recent(6).Where(j => j.Kind != ImportJobKind.Reevaluate || j.Progress is not null).Take(5)];
+        // Only this household's imports (ADR 0036, wish 17c); the app-wide re-rating shows for
+        // everyone. Receipts (wish 11a) are household prices, not imports: they stay on the receipt page.
+        var household = Services.CurrentHousehold().Id;
+        _recent = [.. Jobs.Recent(50).Where(j => j.Kind switch
+        {
+            ImportJobKind.ExtractReceipt => false,
+            ImportJobKind.Reevaluate => j.Progress is not null,
+            _ => j.IsFor(household),
+        }).Take(5)];
     }
 
     private async Task HandleImport()
@@ -207,14 +217,9 @@
     private static string ShortUrl(string? url) =>
         url is null ? "" : url.Replace("https://", "", StringComparison.Ordinal).Replace("http://", "", StringComparison.Ordinal).Replace("www.", "", StringComparison.Ordinal);
 
-    private string JobTitle(ImportJob job) => job.Kind switch
-    {
-        ImportJobKind.Reevaluate => T["Import.ReevaluateJob"],
-        ImportJobKind.ExtractDraft => T["Draft.Job.Read"],
-        ImportJobKind.SaveDraft => T["Draft.Job.Save"],
-        ImportJobKind.Product => T["Scan.Job", job.Barcode ?? ""],
-        _ => ShortUrl(job.Url),
-    };
+    private string JobTitle(ImportJob job) => job.Kind == ImportJobKind.Product
+        ? T["Scan.Job", job.Barcode ?? ""]
+        : ImportJob.TitleOf(job.Kind) is { } title ? T.Text(title) : ShortUrl(job.Url);
 
     private string StateLabel(ImportJobState state) => state switch
     {

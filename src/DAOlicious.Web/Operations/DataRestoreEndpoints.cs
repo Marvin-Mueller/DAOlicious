@@ -26,7 +26,6 @@ public static class DataRestoreEndpoints
     {
         ArgumentNullException.ThrowIfNull(app);
 
-        var paths = app.Services.GetRequiredService<OpsPaths>();
         _ = app.MapPost(Path, (
             [FromForm] IFormFile? file,
             [FromForm] string? confirm,
@@ -35,6 +34,7 @@ public static class DataRestoreEndpoints
             Profiles.ProfileStore people,
             Diary.DiaryStore diary,
             HttpContext context,
+            Household.HouseholdRegistry households,
             DraftStore drafts,
             TimeProvider time,
             ILogger<DataRestoreMarker> logger) =>
@@ -58,7 +58,7 @@ public static class DataRestoreEndpoints
             try
             {
                 using var stream = file.OpenReadStream();
-                result = DataRestore.Restore(paths, stream, time.GetUtcNow());
+                result = DataRestore.Restore(HouseholdFiles.Of(households.For(context)), stream, time.GetUtcNow());
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

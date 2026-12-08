@@ -4,8 +4,10 @@
 @inject ShoppingListStore Store
 @inject MarketStore Markets
 @inject AudienceResolver Audiences
+@inject DAOlicious.Web.Import.IImportJobScheduler Jobs
 @inject ReceiptAliasStore Aliases
 @inject ShoppingProductStore Products
+@inject DAOlicious.Web.Import.DraftStore Drafts
 @* Prices from a receipt (wish 11a, ADR 0030): paste the receipt's text, check what was read,
    save it through the same "Note prices" form as typing by hand. The text is not kept. *@
 
@@ -36,7 +38,7 @@ else if (_reading is { Lines.Count: > 0 } reading)
     <Notice Kind="success">@T.Plural("Receipt.Read", reading.Lines.Count, _matched.Count)</Notice>
     <form method="post" data-enhance action="@ShoppingPriceEndpoints.Path" class="form receipt-check">
         <AntiforgeryToken />
-        <input type="hidden" name="@ReceiptCheck.Marker" value="1" />
+        <input type="hidden" name="@ReceiptCheck.Marker" value="@(FileId ?? "1")" />
         <div class="receipt-check__meta">
             <div class="field">
                 <label for="receipt-date" class="field__label">@T["Receipt.Date"]</label>
@@ -76,6 +78,7 @@ else if (_reading is { Lines.Count: > 0 } reading)
                 </label>
                 <input type="hidden" name="name" value="@line.Name" />
                 <input type="hidden" name="line" value="@found?.Name" />
+                <input type="hidden" name="pack" value="@found?.Pack?.Invariant()" />
                 <input id="receipt-price-@i" name="price" type="text" inputmode="decimal" autocomplete="off" maxlength="12"
                        class="input shop-prices__input" value="@(found?.Amount.ToString("0.00", T.Language.Culture))" />
             </div>
@@ -122,9 +125,20 @@ else if (_reading is { Lines.Count: > 0 } reading)
         }
         <div class="actions">
             <button type="submit" class="btn btn--primary">@T["Shopping.Prices.Save"]</button>
-            <a href="@ReceiptCheck.PagePath" class="btn btn--quiet">@T["Receipt.Again"]</a>
+            <a href="@ReceiptCheck.PagePath" class="btn btn--quiet">@(FileId is null ? T["Receipt.Again"] : T["Receipt.Another"])</a>
         </div>
     </form>
+}
+else if (FileId is not null && _reading is null)
+{
+    @* A photo or PDF being read, or reading failed: then the other ways in below the notice. *@
+    <ReceiptFileStatus JobId="JobId" />
+    @if (Jobs.Find(JobId ?? Guid.Empty) is not { IsFinished: false })
+    {
+        <div class="actions">
+            <a href="@ReceiptCheck.PagePath" class="btn btn--primary">@T["Receipt.Another"]</a>
+        </div>
+    }
 }
 else
 {
@@ -132,6 +146,7 @@ else
     {
         <Notice Kind="info">@T["Receipt.NothingRead"]</Notice>
     }
+    <ReceiptFileUpload Problem="@Problem" />
     <form method="post" data-enhance @formname="receipt-read" @onsubmit="Read" class="form receipt-paste">
         <AntiforgeryToken />
         <div class="field">
@@ -153,6 +168,13 @@ else
 
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? Noted { get; set; }
 
+    /// <summary>A photo or PDF read in the background (wish 11a stage 2): its receipt folder and job.</summary>
+    [SupplyParameterFromQuery(Name = ReceiptUploadEndpoints.ReceiptParam)] private string? FileId { get; set; }
+
+    [SupplyParameterFromQuery(Name = ReceiptUploadEndpoints.JobParam)] private Guid? JobId { get; set; }
+
+    [SupplyParameterFromQuery(Name = ReceiptUploadEndpoints.ProblemParam)] private string? Problem { get; set; }
+
     private IReadOnlyList<ShoppingLine> _items = [];
     private IReadOnlyList<Market> _favourites = [];
     private IReadOnlyDictionary<string, ItemProduct> _products = new Dictionary<string, ItemProduct>();
@@ -169,6 +191,12 @@ else
         _favourites = Markets.Favourites();
         _products = Products.All();
         _today = DateOnly.FromDateTime(Audiences.LocalNow());
+        // The text read from an uploaded photo or PDF goes through the same check as pasted text.
+        if (_items.Count > 0 && Text is null && Drafts.ReceiptTextOf(FileId) is { } read)
+        {
+            Text = read;
+            Read();
+        }
     }
 
     /// <summary>Reads the pasted text and matches it to the list; the check form replaces the paste form.</summary>

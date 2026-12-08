@@ -82,7 +82,7 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
 
     /// <inheritdoc/>
     public Task<ImportOutcome> ImportAsync(
-        string url, IProgress<ImportProgress>? progress, CancellationToken ct)
+        string url, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct)
     {
         ImportCallCount++;
         return Task.FromResult(_outcome);
@@ -110,7 +110,7 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc/>
-    public Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct)
+    public Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct)
     {
         DraftCalls.Add(draftFile);
         return Task.FromResult(_outcome);
@@ -123,6 +123,23 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
     public Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct)
     {
         ProductCalls.Add(barcode);
+        return Task.FromResult(_outcome);
+    }
+
+    /// <summary>Menu folders handed over, with "read:" or "rate:" in front, in call order.</summary>
+    public List<string> MenuCalls { get; } = [];
+
+    /// <inheritdoc/>
+    public Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct)
+    {
+        MenuCalls.Add("read:" + draftFolder);
+        return Task.FromResult(_outcome);
+    }
+
+    /// <inheritdoc/>
+    public Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct)
+    {
+        MenuCalls.Add("rate:" + draftFolder);
         return Task.FromResult(_outcome);
     }
 }

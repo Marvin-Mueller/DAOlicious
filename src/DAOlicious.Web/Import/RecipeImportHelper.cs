@@ -56,11 +56,16 @@ public static partial class RecipeImportHelper
                 // Codes of extract_draft / import_draft (photo, PDF, text, posts).
                 "no_caption" => new TextRef("Draft.Error.NoCaption"),
                 "not_recipe" => new TextRef("Draft.Error.NotRecipe"),
+                "no_dish" => new TextRef("Draft.Error.NoDish"),
                 "llm_off" => new TextRef("Draft.Error.Off"),
                 "llm_failed" => new TextRef("Draft.Error.Failed"),
                 "too_large" => new TextRef("Draft.Error.TooLarge"),
                 "unsupported_file" => new TextRef("Draft.Error.FileType"),
                 "invalid_draft" => new TextRef("Draft.Error.Invalid"),
+                // Codes of menu_photo (wish 14c).
+                "not_menu" => new TextRef("Menu.Error.NotMenu"),
+                "rating_failed" => new TextRef("Menu.Error.Rating"),
+                "unreadable" => new TextRef("Draft.Error.FileType"),
                 _ => null,
             };
 

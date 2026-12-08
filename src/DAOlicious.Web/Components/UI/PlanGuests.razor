@@ -1,0 +1,172 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Guests
+@using DAOlicious.Web.Planning
+@* Guests of one day's meals (ADR 0047): a quiet strip per invitation under the day's dishes
+   (who answered, new link, end link) and the sheet that makes the link. The guest strip is a
+   design-system pattern ("something attached to this meal", /design). *@
+@foreach (var invite in Invites)
+{
+    var guests = Guests.TryGetValue(invite.Id, out var list) ? list : [];
+    <section class="plan-guests" aria-labelledby="@($"guests-{invite.Id}")" data-testid="plan-guests">
+        <h3 id="@($"guests-{invite.Id}")" class="plan-guests__title"><Icon Name="users" />@StripTitle(invite.Meal)</h3>
+        @if (guests.Count == 0)
+        {
+            <p class="hint">@T["Guests.Strip.None"]</p>
+        }
+        else
+        {
+            <ul class="plan-guests__names">
+                @foreach (var guest in guests)
+                {
+                    <li class="plan-guests__guest">
+                        <span>@guest.Name</span>
+                        @if (!Past)
+                        {
+                            <form method="post" data-enhance action="/woche/gaeste/entfernen">
+                                <AntiforgeryToken />
+                                <input type="hidden" name="invite" value="@invite.Id" />
+                                <input type="hidden" name="guest" value="@guest.Id" />
+                                <button type="submit" class="btn btn--quiet btn--sm plan-guests__remove" aria-label="@T["Guests.Remove", guest.Name]"><Icon Name="x" /></button>
+                            </form>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        @if (!Past)
+        {
+            <p class="hint">@(invite.Ended ? T["Guests.Strip.Ended"] : T["Guests.Strip.Open"])</p>
+            @if (guests.Count > 0)
+            {
+                @* Menu for everyone (wish 21c): starter, main and dessert that suit the whole table. *@
+                @* After a tap the dishes above may grow the day, so the page scrolls back to the button and its outcome. *@
+                <form method="post" data-enhance action="/woche/gaeste/menue" class="plan-guests__menu" data-scroll-here="@(MenuResult(invite) is null ? null : "")">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="invite" value="@invite.Id" />
+                    <button type="submit" class="btn btn--secondary btn--sm" data-tour="@(Day == Today ? "plan-guests-menu" : null)"><Icon Name="calendar" />@T["Guests.Menu"]</button>
+                </form>
+                @* The outcome shows right here, where the person tapped (the post keeps the scroll position). *@
+                @switch (MenuResult(invite))
+                {
+                    case null:
+                        break;
+                    case GuestEndpoints.MenuComplete:
+                        <Notice Kind="info" Class="plan-guests__notice"><span>@T["Guests.Menu.Complete"]</span></Notice>
+                        break;
+                    case var n when int.TryParse(n, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var count) && count > 0:
+                        <Notice Kind="success" Class="plan-guests__notice"><span>@T.Plural("Guests.Menu.Done", count)</span></Notice>
+                        break;
+                    default:
+                        <Notice Kind="info" Class="plan-guests__notice" Title="@T["Guests.Menu.None"]"><span>@T["Guests.Menu.None.Text"]</span></Notice>
+                        break;
+                }
+            }
+            <div class="plan-guests__actions">
+                <form method="post" data-enhance action="/woche/gaeste/link">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="day" value="@MealPlanEndpoints.Iso(Day)" />
+                    <input type="hidden" name="meal" value="@invite.Meal" />
+                    <button type="submit" class="btn btn--quiet btn--sm"><Icon Name="share" />@T["Guests.NewLink"]</button>
+                </form>
+                @if (!invite.Ended)
+                {
+                    <form method="post" data-enhance action="/woche/gaeste/beenden">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="invite" value="@invite.Id" />
+                        <button type="submit" class="btn btn--quiet btn--sm">@T["Guests.End"]</button>
+                    </form>
+                }
+            </div>
+        }
+    </section>
+}
+
+@if (!Past)
+{
+    <button type="button" class="btn btn--quiet btn--sm plan-day__invite" popovertarget="@SheetId"
+            data-tour="@(Day == Today ? "plan-guests" : null)"><Icon Name="users" />@T["Guests.Invite"]</button>
+
+    <div id="@SheetId" popover class="sheet" aria-labelledby="@($"{SheetId}-title")" data-open="@(NewLink is null && !Open ? null : "")">
+        <div class="sheet__head">
+            <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Guests.Sheet.Title"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
+        </div>
+        <p class="hint">@PlanDates.Relative(Day, Today, T). @T["Guests.Sheet.Hint"]</p>
+        @if (NewLink is { } link)
+        {
+            @* Shown once: only the hash is stored, so a later "new link" makes a new token. *@
+            <label for="@($"{SheetId}-link")" class="field__label">@T["Guests.Link"]</label>
+            <input id="@($"{SheetId}-link")" class="input access-secret" readonly value="@link" data-testid="guest-link" />
+            <p class="hint">@T["Guests.Link.Hint"]</p>
+            <div class="sheet__actions" data-share-from="@($"{SheetId}-link")" data-share-title="@T["Guests.Link.ShareTitle"]">
+                <button type="button" class="btn btn--primary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
+                <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Guests.Link.Copy"]</button>
+                <p class="hint" role="status" data-copy-status="@T["Guests.Link.Copied"]"></p>
+            </div>
+        }
+        else
+        {
+            @if (Invites.Count > 0)
+            {
+                <p class="hint" data-testid="guest-link-replaces">@T["Guests.Sheet.Replaces"]</p>
+            }
+            <form method="post" data-enhance action="/woche/gaeste/link" class="form">
+                <AntiforgeryToken />
+                <input type="hidden" name="day" value="@MealPlanEndpoints.Iso(Day)" />
+                <fieldset class="field">
+                    <legend class="field__label">@T["Guests.Meal"]</legend>
+                    <div class="segmented segmented--fill segmented--radio">
+                        @foreach (var slot in new[] { MealSlot.Lunch, MealSlot.Dinner })
+                        {
+                            <label class="segmented__item">
+                                <input type="radio" name="meal" value="@slot" checked="@(slot == Meal)" class="visually-hidden" />@PlanDates.Meal(slot, T)
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <button type="submit" class="btn btn--primary btn--block"><Icon Name="share" />@T["Guests.Create"]</button>
+            </form>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>The day.</summary>
+    [Parameter, EditorRequired] public DateOnly Day { get; set; }
+
+    /// <summary>The household's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>The day's invitations.</summary>
+    [Parameter] public IReadOnlyList<GuestInvite> Invites { get; set; } = [];
+
+    /// <summary>Guests per invitation id, in answer order.</summary>
+    [Parameter] public IReadOnlyDictionary<string, IReadOnlyList<PersonProfile>> Guests { get; set; } = new Dictionary<string, IReadOnlyList<PersonProfile>>();
+
+    /// <summary>A link just made for this day (shown once in the sheet).</summary>
+    [Parameter] public string? NewLink { get; set; }
+
+    /// <summary>Opens the sheet when the page loads (coming back from making a link).</summary>
+    [Parameter] public bool Open { get; set; }
+
+    /// <summary>The meal preselected in the sheet.</summary>
+    [Parameter] public MealSlot Meal { get; set; } = MealSlot.Dinner;
+
+    /// <summary>Outcome of "Menu for everyone" from the query (<see cref="GuestEndpoints.MenuParam"/>).</summary>
+    [Parameter] public string? MenuOutcome { get; set; }
+
+    private bool Past => Day < Today;
+
+    /// <summary>The outcome for this invitation ("voll" or a count), or null when it is about another one.</summary>
+    private string? MenuResult(GuestInvite invite) =>
+        MenuOutcome is { } o && o.LastIndexOf('.') is var dot and > 0 && o[..dot] == invite.Id ? o[(dot + 1)..] : null;
+
+    private string SheetId => $"guests-{MealPlanEndpoints.Iso(Day)}";
+
+    private string StripTitle(MealSlot meal) => meal switch
+    {
+        MealSlot.Breakfast => T["Guests.Strip.Breakfast"],
+        MealSlot.Lunch => T["Guests.Strip.Lunch"],
+        _ => T["Guests.Strip.Dinner"],
+    };
+}

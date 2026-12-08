@@ -4,6 +4,7 @@
 @using DAOlicious.Web.Planning
 @inject PantryStore Store
 @inject AudienceResolver Audiences
+@inject IStorageRules StorageRules
 
 <PageTitle>@T["Page.Title", T["Pantry.Title"]]</PageTitle>
 
@@ -40,7 +41,8 @@
 }
 else
 {
-    <div class="shop-groups" role="group" aria-label="@T["Pantry.Title"]">
+    <PantryRecipesLink Items="_items" />
+    <div class="shop-groups" role="group" aria-label="@T["Pantry.Title"]" data-tour="pantry-items">
         @foreach (var (department, items) in _groups)
         {
             <section class="shop-group" aria-labelledby="pantry-dept-@department">
@@ -53,11 +55,12 @@ else
                                     aria-label="@T["Pantry.Item.Open", item.Name]">
                                 <span class="shop-item__body">
                                     <span class="shop-item__name">@item.Name</span>
-                                    @if (Pantry.Format(item.Amounts, T.Language.Culture) is { Length: > 0 } amount)
+                                    @if (Amount(item) is { Length: > 0 } amount)
                                     {
                                         <span class="shop-item__qty">@amount</span>
                                     }
-                                    <span class="pantry-item__since">@(item.Opened is { } opened ? T["Pantry.OpenedSince", Day(opened)] : T["Pantry.Since", Day(item.Added)])</span>
+                                    <span class="pantry-item__since">@Since(item)</span>
+                                    <PantryOpenedHint Hint="PantryStorage.For(item, _rules, _today)" />
                                 </span>
                                 <Icon Name="chevron-right" Class="pantry-item__chevron" />
                             </button>
@@ -69,7 +72,7 @@ else
     </div>
     @foreach (var item in _items)
     {
-        <PantryItemSheet Item="item" SheetId="@SheetId(item)" Today="_today" />
+        <PantryItemSheet Item="item" SheetId="@SheetId(item)" Today="_today" Rule="PantryStorage.RuleFor(item.Name, _rules)" />
     }
 }
 
@@ -78,12 +81,14 @@ else
     private IReadOnlyList<(string Department, IReadOnlyList<PantryItem> Items)> _groups = [];
     private int _opened;
     private DateOnly _today;
+    private IReadOnlyList<StorageRule> _rules = [];
     private Dictionary<PantryItem, string> _sheetIds = new(ReferenceEqualityComparer.Instance);
 
     protected override void OnInitialized()
     {
         _today = Audiences.Today();
         _items = Store.All();
+        _rules = _items.Count > 0 ? StorageRules.All() : [];
         _groups = Pantry.ByDepartment(_items);
         _opened = _items.Count(i => i.Opened is not null);
         _sheetIds = new(ReferenceEqualityComparer.Instance);
@@ -96,9 +101,15 @@ else
     // Stable per item and safe as an id: the position in the stored order.
     private string SheetId(PantryItem item) => _sheetIds[item];
 
+    // A frozen dish counts portions and says when it was frozen (wish 24c).
+    private string Amount(PantryItem item) =>
+        Freezer.IsDish(item) ? T.Plural("Freezer.Portions", Freezer.Portions(item)) : Pantry.Format(item.Amounts, T.Language.Culture);
+
+    private string Since(PantryItem item) =>
+        Freezer.IsDish(item) ? T["Freezer.FrozenSince", Day(item.Added)]
+        : item.Opened is { } opened ? T["Pantry.OpenedSince", Day(opened)]
+        : T["Pantry.Since", Day(item.Added)];
+
     // This week by weekday ("Mo"), older by date: "seit Mo", "offen seit 3. Dez.".
-    private string Day(DateOnly day) =>
-        day == _today ? T["Pantry.Today"]
-        : _today.DayNumber - day.DayNumber is > 0 and < 7 ? PlanDates.ShortWeekday(day, T)
-        : day.ToString(T.Language.Culture.DateTimeFormat.MonthDayPattern, T.Language.Culture);
+    private string Day(DateOnly day) => PlanDates.Since(day, _today, T);
 }

@@ -160,11 +160,9 @@ public sealed class DataExportTests : IDisposable
 
     private byte[] Export(Dictionary<string, RecipeExtras> extras, IReadOnlyList<DiaryEntry>? diary = null)
     {
-        var paths = new OpsPaths(
-            Path.Combine(_dir, "recipes.db"), Path.Combine(_dir, "profiles.json"), Path.Combine(_dir, "groups.json"),
-            Path.Combine(_dir, "recipe-images"), "test", Now);
+        var files = new HouseholdFiles("home", _dir, Path.Combine(_dir, "profiles.json"));
         using var output = new MemoryStream();
-        _ = DataExport.Write(paths, _query, extras, output, Now, diary);
+        _ = DataExport.Write(files, "test", _query, extras, output, Now, diary);
         return output.ToArray();
     }
 

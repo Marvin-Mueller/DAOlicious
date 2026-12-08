@@ -35,7 +35,7 @@ public static class TodayGlance
         var last = today.AddDays(LookAheadDays);
         return [.. plan
             .Where(m => m.Day > today && m.Day <= last
-                && !(leftovers.TryGetValue(m.Id, out var role) && role == LeftoverRole.FromYesterday))
+                && !(leftovers.TryGetValue(m.Id, out var role) && role.EatsEarlierCooking()))
             .OrderBy(m => m.Day)
             .ThenBy(m => m.Meal)];
     }

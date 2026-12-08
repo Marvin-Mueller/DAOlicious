@@ -30,14 +30,25 @@ permissions:
   issues: write
   pull-requests: write
 
+# One group per text (comment, review, PR or issue body), not per PR: with one group per PR,
+# a burst of comments kept only the newest pending run and cancelled the others, so most
+# comments kept their footer (213 of 317 runs cancelled, measured 2026-12-08).
 concurrency:
-  group: strip-footer-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number || github.run_id }}
+  group: strip-footer-${{ github.event_name }}-${{ github.event.comment.id || github.event.review.id || github.event.pull_request.number || github.event.issue.number || github.run_id }}
 
 jobs:
   strip:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # Only start a runner when the text carries a marker (the account runs at most 20 jobs
+    # at a time, shared with CI). The script below checks the exact patterns again.
+    if: >-
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      && (github.event_name == 'workflow_dispatch'
+          || contains(format('{0}{1}{2}{3}', github.event.comment.body, github.event.review.body, github.event.pull_request.body, github.event.issue.body), 'Claude Code')
+          || contains(format('{0}{1}{2}{3}', github.event.comment.body, github.event.review.body, github.event.pull_request.body, github.event.issue.body), 'claude.ai/code')
+          || contains(format('{0}{1}{2}{3}', github.event.comment.body, github.event.review.body, github.event.pull_request.body, github.event.issue.body), 'claude-projects-attribution')
+          || contains(format('{0}{1}{2}{3}', github.event.comment.body, github.event.review.body, github.event.pull_request.body, github.event.issue.body), 'Requested by **'))
     steps:
       - uses: actions/github-script@v8
         with:

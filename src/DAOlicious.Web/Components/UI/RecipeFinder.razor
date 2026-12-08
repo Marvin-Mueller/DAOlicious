@@ -103,6 +103,25 @@
             </label>
         }
 
+        @* "Ich habe noch" (wish 28b, ADR 0048): words as chips, recipes that use most of them first. *@
+        <div class="field">
+            <ChipInput Field="@RecipeListView.HaveParam" Label="@T["Home.Filter.Have"]" Small Values="View.HaveWords"
+                       Max="RecipeListView.MaxHaveWords" AddSubmits="false" Placeholder="@T["Home.Filter.Have.Placeholder"]"
+                       Hint="@T["Home.Filter.Have.Hint"]" SuggestionsId="have-suggestions" />
+            <IngredientSuggestions Id="have-suggestions" Names="HaveSuggestions" />
+        </div>
+
+        @if (OffersPantry || View.FromPantry)
+        {
+            <label class="toggle" for="filter-pantry">
+                <span class="toggle__text">
+                    <span>@T["Home.Filter.Pantry"]</span>
+                    <span class="toggle__hint">@T["Home.Filter.Pantry.Hint"]</span>
+                </span>
+                <input type="checkbox" role="switch" class="switch" id="filter-pantry" name="@RecipeListView.PantryParam" value="1" checked="@View.FromPantry" />
+            </label>
+        }
+
         @if (OffersTried)
         {
             <label class="toggle" for="filter-tried">
@@ -121,6 +140,7 @@
                 <option value="az" selected="@(View.Sort == RecipeSort.Title)">@T["Home.Sort.Title"]</option>
                 <option value="zeit" selected="@(View.Sort == RecipeSort.Time)">@T["Home.Sort.Time"]</option>
                 <option value="neu" selected="@(View.Sort == RecipeSort.Newest)">@T["Home.Sort.Newest"]</option>
+                <option value="sterne" selected="@(View.Sort == RecipeSort.Stars)">@T["Home.Sort.Stars"]</option>
             </select>
         </div>
 
@@ -194,6 +214,22 @@
                 </a>
             </li>
         }
+        @foreach (var word in View.HaveWords)
+        {
+            <li>
+                <a class="chip chip--remove" href="@(View.WithoutHave(word).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.Have.Chip", word]]">
+                    @T["Home.Filter.Have.Chip", word]<Icon Name="x" />
+                </a>
+            </li>
+        }
+        @if (View.FromPantry)
+        {
+            <li>
+                <a class="chip chip--remove" href="@((View with { FromPantry = false }).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.Pantry"]]">
+                    @T["Home.Filter.Pantry"]<Icon Name="x" />
+                </a>
+            </li>
+        }
     </ul>
 }
 
@@ -209,6 +245,12 @@
 
     /// <summary>Some recipe has a seasonal main ingredient: offer "In season" (wish 19c, ADR 0039).</summary>
     [Parameter] public bool OffersSeason { get; set; }
+
+    /// <summary>Something is at home: offer "Cook with what I have" (wish 20d, ADR 0040).</summary>
+    [Parameter] public bool OffersPantry { get; set; }
+
+    /// <summary>Ingredient names offered while typing under "Ich habe noch".</summary>
+    [Parameter] public IReadOnlyList<string> HaveSuggestions { get; set; } = [];
 
     /// <summary>Someone in the party has dislikes: offer "only what everyone likes".</summary>
     [Parameter] public bool OffersTastes { get; set; }

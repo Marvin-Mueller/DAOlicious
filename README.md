@@ -38,18 +38,23 @@ and that is often lacking in histamine intolerance, where the project started.
   marked substitutes, 🔴 *Doesn't suit* when a load-bearing ingredient is the problem
   (tomato in shakshuka) and cannot sensibly be replaced.
 - **Every verdict explains itself.** Each problematic ingredient is listed with the
-  reason, a substitute and where to find it in the shop. No black box. Short articles with
+  reason, a substitute and where to find it in the shop; one tap on the substitute shows
+  how much to use, where it works and the other options. No black box. Short articles with
   public sources explain the background ("why matured foods?", "what is DAO?", "how much
-  lactose is fine?"), one tap behind the reasons and listed in the help.
+  lactose is fine?", allergens and "may contain", FODMAP, salicylates, nickel), one tap
+  behind the reasons and listed in the help.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
-  sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts, pork and alcohol,
+  sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts and pine nuts, pork and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
   amounts are fine" and "I do tolerate it" exceptions from your own experience (also up to an amount per
   serving, suggested from the diary).
 - **The adapted recipe.** Switch between *Original* and *Adapted*: the substitutes go
   into the ingredient lines with scaled amounts and are named in the steps.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
-  amount and substitute follows the strictest verdict at the table.
+  amount and substitute follows the strictest verdict at the table. Children get an age
+  group and count as part of a portion, so amounts fit a family. Guests can also fill
+  in what they can't eat themselves, through a link for one meal of the week plan, and
+  the plan suggests a starter, main dish and dessert that suit everyone at the table.
 - **Check an ingredient.** Type it into the search and see at once what it means for
   each person.
 - **Nutri-Score and balanced plate.** Each person picks which score the recipe list
@@ -60,18 +65,23 @@ and that is often lacking in histamine intolerance, where the project started.
   printed or handwritten recipe, pasted text, Instagram/TikTok captions, the share
   sheet on the phone, and a browser extension for Chefkoch and Swiss portals.
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
-  your own photos and videos, your own recipes, editing with re-rating.
+  your own photos and videos, your own recipes, editing with re-rating. "I still have"
+  finds the recipes that use up what is left, those using most of it first.
 
 **Plan, shop, cook**
-- **Week plan** with a traffic light per dish, "Fill the week" with green dinners,
-  histamine hints for leftovers and fresh fish, and roughly what the week's shopping costs
-  from the prices you paid.
+- **Week plan** with a traffic light per dish, "Fill the week" with green dinners or, with "Surprise me", dishes everyone liked,
+  dishes you can move to another day, cooking ahead for later days and the freezer
+  (bought once), frozen portions kept under "At home" and offered first when you plan a
+  day, histamine hints for leftovers and fresh fish, roughly what the week's shopping
+  costs from the prices you paid, and occasions (Christmas at 18:30) with a prep
+  timeline counted back from the serving time.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your
-  favourite markets, opening hours, the prices you paid (also read from a receipt) and your usual product per item.
+  favourite markets, opening hours, the prices you paid (also read from a receipt's text, PDF or photo) and your usual product per item.
 - **At home**: after shopping, put the ticked-off items away with one tap; the Shopping
   tab then knows what is in the cupboard, how much is left and since when a pack is open.
-  A product scanned in the shop goes in straight from its answer, with its package size.
+  After cooking, "What is used up?" takes out what the recipe used. A product scanned in the shop goes in straight from its answer, with its package size, and
+  "Cook with what's at home" lists the recipes the pantry covers, with what is still missing.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether
   it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
   an ingredient the app does not know makes it "not sure", never green. A scanned product
@@ -82,23 +92,32 @@ and that is often lacking in histamine intolerance, where the project started.
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
-  ingredients each step needs, and "Tolerated it?" at the end. Hands busy? Say "next" or
+  ingredients each step needs, the source's picture of a step where the recipe page has one,
+  and "How was it?" at the end (tolerated it, and one to five
+  stars per person; sort by "Most stars"). Hands busy? Say "next" or
   "start timer", or let it read the step aloud; recognition runs only on the device.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline, and
   shared as an image, as text or on paper; below it, the words packs in that language
-  print for what to avoid, for the shop abroad.
+  print for what to avoid, for the shop abroad. A photographed menu, checked once, marks
+  each dish "probably not" or "ask about X", including what kitchens often add; never
+  "fine", because a menu names too little.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before
   complaints, a report for the doctor and elimination phases, nutrition per meal and day
   with a CSV export for spreadsheets. Hints only, never a diagnosis.
+- **Log by plate photo**: today's planned and cooked dishes come first; a photo of the plate
+  suggests up to three of your own recipes (with a Claude key) and is deleted afterwards.
+- **Your month**: a monthly review per person in the diary with plain counts (cooked,
+  newly tried, new favourites, tolerated), shareable as an image without health data.
 - **Meals into Apple Health** on iPhone and iPad: one tap hands a logged meal's nutrition
   to a Shortcut you set up once; nothing passes through the server.
 
 **Everywhere**
 - **Made for the phone.** Installable PWA that works offline in the shop, passkey
-  sign-in with invitations for the household, light and dark mode with accent colours,
+  sign-in with invitations for the household, a separate household of their own for
+  friends and family, light and dark mode with accent colours,
   multilingual (English, German, Spanish, Swiss Standard German, Zurich and Bernese
   German), print view, data export and restore.
 

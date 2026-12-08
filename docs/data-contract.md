@@ -31,6 +31,10 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 | 3 | `products`: products from Open Food Facts, one row per barcode (ADR 0032, wish 13b) |
 | 4 | `recipe_variants`: written variants of a recipe, one row per recipe, base and the swaps it resolves (column `concerns`, `line=substitute` joined with `\|`), with their own lines (each with `replaces`: the base line it stands for, -1 = new), steps, flags, times and the list of changes ([ADR 0034](adr/0034-recipe-variants.md), wish 15c) |
 | 5 | `recipes.season_json`: month masks per region for seasonal lines and the recipe ([ADR 0039](adr/0039-seasonal-calendar-as-stored-month-masks.md), wish 19b); NULL = no seasonal line or not rated since |
+| 6 | `recipe_households`: which household has which recipe (`recipe_id`, `household_id`, `added_at`; [ADR 0036](adr/0036-households-as-tenants.md) decision 5, wish 17b). Created with a `home` membership for every existing row; a row without any membership counts as `home`'s, so a reader without the table (older file) shows everything to household one |
+| 7 | `recipes.techniques_json` and `recipe_variants.techniques_json`: kitchen techniques per stored German step (`[{"step", "at", "id"}]`, [ADR 0054](adr/0054-technique-how-tos-as-tagged-steps.md), wish 34b); NULL = not tagged yet, `[]` = nothing found |
+| 8 | `storage_rules`: how long an opened, refrigerated food keeps (`id`, `position` = match order, `words_json`, `unless_json`, `opened_days`, `source`, `source_url`; [ADR 0040](adr/0040-pantry-as-the-shopping-lists-third-state.md) point 5, wish 20d), replaced from `ingest/daolicious_ingest/storage_rules.json` on every ingest run; a file without the table shows no opened hint |
+| 9 | `recipes.step_media_json`: picture and video link per stored step, aligned with `instructions_json` (`[{"image": "/recipe-images/<id>-s1.jpg", "video": "https://…"}]`, either may be null; [ADR 0060](adr/0060-step-media-stored-per-step-index.md), wish 41b, `step_media.py`); NULL = the page had none, or an older row. Re-rating keeps it, a re-import refreshes it |
 
 ## Rules
 
@@ -53,3 +57,23 @@ the same ID from a URL to find a stored recipe without importing it again
 (`WebRecipeId.RecipeIdFor` in `DAOlicious.Web`). Both sides read the shared fixture
 `ingest/tests/fixtures/web_recipe_ids.json`; a change to the URL normalisation changes both
 and the fixture in one PR, and changes the ID of already stored rows (re-import duplicates).
+
+## Menu photo (wish 14c, ADR 0033)
+
+Two job files in the draft folder, not in `recipes.db`, versioned on their own (`v: 1`):
+
+- `menu.json`, written by `daolicious_ingest.menu_photo` and corrected on the review page:
+  `{ "v": 1, "language": "it", "dishes": [{ "name", "type": <dish type of
+  hidden-ingredients.json or null>, "lines": [{ "text": <menu wording>, "de": <German food
+  name>, "main": <bool> }] }] }`.
+- `dishes.json`, written by `menu_photo --rate` through `DAOlicious.Ingest.Cli rate-dishes`
+  (input: the dishes with `canonical_name` per line): `{ "v": 1, "dishes": [{ "name",
+  "lines": [{ "text", "likely", "canonical_name", "role" }], "flags": [<same objects as
+  flags_json>], "likely": [<canonical names of flags that are only likely>], "flags_version" }] }`.
+  `canonical_name` and `role` (`Defining`/`Supporting`) are optional (null for a line that
+  names no food and in menus kept before they were added); the runtime uses them for the
+  party's own experience (`RecipeEvaluation.WithOwnExperience`), like recipe lines.
+
+The web app keeps the rated dishes in the household's `menus.json` (flags as a JSON string,
+read with the recipes' flag parser). Tests on both sides: `test_menu_photo.py`,
+`MenuRatingTests`, `MenuDraftTests`.

@@ -118,7 +118,9 @@ public static class ProfileEndpoints
             {
                 var saved = store.Save(
                     form["id"].ToString(), form["name"].ToString(), ToleratedAmounts.Keep(settings, settings.ToleratedUpTo),
-                    Words(form, "dislikes"), ParseListScore(form["listScore"]));
+                    Words(form, "dislikes"), ParseEnum<ListScore>(form["listScore"]), ParseEnum<AgeGroup>(form["ageGroup"]),
+                    // "Mag es mild" (absent in older forms: the stored value stays).
+                    IsChecked(form, "mildShown") ? IsChecked(form, "mild") : null);
                 // The household switch on the person page (absent in older forms: membership stays).
                 if (IsChecked(form, "householdShown"))
                 {
@@ -162,9 +164,11 @@ public static class ProfileEndpoints
         return amounts.Count == 0 ? null : amounts;
     }
 
-    /// <summary>The list score of the person form (wish 12e); absent or unknown = keep the stored one.</summary>
-    private static ListScore? ParseListScore(string? value) =>
-        Enum.TryParse<ListScore>(value, out var score) && Enum.IsDefined(score) && !int.TryParse(value, out _) ? score : null;
+    /// <summary>A choice of the person form (list score, wish 12e; age group, ADR 0045) by its
+    /// name; absent, unknown or numeric = keep the stored one.</summary>
+    private static T? ParseEnum<T>(string? value)
+        where T : struct, Enum =>
+        Enum.TryParse<T>(value, out var parsed) && Enum.IsDefined(parsed) && !int.TryParse(value, out _) ? parsed : null;
 
     /// <summary>The selection after one tap: a person toggles, a group or "alle" replaces.</summary>
     private static string NextKey(AudienceResolver audiences, ActiveAudience current, string? person, string? group, string? all) =>
@@ -192,7 +196,7 @@ public static class ProfileEndpoints
     private static IReadOnlyList<string>? NoneAsNull(IReadOnlyList<string> words) => words.Count == 0 ? null : words;
 
     /// <summary>A guest only states the two big switches; details stay at the defaults.</summary>
-    private static IntoleranceSettings GuestSettings(IFormCollection form) =>
+    internal static IntoleranceSettings GuestSettings(IFormCollection form) =>
         IntoleranceSettings.Default with
         {
             HistamineActive = IsChecked(form, "histamine"),

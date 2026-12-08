@@ -8,6 +8,12 @@ public enum LeftoverRole
 
     /// <summary>The same dish was planned for the day before: likely eaten as leftovers.</summary>
     FromYesterday = 1,
+
+    /// <summary>Cooked as a batch for later days or the freezer (meal prep): freeze what is not eaten today.</summary>
+    CookedForLater = 2,
+
+    /// <summary>Eaten from a batch cooked more than a day before: thaw it in the fridge the evening before.</summary>
+    FromBatch = 3,
 }
 
 /// <summary>
@@ -32,9 +38,10 @@ public static class Leftovers
         ArgumentNullException.ThrowIfNull(sensitive);
 
         var meals = plan.ToList();
-        var byRecipeDay = meals.ToLookup(m => (m.RecipeId, m.Day));
+        // A meal from the freezer is no leftover of a fresh cooking (wish 24c): it has its own hint.
+        var byRecipeDay = meals.Where(m => !m.FromFreezer).ToLookup(m => (m.RecipeId, m.Day));
         var roles = new Dictionary<string, LeftoverRole>(StringComparer.Ordinal);
-        foreach (var later in meals.Where(sensitive))
+        foreach (var later in meals.Where(m => !m.FromFreezer && sensitive(m)))
         {
             var earlier = byRecipeDay[(later.RecipeId, later.Day.AddDays(-1))].ToList();
             if (earlier.Count == 0)
@@ -49,6 +56,27 @@ public static class Leftovers
             }
         }
 
+        // Meal prep (ADR 0042): batches for later days or the freezer get the wider wording.
+        foreach (var (id, batch) in CookOnce.CookedIn(meals))
+        {
+            var meal = meals.First(m => m.Id == id);
+            if (meal.Day > batch.Day.AddDays(1) && sensitive(meal))
+            {
+                roles[id] = LeftoverRole.FromBatch;
+                roles[batch.Id] = LeftoverRole.CookedForLater;
+            }
+        }
+
+        // A meal cooked in another one is no batch, even with freezer portions left from before.
+        var linked = CookOnce.CookedIn(meals);
+        foreach (var batch in meals.Where(m => m.FreezerPortions > 0 && !linked.ContainsKey(m.Id) && sensitive(m)))
+        {
+            roles[batch.Id] = LeftoverRole.CookedForLater;
+        }
+
         return roles;
     }
+
+    /// <summary>Whether the role belongs to a meal eaten from an earlier cooking (nothing to buy or cook fresh).</summary>
+    public static bool EatsEarlierCooking(this LeftoverRole role) => role is LeftoverRole.FromYesterday or LeftoverRole.FromBatch;
 }

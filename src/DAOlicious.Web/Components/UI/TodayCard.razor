@@ -2,14 +2,17 @@
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Recipes
 @inject MealPlanStore Plan
+@inject DishVoteStore Votes
+@inject DAOlicious.Web.Guests.VoteGuests VoteGuests
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject ILoggerFactory Logs
 
 @* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
    party's traffic light, and fish or meat for the next days that wants buying fresh. Reads
-   the stored plan and flags only; hidden when there is nothing to say. *@
-@if (_today.Count > 0 || _fresh.Count > 0)
+   the stored plan and flags only; hidden when there is nothing to say. With no dinner planned
+   and a party of two or more, it offers the vote on tonight's dish (TodayVote, ADR 0050). *@
+@if (_today.Count > 0 || _fresh.Count > 0 || _offerVote || _vote is { IsOpen: true })
 {
     <section class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
         <div class="today-card__head">
@@ -31,10 +34,11 @@
                 }
             </ul>
         }
-        else
+        else if (!_offerVote && _vote is not { IsOpen: true })
         {
             <p class="today-card__none">@T["Today.Nothing"]</p>
         }
+        <TodayVote Vote="_vote" Offer="_offerVote" />
         @foreach (var fresh in _fresh)
         {
             <p class="plan-hint today-card__fresh" data-testid="today-fresh">
@@ -53,6 +57,10 @@
     private List<TodayMeal> _today = [];
     private List<FreshReminder> _fresh = [];
     private bool _loadError;
+    private DishVote? _vote;
+    private bool _offerVote;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     protected override void OnInitialized()
     {
@@ -60,6 +68,14 @@
         var language = T.Language.Content;
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayCard>());
         var plan = Plan.GetAll();
+        _vote = Votes.Find(today, VoteEndpoints.Meal, today);
+        // The result says "steht im Wochenplan": show it only while the winner is still tonight's dinner for the vote's party.
+        if (_vote is { Winner: { } winner } ended
+            && !plan.Any(m => m.Day == ended.Day && m.Meal == ended.Meal && m.RecipeId == winner && VoteGuests.IsPartyOf(ended, m.AudienceKey)))
+        {
+            _vote = null;
+        }
+        _offerVote = _vote is not { IsOpen: true } && VoteEndpoints.CanStart(VoteGuests.PartyOf(Audiences.Resolve(HttpContext), today, VoteEndpoints.Meal), plan, today);
 
         _today = [.. TodayGlance.Today(plan, today).Select(entry =>
         {
@@ -72,7 +88,7 @@
 
         // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive.
         bool Sensitive(PlannedMeal m) => Audiences.Resolve(m.AudienceKey).Settings.Any(s => s.HistamineActive);
-        var leftovers = Leftovers.Roles(plan.Where(m => m.Day >= today), Sensitive);
+        var leftovers = Leftovers.Roles(plan, Sensitive); // the whole plan: a batch cooked before today still feeds today
         _fresh = [.. TodayGlance.FreshAhead(plan, today, leftovers)
             .Where(Sensitive)
             .Select(m => (Meal: m, Recipe: recipes.GetById(m.RecipeId, language)))

@@ -280,6 +280,80 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     /// Not an intolerance setting: it never touches the verdict.
     /// </summary>
     public ListScore ListScore { get; init; }
+
+    /// <summary>
+    /// Age band of the person (ADR 0045, wish 26b): children eat smaller portions. Only scales
+    /// amounts; intolerances and the verdict are the same as for adults.
+    /// </summary>
+    public AgeGroup AgeGroup { get; init; }
+
+    /// <summary>
+    /// "Mag es mild" (ADR 0045 point 4): lines stamped hot at ingest get a quiet taste note for
+    /// this person (<see cref="TasteRule.FindHot"/>). A taste, never part of the verdict.
+    /// Null until the switch is saved: then the age band decides (<see cref="LikesMild"/>), so
+    /// children stored before the switch existed are covered too.
+    /// </summary>
+    public bool? Mild { get; init; }
+
+    /// <summary>Whether this person likes it mild: the saved switch, otherwise the default of the age band.</summary>
+    public bool LikesMild() => Mild ?? MildByDefault(AgeGroup);
+
+    /// <summary>Whether a band starts with "Mag es mild" switched on when it is chosen (1 to 6 years, ADR 0045).</summary>
+    public static bool MildByDefault(AgeGroup group) => group is AgeGroup.Toddler or AgeGroup.Small;
+
+    /// <summary>
+    /// Set when the person is a guest who answered an invitation for one meal (ADR 0047);
+    /// null for the household's own people (and in every older <c>profiles.json</c>).
+    /// </summary>
+    public GuestVisit? Guest { get; init; }
+
+    /// <summary>True for a guest whose meal day lies before <paramref name="today"/> (and who is not kept).</summary>
+    public bool IsPastGuest(DateOnly today) => Guest is { } visit && visit.IsOver(today);
+}
+
+/// <summary>
+/// Marks a person as a guest of one meal (ADR 0047): they answered an invitation link and
+/// are deleted the day after, unless they asked to be kept and the host confirms.
+/// </summary>
+/// <param name="InviteId">The invitation they answered.</param>
+/// <param name="Day">Day of the meal (household's local date).</param>
+/// <param name="Keep">The guest asked to be kept for next time; the host decides.</param>
+/// <param name="EditHash">SHA-256 of the edit secret in the guest's cookie (base64url).</param>
+public sealed record GuestVisit(string InviteId, DateOnly Day, bool Keep = false, string? EditHash = null)
+{
+    /// <summary>How long a kept guest waits for the host's decision after the meal.</summary>
+    public const int KeepDecisionDays = 7;
+
+    /// <summary>
+    /// True once the meal day is over. A guest who asked to be kept stays until the host
+    /// decides, at most <see cref="KeepDecisionDays"/> days.
+    /// </summary>
+    public bool IsOver(DateOnly today) => Keep ? Day.AddDays(KeepDecisionDays) < today : Day < today;
+
+    /// <summary>True when the guest asked to be kept and the meal is over (waiting for the host).</summary>
+    public bool AwaitsKeepDecision(DateOnly today) => Keep && Day < today && !IsOver(today);
+}
+
+/// <summary>
+/// Age band of a person (ADR 0045): the D-A-CH reference value bands for energy, so each band
+/// has one published guide value. <see cref="Adult"/> (13 and up) is the default.
+/// </summary>
+public enum AgeGroup
+{
+    /// <summary>13 years and older.</summary>
+    Adult = 0,
+
+    /// <summary>Child, 10 to 12 years.</summary>
+    Older = 1,
+
+    /// <summary>Child, 7 to 9 years.</summary>
+    School = 2,
+
+    /// <summary>Child, 4 to 6 years.</summary>
+    Small = 3,
+
+    /// <summary>Child, 1 to 3 years.</summary>
+    Toddler = 4,
 }
 
 /// <summary>The score a person wants in the recipe list (ADR 0031): none by default.</summary>

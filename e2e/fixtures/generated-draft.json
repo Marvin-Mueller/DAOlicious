@@ -1,0 +1,24 @@
+{
+  "is_recipe": true,
+  "title": "Hirse-Pfanne mit Pastinake",
+  "ingredients": [
+    "150 g Hirse",
+    "2 Pastinaken",
+    "1 EL Rapsöl",
+    "1 Prise Salz"
+  ],
+  "instructions": [
+    "Hirse in Wasser garen.",
+    "Pastinaken würfeln und im Öl anbraten.",
+    "Alles mischen und salzen."
+  ],
+  "prep_time_minutes": 10,
+  "cook_time_minutes": 20,
+  "total_time_minutes": 30,
+  "servings": null,
+  "uncertain": [],
+  "recipe_ids": [
+    "yellow-kartoffelstock",
+    "yellow-kartoffelgratin"
+  ]
+}

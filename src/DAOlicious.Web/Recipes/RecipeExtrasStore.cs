@@ -16,6 +16,11 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Videos">Linked video addresses; null when none.</param>
 /// <param name="DeletedAt">When the recipe was deleted (hidden, can be restored until <see cref="RecipeTrash"/> purges it); null when not.</param>
 /// <param name="Tried">Per person whether they tolerated the recipe after cooking; null when nobody answered.</param>
+/// <param name="FavoriteSince">
+/// Day the heart was switched on (household time zone), for "new favourites" in the monthly
+/// review (ADR 0052); null for favourites from before it was stored and when not a favourite.
+/// </param>
+/// <param name="Ratings">Per person how many stars (1 to 5) they gave the recipe (ADR 0055); null when nobody rated.</param>
 /// <param name="Variants">
 /// The household's one-time review of written variants (ADR 0034, wish 15c): true = accepted,
 /// false = declined, keyed by <see cref="StoredVariant.Key"/>; null when none was reviewed.
@@ -30,13 +35,16 @@ public sealed record RecipeExtras(
     DateTimeOffset? DeletedAt = null,
     IReadOnlyList<TriedEntry>? Tried = null,
     int? Servings = null,
+    DateOnly? FavoriteSince = null,
+    IReadOnlyList<RatingEntry>? Ratings = null,
     IReadOnlyDictionary<string, bool>? Variants = null)
 {
     /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty =>
         !Favorite && Tags is null && string.IsNullOrWhiteSpace(Note) && (Photos?.Count ?? 0) == 0 && (Videos?.Count ?? 0) == 0
-        && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null && (Variants?.Count ?? 0) == 0;
+        && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null && (Ratings?.Count ?? 0) == 0
+        && (Variants?.Count ?? 0) == 0;
 
     /// <summary>Longest note that is kept.</summary>
     public const int MaxNoteLength = 2000;
@@ -71,9 +79,24 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
     public RecipeExtras Get(string recipeId) =>
         GetAll().TryGetValue(recipeId, out var extras) ? extras : new RecipeExtras(recipeId);
 
-    /// <summary>Marks or unmarks a recipe as favourite.</summary>
-    public void SetFavorite(string recipeId, bool favorite) =>
-        Change(recipeId, e => e with { Favorite = favorite });
+    /// <summary>
+    /// Marks or unmarks a recipe as favourite. Switching it on stores <paramref name="on"/> as
+    /// <see cref="RecipeExtras.FavoriteSince"/> (kept when it already was one), off clears it.
+    /// </summary>
+    public void SetFavorite(string recipeId, bool favorite, DateOnly? on = null) =>
+        Change(recipeId, e => e with
+        {
+            Favorite = favorite,
+            FavoriteSince = SinceAfter(e, favorite, on),
+        });
+
+    /// <summary>Off clears the day; on keeps the day it was first switched on.</summary>
+    private static DateOnly? SinceAfter(RecipeExtras extras, bool favorite, DateOnly? on) => (favorite, extras.Favorite) switch
+    {
+        (false, _) => null,
+        (true, true) => extras.FavoriteSince,
+        (true, false) => on,
+    };
 
     /// <summary>
     /// The household's number of portions for a recipe whose page states none or a wrong one;
@@ -150,6 +173,30 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
     /// <summary>Removes a person's answer.</summary>
     public void RemoveTried(string recipeId, string personId) =>
         Change(recipeId, e => e with { Tried = (e.Tried ?? []).Where(t => t.PersonId != personId).ToList() is { Count: > 0 } rest ? rest : null });
+
+    /// <summary>
+    /// Stores how many stars a person gave the recipe; replaces that person's earlier stars
+    /// (the date moves). Null, a value outside 1 to 5 or the same stars again clear them.
+    /// </summary>
+    public void SetRating(string recipeId, string personId, int? stars, DateOnly on)
+    {
+        if (string.IsNullOrWhiteSpace(personId))
+        {
+            return;
+        }
+
+        Change(recipeId, e =>
+        {
+            var others = (e.Ratings ?? []).Where(r => r.PersonId != personId).ToList();
+            var same = e.Ratings?.Any(r => r.PersonId == personId && r.Stars == stars) == true;
+            if (stars is { } value && RatingEntry.IsValid(value) && !same)
+            {
+                others.Add(new RatingEntry(personId, value, on));
+            }
+
+            return e with { Ratings = others.Count > 0 ? others : null };
+        });
+    }
 
     /// <summary>Stores the household's review of a written variant (accepted or declined); a later answer replaces it.</summary>
     public void SetVariantAnswer(string recipeId, string variantKey, bool accepted)

@@ -425,6 +425,11 @@ there.
 - Techniques are tagged on steps at ingest (keyword list first, LLM only for borderline
   cases, like the structural role); the how-to texts are content files like the knowledge
   articles (23), with the same review and sources rules. No video hosting.
+- **Decided (34a, [ADR 0054](../adr/0054-technique-how-tos-as-tagged-steps.md)):** a pure
+  ingest tagger (`techniques.py`, curated German vocabulary, keywords only for now) stores
+  `techniques_json` (step, offset, id) on recipes and variants, translations reuse the step
+  index; how-tos are knowledge articles of kind `technique`, opened as a sheet from a
+  "So geht's" row on the step's screen, listed in help as "Küchentechniken".
 
 ## 35 Rating per person
 
@@ -434,6 +439,10 @@ Stars, "cook again?", a taste axis separate from tolerance.
   traffic light. Stored per person and recipe in the household folder (recipe extras),
   shown next to "Tolerated it?" after cooking, not a second prompt.
 - Feeds "Surprise me" (37), the monthly review (32) and the sort order "liked by everyone".
+- **Decided (35a, [ADR 0055](../adr/0055-rating-per-person.md)):** one to five stars per
+  person (words under them carry "cook again"), `RecipeExtras.Ratings` next to but separate
+  from `Tried`, asked in the same row ("Wie war's?"), read by the list sort "Meiste Sterne",
+  37, 32 and 31; never the traffic light, never "Bewertung" in German.
 
 ## 36 Substitutes: look up and learn
 
@@ -447,6 +456,12 @@ Stars, "cook again?", a taste axis separate from tolerance.
   asks "Did the substitute work?" (one tap, optional). Liked substitutes are offered first
   for that household; a substitute that did not work moves down. Counting only, per
   household, never changes the knowledge base.
+- **Decided (36a, [ADR 0056](../adr/0056-substitute-sheet-and-household-learning.md)):** one
+  substitute sheet from the substitute's name in the "why" rows and "Check an ingredient",
+  showing only what the stored flag carries (amount, where it works, taste, what it brings
+  for the party, product hint, note, other substitutes); "Hat der Ersatz geklappt?" once per
+  household in "Wie war's?", stored as a household memory, and it only reorders the
+  substitutes that work for everyone: the verdict never changes, nothing is hidden.
 
 ## 37 Surprise me
 
@@ -455,6 +470,12 @@ A week plan from favourites everyone likes and tolerates.
 - A mode of "Fill the week" (#48, #107): picks from recipes rated well by every person of
   the party (35) and Green (Yellow only if the party allows substitutes), still with the
   stable order per week (determinism). Variety rules from #107 apply.
+- **Decided (37a, [ADR 0057](../adr/0057-surprise-me-fills-the-week-from-dishes-everyone-liked.md)):**
+  a quiet "Überrasch mich" button in the "Woche füllen" form, shown only when something
+  fits; pool = every person of the party gave 4 or 5 stars, nobody's latest "Vertragen?" is
+  no, Green before Yellow, never Red, the heart is no criterion; all "Woche füllen" rules
+  (category, recent, variety, season, budget) apply on top; a stable order per week with its
+  own seed; fewer such dishes than evenings leaves the rest open with a notice.
 
 ## 38 Plate photo into the diary
 
@@ -465,6 +486,12 @@ Photograph the finished plate; the app recognises the recipe and logs it.
   that only matches against the household's own recipes and returns candidates; the person
   picks one. No guess at ingredients of unknown dishes, no nutrition estimate from a photo.
   The photo is deleted after matching.
+- **Design (38a):** [ADR 0061](../adr/0061-plate-photo-matches-own-recipes.md) and
+  [plan](auto-2026-12-08-plate-photo-design.md): the meal sheet offers today's planned and
+  cooked dishes first; the photo job picks at most three of the household's own recipes,
+  the person chooses.
+- **Built (38b):** [plan](auto-2026-12-08-plate-photo.md): "cooked today" is read from today's
+  "Tolerated it?" answers and stars instead of a new "cooked on" field.
 
 ## 39 Cooking course paths
 
@@ -473,6 +500,14 @@ Guided series such as "Low-histamine basics in 5 dishes".
 - A path is a curated list of recipes plus knowledge articles (23) in order, with progress
   per person (cooked, tolerated). Content files, reviewed; recipes from the household's own
   or curated own recipes (no third-party texts republished). Lives in help and knowledge.
+- **Decided (39a, [ADR 0058](../adr/0058-cooking-course-paths-as-content-files-progress-from-answers.md)):**
+  a path is a content file next to the articles (`Articles/Paths/`); a step is either an
+  article or a *kind of dish* from a fixed vocabulary of stored fields (verdict, category,
+  technique, freshness, main ingredient, a load solved by a substitute), filled with the
+  household's own matching recipes, so nothing third-party is republished; progress per
+  person is read from "Vertragen?" answers, no new store; a third help group "Kochkurse",
+  a page `/wissen/kurs/{id}` and one link on the diary's elimination phase card; no badges
+  or streaks.
 
 ## 40 Cookbook pages
 
@@ -485,6 +520,10 @@ several pages into one reviewed draft.
   not through 17e).
 - **Meal kits:** recipe cards from meal-kit boxes work the same way through the photo
   import; a line in the import help says so (40c), no feature of its own.
+- **Design (40a):** [ADR 0059](../adr/0059-book-source-as-a-household-detail.md), plan
+  [auto-2026-12-08-cookbook-design.md](auto-2026-12-08-cookbook-design.md): the book is a
+  household detail in `recipe-extras.json`, set on the draft check page, shown instead of
+  the "Original" link, never sent to another household.
 
 ## 41 Step photos and videos in the cooking mode
 
@@ -493,6 +532,9 @@ several pages into one reviewed draft.
   recipe image, `recipe_images.py`); own photos per step can be added like recipe media
   (#60). The cooking mode shows them under the step, tap to enlarge. No hosting of
   third-party videos: a video is a link to the source.
+- **Design (41a):** [ADR 0060](../adr/0060-step-media-stored-per-step-index.md), plan
+  [auto-2026-12-08-step-media-design.md](auto-2026-12-08-step-media-design.md): source
+  pictures only when the step counts match, own photo per step as a household extra.
 
 ## 42 Shopping together, live
 
@@ -510,6 +552,12 @@ ones.
   explicit states with ids, so ticks made offline merge without conflicts when the phone is
   back online. One machine stays one machine (cost brake).
 - **Where it lives:** in the trip ("Shop together"), not a new page.
+- **Decided (42a, [ADR 0064](../adr/0064-shopping-together-splits-the-trip.md)):** the list
+  is already live (version stream `/einkauf/live`, explicit tick states), so 42 adds only the
+  split: "Gemeinsam einkaufen" in the trip card, parts are contiguous runs of departments in
+  walking order balanced by open lines (42b) or markets from 48b (42c), stored with the trip
+  in `shopping-together.json` (ends with "Beenden", "Liste leeren" or after 6 h), "Nur meinen
+  Teil" as a per-device view, "Tom hat es" from `DoneBy` on ticks. No new channel or service.
 
 ## 43 Our version of a recipe
 
@@ -525,6 +573,10 @@ ones.
   hint "Calcium is low this week" with recipes from the household that cover it and suit
   the person. Reference intake from the same published source as 12; wording without
   medical claim, with the dietitian note. Counting only.
+- **Design (44a):** [ADR 0063](../adr/0063-nutrient-gaps-compare-the-person-with-themselves.md),
+  plan [auto-2026-12-08-nutrient-gaps-design.md](auto-2026-12-08-nutrient-gaps-design.md):
+  fibre and calcium, last week's meals against the person's own weeks before the phase, a
+  quiet block in the phase card with up to three suitable recipes.
 
 ## 45 Accessibility for everyone
 
@@ -532,6 +584,11 @@ ones.
   in the cooking mode (shares the speech synthesis of 22), a plain-language variant of the
   key texts (verdict, "why", disclaimer) as an optional locale-like setting. The a11y gate
   in CI (#120, #130) grows with each.
+- Design (45a, [ADR 0069](../adr/0069-display-settings-for-text-size-and-plain-language.md),
+  plan `auto-2026-12-08-a11y-plus-design.md`): text size and plain language are device display
+  settings next to theme and accent; plain language is a `.Plain` overlay on a small key set,
+  not a locale; read-aloud of each new step is a cooking-mode choice. Measured: the layout
+  holds at 150 %, breaks at 200 % (tab bar, recipe page).
 
 ## 46 Restaurant memory
 
@@ -539,6 +596,11 @@ ones.
   like markets, ADR 0014), what each person ordered and whether it was tolerated (same
   "Tolerated it?" answers). Shown in "Eating out" (14) before the next visit. No ratings
   of restaurants for others, no public data.
+- **Design (46a):** [ADR 0066](../adr/0066-restaurant-memory-as-a-household-store.md), plan
+  [auto-2026-12-08-restaurant-memory-design.md](auto-2026-12-08-restaurant-memory-design.md):
+  `restaurants.json` per household, a third segment "Restaurants" in "Auswärts essen",
+  answers are the "Tolerated it?" yes/no, a kept menu can be linked to a restaurant; no map
+  point and no stars for now.
 
 ## 47 Restock the basics
 
@@ -546,6 +608,10 @@ ones.
   pantry (20) says one is running low or was used up in cooking, it goes onto the shopping
   list automatically (a quiet line "restock"), and into the daily reminder (30) only if
   the person opted in.
+- **Design (47a):** [ADR 0068](../adr/0068-restock-staples-by-item-key.md), plan
+  [auto-2026-12-08-restock-design.md](auto-2026-12-08-restock-design.md): `staples.json`
+  per household (item keys), marked in the two item sheets, a restock line is added when a
+  pantry change crosses into "used up" or below "Nachkaufen ab", never on a timer.
 
 ## Order and dependencies
 

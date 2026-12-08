@@ -25,6 +25,14 @@ py="$root/ingest/.venv/bin/python"
 cp e2e/fixtures/market-favourites.json "$data/market-favourites.json"
 # Three made-up nearby markets of two chains, so the chain chips can be tapped through.
 cp e2e/fixtures/markets.json "$data/markets.json"
+# One made-up menu (wish 14c), rated with the demo excerpt: no vision call in tests.
+cp e2e/fixtures/menus.json "$data/menus.json"
+# A menu draft as the vision call would leave it, to check and rate in the review (no API key).
+mkdir -p "$data/import-drafts/0000000000000000000000000000014c"
+cp e2e/fixtures/menu-draft/menu.json "$data/import-drafts/0000000000000000000000000000014c/"
+# The same read menu, left behind on the status page: the menu page lists it as still to check.
+mkdir -p "$data/import-drafts/0000000000000000000000000000014d"
+cp e2e/fixtures/menu-draft/menu.json "$data/import-drafts/0000000000000000000000000000014d/"
 "$py" ingest/seed_demo.py --db "$fresh/recipes.db" >/dev/null
 cp e2e/fixtures/markets.json "$fresh/markets.json"
 
@@ -46,8 +54,10 @@ ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" Daolici
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$port" \
   > "$data/web.log" 2>&1 &
 app=$!
+# The fresh household also drafts recipes with a fixed answer instead of Claude (wish 28c):
+# the reading job runs for real, only the model's reply comes from the fixture file.
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$fresh/recipes.db" Daolicious__SeasonMonth=7 \
-  Daolicious__Ingest__PythonPath="$(command -v "$py")" \
+  Daolicious__Ingest__PythonPath="$(command -v "$py")" DAOLICIOUS_LLM_FIXTURE="$root/e2e/fixtures/generated-draft.json" \
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$fresh_port" \
   > "$fresh/web.log" 2>&1 &
 fresh_app=$!

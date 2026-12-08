@@ -88,7 +88,11 @@ public sealed record RecipeDetail(
     /// </summary>
     IReadOnlyList<int?>? ChosenCandidates = null,
     /// <summary>Month masks stored at ingest (season_json, ADR 0039); null = no seasonal line or an older row.</summary>
-    RecipeSeason? Season = null);
+    RecipeSeason? Season = null,
+    /// <summary>Kitchen techniques per step, tagged at ingest (techniques_json, ADR 0054); null = none or an older row.</summary>
+    IReadOnlyList<StepTechnique>? Techniques = null,
+    /// <summary>Picture and video link per step, stored at ingest (step_media_json, ADR 0060); empty = none or an older row.</summary>
+    IReadOnlyList<StepMedia>? StepMedia = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).
@@ -104,7 +108,13 @@ public sealed record RecipeIngredientDto(
     /// <summary>Store department set by the ingest (<see cref="ShoppingDepartments"/>); null = rated before departments existed.</summary>
     string? Department = null,
     /// <summary>Usually at home (salt, oil, spices; stamped at ingest, ADR 0044): left out of the shopping cost. False on older rows.</summary>
-    bool Basic = false);
+    bool Basic = false,
+    /// <summary>Taste tags stamped at ingest (ADR 0045 point 4, "hot"); null on older rows and lines without one.</summary>
+    IReadOnlyList<string>? Tastes = null)
+{
+    /// <summary>The ingest stamped the line hot (chili, wasabi, …): a note for people who like it mild.</summary>
+    public bool Hot => Tastes?.Contains("hot", StringComparer.Ordinal) == true;
+}
 
 /// <summary>
 /// Processed flag from flags_json — contains everything for the "why?" view.

@@ -22,7 +22,7 @@ names into public PRs, commits or comments, only describe them in your own words
 | Backup outside Fly + restore test | `ops.yml`, job *Sicherung* (backup) | daily 03:23 UTC |
 | Volume snapshots (incl. images and own photos `recipe-photos/`) | Fly.io, 14 days | daily, automatic |
 | Feedback from the app as issues (label `feedback`) | `ops.yml`, job *Gesundheit und Fehler* | every 6 h |
-| E2E tests phone + desktop | `ci.yml`, job *.NET* (`scripts/e2e.sh`) | every PR |
+| E2E tests phone + desktop | `ci.yml`, job *.NET* (`scripts/e2e.sh`) | phone: every PR; desktop: every master push |
 
 ## Reading the status (agents)
 
@@ -117,7 +117,9 @@ volume, one machine.
 ## Actions minutes
 
 The code repo is public, so its CI and deploy run free on standard runners: CI runs in
-full on every push and PR, drafts included (Marvin, 2026-12-07). The private repo
+full on every PR push and master push, but not on drafts: the account runs at most 20
+jobs at a time, and with many parallel agent PRs jobs waited 2-12 min for a runner
+(measured 2026-12-08), so CI starts as few jobs as possible. The private repo
 `DAOlicious-data` stays on GitHub Free's included compute (12 USD per month, after that
 GitHub blocks its workflows; no paid budget). Therefore the operations check there runs
 only every 6 hours. Measure new workflows in the data repo against this.

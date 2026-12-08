@@ -31,8 +31,17 @@ public sealed record ActiveAudience(
     /// </summary>
     public int Guests { get; init; }
 
-    /// <summary>How many eat: the chosen people plus the guests (scales the amounts).</summary>
+    /// <summary>How many eat: the chosen people plus the guests.</summary>
     public int Headcount => People.Count + Guests;
+
+    /// <summary>
+    /// Portions eaten (scales the amounts): adults and guests one each, children by their age
+    /// band (ADR 0045).
+    /// </summary>
+    public double Portions => PortionFactors.Default.Sum(People, Guests);
+
+    /// <summary>Whole portions to buy: <see cref="Portions"/> rounded up.</summary>
+    public int PortionsToBuy => DAOlicious.Data.Portions.ToBuy(Portions);
 }
 
 /// <summary>
@@ -91,6 +100,9 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     public ActiveAudience Resolve(string? key, string? ownPersonId = null)
     {
         var all = people.GetAll();
+        // Guests of one meal (ADR 0047) count only where they are named: "everyone" and the
+        // fallbacks mean the household's own people.
+        var household = all.Where(p => p.Guest is null).ToList();
         var allGroups = groups.GetAll();
 
         var tokens = (key ?? "")
@@ -102,7 +114,7 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
         {
             if (token == AllKey)
             {
-                selectedIds.UnionWith(all.Select(p => p.Id));
+                selectedIds.UnionWith(household.Select(p => p.Id));
             }
             else if (allGroups.FirstOrDefault(g => g.Id == token) is { } group)
             {
@@ -133,10 +145,10 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
         if (selected.Count == 0)
         {
             chosenGroup = null;
-            selected = [.. all];
+            selected = [.. household];
         }
 
-        return Build(selected, all, allGroups, chosenGroup, tokens);
+        return Build(selected, household, allGroups, chosenGroup, tokens);
     }
 
     /// <summary>Selection key after tapping a person: adds or removes them, never empties the selection.</summary>
@@ -197,13 +209,13 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
 
     private static ActiveAudience Build(
         List<PersonProfile> selected,
-        IReadOnlyList<PersonProfile> all,
+        List<PersonProfile> all,
         IReadOnlyList<CookingGroup> allGroups,
         CookingGroup? chosenGroup,
         string[] tokens)
     {
         var ids = selected.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
-        var isEveryone = ids.Count == all.Count;
+        var isEveryone = ids.SetEquals(all.Select(p => p.Id));
 
         // A selection that equals a saved group is shown under the group's name (default first).
         var group = chosenGroup ?? allGroups

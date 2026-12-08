@@ -61,12 +61,15 @@ public sealed partial class ImportJobWorker(
             outcome = job.Kind switch
             {
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
-                ImportJobKind.ExtractDraft => await ExtractAsync(scope, importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
-                    scope.ServiceProvider.GetRequiredService<DraftStore>().DraftFileOf(job.DraftId!), ct).ConfigureAwait(false),
+                    DraftsOf(scope, job).DraftFileOf(job.DraftId!), job.HouseholdId, ct).ConfigureAwait(false),
+                ImportJobKind.ReadMenu => await ReadMenuAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.RateMenu => await importer.RateMenuAsync(
+                    DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.Product => await importer.ImportProductAsync(job.Barcode ?? string.Empty, ct).ConfigureAwait(false),
                 ImportJobKind.Variant => await importer.WriteVariantAsync(job.VariantOf ?? string.Empty, job.Swaps ?? string.Empty, ct).ConfigureAwait(false),
-                ImportJobKind.Recipe => await importer.ImportAsync(job.Url ?? string.Empty, progress, ct).ConfigureAwait(false),
+                ImportJobKind.Recipe => await importer.ImportAsync(job.Url ?? string.Empty, job.HouseholdId, progress, ct).ConfigureAwait(false),
                 _ => throw new InvalidOperationException($"Unknown job kind {job.Kind}."),
             };
         }
@@ -81,14 +84,18 @@ public sealed partial class ImportJobWorker(
         // Importing a recipe again that sits in the trash brings it back (ADR 0013).
         if (outcome.IsSuccess && job.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft && outcome.RecipeId is { } recipeId)
         {
+            // The importing household's extras, not the app's (a job runs outside any request).
             using var scope = scopeFactory.CreateScope();
-            scope.ServiceProvider.GetService<Recipes.RecipeExtrasStore>()?.SetDeleted(recipeId, null);
+            var extras = job.HouseholdId is null
+                ? scope.ServiceProvider.GetService<Recipes.RecipeExtrasStore>()
+                : scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId)?.Extras;
+            extras?.SetDeleted(recipeId, null);
         }
 
         // A saved draft is no longer open on the import page.
         if (outcome.IsSuccess && job is { Kind: ImportJobKind.SaveDraft, DraftId: { } savedDraft })
         {
-            MarkSaved(savedDraft);
+            MarkSaved(job, savedDraft);
         }
 
         queue.Complete(id, outcome);
@@ -99,12 +106,12 @@ public sealed partial class ImportJobWorker(
     /// Writes the draft's "saved" marker. A vanished folder or a full volume is logged only:
     /// the recipe is stored already, and the job must still complete.
     /// </summary>
-    private void MarkSaved(string draftId)
+    private void MarkSaved(ImportJob job, string draftId)
     {
         try
         {
             using var scope = scopeFactory.CreateScope();
-            scope.ServiceProvider.GetService<DraftStore>()?.MarkSaved(draftId);
+            DraftsOf(scope, job).MarkSaved(draftId);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -114,10 +121,26 @@ public sealed partial class ImportJobWorker(
 
     /// <summary>Reads a draft, then drops the uploads: only the small draft JSON stays.</summary>
     private static async Task<ImportOutcome> ExtractAsync(
-        IServiceScope scope, IRecipeImporter importer, string draftId, CancellationToken ct)
+        DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)
     {
-        var drafts = scope.ServiceProvider.GetRequiredService<DraftStore>();
         var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
+        drafts.DeleteInputs(draftId);
+        return outcome;
+    }
+
+    /// <summary>
+    /// The drafts of the household that started the job (ADR 0036, wish 17c); a job runs
+    /// outside any request, where the plain store would be household one's.
+    /// </summary>
+    private static DraftStore DraftsOf(IServiceScope scope, ImportJob job) =>
+        job.HouseholdId is { } id && scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(id) is { } household
+            ? household.Drafts
+            : scope.ServiceProvider.GetRequiredService<DraftStore>();
+    /// <summary>Reads a menu photo, then drops the photo: only the dish list stays (ADR 0033).</summary>
+    private static async Task<ImportOutcome> ReadMenuAsync(
+        DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)
+    {
+        var outcome = await importer.ReadMenuAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
         drafts.DeleteInputs(draftId);
         return outcome;
     }

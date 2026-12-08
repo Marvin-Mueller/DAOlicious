@@ -11,11 +11,11 @@ namespace DAOlicious.Web.Recipes;
 /// </summary>
 public static class RecipeEndpoints
 {
-    /// <summary>Maps <c>POST /rezept/favorit</c> and <c>POST /rezept/kategorien</c>, <c>POST /rezept/notiz</c>, <c>POST /rezept/vertragen</c>,
+    /// <summary>Maps <c>POST /rezept/favorit</c> and <c>POST /rezept/kategorien</c>, <c>POST /rezept/notiz</c>, <c>POST /rezept/vertragen</c>, <c>POST /rezept/sterne</c>,
     /// delete/restore and the media endpoints.</summary>
     public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/rezept/favorit", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
+        _ = app.MapPost("/rezept/favorit", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras, AudienceResolver audiences) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -23,7 +23,7 @@ public static class RecipeEndpoints
                 return Results.LocalRedirect("/");
             }
 
-            extras.SetFavorite(id, form["favorite"] == "true");
+            extras.SetFavorite(id, form["favorite"] == "true", audiences.Today());
             return Results.LocalRedirect(RecipePath(id));
         });
 
@@ -100,6 +100,26 @@ public static class RecipeEndpoints
             }
 
             return Results.LocalRedirect(RecipePath(id) + "#vertragen");
+        });
+
+        // Stars per person (ADR 0055): taste only, never the traffic light. The chosen star
+        // again (or 0) clears them.
+        _ = app.MapPost("/rezept/sterne", (IFormCollection form, ProfileStore people, RecipeExtrasStore extras, IRecipeQuery recipes, TimeProvider time) =>
+        {
+            var recipeId = form["recipeId"].ToString();
+            var person = people.Find(form["personId"].ToString());
+            var parsed = int.TryParse(form["stars"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var stars);
+            if (recipes.GetById(recipeId) is null)
+            {
+                return Results.LocalRedirect("/");
+            }
+
+            if (person is not null && parsed && stars <= RatingEntry.Max)
+            {
+                extras.SetRating(recipeId, person.Id, stars == 0 ? null : stars, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime));
+            }
+
+            return Results.LocalRedirect(RecipePath(recipeId) + "#vertragen");
         });
 
         // Learning from "not tolerated": the ticked suspects go onto the person's "does not

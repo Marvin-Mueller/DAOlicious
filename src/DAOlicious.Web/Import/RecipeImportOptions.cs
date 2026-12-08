@@ -72,6 +72,12 @@ public sealed class RecipeImportOptions
     public int ExtractTimeoutSeconds { get; set; } = 150;
 
     /// <summary>
+    /// Timeout for reading a menu photo: up to 20k output tokens in one request of at most
+    /// 300 s (<c>menu_photo.MENU_REQUEST_TIMEOUT_S</c>), one retry, plus shrinking images.
+    /// </summary>
+    public int MenuReadTimeoutSeconds { get; set; } = 660;
+
+    /// <summary>
     /// Timeout for one product (Open Food Facts call of at most 10 s, one retry, plus rating).
     /// </summary>
     public int ProductTimeoutSeconds { get; set; } = 45;

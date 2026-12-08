@@ -82,6 +82,7 @@ def _store(db: str, recipe_id: str, *, stamp: str | None, origin: str = "web") -
             "origin": origin,
             "tags": ["fruehstueck"],
             "rules_stamp": stamp,
+            "step_media": [{"image": f"/recipe-images/{recipe_id}-s1.jpg", "video": None}],
         },
         NOW,
     )
@@ -174,6 +175,9 @@ def test_rerating_keeps_image_origin_tags_and_first_import(tmp_path: Path) -> No
     assert row["ingested_at"] == LATER
     assert row["prep_time_minutes"] == 15
     assert row["servings"] == 4
+    assert json.loads(row["step_media_json"]) == [
+        {"image": "/recipe-images/photo-1-s1.jpg", "video": None}
+    ]
     assert [i["raw"] for i in json.loads(row["ingredients_json"])] == ["4 Tomaten", "2 Eier"]
 
 
