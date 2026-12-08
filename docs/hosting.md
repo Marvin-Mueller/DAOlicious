@@ -61,8 +61,9 @@ the volume), so re-imports cost nothing. There are no LLM calls at runtime.
 
 The Python ingest scores through the C# CLI `DAOlicious.Ingest.Cli`
 (`ingest/daolicious_ingest/score_bridge.py`). By default it uses the Debug build output
-`src/DAOlicious.Ingest.Cli/bin/Debug/net11.0` (the Docker image publishes the CLI there
-too), and without a build it falls back to `dotnet run`. To use another build, for example
+`src/DAOlicious.Ingest.Cli/bin/Debug/<tfm>`, where `<tfm>` is the target framework from
+`Directory.Build.props` (e.g. `net11.0`; the Docker image publishes the CLI there too and
+reads the same file, so a .NET major bump needs no edit in the ingest or the image), and without a build it falls back to `dotnet run`. To use another build, for example
 a Release publish on your own machine, set `DAOLICIOUS_CLI_DIR` to its folder (relative
 paths count from the repository root). A folder set there without the CLI in it is an
 error instead of a silent fallback. The re-rating fingerprint (ADR 0019) hashes the

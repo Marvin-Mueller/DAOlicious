@@ -12,5 +12,9 @@ if [ ! -f "$DB" ]; then
     /app/ingest/.venv/bin/python /app/ingest/seed_demo.py --db "$DB"
 fi
 
-cd /app/src/DAOlicious.Web/bin/Release/net11.0
+# The folder is named after the target framework of Directory.Build.props (e.g. net11.0);
+# the image holds exactly one, so no version is written here.
+set -- /app/src/DAOlicious.Web/bin/Release/*/DAOlicious.Web.dll
+[ -f "$1" ] || { echo "DAOlicious.Web.dll not found under /app/src/DAOlicious.Web/bin/Release" >&2; exit 1; }
+cd "$(dirname "$1")"
 exec dotnet DAOlicious.Web.dll
