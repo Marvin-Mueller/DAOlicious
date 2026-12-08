@@ -31,10 +31,10 @@ What exists today:
    product entry with a market, if that market is a favourite), else empty. Never a guess:
    no stock, shelf or price claim (48c adds suggestions from the household's own data, shown
    with their reason, accepted by tap).
-3. **The trip is an ordered list of markets.** `shopping-trip.json` holds
-   `{ "markets": ["id1", "id2"] }`; the old single-id format is read as a one-element list
-   (no migration step). "Hier einkaufen" puts a market first (where you are now), "Auch hier"
-   appends it. The first market is the **current** one: the trip card shows it exactly as
+3. **The trip is an ordered list of markets.** `shopping-trip.json` keeps its record and adds
+   `next: ["id2", …]` after the current `marketId`; the old single-id format is read as a
+   one-element list (no migration step). "Hier einkaufen" replaces the current market (later
+   stops stay, so the single-market trip behaves as before), "Auch hier" appends it. The first market is the **current** one: the trip card shows it exactly as
    today (status, notes, own-brand lines, walking order, route); the next stops follow under
    "Danach", numbered, each with its status, open count, "Jetzt hier" (moves it first) and a
    way to take it off the trip.

@@ -1,0 +1,149 @@
+using DAOlicious.Data;
+
+namespace DAOlicious.Web.Shopping;
+
+/// <summary>
+/// Several markets on one trip and a market per line (48b, docs/plans/multi-market-trip.md):
+/// the trip is an ordered list of stops (current first), and each line may carry the market
+/// it is bought at (<see cref="ShoppingEntry.MarketId"/>, null = anywhere).
+/// </summary>
+public sealed partial class ShoppingListStore
+{
+    /// <summary>The trip's markets in order, the current one first; empty when no trip runs.</summary>
+    public IReadOnlyList<string> TripMarketIds()
+    {
+        lock (_gate)
+        {
+            var trip = _trip.Load(t => t is not null)?.FirstOrDefault();
+            if (trip?.MarketId is not { Length: > 0 } current)
+            {
+                return [];
+            }
+
+            // Files written before 48b hold one market and no further stops.
+            return [current, .. (trip.Next ?? []).Where(id => !string.IsNullOrWhiteSpace(id) && id != current).Distinct(StringComparer.Ordinal)];
+        }
+    }
+
+    /// <summary>
+    /// "Auch hier": adds the market as the last stop of the trip; without a running trip it
+    /// becomes the current one. A market already on the trip stays where it is.
+    /// </summary>
+    public void AddTripStop(string? marketId)
+    {
+        if (string.IsNullOrWhiteSpace(marketId))
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            var stops = TripMarketIds();
+            var id = marketId.Trim();
+            if (!stops.Contains(id, StringComparer.Ordinal))
+            {
+                SaveTripLocked([.. stops, id], FirstOf(stops));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Takes the market off the trip. The current market is followed by the next stop, the
+    /// last one ends the trip (remembered for the next shop, as <see cref="ChooseTrip"/>).
+    /// </summary>
+    public void RemoveTripStop(string? marketId)
+    {
+        lock (_gate)
+        {
+            var stops = TripMarketIds();
+            SaveTripLocked([.. stops.Where(s => s != marketId?.Trim())], FirstOf(stops));
+        }
+    }
+
+    /// <summary>
+    /// "Jetzt hier": the market becomes the current stop; the market you were at goes to the end
+    /// of the trip, so the lines bought anywhere move on with you (plan point 4).
+    /// </summary>
+    public void MakeTripStopCurrent(string? marketId)
+    {
+        lock (_gate)
+        {
+            var stops = TripMarketIds();
+            var id = marketId?.Trim();
+            if (id is null || stops.Count < 2 || stops[0] == id || !stops.Contains(id, StringComparer.Ordinal))
+            {
+                return;
+            }
+
+            SaveTripLocked([id, .. stops.Skip(1).Where(s => s != id), stops[0]], stops[0]);
+        }
+    }
+
+    /// <summary>
+    /// Sets the market every entry of the line <paramref name="key"/> is bought at (null or empty:
+    /// anywhere). Returns false when no entry has that key. Whether the market is one of the
+    /// household's favourites is the caller's check.
+    /// </summary>
+    public bool SetLineMarket(string key, string? marketId)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        var market = string.IsNullOrWhiteSpace(marketId) ? null : marketId.Trim();
+        var found = false;
+        Change(all =>
+        {
+            for (var i = 0; i < all.Count; i++)
+            {
+                if (ShoppingList.KeyOf(all[i].Name) != key)
+                {
+                    continue;
+                }
+
+                found = true;
+                if (all[i].MarketId != market)
+                {
+                    all[i] = all[i] with { MarketId = market };
+                }
+            }
+        });
+        return found;
+    }
+
+    /// <summary>
+    /// New entries join the market of the line they merge into (plan point 1), so a line never
+    /// splits between two markets. Entries that already carry a market keep it.
+    /// </summary>
+    private static IEnumerable<ShoppingEntry> WithLineMarkets(IReadOnlyList<ShoppingEntry> existing, IEnumerable<ShoppingEntry> added)
+    {
+        var markets = existing
+            .Where(e => !string.IsNullOrWhiteSpace(e.MarketId))
+            .GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First().MarketId, StringComparer.Ordinal);
+        return added.Select(e => e.MarketId is null && markets.TryGetValue(ShoppingList.KeyOf(e.Name), out var m) ? e with { MarketId = m } : e);
+    }
+
+    private static string? FirstOf(IReadOnlyList<string> stops) => stops.Count > 0 ? stops[0] : null;
+
+    /// <summary>
+    /// Writes the trip's stops (call inside the lock). An empty list ends the trip and remembers
+    /// <paramref name="current"/> for the next one. A split for shopping together belongs to the
+    /// market it was made for, so it ends when the current market changes
+    /// (docs/plans/shopping-together.md point 4).
+    /// </summary>
+    private void SaveTripLocked(List<string> stops, string? current)
+    {
+        if (stops.SequenceEqual(TripMarketIds()))
+        {
+            return;
+        }
+
+        if (FirstOf(stops) != current)
+        {
+            _ = EndTogetherLocked();
+        }
+
+        _trip.Save([stops.Count == 0
+            ? new ShoppingTrip("", LastMarketId: current)
+            : new ShoppingTrip(stops[0], Next: stops.Count > 1 ? [.. stops.Skip(1)] : null)]);
+        Bump();
+    }
+}
