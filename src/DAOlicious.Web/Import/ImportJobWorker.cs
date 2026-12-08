@@ -61,7 +61,7 @@ public sealed partial class ImportJobWorker(
             outcome = job.Kind switch
             {
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
-                ImportJobKind.ExtractDraft => await ExtractAsync(scope, importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt => await ExtractAsync(scope, importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
                     scope.ServiceProvider.GetRequiredService<DraftStore>().DraftFileOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.ReadMenu => await ReadMenuAsync(scope, importer, job.DraftId!, ct).ConfigureAwait(false),
