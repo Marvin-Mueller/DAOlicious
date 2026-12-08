@@ -19,6 +19,9 @@ public static class OneTimeSecret
     /// <summary>Kind for a new link that starts a household (wish 17c).</summary>
     public const string HouseholdLink = "household";
 
+    /// <summary>Kind for a new guest link of a meal (ADR 0047).</summary>
+    public const string GuestLink = "guest";
+
     /// <summary>Kind for a new agent key (ADR 0038).</summary>
     public const string AgentKey = "agent";
 
