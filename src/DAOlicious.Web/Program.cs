@@ -6,6 +6,7 @@ using DAOlicious.Web.Appearance;
 using DAOlicious.Web.Components;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.EatingOut;
+using DAOlicious.Web.Guests;
 using DAOlicious.Web.Health;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
@@ -41,6 +42,7 @@ _ = builder.Services.AddSingleton(new SharedRecipes(
     dbAbsPath, Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Query);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Products);
+_ = builder.Services.AddTransient(sp => sp.CurrentRecipes().StorageRules);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Commands);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Photos);
 // The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.
@@ -60,10 +62,10 @@ profilesPath = string.IsNullOrWhiteSpace(profilesPath)
 // endpoints inject the store types as before, each one is the request's household's.
 var household = new HouseholdFolder(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!);
 _ = builder.Services.AddSingleton(TimeProvider.System);
-_ = builder.Services.AddHouseholds(household, Path.GetFileName(profilesPath));
-var groupsPath = household.PathOf(HouseholdStores.GroupsFileName);
 // Today's choice resets at night in this zone; per request like the stores it reads.
 var audienceZone = AudienceZone.Find(builder.Configuration["Daolicious:TimeZone"]);
+_ = builder.Services.AddHouseholds(household, Path.GetFileName(profilesPath), audienceZone);
+var groupsPath = household.PathOf(HouseholdStores.GroupsFileName);
 _ = builder.Services.AddTransient(sp => new AudienceResolver(
     sp.GetRequiredService<ProfileStore>(),
     sp.GetRequiredService<GroupStore>(),
@@ -96,6 +98,7 @@ _ = builder.Services.AddSingleton<RoadmapSource>();
 // Recipe commands, trash and photos; what the household adds to recipes (favourites, notes,
 // tags) is its RecipeExtrasStore, outside recipes.db, so re-rating keeps it (ADR 0012).
 _ = builder.Services.AddTransient<RecipeTrash>();
+_ = builder.Services.AddTransient<DAOlicious.Web.Guests.GuestHost>();
 
 // ---------------------------------------------------------------------------
 // DAOlicious: register recipe importer (on-demand ingest, delegates to Python)
@@ -228,6 +231,10 @@ catch (Microsoft.Data.Sqlite.SqliteException)
     // No DB yet or locked by an import: the next delete purges.
 }
 
+// Guests whose meal is over go for good (ADR 0047); also whenever the week plan is shown.
+var homeHousehold = app.Services.GetRequiredService<HouseholdRegistry>().Home;
+GuestHost.Sweep(homeHousehold.GuestInvites, homeHousehold.People, app.Services.GetRequiredService<AudienceResolver>().Today());
+
 // Server time per page area for /ops/status (first, so it covers the whole pipeline).
 _ = app.UseRequestTimings();
 
@@ -298,6 +305,7 @@ app.MapPantryEndpoints();
 app.MapProductEndpoints();
 app.MapMealPlanEndpoints();
 app.MapVoteEndpoints();
+app.MapGuestEndpoints();
 app.MapDiaryEndpoints();
 app.MapShoppingShareEndpoints();
 app.MapShoppingLiveEndpoints();

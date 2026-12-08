@@ -156,13 +156,15 @@ public sealed class ArticleTests
     {
         var all = ArticleCatalog.Shared.All;
 
-        Assert.Equal(["rating", "dao", "fresh-and-leftovers", "histamine-in-food", "lactose", "small-amounts"], all.Select(a => a.Id));
+        Assert.Equal(
+            ["rating", "al-dente", "allergens", "dao", "fodmap", "fresh-and-leftovers", "histamine-in-food", "lactose", "nickel", "poach", "salicylates", "small-amounts", "sweat"],
+            all.Select(a => a.Id));
         foreach (var article in all)
         {
             foreach (var code in ArticleFile.Languages)
             {
                 var words = article.Texts[code].Words;
-                Assert.True(words <= ArticleFile.MaxWords, $"{article.Id} ({code}) has {words} words, at most {ArticleFile.MaxWords}");
+                Assert.True(words <= article.MaxWords, $"{article.Id} ({code}) has {words} words, at most {article.MaxWords}");
             }
 
             Assert.All(article.Sources, s => Assert.NotNull(ArticleCatalog.Shared.Source(s)));
@@ -175,5 +177,18 @@ public sealed class ArticleTests
         var mechanisms = Enum.GetValues<HistamineMechanisms>().Where(m => long.IsPow2((long)m)).Select(m => $"mechanism:{m}");
 
         Assert.All(mechanisms, m => Assert.Single(ArticleCatalog.Shared.For([m])));
+    }
+
+    [Fact]
+    public void Shipped_EveryAllergenSugarAndSensitivityTrait_HasAnArticle()
+    {
+        // Diet traits, legumes and nightshades get their articles in a later stage.
+        const FoodTraits later = FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Honey | FoodTraits.AnimalRennet
+            | FoodTraits.Alcohol | FoodTraits.Legumes | FoodTraits.Nightshades;
+        var traits = Enum.GetValues<FoodTraits>()
+            .Where(t => long.IsPow2((long)t) && !later.HasFlag(t))
+            .Select(t => $"trait:{t}");
+
+        Assert.All(traits, t => Assert.Single(ArticleCatalog.Shared.For([t])));
     }
 }

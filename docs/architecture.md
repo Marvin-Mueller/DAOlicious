@@ -67,7 +67,7 @@ page in the same PR.
 
 | Store | Written by | Notes |
 |---|---|---|
-| `recipes.db` (SQLite) | Python ingest; runtime only deletes (trash) | recipes, flags, nutrition per line (`nutrition_json`, ADR 0031), translations, products from Open Food Facts ([ADR 0032](adr/0032-products-as-one-line-per-ingredient-recipes.md)), written recipe variants (`recipe_variants`, [ADR 0034](adr/0034-recipe-variants.md)); contract above |
+| `recipes.db` (SQLite) | Python ingest; runtime only deletes (trash) | recipes, flags, nutrition per line (`nutrition_json`, ADR 0031), translations, products from Open Food Facts ([ADR 0032](adr/0032-products-as-one-line-per-ingredient-recipes.md)), written recipe variants (`recipe_variants`, [ADR 0034](adr/0034-recipe-variants.md)), how long opened foods keep (`storage_rules`, ADR 0040 point 5); contract above |
 | `llm-role-cache.sqlite` | ingest | cache of borderline role decisions |
 | JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `dish-votes.json`, `markets.json`, `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`, `shopping-prices.json`, `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`, `pantry.json`, `menus.json` (rated menu dishes, wish 14c), `accounts.json` | the web app (one store class each, atomic write-then-move); paths and the shared lock come from `Household/HouseholdFolder` (ADR 0027); the stores of a household are built once in `Household/HouseholdStores` and resolve per request through `HouseholdRegistry` (the signed-in account's household, household one without a request), never as root singletons (ADR 0036) | household state; one household (one folder) today, several planned as tenants (ADR 0036: `households/<id>/`); recipes join a household by membership (`recipe_households`, read through `SharedRecipes.For(id)`); all listed in `DataFiles`; the daily backup carries every kept household (`households/<id>/` for all but household one), export and ZIP restore only the requester's (`Operations/HouseholdFiles`) |
 | `recipe-images/`, own photos | ingest / web app | photos only in the backup with `?bilder=1`; Fly volume snapshots cover them |
@@ -81,6 +81,9 @@ versioned and tested on both sides: `data/recipes-db-contract.json`, described i
 `ingest/daolicious_ingest/write_db.py`, reading in `src/DAOlicious.Data/SqliteRecipeQuery.cs`,
 version of the flags in `flags_version`, fingerprint of the rating rules in `rules_stamp`
 (after updates the ingest re-rates outdated rows at startup, [ADR 0019](adr/0019-re-rating-after-updates.md)).
+Precomputed step data lives there too: `techniques_json` on `recipes` and `recipe_variants`
+(kitchen techniques per stored German step, `techniques.py`, [ADR 0054](adr/0054-technique-how-tos-as-tagged-steps.md));
+the runtime only maps the ids to embedded how-to articles (`Recipes/StepHowTos`).
 Change them only together: skill
 `.claude/skills/change-schema`. The only exception: the runtime deletes rows permanently
 (`SqliteRecipeCommands`, after 7 days in the trash, ADR 0013).

@@ -182,3 +182,12 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   households (photo names are random, a recipe's photos follow its extras); moving them into
   the household folder belongs to 17c. The restore queues missing recipes as import jobs for
   `home` until import jobs carry the household (see the part 2 amendment).
+
+## Amendment 2026-12-08 (wish 17d)
+
+Point 8 is partly in place. `HouseholdIsolationTests` (Web tests) checks, generically over
+`HouseholdStores`, that every store of a household is its own instance with every path inside
+its folder, that a request is served exactly its household's stores, that pages of the demo
+household (ADR 0038) never show household one's data, and that writes of one household leave
+the other's files unchanged. Still open: the architecture test (protected path, manual
+thread) and the E2E with two signed-in households, which needs the invitation of 17c.

@@ -152,6 +152,36 @@ public sealed class RecipeDbContractTests : IDisposable
         Assert.Null(new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("7610000000001"));
     }
 
+    [Fact]
+    public void ReadSide_ReadsStorageRulesFromTheContractColumns_AndNoneWithoutTheTable()
+    {
+        var rules = new SqliteStorageRules($"Data Source={Db};Pooling=False");
+        using (var conn = Open())
+        {
+            conn.Execute("CREATE TABLE recipes (id TEXT)");
+        }
+
+        Assert.Empty(rules.All());
+
+        File.Delete(Db);
+        using var contract = Contract();
+        CreateFromContract(contract);
+        using (var conn = Open())
+        {
+            conn.Execute("""
+                INSERT INTO storage_rules (id, position, words_json, unless_json, opened_days, source, source_url) VALUES
+                ('milk', 1, '["milch"]', '["kokosmilch"]', 5, 'Chart', 'https://example.org/b'),
+                ('sour-cream', 0, '["sauerrahm"]', '[]', 14, 'Chart', 'https://example.org/a')
+                """);
+        }
+
+        var read = rules.All();
+        Assert.Equal(["sour-cream", "milk"], read.Select(r => r.Id));
+        Assert.Equal(["kokosmilch"], read[1].Unless);
+        Assert.Equal(5, read[1].OpenedDays);
+        Assert.Equal("https://example.org/b", read[1].SourceUrl);
+    }
+
     private SqliteConnection Open()
     {
         var conn = new SqliteConnection($"Data Source={Db};Pooling=False");
