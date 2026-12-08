@@ -17,7 +17,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
-from daolicious_ingest.import_recipes import _build_recipe_dict
+from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_chefkoch import scrape_recipe as scrape_chefkoch
@@ -78,7 +78,7 @@ def run_pipeline(  # noqa: PLR0913 -- distinct injection points, mirrors import_
     raw_recipe = scrape_fn(url)
 
     # 2. Parse ingredients, assign roles, and build the scorer-ready dict.
-    #    Delegated to import_recipes._build_recipe_dict to avoid duplication.
+    #    Delegated to importer._build_recipe_dict to avoid duplication.
     recipe_id = recipe_id_for_url(url)
     if role_classifier is None:
         role_classifier = default_role_classifier(db_path)
