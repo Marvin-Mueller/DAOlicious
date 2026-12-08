@@ -2,6 +2,7 @@
 @using DAOlicious.Web.News
 @using DAOlicious.Web.Roadmap
 @inject RoadmapSource Roadmap
+@inject TimeProvider Time
 
 <PageTitle>@T["Page.Title", T["Roadmap.Title"]]</PageTitle>
 
@@ -90,22 +91,16 @@
     </section>
 
     <section class="roadmap__col @Active(Live)" aria-labelledby="col-live">
-        <h2 id="col-live" class="section__title roadmap__title">@T["Roadmap.Live"]<span class="roadmap__count">@_live.Count</span></h2>
-        <ul class="list">
-            @foreach (var item in _live.Take(LiveList.Shown))
-            {
-                @LiveRow(item)
-            }
-        </ul>
-        @if (_live.Count > LiveList.Shown)
+        <h2 id="col-live" class="section__title roadmap__title">@T["Roadmap.Live"]<span class="roadmap__count">@LiveCount</span></h2>
+        @* One fold per day it shipped, the newest open (native details, no JS). *@
+        @foreach (var day in _live)
         {
-            @* Older features folded away like the rest of the backlog (native details, no JS). *@
-            <details class="roadmap__all">
-                <summary class="roadmap__more">@T.Plural("Roadmap.MoreLive", _live.Count - LiveList.Shown)<Icon Name="chevron-down" Class="roadmap__chevron" /></summary>
+            <details class="roadmap__all" open="@(day == _live[0])">
+                <summary class="roadmap__more">@DayLabel(day.Date)<span class="roadmap__count">@day.Titles.Count</span><Icon Name="chevron-down" Class="roadmap__chevron" /></summary>
                 <ul class="list">
-                    @foreach (var item in _live.Skip(LiveList.Shown))
+                    @foreach (var title in day.Titles)
                     {
-                        @LiveRow(item)
+                        <li class="roadmap-item"><span class="roadmap-item__title">@title</span></li>
                     }
                 </ul>
             </details>
@@ -124,16 +119,17 @@
 
     private string _show = Working;
     private RoadmapBoard? _board;
-    private IReadOnlyList<LiveItem> _live = [];
+    private IReadOnlyList<LiveDay> _live = [];
 
     private string PlannedCount => _board is not { BacklogRead: true } ? "" : _board.Planned.Count.ToString(T.Language.Culture);
+    private string LiveCount => _live.Sum(d => d.Titles.Count).ToString(T.Language.Culture);
     private string WorkingCount => _board?.InProgress.Count.ToString(T.Language.Culture) ?? "";
 
     private (string Id, string Label, string Count)[] Columns() =>
     [
         (Planned, T["Roadmap.Planned"], PlannedCount),
         (Working, T["Roadmap.Working"], WorkingCount),
-        (Live, T["Roadmap.Live"], _live.Count.ToString(T.Language.Culture)),
+        (Live, T["Roadmap.Live"], LiveCount),
     ];
 
     private string? Active(string id) => id == _show ? "roadmap__col--active" : null;
@@ -156,13 +152,16 @@
     protected override async Task OnInitializedAsync()
     {
         _show = Show is Planned or Working or Live ? Show : Working;
-        _live = LiveList.From(NewsCatalog.Shared.Versions(T.Language));
+        _live = LiveList.ByDay(NewsCatalog.Shared.Versions(T.Language));
         _board = await Roadmap.GetAsync();
     }
 
-    private RenderFragment LiveRow(LiveItem item) =>
-        @<li class="roadmap-item">
-            <span class="roadmap-item__title">@item.Title</span>
-            <time class="roadmap-item__ref" datetime="@item.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@item.Date.ToString(T["Roadmap.DateFormat"], T.Language.Culture)</time>
-        </li>;
+    /// <summary>"Today", "Yesterday" or the date; changelog days are UTC days.</summary>
+    private string DayLabel(DateOnly date)
+    {
+        var today = DateOnly.FromDateTime(Time.GetUtcNow().UtcDateTime);
+        return date == today ? T["Roadmap.Today"]
+            : date == today.AddDays(-1) ? T["Roadmap.Yesterday"]
+            : date.ToString(T["Roadmap.DateFormat"], T.Language.Culture);
+    }
 }

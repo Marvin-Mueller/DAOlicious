@@ -297,7 +297,7 @@ public sealed class RoadmapTests : IDisposable
     }
 
     [Fact]
-    public void Live_ListsEveryTitledNewEntry_NewestFirst()
+    public void Live_GroupsEveryTitledNewEntryByDay_NewestFirst()
     {
         static ChangeEntry Entry(ChangeKind kind, string? title)
         {
@@ -306,32 +306,37 @@ public sealed class RoadmapTests : IDisposable
 
         var versions = new List<ChangeVersion>
         {
-            new("2026.12.07", new DateOnly(2026, 12, 7), [.. Enumerable.Range(1, 20).Select(i => Entry(ChangeKind.New, $"Feature {i}")), Entry(ChangeKind.Improved, "Better"), Entry(ChangeKind.New, null)]),
             new("2026.06.29", new DateOnly(2026, 6, 29), [Entry(ChangeKind.New, "Old feature")]),
+            new("2026.12.07", new DateOnly(2026, 12, 7), [.. Enumerable.Range(1, 20).Select(i => Entry(ChangeKind.New, $"Feature {i}")), Entry(ChangeKind.Improved, "Better"), Entry(ChangeKind.New, null)]),
+            new("2026.12.06", new DateOnly(2026, 12, 6), [Entry(ChangeKind.Fixed, "Only a fix")]),
         };
 
-        var live = LiveList.From(versions);
+        var days = LiveList.ByDay(versions);
 
-        Assert.Equal(21, live.Count);
-        Assert.Equal(new LiveItem(new DateOnly(2026, 12, 7), "Feature 1"), live[0]);
-        Assert.Equal(new LiveItem(new DateOnly(2026, 6, 29), "Old feature"), live[^1]);
+        Assert.Equal([new DateOnly(2026, 12, 7), new DateOnly(2026, 6, 29)], days.Select(d => d.Date));
+        Assert.Equal(20, days[0].Titles.Count);
+        Assert.Equal("Feature 1", days[0].Titles[0]);
+        Assert.Equal(["Old feature"], days[1].Titles);
     }
 
     [Fact]
-    public async Task Page_ShowsEveryLiveFeature_FoldingAwayTheOlderOnes()
+    public async Task Page_ShowsEveryLiveFeature_ByDay_NewestDayOpen()
     {
         await using var baseFactory = new ProfileTestFactory(new FakeRecipeQuery(), new ProfileStore(Path.Combine(_dir, "profiles.json")));
         await using var factory = baseFactory.WithWebHostBuilder(b => b.ConfigureServices(s =>
                 s.AddHttpClient(RoadmapSource.ClientName).ConfigurePrimaryHttpMessageHandler(() => new FakeGitHub())));
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        var live = LiveList.From(NewsCatalog.Shared.Versions(UiLanguage.German));
-        Assert.True(live.Count > LiveList.Shown, "The shipped changelog has more features than the page shows open.");
+        var days = LiveList.ByDay(NewsCatalog.Shared.Versions(UiLanguage.German));
+        var total = days.Sum(d => d.Titles.Count);
+        Assert.True(days.Count > 1, "The shipped changelog has features on more than one day.");
 
         var html = await client.GetStringAsync(new Uri("/entwicklung?zeige=live", UriKind.Relative));
 
-        Assert.Contains($"Live<span class=\"roadmap__count\">{live.Count}</span>", html, StringComparison.Ordinal);
-        Assert.Contains($"{live.Count - LiveList.Shown} weitere Features", html, StringComparison.Ordinal);
-        Assert.Contains(WebUtility.HtmlEncode(live[^1].Title), html, StringComparison.Ordinal);
+        var live = html[html.IndexOf("id=\"col-live\"", StringComparison.Ordinal)..];
+        Assert.Contains($"Live<span class=\"roadmap__count\">{total}</span>", live, StringComparison.Ordinal);
+        Assert.Equal(days.Count, live.Split("<details class=\"roadmap__all\"").Length - 1);
+        Assert.Equal(1, live.Split("<details class=\"roadmap__all\" open").Length - 1);
+        Assert.Contains(WebUtility.HtmlEncode(days[^1].Titles[^1]), live, StringComparison.Ordinal);
     }
 
     private static string Root()
