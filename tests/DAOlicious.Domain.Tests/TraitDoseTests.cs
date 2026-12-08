@@ -42,6 +42,32 @@ public class TraitDoseTests
         Assert.Equal(expected, Assert.Single(classes!).Value);
     }
 
+    [Theory]
+    [InlineData(4, DoseClass.Large)] // 2 x 1.75 g honey per serving: 0.18 g together
+    [InlineData(8, DoseClass.Small)] // 2 x 0.875 g: 0.09 g together
+    public void ClassifyRecipe_SumsSmallLinesOfOneTrait(int servings, DoseClass expected)
+    {
+        var teaspoon = new DoseLine(FoodTraits.Fructose | FoodTraits.Honey, new Quantity(1, "tl"), Honey);
+
+        var classes = TraitDoseRule.ClassifyRecipe([teaspoon, teaspoon], servings, Thresholds);
+
+        Assert.All(classes, c => Assert.Equal(expected, c![FoodTraits.Fructose]));
+    }
+
+    [Fact]
+    public void ClassifyRecipe_KeepsUnknownLines_AndLinesWithoutTheTrait()
+    {
+        var teaspoon = new DoseLine(FoodTraits.Fructose, new Quantity(1, "tl"), Honey);
+        var pinch = new DoseLine(FoodTraits.Fructose, new Quantity(1, "prise"), Honey);
+        var egg = new DoseLine(FoodTraits.Egg, new Quantity(2, ""), null);
+
+        var classes = TraitDoseRule.ClassifyRecipe([teaspoon, pinch, egg], 4, Thresholds);
+
+        Assert.Equal(DoseClass.Small, classes[0]![FoodTraits.Fructose]);
+        Assert.Equal(DoseClass.Unknown, classes[1]![FoodTraits.Fructose]);
+        Assert.Null(classes[2]);
+    }
+
     [Fact]
     public void Classify_EqualToTheCutOff_IsLarge()
     {

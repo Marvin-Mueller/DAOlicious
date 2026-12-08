@@ -31,7 +31,8 @@ which hides real problems too.
 
 ## Design
 - **Domain** (`TraitDose.cs`): `DoseClass` (unknown, small, large), `DoseContent`,
-  `ITraitDoseLookup`, pure `TraitDoseRule.Classify` and `GramsPerServing`.
+  `ITraitDoseLookup`, pure `TraitDoseRule.Classify`, `ClassifyRecipe` (sums the small lines
+  of one trait per serving of the dish, review round 1) and `GramsPerServing`.
   `FlaggedIngredient.Doses`, `SmallDose`; `IntoleranceSettings.SmallAmountsFine`;
   `VerdictRule.LoadFor`, `IsLiftedBySmallAmount`, per-person `ConcernsFor`.
 - **Knowledge**: `data/trait-doses.json` + `TraitDoseRepository` (fail-fast parsing):

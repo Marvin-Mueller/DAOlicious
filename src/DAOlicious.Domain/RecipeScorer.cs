@@ -44,6 +44,7 @@ public sealed class RecipeScorer(
         ArgumentNullException.ThrowIfNull(ingredients);
 
         var flags = new List<FlaggedIngredient>();
+        var doseLines = new List<DoseLine>();
         foreach (var ingredient in ingredients)
         {
             var profile = profiles.LookupProfile(ingredient.CanonicalName, ingredient.RawText);
@@ -71,14 +72,18 @@ public sealed class RecipeScorer(
                 Contains: load.Contains,
                 MayContain: load.MayContain,
                 Alternatives: candidates,
-                CanonicalName: ingredient.CanonicalName,
-                Doses: doses is null
-                    ? null
-                    : TraitDoseRule.Classify(load.AnyTraits, ingredient.Amount, servings,
-                        doses.Lookup(ingredient.CanonicalName), doses.Thresholds)));
+                CanonicalName: ingredient.CanonicalName));
+            doseLines.Add(new DoseLine(load.AnyTraits, ingredient.Amount, doses?.Lookup(ingredient.CanonicalName)));
         }
 
-        return flags;
+        if (doses is null)
+        {
+            return flags;
+        }
+
+        // Amounts are classed per recipe, not per line: small lines of one trait add up.
+        var classes = TraitDoseRule.ClassifyRecipe(doseLines, servings, doses.Thresholds);
+        return [.. flags.Select((flag, i) => flag with { Doses = classes[i] })];
     }
 
     /// <summary>

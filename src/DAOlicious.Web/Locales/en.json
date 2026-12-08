@@ -412,7 +412,7 @@
   "People.Dislikes.Hint": "In German, like the recipes. Does not change the traffic light: the recipe only shows a note.",
   "People.Dislikes.Placeholder": "Ingredient, e.g. Oliven",
   "People.SmallAmounts": "Small amounts",
-  "People.SmallAmounts.Hint": "Below the published limit per serving. Without an amount the ingredient always counts.",
+  "People.SmallAmounts.Hint": "Below the published limit per serving. Without an amount the ingredient always counts. Test your own limit.",
   "People.SmallAmounts.Trait": "A little {0} per serving is fine",
   "People.Title": "People",
   "People.Tolerated": "Tolerates it anyway",

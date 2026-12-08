@@ -18,7 +18,10 @@ the profile.
    `{"Fructose": "small"}`; left out when the line has no such trait). `flags_version` 5.
 2. **Pure rule in the domain** (`TraitDoseRule.Classify`): grams of the food per serving
    (amount × grams per unit ÷ servings) × content per 100 g ÷ 100, compared with the
-   threshold; below it is `small`, at or above it `large`.
+   threshold; below it is `small`, at or above it `large`. The cut-off is per serving of the
+   **dish**, so `TraitDoseRule.ClassifyRecipe` then sums the `small` lines of each trait:
+   when together they reach the threshold (two "1 TL Honig" for glaze and dressing), all of
+   them become `large`. `unknown` lines stay `unknown`.
 3. **Nothing turns small by guessing.** No amount, no servings, a unit without a known weight
    ("Prise", "Dose"), or no content value for that food and trait: `unknown`, which always
    counts. `g` and `kg` work for every food; spoons and pieces only with a weight per food.
