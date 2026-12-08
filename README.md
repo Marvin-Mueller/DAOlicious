@@ -42,7 +42,7 @@ and that is often lacking in histamine intolerance, where the project started.
   public sources explain the background ("why matured foods?", "what is DAO?", "how much
   lactose is fine?"), one tap behind the reasons and listed in the help.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
-  sorbitol, salicylates, the 14 EU allergens plus single tree nuts, pork and alcohol,
+  sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts, pork and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
   amounts are fine" and "I do tolerate it" exceptions from your own experience (also up to an amount per
   serving, suggested from the diary).
@@ -64,13 +64,14 @@ and that is often lacking in histamine intolerance, where the project started.
 
 **Plan, shop, cook**
 - **Week plan** with a traffic light per dish, "Fill the week" with green dinners, cooking
-  ahead for later days and the freezer (bought once), and histamine hints for leftovers and
-  fresh fish.
+  ahead for later days and the freezer (bought once), histamine hints for leftovers and
+  fresh fish, and roughly what the week's shopping costs from the prices you paid.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your
-  favourite markets, opening hours, the prices you paid and your usual product per item.
+  favourite markets, opening hours, the prices you paid (also read from a receipt) and your usual product per item.
 - **At home**: after shopping, put the ticked-off items away with one tap; the Shopping
   tab then knows what is in the cupboard, how much is left and since when a pack is open.
+  A product scanned in the shop goes in straight from its answer, with its package size.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether
   it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
   an ingredient the app does not know makes it "not sure", never green. A scanned product
@@ -85,7 +86,8 @@ and that is often lacking in histamine intolerance, where the project started.
   "start timer", or let it read the step aloud; recognition runs only on the device.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline, and
-  shared as an image, as text or on paper.
+  shared as an image, as text or on paper; below it, the words packs in that language
+  print for what to avoid, for the shop abroad.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before
