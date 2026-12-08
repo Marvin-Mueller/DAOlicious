@@ -146,3 +146,19 @@ public enum SighiCategory
     /// <summary>Other / miscellaneous.</summary>
     Other = 11,
 }
+
+/// <summary>
+/// How much of a dose-sensitive trait (fructose, sorbitol) one serving of a recipe line brings,
+/// decided at ingest from the amount per serving and a published threshold (ADR 0028).
+/// </summary>
+public enum DoseClass
+{
+    /// <summary>No amount, no servings, an unknown unit or no content data: always counts.</summary>
+    Unknown = 0,
+
+    /// <summary>Below the published threshold per serving.</summary>
+    Small = 1,
+
+    /// <summary>At or above the threshold per serving.</summary>
+    Large = 2,
+}

@@ -35,7 +35,7 @@ var sighi = sighiCachePath is not null
 // Histamine (SIGHI), lactose, food traits and substitutions in one knowledge base (ADR 0007).
 var knowledge = KnowledgeBase.Create(sighi);
 var names = new NameTranslations();
-var processor = new IngestProcessor(knowledge, knowledge, names.For);
+var processor = new IngestProcessor(knowledge, knowledge, names.For, TraitDoseRepository.LoadEmbedded());
 
 // JSON serialiser options
 // UnsafeRelaxedJsonEscaping: emit Unicode characters (umlauts) as-is instead of \uXXXX escaping.

@@ -1,0 +1,36 @@
+// Dose data for "small amounts are fine" (ADR 0028). Ingest only.
+// thresholds: grams of the substance per serving below which a serving counts as low,
+// published low-FODMAP cut-offs [VA]: excess fructose < 0.15 g; polyols < 0.4 g, of which
+// sorbitol gets half (0.2 g) because mannitol may come on top (conservative); total
+// oligosaccharides < 0.3 g, of which fructans get half (0.15 g) because GOS may come on top.
+// foods: content in g per 100 g of the food, rounded up (conservative), and grams per recipe
+// unit ("" = a bare count like "2 Äpfel"). Keys are matched against the whole folded
+// canonical name, so "Apfelsaft" or "Bio-Honig" get no entry and stay "unknown".
+// Excess fructose = fructose minus glucose, from USDA FoodData Central, SR Legacy [FDC].
+// Fructans: garlic takes the top of the range Muir et al. report for the high-fructan
+// vegetables [MU07]; wheat flour the value of the Swedish FODMAP database [LI20].
+// Weights per spoon and clove from [FDC], rounded up.
+// A trait without content here is "unknown" for that food and always counts.
+{
+  "thresholds": { "Fructose": 0.15, "Sorbitol": 0.2, "Fructans": 0.15 },
+  "foods": [
+    { "keys": ["honig"], "source": "FDC 169640: fructose 40.9 g, glucose 35.8 g",
+      "contents": { "Fructose": 5.2 },
+      "units": { "el": 21, "tl": 7, "ml": 1.42 } },
+    { "keys": ["apfel", "aepfel"], "source": "FDC 171688 (NDB 09003): fructose 5.9 g, glucose 2.4 g; medium apple 182 g",
+      "contents": { "Fructose": 3.5 },
+      "units": { "": 182, "stück": 182 } },
+    { "keys": ["birne", "birnen"], "source": "FDC 169118 (NDB 09252): fructose 6.4 g, glucose 2.6 g; medium pear 178 g",
+      "contents": { "Fructose": 3.9 },
+      "units": { "": 178, "stück": 178 } },
+    { "keys": ["knoblauch"], "source": "MU07: high-fructan vegetables 1.2-17.4 g/100 g fw, garlic the highest; clove 3 g (FDC NDB 11215), rounded up to 4 g",
+      "contents": { "Fructans": 17.4 },
+      "units": { "zehe": 4 } },
+    { "keys": ["knoblauchzehe", "knoblauchzehen"], "source": "as knoblauch; a bare count is cloves here",
+      "contents": { "Fructans": 17.4 },
+      "units": { "": 4, "stück": 4 } },
+    { "keys": ["mehl", "weizenmehl", "weissmehl"], "source": "LI20: 1.3 g fructans/100 g wheat flour; tablespoon 7.8 g (FDC NDB 20081: cup 125 g), rounded up to 10 g, teaspoon 3 g",
+      "contents": { "Fructans": 1.3 },
+      "units": { "el": 10, "tl": 3 } }
+  ]
+}
