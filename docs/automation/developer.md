@@ -290,8 +290,9 @@ The review should start right away, not only at the next safety-net run:
    `fire_trigger`, without extra text; find the trigger id by name via `list_triggers`).
    It starts a fresh, independent session that checks all PRs with `auto:review-requested`.
    Follow the fire rules in `docs/automation/README.md` ("Start budget and run ledger"):
-   if a review run is active there, do **not** fire, it picks your PR up before it ends;
-   if the start budget is used up, do not fire either (step 3).
+   run `scripts/run-budget.sh review` first; on `fire=no` (a review run is active and
+   will pick your PR up before it ends, or the start budget is used up) do **not** fire
+   and go on with step 3.
 2. If firing fails (not if you skipped it on purpose): start a **review subagent** with an empty context (agent tool, type
    `general-purpose`). It gets only: "You are the independent review agent of DAOlicious.
    Review PR #<n> following docs/automation/reviewer.md on origin/master, in a git worktree
@@ -327,9 +328,12 @@ Scheduled tasks start at most hourly (hard limit of the scheduler). So that work
 pause until the next full hour, runs start their successors themselves with `fire_trigger`
 **without extra text** on the scheduled task "DAOlicious developer agent" (find the id by
 name via `list_triggers`; it starts a fresh, independent session). Every fire follows the
-rules in `docs/automation/README.md` ("Start budget and run ledger"): ledger comment first,
-no fire once the hourly start budget is used up. A fired run must find work: an empty
-start costs as much of Marvin's session budget as a feature.
+rules in `docs/automation/README.md` ("Start budget and run ledger"):
+`scripts/run-budget.sh dev` (or `idea`) first, ledger comment, then fire; no fire on
+`fire=no`. A fired run must find work: an empty start costs as much of Marvin's session
+budget (500 starts a day for his whole account, his own threads included) as a feature.
+Fan-out, successor and idea agent stop once three quarters of the daily fired-run budget
+is used (README rule 5); hand-backs and reviews get the rest.
 
 Thresholds below come from the throughput limits in `docs/automation/README.md` (boost or
 normal column by date). The conflict brake there blocks fan-out and successors.

@@ -106,7 +106,8 @@ anything. To end the boost early, set the date to the past.
 | Max developer runs in parallel (open auto PRs with `auto:in-progress`) | 6 | 12 |
 | Fan-out only while at least this many more free entries remain | 2 | 1 |
 | Fire the idea agent when free "Ready" entries drop below | 3 | 24 (2 × parallel) |
-| Max fired runs per rolling 60 minutes (all kinds, ledger below) | 8 | 12 |
+| Max fired runs per rolling 60 minutes (all kinds, ledger below) | 5 | 8 |
+| Max fired runs per rolling 24 hours (all kinds, ledger below) | 100 | 160 |
 
 **Conflict brake (always):** if **4 or more** open auto PRs currently have a merge
 conflict (`mergeable: false` on `GET .../pulls/<n>`), no fan-out and no successor runs;
@@ -129,14 +130,25 @@ first line is a marker:
 | `<!-- auto-fanout slug=<slug> run=<id> until=<UTC ISO time> -->` | developer run, before a fan-out | backlog entry reserved for the fired run (15 min); the fired run edits it to `auto-fanout taken slug=…` |
 
 Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
-1. Read the recent ledger with one call:
-   `gh api "repos/Marvin-Mueller/DAOlicious/issues/322/comments?since=<now-60min>&per_page=100"`.
-2. If at least "Max fired runs per rolling 60 minutes" `auto-fire` comments were created
-   in the last 60 minutes: do **not** fire; the hourly run or a later run picks the work up.
-3. **Review** is fired only if no `auto-review-active` comment has `until` in the future.
-   A review run that is already working picks up newly ready PRs itself (reviewer.md
-   section 1), so a second one would only find locked PRs.
-4. Otherwise post the `auto-fire` comment, then fire. If the fire is refused, edit the
+1. Check the budget with `scripts/run-budget.sh <dev|review|idea>` (from `origin/master`).
+   It reads the ledger, compares it with both "Max fired runs" rows of the throughput
+   table (boost or normal by date) and prints e.g.
+   `fired_60m=3/8 fired_24h=41/160 review_active=no finish_only=no fire=yes`; exit code 1 means
+   do **not** fire. A review run doing a review fan-out passes
+   `--ignore-own-heartbeat <its run id>`.
+2. If it says `fire=no`: do **not** fire and do not retry; the hourly run or a later run
+   picks the work up. This is normal, not an error, and needs no message to Marvin.
+3. **Review** is fired only if no `auto-review-active` comment has `until` in the future
+   (the script checks this for `review`). A review run that is already working picks up
+   newly ready PRs itself (reviewer.md section 1), so a second one would only find locked PRs.
+4. **Only fire for work that exists now and that nobody holds:** a dev run only for a
+   reserved `auto-fanout` entry, a PR with `auto:changes-requested` without an active
+   lock, or a red deploy; a review run only for an unlocked PR with
+   `auto:review-requested` whose CI is not red. "Probably more work later" is no reason.
+5. **Finishing beats starting:** once `fired_24h` has reached three quarters of the daily
+   maximum (`finish_only=yes`), only hand-backs (`auto:changes-requested`, red deploy) and reviews are fired;
+   no fan-out, no successor and no idea agent until the count drops again.
+6. Otherwise post the `auto-fire` comment, then fire. If the fire is refused, edit the
    comment to `auto-fire refused …` (it no longer counts).
 
 Hourly scheduled runs do not write `auto-fire` comments. The ledger is never cleaned by
@@ -163,9 +175,11 @@ nothing and say so in the final message.
   (developer.md section 8), developers fire the review. The scheduler also limits how often
   a task may be fired per hour; when that limit hits, the chain pauses until the next
   hourly run. Idle runs end the chain, so an empty backlog costs no quota.
-- **Session starts:** at most 500 per rolling 24 hours for Marvin's whole account. The
-  start budget above keeps the automation at roughly 12 fired + 3 scheduled runs per hour
-  in boost and 8 + 3 normally, so Marvin's own threads always have room.
+- **Session starts:** at most 500 per rolling 24 hours for Marvin's whole account; when it
+  is used up, *every* start is refused, Marvin's own threads included (2026-12-08: about
+  9 hours without any run). The automation stays well below 300 starts a day: scheduled
+  runs are 56 a day (developer and review hourly, idea agent every 3 hours), fired runs at most 160 a day in boost and 100 normally (8 or 5 per hour), so
+  well over 250 starts stay free for Marvin.
 - **Branches** are deleted by GitHub after the merge ("Automatically delete head
   branches"); the cloud proxy refuses branch deletion by agents (403).
 

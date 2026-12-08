@@ -54,7 +54,8 @@ until none is left or 90 minutes have passed. Then set `until` to now.
 **Review fan-out** (only when review is clearly the bottleneck): right after you locked
 your first candidate, if at least **4 more** unlocked candidates are waiting, fire the
 scheduled task "DAOlicious review agent" once (`fire_trigger` without text, id via
-`list_triggers`, following the fire rules in the README, except that your own active
+`list_triggers`, following the fire rules in the README; check with
+`scripts/run-budget.sh review --ignore-own-heartbeat <your run id>`, so that only your own
 heartbeat does not block it). At most once per run; if the fire is refused, do not retry.
 
 - **Stacked PRs** (`auto:stacked`, base is not `master`): reviewing and judging
