@@ -3,10 +3,11 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // Scan to tick off (wish 13e): the answer for a scanned product lists the open list lines it
 // probably is; a tap ticks the line off and the sheet stays on the answer with a confirmation.
 // "Keep as our product" also stores the product for the item (store of wish 11c). The number
-// field stands in for the camera. Shared list, so phone run only.
+// field stands in for the camera. Runs in the second household of scripts/e2e.sh (project
+// "handy-fresh"), so it does not share the list or the scanned demo product with
+// scanner.spec.ts, and it puts the list back as it found it.
 
-test('Scan to tick off: the matching line is offered, ticked off and the product kept', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
+test('Scan to tick off: the matching line is offered, ticked off and the product kept', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
