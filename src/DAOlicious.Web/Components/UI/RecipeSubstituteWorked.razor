@@ -1,0 +1,70 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@inject IRecipeQuery Recipes
+@inject SubstituteExperienceStore Experience
+
+@* "Hat der Ersatz geklappt?" (wish 36c, ADR 0056 decision 3): one row per substitute the party
+   cooks with, right below "Wie war's?". Taste and cooking only, never tolerance; a "no" moves
+   the substitute down for the household, it never changes the traffic light. Plain form posts. *@
+@if (_rows.Count > 0)
+{
+    <section id="@SubstituteWorked.Anchor" class="section tried tried--swaps" aria-labelledby="swaps-worked-heading">
+        <h2 id="swaps-worked-heading" class="section__title">@T["Swap.Worked"]</h2>
+        <p class="hint tried__hint">@T["Swap.Worked.Hint"]</p>
+        <ul class="tried__list">
+            @foreach (var row in _rows)
+            {
+                var label = T["Swap.Worked.Row", row.SubstituteShown, row.OriginalShown];
+                <li class="tried__row">
+                    <div class="tried__who">
+                        <strong class="tried__name">@label</strong>
+                        @if (row.Answer is { } answer)
+                        {
+                            <span class="tried__state @(answer.Worked ? "tried__state--ok" : "tried__state--no")">
+                                <Icon Name="@(answer.Worked ? "check" : "x")" />@(answer.Worked ? T["Swap.Worked.Yes.State"] : T["Swap.Worked.No.State"])
+                            </span>
+                        }
+                    </div>
+                    <form class="tried__quick" method="post" action="/rezept/ersatz-geklappt" data-enhance aria-label="@T["Swap.Worked.Question", label]">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="recipeId" value="@RecipeId" />
+                        <input type="hidden" name="original" value="@row.Original" />
+                        <input type="hidden" name="substitute" value="@row.Substitute" />
+                        <button type="submit" name="worked" value="true" class="btn btn--secondary" aria-pressed="@Pressed(row, true)"><Icon Name="check" />@T["Recipe.Tried.Yes"]</button>
+                        <button type="submit" name="worked" value="false" class="btn btn--secondary" aria-pressed="@Pressed(row, false)"><Icon Name="x" />@T["Recipe.Tried.No"]</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    /// <summary>Id of the recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>The party cooking (its substitutes are asked about).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<IntoleranceSettings> Audience { get; set; } = [];
+
+    /// <summary>The language the recipe is shown in (names of ingredient and substitute).</summary>
+    [Parameter, EditorRequired] public ContentLanguage Language { get; set; } = ContentLanguage.Original;
+
+    /// <summary>Only substitutes without an answer for this recipe (end of the cooking mode).</summary>
+    [Parameter] public bool OnlyOpen { get; set; }
+
+    private IReadOnlyList<SubstituteWorkedRow> _rows = [];
+
+    protected override void OnParametersSet()
+    {
+        // Keys are the German names; the shown names come from the same recipe in the shown language.
+        var german = Recipes.GetById(RecipeId);
+        var shown = Language.IsOriginal ? german : Recipes.GetById(RecipeId, Language);
+        var rows = german is null || shown is null
+            ? []
+            : SubstituteWorked.Rows(german, shown, Audience, Experience.ForRecipe(RecipeId));
+        _rows = OnlyOpen ? [.. rows.Where(r => r.Answer is null)] : rows;
+    }
+
+    private static string Pressed(SubstituteWorkedRow row, bool worked) =>
+        row.Answer is { } answer && answer.Worked == worked ? "true" : "false";
+}
