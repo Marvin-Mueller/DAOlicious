@@ -48,11 +48,16 @@ public sealed record StoredVariant(
     /// <c>swaps_key</c> in <c>write_variant.py</c>.
     /// </summary>
     public static string SwapKeyOf(IEnumerable<(int Line, string Substitute)> swaps) =>
-        string.Join('|', swaps.OrderBy(s => s.Line).Select(s => $"{s.Line.ToString(System.Globalization.CultureInfo.InvariantCulture)}={s.Substitute}"));
+        string.Join('|', swaps.OrderBy(s => s.Line).Select(s => $"{s.Line.ToString(System.Globalization.CultureInfo.InvariantCulture)}={s.Substitute.Trim()}"));
 
     /// <summary>
     /// The variant as a recipe detail on top of its base (id, title, image, origin and
     /// portions stay the base's), ready for the same evaluation and pages as the original.
+    /// Pass the German, unevaluated original: variant texts are German (translations follow
+    /// ADR 0008 step 2), and per-person state of the original (tolerated and small-amount
+    /// flags) is dropped, because it belongs to the original's lines. Verdict and
+    /// <see cref="RecipeDetail.HasUnfixableCore"/> are the stored ones, valid for the default
+    /// settings only; evaluate the result for a party (<see cref="RecipeEvaluation"/>).
     /// </summary>
     public RecipeDetail On(RecipeDetail original)
     {
@@ -70,6 +75,8 @@ public sealed record StoredVariant(
             TotalTimeMinutes = TotalTimeMinutes,
             HasLegacyFlags = HasLegacyFlags,
             IsTranslated = false,
+            ToleratedFlags = null,
+            SmallAmountFlags = null,
         };
     }
 }

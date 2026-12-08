@@ -98,13 +98,17 @@ shopping list each grow their own idea of "which text is this".
   flags. It still holds what decision 1 wanted: the key is what is resolved, not who eats;
   two parties with the same substitutes share one variant, and two parties with the same
   concerns but different chosen substitutes (oat cream or lactose-free cream) get the text
-  that fits their substitute. The column keeps its name (contract, ADR 0026).
-- **Stale means removed.** Re-rating (`rerate.py`, ADR 0019) deletes a variant whose base text
-  changed (`source_hash`, the same hash as the translations) and re-rates the others from their
-  stored lines when the rules changed. The runtime therefore never compares hashes; a removed
+  that fits their substitute. The column keeps its name (contract, ADR 0026). Substitutes are
+  trimmed on both sides, and a substitute holding `|` or `=` is refused by the job.
+- **Stale means removed.** Writing a recipe row with other text (edit, re-import:
+  `upsert_recipe`) deletes its variants whose `source_hash` (the same hash as the translations)
+  no longer matches; re-rating (`rerate.py`, ADR 0019) also removes variants of unreadable or
+  changed recipes and re-rates the others from their stored lines, with the same role
+  classifier as the recipes, when the rules changed. The runtime therefore never compares hashes; a removed
   variant falls back to the derived view until one is written again on request.
 - **Every line says what it stands for.** Each stored line carries `replaces` (index of the
   base line, -1 for a helper ingredient), so the page can name "statt Sahne" and "neu"
   without matching text. The ingest rejects an answer that rewrites an untouched line, leaves
   out a swap, drops or reorders a base line, changes the number of steps, adds more than two
-  helper ingredients or lists a change without a reason.
+  helper ingredients, lists a change without a reason, or changes anything it does not list
+  (every changed step, every changed time, every helper line needs its own listed change).

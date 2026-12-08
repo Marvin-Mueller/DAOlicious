@@ -71,10 +71,10 @@ public sealed partial class SqliteRecipeQuery
         var result = Enumerable.Repeat(-1, count).ToArray();
         try
         {
-            var raw = JsonSerializer.Deserialize<ReplacesJson[]>(json, JsonOptions) ?? [];
+            var raw = JsonSerializer.Deserialize<ReplacesJson?[]>(json, JsonOptions) ?? [];
             for (var i = 0; i < Math.Min(raw.Length, count); i++)
             {
-                result[i] = raw[i].Replaces ?? -1;
+                result[i] = raw[i]?.Replaces ?? -1;
             }
         }
         catch (JsonException)
@@ -89,7 +89,8 @@ public sealed partial class SqliteRecipeQuery
     {
         try
         {
-            return [.. (JsonSerializer.Deserialize<ChangeJson[]>(json, JsonOptions) ?? [])
+            return [.. (JsonSerializer.Deserialize<ChangeJson?[]>(json, JsonOptions) ?? [])
+                .OfType<ChangeJson>()
                 .Where(c => !string.IsNullOrWhiteSpace(c.Kind) && !string.IsNullOrWhiteSpace(c.Reason))
                 .Select(c => new VariantChange(c.Kind!, c.Where, c.Reason!))];
         }

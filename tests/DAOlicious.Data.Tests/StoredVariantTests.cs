@@ -107,4 +107,30 @@ public sealed class StoredVariantTests : IDisposable
     [Fact]
     public void SwapKeyOf_MatchesTheIngestFormat() =>
         Assert.Equal("1=Hafersahne|4=Reismehl", StoredVariant.SwapKeyOf([(4, "Reismehl"), (1, "Hafersahne")]));
+
+    [Fact]
+    public void SwapKeyOf_TrimsTheSubstitute_LikeTheIngest() =>
+        Assert.Equal("1=Hafersahne", StoredVariant.SwapKeyOf([(1, " Hafersahne ")]));
+
+    [Fact]
+    public void Variants_NullEntriesInChanges_AreSkipped()
+    {
+        CreateVariantsTable();
+        InsertVariant(changes: """[null, {"kind":"time","where":-1,"reason":"Länger."}]""");
+
+        Assert.Equal(["time"], Assert.Single(_query.Variants("gratin")).Changes.Select(c => c.Kind));
+    }
+
+    [Fact]
+    public void On_DropsThePerPersonStateOfTheOriginal()
+    {
+        CreateVariantsTable();
+        InsertVariant();
+        var original = _query.GetById("gratin")! with { ToleratedFlags = [], SmallAmountFlags = [] };
+
+        var detail = Assert.Single(_query.Variants("gratin")).On(original);
+
+        Assert.Null(detail.ToleratedFlags);
+        Assert.Null(detail.SmallAmountFlags);
+    }
 }
