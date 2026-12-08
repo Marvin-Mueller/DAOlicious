@@ -694,6 +694,8 @@
   "Shopping.Move.Open": "Move {0} to another department",
   "Shopping.Move.Title": "Move “{0}” to",
   "Shopping.Move.TitlePlain": "Move to another department",
+  "Shopping.Move.Remembered": "Remembered: next time it goes to {0} again.",
+  "Shopping.Move.Forget": "Forget",
   "Shopping.AddPlaceholder": "Add something, e.g. bread",
   "Shopping.AllDone": "All done",
   "Shopping.AllDone.Text": "Everything is ticked off. You can remove done items below.",

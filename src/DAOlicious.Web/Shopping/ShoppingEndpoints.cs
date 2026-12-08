@@ -29,6 +29,9 @@ public static class ShoppingEndpoints
     /// <summary>Moves a line to another department (aisle).</summary>
     public const string MovePath = "/einkauf/gang";
 
+    /// <summary>Forgets the department remembered for an item (from the move sheet).</summary>
+    public const string ForgetAislePath = "/einkauf/gang-vergessen";
+
     /// <summary>Most lines one sync may change (a long list, with room to spare).</summary>
     public const int MaxSyncChanges = 500;
 
@@ -129,6 +132,13 @@ public static class ShoppingEndpoints
             {
                 memory.Remember(form["key"].ToString(), form["department"].ToString(), time.GetUtcNow());
             }
+            return Results.LocalRedirect(PagePath);
+        });
+
+        // Only the memory changes: the line stays where it is, the next automatic add guesses again.
+        _ = app.MapPost(ForgetAislePath, (IFormCollection form, ShoppingAisleMemory memory) =>
+        {
+            _ = memory.Forget(form["key"].ToString());
             return Results.LocalRedirect(PagePath);
         });
 
