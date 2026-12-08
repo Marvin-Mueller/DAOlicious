@@ -89,3 +89,4 @@ Briefly, with a reason.
 - [0055 Rating per person: stars next to "Tolerated it?", never part of the traffic light](0055-rating-per-person.md)
 - [0056 Substitutes: one sheet from the stored flag, household learning only reorders](0056-substitute-sheet-and-household-learning.md)
 - [0060 Step photos and videos: source images stored per step at ingest, own photos as household extras](0060-step-media-stored-per-step-index.md)
+- [0058 Cooking course paths: content files that point at kinds of dishes, progress read from "Vertragen?"](0058-cooking-course-paths-as-content-files-progress-from-answers.md)
