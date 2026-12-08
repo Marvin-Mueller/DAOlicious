@@ -40,3 +40,14 @@ person, and so far all household state was shared by every account.
 - Free-text meals count only through words that match canonical ingredient names already
   in the collection; anything else is visible to the person and the doctor, not counted.
 - If more household state becomes personal later, `DiaryAccess` is the pattern to follow.
+
+## Addendum 2026-12-08: the diary is a main tab
+
+The diary first lived under Settings → Health, one row on `/profile`. It is daily use
+(log a meal, log complaints) and will hold nutrition tracking (`docs/plans/nutrition.md`),
+so it is now the fourth place in the main navigation (`NavMenu.razor`): Recipes, Week,
+Shopping, Diary, Settings. That is the five-tab maximum of the design system; a sixth
+place must replace one or move under another. The Settings row and its "Health" section
+are gone, the app-icon shortcut and the "Tolerated it?" link already pointed at
+`/tagebuch`. Visibility (rule 2) is unchanged: an account without a visible diary sees
+the empty state, as before.
