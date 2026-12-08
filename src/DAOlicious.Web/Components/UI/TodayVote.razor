@@ -53,9 +53,8 @@ else if (Vote is { IsOpen: true } open)
                         </a>
                         @if (_voter is not null && candidate.Verdict is Verdict.Green or Verdict.Yellow)
                         {
-                            <button type="submit" name="recipeId" value="@candidate.Id" class="btn btn--secondary vote__pick" aria-pressed="@(mine ? "true" : "false")">
-                                @(mine ? T["Vote.Picked"] : T["Vote.Pick"])<span class="visually-hidden">: @candidate.Title</span>
-                            </button>
+                            <button type="submit" name="recipeId" value="@candidate.Id" class="btn btn--secondary vote__pick" aria-pressed="@(mine ? "true" : "false")"
+                                    aria-label="@($"{(mine ? T["Vote.Picked"] : T["Vote.Pick"])}: {candidate.Title}")">@(mine ? T["Vote.Picked"] : T["Vote.Pick"])</button>
                         }
                     </li>
                 }
@@ -78,7 +77,7 @@ else if (Vote is { Winner: { } winner } ended)
 {
     var votes = ended.Ballots.Count(b => b.Value == winner);
     <details class="vote vote--ended" data-testid="vote-result">
-        <summary class="vote__lead">@T["Vote.Result", votes, ended.Ballots.Count]@(_tie ? " " + T["Vote.Tie"] : "")</summary>
+        <summary class="vote__lead">@T["Vote.Result", votes, ended.Ballots.Count]@(_tie ? " " + T["Vote.Tie"] : "")<Icon Name="chevron-down" Class="vote__chevron" /></summary>
         <ul class="list vote__list">
             @foreach (var candidate in _candidates)
             {
