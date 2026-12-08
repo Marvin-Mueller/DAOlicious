@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------------------
-   Settings (overview /profile, person, group and language pages) and the
-   "?" help button in the top bar. Tokens only (tokens.css).
+   Settings (overview /profile, person, group and language pages), the
+   "?" help button and the round household button in the top bar. Tokens only (tokens.css).
 --------------------------------------------------------------------------- */
 
 /* Help: quiet round button at the far right of the top bar. */
@@ -14,6 +14,35 @@
 @media (min-width: 48rem) {
     .topnav + .topbar__help { margin-left: 0; }
 }
+
+/* Household and settings: the person's initial in a soft accent circle, like the profile
+   button of iOS apps; the tap target is the full --tap-min square around it. */
+.topbar__me {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    margin-left: calc(var(--space-2) - var(--space-4));
+    border-radius: 50%;
+    color: var(--color-accent);
+}
+.topbar__me .icon,
+.topbar__initial {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--color-accent-soft);
+}
+.topbar__me .icon { padding: var(--space-1); }
+.topbar__initial { font-weight: var(--weight-strong); font-size: var(--text-sm); line-height: 1; }
+.topbar__me:hover .icon,
+.topbar__me:hover .topbar__initial { background: var(--color-control-on); }
+.topbar__me:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.topbar__me[aria-current] .icon,
+.topbar__me[aria-current] .topbar__initial { color: var(--color-on-accent); background: var(--color-accent); }
 
 /* Overview: short rows that open a page each; two columns on wide screens. */
 .settings { max-width: var(--content-max); }

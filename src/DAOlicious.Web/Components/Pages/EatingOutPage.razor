@@ -9,9 +9,11 @@
 <PageTitle>@T["Page.Title", T["EatingOut.Title"]]</PageTitle>
 
 <div class="narrow">
-<a href="@(_person is null ? "/" : $"/profile/person/{Uri.EscapeDataString(_person.Id)}")" class="back-link">
-    <Icon Name="chevron-left" />@(_person is null ? T["Nav.Recipes"] : _person.Name)
-</a>
+@* A tab of its own: back only when opened from a person's page. *@
+@if (_person is not null)
+{
+    <a href="/profile/person/@Uri.EscapeDataString(_person.Id)" class="back-link"><Icon Name="chevron-left" />@_person.Name</a>
+}
 <EatingOutTabs Subtitle="@T["EatingOut.Subtitle"]" ShowTabs="@(_person is null)" />
 
 @if (_person is null)
