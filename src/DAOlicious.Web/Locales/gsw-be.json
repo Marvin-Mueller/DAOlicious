@@ -1355,8 +1355,6 @@
   "Pantry.Switch.Home": "Deheime",
   "Pantry.Switch.HomeCount": "Deheime · {0}",
   "Pantry.Title": "Deheime",
-  "Pantry.Count.one": "{0} Sach deheime",
-  "Pantry.Count.other": "{0} Sache deheime",
   "Pantry.OpenedCount.one": "{0} dervo offe",
   "Pantry.OpenedCount.other": "{0} dervo offe",
   "Pantry.AddLabel": "Was isch deheime?",

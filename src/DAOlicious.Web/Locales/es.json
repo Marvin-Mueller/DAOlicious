@@ -1355,8 +1355,6 @@
   "Pantry.Switch.Home": "En casa",
   "Pantry.Switch.HomeCount": "En casa · {0}",
   "Pantry.Title": "En casa",
-  "Pantry.Count.one": "{0} cosa en casa",
-  "Pantry.Count.other": "{0} cosas en casa",
   "Pantry.OpenedCount.one": "{0} abierta",
   "Pantry.OpenedCount.other": "{0} abiertas",
   "Pantry.AddLabel": "¿Qué hay en casa?",
