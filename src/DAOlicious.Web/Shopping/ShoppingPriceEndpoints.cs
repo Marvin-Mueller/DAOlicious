@@ -17,8 +17,10 @@ public static class ShoppingPriceEndpoints
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static IEndpointRouteBuilder MapShoppingPriceEndpoints(this IEndpointRouteBuilder app)
     {
+        _ = Receipts.ReceiptUploadEndpoints.MapReceiptUploadEndpoints(app);
+
         _ = app.MapPost(Path, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices,
-            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, TimeProvider time) =>
+            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, Import.DraftStore drafts, TimeProvider time) =>
         {
             var names = form["name"];
             var amounts = form["price"];
@@ -30,6 +32,8 @@ public static class ShoppingPriceEndpoints
             IReadOnlyList<(string Item, string Product)> kept = [];
             if (fromReceipt)
             {
+                // A read photo or PDF is not kept once its prices are saved (ADR 0030, privacy).
+                drafts.DeleteReceipt(form[Receipts.ReceiptCheck.Marker].ToString());
                 // Lines picked by hand for an item: their price fills an empty field, and they are remembered (wish 11b).
                 var sources = form["source"];
                 var lines = form["line"];
