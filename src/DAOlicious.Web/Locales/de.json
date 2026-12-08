@@ -1,7 +1,8 @@
 {
   "About.Disclaimer": "Kein medizinisches Versprechen: „Passt“ heißt laut Liste verträglich. Deine Grenze testest du selbst.",
-  "About.Text": "Wir prüfen jede Zutat auf Histamin, Laktose, Allergene und die Ernährung jeder Person. Passt eine tragende Zutat nicht und gibt es keinen Ersatz, gilt das Rezept als „Passt nicht“.",
+  "About.Text": "Wir prüfen jede Zutat auf Histamin, Laktose, Fruktose, Sorbit, Allergene und die Ernährung jeder Person. Passt eine tragende Zutat nicht und gibt es keinen Ersatz, gilt das Rezept als „Passt nicht“.",
   "About.Title": "So bewerten wir",
+  "App.Description": "Rezepte, Wochenplan und Einkaufsliste für Haushalte mit Unverträglichkeiten: pro Person bewertet, mit Ersatz.",
   "Audience.All": "Alle",
   "Audience.Everyone": "Alle zusammen",
   "Audience.Guest": "Gast",

@@ -1,7 +1,8 @@
 {
   "About.Disclaimer": "Sin promesa médica: «Apta» significa tolerable según la lista. Tu propio límite lo compruebas tú.",
-  "About.Text": "Comprobamos cada ingrediente según histamina, lactosa, alérgenos y la dieta de cada persona. Si un ingrediente principal no va y no tiene sustituto, la receta cuenta como «No apta».",
+  "About.Text": "Comprobamos cada ingrediente según histamina, lactosa, fructosa, sorbitol, alérgenos y la dieta de cada persona. Si un ingrediente principal no va y no tiene sustituto, la receta cuenta como «No apta».",
   "About.Title": "Cómo valoramos",
+  "App.Description": "Recetas, plan semanal y lista de la compra para hogares con intolerancias: valoradas por persona, con sustitutos.",
   "Audience.All": "Todos",
   "Audience.Everyone": "Todos juntos",
   "Audience.Guest": "Invitado",
