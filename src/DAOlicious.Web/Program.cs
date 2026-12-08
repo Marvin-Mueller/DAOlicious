@@ -46,10 +46,10 @@ var profilesPath = builder.Configuration["Daolicious:ProfilesPath"];
 profilesPath = string.IsNullOrWhiteSpace(profilesPath)
     ? Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "profiles.json")
     : profilesPath;
-_ = builder.Services.AddSingleton(new ProfileStore(profilesPath));
 // The household's folder (next to the profiles) with the one lock its stores share (ADR 0027).
 var household = new HouseholdFolder(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!);
 _ = builder.Services.AddSingleton(household);
+_ = builder.Services.AddSingleton(new ProfileStore(profilesPath, household.Gate));
 
 // Saved groups ("Haushalt") next to the profiles; today's choice resets at night in this zone.
 var groupsPath = household.PathOf("groups.json");
@@ -63,15 +63,14 @@ _ = builder.Services.AddSingleton(sp => new AudienceResolver(
 
 // Accounts with passkeys (ADR 0015), next to the profiles.
 var accountsPath = household.PathOf(AccountStore.FileName);
-_ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment());
+_ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment(), household.Gate);
 
 // The household's shopping list, also next to the profiles.
 _ = builder.Services.AddSingleton(new ShoppingListStore(
     household.PathOf(ShoppingListStore.FileName)));
 _ = builder.Services.AddScoped<OwnEntryDepartment>();
 // The food and symptom diary, per person (ADR 0025).
-_ = builder.Services.AddSingleton(new DiaryStore(
-    household.PathOf(DiaryStore.FileName)));
+_ = builder.Services.AddSingleton(new DiaryStore(household.PathOf(DiaryStore.FileName), household.Gate));
 // The week plan (recipes per day and meal with their party), next to the list.
 _ = builder.Services.AddSingleton<MealPlanStore>();
 // Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.

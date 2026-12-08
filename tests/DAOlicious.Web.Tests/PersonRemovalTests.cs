@@ -89,15 +89,23 @@ public sealed class PersonRemovalTests : IDisposable
             CancellationToken.None,
             TaskCreationOptions.LongRunning,
             TaskScheduler.Default);
-        held.Wait();
+        try
+        {
+            Assert.True(held.Wait(TimeSpan.FromSeconds(10)));
 
-        var deleting = Task.Run(() => PersonRemoval.Delete(_robin.Id, _household, _people, _accounts, _diary, Now));
-        await Task.Delay(200);
-        Assert.False(deleting.IsCompleted);
+            // Only the delete runs here: reading a store now would wait for the gate too.
+            var deleting = Task.Run(() => PersonRemoval.Delete(_robin.Id, _household, _people, _accounts, _diary, Now));
+            await Task.Delay(200);
+            Assert.False(deleting.IsCompleted);
 
-        release.Set();
-        await holder;
-        Assert.True(await deleting);
-        Assert.Empty(_diary.For(_robin.Id));
+            release.Set();
+            await holder;
+            Assert.True(await deleting);
+            Assert.Empty(_diary.For(_robin.Id));
+        }
+        finally
+        {
+            release.Set();
+        }
     }
 }
