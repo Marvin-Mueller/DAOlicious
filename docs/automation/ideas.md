@@ -32,29 +32,24 @@ Rows with an open auto PR are reserved (none at the moment).
 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
-| `diary-without-db` | **Diary without the recipe DB**: the diary page and its doctor report read recipe titles through `IRecipeQuery` unguarded, so an unreadable DB (during an import, broken file) takes the whole diary down; keep it with the stored titles and a calm notice, like the week plan in #117 (idea from #117) | 3 | 1 | 1 | 0 | 4.0 | |
-| `partial-substitute-shopping` | **Partial substitute on the shopping list**: when no substitute fits everyone, the shopping list offers the one that helps most as an extra line ("Laktosefreier Rahm, for Robin") next to the original, from the flags already stored (idea from #118) | 3 | 2 | 1 | 1 | 2.5 | |
-| `own-entry-department` | **Department for own entries**: pick a department when adding an own line to the shopping list (preselected by a plain guess from the stored department names), so it sits in the walking order too; feature map row 🟡 (idea from #102) | 2 | 0 | 1 | 0 | 2.0 | |
-| `tolerated-weigh-yes` | **Weigh "Yes" answers too**: the common-ingredient hint counts only "No" answers; an ingredient that also sits in many tolerated recipes is a weaker suspect, so rank by No minus Yes share and say so in the hint (idea from #104) | 2 | 2 | 1 | 1 | 2.0 | |
-| `share-recipe-link` | **Share a recipe as a link**: read-only public link to the adapted recipe (token like the Bring! link) for receivers without an account (idea from #34) | 2 | 1 | 2 | 1 | 1.0 | |
-| `print-shopping-week` | **Print shopping list and week**: print view for the shopping list and the week plan, same print CSS as the recipe (idea from #44) | 1 | 0 | 1 | 0 | 1.0 | |
-| `more-portals` | **More recipe portals**: Import from more portals via schema.org/Recipe, check ToS/robots.txt per portal and enable it | 3 | 1 | 3 | 1 | 1.0 | |
-| `markets-chain-choice` | **Choose market chains**: Favourite markets: pick chains and set the radius (idea from #75) | 2 | 0 | 2 | 0 | 1.0 | |
-| `a11y-ci-more-pages` | **a11y gate on more pages**: extend the axe spec from #120 to the cooking mode, diary, person settings and the markets list (without map tiles) (idea from #120) | 1 | 0 | 1 | 0 | 1.0 | |
-| `dedupe-verdict-tests` | **Shared test setup for verdict endpoints**: `VerdictEndpointsTests.cs` holds 11 clones of the same arrange block (profile file + recipe row + client call), `AudienceTests`/`ProfileTests` more; extract one builder in the test project (duplication sweep 2026-12-07) | 1 | 0 | 1 | 0 | 1.0 | |
-| `dedupe-ingest-llm` | **One LLM client in the ingest**: `llm_role.py` and `llm_translate.py` repeat the request, retry and JSON-parsing code (3 clones, ~26 lines); move it into one shared helper module, plus the three repeated blocks inside `import_recipes.py` (duplication sweep 2026-12-07) | 1 | 0 | 1 | 0 | 1.0 | |
-| `dedupe-razor-alternatives` | **Reuse the alternatives component**: `Home.razor` repeats the markup of `TolerableAlternatives.razor` twice (24 lines); use the component there, and share the header of `EditRecipe`/`RecipeDetail` and of `ShareSetupPage`/`TimerSetupPage` (duplication sweep 2026-12-07) | 1 | 0 | 1 | 0 | 1.0 | |
-| `data-import` | **Restore from the ZIP**: restore a household from the export ZIP on a fresh instance (idea from #86) | 2 | 0 | 2 | 1 | 0.7 | `data-export` |
-| `data-contract` | **Data contract with version**: Schema version via `PRAGMA user_version`, contract in `docs/`, shared contract test | 1 | 1 | 2 | 1 | 0.7 | |
-| `household-store` | **One store for household data**: Household data lives in nine JSON files next to the DB, each with its own lock and cache, no transaction across files, single household. First an ADR (own `household.db` vs. one shared `JsonStore<T>` with a schema version), then move one store per PR. Needed before more than one household (architecture review 2026-12-07) | 2 | 0 | 3 | 1 | 0.5 | |
-| `split-import` | **Split the import module**: Split `import_recipes.py` (884 lines) into modules | 1 | 0 | 2 | 0 | 0.5 | |
-| `shopping-own-prices` | **Last paid prices**: Shopping list: "last paid" per entry by hand (idea from #76; little relation to intolerances) | 1 | 0 | 2 | 0 | 0.5 | |
-| `cli-path` | **Configurable CLI path**: `score_bridge.py` path to the CLI via an environment variable instead of `bin/Debug/net11.0` | 1 | 0 | 2 | 1 | 0.3 | |
+| `leftovers-histamine` | **Leftovers hint for histamine**: histamine builds up in cooked food kept in the fridge; when the week plan has the same dish on two days in a row and the party includes someone histamine-sensitive, show a calm hint on both days ("Freeze the second portion right after cooking"); plain rule over stored flags and the plan, no lookup (feature map gap: planning with guidance) | 3 | 2 | 1 | 1 | 2.5 | |
+| `fresh-fish-timing` | **Buy fish fresh**: fish and minced meat gain histamine fast; the ingest marks such ingredients with a `perishable` trait (knowledge base, skill `maintain-knowledge-base`, contract change), and the shopping list and week plan say "buy on the cooking day or frozen" for histamine-sensitive parties when the dish is later in the week (feature map gap: shopping with guidance) | 3 | 2 | 2 | 1 | 1.7 | |
+| `own-item-department-memory` | **Remember the aisle of own items**: when an own line is moved to another department, use that department the next time the same name is added with "automatic" (small store on the household folder) (idea from #149) | 2 | 0 | 2 | 0 | 1.0 | |
+| `market-default-chain` | **Default market from the chain choice**: with no favourite market set, preselect a market of the chosen chains for a shopping trip (idea from #134) | 1 | 0 | 1 | 0 | 1.0 | |
+| `price-per-market` | **Price per market**: keep the last noted price per item and market, show the one of the current trip's market (idea from #139, #141) | 1 | 0 | 1 | 0 | 1.0 | |
+| `preference-lifetime` | **One lifetime for preferences**: theme and language cookies still use 365 days; use `PreferenceCookie.MaxAge` (400 days) like the others (idea from #147) | 1 | 0 | 1 | 0 | 1.0 | |
+| `e2e-prices-isolation` | **Independent price E2E**: make `shopping-prices.spec.ts` independent of lines other specs tick off, and add `TestResults/` to `.gitignore` (a hang dump nearly got committed) (idea from #146) | 1 | 0 | 1 | 0 | 1.0 | |
+| `dedupe-profile-tests` | **Shared profile store fixture in tests**: one temp-dir profile/group store host for `AudienceTests` and `ProfileTests` (17 + 13 cloned lines) (idea from #131) | 1 | 0 | 1 | 0 | 1.0 | |
+| `cli-path-follows-sdk` | **CLI folder follows the SDK**: derive the target framework of the default CLI path (`score_bridge.py`) and the Dockerfile publish folders from `Directory.Build.props`, so a .NET major bump needs no hand edits (idea from #140) | 1 | 0 | 1 | 0 | 1.0 | |
+| `household-gate-rest` | **Remaining stores on the household folder**: move shopping list, trip, share, prices, markets, market notes, walking orders, recipe extras, groups onto `HouseholdFolder` (ADR 0027 stage 3, one store per PR), then drop the per-store locks (idea from #138, #146) | 1 | 0 | 2 | 1 | 0.3 | |
+| `restore-own-recipes` | **Restore own recipes from the ZIP**: create drafts from the export's text recipes so they can be checked and saved (idea from #136) | 1 | 0 | 2 | 1 | 0.3 | |
+| `restore-diary` | **Restore the diary from the ZIP**: per person, only for the account that may see it (idea from #136) | 1 | 0 | 2 | 1 | 0.3 | |
 
 ## Recent idea runs
 
 | Date | Source | New entries |
 |---|---|---|
+| 2026-12-08 | Feature map gaps (map almost complete; two histamine gaps in planning and shopping: leftovers and fresh fish); ideas for later from #121–#150 (skipped: print a week range and the sheet check on desktop, too little benefit for the CI time; partial substitute amounts need per-person portions first; diary hints already count meals without complaints); 25 merged entries to Done, `more-portals` to Done (#50), feature map status fixed | 12 |
 | 2026-12-07 | Duplication sweep (149 clones incl. tests, 2.3 %; 3 groups entered; dark tokens in `tokens.css` left alone on purpose, the two blocks must stay identical for auto and explicit dark; `app.css` repeats too small and scattered for one row); ideas for later from #93–#120 (`csp-enforce` held back: nothing reports CSP violations yet, so "ran clean" cannot be checked); 27 merged entries and wish 6b to Done | 8 |
 | 2026-12-07 | Feature map gaps (own walking order per market still open); ideas for later from #34–#88; 33 merged entries and all wishes but 6b to Done, feature map status fixed | 15 |
 | 2026-12-07 | Architecture check (manual review: SQLite concurrency, list performance, JSON stores, security headers) | 4 |
@@ -64,12 +59,13 @@ Rows with an open auto PR are reserved (none at the moment).
 | 2026-12-07 | Comparison with recipe, planner and histamine apps (web search); issue #70, review note #65; #52, #65, #69 to Done | 7 |
 | 2026-12-07 | UX walkthrough (demo data, phone, all flows calm) plus issue #53, ideas from #62; M rows "Tolerated it?" and fructose/sorbitol added; 12 entries to Done | 9 |
 | 2026-12-07 | Feature map gaps (search, cooking mode, sharing, favourites, onboarding, servings, own tolerance, aisles, portals); M rows tastes and translation added | 16 |
-| 2026-12-07 | Switch to the score backlog (existing candidates scored, review notes #26/#32) | 3 |
 
 ## Manual only (protected paths, the automation must not)
 
 - `sqlite-out-of-home`: remove the SqliteException from `Home.razor`, delete the exception in
   `LayerRulesTests.KnownSqliteLeaks` (architecture tests are protected).
+- `drop-import-legacy-cap`: drop the `import_recipes.py` entry from `legacy_cap` in
+  `scripts/guardrails.sh` now that the module is split (#137; guardrails are protected).
 
 ## Needs Marvin
 
@@ -135,3 +131,11 @@ Nothing open. (Login via Google/Apple was replaced by `accounts-passkeys` on 202
 - Oat cream in gratins (#109), tick off in the cooking mode (#110), people and access in one place (#114)
 - Same market again (#115), times for own recipes (#116), empty states (#117)
 - Substitute for most people (#118), delete your own account (#119), accessibility in CI (#120)
+- Print shopping list and week (#121), diary without the DB (#123), partial substitute on the list (#124)
+- Department for own entries (#125), weigh "Yes" answers (#128), less duplication (#129, #131, #132, #147)
+- a11y gate on more pages and every sheet (#130, #150), choose market chains (#134), data contract (#135)
+- Restore from the ZIP (#136), split the import module (#137), household folder stages 1–2 (#138, #146)
+- Last paid prices and trip total (#139, #141), configurable CLI path (#140), untick all (#144)
+- Week plan fail-safe query (#143), schema mismatch alert (#148), move a line to another aisle (#149)
+- More recipe portals: any site imports through schema.org/Recipe with a robots.txt check (#50)
+- `share-recipe-link` rejected (#133, see rejected.md)
