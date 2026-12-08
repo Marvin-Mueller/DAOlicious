@@ -30,6 +30,9 @@ public enum ImportJobKind
 
     /// <summary>Rate the dishes of a menu draft the household has checked (wish 14c).</summary>
     RateMenu = 7,
+
+    /// <summary>Read a receipt photo or PDF into receipt text (ADR 0030 point 4, wish 11a stage 2).</summary>
+    ExtractReceipt = 8,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -82,6 +85,7 @@ public sealed record ImportJob(
         ImportJobKind.SaveDraft => new TextRef("Draft.Job.Save"),
         ImportJobKind.ReadMenu => new TextRef("Menu.Job.Read"),
         ImportJobKind.RateMenu => new TextRef("Menu.Job.Rate"),
+        ImportJobKind.ExtractReceipt => new TextRef("Receipt.File.Reading"),
         ImportJobKind.Recipe or ImportJobKind.Product => null,
         _ => null,
     };

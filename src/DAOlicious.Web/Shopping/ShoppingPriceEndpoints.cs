@@ -17,28 +17,33 @@ public static class ShoppingPriceEndpoints
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static IEndpointRouteBuilder MapShoppingPriceEndpoints(this IEndpointRouteBuilder app)
     {
+        _ = Receipts.ReceiptUploadEndpoints.MapReceiptUploadEndpoints(app);
+
         _ = app.MapPost(Path, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices,
-            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, TimeProvider time) =>
+            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, Import.DraftStore drafts, TimeProvider time) =>
         {
             var names = form["name"];
             var amounts = form["price"];
             var typed = Enumerable.Range(0, Math.Min(Math.Min(names.Count, amounts.Count), ShoppingEndpoints.MaxSyncChanges))
-                .Select(i => (names[i], amounts[i]));
+                .Select(i => (names[i], amounts[i], (PackSize?)null));
             var now = time.GetUtcNow();
             // From the receipt check (/einkauf/beleg): the market and date the person confirmed there.
             var fromReceipt = form.ContainsKey(Receipts.ReceiptCheck.Marker);
             IReadOnlyList<(string Item, string Product)> kept = [];
             if (fromReceipt)
             {
+                // A read photo or PDF is not kept once its prices are saved (ADR 0030, privacy).
+                drafts.DeleteReceipt(form[Receipts.ReceiptCheck.Marker].ToString());
                 // Lines picked by hand for an item: their price fills an empty field, and they are remembered (wish 11b).
                 var sources = form["source"];
                 var lines = form["line"];
+                var packs = form["pack"];
                 // Lines the person ticked "keep as our product" for (wish 11c); saved with the market below.
                 kept = Receipts.ReceiptCheck.Kept(
                     [.. typed.Select((row, i) => (row.Item1, i < lines.Count ? lines[i] : null, i < sources.Count ? sources[i] : null))],
                     form["keep"]);
                 var (picked, taught) = Receipts.ReceiptCheck.Picked(
-                    [.. typed.Select((row, i) => (row.Item1, row.Item2, i < sources.Count ? sources[i] : null))]);
+                    [.. typed.Select((row, i) => (row.Item1, row.Item2, i < sources.Count ? sources[i] : null, i < packs.Count ? packs[i] : null))]);
                 typed = picked;
                 _ = aliases.Remember(taught, now);
             }
