@@ -734,6 +734,8 @@
   "Shopping.Prices.LastAt": "Zuletzt {0} bei {1}",
   "Shopping.Prices.Total": "Zusammen {0}",
   "Shopping.Prices.TotalPartial": "Zusammen {0}, für {1} von {2} Artikeln",
+  "Shopping.Prices.TotalElsewhere.one": "Davon {0} Preis von einem anderen Markt.",
+  "Shopping.Prices.TotalElsewhere.other": "Davon {0} Preise von anderen Märkten.",
   "Shopping.RemoveRecipe": "{0} von der Liste nehmen",
   "Shopping.Replaces": "statt {0}",
   "Shopping.ProductHint": "Beim Einkaufen: ",
