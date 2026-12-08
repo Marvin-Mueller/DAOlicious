@@ -1,0 +1,44 @@
+{
+  "_comment": "Demo products for the scan sheet (wish 13c): Open Food Facts answer shape, written by hand, invented names, in-store barcodes (prefix 20) that no real product carries.",
+  "products": [
+    {
+      "code": "2000000000015",
+      "product": {
+        "product_name_de": "Tomatensauce Demo",
+        "brands": "Demo",
+        "quantity": "400 g",
+        "lang": "de",
+        "ingredients_text_de": "Tomaten (90 %), Pflanzenöl, Knoblauch",
+        "traces_tags": [],
+        "labels_tags": [],
+        "last_modified_t": 1764547200
+      }
+    },
+    {
+      "code": "2000000000022",
+      "product": {
+        "product_name_de": "Reis-Kartoffel-Pfanne Demo",
+        "brands": "Demo",
+        "quantity": "250 g",
+        "lang": "de",
+        "ingredients_text_de": "Reis, Kartoffeln, Pflanzenöl",
+        "traces_tags": ["en:nuts"],
+        "labels_tags": [],
+        "last_modified_t": 1764547200
+      }
+    },
+    {
+      "code": "2000000000039",
+      "product": {
+        "product_name_de": "Gemüsebrühe Demo",
+        "brands": "Demo",
+        "quantity": "200 g",
+        "lang": "de",
+        "ingredients_text_de": "Gemüse, Pflanzenöl, Würze",
+        "traces_tags": [],
+        "labels_tags": [],
+        "last_modified_t": 1764547200
+      }
+    }
+  ]
+}
