@@ -28,7 +28,7 @@
 
 <div class="diary-report__tools">
     <nav class="segmented" aria-label="@T["Diary.Report.Period"]">
-        @foreach (var weeks in Periods)
+        @foreach (var weeks in DiaryPeriod.Choices)
         {
             <a href="@($"{ReportPath}?person={Uri.EscapeDataString(_person.Id)}&wochen={weeks}")" class="segmented__item"
                aria-current="@(weeks == _weeks ? "page" : null)">@T.Plural("Diary.Report.Weeks", weeks)</a>
@@ -54,12 +54,17 @@
         @if (_phase is { } phase)
         {
             <dt>@T["Diary.Phase.Label"]</dt>
-            <dd>@DiaryText.Phase(phase.Phase, T), @T["Diary.Phase.Since", PlanDates.Date(Audiences.LocalDate(phase.Since), T)]</dd>
+            <dd>@DiaryText.Phase(phase.Phase, T, phase.Diet), @T["Diary.Phase.Since", PlanDates.Date(Audiences.LocalDate(phase.Since), T)]</dd>
         }
         @foreach (var test in _tests)
         {
             <dt>@T["Diary.Meal.Test.Badge"]: @test.Food</dt>
             <dd>@T["Diary.Phase.TestResult", test.Tests, test.WithComplaints]</dd>
+        }
+        @foreach (var group in _fodmap.Where(g => g.Tests > 0))
+        {
+            <dt>@T["Diary.Fodmap.Groups"]: @DiaryText.Group(group.Group, T)</dt>
+            <dd>@T["Diary.Phase.TestResult", group.Tests, group.WithComplaints], @(group.Avoided ? T["Diary.Fodmap.Avoided"] : T["Diary.Fodmap.Allowed"])</dd>
         }
         @if (_person.Settings.NotTolerated is { Count: > 0 } not)
         {
@@ -96,7 +101,7 @@
     <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open />
 }
 
-<DiaryNutritionReport Entries="_entries" LocalDate="Audiences.LocalDate" />
+<DiaryNutritionReport Entries="_entries" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" Weeks="_weeks" />
 
 <section class="section" aria-labelledby="report-entries">
     <h2 id="report-entries" class="section__title">@T["Diary.Report.Entries"]</h2>
@@ -155,8 +160,6 @@
     /// <summary>Path of the report.</summary>
     public const string ReportPath = "/tagebuch/bericht";
 
-    private static readonly int[] Periods = [2, 4, 12];
-
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
@@ -172,6 +175,7 @@
     private DiaryPatternResult _hints = null!;
     private bool _recipesFailed;
     private CurrentPhase? _phase;
+    private IReadOnlyList<FodmapGroupResult> _fodmap = [];
     private IReadOnlyList<TestResult> _tests = [];
 
     protected override void OnParametersSet()
@@ -183,13 +187,14 @@
             return;
         }
 
-        _weeks = int.TryParse(WeeksParam, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var w) && Periods.Contains(w) ? w : 4;
+        _weeks = DiaryPeriod.Weeks(WeeksParam);
         _today = Audiences.Today();
-        _from = _today.AddDays(-7 * _weeks + 1);
+        _from = DiaryPeriod.From(_today, _weeks);
         _entries = [.. Diary.For(_person.Id).Where(e => Audiences.LocalDate(e.At) >= _from)];
         var all = Diary.For(_person.Id);
         _phase = DiaryPhases.Current(all);
         _tests = DiaryPhases.Tests(_entries);
+        _fodmap = FodmapPhases.Results(_entries, _person.Settings);
         var complaints = _entries.Where(e => e.Kind == DiaryKind.Complaint).ToList();
         _byKind = [.. DiaryEntry.ComplaintKinds
             .Select(k => (k, complaints.Count(c => c.Complaints.HasFlag(k)), complaints.Count(c => c.Complaints.HasFlag(k) && c.Strength == 3)))

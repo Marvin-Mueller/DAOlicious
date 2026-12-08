@@ -68,6 +68,19 @@ public sealed class SmallAmountsTests : IDisposable
     }
 
     [Fact]
+    public async Task SaveProfile_KeepsTheFructanSwitch_WithLowFodmap()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+
+        Assert.Equal(HttpStatusCode.Redirect, await Save(client,
+            new("avoid", "Fructans"), new("avoid", "Gluten"), new("smallFine-Fructans", "true"), new("smallFine-Fructose", "true")));
+
+        Assert.Equal(FoodTraits.Fructans, Standard().Settings.SmallAmountsFine);
+        var page = await client.GetStringAsync(new Uri($"/profile/person/{Standard().Id}", UriKind.Relative));
+        Assert.Contains("id=\"smallFine-Fructans\" name=\"smallFine-Fructans\" value=\"true\" checked", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task RecipePage_TurnsGreen_AndNamesTheSmallAmount()
     {
         _ = _store.Save(Standard().Id, "Standard",

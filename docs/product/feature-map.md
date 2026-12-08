@@ -86,7 +86,7 @@ other gaps).
 | Rating per person (profiles) | ✅ | `/profile` |
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
 | Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; ADR 0007, `docs/plans/diets-allergens.md` |
-| Fructose and sorbitol | ✅ M | food traits like the allergens, chips under "Allergies and more"; plan `auto-2026-12-07-fructose-sorbitol.md`; "small amounts are fine" per person (ADR 0028) |
+| Fructose and sorbitol | ✅ M | food traits like the allergens, chips under "Allergies and more"; plan `auto-2026-12-07-fructose-sorbitol.md`; "small amounts are fine" per person (ADR 0028), also for fructans (plan `auto-2026-12-08-fodmap-dose.md`) |
 | Single tree nuts (almond, hazelnut, … under "nuts") | ✅ M | sub-traits like pork under meat, chips under "More"; plan `auto-2026-12-08-single-tree-nuts.md` |
 | Legumes | ✅ M | trait under "More"; avoiding legumes also avoids soy, peanut and lupin (`TraitFamilies`); plan `auto-2026-12-08-legumes.md` |
 | Nightshades (tomato, potato, pepper, aubergine, chilli) | ✅ M | avoidable trait under "More" (wish 10b, #201) |
@@ -97,8 +97,8 @@ other gaps).
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | ✅ M | dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); note per row on the list and filter "Everyone likes it" (#35) |
 | Override your own tolerance per ingredient ("I do tolerate it") | ✅ | per person "tolerates anyway" / "does not tolerate" in the settings; runtime compares names with flags and recipe lines (#70) |
-| **Food and symptom diary** per person (meals, complaints, hints, report for the doctor, elimination phases) | ✅ M | `/tagebuch` (own tab since `diary-tab`), ADR 0025, plan `food-diary.md`; hints only, never a diagnosis; stages 1–4 built (#105, #113); nutrition per meal, day total and report averages (`nutrition-diary`, wish 12f); offers to count small amounts of an avoided trait as fine from the counts (wish 16b, ADR 0035), and single ingredients up to an amount per serving ("tolerates up to X g", wish 16c) |
-| **Eating out: kitchen card** (what to leave out and what to ask, in the restaurant's language) | ✅ M | `/auswaerts` under Recipes, from the "Today for" sheet, the person page and the app icon; fixed templates in de, en, es, fr, it, pt (es–pt unchecked), offline, ADR 0033, plan `auto-2026-12-08-allergy-card.md`; menu photo (14c) still open |
+| **Food and symptom diary** per person (meals, complaints, hints, report for the doctor, elimination phases) | ✅ M | `/tagebuch` (own tab since `diary-tab`), ADR 0025, plan `food-diary.md`; hints only, never a diagnosis; stages 1–4 built (#105, #113); nutrition per meal, day total and report averages (`nutrition-diary`, wish 12f), CSV export per meal and per day from the report (`nutrition-export`, wish 12g); offers to count small amounts of an avoided trait as fine from the counts (wish 16b, ADR 0035), and single ingredients up to an amount per serving ("tolerates up to X g", wish 16c) |
+| **Eating out: kitchen card** (what to leave out and what to ask, in the restaurant's language) | ✅ M | `/auswaerts` under Recipes, from the "Today for" sheet, the person page and the app icon; fixed templates in de, en, es, fr, it, pt (es–pt unchecked), offline, ADR 0033, plan `auto-2026-12-08-allergy-card.md`; one "Share card" sheet (image, text, print) and the card language remembered per device (14b·, plan `auto-2026-12-08-allergy-card-share.md`); menu photo (14c) still open |
 | **Nutri-Score and balanced plate** in the recipe list, chosen per person | ✅ M | computed at import for the original and the default substitution (2023 Nutri-Score method, SGE plate), neutral badge, person page "Nährwerte"; shows once the food table is in the private data repo (ADR 0031, plan `auto-2026-12-08-nutrition-scores.md`) |
 | Disclaimer / note "test your individual threshold" | ✅ | once on the first visit (list or recipe page), then behind "How we rate" next to the traffic light (#40) |
 
@@ -113,7 +113,7 @@ other gaps).
 | Filter by category; sort "Newest" | ✅ | filter sheet, a chip on the recipe page leads to the filtered list |
 | Filter by diet | ✅ | pescatarian/vegetarian/vegan from the traits (ADR 0007), recipe as written; old rows after the automatic re-rating (ADR 0019) |
 | Favourites | ✅ | heart on the recipe page, filter "Favourites" |
-| "In season" mark (Switzerland) | ✅ | leaf on list rows, ingredient lines and a hint on the recipe page, month masks stored at import (ADR 0039, wish 19b); filter and "Fill the week" follow in 19c |
+| "In season" mark (Switzerland) | ✅ | leaf on list rows, ingredient lines and a hint on the recipe page, month masks stored at import (ADR 0039, wish 19b); filter "In season" and the seasonal preference of "Fill the week" (19c, `docs/plans/auto-2026-12-08-seasonal-planning.md`) |
 
 ### Planning and shopping
 | Feature | Status | Note |
@@ -126,7 +126,7 @@ other gaps).
 | "Today at a glance" card on the recipe list (today's dishes, party, what to buy fresh) | ✅ | #177 |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf`, stage 1 in `docs/plans/shopping-list.md` |
 | Shopping list grouped by store department in a default walking order | ✅ | ADR 0024, `ingest/daolicious_ingest/departments.json`, plan `auto-2026-12-07-shopping-aisles.md`; own walking order per market (`market-walk-orders.json`, plan `auto-2026-12-07-shopping-aisles-order.md`); department choice for own entries (#125), move a line to another aisle (#149), remembered for the next add (`shopping-aisles.json`) |
-| Check a product in the shop: barcode by camera or number, answer for "Today for" with the why, never green on missing data | ✅ | wish 13c, ADR 0032, `ProductScanSheet`, `js/scanner.js`, plan `auto-2026-12-08-scanner-camera.md` |
+| Check a product in the shop: barcode by camera or number, answer for "Today for" with the why, never green on missing data | ✅ | wish 13c, ADR 0032, `ProductScanSheet`, `js/scanner.js`, plan `auto-2026-12-08-scanner-camera.md`; scan to tick off the matching line and keep the product as our product (wish 13e, `ProductScanLines`) |
 | Products with small amounts: label percentages and serving size give an upper bound per serving, Yellow where a person takes small amounts | ✅ | wish 13d, ADR 0032 (addendum 13d), `product_doses.py`, `ProductAnswer.Lifted`, plan `auto-2026-12-08-scanner-small-amounts.md` |
 | Our product per item and market (household memory, set in the item sheet) | ✅ | wish 11c, `shopping-products.json`, plan `auto-2026-12-08-preferred-product.md` |
 | Our product learned from a receipt (switch on the receipt check, never over a hand-set product) | ✅ | wish 11c, plan `auto-2026-12-08-preferred-product-receipts.md` |
@@ -136,7 +136,7 @@ other gaps).
 | Hints per chain where to find substitute products (own brands lactose/gluten-free) | ✅ M | stage 4, `docs/plans/auto-2026-12-07-shopping-stage-4.md`, maintained by hand in ingest |
 | Own prices ("last paid") per item | ✅ | noted per item while shopping, trip total after saving (#139, #141), per market (#159) |
 | Nutrition per person on the recipe page (energy and seven nutrients, share of the reference intake, substitutes of "Today for" counted) | ✅ | ADR 0031, wish 12d; values from the ingest (12c), hidden below 80 % counted lines; next: scores (12e), diary (12f) |
-| Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021); "Untick all" clears the ticks for a second round; the last step asks "Tolerated it?" for people who have not answered |
+| Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021); "Untick all" clears the ticks for a second round; the last step asks "Tolerated it?" for people who have not answered; voice commands and read-aloud on the device only (22b, ADR 0043, `docs/plans/auto-2026-12-08-voice-commands.md`) |
 
 ### Sharing and access
 | Feature | Status | Note |

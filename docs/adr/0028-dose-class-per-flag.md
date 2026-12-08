@@ -41,7 +41,9 @@ the profile.
 - Existing rows read as older ratings until the automatic re-rating (ADR 0019) writes
   version 5; until then, and for every row without `doses`, everything counts as before.
 - Starter data is small on purpose (honey, apple, pear for fructose); more foods need a
-  citable content value each. FODMAP thresholds (wish 8c) reuse the same mechanism.
+  citable content value each. FODMAP thresholds (wish 8c) reuse the same mechanism:
+  since 2026-12-08 fructans are dosable too (0.15 g, half the oligosaccharide cut-off,
+  because GOS may come on top), with garlic and wheat flour as the first foods.
 - "Small amounts are fine" is guidance, not a promise: the hint asks the person to test
   their own threshold.
 
