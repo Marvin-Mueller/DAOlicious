@@ -45,15 +45,17 @@ public static class LanguagePreference
 
     /// <summary>
     /// Sets the request culture so dates and numbers follow the UI language, and registers
-    /// <see cref="Texts"/> per request.
+    /// <see cref="Texts"/> per request (with the device's plain language switch).
     /// </summary>
     public static IServiceCollection AddUiTexts(this IServiceCollection services)
     {
         _ = services.AddHttpContextAccessor();
         _ = services.AddSingleton(_ => TextCatalog.Shared);
-        _ = services.AddScoped(sp => new Texts(
-            Resolve(sp.GetRequiredService<IHttpContextAccessor>().HttpContext),
-            sp.GetRequiredService<TextCatalog>()));
+        _ = services.AddScoped(sp =>
+        {
+            var ctx = sp.GetRequiredService<IHttpContextAccessor>().HttpContext;
+            return new Texts(Resolve(ctx), sp.GetRequiredService<TextCatalog>(), Appearance.PlainLanguagePreference.Resolve(ctx));
+        });
         return services;
     }
 

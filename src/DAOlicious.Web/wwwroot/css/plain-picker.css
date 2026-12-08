@@ -1,0 +1,2 @@
+/* Plain language switch under Settings → Darstellung, spaced like the accent picker above it. */
+.plain-picker { margin-top: var(--space-6); display: grid; gap: var(--space-2); }
