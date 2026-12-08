@@ -368,6 +368,29 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     [Fact]
+    public async Task RecipePage_ChildCountsHalf_AndIsNamed()
+    {
+        var query = new FakeRecipeQuery();
+        query.Setup("gratin", TestData.MakeDetail("gratin", Verdict.Green) with
+        {
+            Ingredients = [new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")],
+            Servings = 4,
+        });
+        _ = People.Save(null, "Mia", IntoleranceSettings.Default, ageGroup: AgeGroup.Toddler);
+        await using var factory = new ProfileTestFactory(query, People);
+        using var client = factory.CreateClient();
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/recipe/gratin");
+        // Everyone: the two adults of the test store and one toddler (half a portion): 2.5 of 4 portions.
+        req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={AudienceResolver.AllKey}");
+
+        var html = System.Net.WebUtility.HtmlDecode(await (await client.SendAsync(req)).Content.ReadAsStringAsync());
+
+        Assert.Contains("Für 2 Erwachsene und 1 Kind", html, StringComparison.Ordinal);
+        Assert.Matches("Ihr esst zusammen etwa 2[.,]5 Portionen.", html);
+        Assert.Contains("500 g Kartoffeln", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task RecipePage_ScalesAmounts_ToPeopleAndGuests()
     {
         var query = new FakeRecipeQuery();

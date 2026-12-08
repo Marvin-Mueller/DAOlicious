@@ -15,7 +15,7 @@ public static class RecipeEndpoints
     /// delete/restore and the media endpoints.</summary>
     public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/rezept/favorit", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
+        _ = app.MapPost("/rezept/favorit", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras, AudienceResolver audiences) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -23,7 +23,7 @@ public static class RecipeEndpoints
                 return Results.LocalRedirect("/");
             }
 
-            extras.SetFavorite(id, form["favorite"] == "true");
+            extras.SetFavorite(id, form["favorite"] == "true", audiences.Today());
             return Results.LocalRedirect(RecipePath(id));
         });
 

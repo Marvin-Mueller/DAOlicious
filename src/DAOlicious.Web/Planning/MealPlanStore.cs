@@ -15,8 +15,11 @@ public sealed class MealPlanStore(HouseholdFolder household)
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "meal-plan.json";
 
-    /// <summary>How long past days stay in the file.</summary>
-    public const int KeepDays = 28;
+    /// <summary>
+    /// How long past days stay in the file: long enough that the whole previous month is still
+    /// there for the monthly review in the diary (ADR 0052).
+    /// </summary>
+    public const int KeepDays = 62;
 
     private readonly Lock _gate = household.Gate;
     private readonly JsonListFile<PlannedMeal> _file = household.ListFile<PlannedMeal>(FileName);

@@ -8,6 +8,11 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Portion factors per age band (ADR 0045), read at runtime. -->
+    <EmbeddedResource Include="data\portion-factors.json" LogicalName="DAOlicious.Data.portion-factors.json" />
+  </ItemGroup>
+
   <PropertyGroup>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -282,6 +282,12 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     public ListScore ListScore { get; init; }
 
     /// <summary>
+    /// Age band of the person (ADR 0045, wish 26b): children eat smaller portions. Only scales
+    /// amounts; intolerances and the verdict are the same as for adults.
+    /// </summary>
+    public AgeGroup AgeGroup { get; init; }
+
+    /// <summary>
     /// Set when the person is a guest who answered an invitation for one meal (ADR 0047);
     /// null for the household's own people (and in every older <c>profiles.json</c>).
     /// </summary>
@@ -312,6 +318,28 @@ public sealed record GuestVisit(string InviteId, DateOnly Day, bool Keep = false
 
     /// <summary>True when the guest asked to be kept and the meal is over (waiting for the host).</summary>
     public bool AwaitsKeepDecision(DateOnly today) => Keep && Day < today && !IsOver(today);
+}
+
+/// <summary>
+/// Age band of a person (ADR 0045): the D-A-CH reference value bands for energy, so each band
+/// has one published guide value. <see cref="Adult"/> (13 and up) is the default.
+/// </summary>
+public enum AgeGroup
+{
+    /// <summary>13 years and older.</summary>
+    Adult = 0,
+
+    /// <summary>Child, 10 to 12 years.</summary>
+    Older = 1,
+
+    /// <summary>Child, 7 to 9 years.</summary>
+    School = 2,
+
+    /// <summary>Child, 4 to 6 years.</summary>
+    Small = 3,
+
+    /// <summary>Child, 1 to 3 years.</summary>
+    Toddler = 4,
 }
 
 /// <summary>The score a person wants in the recipe list (ADR 0031): none by default.</summary>
