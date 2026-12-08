@@ -56,7 +56,7 @@
                             <span class="menu-dish__line hint">@WhyLine(estimate)</span>
                             @foreach (var last in LastTimes(dish))
                             {
-                                <span class="menu-dish__line hint menu-dish__last">@T[last.Tolerated ? "Restaurants.LastTime.Ok" : "Restaurants.LastTime.No", last.Person.Name]</span>
+                                <span class="menu-dish__line hint menu-dish__last">@(last.Tolerated ? T["Restaurants.LastTime.Ok", last.Person.Name] : T["Restaurants.LastTime.No", last.Person.Name])</span>
                             }
                         </summary>
                         <div class="menu-dish__more">
