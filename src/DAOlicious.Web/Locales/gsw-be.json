@@ -1366,6 +1366,7 @@
   "Shopping.Cost.Unpriced.one": "Ichouf öppe {1} · {0} Zuetat ohni Pris",
   "Shopping.Cost.Unpriced.other": "Ichouf öppe {1} · {0} Zuetate ohni Pris",
   "Shopping.Cost.TooFew": "No z weni Priise für ne Schätzig",
+  "Shopping.Cost.NoBasics": "· ohni Grundzuetate",
   "Help.Cost.Q": "Wie rächnet d App der Ichouf us?",
   "Help.Cost.A": "Us de Priise, wo dir bim Poschte notiert oder vom Kassezedu übernoh heit: pro Zuetat der zletscht zauti Pris, aus ganzi Packig, mit em Ersatz, wo „Hüt für“ bruucht. Grundzuetate wie Salz, Pfäffer, Öu, Essig, Zucker, Mähu u tröchneti Gwürz zeue nid mit. Zuetate ohni Pris wärde nie gschätzt, nume zeut; het weniger aus d Hälfti e Pris, zeigt d App ke Betrag."
 }

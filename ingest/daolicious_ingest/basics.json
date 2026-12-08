@@ -1,17 +1,21 @@
 {
-  "_comment": "Lines usually at home (ADR 0044): left out of the shopping cost. Stems match at the end of a word like departments.json; 'words' only as whole words; a line naming a fresh marker is bought, not a basic.",
+  "_comment": "Lines usually at home (ADR 0044): left out of the shopping cost. 'stems' match at the end of a word like departments.json; 'words' only as whole words (bare 'Zucker', 'Mehl', 'Öl', so Traubenzucker or Sesamöl stay counted). A line naming a fresh marker (a whole word, or a word ending in a 'fresh_suffixes' entry such as Rosmarinzweig) is bought, not a basic; 'frisch' right before 'gemahlen'/'gerieben' does not count. A line with a 'special' word (prefix match: glutenfreies Mehl, Sesam Öl) is bought on purpose. In the raw-text fallback only the item part before a comma, 'mit', 'in', 'und' is read.",
   "stems": [
     "salz", "meersalz", "pfeffer", "pfefferkorn", "pfefferkoerner",
-    "oel", "olivenoel", "rapsoel", "sonnenblumenoel", "speiseoel",
+    "olivenoel", "rapsoel", "sonnenblumenoel", "speiseoel", "pflanzenoel",
     "essig", "balsamico",
-    "zucker", "rohrzucker", "puderzucker",
-    "mehl", "weizenmehl", "dinkelmehl",
+    "rohrzucker", "puderzucker", "kristallzucker", "haushaltszucker",
+    "weizenmehl", "dinkelmehl", "weissmehl", "halbweissmehl",
     "gewuerz", "paprikapulver", "edelsuess", "rosenscharf", "chilipulver", "chiliflocke",
     "currypulver", "curry", "kurkuma", "kreuzkuemmel", "kuemmel", "zimt", "muskat",
     "muskatnuss", "nelke", "gewuerznelke", "kardamom", "sternanis", "lorbeer",
     "lorbeerblatt", "lorbeerblaetter", "oregano", "thymian", "rosmarin", "majoran", "garam masala",
-    "piment", "senfkorn", "salt", "pepper", "oil", "cinnamon", "nutmeg", "cumin", "spice"
+    "piment", "senfkorn", "senfkoerner", "salt", "pepper", "cinnamon", "nutmeg", "cumin", "spice"
   ],
-  "words": ["wasser", "water"],
-  "fresh_markers": ["frisch", "frische", "frischer", "frischen", "frisches", "bund", "zweig", "zweige", "zweiglein", "fresh"]
+  "words": ["wasser", "water", "zucker", "mehl", "oel", "oil", "sugar", "flour"],
+  "fresh_markers": ["frisch", "frische", "frischer", "frischen", "frisches", "fresh", "bund", "handvoll", "bunch", "handful", "sprig", "sprigs"],
+  "fresh_suffixes": ["zweig", "zweige", "zweigen", "zweiglein", "stiel", "stiele", "stielen", "staengel", "blaettchen"],
+  "ground_words": ["gemahlen", "gemahlene", "gemahlener", "gemahlenen", "gemahlenes", "gerieben", "geriebene", "geriebener", "geriebenen", "geriebenes", "geschrotet", "geschrotete", "geschroteter", "geschroteten"],
+  "special": ["glutenfrei", "laktosefrei", "mandel", "kokos", "sesam", "trueffel", "walnuss", "haselnuss", "erdnuss", "kuerbiskern", "lein", "reis", "buchweizen", "kichererbse", "hafer", "mais", "trauben", "birken", "xylit", "erythrit", "bell", "peppers", "sesame", "truffle", "coconut", "almond", "peanut", "walnut", "gluten", "rice"],
+  "item_separators": ["mit", "in", "und", "with", "and", "or", "oder"]
 }

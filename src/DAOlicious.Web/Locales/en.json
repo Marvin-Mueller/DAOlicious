@@ -1366,6 +1366,7 @@
   "Shopping.Cost.Unpriced.one": "Shopping about {1} · {0} ingredient without a price",
   "Shopping.Cost.Unpriced.other": "Shopping about {1} · {0} ingredients without a price",
   "Shopping.Cost.TooFew": "Not enough prices for an estimate yet",
+  "Shopping.Cost.NoBasics": "· without basics",
   "Help.Cost.Q": "How does the app work out the shopping cost?",
   "Help.Cost.A": "From the prices you noted after shopping or took from a receipt: per ingredient the last price paid, as a whole pack, with the substitutes “Today for” needs. Basics like salt, pepper, oil, vinegar, sugar, flour and dried spices are left out. Ingredients without a price are never guessed, only counted; if fewer than half have a price, the app shows no amount."
 }

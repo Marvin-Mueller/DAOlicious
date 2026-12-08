@@ -46,6 +46,12 @@ def test_basics(name: str) -> None:
         "Mineralwasser",
         "Paprika",  # the vegetable
         "Mehlkochbananen",
+        "Mandelmehl",  # bought on purpose, often for an intolerance
+        "glutenfreies Mehl",
+        "Traubenzucker",
+        "Sesamöl",
+        "Trüffelöl",
+        "Kokosöl",
         "Sahne",
         "Kartoffeln",
         "",
@@ -60,6 +66,49 @@ def test_fresh_herbs_are_bought() -> None:
     assert not is_basic("Thymian", "1 Bund Thymian")
     assert not is_basic("Rosmarin", "2 Zweige frischer Rosmarin")
     assert is_basic("Thymian", "1 TL getrockneter Thymian")
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "1 Rosmarinzweig",
+        "3 Stängel Thymian",
+        "1 Handvoll Oregano",
+        "2 Stiele Rosmarin",
+    ],
+)
+def test_fresh_herb_stems_are_bought(raw: str) -> None:
+    assert not is_basic("Rosmarin", raw)
+
+
+@pytest.mark.parametrize(
+    ("name", "raw"),
+    [
+        ("Pfeffer", "Pfeffer, frisch gemahlen"),
+        ("Muskatnuss", "frisch geriebene Muskatnuss"),
+        ("Pfeffer", "frisch gemahlener schwarzer Pfeffer"),
+    ],
+)
+def test_freshly_ground_spices_stay_basics(name: str, raw: str) -> None:
+    assert is_basic(name, raw)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "2 Zucchini, in Öl angebraten",
+        "Lachs mit Salz und Pfeffer",
+        "1 red bell pepper",
+        "2 red peppers",
+    ],
+)
+def test_raw_fallback_reads_only_the_item(raw: str) -> None:
+    assert not is_basic(None, raw)
+
+
+@pytest.mark.parametrize("raw", ["Salz und Pfeffer", "1 EL Olivenöl", "1 tsp black pepper", "1 TL Senfkörner"])
+def test_raw_fallback_basics(raw: str) -> None:
+    assert is_basic(None, raw)
 
 
 def test_canonical_name_decides_before_raw_text() -> None:

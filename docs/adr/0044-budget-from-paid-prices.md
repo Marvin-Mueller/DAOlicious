@@ -96,3 +96,12 @@ Four things have to be settled before any code:
   changing its shape for one number risks every reader.
 - **Red or green for over or under budget:** those colours mean "fits" and "does not fit"
   in this app.
+
+## Addendum 2026-12-08 (stage 27a)
+
+- Point 1: the cost uses the **last price paid anywhere**, not the current trip's market,
+  because a recipe page has no trip yet (see the plan, `auto-2026-12-08-budget-week.md`).
+- Point 2: the basics vocabulary reads only the item part of a raw line, counts fresh herb
+  stems ("Rosmarinzweig", "Stängel") as bought, and leaves special products (almond flour,
+  sesame oil, dextrose) counted; bare "Zucker", "Mehl", "Öl" are basics only as whole words.
+  When basics were left out, the line says so ("ohne Grundzutaten").

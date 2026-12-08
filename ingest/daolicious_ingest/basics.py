@@ -12,6 +12,7 @@ bought for the dish and is no basic. Substitutes are never basics: they are boug
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -21,39 +22,77 @@ from daolicious_ingest.departments import normalize, word_matches
 _VOCABULARY = Path(__file__).with_name("basics.json")
 
 
+@dataclass(frozen=True)
+class _Vocabulary:
+    stems: tuple[str, ...]
+    words: frozenset[str]
+    fresh: frozenset[str]
+    fresh_suffixes: tuple[str, ...]
+    ground: frozenset[str]
+    special: tuple[str, ...]
+    separators: frozenset[str]
+
+
 @cache
-def _vocabulary() -> tuple[tuple[str, ...], frozenset[str], frozenset[str]]:
+def _vocabulary() -> _Vocabulary:
     data = json.loads(_VOCABULARY.read_text(encoding="utf-8"))
-    return (
-        tuple(data["stems"]),
-        frozenset(data["words"]),
-        frozenset(data["fresh_markers"]),
+    return _Vocabulary(
+        stems=tuple(data["stems"]),
+        words=frozenset(data["words"]),
+        fresh=frozenset(data["fresh_markers"]),
+        fresh_suffixes=tuple(data["fresh_suffixes"]),
+        ground=frozenset(data["ground_words"]),
+        special=tuple(data["special"]),
+        separators=frozenset(data["item_separators"]),
     )
 
 
-def is_basic(name: str | None, raw: str | None = None) -> bool:
-    """True when ``name`` (else ``raw``) is a basic and ``raw`` names no fresh marker."""
-    stems, words, fresh = _vocabulary()
-    raw_words = set(normalize(raw or "").split())
-    if raw_words & fresh:
-        return False
-    for text in (name, raw):
-        tokens = normalize(text or "").split()
-        if not tokens:
-            continue
-        padded = f" {' '.join(tokens)} "
-        for stem in stems:
-            if " " in stem:
-                if f" {stem} " in padded:
-                    return True
-            elif any(word_matches(token, stem) for token in tokens):
-                return True
-        if any(token in words for token in tokens):
+def _names_fresh(tokens: list[str], vocab: _Vocabulary) -> bool:
+    """A fresh marker ("Bund", "Rosmarinzweig"), unless "frisch" only says "frisch gemahlen"."""
+    for i, token in enumerate(tokens):
+        if token in vocab.fresh:
+            if token.startswith("frisch") and i + 1 < len(tokens) and tokens[i + 1] in vocab.ground:
+                continue
             return True
-        if name:
-            # The canonical name decides when there is one; the raw text is only the fallback.
-            return False
+        if token.endswith(vocab.fresh_suffixes):
+            return True
     return False
+
+
+def _item_part(raw: str, vocab: _Vocabulary) -> list[str]:
+    """Words of the item a raw line names: before a comma or a joining word ("mit", "in")."""
+    tokens = normalize(raw.split(",", 1)[0]).split()
+    for i, token in enumerate(tokens):
+        if i > 0 and token in vocab.separators:
+            return tokens[:i]
+    return tokens
+
+
+def _matches(tokens: list[str], vocab: _Vocabulary) -> bool:
+    if not tokens or any(token.startswith(vocab.special) for token in tokens):
+        return False
+    padded = f" {' '.join(tokens)} "
+    for stem in vocab.stems:
+        if " " in stem:
+            if f" {stem} " in padded:
+                return True
+        elif any(word_matches(token, stem) for token in tokens):
+            return True
+    return any(token in vocab.words for token in tokens)
+
+
+def is_basic(name: str | None, raw: str | None = None) -> bool:
+    """True when ``name`` (else the item part of ``raw``) is a basic and ``raw`` names no fresh marker.
+
+    The canonical name decides when there is one; the raw text is only the fallback, and then
+    only the item it names ("Lachs mit Salz" is salmon, "Zucchini, in Öl angebraten" zucchini).
+    """
+    vocab = _vocabulary()
+    if _names_fresh(normalize(raw or "").split(), vocab):
+        return False
+    if name and normalize(name).split():
+        return _matches(normalize(name).split(), vocab)
+    return _matches(_item_part(raw or "", vocab), vocab)
 
 
 def annotate_line(line: dict[str, Any]) -> None:
