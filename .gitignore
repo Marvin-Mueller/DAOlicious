@@ -52,3 +52,6 @@ data/import-drafts/
 # Written by the deploy from git (merge time per changelog fragment, ADR 0023)
 changelog.d/released.txt
 jscpd-report/
+
+# .NET test output (a --blame-hang dump can be hundreds of MB)
+TestResults/
