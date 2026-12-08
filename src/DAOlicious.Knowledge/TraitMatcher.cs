@@ -33,7 +33,9 @@ public sealed record TraitAlternative(
     string Note,
     FoodTraits FixesTraits,
     bool FixesHistamine,
-    bool FixesLactose);
+    bool FixesLactose,
+    /// <summary>Amount of the substitute per amount of the original; null = 1:1.</summary>
+    double? Ratio = null);
 
 /// <summary>One curated entry of traits.json.</summary>
 public sealed record TraitEntry(

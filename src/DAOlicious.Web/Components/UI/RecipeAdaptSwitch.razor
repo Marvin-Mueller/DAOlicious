@@ -1,0 +1,41 @@
+@using DAOlicious.Data
+@inject NavigationManager Nav
+
+@* "Original · Angepasst" below "Today for" (ADR 0034): only when the substitutes change
+   something. Plain links with ?fassung=original, so a printed or shared page shows the same
+   text as the screen; the summary names what changed for the party. *@
+<div class="adapt" id="fassung" data-tour="recipe-adapt">
+    <nav class="segmented segmented--fill adapt__switch" aria-label="@T["Recipe.Adapt.Label"]">
+        <a href="@Link(original: true)" class="segmented__item" aria-current="@(ShowAdapted ? null : "page")">@T["Recipe.Adapt.Original"]</a>
+        <a href="@Link(original: false)" class="segmented__item" aria-current="@(ShowAdapted ? "page" : null)">@T["Recipe.Adapt.Adapted"]</a>
+    </nav>
+    @if (ShowAdapted)
+    {
+        <p class="hint adapt__summary">@Summary()</p>
+    }
+</div>
+
+@code {
+    /// <summary>Query parameter of the choice; absent = adapted.</summary>
+    public const string Param = "fassung";
+
+    /// <summary>The adapted view for the party.</summary>
+    [Parameter, EditorRequired] public AdaptedRecipe Adapted { get; set; } = null!;
+
+    /// <summary>true = the adapted text is shown now.</summary>
+    [Parameter] public bool ShowAdapted { get; set; }
+
+    /// <summary>Who it is adapted for ("Standard und Gast").</summary>
+    [Parameter, EditorRequired] public string Party { get; set; } = "";
+
+    // "#fassung" keeps the switch in view after the page reloads with the other text.
+    private string Link(bool original) => Nav.GetUriWithQueryParameter(Param, original ? "original" : null) + "#fassung";
+
+    private string Summary()
+    {
+        var lines = T.Plural("Recipe.Adapt.Lines", Adapted.ChangedLines);
+        return Adapted.ChangedSteps == 0
+            ? T["Recipe.Adapt.Summary.Lines", Party, lines]
+            : T["Recipe.Adapt.Summary", Party, lines, T.Plural("Recipe.Adapt.Steps", Adapted.ChangedSteps)];
+    }
+}
