@@ -9,9 +9,10 @@ namespace DAOlicious.Web.Shopping;
 /// Every change bumps <see cref="Version"/> and wakes <see cref="WaitForChangeAsync"/>, so open
 /// lists can follow along live (<see cref="ShoppingLiveEndpoints"/>). The market chosen for
 /// this trip lives next to it in <c>shopping-trip.json</c>: shared like the list, and cleared
-/// when the list is emptied.
+/// when the list is emptied. <paramref name="gate"/> is the household's lock (ADR 0027); without
+/// one the store locks on its own.
 /// </summary>
-public sealed class ShoppingListStore(string filePath)
+public sealed class ShoppingListStore(string filePath, Lock? gate = null)
 {
     /// <summary>File name next to the profiles (also in the backup, <see cref="Operations.DataFiles"/>).</summary>
     public const string FileName = "shopping-list.json";
@@ -22,7 +23,7 @@ public sealed class ShoppingListStore(string filePath)
     /// <summary>Maximum length of an own entry.</summary>
     public const int MaxNameLength = 80;
 
-    private readonly Lock _gate = new();
+    private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<ShoppingEntry> _file = new(filePath);
     private readonly JsonListFile<ShoppingTrip> _trip = new(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(filePath))!, TripFileName));
 
