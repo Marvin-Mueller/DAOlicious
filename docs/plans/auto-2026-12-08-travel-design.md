@@ -2,7 +2,7 @@
 
 Status: done (docs only) · 2026-12-08 · origin: automatic (developer agent), wish 25a
 (`travel-design`), direction 25 of [big-directions.md](big-directions.md#25-travel-mode).
-Decision: [ADR 0044](../adr/0044-travel-packs-from-the-card-language.md).
+Decision: [ADR 0046](../adr/0046-travel-packs-from-the-card-language.md).
 Mock-up: [`docs/design/mockups/travel.js`](../design/mockups/travel.js).
 
 ## Problem and benefit
@@ -32,7 +32,7 @@ dishes usually hide something for this party, and (b) the words on a label that 
    photographed menus, which is where a person asks "what could I order?". No new page,
    tab, header button or settings section.
 2. **Concepts:** no "destination", "trip" or "pack" object. The card language chips are the
-   destination (ADR 0044 §1); the remembered card language (14b·) keeps it per device.
+   destination (ADR 0046 §1); the remembered card language (14b·) keeps it per device.
    Label-word topics are the card's own avoid keys from `AllergyCard.Compose`, so the words
    are exactly as strict as the card for the same party. Typical dishes are rated like
    menu dishes (`DishEstimate`, hidden-ingredients table) and shown with the same dish row;
@@ -50,7 +50,7 @@ dishes usually hide something for this party, and (b) the words on a label that 
    `DAOlicious.Knowledge/data`, rated by `DAOlicious.Ingest.Cli` inside the existing startup
    re-rating job and read by the web app from the data folder, as menus are. Fits ADR 0001,
    0017, 0033 as they are; the new decision (no destination concept, rated reference file)
-   is ADR 0044.
+   is ADR 0046.
 
 ## Design
 
@@ -152,7 +152,7 @@ The idea agent can split row 25b accordingly (feature PRs do not edit `ideas.md`
 - Content effort: four cuisines and six word blocks; start with Italian and French.
 
 ## Acceptance criteria
-- ADR 0044 accepted; stages listed; mock-up rendered light and dark at 390 px on the live
+- ADR 0046 accepted; stages listed; mock-up rendered light and dark at 390 px on the live
   demo app without horizontal scrolling.
 
 ## Out of scope

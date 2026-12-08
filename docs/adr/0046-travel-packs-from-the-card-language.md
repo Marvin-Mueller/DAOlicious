@@ -1,4 +1,4 @@
-# 0044. Travel mode: packs follow the kitchen card's language, dishes rated at ingest
+# 0046. Travel mode: packs follow the kitchen card's language, dishes rated at ingest
 
 - Status: proposed
 - Date: 2026-12-08
