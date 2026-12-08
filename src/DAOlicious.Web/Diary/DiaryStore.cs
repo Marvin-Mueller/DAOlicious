@@ -23,8 +23,15 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 
-    /// <summary>One person's entries, newest first.</summary>
-    public IReadOnlyList<DiaryEntry> For(string? personId)
+    /// <summary>One person's entries, newest first (meals, complaints, phases; no "Not now" answers).</summary>
+    public IReadOnlyList<DiaryEntry> For(string? personId) =>
+        [.. Of(personId).Where(e => e.Kind != DiaryKind.ThresholdDismissed)];
+
+    /// <summary>One person's "Not now" answers on threshold offers (ADR 0035).</summary>
+    public IReadOnlyList<ThresholdDismissal> Dismissals(string? personId) =>
+        ThresholdSuggestions.Dismissals(Of(personId));
+
+    private List<DiaryEntry> Of(string? personId)
     {
         lock (_gate)
         {
