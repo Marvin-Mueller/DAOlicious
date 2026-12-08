@@ -78,7 +78,7 @@ public sealed class ReceiptTests
     public void DateOf_ImpossibleDate_IsNull() => Assert.Null(ReceiptText.DateOf("31.02.2026"));
 
     [Fact]
-    public void Match_FindsCompoundsAndUmlauts_EachLineOnce_ExactWordsFirst()
+    public void Match_FindsCompoundsAndUmlauts_EachLineOnce_MostConstrainedFirst()
     {
         List<ReceiptLine> lines =
         [
@@ -86,14 +86,16 @@ public sealed class ReceiptTests
             new("RUEBLI BIO", 2.45m),
             new("Milch Drink", 1.20m),
             new("Schoggi", 1.50m),
+            new("Rahmquark", 2.10m),
         ];
 
-        var (byItem, unmatched) = ReceiptMatch.Match(["Milch", "Rüebli", "Vollmilch", "Ei"], lines);
+        var (byItem, unmatched) = ReceiptMatch.Match(["Milch", "Rüebli", "Vollmilch", "Ei", "Rahm"], lines);
 
-        Assert.Equal(1.20m, byItem["Milch"].Amount); // the exact word wins over "Voll|milch"
+        Assert.Equal(1.20m, byItem["Milch"].Amount); // "Vollmilch" has only one line, so "Milch" takes the other
         Assert.Equal(2.80m, byItem["Vollmilch"].Amount);
         Assert.Equal(2.45m, byItem["Rüebli"].Amount);
         Assert.False(byItem.ContainsKey("Ei")); // too short to match anything safely
+        Assert.Equal(2.10m, byItem["Rahm"].Amount); // only as a compound start, in the second pass
         Assert.Equal([new ReceiptLine("Schoggi", 1.50m)], unmatched);
     }
 

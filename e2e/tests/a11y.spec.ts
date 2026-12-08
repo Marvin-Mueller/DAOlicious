@@ -9,7 +9,7 @@ import { test, expect } from './fixtures';
 const pages = [
   '/', '/einkauf', '/woche', '/profile', '/import', '/hilfe', '/datenschutz', '/entwicklung',
   // More pages (backlog `a11y-ci-more-pages`, idea from #120).
-  '/einkauf/maerkte', '/tagebuch', '/tagebuch/bericht', '/neuigkeiten', '/profile/sprache',
+  '/einkauf/maerkte', '/einkauf/beleg', '/tagebuch', '/tagebuch/bericht', '/neuigkeiten', '/profile/sprache',
   '/profile/person/standard', '/recipe/green-haehnchen-reis/kochen', '/anleitung/teilen', '/anleitung/timer',
 ];
 const schemes = ['light', 'dark'] as const;

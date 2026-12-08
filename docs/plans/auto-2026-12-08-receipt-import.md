@@ -38,7 +38,8 @@ honest (the receipt's date, the receipt's market).
   totals, payment, VAT, loyalty, deposit and bag lines are skipped; chain from a header
   word; first printed date.
 - `ReceiptMatch.Match(items, lines)`: words of the list item must be words of the receipt
-  line or the start/end of one ("Voll|milch"); exact words first; each line used once;
+  line or the end of one ("Voll|milch", the compound head), in a second pass also the start
+  ("Rahm|quark"); the item with the fewest possible lines picks first; each line used once;
   umlauts folded both ways ("Rüebli" = "RUEBLI").
 - `ReceiptCheck`: items = ticked-off lines (else the whole list), market preselection,
   date → `At` (noon UTC of a past date within 400 days, else now).
