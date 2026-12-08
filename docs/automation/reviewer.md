@@ -40,6 +40,11 @@ end. PRs without label `auto` only via Dependabot (section 2b) or the
 PR hygiene (section 2a). No candidates: still go through sections 2a and 2b,
 then stop.
 
+**Review fan-out** (so review is never the bottleneck): right after you locked your first
+candidate, if at least **2 more** unlocked candidates are waiting, fire the scheduled task
+"DAOlicious review agent" once (`fire_trigger` without text, id via `list_triggers`). At
+most once per run; if the fire is refused, do not retry.
+
 - **Stacked PRs** (`auto:stacked`, base is not `master`): reviewing and judging
   is allowed, merging only once the base is `master`.
 - **Backlog PRs** (`auto/ideas-…`, only `docs/automation/ideas.md`,
