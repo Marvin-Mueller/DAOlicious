@@ -26,5 +26,8 @@
     /// <summary>The page to come back to when deleting is refused.</summary>
     [Parameter, EditorRequired] public string Back { get; set; } = "";
 
-    private bool CanDelete => AccessEndpoints.CanDeleteSelf(Store);
+    /// <summary>The signed-in account.</summary>
+    [Parameter, EditorRequired] public Account Me { get; set; } = null!;
+
+    private bool CanDelete => AccessEndpoints.CanDeleteSelf(Store, Me);
 }

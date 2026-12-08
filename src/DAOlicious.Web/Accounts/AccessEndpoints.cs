@@ -123,8 +123,9 @@ internal static class AccessEndpoints
                 return Results.Forbid();
             }
 
+            // Only an account of my own household (ADR 0036, decision 4); any other id does nothing.
             var id = form["id"].ToString();
-            if (id != me.Id)
+            if (Household.HouseholdInvites.MayRemove(me, store.Find(id)))
             {
                 _ = store.Delete(id);
             }
@@ -143,7 +144,7 @@ internal static class AccessEndpoints
                 return Results.Forbid();
             }
 
-            if (!CanDeleteSelf(store))
+            if (!CanDeleteSelf(store, me))
             {
                 return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "fehler=letztes"));
             }
@@ -200,14 +201,15 @@ internal static class AccessEndpoints
     }
 
     /// <summary>
-    /// The household's agent key for automated checks (ADR 0038): any account may create,
-    /// renew or delete it; the key is shown once on the page the form came from.
+    /// The app's agent key for automated checks (ADR 0038): any account of household one, the
+    /// operator household, may create, renew or delete it (ADR 0036, wish 17c); accounts of an
+    /// invited household may not. The key is shown once on the page the form came from.
     /// </summary>
     private static void MapAgentKeyEndpoints(IEndpointRouteBuilder app)
     {
         _ = app.MapPost("/konto/agent", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
-            if (Me(ctx, store, users) is not { } me || store.CreateAgentKey(me.Id) is not { } key)
+            if (Me(ctx, store, users) is not { } me || !Household.HouseholdInvites.IsOperator(me) || store.CreateAgentKey(me.Id) is not { } key)
             {
                 return Results.Forbid();
             }
@@ -218,7 +220,7 @@ internal static class AccessEndpoints
 
         _ = app.MapPost("/konto/agent-entfernen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
-            if (Me(ctx, store, users) is not { } me)
+            if (Me(ctx, store, users) is not { } me || !Household.HouseholdInvites.IsOperator(me))
             {
                 return Results.Forbid();
             }
@@ -232,11 +234,14 @@ internal static class AccessEndpoints
     private static string Back(IFormCollection form, Account me) =>
         AccountEndpoints.LocalPath(form["zurueck"].ToString()) ?? AccountEndpoints.MinePath(me.ProfileId);
 
-    /// <summary>Whether someone may delete their own account: only while another account keeps access.</summary>
-    public static bool CanDeleteSelf(AccountStore store)
+    /// <summary>
+    /// Whether <paramref name="me"/> may delete their own account: only while another account of
+    /// the same household keeps access to its data (ADR 0036, decision 4).
+    /// </summary>
+    public static bool CanDeleteSelf(AccountStore store, Account me)
     {
         ArgumentNullException.ThrowIfNull(store);
-        return store.All().Count > 1;
+        return store.OfHousehold(Household.HouseholdInvites.HouseholdOf(me)).Count > 1;
     }
 
     /// <summary>The signed-in account, or null (not signed in, or removed meanwhile).</summary>

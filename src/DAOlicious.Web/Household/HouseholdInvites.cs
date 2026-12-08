@@ -30,8 +30,21 @@ public static class HouseholdInvites
         return invitation.HouseholdId ?? HouseholdRegistry.HomeId;
     }
 
+    /// <summary>
+    /// Whether the account belongs to household one, the operator household: it may start new
+    /// households and holds the app-wide agent key (ADR 0038).
+    /// </summary>
+    public static bool IsOperator(Account account) => HouseholdOf(account) == HouseholdRegistry.HomeId;
+
     /// <summary>Whether the account may create links that start a new household.</summary>
-    public static bool MayStartHousehold(Account account) => HouseholdOf(account) == HouseholdRegistry.HomeId;
+    public static bool MayStartHousehold(Account account) => IsOperator(account);
+
+    /// <summary>Whether <paramref name="me"/> may remove <paramref name="target"/>: another account of the same household.</summary>
+    public static bool MayRemove(Account me, Account? target)
+    {
+        ArgumentNullException.ThrowIfNull(me);
+        return target is not null && target.Id != me.Id && HouseholdOf(target) == HouseholdOf(me);
+    }
 
     /// <summary>Whether the account may see and end the invitation: made by them, or for their household.</summary>
     public static bool BelongsTo(Invitation invitation, Account account)
