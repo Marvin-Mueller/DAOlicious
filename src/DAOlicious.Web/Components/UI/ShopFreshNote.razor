@@ -1,0 +1,23 @@
+@using DAOlicious.Web.Planning
+@* "Buy it on the cooking day" on a shopping line: fish or meat from the week plan for a party
+   with someone histamine-sensitive (ShoppingLine.FreshOn, set when the week went onto the
+   list). Only for days still ahead; on the day itself it is simply fresh shopping. *@
+@if (Ahead.Count > 0)
+{
+    <span class="shop-item__note shop-item__note--fresh" data-tour="shop-fresh">
+        <Icon Name="clock" />@T["Shopping.Fresh", string.Join(", ", Ahead.Select(Day))]
+    </span>
+}
+
+@code {
+    /// <summary>Planned cooking days of the line (earliest first).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<DateOnly> Days { get; set; } = [];
+
+    /// <summary>The household's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    private List<DateOnly> Ahead => [.. Days.Where(d => d > Today)];
+
+    private string Day(DateOnly day) =>
+        day.DayNumber - Today.DayNumber == 1 ? T["Plan.Tomorrow.Inline"] : PlanDates.Weekday(day, T);
+}
