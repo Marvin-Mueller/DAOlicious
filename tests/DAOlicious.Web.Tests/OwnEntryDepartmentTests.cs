@@ -58,4 +58,31 @@ public sealed partial class ShoppingEndpointsTests
         var picker = html[start..html.IndexOf("</select>", start, StringComparison.Ordinal)];
         Assert.Equal(ShoppingDepartments.Order.Count + 1, picker.Split("<option ").Length - 1);
     }
+
+    [Fact]
+    public async Task MovedOwnEntry_IsAddedToThatDepartmentNextTime_OnAutomatic()
+    {
+        _query.Departments["Kerzen"] = "pantry";
+        _ = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "Kerzen", ["department"] = "" });
+        Assert.Equal("pantry", Assert.Single(_list.GetAll()).Department);
+
+        _ = await PostAsync("/einkauf", "/einkauf/gang", new() { ["key"] = "KERZEN", ["department"] = "other" });
+        _list.Toggle("KERZEN");
+        _list.RemoveDone();
+        _ = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "kerzen", ["department"] = "" });
+
+        // Moved to "Other" by hand: the remembered choice beats the guess from the recipe DB.
+        Assert.Null(Assert.Single(_list.GetAll()).Department);
+    }
+
+    [Fact]
+    public async Task PickedDepartment_IsRemembered_ForOfflineAndAutomaticAdds()
+    {
+        _ = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "Hafermilch", ["department"] = "drinks" });
+
+        _ = await PostAsync("/einkauf", "/einkauf/abgleich", new() { ["ownId"] = "abcd1234", ["ownName"] = "Hafermilch" });
+
+        Assert.All(_list.GetAll(), e => Assert.Equal("drinks", e.Department));
+        Assert.Equal(2, _list.GetAll().Count);
+    }
 }

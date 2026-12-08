@@ -59,10 +59,16 @@ public static class ShoppingEndpoints
             return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?einkauf={entries.Count}");
         });
 
-        _ = app.MapPost("/einkauf/eigener", (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments) =>
+        _ = app.MapPost("/einkauf/eigener", (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments,
+            ShoppingAisleMemory memory, TimeProvider time) =>
         {
             var name = form["name"].ToString();
-            _ = list.AddOwn(name, Accounts.SignedIn.Account(ctx)?.Name, departments.For(form["department"].ToString(), name));
+            var chosen = form["department"].ToString();
+            if (list.AddOwn(name, Accounts.SignedIn.Account(ctx)?.Name, departments.For(chosen, name)) && OwnEntryDepartment.IsKnown(chosen))
+            {
+                memory.Remember(name, chosen, time.GetUtcNow());
+            }
+
             return Results.LocalRedirect(PagePath);
         });
 
@@ -94,9 +100,11 @@ public static class ShoppingEndpoints
             return Results.NoContent();
         });
 
-        _ = app.MapPost(MovePath, (IFormCollection form, ShoppingListStore list) =>
+        _ = app.MapPost(MovePath, (IFormCollection form, ShoppingListStore list, ShoppingAisleMemory memory, TimeProvider time) =>
         {
             list.Move(form["key"].ToString(), form["department"].ToString());
+            // The next time this item is added on "automatic", it goes where it was moved to.
+            memory.Remember(form["key"].ToString(), form["department"].ToString(), time.GetUtcNow());
             return Results.LocalRedirect(PagePath);
         });
 
