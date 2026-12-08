@@ -1,6 +1,6 @@
 # Plan: untick all ingredients
 
-Status: in progress · Date: 2026-12-08 · Origin: automatic (idea for later from #110)
+Status: done (PR #144) · Date: 2026-12-08 · Origin: automatic (idea for later from #110)
 
 ## Problem and benefit
 

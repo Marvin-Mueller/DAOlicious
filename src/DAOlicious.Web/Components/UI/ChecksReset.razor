@@ -1,0 +1,11 @@
+@* "Untick all" for the ingredients ticked off on the recipe page and in the cooking mode
+   (shared per recipe for the browser session, js/recipe-checks.js). Hidden until a line is
+   ticked; without script it stays hidden, then ticks only live on screen anyway. *@
+<button type="button" class="btn btn--quiet checks-reset" data-checks-reset="@RecipeId" hidden>
+    <Icon Name="refresh" />@T["Recipe.CheckOff.Reset"]
+</button>
+
+@code {
+    /// <summary>The recipe whose ticks the button clears.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+}
