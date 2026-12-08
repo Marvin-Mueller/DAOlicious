@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using DAOlicious.Knowledge;
 
 namespace DAOlicious.Ingest.Cli;
 
@@ -14,12 +15,15 @@ namespace DAOlicious.Ingest.Cli;
 /// Knowledge-base names in other languages for a German display text (names.json);
 /// null or a null result = German only. Stored with each flag so the runtime only picks.
 /// </param>
+/// <param name="nutrition">Nutrition per line (ADR 0031); null = no nutrition stored.</param>
 public sealed class IngestProcessor(
     IIntoleranceProfileLookup profiles,
     ISubstitutionLookup substitutions,
-    Func<string, IReadOnlyDictionary<string, string>?>? translate = null)
+    Func<string, IReadOnlyDictionary<string, string>?>? translate = null,
+    NutritionCalculator? nutrition = null,
+    ITraitDoseLookup? doses = null)
 {
-    private readonly RecipeScorer _scorer = new(profiles, substitutions);
+    private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
 
     /// <summary>
     /// Processes a recipe input DTO and returns the enriched output DTO.
@@ -36,7 +40,7 @@ public sealed class IngestProcessor(
 
         // 2. Collect all potentially problematic ingredients (person-independent).
         //    The per-person verdict is derived from these flags at runtime (VerdictRule).
-        var candidates = _scorer.CollectFlags(ingredients);
+        var candidates = _scorer.CollectFlags(ingredients, input.Servings);
 
         // 3. Default verdict (stored in the verdict column for index/legacy use)
         var assessment = VerdictRule.Evaluate(candidates, IntoleranceSettings.Default);
@@ -61,8 +65,41 @@ public sealed class IngestProcessor(
             PrepTimeMinutes: input.PrepTimeMinutes,
             CookTimeMinutes: input.CookTimeMinutes,
             RestTimeMinutes: input.RestTimeMinutes,
-            TotalTimeMinutes: input.TotalTimeMinutes);
+            TotalTimeMinutes: input.TotalTimeMinutes,
+            Nutrition: Nutrition(input.Ingredients, candidates));
     }
+
+    /// <summary>Nutrition per line for the stored column; its own axis, never part of the verdict.</summary>
+    private NutritionOutputDto? Nutrition(IReadOnlyList<IngredientInputDto> lines, IReadOnlyList<FlaggedIngredient> flags)
+    {
+        if (nutrition is null)
+        {
+            return null;
+        }
+
+        var result = nutrition.Calculate(
+            [.. lines.Select(l => new NutritionInputLine(l.CanonicalName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
+            flags);
+        return new NutritionOutputDto(
+            RecipeNutrition.Version,
+            result.Coverage,
+            [.. result.Lines.Select(l => new NutritionLineOutputDto(
+                l.Index, l.Grams, l.Values.ToArray(), l.Flag,
+                l.Swaps is { } swaps ? [.. swaps.Select(s => s?.ToArray())] : null))],
+            result.Skipped,
+            result.Negligible,
+            result.Scores is { } scores
+                ? new NutritionScoresOutputDto(Score(scores.Original), Score(scores.Default), scores.DefaultPicks)
+                : null);
+    }
+
+    private static DishScoreOutputDto Score(DishScore score) => new(
+        score.NutriScore.ToString(),
+        [.. PlateNames.Where(p => score.Plate.HasFlag(p.Part)).Select(p => p.Name)]);
+
+    /// <summary>Stored names of the plate parts (contract, docs/data-contract.md).</summary>
+    private static readonly (PlateParts Part, string Name)[] PlateNames =
+        [(PlateParts.Vegetables, "vegetables"), (PlateParts.Protein, "protein"), (PlateParts.Starch, "starch")];
 
     // -----------------------------------------------------------------------
     // Private mapping helpers
@@ -144,7 +181,8 @@ public sealed class IngestProcessor(
             MayContain: TraitNames(flag.MayContain),
             Alternatives: [.. flag.Candidates.Select(MapSubstitution)],
             CanonicalName: flag.CanonicalName,
-            DisplayNames: Translate(flag.DisplayName));
+            DisplayNames: Translate(flag.DisplayName),
+            Doses: DoseNames(flag.Doses));
 #pragma warning restore CA1308
     }
 
@@ -162,7 +200,16 @@ public sealed class IngestProcessor(
             ToDisplayNames: Translate(sub.ToDisplay),
             NoteNames: Translate(sub.Note),
             Product: sub.Product,
-            ProductNames: sub.Product is { } product ? Translate(product) : null);
+            ProductNames: sub.Product is { } product ? Translate(product) : null,
+            Ratio: sub.Ratio);
+
+    /// <summary>Amount class per trait (ADR 0028), lower case; null = none decided (left out of the JSON).</summary>
+#pragma warning disable CA1308 // lower case is the JSON contract
+    internal static Dictionary<string, string>? DoseNames(IReadOnlyDictionary<FoodTraits, DoseClass>? doses) =>
+        doses is { Count: > 0 }
+            ? doses.OrderBy(d => d.Key).ToDictionary(d => d.Key.ToString(), d => d.Value.ToString().ToLowerInvariant())
+            : null;
+#pragma warning restore CA1308
 
     /// <summary>Names of the set trait flags (stable contract: enum names).</summary>
     internal static List<string> TraitNames(FoodTraits traits) =>

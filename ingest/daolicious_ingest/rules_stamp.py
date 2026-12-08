@@ -11,7 +11,8 @@ change to the knowledge base, the scorer or the parser is picked up on its own:
 - the C# scorer as shipped (``DAOlicious.*.dll`` of the ingest CLI; the knowledge
   base JSON files are embedded resources in them). Without a built CLI (developer
   machine using ``dotnet run``) the sources under ``src/`` stand in;
-- the SIGHI cache ``data/sighi-cache.json``;
+- the SIGHI cache ``data/sighi-cache.json`` and the nutrition food table
+  ``data/nutrition-cache.json`` (ADR 0031; both from the private data repo);
 - the ingest package itself (``*.py`` and ``*.json``: parser, roles, contexts).
 
 Hashing more than strictly needed only costs an extra re-rating, which is cheap;
@@ -78,6 +79,8 @@ def current_stamp(repo_root: Path = _REPO_ROOT, package_dir: Path = _PACKAGE_DIR
     files = [
         *_scorer_files(repo_root),
         repo_root / "data" / "sighi-cache.json",
+        repo_root / "data" / "nutrition-cache.json",
+        repo_root / "data" / "nutrition-demo.json",
         *_ingest_files(package_dir),
     ]
     return compute_stamp(files, repo_root)

@@ -6,19 +6,38 @@ Images for the README and the GitHub social preview, not used by the app.
 |---|---|
 | `logo.png` | README header, scaled from `src/DAOlicious.Web/wwwroot/icons/icon-512.png` |
 | `screenshots.png` | README hero: phone list and recipe page, light and dark, on a transparent background so it fits GitHub light and dark |
+| `screens/<feature>-light.png`, `-dark.png` | README gallery "A closer look"; GitHub shows the variant that matches the reader's theme (`<picture>`) |
+| `desktop-light.png`, `desktop-dark.png` | README: recipe page on the desktop in a browser frame |
 | `social-preview.png` | GitHub *Settings → General → Social preview* (1280 × 640) |
+| `demo-photos/*.jpg` | CC0 photos shown for the demo recipes, only while taking the screenshots (see below) |
 
-The screenshots show only the demo recipes (`ingest/seed_demo.py`), never imported
-third-party recipes. They were taken like in the `check-ui` skill (390 × 844, scale 2,
-English UI via the `dao-lang=en` cookie) and framed in the design system's
-colors (`wwwroot/css/tokens.css`); the social preview also uses the app's fonts. Retake them when the
-look of the list or recipe page changes noticeably.
+## Regenerating
+
+All images except the logo come from one script:
+
+```bash
+scripts/screenshots.sh
+```
+
+It seeds the demo recipes (`ingest/seed_demo.py`) into a temporary folder, starts the
+app, fills it through the UI with a made-up household (`scripts/screenshots/scenario.cjs`:
+Alex and Sam, a favourite, three planned dinners, a shopping list, a diary entry), takes
+phone (390 × 844) and desktop (1440 × 900) shots in light and dark with the English UI
+(`dao-lang=en` cookie), and frames them (`scripts/screenshots/compose.cjs`) with the app's
+fonts and colors. The shot list is at the top of `scripts/screenshots/capture.cjs`.
+
+Run it whenever a page shown in the README changes visibly, a tab or main feature is
+added, or the texts on these pages change. Then look at every image before committing.
+Never use imported third-party recipes or real names. The GitHub social preview is not
+taken from the repo: after a change, upload `social-preview.png` by hand under
+*Settings → General → Social preview*.
 
 ## Photos in the screenshots
 
-The demo recipes have no photos of their own. For these images only, they were shown
-with public-domain (CC0) photos from Wikimedia Commons. The photos are not part of the
-app or the demo data.
+The demo recipes have no photos of their own. For these images only, the script shows
+them with public-domain (CC0) photos from Wikimedia Commons, stored in `demo-photos/` so
+the script works offline. The photos are not part of the app or the demo data. The
+mashed potatoes have no photo and show the app's drawn placeholder.
 
 | Demo recipe | Photo | Author |
 |---|---|---|

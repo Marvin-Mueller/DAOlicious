@@ -31,10 +31,10 @@ public sealed class AppManifestTests : IDisposable
     }
 
     [Theory]
-    [InlineData(null, "de-DE", "de", "Einkaufsliste", "Wochenplan", "Rezept importieren", "Tagebuch")]
-    [InlineData("en", "de-DE", "en", "Shopping list", "Week plan", "Import recipe", "Diary")]
-    [InlineData(null, "es-ES", "es", "Lista de la compra", "Plan semanal", "Importar receta", "Diario")]
-    [InlineData("gsw-zh", "en", "gsw-CH", "Iichaufsliste", "Wuchenplan", "Rezäpt importiere", "Tagebuech")]
+    [InlineData(null, "de-DE", "de", "Einkaufsliste", "Wochenplan", "Rezept importieren", "Tagebuch", "Auswärts essen")]
+    [InlineData("en", "de-DE", "en", "Shopping list", "Week plan", "Import recipe", "Diary", "Eating out")]
+    [InlineData(null, "es-ES", "es", "Lista de la compra", "Plan semanal", "Importar receta", "Diario", "Comer fuera")]
+    [InlineData("gsw-zh", "en", "gsw-CH", "Iichaufsliste", "Wuchenplan", "Rezäpt importiere", "Tagebuech", "Uswärts ässe")]
     public async Task Shortcuts_FollowTheUiLanguage(string? cookie, string acceptLanguage, string lang, params string[] names)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, AppManifest.Path);
@@ -53,7 +53,7 @@ public sealed class AppManifestTests : IDisposable
         Assert.Equal(lang, root.GetProperty("lang").GetString());
         var shortcuts = root.GetProperty("shortcuts").EnumerateArray().ToList();
         Assert.Equal(names, shortcuts.Select(s => s.GetProperty("name").GetString()));
-        Assert.Equal(["/einkauf", "/woche", "/import", "/tagebuch"], shortcuts.Select(s => s.GetProperty("url").GetString()));
+        Assert.Equal(["/einkauf", "/woche", "/import", "/tagebuch", "/auswaerts"], shortcuts.Select(s => s.GetProperty("url").GetString()));
     }
 
     [Fact]
@@ -67,6 +67,18 @@ public sealed class AppManifestTests : IDisposable
         Assert.Equal(3, root.GetProperty("icons").GetArrayLength());
         Assert.Equal("/teilen", root.GetProperty("share_target").GetProperty("action").GetString());
         Assert.Equal("files", root.GetProperty("share_target").GetProperty("params").GetProperty("files")[0].GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task Description_SaysWhatTheAppIs_InTheUiLanguage()
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, AppManifest.Path);
+        req.Headers.Add("Cookie", $"{LanguagePreference.CookieName}=en");
+
+        using var resp = await _client.SendAsync(req);
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+
+        Assert.StartsWith("Recipes, week plan and shopping list", doc.RootElement.GetProperty("description").GetString(), StringComparison.Ordinal);
     }
 
     [Fact]

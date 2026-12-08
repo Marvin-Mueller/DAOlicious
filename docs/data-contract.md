@@ -27,6 +27,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 | Schema version | Change |
 |---|---|
 | 1 | First stamped version: `recipes` (20 columns), `recipe_translations`, `ingest_meta` |
+| 2 | `recipes.nutrition_json`: nutrient values per ingredient line, coverage, not-counted and negligible lines ([ADR 0031](adr/0031-nutrition-as-its-own-axis.md), wish 12c); NULL = not computed. Inside the JSON, without a schema change: `scores` (wish 12e) with the Nutri-Score letter and plate parts for the original and the default substitution plus the default picks per flag; missing when any non-negligible line was not counted |
 
 ## Rules
 
