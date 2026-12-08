@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DAOlicious",
-  "version": "0.2.0",
-  "description": "Histamin- und Laktose-Verträglichkeitsampel für Chefkoch-Rezepte.",
+  "version": "0.3.0",
+  "description": "Histamin- und Laktose-Verträglichkeitsampel für Rezepte auf Chefkoch, Fooby, Betty Bossi, Swissmilk, Migusto und GuteKüche.",
 
   "permissions": ["storage"],
 
@@ -28,6 +28,18 @@
       "exclude_matches": [
         "*://www.chefkoch.de/rezepte/kategorien/*",
         "*://www.chefkoch.de/rezepte/suche.html*"
+      ],
+      "js": ["content-detail.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://fooby.ch/*",
+        "https://www.bettybossi.ch/*",
+        "https://www.swissmilk.ch/*",
+        "https://migusto.migros.ch/*",
+        "https://www.gutekueche.ch/*"
       ],
       "js": ["content-detail.js"],
       "css": ["styles.css"],
