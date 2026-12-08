@@ -27,6 +27,7 @@ cp e2e/fixtures/markets.json "$fresh/markets.json"
 # Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) edits and
 # imports are scored with the demo excerpt, like the seed.
 [ -f data/sighi-cache.json ] || export DAOLICIOUS_SIGHI_CACHE="$root/data/sighi-demo.json"
+[ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$root/data/nutrition-demo.json"
 
 # The app runs the ingest for imports and edits with the same Python as the seed.
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" \

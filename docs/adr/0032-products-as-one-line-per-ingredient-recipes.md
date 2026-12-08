@@ -1,0 +1,111 @@
+# 0032. Products as one-line-per-ingredient recipes
+
+- Status: proposed
+- Date: 2026-12-08
+
+## Context
+
+Wish 13 (product scanner, [`big-directions.md`](../plans/big-directions.md#13-product-scanner-in-the-shop),
+plan [`auto-2026-12-08-scanner-design.md`](../plans/auto-2026-12-08-scanner-design.md)): in the
+shop a person scans a barcode and sees per person of "Today for" whether the product fits.
+Products come with an ingredient list, not with roles, amounts per serving or substitutes.
+The rating must stay the same as for recipes (same knowledge base, same `VerdictRule`, same
+"why"), the runtime must stay read-only and offline from the network (ADR 0001), and the answer
+must never be better than the data behind it (no medical promise).
+
+## Decision
+
+1. **Source: Open Food Facts, fetched at ingest.** An unknown barcode starts an import job
+   (`ImportJobKind.Product`, same queue and worker as link imports, ADR 0011). The Python job
+   calls the product endpoint of the Open Food Facts API v2 for exactly this barcode, with a
+   User-Agent naming the app and its repository, a 10 s timeout and at most one call per scan
+   (well below the published read limit). No search calls, no bulk download, no shop sites
+   (rejected.md 2026-12-07 stays).
+2. **A product is a recipe whose every line is load-bearing.** The job takes the German
+   ingredient text (`ingredients_text_de`), splits it into lines along the label's structure
+   (top-level ingredients, sub-ingredients in brackets as their own lines), canonicalises and
+   flags each line with the same knowledge base and the same C# scorer as a recipe line, with
+   role `Defining` (load-bearing) and no substitute (you cannot take an ingredient out of a product).
+   `VerdictRule` then needs no change: a problematic line is Red, everything else Green.
+   Yellow appears only through "small amounts are fine" (ADR 0028, stage 13d).
+3. **Storage: a `products` table in `recipes.db`**, written only by the ingest, read only by the
+   runtime through `IProductQuery` (like `IRecipeQuery`): barcode (GTIN, normalised to 13 or
+   14 digits, key), name, brand, quantity, ingredient lines with `flags_json` and
+   `flags_version`, `traces` (the "may contain" list as canonical names), `coverage`
+   (recognised lines ÷ all lines), `state` (`ok`, `no-ingredients`, `other-language`,
+   `not-found`), `source_modified` (the product's last change at Open Food Facts) and
+   `fetched_at`. Contract change in stage 13b with the `change-schema` skill (ADR 0026).
+   No product images are stored.
+4. **Never Green on missing data.** The runtime answer (`ProductAnswer`, pure domain) is
+   `Unknown` instead of a traffic light when the state is not `ok` or a line could not be
+   recognised; it names what is missing ("Zutatenliste fehlt", "nicht erkannt: …") and says
+   "check the label". A Red line wins over unknown lines (one known problem is enough).
+5. **Label order decides the amount class (stage 13d).** Only percentages printed on the
+   label count. An ingredient with a declared share has that share; an undeclared ingredient
+   listed after a declared one has at most the last declared share before it (EU labelling
+   lists ingredients in descending order). With the serving size from the product, the upper
+   bound gives grams per serving and `TraitDoseRule.Classify` decides `small`/`large`. Open Food
+   Facts' estimated percentages are never used ("nothing turns small by guessing", ADR 0028);
+   without a declared bound or serving size the class is `unknown`.
+6. **Traces never change the light.** "May contain" is shown as its own line above the "why"
+   for every avoided allergen it names. Whether a person avoids traces too is a per-trait
+   option inside the trait ([ADR 0029](0029-intolerance-settings-that-scale.md)), not part of
+   this stage.
+7. **Re-rating and freshness.** A rules update re-rates products from their stored lines like
+   recipes (ADR 0019), without fetching. A scan of a product fetched more than 30 days ago
+   shows the stored answer at once and starts one background refresh.
+8. **Scanning in the PWA, decoding on the device.** The camera image never leaves the phone.
+   `js/scanner.js` uses the native `BarcodeDetector` where present and otherwise the
+   `barcode-detector` polyfill (MIT, on `zxing-wasm`, MIT, on ZXing-C++, Apache 2.0), vendored
+   under `wwwroot/lib/barcode/` and loaded only when the scan sheet opens. The WebAssembly file
+   is served by the app itself, never from a CDN. Formats: EAN-13, EAN-8, UPC-A, UPC-E.
+   Typing the number is always possible (camera denied, no camera, accessibility).
+9. **Lactose-free products (stage 13b).** A lactose-free milk or yoghurt lists "Milch" (and
+   lactase) like the regular one; with every line load-bearing it would be Red, wrong for the
+   products lactose-intolerant people buy most. The job therefore recognises a lactose-free
+   claim from any of: the Open Food Facts labels `en:no-lactose` or `en:lactose-free`,
+   "laktosefrei"/"lactosefrei" in the product name, or "Laktase"/"Lactase" in the ingredient
+   list. A recognised claim sets the lactose load of the dairy lines to `None`, exactly like
+   the `laktosefrei` qualifier in a recipe line; it changes nothing else: the `Milk` allergen
+   trait and every histamine flag of those lines stay (a lactose-free yoghurt is still
+   fermented). Without a claim the dairy lines keep their normal load.
+10. **Attribution and licence.** Every answer shows "Daten: Open Food Facts" with the data date;
+   help and privacy page name the source and its licence (ODbL for the database, DbCL for
+   the contents). The `products` table is a derived database: before the app is public
+   (wish 17f) it must be offered under the ODbL, which only means publishing the product rows
+   on request; noted for 17f.
+
+## Consequences
+
+- One rating path for recipes and products; a knowledge-base fix reaches both.
+- Products depend on crowd-sourced data that can be stale or wrong. The answer always shows
+  the data date and "check the label"; this is the main limit and stays visible.
+- Additives matter more on labels than in recipes (benzoates, glutamate, colourings on the
+  SIGHI list). Stage 13b adds the E numbers the list rates to the knowledge base; until an
+  additive is known, its line makes the answer `Unknown`, never Green.
+- Swiss products often carry German, French and Italian texts; only the German text is rated.
+  A product with only French or Italian text is `Unknown` ("Zutaten nur auf Französisch").
+- About 1 MB of WebAssembly is downloaded on the first scan; the service worker caches it then
+  (ADR 0017), not on install.
+- Scanning needs a connection for unknown barcodes; offline the sheet says so and the typed
+  number is not queued.
+- An architecture test that `DAOlicious.Web` evaluates products only through `VerdictRule` is
+  wanted; the automation cannot change `tests/DAOlicious.Architecture.Tests`, so it is listed
+  for Marvin in the 13b PR.
+
+## Rejected alternatives
+
+- **Looking products up from the runtime** (the app calls Open Food Facts while the person
+  waits): network on the read path, against ADR 0001; the job adds a few seconds once per
+  barcode.
+- **Taking Open Food Facts' allergen tags or its own "may contain" analysis as the rating:**
+  a second rating path with other rules than ours; we use only its ingredient text and traces.
+- **A separate product rule set** (Green/Yellow/Red with its own thresholds): two rule sets
+  drift; products fit the recipe model with every line load-bearing.
+- **Estimated percentages for the amount class:** turns lines "small" by guessing.
+- **A JavaScript-only decoder (QuaggaJS, html5-qrcode):** weaker on small EAN codes in poor
+  light, and html5-qrcode is unmaintained; the ZXing WebAssembly reader is the common choice.
+- **Camera frames sent to the server for decoding:** needless upload of images from inside
+  people's homes and shops.
+- **A "Scan" tab:** the tab bar is full and scanning belongs to the shopping trip (plan,
+  section "Fit").
