@@ -1,4 +1,4 @@
-# 0046. Kids: an age group on a person, a "mild" taste and a step tag from ingest
+# 0045. Kids: an age group on a person, a "mild" taste and a step tag from ingest
 
 - Status: accepted
 - Date: 2026-12-08
@@ -28,7 +28,10 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
    age bands (DGE, ÖGE, SGE: "Referenzwerte für die Nährstoffzufuhr", energy guide values at
    PAL 1.4), so each band has one published number. No birthday is stored (privacy, and no
    yearly re-sorting): the person picks the band and changes it when the child grows. Under
-   1 year is not offered (baby food is out of scope). Intolerance settings, groups,
+   1 year is not offered (baby food is out of scope). `Adult` deliberately folds the two
+   teen bands (13 to under 15, 15 to under 19) into factor 1: a conservative simplification
+   (teenagers eat about as much as adults, boys 15 to 19 more), so later stages do not add
+   teen bands without a new decision. Intolerance settings, groups,
    "Today for", diary and kitchen card stay exactly as for adults.
 2. **Portion factor from the published reference, as knowledge base data.**
    `src/DAOlicious.Knowledge/data/portion-factors.json` holds per band the factor
@@ -43,7 +46,7 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
    portions the same way; an explicit portion count on an entry still overrides. Shopping
    lines follow, as today, from the plan's portions. Where the app says how many it cooks for,
    it names people, not fractions: "Für 2 Erwachsene und 1 Kind" (the portion number only in
-   the recipe's portion sheet, "ergibt 2½ Portionen"). A party of adults only reads as today.
+   the recipe's portion sheet, "ihr braucht 2½ Portionen"). A party of adults only reads as today.
 4. **"Mild" is a taste, not an intolerance.** A person switch "Mag es mild" (default off,
    offered for every age, pre-set on for `Toddler` and `Small` when the band is chosen, which
    the person can switch off). It never touches the `Verdict`. The ingest marks lines that

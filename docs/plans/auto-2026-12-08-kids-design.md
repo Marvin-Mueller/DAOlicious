@@ -2,7 +2,7 @@
 
 Status: done (docs only) · 2026-12-08 · origin: automatic (developer agent), wish 26a
 (`kids-design`), direction 26 of [big-directions.md](big-directions.md#26-kids-profiles).
-Decision: [ADR 0046](../adr/0046-kids-as-people-with-an-age-group.md).
+Decision: [ADR 0045](../adr/0045-kids-as-people-with-an-age-group.md).
 Mock-up: [`docs/design/mockups/kids-profiles.js`](../design/mockups/kids-profiles.js).
 
 ## Problem and benefit
@@ -38,7 +38,7 @@ person); this adds the everyday parts of cooking for them.
    step line. Nothing styled by hand.
 4. **Code architecture:** the portion factor is knowledge base data
    (`portion-factors.json`, read at startup), hot lines and step tags are computed at ingest
-   (ADR 0001), the runtime only multiplies and compares. Recorded in ADR 0046.
+   (ADR 0001), the runtime only multiplies and compares. Recorded in ADR 0045.
 
 ## Design
 
@@ -61,8 +61,8 @@ person); this adds the everyday parts of cooking for them.
   `Portions.Factor(int? servings, double portions)`. `MealPlan.Headcount` becomes
   `Portions` with the same rule; an explicit entry count still wins.
 - Text "Für 2 Erwachsene und 1 Kind" (plural rules per locale); adults only keep
-  "Für 2 Personen". Portion sheet: "Rezept: 4 Portionen · ergibt 2⅔" (fraction formatting
-  per culture, quarters and thirds only).
+  "Für 2 Personen". Portion sheet: "Rezept: 4 Portionen · ihr braucht 2½" (fraction formatting
+  per culture; factors are rounded to quarters, so sums are always quarters).
 - `TasteRule.Notes(...)` adds `TasteNote(person, "hot", line)` for each person with `Mild`
   and each flagged line with `tastes` containing `hot`; rendered "Scharf für Mia" in the
   "Geschmack" section and in the list row's taste line; hint
@@ -77,8 +77,8 @@ person); this adds the everyday parts of cooking for them.
 - Person page, group "Kind oder erwachsen": hint "Für Kinderportionen. Die Mengen folgen
   den D-A-CH-Richtwerten, Unverträglichkeiten gelten wie bei Erwachsenen.", select "Alter"
   with "Erwachsen (ab 13 Jahren)", "Kind, 10 bis 12 Jahre", "Kind, 7 bis 9 Jahre",
-  "Kind, 4 bis 6 Jahre", "Kind, 1 bis 3 Jahre"; under it "Mia isst etwa ⅔ einer
-  Erwachsenenportion." (the fraction in the mock-up is illustrative until 26b copies the
+  "Kind, 4 bis 6 Jahre", "Kind, 1 bis 3 Jahre"; under it "Mia isst etwa die Hälfte
+  einer Erwachsenenportion." (the fraction in the mock-up is illustrative until 26b copies the
   table); switch "Mag es mild" with "Rezepte mit Chili und anderem Scharfem bekommen einen
   Hinweis. Die Ampel bleibt gleich." Choosing 1 to 3 or 4 to 6 switches "Mag es mild" on in
   the form (visible, can be switched off before saving).
@@ -120,7 +120,7 @@ person); this adds the everyday parts of cooking for them.
 - Re-rating for the `tastes` contract change runs once over all recipes (ADR 0019 job).
 
 ## Acceptance criteria
-- ADR 0046 accepted, plan and mock-up in the repo, mock-up rendered at 390 px light and dark.
+- ADR 0045 accepted, plan and mock-up in the repo, mock-up rendered at 390 px light and dark.
 
 ## Out of scope
 - Any product code (stage 26b).

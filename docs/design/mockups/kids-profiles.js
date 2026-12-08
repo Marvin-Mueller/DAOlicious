@@ -1,4 +1,4 @@
-// Mock-up of kids profiles (ADR 0046, plan docs/plans/auto-2026-12-08-kids-design.md).
+// Mock-up of kids profiles (ADR 0045, plan docs/plans/auto-2026-12-08-kids-design.md).
 // Not shipped code: it rewrites the live pages in the browser so the mock-up uses the real
 // tokens and components. Render: start the app with demo data (skill check-ui), open the
 // page at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright
@@ -31,7 +31,7 @@ if (state === 'person') {
       ${bands.map(([v, l]) => `<option value="${v}" ${v === 'Small' ? 'selected' : ''}>${l}</option>`).join('')}
     </select>
   </div>
-  <p class="hint">Mia isst etwa ⅔ einer Erwachsenenportion.</p>
+  <p class="hint">Mia isst etwa die Hälfte einer Erwachsenenportion.</p>
   <div class="group__set">${toggle('mild', 'Mag es mild', 'Rezepte mit Chili und anderem Scharfem bekommen einen Hinweis. Die Ampel bleibt gleich.', true)}</div>
 </fieldset>`;
   const household = [...document.querySelectorAll('.group__set')].find(s => s.querySelector('#household'));
@@ -41,7 +41,7 @@ if (state === 'person') {
 } else if (state === 'recipe') {
   document.querySelector('.portions__for').textContent = 'Für 2 Erwachsene und 1 Kind';
   const summary = document.querySelector('.portions__summary');
-  summary.firstChild.textContent = 'Rezept: 4 Portionen · ergibt 2⅔ ';
+  summary.firstChild.textContent = 'Rezept: 4 Portionen · ihr braucht 2½ ';
   const taste = `
 <section class="taste" aria-labelledby="mock-taste">
   <h2 id="mock-taste" class="taste__title">Geschmack</h2>
