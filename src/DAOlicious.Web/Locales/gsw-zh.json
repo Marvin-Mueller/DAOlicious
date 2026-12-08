@@ -1374,5 +1374,14 @@
   "Pantry.Item.Opened.Hint": "Leer laa, solang's zue isch.",
   "Pantry.Item.UsedUp": "Ufbrucht",
   "Shopping.PutAway": "Iiruume",
-  "Shopping.PutAway.Hint": "Iiruume: Abghaakts chunnt mit Mängi und Datum under «Dehei»."
+  "Shopping.PutAway.Hint": "Iiruume: Abghaakts chunnt mit Mängi und Datum under «Dehei».",
+  "Home.Filter.Pantry": "Mit dem, wo dehei isch",
+  "Home.Filter.Pantry.Hint": "Rezäpt, für die scho öppis dehei isch, das wo am wenigschte fehlt zerscht",
+  "Home.Pantry.Complete": "Alles dehei",
+  "Home.Pantry.Missing": "Fehlt no: {0}",
+  "Pantry.Recipes": "Choche mit dem, wo dehei isch",
+  "Pantry.Recipes.Fit.one": "{0} Rezäpt passt",
+  "Pantry.Recipes.Fit.other": "{0} Rezäpt passed",
+  "Pantry.Recipes.Almost.one": "{0} fascht",
+  "Pantry.Recipes.Almost.other": "{0} fascht"
 }

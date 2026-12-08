@@ -1374,5 +1374,14 @@
   "Pantry.Item.Opened.Hint": "Leer lassen, solange es zu ist.",
   "Pantry.Item.UsedUp": "Aufgebraucht",
   "Shopping.PutAway": "Einräumen",
-  "Shopping.PutAway.Hint": "Einräumen: Abgehaktes kommt mit Menge und Datum unter «Zu Hause»."
+  "Shopping.PutAway.Hint": "Einräumen: Abgehaktes kommt mit Menge und Datum unter «Zu Hause».",
+  "Home.Filter.Pantry": "Mit dem, was da ist",
+  "Home.Filter.Pantry.Hint": "Rezepte, für die schon etwas zu Hause ist, was am wenigsten fehlt zuerst",
+  "Home.Pantry.Complete": "Alles zu Hause",
+  "Home.Pantry.Missing": "Fehlt noch: {0}",
+  "Pantry.Recipes": "Kochen mit dem, was da ist",
+  "Pantry.Recipes.Fit.one": "{0} Rezept passt",
+  "Pantry.Recipes.Fit.other": "{0} Rezepte passen",
+  "Pantry.Recipes.Almost.one": "{0} fast",
+  "Pantry.Recipes.Almost.other": "{0} fast"
 }

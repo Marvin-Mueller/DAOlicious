@@ -1374,5 +1374,14 @@
   "Pantry.Item.Opened.Hint": "Läär la, solang's zue isch.",
   "Pantry.Item.UsedUp": "Ufbrucht",
   "Shopping.PutAway": "Iruume",
-  "Shopping.PutAway.Hint": "Iruume: Abghäklets chunnt mit Mängi u Datum under «Deheime»."
+  "Shopping.PutAway.Hint": "Iruume: Abghäklets chunnt mit Mängi u Datum under «Deheime».",
+  "Home.Filter.Pantry": "Mit däm, wo deheime isch",
+  "Home.Filter.Pantry.Hint": "Rezäpt, für die scho öppis deheime isch, das wo am wenigschte fäut zersch",
+  "Home.Pantry.Complete": "Aues deheime",
+  "Home.Pantry.Missing": "Fäut no: {0}",
+  "Pantry.Recipes": "Choche mit däm, wo deheime isch",
+  "Pantry.Recipes.Fit.one": "{0} Rezäpt passt",
+  "Pantry.Recipes.Fit.other": "{0} Rezäpt passe",
+  "Pantry.Recipes.Almost.one": "{0} fasch",
+  "Pantry.Recipes.Almost.other": "{0} fasch"
 }

@@ -1374,5 +1374,14 @@
   "Pantry.Item.Opened.Hint": "Leave empty while it is closed.",
   "Pantry.Item.UsedUp": "Used up",
   "Shopping.PutAway": "Put away",
-  "Shopping.PutAway.Hint": "Put away: ticked-off items go to “At home” with amount and date."
+  "Shopping.PutAway.Hint": "Put away: ticked-off items go to “At home” with amount and date.",
+  "Home.Filter.Pantry": "With what's at home",
+  "Home.Filter.Pantry.Hint": "Recipes you already have something at home for, least missing first",
+  "Home.Pantry.Complete": "All at home",
+  "Home.Pantry.Missing": "Still missing: {0}",
+  "Pantry.Recipes": "Cook with what's at home",
+  "Pantry.Recipes.Fit.one": "{0} recipe fits",
+  "Pantry.Recipes.Fit.other": "{0} recipes fit",
+  "Pantry.Recipes.Almost.one": "{0} almost",
+  "Pantry.Recipes.Almost.other": "{0} almost"
 }

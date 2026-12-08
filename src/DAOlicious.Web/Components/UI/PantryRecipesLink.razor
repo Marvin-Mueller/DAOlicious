@@ -1,0 +1,73 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@inject IRecipeQuery RecipeQuery
+@inject AudienceResolver Audiences
+@inject RecipeExtrasStore Extras
+@inject ILoggerFactory Logs
+
+@* "Kochen mit dem, was da ist" on "Zu Hause" (wish 20d, ADR 0040 point 6): opens the recipe
+   list with the pantry filter for "Heute für". Shown only when some recipe has something at
+   home; the counts are a lookup over stored names, no scoring. *@
+@if (_counts)
+{
+    <ul class="list pantry-recipes">
+        <li>
+            <a href="@Target.Url()" class="row row--compact" data-tour="pantry-recipes">
+                <span class="row__body">
+                    <span class="row__title">@T["Pantry.Recipes"]</span>
+                    @if (Summary is { Length: > 0 } summary)
+                    {
+                        <span class="row__meta">@summary</span>
+                    }
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+    </ul>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>What is at home.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PantryItem> Items { get; set; } = [];
+
+    private static readonly RecipeListView Target = new(FromPantry: true);
+    private bool _counts;
+    private int _complete;
+    private int _almost;
+
+    private string Summary => string.Join(", ", new[]
+    {
+        _complete > 0 ? T.Plural("Pantry.Recipes.Fit", _complete) : null,
+        _almost > 0 ? T.Plural("Pantry.Recipes.Almost", _almost) : null,
+    }.OfType<string>());
+
+    protected override void OnInitialized()
+    {
+        if (Items.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var audience = Audiences.Resolve(HttpContext);
+            var extras = Extras.GetAll();
+            // The same list the link opens: tolerated recipes for "Heute für", deleted ones hidden.
+            var matches = Target
+                .Apply(RecipeQuery.Query(new RecipeFilter(HideRed: true, Audience: audience.Settings, Language: T.Language.Content))
+                    .Where(r => !(extras.TryGetValue(r.Id, out var e) && e.DeletedAt is not null)), extras, audience.People, pantry: Items)
+                .Select(r => Target.AtHome(r, Items))
+                .ToList();
+            _counts = matches.Count > 0;
+            _complete = matches.Count(m => m.Complete);
+            _almost = matches.Count(m => m.Almost);
+        }
+        catch (Exception ex)
+        {
+            // Without the recipe DB the pantry still works; the entry just stays away.
+            Logs.CreateLogger<PantryRecipesLink>().LogWarning(ex, "Counting pantry recipes failed");
+        }
+    }
+}
