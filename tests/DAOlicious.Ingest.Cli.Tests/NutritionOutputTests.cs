@@ -72,6 +72,24 @@ public sealed class NutritionOutputTests
         Assert.Equal(JsonSerializer.Serialize(without.Flags), JsonSerializer.Serialize(with.Flags));
     }
 
+    [Fact]
+    public void Scores_HaveTheStoredShape_AndAreMissingWithASkippedLine()
+    {
+        var processor = Processor(new NutritionCalculator(NutritionKnowledge.LoadDemo()));
+        var full = Gratin() with { Ingredients = [.. Gratin().Ingredients.Take(3)] };
+        using var json = JsonDocument.Parse(JsonSerializer.Serialize(processor.Process(full)));
+        var scores = json.RootElement.GetProperty("nutrition").GetProperty("scores");
+
+        Assert.Matches("^[A-E]$", scores.GetProperty("original").GetProperty("nutri").GetString());
+        Assert.Matches("^[A-E]$", scores.GetProperty("default").GetProperty("nutri").GetString());
+        Assert.Equal(["starch"], scores.GetProperty("original").GetProperty("plate").EnumerateArray().Select(e => e.GetString()));
+        var flags = json.RootElement.GetProperty("flags").GetArrayLength();
+        Assert.Equal(flags, scores.GetProperty("picks").GetArrayLength());
+
+        using var partial = JsonDocument.Parse(JsonSerializer.Serialize(processor.Process(Gratin())));
+        Assert.False(partial.RootElement.GetProperty("nutrition").TryGetProperty("scores", out _));
+    }
+
     private static string RepoRoot()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
