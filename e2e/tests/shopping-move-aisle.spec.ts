@@ -25,7 +25,7 @@ test('Move a line: the sheet names the line, and the line lands under the new he
   const anchor = `Batterien ${stamp}`;
   for (const [name, department] of [[anchor, 'other'], [item, 'other']]) {
     await page.locator('#shop-add-name').fill(name);
-    await page.getByLabel('Abteilung').selectOption(department);
+    await page.getByLabel('Abteilung', { exact: true }).selectOption(department);
     await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
   }
 

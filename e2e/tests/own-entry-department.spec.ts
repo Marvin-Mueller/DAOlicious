@@ -17,7 +17,7 @@ test('Own entry: a picked department puts the line under that heading', async ({
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
 
   await page.goto('/einkauf');
-  const picker = page.getByLabel('Abteilung');
+  const picker = page.getByLabel('Abteilung', { exact: true });
   await expect(picker).toHaveValue('');
   await expect(picker.locator('option').first()).toHaveText('Abteilung: automatisch');
 
@@ -29,13 +29,13 @@ test('Own entry: a picked department puts the line under that heading', async ({
   await picker.selectOption('other');
   await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
   await page.locator('#shop-add-name').fill(frozen);
-  await page.getByLabel('Abteilung').selectOption('frozen');
+  await page.getByLabel('Abteilung', { exact: true }).selectOption('frozen');
   await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
 
   const group = page.locator('.shop-group', { has: page.locator('#shop-dept-frozen') });
   await expect(group.getByText(frozen)).toBeVisible();
   await expect(page.locator('#shop-dept-frozen')).toHaveText('Tiefkühl');
   // The picker is back on "Automatic" for the next line.
-  await expect(page.getByLabel('Abteilung')).toHaveValue('');
+  await expect(page.getByLabel('Abteilung', { exact: true })).toHaveValue('');
   await expectNoHorizontalScroll(page);
 });
