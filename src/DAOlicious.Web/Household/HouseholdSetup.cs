@@ -28,6 +28,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.Pantry);
         PerRequest(services, h => h.Diary);
         PerRequest(services, h => h.MealPlan);
+        PerRequest(services, h => h.PlanSettings);
         PerRequest(services, h => h.Markets);
         PerRequest(services, h => h.MarketNotes);
         PerRequest(services, h => h.Prices);

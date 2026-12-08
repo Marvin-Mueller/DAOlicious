@@ -8,6 +8,7 @@
 @inject ILoggerFactory Logs
 @inject DAOlicious.Web.Shopping.ShoppingPriceStore Prices
 @inject RecipeExtrasStore Extras
+@inject PlanSettingsStore PlanSettings
 
 <PageTitle>@T["Page.Title", T["Plan.Title"]]</PageTitle>
 
@@ -98,6 +99,15 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     </form>
 }
 
+@if (BudgetInvalid)
+{
+    <Notice Kind="error">@T["Plan.Budget.Invalid"]</Notice>
+}
+@if (_budget is not null || _upcoming > 0)
+{
+    <PlanBudget Budget="_budget" Cost="_cost" WeekStart="_weekStart" />
+}
+
 <div class="plan-week">
     @foreach (var day in MealPlan.Days(_weekStart))
     {
@@ -185,6 +195,13 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.MovedParam)] private string? MovedRaw { get; set; }
 
+    [SupplyParameterFromQuery(Name = PlanBudgetEndpoints.SavedParam)] private string? BudgetRaw { get; set; }
+
+    /// <summary>The typed budget was no amount (wish 27b stage 2).</summary>
+    private bool BudgetInvalid => BudgetRaw == "x";
+
+    private decimal? _budget;
+
     private int? Filled => int.TryParse(FilledRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
     private int? AddedRecipes => int.TryParse(AddedRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
@@ -258,6 +275,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                     MealPlanEndpoints.Upcoming(plan, _weekStart, _today, recipes, language, Audiences),
                     DAOlicious.Web.Shopping.ShoppingCost.NoId, id => Extras.Get(id).Servings).Values.SelectMany(e => e),
                 Prices.All());
+        _budget = PlanSettings.Get().WeeklyBudget;
         _party = Audiences.Resolve(HttpContext).Label;
         _firstMovable = _meals.FirstOrDefault(m => m.Entry.Day >= _today)?.Entry.Id;
     }
