@@ -34,7 +34,10 @@ shopping list each grow their own idea of "which text is this".
 2. **Which one shows.** For the party's concerns that the recipe triggers, the runtime takes a
    stored variant whose `concerns` cover them, whose `source_hash` still matches its base and
    whose own flags evaluate for the party to Green or Yellow, and that the household has
-   reviewed; else the derived view. A Red recipe (load-bearing, not replaceable) gets no
+   reviewed; else the derived view. A written variant that still evaluates Yellow for the
+   party is shown with the same per-line substitutes on top that a Yellow recipe shows today
+   (the remaining flagged lines keep their "→ substitute" hint and count in the summary line),
+   so the page never hides a substitute the party still needs. A Red recipe (load-bearing, not replaceable) gets no
    adapted view: the switch is not shown, the traffic light stays Red.
 3. **Review once.** A newly written variant shows once with "Neue angepasste Fassung: einmal
    prüfen" and its changes marked; "Passt so" accepts it, "Beim Original bleiben" hides it.
@@ -44,7 +47,9 @@ shopping list each grow their own idea of "which text is this".
    derived view takes over until a new one is written on request.
 4. **One switch, everything follows.** The recipe page shows a segmented control
    "Original · Angepasst" below "Heute für", only when an adapted view exists, with one line
-   naming what changed ("Für Marvin und Gast: 1 Zutat ersetzt, 1 Schritt angepasst"). The
+   naming what changed ("Für Standard und Gast: 1 Zutat ersetzt, 1 Schritt angepasst");
+   that the other surfaces follow the switch is explained once in the tour and help, not on
+   every recipe. The
    choice is a query parameter (`?fassung=original`, default adapted), not a cookie, so cooking
    mode (`/recipe/{id}/kochen`), print, the share text and "Auf die Einkaufsliste" carry it
    in their links and the same URL always shows the same text. The shopping list keeps its
@@ -68,6 +73,9 @@ shopping list each grow their own idea of "which text is this".
 - Attention: the derived step replacement must stay conservative (whole words of the line's
   canonical name only); a wrong replacement is worse than none. Texts in the variant are German
   first and translated like recipes (ADR 0008 step 2).
+- Deliberately out of scope: Red recipes get no adapted view, also not a written one. A
+  written variant could in principle replace a load-bearing ingredient, but that is a
+  different dish, not an adaptation; if wanted, it is its own wish, not an oversight here.
 - No medical promise: an adapted view is "tolerable according to the list with these
   changes", the same wording as Yellow today.
 

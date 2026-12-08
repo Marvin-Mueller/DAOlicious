@@ -18,14 +18,14 @@ const seg = `
     <label class="segmented__item"><input type="radio" name="fassung" class="visually-hidden" ${adapted ? '' : 'checked'}/>Original</label>
     <label class="segmented__item"><input type="radio" name="fassung" class="visually-hidden" ${adapted ? 'checked' : ''}/>Angepasst</label>
   </div>
-  ${adapted ? `<p class="hint adapt__summary">Für ${party}: ${state === 'review' ? '1 Zutat ersetzt, 1 dazu, 2 Schritte angepasst' : '1 Zutat ersetzt, 1 Schritt angepasst'}. Kochmodus, Drucken, Teilen und Einkaufsliste folgen dieser Fassung.</p>` : ''}
+  ${adapted ? `<p class="hint adapt__summary">Für ${party}: ${state === 'review' ? '1 Zutat ersetzt, 1 dazu, 2 Schritte angepasst' : '1 Zutat ersetzt, 1 Schritt angepasst'}.</p>` : ''}
 </div>`;
 
 const review = `
 <aside class="news-hint adapt-review" aria-labelledby="adapt-review-title">
   <div class="news-hint__body">
     <p id="adapt-review-title" class="news-hint__title">Neue angepasste Fassung: einmal prüfen</p>
-    <p class="news-hint__meta">Laktosefreie Sahne dickt beim Backen weniger ein. Die Fassung backt deshalb 5 Minuten länger und gibt einen Löffel Stärke dazu. Alle Änderungen sind unten markiert.</p>
+    <p class="news-hint__meta">Hafersahne dickt beim Backen weniger ein als Sahne. Die Fassung backt deshalb 5 Minuten länger und gibt einen Löffel Stärke dazu. Alle Änderungen sind unten markiert.</p>
   </div>
   <div class="news-hint__actions adapt-review__actions">
     <button type="button" class="btn btn--primary">Passt so</button>
@@ -42,8 +42,13 @@ if (state === 'review') {
 if (adapted) {
   // Ingredient line: the substitute takes the original's place, the original stays named.
   const warn = document.querySelector('.ingredients__item--warn .ingredients__line > span:last-child');
+  // review: a written variant where the household picked oat cream as the lactose substitute
+  // for cream (butter and aged Gouda stay, they are low in lactose). Oat cream really bakes
+  // thinner, so the variant changes time and adds starch. Lactose-free cream behaves like
+  // cream (knowledge base), so the derived view needs no change to times or amounts.
+  const sub = state === 'review' ? 'Hafersahne' : 'Laktosefreie Sahne';
   if (warn) {
-    warn.innerHTML = `50 ml <mark class="adapted">Laktosefreie Sahne</mark> <span class="adapted__was">statt Sahne</span>`;
+    warn.innerHTML = `50 ml <mark class="adapted">${sub}</mark> <span class="adapted__was">statt Sahne</span>`;
   }
   if (state === 'review') {
     document.querySelector('.ingredients').insertAdjacentHTML('beforeend',
@@ -53,7 +58,7 @@ if (adapted) {
   const steps = [...document.querySelectorAll('.recipe__steps li, .recipe__steps ol > *')];
   for (const step of steps) {
     step.innerHTML = step.innerHTML
-      .replace(/Sahne/g, '<mark class="adapted">laktosefreie Sahne</mark>');
+      .replace(/Sahne/g, `<mark class="adapted">${sub === 'Hafersahne' ? 'Hafersahne' : 'laktosefreie Sahne'}</mark>`);
     if (state === 'review') {
       step.innerHTML = step.innerHTML
         .replace(/45–50 Minuten/, '<mark class="adapted">50–55 Minuten</mark>')

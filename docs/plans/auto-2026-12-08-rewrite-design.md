@@ -9,7 +9,7 @@ Docs only. Decision record: [ADR 0034](../adr/0034-recipe-variants.md). Stages 1
 ## Problem and benefit
 
 A Yellow recipe tells the cook what to swap per line, but the steps still say "Sahne", the
-amounts are the original's and nothing says that lactose-free cream bakes thinner. The cook
+amounts are the original's and nothing says that oat cream bakes thinner than cream. The cook
 translates in their head, mid-recipe, on the phone. An adapted version that the whole app
 follows (cooking mode, print, share, list) turns "tolerable with substitutes" into a recipe
 one can just cook, which is the core promise of the app.
@@ -43,15 +43,21 @@ rendered by [`docs/design/mockups/adapted-recipe.js`](../design/mockups/adapted-
 phone 390 px @2x, light and dark; images in the project files folder `angepasst/`:
 
 - `rezept-angepasst-hell.png`: switch "Original · Angepasst" under "Heute für", one line
-  "Für Standard: 1 Zutat ersetzt, 1 Schritt angepasst. Kochmodus, Drucken, Teilen und
-  Einkaufsliste folgen dieser Fassung."
+  "Für Standard: 1 Zutat ersetzt, 1 Schritt angepasst." That cooking mode, print, share and
+  the list follow the chosen version is said once in the tour (`tour: recipe-adapt`) and in
+  the help, not on every recipe.
 - `schritte-angepasst-dunkel.png`: step 3 names "laktosefreie Sahne", marked.
 - `pruefen-dunkel.png`, `pruefen-zutaten-hell.png`, `pruefen-schritte-hell.png`: a written
-  variant (15c) shown once for review: card with the reason ("dickt beim Backen weniger ein"),
+  variant (15c) where the household picked oat cream as the lactose substitute for cream,
+  shown once for review, card with the reason ("Hafersahne dickt beim Backen weniger ein als Sahne"),
   "Passt so" / "Beim Original bleiben", the new line "1 TL Maisstärke · neu", longer baking
   time and the extra sentence marked in the steps.
 
-Self-critique: the first draft said "Angepasst für Standard" in the segment, which wrapped to
+Self-critique (round 2): the review example first used lactose-free cream, which behaves like
+cream (our own knowledge base says so); a written variant is only worth it where the
+substitute really cooks differently, so the example is oat cream now. The summary line wrapped
+to three lines at 390 px and repeated the app's rules on every recipe; it now names only what
+changed. Earlier: the first draft said "Angepasst für Standard" in the segment, which wrapped to
 two lines at 390 px; the party moved into the summary line. The summary counts must come from
 the change list, not be written by hand (15b test). The review card uses the existing
 `news-hint` style so it does not read as an error.
