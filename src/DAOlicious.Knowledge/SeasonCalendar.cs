@@ -44,6 +44,45 @@ public sealed class SeasonCalendar
         return _regions.TryGetValue(region, out var items) ? items.GetValueOrDefault(TraitMatcher.Fold(canonicalName)) : null;
     }
 
+    /// <summary>
+    /// Units of preserved goods and of spices (canned, jarred, a spoon of ground paprika): such a
+    /// line is never fresh produce, whatever its name.
+    /// </summary>
+    private static readonly HashSet<string> PreservedUnits =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
+        "dose", "glas", "tube", "packung", "tuete", "tüte", "beutel", "flasche", "becher", "wuerfel", "würfel",
+        "tl", "el", "prise", "msp", "tropfen", "schuss",
+    ];
+
+    /// <summary>Folded words in a line's raw text that name processing (frozen, dried, ground, canned, pickled).</summary>
+    private static readonly string[] ProcessingWords =
+    [
+        "tk", "tiefgekuehlt", "tiefgefroren", "gefroren", "gefrorene", "gefrorenen", "gefrorener",
+        "getrocknet", "getrocknete", "getrockneten", "getrockneter", "gemahlen", "gemahlene", "gemahlener",
+        "pulver", "dose", "dosen", "glas", "eingelegt", "eingelegte", "eingelegten", "konserve", "konserven",
+        "passiert", "passierte", "passierten", "pueree", "mark", "saft", "konfituere", "marmelade", "sirup",
+        "gedoerrt", "gedoerrte", "kompott",
+    ];
+
+    /// <summary>
+    /// Whether a recipe line can be fresh produce at all (ADR 0039): not measured in a preserve or
+    /// spice unit and not named as frozen, dried, ground, canned or pickled in its raw text. The
+    /// parser drops these words from the canonical name ("1 Dose Tomaten" → "tomate"), so the
+    /// name alone cannot tell.
+    /// </summary>
+    public static bool CanBeFresh(string? unit, string raw)
+    {
+        ArgumentNullException.ThrowIfNull(raw);
+        if (unit is { Length: > 0 } u && PreservedUnits.Contains(u.Trim()))
+        {
+            return false;
+        }
+
+        var words = TraitMatcher.Fold(raw).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return !words.Any(w => ProcessingWords.Contains(w, StringComparer.Ordinal));
+    }
+
     /// <summary>The embedded calendar.</summary>
     public static SeasonCalendar LoadEmbedded()
     {
@@ -119,5 +158,5 @@ public sealed class SeasonCalendar
 /// <summary>Months of fresh harvest and of storage goods only, as masks (ADR 0039).</summary>
 public sealed record SeasonEntry(int Fresh, int Stored);
 
-/// <summary>Where a region's calendar comes from.</summary>
-public sealed record SeasonSource(string Title, string Publisher, string Url, string Checked);
+/// <summary>Where a region's calendar comes from; <paramref name="Checked"/> = month an entry-by-entry check was done, null = not yet.</summary>
+public sealed record SeasonSource(string Title, string Publisher, string Url, string? Checked = null);

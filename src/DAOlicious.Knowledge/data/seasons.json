@@ -2,8 +2,12 @@
 // recipe (season_json), the app never reads this file.
 // fresh: months of fresh harvest in that country (open field and protected cultivation).
 // stored: months where only storage goods come from that country; never "in season".
-// Own compilation of month ranges (facts, no layout or text copied), conservative: only the
-// core months of the cited calendars, edge months left out; produce sold all year
+// Provisional (2026-12, wish 19b): compiled by hand as conservative core months from the
+// month ranges these calendars publish; their colour grids could not be read entry by entry
+// from the build environment, so the "two calendars agree" rule of ADR 0039 is not yet
+// verified per entry. A spot check against the printed calendars is pending; until then a
+// source carries no "checked" date. Own compilation (facts, no layout or text copied),
+// edge months left out; produce sold all year
 // (mushrooms from cultivation, cabbages that are both fresh and stored) is left out, so it
 // neither makes nor breaks a recipe. Keys are matched against the whole folded canonical
 // name, so "Tomatenmark" or "Dosentomaten" get no entry.
@@ -12,29 +16,29 @@
     "CH": {
       "sources": [
         { "title": "Saisonkalender", "publisher": "Ebenrain-Zentrum für Landwirtschaft, Natur und Ernährung, Kanton Basel-Landschaft",
-          "url": "https://www.baselland.ch/politik-und-behorden/direktionen/volkswirtschafts-und-gesundheitsdirektion/ebenrain/ernaehrung/wissen/saisonkalender", "checked": "2026-12" },
+          "url": "https://www.baselland.ch/politik-und-behorden/direktionen/volkswirtschafts-und-gesundheitsdirektion/ebenrain/ernaehrung/wissen/saisonkalender" },
         { "title": "Früchte- und Gemüseratgeber", "publisher": "WWF Schweiz",
-          "url": "https://www.wwf.ch/de/fruechte-und-gemueseratgeber", "checked": "2026-12" },
+          "url": "https://www.wwf.ch/de/fruechte-und-gemueseratgeber" },
         { "title": "Saisonkalender", "publisher": "Schweizer Bauernverband",
-          "url": "https://shop.schweizerbauern.ch/wp-content/uploads/2025/07/11087D-Saisonkalender_2025.pdf", "checked": "2026-12" }
+          "url": "https://shop.schweizerbauern.ch/wp-content/uploads/2025/07/11087D-Saisonkalender_2025.pdf" }
       ],
       "items": [
         { "keys": ["spargel", "grüner spargel", "weisser spargel", "spargeln"], "fresh": [4, 5, 6] },
-        { "keys": ["tomate", "tomaten", "cherrytomate", "cherrytomaten", "kirschtomate", "kirschtomaten", "rispentomate", "rispentomaten", "fleischtomate", "fleischtomaten"], "fresh": [6, 7, 8, 9] },
+        { "keys": ["tomate", "frische tomaten", "frische tomate", "cherrytomate", "cherrytomaten", "kirschtomate", "kirschtomaten", "rispentomate", "rispentomaten", "fleischtomate", "fleischtomaten"], "fresh": [6, 7, 8, 9] },
         { "keys": ["zucchini", "zucchetti", "zucchetto"], "fresh": [6, 7, 8, 9] },
         { "keys": ["gurke", "gurken", "salatgurke", "salatgurken"], "fresh": [5, 6, 7, 8, 9] },
-        { "keys": ["peperoni", "paprika", "paprikaschote", "paprikaschoten", "rote peperoni", "gelbe peperoni", "rote paprika", "gelbe paprika"], "fresh": [7, 8, 9] },
-        { "keys": ["aubergine", "auberginen"], "fresh": [7, 8, 9] },
-        { "keys": ["bohne", "bohnen", "grüne bohne", "grüne bohnen", "buschbohne", "buschbohnen", "stangenbohne", "stangenbohnen"], "fresh": [7, 8, 9] },
-        { "keys": ["erbse", "erbsen", "frische erbsen"], "fresh": [6, 7] },
+        { "keys": ["peperoni", "paprika", "paprikaschote", "paprikaschoten", "rote peperoni", "gelbe peperoni", "rote paprika", "gelbe paprika", "grüne paprika", "rote paprikaschote", "gelbe paprikaschote", "grüne paprikaschote"], "fresh": [7, 8, 9] },
+        { "keys": ["aubergine"], "fresh": [7, 8, 9] },
+        { "keys": ["bohne", "grüne bohne", "grüne bohnen", "buschbohne", "buschbohnen", "stangenbohne", "stangenbohnen"], "fresh": [7, 8, 9] },
+        { "keys": ["erbse", "frische erbsen"], "fresh": [6, 7] },
         { "keys": ["kefe", "kefen", "zuckerschote", "zuckerschoten"], "fresh": [6, 7] },
         { "keys": ["blumenkohl"], "fresh": [6, 7, 8, 9, 10] },
         { "keys": ["broccoli", "brokkoli"], "fresh": [6, 7, 8, 9, 10] },
         { "keys": ["kohlrabi"], "fresh": [5, 6, 7, 8, 9, 10] },
-        { "keys": ["fenchel"], "fresh": [6, 7, 8, 9, 10] },
-        { "keys": ["karotte", "karotten", "rüebli", "möhre", "möhren"], "fresh": [6, 7, 8, 9, 10], "stored": [1, 2, 3, 4, 5, 11, 12] },
-        { "keys": ["kartoffel", "kartoffeln", "festkochende kartoffeln", "mehligkochende kartoffeln", "neue kartoffeln"], "fresh": [6, 7, 8, 9, 10], "stored": [1, 2, 3, 4, 5, 11, 12] },
-        { "keys": ["zwiebel", "zwiebeln", "rote zwiebel", "rote zwiebeln"], "fresh": [7, 8, 9, 10], "stored": [1, 2, 3, 4, 5, 11, 12] },
+        { "keys": ["fenchel", "fenchelknolle", "fenchelknollen"], "fresh": [6, 7, 8, 9, 10] },
+        { "keys": ["karotte", "rüebli", "möhre"], "fresh": [6, 7, 8, 9, 10], "stored": [1, 2, 3, 4, 5, 11, 12] },
+        { "keys": ["kartoffel", "festkochende kartoffeln", "mehligkochende kartoffeln", "neue kartoffeln"], "fresh": [6, 7, 8, 9, 10], "stored": [1, 2, 3, 4, 5, 11, 12] },
+        { "keys": ["zwiebel", "rote zwiebel", "rote zwiebeln"], "fresh": [7, 8, 9, 10], "stored": [1, 2, 3, 4, 5, 11, 12] },
         { "keys": ["lauch", "porree"], "fresh": [8, 9, 10, 11, 12, 1, 2] },
         { "keys": ["rosenkohl"], "fresh": [10, 11, 12, 1] },
         { "keys": ["federkohl", "grünkohl"], "fresh": [11, 12, 1, 2] },
@@ -42,14 +46,14 @@
         { "keys": ["weisskabis", "weisskohl"], "fresh": [6, 7, 8, 9, 10, 11], "stored": [1, 2, 3, 4, 12] },
         { "keys": ["wirz", "wirsing"], "fresh": [6, 7, 8, 9, 10, 11] },
         { "keys": ["chinakohl"], "fresh": [7, 8, 9, 10, 11] },
-        { "keys": ["kürbis", "butternut", "butternutkürbis", "hokkaido", "hokkaidokürbis"], "fresh": [9, 10], "stored": [11, 12, 1] },
+        { "keys": ["kürbis", "butternut", "butternutkürbis", "butternut-kürbis", "hokkaido", "hokkaidokürbis", "hokkaido-kürbis"], "fresh": [9, 10], "stored": [11, 12, 1] },
         { "keys": ["pastinake", "pastinaken"], "fresh": [10, 11, 12, 1, 2] },
         { "keys": ["schwarzwurzel", "schwarzwurzeln"], "fresh": [11, 12, 1] },
         { "keys": ["topinambur"], "fresh": [11, 12, 1, 2] },
         { "keys": ["rande", "randen", "rote bete", "rote beete"], "fresh": [6, 7, 8, 9, 10], "stored": [1, 2, 3, 4, 5, 11, 12] },
         { "keys": ["knollensellerie", "sellerie", "sellerieknolle"], "fresh": [8, 9, 10, 11], "stored": [1, 2, 3, 4, 12] },
         { "keys": ["stangensellerie", "staudensellerie", "bleichsellerie"], "fresh": [6, 7, 8, 9, 10] },
-        { "keys": ["spinat", "blattspinat", "jungspinat"], "fresh": [4, 5, 10] },
+        { "keys": ["spinat", "blattspinat", "jungspinat", "babyspinat"], "fresh": [4, 5, 10] },
         { "keys": ["mangold", "krautstiel", "krautstiele"], "fresh": [6, 7, 8, 9, 10] },
         { "keys": ["radieschen"], "fresh": [4, 5, 6, 7, 8, 9] },
         { "keys": ["rettich"], "fresh": [5, 6, 7, 8, 9, 10] },
@@ -63,17 +67,17 @@
         { "keys": ["frühlingszwiebel", "frühlingszwiebeln", "lauchzwiebel", "lauchzwiebeln"], "fresh": [5, 6, 7, 8, 9] },
         { "keys": ["bärlauch"], "fresh": [3, 4] },
         { "keys": ["basilikum", "frisches basilikum"], "fresh": [6, 7, 8, 9] },
-        { "keys": ["erdbeere", "erdbeeren"], "fresh": [5, 6, 7] },
-        { "keys": ["kirsche", "kirschen"], "fresh": [6, 7] },
-        { "keys": ["aprikose", "aprikosen"], "fresh": [7, 8] },
-        { "keys": ["zwetschge", "zwetschgen", "pflaume", "pflaumen"], "fresh": [8, 9] },
-        { "keys": ["himbeere", "himbeeren"], "fresh": [6, 7, 8] },
-        { "keys": ["heidelbeere", "heidelbeeren"], "fresh": [7, 8] },
-        { "keys": ["brombeere", "brombeeren"], "fresh": [7, 8, 9] },
-        { "keys": ["johannisbeere", "johannisbeeren", "träubeli"], "fresh": [6, 7, 8] },
+        { "keys": ["erdbeere"], "fresh": [5, 6, 7] },
+        { "keys": ["kirsche"], "fresh": [6, 7] },
+        { "keys": ["aprikose"], "fresh": [7, 8] },
+        { "keys": ["zwetschge", "zwetschgen", "pflaume"], "fresh": [8, 9] },
+        { "keys": ["himbeere"], "fresh": [6, 7, 8] },
+        { "keys": ["heidelbeere"], "fresh": [7, 8] },
+        { "keys": ["brombeere"], "fresh": [7, 8, 9] },
+        { "keys": ["johannisbeere", "träubeli"], "fresh": [6, 7, 8] },
         { "keys": ["stachelbeere", "stachelbeeren"], "fresh": [6, 7] },
-        { "keys": ["apfel", "äpfel"], "fresh": [8, 9, 10, 11], "stored": [1, 2, 3, 4, 5, 12] },
-        { "keys": ["birne", "birnen"], "fresh": [8, 9, 10], "stored": [1, 2, 3, 11, 12] },
+        { "keys": ["apfel"], "fresh": [8, 9, 10, 11], "stored": [1, 2, 3, 4, 5, 12] },
+        { "keys": ["birne"], "fresh": [8, 9, 10], "stored": [1, 2, 3, 11, 12] },
         { "keys": ["quitte", "quitten"], "fresh": [10] },
         { "keys": ["trauben", "weintrauben", "tafeltrauben"], "fresh": [9, 10] }
       ]

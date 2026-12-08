@@ -56,4 +56,26 @@ public class SeasonOutputTests
         Assert.False(Process(SeasonCalendar.LoadEmbedded(), Salt, Parsley).AsObject().ContainsKey("season"));
         Assert.False(Process(null, Asparagus).AsObject().ContainsKey("season"));
     }
+
+    [Theory]
+    [InlineData("1 Dose Tomaten", "tomate", "dose")]
+    [InlineData("1 Dose Bohnen", "bohne", "dose")]
+    [InlineData("200 g Erbsen, tiefgekühlt", "erbse", "g")]
+    [InlineData("1 Glas Rote Bete", "rote bete", "glas")]
+    [InlineData("1 TL Paprika", "paprika", "tl")]
+    [InlineData("1 TL Sellerie (gemahlen)", "sellerie", "tl")]
+    [InlineData("300 g TK-Spinat", "spinat", "g")]
+    [InlineData("50 g getrocknete Aprikosen", "aprikose", "g")]
+    public void PreservedFrozenDriedOrSpoonedLines_AreNeverInSeason(string raw, string canonical, string unit)
+    {
+        var line = new IngredientInputDto(raw, canonical, 1, unit, "defining");
+        Assert.False(Process(SeasonCalendar.LoadEmbedded(), line, Salt).AsObject().ContainsKey("season"));
+    }
+
+    [Fact]
+    public void FreshLineOfTheSameProduce_StaysSeasonal()
+    {
+        var line = new IngredientInputDto("400 g Tomaten", "tomate", 400, "g", "defining");
+        Assert.Equal(SeasonMask.Of([6, 7, 8, 9]), Process(SeasonCalendar.LoadEmbedded(), line)["season"]!["CH"]!["recipe"]!.GetValue<int>());
+    }
 }

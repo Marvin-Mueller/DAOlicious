@@ -62,6 +62,16 @@ and when planning, without ever competing with the traffic light.
 - E2E (phone and desktop): month fixed to July, the potato gratin row, its potato line and
   the hint show the leaf, chicken and rice stays neutral; help lists the question.
 
+## Review round 1
+- Canned, frozen, dried, ground and spooned lines never count (`SeasonCalendar.CanBeFresh`:
+  unit and processing words in the raw line), tests for each case.
+- Calendar marked provisional (header, ADR 0039 consequence, no `checked` date, softer help text).
+- Python test that every key is a name the parser writes and common spellings find a key;
+  dead plural keys pruned, common forms added.
+- `SeasonMonth` takes the time provider and the zone instead of a household service.
+- The hint hides when the adapted view replaces a seasonal line; stored variants carry no season.
+- The hidden line label starts with a space for screen readers.
+
 ## Risks
 - Months at the edges differ between calendars: the narrow core keeps marks conservative.
 - The calendars are colour grids; the month ranges were compiled by hand from them and the

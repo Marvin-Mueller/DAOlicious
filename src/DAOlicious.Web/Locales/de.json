@@ -1317,5 +1317,5 @@
   "Season.Line": "Gerade Saison",
   "Season.Hint": "Gerade Saison in der Schweiz",
   "Help.Season.Q": "Was heisst „Saison“?",
-  "Help.Season.A": "Ein Rezept hat das Blatt, wenn alle Hauptzutaten, die einen Saisonkalender haben, diesen Monat frisch aus der Schweiz kommen; in der Zutatenliste steht es auch an der einzelnen Zutat. Lagerware wie Äpfel im März zählt nicht. Rezepte ohne solche Zutat bekommen kein Blatt, und Saison ändert nie die Ampel. Die Monate stammen aus öffentlichen Saisonkalendern (Ebenrain Basel-Landschaft, WWF Schweiz, Schweizer Bauernverband), eher knapp gefasst."
+  "Help.Season.A": "Ein Rezept hat das Blatt, wenn alle Hauptzutaten, die einen Saisonkalender haben, diesen Monat frisch aus der Schweiz kommen; in der Zutatenliste steht es auch an der einzelnen Zutat. Lagerware wie Äpfel im März zählt nicht. Rezepte ohne solche Zutat bekommen kein Blatt, und Saison ändert nie die Ampel. Die Monate sind vorsichtig nach öffentlichen Saisonkalendern zusammengestellt (Ebenrain Basel-Landschaft, WWF Schweiz, Schweizer Bauernverband) und eher knapp gefasst; einzelne Monate können abweichen."
 }

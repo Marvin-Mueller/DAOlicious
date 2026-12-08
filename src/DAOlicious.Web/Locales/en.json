@@ -1317,5 +1317,5 @@
   "Season.Line": "In season now",
   "Season.Hint": "In season in Switzerland now",
   "Help.Season.Q": "What does “in season” mean?",
-  "Help.Season.A": "A recipe gets the leaf when all its main ingredients that have a seasonal calendar come fresh from Switzerland this month; the ingredient list marks the single ingredient too. Stored produce, like apples in March, does not count. Recipes without such an ingredient get no leaf, and the season never changes the traffic light. The months come from public seasonal calendars (Ebenrain Basel-Landschaft, WWF Switzerland, Swiss Farmers' Union), kept on the narrow side."
+  "Help.Season.A": "A recipe gets the leaf when all its main ingredients that have a seasonal calendar come fresh from Switzerland this month; the ingredient list marks the single ingredient too. Stored produce, like apples in March, does not count. Recipes without such an ingredient get no leaf, and the season never changes the traffic light. The months are compiled with care from public seasonal calendars (Ebenrain Basel-Landschaft, WWF Switzerland, Swiss Farmers' Union) and kept on the narrow side; single months may differ."
 }

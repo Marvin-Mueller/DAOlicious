@@ -50,7 +50,7 @@
             }
         }
     </ul>
-    @if (Recipe.Season?.InSeason(Month.Current) == true)
+    @if (Recipe.Season is { } season && season.InSeason(Month.Current) && !season.Lines.Keys.Any(i => Adapted?.LineAt(i) is not null))
     {
         <p class="hint season-hint"><Icon Name="leaf" />@T["Season.Hint"]</p>
     }

@@ -74,12 +74,12 @@ public sealed class IngestProcessor(
             Nutrition: Nutrition(nutritionResult))
         {
             UnknownIngredients = input.ReportUnknown ? UnknownNames(input.Ingredients) : null,
-            Season = Season(ingredients),
+            Season = Season(ingredients, input.Ingredients),
         };
     }
 
     /// <summary>Month masks per region (ADR 0039); null when no line is seasonal anywhere.</summary>
-    private Dictionary<string, SeasonOutputDto>? Season(IReadOnlyList<RecipeIngredient> lines)
+    private Dictionary<string, SeasonOutputDto>? Season(IReadOnlyList<RecipeIngredient> lines, IReadOnlyList<IngredientInputDto> input)
     {
         if (seasons is null)
         {
@@ -89,7 +89,10 @@ public sealed class IngestProcessor(
         var result = new Dictionary<string, SeasonOutputDto>(StringComparer.Ordinal);
         foreach (var region in seasons.Regions)
         {
-            var masks = lines.Select(l => seasons.Lookup(region, l.CanonicalName)?.Fresh).ToList();
+            // Canned, frozen, dried or spooned lines are never fresh produce, whatever their name.
+            var masks = lines.Select((l, i) => SeasonCalendar.CanBeFresh(input[i].Unit, input[i].Raw)
+                ? seasons.Lookup(region, l.CanonicalName)?.Fresh
+                : null).ToList();
             if (masks.All(m => m is null))
             {
                 continue;

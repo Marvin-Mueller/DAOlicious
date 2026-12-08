@@ -29,7 +29,7 @@ public class SeasonCalendarTests
     [Theory]
     [InlineData("Spargel", 5, true)]
     [InlineData("spargel", 11, false)]
-    [InlineData("Tomaten", 7, true)]
+    [InlineData("Tomate", 7, true)]
     [InlineData("tomate", 1, false)]
     [InlineData("Rüebli", 8, true)]
     [InlineData("Rosenkohl", 12, true)]
