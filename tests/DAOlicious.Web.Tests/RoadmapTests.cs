@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.News;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Roadmap;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -292,6 +294,49 @@ public sealed class RoadmapTests : IDisposable
 
         var planned = await client.GetStringAsync(new Uri("/entwicklung?zeige=geplant", UriKind.Relative));
         Assert.Contains("roadmap__col roadmap__col--active\" aria-labelledby=\"col-planned\"", planned, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Live_GroupsEveryTitledNewEntryByDay_NewestFirst()
+    {
+        static ChangeEntry Entry(ChangeKind kind, string? title)
+        {
+            return new("k", kind, title, "text", null);
+        }
+
+        var versions = new List<ChangeVersion>
+        {
+            new("2026.06.29", new DateOnly(2026, 6, 29), [Entry(ChangeKind.New, "Old feature")]),
+            new("2026.12.07", new DateOnly(2026, 12, 7), [.. Enumerable.Range(1, 20).Select(i => Entry(ChangeKind.New, $"Feature {i}")), Entry(ChangeKind.Improved, "Better"), Entry(ChangeKind.New, null)]),
+            new("2026.12.06", new DateOnly(2026, 12, 6), [Entry(ChangeKind.Fixed, "Only a fix")]),
+        };
+
+        var days = LiveList.ByDay(versions);
+
+        Assert.Equal([new DateOnly(2026, 12, 7), new DateOnly(2026, 6, 29)], days.Select(d => d.Date));
+        Assert.Equal(20, days[0].Titles.Count);
+        Assert.Equal("Feature 1", days[0].Titles[0]);
+        Assert.Equal(["Old feature"], days[1].Titles);
+    }
+
+    [Fact]
+    public async Task Page_ShowsEveryLiveFeature_ByDay_NewestDayOpen()
+    {
+        await using var baseFactory = new ProfileTestFactory(new FakeRecipeQuery(), new ProfileStore(Path.Combine(_dir, "profiles.json")));
+        await using var factory = baseFactory.WithWebHostBuilder(b => b.ConfigureServices(s =>
+                s.AddHttpClient(RoadmapSource.ClientName).ConfigurePrimaryHttpMessageHandler(() => new FakeGitHub())));
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var days = LiveList.ByDay(NewsCatalog.Shared.Versions(UiLanguage.German));
+        var total = days.Sum(d => d.Titles.Count);
+        Assert.True(days.Count > 1, "The shipped changelog has features on more than one day.");
+
+        var html = await client.GetStringAsync(new Uri("/entwicklung?zeige=live", UriKind.Relative));
+
+        var live = html[html.IndexOf("id=\"col-live\"", StringComparison.Ordinal)..];
+        Assert.Contains($"Live<span class=\"roadmap__count\">{total}</span>", live, StringComparison.Ordinal);
+        Assert.Equal(days.Count, live.Split("<details class=\"roadmap__all\"").Length - 1);
+        Assert.Equal(1, live.Split("<details class=\"roadmap__all\" open").Length - 1);
+        Assert.Contains(WebUtility.HtmlEncode(days[^1].Titles[^1]), live, StringComparison.Ordinal);
     }
 
     private static string Root()
