@@ -10,7 +10,7 @@
    with fewer than two people in the household (nobody to split with). *@
 @if (_split is { } split)
 {
-    <div class="together" data-tour="shop-together">
+    <div class="together">
         <p class="together__status">@T["Shopping.Together.Running"]</p>
         <ul class="together__parts">
             @foreach (var part in split.Parts)
@@ -46,7 +46,7 @@
 }
 else if (_people.Count >= ShoppingListStore.MinShoppersTogether)
 {
-    <div class="together" data-tour="shop-together">
+    <div class="together">
         <p class="together__status">@T["Shopping.Together.Hint"]</p>
         <button type="button" class="btn btn--secondary btn--sm" popovertarget="together-sheet">
             <Icon Name="users" />@T["Shopping.Together.Open"]
@@ -59,8 +59,8 @@ else if (_people.Count >= ShoppingListStore.MinShoppersTogether)
         </div>
         <form method="post" data-enhance action="@ShoppingTogetherEndpoints.StartPath" class="form">
             <AntiforgeryToken />
-            <fieldset class="group">
-                <legend class="group__legend">@T["Shopping.Together.Who"]</legend>
+            <fieldset class="together__pick">
+                <legend class="field__label">@T["Shopping.Together.Who"]</legend>
                 <div class="chip-choices">
                     @foreach (var person in _people)
                     {
