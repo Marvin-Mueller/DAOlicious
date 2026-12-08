@@ -1,6 +1,7 @@
 using DAOlicious.Data;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Planning;
+using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
@@ -53,6 +54,37 @@ public sealed class HouseholdFolderTests : IDisposable
     {
         var household = new HouseholdFolder(_dir);
         var plan = new MealPlanStore(household);
+
+        await AssertWaitsForGate(
+            household,
+            // Re-entrant: a step that holds the gate can still change the store itself.
+            whileHeld: () => _ = plan.Add(Today, MealSlot.Lunch, "salat", "Salat", "alle", Today),
+            blocked: () => _ = plan.Add(Today, MealSlot.Dinner, "gratin", "Gratin", "alle", Today));
+
+        Assert.Equal(2, plan.GetAll().Count);
+    }
+
+    [Fact]
+    public async Task Groups_WaitForTheHouseholdGate()
+    {
+        var household = new HouseholdFolder(_dir);
+        var groups = new GroupStore(household.PathOf("groups.json"), household.Gate);
+
+        await AssertWaitsForGate(
+            household,
+            whileHeld: () => _ = groups.Save(null, "Zuhause", ["p1"], isDefault: true),
+            blocked: () => _ = groups.Save(null, "Grosseltern", ["p2"], isDefault: false));
+
+        Assert.Equal(["Zuhause", "Grosseltern"], groups.GetAll().Select(g => g.Name));
+    }
+
+    /// <summary>
+    /// Holds the gate on one thread (running <paramref name="whileHeld"/> inside it), checks that
+    /// <paramref name="blocked"/> on another thread waits, then releases. The gate is always
+    /// released, so a failing assertion never hangs the test run.
+    /// </summary>
+    private static async Task AssertWaitsForGate(HouseholdFolder household, Action whileHeld, Action blocked)
+    {
         using var held = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
         var holder = Task.Factory.StartNew(
@@ -60,8 +92,7 @@ public sealed class HouseholdFolderTests : IDisposable
             {
                 lock (household.Gate)
                 {
-                    // Re-entrant: a step that holds the gate can still change the store itself.
-                    _ = plan.Add(Today, MealSlot.Lunch, "salat", "Salat", "alle", Today);
+                    whileHeld();
                     held.Set();
                     release.Wait();
                 }
@@ -73,14 +104,13 @@ public sealed class HouseholdFolderTests : IDisposable
         {
             Assert.True(held.Wait(TimeSpan.FromSeconds(10)));
 
-            var adding = Task.Run(() => plan.Add(Today, MealSlot.Dinner, "gratin", "Gratin", "alle", Today));
+            var waiting = Task.Run(blocked);
             await Task.Delay(200);
-            Assert.False(adding.IsCompleted);
+            Assert.False(waiting.IsCompleted);
 
             release.Set();
             await holder;
-            Assert.True(await adding);
-            Assert.Equal(2, plan.GetAll().Count);
+            await waiting;
         }
         finally
         {

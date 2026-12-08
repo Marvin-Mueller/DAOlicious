@@ -53,7 +53,7 @@ _ = builder.Services.AddSingleton(new ProfileStore(profilesPath, household.Gate)
 
 // Saved groups ("Haushalt") next to the profiles; today's choice resets at night in this zone.
 var groupsPath = household.PathOf("groups.json");
-_ = builder.Services.AddSingleton(new GroupStore(groupsPath));
+_ = builder.Services.AddSingleton(new GroupStore(groupsPath, household.Gate));
 _ = builder.Services.AddSingleton(TimeProvider.System);
 _ = builder.Services.AddSingleton(sp => new AudienceResolver(
     sp.GetRequiredService<ProfileStore>(),
