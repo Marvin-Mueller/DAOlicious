@@ -22,7 +22,7 @@ names into public PRs, commits or comments, only describe them in your own words
 | Backup outside Fly + restore test | `ops.yml`, job *Sicherung* (backup) | daily 03:23 UTC |
 | Volume snapshots (incl. images and own photos `recipe-photos/`) | Fly.io, 14 days | daily, automatic |
 | Feedback from the app as issues (label `feedback`) | `ops.yml`, job *Gesundheit und Fehler* | every 6 h |
-| E2E tests phone + desktop | `ci.yml`, job *.NET* (`scripts/e2e.sh`) | every PR |
+| E2E tests phone + desktop | `ci.yml`, job *.NET* (`scripts/e2e.sh`) | phone: every PR; desktop: every master push |
 
 ## Reading the status (agents)
 
