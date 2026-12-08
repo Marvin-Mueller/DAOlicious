@@ -734,6 +734,7 @@
   "Shopping.Prices.None": "Kei Priis iitreit.",
   "Shopping.Prices.Last": "Zletscht {0}",
   "Shopping.Prices.LastAt": "Zletscht {0} bim {1}",
+  "Shopping.Prices.Other": "{1} {0}",
   "Shopping.Prices.Total": "Zäme {0}",
   "Shopping.Prices.TotalPartial": "Zäme {0}, für {1} vo {2} Artikel",
   "Shopping.Prices.TotalElsewhere.one": "Devo {0} Priis vomene andere Märt.",
