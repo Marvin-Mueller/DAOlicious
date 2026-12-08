@@ -173,9 +173,9 @@ public sealed record IntoleranceSettings(
     /// </summary>
     public bool RennetAllowed => AllowAnimalRennet && (Diet is Diet.Pescetarian or Diet.Vegetarian);
 
-    /// <summary>All traits this person avoids: individual choices plus the diet.</summary>
+    /// <summary>All traits this person avoids: individual choices, their families' members and the diet.</summary>
     public FoodTraits EffectiveAvoid =>
-        (Avoid | DietRules.Excludes(Diet)) & ~(RennetAllowed ? FoodTraits.AnimalRennet : FoodTraits.None);
+        TraitFamilies.Expand(Avoid | DietRules.Excludes(Diet)) & ~(RennetAllowed ? FoodTraits.AnimalRennet : FoodTraits.None);
 
     /// <summary>
     /// Ingredients the person tolerates despite the list (own threshold, tested): their
