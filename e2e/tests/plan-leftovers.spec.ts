@@ -89,7 +89,9 @@ test('Recipe list: today\'s dish shows on the Today card, tapping it opens the r
   await page.goto(`/woche?ab=${today}`);
   const meal = page
     .locator('.plan-day', { has: page.locator(`a[href*="tag=${today}"]`) })
-    .locator('.plan-meal', { has: page.locator(`a[href="${gratin}"]`), hasText: 'Frühstück' });
+    .locator('.plan-meal', { has: page.locator(`a[href="${gratin}"]`) })
+    // The slot label, not the whole card: the move sheet's meal options say "Frühstück" too.
+    .filter({ has: page.locator('.plan-meal__slot', { hasText: 'Frühstück' }) });
   await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').first().click());
   await expect(meal).toHaveCount(0);
 });
@@ -105,7 +107,9 @@ test('Recipe list: meat planned in a few days gets a buy-fresh reminder on the T
   await page.goto(`/woche?ab=${later}`);
   const meal = page
     .locator('.plan-day', { has: page.locator(`a[href*="tag=${later}"]`) })
-    .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`), hasText: 'Frühstück' });
+    .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) })
+    // The slot label, not the whole card: the move sheet's meal options say "Frühstück" too.
+    .filter({ has: page.locator('.plan-meal__slot', { hasText: 'Frühstück' }) });
   await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').first().click());
   await expect(meal).toHaveCount(0);
 });

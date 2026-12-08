@@ -196,7 +196,7 @@ public static class ProfileEndpoints
     private static IReadOnlyList<string>? NoneAsNull(IReadOnlyList<string> words) => words.Count == 0 ? null : words;
 
     /// <summary>A guest only states the two big switches; details stay at the defaults.</summary>
-    private static IntoleranceSettings GuestSettings(IFormCollection form) =>
+    internal static IntoleranceSettings GuestSettings(IFormCollection form) =>
         IntoleranceSettings.Default with
         {
             HistamineActive = IsChecked(form, "histamine"),

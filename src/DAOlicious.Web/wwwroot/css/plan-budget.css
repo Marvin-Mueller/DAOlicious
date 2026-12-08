@@ -1,0 +1,13 @@
+/* Weekly budget under the week's shopping cost (wish 27b stage 2): one quiet line, the edit
+   button inline; muted text only, never the traffic-light colours (ADR 0044 point 6). */
+.plan-budget__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-block: calc(-1 * var(--space-2)) var(--space-4);
+}
+
+.plan-budget__edit {
+  min-height: 44px;
+}

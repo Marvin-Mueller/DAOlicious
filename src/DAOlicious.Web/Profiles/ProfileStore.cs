@@ -8,7 +8,9 @@ namespace DAOlicious.Web.Profiles;
 /// When the file is missing, a single "Standard" profile (IntoleranceSettings.Default) is used.
 /// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class ProfileStore(string filePath, Lock? gate = null)
+/// <paramref name="today"/> gives the household's date: guests whose meal is over are left out
+/// of every read (ADR 0047) and deleted by <see cref="Guests.GuestHost.Sweep"/>; without it nothing is filtered.
+public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOnly>? today = null)
 {
     /// <summary>Id of the built-in fallback profile.</summary>
     public const string DefaultId = "standard";
@@ -163,9 +165,107 @@ public sealed class ProfileStore(string filePath, Lock? gate = null)
     /// <summary>No dislikes are not written at all: profiles.json stays as before for most people.</summary>
     private static IReadOnlyList<string>? NoneAsNull(IReadOnlyList<string> dislikes) => dislikes.Count == 0 ? null : dislikes;
 
-    private List<PersonProfile> Load() =>
-        _file.Load(p => !string.IsNullOrWhiteSpace(p.Id) && p.Settings is not null)
-        ?? [new PersonProfile(DefaultId, DefaultName, IntoleranceSettings.Default)];
+    /// <summary>
+    /// Creates or updates a guest of one meal (ADR 0047): <paramref name="id"/> null creates a
+    /// new person. Only a stored guest of the same invitation can be updated, never a
+    /// household person.
+    /// </summary>
+    /// <returns>The stored guest, or null when <paramref name="id"/> is not a guest of that invitation.</returns>
+    public PersonProfile? SaveGuest(string? id, string name, IntoleranceSettings settings, IReadOnlyList<string> dislikes, GuestVisit visit)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(visit);
+        lock (_gate)
+        {
+            var all = Load();
+            var guest = new PersonProfile(id ?? StoreText.NewId(), StoreText.CleanName(name), settings, NoneAsNull(TasteRule.Clean(dislikes)))
+            {
+                Guest = visit,
+            };
+            var index = id is null ? -1 : all.FindIndex(p => p.Id == id);
+            if (id is not null && (index < 0 || all[index].Guest?.InviteId != visit.InviteId))
+            {
+                return null;
+            }
+
+            if (index >= 0)
+            {
+                all[index] = guest;
+            }
+            else
+            {
+                all.Add(guest);
+            }
+
+            _file.Save(all);
+            return guest;
+        }
+    }
+
+    /// <summary>Turns a kept guest into a normal person of the household (the host confirmed).</summary>
+    public bool KeepGuest(string? id)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            var index = all.FindIndex(p => p.Id == id && p.Guest is not null);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            all[index] = all[index] with { Guest = null };
+            _file.Save(all);
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Deletes every person matching <paramref name="remove"/>, guests included, but never the
+    /// last household person. Returns the removed people.
+    /// </summary>
+    public IReadOnlyList<PersonProfile> RemoveWhere(Func<PersonProfile, bool> remove)
+    {
+        ArgumentNullException.ThrowIfNull(remove);
+        lock (_gate)
+        {
+            var stored = Stored();
+            if (stored is null)
+            {
+                return [];
+            }
+
+            var removed = stored.Where(remove).Where(p => p.Guest is not null || stored.Count(o => o.Guest is null) > 1).ToList();
+            if (removed.Count > 0)
+            {
+                _file.Save([.. stored.Except(removed)]);
+            }
+
+            return removed;
+        }
+    }
+
+    /// <summary>Every stored person, past guests included (for the sweep).</summary>
+    private List<PersonProfile>? Stored() =>
+        _file.Load(p => !string.IsNullOrWhiteSpace(p.Id) && p.Settings is not null)?.ToList();
+
+    private List<PersonProfile> Load()
+    {
+        var stored = Stored();
+        if (stored is null)
+        {
+            return [new PersonProfile(DefaultId, DefaultName, IntoleranceSettings.Default)];
+        }
+
+        // Guests whose meal is over are gone for every reader at once (ADR 0047).
+        if (today is not null && stored.Any(p => p.Guest is not null))
+        {
+            var date = today();
+            _ = stored.RemoveAll(p => p.IsPastGuest(date));
+        }
+
+        return stored;
+    }
 }
 
 /// <summary>Shared text helpers for the configuration stores.</summary>
