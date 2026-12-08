@@ -81,7 +81,7 @@ scrolls sideways by 17 px because the five tab bar labels no longer fit, the rec
 
 From the design stage (Accessibility for everyone: design (wish 45a)).
 
-- Status: design done (docs only), stages 45b to 45d follow
+- Status: design done; 45b (large text) built (2026-12-08), 45c and 45d follow
 - Date: 2026-12-08
 - Origin: automatic (developer agent), Marvin's wish 45a; decision in
   [plans/display-settings.md](#design)
@@ -130,6 +130,13 @@ Measured with the root font size raised on the phone (390 px, demo data):
   icons only below a container width, labels stay as accessible names) and the recipe page's
   overflow. Gate: a reflow spec opening each main page at 320 px with `larger` and failing on
   sideways scroll; axe on the main pages with `larger`.
+  *Built (2026-12-08):* the picker is its own component (`TextSizePicker`), the way back
+  (`?schrift=1`) scrolls to it again because the page has just grown. The two display sizes
+  (`--text-2xl`, `--text-3xl`) keep their normal pixel size, so a recipe title is not squeezed
+  into half-words. The tab bar keeps its labels as long as the longest one fits (`3cqi`) and
+  shows icons only below 360 px; list thumbnails keep 56 px, stars shrink to the 44 px floor,
+  accent names sit beside their swatch, long words in steps and list titles may break.
+  Gate: `e2e/tests/text-size.spec.ts` (17 pages at 320 px with *Sehr gross*, axe on three).
 - **45c Read new steps aloud:** a choice "Neue Schritte vorlesen" in the cooking mode's voice
   menu, per device (`localStorage`), off by default; reads each step when it opens, stops when
   the mode closes; local voices only ([features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md)). E2E with a stubbed `speechSynthesis`.
