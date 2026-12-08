@@ -247,6 +247,7 @@ _ = app.MapHealthChecks("/healthz");
 // empty (local dev).
 // ---------------------------------------------------------------------------
 _ = app.UseAuthentication();
+_ = app.UseMiddleware<DAOlicious.Web.Household.UnknownHouseholdMiddleware>();
 var sitePassword = new SitePasswordOptions();
 app.Configuration.GetSection("Daolicious:Auth").Bind(sitePassword);
 sitePassword.IsDevelopment = app.Environment.IsDevelopment();
