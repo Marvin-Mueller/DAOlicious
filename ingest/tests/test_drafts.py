@@ -308,6 +308,19 @@ def test_own_recipe_restored_from_the_export_keeps_its_id(tmp_path: Path) -> Non
     assert _row(db, "eigen-1a2b") == ("Omas Hafersuppe", "manual", "text", None, 5)
 
 
+def test_scorer_gets_the_servings_for_the_dose_per_serving(tmp_path: Path) -> None:
+    seen: list[dict[str, Any]] = []
+
+    def score(recipe: dict[str, Any]) -> dict[str, Any]:
+        seen.append(recipe)
+        return _score(recipe)
+
+    import_draft({**DRAFT, "servings": "4 Portionen"}, db_path=str(tmp_path / "r.db"),
+                 ingested_at=NOW, draft_name="abc", score_fn=score, role_classifier=_NoRoles(),
+                 translate=False)  # fmt: skip
+    assert seen[0]["servings"] == 4
+
+
 def test_edit_keeps_image(tmp_path: Path) -> None:
     db = str(tmp_path / "r.db")
     import_draft({**DRAFT, "image_url": "https://img.example.com/a.jpg"}, db_path=db,

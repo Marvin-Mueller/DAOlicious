@@ -1,0 +1,26 @@
+/* Allergy picker on the person page and the guest sheet (TraitFields.razor, ADR 0029):
+   chosen first, common, then all traits by group behind "All N" with a search field. */
+.traits__label {
+    margin: var(--space-3) 0 var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+.traits__all { margin-top: var(--space-4); }
+.traits__search { display: block; margin-bottom: var(--space-3); }
+.traits__group + .traits__group { margin-top: var(--space-4); }
+.traits__heading {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-2);
+}
+/* Members of a family (single nuts under "Nuts"), indented with a hairline. */
+.traits__family {
+    margin-top: var(--space-3);
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--color-line);
+}
+.traits__family-hint { margin: 0 0 var(--space-2); }
+.traits__none { margin-top: var(--space-2); }
+/* `display` rules above and in app.css beat the browser rule for [hidden]. */
+.traits [hidden] { display: none; }

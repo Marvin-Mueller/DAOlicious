@@ -31,7 +31,10 @@ test('The nutrition row opens the values per person and closes again', async ({ 
   await expect(table).toBeHidden();
 });
 
-test('A recipe with too few counted lines shows no nutrition', async ({ page }) => {
+test('A recipe with too few counted lines shows no nutrition', async ({ page, isMobile }) => {
+  // Phone only: on the desktop, core-flows "Edit recipe and re-score" re-parses the shakshuka,
+  // its onion line then counts and the row rightly appears (on the phone that spec edits the gratin).
+  test.skip(!isMobile, 'The desktop run edits and re-scores this recipe in core-flows.');
   // The demo shakshuka has a line the demo table does not know (coverage 0.75).
   await page.goto('/recipe/red-shakshuka');
   await expect(page.getByRole('heading', { name: 'Zutaten' })).toBeVisible();

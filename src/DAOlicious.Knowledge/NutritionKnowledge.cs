@@ -68,10 +68,13 @@ public sealed class NutritionKnowledge
     };
 
     private readonly Dictionary<string, Nutrients> _foods;
+    private readonly Dictionary<string, FoodGroup> _groups;
 
-    private NutritionKnowledge(Dictionary<string, Nutrients> foods, IReadOnlyList<NutritionFoodEntry> entries, string source)
+    private NutritionKnowledge(
+        Dictionary<string, Nutrients> foods, Dictionary<string, FoodGroup> groups, IReadOnlyList<NutritionFoodEntry> entries, string source)
     {
         _foods = foods;
+        _groups = groups;
         Entries = entries;
         Source = source;
     }
@@ -103,9 +106,11 @@ public sealed class NutritionKnowledge
         var table = JsonSerializer.Deserialize<TableDto>(tableJson, JsonOptions)
             ?? throw new InvalidOperationException("Nutrition table is empty.");
         var foods = new Dictionary<string, Nutrients>(StringComparer.Ordinal);
+        var groups = new Dictionary<string, FoodGroup>(StringComparer.Ordinal);
         foreach (var food in table.Foods)
         {
             foods[food.Id] = Nutrients.FromArray(food.N);
+            groups[food.Id] = ParseGroup(food.Group, food.Id);
         }
 
         var mapping = JsonSerializer.Deserialize<MappingDto>(mappingJson, JsonOptions)
@@ -128,7 +133,7 @@ public sealed class NutritionKnowledge
                 "always" => NutritionNegligible.Always,
                 _ => throw new InvalidOperationException($"Unknown negligible '{e.Negligible}' for '{e.Key}'."),
             })).ToList();
-        return new NutritionKnowledge(foods, entries, table.Source ?? "unknown");
+        return new NutritionKnowledge(foods, groups, entries, table.Source ?? "unknown");
     }
 
     /// <summary>
@@ -183,6 +188,21 @@ public sealed class NutritionKnowledge
     /// <summary>Values per 100 g of a food id, or null when the table lacks it.</summary>
     public Nutrients? Food(string? foodId) =>
         foodId is not null && _foods.TryGetValue(foodId, out var n) ? n : null;
+
+    /// <summary>Food group of a food id (for the scores); <see cref="FoodGroup.Other"/> when unknown.</summary>
+    public FoodGroup Group(string? foodId) =>
+        foodId is not null && _groups.TryGetValue(foodId, out var g) ? g : FoodGroup.Other;
+
+    /// <summary>
+    /// Group names of the table ("vegetable", "red-meat", …); a missing group is
+    /// <see cref="FoodGroup.Other"/>, an unknown one is an error in the table.
+    /// </summary>
+    private static FoodGroup ParseGroup(string? name, string foodId)
+    {
+        var known = Enum.TryParse<FoodGroup>((name ?? nameof(FoodGroup.Other)).Replace("-", "", StringComparison.Ordinal), ignoreCase: true, out var group)
+            && Enum.IsDefined(group);
+        return known ? group : throw new InvalidOperationException($"Unknown food group '{name}' for '{foodId}'.");
+    }
 
     /// <summary>true when the unit is a pinch (always negligible).</summary>
     public static bool IsPinch(string? unit) => PinchUnits.Contains(Normalize(unit ?? string.Empty));
@@ -248,7 +268,7 @@ public sealed class NutritionKnowledge
 
     private sealed record TableDto(string? Source, IReadOnlyList<FoodDto> Foods);
 
-    private sealed record FoodDto(string Id, string Name, IReadOnlyList<decimal> N);
+    private sealed record FoodDto(string Id, string Name, IReadOnlyList<decimal> N, string? Group = null);
 
     private sealed record MappingDto(IReadOnlyList<EntryDto> Entries);
 

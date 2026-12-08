@@ -1,6 +1,6 @@
 # 0004. Platform strategy: web and PWA first, native later
 
-- Status: accepted
+- Status: accepted; point 3 superseded by [0037](0037-native-app-with-dotnet-maui.md)
 - Date: 2026-12-07
 
 ## Context

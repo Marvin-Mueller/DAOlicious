@@ -145,6 +145,7 @@ else
                     {
                         <span class="row__fav"><Icon Name="heart" Class="icon--filled" /><span class="visually-hidden">@T["Recipe.Favorite"]</span></span>
                     }
+                    <ScoreBadges Score="recipe.Score" Kinds="_scoreKinds" />
                     @if (recipe.FlagSummary.Any())
                     {
                         <span class="row__flags">@string.Join(", ", recipe.FlagSummary)</span>
@@ -196,6 +197,9 @@ else
     private List<RecipeListItem> _recipes = new();
     private bool _offersTried;
     private Dictionary<string, IReadOnlyList<TasteNote>> _tastes = [];
+
+    /// <summary>Scores the people of "Today for" chose for the list (wish 12e); empty = no badge.</summary>
+    private IReadOnlyList<ListScore> _scoreKinds = [];
     private bool _offersTastes;
 
     protected override void OnInitialized()
@@ -222,6 +226,7 @@ else
             _recipes = [.. _view.Apply(evaluated, _extras, _audience.People)];
             _offersTried = _view.OnlyTriedByAll || RecipeTriedList.AnyAnswer(evaluated, _extras, _audience.People);
             _offersTastes = _audience.People.Any(p => p.Dislikes is { Count: > 0 });
+            _scoreKinds = ScoreBadges.KindsOf(_audience.People);
             _tastes = _offersTastes
                 ? _recipes.ToDictionary(r => r.Id, r => RecipeListView.Tastes(r, _audience.People), StringComparer.Ordinal)
                 : [];
