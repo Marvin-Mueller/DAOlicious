@@ -1,0 +1,117 @@
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Components.UI;
+
+namespace DAOlicious.Web.Articles;
+
+/// <summary>
+/// Which articles explain one "why" row (ADR 0041, point 2): fixed keys from the axes of the
+/// stored flag, in the order <see cref="FlagText.Reason"/> says them. Only enum values and
+/// a few named keys, never ingredient names: no knowledge base lookup at runtime (ADR 0001).
+/// Pure.
+/// </summary>
+public static class ArticleTopics
+{
+    /// <summary>Listed as histamine-rich without a known mechanism ("laut Liste zu meiden").</summary>
+    public const string Histamine = "histamine";
+
+    /// <summary>Histamine depends on freshness and storage (<c>FreshnessDependent</c>).</summary>
+    public const string Fresh = "fresh";
+
+    /// <summary>Lactose load of a line.</summary>
+    public const string Lactose = "lactose";
+
+    /// <summary>A line lifted because it brings only a little per serving (ADR 0028, 0035).</summary>
+    public const string SmallAmounts = "small-amounts";
+
+    /// <summary>Own experience of a person (not tolerated, or tolerated by them).</summary>
+    public const string Personal = "personal";
+
+    /// <summary>A load-bearing line without a substitute: why the recipe "doesn't suit".</summary>
+    public const string Defining = "role:Defining";
+
+    /// <summary>How the traffic light works ("So bewerten wir").</summary>
+    public const string Rating = "rating";
+
+    private const string MechanismPrefix = "mechanism:";
+    private const string TraitPrefix = "trait:";
+
+    private static readonly HashSet<string> Named = [Histamine, Fresh, Lactose, SmallAmounts, Personal, Defining, Rating];
+
+    /// <summary>True for a key an article may claim: a named key, a mechanism or a single trait.</summary>
+    public static bool IsKnown(string topic)
+    {
+        ArgumentNullException.ThrowIfNull(topic);
+        return Named.Contains(topic)
+            || (topic.StartsWith(MechanismPrefix, StringComparison.Ordinal)
+                && Enum.TryParse<HistamineMechanisms>(topic[MechanismPrefix.Length..], out var m)
+                && long.IsPow2((long)m) && Enum.IsDefined(m))
+            || (topic.StartsWith(TraitPrefix, StringComparison.Ordinal)
+                && Enum.TryParse<FoodTraits>(topic[TraitPrefix.Length..], out var t)
+                && long.IsPow2((long)t) && Enum.IsDefined(t));
+    }
+
+    /// <summary>Topics of one problematic line for this audience, in the order of its reason.</summary>
+    public static IReadOnlyList<string> For(FlaggedIngredientDto flag, Concerns concerns)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(concerns);
+        var topics = new List<string>();
+        if (concerns.Histamine)
+        {
+            var known = flag.Mechanisms.Where(m => Enum.TryParse<HistamineMechanisms>(m, out _)).ToList();
+            topics.AddRange(known.Count > 0 ? known.Select(m => MechanismPrefix + m) : [Histamine]);
+            if (flag.FreshnessDependent)
+            {
+                topics.Add(Fresh);
+            }
+        }
+
+        if (concerns.Lactose)
+        {
+            topics.Add(Lactose);
+        }
+
+        topics.AddRange(Enum.GetValues<FoodTraits>()
+            .Where(f => long.IsPow2((long)f) && (concerns.Traits | concerns.UncertainTraits).HasFlag(f))
+            .Select(f => TraitPrefix + f));
+
+        if (concerns.Personal)
+        {
+            topics.Add(Personal);
+        }
+
+        if (FlagText.Blocks(flag))
+        {
+            topics.Add(Defining);
+        }
+
+        return topics;
+    }
+
+    /// <summary>
+    /// Topics of the whole verdict panel in the order of its rows: the problematic lines
+    /// (<paramref name="flags"/>), lines tolerated by own experience, then lines lifted as
+    /// small amounts.
+    /// </summary>
+    public static IReadOnlyList<string> ForPanel(
+        IEnumerable<FlaggedIngredientDto> flags,
+        IEnumerable<FlaggedIngredientDto> tolerated,
+        IEnumerable<FlaggedIngredientDto> small,
+        IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(flags);
+        ArgumentNullException.ThrowIfNull(tolerated);
+        ArgumentNullException.ThrowIfNull(small);
+        return [.. flags.SelectMany(f => For(f, RecipeEvaluation.ConcernsFor(f, audience)))
+            .Concat(tolerated.Any() ? [Personal] : [])
+            .Concat(small.Any() ? [SmallAmounts] : [])
+            .Distinct()];
+    }
+
+    /// <summary>Link to an article that comes back to <paramref name="returnUrl"/> (a local path).</summary>
+    public static string Href(string id, string? returnUrl) =>
+        string.IsNullOrEmpty(returnUrl)
+            ? $"/wissen/{Uri.EscapeDataString(id)}"
+            : $"/wissen/{Uri.EscapeDataString(id)}?returnUrl={Uri.EscapeDataString(returnUrl)}";
+}

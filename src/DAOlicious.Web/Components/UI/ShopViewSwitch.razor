@@ -1,0 +1,19 @@
+@using DAOlicious.Web.Shopping
+@inject PantryStore Pantry
+@* The Shopping tab's two views (ADR 0040): what to buy and what is at home. Links, not a
+   form: each view has its own address and the tab stays active on both. *@
+<nav class="segmented segmented--fill shop-views" aria-label="@T["Pantry.Switch.Label"]" data-tour="shop-views">
+    <a href="@ShoppingEndpoints.PagePath" class="segmented__item" aria-current="@(AtHome ? null : "page")">@T["Pantry.Switch.List"]</a>
+    <a href="@PantryEndpoints.PagePath" class="segmented__item" aria-current="@(AtHome ? "page" : null)" data-offline-keep>
+        @(_count > 0 ? T["Pantry.Switch.HomeCount", _count] : T["Pantry.Switch.Home"])
+    </a>
+</nav>
+
+@code {
+    /// <summary>True on "Zu Hause", false on the list.</summary>
+    [Parameter] public bool AtHome { get; set; }
+
+    private int _count;
+
+    protected override void OnInitialized() => _count = Pantry.All().Count;
+}

@@ -1,4 +1,4 @@
-// Print button on the recipe page ([data-print]): hidden without script, because only a
+// Print buttons ([data-print]: recipe, shopping list, week plan): hidden without script, because only a
 // script can open the print dialog. The browser menu prints the same view (css/print.css).
 // Delegated, so it also works after Blazor's enhanced navigation swaps the page.
 (() => {
@@ -13,6 +13,8 @@
         if (!button) return;
         const sheet = button.closest('[popover]');
         if (sheet?.matches(':popover-open')) sheet.hidePopover();
+        // Safari only prints once no request is open: let go of the live stream first (js/app.js).
+        window.dao?.pauseLive?.();
         window.print();
     });
     document.addEventListener('DOMContentLoaded', reveal);
