@@ -28,6 +28,7 @@ public static class DataFiles
         MarketNoteStore.FileName,
         MarketWalkOrderStore.FileName,
         ShoppingPriceStore.FileName,
+        Shopping.Receipts.ReceiptAliasStore.FileName,
         ShoppingAisleMemory.FileName,
         RecipeExtrasStore.FileName,
         // Accounts: names and public passkey keys only (nothing that signs anyone in).

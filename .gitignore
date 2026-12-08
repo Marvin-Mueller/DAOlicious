@@ -42,6 +42,7 @@ e2e/node_modules/
 data/ops/
 # App runtime files next to the DB (household data, never commit)
 data/shopping-list.json
+data/shopping-prices.json
 data/recipe-extras.json
 data/groups.json
 data/accounts.json*
