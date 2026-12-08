@@ -57,7 +57,7 @@ else
             <div class="recipe__title-row">
                 <h1 class="recipe__title">@_recipe.Title</h1>
                 <div class="recipe__tools">
-                    <RecipeShare Title="@_recipe.Title" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShowAdapted ? _adapted : null)" />
+                    <RecipeShare Title="@_recipe.Title" RecipeId="@_recipe.Id" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShowAdapted ? _adapted : null)" />
                     <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@_recipe.Id" />
@@ -256,6 +256,7 @@ else
             <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
         }
 
+        <RecipeSharedFrom From="@_extras.SharedFrom" />
         <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
 
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Suspects="_suspects" />

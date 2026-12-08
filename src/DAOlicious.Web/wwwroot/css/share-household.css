@@ -1,0 +1,13 @@
+/* ---------------------------------------------------------------------------
+   "Send to another household" in the recipe's share sheet and "Sent by …" on the recipe
+   page (wish 17e): a quiet section below the text, one secondary button; the sender line
+   is a hint with the home icon, never a traffic light.
+--------------------------------------------------------------------------- */
+.share-household { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
+.share-household__title { margin: 0 0 var(--space-1); font-size: var(--text-md); font-weight: var(--weight-strong); }
+.share-household .btn { margin-top: var(--space-3); }
+.share-household .icon,
+.recipe-shared-from .icon { width: 1.125rem; height: 1.125rem; flex: none; }
+.share-household__done,
+.recipe-shared-from { display: flex; align-items: center; gap: var(--space-2); }
+.share-household__done { margin: var(--space-3) 0 0; }
