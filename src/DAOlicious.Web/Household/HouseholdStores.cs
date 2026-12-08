@@ -124,7 +124,7 @@ public sealed class HouseholdStores
     /// <summary>Votes on tonight's dish (docs/plans/dish-vote.md).</summary>
     public DishVoteStore Votes { get; }
 
-    /// <summary>Household settings of the week plan (weekly budget, docs/plans/budget.md).</summary>
+    /// <summary>Household settings of the week plan (weekly budget, docs/features/budget.md).</summary>
     public PlanSettingsStore PlanSettings { get; }
 
     /// <summary>Named meal slots with a serving time (occasions, docs/features/occasions.md).</summary>

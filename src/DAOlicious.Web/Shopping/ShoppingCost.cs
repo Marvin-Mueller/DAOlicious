@@ -3,7 +3,7 @@ using DAOlicious.Data;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// What a recipe or a planned week would cost to shop for (docs/plans/budget.md): the sum of the
+/// What a recipe or a planned week would cost to shop for (docs/features/budget.md): the sum of the
 /// household's last paid prices of the items it would put on the shopping list, each item
 /// once, as a whole pack, or as many packs as the lines need when the price knows its pack
 /// size (wish 27c). Lines usually at home (<see cref="ShoppingEntry.Basic"/>) are left out;
