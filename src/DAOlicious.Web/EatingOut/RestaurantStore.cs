@@ -4,7 +4,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.EatingOut;
 
 /// <summary>
-/// What one person of the household had on a visit (docs/plans/restaurant-memory.md point 1).
+/// What one person of the household had on a visit (docs/features/restaurant-memory.md point 1).
 /// <paramref name="Tolerated"/> is the same yes/no as a recipe's "Tolerated it?", null while unanswered.
 /// </summary>
 public sealed record RestaurantOrder(string PersonId, string Dish, bool? Tolerated = null, string? Note = null);
@@ -24,7 +24,7 @@ public sealed record Restaurant(string Id, string Name, string? Place, IReadOnly
 
 /// <summary>
 /// The household's restaurants in <c>restaurants.json</c> (household folder, in the backup; wish 46b,
-/// docs/plans/restaurant-memory.md). Visits live inside their restaurant, so removing a restaurant
+/// docs/features/restaurant-memory.md). Visits live inside their restaurant, so removing a restaurant
 /// removes its visits. Runtime path: file reads and writes only, under the household's gate.
 /// </summary>
 public sealed class RestaurantStore(HouseholdFolder household)

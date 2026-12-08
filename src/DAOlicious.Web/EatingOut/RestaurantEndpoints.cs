@@ -3,7 +3,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.EatingOut;
 
 /// <summary>
-/// Form posts of the "Restaurants" half of <c>/auswaerts</c> (wish 46b, docs/plans/restaurant-memory.md):
+/// Form posts of the "Restaurants" half of <c>/auswaerts</c> (wish 46b, docs/features/restaurant-memory.md):
 /// add, edit, remove and restore a restaurant, keep a visit, answer "Tolerated it?" per order.
 /// Antiforgery is checked by the form binding; orders only for people of this household.
 /// </summary>

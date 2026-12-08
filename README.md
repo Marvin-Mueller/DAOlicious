@@ -103,7 +103,8 @@ and that is often lacking in histamine intolerance, where the project started.
   shared as an image, as text or on paper; below it, the words packs in that language
   print for what to avoid, for the shop abroad. A photographed menu, checked once, marks
   each dish "probably not" or "ask about X", including what kitchens often add; never
-  "fine", because a menu names too little.
+  "fine", because a menu names too little. Restaurants remember what each person had
+  where and whether they tolerated it, shown before the next visit.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before

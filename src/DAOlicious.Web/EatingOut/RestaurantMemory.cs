@@ -28,7 +28,7 @@ public sealed record RestaurantSummary(int Answered, int Tolerated, int NotToler
 public sealed record LastTime(PersonProfile Person, bool Tolerated);
 
 /// <summary>
-/// Pure read model of the restaurant memory (docs/plans/restaurant-memory.md point 2): only the
+/// Pure read model of the restaurant memory (docs/features/restaurant-memory.md point 2): only the
 /// people of the current "Today for" party, only what the household itself answered. No score,
 /// no recommendation, no I/O.
 /// </summary>

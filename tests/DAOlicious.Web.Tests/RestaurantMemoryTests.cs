@@ -4,7 +4,7 @@ using DAOlicious.Web.Household;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Restaurant memory (wish 46b, docs/plans/restaurant-memory.md): store and pure read model.</summary>
+/// <summary>Restaurant memory (wish 46b, docs/features/restaurant-memory.md): store and pure read model.</summary>
 public sealed class RestaurantMemoryTests : IDisposable
 {
     private static readonly DateOnly Day1 = new(2026, 11, 28);
