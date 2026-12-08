@@ -43,6 +43,8 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// Cooking day from the week plan when the line is freshness-dependent fish or meat (stored flag)
 /// and the meal's party has someone histamine-sensitive: buy it on that day or frozen. Null otherwise.
 /// </param>
+/// <param name="Basic">Usually at home (stamped at ingest, ADR 0044): left out of the shopping cost.
+/// Never set for a substitute, which is bought on purpose.</param>
 public sealed record ShoppingEntry(
     string Id,
     string Name,
@@ -60,7 +62,8 @@ public sealed record ShoppingEntry(
     int? Portions = null,
     string? Department = null,
     string? Hint = null,
-    DateOnly? FreshOn = null);
+    DateOnly? FreshOn = null,
+    bool Basic = false);
 
 /// <summary>Entries with the same name merged into one line of the list.</summary>
 /// <param name="Key">Merge key (normalised name), used to tick the line off.</param>
@@ -139,7 +142,7 @@ public static class ShoppingList
             var entry = new ShoppingEntry(
                 newId(), NameOf(line), DAOlicious.Data.Portions.Scale(line.Amount, Clean(line.Unit), factor), Clean(line.Unit), null, [], false,
                 recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags, Portions: scaledTo,
-                Department: line.Department);
+                Department: line.Department, Basic: line.Basic);
 
             if (flagIndex >= 0)
             {
@@ -230,6 +233,7 @@ public static class ShoppingList
             Amount = chosen.Ratio is > 0 and var ratio && amountAt is not null ? amountAt(ratio) : entry.Amount,
             Replaces = dto.DisplayName.Trim(),
             ForPeople = forPeople,
+            Basic = false, // a substitute is bought on purpose
             FreshOn = null, // the substitute is bought instead, the freshness rule was the original's
             // What is bought decides the shelf (oat cream is not next to the cream); a
             // substitute the ingest could not place keeps the original line's shelf.

@@ -47,7 +47,8 @@ public sealed partial class SqliteRecipeQuery
                     r.Amount,
                     r.Unit,
                     r.Role ?? "Supporting",
-                    Department: r.Department))];
+                    Department: r.Department,
+                    Basic: r.Basic))];
         }
         catch (JsonException ex)
         {
@@ -145,6 +146,7 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("unit")] public string? Unit { get; set; }
         [JsonPropertyName("role")] public string? Role { get; set; }
         [JsonPropertyName("department")] public string? Department { get; set; }
+        [JsonPropertyName("basic")] public bool Basic { get; set; }
     }
 
     private sealed class FlaggedIngredientJson
