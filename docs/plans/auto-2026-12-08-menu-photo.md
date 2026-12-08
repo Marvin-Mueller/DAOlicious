@@ -1,9 +1,9 @@
 # Plan: menu photo (wish 14c)
 
-- Status: in progress (automatic, developer agent), 2026-12-08; parts 1 and 2a of 3 built
+- Status: in progress (automatic, developer agent), 2026-12-08; parts 1 and 2 of 3 built, rebuilt on master after #231 landed
 - Origin: Marvin's wish 14c in `docs/automation/ideas.md`; ADR 0033 point 2; design
   `docs/plans/auto-2026-12-08-eating-out-design.md` ("Speisekarte", "Domain sketch", "Data")
-- Stacked on #231 (allergy card, `/auswaerts` with the segmented control)
+- Built on #231 (allergy card, `/auswaerts` with the segmented control), merged
 
 ## Problem and benefit
 
@@ -54,7 +54,7 @@ same rating as recipes.
      `HiddenIngredients.For` lines with `likely: true`, flags every dish like a recipe,
      writes `{ "v": 1, "dishes": [{ "name", "lines": [{ "text", "likely" }], "flags_json",
      "flags_version" }] }`; contract tested on both sides (ADR 0026 style).
-3. **Then** — Web:
+3. **Next** — Web (error codes `llm_off`, `not_menu`, `unreadable`, `rating_failed` need texts):
    - `EatingOut/MenuStore` (`menus.json`, household gate, last ten listed, delete), backup
      and `DataFiles`; `PythonMenuReader` job; `DraftStore` kind `menu` with a menu variant of
      the review page; "Speisekarte" tab: empty state with "Speisekarte fotografieren", no-key

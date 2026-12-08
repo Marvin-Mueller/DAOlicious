@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import re
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -13,7 +14,14 @@ import pytest
 from PIL import Image
 
 from daolicious_ingest.extract_draft import DraftError
-from daolicious_ingest.menu_photo import DISH_TYPES, main, read_menu, to_menu
+from daolicious_ingest.menu_photo import (
+    DISH_TYPES,
+    main,
+    rate_menu,
+    rating_request,
+    read_menu,
+    to_menu,
+)
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -23,12 +31,20 @@ ANSWER = {
         {
             "name": "Risotto  ai funghi",
             "type": "risotto",
-            "lines": ["funghi porcini", " ", "prezzemolo"],
+            "lines": [
+                {"text": "funghi  porcini", "de": "Steinpilze", "main": True},
+                {"text": " ", "de": "", "main": False},
+                {"text": "prezzemolo", "de": "", "main": "yes"},
+            ],
         },
         {"name": "Tiramisù", "type": "dessert", "lines": []},
         {"name": "risotto ai funghi", "type": "risotto", "lines": []},
-        {"name": "Insalata mista", "type": "unknown", "lines": ["rucola"]},
-        {"name": "", "type": None, "lines": ["x"]},
+        {
+            "name": "Insalata mista",
+            "type": "unknown",
+            "lines": [{"text": "rucola", "de": "Rucola", "main": False}, "x"],
+        },
+        {"name": "", "type": None, "lines": []},
     ],
 }
 
@@ -65,10 +81,17 @@ def test_to_menu_cleans_names_drops_duplicates_and_unknown_types() -> None:
             {
                 "name": "Risotto ai funghi",
                 "type": "risotto",
-                "lines": ["funghi porcini", "prezzemolo"],
+                "lines": [
+                    {"text": "funghi porcini", "de": "Steinpilze", "main": True},
+                    {"text": "prezzemolo", "de": "prezzemolo", "main": False},
+                ],
             },
             {"name": "Tiramisù", "type": "dessert", "lines": []},
-            {"name": "Insalata mista", "type": None, "lines": ["rucola"]},
+            {
+                "name": "Insalata mista",
+                "type": None,
+                "lines": [{"text": "rucola", "de": "Rucola", "main": False}],
+            },
         ],
     }
 
@@ -124,3 +147,53 @@ def test_dish_types_match_the_hidden_ingredients_table() -> None:
     table = json.loads(re.sub(r"^\s*//.*$", "", raw, flags=re.MULTILINE))
 
     assert tuple(t["type"] for t in table["types"]) == DISH_TYPES
+
+
+def test_rating_request_parses_the_german_names_to_canonical_ones() -> None:
+    request = rating_request(to_menu(ANSWER))
+
+    assert request["v"] == 1
+    assert request["dishes"][0] == {
+        "name": "Risotto ai funghi",
+        "type": "risotto",
+        "lines": [
+            {
+                "text": "funghi porcini",
+                "de": "Steinpilze",
+                "canonical_name": "steinpilz",
+                "main": True,
+            },
+            {
+                "text": "prezzemolo",
+                "de": "prezzemolo",
+                "canonical_name": "prezzemolo",
+                "main": False,
+            },
+        ],
+    }
+
+
+def test_rate_menu_calls_rate_dishes_and_writes_dishes_json(tmp_path: Path) -> None:
+    (tmp_path / "menu.json").write_text(json.dumps(to_menu(ANSWER)), encoding="utf-8")
+    # A stand-in CLI that echoes its arguments and the dish names it was given.
+    echo = (
+        "import json, sys; m = json.load(sys.stdin); "
+        "names = [d['name'] for d in m['dishes']]; "
+        "print(json.dumps({'v': 1, 'args': sys.argv[1:], 'names': names}))"
+    )
+
+    rated = rate_menu(tmp_path, cli_cmd=[sys.executable, "-c", echo])
+
+    assert "rate-dishes" in rated["args"]
+    assert rated["names"] == ["Risotto ai funghi", "Tiramisù", "Insalata mista"]
+    assert json.loads((tmp_path / "dishes.json").read_text(encoding="utf-8")) == rated
+
+
+def test_rate_menu_without_a_reviewed_menu_or_with_a_failing_cli(tmp_path: Path) -> None:
+    with pytest.raises(DraftError) as missing:
+        rate_menu(tmp_path, cli_cmd=[sys.executable, "-c", "pass"])
+    assert missing.value.code == "not_menu"
+    (tmp_path / "menu.json").write_text(json.dumps(to_menu(ANSWER)), encoding="utf-8")
+    with pytest.raises(DraftError) as failed:
+        rate_menu(tmp_path, cli_cmd=[sys.executable, "-c", "import sys; sys.exit(3)"])
+    assert failed.value.code == "rating_failed"

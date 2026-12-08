@@ -22,7 +22,14 @@ The folder holds ``input/`` (uploaded photos or a PDF). On success ``menu.json``
 Contract v1 (``menu.json``)::
 
     {"v": 1, "language": "it", "dishes": [{"name": "...", "type": "risotto" | null,
-                                          "lines": ["funghi porcini", "..."]}]}
+        "lines": [{"text": "funghi porcini", "de": "Steinpilz", "main": true}, ...]}]}
+
+``text`` is the menu's own wording (shown to the household), ``de`` the plain German food
+name the knowledge base matches (its canonical names are German), ``main`` marks what the
+dish is built on (the structural role of a recipe line).
+
+After the household has reviewed the draft, ``--rate`` turns ``menu.json`` into
+``dishes.json`` through ``DAOlicious.Ingest.Cli rate-dishes`` (see :func:`rate_menu`).
 """
 
 from __future__ import annotations
@@ -37,6 +44,8 @@ from typing import Any
 from daolicious_ingest.extract_draft import DraftError, ask_claude, default_client, file_blocks
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.logs import get_logger
+from daolicious_ingest.parse_ingredients import parse_ingredient
+from daolicious_ingest.score_bridge import ScoreBridgeError, default_cli_cmd, score_recipe
 
 _log = get_logger(__name__)
 
@@ -63,11 +72,26 @@ another language -> the closest of these.
 - One entry per dish or drink that names food. Skip prices, section headings, opening \
 hours, allergen footnote codes and marketing text.
 - name: the dish name as printed, in the menu's language. Do not translate.
-- lines: only the ingredients and preparations the menu itself names for this dish, \
-one per entry, in the menu's wording ("funghi porcini", "Rahmsauce", "gebraten"). \
-Never add ingredients the menu does not name.
+- lines: only the ingredients the menu itself names for this dish, one per entry. \
+Never add ingredients the menu does not name. Per line:
+  - text: the menu's wording ("funghi porcini", "Rahmsauce").
+  - de: the plain German name of the food, singular, without preparation \
+("Steinpilz", "Rahm"); for a German menu the same food without adjectives.
+  - main: true when the dish is built on it (the tomato of a tomato soup, the porcini of \
+a porcini risotto), else false.
 - type: the kind of dish from the given list when it clearly is one, else null.
 - If the material is not a menu, return no dishes."""
+
+_LINE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "text": {"type": "string"},
+        "de": {"type": "string"},
+        "main": {"type": "boolean"},
+    },
+    "required": ["text", "de", "main"],
+    "additionalProperties": False,
+}
 
 _OUTPUT_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -80,7 +104,7 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
                 "properties": {
                     "name": {"type": "string"},
                     "type": {"type": ["string", "null"], "enum": [*DISH_TYPES, None]},
-                    "lines": {"type": "array", "items": {"type": "string"}},
+                    "lines": {"type": "array", "items": _LINE_SCHEMA},
                 },
                 "required": ["name", "type", "lines"],
                 "additionalProperties": False,
@@ -94,6 +118,17 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
 
 def _text(value: Any) -> str:  # noqa: ANN401 -- JSON value
     return " ".join(str(value).split()) if isinstance(value, str) else ""
+
+
+def _line(value: Any) -> dict[str, Any] | None:  # noqa: ANN401 -- JSON value
+    """One ingredient line of contract v1, or None when it names nothing."""
+    if not isinstance(value, dict):
+        return None
+    text = _text(value.get("text"))
+    german = _text(value.get("de")) or text
+    if not text:
+        return None
+    return {"text": text, "de": german, "main": value.get("main") is True}
 
 
 def to_menu(answer: dict[str, Any]) -> dict[str, Any]:
@@ -111,11 +146,11 @@ def to_menu(answer: dict[str, Any]) -> dict[str, Any]:
         seen.add(name.casefold())
         kind = dish.get("type")
         lines_raw = dish.get("lines")
-        lines = [_text(v) for v in lines_raw] if isinstance(lines_raw, list) else []
+        lines = [_line(v) for v in lines_raw] if isinstance(lines_raw, list) else []
         dishes.append({
             "name": name,
             "type": kind if kind in DISH_TYPES else None,
-            "lines": [line for line in lines if line],
+            "lines": [line for line in lines if line is not None],
         })  # fmt: skip
     if not dishes:
         raise DraftError("not_menu")
@@ -150,13 +185,68 @@ def read_menu(
     return menu
 
 
+def rating_request(menu: dict[str, Any]) -> dict[str, Any]:
+    """The reviewed menu as input of ``rate-dishes``: German lines parsed to canonical names."""
+    dishes = menu.get("dishes")
+    return {
+        "v": CONTRACT_VERSION,
+        "dishes": [
+            {
+                "name": _text(dish.get("name")),
+                "type": dish.get("type") if dish.get("type") in DISH_TYPES else None,
+                "lines": [
+                    {
+                        "text": line["text"],
+                        "de": line["de"],
+                        "canonical_name": parse_ingredient(line["de"]).name or line["de"].lower(),
+                        "main": line["main"],
+                    }
+                    for line in (_line(v) for v in dish.get("lines") or [])
+                    if line is not None
+                ],
+            }
+            for dish in (dishes if isinstance(dishes, list) else [])
+            if isinstance(dish, dict) and _text(dish.get("name"))
+        ][:MAX_DISHES],
+    }
+
+
+def rate_menu(draft_dir: Path, *, cli_cmd: list[str] | None = None) -> dict[str, Any]:
+    """Rate the reviewed ``menu.json`` like recipes and write ``dishes.json`` (contract v1).
+
+    ``DAOlicious.Ingest.Cli rate-dishes`` adds the likely hidden ingredients per dish type and
+    stores every potentially problematic ingredient as a flag; the verdict per person is
+    computed at runtime (``VerdictRule``, then ``DishEstimate``).
+    """
+    path = draft_dir / "menu.json"
+    if not path.is_file():
+        raise DraftError("not_menu", "no menu.json")
+    request = rating_request(json.loads(path.read_text(encoding="utf-8")))
+    if not request["dishes"]:
+        raise DraftError("not_menu")
+    cmd = [*(cli_cmd if cli_cmd is not None else default_cli_cmd()), "rate-dishes"]
+    try:
+        rated = score_recipe(request, cli_cmd=cmd)
+    except (ScoreBridgeError, json.JSONDecodeError) as exc:
+        raise DraftError("rating_failed", str(exc)) from exc
+    (draft_dir / "dishes.json").write_text(
+        json.dumps(rated, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return rated
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point; returns the exit code."""
     parser = argparse.ArgumentParser(prog="python -m daolicious_ingest.menu_photo")
-    parser.add_argument("--dir", required=True, help="Draft folder (input/)")
+    parser.add_argument("--dir", required=True, help="Draft folder (input/ or menu.json)")
+    parser.add_argument("--rate", action="store_true", help="Rate the reviewed menu.json")
     args = parser.parse_args(argv)
     model = os.environ.get("DAOLICIOUS_LLM_MODEL", "").strip() or DEFAULT_MODEL
     try:
+        if args.rate:
+            rate_menu(Path(args.dir))
+            print("Dishes: ok", flush=True)
+            return 0
         read_menu(Path(args.dir), client=default_client(), model=model)
     except DraftError as exc:
         _log.error("%s", exc)
