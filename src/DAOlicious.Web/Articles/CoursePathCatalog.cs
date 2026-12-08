@@ -67,7 +67,7 @@ public sealed class CoursePathCatalog
     private static CoursePathText Swiss(CoursePathText de) => new(
         Ss(de.Title), Ss(de.ShortTitle), [.. de.Intro.Select(Ss)], [.. de.Why.Select(Ss)]);
 
-    private static string Ss(string text) => text.Replace("ß", "ss", StringComparison.Ordinal);
+    private static string Ss(string text) => text.Replace("\u00DF", "ss", StringComparison.Ordinal);
 
     private static IEnumerable<(string, string)> Embedded()
     {
