@@ -11,7 +11,7 @@
             <Notice Kind="@(count > 0 ? "success" : "info")">@(count > 0 ? T.Plural("Shopping.Prices.Noted", count) : T["Shopping.Prices.None"])</Notice>
         }
         <p class="hint">@T["Shopping.Prices.Hint"]</p>
-        @if (ShoppingPriceStore.Total(Prices, Lines.Select(l => l.Name)) is { Known: > 0 } total)
+        @if (ShoppingPriceStore.Total(Prices, Lines.Select(l => l.Name), TripMarket) is { Known: > 0 } total)
         {
             @* What the ticked-off lines came to, from the noted prices (no shop data). *@
             <p class="shop-prices__total">
@@ -19,6 +19,11 @@
                     ? T["Shopping.Prices.Total", total.Sum.ToString("0.00", T.Language.Culture)]
                     : T["Shopping.Prices.TotalPartial", total.Sum.ToString("0.00", T.Language.Culture), total.Known, total.Items])
             </p>
+            @if (total.Elsewhere > 0)
+            {
+                @* Prices from another market stand in for missing ones here: say so. *@
+                <p class="hint shop-prices__elsewhere">@T.Plural("Shopping.Prices.TotalElsewhere", total.Elsewhere)</p>
+            }
         }
         <form method="post" data-enhance action="@ShoppingPriceEndpoints.Path" class="form shop-prices__form">
             <AntiforgeryToken />

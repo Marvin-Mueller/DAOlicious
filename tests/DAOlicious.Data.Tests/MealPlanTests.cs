@@ -102,5 +102,25 @@ public sealed class MealPlanTests
     }
 
     [Fact]
+    public void ShoppingEntries_CookingForLeftovers_BuysAllPortionsOnce()
+    {
+        // Cooked on Monday for the guest and both people eating Tuesday's leftovers.
+        var byRecipe = MealPlan.ShoppingEntries(
+            [new PlannedCooking(Gratin() with { Servings = 4 }, [Guest, LactoseOnly], Portions: 3, Meals: 2)], NewId);
+
+        var entries = Assert.Single(byRecipe).Value;
+        Assert.Contains(ShoppingList.Merge(entries), l => l.Name == "Kartoffeln" && l.Quantity == "600 g");
+        Assert.All(entries, e => Assert.Equal(3, e.Portions));
+    }
+
+    [Fact]
+    public void ShoppingEntries_CookingForLeftovers_WithoutServings_BuysTheRecipePerMeal()
+    {
+        var byRecipe = MealPlan.ShoppingEntries([new PlannedCooking(Gratin(), [Guest], Portions: 2, Meals: 2)], NewId);
+
+        Assert.Contains(ShoppingList.Merge(Assert.Single(byRecipe).Value), l => l.Name == "Kartoffeln" && l.Quantity == "1600 g");
+    }
+
+    [Fact]
     public void ShoppingEntries_Empty_IsEmpty() => Assert.Empty(MealPlan.ShoppingEntries([], NewId));
 }

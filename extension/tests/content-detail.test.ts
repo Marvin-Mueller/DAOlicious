@@ -277,6 +277,46 @@ describe("content-detail", () => {
     expect(document.querySelector('[data-dao-phase="ok"]')).toBeNull();
   });
 
+  it("a schema.org Recipe added after hydration still gets the traffic light", async () => {
+    const url = "https://www.example-spa.ch/rezept/risotto";
+    vi.stubGlobal("location", { href: url });
+    setDocumentBodyHtml(`<main><p>Loading…</p></main>`);
+    const { initDetailPage } = await loadModule();
+    await initDetailPage();
+    expect(browserMockState.sendMessage).not.toHaveBeenCalled();
+
+    // The single-page portal renders the recipe and its JSON-LD a moment later.
+    setDocumentBodyHtml(
+      `<script type="application/ld+json">{"@type":"Recipe","name":"Risotto"}</script><main><h1>Risotto</h1></main>`
+    );
+    await new Promise((resolve) => setTimeout(resolve, 120));
+
+    expect(browserMockState.sendMessage).toHaveBeenCalledTimes(1);
+    expect(browserMockState.sendMessage).toHaveBeenCalledWith({ type: "verdict", url });
+    expect(document.querySelector("h1 .dao-badge")).toBeTruthy();
+  });
+
+  it("a recipe appearing only after the late window is ignored", async () => {
+    vi.stubGlobal("location", { href: "https://www.example-spa.ch/rezepte" });
+    setDocumentBodyHtml(`<main><h1>Alle Rezepte</h1></main>`);
+    const { initDetailPage, LATE_RECIPE_WINDOW_MS } = await loadModule();
+    await initDetailPage();
+
+    const later = Date.now() + LATE_RECIPE_WINDOW_MS + 1;
+    vi.spyOn(Date, "now").mockReturnValue(later);
+    try {
+      setDocumentBodyHtml(
+        `<script type="application/ld+json">{"@type":"Recipe"}</script><main><h1>Alle Rezepte</h1></main>`
+      );
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    } finally {
+      vi.restoreAllMocks();
+    }
+
+    expect(browserMockState.sendMessage).not.toHaveBeenCalled();
+    expect(document.querySelector("[data-dao-badge]")).toBeNull();
+  });
+
   it("portal page without a schema.org Recipe (category, search) stays untouched", async () => {
     vi.stubGlobal("location", { href: "https://fooby.ch/de/rezepte/vegetarisch.html" });
     setDocumentBodyHtml(`<main><h1>Vegetarisch</h1></main>`);
