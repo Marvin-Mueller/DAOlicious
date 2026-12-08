@@ -1,0 +1,41 @@
+@* Voice in the cooking mode (ADR 0043, wish 22b): the switch in the cooking bar, the sheet
+   shown on the first switch-on, and the status pill. js/cook-voice.js reveals the switch
+   where the browser offers on-device recognition and checks it on the first tap; it never
+   uses a cloud service.
+   The command phrases are UI texts (Locales, "|" between alternatives), so the script
+   holds no language data. Without JavaScript nothing of this shows. *@
+<button type="button" class="icon-btn cook-voice" data-voice-toggle hidden aria-pressed="false"
+        aria-label="@T["Cook.Voice.On"]" title="@T["Cook.Voice.On"]"
+        data-lang="@T.Language.CultureName"
+        data-say-next="@T["Cook.Voice.Say.Next"]" data-say-back="@T["Cook.Voice.Say.Back"]"
+        data-say-read="@T["Cook.Voice.Say.Read"]" data-say-timer="@T["Cook.Voice.Say.Timer"]"
+        data-say-plus="@T["Cook.Voice.Say.Plus"]" data-say-stop-timer="@T["Cook.Voice.Say.StopTimer"]"
+        data-say-off="@T["Cook.Voice.Say.Off"]"
+        data-text-on="@T["Cook.Voice.On"]" data-text-off="@T["Cook.Voice.OffLabel"]"
+        data-text-next="@T["Cook.Next"]" data-text-back="@T["Cook.Back"]" data-text-read="@T["Cook.Voice.Read"]"
+        data-text-timer="@T["Cook.Voice.TimerStarted"]" data-text-plus="@T["Cook.Timer.Plus"]"
+        data-text-stop-timer="@T["Cook.Voice.TimerStopped"]" data-text-no-timer="@T["Cook.Voice.NoTimer"]"
+        data-text-stopped="@T["Cook.Voice.Stopped"]" data-text-listening="@T["Cook.Voice.Listening"]"
+        data-text-paused="@T["Cook.Voice.Paused"]" data-text-denied="@T["Cook.Voice.Denied"]"
+        data-text-cloud="@T["Cook.Voice.Cloud"]" data-text-download="@T["Cook.Voice.Download"]" data-text-uses="@T["Cook.Uses"]">
+    <Icon Name="mic" />
+</button>
+
+<div id="voice-intro" popover class="sheet voice-intro" aria-labelledby="voice-intro-title" data-voice-intro>
+    <div class="sheet__head">
+        <h2 id="voice-intro-title" class="sheet__title">@T["Cook.Voice.Intro.Title"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="voice-intro" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <p>@T["Cook.Voice.Intro.Say"]</p>
+    <ul class="voice-intro__list">
+        <li>@T["Cook.Voice.Intro.Steps"]</li>
+        <li>@T["Cook.Voice.Intro.Read"]</li>
+        <li>@T["Cook.Voice.Intro.Timer"]</li>
+        <li>@T["Cook.Voice.Intro.Off"]</li>
+    </ul>
+    <p class="hint">@T["Cook.Voice.Intro.Private"]</p>
+    <button type="button" class="btn btn--primary" data-voice-go>@T["Cook.Voice.Intro.Go"]</button>
+</div>
+
+@* What was heard, for a moment; below the cooking bar so it never covers the close button. *@
+<p class="status-pill cook-voice__pill" role="status" data-voice-pill hidden></p>

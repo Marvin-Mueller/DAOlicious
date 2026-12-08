@@ -28,7 +28,7 @@
     @if (Recipe.Instructions.Count > 0)
     {
         @* Stored for offline use once opened; offline without a copy, sw.js shows the stored recipe instead. *@
-        <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta"><Icon Name="play" />@T["Recipe.Cook"]</a>
+        <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta" data-tour="recipe-cook"><Icon Name="play" />@T["Recipe.Cook"]</a>
         @if (!Recipe.Ingredients.Any())
         {
             <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>

@@ -1,0 +1,41 @@
+/* ---------------------------------------------------------------------------
+   Voice in the cooking mode (ADR 0043, js/cook-voice.js): the switch in the cooking bar
+   rings in the accent colour while it listens, the read-aloud button sits at the end of
+   the step label, the pill below the bar says what was heard.
+--------------------------------------------------------------------------- */
+.cook-voice[hidden], .cook-read[hidden] { display: none; }
+.cook-voice[aria-pressed="true"] {
+    color: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-accent);
+    border-radius: var(--radius-pill);
+    animation: cook-voice-listen 2s var(--ease) infinite;
+}
+@keyframes cook-voice-listen {
+    0%, 100% { box-shadow: 0 0 0 2px var(--color-accent); }
+    50%      { box-shadow: 0 0 0 5px var(--color-accent-soft); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cook-voice[aria-pressed="true"] { animation: none; }
+}
+
+/* The label row carries the read-aloud button at its end without growing taller. */
+.cook-step__label:has(.cook-read:not([hidden])) {
+    display: flex;
+    align-items: center;
+    margin-block: calc(-1 * var(--space-2)) var(--space-1);
+}
+.cook-read { margin-inline-start: auto; padding-inline-start: var(--space-2); color: var(--color-text-2); }
+
+/* Below the sticky cooking bar, never over its close button. */
+.cook-voice__pill { top: calc(env(safe-area-inset-top) + var(--topbar-h) + var(--space-3)); }
+
+.voice-intro__list { margin: var(--space-3) 0; padding-inline-start: var(--space-5); }
+.voice-intro__list li { margin-block: var(--space-1); }
+.voice-intro .btn--primary { width: 100%; margin-top: var(--space-3); }
+
+/* /design catalogue */
+.cook-voice-sample { display: flex; gap: var(--space-3); align-items: center; margin-block: var(--space-3); }
+
+@media print {
+    .cook-voice, .cook-read { display: none; }
+}
