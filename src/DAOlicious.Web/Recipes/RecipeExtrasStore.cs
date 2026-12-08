@@ -40,13 +40,14 @@ public sealed record RecipeExtras(
 /// <summary>
 /// Reads and writes <see cref="RecipeExtras"/> in a JSON file (like the profiles).
 /// All changes are serialised; reads are cached until the file changes.
+/// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class RecipeExtrasStore(string filePath)
+public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
 {
     /// <summary>File name next to the profiles (also in the backup).</summary>
     public const string FileName = "recipe-extras.json";
 
-    private readonly Lock _gate = new();
+    private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<RecipeExtras> _file = new(filePath);
 
     /// <summary>Path of the JSON file.</summary>

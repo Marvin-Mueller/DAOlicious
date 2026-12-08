@@ -2,6 +2,7 @@ using DAOlicious.Data;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
@@ -136,6 +137,39 @@ public sealed class HouseholdFolderTests : IDisposable
 
         Assert.Equal("Reis", Assert.Single(list.GetAll()).Name);
         Assert.Equal("node/1", list.TripMarketId());
+    }
+
+    [Fact]
+    public async Task Markets_WaitForTheHouseholdGate()
+    {
+        var household = new HouseholdFolder(_dir);
+        var markets = new MarketStore(
+            household.PathOf(MarketStore.FileName), household.PathOf(MarketStore.FavouritesFileName), household.Gate);
+        _ = Directory.CreateDirectory(_dir);
+        await File.WriteAllTextAsync(markets.MarketsPath, MarketStoreTests.SampleJson);
+
+        await AssertWaitsForGate(
+            household,
+            whileHeld: () => markets.ToggleFavourite("node/1"),
+            blocked: () => markets.ToggleFavourite("way/2"));
+
+        Assert.Equal(["node/1", "way/2"], markets.FavouriteIds().Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task RecipeExtras_WaitForTheHouseholdGate()
+    {
+        var household = new HouseholdFolder(_dir);
+        var extras = new RecipeExtrasStore(household.PathOf(RecipeExtrasStore.FileName), household.Gate);
+
+        await AssertWaitsForGate(
+            household,
+            whileHeld: () => extras.SetFavorite("gratin", favorite: true),
+            blocked: () => extras.SetNote("gratin", "Mit Hafermilch"));
+
+        var gratin = extras.Get("gratin");
+        Assert.True(gratin.Favorite);
+        Assert.Equal("Mit Hafermilch", gratin.Note);
     }
 
     [Fact]

@@ -66,9 +66,10 @@ public sealed record MarketSnapshot(
 /// Reads the markets the ingest loaded and keeps the household's favourites in
 /// <c>market-favourites.json</c>. Favourites are stored as full copies, so they survive
 /// loading markets somewhere else (the snapshot is global). Runtime path: no network,
-/// file reads only.
+/// file reads only. <paramref name="gate"/> is the household's lock (ADR 0027); without one
+/// the store locks on its own.
 /// </summary>
-public sealed class MarketStore(string marketsPath, string favouritesPath)
+public sealed class MarketStore(string marketsPath, string favouritesPath, Lock? gate = null)
 {
     /// <summary>Markets near the household, next to the profiles (also in the backup).</summary>
     public const string FileName = "markets.json";
@@ -78,7 +79,7 @@ public sealed class MarketStore(string marketsPath, string favouritesPath)
 
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
-    private readonly Lock _gate = new();
+    private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<Market> _favourites = new(favouritesPath);
     private DateTime _stamp = DateTime.MinValue;
     private MarketSnapshot? _snapshot;

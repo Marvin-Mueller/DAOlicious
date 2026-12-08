@@ -77,7 +77,8 @@ _ = builder.Services.AddSingleton<MealPlanStore>();
 // Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.
 _ = builder.Services.AddSingleton(new MarketStore(
     household.PathOf(MarketStore.FileName),
-    household.PathOf(MarketStore.FavouritesFileName)));
+    household.PathOf(MarketStore.FavouritesFileName),
+    household.Gate));
 _ = builder.Services.AddSingleton(new MarketNoteStore(
     household.PathOf(MarketNoteStore.FileName), household.Gate));
 _ = builder.Services.AddSingleton(new ShoppingPriceStore(
@@ -113,7 +114,7 @@ _ = builder.Services.AddSingleton<RecipeTrash>();
 _ = builder.Services.AddSingleton(new RecipePhotoStore(
     Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
 _ = builder.Services.AddSingleton(new RecipeExtrasStore(
-    household.PathOf(RecipeExtrasStore.FileName)));
+    household.PathOf(RecipeExtrasStore.FileName), household.Gate));
 
 // ---------------------------------------------------------------------------
 // DAOlicious: register recipe importer (on-demand ingest, delegates to Python)
