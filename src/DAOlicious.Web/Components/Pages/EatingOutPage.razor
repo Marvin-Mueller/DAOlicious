@@ -1,0 +1,135 @@
+@page "/auswaerts"
+@using DAOlicious.Web.EatingOut
+@inject AudienceResolver Audiences
+
+@* Eating out (wish 14b, ADR 0033): the kitchen card for "Today for" (or one person from
+   their settings page) in the restaurant's language. The sentences are fixed, reviewed
+   templates; nothing is generated. Lives under the Recipes tab, kept offline by the
+   service worker because restaurants often have no signal. *@
+<PageTitle>@T["Page.Title", T["EatingOut.Title"]]</PageTitle>
+
+<div class="narrow">
+<a href="@(_person is null ? "/" : $"/profile/person/{Uri.EscapeDataString(_person.Id)}")" class="back-link">
+    <Icon Name="chevron-left" />@(_person is null ? T["Nav.Recipes"] : _person.Name)
+</a>
+<header class="page-header">
+    <h1 class="page-title">@T["EatingOut.Title"]</h1>
+    <p class="page-subtitle">@T["EatingOut.Subtitle"]</p>
+</header>
+
+@if (_person is null)
+{
+    <AudiencePicker LabelId="eat-audience" ShowEatingOut="false" />
+}
+else
+{
+    <p class="hint eat__for">@T["EatingOut.ForPerson", _person.Name] <a href="/auswaerts@(LanguageQuery)">@T["EatingOut.ForToday"]</a></p>
+}
+
+<nav class="eat__languages" aria-label="@T["EatingOut.Language"]" data-tour="kitchen-card-language">
+    <p class="audience__label" aria-hidden="true">@T["EatingOut.Language"]</p>
+    <div class="audience__chips">
+        @foreach (var lang in Templates.Languages)
+        {
+            var chosen = lang.Code == _card.Language.Code;
+            <a href="@Link(lang.Code)" class="chip" lang="@lang.Code" aria-current="@(chosen ? "true" : null)">
+                @if (chosen)
+                {
+                    <Icon Name="check" />
+                }
+                @lang.Name
+            </a>
+        }
+    </div>
+</nav>
+
+@if (_card.IsEmpty)
+{
+    <EmptyState Title="@T["EatingOut.Empty"]" IconName="check">
+        <p>@T["EatingOut.Empty.Text"]</p>
+    </EmptyState>
+}
+else
+{
+    <article id="kitchen-card" class="allergy-card" lang="@_card.Language.Code" data-tour="kitchen-card"
+             aria-labelledby="kitchen-card-title">
+        <button type="button" class="icon-btn allergy-card__close" data-card-close hidden
+                aria-label="@T["EatingOut.CloseFull"]" title="@T["EatingOut.CloseFull"]">
+            <Icon Name="x" />
+        </button>
+        <h2 id="kitchen-card-title" class="allergy-card__title">@_card.Language["title"]</h2>
+        <p class="allergy-card__intro">@_card.Intro</p>
+        @if (_card.Avoid.Count > 0)
+        {
+            <h3 class="allergy-card__heading">@_card.Language["avoid.heading"]</h3>
+            <ul class="allergy-card__list">
+                @foreach (var line in _card.Avoid)
+                {
+                    <li>@line</li>
+                }
+            </ul>
+        }
+        @if (_card.Ask.Count > 0)
+        {
+            <h3 class="allergy-card__heading">@_card.Language["ask.heading"]</h3>
+            <ul class="allergy-card__list allergy-card__list--ask">
+                @foreach (var line in _card.Ask)
+                {
+                    <li>@line</li>
+                }
+            </ul>
+        }
+        <p class="allergy-card__thanks">@_card.Language["thanks"]</p>
+        <p class="allergy-card__note">@_card.Note</p>
+    </article>
+
+    @if (!_card.Language.Reviewed)
+    {
+        <Notice Kind="info">@T["EatingOut.Unchecked"]</Notice>
+    }
+
+    <div class="eat__actions" data-share-from="kitchen-card-text" data-share-title="@_card.Language["title"]">
+        <button type="button" class="btn btn--primary" data-card-full hidden data-tour="kitchen-card-full">
+            <Icon Name="maximize" />@T["EatingOut.Full"]
+        </button>
+        <button type="button" class="btn btn--secondary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
+        <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Shopping.Share.Copy"]</button>
+        <PrintButton />
+        <p class="hint shop-share__status" role="status" data-copy-status="@T["Shopping.Share.Copied"]"></p>
+    </div>
+    @* Fallback where neither sharing nor copying works: the text to copy by hand (js/app.js hides it otherwise). *@
+    <label for="kitchen-card-text" class="field__label">@T["EatingOut.Text"]</label>
+    <textarea id="kitchen-card-text" class="input shop-text" readonly rows="8">@_card.ToText()</textarea>
+
+    <p class="hint eat__hint">@T["EatingOut.Hint"]</p>
+}
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>Card language code ("fr"); default the UI language if offered, else English.</summary>
+    [SupplyParameterFromQuery(Name = "sprache")] private string? LanguageParam { get; set; }
+
+    /// <summary>One person only (opened from their settings page) instead of "Today for".</summary>
+    [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
+
+    private static AllergyCardTemplates Templates => AllergyCardTemplates.Shared;
+
+    private PersonProfile? _person;
+    private KitchenCard _card = null!;
+
+    protected override void OnParametersSet()
+    {
+        _person = PersonParam is null
+            ? null
+            : Audiences.People.FirstOrDefault(p => string.Equals(p.Id, PersonParam, StringComparison.Ordinal));
+        var party = _person is not null ? [_person.Settings] : Audiences.Resolve(HttpContext).Settings;
+        _card = KitchenCard.For(party, Templates.Pick(LanguageParam, T.Language.BaseLanguage));
+    }
+
+    private string LanguageQuery => LanguageParam is null ? "" : $"?sprache={Uri.EscapeDataString(_card.Language.Code)}";
+
+    private string Link(string code) =>
+        _person is null ? $"/auswaerts?sprache={code}" : $"/auswaerts?person={Uri.EscapeDataString(_person.Id)}&sprache={code}";
+}
