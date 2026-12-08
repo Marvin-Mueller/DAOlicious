@@ -1,0 +1,62 @@
+/* Knowledge articles (ADR 0041): the "Mehr dazu" line in the verdict panel and the article
+   page with its source list. Tokens only (light and dark). */
+
+.verdict-panel__more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-3);
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+
+.verdict-panel__more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.article__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    color: var(--color-text-2);
+}
+
+.article__back .icon { width: 1.1rem; height: 1.1rem; }
+
+.article__body p,
+.article__body ul { margin-top: var(--space-3); line-height: var(--leading-body); }
+
+.article__body ul { padding-inline-start: var(--space-5); }
+
+.article__body li + li { margin-top: var(--space-1); }
+
+.article__disclaimer { margin-top: var(--space-6); }
+
+.article__sources {
+    margin-top: var(--space-8);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-line);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+
+.article__sources-title { font-size: var(--text-md); color: var(--color-text); }
+
+.article__sources ol { margin-top: var(--space-2); padding-inline-start: var(--space-5); }
+
+.article__sources li + li { margin-top: var(--space-1); }
+
+.article__sources a { color: inherit; overflow-wrap: anywhere; }
+
+.article__sources p { margin-top: var(--space-3); }
+
+@media print {
+    .article__back { display: none; }
+}
