@@ -64,8 +64,11 @@ Two job files in the draft folder, not in `recipes.db`, versioned on their own (
   name>, "main": <bool> }] }] }`.
 - `dishes.json`, written by `menu_photo --rate` through `DAOlicious.Ingest.Cli rate-dishes`
   (input: the dishes with `canonical_name` per line): `{ "v": 1, "dishes": [{ "name",
-  "lines": [{ "text", "likely" }], "flags": [<same objects as flags_json>], "likely":
-  [<canonical names of flags that are only likely>], "flags_version" }] }`.
+  "lines": [{ "text", "likely", "canonical_name", "role" }], "flags": [<same objects as
+  flags_json>], "likely": [<canonical names of flags that are only likely>], "flags_version" }] }`.
+  `canonical_name` and `role` (`Defining`/`Supporting`) are optional (null for a line that
+  names no food and in menus kept before they were added); the runtime uses them for the
+  party's own experience (`RecipeEvaluation.WithOwnExperience`), like recipe lines.
 
 The web app keeps the rated dishes in the household's `menus.json` (flags as a JSON string,
 read with the recipes' flag parser). Tests on both sides: `test_menu_photo.py`,

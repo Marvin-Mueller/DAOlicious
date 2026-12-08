@@ -23,12 +23,19 @@ test('The menu half shows each dish with its estimate, the why on tap, and delet
   const spaghetti = dishes.filter({ hasText: 'Spaghetti al pomodoro' });
   await expect(spaghetti.locator('.verdict')).toHaveText('Eher nicht');
   await expect(spaghetti.locator('.menu-dish__line')).toHaveText('Wegen Tomate.');
-  // Questions per dish (wish 14d): in the menu's language, the menu's own word for the tomato.
+  // Questions per dish (wish 14d): the load-bearing tomato cannot be left out, so the app
+  // asks nothing about it (central domain rule); no question box for this party.
   await spaghetti.locator('summary').click();
-  const questions = spaghetti.locator('.menu-questions__list');
+  await expect(spaghetti.locator('details')).toHaveAttribute('open', '');
+  await expect(spaghetti.locator('.menu-questions')).toHaveCount(0);
+
+  // Panna cotta: the cream the menu names is replaceable, asked in the menu's own word.
+  const pannaCotta = dishes.filter({ hasText: 'Panna cotta' });
+  await pannaCotta.locator('summary').click();
+  const questions = pannaCotta.locator('.menu-questions__list');
   await expect(questions).toHaveAttribute('lang', 'it');
-  await expect(questions.locator('li').first()).toHaveText('Si può preparare senza pomodoro?');
-  await expect(spaghetti.locator('.menu-questions')).toContainText('noch nicht geprüft');
+  await expect(questions.locator('li').first()).toHaveText('Si può preparare senza panna?');
+  await expect(pannaCotta.locator('.menu-questions')).toContainText('noch nicht geprüft');
 
   // Risotto: nothing flagged for this party, still only "ask"; what kitchens add shows on tap.
   const risotto = dishes.filter({ hasText: 'Risotto ai funghi porcini' });

@@ -124,6 +124,7 @@ relative luminance) and writes the result into the PR.
 | Camera viewport | `.scan-view` (`__video`, `__frame`, `__hint`, `__torch` with `aria-pressed`) in `css/scanner.css`, tokens `--color-media`, `--color-on-media` | live camera image in a sheet (product scanner, `<ProductScanSheet>`, `js/scanner.js`; later the pantry scan): 4:3, rounded, a wide frame where the code goes, the hint on the image, the torch only when the camera offers one; hidden until the camera runs, so without a camera only the number field below shows |
 | Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
+| Status pill | `.status-pill` (`role="status"`, css/connection.css) | a short floating "what just happened" that needs no action: the server is restarting, a voice command was heard in the cooking mode (`.cook-voice__pill` sits below the cooking bar); never for errors that need a next step (Notice) |
 | Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, bowl, basket, map; picked from `IconName`/`Error`), what's going on + next step |
 | Icon | `<Icon Name="…">` | line icons 24px, 1.75 stroke; add new icons only there |
 | Progress | `progress.progress` | import running |

@@ -7,7 +7,10 @@ namespace DAOlicious.Web.EatingOut;
 /// the dish's open points from <see cref="DishEstimate"/> turned into the kitchen card's fixed,
 /// reviewed sentences (<see cref="AllergyCardTemplates"/>). A point the menu names is asked
 /// about in the menu's own words; a likely one by its food name in that language. What cannot
-/// be named, and a dish without points, gets the general "what is in it" question. Pure.
+/// be named, and a dish without points, gets the general "what is in it" question. A described
+/// point that is load-bearing (<see cref="DishPoint.Blocking"/>) is never asked about: by the
+/// central domain rule it cannot sensibly be left out, which is why the dish is "probably not";
+/// a dish with only such points gets no questions at all. Pure.
 /// </summary>
 public static class DishQuestions
 {
@@ -34,7 +37,7 @@ public static class DishQuestions
         ArgumentNullException.ThrowIfNull(language);
         List<string> questions = [];
         var unnamed = estimate.Points.Count == 0;
-        foreach (var point in estimate.Points)
+        foreach (var point in estimate.Points.Where(p => p.Likely || !p.Blocking))
         {
             var question = point.Likely ? Contains(point, language) : Without(point, dish);
             if (question is null)
@@ -56,7 +59,7 @@ public static class DishQuestions
     }
 
     private static Question? Without(DishPoint point, SavedDish dish) =>
-        dish.Lines.FirstOrDefault(l => !l.Likely && string.Equals(l.Name, point.Name, StringComparison.OrdinalIgnoreCase)) is { } line
+        dish.Lines.FirstOrDefault(l => !l.Likely && string.Equals(l.CanonicalName, point.Name, StringComparison.OrdinalIgnoreCase)) is { } line
             ? new Question(WithoutKey, line.Text)
             : null;
 

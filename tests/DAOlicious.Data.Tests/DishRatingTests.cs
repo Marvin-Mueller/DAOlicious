@@ -15,7 +15,7 @@ public sealed class DishRatingTests
     [Fact]
     public void DescribedLoadBearingProblem_IsProbablyNot_WithLikelyPointsMarked()
     {
-        var result = DishRating.For(Flags, ["Parmesan"], [IntoleranceSettings.Default]);
+        var result = DishRating.For(Flags, ["Parmesan"], [], [IntoleranceSettings.Default]);
 
         Assert.Equal(DishAnswer.ProbablyNot, result.Answer);
         Assert.Equal([new("Tomate", false, true), new("Parmesan", true)], result.Points);
@@ -24,7 +24,35 @@ public sealed class DishRatingTests
     [Fact]
     public void SameFlagOnlyLikely_IsAsk_AndNoFlagsAtAllIsAskToo()
     {
-        Assert.Equal(DishAnswer.Ask, DishRating.For(Flags, ["tomate", "Parmesan"], []).Answer);
-        Assert.Equal(DishAnswer.Ask, DishRating.For("[]", [], []).Answer);
+        Assert.Equal(DishAnswer.Ask, DishRating.For(Flags, ["tomate", "Parmesan"], [], []).Answer);
+        Assert.Equal(DishAnswer.Ask, DishRating.For("[]", [], [], []).Answer);
+    }
+
+    [Fact]
+    public void OwnExperienceOnAMainLine_IsProbablyNot_OnALikelyLineOnlyAsk()
+    {
+        // Nobody flags Steinpilz from the list, but this person does not tolerate it.
+        var party = new[] { IntoleranceSettings.Default with { NotTolerated = ["Steinpilz"] } };
+        DishLine[] lines = [new("steinpilz", "Defining"), new("Butter", "Supporting")];
+
+        var main = DishRating.For("[]", [], lines, party);
+        var likely = DishRating.For("[]", ["Butter"], [new("Butter", "Supporting")], [IntoleranceSettings.Default with { NotTolerated = ["Butter"] }]);
+
+        Assert.Equal(DishAnswer.ProbablyNot, main.Answer);
+        Assert.Equal(new DishPoint("Steinpilz", false, true), Assert.Single(main.Points));
+        Assert.Equal(DishAnswer.Ask, likely.Answer);
+        Assert.True(Assert.Single(likely.Points).Likely);
+    }
+
+    [Fact]
+    public void PointNames_FollowTheShownLanguage()
+    {
+        const string Translated = """
+            [{"display_name": "Tomate", "display_names": {"en": "Tomato"}, "canonical_name": "tomate", "role": "defining", "histamine_class": "Avoid", "lactose": "None"}]
+            """;
+
+        var result = DishRating.For(Translated, [], [], [], new ContentLanguage(["en"]));
+
+        Assert.Equal("Tomato", Assert.Single(result.Points).Name);
     }
 }

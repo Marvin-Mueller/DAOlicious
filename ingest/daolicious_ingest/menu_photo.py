@@ -51,6 +51,8 @@ _log = get_logger(__name__)
 
 CONTRACT_VERSION = 1
 MAX_DISHES = 80
+# Room for MAX_DISHES transcribed dishes (one recipe needs 8000); still a plain, non-streamed call.
+MENU_MAX_TOKENS = 20000
 LANGUAGES = ("de", "en", "fr", "it", "es", "pt")
 
 # Same names as the "type" entries of src/DAOlicious.Knowledge/data/hidden-ingredients.json
@@ -178,7 +180,16 @@ def read_menu(
         *file_blocks(inputs),
         {"type": "text", "text": f"Dish types: {types}.\n\nTranscribe this menu."},
     ]
-    menu = to_menu(ask_claude(client, model, content, system=_SYSTEM_PROMPT, schema=_OUTPUT_SCHEMA))
+    menu = to_menu(
+        ask_claude(
+            client,
+            model,
+            content,
+            system=_SYSTEM_PROMPT,
+            schema=_OUTPUT_SCHEMA,
+            max_tokens=MENU_MAX_TOKENS,
+        )
+    )
     (draft_dir / "menu.json").write_text(
         json.dumps(menu, ensure_ascii=False, indent=2), encoding="utf-8"
     )
@@ -221,13 +232,16 @@ def rate_menu(draft_dir: Path, *, cli_cmd: list[str] | None = None) -> dict[str,
     path = draft_dir / "menu.json"
     if not path.is_file():
         raise DraftError("not_menu", "no menu.json")
-    request = rating_request(json.loads(path.read_text(encoding="utf-8")))
+    try:
+        request = rating_request(json.loads(path.read_text(encoding="utf-8")))
+    except ValueError as exc:  # a broken menu.json is our own file, not the person's upload
+        raise DraftError("rating_failed", str(exc)) from exc
     if not request["dishes"]:
         raise DraftError("not_menu")
-    cmd = [*(cli_cmd if cli_cmd is not None else default_cli_cmd()), "rate-dishes"]
     try:
+        cmd = [*(cli_cmd if cli_cmd is not None else default_cli_cmd()), "rate-dishes"]
         rated = score_recipe(request, cli_cmd=cmd)
-    except (ScoreBridgeError, json.JSONDecodeError) as exc:
+    except (ScoreBridgeError, ValueError, OSError) as exc:  # OSError: no dotnet, no CLI build
         raise DraftError("rating_failed", str(exc)) from exc
     (draft_dir / "dishes.json").write_text(
         json.dumps(rated, ensure_ascii=False, indent=2), encoding="utf-8"

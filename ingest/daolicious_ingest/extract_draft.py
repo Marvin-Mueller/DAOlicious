@@ -174,24 +174,26 @@ def build_content(
 # --- Claude -------------------------------------------------------------------
 
 
-def ask_claude(
+def ask_claude(  # noqa: PLR0913 -- keyword-only request options
     client: Any,  # noqa: ANN401 -- anthropic client, duck-typed for tests
     model: str,
     content: list[dict[str, Any]],
     *,
     system: str = _SYSTEM_PROMPT,
     schema: dict[str, Any] | None = None,
+    max_tokens: int = 8000,
 ) -> dict[str, Any]:
     """One request; returns the parsed fields or raises ``DraftError``.
 
-    *system* and *schema* default to the recipe draft; the menu photo passes its own.
+    *system*, *schema* and *max_tokens* default to the recipe draft (one recipe); the menu
+    photo passes its own, sized for a menu of many dishes.
     """
     import anthropic  # noqa: PLC0415 -- only needed with a key
 
     try:
         response = client.beta.messages.create(
             model=model,
-            max_tokens=8000,
+            max_tokens=max_tokens,
             system=system,
             messages=[{"role": "user", "content": content}],
             output_config={

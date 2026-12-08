@@ -5,11 +5,10 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.EatingOut;
 
 /// <summary>
-/// A dish line as shown: the menu's wording, or a likely hidden ingredient (German name).
-/// <paramref name="Name"/>: the canonical name it was rated under (null in menus saved before
-/// wish 14d), to name a flagged point in the menu's own words.
+/// A dish line as shown: the menu's wording, or a likely hidden ingredient (German name), with
+/// the canonical name and role ingest gave it; both null for menus kept before they were stored.
 /// </summary>
-public sealed record SavedDishLine(string Text, bool Likely, string? Name = null);
+public sealed record SavedDishLine(string Text, bool Likely, string? CanonicalName = null, string? Role = null);
 
 /// <summary>
 /// A rated dish: its lines, the flags exactly as the ingest wrote them (same JSON as a recipe's
@@ -131,7 +130,7 @@ public sealed class MenuStore(string filePath, Lock? gate = null)
                     .Where(d => !string.IsNullOrWhiteSpace(d.Name))
                     .Select(d => new SavedDish(
                         d.Name!.Trim(),
-                        [.. (d.Lines ?? []).Where(l => !string.IsNullOrWhiteSpace(l.Text)).Select(l => new SavedDishLine(l.Text!.Trim(), l.Likely, string.IsNullOrWhiteSpace(l.Name) ? null : l.Name.Trim()))],
+                        [.. (d.Lines ?? []).Where(l => !string.IsNullOrWhiteSpace(l.Text)).Select(l => new SavedDishLine(l.Text!.Trim(), l.Likely, Trimmed(l.CanonicalName), Trimmed(l.Role)))],
                         d.Flags is { ValueKind: JsonValueKind.Array } flags ? flags.GetRawText() : "[]",
                         [.. (d.Likely ?? []).Where(n => !string.IsNullOrWhiteSpace(n))],
                         d.FlagsVersion))];
@@ -141,6 +140,8 @@ public sealed class MenuStore(string filePath, Lock? gate = null)
             return [];
         }
     }
+
+    private static string? Trimmed(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     private List<SavedMenu> Load() =>
         _file.Load(m => !string.IsNullOrWhiteSpace(m.Id) && m.Dishes is not null) ?? [];
@@ -159,5 +160,6 @@ public sealed class MenuStore(string filePath, Lock? gate = null)
     private sealed record LineRaw(
         [property: JsonPropertyName("text")] string? Text,
         [property: JsonPropertyName("likely")] bool Likely,
-        [property: JsonPropertyName("name")] string? Name);
+        [property: JsonPropertyName("canonical_name")] string? CanonicalName,
+        [property: JsonPropertyName("role")] string? Role);
 }

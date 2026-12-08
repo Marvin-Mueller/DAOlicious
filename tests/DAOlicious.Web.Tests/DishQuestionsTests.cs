@@ -14,12 +14,25 @@ public sealed class DishQuestionsTests
     private static SavedDish Dish(params SavedDishLine[] lines) => new("Spaghetti al pomodoro", lines, "[]", [], 6);
 
     [Fact]
-    public void DescribedPoint_IsAskedInTheMenusOwnWords()
+    public void ReplaceableDescribedPoint_IsAskedInTheMenusOwnWords()
     {
-        var dish = Dish(new("pomodoro fresco", false, "tomate"), new("basilico", false, "basilikum"));
-        var estimate = new DishEstimateResult(DishAnswer.ProbablyNot, [new("Tomate", Likely: false, Blocking: true)]);
+        var dish = Dish(new("pomodoro fresco", false, "tomate"), new("panna", false, "rahm"));
+        var estimate = new DishEstimateResult(DishAnswer.Ask, [new("rahm", Likely: false)]);
 
-        Assert.Equal(["Si può preparare senza pomodoro fresco?"], DishQuestions.For(dish, estimate, Italian));
+        Assert.Equal(["Si può preparare senza panna?"], DishQuestions.For(dish, estimate, Italian));
+    }
+
+    [Fact]
+    public void LoadBearingPoint_IsNeverAskedAbout_OnlyTheOthers()
+    {
+        // The tomato carries the dish: "without tomato" would suggest a swap the rating says does not work.
+        var dish = Dish(new("pomodoro fresco", false, "tomate"), new("panna", false, "rahm"));
+        var blocking = new DishPoint("Tomate", Likely: false, Blocking: true);
+
+        Assert.Empty(DishQuestions.For(dish, new DishEstimateResult(DishAnswer.ProbablyNot, [blocking]), Italian));
+        Assert.Equal(
+            ["Si può preparare senza panna?"],
+            DishQuestions.For(dish, new DishEstimateResult(DishAnswer.ProbablyNot, [blocking, new("rahm", Likely: false)]), Italian));
     }
 
     [Fact]

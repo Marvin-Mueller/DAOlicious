@@ -4,19 +4,22 @@
 @* Questions per dish (wish 14d, ADR 0033): inside an opened dish row, the questions to show
    the staff in the menu's language, from the kitchen card's fixed sentences (DishQuestions).
    The heading is in the UI language; the questions carry the menu's language. *@
-<div class="menu-questions">
-    <h3 class="menu-questions__title">@T["Menu.Questions"]</h3>
-    <ul class="allergy-card__list menu-questions__list" lang="@_language.Code">
-        @foreach (var question in _questions)
+@if (_questions.Count > 0)
+{
+    <div class="menu-questions">
+        <h3 class="menu-questions__title">@T["Menu.Questions"]</h3>
+        <ul class="allergy-card__list menu-questions__list" lang="@_language.Code">
+            @foreach (var question in _questions)
+            {
+                <li>@question</li>
+            }
+        </ul>
+        @if (!_language.Reviewed)
         {
-            <li>@question</li>
+            <p class="hint">@T["EatingOut.Unchecked"]</p>
         }
-    </ul>
-    @if (!_language.Reviewed)
-    {
-        <p class="hint">@T["EatingOut.Unchecked"]</p>
-    }
-</div>
+    </div>
+}
 
 @code {
     /// <summary>The dish as kept in the menu.</summary>

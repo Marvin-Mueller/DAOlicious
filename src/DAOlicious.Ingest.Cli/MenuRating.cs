@@ -44,14 +44,15 @@ public sealed record DishOutputDto(
     [property: JsonPropertyName("flags_version")] int FlagsVersion = RecipeOutputDto.CurrentFlagsVersion);
 
 /// <summary>
-/// A dish line as shown: the menu's wording, or the German name of a likely hidden ingredient.
-/// <paramref name="Name"/> is the canonical name the line was rated under, so the runtime can
-/// name a flagged point in the menu's own words (questions per dish, wish 14d).
+/// A dish line as shown: the menu's wording, or the German name of a likely hidden ingredient,
+/// with its canonical name and structural role so the runtime can add the party's own
+/// experience (<c>RecipeEvaluation.WithOwnExperience</c>); both null when the line names no food.
 /// </summary>
 public sealed record DishLineOutputDto(
     [property: JsonPropertyName("text")] string Text,
     [property: JsonPropertyName("likely")] bool Likely,
-    [property: JsonPropertyName("name")] string? Name = null);
+    [property: JsonPropertyName("canonical_name")] string? CanonicalName = null,
+    [property: JsonPropertyName("role")] string? Role = null);
 
 /// <summary>
 /// Rates the dishes of a reviewed menu exactly like recipes (one "recipe" per dish), with the
@@ -83,11 +84,13 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
         var likelyNames = likely.Select(l => l.CanonicalName).ToHashSet(StringComparer.OrdinalIgnoreCase);
         return new DishOutputDto(
             dish.Name,
-            [
-                .. dish.Lines.Select(l => new DishLineOutputDto(l.Text, Likely: false, string.IsNullOrWhiteSpace(l.CanonicalName) ? null : l.CanonicalName.Trim())),
-                .. likely.Select(l => new DishLineOutputDto(l.Raw, Likely: true, l.CanonicalName)),
-            ],
+            [.. dish.Lines.Select(DescribedLine), .. likely.Select(l => new DishLineOutputDto(l.Raw, Likely: true, l.CanonicalName, l.Role))],
             rated.Flags,
             [.. rated.Flags.Select(f => f.CanonicalName).OfType<string>().Where(likelyNames.Contains).Distinct(StringComparer.Ordinal)]);
     }
+
+    private static DishLineOutputDto DescribedLine(DishLineInputDto line) =>
+        string.IsNullOrWhiteSpace(line.CanonicalName)
+            ? new(line.Text, Likely: false)
+            : new(line.Text, Likely: false, line.CanonicalName.Trim(), line.Main ? "Defining" : "Supporting");
 }
