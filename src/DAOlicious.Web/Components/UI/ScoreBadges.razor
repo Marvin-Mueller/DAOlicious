@@ -1,0 +1,59 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+
+@* Neutral score badges in a recipe row (wish 12e, nutrition design): only the scores a person
+   of "Today for" chose, never a traffic light colour. The letter and the plate were computed at
+   ingest; the row only shows the stored variant for the party. *@
+@if (Score is { } score)
+{
+    @foreach (var kind in Kinds)
+    {
+        <span class="score-badge" data-score="@kind" title="@(score.WithoutSubstitute ? T["Score.WithoutSubstitute"].ToString() : null)">
+            @if (kind == ListScore.NutriScore)
+            {
+                @T["Score.Nutri", score.NutriScore]<span class="visually-hidden">@T["Score.Nutri.Hidden"]</span>
+            }
+            else
+            {
+                @T["Score.Plate", PlateCheck.Count(score.Plate)]<span class="visually-hidden">@T["Score.Plate.Hidden", Parts(score.Plate)]</span>
+            }
+            @if (score.WithoutSubstitute)
+            {
+                <span class="score-badge__note" aria-hidden="true">*</span><span class="visually-hidden">, @T["Score.WithoutSubstitute"]</span>
+            }
+        </span>
+    }
+}
+
+@code {
+    /// <summary>The stored score for the party; null = nothing stored, no badge.</summary>
+    [Parameter] public RecipeScore? Score { get; set; }
+
+    /// <summary>The kinds people of "Today for" chose (none = no badge).</summary>
+    [Parameter] public IReadOnlyList<ListScore> Kinds { get; set; } = [];
+
+    /// <summary>The kinds the people chose, each once, Nutri-Score first.</summary>
+    public static IReadOnlyList<ListScore> KindsOf(IEnumerable<PersonProfile> people) =>
+        [.. people.Select(p => p.ListScore).Where(k => k != ListScore.None).Distinct().Order()];
+
+    private string Parts(PlateParts parts)
+    {
+        var names = new List<string>();
+        if (parts.HasFlag(PlateParts.Vegetables))
+        {
+            names.Add(T["Score.Plate.Vegetables"]);
+        }
+
+        if (parts.HasFlag(PlateParts.Protein))
+        {
+            names.Add(T["Score.Plate.Protein"]);
+        }
+
+        if (parts.HasFlag(PlateParts.Starch))
+        {
+            names.Add(T["Score.Plate.Starch"]);
+        }
+
+        return names.Count == 0 ? T["Score.Plate.Nothing"] : string.Join(", ", names);
+    }
+}
