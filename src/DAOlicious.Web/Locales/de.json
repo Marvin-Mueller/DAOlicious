@@ -245,6 +245,8 @@
   "Home.Filter.Favorites": "Favoriten",
   "Home.Filter.Liked": "Schmeckt allen",
   "Home.Filter.Liked.Hint": "Ohne das, was jemand am Tisch nicht mag",
+  "Home.Filter.Season": "In Saison",
+  "Home.Filter.Season.Hint": "Hauptzutaten gerade frisch aus der Schweiz",
   "Home.Filter.Remove": "{0} entfernen",
   "Home.Filter.Reset": "Filter zurücksetzen",
   "Home.Filter.Time": "Zeit",
@@ -1343,5 +1345,5 @@
   "Season.Line": "Gerade Saison",
   "Season.Hint": "Gerade Saison in der Schweiz",
   "Help.Season.Q": "Was heisst „Saison“?",
-  "Help.Season.A": "Ein Rezept hat das Blatt, wenn alle Hauptzutaten, die einen Saisonkalender haben, diesen Monat frisch aus der Schweiz kommen; in der Zutatenliste steht es auch an der einzelnen Zutat. Lagerware wie Äpfel im März zählt nicht. Rezepte ohne solche Zutat bekommen kein Blatt, und Saison ändert nie die Ampel. Die Monate sind vorsichtig nach öffentlichen Saisonkalendern zusammengestellt (Ebenrain Basel-Landschaft, WWF Schweiz, Schweizer Bauernverband) und eher knapp gefasst; einzelne Monate können abweichen."
+  "Help.Season.A": "Ein Rezept hat das Blatt, wenn alle Hauptzutaten, die einen Saisonkalender haben, diesen Monat frisch aus der Schweiz kommen; in der Zutatenliste steht es auch an der einzelnen Zutat. Lagerware wie Äpfel im März zählt nicht. Rezepte ohne solche Zutat bekommen kein Blatt, und Saison ändert nie die Ampel. Die Monate sind vorsichtig nach öffentlichen Saisonkalendern zusammengestellt (Ebenrain Basel-Landschaft, WWF Schweiz, Schweizer Bauernverband) und eher knapp gefasst; einzelne Monate können abweichen. Der Filter „In Saison“ zeigt nur solche Rezepte, und „Woche füllen“ nimmt sie zuerst, wenn sie sonst gleich gut passen."
 }
