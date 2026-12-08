@@ -33,7 +33,7 @@ public class FlagsContractV3Tests
     public void Version_Is3()
     {
         var json = Process(new IngredientInputDto("500 ml Milch", "milch", 500, "ml", "defining"));
-        Assert.Equal(5, json["flags_version"]!.GetValue<int>());
+        Assert.Equal(RecipeOutputDto.CurrentFlagsVersion, json["flags_version"]!.GetValue<int>());
     }
 
     [Fact]

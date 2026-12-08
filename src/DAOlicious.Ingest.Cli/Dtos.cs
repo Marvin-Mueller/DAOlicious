@@ -79,12 +79,20 @@ public sealed record RecipeOutputDto(
     public IReadOnlyList<string>? UnknownIngredients { get; init; }
 
     /// <summary>
+    /// Month masks per region (ADR 0039), stored in its own column season_json; left out when
+    /// the recipe has no seasonal line or no calendar was given.
+    /// </summary>
+    [JsonPropertyName("season"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, SeasonOutputDto>? Season { get; init; }
+
+    /// <summary>
     /// 2 = flags hold every potentially problematic ingredient (per-person evaluation);
     /// 3 = each flag also names its recipe line (canonical_name, used by the shopping list);
     /// 4 = flags carry food traits and all substitution candidates with their remaining load (ADR 0007);
-    /// 5 = flags carry the amount class per dose-sensitive trait (<c>doses</c>, ADR 0028).
+    /// 5 = flags carry the amount class per dose-sensitive trait (<c>doses</c>, ADR 0028);
+    /// 6 = flags carry the grams of the food per serving (<c>grams</c>, ADR 0035).
     /// </summary>
-    public const int CurrentFlagsVersion = 5;
+    public const int CurrentFlagsVersion = 6;
 }
 
 /// <summary>
@@ -108,7 +116,10 @@ public sealed record FlagOutputDto(
     [property: JsonPropertyName("display_names")] IReadOnlyDictionary<string, string>? DisplayNames = null,
     // Amount class per dose-sensitive trait ("Fructose": "small"); left out when none was decided.
     [property: JsonPropertyName("doses"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyDictionary<string, string>? Doses = null);
+    IReadOnlyDictionary<string, string>? Doses = null,
+    // Grams of the food per serving (ADR 0035); left out when they cannot be known.
+    [property: JsonPropertyName("grams"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    decimal? Grams = null);
 
 /// <summary>
 /// Substitution DTO for the output. <c>remaining</c> is the load the substitute still carries
@@ -179,3 +190,12 @@ public sealed record NutritionLineOutputDto(
     [property: JsonPropertyName("flag"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Flag = null,
     [property: JsonPropertyName("swaps"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     IReadOnlyList<IReadOnlyList<decimal>?>? Swaps = null);
+
+/// <summary>
+/// Season of a recipe in one region (ADR 0039): month masks, bit 0 = January.
+/// <c>recipe</c> is left out when no defining line is seasonal (neutral); <c>lines</c> holds
+/// only seasonal lines, keyed by line index.
+/// </summary>
+public sealed record SeasonOutputDto(
+    [property: JsonPropertyName("recipe"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Recipe,
+    [property: JsonPropertyName("lines")] IReadOnlyDictionary<string, int> Lines);

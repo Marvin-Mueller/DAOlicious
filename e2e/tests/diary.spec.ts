@@ -146,3 +146,33 @@ test('Diary: a threshold offer is accepted, undone and put off', async ({ page }
     await post('/profile/loeschen', { id: personId });
   }
 });
+
+test('Diary: an ingredient offer is accepted with its amount, shows on the person and is undone', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'handy', 'one person is enough; the phone is where it is used');
+  // The pasta has 75 g crème fraîche per serving: lactose for a person with the lactose axis on.
+  const { personId, post } = await ownPerson(page, `Menge ${Date.now() % 100000}`, { lactose: 'true' });
+  try {
+    for (let i = 1; i <= 5; i++) {
+      const d = new Date(Date.now() - i * 86_400_000);
+      await post('/tagebuch/mahlzeit', { personId, recipeId: 'yellow-pasta-cremefraiche', at: `${d.toISOString().slice(0, 10)}T12:00` });
+    }
+
+    await page.goto(`/tagebuch?person=${personId}`);
+    const offers = page.locator('.diary-offers');
+    await expect(offers).toContainText('crème fraîche bis 75 g');
+    await expect(offers).toContainText('mittlere Menge');
+    await expectNoHorizontalScroll(page);
+
+    await offers.getByRole('button', { name: 'Ja, zählen' }).click();
+    await expect(offers.getByRole('status')).toContainText('bis 75 g pro Portion zählt jetzt als okay');
+    await offers.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(page.getByText('Zurückgenommen.')).toBeVisible();
+
+    await offers.getByRole('button', { name: 'Ja, zählen' }).click();
+    await expect(offers.getByRole('status')).toBeVisible();
+    await page.goto(`/profile/person/${personId}`);
+    await expect(page.locator('.chip-input__chip', { hasText: 'crème fraîche · bis 75 g' })).toBeVisible();
+  } finally {
+    await post('/profile/loeschen', { id: personId });
+  }
+});

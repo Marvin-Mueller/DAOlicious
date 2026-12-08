@@ -16,7 +16,7 @@
         {
             <label class="chip chip-input__chip">
                 <input type="checkbox" name="@Field" value="@value" checked class="visually-hidden" aria-describedby="@Field-remove" />
-                <span>@value</span><Icon Name="x" Class="chip-input__x" />
+                <span>@(Display?.Invoke(value) ?? value)</span><Icon Name="x" Class="chip-input__x" />
             </label>
         }
     </div>
@@ -55,6 +55,9 @@
 
     /// <summary>The saved words, in the person's own words.</summary>
     [Parameter] public IReadOnlyList<string> Values { get; set; } = [];
+
+    /// <summary>Visible text of a saved word (e.g. with its amount); null = the word itself.</summary>
+    [Parameter] public Func<string, string>? Display { get; set; }
 
     /// <summary>Id of the page's <c>&lt;datalist&gt;</c> with ingredient names.</summary>
     [Parameter] public string? SuggestionsId { get; set; }
