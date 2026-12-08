@@ -35,6 +35,8 @@ public static class DataFiles
         ShoppingProductStore.FileName,
         PantryStore.FileName,
         RecipeExtrasStore.FileName,
+        // Guest invitations of the coming meals (token hashes only, ADR 0047).
+        Guests.GuestInviteStore.FileName,
         // Accounts: names and public passkey keys only (nothing that signs anyone in).
         AccountStore.FileName,
     ];
