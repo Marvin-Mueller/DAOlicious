@@ -76,6 +76,8 @@ _ = builder.Services.AddSingleton(new MarketStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketStore.FavouritesFileName)));
 _ = builder.Services.AddSingleton(new MarketNoteStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketNoteStore.FileName)));
+_ = builder.Services.AddSingleton(new ShoppingPriceStore(
+    Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, ShoppingPriceStore.FileName)));
 _ = builder.Services.AddSingleton(new MarketWalkOrderStore(
     Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!, MarketWalkOrderStore.FileName)));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
@@ -296,6 +298,7 @@ app.MapNewsEndpoints();
 app.MapDisclaimerEndpoints();
 app.MapFirstSetupEndpoints();
 app.MapShoppingEndpoints();
+app.MapShoppingPriceEndpoints();
 app.MapMealPlanEndpoints();
 app.MapDiaryEndpoints();
 app.MapShoppingShareEndpoints();

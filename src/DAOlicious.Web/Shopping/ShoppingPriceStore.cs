@@ -1,0 +1,123 @@
+using System.Globalization;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Shopping;
+
+/// <summary>
+/// What the household last paid for an item, noted by hand after shopping. No currency: the
+/// household knows its own. Not a price comparison and no shop data (live prices are rejected,
+/// docs/product/rejected.md).
+/// </summary>
+/// <param name="Item">Normalised item name (<see cref="ShoppingPriceStore.Key"/>), one entry per item.</param>
+/// <param name="Name">Item name as shown on the list when it was noted.</param>
+/// <param name="Amount">Amount paid, more than 0 and below <see cref="Max"/>, two decimals.</param>
+/// <param name="Market">Name of the market of the trip, if one was chosen.</param>
+/// <param name="At">When it was noted.</param>
+public sealed record PaidPrice(string Item, string Name, decimal Amount, string? Market, DateTimeOffset At)
+{
+    /// <summary>Upper bound of a plausible single price (anything larger is a typo).</summary>
+    public const decimal Max = 10_000m;
+
+    /// <summary>
+    /// Reads a typed amount: "2.40", "2,40", "2.–", "3" or with a currency ("CHF 2.40", "2,40 €").
+    /// Returns false for empty, zero, negative, too large or unreadable input.
+    /// </summary>
+    public static bool TryParse(string? text, out decimal amount)
+    {
+        amount = 0;
+        var clean = new string([.. (text ?? "").Where(c => char.IsDigit(c) || c is '.' or ',')]);
+        if (clean.Length == 0 || clean.Count(c => c is '.' or ',') > 1)
+        {
+            return false;
+        }
+
+        clean = clean.Replace(',', '.').TrimEnd('.');
+        if (!decimal.TryParse(clean, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value)
+            || value <= 0 || value >= Max)
+        {
+            return false;
+        }
+
+        amount = decimal.Round(value, 2, MidpointRounding.AwayFromZero);
+        return amount > 0;
+    }
+}
+
+/// <summary>
+/// Last paid prices per item in <c>shopping-prices.json</c> next to the profiles (also in the
+/// backup and the export). Kept across trips: clearing the list does not clear them.
+/// Runtime path: file reads and writes only.
+/// </summary>
+public sealed class ShoppingPriceStore(string filePath)
+{
+    /// <summary>File name next to the profiles.</summary>
+    public const string FileName = "shopping-prices.json";
+
+    /// <summary>Most items kept; the oldest go first.</summary>
+    public const int MaxItems = 500;
+
+    private readonly Lock _gate = new();
+    private readonly JsonListFile<PaidPrice> _file = new(filePath);
+
+    /// <summary>Path of the JSON file.</summary>
+    public string FilePath => _file.FilePath;
+
+    /// <summary>Normalised item name: trimmed, single spaces, case folded.</summary>
+    public static string Key(string? name) =>
+        string.Join(' ', (name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .ToUpperInvariant();
+
+    /// <summary>Last paid price per normalised item name.</summary>
+    public IReadOnlyDictionary<string, PaidPrice> All()
+    {
+        lock (_gate)
+        {
+            return Load().ToDictionary(p => p.Item, StringComparer.Ordinal);
+        }
+    }
+
+    /// <summary>The last paid price of an item, or null.</summary>
+    public static PaidPrice? For(IReadOnlyDictionary<string, PaidPrice> prices, string? name) =>
+        prices is not null && prices.TryGetValue(Key(name), out var price) ? price : null;
+
+    /// <summary>
+    /// Notes the amounts typed after a trip; lines with an empty or unreadable amount are
+    /// skipped. Returns how many prices were noted.
+    /// </summary>
+    public int Note(IEnumerable<(string? Name, string? Amount)> typed, string? market, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(typed);
+        var noted = new List<PaidPrice>();
+        foreach (var (name, text) in typed)
+        {
+            var key = Key(name);
+            if (key.Length == 0 || key.Length > ShoppingListStore.MaxNameLength || !PaidPrice.TryParse(text, out var amount))
+            {
+                continue;
+            }
+
+            noted.Add(new PaidPrice(key, name!.Trim(), amount, string.IsNullOrWhiteSpace(market) ? null : market.Trim(), at));
+        }
+
+        if (noted.Count == 0)
+        {
+            return 0;
+        }
+
+        lock (_gate)
+        {
+            var byItem = Load().ToDictionary(p => p.Item, StringComparer.Ordinal);
+            foreach (var price in noted)
+            {
+                byItem[price.Item] = price;
+            }
+
+            _file.Save([.. byItem.Values.OrderByDescending(p => p.At).ThenBy(p => p.Item, StringComparer.Ordinal).Take(MaxItems)]);
+        }
+
+        return noted.Select(p => p.Item).Distinct(StringComparer.Ordinal).Count();
+    }
+
+    private List<PaidPrice> Load() =>
+        [.. _file.Load(p => p is { Item.Length: > 0, Name.Length: > 0 } && p.Amount > 0) ?? []];
+}
