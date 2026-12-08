@@ -22,10 +22,11 @@ asking for more intolerances (2026-12-08); shared scope, sources, accuracy and m
 for all of them are in [more-intolerances.md](../plans/more-intolerances.md) (read it before planning one).
 Wishes 11a to 11e (prices and products from receipts and the chains' websites) are from 2026-12-08 too.
 Fit, not bolt-on (Marvin, 2026-12-08): prices, products and receipts touch the list, the trip, markets and import. 11a therefore starts with a short plan (`docs/plans/receipts-prices.md`) and an ADR: where receipts, paid prices and products live in the information architecture and navigation (no new tab or button glued onto `/einkauf` without checking the whole shopping flow), how the receipt draft reuses the import drafts instead of a second draft system, and how `PaidPrice` grows (date, source, product) instead of a parallel store. Later stages follow that plan; when one no longer fits, update plan and ADR first.
-Wishes 13a to 32b are direction-setting features Marvin approved on 2026-12-08 (product
+Wishes 13a to 40b are direction-setting features Marvin approved on 2026-12-08 (product
 scanner, eating out, rewritten recipes, personal thresholds, several households, native app,
 seasonal, pantry, cooking for guests, voice, knowledge, meal prep, travel, kids, budget,
-leftover recipes, sharing with a doctor, reminders, voting, monthly review); shared rules, architecture
+leftover recipes, sharing with a doctor, reminders, voting, monthly review, occasions,
+techniques, rating, substitutes, surprise me, plate photo, course paths, cookbook pages); shared rules, architecture
 and order are in [big-directions.md](../plans/big-directions.md). Every feature starts with
 its `a` row (design and architecture, docs only); all `a` rows are independent and can run
 in parallel.
@@ -110,6 +111,23 @@ Rows without a dependency can be built in parallel.
 | 31b | `vote-dish` | **Vote together**: start a vote, everyone picks on their phone, the winner goes into the week plan | `vote-design` |
 | 32a | `month-review-design` | **Monthly review: design**: no code; plain counts (cooked, tolerated, new favourites) per person and month, card in the diary, share as image, no inference ([big-directions.md](../plans/big-directions.md#32-monthly-review)) |  |
 | 32b | `month-review` | **Your month**: month card in the diary with counts per person | `month-review-design` |
+| 33a | `occasions-design` | **Occasions and holiday menus: design**: no code; a menu as plan entries for one date and party, prep timeline backwards from serving time from stored step times, what may be prepared ahead under histamine rules, mockups ([big-directions.md](../plans/big-directions.md#33-occasions-and-holiday-menus)) |  |
+| 33b | `occasions-menu` | **Menu with timeline**: pick an occasion, date and party; menu suggestion and a prep timeline | `occasions-design`, `guests-menu` |
+| 34a | `techniques-design` | **Technique how-tos: design**: no code; technique tags on steps at ingest (keywords, LLM only for borderline), how-to content files like knowledge articles, where they open in the cooking mode ([big-directions.md](../plans/big-directions.md#34-technique-how-tos-in-the-cooking-mode)) |  |
+| 34b | `techniques` | **How-to at the step**: tagged steps open a short how-to in the cooking mode | `techniques-design`, `knowledge-design` |
+| 35a | `rating-design` | **Rating per person: design**: no code; stars and "cook again?" per person and recipe in recipe extras, taste never touches the traffic light (ADR 0006), asked together with "Tolerated it?", mockups ([big-directions.md](../plans/big-directions.md#35-rating-per-person)) |  |
+| 35b | `rating` | **Stars and cook again**: rating per person after cooking and on the recipe page, sort "liked by everyone" | `rating-design` |
+| 36a | `substitutes-design` | **Substitutes look-up and learning: design**: no code; one substitute sheet (ratio, works for / not for, product hint) from "Check an ingredient" (#53) and recipe pages, "Did the substitute work?" after cooking, household ranking ([big-directions.md](../plans/big-directions.md#36-substitutes-look-up-and-learn)) |  |
+| 36b | `substitute-sheet` | **All about a substitute**: sheet with ratio, where it works and the product hint, from the ingredient check and every substitute | `substitutes-design` |
+| 36c | `substitute-learning` | **Substitutes that worked for us**: optional one-tap question after cooking, liked substitutes first for the household | `substitutes-design` |
+| 37a | `surprise-design` | **Surprise me: design**: no code; mode of "Fill the week" from favourites everyone rated well and tolerates, stable order, variety rules ([big-directions.md](../plans/big-directions.md#37-surprise-me)) |  |
+| 37b | `surprise-week` | **Surprise me**: fill the week from shared favourites | `surprise-design`, `rating` |
+| 38a | `plate-photo-design` | **Plate photo into the diary: design**: no code; today's planned or cooked dish suggested first, photo matched only against own recipes (vision call at ingest, candidates to pick), photo deleted after, no nutrition from photos ([big-directions.md](../plans/big-directions.md#38-plate-photo-into-the-diary)) |  |
+| 38b | `plate-photo` | **Log by photo**: photo of the plate, pick the matching recipe, logged in the diary | `plate-photo-design` |
+| 39a | `course-paths-design` | **Cooking course paths: design**: no code; path = ordered recipes plus knowledge articles, progress per person, curated own content only, place in help ([big-directions.md](../plans/big-directions.md#39-cooking-course-paths)) |  |
+| 39b | `course-paths` | **Low-histamine basics**: first path with progress | `course-paths-design`, `knowledge-articles` |
+| 40a | `cookbook-design` | **Cookbook pages: design**: no code; multi-page photo import exists (ADR 0011), gap is a book source (title, author, page) instead of a URL, kept private to the household ([big-directions.md](../plans/big-directions.md#40-cookbook-pages)) |  |
+| 40b | `cookbook-source` | **From a book**: draft and recipe page show the book, author and page as source | `cookbook-design` |
 
 ## In progress (manual threads, do not duplicate)
 

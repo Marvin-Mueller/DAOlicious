@@ -1,8 +1,8 @@
 # Plan: direction-setting features
 
-Status: planned · Date: 2026-12-08 · Origin: Marvin approved three rounds of ideas ("Alle bitte", "Auch alle bitte", "Ja bitte")
+Status: planned · Date: 2026-12-08 · Origin: Marvin approved four rounds of ideas ("Alle bitte", "Auch alle bitte", "Ja bitte" twice)
 
-The backlog rows are wishes 13a–32b in [`docs/automation/ideas.md`](../automation/ideas.md).
+The backlog rows are wishes 13a–40b in [`docs/automation/ideas.md`](../automation/ideas.md).
 This file holds what the rows share: why each feature matters, how it fits the
 architecture (ADR 0001: ingest expensive and offline, runtime cheap and read-only), the
 limits every stage keeps, and the order. Each stage still writes its own
@@ -321,6 +321,83 @@ What was cooked, what was tolerated, which recipes became favourites. Counting o
   for one month, per person; no scores, no inference, no diagnosis (rejected.md). Lives
   in the diary (its own tab from 12a) as a month card; shareable as an image.
 
+## 33 Occasions and holiday menus
+
+A menu for an occasion (Christmas, birthday, Easter) with a prep timeline.
+
+- A menu is a small set of week-plan entries (starter, main, dessert) for one date and
+  party, suggested like the guest menu (21c). The timeline is computed from stored step
+  times (own recipe times #116, cooking mode timers): what can be prepared a day ahead
+  (histamine rules from 24 decide what must not), what starts when, backwards from the
+  serving time. Pure arithmetic over stored data.
+
+## 34 Technique how-tos in the cooking mode
+
+When a step needs a technique (fold in, emulsify, blind-bake), a short how-to opens right
+there.
+
+- Techniques are tagged on steps at ingest (keyword list first, LLM only for borderline
+  cases, like the structural role); the how-to texts are content files like the knowledge
+  articles (23), with the same review and sources rules. No video hosting.
+
+## 35 Rating per person
+
+Stars, "cook again?", a taste axis separate from tolerance.
+
+- Belongs to the person like tastes (ADR 0006, "Tastes" section): taste never changes the
+  traffic light. Stored per person and recipe in the household folder (recipe extras),
+  shown next to "Tolerated it?" after cooking, not a second prompt.
+- Feeds "Surprise me" (37), the monthly review (32) and the sort order "liked by everyone".
+
+## 36 Substitutes: look up and learn
+
+"What instead of parmesan?" and the household's own experience with substitutes.
+
+- **Mostly built:** "Check an ingredient" (#53) already answers "can I eat X, which
+  substitute helps" from the recipe search. The gap is depth: ratio, where a substitute
+  works and where not ("not for baking"), and the product hint (#98), in one sheet from
+  the check and from every substitute on a recipe page. No new page (#53 decided that).
+- **Household learning:** after cooking with a substitute, the "Tolerated it?" step also
+  asks "Did the substitute work?" (one tap, optional). Liked substitutes are offered first
+  for that household; a substitute that did not work moves down. Counting only, per
+  household, never changes the knowledge base.
+
+## 37 Surprise me
+
+A week plan from favourites everyone likes and tolerates.
+
+- A mode of "Fill the week" (#48, #107): picks from recipes rated well by every person of
+  the party (35) and Green (Yellow only if the party allows substitutes), still with the
+  stable order per week (determinism). Variety rules from #107 apply.
+
+## 38 Plate photo into the diary
+
+Photograph the finished plate; the app recognises the recipe and logs it.
+
+- Usually the dish was planned or cooked today: the diary suggests that first without any
+  photo. The photo path is an ingest job (one vision call, off without `ANTHROPIC_API_KEY`)
+  that only matches against the household's own recipes and returns candidates; the person
+  picks one. No guess at ingredients of unknown dishes, no nutrition estimate from a photo.
+  The photo is deleted after matching.
+
+## 39 Cooking course paths
+
+Guided series such as "Low-histamine basics in 5 dishes".
+
+- A path is a curated list of recipes plus knowledge articles (23) in order, with progress
+  per person (cooked, tolerated). Content files, reviewed; recipes from the household's own
+  or curated own recipes (no third-party texts republished). Lives in help and knowledge.
+
+## 40 Cookbook pages
+
+Photographing cookbook pages mostly works already: photo and PDF import (ADR 0011) take
+several pages into one reviewed draft.
+
+- **Gap:** a book is a source without a URL. The draft gets "From a book" with title,
+  author and page, shown where the link would be, so the household finds the original.
+  The book's text and photos stay private to the household (never shared outside it, also
+  not through 17e).
+
 ## Order and dependencies
 
 | Stage | Depends on | Parallel with |
@@ -350,3 +427,12 @@ What was cooked, what was tolerated, which recipes became favourites. Counting o
 | 30b | 30a, Marvin (VAPID secret) | |
 | 31b | 31a; guest votes also 21b | |
 | 32b | 32a | |
+| 33a–40a | – | each other and all other `a` stages |
+| 33b | 33a, 21c | |
+| 34b | 34a, 23a | |
+| 35b | 35a | |
+| 36b, 36c | 36a | |
+| 37b | 37a, 35b | |
+| 38b | 38a | |
+| 39b | 39a, 23b | |
+| 40b | 40a | |
