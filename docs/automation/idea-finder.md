@@ -146,7 +146,8 @@ New ideas that need Marvin (cost, accounts, secrets) go under "Needs Marvin".
 Branch `auto/ideas-<YYYY-MM-DD-HHMM>`, docs only (`ideas.md`, `feature-map.md`,
 `rejected.md`), no changelog needed. PR with labels `auto` and `auto:review-requested`,
 title "Backlog: …", body with the new entries and one sentence of reasoning each. Then
-trigger the review as in `developer.md` section 6.
+trigger the review as in `developer.md` section 6 (which skips the fire if a review run
+is active or the start budget is used up).
 
 ## Wrap-up
 

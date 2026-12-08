@@ -1,8 +1,9 @@
 @using DAOlicious.Domain
 @using DAOlicious.Web.Recipes
 
-@* "Tolerated it?" per person after cooking: one tap for yes or no, a note and changes in a sheet.
-   Only shown, never rated (the traffic light stays what the flags say). Plain form posts. *@
+@* "How was it?" per person after cooking: "Tolerated it?" with one tap for yes or no, a note and
+   changes in a sheet, and below it the stars (ADR 0055). Neither changes the traffic light.
+   Plain form posts. *@
 @if (OnlyOpen && !Rows().Any())
 {
     return;
@@ -10,9 +11,10 @@
 <section id="@(OnlyOpen ? "vertragen-jetzt" : "vertragen")" class="section tried @(OnlyOpen ? "tried--open" : "")" aria-labelledby="@HeadingId">
     <h2 id="@HeadingId" class="section__title">@T["Recipe.Tried"]</h2>
     <p class="hint tried__hint">@(OnlyOpen ? T["Cook.Tried.Hint"] : T["Recipe.Tried.Hint"])</p>
-    <ul class="tried__list">
+    <ul class="tried__list" data-tour="recipe-stars">
         @foreach (var (person, entry, i) in Rows())
         {
+            var stars = StarsOf(person);
             var sheet = $"tried-sheet-{i}";
             <li class="tried__row">
                 <div class="tried__who">
@@ -39,7 +41,7 @@
                         <button type="submit" name="tolerated" value="false" class="btn btn--secondary"><Icon Name="x" />@T["Recipe.Tried.No"]</button>
                     </form>
                 }
-                else
+                else if (!OnlyOpen)
                 {
                     <button type="button" class="btn btn--quiet" popovertarget="@sheet" aria-label="@T["Recipe.Tried.EditFor", person.Name]">
                         <Icon Name="pencil" />@T["Recipe.Note.Edit"]
@@ -78,6 +80,7 @@
                         @Learn(person, suspects, $"{sheet}-learn")
                     }
                 }
+                <StarRow RecipeId="@RecipeId" Person="person" Stars="stars" />
                 @if (string.Equals(Noted, person.Id, StringComparison.Ordinal))
                 {
                     <p class="tried__noted" role="status">
@@ -107,9 +110,12 @@
     /// <summary>Stored answers; null when nobody answered.</summary>
     [Parameter] public IReadOnlyList<TriedEntry>? Tried { get; set; }
 
+    /// <summary>Stored stars per person (ADR 0055); null when nobody rated.</summary>
+    [Parameter] public IReadOnlyList<RatingEntry>? Ratings { get; set; }
+
     /// <summary>
-    /// Only the quick yes/no for today's people without an answer (end of the cooking mode);
-    /// nothing is rendered when everyone answered. Changes and notes stay on the recipe page.
+    /// Only today's people who still owe the yes/no or the stars (end of the cooking mode);
+    /// nothing is rendered when everyone answered both. Changes and notes stay on the recipe page.
     /// </summary>
     [Parameter] public bool OnlyOpen { get; set; }
 
@@ -146,12 +152,16 @@
     private string HeadingId => OnlyOpen ? "tried-open-heading" : "tried-heading";
 
     // Today's people plus everyone who already answered, in the order of the profiles;
-    // with OnlyOpen only today's people who have not answered yet.
+    // with OnlyOpen only today's people who still owe the yes/no or the stars.
     private IEnumerable<(PersonProfile Person, TriedEntry? Entry, int Index)> Rows() =>
-        OnlyOpen
-            ? TriedOpen.For(Tried, Cooking).Select((p, i) => (p, (TriedEntry?)null, i))
+        (OnlyOpen
+            ? TriedOpen.For(Tried, Cooking, Ratings).Select(p => (Person: p, Entry: EntryOf(p)))
             : People
-            .Select(p => (Person: p, Entry: Tried?.FirstOrDefault(t => t.PersonId == p.Id)))
-            .Where(r => r.Entry is not null || Cooking.Any(c => c.Id == r.Person.Id))
-            .Select((r, i) => (r.Person, r.Entry, i));
+                .Select(p => (Person: p, Entry: EntryOf(p)))
+                .Where(r => r.Entry is not null || StarsOf(r.Person) > 0 || Cooking.Any(c => c.Id == r.Person.Id)))
+        .Select((r, i) => (r.Person, r.Entry, i));
+
+    private TriedEntry? EntryOf(PersonProfile person) => Tried?.FirstOrDefault(t => t.PersonId == person.Id);
+
+    private int StarsOf(PersonProfile person) => Ratings?.FirstOrDefault(r => r.PersonId == person.Id)?.Stars ?? 0;
 }

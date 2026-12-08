@@ -124,20 +124,24 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                                 <PlanMealMeta Verdict="meal.Verdict" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
                                 @if (!past && (meal.FromLeftovers || meal.CookFor is not null))
                                 {
-                                    <PlanCookOnceHint Portions="meal.CookFor" />
+                                    <PlanCookOnceHint Portions="meal.CookFor" Freezer="meal.Entry.FreezerPortions" ForTomorrow="meal.ForTomorrow" CookedOn="meal.CookedOn" />
                                 }
                                 @if (!past && meal.Leftover is { } leftover)
                                 {
                                     <PlanLeftoverHint Role="leftover" />
                                 }
-                                @if (day > _today && meal.Leftover != LeftoverRole.FromYesterday && meal.Fresh.Count > 0)
+                                @if (day > _today && meal.Leftover?.EatsEarlierCooking() != true && meal.Fresh.Count > 0)
                                 {
                                     <PlanFreshHint Items="meal.Fresh" />
                                 }
                             </a>
-                            @if (!past && meal.CanBeLeftovers)
+                            @if (!past && meal.FromLeftovers)
                             {
-                                <PlanCookOnceToggle Meal="meal.Entry" Title="@meal.Title" Marked="meal.FromLeftovers" WeekStart="_weekStart" />
+                                <PlanCookFresh Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" />
+                            }
+                            else if (meal.BatchDays is { } batchDays)
+                            {
+                                <PlanMealPrep Meal="meal.Entry" Title="@meal.Title" Days="batchDays" WeekStart="_weekStart" />
                             }
                             @if (!past)
                             {
@@ -185,14 +189,20 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         /// <summary>Fish and meat to buy on the cooking day (histamine-sensitive party only).</summary>
         public IReadOnlyList<string> Fresh { get; init; } = [];
 
-        /// <summary>Eaten from the cooking of the day before (cook once, eat twice).</summary>
+        /// <summary>Eaten from an earlier cooking (meal prep, ADR 0042).</summary>
         public bool FromLeftovers { get; init; }
 
-        /// <summary>The same dish is planned the day before, so this meal can be leftovers.</summary>
-        public bool CanBeLeftovers { get; init; }
+        /// <summary>Day of that cooking, when it is not the day before.</summary>
+        public DateOnly? CookedOn { get; init; }
 
-        /// <summary>Portions to cook when later meals eat the leftovers.</summary>
+        /// <summary>Days the meal-prep sheet offers; null when the meal cannot be cooked ahead.</summary>
+        public IReadOnlyList<BatchDay>? BatchDays { get; init; }
+
+        /// <summary>Portions to cook when later meals or the freezer eat from it.</summary>
         public int? CookFor { get; init; }
+
+        /// <summary>The cooking feeds only the next day and no freezer portions.</summary>
+        public bool ForTomorrow { get; init; }
     }
 
     private DateOnly _today;
@@ -217,9 +227,8 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<WeekPlanPage>());
         var plan = Plan.GetAll();
         // Same dish on consecutive days, eaten by someone histamine-sensitive (pairs may span weeks).
-        var leftovers = Leftovers.Roles(
-            plan.Where(m => m.Day >= _weekStart.AddDays(-1) && m.Day <= _weekStart.AddDays(7)),
-            m => Audiences.Resolve(m.AudienceKey).Settings.Any(s => s.HistamineActive));
+        // Batches may reach into the week before, so the whole plan is read.
+        var leftovers = Leftovers.Roles(plan, m => Audiences.Resolve(m.AudienceKey).Settings.Any(s => s.HistamineActive));
         var cookedIn = CookOnce.CookedIn(plan);
         _meals = [.. MealPlan.InWeek(plan, _weekStart).Select(entry =>
         {
@@ -248,15 +257,20 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         _firstMovable = _meals.FirstOrDefault(m => m.Entry.Day >= _today)?.Entry.Id;
     }
 
-    // Cook once, eat twice: leftovers of the day before, or cooking for later leftovers.
+    // Meal prep (ADR 0042): eaten from an earlier cooking, or cooking for later meals and the freezer.
     private ShownMeal WithCookOnce(ShownMeal meal, IReadOnlyList<PlannedMeal> plan, IReadOnlyDictionary<string, PlannedMeal> cookedIn)
     {
-        var fed = plan.Where(l => cookedIn.TryGetValue(l.Id, out var source) && source.Id == meal.Entry.Id).ToList();
+        var entry = meal.Entry;
+        var fed = plan.Where(l => cookedIn.TryGetValue(l.Id, out var source) && source.Id == entry.Id).ToList();
+        var batch = fed.Count > 0 || entry.FreezerPortions > 0;
+        var source = cookedIn.GetValueOrDefault(entry.Id);
         return meal with
         {
-            FromLeftovers = cookedIn.ContainsKey(meal.Entry.Id),
-            CanBeLeftovers = CookOnce.CanBeLeftovers(meal.Entry, plan),
-            CookFor = fed.Count == 0 ? null : fed.Prepend(meal.Entry).Sum(m => Audiences.Resolve(m.AudienceKey).People.Count),
+            FromLeftovers = source is not null,
+            CookedOn = source is not null && source.Day != entry.Day.AddDays(-1) ? source.Day : null,
+            BatchDays = MealPrep.CanCookAhead(entry, cookedIn, _today) ? MealPrep.Days(entry, plan, _today.AddDays(MealPlanEndpoints.DaysAhead)) : null,
+            CookFor = batch ? fed.Prepend(entry).Sum(m => Audiences.Resolve(m.AudienceKey).People.Count) + entry.FreezerPortions : null,
+            ForTomorrow = fed.All(m => m.Day == entry.Day.AddDays(1)),
         };
     }
 

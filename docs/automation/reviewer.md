@@ -44,10 +44,18 @@ end. PRs without label `auto` only via Dependabot (section 2b) or the
 PR hygiene (section 2a). No candidates: still go through sections 2a and 2b,
 then stop.
 
-**Review fan-out** (so review is never the bottleneck): right after you locked your first
-candidate, if at least **2 more** unlocked candidates are waiting, fire the scheduled task
-"DAOlicious review agent" once (`fire_trigger` without text, id via `list_triggers`). At
-most once per run; if the fire is refused, do not retry.
+**Heartbeat and pick-up** (one review run at a time does the work, see README "Start
+budget and run ledger"): at the start post an `auto-review-active` comment in the run
+ledger (issue #322) with `until` = now + 20 min, and edit it forward after every PR.
+Developers do not fire another review run while it is active, so **before you end**,
+fetch the candidates again and review any PR that became ready in the meantime; repeat
+until none is left or 90 minutes have passed. Then set `until` to now.
+
+**Review fan-out** (only when review is clearly the bottleneck): right after you locked
+your first candidate, if at least **4 more** unlocked candidates are waiting, fire the
+scheduled task "DAOlicious review agent" once (`fire_trigger` without text, id via
+`list_triggers`, following the fire rules in the README, except that your own active
+heartbeat does not block it). At most once per run; if the fire is refused, do not retry.
 
 - **Stacked PRs** (`auto:stacked`, base is not `master`): reviewing and judging
   is allowed, merging only once the base is `master`.
@@ -186,7 +194,8 @@ most once per run; if the fire is refused, do not retry.
    spots is likewise reviewed as a delta.
 5. **Hand back right away:** whenever you set `auto:changes-requested` (findings, red CI,
    conflict), fire the scheduled task "DAOlicious developer agent" (`fire_trigger`
-   without text, id via `list_triggers`) at the end of the run, once per run, so the fix
+   without text, id via `list_triggers`, following the fire rules in the README) at the
+   end of the run, once per run, so the fix
    starts within minutes instead of at the next hourly run. Same after a merge that left
    other open approved PRs in conflict (`mergeable=false`).
 

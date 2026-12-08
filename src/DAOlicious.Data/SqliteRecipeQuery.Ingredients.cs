@@ -12,6 +12,9 @@ public sealed partial class SqliteRecipeQuery : IIngredientCatalog
         }
 
         using var conn = OpenConnection();
+        // Only the household's own recipes count: another household's recipe must not show up
+        // in "in N recipes" nor make its unusual ingredient findable (ADR 0036).
+        var visible = household is null ? null : RecipeHouseholds.Visibility(conn, household);
         using var cmd = conn.CreateCommand();
         // FlagsVersionExpression returns a fixed column name or literal: no user input.
 #pragma warning disable CA2100
@@ -21,7 +24,8 @@ public sealed partial class SqliteRecipeQuery : IIngredientCatalog
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
         {
-            if (excludeIds?.Contains(reader.GetString(0)) == true)
+            var id = reader.GetString(0);
+            if (excludeIds?.Contains(id) == true || visible?.Invoke(id) == false)
             {
                 continue;
             }

@@ -1,0 +1,24 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+@* A meal cooked in an earlier one (meal prep, ADR 0042) goes back to cooking fresh
+   (POST /woche/reste with reste=0 clears the link). *@
+<form method="post" data-enhance action="/woche/reste" class="plan-meal-prep" data-tour="plan-cook-fresh">
+    <AntiforgeryToken />
+    <input type="hidden" name="id" value="@Meal.Id" />
+    <input type="hidden" name="reste" value="0" />
+    <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
+    <button type="submit" class="btn btn--quiet btn--sm">
+        <Icon Name="refresh" />@T["Plan.CookOnce.Unmark"]<span class="visually-hidden"> (@Title)</span>
+    </button>
+</form>
+
+@code {
+    /// <summary>The planned meal.</summary>
+    [Parameter, EditorRequired] public PlannedMeal Meal { get; set; } = null!;
+
+    /// <summary>Shown title of the dish, for screen readers.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Monday of the shown week, to come back to it.</summary>
+    [Parameter] public DateOnly WeekStart { get; set; }
+}

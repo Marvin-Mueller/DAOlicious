@@ -27,8 +27,15 @@ public enum MealSlot
 /// <param name="AudienceKey">"Today for" selection key of the party.</param>
 /// <param name="Leftovers">
 /// Eaten as leftovers of the same dish the day before ("cook once, eat twice", <see cref="CookOnce"/>):
-/// nothing is bought for it, the day before is cooked for both meals.
+/// nothing is bought for it, the day before is cooked for both meals. Older mark, still read;
+/// new writes use <paramref name="CookedIn"/> (ADR 0042).
 /// </param>
+/// <param name="CookedIn">
+/// Id of an earlier meal with the same dish this meal is cooked in (meal prep, ADR 0042): it eats
+/// from that batch and buys nothing. Wins over <paramref name="Leftovers"/>; a link to a removed
+/// or later meal counts as a normal meal.
+/// </param>
+/// <param name="FreezerPortions">Extra portions cooked with this meal for the freezer, without a day.</param>
 public sealed record PlannedMeal(
     string Id,
     DateOnly Day,
@@ -36,7 +43,9 @@ public sealed record PlannedMeal(
     string RecipeId,
     string RecipeTitle,
     string AudienceKey,
-    bool Leftovers = false);
+    bool Leftovers = false,
+    string? CookedIn = null,
+    int FreezerPortions = 0);
 
 /// <summary>A recipe of the plan together with the people it is cooked for.</summary>
 /// <param name="Recipe">The stored recipe.</param>
