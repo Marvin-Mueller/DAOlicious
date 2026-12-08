@@ -312,7 +312,7 @@ public sealed class SqliteRecipeQueryTests : IDisposable
         _connection.Execute("ALTER TABLE recipes ADD COLUMN flags_version INTEGER");
         _connection.Execute($"""
             INSERT INTO recipes (id, title, source_url, verdict, has_unfixable_core, ingredients_json, flags_json, instructions_json, ingested_at, flags_version)
-            VALUES ('milk-1', 'Milchsuppe', 'https://example.org/m', 0, 0, '[]', '{MilkFlagsV3.Replace("'", "''", StringComparison.Ordinal)}', '[]', '2026-12-07', 4)
+            VALUES ('milk-1', 'Milchsuppe', 'https://example.org/m', 0, 0, '[]', '{MilkFlagsV3.Replace("'", "''", StringComparison.Ordinal)}', '[]', '2026-12-07', 5)
             """);
 
         foreach (var items in new[] { _query.Query(new RecipeFilter(HideRed: false)), _query.Query(new RecipeFilter(HideRed: false, Audience: HistamineOnly)) })
@@ -362,7 +362,7 @@ public sealed class SqliteRecipeQueryTests : IDisposable
     public void RowsWithCurrentFlagsVersion_AreNotLegacy()
     {
         _connection.Execute("ALTER TABLE recipes ADD COLUMN flags_version INTEGER");
-        _connection.Execute("UPDATE recipes SET flags_version = 4 WHERE id = 'red-1'");
+        _connection.Execute("UPDATE recipes SET flags_version = 5 WHERE id = 'red-1'");
         _connection.Execute("UPDATE recipes SET flags_version = 3 WHERE id = 'yellow-1'");
 
         var items = _query.Query(new RecipeFilter(HideRed: false, Audience: HistamineOnly));
