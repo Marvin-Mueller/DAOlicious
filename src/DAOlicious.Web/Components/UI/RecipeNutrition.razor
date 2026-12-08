@@ -14,26 +14,7 @@
             <span class="nutri__short">@T["Nutrition.Short", Whole(s.Values.EnergyKcal), Amount(s.Values.Protein)]</span>
             <Icon Name="chevron-down" Class="nutri__chevron" />
         </summary>
-        <table class="nutri__table">
-            <caption class="visually-hidden">@T["Nutrition.Caption"]</caption>
-            <thead>
-                <tr>
-                    <th scope="col"><span class="visually-hidden">@T["Nutrition.Column.Nutrient"]</span></th>
-                    <th scope="col"><span class="visually-hidden">@T["Nutrition.Column.Amount"]</span></th>
-                    <th scope="col" class="nutri__share">@T["Nutrition.Column.Share"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var row in Rows(s.Values))
-                {
-                    <tr class="@(row.Sub ? "nutri__sub" : null)">
-                        <th scope="row">@row.Label</th>
-                        <td>@row.Amount</td>
-                        <td class="nutri__share">@(row.Percent is { } p ? T["Nutrition.Percent", p] : null)</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <NutritionTable Values="s.Values" Caption="@T["Nutrition.Caption"]" />
         <p class="hint nutri__note">@Note(s)</p>
     </details>
 }
@@ -50,23 +31,6 @@
 
     /// <summary>Per line, the flag the ingredient list shows (null = none), for the counted substitutes' names.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<FlaggedIngredientDto?> Marks { get; set; } = [];
-
-    private sealed record Row(string Label, string Amount, int? Percent, bool Sub = false);
-
-    private IEnumerable<Row> Rows(Nutrients v)
-    {
-        var ri = ReferenceIntake.Adult;
-        yield return new(T["Nutrition.Energy"], T["Nutrition.Kcal", Whole(v.EnergyKcal)], ReferenceIntake.Percent(v.EnergyKcal, ri.EnergyKcal));
-        yield return new(T["Nutrition.Fat"], Grams(v.Fat), ReferenceIntake.Percent(v.Fat, ri.Fat));
-        yield return new(T["Nutrition.Saturates"], Grams(v.Saturates), ReferenceIntake.Percent(v.Saturates, ri.Saturates), Sub: true);
-        yield return new(T["Nutrition.Carbohydrate"], Grams(v.Carbohydrate), ReferenceIntake.Percent(v.Carbohydrate, ri.Carbohydrate));
-        yield return new(T["Nutrition.Sugars"], Grams(v.Sugars), ReferenceIntake.Percent(v.Sugars, ri.Sugars), Sub: true);
-        yield return new(T["Nutrition.Fibre"], Grams(v.Fibre), null);
-        yield return new(T["Nutrition.Protein"], Grams(v.Protein), ReferenceIntake.Percent(v.Protein, ri.Protein));
-        yield return new(T["Nutrition.Salt"], Grams(v.Salt), ReferenceIntake.Percent(v.Salt, ri.Salt));
-    }
-
-    private string Grams(decimal value) => T["Nutrition.Grams", Amount(value)];
 
     private string Note(NutritionPerServing s)
     {
@@ -85,9 +49,7 @@
         return counted + T["Nutrition.Note.Rough", T.Text(TextRef.List(missing.Distinct(StringComparer.OrdinalIgnoreCase)))];
     }
 
-    // Whole numbers for energy; grams whole from 10 g, with one decimal below (salt, fibre).
-    private static double Whole(decimal value) => (double)Math.Round(value, 0, MidpointRounding.AwayFromZero);
+    private static double Whole(decimal value) => NutritionTable.Whole(value);
 
-    private static double Amount(decimal value) =>
-        (double)Math.Round(value, value >= 10m ? 0 : 1, MidpointRounding.AwayFromZero);
+    private static double Amount(decimal value) => NutritionTable.Amount(value);
 }

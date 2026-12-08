@@ -1,0 +1,26 @@
+/* ---------------------------------------------------------------------------
+   Nutrition in the food diary (wish 12f, ADR 0031): the day total sits in the day title
+   like the week plan's day extras, each meal row carries its energy on the right.
+   Neutral tones only: energy is information, never a traffic light.
+--------------------------------------------------------------------------- */
+
+.diary-day__title { justify-content: space-between; }
+.diary-day__energy {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+    color: var(--color-text-2);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Energy and the delete button keep their own columns, so the buttons line up on every row. */
+.diary-item { grid-template-columns: 3.25rem minmax(0, 1fr) auto auto; }
+.diary-item > form { grid-column: 4; }
+.diary-item__energy {
+    grid-column: 3;
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.diary-report__nutrition .nutri__table { max-width: 28rem; }

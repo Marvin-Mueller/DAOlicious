@@ -212,6 +212,7 @@
         ImportJobKind.Reevaluate => T["Import.ReevaluateJob"],
         ImportJobKind.ExtractDraft => T["Draft.Job.Read"],
         ImportJobKind.SaveDraft => T["Draft.Job.Save"],
+        ImportJobKind.Product => T["Scan.Job", job.Barcode ?? ""],
         _ => ShortUrl(job.Url),
     };
 
