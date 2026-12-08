@@ -48,12 +48,14 @@ closes the gap without an unrated recipe ever showing.
   in the list URL like the other filters and counted in "Filter (n)".
 - **Rule (`LeftoverCoverage`, pure):** per recipe, `had` = words matching one of its
   canonical names (`TasteRule.Matches`); recipes with `had = 0` drop out. `missing` =
-  defining ingredients (`MainIngredients`) not matched by any word and not a staple. Order:
+  defining ingredients (`MainIngredients`) not matched by any word and not stamped `basic`. Order:
   `had` descending, `missing` count ascending, then the list's fit order (Green before
   Yellow, title). The chosen sort in the sheet still applies after `had` when it is not
   "Passendste zuerst".
-- **Staples:** a small fixed list in `DAOlicious.Data` (salt, pepper, oil, olive oil,
-  water, sugar, flour) that never counts as missing; canonical names, German as stored.
+- **Basics:** lines stamped `basic: true` at ingest (ADR 0044, hand-kept `basics.json`
+  shared with budget and pantry) never count as missing. No staple list of its own: the
+  stamp comes from stage 27b, so 28b depends on 27b (or ships the stamp first if 27b is not
+  built yet).
 - **Row:** the meta line shows the verdict, then "Hast du: Hähnchen, Reis · Fehlt: Ingwer"
   (time and flags move off the row while the filter is active, the "why" stays on the
   recipe page).
@@ -90,7 +92,8 @@ new section; "Hast du" stays quieter than the verdict; the AI note sits right un
 button so nobody presses it without knowing.
 
 ## Architecture
-- `DAOlicious.Data`: `LeftoverCoverage` (pure), staples list.
+- `DAOlicious.Data`: `LeftoverCoverage` (pure); reads the stored `basic` stamp (ADR 0044),
+  no name list of its own.
 - `DAOlicious.Web/Recipes`: `RecipeListView.Have` (words), ordering and row meta;
   `RecipeFinder.razor` gets the field; a small `RecipeHaveChips.razor` for the chip row.
 - 28c: `ImportJobKind.GenerateDraft`, `ImportJobScheduler.EnqueueGenerate`,
@@ -99,7 +102,7 @@ button so nobody presses it without knowing.
 - No new store, no network at runtime, no new secret.
 
 ## Stages
-- **28b `leftover-recipes-find`**: filter field, ranking, chip row, row meta, empty state
+- **28b `leftover-recipes-find`** (depends on 28a and 27b for the `basic` stamp): filter field, ranking, chip row, row meta, empty state
   without the build button, help, tour, `/design` entry. E2E (phone): type two words in the
   sheet, the list shows only recipes using them with "Hast du", removing a chip widens it,
   "Filter zurücksetzen" clears.
@@ -108,8 +111,8 @@ button so nobody presses it without knowing.
 - **20d** (pantry) fills `habe` from "At home"; no second ranking.
 
 ## Test strategy
-- `LeftoverCoverage`: no word, one word, word matching two lines counts once, staples
-  ignored, order by `had` then `missing` then verdict, Red never appears (filtered before),
+- `LeftoverCoverage`: no word, one word, word matching two lines counts once, lines
+  stamped `basic` ignored, order by `had` then `missing` then verdict, Red never appears (filtered before),
   umlaut and plural matching as `TasteRule`.
 - View: `habe` round-trips in the URL, counts as active filter, reset clears it, limit of
   10 words.

@@ -528,7 +528,7 @@ ones.
 | 25b | 25a, 14b | |
 | 26b | 26a | |
 | 27b | 27a | |
-| 28b, 28c | 28a; 28c also 28b | |
+| 28b, 28c | 28a, 27b (`basic` stamp, ADR 0048); 28c also 28b | |
 | 29b | 29a | |
 | 30b | 30a, Marvin (VAPID secret) | |
 | 31b | 31a; guest votes also 21b | |

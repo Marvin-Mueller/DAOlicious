@@ -1,6 +1,6 @@
 # 0048. Recipe from leftovers: a coverage filter on the recipe list, and an LLM draft only through the reviewed import
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-08
 
 ## Context
@@ -31,8 +31,11 @@ What exists:
    recipe when it matches one of its canonical names (`TasteRule.Matches`, the same rule as
    dislikes). Order: more words used first, then fewer missing defining ingredients
    (`MainIngredients` not covered), then the usual fit order (Green before Yellow, then
-   title). Staples (salt, pepper, oil, water, a small list in `DAOlicious.Data`) never count
-   as missing. Pure, deterministic, no scoring and no knowledge-base lookup (ADR 0001).
+   title). Lines stamped `basic` at ingest (ADR 0044: salt, pepper, oil, water, vinegar,
+   sugar, flour, dried herbs, spices from the hand-kept `basics.json`) never count as
+   missing; there is no second staple list. Until the stamp exists (stage 27b), 28b either
+   ships the stamp first or waits for 27b. Pure, deterministic, no scoring and no
+   knowledge-base lookup at runtime (ADR 0001).
 3. **The traffic light still rules.** Red for the party stays hidden as everywhere; coverage
    only orders what the list would show anyway, never lifts a recipe above the verdict
    rules. A row shows "Hast du: …" and "Fehlt: …" (defining lines only) in its meta line.
@@ -54,13 +57,16 @@ What exists:
    line on the draft page. Without the key the button is not shown; finding still works.
 
 ## Consequences
-- No new page, tab, store or contract change for 28b; one query parameter and a small pure
-  ranking in `DAOlicious.Data` (`LeftoverCoverage`), tested like `RecipeSearch`.
+- No new page, tab or store for 28b; one query parameter and a small pure ranking in
+  `DAOlicious.Data` (`LeftoverCoverage`), tested like `RecipeSearch`. It reads the `basic`
+  stamp of ADR 0044 and so depends on 27b (or ships that stamp itself).
 - 28c adds a job kind and one Python module; drafts, review and saving are reused. The
   only data change is one more allowed origin value; if the DB contract lists origins, it
   is updated through the `change-schema` skill in 28c.
 - Running cost: only the existing API key, one call per press, capped per day.
 - 20d becomes a small "fill from pantry" step on top of 28b.
+- Budget (27), pantry (20) and leftovers (28) share one notion of "usually at home": the
+  `basic` stamp.
 
 ## Rejected alternatives
 - **Use the search field with OR semantics when several words are typed**: changes what the
@@ -69,5 +75,7 @@ What exists:
   does the hard part (verdict for the party, filters, empty state).
 - **Generate recipes at runtime and show them directly**: an LLM call on the runtime path
   and an unrated, unreviewed recipe; both break ADR 0001 and the "no medical promise" rule.
+- **A staple name list in `DAOlicious.Data`**: a second version of ADR 0044's basics that
+  would drift from it, and a name lookup on the runtime path.
 - **Ranking by share of the recipe's lines covered**: punishes big recipes and counts
   spices; "words used, then defining ingredients missing" answers the actual question.
