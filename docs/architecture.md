@@ -110,5 +110,8 @@ Release process: `docs/automation/README.md`.
 
 ## Platforms
 
-Web app first, installable on the phone as a PWA; native apps only on concrete
-need via .NET MAUI Blazor Hybrid ([ADR 0004](adr/0004-platform-strategy.md)).
+Web app first, installable on the phone as a PWA ([ADR 0004](adr/0004-platform-strategy.md)).
+The native app is one .NET MAUI codebase for iOS, iPadOS, Android and macOS with native
+screens, the shared `DAOlicious.Domain` rating offline on the device and small Swift
+extensions for Watch and widgets ([ADR 0037](adr/0037-native-app-with-dotnet-maui.md),
+wishes 18b to 18g); the PWA stays.
