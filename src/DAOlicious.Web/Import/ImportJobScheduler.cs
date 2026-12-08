@@ -51,6 +51,13 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
+    public ImportJob EnqueueExtractReceipt(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.ExtractReceipt, url: null, draftId);
+    }
+
+    /// <inheritdoc />
     public ImportJob EnqueueSaveDraft(string draftId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);

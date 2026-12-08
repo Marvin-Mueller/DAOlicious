@@ -1,0 +1,36 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Recipes
+@inject DraftReading Reading
+@inject DraftStore Drafts
+@* "Rezept daraus entwerfen" in the list's empty state when no recipe uses the typed words
+   (wish 28c, ADR 0048). Only with a Claude key; the drafting runs as an ingest job and the
+   household checks the draft before it is saved and rated. *@
+@if (Reading.Enabled && Words.Count > 0)
+{
+    var used = Drafts.GeneratedToday();
+    @if (used >= DraftStore.MaxGeneratedPerDay)
+    {
+        <p class="leftover-draft__hint">@T["Home.Generate.Limit", used]</p>
+    }
+    else
+    {
+        <form method="post" action="@LeftoverDraftEndpoints.Path" class="leftover-draft" data-enhance>
+            <AntiforgeryToken />
+            <input type="hidden" name="back" value="@Back" />
+            @foreach (var word in Words)
+            {
+                <input type="hidden" name="@RecipeListView.HaveParam" value="@word" />
+            }
+            <button type="submit" class="btn btn--primary"><Icon Name="pencil" />@T["Home.Generate.Action"]</button>
+            <p class="leftover-draft__hint">@T["Home.Generate.Hint"]</p>
+        </form>
+    }
+}
+
+@code {
+    /// <summary>The words typed under "Ich habe noch".</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Words { get; set; } = [];
+
+    /// <summary>The list address to come back to (filters kept).</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "/";
+}

@@ -23,15 +23,35 @@ test('The menu half shows each dish with its estimate, the why on tap, and delet
   const spaghetti = dishes.filter({ hasText: 'Spaghetti al pomodoro' });
   await expect(spaghetti.locator('.verdict')).toHaveText('Eher nicht');
   await expect(spaghetti.locator('.menu-dish__line')).toHaveText('Wegen Tomate.');
+  // Questions per dish (wish 14d): the load-bearing tomato cannot be left out, so the app
+  // asks nothing about it (central domain rule); no question box for this party.
+  await spaghetti.locator('summary').click();
+  await expect(spaghetti.locator('details')).toHaveAttribute('open', '');
+  await expect(spaghetti.locator('.menu-questions')).toHaveCount(0);
 
-  // Risotto: nothing flagged for this party, still only "ask"; what kitchens add shows on tap.
+  // Panna cotta: the cream carries the dish; it can be swapped (lactose-free) but never left
+  // out, so never a "without" question: the likely milk by name first. Whether the general
+  // question follows depends on whether the swap works for the party (other phone specs edit
+  // the shared demo person in parallel, e.g. a milk allergy makes the cream load-bearing), so
+  // the rest of the list is checked by unit tests (DishQuestionsTests), not here.
+  const pannaCotta = dishes.filter({ hasText: 'Panna cotta' });
+  await pannaCotta.locator('summary').click();
+  const questions = pannaCotta.locator('.menu-questions__list');
+  await expect(questions).toHaveAttribute('lang', 'it');
+  await expect(questions.locator('li').first()).toHaveText('Contiene latte?');
+  await expect(questions).not.toContainText('senza panna');
+  await expect(pannaCotta.locator('.menu-questions')).toContainText('noch nicht geprüft');
+
+  // Risotto: the cream that finishes it is replaceable and can be left out, so it is asked
+  // "without" in the menu's own word; what kitchens add shows on tap.
   const risotto = dishes.filter({ hasText: 'Risotto ai funghi porcini' });
   await expect(risotto.locator('.verdict')).toHaveText('Nachfragen');
-  await expect(risotto.locator('.menu-dish__line')).toHaveText('Frag, wie es gemacht wird.');
+  await expect(risotto.locator('.menu-dish__line')).toHaveText('Wegen Rahm.');
   await risotto.locator('summary').click();
   await expect(risotto.locator('details')).toHaveAttribute('open', '');
-  await expect(risotto.getByText('Auf der Karte: funghi porcini und prezzemolo.')).toBeVisible();
+  await expect(risotto.getByText('Auf der Karte: funghi porcini, prezzemolo und panna.')).toBeVisible();
   await expect(risotto.getByText(/Oft auch drin: .*Parmesan/)).toBeVisible();
+  await expect(risotto.locator('.menu-questions__list li').first()).toHaveText('Si può preparare senza panna?');
   await expectNoHorizontalScroll(page);
 
   // Delete and undo: the menu goes, a toast offers it back, undo shows it again.

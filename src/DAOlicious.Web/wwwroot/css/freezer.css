@@ -1,0 +1,8 @@
+/* The freezer in the week plan (wish 24c, ADR 0042 point 5): frozen dishes above the recipe
+   list while a day is being picked. Rows reuse the pantry's .shop-item look. */
+.freezer-pick { margin-bottom: var(--space-5); }
+.freezer-pick form { margin: 0; }
+.freezer-pick .shop-item { width: 100%; text-align: start; }
+.plan-freezer-done { font-size: var(--text-sm); }
+.plan-freezer-done a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; color: var(--color-text-2); }
+.plan-freezer-done .icon { width: 1rem; height: 1rem; }

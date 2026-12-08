@@ -1,0 +1,76 @@
+import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import type { Page } from '@playwright/test';
+
+// What is in the freezer (wish 24c): a batch cooked today puts its freezer portion into
+// "At home", "+" on tomorrow offers the frozen dish first, and "Taken out" takes it out again.
+// Runs in the second household of scripts/e2e.sh (project "handy-fresh"), so the pantry and
+// the week plan are not shared with pantry.spec.ts or the meal-prep specs; it tidies up.
+
+const recipe = '/recipe/yellow-kartoffelstock';
+const title = 'Kartoffelstock mit Sahne';
+
+const mealOn = (page: Page, day: string) => page
+  .locator('.plan-day', { has: page.locator(`a[href*="tag=${day}"]`) })
+  .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
+
+test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+  // Today's breakfast, cooked with one portion more for the freezer.
+  await page.goto(recipe);
+  await page.locator('.plan-cta > summary').click();
+  const day = page.locator('form[action="/woche/planen"] select[name=day]');
+  const today = (await day.locator('option').first().getAttribute('value'))!;
+  await day.selectOption(today);
+  await page.locator('form[action="/woche/planen"] select[name=meal]').selectOption('Breakfast');
+  await afterPost(page, () => page.locator('form[action="/woche/planen"] button[type=submit]').click());
+
+  await page.goto(`/woche?ab=${today}`);
+  await mealOn(page, today).locator('[data-tour=plan-meal-prep] > button').click();
+  const sheet = mealOn(page, today).locator('form[action="/woche/vorkochen"]');
+  await sheet.locator('[data-step="1"]').click();
+  await expect(sheet.locator('input[name=einfrieren]')).toHaveValue('1');
+  await afterPost(page, () => sheet.locator('button[type=submit]').click());
+
+  // After cooking: one tap puts the portion in; the button goes, the row is at home.
+  const putIn = mealOn(page, today).getByRole('button', { name: /1 Portion in den Tiefkühler/ });
+  await expect(putIn).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await afterPost(page, () => putIn.click());
+  await expect(mealOn(page, today).getByRole('button', { name: /in den Tiefkühler/ })).toHaveCount(0);
+  await expect(mealOn(page, today).getByRole('link', { name: 'Im Tiefkühler unter „Zu Hause“.' })).toBeVisible();
+
+  await page.goto('/einkauf/zuhause');
+  const row = page.getByRole('button', { name: `${title}: Menge, geöffnet, aufgebraucht` });
+  await expect(row).toContainText('1 Portion');
+  await expect(row).toContainText('eingefroren heute');
+
+  // "+" on tomorrow: the frozen dish comes first in the picker.
+  await page.goto(`/woche?ab=${today}`);
+  const tomorrowAdd = page.locator('.plan-day__add').nth(1);
+  const tomorrow = new URL((await tomorrowAdd.getAttribute('href'))!, page.url()).searchParams.get('tag')!;
+  await tomorrowAdd.click();
+  const pick = page.getByRole('region', { name: 'Im Tiefkühler' });
+  await expect(pick).toContainText(title);
+  await expectNoHorizontalScroll(page);
+  await afterPost(page, () => pick.getByRole('button', { name: `${title} aus dem Tiefkühler planen` }).click());
+
+  // Planned from the freezer: nothing to cook, and "Taken out" from the evening before.
+  await expect(page).toHaveURL(/\/woche/);
+  const frozen = mealOn(page, tomorrow);
+  await expect(frozen).toContainText('Aus dem Tiefkühler: Nichts zu kochen oder einzukaufen.');
+  await afterPost(page, () => frozen.getByRole('button', { name: `${title}: aus dem Tiefkühler genommen` }).click());
+  await expect(mealOn(page, tomorrow)).toContainText('Herausgenommen: Im Kühlschrank auftauen lassen');
+
+  await page.goto('/einkauf/zuhause');
+  await expect(page.getByRole('button', { name: `${title}: Menge, geöffnet, aufgebraucht` })).toHaveCount(0);
+
+  // Tidy up: remove both meals.
+  for (const d of [today, tomorrow]) {
+    await page.goto(`/woche?ab=${d}`);
+    await afterPost(page, () => mealOn(page, d).locator('form[action="/woche/entfernen"] button').click());
+  }
+
+  expect(errors).toEqual([]);
+});
