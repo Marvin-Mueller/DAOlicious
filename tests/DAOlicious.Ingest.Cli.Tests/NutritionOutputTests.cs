@@ -57,9 +57,9 @@ public sealed class NutritionOutputTests
         var flags = json.RootElement.GetProperty("flags");
         foreach (var line in lines)
         {
-            var flag = line.GetProperty("flag").GetInt32();
-            var alternatives = flags[flag].GetProperty("alternatives").GetArrayLength();
-            Assert.Equal(alternatives, line.TryGetProperty("swaps", out var swaps) ? swaps.GetArrayLength() : 0);
+            int flag = line.GetProperty("flag").GetInt32();
+            int alternatives = flags[flag].GetProperty("alternatives").GetArrayLength();
+            Assert.Equal(alternatives, line.TryGetProperty("swaps", out JsonElement swaps) ? swaps.GetArrayLength() : 0);
         }
     }
 
