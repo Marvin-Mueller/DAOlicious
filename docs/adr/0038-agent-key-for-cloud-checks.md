@@ -49,6 +49,9 @@ even read-only, until they have a demo household of their own.
    export and restore, feedback, backups, the API, recipe images of `home`, and the two
    outbound actions (Bring! link, market search). The agent never falls back to `home`: with
    no demo household it gets stage 1 only. A restart throws away what an agent changed.
+   Accounts are per household too (`accounts.json` in the folder): the demo household has
+   none, so nothing an agent does there (deleting a person) touches an account of `home`;
+   sign-in, the site gate and the agent key itself use `home`'s accounts.
    Agent requests do not count as use for the deploy's quiet-moment wait
    (`timings.lastRequestAt`).
 

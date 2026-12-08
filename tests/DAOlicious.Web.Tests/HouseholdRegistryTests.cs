@@ -61,6 +61,13 @@ public sealed class HouseholdRegistryTests : IDisposable
         Assert.DoesNotContain(registry.Home.Get<ProfileStore>().GetAll(), p => p.Name == "Sam");
         Assert.True(File.Exists(Path.Combine(otherDir, "profiles.json")));
         Assert.False(registry.Home.Get<HouseholdFolder>().Gate == demo.Get<HouseholdFolder>().Gate);
+
+        // Deleting a person unlinks accounts of the same household only: the demo has its own.
+        Assert.True(registry.Home.Get<DAOlicious.Web.Accounts.AccountStore>().TryCreate(new DAOlicious.Web.Accounts.Account
+        {
+            Id = "a1", Name = "Alex", SecurityStamp = "s", CreatedAt = DateTimeOffset.UnixEpoch, ProfileId = ProfileStore.DefaultId,
+        }));
+        Assert.Empty(demo.Get<DAOlicious.Web.Accounts.AccountStore>().All());
     }
 
     private sealed class RegistryFactory(string dir, Action<IServiceCollection> capture) : WebApplicationFactory<Program>

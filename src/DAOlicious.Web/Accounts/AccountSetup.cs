@@ -14,12 +14,11 @@ public static class AccountSetup
     public const string CookieName = "dao-auth";
 
     /// <summary>
-    /// Adds the account services; <paramref name="filePath"/> is <c>accounts.json</c>,
-    /// <paramref name="gate"/> the household's lock (ADR 0027).
+    /// Adds the account services. The <see cref="AccountStore"/> itself belongs to a household
+    /// (<c>accounts.json</c> in its folder, ADR 0036): see <c>HouseholdServices</c>.
     /// </summary>
-    public static IServiceCollection AddAccounts(this IServiceCollection services, string filePath, bool isDevelopment, Lock? gate = null)
+    public static IServiceCollection AddAccounts(this IServiceCollection services, bool isDevelopment)
     {
-        _ = services.AddSingleton(sp => new AccountStore(filePath, sp.GetRequiredService<TimeProvider>(), gate));
 
         _ = services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         _ = services.AddAuthorization();

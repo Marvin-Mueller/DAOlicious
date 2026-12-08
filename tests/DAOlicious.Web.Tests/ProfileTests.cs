@@ -260,7 +260,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
-        var accounts = Factory.Services.GetRequiredService<AccountStore>();
+        var accounts = Factory.Services.OfHome<AccountStore>();
         var gone = People.Save(null, "Weg", new IntoleranceSettings(true, false, true));
         Assert.True(accounts.TryCreate(LinkedAccount("acc-weg", null)));
         accounts.SetPerson("acc-weg", gone.Id);

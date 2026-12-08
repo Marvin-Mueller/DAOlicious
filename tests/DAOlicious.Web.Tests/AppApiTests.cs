@@ -108,7 +108,7 @@ public sealed class AppApiTests : IDisposable
     {
         await using var factory = new AppFactory(_dir, _query);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        var store = factory.Services.GetRequiredService<AccountStore>();
+        var store = factory.Services.OfHome<AccountStore>();
         Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
         var extension = store.CreateApiToken("a1");
 
@@ -127,7 +127,7 @@ public sealed class AppApiTests : IDisposable
         _query.Items.Add(new RecipeListItem("chefkoch-1", "Shakshuka", TestData.ValidUrl, Verdict.Yellow, false, ["Tomate"], Tags: ["main"]));
         await using var factory = new AppFactory(_dir, _query);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        var store = factory.Services.GetRequiredService<AccountStore>();
+        var store = factory.Services.OfHome<AccountStore>();
         Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
         var (token, device) = store.CreateDeviceToken("a1", "iPhone")!.Value;
 
@@ -162,7 +162,7 @@ public sealed class AppApiTests : IDisposable
     {
         await using var factory = new AppFactory(_dir, _query);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        var store = factory.Services.GetRequiredService<AccountStore>();
+        var store = factory.Services.OfHome<AccountStore>();
         Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
         var (token, _) = store.CreateDeviceToken("a1", "iPhone")!.Value;
 
@@ -178,7 +178,7 @@ public sealed class AppApiTests : IDisposable
     {
         await using var factory = new AppFactory(_dir, _query);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        Assert.True(factory.Services.GetRequiredService<AccountStore>().TryCreate(NewAccount("a1", "Alex")));
+        Assert.True(factory.Services.OfHome<AccountStore>().TryCreate(NewAccount("a1", "Alex")));
 
         using var options = await client.PostAsync(new Uri(AppApi.Prefix + "/sign-in/options", UriKind.Relative), null);
         Assert.Equal(HttpStatusCode.OK, options.StatusCode);
@@ -193,7 +193,7 @@ public sealed class AppApiTests : IDisposable
             new Uri(AppApi.Prefix + "/sign-in", UriKind.Relative),
             new AppSignInRequest("""{"id":"AAAA","rawId":"AAAA","type":"public-key","response":{}}""", "iPhone"));
         Assert.Equal(HttpStatusCode.Unauthorized, forged.StatusCode);
-        Assert.Empty(factory.Services.GetRequiredService<AccountStore>().Find("a1")!.Devices);
+        Assert.Empty(factory.Services.OfHome<AccountStore>().Find("a1")!.Devices);
     }
 
     private static async Task<HttpResponseMessage> GetAsync(HttpClient client, string route, string? token)

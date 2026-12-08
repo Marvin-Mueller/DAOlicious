@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Security;
 /// leaked key never reaches personal data. Runs before <see cref="SitePasswordMiddleware"/>.
 /// </summary>
 public sealed class AgentAccessMiddleware(
-    RequestDelegate next, LoginThrottle throttle, Accounts.AccountStore accounts, Household.HouseholdRegistry households)
+    RequestDelegate next, LoginThrottle throttle, Household.HouseholdRegistry households)
 {
     /// <summary>Request header with the agent key (the cloud proxy adds it, ADR 0038).</summary>
     public const string Header = "X-DAO-Agent";
@@ -81,7 +81,7 @@ public sealed class AgentAccessMiddleware(
             return Task.CompletedTask;
         }
 
-        if (!accounts.IsAgentKey(key))
+        if (!households.Home.Get<Accounts.AccountStore>().IsAgentKey(key))
         {
             throttle.RecordFailure(client);
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;

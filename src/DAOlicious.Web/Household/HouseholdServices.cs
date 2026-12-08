@@ -34,6 +34,7 @@ public static class HouseholdServices
     public static readonly IReadOnlyList<Type> Types =
     [
         typeof(HouseholdFolder),
+        typeof(Accounts.AccountStore),
         typeof(IRecipeQuery),
         typeof(IRecipeCommands),
         typeof(ProfileStore),
@@ -70,6 +71,9 @@ public static class HouseholdServices
         _ = services.AddSingleton(_ => root.GetRequiredService<IOptions<RecipeImportOptions>>());
 
         _ = services.AddSingleton(household);
+        // Accounts of this household; the agent key and sign-in live in home's (ADR 0038).
+        _ = services.AddSingleton(sp => new Accounts.AccountStore(
+            household.PathOf(Accounts.AccountStore.FileName), sp.GetRequiredService<TimeProvider>(), household.Gate));
         _ = services.AddSingleton<IRecipeQuery>(_ => new SqliteRecipeQuery($"Data Source={setup.DbPath}"));
         _ = services.AddSingleton<IRecipeCommands>(_ => new SqliteRecipeCommands($"Data Source={setup.DbPath}"));
 

@@ -55,9 +55,8 @@ _ = builder.Services.AddHouseholds(
         Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)),
     audienceZone);
 
-// Accounts with passkeys (ADR 0015), next to the profiles; one index for the instance.
-var accountsPath = household.PathOf(AccountStore.FileName);
-_ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment(), household.Gate);
+// Accounts with passkeys (ADR 0015) in the household's accounts.json; people sign in to home.
+_ = builder.Services.AddAccounts(builder.Environment.IsDevelopment());
 _ = builder.Services.AddScoped<OwnEntryDepartment>();
 
 // Roadmap page: backlog and open pull requests of the public repository, read
@@ -185,7 +184,7 @@ _ = builder.Services.ConfigureHttpJsonOptions(opts =>
 var app = builder.Build();
 
 // Machine commands (e.g. "invite" when nobody can sign in any more) instead of the web app.
-if (AccountCommands.TryRun(args, app.Services.GetRequiredService<AccountStore>(), Console.Out,
+if (AccountCommands.TryRun(args, app.Services.GetRequiredService<HouseholdRegistry>().Home.Get<AccountStore>(), Console.Out,
         app.Configuration["FLY_APP_NAME"] is { Length: > 0 } flyApp ? $"{flyApp}.fly.dev" : null))
 {
     return;
@@ -229,7 +228,8 @@ app.Configuration.GetSection("Daolicious:Auth").Bind(sitePassword);
 sitePassword.IsDevelopment = app.Environment.IsDevelopment();
 // Automated checks from the cloud with the household's agent key (ADR 0038), read-only.
 _ = app.UseMiddleware<AgentAccessMiddleware>();
-_ = app.UseMiddleware<SitePasswordMiddleware>(sitePassword);
+// People sign in to home; its accounts decide whether the instance is still open.
+_ = app.UseMiddleware<SitePasswordMiddleware>(sitePassword, app.Services.GetRequiredService<HouseholdRegistry>().Home.Get<AccountStore>());
 _ = app.UseAuthorization();
 
 _ = app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
