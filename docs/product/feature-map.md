@@ -88,6 +88,10 @@ other gaps).
 | Fructose and sorbitol | ✅ M | food traits like the allergens, chips under "Allergies and more"; plan `auto-2026-12-07-fructose-sorbitol.md`; "small amounts are fine" per person (ADR 0028) |
 | Single tree nuts (almond, hazelnut, … under "nuts") | ✅ M | sub-traits like pork under meat, chips under "More"; plan `auto-2026-12-08-single-tree-nuts.md` |
 | Legumes | ✅ M | trait under "More"; avoiding legumes also avoids soy, peanut and lupin (`TraitFamilies`); plan `auto-2026-12-08-legumes.md` |
+| Nightshades (tomato, potato, pepper, aubergine, chilli) | ✅ M | avoidable trait under "More" (wish 10b, #201) |
+| Salicylates (foods high in every source) | ✅ M | trait under "More"; "why?" says the data is less certain than SIGHI (wish 9a, #198) |
+| Grouped allergy picker with search | ✅ M | groups and six common chips on the person page (wish 10d, #221) |
+| Product scanner (barcode in the shop, answer per person) | 🟡 M | design ADR 0032 (#217), products from Open Food Facts at import (13b, #235); camera sheet 13c in progress |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | ✅ M | dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); note per row on the list and filter "Everyone likes it" (#35) |
@@ -150,7 +154,7 @@ other gaps).
 | Installable as an app (PWA) | ✅ | manifest + icons; shortcuts on the app icon (shopping list, week plan, import) in the UI language, manifest served per language (`Pwa/AppManifest.cs`) |
 | Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
 | Shopping list offline (tick off, sync later) | ✅ | ADR 0017 |
-| Native apps (App Store, Play Store) | ⬜ | decided: one .NET MAUI codebase with native screens, Swift extensions for Watch and widgets (ADR 0037); stages 18b to 18g |
+| Native apps (App Store, Play Store) | ⬜ | decided: one .NET MAUI codebase with native screens, Swift extensions for Watch and widgets (ADR 0037); stages 18b to 18g; 18b part 1 (device tokens, passkey sign-in, read API `/api/app/v1`) built |
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |

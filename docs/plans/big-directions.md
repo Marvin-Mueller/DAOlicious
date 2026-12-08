@@ -187,6 +187,9 @@ Prefer what is in season where the household lives; highlight fresh, low-histami
   never outranks the traffic light.
 - **Histamine angle:** fresh, in-season produce bought and cooked soon is the low-histamine
   case; the hint names that only where the knowledge base agrees (no new claim).
+- **Decided (19a, [ADR 0039](../adr/0039-seasonal-calendar-as-stored-month-masks.md)):**
+  month masks stored at ingest, "in season" from the defining lines, Switzerland only until
+  a second region, a filter instead of a sort, no histamine wording on the mark.
 
 ## 20 Pantry
 

@@ -32,6 +32,9 @@ public sealed class Account
     /// <summary>When the extension token was created.</summary>
     public DateTimeOffset? ApiTokenCreatedAt { get; set; }
 
+    /// <summary>Apps signed in with this account, one token each (wish 18b, ADR 0037).</summary>
+    public IReadOnlyList<AppDevice> Devices { get; set; } = [];
+
     /// <summary>
     /// The household this account belongs to (ADR 0036); null is household one
     /// (<see cref="Household.HouseholdRegistry.HomeId"/>), so existing accounts stay where they are.
@@ -60,6 +63,7 @@ public sealed class Account
         ApiTokenHash = ApiTokenHash,
         ApiTokenCreatedAt = ApiTokenCreatedAt,
         HouseholdId = HouseholdId,
+        Devices = [.. Devices],
         Version = Version,
     };
 }

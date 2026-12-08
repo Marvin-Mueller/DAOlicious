@@ -30,6 +30,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.Markets);
         PerRequest(services, h => h.MarketNotes);
         PerRequest(services, h => h.Prices);
+        PerRequest(services, h => h.ReceiptAliases);
         PerRequest(services, h => h.WalkOrders);
         PerRequest(services, h => h.Share);
         PerRequest(services, h => h.Extras);

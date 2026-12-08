@@ -290,6 +290,7 @@ app.MapAccountEndpoints();
 
 // Verdict API — extension/browser-facing endpoints.
 app.MapVerdictApi();
+app.MapAppApi();
 
 // Machine-readable status and backups for the scheduled ops check.
 app.MapOpsEndpoints();

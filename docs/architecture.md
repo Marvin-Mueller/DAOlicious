@@ -68,7 +68,7 @@ page in the same PR.
 |---|---|---|
 | `recipes.db` (SQLite) | Python ingest; runtime only deletes (trash) | recipes, flags, nutrition per line (`nutrition_json`, ADR 0031), translations, products from Open Food Facts ([ADR 0032](adr/0032-products-as-one-line-per-ingredient-recipes.md)); contract above |
 | `llm-role-cache.sqlite` | ingest | cache of borderline role decisions |
-| JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `markets.json`, `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`, `shopping-prices.json`, `shopping-aisles.json`, `shopping-products.json`, `accounts.json` | the web app (one store class each, atomic write-then-move); paths and the shared lock come from `Household/HouseholdFolder` (ADR 0027); the stores of a household are built once in `Household/HouseholdStores` and resolve per request through `HouseholdRegistry` (the signed-in account's household, household one without a request), never as root singletons (ADR 0036) | household state; one household (one folder) today, several planned as tenants (ADR 0036: `households/<id>/`, recipes by membership); all listed in `DataFiles` and in the daily backup |
+| JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `markets.json`, `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`, `shopping-prices.json`, `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`, `accounts.json` | the web app (one store class each, atomic write-then-move); paths and the shared lock come from `Household/HouseholdFolder` (ADR 0027); the stores of a household are built once in `Household/HouseholdStores` and resolve per request through `HouseholdRegistry` (the signed-in account's household, household one without a request), never as root singletons (ADR 0036) | household state; one household (one folder) today, several planned as tenants (ADR 0036: `households/<id>/`, recipes by membership); all listed in `DataFiles` and in the daily backup |
 | `recipe-images/`, own photos | ingest / web app | photos only in the backup with `?bilder=1`; Fly volume snapshots cover them |
 | `ops/` (`errors.jsonl`, feedback) | web app | operations, ADR 0009 |
 
@@ -102,6 +102,13 @@ The site password (Basic auth, secret `SITE_PASSWORD`) only opens `/ops/*` for m
 (ops check, deploy, backups). Endpoints marked `AllowAnonymous` (sign-in, invitation links,
 passkey steps, static files) and `/api` (`X-DAO-Token`), `/healthz`, `/teilen/…` stay open;
 they check for themselves.
+
+The native app (ADR 0037) talks to `/api/app/v1` (`Api/AppApi.cs`, contract in
+`Api/AppApiContracts.cs`): it signs in with the same passkeys and gets a token per device
+(`Authorization: Bearer daoapp_…`, only its hash in `accounts.json`, `AppDevice`), which ends
+with sign-out or when the account's security stamp changes. The routes only read stored data
+(recipes with their stored flags, people, groups); the app rates on the device with
+`DAOlicious.Domain`. A breaking change gets a new version prefix.
 
 ## Operations
 

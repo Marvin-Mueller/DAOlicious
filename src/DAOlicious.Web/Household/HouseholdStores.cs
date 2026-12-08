@@ -3,6 +3,7 @@ using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
+using DAOlicious.Web.Shopping.Receipts;
 
 namespace DAOlicious.Web.Household;
 
@@ -36,6 +37,7 @@ public sealed class HouseholdStores
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate);
         MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate);
         Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate);
+        ReceiptAliases = new ReceiptAliasStore(folder.PathOf(ReceiptAliasStore.FileName), gate);
         WalkOrders = new MarketWalkOrderStore(folder.PathOf(MarketWalkOrderStore.FileName), gate);
         Share = new ShoppingShareStore(folder.PathOf(ShoppingShareStore.FileName), clock, gate);
         Extras = new RecipeExtrasStore(folder.PathOf(RecipeExtrasStore.FileName), gate);
@@ -79,6 +81,9 @@ public sealed class HouseholdStores
 
     /// <summary>Paid prices per item and market.</summary>
     public ShoppingPriceStore Prices { get; }
+
+    /// <summary>Receipt texts remembered for shopping-list items.</summary>
+    public ReceiptAliasStore ReceiptAliases { get; }
 
     /// <summary>Own walking order per market.</summary>
     public MarketWalkOrderStore WalkOrders { get; }
