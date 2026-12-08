@@ -79,7 +79,7 @@ _ = builder.Services.AddSingleton(new MarketStore(
     household.PathOf(MarketStore.FileName),
     household.PathOf(MarketStore.FavouritesFileName)));
 _ = builder.Services.AddSingleton(new MarketNoteStore(
-    household.PathOf(MarketNoteStore.FileName)));
+    household.PathOf(MarketNoteStore.FileName), household.Gate));
 _ = builder.Services.AddSingleton(new ShoppingPriceStore(
     household.PathOf(ShoppingPriceStore.FileName)));
 _ = builder.Services.AddSingleton(new MarketWalkOrderStore(

@@ -2,6 +2,7 @@ using DAOlicious.Data;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
@@ -76,6 +77,20 @@ public sealed class HouseholdFolderTests : IDisposable
             blocked: () => _ = groups.Save(null, "Grosseltern", ["p2"], isDefault: false));
 
         Assert.Equal(["Zuhause", "Grosseltern"], groups.GetAll().Select(g => g.Name));
+    }
+
+    [Fact]
+    public async Task MarketNotes_WaitForTheHouseholdGate()
+    {
+        var household = new HouseholdFolder(_dir);
+        var notes = new MarketNoteStore(household.PathOf(MarketNoteStore.FileName), household.Gate);
+
+        await AssertWaitsForGate(
+            household,
+            whileHeld: () => _ = notes.Add("m1", "Laktosefreier Rahm hinten links", null, Today.ToDateTime(TimeOnly.MinValue)),
+            blocked: () => _ = notes.Add("m1", "Hafermilch beim Kaffee", null, Today.ToDateTime(TimeOnly.MinValue)));
+
+        Assert.Equal(2, notes.For("m1").Count);
     }
 
     /// <summary>
