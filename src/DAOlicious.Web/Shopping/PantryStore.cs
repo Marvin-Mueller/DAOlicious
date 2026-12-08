@@ -43,6 +43,21 @@ public sealed class PantryStore(HouseholdFolder household)
     public void PutAway(IReadOnlyList<ShoppingEntry> entries, DateOnly today) =>
         Change(all => Pantry.PutAway(all, entries, today));
 
+    /// <summary>
+    /// Puts a scanned product away (<see cref="Pantry.PutAwayProduct"/>); the name is cut to
+    /// what the list accepts. True when the pantry changed.
+    /// </summary>
+    public bool PutAwayProduct(string? name, string? quantity, string department, DateOnly today)
+    {
+        var clean = (name ?? "").Trim();
+        if (clean.Length > ShoppingListStore.MaxNameLength)
+        {
+            clean = clean[..ShoppingListStore.MaxNameLength];
+        }
+
+        return clean.Length > 0 && Change(all => Pantry.PutAwayProduct(all, clean, quantity, department, today));
+    }
+
     /// <summary>Adds an item by hand; overlong or empty names are ignored. True when it was added.</summary>
     public bool Add(string? name, string department, DateOnly today) =>
         (name ?? "").Trim().Length is > 0 and <= ShoppingListStore.MaxNameLength
