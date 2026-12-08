@@ -50,6 +50,11 @@ test('Week plan: "Überrasch mich" plans only dishes everyone liked', async ({ p
     await expect(page.locator(`a[href^="/recipe/${recipe}"]`).first()).toBeVisible();
     // Nothing liked is left for this week, so the button is gone; "Woche füllen" stays for the rest.
     await expect(page.locator('form.plan-fill').getByRole('button', { name: 'Überrasch mich' })).toHaveCount(0);
+
+    // Tidy up: the planned dish goes again, so other fresh specs see an untouched today card.
+    const meal = page.locator('.plan-meal', { has: page.locator(`a[href^="/recipe/${recipe}"]`) });
+    await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').first().click());
+    await expect(meal).toHaveCount(0);
     expect(errors).toEqual([]);
   } finally {
     await context.clearCookies({ name: 'dao-fuer' });
