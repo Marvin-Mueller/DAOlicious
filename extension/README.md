@@ -15,7 +15,8 @@ Swissmilk, Migusto and GuteKüche, right next to the recipe title.
   recipe is imported once, respecting the portal's robots.txt. List pages there get no
   traffic lights.
 - **Your own sites** (options page → „Eigene Rezeptseiten“): add any other recipe site;
-  the browser asks once for access to exactly that site (`optional_host_permissions`), and
+  the browser asks once for access to exactly that site with its subdomains
+  (`https://*.example.org/*`, `optional_host_permissions`), and
   the background worker registers the same detail-page script there
   (`scripting.registerContentScripts`, `src/lib/own-sites-sync.ts`). Pages that publish a
   schema.org/Recipe get the traffic light like on the built-in portals. Whether a site's

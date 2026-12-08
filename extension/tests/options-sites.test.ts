@@ -73,7 +73,7 @@ describe("own sites on the options page", () => {
     add("www.example.org/rezepte/42");
     await flush();
 
-    expect(state.request).toHaveBeenCalledWith({ origins: ["https://www.example.org/*"] });
+    expect(state.request).toHaveBeenCalledWith({ origins: ["https://*.example.org/*"] });
     expect(shownSites()).toEqual(["www.example.org"]);
     expect(state.stored["ownSites"]).toEqual(["https://www.example.org"]);
     expect(document.getElementById("sitesEmpty")!.hidden).toBe(true);
@@ -136,11 +136,11 @@ describe("own sites on the options page", () => {
 
     expect(shownSites()).toEqual(["b.example.org"]);
     expect(state.stored["ownSites"]).toEqual(["https://b.example.org"]);
-    expect(state.remove).toHaveBeenCalledWith({ origins: ["https://a.example.org/*"] });
+    expect(state.remove).toHaveBeenCalledWith({ origins: ["https://*.a.example.org/*"] });
   });
 
   it("keeps the access when the backend runs on that site", async () => {
-    state.stored = { ownSites: ["https://dao.example.org"], backendUrl: "https://dao.example.org" };
+    state.stored = { ownSites: ["https://example.org"], backendUrl: "https://dao.example.org" };
     await initOwnSites(document);
     (document.querySelector("button[data-site]") as HTMLButtonElement).click();
     await flush();
@@ -148,6 +148,32 @@ describe("own sites on the options page", () => {
 
     expect(shownSites()).toEqual([]);
     expect(state.remove).not.toHaveBeenCalled();
+  });
+
+  it("refuses a site beyond the bound before asking the browser", async () => {
+    state.stored = { ownSites: Array.from({ length: 50 }, (_, i) => `https://site${i}.example.org`) };
+    await initOwnSites(document);
+    add("new.example.ch");
+    await flush();
+
+    expect(state.request).not.toHaveBeenCalled();
+    expect((state.stored["ownSites"] as string[]).length).toBe(50);
+    expect(document.getElementById("sitesStatus")!.className).toContain("status--error");
+  });
+
+  it("keeps text typed while the access dialog was open", async () => {
+    let grant!: (v: boolean) => void;
+    state.request.mockImplementation(() => new Promise<boolean>((r) => (grant = r)));
+    await initOwnSites(document);
+    add("www.example.org");
+    const input = document.getElementById("siteInput") as HTMLInputElement;
+    input.value = "next.example.ch";
+    grant(true);
+    await flush();
+    await flush();
+
+    expect(shownSites()).toEqual(["www.example.org"]);
+    expect(input.value).toBe("next.example.ch");
   });
 
   it("labels each remove button with its site", async () => {

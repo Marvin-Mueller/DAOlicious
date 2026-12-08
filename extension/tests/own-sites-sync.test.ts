@@ -51,14 +51,14 @@ beforeEach(() => {
 describe("syncOwnSites", () => {
   it("registers the detail script on an allowed own site", async () => {
     state.stored = { ownSites: ["https://www.example.org"] };
-    state.granted.add("https://www.example.org/*");
+    state.granted.add("https://*.example.org/*");
 
     await syncOwnSites();
 
     expect(state.register).toHaveBeenCalledWith([
       {
-        id: "dao-own-www.example.org",
-        matches: ["https://www.example.org/*"],
+        id: "dao-own-example.org",
+        matches: ["https://*.example.org/*"],
         js: ["content-detail.js"],
         css: ["styles.css"],
         runAt: "document_idle",
@@ -69,12 +69,26 @@ describe("syncOwnSites", () => {
 
   it("skips a site whose access was revoked and unregisters its script", async () => {
     state.stored = { ownSites: ["https://www.example.org"] };
-    state.registered = [{ id: "dao-own-www.example.org" }];
+    state.registered = [{ id: "dao-own-example.org" }];
 
     await syncOwnSites();
 
     expect(state.register).not.toHaveBeenCalled();
-    expect(state.unregister).toHaveBeenCalledWith({ ids: ["dao-own-www.example.org"] });
+    expect(state.unregister).toHaveBeenCalledWith({ ids: ["dao-own-example.org"] });
+  });
+
+  it("runs overlapping calls one after another, so an id is registered once", async () => {
+    state.stored = { ownSites: ["https://www.example.org"] };
+    state.granted.add("https://*.example.org/*");
+    state.register.mockImplementation(async (scripts: unknown[]) => {
+      await new Promise((r) => setTimeout(r, 5));
+      state.registered = (scripts as { id: string }[]).map(({ id }) => ({ id }));
+    });
+
+    await Promise.all([syncOwnSites(), syncOwnSites()]);
+
+    expect(state.register).toHaveBeenCalledTimes(1);
+    state.register.mockImplementation(async () => {});
   });
 
   it("leaves scripts of other features alone", async () => {
@@ -88,7 +102,7 @@ describe("syncOwnSites", () => {
 
   it("swallows errors of the scripting API", async () => {
     state.stored = { ownSites: ["https://www.example.org"] };
-    state.granted.add("https://www.example.org/*");
+    state.granted.add("https://*.example.org/*");
     state.register.mockRejectedValueOnce(new Error("no scripting"));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
@@ -104,7 +118,7 @@ describe("watchOwnSites", () => {
     expect(Object.keys(state.listeners).sort()).toEqual(["added", "removed", "startup", "storage"]);
 
     state.stored = { ownSites: ["https://www.example.org"] };
-    state.granted.add("https://www.example.org/*");
+    state.granted.add("https://*.example.org/*");
 
     state.listeners["storage"]!({ token: {} }, "local");
     await new Promise((r) => setTimeout(r, 0));

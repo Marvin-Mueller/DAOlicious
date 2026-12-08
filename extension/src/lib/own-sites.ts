@@ -20,14 +20,18 @@ export const OWN_SITE_SCRIPT_PREFIX = "dao-own-";
 /** Upper bound, so a broken storage value can never register hundreds of scripts. */
 export const MAX_OWN_SITES = 50;
 
-/** Hosts the manifest already covers; adding them again would inject twice. */
-const BUILT_IN_HOSTS = [
-  "chefkoch.de",
+/**
+ * Exact hosts of the manifest's detail-page content scripts (a test keeps this list in
+ * sync with manifest.json). An own site whose pattern covers one of them would inject the
+ * detail script twice there, so such a site counts as built in.
+ */
+export const BUILT_IN_HOSTS = [
+  "www.chefkoch.de",
   "fooby.ch",
-  "bettybossi.ch",
-  "swissmilk.ch",
+  "www.bettybossi.ch",
+  "www.swissmilk.ch",
   "migusto.migros.ch",
-  "gutekueche.ch",
+  "www.gutekueche.ch",
 ];
 
 /**
@@ -51,22 +55,44 @@ export function normalizeSite(input: string): string | undefined {
   return `${parsed.protocol}//${host}`;
 }
 
-/** True when the manifest already shows the traffic light on this site. */
-export function isBuiltInSite(origin: string): boolean {
-  const host = new URL(origin).hostname;
-  return BUILT_IN_HOSTS.some((known) => host === known || host.endsWith(`.${known}`));
+/**
+ * The domain an own site covers: the host without a leading "www.", so "example.org" and
+ * "www.example.org" both cover the site with all its subdomains (most sites redirect the
+ * bare domain to www. or the other way round).
+ */
+export function siteDomain(origin: string): string {
+  return new URL(origin).hostname.replace(/^www\./, "");
 }
 
-/** Match pattern for permissions and content scripts ("https://www.example.org/*"). */
+/** True when the site's pattern covers the given host. */
+export function coversHost(origin: string, host: string): boolean {
+  const domain = siteDomain(origin);
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
+/** True when the manifest already shows the traffic light on (part of) this site. */
+export function isBuiltInSite(origin: string): boolean {
+  return BUILT_IN_HOSTS.some((known) => coversHost(origin, known));
+}
+
+/**
+ * Match pattern for permissions and content scripts: the domain and all its subdomains
+ * ("https://*.example.org/*" also matches "https://example.org/").
+ */
 export function sitePattern(origin: string): string {
-  return `${origin}/*`;
+  return `${new URL(origin).protocol}//*.${siteDomain(origin)}/*`;
 }
 
 /** Stable content-script id for a site; only letters, digits, dots and dashes. */
 export function scriptIdFor(origin: string): string {
   const url = new URL(origin);
   const scheme = url.protocol === "http:" ? "http-" : "";
-  return `${OWN_SITE_SCRIPT_PREFIX}${scheme}${url.hostname.replace(/[^a-z0-9.-]/g, "-")}`;
+  return `${OWN_SITE_SCRIPT_PREFIX}${scheme}${siteDomain(origin).replace(/[^a-z0-9.-]/g, "-")}`;
+}
+
+/** True when both origins cover the same site ("example.org" and "www.example.org"). */
+export function sameSite(a: string, b: string): boolean {
+  return sitePattern(a) === sitePattern(b);
 }
 
 /** Reads the stored list defensively: valid, normalised, without duplicates, bounded. */
@@ -77,18 +103,23 @@ export function readOwnSites(stored: Record<string, unknown>): string[] {
   for (const item of raw) {
     if (typeof item !== "string") continue;
     const origin = normalizeSite(item);
-    if (origin && !sites.includes(origin)) sites.push(origin);
+    if (origin && !sites.some((site) => sameSite(site, origin))) sites.push(origin);
     if (sites.length >= MAX_OWN_SITES) break;
   }
   return sites;
 }
 
-/** The list with the site added, sorted by host; unchanged when it is already there. */
+/** The list with the site added, sorted by host; unchanged when the site is already there. */
 export function withSite(sites: readonly string[], origin: string): string[] {
-  if (sites.includes(origin)) return [...sites];
+  if (sites.some((site) => sameSite(site, origin))) return [...sites];
   return [...sites, origin].sort((a, b) =>
     new URL(a).hostname.localeCompare(new URL(b).hostname)
   );
+}
+
+/** True when one more site would pass the bound (the caller refuses the add then). */
+export function isListFull(sites: readonly string[], origin: string): boolean {
+  return sites.length >= MAX_OWN_SITES && !sites.some((site) => sameSite(site, origin));
 }
 
 /** The list without the site. */

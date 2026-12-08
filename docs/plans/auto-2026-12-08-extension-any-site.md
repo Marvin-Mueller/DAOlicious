@@ -39,14 +39,21 @@ traffic light there.
 ## Design
 
 - Storage key `ownSites`: list of origins (`https://www.example.org`), normalised, deduped,
-  bounded to 50.
+  bounded to 50 (the 51st add is refused before the browser is asked).
+- A site covers its domain and all subdomains: `example.org` and `www.example.org` both
+  become the pattern `https://*.example.org/*` (review round 1: a bare domain must reach the
+  `www.` host most sites redirect to). A site whose pattern covers a manifest portal host
+  counts as built in, so the detail script is never injected twice; a test keeps the
+  built-in host list in sync with `manifest.json`.
+- Adds and removes on the options page run one after another; the background syncs are
+  chained too, so the several events of one add never register an id twice.
 - Options page: input + "Hinzufügen" (also Enter). The input is normalised synchronously and
   `permissions.request` starts inside the click (user gesture). Granted → saved and listed;
   refused → error, list unchanged. Built-in portals answer "ist schon dabei". "Entfernen"
   removes the site and gives the access back (`permissions.remove`), unless the backend URL
   runs on the same host.
 - Background: `syncOwnSites()` registers `content-detail.js` + `styles.css` with id
-  `dao-own-<host>` for every stored site that still has access and unregisters the rest of its
+  `dao-own-<domain>` for every stored site that still has access and unregisters the rest of its
   own ids. It runs on install, browser start, `storage.onChanged` (`ownSites`) and
   `permissions.onAdded/onRemoved` (revoked in browser settings → script gone).
 - Manifest: permission `scripting` (no install warning), version 0.4.0.

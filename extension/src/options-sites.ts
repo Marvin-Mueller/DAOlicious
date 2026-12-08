@@ -13,10 +13,13 @@
 
 import browser from "webextension-polyfill";
 
-import { originPattern, resolveConfig } from "./lib/config";
+import { resolveConfig } from "./lib/config";
 import {
+  MAX_OWN_SITES,
   OWN_SITES_KEY,
+  coversHost,
   isBuiltInSite,
+  isListFull,
   normalizeSite,
   readOwnSites,
   sitePattern,
@@ -32,6 +35,19 @@ interface SiteElements {
   status: HTMLElement;
 }
 
+/** The list as last shown; lets the click handler check the bound without an await. */
+let shown: string[] = [];
+
+/**
+ * Adds and removes run one after another: each reads, changes and writes the stored list,
+ * so two quick actions (remove while an access dialog is open) must not overwrite each other.
+ */
+let pending: Promise<void> = Promise.resolve();
+
+function enqueue(step: () => Promise<void>): void {
+  pending = pending.then(step).catch((err) => console.warn("DAOlicious: own sites", err));
+}
+
 async function loadSites(): Promise<string[]> {
   return readOwnSites(await browser.storage.local.get(OWN_SITES_KEY));
 }
@@ -42,6 +58,7 @@ function showStatus(el: HTMLElement, message: string, kind: "success" | "error" 
 }
 
 function render(els: SiteElements, sites: readonly string[]): void {
+  shown = [...sites];
   els.list.replaceChildren(
     ...sites.map((origin) => {
       const host = new URL(origin).host;
@@ -70,7 +87,12 @@ function requestAccess(origin: string): Promise<boolean> {
   }
 }
 
-async function addSite(els: SiteElements, origin: string, access: Promise<boolean>): Promise<void> {
+async function addSite(
+  els: SiteElements,
+  origin: string,
+  typed: string,
+  access: Promise<boolean>
+): Promise<void> {
   const host = new URL(origin).host;
   if (!(await access)) {
     showStatus(els.status, `Der Zugriff auf ${host} wurde nicht erlaubt, die Seite ist nicht dazugekommen.`, "error");
@@ -79,7 +101,7 @@ async function addSite(els: SiteElements, origin: string, access: Promise<boolea
   const sites = withSite(await loadSites(), origin);
   await browser.storage.local.set({ [OWN_SITES_KEY]: sites });
   render(els, sites);
-  els.input.value = "";
+  if (els.input.value === typed) els.input.value = "";
   showStatus(els.status, `${host} ist dazugekommen. Lade eine Rezeptseite dort neu, um die Ampel zu sehen.`, "success");
 }
 
@@ -88,7 +110,7 @@ async function removeSite(els: SiteElements, origin: string): Promise<void> {
   await browser.storage.local.set({ [OWN_SITES_KEY]: sites });
   render(els, sites);
   const backend = resolveConfig(await browser.storage.local.get(["backendUrl", "token"]));
-  if (originPattern(backend.backendUrl) !== originPattern(origin)) {
+  if (!coversHost(origin, new URL(backend.backendUrl).hostname)) {
     await browser.permissions.remove({ origins: [sitePattern(origin)] }).catch(() => false);
   }
   showStatus(els.status, `${new URL(origin).host} ist entfernt.`, "info");
@@ -104,7 +126,13 @@ function onAdd(els: SiteElements): void {
     showStatus(els.status, `${new URL(origin).host} ist schon dabei.`, "info");
     return;
   }
-  void addSite(els, origin, requestAccess(origin));
+  if (isListFull(shown, origin)) {
+    showStatus(els.status, `Mehr als ${MAX_OWN_SITES} eigene Seiten gehen nicht. Entferne zuerst eine.`, "error");
+    return;
+  }
+  const typed = els.input.value;
+  const access = requestAccess(origin);
+  enqueue(() => addSite(els, origin, typed, access));
 }
 
 /** Fills the section and wires its controls. Returns when the list is shown. */
@@ -128,7 +156,7 @@ export async function initOwnSites(doc: Document = document): Promise<void> {
   els.list.addEventListener("click", (event) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-site]");
     const origin = button?.dataset["site"];
-    if (origin) void removeSite(els, origin);
+    if (origin) enqueue(() => removeSite(els, origin));
   });
 
   render(els, await loadSites());

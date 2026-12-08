@@ -178,7 +178,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   statusEl = document.getElementById("status") as HTMLElement;
 
   await loadSettings();
-  await initOwnSites(document);
 
   saveButton.addEventListener("click", () => {
     void saveSettings(requestHostPermission(normalizeBackendUrl(urlInput.value)));
@@ -194,4 +193,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("presetLocal")?.addEventListener("click", () => {
     urlInput.value = LOCAL_BACKEND_URL;
   });
+
+  // Last and not awaited: a slow or failing own-sites section never blocks the backend controls.
+  initOwnSites(document).catch((err) => console.warn("DAOlicious: own sites", err));
 });

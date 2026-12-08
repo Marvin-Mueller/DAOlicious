@@ -32,8 +32,19 @@ async function allowedSites(): Promise<string[]> {
   return allowed;
 }
 
-/** Registers and unregisters content scripts until they match the allowed sites. */
-export async function syncOwnSites(): Promise<void> {
+/** Tail of the running syncs: one add fires several events, and syncs must not overlap. */
+let queue: Promise<void> = Promise.resolve();
+
+/**
+ * Registers and unregisters content scripts until they match the allowed sites. Calls are
+ * chained, so two events right after each other never register the same id twice.
+ */
+export function syncOwnSites(): Promise<void> {
+  queue = queue.then(runSync);
+  return queue;
+}
+
+async function runSync(): Promise<void> {
   try {
     const sites = await allowedSites();
     const registered = await browser.scripting.getRegisteredContentScripts();

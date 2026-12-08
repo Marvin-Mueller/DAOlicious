@@ -4,7 +4,11 @@
 
 import { describe, it, expect } from "vitest";
 import {
+  BUILT_IN_HOSTS,
   MAX_OWN_SITES,
+  coversHost,
+  isListFull,
+  sameSite,
   isBuiltInSite,
   normalizeSite,
   planSync,
@@ -14,6 +18,7 @@ import {
   withSite,
   withoutSite,
 } from "../src/lib/own-sites";
+import manifest from "../manifest.json";
 
 describe("normalizeSite", () => {
   it.each([
@@ -34,26 +39,54 @@ describe("normalizeSite", () => {
 });
 
 describe("isBuiltInSite", () => {
-  it("knows the manifest portals, with and without subdomain", () => {
+  it("knows the manifest portals, typed with or without www", () => {
     expect(isBuiltInSite("https://www.chefkoch.de")).toBe(true);
+    expect(isBuiltInSite("https://chefkoch.de")).toBe(true);
     expect(isBuiltInSite("https://fooby.ch")).toBe(true);
     expect(isBuiltInSite("https://migusto.migros.ch")).toBe(true);
+  });
+
+  it("counts a wider site that covers a portal as built in (no double script)", () => {
+    expect(isBuiltInSite("https://migros.ch")).toBe(true);
   });
 
   it("does not mistake look-alike hosts", () => {
     expect(isBuiltInSite("https://notchefkoch.de")).toBe(false);
     expect(isBuiltInSite("https://www.example.org")).toBe(false);
+    expect(isBuiltInSite("https://shop.fooby.ch.example.org")).toBe(false);
+  });
+
+  it("lists exactly the hosts of the manifest's detail scripts", () => {
+    const hosts = manifest.content_scripts
+      .filter((script) => script.js.includes("content-detail.js"))
+      .flatMap((script) => script.matches)
+      .map((pattern) => /^[^:]+:\/\/([^/]+)\//.exec(pattern)![1]);
+    expect([...new Set(hosts)].sort()).toEqual([...BUILT_IN_HOSTS].sort());
   });
 });
 
 describe("sitePattern and scriptIdFor", () => {
-  it("builds a match pattern for the whole site", () => {
-    expect(sitePattern("https://www.example.org")).toBe("https://www.example.org/*");
+  it("covers the domain and its subdomains, typed with or without www", () => {
+    expect(sitePattern("https://example.org")).toBe("https://*.example.org/*");
+    expect(sitePattern("https://www.example.org")).toBe("https://*.example.org/*");
+    expect(sitePattern("https://kochen.example.ch")).toBe("https://*.kochen.example.ch/*");
+  });
+
+  it("lets a bare domain reach its www. host", () => {
+    expect(coversHost("https://example.org", "www.example.org")).toBe(true);
+    expect(coversHost("https://example.org", "example.org")).toBe(true);
+    expect(coversHost("https://example.org", "notexample.org")).toBe(false);
   });
 
   it("gives stable ids that keep http and https apart", () => {
-    expect(scriptIdFor("https://www.example.org")).toBe("dao-own-www.example.org");
-    expect(scriptIdFor("http://www.example.org")).toBe("dao-own-http-www.example.org");
+    expect(scriptIdFor("https://www.example.org")).toBe("dao-own-example.org");
+    expect(scriptIdFor("https://example.org")).toBe("dao-own-example.org");
+    expect(scriptIdFor("http://www.example.org")).toBe("dao-own-http-example.org");
+  });
+
+  it("treats www and bare domain as the same site", () => {
+    expect(sameSite("https://example.org", "https://www.example.org")).toBe(true);
+    expect(sameSite("http://example.org", "https://example.org")).toBe(false);
   });
 });
 
@@ -69,6 +102,10 @@ describe("readOwnSites", () => {
     ).toEqual(["https://example.org", "https://b.example.ch"]);
   });
 
+  it("keeps only one of www and bare domain", () => {
+    expect(readOwnSites({ ownSites: ["example.org", "www.example.org"] })).toEqual(["https://example.org"]);
+  });
+
   it("is bounded", () => {
     const many = Array.from({ length: MAX_OWN_SITES + 10 }, (_, i) => `site${i}.example.org`);
     expect(readOwnSites({ ownSites: many })).toHaveLength(MAX_OWN_SITES);
@@ -81,6 +118,14 @@ describe("withSite and withoutSite", () => {
     const two = withSite(one, "https://alpha.example.org");
     expect(two).toEqual(["https://alpha.example.org", "https://zeta.example.org"]);
     expect(withSite(two, "https://alpha.example.org")).toEqual(two);
+    expect(withSite(["https://example.org"], "https://www.example.org")).toEqual(["https://example.org"]);
+  });
+
+  it("knows when the list is full", () => {
+    const full = Array.from({ length: MAX_OWN_SITES }, (_, i) => `https://site${i}.example.org`);
+    expect(isListFull(full, "https://new.example.ch")).toBe(true);
+    expect(isListFull(full, "https://site3.example.org")).toBe(false);
+    expect(isListFull([], "https://new.example.ch")).toBe(false);
   });
 
   it("removes only the given site", () => {
