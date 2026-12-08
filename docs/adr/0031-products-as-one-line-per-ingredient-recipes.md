@@ -49,8 +49,8 @@ must never be better than the data behind it (no medical promise).
    without a declared bound or serving size the class is `unknown`.
 6. **Traces never change the light.** "May contain" is shown as its own line above the "why"
    for every avoided allergen it names. Whether a person avoids traces too is a per-trait
-   option in the intolerance picker (ADR on intolerance settings, wish 7·), not part of this
-   stage.
+   option inside the trait ([ADR 0029](0029-intolerance-settings-that-scale.md)), not part of
+   this stage.
 7. **Re-rating and freshness.** A rules update re-rates products from their stored lines like
    recipes (ADR 0019), without fetching. A scan of a product fetched more than 30 days ago
    shows the stored answer at once and starts one background refresh.
