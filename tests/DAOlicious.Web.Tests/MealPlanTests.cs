@@ -336,6 +336,8 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         {
             _ = builder.ConfigureAppConfiguration((_, config) =>
                 config.AddInMemoryCollection(new Dictionary<string, string?> { ["Daolicious:DbPath"] = ":memory:" }));
+            // Household files the tests do not replace (budget, prices) go to the test folder, not the repo's data/.
+            _ = builder.UseSetting("Daolicious:ProfilesPath", people.FilePath);
 
             _ = builder.ConfigureServices(services =>
             {

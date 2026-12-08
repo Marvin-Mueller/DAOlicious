@@ -245,7 +245,7 @@ public static class MealPlanEndpoints
     /// <summary>
     /// The rest of the week from <paramref name="today"/> as it is shopped for: leftover meals are
     /// bought with their cooking day, which cooks for both parties. Same meals for "Woche auf die
-    /// Einkaufsliste" and the week's shopping cost (docs/plans/budget.md).
+    /// Einkaufsliste" and the week's shopping cost (docs/features/budget.md).
     /// </summary>
     public static IReadOnlyList<PlannedCooking> Upcoming(
         IReadOnlyList<PlannedMeal> all, DateOnly weekStart, DateOnly today, IRecipeQuery recipes, ContentLanguage? language,

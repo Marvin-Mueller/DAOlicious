@@ -324,7 +324,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         _loadError = recipes.Failed;
         _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null && !m.FromLeftovers && !m.Entry.FromFreezer);
         _openEvenings = WeekFill.OpenEvenings(plan, _weekStart, _today).Count;
-        // What "Add the week" would buy, priced from the household's own notes (docs/plans/budget.md).
+        // What "Add the week" would buy, priced from the household's own notes (docs/features/budget.md).
         _cost = _upcoming == 0 || _loadError
             ? null
             : PlanCost.Week(plan, _weekStart, _today, recipes, language, Audiences, Extras, Prices.All());

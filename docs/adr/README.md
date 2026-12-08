@@ -100,7 +100,7 @@ their structural decision above, their design moved to
 - 0040 Pantry: "Zu Hause" is the shopping list's third state, inside the Shopping tab: moved to [features/pantry.md](../features/pantry.md)
 - 0042 Meal prep: a batch is a planned meal that later meals are cooked in: moved to [features/meal-prep.md](../features/meal-prep.md)
 - 0043 Voice in the cooking mode: on-device recognition only, fixed commands, browser only: moved to [features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md)
-- 0044 Budget planning: shopping cost from the household's paid prices: moved to [plans/budget.md](../plans/budget.md)
+- 0044 Budget planning: shopping cost from the household's paid prices: moved to [features/budget.md](../features/budget.md)
 - 0045 Kids: an age group on a person, a "mild" taste and a step tag from ingest: moved to [plans/kids.md](../plans/kids.md)
 - 0046 Travel mode: packs follow the kitchen card's language, dishes rated at ingest: moved to [features/travel-packs.md](../features/travel-packs.md)
 - 0047 Cooking for guests: an expiring form link writes a dated guest person into the host household: moved to [features/guests.md](../features/guests.md)

@@ -5,7 +5,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The household's weekly budget (wish 27b stage 2, docs/plans/budget.md point 7).</summary>
+/// <summary>The household's weekly budget (wish 27b stage 2, docs/features/budget.md point 7).</summary>
 public sealed class PlanSettingsStoreTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("dao-plan-settings-").FullName;
