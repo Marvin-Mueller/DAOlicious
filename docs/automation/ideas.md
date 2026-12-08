@@ -17,10 +17,24 @@ under "Needs Marvin" read `- YYYY-MM-DD · **Title**: …` and go once they are 
 
 ## Marvin's wishes (always first, in this order)
 
-As of 2026-12-07. All wishes 0a to 6b are done (see "Done"); new wishes go on top here.
+As of 2026-12-08. Wishes 0a to 6b are done (see "Done"). Wishes 7a to 10d come from Marvin
+asking for more intolerances (2026-12-08); shared scope, sources, accuracy and medical limits
+for all of them are in [more-intolerances.md](../plans/more-intolerances.md) (read it before planning one).
+Rows without a dependency can be built in parallel.
 
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
+| 7a | `fructose-hidden-sugars` | **Hidden fructose**: fructose and sorbitol in processed ingredients ("Fruktose-Glukose-Sirup" contains, "Glukose-Fruktose-Sirup" depends on the product, apple and pear juice, concentrates and "Dicksaft"), knowledge base and golden set only |  |
+| 7b | `trait-dose` | **Small amounts are fine**: ingest stores an amount class per flag (`small`/`large`/`unknown`) from the amount per serving and a per-trait threshold from a published source; per person and trait a switch "small amounts are fine" (first fructose, sorbitol), the runtime skips `small` flags, `unknown` always counts. Flag contract change (`change-schema` skill, ADR, `flags_version`) |  |
+| 8a | `fodmap-groups` | **FODMAP groups**: traits `Fructans`, `Gos`, `Mannitol` (with fructose, sorbitol and lactose all six groups), choice "low FODMAP" per person avoids all six, each group also alone; substitutes garlic oil and green of spring onion; sources only published groups and public leaflets, never Monash app values |  |
+| 8b | `fodmap-phases` | **FODMAP phases**: elimination, reintroduction one group at a time with the diary's test-food marker, personal result per group into the profile; reuses the diary phases (ADR 0025), guidance only, with dietitian and doctor note | `fodmap-groups` |
+| 8c | `fodmap-dose` | **FODMAP per serving**: thresholds per serving for FODMAP groups where a published source gives one (a few almonds, a little avocado) | `trait-dose`, `fodmap-groups` |
+| 9a | `salicylates` | **Salicylates**: trait for foods high in every source (dried herbs and spices, dried fruit, berries, tomato paste, mint, tea, wine); "why?" and sources say the data is less certain than SIGHI |  |
+| 9b | `nickel` | **Nickel**: trait for foods low-nickel diets agree on (cocoa, soy, legumes, nuts, oats, whole grain, canned foods depend on the product); text: for diagnosed nickel allergy, content varies with soil and cookware |  |
+| 10a | `single-tree-nuts` | **Single tree nuts**: eight sub-traits under nuts (like pork under meat), so "only hazelnut" works; generic nut mixes depend on the product; coconut, nutmeg, chestnut are counterexamples |  |
+| 10b | `nightshades` | **Nightshades**: trait for tomato, potato, peppers, chili, paprika powder, aubergine, goji, physalis; spice mixes depend on the product; black pepper and sweet potato are counterexamples |  |
+| 10c | `legumes` | **Legumes**: trait for beans, lentils, peas, chickpeas, soy, peanut, lupin, fenugreek, on top of the allergen traits |  |
+| 10d | `traits-picker-groups` | **Grouped allergy picker**: once "More" passes about 25 choices, group it (allergens, sugars and FODMAP, plant families, other) with a search field; common six stay on top | `single-tree-nuts` |
 
 ## In progress (manual threads, do not duplicate)
 
