@@ -8,9 +8,11 @@ namespace DAOlicious.Web.Shopping;
 /// What is at home ("Zu Hause", wish 20b, docs/features/pantry.md), in <c>pantry.json</c> in the household
 /// folder (ADR 0027; also in the backup and the export). One row per item key, shared by the
 /// whole household; the rules are pure (<see cref="Pantry"/>). Pure display: the pantry never
-/// changes a verdict. Runtime path: file reads and writes only.
+/// changes a verdict. Runtime path: file reads and writes only. With <paramref name="staples"/>
+/// and <paramref name="list"/>, every change that makes a staple run low puts it back on the
+/// list in the same write (wish 47b, <see cref="Restock.Due"/>).
 /// </summary>
-public sealed class PantryStore(HouseholdFolder household)
+public sealed class PantryStore(HouseholdFolder household, StapleStore? staples = null, ShoppingListStore? list = null)
 {
     /// <summary>File name in the household folder.</summary>
     public const string FileName = "pantry.json";
@@ -119,6 +121,12 @@ public sealed class PantryStore(HouseholdFolder household)
             }
 
             _file.Save([.. after.TakeLast(MaxItems)]);
+            if (staples is not null && list is not null)
+            {
+                // Same gate as the list (the household's), so the restock line lands with the change.
+                _ = list.AddRestock(Restock.Due(staples.All(), before, after));
+            }
+
             return true;
         }
     }

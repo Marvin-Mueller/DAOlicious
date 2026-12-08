@@ -406,7 +406,10 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
                 _ = services.RemoveAll<ShoppingProductStore>();
                 _ = services.AddSingleton(new ShoppingProductStore(new HouseholdFolder(Path.GetDirectoryName(list.FilePath)!)));
                 _ = services.RemoveAll<PantryStore>();
-                _ = services.AddSingleton(new PantryStore(new HouseholdFolder(Path.GetDirectoryName(list.FilePath)!)));
+                _ = services.RemoveAll<StapleStore>();
+                var staples = new StapleStore(new HouseholdFolder(Path.GetDirectoryName(list.FilePath)!));
+                _ = services.AddSingleton(staples);
+                _ = services.AddSingleton(new PantryStore(new HouseholdFolder(Path.GetDirectoryName(list.FilePath)!), staples, list));
                 _ = services.AddSingleton(query);
                 _ = services.AddSingleton(people);
                 _ = services.AddSingleton(new GroupStore(Path.Combine(Path.GetDirectoryName(people.FilePath)!, "groups.json")));

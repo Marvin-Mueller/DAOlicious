@@ -162,7 +162,7 @@ other gaps).
 | Own prices ("last paid") per item | ✅ | noted per item while shopping, trip total after saving (#139, #141), per market (#159) |
 | Shopping cost per recipe and for the rest of the week (own paid prices, basics left out, nothing guessed); cost per serving and whole packs needed from the pack size printed on receipts | ✅ | wish 27b stage 1, [features/budget.md](../features/budget.md), `ShoppingCost`, `basics.json` at ingest; 27c: `PackSize` on `PaidPrice` from receipt lines; weekly budget on `/woche` (`plan-settings.json`), "Fill the week" takes cheaper dishes of the same fit and stops at the budget (stage 2); next: typing a pack size by hand |
 | One shopping trip across several markets: a market per line, sections in each market's walking order, suggested market from own prices | ⬜ M | design and ADR (wish 48a, #365, `docs/plans/multi-market-trip.md`); 48b to 48f follow |
-| Restock the basics: staples go onto the list when they run low at home | ⬜ M | design (wish 47a, #363 open); 47b follows |
+| Restock the basics: staples go onto the list when they run low at home | 🟡 M | design (wish 47a, #363); "Immer im Haus" in the pantry item sheet, a used-up or low staple goes back on the list once with "Nachkaufen" (47b part 1); part 2 in `docs/plans/restock.md` |
 | Nutrition per person on the recipe page (energy and seven nutrients, share of the reference intake, substitutes of "Today for" counted) | ✅ | ADR 0031, wish 12d; values from the ingest (12c), hidden below 80 % counted lines; next: scores (12e), diary (12f) |
 | Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute ([features/cooking-mode.md](../features/cooking-mode.md)); "Untick all" clears the ticks for a second round; the last step asks "How was it?" (tolerated it, stars) for people who have not answered; voice commands and read-aloud on the device only, "read new steps aloud" as a switch per device (22b, 45c, [features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md)); "So geht's" how-tos for kitchen techniques on the step, tagged at ingest (`techniques_json`), sheet with the how-to, also listed in help (34b, [features/techniques.md](../features/techniques.md)); the source's picture per step under the step text and its video as a link, a camera mark on the recipe page (`step_media_json`, 41b stage 1, [plans/step-media.md](../plans/step-media.md)); own step photos next |
 
@@ -193,7 +193,8 @@ other gaps).
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |
-| Large text and plain language as settings, read each new step aloud | ⬜ M | design (wish 45a, #367); 45b to 45d follow |
+| Large text as a device setting (125 % / 150 %, pages hold at 320 px) | ✅ M | Settings → Appearance → Text size (wish 45b) |
+| Plain language as a setting, read each new step aloud | ⬜ M | design (wish 45a, #367); 45c and 45d follow |
 | In-app feedback ("Send a wish" → GitHub issue) | ✅ | "?" top right → Feedback, the ops check files the issues |
 
 ### Releases and quality
