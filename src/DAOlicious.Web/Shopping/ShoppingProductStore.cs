@@ -44,9 +44,7 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
     {
         lock (_gate)
         {
-            return Load()
-                .GroupBy(p => p.Item, StringComparer.Ordinal)
-                .ToDictionary(g => g.Key, g => Preferred(g, market), StringComparer.Ordinal);
+            return PerItem.Pick(Load(), p => p.Item, g => Preferred(g, market));
         }
     }
 
