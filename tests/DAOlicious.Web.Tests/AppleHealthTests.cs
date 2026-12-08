@@ -49,4 +49,11 @@ public sealed class AppleHealthTests
         Assert.Equal(AppleHealth.Json(meal), text);
         Assert.DoesNotContain(' ', url);
     }
+
+    [Theory]
+    [InlineData(true, true, true)]   // signed in, own person
+    [InlineData(false, true, false)] // signed in, someone else's diary (a child, a guest)
+    [InlineData(false, false, true)] // no accounts: no way to tell, every diary is its own
+    public void OnlyTheOwnDiary_GoesToHealth(bool linkedToMe, bool signedIn, bool expected) =>
+        Assert.Equal(expected, AppleHealth.IsOwnDiary(linkedToMe, signedIn));
 }

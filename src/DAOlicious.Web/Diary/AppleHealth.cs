@@ -58,5 +58,14 @@ public static class AppleHealth
             ? $"shortcuts://run-shortcut?name={Uri.EscapeDataString(ShortcutName)}&input=text&text={Uri.EscapeDataString(json)}"
             : null;
 
+    /// <summary>
+    /// Whether the diary shown is the phone owner's, so its meals may go to their Health: the
+    /// signed-in account's own person. Without a signed-in account (local runs, no accounts
+    /// yet) there is no way to tell whose phone it is, so every diary counts as its own.
+    /// </summary>
+    /// <param name="linkedToMe">The shown person is the signed-in account's person.</param>
+    /// <param name="signedIn">An account is signed in.</param>
+    public static bool IsOwnDiary(bool linkedToMe, bool signedIn) => linkedToMe || !signedIn;
+
     private static decimal Grams(decimal value) => Math.Round(value, 1, MidpointRounding.AwayFromZero);
 }

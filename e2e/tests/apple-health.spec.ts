@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// "Add to Apple Health" (wish 12h): on an iPhone the diary shows a heart next to a logged
+// "Add to Apple Health" (wish 12h): on an iPhone the diary shows a send button next to a logged
 // meal's energy that opens the "DAOlicious Health" Shortcut with the serving as JSON, and a
 // set-up hint that leads to the help answer. Elsewhere both stay hidden.
 const iPhone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -15,6 +15,9 @@ async function personWithMeal(page: import('@playwright/test').Page, name: strin
   await page.goto('/tagebuch');
   const link = page.locator('.diary__people a', { hasText: name });
   const personId = new URL(await link.getAttribute('href') ?? '', 'http://x').searchParams.get('person')!;
+  // Nothing to hand over yet: no set-up hint either.
+  await page.goto(`/tagebuch?person=${personId}`);
+  await expect(page.locator('.diary__health')).toHaveCount(0);
   await form('/tagebuch/mahlzeit', { personId, recipeId: 'yellow-kartoffelgratin' });
   return { personId, form };
 }
@@ -27,9 +30,9 @@ test.describe('on an iPhone', () => {
     const { personId, form } = await personWithMeal(page, 'Health Test');
     try {
       await page.goto(`/tagebuch?person=${personId}`);
-      const heart = page.getByRole('link', { name: /^Zu Apple Health hinzufügen: / });
-      await expect(heart).toBeVisible();
-      const href = await heart.getAttribute('href') ?? '';
+      const send = page.getByRole('link', { name: /^Zu Apple Health hinzufügen: / });
+      await expect(send).toBeVisible();
+      const href = await send.getAttribute('href') ?? '';
       expect(href).toMatch(/^shortcuts:\/\/run-shortcut\?name=DAOlicious%20Health&input=text&text=/);
       const meal = JSON.parse(new URL(href.replace('shortcuts://', 'https://x/')).searchParams.get('text')!);
       expect(meal.energy_kcal).toBeGreaterThan(0);
@@ -48,7 +51,7 @@ test.describe('on an iPhone', () => {
   });
 });
 
-test('Diary: no Health heart where there is no Apple Health', async ({ page }) => {
+test('Diary: no Health button where there is no Apple Health', async ({ page }) => {
   await page.goto('/tagebuch');
   await expect(page.locator('h1')).toHaveText('Tagebuch');
   await expect(page.locator('[data-apple-health]:visible')).toHaveCount(0);
