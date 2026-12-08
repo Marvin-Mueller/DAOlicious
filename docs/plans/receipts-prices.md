@@ -1,6 +1,6 @@
 # Receipts, paid prices and products (wishes 11a to 11e)
 
-Status: stage 1 built (11a, pasted text), 11b built ([plan](auto-2026-12-08-receipt-match.md)) · Date: 2026-12-08 · Decision: [ADR 0030](../adr/0030-receipts-into-paid-prices.md)
+Status: stage 1 built (11a, pasted text), 11b built ([plan](auto-2026-12-08-receipt-match.md)), 11c built ([by hand](auto-2026-12-08-preferred-product.md), [from receipts](auto-2026-12-08-preferred-product-receipts.md)) · Date: 2026-12-08 · Decision: [ADR 0030](../adr/0030-receipts-into-paid-prices.md)
 
 Where receipts, paid prices and products live, so later stages fit in instead of being
 glued onto `/einkauf`.
@@ -13,7 +13,7 @@ glued onto `/einkauf`.
 | Receipt | nowhere: read, checked, gone | `/einkauf/beleg` (sub-step of "Note prices") |
 | Receipt upload (photo/PDF, stage 2) | `import-drafts/<id>/` (`DraftStore`, kind "receipt") until read | import progress, then the same check page |
 | Alias receipt text → item (11b) | `receipt-aliases.json` next to the prices | check page ("remember this") |
-| Product per ingredient and market (11c) | grows on the price entry or next to it, keyed by item and market | list line, trip |
+| Product per item and market (11c) | `shopping-products.json`, keyed by item and market (#229); a receipt line becomes one only when ticked on the check page | list line, item sheet, check page ("keep as our product") |
 | Shop-site product data (11e) | stored next to the paid prices, marked "from the shop's site" | same places, with its date |
 
 No new tab, no header button: the entry is the "Note prices" section under the ticked-off

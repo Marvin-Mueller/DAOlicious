@@ -274,11 +274,14 @@ public sealed partial class MarketEndpointsTests : IDisposable
     [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
     private static partial Regex TokenPattern();
 
-    private async Task<HttpResponseMessage> PostAsync(string action, Dictionary<string, string> fields)
+    private Task<HttpResponseMessage> PostAsync(string action, Dictionary<string, string> fields) =>
+        PostFieldsAsync(action, fields);
+
+    /// <summary>Posts form fields that may repeat a name (one row per item, like the receipt check).</summary>
+    private async Task<HttpResponseMessage> PostFieldsAsync(string action, IEnumerable<KeyValuePair<string, string>> fields)
     {
         var html = await _client.GetStringAsync(new Uri(MarketEndpoints.PagePath, UriKind.Relative));
-        fields["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value;
-        using var form = new FormUrlEncodedContent(fields);
+        using var form = new FormUrlEncodedContent([.. fields, new("__RequestVerificationToken", TokenPattern().Match(html).Groups[1].Value)]);
         return await _client.PostAsync(new Uri(action, UriKind.Relative), form);
     }
 
@@ -506,6 +509,8 @@ public sealed partial class MarketEndpointsTests : IDisposable
                 _ = services.AddSingleton(new ShoppingPriceStore(Path.Combine(dir, ShoppingPriceStore.FileName)));
                 _ = services.RemoveAll<Shopping.Receipts.ReceiptAliasStore>();
                 _ = services.AddSingleton(new Shopping.Receipts.ReceiptAliasStore(Path.Combine(dir, Shopping.Receipts.ReceiptAliasStore.FileName)));
+                _ = services.RemoveAll<ShoppingProductStore>();
+                _ = services.AddSingleton(new ShoppingProductStore(new Household.HouseholdFolder(dir)));
                 _ = services.AddScoped<IRecipeImporter>(_ => new FakeRecipeImporter());
             });
         }

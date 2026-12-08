@@ -1,4 +1,5 @@
 using DAOlicious.Web.Shopping.Receipts;
+using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
@@ -110,5 +111,21 @@ public sealed class ReceiptAliasTests : IDisposable
         Assert.Equal(2, reread.Count);
         Assert.Equal("Laktosefreie Milch", reread[ReceiptMatch.AliasKey("M-Budget Drink UHT")]);
         Assert.Equal("Brot", reread[ReceiptMatch.AliasKey("Brot hell")]);
+    }
+
+    [Fact]
+    public void Kept_TakesTheMatchedOrPickedLineOfTickedRowsOnly()
+    {
+        var kept = ReceiptCheck.Kept(
+            [
+                ("Milch", "Valflora Milch UHT 1l", ""),
+                ("Butter", "Floralp 250g", ""),
+                ("Rahm", "", "2.10|Vollrahm UHT 2.5dl"),
+                ("Zucker", "", ""),
+                ("Mehl", new string('x', ShoppingProductStore.MaxProductLength + 1), ""),
+            ],
+            ["0", "2", "2", "3", "4", "9", "-1", "x", null]);
+
+        Assert.Equal([("Milch", "Valflora Milch UHT 1l"), ("Rahm", "Vollrahm UHT 2.5dl")], kept);
     }
 }
