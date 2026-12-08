@@ -1,0 +1,31 @@
+/* "Today at a glance" on the recipe list (TodayCard): a soft card like the trip market on
+   the shopping list. It groups today's dishes, so it gets a surface; rows stay hairline rows. */
+.today-card {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 var(--space-4);
+    padding: var(--space-2) var(--space-3) var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--color-accent-soft);
+}
+.today-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+/* .today-card__title shares the trip market's small accent heading (trip.css). */
+.today-card__more {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+.today-card__list { margin: 0; }
+.today-card__meal {
+    display: grid;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    padding: 0 0 var(--space-2);
+    color: var(--color-text);
+    text-decoration: none;
+}
+.today-card__none { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
+.today-card__fresh { margin: 0; }

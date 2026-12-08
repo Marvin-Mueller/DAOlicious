@@ -39,6 +39,10 @@
 <RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" OffersTried="_offersTried" />
 
 <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
+@if (!_view.HasQuery && _view.FilterCount == 0)
+{
+    <TodayCard />
+}
 
 @if (_deleted is { } deleted)
 {

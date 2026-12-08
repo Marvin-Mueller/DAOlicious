@@ -1,0 +1,30 @@
+@* Meta line of a planned dish (week plan, Today card): the party's traffic light, or
+   "recipe deleted", and the party when the household has more than one person. *@
+<span class="plan-meal__meta">
+    @if (Verdict is { } verdict)
+    {
+        <VerdictBadge Verdict="verdict" />
+    }
+    else if (!LoadError)
+    {
+        <span class="hint">@T["Plan.Gone"]</span>
+    }
+    @if (ShowParty)
+    {
+        <span class="plan-meal__party"><Icon Name="users" />@T.Text(Party)</span>
+    }
+</span>
+
+@code {
+    /// <summary>Verdict for the meal's party; null when the recipe is gone or could not be read.</summary>
+    [Parameter] public Verdict? Verdict { get; set; }
+
+    /// <summary>The recipe DB could not be read: say nothing rather than "deleted".</summary>
+    [Parameter] public bool LoadError { get; set; }
+
+    /// <summary>Label of the party the meal is planned for.</summary>
+    [Parameter, EditorRequired] public TextRef Party { get; set; } = null!;
+
+    /// <summary>Whether to name the party (only when the household has more than one person).</summary>
+    [Parameter] public bool ShowParty { get; set; }
+}

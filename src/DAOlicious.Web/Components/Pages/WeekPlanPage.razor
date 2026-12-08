@@ -106,20 +106,7 @@
                             <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="plan-meal__link" data-offline-keep="@(past ? null : "")">
                                 <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
                                 <span class="plan-meal__title row__title">@meal.Title</span>
-                                <span class="plan-meal__meta">
-                                    @if (meal.Verdict is { } verdict)
-                                    {
-                                        <VerdictBadge Verdict="verdict" />
-                                    }
-                                    else if (!_loadError)
-                                    {
-                                        <span class="hint">@T["Plan.Gone"]</span>
-                                    }
-                                    @if (Audiences.People.Count > 1)
-                                    {
-                                        <span class="plan-meal__party"><Icon Name="users" />@T.Text(meal.Party)</span>
-                                    }
-                                </span>
+                                <PlanMealMeta Verdict="meal.Verdict" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
                                 @if (!past && meal.Leftover is { } leftover)
                                 {
                                     <PlanLeftoverHint Role="leftover" />
