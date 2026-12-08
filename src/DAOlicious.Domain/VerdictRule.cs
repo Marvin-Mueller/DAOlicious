@@ -84,8 +84,9 @@ public static class VerdictRule
 
     /// <summary>
     /// Whether this flag is problematic for the given settings. The person's own experience
-    /// comes first: an ingredient they do not tolerate always counts; one they tolerate counts
-    /// only for an avoided trait (diet, allergy), never for its histamine or lactose load.
+    /// comes first: an ingredient they do not tolerate always counts; one they tolerate (at this
+    /// amount, ADR 0035) counts only for an avoided trait without a dose (diet, allergy), never
+    /// for its histamine or lactose load or a dose-sensitive trait.
     /// </summary>
     public static bool IsProblematic(FlaggedIngredient flag, IntoleranceSettings settings)
     {
@@ -94,8 +95,8 @@ public static class VerdictRule
         var name = NameOf(flag);
         var load = LoadFor(flag, settings);
         return settings.DoesNotTolerate(name)
-            || (settings.Tolerates(name)
-                ? (load.AnyTraits & settings.EffectiveAvoid) != FoodTraits.None
+            || (settings.Tolerates(name, flag.Grams)
+                ? (load.AnyTraits & settings.EffectiveAvoid & ~TraitDoseRule.Dosable) != FoodTraits.None
                 : IsProblematic(load, settings));
     }
 
@@ -147,7 +148,7 @@ public static class VerdictRule
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(audience);
         return !IsProblematicForAny(flag, audience)
-            && audience.Any(s => s.Tolerates(NameOf(flag)) && IsProblematic(LoadFor(flag, s), s));
+            && audience.Any(s => s.Tolerates(NameOf(flag), flag.Grams) && IsProblematic(LoadFor(flag, s), s));
     }
 
     /// <summary>
@@ -195,15 +196,24 @@ public static class VerdictRule
         ArgumentNullException.ThrowIfNull(audience);
         var name = NameOf(flag);
         // Per person, so a trait one of them takes in small amounts only counts for the others.
-        var each = audience.Select(s => (Settings: s, Concerns: ConcernsFor(LoadFor(flag, s), [s]))).ToList();
+        var each = audience.Select(s => (Settings: s, Concerns: ConcernsFor(OwnLoad(flag, s), [s]))).ToList();
         var traits = each.Aggregate(FoodTraits.None, (all, e) => all | e.Concerns.Traits);
         var uncertain = each.Aggregate(FoodTraits.None, (all, e) => all | e.Concerns.UncertainTraits);
         return new Concerns(
-            Histamine: each.Any(e => e.Concerns.Histamine && !e.Settings.Tolerates(name)),
-            Lactose: each.Any(e => e.Concerns.Lactose && !e.Settings.Tolerates(name)),
+            Histamine: each.Any(e => e.Concerns.Histamine && !e.Settings.Tolerates(name, flag.Grams)),
+            Lactose: each.Any(e => e.Concerns.Lactose && !e.Settings.Tolerates(name, flag.Grams)),
             Traits: traits,
             UncertainTraits: uncertain & ~traits,
             Personal: audience.Any(s => s.DoesNotTolerate(name)));
+    }
+
+    /// <summary>The flag's load for this person with their own experience: a tolerated line keeps no dose-sensitive trait.</summary>
+    private static IngredientLoad OwnLoad(FlaggedIngredient flag, IntoleranceSettings settings)
+    {
+        var load = LoadFor(flag, settings);
+        return settings.Tolerates(NameOf(flag), flag.Grams)
+            ? load with { Contains = load.Contains & ~TraitDoseRule.Dosable, MayContain = load.MayContain & ~TraitDoseRule.Dosable }
+            : load;
     }
 
     /// <summary>Whether this flag is problematic for at least one person in the audience.</summary>

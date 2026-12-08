@@ -18,6 +18,7 @@
     <!-- Demo excerpt of the food table (ADR 0031); production reads data/nutrition-cache.json. -->
     <EmbeddedResource Include="..\..\data\nutrition-demo.json" LogicalName="DAOlicious.Knowledge.data.nutrition-demo.json" />
     <EmbeddedResource Include="data\trait-doses.json" />
+    <EmbeddedResource Include="data\seasons.json" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -16,12 +16,15 @@ namespace DAOlicious.Ingest.Cli;
 /// null or a null result = German only. Stored with each flag so the runtime only picks.
 /// </param>
 /// <param name="nutrition">Nutrition per line (ADR 0031); null = no nutrition stored.</param>
+/// <param name="doses">Content data for "small amounts are fine" (ADR 0028).</param>
+/// <param name="seasons">Seasonal calendar (ADR 0039); null = no season stored.</param>
 public sealed class IngestProcessor(
     IIntoleranceProfileLookup profiles,
     ISubstitutionLookup substitutions,
     Func<string, IReadOnlyDictionary<string, string>?>? translate = null,
     NutritionCalculator? nutrition = null,
-    ITraitDoseLookup? doses = null)
+    ITraitDoseLookup? doses = null,
+    SeasonCalendar? seasons = null)
 {
     private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
 
@@ -40,15 +43,17 @@ public sealed class IngestProcessor(
 
         // 2. Collect all potentially problematic ingredients (person-independent).
         //    The per-person verdict is derived from these flags at runtime (VerdictRule).
-        var candidates = _scorer.CollectFlags(ingredients, input.Servings);
+        var collected = _scorer.CollectFlags(ingredients, input.Servings);
+        var nutritionResult = nutrition?.Calculate(
+            [.. input.Ingredients.Select(l => new NutritionInputLine(l.CanonicalName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
+            collected);
+        var candidates = WithNutritionGrams(collected, nutritionResult, input.Servings);
 
         // 3. Default verdict (stored in the verdict column for index/legacy use)
         var assessment = VerdictRule.Evaluate(candidates, IntoleranceSettings.Default);
 
         // 4. Build output DTO — flags = ALL candidates, not only the default-relevant ones
-        var flags = candidates
-            .Select(MapFlag)
-            .ToList();
+        var flags = candidates.ConvertAll(MapFlag);
 
         // Ingredients, instructions and preparation times pass through unchanged —
         // the scorer only adds verdict/flags and never touches recipe metadata.
@@ -66,24 +71,47 @@ public sealed class IngestProcessor(
             CookTimeMinutes: input.CookTimeMinutes,
             RestTimeMinutes: input.RestTimeMinutes,
             TotalTimeMinutes: input.TotalTimeMinutes,
-            Nutrition: Nutrition(input.Ingredients, candidates))
+            Nutrition: Nutrition(nutritionResult))
         {
             UnknownIngredients = input.ReportUnknown ? UnknownNames(input.Ingredients) : null,
+            Season = Season(ingredients, input.Ingredients),
         };
     }
 
-    /// <summary>Nutrition per line for the stored column; its own axis, never part of the verdict.</summary>
-    private NutritionOutputDto? Nutrition(IReadOnlyList<IngredientInputDto> lines, IReadOnlyList<FlaggedIngredient> flags)
+    /// <summary>Month masks per region (ADR 0039); null when no line is seasonal anywhere.</summary>
+    private Dictionary<string, SeasonOutputDto>? Season(IReadOnlyList<RecipeIngredient> lines, IReadOnlyList<IngredientInputDto> input)
     {
-        if (nutrition is null)
+        if (seasons is null)
         {
             return null;
         }
 
-        var result = nutrition.Calculate(
-            [.. lines.Select(l => new NutritionInputLine(l.CanonicalName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
-            flags);
-        return new NutritionOutputDto(
+        var result = new Dictionary<string, SeasonOutputDto>(StringComparer.Ordinal);
+        foreach (var region in seasons.Regions)
+        {
+            // Canned, frozen, dried or spooned lines are never fresh produce, whatever their name.
+            var masks = lines.Select((l, i) => SeasonCalendar.CanBeFresh(input[i].Unit, input[i].Raw)
+                ? seasons.Lookup(region, l.CanonicalName)?.Fresh
+                : null).ToList();
+            if (masks.All(m => m is null))
+            {
+                continue;
+            }
+
+            var recipe = SeasonMask.ForRecipe(lines.Select((l, i) => (l.Role, masks[i])));
+            var seasonal = masks
+                .Select((m, i) => (Index: i, Mask: m))
+                .Where(x => x.Mask is not null)
+                .ToDictionary(x => x.Index.ToString(System.Globalization.CultureInfo.InvariantCulture), x => x.Mask!.Value, StringComparer.Ordinal);
+            result[region] = new SeasonOutputDto(recipe, seasonal);
+        }
+
+        return result.Count == 0 ? null : result;
+    }
+
+    /// <summary>Nutrition per line for the stored column; its own axis, never part of the verdict.</summary>
+    private static NutritionOutputDto? Nutrition(RecipeNutrition? result) =>
+        result is null ? null : new NutritionOutputDto(
             RecipeNutrition.Version,
             result.Coverage,
             [.. result.Lines.Select(l => new NutritionLineOutputDto(
@@ -94,7 +122,18 @@ public sealed class IngestProcessor(
             result.Scores is { } scores
                 ? new NutritionScoresOutputDto(Score(scores.Original), Score(scores.Default), scores.DefaultPicks)
                 : null);
-    }
+
+    /// <summary>
+    /// Grams per serving of each flag (ADR 0035 rule 5): the nutrition table converts more units
+    /// (volume through density, the food's own units) than the dose data, so its grams win where
+    /// it counted the line; otherwise the scorer's mass and dose units stay.
+    /// </summary>
+    private static List<FlaggedIngredient> WithNutritionGrams(
+        IReadOnlyList<FlaggedIngredient> flags, RecipeNutrition? result, int? servings) =>
+        [.. flags.Select((flag, i) =>
+            servings is > 0 && result?.Lines.FirstOrDefault(l => l.Flag == i) is { } line
+                ? flag with { Grams = RecipeScorer.RoundGrams(line.Grams / servings.Value) }
+                : flag)];
 
     private static DishScoreOutputDto Score(DishScore score) => new(
         score.NutriScore.ToString(),
@@ -192,7 +231,8 @@ public sealed class IngestProcessor(
             Alternatives: [.. flag.Candidates.Select(MapSubstitution)],
             CanonicalName: flag.CanonicalName,
             DisplayNames: Translate(flag.DisplayName),
-            Doses: DoseNames(flag.Doses));
+            Doses: DoseNames(flag.Doses),
+            Grams: flag.Grams);
 #pragma warning restore CA1308
     }
 
