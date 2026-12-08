@@ -218,7 +218,7 @@ public static class DiaryEndpoints
             };
         });
 
-        return app;
+        return app.MapDiaryExportEndpoints();
     }
 
     /// <summary>
