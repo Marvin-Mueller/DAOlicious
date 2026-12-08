@@ -25,6 +25,33 @@ public static class MarketTrip
             .ThenBy(x => x.Market.Name, StringComparer.CurrentCulture)
             .Select(x => x.Market)];
 
+    /// <summary>Most markets suggested from the chain choice.</summary>
+    public const int MaxSuggested = 3;
+
+    /// <summary>
+    /// Without favourites: the nearby markets of the chains chosen on this device (open and
+    /// near ones first, at most <see cref="MaxSuggested"/>), so a trip can start right away.
+    /// Empty when the household has favourites, nothing was searched or no chosen chain is
+    /// among the nearby markets.
+    /// </summary>
+    /// <param name="favourites">The household's markets.</param>
+    /// <param name="nearby">The markets of the last search, if any.</param>
+    /// <param name="chosenChains">The chains chosen on this device (<see cref="MarketChains.Parse"/>).</param>
+    /// <param name="now">Local time in the household's zone.</param>
+    public static IReadOnlyList<Market> Suggested(
+        IReadOnlyCollection<Market> favourites, IReadOnlyList<Market>? nearby, IReadOnlySet<string> chosenChains, DateTime now)
+    {
+        ArgumentNullException.ThrowIfNull(favourites);
+        ArgumentNullException.ThrowIfNull(chosenChains);
+        if (favourites.Count > 0 || nearby is not { Count: > 0 })
+        {
+            return [];
+        }
+
+        var active = MarketChains.Active(chosenChains, MarketChains.Available(nearby));
+        return active.Count == 0 ? [] : [.. Order(MarketChains.Filter(nearby, active), now).Take(MaxSuggested)];
+    }
+
     /// <summary>
     /// The market chosen for this trip among the household's markets; null when none is
     /// chosen or the chosen one is no longer a favourite.

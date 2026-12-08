@@ -1,16 +1,21 @@
 @* "Where are you shopping?" on the shopping list (stage 3 of docs/plans/markets-in-store.md):
    the household's markets, open and near ones first, each with "Shop here". The chosen
    market is not repeated here: the page shows it on top of the list (TripMarketCard). The
-   market of the last trip comes first and says "again". *@
-<section class="section" aria-labelledby="shop-markets-heading">
+   market of the last trip comes first and says "again". Without favourites, the nearby
+   markets of the chains chosen on this device are suggested (MarketTrip.Suggested). *@
+<section class="section" aria-labelledby="shop-markets-heading" data-tour="shop-markets">
     <h2 id="shop-markets-heading" class="section__title">@(Chosen is null ? T["Shopping.Trip.Title"] : T["Shopping.Trip.Other"])</h2>
     @if (Markets.Count > 0)
     {
+        @if (Suggested)
+        {
+            <p class="hint">@T["Shopping.Trip.Suggested"]</p>
+        }
         <ul class="list">
             @foreach (var market in Markets.Where(m => m.Id != Chosen?.Id))
             {
                 <li>
-                    <MarketRow Market="market" IsFavourite="true" ShowHints="@ShowHints"
+                    <MarketRow Market="market" IsFavourite="@(!Suggested)" ShowHints="@ShowHints"
                                Notes="@(Notes.GetValueOrDefault(market.Id) ?? [])" Back="@ShoppingEndpoints.PagePath">
                         <Actions>
                             <form method="post" data-enhance action="@ShoppingEndpoints.TripPath">
@@ -35,6 +40,12 @@
 @code {
     /// <summary>The household's markets in the order to show (<see cref="MarketTrip.Order"/>).</summary>
     [Parameter, EditorRequired] public IReadOnlyList<Market> Markets { get; set; } = [];
+
+    /// <summary>
+    /// True when <see cref="Markets"/> are suggestions from the chain choice (no favourites yet):
+    /// a hint says so, and choosing one adds it to the household's markets.
+    /// </summary>
+    [Parameter] public bool Suggested { get; set; }
 
     /// <summary>The market chosen for this trip, shown on top of the list instead of here.</summary>
     [Parameter] public Market? Chosen { get; set; }

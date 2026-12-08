@@ -156,4 +156,30 @@ public sealed class MarketTripTests : IDisposable
 
         Assert.Equal("node/1", list.TripMarketId());
     }
+
+    private static Market C(string id, string chain, int distance) =>
+        new(id, chain, id, "", "", 47.0, 8.0, distance, Hours: Weekdays8To20, HoursComplete: true);
+
+    private static readonly HashSet<string> MigrosOnly = new(["migros"], StringComparer.Ordinal);
+
+    [Fact]
+    public void Suggested_WithoutFavourites_TheNearestMarketsOfTheChosenChains()
+    {
+        Market[] nearby = [C("coop", "coop", 50), C("m4", "migros", 400), C("m1", "migros", 100), C("m3", "migros", 300), C("m2", "migros", 200)];
+
+        var suggested = MarketTrip.Suggested([], nearby, MigrosOnly, MondayTen);
+
+        Assert.Equal(["m1", "m2", "m3"], suggested.Select(m => m.Id));
+    }
+
+    [Fact]
+    public void Suggested_NothingWithFavourites_WithoutASearch_OrWithoutAChosenChainNearby()
+    {
+        Market[] nearby = [C("coop", "coop", 50), C("m1", "migros", 100)];
+
+        Assert.Empty(MarketTrip.Suggested([C("fav", "coop", 10)], nearby, MigrosOnly, MondayTen));
+        Assert.Empty(MarketTrip.Suggested([], null, MigrosOnly, MondayTen));
+        Assert.Empty(MarketTrip.Suggested([], nearby, new HashSet<string>(StringComparer.Ordinal), MondayTen));
+        Assert.Empty(MarketTrip.Suggested([], nearby, new HashSet<string>(StringComparer.Ordinal) { "aldi" }, MondayTen));
+    }
 }
