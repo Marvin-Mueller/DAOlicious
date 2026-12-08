@@ -31,6 +31,7 @@ class _Vocabulary:
     ground: frozenset[str]
     special: tuple[str, ...]
     separators: frozenset[str]
+    pepper_vegetable: frozenset[str]
 
 
 @cache
@@ -44,6 +45,7 @@ def _vocabulary() -> _Vocabulary:
         ground=frozenset(data["ground_words"]),
         special=tuple(data["special"]),
         separators=frozenset(data["item_separators"]),
+        pepper_vegetable=frozenset(data["pepper_vegetable"]),
     )
 
 
@@ -59,17 +61,32 @@ def _names_fresh(tokens: list[str], vocab: _Vocabulary) -> bool:
     return False
 
 
-def _item_part(raw: str, vocab: _Vocabulary) -> list[str]:
-    """Words of the item a raw line names: before a comma or a joining word ("mit", "in")."""
-    tokens = normalize(raw.split(",", 1)[0]).split()
+def _item_part(text: str, vocab: _Vocabulary) -> list[str]:
+    """Words of the item a line names: before a comma or a joining word ("mit", "in").
+
+    Used for the canonical name and the raw text alike: "Thunfisch in Öl" is tuna,
+    "Lachs mit Salz und Pfeffer" salmon, "red pepper, diced" a red pepper.
+    """
+    tokens = normalize(text.split(",", 1)[0]).split()
     for i, token in enumerate(tokens):
         if i > 0 and token in vocab.separators:
             return tokens[:i]
     return tokens
 
 
+def _names_pepper_vegetable(tokens: list[str], vocab: _Vocabulary) -> bool:
+    """English "pepper" after a colour or chili word is a vegetable ("red pepper",
+    "jalapeño pepper"), not the spice; "black pepper" or "cayenne pepper" stay basics."""
+    return any(
+        token in ("pepper", "peppers") and i > 0 and tokens[i - 1] in vocab.pepper_vegetable
+        for i, token in enumerate(tokens)
+    )
+
+
 def _matches(tokens: list[str], vocab: _Vocabulary) -> bool:
     if not tokens or any(token.startswith(vocab.special) for token in tokens):
+        return False
+    if _names_pepper_vegetable(tokens, vocab):
         return False
     padded = f" {' '.join(tokens)} "
     for stem in vocab.stems:
@@ -84,14 +101,15 @@ def _matches(tokens: list[str], vocab: _Vocabulary) -> bool:
 def is_basic(name: str | None, raw: str | None = None) -> bool:
     """True when ``name`` (else the item part of ``raw``) is a basic and ``raw`` is not fresh.
 
-    The canonical name decides when there is one; the raw text is only the fallback, and then
-    only the item it names ("Lachs mit Salz" is salmon, "Zucchini, in Öl angebraten" zucchini).
+    The canonical name decides when there is one; the raw text is only the fallback. Either
+    way only the item it names counts ("Lachs mit Salz" is salmon, "Zucchini, in Öl
+    angebraten" zucchini), because the parser keeps such tails in the canonical name.
     """
     vocab = _vocabulary()
     if _names_fresh(normalize(raw or "").split(), vocab):
         return False
     if name and normalize(name).split():
-        return _matches(normalize(name).split(), vocab)
+        return _matches(_item_part(name, vocab), vocab)
     return _matches(_item_part(raw or "", vocab), vocab)
 
 

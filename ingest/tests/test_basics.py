@@ -6,6 +6,7 @@ import pytest
 
 from daolicious_ingest.basics import is_basic
 from daolicious_ingest.departments import annotate
+from daolicious_ingest.parse_ingredients import parse_ingredient
 
 
 @pytest.mark.parametrize(
@@ -117,6 +118,49 @@ def test_canonical_name_decides_before_raw_text() -> None:
     # The raw text mentions oil, but what is bought is the fish.
     assert not is_basic("Thunfisch", "1 Dose Thunfisch in Öl")
     assert is_basic(None, "1 Prise Salz")
+
+
+def _annotated(raw: str) -> bool:
+    """Like the ingest: the importer sets the canonical name to the parsed name."""
+    line = {"raw": raw, "canonical_name": parse_ingredient(raw).name}
+    annotate({"ingredients": [line]})
+    return line["basic"]
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "Lachs mit Salz und Pfeffer",
+        "1 Glas Thunfisch in Öl",
+        "200 g getrocknete Tomaten in Öl",
+        "4 Sardellen in Öl",
+        "1 can chickpeas in water",
+        "1 red pepper, diced",
+        "1 large green pepper",
+        "1 jalapeño pepper",
+        "2 chili peppers",
+        "Balsamico-Creme",
+    ],
+)
+def test_parsed_lines_are_bought(raw: str) -> None:
+    assert not _annotated(raw)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "1 Prise Salz",
+        "Salz und Pfeffer",
+        "Salt and pepper",
+        "1 tsp black pepper",
+        "1 TL Cayenne pepper",
+        "Pfeffer, frisch gemahlen",
+        "2 EL Olivenöl",
+        "1 EL Balsamico",
+    ],
+)
+def test_parsed_lines_are_basics(raw: str) -> None:
+    assert _annotated(raw)
 
 
 def test_annotate_stamps_lines_and_is_idempotent() -> None:

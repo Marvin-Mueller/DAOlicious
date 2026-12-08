@@ -17,7 +17,7 @@
         {
             @T.Plural("Shopping.Cost.Unpriced", Cost.Unpriced, Amount)
         }
-        @if (Cost.Estimable && Cost.BasicsLeftOut > 0)
+        @if (Cost.Estimable && Cost.Unpriced == 0 && Cost.BasicsLeftOut > 0)
         {
             @(" ")@T["Shopping.Cost.NoBasics"]
         }

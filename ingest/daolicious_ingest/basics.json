@@ -1,5 +1,5 @@
 {
-  "_comment": "Lines usually at home (ADR 0044): left out of the shopping cost. 'stems' match at the end of a word like departments.json; 'words' only as whole words (bare 'Zucker', 'Mehl', 'Öl', so Traubenzucker or Sesamöl stay counted). A line naming a fresh marker (a whole word, or a word ending in a 'fresh_suffixes' entry such as Rosmarinzweig) is bought, not a basic; 'frisch' right before 'gemahlen'/'gerieben' does not count. A line with a 'special' word (prefix match: glutenfreies Mehl, Sesam Öl) is bought on purpose. In the raw-text fallback only the item part before a comma, 'mit', 'in', 'und' is read.",
+  "_comment": "Lines usually at home (ADR 0044): left out of the shopping cost. 'stems' match at the end of a word like departments.json; 'words' only as whole words (bare 'Zucker', 'Mehl', 'Öl', so Traubenzucker or Sesamöl stay counted). A line naming a fresh marker (a whole word, or a word ending in a 'fresh_suffixes' entry such as Rosmarinzweig) is bought, not a basic; 'frisch' right before 'gemahlen'/'gerieben' does not count. A line with a 'special' word (prefix match: glutenfreies Mehl, Sesam Öl) is bought on purpose. Only the item part (canonical name or raw text) before a comma, 'mit', 'in', 'und' is read. English 'pepper' after a 'pepper_vegetable' word (red pepper, jalapeño pepper) is a vegetable, not a basic.",
   "stems": [
     "salz", "meersalz", "pfeffer", "pfefferkorn", "pfefferkoerner",
     "olivenoel", "rapsoel", "sonnenblumenoel", "speiseoel", "pflanzenoel",
@@ -16,6 +16,7 @@
   "fresh_markers": ["frisch", "frische", "frischer", "frischen", "frisches", "fresh", "bund", "handvoll", "bunch", "handful", "sprig", "sprigs"],
   "fresh_suffixes": ["zweig", "zweige", "zweigen", "zweiglein", "stiel", "stiele", "stielen", "staengel", "blaettchen"],
   "ground_words": ["gemahlen", "gemahlene", "gemahlener", "gemahlenen", "gemahlenes", "gerieben", "geriebene", "geriebener", "geriebenen", "geriebenes", "geschrotet", "geschrotete", "geschroteter", "geschroteten"],
-  "special": ["glutenfrei", "laktosefrei", "mandel", "kokos", "sesam", "trueffel", "walnuss", "haselnuss", "erdnuss", "kuerbiskern", "lein", "reis", "buchweizen", "kichererbse", "hafer", "mais", "trauben", "birken", "xylit", "erythrit", "bell", "peppers", "sesame", "truffle", "coconut", "almond", "peanut", "walnut", "gluten", "rice"],
-  "item_separators": ["mit", "in", "und", "with", "and", "or", "oder"]
+  "special": ["glutenfrei", "laktosefrei", "mandel", "kokos", "sesam", "trueffel", "walnuss", "haselnuss", "erdnuss", "kuerbiskern", "lein", "reis", "buchweizen", "kichererbse", "hafer", "mais", "trauben", "birken", "xylit", "erythrit", "bell", "peppers", "sesame", "truffle", "coconut", "almond", "peanut", "walnut", "gluten", "rice", "creme"],
+  "item_separators": ["mit", "in", "und", "with", "and", "or", "oder"],
+  "pepper_vegetable": ["red", "green", "yellow", "orange", "jalapeno", "chili", "chilli", "sweet", "hot", "banana", "poblano", "serrano", "habanero", "scotch"]
 }
