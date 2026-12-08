@@ -225,6 +225,7 @@ else
 
     // Today's party and the stored answers: the last screen asks who has not answered yet.
     private IReadOnlyList<DAOlicious.Domain.PersonProfile> _cooking = [];
+    private IReadOnlyList<DAOlicious.Domain.IntoleranceSettings> _settings = [];
     private IReadOnlyList<TriedEntry>? _tried;
     private IReadOnlyList<RatingEntry>? _ratings;
 
@@ -243,6 +244,7 @@ else
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
             _cooking = audience.People;
+            _settings = audience.Settings;
             _tried = extras.Tried;
             _ratings = extras.Ratings;
             _loadError = false;
@@ -321,6 +323,7 @@ else
     private RenderFragment AskTried() => __builder =>
     {
         <RecipeTried RecipeId="@_recipe!.Id" People="_cooking" Cooking="_cooking" Tried="_tried" Ratings="_ratings" OnlyOpen="true" />
+        <RecipeSubstituteWorked RecipeId="@_recipe!.Id" Audience="_settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" OnlyOpen="true" />
     };
 
     /// <summary>Reads the screen aloud with a voice on the device (js/cook-voice.js shows it only then, ADR 0043).</summary>

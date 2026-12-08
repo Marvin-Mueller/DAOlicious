@@ -277,6 +277,7 @@ The "Say" and "Don't say" columns are the German UI words.
 | Favorit, Favoriten | Lieblingsrezept, Merkliste, Gemerkt | favorite(s): recipe with a heart |
 | Sterne, „hat geschmeckt“ | Bewertung, Rating, Note (for taste) | how much a person liked a dish, one to five stars per person; never the traffic light (ADR 0055) |
 | Ersatz hat geklappt | vertragen, bewährt (for this answer) | the dish worked with the substitute (taste, texture, cooking), one answer per household; tolerance stays „vertragen“ (ADR 0056) |
+| Kochkurs, Schritt, gekocht | Lektion, Challenge, Level, Abzeichen | a guided series of articles and kinds of dishes; a step counts as "gekocht" once the person answered "Vertragen?" on a matching recipe (ADR 0058) |
 | Neuigkeiten | Changelog, Release Notes, Was ist neu | news: page `/neuigkeiten`, hint after updates |
 | Rundgang | Tour, Tutorial, Onboarding | tour: guided step-by-step explanation |
 | Kochmodus, Schritt für Schritt kochen | Kochansicht, Step-Modus | cooking mode: page `/recipe/<id>/kochen`, one step per screen |

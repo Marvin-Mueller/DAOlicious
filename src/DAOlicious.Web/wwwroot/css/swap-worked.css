@@ -1,0 +1,5 @@
+/* "Hat der Ersatz geklappt?" (wish 36c): the stored answer is the pressed button. */
+.tried--swaps .tried__quick .btn[aria-pressed="true"] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
