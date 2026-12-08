@@ -106,7 +106,7 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
 
     /// <summary>
     /// Seats the guests of a meal at a dish planned after they answered (the winner of a vote,
-    /// docs/plans/dish-vote.md decision 8): the same as when a guest answers, so the dish gets its own party
+    /// docs/features/dish-vote.md decision 8): the same as when a guest answers, so the dish gets its own party
     /// back once the last guest is gone. Does nothing without an invitation or answers.
     /// </summary>
     public void Seat(DateOnly day, MealSlot meal)

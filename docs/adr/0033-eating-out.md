@@ -94,3 +94,12 @@ read-only), the same rating (`VerdictRule`, `FlaggedIngredient`), the five-place
   the same job as the recipe list (what can this party eat?), so it lives under Recipes.
 - **Server-side card image (SkiaSharp):** a heavy native dependency for one image; the
   browser canvas does it.
+
+## Addendum 2026-12-08: eating out is a tab
+
+Settings left the tab bar for a round button at the top right (ADR 0025 addendum 2), which
+freed a slot. Marvin's household eats out often, and under Recipes nobody found the kitchen
+card (it hung off the "Today for" sheet and the person page). `/auswaerts` is now the fourth
+tab (`nav-eating-out`, between Shopping and Diary); the "Today for" sheet and the person
+page keep their links. This replaces the rejected "sixth tab" alternative above: there is
+no sixth tab, the slot came from settings.

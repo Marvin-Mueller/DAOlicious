@@ -3,17 +3,25 @@ using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.Appearance;
 
-/// <summary>GET endpoint that stores the theme or accent choice and goes back (static SSR, no JS).</summary>
+/// <summary>GET endpoint that stores the theme, accent or text size choice and goes back (static SSR, no JS).</summary>
 public static class ThemeEndpoints
 {
     /// <summary>
     /// Maps <c>/darstellung?modus=auto|hell|dunkel&amp;returnUrl=…</c> and
-    /// <c>/darstellung?akzent=salbei|heidelbeere|pflaume|rande&amp;returnUrl=…</c>.
+    /// <c>/darstellung?akzent=salbei|heidelbeere|pflaume|rande&amp;returnUrl=…</c> and
+    /// <c>/darstellung?text=normal|gross|sehr-gross&amp;returnUrl=…</c>.
     /// </summary>
     public static IEndpointRouteBuilder MapThemeEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapGet("/darstellung", (HttpContext ctx, string? modus, string? akzent, string? returnUrl) =>
+        _ = app.MapGet("/darstellung", (HttpContext ctx, string? modus, string? akzent, string? text, string? returnUrl) =>
         {
+            if (text is not null)
+            {
+                var size = TextSizePreference.Parse(text);
+                Store(ctx, TextSizePreference.CookieName, size == TextSize.Normal ? null : TextSizePreference.Key(size));
+                return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
+            }
+
             if (akzent is not null)
             {
                 var accent = AccentPreference.Parse(akzent);

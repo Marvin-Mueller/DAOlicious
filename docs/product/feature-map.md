@@ -43,7 +43,7 @@ turn into clutter.
   item next to it. Same terms everywhere.
 - Sensible defaults instead of settings; show advanced things only on request.
 - **Fit instead of bolt-on** (Marvin, 2026-12-08): every feature starts with a fit check
-  (navigation, concepts, design system, architecture; `developer.md` section 4b) and adapts
+  (navigation, concepts, design system, architecture; `developer-build.md` section 4b) and adapts
   the app where it does not fit; the reviewer blocks bolt-ons. The idea agent checks the
   whole app's coherence daily and as areas pile up, and proposes consolidations
   (`idea-finder.md`, source "Coherence check").
@@ -132,7 +132,7 @@ other gaps).
 | Scale servings to "Today for" (people + guests), recipe page and shopping list | ✅ M | `servings` column from schema.org `recipeYield`, backfill at startup, household correction |
 | Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode, shopping list and week plan | ✅ | `kids-profiles` stage 1, `kids-plan-portions` stage 2, `kids-help-steps` stage 4: steps kids can help with marked in the cooking mode (wish 26b, [plans/kids.md](../plans/kids.md)); next: "Mag es mild" |
 | Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche` |
-| **Choose together**: vote on tonight's dish from three suggestions that suit the whole party, the winner goes into the week plan | ✅ | "Today" card on the recipe list, [plans/dish-vote.md](../plans/dish-vote.md) (wish 31b); guests of tonight vote on their invitation page (31c); swapping a candidate and sharing the link still open |
+| **Choose together**: vote on tonight's dish from three suggestions that suit the whole party, the winner goes into the week plan | ✅ | "Today" card on the recipe list, [features/dish-vote.md](../features/dish-vote.md) (wish 31b); guests of tonight vote on their invitation page (31c); whoever started it swaps a candidate through a pick mode ("Zur Wahl" on the recipe page) and shares the link |
 | Move a planned dish to another day or meal (party, leftovers mark and fresh lines follow) | ✅ | sheet next to the dish, `MealPlan.Move` |
 | "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | `WeekFill` |
 | "Surprise me": the free evenings from dishes everyone of the party gave 4 or 5 stars and tolerated, Green before Yellow | ✅ | wish 37b, [features/surprise-me.md](../features/surprise-me.md), `WeekFillMode` |
@@ -162,7 +162,7 @@ other gaps).
 | Own prices ("last paid") per item | ✅ | noted per item while shopping, trip total after saving (#139, #141), per market (#159) |
 | Shopping cost per recipe and for the rest of the week (own paid prices, basics left out, nothing guessed); cost per serving and whole packs needed from the pack size printed on receipts | ✅ | wish 27b stage 1, [features/budget.md](../features/budget.md), `ShoppingCost`, `basics.json` at ingest; 27c: `PackSize` on `PaidPrice` from receipt lines; weekly budget on `/woche` (`plan-settings.json`), "Fill the week" takes cheaper dishes of the same fit and stops at the budget (stage 2); next: typing a pack size by hand |
 | One shopping trip across several markets: a market per line, sections in each market's walking order, suggested market from own prices | ⬜ M | design and ADR (wish 48a, #365, `docs/plans/multi-market-trip.md`); 48b to 48f follow |
-| Restock the basics: staples go onto the list when they run low at home | ⬜ M | design (wish 47a, #363 open); 47b follows |
+| Restock the basics: staples go onto the list when they run low at home | 🟡 M | design (wish 47a, #363); "Immer im Haus" in the pantry item sheet, a used-up or low staple goes back on the list once with "Nachkaufen" (47b part 1); part 2 in `docs/plans/restock.md` |
 | Nutrition per person on the recipe page (energy and seven nutrients, share of the reference intake, substitutes of "Today for" counted) | ✅ | ADR 0031, wish 12d; values from the ingest (12c), hidden below 80 % counted lines; next: scores (12e), diary (12f) |
 | Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute ([features/cooking-mode.md](../features/cooking-mode.md)); "Untick all" clears the ticks for a second round; the last step asks "How was it?" (tolerated it, stars) for people who have not answered; voice commands and read-aloud on the device only, "read new steps aloud" as a switch per device (22b, 45c, [features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md)); "So geht's" how-tos for kitchen techniques on the step, tagged at ingest (`techniques_json`), sheet with the how-to, also listed in help (34b, [features/techniques.md](../features/techniques.md)); the source's picture per step under the step text and its video as a link, a camera mark on the recipe page (`step_media_json`, 41b stage 1, [plans/step-media.md](../plans/step-media.md)); own step photos next |
 
@@ -193,7 +193,8 @@ other gaps).
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |
-| Large text and plain language as settings, read each new step aloud | ⬜ M | design (wish 45a, #367); 45b to 45d follow |
+| Large text as a device setting (125 % / 150 %, pages hold at 320 px) | ✅ M | Settings → Appearance → Text size (wish 45b) |
+| Plain language as a setting, read each new step aloud | ⬜ M | design (wish 45a, #367); 45c and 45d follow |
 | In-app feedback ("Send a wish" → GitHub issue) | ✅ | "?" top right → Feedback, the ops check files the issues |
 
 ### Releases and quality

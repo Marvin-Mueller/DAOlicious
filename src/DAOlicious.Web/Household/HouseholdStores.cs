@@ -51,7 +51,8 @@ public sealed class HouseholdStores
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate);
         Aisles = new ShoppingAisleMemory(folder);
         Products = new ShoppingProductStore(folder);
-        Pantry = new PantryStore(folder);
+        Staples = new StapleStore(folder);
+        Pantry = new PantryStore(folder, Staples, ShoppingList);
         Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate);
         MealPlan = new MealPlanStore(folder);
         Votes = new DishVoteStore(folder);
@@ -119,13 +120,16 @@ public sealed class HouseholdStores
     /// <summary>What is at home (pantry, docs/features/pantry.md).</summary>
     public PantryStore Pantry { get; }
 
+    /// <summary>The household's staples (wish 47b).</summary>
+    public StapleStore Staples { get; }
+
     /// <summary>Food and symptom diary.</summary>
     public DiaryStore Diary { get; }
 
     /// <summary>The week plan.</summary>
     public MealPlanStore MealPlan { get; }
 
-    /// <summary>Votes on tonight's dish (docs/plans/dish-vote.md).</summary>
+    /// <summary>Votes on tonight's dish (docs/features/dish-vote.md).</summary>
     public DishVoteStore Votes { get; }
 
     /// <summary>Household settings of the week plan (weekly budget, docs/features/budget.md).</summary>

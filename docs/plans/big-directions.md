@@ -382,7 +382,7 @@ Everyone in the party picks from two or three suitable suggestions.
 - Suggestions are Green or Yellow for the whole party; each person of the household votes
   on their own phone (accounts, ADR 0015), the winner goes into the week plan. Guests
   (21) can vote through their invite link. No new tab: from the recipe list's "Today for".
-- **Decided (31a, [plans/dish-vote.md](dish-vote.md)):** the vote is a
+- **Decided (31a, [features/dish-vote.md](../features/dish-vote.md)):** the vote is a
   state of the "Today" card under "Today for" (offer, ballot, result), three candidates
   from `WeekFill`'s rules (Green first, Yellow fills up, never Red), ballots per person with
   the diary's access rule, ended by the last ballot or "Jetzt entscheiden" (no timer), the
