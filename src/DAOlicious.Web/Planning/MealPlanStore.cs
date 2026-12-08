@@ -80,6 +80,23 @@ public sealed class MealPlanStore(HouseholdFolder household)
         }
     });
 
+    /// <summary>Moves one entry to another day and meal (<see cref="MealPlan.Move"/>).</summary>
+    public PlanMove Move(string? id, DateOnly day, MealSlot meal, DateOnly today)
+    {
+        PlanMove move = null!;
+        Change(today, all =>
+        {
+            move = MealPlan.Move(all, id, day, meal);
+            // Unchanged plans come back as the same list: clearing it first would empty the plan.
+            if (!ReferenceEquals(move.Entries, all))
+            {
+                all.Clear();
+                all.AddRange(move.Entries);
+            }
+        });
+        return move;
+    }
+
     /// <summary>Removes one entry.</summary>
     public void Remove(string? id, DateOnly today) => Change(today, all => all.RemoveAll(e => e.Id == id));
 

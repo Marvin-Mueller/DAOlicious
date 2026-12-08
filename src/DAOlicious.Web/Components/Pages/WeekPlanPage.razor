@@ -49,6 +49,15 @@
     }
 }
 
+@if (MovedRaw == "voll")
+{
+    <Notice Kind="warn">@T["Plan.DayFull"]</Notice>
+}
+else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
+{
+    <Notice Kind="success"><span>@T["Plan.Moved", PlanDates.Relative(moved, _today, T, inline: true)]</span></Notice>
+}
+
 @if (_loadError)
 {
     @* The plan itself is a JSON file and still shows; only titles and traffic lights are missing. *@
@@ -124,6 +133,11 @@
                             {
                                 <PlanCookOnceToggle Meal="meal.Entry" Title="@meal.Title" Marked="meal.FromLeftovers" WeekStart="_weekStart" />
                             }
+                            @if (!past)
+                            {
+                                <PlanMoveSheet Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today"
+                                               Tour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
+                            }
                             <form method="post" data-enhance action="/woche/entfernen">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="id" value="@meal.Entry.Id" />
@@ -154,6 +168,8 @@
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.FilledParam)] private string? FilledRaw { get; set; }
 
+    [SupplyParameterFromQuery(Name = MealPlanEndpoints.MovedParam)] private string? MovedRaw { get; set; }
+
     private int? Filled => int.TryParse(FilledRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
     private int? AddedRecipes => int.TryParse(AddedRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
@@ -180,6 +196,9 @@
     private int _openEvenings;
     private TextRef _party = null!;
     private bool _loadError;
+
+    /// <summary>The first dish that can still move: "Show me" in the news points at its button.</summary>
+    private string? _firstMovable;
 
     protected override void OnParametersSet()
     {
@@ -211,6 +230,7 @@
         _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null && !m.FromLeftovers);
         _openEvenings = WeekFill.OpenEvenings(plan, _weekStart, _today).Count;
         _party = Audiences.Resolve(HttpContext).Label;
+        _firstMovable = _meals.FirstOrDefault(m => m.Entry.Day >= _today)?.Entry.Id;
     }
 
     // Cook once, eat twice: leftovers of the day before, or cooking for later leftovers.

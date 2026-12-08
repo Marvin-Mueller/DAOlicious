@@ -64,7 +64,8 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
 
   await page.emulateMedia({ media: 'print' });
   await expect(meal.locator('.plan-meal__title')).toBeVisible();
-  await expect(meal.locator('form')).toBeHidden();
+  await expect(meal.locator('form[action="/woche/entfernen"]')).toBeHidden();
+  await expect(meal.locator('[data-plan-move]')).toBeHidden();
   await expect(print).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
