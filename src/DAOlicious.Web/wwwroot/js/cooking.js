@@ -359,8 +359,35 @@
     };
     setInterval(tick, 1000);
 
-    // For the large view (js/timer-hero.js): same timers, same storage.
-    window.daoCook = { timers, removeTimer, extendTimer, format, share, texts };
+    // Voice commands (js/cook-voice.js, ADR 0043) do what the buttons do.
+    const go = delta => { window.daoTimerHero?.close(); show(current + delta); };
+    const currentStep = () => steps()[current] ?? null;
+    // The step's first timer that is not running yet; false when the step names no time.
+    const startStepTimer = () => {
+        const step = currentStep();
+        const chips = step ? $$('[data-timer]', step) : [];
+        if (!chips.length) return false;
+        const idle = chips.find(c => !c.classList.contains('is-running'));
+        if (idle) startTimer(idle);
+        return true;
+    };
+    const nextRunning = () => timers().filter(t => Date.now() < t.end).sort((a, b) => a.end - b.end)[0] ?? null;
+    const stopTimer = () => {
+        const t = nextRunning();
+        if (!t) return false;
+        removeTimer(t.id);
+        window.daoTimerHero?.render();
+        return true;
+    };
+    const plusMinute = () => {
+        const t = nextRunning();
+        if (!t || t.clock) return false;
+        extendTimer(t.id, 60);
+        return true;
+    };
+
+    // For the large view (js/timer-hero.js) and voice: same timers, same storage.
+    window.daoCook = { timers, removeTimer, extendTimer, format, share, texts, go, currentStep, startStepTimer, stopTimer, plusMinute };
 
     // Screen stays on -------------------------------------------------------------------
     let lock = null;
