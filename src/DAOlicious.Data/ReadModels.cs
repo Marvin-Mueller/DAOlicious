@@ -38,7 +38,9 @@ public sealed record RecipeListItem(
     /// <summary>Canonical names of the lines that define the dish (ingest role "Defining"), for a varied week; empty when unknown.</summary>
     IReadOnlyList<string>? MainIngredients = null,
     /// <summary>Nutri-Score and plate stored at ingest, the variant for the chosen party (wish 12e); null when none is stored.</summary>
-    RecipeScore? Score = null);
+    RecipeScore? Score = null,
+    /// <summary>Month masks stored at ingest (season_json, ADR 0039); null = no seasonal line or an older row.</summary>
+    RecipeSeason? Season = null);
 
 /// <summary>
 /// Detail view: fully deserialised flags for the "why yellow/red?" explanation.
@@ -84,7 +86,9 @@ public sealed record RecipeDetail(
     /// Null before evaluation. Indexes the unfiltered stored flags (as <c>nutrition_json</c> does),
     /// so evaluation must run on the detail as read, never on an already evaluated one.
     /// </summary>
-    IReadOnlyList<int?>? ChosenCandidates = null);
+    IReadOnlyList<int?>? ChosenCandidates = null,
+    /// <summary>Month masks stored at ingest (season_json, ADR 0039); null = no seasonal line or an older row.</summary>
+    RecipeSeason? Season = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).
@@ -126,7 +130,9 @@ public sealed record FlaggedIngredientDto(
     /// <summary>Knowledge-base name in other languages (code → text), stored by ingest; null = German only.</summary>
     IReadOnlyDictionary<string, string>? DisplayNames = null,
     /// <summary>Amount class per dose-sensitive trait ("Fructose" → "small", flags_version 5); null = none decided.</summary>
-    IReadOnlyDictionary<string, string>? Doses = null);
+    IReadOnlyDictionary<string, string>? Doses = null,
+    /// <summary>Grams of the food per serving (flags_version 6, ADR 0035); null = unknown.</summary>
+    decimal? Grams = null);
 
 /// <summary>
 /// Substitution suggestion from flags_json.

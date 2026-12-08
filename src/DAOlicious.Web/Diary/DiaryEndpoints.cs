@@ -150,8 +150,55 @@ public static class DiaryEndpoints
             };
         });
 
+        // Ingredient offers (ADR 0035, wish 16c): "Yes" puts the word on "tolerates" with the
+        // offered amount, "Undo" takes it off again, "Not now" is remembered like a trait offer.
+        MapPost(app, "/tagebuch/schwelle-zutat", (ctx, form, person, now) =>
+        {
+            var services = ctx.RequestServices;
+            var food = form["food"].ToString().Trim();
+            var known = Recipes(services).IngredientNames()
+                .Concat(services.GetRequiredService<DiaryStore>().For(person.Id).SelectMany(e => e.Foods ?? []).Select(f => f.Name))
+                .FirstOrDefault(n => string.Equals(n, food, StringComparison.OrdinalIgnoreCase));
+            if (known is null)
+            {
+                return "fehlt";
+            }
+
+            var answer = form["answer"].ToString();
+            if (answer == "spaeter")
+            {
+                var count = int.TryParse(form["count"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var c) ? Math.Min(c, 10_000) : 0;
+                var key = new ThresholdOffer(FoodTraits.None, count, known).Key;
+                var dismissal = new DiaryEntry("", person.Id, now, DiaryKind.ThresholdDismissed, Title: key, Count: count);
+                return services.GetRequiredService<DiaryStore>().Add(dismissal, now) ? "schwelle-spaeter" : "fehlt";
+            }
+
+            var settings = answer switch
+            {
+                "ja" when int.TryParse(form["grams"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var grams)
+                    && grams is >= 1 and <= ToleratedAmounts.MaxGrams => ToleratedAmounts.Add(person.Settings, known, grams),
+                "zurueck" => ToleratedAmounts.Remove(person.Settings, known),
+                _ => null,
+            };
+            if (settings is null || settings == person.Settings)
+            {
+                return "fehlt";
+            }
+
+            var saved = services.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, settings, person.Dislikes);
+            return (saved.Id == person.Id, answer) switch
+            {
+                (false, _) => "fehlt",
+                (true, "ja") => SavedFood + Uri.EscapeDataString(known),
+                _ => "schwelle-zurueck",
+            };
+        });
+
         return app;
     }
+
+    /// <summary>Confirmation prefix after "Yes" to an ingredient offer; the food follows, escaped.</summary>
+    public const string SavedFood = "schwelle-zutat-";
 
     /// <summary>The recipes for a diary post: an unreadable recipe DB never loses the entry (a meal stays free text).</summary>
     private static FailSafeRecipeQuery Recipes(IServiceProvider services) => new(
