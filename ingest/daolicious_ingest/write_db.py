@@ -88,8 +88,7 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # step_media_json: picture and video link per step, aligned with instructions_json
     # (ADR 0060, wish 41b, step_media.py); NULL = none, or an older row.
     ("step_media_json", "TEXT"),
-    # step_tags_json: tags per stored step, parallel to instructions_json (ADR 0045 point 5,
-    # wish 26b, kids_steps.py): ["kids"] = children can help; NULL = older row, not tagged yet.
+    # step_tags_json: tags per step (ADR 0045 point 5, kids_steps.py); NULL = not tagged yet.
     ("step_tags_json", "TEXT"),
 )
 
