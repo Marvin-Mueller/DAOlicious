@@ -6,7 +6,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Cooking course paths (ADR 0058, wish 39b): files, step matching and progress from the answers.</summary>
+/// <summary>Cooking course paths (docs/features/course-paths.md, wish 39b): files, step matching and progress from the answers.</summary>
 public sealed class CoursePathTests
 {
     private const string Valid = """

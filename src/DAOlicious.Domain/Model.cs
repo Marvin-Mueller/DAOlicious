@@ -122,7 +122,7 @@ public sealed record FlaggedIngredient(
     /// </summary>
     IReadOnlyDictionary<FoodTraits, DoseClass>? Doses = null,
     /// <summary>
-    /// Grams of the food per serving (ingest, ADR 0035 rule 5); null = cannot be known (no
+    /// Grams of the food per serving (ingest, docs/features/personal-thresholds.md rule 5); null = cannot be known (no
     /// amount, servings or unit conversion, older rows). Compared with a person's "tolerated up
     /// to" amount at runtime; an unknown amount never counts as small.
     /// </summary>
@@ -209,7 +209,7 @@ public sealed record IntoleranceSettings(
     public IReadOnlyList<string>? Tolerated { get; init; }
 
     /// <summary>
-    /// The amount part of <see cref="Tolerated"/> entries (ADR 0035 rule 3): grams per serving up
+    /// The amount part of <see cref="Tolerated"/> entries (docs/features/personal-thresholds.md rule 3): grams per serving up
     /// to which the word in <see cref="Tolerated"/> is tolerated, keyed by that word. A word
     /// without an amount is tolerated in any amount (today's meaning, words typed by hand); an
     /// amount whose word is not in <see cref="Tolerated"/> means nothing. null = none.
@@ -234,7 +234,7 @@ public sealed record IntoleranceSettings(
     /// <summary>
     /// Whether the person tolerates this ingredient by their own experience, at this amount:
     /// a word with an amount (<see cref="ToleratedUpTo"/>) only covers a line whose grams per
-    /// serving are known and at most that amount; unknown grams always count (ADR 0035 rule 6).
+    /// serving are known and at most that amount; unknown grams always count (docs/features/personal-thresholds.md rule 6).
     /// </summary>
     /// <param name="canonicalName">Canonical name of the recipe line.</param>
     /// <param name="grams">Grams of the food per serving, or null when unknown.</param>
@@ -282,13 +282,13 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     public ListScore ListScore { get; init; }
 
     /// <summary>
-    /// Age band of the person (ADR 0045, wish 26b): children eat smaller portions. Only scales
+    /// Age band of the person (docs/plans/kids.md, wish 26b): children eat smaller portions. Only scales
     /// amounts; intolerances and the verdict are the same as for adults.
     /// </summary>
     public AgeGroup AgeGroup { get; init; }
 
     /// <summary>
-    /// "Mag es mild" (ADR 0045 point 4): lines stamped hot at ingest get a quiet taste note for
+    /// "Mag es mild" (docs/plans/kids.md point 4): lines stamped hot at ingest get a quiet taste note for
     /// this person (<see cref="TasteRule.FindHot"/>). A taste, never part of the verdict.
     /// Null until the switch is saved: then the age band decides (<see cref="LikesMild"/>), so
     /// children stored before the switch existed are covered too.
@@ -298,11 +298,11 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     /// <summary>Whether this person likes it mild: the saved switch, otherwise the default of the age band.</summary>
     public bool LikesMild() => Mild ?? MildByDefault(AgeGroup);
 
-    /// <summary>Whether a band starts with "Mag es mild" switched on when it is chosen (1 to 6 years, ADR 0045).</summary>
+    /// <summary>Whether a band starts with "Mag es mild" switched on when it is chosen (1 to 6 years, docs/plans/kids.md).</summary>
     public static bool MildByDefault(AgeGroup group) => group is AgeGroup.Toddler or AgeGroup.Small;
 
     /// <summary>
-    /// Set when the person is a guest who answered an invitation for one meal (ADR 0047);
+    /// Set when the person is a guest who answered an invitation for one meal (docs/features/guests.md);
     /// null for the household's own people (and in every older <c>profiles.json</c>).
     /// </summary>
     public GuestVisit? Guest { get; init; }
@@ -312,7 +312,7 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
 }
 
 /// <summary>
-/// Marks a person as a guest of one meal (ADR 0047): they answered an invitation link and
+/// Marks a person as a guest of one meal (docs/features/guests.md): they answered an invitation link and
 /// are deleted the day after, unless they asked to be kept and the host confirms.
 /// </summary>
 /// <param name="InviteId">The invitation they answered.</param>
@@ -335,7 +335,7 @@ public sealed record GuestVisit(string InviteId, DateOnly Day, bool Keep = false
 }
 
 /// <summary>
-/// Age band of a person (ADR 0045): the D-A-CH reference value bands for energy, so each band
+/// Age band of a person (docs/plans/kids.md): the D-A-CH reference value bands for energy, so each band
 /// has one published guide value. <see cref="Adult"/> (13 and up) is the default.
 /// </summary>
 public enum AgeGroup

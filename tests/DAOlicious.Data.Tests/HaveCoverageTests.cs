@@ -1,6 +1,6 @@
 namespace DAOlicious.Data.Tests;
 
-/// <summary>"Ich habe noch" (wish 28b, ADR 0048): typed words through the pantry's coverage rule.</summary>
+/// <summary>"Ich habe noch" (wish 28b, docs/features/leftovers.md): typed words through the pantry's coverage rule.</summary>
 public sealed class HaveCoverageTests
 {
     private static readonly DateOnly Monday = new(2026, 12, 7);

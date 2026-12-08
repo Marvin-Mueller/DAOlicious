@@ -1,7 +1,7 @@
 @using DAOlicious.Domain
 @using DAOlicious.Web.Recipes
 
-@* Stars per person (ADR 0055): five 44 px buttons, one tap stores, the chosen star again
+@* Stars per person (docs/features/rating.md): five 44 px buttons, one tap stores, the chosen star again
    clears. The words say "cook again?" without a second question. Taste only, never the
    traffic light. Plain form post with data-enhance, like "Tolerated it?". *@
 <form class="star-row" method="post" action="/rezept/sterne" data-enhance aria-label="@T["Recipe.Stars.For", Person.Name]">

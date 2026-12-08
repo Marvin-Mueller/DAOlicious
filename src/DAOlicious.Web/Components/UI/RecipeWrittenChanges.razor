@@ -1,6 +1,7 @@
 @using DAOlicious.Data
 
-@* Every change of a written variant with its reason, as written at ingest (ADR 0034). *@
+@* Every change of a written variant with its reason, as written at ingest (ADR 0034). Ingredients by name only:
+   the written amount is for the recipe's servings, the scaled one stands in the list below. *@
 <ul class="written__changes">
     @foreach (var change in Variant.Changes)
     {
@@ -18,7 +19,7 @@
     private string What(VariantChange change) => change.Kind switch
     {
         "ingredient" or "new_ingredient" when change.Where >= 0 && change.Where < Variant.Ingredients.Count
-            => Variant.Ingredients[change.Where].Line.RawText,
+            => ShoppingList.NameOf(Variant.Ingredients[change.Where].Line),
         "step" => T["Recipe.Variant.Change.Step", change.Where + 1],
         "time" => T["Recipe.Variant.Change.Time"],
         _ => T["Recipe.Variant.Change.Other"],

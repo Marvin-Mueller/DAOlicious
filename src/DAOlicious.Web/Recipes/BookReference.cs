@@ -3,7 +3,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// Where a recipe of the household comes from when it is a cookbook page (ADR 0059): the
+/// Where a recipe of the household comes from when it is a cookbook page (docs/plans/cookbook-pages.md): the
 /// book's title, and as far as known its author and the page. Household knowledge, stored in
 /// <see cref="RecipeExtras.Book"/>, never in the shared recipe row. Pure.
 /// </summary>

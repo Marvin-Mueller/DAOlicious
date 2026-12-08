@@ -5,7 +5,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Meal prep in the week plan (ADR 0042): the "Vorkochen" sheet and shopping once.</summary>
+/// <summary>Meal prep in the week plan (docs/features/meal-prep.md): the "Vorkochen" sheet and shopping once.</summary>
 public sealed partial class MealPlanEndpointsTests
 {
     /// <summary>Saves the sheet; several values under one name ("tag") need a list of pairs, not a dictionary.</summary>

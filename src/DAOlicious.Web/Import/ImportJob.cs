@@ -34,7 +34,7 @@ public enum ImportJobKind
     /// <summary>Read a receipt photo or PDF into receipt text (ADR 0030 point 4, wish 11a stage 2).</summary>
     ExtractReceipt = 8,
 
-    /// <summary>Match a plate photo against the household's own recipes (Claude, wish 38b, ADR 0061).</summary>
+    /// <summary>Match a plate photo against the household's own recipes (Claude, wish 38b, docs/features/plate-photo.md).</summary>
     MatchPlate = 9,
 
     /// <summary>

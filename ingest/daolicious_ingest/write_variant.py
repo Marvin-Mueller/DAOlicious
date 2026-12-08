@@ -188,7 +188,7 @@ def upsert_variant(  # noqa: PLR0913 -- one row, every part named
             enriched.get("rules_stamp") or current_stamp(),
             source_hash,
             written_at,
-            # The variant's own steps (ADR 0054): tagged like the recipe's.
+            # The variant's own steps (docs/features/techniques.md): tagged like the recipe's.
             json.dumps(techniques.tag(list(variant.instructions)), ensure_ascii=False),
         ),
     )

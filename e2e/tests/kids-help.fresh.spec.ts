@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Kids can help (ADR 0045 point 5, wish 26b stage 4): the ingest tags the safe steps of
+// Kids can help (docs/plans/kids.md point 5, wish 26b stage 4): the ingest tags the safe steps of
 // recipes that need no knife, heat or raw meat at all; the cooking mode shows "Kinder können
 // mithelfen" on them only when a child is in today's party. The demo recipes all use the oven,
 // the stove or a knife, so none of their steps is tagged; a cold own recipe (muesli) is.

@@ -4,7 +4,7 @@ using DAOlicious.Web.Articles;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// Which kitchen how-tos a screen of the cooking mode shows (ADR 0054, decision 2): the tags
+/// Which kitchen how-tos a screen of the cooking mode shows (docs/features/techniques.md, decision 2): the tags
 /// stored at ingest for a step, placed on the screen (<see cref="StepSplitter"/> part) whose
 /// text holds the tag's offset in the German step. Translations, and a German text the offset
 /// no longer fits, put every tag of the step on its first screen. Pure and deterministic.

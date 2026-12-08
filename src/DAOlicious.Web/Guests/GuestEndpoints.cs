@@ -9,7 +9,7 @@ using DAOlicious.Web.Security;
 namespace DAOlicious.Web.Guests;
 
 /// <summary>
-/// Guest invitations (ADR 0047): the host makes, shares and ends the link of a meal on the week
+/// Guest invitations (docs/features/guests.md): the host makes, shares and ends the link of a meal on the week
 /// plan; the guest answers on <c>/gast/{token}</c> without an account. Only the guest
 /// posts are open without sign-in; they check the token themselves and are throttled.
 /// </summary>

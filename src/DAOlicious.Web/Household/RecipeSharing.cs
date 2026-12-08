@@ -48,7 +48,7 @@ public sealed class RecipeSharing(HouseholdRegistry registry, SharedRecipes shar
         Targets(from).FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.Ordinal));
 
     /// <summary>
-    /// A recipe written down from a cookbook stays in its household (ADR 0059 point 4): the
+    /// A recipe written down from a cookbook stays in its household (docs/plans/cookbook-pages.md point 4): the
     /// book's text is not this household's to pass on.
     /// </summary>
     public static bool IsFromBook(HouseholdStores from, string recipeId)

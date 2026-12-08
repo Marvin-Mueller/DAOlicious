@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Portion factors per age band (ADR 0045): data with its source, recomputable.</summary>
+/// <summary>Portion factors per age band (docs/plans/kids.md): data with its source, recomputable.</summary>
 public sealed class PortionFactorsTests
 {
     [Fact]

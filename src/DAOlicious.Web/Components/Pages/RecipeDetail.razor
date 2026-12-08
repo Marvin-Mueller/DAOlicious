@@ -295,7 +295,7 @@ else
 }
 
 @code {
-    /// <summary>The smallest "tolerated up to" amount someone of the party set for this line (ADR 0035), if any.</summary>
+    /// <summary>The smallest "tolerated up to" amount someone of the party set for this line (docs/features/personal-thresholds.md), if any.</summary>
     private int? UpTo(FlaggedIngredientDto flag) =>
         _audience.Settings.Select(s => s.UpToFor(flag.CanonicalName)).OfType<int>().Order().FirstOrDefault() is var g and > 0 ? g : null;
 
@@ -390,7 +390,7 @@ else
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
             LoadWritten();
-            // What "Add to shopping list" would buy, priced from the household's own notes (ADR 0044).
+            // What "Add to shopping list" would buy, priced from the household's own notes (docs/plans/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
             var priced = ShowOriginal && !T.Language.Content.IsOriginal ? RecipeQuery.GetById(Id, T.Language.Content) : stored;
             _cost      = priced is null ? null : DAOlicious.Web.Shopping.ShoppingCost.ForRecipe(priced, _audience, _extras.Servings, Prices.All());

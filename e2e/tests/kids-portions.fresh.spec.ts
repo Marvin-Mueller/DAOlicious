@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { deletePerson } from './diary-person';
 
-// Children's portions (ADR 0045, wish 26b): a new person outside the household gets the age
+// Children's portions (docs/plans/kids.md, wish 26b): a new person outside the household gets the age
 // group "1 to 3 years"; the person page names the share, and a recipe cooked for everyone
 // says "… und 1 Kind". Fresh household, so the shared demo people stay as they are.
 test('Person: a toddler counts as half a portion on the recipe page', async ({ page }, info) => {

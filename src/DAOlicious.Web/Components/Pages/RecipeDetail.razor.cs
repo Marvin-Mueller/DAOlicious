@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using Microsoft.AspNetCore.Components;
 
 namespace DAOlicious.Web.Components.Pages;
@@ -20,6 +21,7 @@ public partial class RecipeDetail
     [Inject] private DAOlicious.Web.Import.IImportJobScheduler Jobs { get; set; } = null!;
 
     [Inject] private DAOlicious.Web.Import.DraftReading Reading { get; set; } = null!;
+    [Inject] private IServiceProvider Services { get; set; } = null!;
 
     /// <summary>Where the written version stands for the party (wish 15c stage 2).</summary>
     private Recipes.WrittenVariantState _written = Recipes.WrittenVariantState.Nothing;
@@ -37,14 +39,14 @@ public partial class RecipeDetail
     {
         _written = _adapted is null
             ? Recipes.WrittenVariantState.Nothing
-            : Recipes.RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, _audience, Jobs, Reading) ?? Recipes.WrittenVariantState.Nothing;
+            : Recipes.RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, _audience, Jobs, Reading, Services.CurrentHousehold().Id) ?? Recipes.WrittenVariantState.Nothing;
         _writtenRecipe = Recipes.RecipeVariantEndpoints.AcceptedVersion(_written, Id, RecipeQuery, _audience);
     }
 
     /// <summary>
     /// Only compares the people's dislikes with the canonical names stored at import and, when
     /// shown translated, the translated items of the lines (no lookup); each note names the
-    /// recipe's own line in the shown language. Hot lines (stamped at ingest, ADR 0045 point 4)
+    /// recipe's own line in the shown language. Hot lines (stamped at ingest, docs/plans/kids.md point 4)
     /// follow for each person who likes it mild, unless a dislike note already names that line
     /// for the same person.
     /// </summary>

@@ -5,7 +5,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// What is at home ("Zu Hause", wish 20b, ADR 0040), in <c>pantry.json</c> in the household
+/// What is at home ("Zu Hause", wish 20b, docs/features/pantry.md), in <c>pantry.json</c> in the household
 /// folder (ADR 0027; also in the backup and the export). One row per item key, shared by the
 /// whole household; the rules are pure (<see cref="Pantry"/>). Pure display: the pantry never
 /// changes a verdict. Runtime path: file reads and writes only.

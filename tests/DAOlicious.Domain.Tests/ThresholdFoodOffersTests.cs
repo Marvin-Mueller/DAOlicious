@@ -1,6 +1,6 @@
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Ingredient offers "count up to X g as fine" (ADR 0035 rule 2, wish 16c).</summary>
+/// <summary>Ingredient offers "count up to X g as fine" (docs/features/personal-thresholds.md rule 2, wish 16c).</summary>
 public sealed class ThresholdFoodOffersTests
 {
     private static readonly DateOnly Today = new(2026, 12, 8);

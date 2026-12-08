@@ -1,6 +1,6 @@
 namespace DAOlicious.Data.Tests;
 
-/// <summary>The freezer as pantry rows (wish 24c, ADR 0042 point 5): in on cooked, out on eaten, never below zero.</summary>
+/// <summary>The freezer as pantry rows (wish 24c, docs/features/meal-prep.md point 5): in on cooked, out on eaten, never below zero.</summary>
 public sealed class FreezerTests
 {
     private static readonly DateOnly Monday = new(2026, 12, 7);

@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// How long an opened, refrigerated food keeps (ADR 0040 point 5, wish 20d), as the ingest
+/// How long an opened, refrigerated food keeps (docs/features/pantry.md point 5, wish 20d), as the ingest
 /// exported it from the knowledge base (<c>storage_rules</c>, data contract version 8).
 /// </summary>
 /// <param name="Id">Rule id ("milk").</param>

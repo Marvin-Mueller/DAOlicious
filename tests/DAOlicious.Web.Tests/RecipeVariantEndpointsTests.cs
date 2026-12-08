@@ -18,7 +18,7 @@ public sealed partial class ShoppingEndpointsTests
             new(id, "0=Laktosefreie Sahne", Verdict.Green,
                 [new(new("200 ml Laktosefreie Sahne", "laktosefreie sahne", 200, "ml", "Supporting"), 0)],
                 [], ["Laktosefreie Sahne nur leicht erwärmen, nicht kochen.", "Backen."],
-                [new("step", 0, "Laktosefreie Sahne flockt beim Kochen leichter aus.")],
+                [new("ingredient", 0, "Laktosefrei, sonst gleich."), new("step", 0, "Laktosefreie Sahne flockt beim Kochen leichter aus.")],
                 null, null, null, null, false, "hash", "2026-12-08T10:00:00Z"),
         ];
         return id;
@@ -36,6 +36,9 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Contains("Neue angepasste Fassung: einmal prüfen", review, StringComparison.Ordinal);
         Assert.Contains("Laktosefreie Sahne flockt beim Kochen leichter aus.", review, StringComparison.Ordinal);
         Assert.DoesNotContain("nur leicht erwärmen", review, StringComparison.Ordinal);
+        // The change names the ingredient only: the written amount is for the recipe's servings.
+        Assert.Contains("<strong class=\"written__what\">Laktosefreie Sahne</strong>", review, StringComparison.Ordinal);
+        Assert.DoesNotContain(">200 ml Laktosefreie Sahne</strong>", review, StringComparison.Ordinal);
 
         var taken = await PostAsync($"/recipe/{id}", RecipeVariantEndpoints.AnswerPath,
             new() { ["recipeId"] = id, ["key"] = id + "|0=Laktosefreie Sahne", ["answer"] = "ja" });

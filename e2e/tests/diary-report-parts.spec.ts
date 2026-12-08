@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { ownPerson } from './diary-person';
 
-// Choosing what goes into the doctor report (ADR 0051, wish 29b): "Inhalt" opens a sheet,
+// Choosing what goes into the doctor report (docs/features/doctor-report.md, wish 29b): "Inhalt" opens a sheet,
 // notes are off by default, switching them on and "Übernehmen" puts them into the report
 // and the footer line says so. A person of its own, so the demo diary stays as it was.
 

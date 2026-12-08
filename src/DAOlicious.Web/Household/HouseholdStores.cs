@@ -112,7 +112,7 @@ public sealed class HouseholdStores
     /// <summary>"Our product" per item and market.</summary>
     public ShoppingProductStore Products { get; }
 
-    /// <summary>What is at home (pantry, ADR 0040).</summary>
+    /// <summary>What is at home (pantry, docs/features/pantry.md).</summary>
     public PantryStore Pantry { get; }
 
     /// <summary>Food and symptom diary.</summary>
@@ -121,13 +121,13 @@ public sealed class HouseholdStores
     /// <summary>The week plan.</summary>
     public MealPlanStore MealPlan { get; }
 
-    /// <summary>Votes on tonight's dish (ADR 0050).</summary>
+    /// <summary>Votes on tonight's dish (docs/plans/dish-vote.md).</summary>
     public DishVoteStore Votes { get; }
 
-    /// <summary>Household settings of the week plan (weekly budget, ADR 0044).</summary>
+    /// <summary>Household settings of the week plan (weekly budget, docs/plans/budget.md).</summary>
     public PlanSettingsStore PlanSettings { get; }
 
-    /// <summary>Named meal slots with a serving time (occasions, ADR 0053).</summary>
+    /// <summary>Named meal slots with a serving time (occasions, docs/features/occasions.md).</summary>
     public OccasionStore Occasions { get; }
 
     /// <summary>Markets near the household and favourites.</summary>
@@ -153,7 +153,7 @@ public sealed class HouseholdStores
 
     /// <summary>Which substitutes worked for the household (wish 36c); reorders substitutes only.</summary>
     public SubstituteExperienceStore SubstituteExperience { get; }
-    /// <summary>Invitation links for guests of one meal (ADR 0047).</summary>
+    /// <summary>Invitation links for guests of one meal (docs/features/guests.md).</summary>
     public GuestInviteStore GuestInvites { get; }
 }
 
@@ -162,7 +162,7 @@ public sealed class HouseholdStores
 /// <param name="Commands">Changes recipes (delete, restore, servings).</param>
 /// <param name="Products">Reads checked products.</param>
 /// <param name="Photos">The household's own recipe photos.</param>
-/// <param name="StorageRules">How long opened foods keep (ADR 0040 point 5), exported with the DB.</param>
+/// <param name="StorageRules">How long opened foods keep (docs/features/pantry.md point 5), exported with the DB.</param>
 public sealed record HouseholdRecipes(
     DAOlicious.Data.IRecipeQuery Query,
     DAOlicious.Data.IRecipeCommands Commands,

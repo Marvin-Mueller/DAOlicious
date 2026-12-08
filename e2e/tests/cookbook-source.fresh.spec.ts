@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// From a book (ADR 0059, wish 40b): on the edit page "Aus einem Buch?" opens, takes book and
+// From a book (docs/plans/cookbook-pages.md, wish 40b): on the edit page "Aus einem Buch?" opens, takes book and
 // page, and after saving the recipe page shows the book line; the edit page suggests the
 // book next time. Fresh household, so the shared demo recipes keep no book.
 test('Edit: a recipe gets its cookbook, the recipe page shows it', async ({ page }, info) => {

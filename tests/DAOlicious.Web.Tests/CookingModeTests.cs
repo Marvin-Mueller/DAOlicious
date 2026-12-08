@@ -6,7 +6,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Cooking mode (ADR 0021): durations as timers, ingredients per step, the page.</summary>
+/// <summary>Cooking mode (docs/features/cooking-mode.md): durations as timers, ingredients per step, the page.</summary>
 public sealed class CookingModeTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-cook-" + Guid.NewGuid().ToString("N"));

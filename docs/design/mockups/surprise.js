@@ -1,5 +1,4 @@
-// Mock-up of "Überrasch mich" in the "Woche füllen" block (ADR 0057, plan
-// docs/plans/auto-2026-12-08-surprise-design.md). Not shipped code: it rewrites the live
+// Mock-up of "Überrasch mich" in the "Woche füllen" block (docs/features/surprise-me.md). Not shipped code: it rewrites the live
 // week plan in the browser so the mock-up uses the real tokens and components. Render:
 // start the app with demo data (skill check-ui), open `/woche` at 390 px, set
 // `window.MOCK_STATE` and evaluate this file, e.g. with Playwright `page.evaluate(...)`, in

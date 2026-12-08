@@ -56,7 +56,7 @@ public sealed record PartialSubstitution(
     /// for the whole table: a label check does not help someone who does not tolerate the
     /// ingredient itself, a substitute they do not tolerate either is no help, and the load it
     /// still carries must not count for them (a legacy candidate without a load counts as fine).
-    /// Also used by the substitute sheet (ADR 0056) to say for whom a candidate does not fit.
+    /// Also used by the substitute sheet (docs/features/substitutes.md) to say for whom a candidate does not fit.
     /// </summary>
     public static bool IsFineFor(Substitution candidate, FlaggedIngredient flag, IntoleranceSettings settings)
     {

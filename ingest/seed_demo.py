@@ -35,7 +35,7 @@ DEFAULT_DB = REPO_ROOT / "data" / "recipes.db"
 # Full SIGHI list (private data repo) when present, else the small demo excerpt.
 SIGHI_CACHE = REPO_ROOT / "data" / "sighi-cache.json"
 SIGHI_DEMO = REPO_ROOT / "data" / "sighi-demo.json"
-# CC0 dish photos (docs/assets/README.md); one doubles as a step picture (ADR 0060).
+# CC0 dish photos (docs/assets/README.md); one doubles as a step picture (docs/plans/step-media.md).
 DEMO_PHOTOS = REPO_ROOT / "docs" / "assets" / "demo-photos"
 INGESTED_AT = "2026-06-10T10:00:00Z"  # fixed value -> deterministic
 

@@ -8,7 +8,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Occasions and their prep timeline (wish 33b, ADR 0053).</summary>
+/// <summary>Occasions and their prep timeline (wish 33b, docs/features/occasions.md).</summary>
 public sealed class OccasionTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 8);

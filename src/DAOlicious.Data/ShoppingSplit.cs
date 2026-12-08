@@ -1,12 +1,12 @@
 namespace DAOlicious.Data;
 
-/// <summary>One person's part of a shared trip in one market: the departments they walk (ADR 0064).</summary>
+/// <summary>One person's part of a shared trip in one market: the departments they walk (docs/plans/shopping-together.md).</summary>
 /// <param name="PersonId">Id of the person (profile) who shops this part.</param>
 /// <param name="Departments">Department keys of this part, in walking order (<see cref="ShoppingDepartments"/>).</param>
 public sealed record ShoppingPart(string PersonId, IReadOnlyList<string> Departments);
 
 /// <summary>
-/// Splits a trip in one market between the people shopping along (wish 42b, ADR 0064 point 2).
+/// Splits a trip in one market between the people shopping along (wish 42b, docs/plans/shopping-together.md point 2).
 /// Parts are departments, because the list is grouped by them: each person walks one contiguous
 /// stretch of the store in its walking order, balanced by open line count. Pure and
 /// deterministic: same input, same split; ties go to the earlier person.

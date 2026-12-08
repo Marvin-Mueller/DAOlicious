@@ -12,7 +12,7 @@ public sealed record BatchDay(DateOnly Day, bool Ticked, bool Full, bool OtherBa
 }
 
 /// <summary>
-/// Meal prep in the week plan (ADR 0042, wish 24b): one meal is cooked as a batch, later days
+/// Meal prep in the week plan (docs/features/meal-prep.md, wish 24b): one meal is cooked as a batch, later days
 /// and freezer portions eat from it. Pure rules over the stored plan: which days the sheet
 /// offers, and how saving the sheet changes the plan. The relation itself is read by
 /// <see cref="CookOnce"/>.

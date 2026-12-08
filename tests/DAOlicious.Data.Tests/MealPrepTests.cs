@@ -3,7 +3,7 @@ using DAOlicious.Data;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Meal prep (ADR 0042): later meals and freezer portions eat from one batch.</summary>
+/// <summary>Meal prep (docs/features/meal-prep.md): later meals and freezer portions eat from one batch.</summary>
 public sealed class MealPrepTests
 {
     private static readonly DateOnly Today = new(2026, 12, 7);

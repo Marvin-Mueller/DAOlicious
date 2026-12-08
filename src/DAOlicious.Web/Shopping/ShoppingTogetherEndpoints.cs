@@ -5,7 +5,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// "Gemeinsam einkaufen" on the trip card (wish 42b, ADR 0064): start a split of the trip in
+/// "Gemeinsam einkaufen" on the trip card (wish 42b, docs/plans/shopping-together.md): start a split of the trip in
 /// one market between the people shopping along, move a department to the next person, end it.
 /// Plain form posts that patch the shopping list in place; the stored split bumps the list
 /// version, so the other phones reload with it.
@@ -57,7 +57,7 @@ public static class ShoppingTogetherEndpoints
 
     /// <summary>
     /// The people picked in the sheet that are people of the household, each once, this device's
-    /// person first (ADR 0064 point 5), the others in the order picked.
+    /// person first (docs/plans/shopping-together.md point 5), the others in the order picked.
     /// </summary>
     public static IReadOnlyList<string> Shoppers(IEnumerable<string> picked, string? me, IReadOnlySet<string> known)
     {

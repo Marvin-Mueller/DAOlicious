@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// For the substitute sheet (ADR 0056): for whom at the table a stored candidate does not fit,
+/// For the substitute sheet (docs/features/substitutes.md): for whom at the table a stored candidate does not fit,
 /// and why. Reads only the stored flag (runtime stays read-only), same rules as the choice of
 /// the substitute (<see cref="PartialSubstitution.IsFineFor"/>), so the sheet never says
 /// "fits" where the recipe page would not offer it.

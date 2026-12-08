@@ -39,7 +39,8 @@ public sealed record WrittenVariantState(WrittenVariantStep Step, string SwapKey
 
     /// <summary>
     /// Decides the state. <paramref name="verdictFor"/> evaluates a variant for the party;
-    /// <paramref name="recentJobs"/> are the queue's recent jobs of the request's household.
+    /// <paramref name="recentJobs"/> are the queue's recent jobs; only those of
+    /// <paramref name="householdId"/> count, so another household's request never shows here.
     /// </summary>
     public static WrittenVariantState For(
         string recipeId,
@@ -48,6 +49,7 @@ public sealed record WrittenVariantState(WrittenVariantStep Step, string SwapKey
         Func<StoredVariant, Verdict> verdictFor,
         IReadOnlyDictionary<string, bool>? answers,
         IEnumerable<ImportJob> recentJobs,
+        string householdId,
         bool canWrite)
     {
         ArgumentNullException.ThrowIfNull(recentJobs);
@@ -70,7 +72,7 @@ public sealed record WrittenVariantState(WrittenVariantStep Step, string SwapKey
 
         // Newest job for exactly these swaps first: a running one means "being written".
         var last = recentJobs
-            .Where(j => j.Kind == ImportJobKind.Variant && j.VariantOf == recipeId && j.Swaps == key)
+            .Where(j => j.Kind == ImportJobKind.Variant && j.VariantOf == recipeId && j.Swaps == key && j.IsFor(householdId))
             .MaxBy(j => j.EnqueuedAt);
         return (last, canWrite) switch
         {

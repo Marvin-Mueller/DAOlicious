@@ -1,6 +1,6 @@
 namespace DAOlicious.Data.Tests;
 
-/// <summary>The opened hint of a pantry item from the stored rules (ADR 0040 point 5, wish 20d).</summary>
+/// <summary>The opened hint of a pantry item from the stored rules (docs/features/pantry.md point 5, wish 20d).</summary>
 public sealed class PantryStorageTests
 {
     private static readonly DateOnly Today = new(2026, 12, 8);

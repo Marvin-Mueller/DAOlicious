@@ -85,7 +85,7 @@ public static class VerdictRule
     /// <summary>
     /// Whether this flag is problematic for the given settings. The person's own experience
     /// comes first: an ingredient they do not tolerate always counts; one they tolerate (at this
-    /// amount, ADR 0035) counts only for an avoided trait without a dose (diet, allergy), never
+    /// amount, docs/features/personal-thresholds.md) counts only for an avoided trait without a dose (diet, allergy), never
     /// for its histamine or lactose load or a dose-sensitive trait.
     /// </summary>
     public static bool IsProblematic(FlaggedIngredient flag, IntoleranceSettings settings)

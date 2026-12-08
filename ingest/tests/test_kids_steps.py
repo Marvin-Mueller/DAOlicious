@@ -1,4 +1,4 @@
-"""Steps children can help with, tagged at ingest (ADR 0045 point 5, wish 26b stage 4)."""
+"""Steps children can help with, tagged at ingest (docs/plans/kids.md point 5, wish 26b stage 4)."""
 
 from __future__ import annotations
 

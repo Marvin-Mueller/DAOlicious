@@ -14,8 +14,7 @@ namespace DAOlicious.Web.Shopping;
 /// </param>
 /// <param name="Pending">
 /// Prepared for the "Open in Bring!" button but not used yet: the public page does not open.
-/// The tap that opens Bring! activates it in the background (one tap, see
-/// <c>docs/plans/auto-2026-12-07-shopping-stage-2.md</c>). False in old files.
+/// The tap that opens Bring! activates it in the background (one tap). False in old files.
 /// </param>
 public sealed record ShoppingShare(string Token, DateTimeOffset Created, string? Language = null, bool Pending = false);
 

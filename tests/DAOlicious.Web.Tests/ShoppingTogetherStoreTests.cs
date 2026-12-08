@@ -3,7 +3,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The stored split of a trip between people shopping along (wish 42b, ADR 0064 point 4).</summary>
+/// <summary>The stored split of a trip between people shopping along (wish 42b, docs/plans/shopping-together.md point 4).</summary>
 public sealed class ShoppingTogetherStoreTests : IDisposable
 {
     private static readonly DateTimeOffset Noon = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);

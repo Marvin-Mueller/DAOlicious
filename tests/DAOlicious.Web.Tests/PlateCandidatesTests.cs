@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Which own recipes the meal sheet offers first and a plate photo may match (wish 38b, ADR 0061).</summary>
+/// <summary>Which own recipes the meal sheet offers first and a plate photo may match (wish 38b, docs/features/plate-photo.md).</summary>
 public sealed class PlateCandidatesTests
 {
     private static readonly DateOnly Today = new(2026, 12, 8);
@@ -73,7 +73,7 @@ public sealed class PlateCandidatesTests
     }
 }
 
-/// <summary>Plate folders in the draft store (wish 38b, ADR 0061).</summary>
+/// <summary>Plate folders in the draft store (wish 38b, docs/features/plate-photo.md).</summary>
 public sealed class DraftStorePlateTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-plate-drafts-" + Guid.NewGuid().ToString("N"));

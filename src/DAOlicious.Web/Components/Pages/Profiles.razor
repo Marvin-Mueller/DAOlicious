@@ -148,7 +148,7 @@
         _groups = Audiences.Groups;
         // The household is the default group; without one everybody belongs to it.
         _home = _groups.FirstOrDefault(g => g.IsDefault);
-        // Guests of one meal (ADR 0047) have their own short list.
+        // Guests of one meal (docs/features/guests.md) have their own short list.
         _guests = [.. _people.Where(p => p.Guest is not null)];
         _household = [.. _people.Where(p => p.Guest is null && (_home is null || _home.MemberIds.Contains(p.Id)))];
         _others = [.. _people.Where(p => p.Guest is null && !_household.Contains(p))];

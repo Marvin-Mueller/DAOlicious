@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Profiles;
 
@@ -53,7 +54,7 @@ public static class RecipeVariantEndpoints
     private static IResult Handle(IFormCollection form, HttpContext ctx, VariantServices services, Action<string, WrittenVariantState> act)
     {
         var id = form["recipeId"].ToString();
-        if (StateFor(id, services.Recipes, services.Extras, services.Audiences.Resolve(ctx), services.Jobs, services.Reading) is not { } state)
+        if (StateFor(id, services.Recipes, services.Extras, services.Audiences.Resolve(ctx), services.Jobs, services.Reading, ctx.RequestServices.CurrentHousehold().Id) is not { } state)
         {
             return Results.LocalRedirect("/");
         }
@@ -64,10 +65,12 @@ public static class RecipeVariantEndpoints
 
     /// <summary>
     /// The written-version state of a recipe for <paramref name="audience"/>, or null when the
-    /// recipe is unknown. Reads only stored data (no scoring, no network).
+    /// recipe is unknown. Reads only stored data (no scoring, no network). Only requests of
+    /// <paramref name="householdId"/> count as "being written" (ADR 0036).
     /// </summary>
     public static WrittenVariantState? StateFor(
-        string? id, IRecipeQuery recipes, RecipeExtrasStore extras, ActiveAudience audience, IImportJobScheduler jobs, DraftReading reading)
+        string? id, IRecipeQuery recipes, RecipeExtrasStore extras, ActiveAudience audience, IImportJobScheduler jobs, DraftReading reading,
+        string householdId)
     {
         ArgumentNullException.ThrowIfNull(recipes);
         ArgumentNullException.ThrowIfNull(extras);
@@ -84,7 +87,7 @@ public static class RecipeVariantEndpoints
         var adapted = AdaptedRecipe.For(original.EvaluatedFor(settings));
         return WrittenVariantState.For(
             id, adapted, recipes.Variants(id), v => v.On(original).EvaluatedFor(settings).Verdict,
-            extras.Get(id).Variants, jobs.Recent(RecentJobs), reading.Enabled);
+            extras.Get(id).Variants, jobs.Recent(RecentJobs), householdId, reading.Enabled);
     }
 
     /// <summary>

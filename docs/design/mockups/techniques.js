@@ -1,5 +1,4 @@
-// Mock-up of technique how-tos in the cooking mode (ADR 0054, plan
-// docs/plans/auto-2026-12-08-techniques-design.md). Not shipped code: it rewrites the live
+// Mock-up of technique how-tos in the cooking mode (docs/features/techniques.md). Not shipped code: it rewrites the live
 // cooking page in the browser so the mock-up uses the real tokens and components. Render:
 // start the app with demo data (skill check-ui), open
 // `/recipe/yellow-pasta-cremefraiche/kochen#schritt-4` at 390 px, set `window.MOCK_STATE`
@@ -45,7 +44,7 @@ if (state === 'help') {
   return;
 }
 
-// The screen whose text holds the tagged word ("anschwitzen", ADR 0054 decision 2).
+// The screen whose text holds the tagged word ("anschwitzen", docs/features/techniques.md decision 2).
 const screen = [...document.querySelectorAll('.cook-step')]
   .find(li => li.querySelector('.cook-step__text')?.textContent.includes('anschwitzen'));
 screen.querySelector('.cook-step__text').insertAdjacentHTML('afterend', `

@@ -14,19 +14,30 @@ public sealed class WrittenVariantStateTests
     private static readonly StoredVariant Variant =
         new("gratin", "1=Hafersahne", Verdict.Green, [], [], [], [], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z");
 
-    private static ImportJob Job(ImportJobState state, string swaps = "1=Hafersahne", int minute = 0) =>
+    private const string Home = DAOlicious.Web.Household.HouseholdRegistry.HomeId;
+
+    private static ImportJob Job(ImportJobState state, string swaps = "1=Hafersahne", int minute = 0, string? household = null) =>
         new(Guid.NewGuid(), ImportJobKind.Variant, null, state, new DateTimeOffset(2026, 12, 8, 10, minute, 0, TimeSpan.Zero),
-            VariantOf: "gratin", Swaps: swaps);
+            VariantOf: "gratin", Swaps: swaps, HouseholdId: household);
 
     private static WrittenVariantState State(
         AdaptedRecipe? adapted = null, StoredVariant[]? variants = null, Dictionary<string, bool>? answers = null,
         ImportJob[]? jobs = null, bool canWrite = true) =>
-        WrittenVariantState.For("gratin", adapted ?? Adapted, variants ?? [], v => v.Verdict, answers, jobs ?? [], canWrite);
+        WrittenVariantState.For("gratin", adapted ?? Adapted, variants ?? [], v => v.Verdict, answers, jobs ?? [], Home, canWrite);
+
+    [Fact]
+    public void AnotherHouseholdsRequest_DoesNotShowAsWriting()
+    {
+        var other = State(jobs: [Job(ImportJobState.Running, household: "h-other"), Job(ImportJobState.Failed, minute: 5, household: "h-other")]);
+
+        Assert.Equal(WrittenVariantStep.CanRequest, other.Step);
+        Assert.False(other.LastFailed);
+    }
 
     [Fact]
     public void NoAdaptedView_ShowsNothing()
     {
-        Assert.Equal(WrittenVariantStep.None, WrittenVariantState.For("gratin", null, [Variant], v => v.Verdict, null, [], true).Step);
+        Assert.Equal(WrittenVariantStep.None, WrittenVariantState.For("gratin", null, [Variant], v => v.Verdict, null, [], Home, true).Step);
         Assert.Equal(WrittenVariantStep.None, State(adapted: new AdaptedRecipe([], [], [])).Step);
     }
 

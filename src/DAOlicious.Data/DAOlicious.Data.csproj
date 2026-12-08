@@ -9,7 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Portion factors per age band (ADR 0045), read at runtime. -->
+    <!-- Portion factors per age band (docs/plans/kids.md), read at runtime. -->
     <EmbeddedResource Include="data\portion-factors.json" LogicalName="DAOlicious.Data.portion-factors.json" />
   </ItemGroup>
 

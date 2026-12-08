@@ -6,7 +6,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The vote on tonight's dish (ADR 0050): candidates, counting and the store.</summary>
+/// <summary>The vote on tonight's dish (docs/plans/dish-vote.md): candidates, counting and the store.</summary>
 public sealed class DishVoteTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 9);

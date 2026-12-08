@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Ich habe noch" on the recipe list (wish 28b, ADR 0048): words, filter, order, URL.</summary>
+/// <summary>"Ich habe noch" on the recipe list (wish 28b, docs/features/leftovers.md): words, filter, order, URL.</summary>
 public sealed class RecipeHaveFilterTests
 {
     private static readonly IReadOnlyDictionary<string, RecipeExtras> NoExtras = new Dictionary<string, RecipeExtras>();

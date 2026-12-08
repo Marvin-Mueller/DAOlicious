@@ -1,6 +1,6 @@
 namespace DAOlicious.Data.Tests;
 
-/// <summary>"Was ist aufgebraucht?" after cooking (wish 20b part 2, ADR 0040 point 4).</summary>
+/// <summary>"Was ist aufgebraucht?" after cooking (wish 20b part 2, docs/features/pantry.md point 4).</summary>
 public sealed class PantryCookedTests
 {
     private static readonly DateOnly Monday = new(2026, 12, 7);

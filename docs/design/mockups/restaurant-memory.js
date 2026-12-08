@@ -1,4 +1,4 @@
-// Mock-up of the restaurant memory (ADR 0066, plan docs/plans/auto-2026-12-08-restaurant-memory-design.md).
+// Mock-up of the restaurant memory (docs/plans/restaurant-memory.md, plan docs/plans/restaurant-memory.md).
 // Not shipped code: it rewrites the live "Auswärts essen" menu page in the browser so the
 // mock-up uses the real tokens and components. Render: start the app with demo data (skill
 // check-ui), open /auswaerts/speisekarte at 390 px, set `window.MOCK_STATE` and evaluate this
