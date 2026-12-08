@@ -40,7 +40,7 @@ public sealed partial class SqliteRecipeQuery
             var replaces = ReadReplaces(ingredientsJson, lines.Length);
             variants.Add(new StoredVariant(
                 reader.GetString(0),
-                reader.GetString(1).Split('|', StringSplitOptions.RemoveEmptyEntries),
+                reader.GetString(1),
                 (Verdict)reader.GetInt32(2),
                 [.. lines.Select((line, i) => new VariantLine(line, replaces[i]))],
                 DeserializeFlags(reader.GetString(4)),

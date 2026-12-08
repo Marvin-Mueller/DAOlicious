@@ -21,10 +21,10 @@ from daolicious_ingest.llm_variant import (
 )
 from daolicious_ingest.write_db import create_schema, upsert_recipe
 from daolicious_ingest.write_variant import (
-    concerns_key,
     refresh_variants,
     stale_variants,
     swaps_for,
+    swaps_key,
     write_variant,
 )
 
@@ -176,8 +176,9 @@ def test_no_writer_without_a_key_or_when_switched_off():
     assert default_writer(None, {"ANTHROPIC_API_KEY": "k", "DAOLICIOUS_VARIANTS": "off"}) is None
 
 
-def test_concerns_key_is_sorted_and_distinct():
-    assert concerns_key(["lactose", "histamine", "lactose", " "]) == "histamine|lactose"
+def test_swaps_key_lists_the_swaps_by_line():
+    swaps = (Swap(4, "mehl", "Reismehl"), Swap(1, "sahne", "Hafersahne"))
+    assert swaps_key(swaps) == "1=Hafersahne|4=Reismehl"
 
 
 # ─── Job and storage ──────────────────────────────────────────────────────────
@@ -249,7 +250,6 @@ def test_a_written_variant_is_rated_and_stored(db):
     result = write_variant(
         db,
         "gratin",
-        ["lactose"],
         {1: "Hafersahne"},
         writer=writer,
         score_fn=_score,
@@ -259,7 +259,11 @@ def test_a_written_variant_is_rated_and_stored(db):
     assert writer.sources[0].swaps == (Swap(1, "sahne", "Hafersahne"),)
     assert writer.sources[0].times == (15, 40, None, 55)
     (row,) = _rows(db)
-    assert (row["recipe_id"], row["base"], row["concerns"]) == ("gratin", "original", "lactose")
+    assert (row["recipe_id"], row["base"], row["concerns"]) == (
+        "gratin",
+        "original",
+        "1=Hafersahne",
+    )
     assert row["verdict"] == 0
     assert row["cook_time_minutes"] == 45
     lines = json.loads(row["ingredients_json"])
@@ -270,17 +274,15 @@ def test_a_written_variant_is_rated_and_stored(db):
 
 
 def test_nothing_is_stored_when_the_answer_does_not_fit(db):
-    result = write_variant(
-        db, "gratin", ["lactose"], {1: "Hafersahne"}, writer=_Writer(None), score_fn=_score
-    )
+    result = write_variant(db, "gratin", {1: "Hafersahne"}, writer=_Writer(None), score_fn=_score)
     assert result == "failed"
     assert _rows(db) == []
 
 
 def test_missing_recipe_and_missing_writer(db, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    assert write_variant(db, "nope", ["lactose"], {1: "x"}, writer=_Writer(None)) == "missing"
-    assert write_variant(db, "gratin", ["lactose"], {1: "x"}, score_fn=_score) == "off"
+    assert write_variant(db, "nope", {1: "x"}, writer=_Writer(None)) == "missing"
+    assert write_variant(db, "gratin", {1: "x"}, score_fn=_score) == "off"
 
 
 def test_a_swap_needs_a_line_the_recipe_has(db):
@@ -292,12 +294,10 @@ def test_a_swap_needs_a_line_the_recipe_has(db):
 
 
 def test_a_variant_goes_stale_when_its_base_text_changes(db):
-    write_variant(
-        db, "gratin", ["lactose"], {1: "Hafersahne"}, writer=_Writer(_answer()), score_fn=_score
-    )
+    write_variant(db, "gratin", {1: "Hafersahne"}, writer=_Writer(_answer()), score_fn=_score)
     conn = sqlite3.connect(db)
     conn.execute("UPDATE recipes SET instructions_json = ? WHERE id = 'gratin'", ('["Neu."]',))
-    assert stale_variants(conn) == [("gratin", "original", "lactose")]
+    assert stale_variants(conn) == [("gratin", "original", "1=Hafersahne")]
     conn.close()
 
 
@@ -310,7 +310,7 @@ def test_change_is_a_plain_value():
 
 def _write(db: str) -> None:
     result = write_variant(
-        db, "gratin", ["lactose"], {1: "Hafersahne"}, writer=_Writer(_answer()), score_fn=_score
+        db, "gratin", {1: "Hafersahne"}, writer=_Writer(_answer()), score_fn=_score
     )
     assert result == "written"
 

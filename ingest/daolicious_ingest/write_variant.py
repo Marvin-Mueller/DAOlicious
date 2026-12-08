@@ -13,7 +13,7 @@ the app keeps the derived view of stage 15b.
 CLI::
 
     python -m daolicious_ingest.write_variant --db data/recipes.db \\
-        --recipe yellow-kartoffelgratin --concerns lactose --swap 2=Hafersahne
+        --recipe yellow-kartoffelgratin --swap 2=Hafersahne
 """
 
 from __future__ import annotations
@@ -55,9 +55,15 @@ _TIME_KEYS: tuple[str, ...] = (
 ScoreFn = Callable[[dict[str, Any]], dict[str, Any]]
 
 
-def concerns_key(concerns: Sequence[str]) -> str:
-    """The stored key of a set of concerns: distinct, sorted, joined with ``|``."""
-    return "|".join(sorted({c.strip() for c in concerns if c.strip()}))
+def swaps_key(swaps: Sequence[Swap]) -> str:
+    """What a variant resolves, as stored in ``recipe_variants.concerns``: ``line=substitute``
+    per swap, by line, joined with ``|`` (``1=Hafersahne|4=Reismehl``).
+
+    Keyed by the swaps rather than by trait names (ADR 0034 addendum): two parties that need
+    the same substitutes share one variant, and the runtime finds it from the substitutes it
+    already picked (``StoredVariant.SwapKey`` in C#, same format).
+    """
+    return "|".join(f"{s.line}={s.substitute}" for s in sorted(swaps, key=lambda s: s.line))
 
 
 def read_base(conn: sqlite3.Connection, recipe_id: str) -> dict[str, Any] | None:
@@ -239,7 +245,6 @@ def refresh_variants(conn: sqlite3.Connection, stamp: str, score_fn: ScoreFn) ->
 def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
     db_path: str,
     recipe_id: str,
-    concerns: Sequence[str],
     picks: dict[int, str],
     *,
     writer: VariantWriter | None = None,
@@ -251,9 +256,8 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
     Never raises for LLM problems: without a writer or with an answer that does not fit the
     recipe nothing is stored and the app keeps its derived view.
     """
-    key = concerns_key(concerns)
-    if not key or not picks:
-        raise ValueError("A variant needs at least one concern and one swap.")
+    if not picks:
+        raise ValueError("A variant needs at least one swap.")
     conn = connect(db_path)
     try:
         create_schema(conn)
@@ -265,7 +269,8 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
             return "off"
         recipe = base_source(row)
         times = tuple(row[k] for k in _TIME_KEYS)
-        variant = writer.write(VariantSource(recipe, times, swaps_for(row, picks)))
+        swaps = swaps_for(row, picks)
+        variant = writer.write(VariantSource(recipe, times, swaps))
         if variant is None:
             return "failed"
         enriched = rate(row, variant, score_fn or score_recipe)
@@ -273,7 +278,7 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
         upsert_variant(
             conn,
             recipe_id=recipe_id,
-            concerns=key,
+            concerns=swaps_key(swaps),
             variant=variant,
             enriched=enriched,
             source_hash=recipe.source_hash(),
@@ -304,13 +309,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Write an adapted variant of a stored recipe.")
     parser.add_argument("--db", default="data/recipes.db")
     parser.add_argument("--recipe", required=True, help="Recipe ID")
-    parser.add_argument("--concerns", required=True, help="Comma-separated concerns it resolves")
     parser.add_argument(
         "--swap", action="append", type=_parse_swap, required=True, help="LINE=SUBSTITUTE"
     )
     args = parser.parse_args(argv)
-    result = write_variant(args.db, args.recipe, args.concerns.split(","), dict(args.swap))
-    _log.info("Variant of %s (%s): %s", args.recipe, args.concerns, result)
+    result = write_variant(args.db, args.recipe, dict(args.swap))
+    _log.info("Variant of %s: %s", args.recipe, result)
     print(result)
 
 

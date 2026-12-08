@@ -45,7 +45,7 @@ public sealed class StoredVariantTests : IDisposable
 
     private void InsertVariant(string changes = """[{"kind":"new_ingredient","where":1,"reason":"Bindet."},{"kind":"time","where":-1,"reason":"Länger."}]""") =>
         _connection.Execute("""
-            INSERT INTO recipe_variants VALUES ('gratin', 'original', 'histamine|lactose',
+            INSERT INTO recipe_variants VALUES ('gratin', 'original', '0=Hafersahne',
                 '[{"raw":"200 ml Hafersahne","canonical_name":"hafersahne","amount":200,"unit":"ml","role":"Supporting","replaces":0},
                   {"raw":"1 TL Maisstärke","canonical_name":"maisstärke","amount":1,"unit":"TL","role":"Supporting","replaces":-1}]',
                 '["Hafersahne mit Stärke verrühren und 45 Minuten backen."]', '[]', @changes, 0,
@@ -65,8 +65,8 @@ public sealed class StoredVariantTests : IDisposable
         var variant = Assert.Single(_query.Variants("gratin"));
 
         Assert.Equal("original", variant.Base);
-        Assert.Equal(["histamine", "lactose"], variant.Concerns);
-        Assert.Equal("original|histamine|lactose", variant.Key);
+        Assert.Equal("0=Hafersahne", variant.SwapKey);
+        Assert.Equal("original|0=Hafersahne", variant.Key);
         Assert.Equal(Verdict.Green, variant.Verdict);
         Assert.Equal([0, -1], variant.Ingredients.Select(l => l.Replaces));
         Assert.True(variant.Ingredients[1].IsNew);
@@ -103,4 +103,8 @@ public sealed class StoredVariantTests : IDisposable
         Assert.Equal(45, detail.CookTimeMinutes);
         Assert.Equal("Hafersahne mit Stärke verrühren und 45 Minuten backen.", Assert.Single(detail.Instructions));
     }
+
+    [Fact]
+    public void SwapKeyOf_MatchesTheIngestFormat() =>
+        Assert.Equal("1=Hafersahne|4=Reismehl", StoredVariant.SwapKeyOf([(4, "Reismehl"), (1, "Hafersahne")]));
 }

@@ -81,6 +81,7 @@ other gaps).
 | Traffic light with reasons ("Why yellow?") | ✅ | |
 | Substitutes per ingredient | ✅ | |
 | Adapted recipe: "Original · Adapted" switch, substitutes in the lines (amount × ratio) and next to the original in the steps | ✅ M | recipe page and print; cooking mode, share and list follow in 15d; ADR 0034, `docs/plans/auto-2026-12-08-rewrite-deterministic.md` |
+| Written variant where a substitute cooks differently (steps, amounts, times), on request, reviewed once | 🟡 M | stage 1 built (storage, ingest job, re-rating, reader); request, review and display follow; ADR 0034 addendum, `docs/plans/auto-2026-12-08-rewrite-llm.md` |
 | Cooking context (frying vs. dough) | ✅ | |
 | Rating per person (profiles) | ✅ | `/profile` |
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |

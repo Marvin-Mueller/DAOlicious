@@ -19,13 +19,13 @@ public sealed record VariantChange(string Kind, int Where, string Reason);
 
 /// <summary>
 /// A variant of a recipe written once at ingest (ADR 0034, wish 15c), as stored in
-/// <c>recipe_variants</c>: its own lines, steps, times and flags, rated like any recipe,
+/// <c>recipe_variants</c>, keyed by the swaps it resolves: its own lines, steps, times and flags, rated like any recipe,
 /// plus every change with its reason. The runtime only reads it and evaluates its flags for a
 /// party with the same <see cref="RecipeEvaluation"/> as the original; it never writes one.
 /// </summary>
 public sealed record StoredVariant(
     string Base,
-    IReadOnlyList<string> Concerns,
+    string SwapKey,
     Verdict Verdict,
     IReadOnlyList<VariantLine> Ingredients,
     IReadOnlyList<FlaggedIngredientDto> Flags,
@@ -39,8 +39,16 @@ public sealed record StoredVariant(
     string SourceHash,
     string WrittenAt)
 {
-    /// <summary>Key of the household's review answer in recipe extras: <c>base|concerns</c>.</summary>
-    public string Key => Base + "|" + string.Join('|', Concerns);
+    /// <summary>Key of the household's review answer in recipe extras: <c>base|swaps</c>.</summary>
+    public string Key => Base + "|" + SwapKey;
+
+    /// <summary>
+    /// What a variant resolves, in the stored format (column <c>concerns</c>, ADR 0034 addendum):
+    /// <c>line=substitute</c> per swap, by line, joined with <c>|</c>; same as
+    /// <c>swaps_key</c> in <c>write_variant.py</c>.
+    /// </summary>
+    public static string SwapKeyOf(IEnumerable<(int Line, string Substitute)> swaps) =>
+        string.Join('|', swaps.OrderBy(s => s.Line).Select(s => $"{s.Line.ToString(System.Globalization.CultureInfo.InvariantCulture)}={s.Substitute}"));
 
     /// <summary>
     /// The variant as a recipe detail on top of its base (id, title, image, origin and

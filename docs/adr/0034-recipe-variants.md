@@ -1,6 +1,6 @@
 # 0034. Adapted recipes: variants next to the original, one switch the whole app follows
 
-- Status: accepted (stage 15b built: derived view on the recipe page)
+- Status: accepted (stage 15b built: derived view on the recipe page; 15c storage and job built, see addendum)
 - Date: 2026-12-08
 
 ## Context
@@ -87,3 +87,24 @@ shopping list each grow their own idea of "which text is this".
   would trigger two calls for the same text; the key is what is resolved, not who eats.
 - **Cookie for the switch:** a printed page or a shared link could show another text than the
   one on screen.
+
+## Addendum 2026-12-08: stage 15c, storage and key
+
+- **Key by swaps, not by trait names.** `recipe_variants.concerns` holds the swaps the variant
+  resolves, `line=substitute` by line, joined with `|` (`1=Hafersahne|4=Reismehl`;
+  `swaps_key` in `write_variant.py`, `StoredVariant.SwapKeyOf` in C#). The runtime already
+  knows the substitutes it picked for the party (the derived view of 15b), so it finds the
+  matching variant by string equality, without naming concerns or re-deriving axes from
+  flags. It still holds what decision 1 wanted: the key is what is resolved, not who eats;
+  two parties with the same substitutes share one variant, and two parties with the same
+  concerns but different chosen substitutes (oat cream or lactose-free cream) get the text
+  that fits their substitute. The column keeps its name (contract, ADR 0026).
+- **Stale means removed.** Re-rating (`rerate.py`, ADR 0019) deletes a variant whose base text
+  changed (`source_hash`, the same hash as the translations) and re-rates the others from their
+  stored lines when the rules changed. The runtime therefore never compares hashes; a removed
+  variant falls back to the derived view until one is written again on request.
+- **Every line says what it stands for.** Each stored line carries `replaces` (index of the
+  base line, -1 for a helper ingredient), so the page can name "statt Sahne" and "neu"
+  without matching text. The ingest rejects an answer that rewrites an untouched line, leaves
+  out a swap, drops or reorders a base line, changes the number of steps, adds more than two
+  helper ingredients or lists a change without a reason.
