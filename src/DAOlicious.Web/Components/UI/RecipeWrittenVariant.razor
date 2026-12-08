@@ -26,7 +26,7 @@
         </div>
         break;
     case WrittenVariantStep.Review when State.Variant is { } variant:
-        <section class="card written written--review" aria-labelledby="written-heading">
+        <section class="written written--review" aria-labelledby="written-heading">
             <h2 id="written-heading" class="section__title">@T["Recipe.Variant.Review.Title"]</h2>
             <p class="hint">@T["Recipe.Variant.Review.Hint"]</p>
             <RecipeWrittenChanges Variant="variant" />
@@ -39,15 +39,29 @@
             </form>
         </section>
         break;
-    case WrittenVariantStep.Accepted when State.Variant is { } variant:
-        <details class="written written--accepted">
-            <summary>@T["Recipe.Variant.Accepted"]</summary>
+    case WrittenVariantStep.Accepted or WrittenVariantStep.Declined when State.Variant is { } variant:
+        var taken = State.Step == WrittenVariantStep.Accepted;
+        <details class="written written--answered @(taken ? null : "written--declined")">
+            <summary>
+                @if (taken)
+                {
+                    <Icon Name="pencil" />
+                }
+                @(taken ? T["Recipe.Variant.Accepted"] : T["Recipe.Variant.Declined"])<Icon Name="chevron-down" Class="written__chevron" />
+            </summary>
             <RecipeWrittenChanges Variant="variant" />
             <form method="post" action="@RecipeVariantEndpoints.AnswerPath" data-enhance>
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@RecipeId" />
                 <input type="hidden" name="key" value="@variant.Key" />
-                <button type="submit" name="answer" value="nein" class="btn btn--quiet">@T["Recipe.Variant.Drop"]</button>
+                @if (taken)
+                {
+                    <button type="submit" name="answer" value="nein" class="btn btn--quiet">@T["Recipe.Variant.Drop"]</button>
+                }
+                else
+                {
+                    <button type="submit" name="answer" value="ja" class="btn btn--secondary"><Icon Name="check" />@T["Recipe.Variant.Accept.Later"]</button>
+                }
             </form>
         </details>
         break;

@@ -4,6 +4,10 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
 
+/// <summary>What the written-version posts need, from the request's services.</summary>
+public sealed record VariantServices(
+    IRecipeQuery Recipes, RecipeExtrasStore Extras, AudienceResolver Audiences, IImportJobScheduler Jobs, DraftReading Reading);
+
 /// <summary>
 /// The written version of an adapted recipe on its page (wish 15c stage 2, ADR 0034): ask for
 /// it once and review it once. Plain form posts, antiforgery-validated (both bind the form).
@@ -24,44 +28,38 @@ public static class RecipeVariantEndpoints
     /// <summary>Maps the two posts.</summary>
     public static IEndpointRouteBuilder MapRecipeVariantEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(RequestPath, (IFormCollection form, HttpContext ctx, IRecipeQuery recipes, RecipeExtrasStore extras,
-            AudienceResolver audiences, IImportJobScheduler jobs, DraftReading reading) =>
-        {
-            var id = form["recipeId"].ToString();
-            var state = StateFor(id, recipes, extras, audiences.Resolve(ctx), jobs, reading);
-            if (state is null)
+        _ = app.MapPost(RequestPath, (IFormCollection form, HttpContext ctx, [AsParameters] VariantServices services) =>
+            Handle(form, ctx, services, (id, state) =>
             {
-                return Results.LocalRedirect("/");
-            }
+                if (state.Step == WrittenVariantStep.CanRequest)
+                {
+                    _ = services.Jobs.EnqueueVariant(id, state.SwapKey);
+                }
+            }));
 
-            if (state.Step == WrittenVariantStep.CanRequest)
+        _ = app.MapPost(AnswerPath, (IFormCollection form, HttpContext ctx, [AsParameters] VariantServices services) =>
+            Handle(form, ctx, services, (id, state) =>
             {
-                _ = jobs.EnqueueVariant(id, state.SwapKey);
-            }
-
-            return Results.LocalRedirect(RecipeEndpoints.RecipePath(id) + "#fassung");
-        });
-
-        _ = app.MapPost(AnswerPath, (IFormCollection form, HttpContext ctx, IRecipeQuery recipes, RecipeExtrasStore extras,
-            AudienceResolver audiences, IImportJobScheduler jobs, DraftReading reading) =>
-        {
-            var id = form["recipeId"].ToString();
-            var state = StateFor(id, recipes, extras, audiences.Resolve(ctx), jobs, reading);
-            if (state is null)
-            {
-                return Results.LocalRedirect("/");
-            }
-
-            // Only the variant the page showed for review: its key must still match.
-            if (state.Variant is { } variant && string.Equals(form["key"].ToString(), variant.Key, StringComparison.Ordinal))
-            {
-                extras.SetVariantAnswer(id, variant.Key, form["answer"] == "ja");
-            }
-
-            return Results.LocalRedirect(RecipeEndpoints.RecipePath(id) + "#fassung");
-        });
+                // Only the variant the page showed for review: its key must still match.
+                if (state.Variant is { } variant && string.Equals(form["key"].ToString(), variant.Key, StringComparison.Ordinal))
+                {
+                    services.Extras.SetVariantAnswer(id, variant.Key, form["answer"] == "ja");
+                }
+            }));
 
         return app;
+    }
+
+    private static IResult Handle(IFormCollection form, HttpContext ctx, VariantServices services, Action<string, WrittenVariantState> act)
+    {
+        var id = form["recipeId"].ToString();
+        if (StateFor(id, services.Recipes, services.Extras, services.Audiences.Resolve(ctx), services.Jobs, services.Reading) is not { } state)
+        {
+            return Results.LocalRedirect("/");
+        }
+
+        act(id, state);
+        return Results.LocalRedirect(RecipeEndpoints.RecipePath(id) + "#fassung");
     }
 
     /// <summary>

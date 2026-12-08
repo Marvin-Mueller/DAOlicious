@@ -1,6 +1,6 @@
 # Ask for the written version (wish 15c, stage 2)
 
-Status: in progress (part 1 of 2 built) · 2026-12-08 · origin: automatic (developer agent),
+Status: built (parts 1 and 2) · 2026-12-08 · origin: automatic (developer agent),
 row 15c· (`rewrite-llm-ui`). Design: stage 2 of
 [auto-2026-12-08-rewrite-llm.md](auto-2026-12-08-rewrite-llm.md), ADR 0034 with addendum.
 
@@ -36,6 +36,23 @@ The household needs to ask for it from the recipe page, review it once, and then
    accepted variant through `?fassung` as in 15b/15d.
 6. Help question, tour step on the request button, changelog fragment (`new`), E2E on the
    phone profile with a variant seeded into the demo DB (no LLM in CI).
+
+## Part 2 as built
+- `WrittenVariantState` (Web, pure): None, CanRequest, Writing, Review, Accepted, Declined from the
+  stored variants, the household's answers and the job queue. A variant written for the same
+  swaps but Red for the party shows nothing and is not written again.
+- `RecipeVariantEndpoints`: `POST /rezept/fassung/schreiben` and `/rezept/fassung/antwort`, both
+  binding the form (antiforgery). The swaps always come from the party's adapted view on the
+  server, never from the form; an answer counts only for the key the page shows.
+- `RecipeWrittenVariant` + `RecipeWrittenChanges` under the switch (only under "Angepasst"):
+  request button with hint (and a warning after a failed request), a writing line that
+  re-renders itself (`data-autorefresh`), the review card, and once answered a quiet
+  disclosure with the reasons and "Diese Fassung nicht mehr verwenden" / "Doch übernehmen".
+  Styles in `css/written-variant.css`.
+- The taken variant replaces ingredients and steps on the recipe page, in the share text, on
+  paper and in cooking mode (`AcceptedVersion`); "Original" stays the recipe as written.
+- Demo data: `seed_demo.py` writes one variant for the demo mash through the real
+  `write_variant` path with a static writer, for screenshots and the E2E.
 
 ## Test strategy
 Unit: `WrittenVariantsTests` (key, pick, review), `VariantAnswerTests` (store), `VariantJobTests`
