@@ -103,6 +103,11 @@
                 <button type="submit" class="btn btn--primary btn--block"><Icon Name="plus" />@T["Audience.Guest.Add"]</button>
             </form>
         </section>
+        @if (ShowEatingOut)
+        {
+            @* Eating out (ADR 0033): the kitchen card for the party picked right here. *@
+            <a href="/auswaerts" class="btn btn--secondary btn--block audience__out">@T["Audience.EatingOut"]<Icon Name="chevron-right" /></a>
+        }
     </div>
 </div>
 
@@ -117,6 +122,9 @@
 
     /// <summary>Shows the guest count; only where amounts are shown (guests never change the verdict).</summary>
     [Parameter] public bool ShowGuests { get; set; }
+
+    /// <summary>The "Eating out" row in the sheet (off on the eating-out page itself).</summary>
+    [Parameter] public bool ShowEatingOut { get; set; } = true;
 
     private string SheetId => $"{LabelId}-guest";
 
