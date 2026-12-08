@@ -1,25 +1,9 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { ownPerson } from './diary-person';
 
 // Food and symptom diary (/tagebuch, ADR 0025): both sheets open with a tap, an entry
 // lands in today's list without a reload, and its x deletes it again. Unique texts per
 // project, because phone and desktop share the demo app.
-
-type Page = import('@playwright/test').Page;
-
-// A person of its own for tests that change state other tests would see; delete it in finally.
-async function ownPerson(page: Page, name: string, fields: Record<string, string> = {}) {
-  const token = async () => {
-    await page.goto('/tagebuch');
-    return page.locator('input[name="__RequestVerificationToken"]').first().inputValue();
-  };
-  const post = async (url: string, fields: Record<string, string>) =>
-    page.request.post(url, { form: { __RequestVerificationToken: await token(), ...fields }, maxRedirects: 0 });
-  await post('/profile/speichern', { id: '', name, ...fields });
-  await page.goto('/tagebuch');
-  const href = await page.locator('.diary__people a', { hasText: name }).getAttribute('href') ?? '';
-  const personId = new URL(href, 'http://x').searchParams.get('person')!;
-  return { personId, post };
-}
 
 test('Diary: log a meal and complaints, then delete them', async ({ page }, testInfo) => {
   const meal = `Testbrot ${testInfo.project.name}`;
@@ -158,6 +142,41 @@ test('Diary: a threshold offer is accepted, undone and put off', async ({ page }
     await offers.getByRole('button', { name: 'Nicht jetzt' }).click();
     await expect(page.locator('.diary-offers')).toHaveCount(0);
     await expect(page.locator('.diary-item', { hasText: 'Shakshuka' }).first()).toBeVisible();
+  } finally {
+    await post('/profile/loeschen', { id: personId });
+  }
+});
+
+test('Diary: low FODMAP starts, tests a group and its result changes the settings', async ({ page }, testInfo) => {
+  const { personId, post } = await ownPerson(page, `FODMAP ${testInfo.project.name}`);
+  try {
+    await page.goto(`/tagebuch?person=${personId}`);
+    const phase = page.locator('[data-tour="diary-phase"]');
+    await phase.locator('summary').click();
+    await phase.getByRole('button', { name: 'Low FODMAP beginnen' }).click();
+    await expect(phase.locator('h2')).toContainText('Low FODMAP: Karenzphase');
+
+    await phase.getByRole('button', { name: 'Weiter zur Testphase' }).click();
+    await expect(phase.locator('h2')).toContainText('Low FODMAP: Testphase');
+    const lactose = phase.locator('[data-group="Lactose"]');
+    await expect(lactose).toContainText('noch nicht getestet');
+    await expect(lactose).toContainText('gemieden');
+
+    await page.getByRole('button', { name: 'Mahlzeit', exact: true }).click();
+    const sheet = page.locator('#diary-meal');
+    await sheet.getByLabel('Was hast du gegessen?').fill('Glas Milch');
+    await sheet.getByLabel('Welche Gruppe testest du?').selectOption('Lactose');
+    await sheet.getByRole('button', { name: 'Eintragen' }).click();
+    await expect(page.locator('.diary-item', { hasText: 'Glas Milch' }).locator('.diary-item__test')).toBeVisible();
+    await expect(lactose).toContainText('1-mal getestet');
+
+    await lactose.getByRole('button', { name: /Vertragen/ }).click();
+    await expect(lactose).toContainText('vertragen');
+    await expect(lactose.getByRole('button', { name: /Wieder meiden/ })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+
+    await phase.getByRole('button', { name: 'Auslassdiät beenden' }).click();
+    await expect(page.locator('details[data-tour="diary-phase"]')).toBeVisible();
   } finally {
     await post('/profile/loeschen', { id: personId });
   }

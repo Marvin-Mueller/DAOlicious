@@ -30,7 +30,7 @@ public interface ITraitDoseLookup
 public static class TraitDoseRule
 {
     /// <summary>Traits a person can mark as "small amounts are fine".</summary>
-    public const FoodTraits Dosable = FoodTraits.Fructose | FoodTraits.Sorbitol;
+    public const FoodTraits Dosable = FoodTraits.Fructose | FoodTraits.Sorbitol | FoodTraits.Fructans;
 
     /// <summary>Units that are grams of the food for every ingredient.</summary>
     private static readonly Dictionary<string, decimal> MassUnits = new(StringComparer.OrdinalIgnoreCase)

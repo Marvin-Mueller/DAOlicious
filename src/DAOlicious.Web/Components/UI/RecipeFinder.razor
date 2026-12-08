@@ -15,7 +15,7 @@
             <input type="search" name="q" value="@View.Query" class="input search__input" maxlength="@RecipeListView.MaxQueryLength"
                    placeholder="@T["Home.Search.Placeholder"]" autocomplete="off" enterkeyhint="search" spellcheck="false" />
         </label>
-        <button type="button" class="btn btn--secondary finder__toggle" popovertarget="filter-sheet"
+        <button type="button" class="btn btn--secondary finder__toggle" popovertarget="filter-sheet" data-tour="filter-sheet"
                 aria-label="@FilterLabel">
             <Icon Name="filter" /><span class="finder__toggle-text">@T["Home.Filter"]</span>
             @if (View.FilterCount > 0)
@@ -91,6 +91,17 @@
             <span class="toggle__text"><span>@T["Home.Filter.Favorites"]</span></span>
             <input type="checkbox" role="switch" class="switch" id="filter-favorites" name="favoriten" value="1" checked="@View.OnlyFavorites" />
         </label>
+
+        @if (OffersSeason)
+        {
+            <label class="toggle" for="filter-season">
+                <span class="toggle__text">
+                    <span>@T["Home.Filter.Season"]</span>
+                    <span class="toggle__hint">@T["Home.Filter.Season.Hint"]</span>
+                </span>
+                <input type="checkbox" role="switch" class="switch" id="filter-season" name="saison" value="1" checked="@View.OnlyInSeason" />
+            </label>
+        }
 
         @if (OffersTried)
         {
@@ -175,6 +186,14 @@
                 </a>
             </li>
         }
+        @if (View.OnlyInSeason)
+        {
+            <li>
+                <a class="chip chip--remove" href="@((View with { OnlyInSeason = false }).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.Season"]]">
+                    @T["Home.Filter.Season"]<Icon Name="x" />
+                </a>
+            </li>
+        }
     </ul>
 }
 
@@ -187,6 +206,9 @@
 
     /// <summary>Offer "Tolerated by everyone": someone of the party has answered "Tolerated it?" somewhere.</summary>
     [Parameter] public bool OffersTried { get; set; }
+
+    /// <summary>Some recipe has a seasonal main ingredient: offer "In season" (wish 19c, ADR 0039).</summary>
+    [Parameter] public bool OffersSeason { get; set; }
 
     /// <summary>Someone in the party has dislikes: offer "only what everyone likes".</summary>
     [Parameter] public bool OffersTastes { get; set; }

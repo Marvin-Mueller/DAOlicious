@@ -34,6 +34,8 @@ public static class WeekFill
     /// or after: first within the best remaining category; only when all of those overlap, an
     /// untagged recipe with known main ingredients may step in (never a soup or salad for a
     /// main dish). When nothing varied is left, the best remaining recipe is taken anyway.
+    /// Within the best category, a varied recipe whose main ingredients are in season in the
+    /// evening's month comes first (stored masks, ADR 0039).
     /// </summary>
     /// <param name="evaluated">The recipe list, evaluated for the party (deleted ones already left out).</param>
     /// <param name="planned">List items of planned recipes that are not in <paramref name="evaluated"/>
@@ -91,8 +93,15 @@ public static class WeekFill
 
             HashSet<string> neighbours = [with(StringComparer.OrdinalIgnoreCase), .. byDay.GetValueOrDefault(day.AddDays(-1)) ?? [], .. byDay.GetValueOrDefault(day.AddDays(1)) ?? []];
             var best = candidates[0].Rank;
-            var index = candidates.FindIndex(c => !c.Mains.Overlaps(neighbours)
-                && (c.Rank == best || (c.Rank <= UntaggedRank && c.Mains.Count > 0)));
+            // In season on that day comes first within the best category (wish 19c), never
+            // above a better category and never at the cost of variety.
+            var index = candidates.FindIndex(c => c.Rank == best && InSeason(c.Recipe, day) && !c.Mains.Overlaps(neighbours));
+            if (index < 0)
+            {
+                index = candidates.FindIndex(c => !c.Mains.Overlaps(neighbours)
+                    && (c.Rank == best || (c.Rank <= UntaggedRank && c.Mains.Count > 0)));
+            }
+
             var pick = candidates[Math.Max(index, 0)];
             candidates.RemoveAt(Math.Max(index, 0));
             picks.Add((day, pick.Recipe));
@@ -106,6 +115,9 @@ public static class WeekFill
 
         return picks;
     }
+
+    /// <summary>The recipe's stored season mask covers the planned day's month (ADR 0039); neutral recipes never do.</summary>
+    private static bool InSeason(RecipeListItem recipe, DateOnly day) => recipe.Season?.InSeason(day.Month) == true;
 
     /// <summary>Main ingredients that count for variety, as stored by the ingest.</summary>
     private static HashSet<string> MainsOf(RecipeListItem recipe) =>
