@@ -484,6 +484,7 @@
   "People.Allergies.Group.Plants": "Pflanzenfamilien",
   "People.Allergies.Nickel.Hint": "Nickel nur bei ärztlich festgestellter Allergie. Der Gehalt schwankt mit Boden und Kochgeschirr.",
   "People.Allergies.PineNuts.Hint": "Pinienkerne sind Samen, keine Nüsse: „Nüsse“ deckt sie nicht ab.",
+  "People.Allergies.TreeNuts.Hint": "Pinienkerne sind nicht dabei: bei Bedarf unter „Alle“, „Sonstiges“ ankreuzen.",
   "People.Allergies.SingleNuts": "Nur bestimmte Nüsse? Dann nur diese wählen:",
   "People.LowFodmap": "Low FODMAP (alle sechs)",
   "People.LowFodmap.Hint": "Wählt Fruktane, GOS, Mannit, Fruktose und Sorbit und schaltet Laktose ein. Gedacht bei ärztlich festgestelltem Reizdarm, am besten mit einer Ernährungsberatung.",

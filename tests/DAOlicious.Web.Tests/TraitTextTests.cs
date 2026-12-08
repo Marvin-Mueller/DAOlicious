@@ -87,7 +87,7 @@ public sealed class TraitTextTests
         Assert.DoesNotContain(FoodTraits.PineNuts, TraitText.Members(FoodTraits.TreeNuts));
         Assert.Contains(FoodTraits.PineNuts, TraitText.Choices);
         Assert.Equal("People.Allergies.PineNuts.Hint", TraitText.Hint(FoodTraits.PineNuts)?.Key);
-        Assert.Null(TraitText.Hint(FoodTraits.TreeNuts));
+        Assert.Equal("People.Allergies.TreeNuts.Hint", TraitText.Hint(FoodTraits.TreeNuts)?.Key);
     }
 
     [Fact]

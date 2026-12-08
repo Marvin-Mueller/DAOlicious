@@ -55,7 +55,7 @@
     { "key": "fruktosefrei", "match": "part",   "removes": ["Fructose"] },
     { "key": "fruchtzuckerfrei", "match": "part", "removes": ["Fructose"] },
     { "key": "sorbitfrei",   "match": "part",   "removes": ["Sorbitol"] },
-    { "key": "nussfrei",     "match": "part",   "removes": ["TreeNuts"] },
+    { "key": "nussfrei",     "match": "part",   "removes": ["TreeNuts"], "removesAlong": ["Nickel"] },
     { "key": "vegan",        "match": "prefix", "removesLactose": true,
       "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "Milk", "Egg", "Honey", "AnimalRennet"] },
     { "key": "pflanzlich",   "match": "prefix", "removesLactose": true,
@@ -553,6 +553,14 @@
     { "key": "zedernnuesse","match": "part",   "contains": ["PineNuts"] },
     { "key": "zirbelnuss",  "match": "part",   "contains": ["PineNuts"] },
     { "key": "zirbelnuesse","match": "part",   "contains": ["PineNuts"] },
+    { "key": "piniennuss",  "match": "part",   "contains": ["PineNuts"] },
+    { "key": "piniennuesse","match": "part",   "contains": ["PineNuts"] },
+    { "key": "pinien nuss", "match": "part",   "contains": ["PineNuts"] },
+    { "key": "pinien nuesse","match": "part",  "contains": ["PineNuts"] },
+    { "key": "zirbennuss",  "match": "part",   "contains": ["PineNuts"] },
+    { "key": "zirbennuesse","match": "part",   "contains": ["PineNuts"] },
+    { "key": "pignolen",    "match": "word",   "contains": ["PineNuts"] },
+    { "key": "pignolien",   "match": "word",   "contains": ["PineNuts"] },
 
     // ======================= Nickel [NI] =======================
     // Foods low-nickel diets agree on. Soy, nuts, peanuts, lupin, oats, buckwheat and cocoa

@@ -24,6 +24,8 @@ test('A single nut can be picked without ticking all nuts', async ({ page }) => 
 // "Nüsse" does not cover them. Read-only like above.
 test('Pine nuts are their own choice next to nuts', async ({ page }) => {
   await page.goto('/profile/person/neu');
+  // The common "Nüsse" chip points to pine nuts before the panel is opened.
+  await expect(page.locator('[data-trait-hint="TreeNuts"]').first()).toBeVisible();
   const more = page.locator('details.traits__all');
   await more.locator('.more__summary').click();
 
