@@ -8,7 +8,7 @@
 
 <aside class="section recipe__aside" aria-labelledby="ingredients-heading">
     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
-    <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Headcount="Headcount" />
+    <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
     <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
     @* Ticks are kept per recipe for the session and shared with the cooking mode (data-checks). *@
     <ul class="list ingredients" data-checks="@Recipe.Id" data-tour="ingredients">
@@ -68,8 +68,8 @@
     /// <summary>Portions the recipe is written for (household correction first), if known.</summary>
     [Parameter] public int? Servings { get; set; }
 
-    /// <summary>People plus guests under "Today for".</summary>
-    [Parameter] public int Headcount { get; set; }
+    /// <summary>People plus guests under "Today for" (children count by their age band).</summary>
+    [Parameter, EditorRequired] public DAOlicious.Web.Profiles.ActiveAudience Audience { get; set; } = null!;
 
     /// <summary>The adapted view when it is shown (ADR 0034); null = the original lines.</summary>
     [Parameter] public AdaptedRecipe? Adapted { get; set; }
@@ -80,5 +80,5 @@
     protected override void OnParametersSet() => Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
 
     private string Line(RecipeIngredientDto line) =>
-        Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Portions.Factor(Servings, Headcount));
+        Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Portions.Factor(Servings, Audience.Portions));
 }
