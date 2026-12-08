@@ -380,6 +380,12 @@ A menu for an occasion (Christmas, birthday, Easter) with a prep timeline.
   times (own recipe times #116, cooking mode timers): what can be prepared a day ahead
   (histamine rules from 24 decide what must not), what starts when, backwards from the
   serving time. Pure arithmetic over stored data.
+- **Decided (33a, [ADR 0053](../adr/0053-occasion-menus-with-a-backward-timeline.md)):** an
+  occasion is the meal slot of ADR 0047 with a name and serving time (`plan-occasions.json`,
+  optional `Course` on plan entries, up to a year ahead), created in a day's add sheet on
+  `/woche`; a pure `PrepTimeline` counts back from stored times and the recipe's own waits,
+  shows "Zeit fehlt" instead of guessing, and moves things ahead only under ADR 0042's
+  storage rules for the party.
 
 ## 34 Technique how-tos in the cooking mode
 

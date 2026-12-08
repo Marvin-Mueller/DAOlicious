@@ -77,3 +77,4 @@ Briefly, with a reason.
 - [0040 Pantry: "Zu Hause" is the shopping list's third state, inside the Shopping tab](0040-pantry-as-the-shopping-lists-third-state.md)
 - [0043 Voice in the cooking mode: on-device recognition only, fixed commands, browser only](0043-voice-in-the-cooking-mode-on-device-only.md)
 - [0048 Recipe from leftovers: a coverage filter on the recipe list, and an LLM draft only through the reviewed import](0048-leftovers-as-a-list-filter-and-a-reviewed-draft.md)
+- [0053 Occasions: a named meal slot with courses and a prep timeline counted back from serving time](0053-occasion-menus-with-a-backward-timeline.md)
