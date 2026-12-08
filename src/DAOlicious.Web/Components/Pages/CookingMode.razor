@@ -31,9 +31,9 @@ else if (_recipe is null)
 }
 else
 {
-    var query = ShowOriginal ? "?original=1" : "";
-    var recipeUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}{query}";
     @* Full path: with <base href="/"> a bare "#schritt-1" would point to the start page. *@
+    var query = RecipeAdaptSwitch.Query(ShowOriginal, AsWritten);
+    var recipeUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}{query}";
     var cookUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}/kochen{query}";
     var marks = IngredientMarks.Match(_recipe.Ingredients, _recipe.Flags);
     @* Long steps become several screens (StepSplitter); "Schritt 4 von 4 · 2/3". *@
@@ -110,6 +110,10 @@ else
                                 <button type="button" class="timer-chip" data-timer="@seconds"
                                         data-label="@T["Cook.Timer.Label", screen.Step, part.Text]"
                                         aria-label="@T["Cook.Timer.Start", part.Text]"><Icon Name="clock" />@part.Text</button>
+                            }
+                            else if (_adapted is { } adapted)
+                            {
+                                <AdaptedText Segments="adapted.MarkStep(part.Text)" InStep="true" />
                             }
                             else
                             {
@@ -191,6 +195,15 @@ else
 
     private bool ShowOriginal => OriginalRaw == "1";
 
+    // "?fassung=original": the recipe as written, as chosen on the recipe page (ADR 0034, 15d).
+    [SupplyParameterFromQuery(Name = RecipeAdaptSwitch.Param)]
+    private string? VersionRaw { get; set; }
+
+    private bool AsWritten => VersionRaw == "original";
+
+    // The adapted view the recipe page showed; null = as written (nothing to adapt, Red, or chosen).
+    private AdaptedRecipe? _adapted;
+
     private DAOlicious.Data.RecipeDetail? _recipe;
     private bool _loadError;
 
@@ -211,6 +224,7 @@ else
             _recipe = stored?.EvaluatedFor(audience.Settings);
             var extras = Extras.Get(Id);
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Headcount);
+            _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
             _cooking = audience.People;
             _tried = extras.Tried;
             _loadError = false;
@@ -218,6 +232,7 @@ else
         catch (Exception ex)
         {
             _recipe = null;
+            _adapted = null;
             _loadError = true;
             Logs.CreateLogger<CookingMode>().LogError(ex, "Loading recipe {RecipeId} for cooking failed", Id);
         }
@@ -228,7 +243,18 @@ else
     {
         <button type="button" class="shop-item" aria-pressed="false" data-cook-check="@check">
             <span class="shop-item__check" aria-hidden="true"><Icon Name="check" /></span>
-            @LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag)
+            @if (_adapted?.LineAt(check) is { } adapted)
+            {
+                @* Adapted: the substitute in the original's place, as on the recipe page. *@
+                <span class="shop-item__body">
+                    <span class="shop-item__name"><AdaptedText Segments="adapted.Segments" /></span>
+                    <span class="shop-item__note shop-item__note--swap"><Icon Name="swap" />@T["Recipe.Adapt.Instead", adapted.Original]</span>
+                </span>
+            }
+            else
+            {
+                @LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag)
+            }
         </button>
     };
 
