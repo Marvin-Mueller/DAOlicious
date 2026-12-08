@@ -227,6 +227,8 @@
   "Help.News.Meta": "Was sich zletscht gänderet hät",
   "Help.Nutrition.A": "Gschätzt us öffentliche Nährwerttabälle, pro Portion und mit em Ersatz, wo „Hüt für“ wählt. Zuetaate ohni Mängi oder ohni Iitrag i de Tabälle wärded nöd zellt und under de Tabälle gnännt. Fehlet z vill, zeiged mir kei Wert. D Nährwert änderet nie d Ample. Im Bricht fürs Arztgspröch chasch si pro Mahlziit oder pro Tag als CSV-Datei abelade.",
   "Help.Nutrition.Q": "Woher chömed d Nährwert?",
+  "Help.Kids.A": "Bi de Person wählsch d Altersgruppe. Es Chind zellt dänn als Teil vonere Portion, nach de Richtwärt für d Energiezuefuer vo de DGE (D-A-CH, wenig Aktivität): 1 bis 3 Jahr öppe e halbi, 4 bis 9 Jahr öppe drü Viertel, ab 10 Jahr e ganzi Portion. Das sind Durchschnittswärt, kei Empfehlig für dis Chind. D Ample und d Unverträglichkeite gälted wie bi Erwachsene.",
+  "Help.Kids.Q": "Wie rächnet d App Chinderportione?",
   "Help.Health.Q": "Wie chömed mini Mahlziite in Apple Health?",
   "Help.Health.A": "E Web-App cha nöd diräkt in Apple Health schriibe, en Kurzbefehl uf dim iPhone oder iPad scho. De Sände-Chnopf (Pfiil us em Chäschtli) näbe ere Mahlziit i dim eigete Tagebuech git em d Nährwärt vo de gässne Portion. D Date gönd debii nöd über üsen Server. Eimal iirichte:",
   "Help.Health.Step1": "Mach d App Kurzbefehle uf, tipp uf + und nenn de Kurzbefehl genau „{0}“.",

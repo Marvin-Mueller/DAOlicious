@@ -227,6 +227,8 @@
   "Help.News.Meta": "What changed recently",
   "Help.Nutrition.A": "Estimated from public food composition tables, per serving and with the substitute “Today for” picks. Ingredients without an amount or without an entry in the table are not counted and are named below the table. If too many are missing, no values show. Nutrition never changes the traffic light. In the report for your doctor you can download them per meal or per day as a CSV file.",
   "Help.Nutrition.Q": "Where do the nutrition values come from?",
+  "Help.Kids.A": "Choose the age group on the person. A child then counts as part of a portion, following the DGE guide values for energy intake (D-A-CH, low activity): 1 to 3 years about half, 4 to 9 years about three quarters, from 10 years a whole portion. These are averages, not advice for your child. The traffic light and intolerances work as for adults.",
+  "Help.Kids.Q": "How does the app count children's portions?",
   "Help.Health.Q": "How do my meals get into Apple Health?",
   "Help.Health.A": "A web app cannot write to Apple Health, but a shortcut on your iPhone or iPad can. The send button (arrow out of a box) next to a meal in your own diary hands it the nutrition values of the eaten serving. The data does not pass through our server. Set it up once:",
   "Help.Health.Step1": "Open the Shortcuts app, tap + and name the shortcut exactly “{0}”.",

@@ -50,7 +50,6 @@ else
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_person?.Id" />
         @Fields(_person?.Name ?? "", _person?.Settings ?? IntoleranceSettings.Default, _person?.Dislikes ?? [])
-        <PersonAgeGroup Value="_person?.AgeGroup ?? AgeGroup.Adult" Name="@(_person?.Name ?? "")" />
         <PersonListScore Value="_person?.ListScore ?? ListScore.None" />
         <div class="person-form__footer">
             <button type="submit" class="btn btn--primary">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
@@ -158,6 +157,8 @@ else
             @Toggle("household", _inHousehold, T["People.Household"],
                 _lastInHousehold ? T["People.Household.Last"] : T["People.Household.Hint"], master: true, disabled: _lastInHousehold)
         </div>
+        @* Who the person is comes before what they avoid (ADR 0045): child or adult. *@
+        <PersonAgeGroup Value="_person?.AgeGroup ?? AgeGroup.Adult" Name="@name" />
         <fieldset class="group__set">
             <legend class="group__legend">@T["People.Intolerances"]</legend>
             <div class="toggle-group">

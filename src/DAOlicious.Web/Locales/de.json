@@ -227,6 +227,8 @@
   "Help.News.Meta": "Was sich zuletzt geändert hat",
   "Help.Nutrition.A": "Geschätzt aus öffentlichen Nährwerttabellen, pro Portion und mit dem Ersatz, den „Heute für“ wählt. Zutaten ohne Menge oder ohne Eintrag in der Tabelle werden nicht gezählt und unter der Tabelle genannt. Fehlen zu viele, zeigen wir keine Werte. Die Nährwerte ändern nie die Ampel. Im Bericht fürs Arztgespräch lädst du sie pro Mahlzeit oder pro Tag als CSV-Datei herunter.",
   "Help.Nutrition.Q": "Woher kommen die Nährwerte?",
+  "Help.Kids.A": "Auf der Person wählst du die Altersgruppe. Ein Kind zählt dann als Teil einer Portion, nach den Richtwerten für die Energiezufuhr der DGE (D-A-CH, geringe Aktivität): 1 bis 3 Jahre etwa eine halbe, 4 bis 9 Jahre etwa drei Viertel, ab 10 Jahren eine ganze Portion. Das sind Durchschnittswerte, keine Empfehlung für dein Kind. Die Ampel und die Unverträglichkeiten gelten wie bei Erwachsenen.",
+  "Help.Kids.Q": "Wie rechnet die App Kinderportionen?",
   "Help.Health.Q": "Wie kommen meine Mahlzeiten in Apple Health?",
   "Help.Health.A": "Eine Web-App kann nicht direkt in Apple Health schreiben, ein Kurzbefehl auf deinem iPhone oder iPad schon. Der Senden-Knopf (Pfeil aus dem Kästchen) neben einer Mahlzeit in deinem eigenen Tagebuch gibt ihm die Nährwerte der gegessenen Portion. Die Daten gehen dabei nicht über unseren Server. Einmal einrichten:",
   "Help.Health.Step1": "Öffne die App Kurzbefehle, tippe auf + und nenne den Kurzbefehl genau „{0}“.",
