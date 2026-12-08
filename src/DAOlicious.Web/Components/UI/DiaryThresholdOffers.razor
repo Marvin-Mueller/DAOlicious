@@ -32,37 +32,27 @@
                 </div>
             </form>
         }
-        @foreach (var offer in Offers.Where(o => o.Food is { } f && !string.Equals(f, SavedFood, StringComparison.OrdinalIgnoreCase)))
+        @foreach (var offer in Offers.Where(o => o.Food is { } f ? !string.Equals(f, SavedFood, StringComparison.OrdinalIgnoreCase) : o.Trait != SavedTrait))
         {
-            <form class="diary-offer" method="post" action="/tagebuch/schwelle-zutat" data-enhance data-testid="threshold-food-offer">
+            var isFood = offer.Food is not null;
+            <form class="diary-offer" method="post" action="@(isFood ? "/tagebuch/schwelle-zutat" : "/tagebuch/schwelle")" data-enhance>
                 <AntiforgeryToken />
                 <input type="hidden" name="personId" value="@PersonId" />
-                <input type="hidden" name="food" value="@offer.Food" />
-                <input type="hidden" name="grams" value="@offer.UpToGrams" />
+                @if (isFood)
+                {
+                    <input type="hidden" name="food" value="@offer.Food" />
+                    <input type="hidden" name="grams" value="@offer.UpToGrams" />
+                }
+                else
+                {
+                    <input type="hidden" name="trait" value="@offer.Key" />
+                }
                 <input type="hidden" name="count" value="@offer.Tolerated" />
                 <p class="diary-hint">
-                    <span class="diary-hint__name">@T["Diary.Offer.FoodName", offer.Food!, offer.UpToGrams ?? 0]</span>
+                    <span class="diary-hint__name">@(isFood ? T["Diary.Offer.FoodName", offer.Food!, offer.UpToGrams ?? 0] : T["Diary.Offer.Name", T.TraitName(offer.Trait)])</span>
                     <span class="diary-hint__count">@T["Diary.Offer.Count", offer.Tolerated]</span>
                 </p>
-                <p class="diary-offer__text">@T["Diary.Offer.FoodQuestion", offer.Food!, offer.UpToGrams ?? 0]</p>
-                <div class="diary-offer__actions">
-                    <button type="submit" name="answer" value="ja" class="btn btn--primary btn--sm">@T["Diary.Offer.Yes"]</button>
-                    <button type="submit" name="answer" value="spaeter" class="btn btn--quiet btn--sm">@T["Diary.Offer.NotNow"]</button>
-                </div>
-            </form>
-        }
-        @foreach (var offer in Offers.Where(o => o.Food is null && o.Trait != SavedTrait))
-        {
-            <form class="diary-offer" method="post" action="/tagebuch/schwelle" data-enhance>
-                <AntiforgeryToken />
-                <input type="hidden" name="personId" value="@PersonId" />
-                <input type="hidden" name="trait" value="@offer.Key" />
-                <input type="hidden" name="count" value="@offer.Tolerated" />
-                <p class="diary-hint">
-                    <span class="diary-hint__name">@T["Diary.Offer.Name", T.TraitName(offer.Trait)]</span>
-                    <span class="diary-hint__count">@T["Diary.Offer.Count", offer.Tolerated]</span>
-                </p>
-                <p class="diary-offer__text">@T["Diary.Offer.Question", T.TraitWord(offer.Trait)]</p>
+                <p class="diary-offer__text">@(isFood ? T["Diary.Offer.FoodQuestion", offer.Food!, offer.UpToGrams ?? 0] : T["Diary.Offer.Question", T.TraitWord(offer.Trait)])</p>
                 <div class="diary-offer__actions">
                     <button type="submit" name="answer" value="ja" class="btn btn--primary btn--sm">@T["Diary.Offer.Yes"]</button>
                     <button type="submit" name="answer" value="spaeter" class="btn btn--quiet btn--sm">@T["Diary.Offer.NotNow"]</button>
