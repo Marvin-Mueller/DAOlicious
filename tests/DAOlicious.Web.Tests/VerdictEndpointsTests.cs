@@ -482,6 +482,19 @@ public sealed class VerdictEndpointsTests : IDisposable
     }
 
     [Fact]
+    public async Task Batch_ChefkochUrlInAnyForm_FindsTheChefkochRecipe()
+    {
+        // Same rule as /api/recipe-verdict: http, no www or the mobile site never become a web- ID.
+        _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Yellow));
+        const string mobile = "http://m.chefkoch.de/rezepte/4432551781096876/Shakshuka.html";
+
+        var body = await ParseJsonAsync(await PostBatchAsync(_client, new { urls = new[] { mobile } }));
+
+        Assert.Equal("Yellow", body.GetProperty("verdicts").GetProperty(mobile).GetString());
+        Assert.Equal(TestData.ValidId, body.GetProperty("urlIds").GetProperty(mobile).GetString());
+    }
+
+    [Fact]
     public async Task Batch_IdsAndUrlsTogether_OverTheCap_Returns400()
     {
         var ids = Enumerable.Range(0, 60).Select(i => $"chefkoch-{i}").ToArray();

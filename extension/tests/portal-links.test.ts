@@ -5,7 +5,7 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 
-import { cardFor, collectPortalLinks } from "../src/lib/portal-links";
+import { badgeSpotFor, collectPortalLinks } from "../src/lib/portal-links";
 
 const PAGE = "https://fooby.ch/de/rezepte.html";
 
@@ -39,6 +39,26 @@ describe("collectPortalLinks", () => {
     expect(collectPortalLinks(document, PAGE, 100)).toEqual([]);
   });
 
+  it("keeps links in a card's own header or footer", () => {
+    document.body.innerHTML = `
+      <article><header><h3><a href="https://fooby.ch/de/rezepte/4/pasta">Pasta</a></h3></header></article>
+      <ul><li><footer><a href="https://fooby.ch/de/rezepte/5/salat">Salat</a></footer></li></ul>`;
+
+    const urls = collectPortalLinks(document, PAGE, 100).map((l) => l.url);
+
+    expect(urls).toEqual(["https://fooby.ch/de/rezepte/4/pasta", "https://fooby.ch/de/rezepte/5/salat"]);
+  });
+
+  it("puts links of the page's content before sidebar links when the cap is reached", () => {
+    document.body.innerHTML = `
+      <aside><a href="https://fooby.ch/de/tag/herbst">Herbst</a></aside>
+      <main><article><a href="https://fooby.ch/de/rezepte/6/kuerbis">Kürbis</a></article></main>`;
+
+    const urls = collectPortalLinks(document, PAGE, 1).map((l) => l.url);
+
+    expect(urls).toEqual(["https://fooby.ch/de/rezepte/6/kuerbis"]);
+  });
+
   it("skips navigation, header, footer and own badges", () => {
     document.body.innerHTML = `
       <header><a href="https://fooby.ch/de/a">a</a></header>
@@ -69,13 +89,24 @@ describe("collectPortalLinks", () => {
   });
 });
 
-describe("cardFor", () => {
-  it("uses the closest article or list item, else the link's parent", () => {
+describe("badgeSpotFor", () => {
+  it("uses the closest article or list item, else the link's parent, when it holds one recipe", () => {
     document.body.innerHTML = `
-      <ul><li id="item"><div><a id="in-li" href="https://fooby.ch/x">x</a></div></li></ul>
+      <ul><li id="item"><div><a href="https://fooby.ch/x"><img alt=""></a><a id="in-li" href="https://fooby.ch/x#z">x</a></div></li></ul>
       <p id="para"><a id="in-p" href="https://fooby.ch/y">y</a></p>`;
 
-    expect(cardFor(document.getElementById("in-li") as HTMLAnchorElement).id).toBe("item");
-    expect(cardFor(document.getElementById("in-p") as HTMLAnchorElement).id).toBe("para");
+    expect(badgeSpotFor(document.getElementById("in-li") as HTMLAnchorElement)).toEqual({
+      element: document.getElementById("item"),
+      mode: "append",
+    });
+    expect(badgeSpotFor(document.getElementById("in-p") as HTMLAnchorElement).element.id).toBe("para");
+  });
+
+  it("goes right after the link when the container holds another recipe", () => {
+    document.body.innerHTML = `
+      <article><a id="a" href="https://fooby.ch/a">a</a> <a id="b" href="https://fooby.ch/b">b</a></article>`;
+    const a = document.getElementById("a") as HTMLAnchorElement;
+
+    expect(badgeSpotFor(a)).toEqual({ element: a, mode: "after" });
   });
 });

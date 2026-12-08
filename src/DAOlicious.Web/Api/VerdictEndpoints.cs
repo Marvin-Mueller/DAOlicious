@@ -155,12 +155,13 @@ public static partial class VerdictEndpoints
                 }
             }
 
-            // Addresses (portal list pages): same lookup under the ID the ingest stores.
+            // Addresses (portal list pages): same lookup under the ID the ingest stores, with
+            // Chefkoch links normalised first like /api/recipe-verdict.
             var urlIds = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var url in urls)
             {
                 if (url is { Length: > 0 and <= MaxUrlLength }
-                    && WebRecipeId.RecipeIdFor(url) is { } id
+                    && WebRecipeId.RecipeIdFor(WebRecipeId.NormalizeChefkoch(url)) is { } id
                     && query.GetById(id) is { } recipe)
                 {
                     verdicts[url] = recipe.EvaluatedFor(audience).Verdict;

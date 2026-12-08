@@ -15,7 +15,7 @@ Swissmilk, Migusto and GuteKüche, right next to the recipe title.
   recipe is imported once, respecting the portal's robots.txt. On every page of these
   portals (lists, overviews, search, "more recipes" blocks) the cards of recipes that are
   already imported get a traffic light too: the extension sends the page's same-site
-  links (not navigation, header or footer; at most 300, in batches of 100) and the
+  links (not navigation or the page's header and footer; at most 300, in batches of 100) and the
   backend answers only for known recipes. Unknown recipes stay without a traffic light,
   **no** import is triggered.
 - **Recipe detail pages** (`/rezepte/<id>/...`): the extension injects a traffic light
