@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Guests;
 public sealed record GuestParty(string Before, string Written);
 
 /// <summary>
-/// An invitation for one meal (ADR 0047): only the hash of the link's token is stored.
+/// An invitation for one meal (docs/features/guests.md): only the hash of the link's token is stored.
 /// </summary>
 /// <param name="Id">Stable id.</param>
 /// <param name="TokenHash">SHA-256 of the link token (base64url).</param>
@@ -53,7 +53,7 @@ public sealed record GuestInvite(
 }
 
 /// <summary>
-/// The household's guest invitations in <c>guest-invites.json</c> (ADR 0047). At most one
+/// The household's guest invitations in <c>guest-invites.json</c> (docs/features/guests.md). At most one
 /// invitation per day and meal; a new link for the same meal replaces the token, so an old
 /// link stops working. <paramref name="gate"/> is the household's lock (ADR 0027).
 /// </summary>

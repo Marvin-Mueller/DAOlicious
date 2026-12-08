@@ -6,7 +6,7 @@ namespace DAOlicious.Domain;
 /// <param name="Person">Name of the person.</param>
 /// <param name="Dislike">The person's own word for it, as saved in the profile; empty for a hot line.</param>
 /// <param name="Ingredient">Canonical name of the recipe line that matched.</param>
-/// <param name="Hot">The line makes the dish hot and the person likes it mild (ADR 0045 point 4).</param>
+/// <param name="Hot">The line makes the dish hot and the person likes it mild (docs/plans/kids.md point 4).</param>
 public sealed record TasteNote(string Person, string Dislike, string Ingredient, bool Hot = false);
 
 /// <summary>

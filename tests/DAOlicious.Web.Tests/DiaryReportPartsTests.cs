@@ -3,7 +3,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Choosing the parts of the doctor report (ADR 0051, wish 29b).</summary>
+/// <summary>Choosing the parts of the doctor report (docs/features/doctor-report.md, wish 29b).</summary>
 public sealed class ReportPartsTests
 {
     [Fact]
@@ -36,7 +36,7 @@ public sealed class ReportPartsTests
         Assert.Equal(query, ReportParts.Parse([query]).ToQuery());
 }
 
-/// <summary>The doctor report renders only the chosen parts and says so (ADR 0051).</summary>
+/// <summary>The doctor report renders only the chosen parts and says so (docs/features/doctor-report.md).</summary>
 public sealed partial class DiaryEndpointTests
 {
     [Fact]

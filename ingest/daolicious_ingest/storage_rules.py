@@ -1,4 +1,5 @@
-"""storage_rules.py -- How long an opened food keeps in the fridge (ADR 0040 point 5, wish 20d).
+"""storage_rules.py -- How long an opened food keeps in the fridge (docs/features/pantry.md point
+5, wish 20d).
 
 Knowledge, not runtime logic: the hand-kept ``storage_rules.json`` (one row per food group,
 each with a named source) is exported into ``recipes.db`` as the table ``storage_rules`` by

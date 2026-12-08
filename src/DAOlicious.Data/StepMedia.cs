@@ -4,7 +4,7 @@ namespace DAOlicious.Data;
 
 /// <summary>
 /// The picture and video link of one step, stored at ingest from the recipe page
-/// (<c>step_media_json</c>, ADR 0060, wish 41b). The runtime only shows them; the picture is
+/// (<c>step_media_json</c>, docs/plans/step-media.md, wish 41b). The runtime only shows them; the picture is
 /// a file next to the recipe image, the video stays a link to the source.
 /// </summary>
 /// <param name="Image">Web path of the stored picture (<c>/recipe-images/…</c>); null = none.</param>

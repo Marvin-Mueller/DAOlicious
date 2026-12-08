@@ -2,7 +2,7 @@ using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>techniques_json (ADR 0054) is read into the detail; older files without the column read as none.</summary>
+/// <summary>techniques_json (docs/features/techniques.md) is read into the detail; older files without the column read as none.</summary>
 public sealed class TechniquesReadTests : IDisposable
 {
     private const string Connection = "Data Source=test_techniques_read;Mode=Memory;Cache=Shared";

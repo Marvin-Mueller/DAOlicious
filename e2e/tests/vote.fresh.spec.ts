@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 import { ownPerson } from './diary-person';
 
-// Vote on tonight's dish (wish 31b, ADR 0050). Fresh household (*.fresh.spec.ts): a second
+// Vote on tonight's dish (wish 31b, docs/plans/dish-vote.md). Fresh household (*.fresh.spec.ts): a second
 // person makes "Today for" a party of two, and the vote writes tonight's dinner into the plan,
 // which the shared demo household's specs must not see. Without accounts this device may pick
 // for both people ("Wer wählt?"). The test takes the dinner and the person away again.
@@ -57,7 +57,7 @@ test('Vote: both people pick, the last pick decides and plans the dish', async (
     await expect(ballot.getByRole('link', { name: 'Wahl Test' })).toHaveAttribute('aria-current', 'true');
     await expect(ballot.getByRole('button', { name: 'Jetzt entscheiden' })).toBeVisible();
 
-    // Switching back to the person who picked never shows what they picked (ADR 0050, decision 4).
+    // Switching back to the person who picked never shows what they picked (docs/plans/dish-vote.md, decision 4).
     const firstVoter = ballot.getByRole('group', { name: 'Wer wählt?' }).getByRole('link').filter({ hasNotText: 'Wahl Test' });
     await firstVoter.click();
     await expect(firstVoter).toHaveAttribute('aria-current', 'true');
@@ -96,7 +96,7 @@ test('Vote: both people pick, the last pick decides and plans the dish', async (
   }
 });
 
-// Guests vote too (wish 31c, ADR 0050 decision 8): a guest answers tonight's invitation, then
+// Guests vote too (wish 31c, docs/plans/dish-vote.md decision 8): a guest answers tonight's invitation, then
 // picks on their own invitation page; the household's devices never pick for them. In this
 // file because both tests vote on tonight's dinner of the same household: tests of one file
 // run one after the other, separate files would race.

@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Articles;
 
 /// <summary>
-/// A cooking course path (ADR 0058): a short, ordered series of knowledge articles and kinds of
+/// A cooking course path (docs/features/course-paths.md): a short, ordered series of knowledge articles and kinds of
 /// dishes, read from <c>Articles/Paths/&lt;id&gt;.md</c>. Never a fixed recipe: a
 /// <see cref="CourseStep"/> to cook names stored fields, and the household's own recipes fill it.
 /// </summary>
@@ -30,7 +30,7 @@ public sealed record CoursePathText(string Title, string ShortTitle, IReadOnlyLi
 
 /// <summary>
 /// One step of a path: either an article to read (<see cref="Article"/>) or a kind of dish to
-/// cook, described only by stored fields (ADR 0058 point 2). The words of a cook step all
+/// cook, described only by stored fields (docs/features/course-paths.md point 2). The words of a cook step all
 /// have to hold:
 /// <list type="bullet">
 /// <item><c>green</c>: Green for the party as it is; <c>yellow</c>: Yellow, so with a marked substitute.</item>

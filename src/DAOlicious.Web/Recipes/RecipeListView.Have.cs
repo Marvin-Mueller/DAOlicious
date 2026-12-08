@@ -5,7 +5,7 @@ using Microsoft.Extensions.Primitives;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// "Ich habe noch" (wish 28b, ADR 0048) and "Cook with what I have" (wish 20d, ADR 0040): both
+/// "Ich habe noch" (wish 28b, docs/features/leftovers.md) and "Cook with what I have" (wish 20d, docs/features/pantry.md): both
 /// ask what a recipe uses of what is there, through the one rule in <see cref="PantryCoverage"/>.
 /// </summary>
 public sealed partial record RecipeListView

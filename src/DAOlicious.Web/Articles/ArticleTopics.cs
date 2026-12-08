@@ -5,7 +5,7 @@ using DAOlicious.Web.Components.UI;
 namespace DAOlicious.Web.Articles;
 
 /// <summary>
-/// Which articles explain one "why" row (ADR 0041, point 2): fixed keys from the axes of the
+/// Which articles explain one "why" row (docs/features/knowledge-articles.md, point 2): fixed keys from the axes of the
 /// stored flag, in the order <see cref="FlagText.Reason"/> says them. Only enum values and
 /// a few named keys, never ingredient names: no knowledge base lookup at runtime (ADR 0001).
 /// Pure.
@@ -21,7 +21,7 @@ public static partial class ArticleTopics
     /// <summary>Lactose load of a line.</summary>
     public const string Lactose = "lactose";
 
-    /// <summary>A line lifted because it brings only a little per serving (ADR 0028, 0035).</summary>
+    /// <summary>A line lifted because it brings only a little per serving (ADR 0028, docs/features/personal-thresholds.md).</summary>
     public const string SmallAmounts = "small-amounts";
 
     /// <summary>Own experience of a person (not tolerated, or tolerated by them).</summary>
@@ -33,7 +33,7 @@ public static partial class ArticleTopics
     /// <summary>How the traffic light works ("So bewerten wir").</summary>
     public const string Rating = "rating";
 
-    /// <summary>Prefix of a technique how-to's topic: <c>technique:&lt;id&gt;</c> (ADR 0054).</summary>
+    /// <summary>Prefix of a technique how-to's topic: <c>technique:&lt;id&gt;</c> (docs/features/techniques.md).</summary>
     public const string TechniquePrefix = "technique:";
 
     private const string MechanismPrefix = "mechanism:";

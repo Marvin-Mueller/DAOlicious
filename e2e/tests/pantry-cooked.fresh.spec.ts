@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Wish 20b part 2 (ADR 0040 point 4): after cooking, "Was ist aufgebraucht?" on the last
+// Wish 20b part 2 (docs/features/pantry.md point 4): after cooking, "Was ist aufgebraucht?" on the last
 // screen lists what the recipe used from home; a tick on "Leer" and "Speichern" takes it out.
 // Fresh household (*.fresh.spec.ts): the shared demo household's pantry changes in other specs.
 test('After cooking: what is used up leaves "At home"', async ({ page }) => {

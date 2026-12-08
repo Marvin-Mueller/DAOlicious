@@ -52,7 +52,7 @@ public static class DiaryEndpoints
                 return "fehlt";
             }
 
-            // A meal picked from a plate photo's candidates: the folder is no longer needed (ADR 0061).
+            // A meal picked from a plate photo's candidates: the folder is no longer needed (docs/features/plate-photo.md).
             services.GetRequiredService<Import.DraftStore>().DeletePlate(form[PlateEndpoints.PlateParam].ToString(), person.Id);
 
             // Logged, but without the recipe's foods: say so instead of the plain confirmation.
@@ -137,7 +137,7 @@ public static class DiaryEndpoints
             return saved.Id == person.Id ? "gemerkt" : "fehlt";
         });
 
-        // Threshold offers (ADR 0035): "Yes" sets the trait's "small amounts are fine", "Undo"
+        // Threshold offers (docs/features/personal-thresholds.md): "Yes" sets the trait's "small amounts are fine", "Undo"
         // clears it again, "Not now" is remembered with the count at that time.
         MapPost(app, "/tagebuch/schwelle", (ctx, form, person, now) =>
         {
@@ -178,7 +178,7 @@ public static class DiaryEndpoints
             };
         });
 
-        // Ingredient offers (ADR 0035, wish 16c): "Yes" puts the word on "tolerates" with the
+        // Ingredient offers (docs/features/personal-thresholds.md, wish 16c): "Yes" puts the word on "tolerates" with the
         // offered amount, "Undo" takes it off again, "Not now" is remembered like a trait offer.
         MapPost(app, "/tagebuch/schwelle-zutat", (ctx, form, person, now) =>
         {

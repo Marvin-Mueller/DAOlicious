@@ -11,7 +11,7 @@ namespace DAOlicious.Web.Articles;
 /// <param name="Texts">Text per language code (de, en, es).</param>
 /// <param name="Kind">
 /// <see cref="Knowledge"/> (sourced background) or <see cref="Technique"/> (a kitchen how-to
-/// opened from a cooking step, ADR 0054: shorter, sources only when it says something about
+/// opened from a cooking step, docs/features/techniques.md: shorter, sources only when it says something about
 /// food safety or an intolerance).
 /// </param>
 public sealed record Article(
@@ -25,7 +25,7 @@ public sealed record Article(
     /// <summary>Kind of a sourced background article.</summary>
     public const string Knowledge = "knowledge";
 
-    /// <summary>Kind of a kitchen how-to (ADR 0054).</summary>
+    /// <summary>Kind of a kitchen how-to (docs/features/techniques.md).</summary>
     public const string Technique = "technique";
 
     /// <summary>Most words of body per language for this kind.</summary>

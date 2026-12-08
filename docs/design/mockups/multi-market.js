@@ -1,4 +1,4 @@
-// Mock-up of one trip across several markets (ADR 0065, plan docs/plans/auto-2026-12-08-multi-market-design.md).
+// Mock-up of one trip across several markets (docs/plans/multi-market-trip.md, plan docs/plans/multi-market-trip.md).
 // Not shipped code: it rewrites the live shopping list in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data and the E2E favourite market
 // (skill check-ui, `e2e/fixtures/market-favourites.json` next to the DB), put the demo recipes

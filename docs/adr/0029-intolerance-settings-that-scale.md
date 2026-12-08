@@ -4,7 +4,7 @@
 - Date: 2026-12-08
 
 ## Context
-Wishes 7a to 10d ([more-intolerances.md](../plans/more-intolerances.md)) take a person's
+Wishes 7a to 10d ([more-intolerances.md](../knowledge-base/more-intolerances.md)) take a person's
 avoidable traits from 21 (EU allergens, pork, alcohol, fructose, sorbitol) to about 40:
 FODMAP groups, salicylates, nickel, eight single tree nuts, nightshades, legumes. Some traits
 also get options: "small amounts are fine" (7b, ADR 0028 in #192) and a

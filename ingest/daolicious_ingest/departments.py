@@ -111,8 +111,8 @@ def _substitution_department(substitution: object) -> None:
 
 
 def annotate(enriched_recipe: dict[str, Any]) -> dict[str, Any]:
-    """Add ``department`` (and ``basic``, ADR 0044, and ``tastes``, ADR 0045) to every
-    ingredient line and ``department`` to every substitute (in place, idempotent)."""
+    """Add ``department`` (and ``basic``, docs/plans/budget.md, and ``tastes``, docs/plans/kids.md)
+    to every ingredient line and ``department`` to every substitute (in place, idempotent)."""
     from daolicious_ingest import basics, tastes  # noqa: PLC0415 -- both reuse this module's matching
 
     for line in enriched_recipe.get("ingredients") or []:

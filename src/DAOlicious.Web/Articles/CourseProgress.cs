@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Articles;
 public sealed record StepAnswer(string PersonId, bool Tolerated, DateOnly On);
 
 /// <summary>
-/// Progress on a path, read from the "Vertragen?" answers (ADR 0058 point 3): no store, no
+/// Progress on a path, read from the "Vertragen?" answers (docs/features/course-paths.md point 3): no store, no
 /// enrolment. A cook step is done for a person when they answered on any recipe of that step;
 /// the latest answer wins. Pure.
 /// </summary>

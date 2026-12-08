@@ -117,7 +117,7 @@
                 <input type="hidden" name="name" value="@ListName" />
                 <button type="submit" class="btn btn--secondary">@T["Scan.AddToList"]</button>
             </form>
-            @* Wish 20c (ADR 0040, item 3): bought without a list line, straight into "Zu Hause".
+            @* Wish 20c (docs/features/pantry.md, item 3): bought without a list line, straight into "Zu Hause".
                Hidden while a list line matches or was just ticked: that line goes home with the
                trip's "Einräumen", so both would put the product away twice. *@
             @if (_lines.Count == 0 && _ticked is null)

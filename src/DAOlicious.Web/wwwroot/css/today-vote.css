@@ -1,4 +1,4 @@
-/* The vote on tonight's dish inside the "Today" card (TodayVote, ADR 0050). Candidate rows are
+/* The vote on tonight's dish inside the "Today" card (TodayVote, docs/plans/dish-vote.md). Candidate rows are
    hairline rows like the card's planned dishes; the pick button sits at the row's end. */
 .vote { display: grid; gap: var(--space-2); }
 .vote__lead { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }

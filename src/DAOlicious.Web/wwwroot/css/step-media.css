@@ -1,4 +1,4 @@
-/* Pictures per step (ADR 0060, wish 41b): the source's picture under the step text in the
+/* Pictures per step (docs/plans/step-media.md, wish 41b): the source's picture under the step text in the
    cooking mode, at most 40 % of the screen high; caption and video link quiet below it.
    On the recipe page only a small camera mark at the start of a step with media. */
 .cook-step__media {

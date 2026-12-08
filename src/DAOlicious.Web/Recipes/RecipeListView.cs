@@ -22,7 +22,7 @@ public enum RecipeSort
     Newest = 3,
 
     /// <summary>
-    /// "Most stars" (ADR 0055): what everyone of the party gave 4 or 5 stars first, then by the
+    /// "Most stars" (docs/features/rating.md): what everyone of the party gave 4 or 5 stars first, then by the
     /// party's lowest and mean stars, unrated recipes last in the default order.
     /// </summary>
     Stars = 4,
@@ -42,8 +42,8 @@ public enum RecipeSort
 /// <param name="OnlyTriedByAll">Only recipes everyone of the party answered "Tolerated it?" with yes.</param>
 /// <param name="OnlyLiked">Only recipes without anything a person of the party does not like (tastes, ADR 0006).</param>
 /// <param name="OnlyInSeason">Only recipes whose main ingredients are fresh this month (stored masks, ADR 0039).</param>
-/// <param name="FromPantry">"Cook with what I have": only recipes the pantry covers in part, fewest missing first (wish 20d, ADR 0040).</param>
-/// <param name="Have">Words typed under "Ich habe noch" (wish 28b, ADR 0048); null or empty = off. See <c>RecipeListView.Have.cs</c>.</param>
+/// <param name="FromPantry">"Cook with what I have": only recipes the pantry covers in part, fewest missing first (wish 20d, docs/features/pantry.md).</param>
+/// <param name="Have">Words typed under "Ich habe noch" (wish 28b, docs/features/leftovers.md); null or empty = off. See <c>RecipeListView.Have.cs</c>.</param>
 public sealed partial record RecipeListView(
     string? Query = null,
     bool ShowRed = false,
@@ -274,14 +274,14 @@ public sealed partial record RecipeListView(
                 .ThenBy(x => x.Recipe.TotalTimeMinutes)
                 .ThenBy(x => x.Recipe.Verdict),
             RecipeSort.Newest => hits.OrderByDescending(x => x.Recipe.AddedAt, StringComparer.Ordinal),
-            // Taste is an explicit choice, never the default order (ADR 0055); then as by fit.
+            // Taste is an explicit choice, never the default order (docs/features/rating.md); then as by fit.
             RecipeSort.Stars => hits.OrderBy(x => Stars(x.Recipe).Group).ThenByDescending(x => Stars(x.Recipe).Lowest)
                 .ThenByDescending(x => Stars(x.Recipe).Mean).ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict),
             // Typed words: the recipes that use most of them first, then fewest missing, then the
-            // traffic light (ADR 0048 point 2); Red is already filtered out for the party.
+            // traffic light (docs/features/leftovers.md point 2); Red is already filtered out for the party.
             RecipeSort.Fit or _ when HasHave => hits.OrderByDescending(x => x.Score).ThenByDescending(x => x.Home.Covered.Count)
                 .ThenBy(x => x.Home.Missing.Count).ThenBy(x => x.Recipe.Verdict),
-            // The traffic light first as everywhere, then what is missing least (ADR 0040 point 6).
+            // The traffic light first as everywhere, then what is missing least (docs/features/pantry.md point 6).
             RecipeSort.Fit or _ when FromPantry => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict)
                 .ThenBy(x => x.Home.Missing.Count).ThenByDescending(x => x.Home.Covered.Count),
             RecipeSort.Fit or _ => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict),

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Mag es mild" (ADR 0045 point 4): stored per person, preset for young children, hot lines noted on the recipe page.</summary>
+/// <summary>"Mag es mild" (docs/plans/kids.md point 4): stored per person, preset for young children, hot lines noted on the recipe page.</summary>
 public sealed class KidsMildTests : ProfileHostTestBase
 {
     private static async Task<HttpResponseMessage> SaveAsync(HttpClient client, string id, string name, string ageGroup, bool? mild)

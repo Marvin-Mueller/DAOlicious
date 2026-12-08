@@ -3,7 +3,7 @@
 @using DAOlicious.Web.Profiles
 
 @* Amounts follow "Today for" (people + guests); the household can correct the recipe's
-   portions (POST /rezept/portionen, docs/plans/portions.md). *@
+   portions (POST /rezept/portionen). *@
 
 <div class="portions">
     <p class="portions__for">
@@ -56,7 +56,7 @@
 
     protected override void OnParametersSet() => _kids = Audience.People.Count(p => p.AgeGroup != AgeGroup.Adult);
 
-    // Names people, not fractions (ADR 0045): "Für 2 Erwachsene und 1 Kind"; adults only as before.
+    // Names people, not fractions (docs/plans/kids.md): "Für 2 Erwachsene und 1 Kind"; adults only as before.
     private string ForText
     {
         get

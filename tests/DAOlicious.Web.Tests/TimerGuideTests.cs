@@ -6,7 +6,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Timers on the lock screen: the guide to the Clock app and its way back (ADR 0021, point 5).</summary>
+/// <summary>Timers on the lock screen: the guide to the Clock app and its way back (docs/features/cooking-mode.md, point 5).</summary>
 public sealed class TimerGuideTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-timer-" + Guid.NewGuid().ToString("N"));

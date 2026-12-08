@@ -1,13 +1,28 @@
 # Architecture decision records (ADRs)
 
-Short notes on decisions that shape the structure and will not be obvious later.
-One file per decision, numbered consecutively, never
-delete: superseded ADRs get the status "superseded by NNNN".
+Short notes on decisions that shape the **structure** of the app and will not be obvious
+later. One file per decision, numbered consecutively, never deleted: a superseded ADR gets
+the status "superseded by NNNN".
 
-**When a new ADR?** New project or new layer, new dependency with
-weight (framework, service, database), change to the data contract or to the
-architecture split, new platform, deviation from an existing ADR.
-The developer agent writes it in the same PR as the plan.
+## When an ADR, when not
+
+**An ADR** is for a structural decision: a new project, layer or platform; a new
+dependency with weight (framework, library, external service, database); a new kind of
+data store or a change to the data contract or its versioning; a change to the
+ingest/runtime split, to hosting, security boundaries (sign-in, secrets, who may reach
+what) or to how CI and the automation enforce rules; a deviation from an existing ADR.
+An ADR stays short (about one page) and states the decision, not the feature around it.
+
+**Not an ADR** is the design of a feature: where it lives in the flow, its pages, texts,
+rules, stages and limits. That goes into a plan, `docs/plans/<feature>.md`
+([plans README](../plans/README.md)), and once the feature is live into a short
+description in `docs/features/<feature>.md` ([features README](../features/README.md)).
+A feature that also makes a structural decision gets both: the plan for the design and a
+short ADR for the decision, linking each other. Adding a store file, a table column or a
+page in the way existing ADRs already describe is not a new decision.
+
+The developer agent writes a needed ADR in the same PR as the plan; the reviewer blocks a
+structural change without one and a feature design written as an ADR.
 
 ## Template
 
@@ -52,7 +67,6 @@ Briefly, with a reason.
 - [0018 When a native app becomes worth it](0018-when-native-apps.md)
 - [0019 Re-rate automatically after updates, via a fingerprint of the rules](0019-re-rating-after-updates.md)
 - [0020 Market map with Leaflet and OpenStreetMap tiles](0020-market-map.md)
-- [0021 Cooking mode: own page, step text read at display time, timers in the browser](0021-cooking-mode.md)
 - [0022 Roadmap page from the public repository, read anonymously at runtime](0022-roadmap-page.md)
 - [0023 Conflict-free parallel pull requests: changelog fragments and no shared lists](0023-conflict-free-parallel-prs.md)
 - [0024 Store department per ingredient, set by the ingest](0024-store-departments.md)
@@ -60,43 +74,53 @@ Briefly, with a reason.
 - [0026 Versioned contract for recipes.db](0026-versioned-db-contract.md)
 - [0027 Household data: plain JSON files in one household folder behind one gate](0027-household-data-folder.md)
 - [0028 Amount class per flag for dose-sensitive traits](0028-dose-class-per-flag.md)
-- [0033 Eating out: allergy card from reviewed templates, menu photo as a reviewed draft](0033-eating-out.md)
 - [0029 Intolerance settings that scale: one picker, options inside the trait](0029-intolerance-settings-that-scale.md)
 - [0030 Receipts feed the paid prices, through the "Note prices" form](0030-receipts-into-paid-prices.md)
+- [0031 Nutrition as its own axis: per-line values at ingest, sums at runtime](0031-nutrition-as-its-own-axis.md)
 - [0032 Products as one-line-per-ingredient recipes](0032-products-as-one-line-per-ingredient-recipes.md)
+- [0033 Eating out: allergy card from reviewed templates, menu photo as a reviewed draft](0033-eating-out.md)
 - [0034 Adapted recipes: variants next to the original, one switch the whole app follows](0034-recipe-variants.md)
 - [0036 Several households: the household folder is the tenant, recipes join by membership](0036-households-as-tenants.md)
-- [0035 Personal thresholds: suggested from counting, stored in the existing settings](0035-personal-thresholds-from-counting.md)
-- [0031 Nutrition as its own axis: per-line values at ingest, sums at runtime](0031-nutrition-as-its-own-axis.md)
 - [0037 Native app: one .NET MAUI codebase with native screens, small platform extensions](0037-native-app-with-dotnet-maui.md)
 - [0038 Agent key: automated checks from the cloud read the live app without a passkey](0038-agent-key-for-cloud-checks.md)
 - [0039 Seasonal and regional: calendar in the knowledge base, month masks stored at ingest](0039-seasonal-calendar-as-stored-month-masks.md)
-- [0047 Cooking for guests: an expiring form link writes a dated guest person into the host household](0047-guest-invites-write-a-dated-guest-person.md)
-- [0042 Meal prep: a batch is a planned meal that later meals are cooked in](0042-meal-prep-as-batches-in-the-week-plan.md)
-- [0046 Travel mode: packs follow the kitchen card's language, dishes rated at ingest](0046-travel-packs-from-the-card-language.md)
-- [0045 Kids: an age group on a person, a "mild" taste and a step tag from ingest](0045-kids-as-people-with-an-age-group.md)
 - [0041 Knowledge articles: content files, linked from the stored reasons](0041-knowledge-articles-as-content-files.md)
-- [0044 Budget planning: shopping cost from the household's paid prices](0044-budget-from-paid-prices.md)
-- [0040 Pantry: "Zu Hause" is the shopping list's third state, inside the Shopping tab](0040-pantry-as-the-shopping-lists-third-state.md)
-- [0043 Voice in the cooking mode: on-device recognition only, fixed commands, browser only](0043-voice-in-the-cooking-mode-on-device-only.md)
-- [0049 Reminders: one opt-in daily digest per device, the today card's content as web push](0049-reminders-one-daily-digest.md)
-- [0050 Vote on tonight's dish: a short-lived ballot in the "Today" card that writes one plan entry](0050-votes-on-tonights-dish.md)
-- [0051 Sharing the diary with a doctor: the report stays a document the person hands over, no read-only link](0051-doctor-report-stays-a-document.md)
-- [0048 Recipe from leftovers: a coverage filter on the recipe list, and an LLM draft only through the reviewed import](0048-leftovers-as-a-list-filter-and-a-reviewed-draft.md)
-- [0052 Monthly review: a month card in the diary that only counts what is stored](0052-monthly-review-counts-stored-data.md)
-- [0053 Occasions: a named meal slot with courses and a prep timeline counted back from serving time](0053-occasion-menus-with-a-backward-timeline.md)
-- [0054 Technique how-tos: steps tagged at ingest, how-tos as knowledge articles](0054-technique-how-tos-as-tagged-steps.md)
-- [0055 Rating per person: stars next to "Tolerated it?", never part of the traffic light](0055-rating-per-person.md)
-- [0056 Substitutes: one sheet from the stored flag, household learning only reorders](0056-substitute-sheet-and-household-learning.md)
-- [0059 Cookbook pages: the book is a household detail of the recipe, not a source URL](0059-book-source-as-a-household-detail.md)
-- [0060 Step photos and videos: source images stored per step at ingest, own photos as household extras](0060-step-media-stored-per-step-index.md)
-- [0057 "Surprise me" fills the week from dishes everyone liked, as a mode of "Fill the week"](0057-surprise-me-fills-the-week-from-dishes-everyone-liked.md)
-- [0058 Cooking course paths: content files that point at kinds of dishes, progress read from "Vertragen?"](0058-cooking-course-paths-as-content-files-progress-from-answers.md)
-- [0061 Plate photo: today's dishes first, a photo only picks among the household's own recipes](0061-plate-photo-matches-own-recipes.md)
-- [0063 Nutrient gaps: compare the person with their own weeks before the phase, fibre and calcium only](0063-nutrient-gaps-compare-the-person-with-themselves.md)
-- [0062 Our version of a recipe: a household base text next to the original](0062-our-version-as-a-household-base-variant.md)
-- [0068 Restocking: staples are a household list of item keys, restock lines come from pantry changes](0068-restock-staples-by-item-key.md)
-- [0065 One trip, several markets: a market per line and an ordered trip](0065-one-trip-several-markets.md)
-- [0069 Accessibility for everyone: text size and plain language as device display settings](0069-display-settings-for-text-size-and-plain-language.md)
-- [0066 Restaurant memory: a household store next to the menus, answers like "Tolerated it?"](0066-restaurant-memory-as-a-household-store.md)
-- [0064 Shopping together: a split of the trip on top of the live list, no new channel](0064-shopping-together-splits-the-trip.md)
+- [0049 Reminders: web push woken by a scheduled workflow, no extra machine or library](0049-reminders-one-daily-digest.md)
+
+## Numbers moved out (2026-12-08)
+
+These were feature designs written as ADRs. Their numbers stay reserved and are not reused;
+code and old pull requests may still say "ADR NNNN" for them. 0041 and 0049 were trimmed to
+their structural decision above, their design moved to
+[features/knowledge-articles.md](../features/knowledge-articles.md) and
+[plans/reminders.md](../plans/reminders.md). 0067 is not on `master`.
+
+- 0021 Cooking mode: own page, step text read at display time, timers in the browser: moved to [features/cooking-mode.md](../features/cooking-mode.md)
+- 0035 Personal thresholds: suggested from counting, stored in the existing settings: moved to [features/personal-thresholds.md](../features/personal-thresholds.md)
+- 0040 Pantry: "Zu Hause" is the shopping list's third state, inside the Shopping tab: moved to [features/pantry.md](../features/pantry.md)
+- 0042 Meal prep: a batch is a planned meal that later meals are cooked in: moved to [features/meal-prep.md](../features/meal-prep.md)
+- 0043 Voice in the cooking mode: on-device recognition only, fixed commands, browser only: moved to [features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md)
+- 0044 Budget planning: shopping cost from the household's paid prices: moved to [plans/budget.md](../plans/budget.md)
+- 0045 Kids: an age group on a person, a "mild" taste and a step tag from ingest: moved to [plans/kids.md](../plans/kids.md)
+- 0046 Travel mode: packs follow the kitchen card's language, dishes rated at ingest: moved to [features/travel-packs.md](../features/travel-packs.md)
+- 0047 Cooking for guests: an expiring form link writes a dated guest person into the host household: moved to [features/guests.md](../features/guests.md)
+- 0048 Recipe from leftovers: a coverage filter on the recipe list, and an LLM draft only through the reviewed import: moved to [features/leftovers.md](../features/leftovers.md)
+- 0050 Vote on tonight's dish: a short-lived ballot in the "Today" card that writes one plan entry: moved to [plans/dish-vote.md](../plans/dish-vote.md)
+- 0051 Sharing the diary with a doctor: the report stays a document the person hands over, no read-only link: moved to [features/doctor-report.md](../features/doctor-report.md)
+- 0052 Monthly review: a month card in the diary that only counts what is stored: moved to [features/monthly-review.md](../features/monthly-review.md)
+- 0053 Occasions: a named meal slot with courses and a prep timeline counted back from serving time: moved to [features/occasions.md](../features/occasions.md)
+- 0054 Technique how-tos: steps tagged at ingest, how-tos as knowledge articles: moved to [features/techniques.md](../features/techniques.md)
+- 0055 Rating per person: stars next to "Tolerated it?", never part of the traffic light: moved to [features/rating.md](../features/rating.md)
+- 0056 Substitutes: one sheet from the stored flag, household learning only reorders: moved to [features/substitutes.md](../features/substitutes.md)
+- 0057 "Surprise me" fills the week from dishes everyone liked, as a mode of "Fill the week": moved to [features/surprise-me.md](../features/surprise-me.md)
+- 0058 Cooking course paths: content files that point at kinds of dishes, progress read from "Vertragen?": moved to [features/course-paths.md](../features/course-paths.md)
+- 0059 Cookbook pages: the book is a household detail of the recipe, not a source URL: moved to [plans/cookbook-pages.md](../plans/cookbook-pages.md)
+- 0060 Step photos and videos: source images stored per step at ingest, own photos as household extras: moved to [plans/step-media.md](../plans/step-media.md)
+- 0061 Plate photo: today's dishes first, a photo only picks among the household's own recipes: moved to [features/plate-photo.md](../features/plate-photo.md)
+- 0062 Our version of a recipe: a household base text next to the original: moved to [plans/our-version.md](../plans/our-version.md)
+- 0063 Nutrient gaps: compare the person with their own weeks before the phase, fibre and calcium only: moved to [plans/nutrient-gaps.md](../plans/nutrient-gaps.md)
+- 0064 Shopping together: a split of the trip on top of the live list, no new channel: moved to [plans/shopping-together.md](../plans/shopping-together.md)
+- 0065 One trip, several markets: a market per line and an ordered trip: moved to [plans/multi-market-trip.md](../plans/multi-market-trip.md)
+- 0066 Restaurant memory: a household store next to the menus, answers like "Tolerated it?": moved to [plans/restaurant-memory.md](../plans/restaurant-memory.md)
+- 0068 Restocking: staples are a household list of item keys, restock lines come from pantry changes: moved to [plans/restock.md](../plans/restock.md)
+- 0069 Accessibility for everyone: text size and plain language as device display settings: moved to [plans/display-settings.md](../plans/display-settings.md)

@@ -8,7 +8,7 @@ namespace DAOlicious.Data;
 public sealed record PantryAmount(double Amount, string? Unit);
 
 /// <summary>
-/// One item at home, the shopping list's third state (ADR 0040): to buy, in the cart, at home.
+/// One item at home, the shopping list's third state (docs/features/pantry.md): to buy, in the cart, at home.
 /// One row per item key, shared with the list, prices and products.
 /// </summary>
 /// <param name="Key">Merge key of the name (<see cref="ShoppingList.KeyOf"/>).</param>
@@ -64,7 +64,7 @@ public static partial class Pantry
     }
 
     /// <summary>
-    /// Puts a scanned product away (wish 20c, ADR 0040 item 3): one row under the product's
+    /// Puts a scanned product away (wish 20c, docs/features/pantry.md item 3): one row under the product's
     /// name with the package size as amount when it reads as one ("500 g"), else unknown.
     /// A product already at home gets the amount added and today's date, like the trip.
     /// The name comes from the stored product, never from a form, so <c>PantryStore</c> cuts an

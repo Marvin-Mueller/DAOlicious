@@ -80,7 +80,7 @@ public sealed record StoredVariant(
             // Line masks are keyed by the base recipe's line indices (ADR 0039); a variant's
             // lines may be inserted or reordered, so it shows no season until it has its own.
             Season = null,
-            // Step tags (ADR 0045 point 5) belong to the base's steps, not the variant's own.
+            // Step tags (docs/plans/kids.md point 5) belong to the base's steps, not the variant's own.
             StepTags = null,
         };
     }

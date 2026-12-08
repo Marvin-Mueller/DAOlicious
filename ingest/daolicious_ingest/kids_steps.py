@@ -1,4 +1,4 @@
-"""kids_steps.py -- Steps children can help with (ADR 0045 point 5, wish 26b stage 4).
+"""kids_steps.py -- Steps children can help with (docs/plans/kids.md point 5, wish 26b stage 4).
 
 Ingest-side, deterministic and offline, like ``techniques.py``: the hand-kept word lists in
 ``kids_steps.json`` decide per stored recipe whether its steps get the tag ``kids``. It is an

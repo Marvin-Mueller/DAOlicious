@@ -103,7 +103,7 @@
             </label>
         }
 
-        @* "Ich habe noch" (wish 28b, ADR 0048): words as chips, recipes that use most of them first. *@
+        @* "Ich habe noch" (wish 28b, docs/features/leftovers.md): words as chips, recipes that use most of them first. *@
         <div class="field">
             <ChipInput Field="@RecipeListView.HaveParam" Label="@T["Home.Filter.Have"]" Small Values="View.HaveWords"
                        Max="RecipeListView.MaxHaveWords" AddSubmits="false" Placeholder="@T["Home.Filter.Have.Placeholder"]"
@@ -246,7 +246,7 @@
     /// <summary>Some recipe has a seasonal main ingredient: offer "In season" (wish 19c, ADR 0039).</summary>
     [Parameter] public bool OffersSeason { get; set; }
 
-    /// <summary>Something is at home: offer "Cook with what I have" (wish 20d, ADR 0040).</summary>
+    /// <summary>Something is at home: offer "Cook with what I have" (wish 20d, docs/features/pantry.md).</summary>
     [Parameter] public bool OffersPantry { get; set; }
 
     /// <summary>Ingredient names offered while typing under "Ich habe noch".</summary>

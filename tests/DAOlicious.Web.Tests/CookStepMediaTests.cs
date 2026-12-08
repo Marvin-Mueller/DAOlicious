@@ -5,7 +5,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Pictures per step (ADR 0060, wish 41b): shown in the cooking mode, marked on the recipe page.</summary>
+/// <summary>Pictures per step (docs/plans/step-media.md, wish 41b): shown in the cooking mode, marked on the recipe page.</summary>
 public sealed class CookStepMediaTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-step-media-" + Guid.NewGuid().ToString("N"));

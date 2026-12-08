@@ -17,7 +17,7 @@ public sealed class MealPlanStore(HouseholdFolder household)
 
     /// <summary>
     /// How long past days stay in the file: long enough that the whole previous month is still
-    /// there for the monthly review in the diary (ADR 0052).
+    /// there for the monthly review in the diary (docs/features/monthly-review.md).
     /// </summary>
     public const int KeepDays = 62;
 
@@ -85,7 +85,7 @@ public sealed class MealPlanStore(HouseholdFolder household)
         }
     });
 
-    /// <summary>Sets the party ("Today for" key) of the given entries (guests joining a meal, ADR 0047).</summary>
+    /// <summary>Sets the party ("Today for" key) of the given entries (guests joining a meal, docs/features/guests.md).</summary>
     public void SetParties(IReadOnlyDictionary<string, string> keys, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(keys);

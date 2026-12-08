@@ -5,7 +5,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// Votes on tonight's dish (ADR 0050, decision 6) in <c>dish-votes.json</c> in the household
+/// Votes on tonight's dish (docs/plans/dish-vote.md, decision 6) in <c>dish-votes.json</c> in the household
 /// folder (ADR 0027; also in the backup and the export). At most one vote per day and meal;
 /// votes of past days are left out of every read and dropped on the next write, so nothing
 /// needs a background job. Holds ids and names of picks only, nothing about health.

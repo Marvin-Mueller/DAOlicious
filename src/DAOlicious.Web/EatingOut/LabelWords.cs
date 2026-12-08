@@ -14,7 +14,7 @@ public sealed record LabelWord(string Word, string? Gloss);
 /// <summary>The words for one card topic: free-from claims to look for and words that mean it is in.</summary>
 public sealed record LabelTopic(string Key, IReadOnlyList<string> LookFor, IReadOnlyList<LabelWord> WatchFor);
 
-/// <summary>Label words of one card language (wish 25b, ADR 0046), with its reviewed state.</summary>
+/// <summary>Label words of one card language (wish 25b, docs/features/travel-packs.md), with its reviewed state.</summary>
 public sealed record LabelLanguage(string Code, bool Reviewed, string MayContain, FrozenDictionary<string, LabelTopic> Topics);
 
 /// <summary>What the label block shows for a party in one card language.</summary>

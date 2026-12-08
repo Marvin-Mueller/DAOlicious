@@ -69,7 +69,7 @@ noenh=$(grep -rnE --include='*.razor' 'http-equiv="refresh"|data-enhance-nav="fa
 branch="${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD)}"
 if [[ "$branch" == auto/* ]]; then
   git fetch -q origin master
-  protected='^(fly\.toml|\.github/|scripts/guardrails\.sh|scripts/setup-cloud\.sh|\.claude/settings\.json|tests/DAOlicious\.Architecture\.Tests/|docs/automation/(README|developer|reviewer|idea-finder|operations)\.md|\.automation-paused)'
+  protected='^(fly\.toml|\.github/|scripts/guardrails\.sh|scripts/setup-cloud\.sh|scripts/run-budget\.sh|\.claude/settings\.json|tests/DAOlicious\.Architecture\.Tests/|docs/automation/(README|developer|reviewer|idea-finder|operations)\.md|\.automation-paused)'
   touched=$(git diff --name-only origin/master...HEAD | grep -E "$protected" || true)
   [ -z "$touched" ] || err "Auto PR changes protected files: $touched"
   changed=$(git diff --name-only origin/master...HEAD)

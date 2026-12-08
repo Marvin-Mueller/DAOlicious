@@ -5,8 +5,7 @@
 
 ## Context
 
-Wish 13 (product scanner, [`big-directions.md`](../plans/big-directions.md#13-product-scanner-in-the-shop),
-plan [`auto-2026-12-08-scanner-design.md`](../plans/auto-2026-12-08-scanner-design.md)): in the
+Wish 13 (product scanner, [`big-directions.md`](../plans/big-directions.md#13-product-scanner-in-the-shop)): in the
 shop a person scans a barcode and sees per person of "Today for" whether the product fits.
 Products come with an ingredient list, not with roles, amounts per serving or substitutes.
 The rating must stay the same as for recipes (same knowledge base, same `VerdictRule`, same

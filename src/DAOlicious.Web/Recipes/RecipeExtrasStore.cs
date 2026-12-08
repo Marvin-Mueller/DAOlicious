@@ -18,11 +18,11 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Tried">Per person whether they tolerated the recipe after cooking; null when nobody answered.</param>
 /// <param name="FavoriteSince">
 /// Day the heart was switched on (household time zone), for "new favourites" in the monthly
-/// review (ADR 0052); null for favourites from before it was stored and when not a favourite.
+/// review (docs/features/monthly-review.md); null for favourites from before it was stored and when not a favourite.
 /// </param>
-/// <param name="Ratings">Per person how many stars (1 to 5) they gave the recipe (ADR 0055); null when nobody rated.</param>
+/// <param name="Ratings">Per person how many stars (1 to 5) they gave the recipe (docs/features/rating.md); null when nobody rated.</param>
 /// <param name="SharedFrom">Another household sent this recipe (wish 17e); null when it did not.</param>
-/// <param name="Book">The cookbook the recipe comes from (ADR 0059); null when none.</param>
+/// <param name="Book">The cookbook the recipe comes from (docs/plans/cookbook-pages.md); null when none.</param>
 public sealed record RecipeExtras(
     string RecipeId,
     bool Favorite = false,
@@ -104,7 +104,7 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
     public void SetServings(string recipeId, int? servings) =>
         Change(recipeId, e => e with { Servings = servings is >= 1 and <= Portions.MaxServings ? servings : null });
 
-    /// <summary>Stores the book a recipe comes from (ADR 0059); null removes it.</summary>
+    /// <summary>Stores the book a recipe comes from (docs/plans/cookbook-pages.md); null removes it.</summary>
     public void SetBook(string recipeId, BookReference? book) =>
         Change(recipeId, e => e with { Book = book });
 

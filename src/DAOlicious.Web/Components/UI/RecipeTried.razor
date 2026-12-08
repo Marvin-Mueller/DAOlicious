@@ -2,7 +2,7 @@
 @using DAOlicious.Web.Recipes
 
 @* "How was it?" per person after cooking: "Tolerated it?" with one tap for yes or no, a note and
-   changes in a sheet, and below it the stars (ADR 0055). Neither changes the traffic light.
+   changes in a sheet, and below it the stars (docs/features/rating.md). Neither changes the traffic light.
    Plain form posts. *@
 @if (OnlyOpen && !Rows().Any())
 {
@@ -110,7 +110,7 @@
     /// <summary>Stored answers; null when nobody answered.</summary>
     [Parameter] public IReadOnlyList<TriedEntry>? Tried { get; set; }
 
-    /// <summary>Stored stars per person (ADR 0055); null when nobody rated.</summary>
+    /// <summary>Stored stars per person (docs/features/rating.md); null when nobody rated.</summary>
     [Parameter] public IReadOnlyList<RatingEntry>? Ratings { get; set; }
 
     /// <summary>

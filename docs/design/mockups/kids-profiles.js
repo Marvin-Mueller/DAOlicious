@@ -1,4 +1,4 @@
-// Mock-up of kids profiles (ADR 0045, plan docs/plans/auto-2026-12-08-kids-design.md).
+// Mock-up of kids profiles (docs/plans/kids.md, plan docs/plans/kids.md).
 // Not shipped code: it rewrites the live pages in the browser so the mock-up uses the real
 // tokens and components. Render: start the app with demo data (skill check-ui), open the
 // page at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright

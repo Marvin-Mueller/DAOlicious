@@ -3,7 +3,7 @@
 @using DAOlicious.Web.Import
 @inject DraftStore Drafts
 @inject IImportJobScheduler Jobs
-@* The diary's "Mahlzeit eintragen" sheet (ADR 0025, ADR 0061): today's planned and cooked dishes
+@* The diary's "Mahlzeit eintragen" sheet (ADR 0025, docs/features/plate-photo.md): today's planned and cooked dishes
    as chips first, then "Foto vom Teller" (a plate photo matched against the household's own
    recipes in the background), then the text field. The sheet is a plain popover holding two
    forms: the photo upload keeps it open, the meal form saves and closes it (data-close-sheet).
@@ -127,7 +127,7 @@
     /// <summary>The recipe DB failed: no chips and no photo, only free text.</summary>
     [Parameter] public bool RecipesFailed { get; set; }
 
-    /// <summary>A Claude key is set up: the photo button shows (ADR 0061).</summary>
+    /// <summary>A Claude key is set up: the photo button shows (docs/features/plate-photo.md).</summary>
     [Parameter] public bool PhotoEnabled { get; set; }
 
     /// <summary>The current elimination phase, if any (test marks).</summary>

@@ -12,7 +12,7 @@
  * All type guards use `unknown` input so callers can safely narrow
  * `browser.runtime.onMessage` payloads without unsafe casts.
  *
- * Backend contract reference (§4.3 / §4.4 of chefkoch-extension.md):
+ * Backend contract (`MapVerdictApi` in src/DAOlicious.Web):
  *   POST /api/recipe-verdict → VerdictOkResponse | ErrorResponse
  *   POST /api/verdicts/batch → BatchOkResponse   | ErrorResponse
  *

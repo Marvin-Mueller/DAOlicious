@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DAOlicious.Web.Diary;
 
 /// <summary>
-/// "Foto vom Teller" in the diary's meal sheet (wish 38b, ADR 0061): the photo becomes a plate
+/// "Foto vom Teller" in the diary's meal sheet (wish 38b, docs/features/plate-photo.md): the photo becomes a plate
 /// folder of the draft store together with the household's recipes it may match (a plain read
 /// of stored data), and the ingest matches it as a background job. The meal sheet then waits
 /// for it and offers up to three of those recipes. Antiforgery is checked by the form binding.

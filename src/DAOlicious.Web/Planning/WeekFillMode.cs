@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// Which recipes "Fill the week" may pick and how it orders them inside a category (ADR 0057).
+/// Which recipes "Fill the week" may pick and how it orders them inside a category (docs/features/surprise-me.md).
 /// <see cref="Plain"/> is the classic fill (green recipes only); <see cref="Liked"/> is "Surprise
 /// me": dishes everyone of the party gave 4 or 5 stars and nobody reported as not tolerated,
 /// Green before Yellow, with its own weekly seed. Pure: no I/O, no clock, no random numbers.

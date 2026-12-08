@@ -1,7 +1,7 @@
 @page "/wissen/{Id}"
 @using DAOlicious.Web.Articles
 
-@* A knowledge article (ADR 0041) or kitchen how-to (ADR 0054): title, text, the disclaimer as a
+@* A knowledge article (ADR 0041) or kitchen how-to (docs/features/techniques.md): title, text, the disclaimer as a
    quiet line, sources (how-tos may have none) with the month of the last check, and a way back to where the reader came from. Content ships
    with the app (no store, no network); the service worker caches the page like any other. *@
 @if (_article is null || _text is null)
@@ -33,7 +33,7 @@ else
         }
         else
         {
-            @* A kitchen how-to without sources (ADR 0054): the app's own advice, still dated. *@
+            @* A kitchen how-to without sources (docs/features/techniques.md): the app's own advice, still dated. *@
             <p class="hint">@T["Articles.Reviewed", _article.Reviewed.ToString("Y", T.Language.Culture)]</p>
         }
     </article>

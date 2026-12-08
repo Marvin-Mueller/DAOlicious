@@ -20,7 +20,7 @@ public partial class RecipeDetail
     /// <summary>
     /// Only compares the people's dislikes with the canonical names stored at import and, when
     /// shown translated, the translated items of the lines (no lookup); each note names the
-    /// recipe's own line in the shown language. Hot lines (stamped at ingest, ADR 0045 point 4)
+    /// recipe's own line in the shown language. Hot lines (stamped at ingest, docs/plans/kids.md point 4)
     /// follow for each person who likes it mild, unless a dislike note already names that line
     /// for the same person.
     /// </summary>

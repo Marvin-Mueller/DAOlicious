@@ -4,7 +4,7 @@ using DAOlicious.Web.Import;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Drafting a recipe from leftovers (wish 28c, ADR 0048): request and daily cap.</summary>
+/// <summary>Drafting a recipe from leftovers (wish 28c, docs/features/leftovers.md): request and daily cap.</summary>
 public sealed class LeftoverDraftTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), $"drafts-{Guid.NewGuid():N}");

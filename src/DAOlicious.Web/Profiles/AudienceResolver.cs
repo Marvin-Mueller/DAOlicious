@@ -36,7 +36,7 @@ public sealed record ActiveAudience(
 
     /// <summary>
     /// Portions eaten (scales the amounts): adults and guests one each, children by their age
-    /// band (ADR 0045).
+    /// band (docs/plans/kids.md).
     /// </summary>
     public double Portions => PortionFactors.Default.Sum(People, Guests);
 
@@ -100,7 +100,7 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     public ActiveAudience Resolve(string? key, string? ownPersonId = null)
     {
         var all = people.GetAll();
-        // Guests of one meal (ADR 0047) count only where they are named: "everyone" and the
+        // Guests of one meal (docs/features/guests.md) count only where they are named: "everyone" and the
         // fallbacks mean the household's own people.
         var household = all.Where(p => p.Guest is null).ToList();
         var allGroups = groups.GetAll();

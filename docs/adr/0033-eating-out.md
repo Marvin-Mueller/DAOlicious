@@ -10,7 +10,6 @@ must be left out and what to ask, and (b) an estimate of each dish on a photogra
 Both must fit the existing split (ADR 0001: ingest expensive and offline, runtime cheap and
 read-only), the same rating (`VerdictRule`, `FlaggedIngredient`), the five-place navigation
 (ADR 0025 addendum in #207: the tab bar is full) and the no-medical-promise rule.
-Design and placement: [auto-2026-12-08-eating-out-design.md](../plans/auto-2026-12-08-eating-out-design.md).
 
 ## Decision
 1. **Allergy card: what is pure domain, how it is said is data.**

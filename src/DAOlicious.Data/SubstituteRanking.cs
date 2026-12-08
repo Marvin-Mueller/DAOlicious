@@ -2,7 +2,7 @@ namespace DAOlicious.Data;
 
 /// <summary>
 /// Orders a flag's stored substitute candidates by the household's experience (wish 36c,
-/// ADR 0056 decision 5): "worked" answers minus "did not work" answers, highest first; ties
+/// docs/features/substitutes.md decision 5): "worked" answers minus "did not work" answers, highest first; ties
 /// keep the knowledge-base order. Pure and deterministic. Applied to the recipe as read, before
 /// any evaluation, so the one place that picks the substitute (<see cref="RecipeEvaluation"/>)
 /// sees the household's order and the recipe page, the adapted view, the shopping list and the

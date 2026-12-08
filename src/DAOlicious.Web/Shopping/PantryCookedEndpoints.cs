@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// "Was ist aufgebraucht?" after cooking (wish 20b part 2, ADR 0040 point 4): the last screen
+/// "Was ist aufgebraucht?" after cooking (wish 20b part 2, docs/features/pantry.md point 4): the last screen
 /// of the cooking mode lists the pantry rows the recipe used, the post takes them out. Both
 /// sides compute the rows with <see cref="Uses"/>, so the sheet shows exactly what the save
 /// does. Runtime path: stored recipe, file reads and writes, no scoring.

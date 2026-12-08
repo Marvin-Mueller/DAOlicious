@@ -6,7 +6,7 @@
 @inject DAOlicious.Web.Guests.VoteGuests VoteGuests
 @inject ILoggerFactory Logs
 
-@* The vote on tonight's dish inside the "Today" card (ADR 0050): the offer when no dinner is
+@* The vote on tonight's dish inside the "Today" card (docs/plans/dish-vote.md): the offer when no dinner is
    planned for a party of two or more, the ballot while it runs (picks stay hidden until the
    end), and after it ends who picked what (only while the winner is tonight's dinner, see
    TodayCard). A candidate that no longer suits the party is struck through. Plain form
@@ -45,7 +45,7 @@ else if (Vote is { IsOpen: true } open)
             <input type="hidden" name="voteId" value="@open.Id" />
             <input type="hidden" name="personId" value="@_voter?.Id" />
             <ul class="list vote__list">
-                @* No button ever shows what someone picked while the vote runs (ADR 0050, decision 4). *@
+                @* No button ever shows what someone picked while the vote runs (docs/plans/dish-vote.md, decision 4). *@
                 @foreach (var candidate in _candidates)
                 {
                     var fits = VoteCount.CanWin(candidate.Verdict) || _loadError;

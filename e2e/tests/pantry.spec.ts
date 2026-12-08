@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// "Zu Hause" (wish 20b, ADR 0040): a ticked-off line is put away with one tap, shows up at
+// "Zu Hause" (wish 20b, docs/features/pantry.md): a ticked-off line is put away with one tap, shows up at
 // home, its sheet sets amount and opened date, "Used up" removes it, and the switch leads
 // back to the list. Shared list and pantry, so phone run only.
 
@@ -78,7 +78,7 @@ test('At home: add by hand, the switch count grows', async ({ page }, info) => {
   expect(errors).toEqual([]);
 });
 
-// Opened too long (wish 20d, ADR 0040 point 5): the sheet names the stored rule and its source,
+// Opened too long (wish 20d, docs/features/pantry.md point 5): the sheet names the stored rule and its source,
 // and an item opened longer ago than the rule shows the quiet clock line on its row.
 test('At home: an item open too long gets a quiet hint', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared pantry state, phone run only');

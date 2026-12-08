@@ -5,8 +5,8 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// A named meal slot (ADR 0053 point 1): "Weihnachten" at 18:30 on a day's dinner. The dishes
-/// stay ordinary <see cref="PlannedMeal"/>s of that day and slot; guests of ADR 0047 attach to
+/// A named meal slot (docs/features/occasions.md point 1): "Weihnachten" at 18:30 on a day's dinner. The dishes
+/// stay ordinary <see cref="PlannedMeal"/>s of that day and slot; guests of docs/features/guests.md attach to
 /// the same slot, so a birthday with invited guests is one thing.
 /// </summary>
 /// <param name="Id">Stable id.</param>
@@ -36,7 +36,7 @@ public sealed record Occasion(
 }
 
 /// <summary>
-/// The household's occasions in <c>plan-occasions.json</c> (ADR 0053 point 1), next to the week
+/// The household's occasions in <c>plan-occasions.json</c> (docs/features/occasions.md point 1), next to the week
 /// plan: name, serving time and gaps belong to the slot, not to each dish. One occasion per day
 /// and slot; past ones are dropped on the next write. Changes run under the household's gate.
 /// </summary>

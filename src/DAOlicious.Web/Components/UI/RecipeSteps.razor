@@ -36,7 +36,7 @@
         <ol class="steps">
             @foreach (var (i, step) in Recipe.Instructions.Index())
             {
-                @* A step with a picture or video gets a quiet mark; the cooking mode shows it (ADR 0060). *@
+                @* A step with a picture or video gets a quiet mark; the cooking mode shows it (docs/plans/step-media.md). *@
                 var media = StepMedia.At(Recipe.StepMedia, i, Recipe.Instructions.Count) is not null;
                 @if (Adapted is { } adapted && i < adapted.Steps.Count)
                 {

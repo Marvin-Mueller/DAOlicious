@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace DAOlicious.Web.Import;
 
-/// <summary>Drafts from leftovers (wish 28c, ADR 0048): a request file and a daily cap.</summary>
+/// <summary>Drafts from leftovers (wish 28c, docs/features/leftovers.md): a request file and a daily cap.</summary>
 public sealed partial class DraftStore
 {
     /// <summary>At most this many drafts from leftovers per household within a day.</summary>

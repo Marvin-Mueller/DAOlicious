@@ -4,7 +4,7 @@ namespace DAOlicious.Data;
 
 /// <summary>
 /// Tags per stored step, set at ingest (<c>step_tags_json</c>, one list per step parallel to
-/// <c>instructions_json</c>; ADR 0045 point 5, wish 26b). The runtime only reads them; it
+/// <c>instructions_json</c>; docs/plans/kids.md point 5, wish 26b). The runtime only reads them; it
 /// never matches step words itself.
 /// </summary>
 public sealed class StepTags(IReadOnlyList<IReadOnlyList<string>> steps)

@@ -49,7 +49,7 @@ keeps the basic rule from ADR 0001:
   traffic light**. The traffic light stays a statement about tolerability, taste is a
   second axis and does not mix with it.
 
-Stage 1 (plan `docs/plans/auto-2026-12-07-tastes.md`): `PersonProfile.Dislikes` (the
+Stage 1: `PersonProfile.Dislikes` (the
 person's own words) and the pure `TasteRule` in the domain. The canonical names were already
 stored per recipe line (`ingredients_json`), so the ingest did not change. Diet went into
 `IntoleranceSettings` instead (ADR 0007), because it does change the verdict.

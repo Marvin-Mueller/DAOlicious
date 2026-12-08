@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 import type { Page } from '@playwright/test';
 
-// Meal prep (ADR 0042): a dish cooked ahead for the next day and the freezer, from the
+// Meal prep (docs/features/meal-prep.md): a dish cooked ahead for the next day and the freezer, from the
 // "Vorkochen" sheet. Days five and six ahead and another recipe than plan-leftovers.spec.ts, so the shared week
 // plan of both specs never overlaps. Phone run only, in the serial project "handy-plan" (playwright.config.ts).
 

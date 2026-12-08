@@ -2,7 +2,7 @@ using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>step_media_json (ADR 0060, wish 41b) is read into the detail; older files and misaligned lists read as none.</summary>
+/// <summary>step_media_json (docs/plans/step-media.md, wish 41b) is read into the detail; older files and misaligned lists read as none.</summary>
 public sealed class StepMediaReadTests : IDisposable
 {
     private const string Connection = "Data Source=test_step_media_read;Mode=Memory;Cache=Shared";
