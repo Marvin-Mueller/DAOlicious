@@ -113,7 +113,7 @@ public static class ProfileEndpoints
             // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.
             lock (household.Gate)
             {
-                var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Words(form, "dislikes"));
+                var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Words(form, "dislikes"), ParseListScore(form["listScore"]));
                 // The household switch on the person page (absent in older forms: membership stays).
                 if (IsChecked(form, "householdShown"))
                 {
@@ -134,6 +134,10 @@ public static class ProfileEndpoints
 
         return app;
     }
+
+    /// <summary>The list score of the person form (wish 12e); absent or unknown = keep the stored one.</summary>
+    private static ListScore? ParseListScore(string? value) =>
+        Enum.TryParse<ListScore>(value, out var score) && Enum.IsDefined(score) && !int.TryParse(value, out _) ? score : null;
 
     /// <summary>The selection after one tap: a person toggles, a group or "alle" replaces.</summary>
     private static string NextKey(AudienceResolver audiences, ActiveAudience current, string? person, string? group, string? all) =>

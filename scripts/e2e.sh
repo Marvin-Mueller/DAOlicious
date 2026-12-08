@@ -16,6 +16,10 @@ fresh=$(mktemp -d)
 py="$root/ingest/.venv/bin/python"
 [ -x "$py" ] || py=python3
 
+# Without the food table (private repo DAOlicious-data, ADR 0016) the seed, edits and imports
+# use the demo excerpt; set before seeding, so the demo recipes get nutrition values and scores.
+[ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$root/data/nutrition-demo.json"
+
 "$py" ingest/seed_demo.py --db "$data/recipes.db" >/dev/null
 # One made-up favourite market, so the trip and its walking order can be tapped through.
 cp e2e/fixtures/market-favourites.json "$data/market-favourites.json"

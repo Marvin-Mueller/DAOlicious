@@ -36,7 +36,9 @@ public sealed record RecipeListItem(
     /// <summary>Ingredient items translated at import into the shown language, for tastes typed in it; null in German or without a translation.</summary>
     IReadOnlyList<string>? TranslatedNames = null,
     /// <summary>Canonical names of the lines that define the dish (ingest role "Defining"), for a varied week; empty when unknown.</summary>
-    IReadOnlyList<string>? MainIngredients = null);
+    IReadOnlyList<string>? MainIngredients = null,
+    /// <summary>Nutri-Score and plate stored at ingest, the variant for the chosen party (wish 12e); null when none is stored.</summary>
+    RecipeScore? Score = null);
 
 /// <summary>
 /// Detail view: fully deserialised flags for the "why yellow/red?" explanation.
