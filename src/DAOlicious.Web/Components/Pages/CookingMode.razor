@@ -129,6 +129,7 @@ else
                             }
                         }
                     </p>
+                    <CookStepMedia Media="@(screen.Part == screen.PartCount ? StepMedia.At(_recipe.StepMedia, screen.Step - 1, steps) : null)" Step="screen.Step" SourceUrl="@_recipe.SourceUrl" />
                     <CookHowTos Ids="HowTosOf(screen)" Tour="@(n == firstHowTo ? "cook-howto" : null)" />
                     @if (KidsCanHelp(screen))
                     {

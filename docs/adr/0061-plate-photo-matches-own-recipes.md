@@ -81,3 +81,10 @@ photo, and what is logged.
 - Tests in 38b: the candidate order (pure), the schema refuses ids outside the list
   (Python), the photo is gone after the job (success and failure), the meal sheet flow on
   the phone (E2E with a stubbed job result).
+
+## Amendment (38b, 2026-12-08)
+"Cooked today" is not a new "cooked on" date in the recipe extras: the cooking mode's last
+screen already stores the "Tolerated it?" answers and stars with their day, so a recipe with
+such an answer from today counts as cooked today (`PlateCandidates.CookedOn`). One source,
+no second log. The web app writes the candidate list into the plate folder
+(`plate-candidates.json`) at upload, so the Python job reads no recipe DB.

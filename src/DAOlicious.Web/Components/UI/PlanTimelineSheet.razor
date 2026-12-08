@@ -1,0 +1,79 @@
+@using DAOlicious.Web.Planning
+@* "Ablauf" of an occasion (wish 33b, ADR 0053 point 3): counted back from the serving time
+   over stored recipe times, grouped "Am Vortag", "Am Tag", "Beim Essen". A dish without a
+   time is named first ("Zeit fehlt") with a link to its time fields, never guessed. The
+   timeline list (time column plus text) is a design-system pattern (/design). *@
+<button type="button" class="btn btn--secondary btn--sm" popovertarget="@_id" aria-label="@T["Plan.Occasion.Timeline.Label", View.Occasion.Name]"
+        data-tour="@(View.Occasion.Day == Today ? "plan-timeline" : null)"><Icon Name="clock" />@T["Plan.Occasion.Timeline"]</button>
+<div id="@_id" popover class="sheet plan-timeline" aria-labelledby="@($"{_id}-title")" data-testid="plan-timeline">
+    <div class="sheet__head">
+        <h2 id="@($"{_id}-title")" class="sheet__title">@T["Plan.Timeline.Title", View.Occasion.Name]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@_id" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <p class="hint">@T["Plan.Timeline.Serve", PlanDates.Relative(View.Occasion.Day, Today, T), Clock(View.Occasion.ServeAt)]</p>
+    @if (View.Courses.Count == 0)
+    {
+        <p class="hint">@T["Plan.Timeline.Empty"]</p>
+    }
+    @if (View.Timeline.MissingTime.Count > 0)
+    {
+        <Notice Kind="warn" Title="@T["Plan.Timeline.Missing.Title"]">
+            <span>@T["Plan.Timeline.Missing.Text"]</span>
+            <ul class="plan-timeline__missing" data-testid="timeline-missing">
+                @foreach (var course in View.Timeline.MissingTime)
+                {
+                    <li>@course.Title · <a href="@($"/recipe/{Uri.EscapeDataString(course.RecipeId)}/bearbeiten")">@T["Plan.Timeline.Missing.Edit"]</a></li>
+                }
+            </ul>
+        </Notice>
+    }
+    @foreach (var group in View.Timeline.Lines.GroupBy(l => l.Group))
+    {
+        <h3 class="plan-guests__title plan-timeline__group">@GroupTitle(group.Key)</h3>
+        <ol class="timeline">
+            @foreach (var line in group)
+            {
+                <li class="timeline__line" data-testid="timeline-line">
+                    <span class="timeline__time">@(line.Start is { } start ? Clock(TimeOnly.FromDateTime(start)) : "")</span>
+                    <span class="timeline__text">
+                        @if (line.Step is { } step)
+                        {
+                            <span class="timeline__title">@line.Course.Title</span>
+                            <span class="timeline__meta">@step</span>
+                        }
+                        else
+                        {
+                            <span class="timeline__title">@T["Plan.Timeline.Start", line.Course.Title]</span>
+                            <span class="timeline__meta">@T["Plan.Timeline.Ready", CourseLabel(line), ReadyText(line)]</span>
+                        }
+                    </span>
+                </li>
+            }
+        </ol>
+    }
+    <p class="hint">@T["Plan.Timeline.Hint"]</p>
+</div>
+
+@code {
+    /// <summary>The occasion with its timeline.</summary>
+    [Parameter, EditorRequired] public OccasionView View { get; set; } = null!;
+
+    /// <summary>The household's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    private string _id => $"timeline-{View.Occasion.Id}";
+
+    private string Clock(TimeOnly time) => time.ToString("t", T.Language.Culture);
+
+    private string GroupTitle(TimelineGroup group) => group switch
+    {
+        TimelineGroup.DayBefore => T["Plan.Timeline.Group.DayBefore"],
+        TimelineGroup.AtTable => T["Plan.Timeline.Group.AtTable"],
+        _ => T["Plan.Timeline.Group.Day"],
+    };
+
+    private string CourseLabel(TimelineLine line) =>
+        $"{PlanOccasionText.Course(line.Course.Course, T)} · {T.Minutes(line.Course.TotalMinutes ?? 0)}";
+
+    private string ReadyText(TimelineLine line) => line.Ready is { } ready ? Clock(TimeOnly.FromDateTime(ready)) : "";
+}

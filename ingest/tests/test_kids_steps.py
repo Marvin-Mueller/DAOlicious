@@ -195,6 +195,26 @@ def test_raw_meat_fish_eggs_or_knife_work_in_steps_or_ingredients_rule_the_recip
     assert kids_steps.tag(steps, ingredients) == [[] for _ in steps]
 
 
+@pytest.mark.parametrize(
+    "ingredient",
+    [
+        "200 g Pouletbrust",
+        "150 g Crevetten",
+        "1 Dose Thon",
+        "Kalbsschnitzel",
+        "Entenbrust",
+        "Truthahnbrust",
+        "Trutenbrust",
+        "Hirschrücken",
+        "Miesmuscheln",
+        "langostinos",
+        "mejillones",
+    ],
+)
+def test_swiss_and_other_meat_or_fish_words_rule_the_recipe_out(ingredient):
+    assert kids_steps.tag(["Alles vermischen."], [ingredient]) == [[]]
+
+
 def test_cold_plain_ingredients_keep_the_tags():
     steps = [
         "Die Beeren waschen.",

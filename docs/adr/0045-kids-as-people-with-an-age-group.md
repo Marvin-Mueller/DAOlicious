@@ -77,7 +77,7 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
    `ingest/daolicious_ingest/kids_steps.json` (`safe` and `never`, German words matched inside
    compounds so "Backofen" or "Gemüsemesser" rule a step out); the hint sits on the first
    *tagged* step, where it is read; only `recipes` carries the column: a written variant (15c)
-   shows no tags, because its steps are its own (schema version 9).
+   shows no tags, because its steps are its own (schema version 10).
    *Amended 2026-12-08 (review round 4 of `kids-help-steps`):* the rule decides **per recipe**:
    if any step names a knife, grater, blender, heat word (including preheating and putting
    water on), hot appliance, raw meat or fish, or a duration, no step of that recipe is

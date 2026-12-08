@@ -28,6 +28,12 @@ internal static class AccessEndpoints
                 return Results.Forbid();
             }
 
+            // Sign-up limit (wish 17f): a full household makes no more links.
+            if (!Household.HouseholdInvites.MayInviteAccount(me, store, ctx.RequestServices.GetRequiredService<Household.SignUpLimits>()))
+            {
+                return Results.LocalRedirect(Back(form, me));
+            }
+
             var people = ctx.RequestServices.GetRequiredService<Profiles.ProfileStore>();
             var person = people.GetAll().FirstOrDefault(p => p.Id == form["person"].ToString());
             var name = (person?.Name ?? form["name"].ToString()).Trim();
@@ -46,6 +52,13 @@ internal static class AccessEndpoints
             if (Me(ctx, store, users) is not { } me || !Household.HouseholdInvites.MayStartHousehold(me))
             {
                 return Results.Forbid();
+            }
+
+            // Sign-up limits (wish 17f): no link beyond the household limit or the account's open links.
+            if (!Household.HouseholdInvites.MayCreateStartLink(
+                me, store, ctx.RequestServices.GetRequiredService<Household.HouseholdRegistry>(), ctx.RequestServices.GetRequiredService<Household.SignUpLimits>()))
+            {
+                return Results.LocalRedirect(Back(form, me));
             }
 
             var name = form["haushalt"].ToString().Trim();

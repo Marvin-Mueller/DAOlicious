@@ -9,6 +9,7 @@
 @inject IRecipeQuery RecipeQuery
 @inject ILoggerFactory Logs
 @inject RecipeExtrasStore Extras
+@inject DAOlicious.Web.Import.DraftReading Reading
 
 <PageTitle>@T["Page.Title", T["Diary.Title"]]</PageTitle>
 
@@ -81,64 +82,8 @@
     <a class="btn btn--quiet diary__month" data-tour="diary-month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&monat={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")"><Icon Name="calendar" />@T["Diary.Month.Open"]</a>
 </div>
 
-<form id="diary-meal" popover class="sheet" method="post" action="/tagebuch/mahlzeit" data-enhance aria-labelledby="diary-meal-title">
-    <AntiforgeryToken />
-    <input type="hidden" name="personId" value="@_person.Id" />
-    <div class="sheet__head">
-        <h2 id="diary-meal-title" class="sheet__title">@T["Diary.Meal.Title"]</h2>
-        <button type="button" class="btn btn--quiet" popovertarget="diary-meal" popovertargetaction="hide">@T["Common.Cancel"]</button>
-    </div>
-    @if (_planned.Count > 0 && !_recipesFailed)
-    {
-        <fieldset class="field">
-            <legend class="field__label">@T["Diary.Meal.Planned"]</legend>
-            <div class="chip-choices">
-                @foreach (var (id, title) in _planned)
-                {
-                    <button type="submit" name="recipeId" value="@id" class="chip diary__planned">@title</button>
-                }
-            </div>
-        </fieldset>
-    }
-    <div class="field">
-        <label for="diary-what" class="field__label">@T["Diary.Meal.What"]</label>
-        <input id="diary-what" name="what" class="input" list="diary-recipes" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off"
-               placeholder="@T["Diary.Meal.What.Placeholder"]" aria-describedby="diary-what-hint" />
-        <datalist id="diary-recipes">
-            @foreach (var title in _titles)
-            {
-                <option value="@title"></option>
-            }
-        </datalist>
-        <p id="diary-what-hint" class="hint">@T["Diary.Meal.What.Hint"]</p>
-    </div>
-    @When("diary-meal-at")
-    @if (_phase is { Phase: DietPhase.Testing, Diet: EliminationDiet.LowFodmap })
-    {
-        @* Low FODMAP: the group being tested marks the meal as a test. *@
-        <div class="field">
-            <label for="diary-test-group" class="field__label">@T["Diary.Fodmap.TestGroup"]</label>
-            <select id="diary-test-group" name="testGroup" class="input select" aria-describedby="diary-test-group-hint">
-                <option value="">@T["Diary.Fodmap.TestGroup.None"]</option>
-                @foreach (var group in FodmapPhases.Groups)
-                {
-                    <option value="@group">@DiaryText.Group(group, T)</option>
-                }
-            </select>
-            <p id="diary-test-group-hint" class="hint">@T["Diary.Fodmap.TestGroup.Hint"]</p>
-        </div>
-    }
-    else if (_phase?.Phase == DietPhase.Testing)
-    {
-        <label class="toggle" for="diary-test">
-            <span class="toggle__text"><span>@T["Diary.Meal.Test"]</span><span class="hint">@T["Diary.Meal.Test.Hint"]</span></span>
-            <input type="checkbox" role="switch" class="switch" id="diary-test" name="test" value="true" />
-        </label>
-    }
-    <div class="sheet__actions">
-        <button type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
-    </div>
-</form>
+<DiaryMealSheet Person="_person" Planned="_planned" Titles="_titles" RecipesFailed="_recipesFailed" PhotoEnabled="Reading.Enabled"
+                Phase="_phase" Now="@_now" PlateId="@PlateParam" JobId="PlateJob" Problem="@PlateProblem" TitleOf="_titleOf" />
 
 <form id="diary-complaint" popover class="sheet" method="post" action="/tagebuch/beschwerden" data-enhance aria-labelledby="diary-complaint-title">
     <AntiforgeryToken />
@@ -320,6 +265,14 @@ else
 
     [SupplyParameterFromQuery(Name = "alle")] private string? AllParam { get; set; }
 
+    [SupplyParameterFromQuery(Name = PlateEndpoints.PlateParam)] private string? PlateParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = PlateEndpoints.JobParam)] private Guid? PlateJob { get; set; }
+
+    [SupplyParameterFromQuery(Name = PlateEndpoints.ProblemParam)] private string? PlateProblem { get; set; }
+
+    private Func<string, string?> _titleOf = _ => null;
+
     private sealed record Item(DateTime? Time, DiaryEntry? Entry, TriedEntry? Tried = null, string? RecipeId = null, string? TriedTitle = null);
 
     private sealed record DayGroup(DateOnly Date, List<Item> Items);
@@ -402,10 +355,8 @@ else
         _health = AppleHealth.IsOwnDiary(_private, DAOlicious.Web.Accounts.SignedIn.Account(HttpContext) is not null);
         _healthHint = _health && _days.Any(d => d.Items.Any(i => i.Entry is { } e && AppleHealth.Json(e) is not null));
 
-        _planned = [.. Plan.GetAll()
-            .Where(m => m.Day == _today)
-            .Select(m => (m.RecipeId, recipes.GetById(m.RecipeId, language)?.Title ?? m.RecipeTitle))
-            .DistinctBy(m => m.RecipeId)];
+        _planned = [.. PlateEndpoints.TodayDishes(Plan, Extras, recipes, _today, language)];
+        _titleOf = id => recipes.GetById(id, language)?.Title;
         _titles = [.. recipes.Query(new RecipeFilter(HideRed: false, Language: language))
             .Select(r => r.Title)
             .Distinct(StringComparer.OrdinalIgnoreCase)

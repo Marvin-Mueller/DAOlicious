@@ -49,9 +49,13 @@
                 </ul>
             }
             <p class="hint">@T["Access.Invite.Person.Hint", Person.Name]</p>
+            @if (_invitations.Count == 0 && _full)
+            {
+                <p class="hint" data-testid="invite-full">@T["SignUp.Full.Accounts"]</p>
+            }
             <div class="actions">
                 @* One open invitation per person is enough; "Beenden" above ends it. *@
-                @if (_invitations.Count == 0)
+                @if (_invitations.Count == 0 && !_full)
                 {
                     <form method="post" data-enhance action="/konto/einladen">
                         <AntiforgeryToken />
@@ -89,6 +93,9 @@
     private bool _meLinked;
     private IReadOnlyList<Invitation> _invitations = [];
 
+    // The household's sign-up limit is reached (wish 17f): no button, a quiet hint instead.
+    private bool _full;
+
     // Shown once, right after it was created (never in the address bar or history).
     private string? _newLink;
 
@@ -110,6 +117,7 @@
         // Everything open for this person: invitations made for them and device links of their account.
         _invitations = [.. Accounts.OpenInvitations().Where(i => HouseholdInvites.BelongsTo(i, _me)
             && (i.ForProfileId == Person.Id || (_account is { } a && i.ForAccountId == a.Id)))];
+        _full = !HouseholdInvites.MayInviteAccount(_me, Accounts, ctx.RequestServices.GetRequiredService<SignUpLimits>());
         _newLink = OneTimeSecret.Take(ctx, OneTimeSecret.InvitationLink, AccountEndpoints.SettingsPath) is { } token
             && Accounts.FindInvitation(token) is not null
                 ? $"{AccountEndpoints.Origin(ctx.Request)}{AccountEndpoints.InvitationPath}/{token}"

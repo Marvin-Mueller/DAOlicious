@@ -28,6 +28,7 @@ public static class DiaryEndpoints
     /// <summary>Maps the diary endpoints.</summary>
     public static IEndpointRouteBuilder MapDiaryEndpoints(this IEndpointRouteBuilder app)
     {
+        _ = app.MapPlateEndpoints();
         MapPost(app, "/tagebuch/mahlzeit", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
@@ -50,6 +51,9 @@ public static class DiaryEndpoints
             {
                 return "fehlt";
             }
+
+            // A meal picked from a plate photo's candidates: the folder is no longer needed (ADR 0061).
+            services.GetRequiredService<Import.DraftStore>().DeletePlate(form[PlateEndpoints.PlateParam].ToString(), person.Id);
 
             // Logged, but without the recipe's foods: say so instead of the plain confirmation.
             return recipes.Failed && meal.RecipeId is null ? "mahlzeit-text" : "mahlzeit";

@@ -215,3 +215,13 @@ its folder, that a request is served exactly its household's stores, that pages 
 household (ADR 0038) never show household one's data, and that writes of one household leave
 the other's files unchanged. Still open: the architecture test (protected path, manual
 thread) and the E2E with two signed-in households, which needs the invitation of 17c.
+
+## Amendment 2026-12-08 (wish 17f, stage 1)
+- **Sign-up limits** (decisions 7 and 10): `SignUpLimits` caps further households
+  (default 20), open links that start a household per account (3) and accounts per
+  household, open invitations for new accounts included (12; device links do not count).
+  An open start link reserves its household, so a link already handed out can still be
+  used; the redemption checks the household limit once more and creates nothing beyond it.
+  The operator changes the numbers through configuration (`SignUp__Households` …), not code.
+- Deleting a household, abuse handling and the cost check are later stages of 17f
+  ([plan](../plans/auto-2026-12-08-public-readiness.md)).
