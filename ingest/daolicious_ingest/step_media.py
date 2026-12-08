@@ -1,4 +1,5 @@
-"""step_media.py -- Pictures and videos per step from schema.org ``HowToStep`` (ADR 0060, wish 41b).
+"""step_media.py -- Pictures and videos per step from schema.org ``HowToStep``
+(docs/plans/step-media.md, wish 41b).
 
 Ingest side only. ``extract`` reads the page's ``recipeInstructions`` (``HowToSection`` is
 flattened) and keeps per step the first image URL and the first video URL. It keeps them
@@ -18,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
-#: Most step pictures stored per recipe (the volume is small, ADR 0060 decision 2).
+#: Most step pictures stored per recipe (the volume is small, docs/plans/step-media.md decision 2).
 MAX_IMAGES = 20
 
 #: Above this share of used disk space, step pictures are skipped (the recipe still imports).

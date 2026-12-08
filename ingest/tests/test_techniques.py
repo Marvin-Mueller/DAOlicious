@@ -1,4 +1,4 @@
-"""Kitchen techniques tagged on the stored German steps (ADR 0054, wish 34b)."""
+"""Kitchen techniques tagged on the stored German steps (docs/features/techniques.md, wish 34b)."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Planning
-@* A meal cooked in an earlier one (meal prep, ADR 0042) goes back to cooking fresh
+@* A meal cooked in an earlier one (meal prep, docs/features/meal-prep.md) goes back to cooking fresh
    (POST /woche/reste with reste=0 clears the link). *@
 <form method="post" data-enhance action="/woche/reste" class="plan-meal-prep" data-tour="plan-cook-fresh">
     <AntiforgeryToken />

@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// Live shopping list (plan <c>docs/plans/auto-2026-12-07-shopping-live.md</c>): a Server-Sent
+/// Live shopping list: a Server-Sent
 /// Events stream that only carries the list's version. The page reloads itself in place when
 /// the version differs from the one it was rendered with. No list data on the wire, no
 /// websockets, no Blazor circuit; behind the site password like every page.

@@ -1,5 +1,4 @@
-// Mock-up of the substitute sheet and the household learning (ADR 0056, plan
-// docs/plans/auto-2026-12-08-substitutes-design.md). Not shipped code: it rewrites the live
+// Mock-up of the substitute sheet and the household learning (docs/features/substitutes.md). Not shipped code: it rewrites the live
 // recipe page in the browser so the mock-up uses the real tokens and components. Render:
 // start the app with demo data (skill check-ui), open `/recipe/yellow-pasta-cremefraiche`
 // at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright
@@ -64,7 +63,7 @@ if (state === 'sheet') {
   return;
 }
 
-// 36c: "Wie war's?" (ADR 0055) gets one row per substitute the party cooked with.
+// 36c: "Wie war's?" (docs/features/rating.md) gets one row per substitute the party cooked with.
 const section = document.getElementById('vertragen');
 section.querySelector('.section__title').textContent = "Wie war's?";
 section.querySelector('.tried__list').insertAdjacentHTML('afterend', `

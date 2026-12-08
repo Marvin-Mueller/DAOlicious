@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DAOlicious.Web.Import;
 
 /// <summary>
-/// "Rezept daraus entwerfen" in the recipe list's empty state (wish 28c, ADR 0048): stores the
+/// "Rezept daraus entwerfen" in the recipe list's empty state (wish 28c, docs/features/leftovers.md): stores the
 /// words and the party's restriction keys as a draft request and queues the same reading job
 /// as a photo import. The LLM call runs in the Python ingest, never here.
 /// </summary>

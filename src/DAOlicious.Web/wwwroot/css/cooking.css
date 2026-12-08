@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Cooking mode (/recipe/<id>/kochen, ADR 0021): one step per screen in large type,
+   Cooking mode (/recipe/<id>/kochen, docs/features/cooking-mode.md): one step per screen in large type,
    back/next and running timers at the thumb. Without JavaScript the steps are a long list.
    The app's top bar and tab bar step aside: the page has its own close button.
 --------------------------------------------------------------------------- */

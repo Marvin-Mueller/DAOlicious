@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// How much a paid price bought (wish 27c, ADR 0044 point 4): grams, millilitres or pieces.
+/// How much a paid price bought (wish 27c, docs/plans/budget.md point 4): grams, millilitres or pieces.
 /// Read from the printed receipt line ("Vollmilch UHT 1l", "Rüebli 0.512 kg", "Eier 6er"),
 /// never guessed. With it a recipe line costs the share of the pack it uses. Pure, no I/O.
 /// </summary>

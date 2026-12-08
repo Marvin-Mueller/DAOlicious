@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// "Surprise me" on the week plan (wish 37b, ADR 0057): hidden while no dish has stars from
+// "Surprise me" on the week plan (wish 37b, docs/features/surprise-me.md): hidden while no dish has stars from
 // everyone of the party; after one person (the whole party) gives a dish 5 stars, the button
 // plans that dish, says so, and hides again because nothing liked is left. Fresh household
 // (project "handy-fresh"), so the shared demo plan and "Today for" stay as they are.

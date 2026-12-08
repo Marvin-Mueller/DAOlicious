@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// How much of a recipe is at home (wish 20d, ADR 0040 point 6).
+/// How much of a recipe is at home (wish 20d, docs/features/pantry.md point 6).
 /// </summary>
 /// <param name="Covered">Canonical names of the recipe that the pantry covers, in recipe order.</param>
 /// <param name="Missing">Canonical names that are not at home, in recipe order (staples left out).</param>
@@ -34,7 +34,7 @@ public static class PantryCoverage
 
     /// <summary>
     /// Staples nearly every kitchen has; they count as covered and are never listed as missing
-    /// (ADR 0040: salt, pepper, oil and water).
+    /// (docs/features/pantry.md: salt, pepper, oil and water).
     /// </summary>
     public static readonly IReadOnlyList<string> Staples =
         ["Salz", "Pfeffer", "Wasser", "Öl", "Olivenöl", "Rapsöl", "Sonnenblumenöl", "Speiseöl", "Pflanzenöl"];
@@ -53,7 +53,7 @@ public static class PantryCoverage
 
     /// <summary>
     /// What of the recipe the pantry and the words typed under "Ich habe noch" cover together
-    /// (wish 28b, ADR 0048): one rule for every "what I have" question. A typed word also counts
+    /// (wish 28b, docs/features/leftovers.md): one rule for every "what I have" question. A typed word also counts
     /// for a compound that ends with it, as a dislike does ("Reis" for "basmatireis"), because
     /// the person names the kind of food, while a pantry row names the exact product.
     /// </summary>

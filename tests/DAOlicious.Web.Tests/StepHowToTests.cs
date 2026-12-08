@@ -4,7 +4,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Kitchen how-tos on the cooking mode's screens (ADR 0054, wish 34b).</summary>
+/// <summary>Kitchen how-tos on the cooking mode's screens (docs/features/techniques.md, wish 34b).</summary>
 public sealed class StepHowToTests
 {
     private const string Step =

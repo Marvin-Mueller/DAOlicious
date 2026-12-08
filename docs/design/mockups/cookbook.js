@@ -1,4 +1,4 @@
-// Mock-up of cookbook pages (ADR 0059, plan docs/plans/auto-2026-12-08-cookbook-design.md).
+// Mock-up of cookbook pages (docs/plans/cookbook-pages.md, plan docs/plans/cookbook-pages.md).
 // Not shipped code: it rewrites a live recipe page in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), open a
 // recipe at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright

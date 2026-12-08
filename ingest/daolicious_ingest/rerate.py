@@ -144,7 +144,7 @@ def _merge(row: dict[str, Any], scorer_in: dict[str, Any], enriched: dict[str, A
     enriched["origin"] = row["origin"]
     enriched["image_path"] = row["image_path"]
     enriched["servings"] = row["servings"]
-    # Same steps, same pictures (ADR 0060): re-rating never refetches the page.
+    # Same steps, same pictures (docs/plans/step-media.md): re-rating never refetches the page.
     if row["step_media_json"] is not None:
         enriched["step_media"] = json.loads(row["step_media_json"])
     enriched.setdefault("instructions", scorer_in["instructions"])

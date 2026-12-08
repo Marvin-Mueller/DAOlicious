@@ -2,7 +2,7 @@
 
 @* The substitute of a swap: its name, plus the optional product hint. Shared by the recipe
    "why?" rows and the ingredient check, so both read the same. With a sheet id the name is a
-   button that opens the substitute sheet (ADR 0056); without one (print, share) plain text. *@
+   button that opens the substitute sheet (docs/features/substitutes.md); without one (print, share) plain text. *@
 @if (SheetId is { Length: > 0 } sheet)
 {
     <button type="button" class="swap-link" popovertarget="@sheet" aria-haspopup="dialog"

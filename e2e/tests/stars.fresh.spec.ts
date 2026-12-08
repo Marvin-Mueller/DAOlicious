@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { deletePerson } from './diary-person';
 
-// Stars per person (ADR 0055, wish 35b): one tap on the fourth star stores it, the words say
+// Stars per person (docs/features/rating.md, wish 35b): one tap on the fourth star stores it, the words say
 // "gern wieder", the same star again clears it; the cooking mode's last screen asks the same,
 // and the sort "Meiste Sterne" brings the rated recipe up. Fresh household, so the shared demo
 // people and "Today for" stay as they are.

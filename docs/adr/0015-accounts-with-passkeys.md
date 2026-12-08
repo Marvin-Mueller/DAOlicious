@@ -9,7 +9,7 @@ professional sign-in: several people, multi-factor, passkeys, maybe third-party 
 and asked whether to support only what is modern and secure. A shared password cannot be
 revoked per person, knows no person and is inconvenient on the phone. Questions to Marvin
 are only needed for new accounts, cost and secrets; the solution should get by without
-them. Plan: `docs/plans/multiple-logins.md`.
+them.
 
 ## Decision
 1. **Passkeys only** (WebAuthn via ASP.NET Core Identity, built in since .NET 10), signed in

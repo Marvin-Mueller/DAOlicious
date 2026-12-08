@@ -7,7 +7,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Guest invitations (ADR 0047): link store, dated guests, party of the meal, deletion.</summary>
+/// <summary>Guest invitations (docs/features/guests.md): link store, dated guests, party of the meal, deletion.</summary>
 public sealed class GuestInviteTests : IDisposable
 {
     /// <summary>12:00 in Zurich on Saturday 2026-12-12.</summary>

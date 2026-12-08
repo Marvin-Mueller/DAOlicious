@@ -1,6 +1,6 @@
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Threshold offers from the person's own counts (ADR 0035, wish 16b).</summary>
+/// <summary>Threshold offers from the person's own counts (docs/features/personal-thresholds.md, wish 16b).</summary>
 public sealed class ThresholdSuggestionsTests
 {
     private static readonly DateOnly Today = new(2026, 12, 8);

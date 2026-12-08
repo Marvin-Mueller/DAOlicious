@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Pantry "Zu Hause" (ADR 0040): the Shopping tab's switch, the end-of-trip actions and the
+   Pantry "Zu Hause" (docs/features/pantry.md): the Shopping tab's switch, the end-of-trip actions and the
    rows at home. Rows reuse the list's .shop-item; they open a sheet instead of ticking.
 --------------------------------------------------------------------------- */
 .shop-views { margin-bottom: var(--space-4); }

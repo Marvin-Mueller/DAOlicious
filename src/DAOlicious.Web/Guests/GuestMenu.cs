@@ -25,7 +25,7 @@ public enum MenuCourse
 public sealed record MenuSuggestion(IReadOnlyList<(MenuCourse Course, RecipeListItem Recipe)> Dishes, int OpenCourses);
 
 /// <summary>
-/// "Menu for everyone" (wish 21c, ADR 0047): a starter, a main dish and a dessert for one meal
+/// "Menu for everyone" (wish 21c, docs/features/guests.md): a starter, a main dish and a dessert for one meal
 /// with guests, each Green or Yellow for the whole table. Pure runtime logic over the list
 /// already evaluated for that party (stored flags, ADR 0001), like "Fill the week": no
 /// scoring, no network, the same plan gives the same menu.
@@ -103,7 +103,7 @@ public static class GuestMenu
 
     /// <summary>
     /// The course of a dish from its categories (own categories count), the first that fits in
-    /// course order; a dish without a course category counts as the main dish (occasions, ADR 0053).
+    /// course order; a dish without a course category counts as the main dish (occasions, docs/features/occasions.md).
     /// </summary>
     public static MenuCourse CourseOf(IReadOnlyList<string> effectiveTags)
     {

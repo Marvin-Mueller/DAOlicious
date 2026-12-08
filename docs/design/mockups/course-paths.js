@@ -1,5 +1,4 @@
-// Mock-up of a cooking course path (ADR 0058, plan
-// docs/plans/auto-2026-12-08-course-paths-design.md). Not shipped code: it rewrites the
+// Mock-up of a cooking course path (docs/features/course-paths.md). Not shipped code: it rewrites the
 // live article page in the browser so the mock-up uses the real tokens and components (the
 // recipe rows are fetched from the live list). Render: start the app with demo data (skill
 // check-ui), open `/wissen/dao` at 390 px and evaluate this file with Playwright

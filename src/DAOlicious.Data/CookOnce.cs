@@ -10,7 +10,7 @@ public sealed record Cooking(PlannedMeal Meal, IReadOnlyList<PlannedMeal> Leftov
 }
 
 /// <summary>
-/// "Cook once, eat several times" in the week plan (ADR 0042): a meal cooked in an earlier meal
+/// "Cook once, eat several times" in the week plan (docs/features/meal-prep.md): a meal cooked in an earlier meal
 /// of the same dish (<see cref="PlannedMeal.CookedIn"/>, or the older <see cref="PlannedMeal.Leftovers"/>
 /// mark for the day before) eats from that batch. Its amounts are bought and cooked with the
 /// batch instead of a second time. Pure runtime rule over the stored plan (ADR 0001); a link to

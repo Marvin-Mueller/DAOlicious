@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   "Was ist aufgebraucht?" on the cooking mode's last screen (wish 20b part 2, ADR 0040):
+   "Was ist aufgebraucht?" on the cooking mode's last screen (wish 20b part 2, docs/features/pantry.md):
    a quiet secondary button and one sheet; rows show what was taken out, a checkbox per row
    says "empty". The saved state is a status line with the home icon, never a traffic light.
 --------------------------------------------------------------------------- */

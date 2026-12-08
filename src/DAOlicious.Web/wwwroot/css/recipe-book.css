@@ -1,4 +1,4 @@
-/* Cookbook source (ADR 0059): the "Aus einem Buch?" group on the draft and edit forms and the
+/* Cookbook source (docs/plans/cookbook-pages.md): the "Aus einem Buch?" group on the draft and edit forms and the
    quiet book line on the recipe page. Tokens only. */
 
 .recipe-book .field { margin-top: var(--space-3); }

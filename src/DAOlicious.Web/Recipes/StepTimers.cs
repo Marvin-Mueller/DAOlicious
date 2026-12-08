@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// Finds durations in a preparation step ("10 Minuten köcheln", "1 Std. 30 Min.",
-/// "5–10 minutes", "una hora") so the cooking mode can offer them as timers (ADR 0021).
+/// "5–10 minutes", "una hora") so the cooking mode can offer them as timers (docs/features/cooking-mode.md).
 /// Presentation only: deterministic text matching on the stored step, no lookup, no rating.
 /// Steps come in German, English or Spanish (stored translations); dialects use German.
 /// </summary>

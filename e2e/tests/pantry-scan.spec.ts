@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Scan into the pantry (wish 20c, ADR 0040 item 3): the scan answer puts a product bought
+// Scan into the pantry (wish 20c, docs/features/pantry.md item 3): the scan answer puts a product bought
 // without a list line straight into "Zu Hause", says so in the open sheet and links there.
 // The answer is opened by address, so no lookup (and no Open Food Facts refresh) runs.
 // Shared pantry, so phone run only; the test uses the item up again at the end.

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Age group on the person page (ADR 0045, wish 26b).</summary>
+/// <summary>Age group on the person page (docs/plans/kids.md, wish 26b).</summary>
 public sealed class PersonAgeGroupTests : ProfileHostTestBase
 {
     private static async Task<HttpResponseMessage> SaveAsync(HttpClient client, string id, string name, string ageGroup)

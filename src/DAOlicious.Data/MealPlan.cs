@@ -28,16 +28,16 @@ public enum MealSlot
 /// <param name="Leftovers">
 /// Eaten as leftovers of the same dish the day before ("cook once, eat twice", <see cref="CookOnce"/>):
 /// nothing is bought for it, the day before is cooked for both meals. Older mark, still read;
-/// new writes use <paramref name="CookedIn"/> (ADR 0042).
+/// new writes use <paramref name="CookedIn"/> (docs/features/meal-prep.md).
 /// </param>
 /// <param name="CookedIn">
-/// Id of an earlier meal with the same dish this meal is cooked in (meal prep, ADR 0042): it eats
+/// Id of an earlier meal with the same dish this meal is cooked in (meal prep, docs/features/meal-prep.md): it eats
 /// from that batch and buys nothing. Wins over <paramref name="Leftovers"/>; a link to a removed
 /// or later meal counts as a normal meal.
 /// </param>
 /// <param name="FreezerPortions">Extra portions cooked with this meal for the freezer, without a day.</param>
 /// <param name="FromFreezer">
-/// Eaten from portions in the freezer (wish 24c, ADR 0042 point 5): nothing is cooked or bought for it.
+/// Eaten from portions in the freezer (wish 24c, docs/features/meal-prep.md point 5): nothing is cooked or bought for it.
 /// </param>
 /// <param name="FreezerDone">
 /// The freezer step of this meal happened: its <paramref name="FreezerPortions"/> went into the
@@ -61,7 +61,7 @@ public sealed record PlannedMeal(
 /// <param name="People">The party of that meal.</param>
 /// <param name="Portions">
 /// Portions eaten from this cooking: the party's portions (children count part of a portion by
-/// their age band, ADR 0045) plus leftovers for later days and the freezer (<see cref="CookOnce"/>);
+/// their age band, docs/plans/kids.md) plus leftovers for later days and the freezer (<see cref="CookOnce"/>);
 /// null means one per person.
 /// </param>
 /// <param name="Meals">

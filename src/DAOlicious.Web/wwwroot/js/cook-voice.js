@@ -1,4 +1,4 @@
-// Voice in the cooking mode (ADR 0043, wish 22b):
+// Voice in the cooking mode (docs/features/voice-in-cooking-mode.md, wish 22b):
 //  - "weiter", "zurück", "vorlesen", "Timer starten", ... drive the same actions as the
 //    buttons (window.daoCook from js/cooking.js);
 //  - recognition runs only on the device (processLocally). Where the browser cannot promise

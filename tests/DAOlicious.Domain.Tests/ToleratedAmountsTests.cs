@@ -1,6 +1,6 @@
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>"Tolerated up to X g" per ingredient (ADR 0035, wish 16c).</summary>
+/// <summary>"Tolerated up to X g" per ingredient (docs/features/personal-thresholds.md, wish 16c).</summary>
 public sealed class ToleratedAmountsTests
 {
     private static readonly IntoleranceSettings Strict = IntoleranceSettings.Default;

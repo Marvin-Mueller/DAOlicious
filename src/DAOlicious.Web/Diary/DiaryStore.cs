@@ -27,7 +27,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
     public IReadOnlyList<DiaryEntry> For(string? personId) =>
         [.. Of(personId).Where(e => e.Kind != DiaryKind.ThresholdDismissed)];
 
-    /// <summary>One person's "Not now" answers on threshold offers (ADR 0035).</summary>
+    /// <summary>One person's "Not now" answers on threshold offers (docs/features/personal-thresholds.md).</summary>
     public IReadOnlyList<ThresholdDismissal> Dismissals(string? personId) =>
         ThresholdSuggestions.Dismissals(Of(personId));
 

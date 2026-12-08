@@ -4,7 +4,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Articles;
 
 /// <summary>
-/// The cooking course paths (ADR 0058), embedded like the articles and read once: by id, by
+/// The cooking course paths (docs/features/course-paths.md), embedded like the articles and read once: by id, by
 /// diet and per language with the articles' fallbacks (Swiss variants read German with ss).
 /// Every read step must name an existing article; a malformed file stops the start (the tests
 /// catch it first).
@@ -28,7 +28,7 @@ public sealed class CoursePathCatalog
     /// <summary>The path with this id, or null.</summary>
     public CoursePath? Find(string? id) => All.FirstOrDefault(p => p.Id == id);
 
-    /// <summary>The paths an elimination phase of this diet links (ADR 0058 point 4).</summary>
+    /// <summary>The paths an elimination phase of this diet links (docs/features/course-paths.md point 4).</summary>
     public IEnumerable<CoursePath> For(EliminationDiet diet) => All.Where(p => p.For == diet);
 
     /// <summary>Link to a path page, with the page to return to.</summary>

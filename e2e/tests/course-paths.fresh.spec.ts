@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Cooking course paths (ADR 0058, wish 39b): help lists "Kochkurse", the path shows its steps
+// Cooking course paths (docs/features/course-paths.md, wish 39b): help lists "Kochkurse", the path shows its steps
 // with the household's own recipes, and a "Wie war's?" answer on a recipe of a cook step marks
 // that step as cooked for the person. Fresh household, so the shared demo answers stay as they are.
 test('Cooking course: open it from help, answer on a dish, the step counts as cooked', async ({ page }, info) => {

@@ -40,7 +40,8 @@ also help you judge whether an idea fits:
    health data, no copy of the SIGHI list (only the demo excerpt
    `data/sighi-demo.json`, [ADR 0016](docs/adr/0016-public-code-private-data.md)).
 7. **Structure** follows [`docs/architecture.md`](docs/architecture.md). Structural
-   decisions get an ADR in [`docs/adr/`](docs/adr/README.md).
+   decisions get an ADR in [`docs/adr/`](docs/adr/README.md); feature designs go into
+   [`docs/plans/`](docs/plans/README.md) and, once live, [`docs/features/`](docs/features/README.md).
 
 ## Running it locally
 

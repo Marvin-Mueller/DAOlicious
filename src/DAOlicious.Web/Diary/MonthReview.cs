@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Diary;
 
 /// <summary>
-/// One person's month in plain counts (ADR 0052): what the week plan says was cooked for them,
+/// One person's month in plain counts (docs/features/monthly-review.md): what the week plan says was cooked for them,
 /// what they tried and how they tolerated it, new favourites of the household, and what they
 /// wrote into the diary. Counts only, no score, no comparison, no inference.
 /// </summary>
@@ -38,7 +38,7 @@ public sealed record MonthSummary(
     public MonthShare Share => new(Month, Cooked, NewTried, NewFavorites, Tolerated);
 }
 
-/// <summary>The shareable part of a <see cref="MonthSummary"/> (ADR 0052, decision 4).</summary>
+/// <summary>The shareable part of a <see cref="MonthSummary"/> (docs/features/monthly-review.md, decision 4).</summary>
 public sealed record MonthShare(DateOnly Month, int Cooked, int NewTried, int NewFavorites, IReadOnlyList<string> Tolerated);
 
 /// <summary>The stored data a month is counted from; everything already read from the household files.</summary>
@@ -56,7 +56,7 @@ public sealed record MonthSources(
     Func<DateTimeOffset, DateOnly> LocalDate,
     Func<string, string?> Title);
 
-/// <summary>Counts a person's month from stored data (ADR 0052). Pure: no I/O, no clock.</summary>
+/// <summary>Counts a person's month from stored data (docs/features/monthly-review.md). Pure: no I/O, no clock.</summary>
 public static class MonthReview
 {
     /// <summary>How many titles a group shows before "and n more".</summary>

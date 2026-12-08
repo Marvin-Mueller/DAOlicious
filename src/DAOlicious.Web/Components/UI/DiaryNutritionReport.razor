@@ -7,7 +7,7 @@
 
 @if (!Show)
 {
-    @* Nutrition left out of the report (ADR 0051): the CSV stays on screen, it never prints. *@
+    @* Nutrition left out of the report (docs/features/doctor-report.md): the CSV stays on screen, it never prints. *@
     @if (DiaryNutrition.DailyAverage(Entries, LocalDate) is not null)
     {
         @Export(true)

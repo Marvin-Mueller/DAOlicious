@@ -2,19 +2,19 @@
 
 @* "Hintergründe" on the help page (ADR 0041; the plan said "Gut zu wissen", which is already the title of the disclaimer note): the only list of all knowledge articles,
    between the tours and the common questions. No feed, no dates, no new tab. Kitchen how-tos
-   (ADR 0054) follow as a second group. *@
+   (docs/features/techniques.md) follow as a second group. *@
 <section class="section" id="wissen" aria-labelledby="knowledge-heading">
     <h2 id="knowledge-heading" class="section__title">@T["Articles.Section"]</h2>
     @List(ArticleCatalog.Shared.All.Where(a => a.Kind == Article.Knowledge))
     @if (ArticleCatalog.Shared.All.Any(a => a.Kind == Article.Technique))
     {
-        @* Kitchen how-tos (ADR 0054): the same articles the cooking mode opens at a step, to read before cooking. *@
+        @* Kitchen how-tos (docs/features/techniques.md): the same articles the cooking mode opens at a step, to read before cooking. *@
         <h3 class="help-articles__group" id="techniken">@T["Articles.Techniques"]</h3>
         @List(ArticleCatalog.Shared.All.Where(a => a.Kind == Article.Technique))
     }
     @if (CoursePathCatalog.Shared.All.Count > 0)
     {
-        @* Cooking course paths (ADR 0058): a reading and cooking order over the articles and the household's own recipes. *@
+        @* Cooking course paths (docs/features/course-paths.md): a reading and cooking order over the articles and the household's own recipes. *@
         <h3 class="help-articles__group" id="kochkurse" data-tour="course-paths">@T["Paths.Group"]</h3>
         <ul class="list">
             @foreach (var path in CoursePathCatalog.Shared.All)

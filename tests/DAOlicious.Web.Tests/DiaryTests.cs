@@ -343,7 +343,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
         Assert.Contains("1 Mahlzeiten und 1-mal Beschwerden eingetragen.", report, StringComparison.Ordinal);
         Assert.Contains("1-mal, davon 1-mal stark", report, StringComparison.Ordinal);
         Assert.Contains("Shakshuka", report, StringComparison.Ordinal);
-        Assert.DoesNotContain("Flush", report, StringComparison.Ordinal); // notes only when chosen (ADR 0051)
+        Assert.DoesNotContain("Flush", report, StringComparison.Ordinal); // notes only when chosen (docs/features/doctor-report.md)
         Assert.DoesNotContain("Alter Eintrag", report, StringComparison.Ordinal);
         Assert.Contains("data-print", report, StringComparison.Ordinal);
 

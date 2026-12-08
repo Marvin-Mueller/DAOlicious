@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// Cuts a long preparation step into short parts for the cooking mode (ADR 0021): one or a
+/// Cuts a long preparation step into short parts for the cooking mode (docs/features/cooking-mode.md): one or a
 /// few sentences each, so a screen shows one action. Remarks at the end without a duration ("Anmerkung: Das
 /// Rezept ergibt 12 Stücke …", "Tip: …") leave the step and become a quiet note. Presentation
 /// only: deterministic sentence splitting of the stored text, the text itself stays as written.

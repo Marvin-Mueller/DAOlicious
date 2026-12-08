@@ -4,7 +4,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Import;
 
 /// <summary>
-/// The cookbook a draft comes from (ADR 0059): kept next to the draft as <c>book.json</c>, so
+/// The cookbook a draft comes from (docs/plans/cookbook-pages.md): kept next to the draft as <c>book.json</c>, so
 /// the ingest never sees it, and written into the household's extras by the save job once the
 /// recipe has its id (<see cref="ImportJobWorker"/>).
 /// </summary>

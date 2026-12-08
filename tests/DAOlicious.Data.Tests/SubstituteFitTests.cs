@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>The substitute sheet's "fits whom" (ADR 0056): same rules as the choice of the substitute.</summary>
+/// <summary>The substitute sheet's "fits whom" (docs/features/substitutes.md): same rules as the choice of the substitute.</summary>
 public sealed class SubstituteFitTests
 {
     private static readonly IntoleranceSettings LactoseOnly = new(false, true, true);

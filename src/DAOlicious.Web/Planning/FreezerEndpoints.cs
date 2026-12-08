@@ -5,7 +5,7 @@ using DAOlicious.Web.Shopping;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// The freezer in the week plan (wish 24c, ADR 0042 point 5): a cooked batch puts its freezer
+/// The freezer in the week plan (wish 24c, docs/features/meal-prep.md point 5): a cooked batch puts its freezer
 /// portions into the pantry, a day picks a frozen dish instead of a recipe to cook, and that
 /// meal takes its party's portions out again. Portions only move when a person says so, never
 /// guessed from the plan. Antiforgery-validated like every form post.

@@ -6,7 +6,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Stars per person (ADR 0055): store, summary and the sort "most stars".</summary>
+/// <summary>Stars per person (docs/features/rating.md): store, summary and the sort "most stars".</summary>
 public sealed class RecipeRatingTests : IDisposable
 {
     private static readonly DateOnly Day = new(2026, 12, 8);

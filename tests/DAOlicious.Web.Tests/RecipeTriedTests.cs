@@ -124,7 +124,7 @@ public sealed class RecipeTriedEndpointTests : IDisposable
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("tolerated", "true"));
         Assert.Equal("/recipe/gratin#vertragen", resp.Headers.Location?.OriginalString);
 
-        // Still asked for the stars (ADR 0055), then nothing is left to ask.
+        // Still asked for the stars (docs/features/rating.md), then nothing is left to ask.
         cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/kochen", UriKind.Relative));
         Assert.Contains("id=\"vertragen-jetzt\"", cook, StringComparison.Ordinal);
         Assert.Contains("action=\"/rezept/sterne\"", cook, StringComparison.Ordinal);

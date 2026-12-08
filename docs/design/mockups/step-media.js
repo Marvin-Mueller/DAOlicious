@@ -1,4 +1,4 @@
-// Mock-up of step photos and videos (ADR 0060, plan docs/plans/auto-2026-12-08-step-media-design.md).
+// Mock-up of step photos and videos (docs/plans/step-media.md, plan docs/plans/step-media.md).
 // Not shipped code: it rewrites the live cooking mode in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), open
 // `/recipe/<id>/kochen` at 390 px, go to step 1, set `window.MOCK_STATE` and evaluate this

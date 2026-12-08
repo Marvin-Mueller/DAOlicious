@@ -6,7 +6,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Wording of the substitute sheet (ADR 0056): amount, where it works, taste and for whom it
+/// Wording of the substitute sheet (docs/features/substitutes.md): amount, where it works, taste and for whom it
 /// fits, all from the stored candidate. A fact the data does not carry returns null, so the
 /// sheet leaves that row out instead of filling it. Keys are literal so CI can check them.
 /// </summary>

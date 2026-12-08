@@ -238,7 +238,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.ModeParam)] private string? ModeRaw { get; set; }
 
-    /// <summary>The notice is about "Surprise me" (ADR 0057).</summary>
+    /// <summary>The notice is about "Surprise me" (docs/features/surprise-me.md).</summary>
     private bool Surprised => WeekFillMode.IsLiked(ModeRaw);
 
     /// <summary>"Surprise me" has at least one dish it can plan this week.</summary>
@@ -255,7 +255,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         /// <summary>Fish and meat to buy on the cooking day (histamine-sensitive party only).</summary>
         public IReadOnlyList<string> Fresh { get; init; } = [];
 
-        /// <summary>Eaten from an earlier cooking (meal prep, ADR 0042).</summary>
+        /// <summary>Eaten from an earlier cooking (meal prep, docs/features/meal-prep.md).</summary>
         public bool FromLeftovers { get; init; }
 
         /// <summary>Day of that cooking, when it is not the day before.</summary>
@@ -315,7 +315,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         _loadError = recipes.Failed;
         _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null && !m.FromLeftovers && !m.Entry.FromFreezer);
         _openEvenings = WeekFill.OpenEvenings(plan, _weekStart, _today).Count;
-        // What "Add the week" would buy, priced from the household's own notes (ADR 0044).
+        // What "Add the week" would buy, priced from the household's own notes (docs/plans/budget.md).
         _cost = _upcoming == 0 || _loadError
             ? null
             : DAOlicious.Web.Shopping.ShoppingCost.Of(
@@ -332,7 +332,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         LoadOccasions();
     }
 
-    // Occasions of this week (ADR 0053): name, serving time, course per dish and the timeline.
+    // Occasions of this week (docs/features/occasions.md): name, serving time, course per dish and the timeline.
     private List<OccasionView> _occasions = [];
 
     private void LoadOccasions()
@@ -368,7 +368,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         return WeekFillMode.Liked(extras, audience.People).CanPlan(evaluated, extras, plan, _weekStart);
     }
 
-    // Guests of this week's meals (ADR 0047); past guests go first, a link just made shows once.
+    // Guests of this week's meals (docs/features/guests.md); past guests go first, a link just made shows once.
     private List<GuestInvite> _invites = [];
     private Dictionary<string, IReadOnlyList<PersonProfile>> _guests = [];
     private (DateOnly Day, string Url)? _newLink;
@@ -386,7 +386,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         }
     }
 
-    // Meal prep (ADR 0042): eaten from an earlier cooking, or cooking for later meals and the freezer.
+    // Meal prep (docs/features/meal-prep.md): eaten from an earlier cooking, or cooking for later meals and the freezer.
     private ShownMeal WithCookOnce(ShownMeal meal, IReadOnlyList<PlannedMeal> plan, IReadOnlyDictionary<string, PlannedMeal> cookedIn)
     {
         var entry = meal.Entry;

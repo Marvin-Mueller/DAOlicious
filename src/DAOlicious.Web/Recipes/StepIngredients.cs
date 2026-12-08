@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// Which ingredient lines a preparation step mentions, so the cooking mode can show them
-/// (with their substitute) next to the step (ADR 0021). Compares the line's item and canonical
+/// (with their substitute) next to the step (docs/features/cooking-mode.md). Compares the line's item and canonical
 /// name with the words of the step: case- and accent-insensitive, plural endings and the
 /// start of compounds allowed ("Zwiebeln" in "Zwiebelwürfel"). Presentation only: plain string
 /// matching on stored data, no knowledge-base lookup. A step that names no line shows none.
