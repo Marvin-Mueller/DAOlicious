@@ -48,6 +48,7 @@ public sealed class ThemeTests : IDisposable
         Assert.Equal("/profile", resp.Headers.Location?.OriginalString);
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{ThemePreference.CookieName}=dunkel", cookie, StringComparison.Ordinal);
+        Assert.Contains("max-age=34560000", cookie, StringComparison.OrdinalIgnoreCase); // 400 days, like every preference
     }
 
     [Fact]

@@ -38,6 +38,7 @@ public sealed class LanguageEndpointTests : IDisposable
         Assert.Equal("/profile", resp.Headers.Location?.OriginalString);
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{LanguagePreference.CookieName}=gsw-be", cookie, StringComparison.Ordinal);
+        Assert.Contains("max-age=34560000", cookie, StringComparison.OrdinalIgnoreCase); // 400 days, like every preference
     }
 
     [Theory]

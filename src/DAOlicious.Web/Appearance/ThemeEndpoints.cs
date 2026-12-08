@@ -38,6 +38,6 @@ public static class ThemeEndpoints
             return;
         }
 
-        PreferenceCookie.Append(ctx, cookie, value, TimeSpan.FromDays(365));
+        PreferenceCookie.Append(ctx, cookie, value);
     }
 }

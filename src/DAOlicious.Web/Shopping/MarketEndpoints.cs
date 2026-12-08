@@ -42,7 +42,7 @@ public static class MarketEndpoints
                 : MarketChains.Toggle(MarketChains.Parse(ctx.Request.Cookies[MarketChains.Cookie]), form["kette"]);
             if (MarketChains.Format(chosen) is { } value)
             {
-                PreferenceCookie.Append(ctx, MarketChains.Cookie, value, TimeSpan.FromDays(365));
+                PreferenceCookie.Append(ctx, MarketChains.Cookie, value);
             }
             else
             {
