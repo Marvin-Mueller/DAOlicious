@@ -36,6 +36,12 @@ public enum ImportJobKind
 
     /// <summary>Match a plate photo against the household's own recipes (Claude, wish 38b, docs/features/plate-photo.md).</summary>
     MatchPlate = 9,
+
+    /// <summary>
+    /// Write the adapted version of one recipe for a set of substitutes once (LLM at ingest,
+    /// ADR 0034, wish 15c stage 2): <c>daolicious_ingest.write_variant</c>.
+    /// </summary>
+    Variant = 10,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -70,13 +76,15 @@ public sealed record ImportJob(
     ImportOutcome? Outcome = null,
     string? DraftId = null,
     string? Barcode = null,
-    string? HouseholdId = null)
+    string? HouseholdId = null,
+    string? VariantOf = null,
+    string? Swaps = null)
 {
     /// <summary>
     /// Stable recipe ID derived from <see cref="Url"/> (for example
     /// <c>chefkoch-123</c>), or null for jobs without a URL.
     /// </summary>
-    public string? RecipeId => Outcome?.RecipeId ?? WebRecipeId.RecipeIdFor(Url);
+    public string? RecipeId => Outcome?.RecipeId ?? VariantOf ?? WebRecipeId.RecipeIdFor(Url);
 
     /// <summary>Whether the job imports for this household (ADR 0036; no household = household one).</summary>
     public bool IsFor(string householdId) =>
@@ -95,6 +103,7 @@ public sealed record ImportJob(
         ImportJobKind.RateMenu => new TextRef("Menu.Job.Rate"),
         ImportJobKind.ExtractReceipt => new TextRef("Receipt.File.Reading"),
         ImportJobKind.MatchPlate => new TextRef("Diary.Plate.Reading"),
+        ImportJobKind.Variant => new TextRef("Recipe.Variant.Job"),
         ImportJobKind.Recipe or ImportJobKind.Product => null,
         _ => null,
     };

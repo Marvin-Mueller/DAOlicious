@@ -23,6 +23,10 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Ratings">Per person how many stars (1 to 5) they gave the recipe (docs/features/rating.md); null when nobody rated.</param>
 /// <param name="SharedFrom">Another household sent this recipe (wish 17e); null when it did not.</param>
 /// <param name="Book">The cookbook the recipe comes from (docs/plans/cookbook-pages.md); null when none.</param>
+/// <param name="Variants">
+/// The household's one-time review of written variants (ADR 0034, docs/features/written-version.md):
+/// true = accepted, false = declined, keyed by <see cref="StoredVariant.Key"/>; null when none was reviewed.
+/// </param>
 public sealed record RecipeExtras(
     string RecipeId,
     bool Favorite = false,
@@ -36,14 +40,15 @@ public sealed record RecipeExtras(
     DateOnly? FavoriteSince = null,
     IReadOnlyList<RatingEntry>? Ratings = null,
     RecipeSharedFrom? SharedFrom = null,
-    BookReference? Book = null)
+    BookReference? Book = null,
+    IReadOnlyDictionary<string, bool>? Variants = null)
 {
     /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty =>
         !Favorite && Tags is null && string.IsNullOrWhiteSpace(Note) && (Photos?.Count ?? 0) == 0 && (Videos?.Count ?? 0) == 0
         && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null && (Ratings?.Count ?? 0) == 0
-        && SharedFrom is null && Book is null;
+        && SharedFrom is null && Book is null && (Variants?.Count ?? 0) == 0;
 
     /// <summary>Longest note that is kept.</summary>
     public const int MaxNoteLength = 2000;
@@ -202,6 +207,20 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
             }
 
             return e with { Ratings = others.Count > 0 ? others : null };
+        });
+    }
+
+    /// <summary>Stores the household's review of a written variant (accepted or declined); a later answer replaces it.</summary>
+    public void SetVariantAnswer(string recipeId, string variantKey, bool accepted)
+    {
+        if (string.IsNullOrWhiteSpace(variantKey))
+        {
+            return;
+        }
+
+        Change(recipeId, e => e with
+        {
+            Variants = new Dictionary<string, bool>(e.Variants ?? new Dictionary<string, bool>(), StringComparer.Ordinal) { [variantKey] = accepted },
         });
     }
 

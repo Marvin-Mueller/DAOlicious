@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using Microsoft.AspNetCore.Components;
 
 namespace DAOlicious.Web.Components.Pages;
@@ -16,6 +17,31 @@ public partial class RecipeDetail
     private DAOlicious.Data.AdaptedRecipe? _adapted;
 
     private bool ShowAdapted => _adapted is not null && VersionRaw != "original";
+
+    [Inject] private DAOlicious.Web.Import.IImportJobScheduler Jobs { get; set; } = null!;
+
+    [Inject] private DAOlicious.Web.Import.DraftReading Reading { get; set; } = null!;
+    [Inject] private IServiceProvider Services { get; set; } = null!;
+
+    /// <summary>Where the written version stands for the party (wish 15c stage 2).</summary>
+    private Recipes.WrittenVariantState _written = Recipes.WrittenVariantState.Nothing;
+
+    /// <summary>The accepted written version, evaluated for the party; null when there is none.</summary>
+    private DAOlicious.Data.RecipeDetail? _writtenRecipe;
+
+    /// <summary>The text shown: the accepted written version under "Angepasst", else the recipe.</summary>
+    private DAOlicious.Data.RecipeDetail ShownRecipe => ShowAdapted && _writtenRecipe is { } written ? written : _recipe!;
+
+    /// <summary>The derived adapted view, unless the accepted written version replaces it.</summary>
+    private DAOlicious.Data.AdaptedRecipe? ShownAdapted => ShowAdapted && _writtenRecipe is null ? _adapted : null;
+
+    private void LoadWritten()
+    {
+        _written = _adapted is null
+            ? Recipes.WrittenVariantState.Nothing
+            : Recipes.RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, _audience, Jobs, Reading, Services.CurrentHousehold().Id) ?? Recipes.WrittenVariantState.Nothing;
+        _writtenRecipe = Recipes.RecipeVariantEndpoints.AcceptedVersion(_written, Id, RecipeQuery, _audience);
+    }
 
     /// <summary>
     /// Only compares the people's dislikes with the canonical names stored at import and, when
