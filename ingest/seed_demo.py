@@ -40,13 +40,13 @@ INGESTED_AT = "2026-06-10T10:00:00Z"  # fixed value -> deterministic
 # score_bridge import (from the same package)
 # ---------------------------------------------------------------------------
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ingest"))
+from daolicious_ingest.product_import import rate_product, upsert_product  # noqa: E402
+from daolicious_ingest.products import parse_product  # noqa: E402
 from daolicious_ingest.score_bridge import score_recipe  # noqa: E402
 from daolicious_ingest.translate_recipes import (  # noqa: E402
     Translation,
     translate_recipe,
 )
-from daolicious_ingest.product_import import rate_product, upsert_product  # noqa: E402
-from daolicious_ingest.products import parse_product  # noqa: E402
 from daolicious_ingest.write_db import create_schema, upsert_recipe  # noqa: E402
 
 # Hand-written translations of the demo recipes (en/es), so the demo shows translated
