@@ -189,12 +189,17 @@ public sealed partial class TraitMatcher
 
         // "Tamari ohne Weizen": what the line explicitly excludes is not in it. "Nüsse ohne
         // Mandeln" excludes almonds only, not nuts as such; "ohne Nüsse" excludes every nut.
-        removes = FindLongestMatches(Fold($"{canonicalWithout} {rawWithout}"))
-            .Aggregate(removes, (all, f) => all | TreeNutKinds.WithKinds(
+        // Excluded nuts leave the line for good. Any other excluded trait settles only what
+        // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
+        // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
+        // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
+        var excluded = FindLongestMatches(Fold($"{canonicalWithout} {rawWithout}"))
+            .Aggregate(FoodTraits.None, (all, f) => all | TreeNutKinds.WithKinds(
                 (f.Entry.Contains & TreeNutKinds.All) != FoodTraits.None ? f.Entry.Contains & ~FoodTraits.TreeNuts : f.Entry.Contains));
+        removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;
-        may &= ~(removes | contains);
+        may &= ~(removes | excluded | contains);
         (contains, may) = TreeNutKinds.Normalize(contains, may, removes);
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
         {

@@ -9,6 +9,7 @@
     <details class="more" open="@TraitText.More.Concat(TraitText.SingleNuts).Any(t => Avoid.HasFlag(t))">
         <summary class="more__summary">@T["People.Allergies.More"]<Icon Name="chevron-down" /></summary>
         @Chips(TraitText.More)
+        <p class="hint">@T["People.Allergies.More.Hint"]</p>
         <p class="hint more__subhint">@T["People.Allergies.SingleNuts"]</p>
         @Chips(TraitText.SingleNuts)
     </details>
