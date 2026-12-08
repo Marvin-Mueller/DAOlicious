@@ -74,11 +74,12 @@ public static class ToleranceSuspects
         var tolerated = (settings.Tolerated ?? [])
             .Where(t => !added.Any(a => string.Equals(a, t, StringComparison.OrdinalIgnoreCase)))
             .ToList();
-        return settings with
+        var noted = settings with
         {
             NotTolerated = notTolerated.Count == 0 ? null : notTolerated,
             Tolerated = tolerated.Count == 0 ? null : tolerated,
         };
+        return ToleratedAmounts.Keep(noted, settings.ToleratedUpTo);
     }
 
     private static bool HasLoad(FlaggedIngredient flag) =>

@@ -65,4 +65,29 @@ public static class DiaryHints
                 .Select(x => (x.Key, x.Answer!)),
         ];
     }
+    /// <summary>
+    /// Foods of the person's logged and answered recipes that carry a trait the person avoids
+    /// without a published threshold (allergen, diet): never offered as "fine up to X g"
+    /// (ADR 0035 rule 2). Reads the stored flags of those recipes only.
+    /// </summary>
+    public static IReadOnlySet<string> NotByAmount(
+        IReadOnlyList<DiaryEntry> entries,
+        IReadOnlyList<(string RecipeId, TriedEntry Answer)> tried,
+        IRecipeQuery recipes,
+        IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(tried);
+        ArgumentNullException.ThrowIfNull(recipes);
+        ArgumentNullException.ThrowIfNull(settings);
+        var avoided = settings.EffectiveAvoid & ~TraitDoseRule.Dosable;
+        var ids = entries.Select(e => e.RecipeId).Concat(tried.Select(t => t.RecipeId)).OfType<string>().Distinct(StringComparer.Ordinal);
+        return ids
+            .Select(id => recipes.GetById(id))
+            .OfType<RecipeDetail>()
+            .SelectMany(r => r.Flags.Select(RecipeEvaluation.ToDomain))
+            .Where(f => f.CanonicalName is not null && ((f.Contains | f.MayContain) & avoided) != FoodTraits.None)
+            .Select(f => f.CanonicalName!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
 }

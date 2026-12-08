@@ -120,7 +120,13 @@ public sealed record FlaggedIngredient(
     /// Amount class per serving for each dose-sensitive trait of the line (ADR 0028, ingest);
     /// null = none decided (older rows, traits without a threshold): everything counts.
     /// </summary>
-    IReadOnlyDictionary<FoodTraits, DoseClass>? Doses = null)
+    IReadOnlyDictionary<FoodTraits, DoseClass>? Doses = null,
+    /// <summary>
+    /// Grams of the food per serving (ingest, ADR 0035 rule 5); null = cannot be known (no
+    /// amount, servings or unit conversion, older rows). Compared with a person's "tolerated up
+    /// to" amount at runtime; an unknown amount never counts as small.
+    /// </summary>
+    decimal? Grams = null)
 {
     /// <summary>The intrinsic load of the flagged ingredient.</summary>
     public IngredientLoad Load => new(HistamineClass, FreshnessDependent, Lactose, Contains, MayContain);
@@ -203,6 +209,14 @@ public sealed record IntoleranceSettings(
     public IReadOnlyList<string>? Tolerated { get; init; }
 
     /// <summary>
+    /// The amount part of <see cref="Tolerated"/> entries (ADR 0035 rule 3): grams per serving up
+    /// to which the word in <see cref="Tolerated"/> is tolerated, keyed by that word. A word
+    /// without an amount is tolerated in any amount (today's meaning, words typed by hand); an
+    /// amount whose word is not in <see cref="Tolerated"/> means nothing. null = none.
+    /// </summary>
+    public IReadOnlyDictionary<string, int>? ToleratedUpTo { get; init; }
+
+    /// <summary>
     /// Ingredients the person does not tolerate although the list calls them fine (own
     /// experience): such a flag counts as problematic for this person, whatever its load.
     /// Matched broadly like dislikes (<see cref="TasteRule.Matches"/>), which errs on the safe
@@ -217,9 +231,34 @@ public sealed record IntoleranceSettings(
     /// </summary>
     public FoodTraits SmallAmountsFine { get; init; }
 
-    /// <summary>Whether the person tolerates this ingredient by their own experience.</summary>
-    public bool Tolerates(string? canonicalName) =>
-        !DoesNotTolerate(canonicalName) && (Tolerated ?? []).Any(word => TasteRule.MatchesWhole(word, canonicalName));
+    /// <summary>
+    /// Whether the person tolerates this ingredient by their own experience, at this amount:
+    /// a word with an amount (<see cref="ToleratedUpTo"/>) only covers a line whose grams per
+    /// serving are known and at most that amount; unknown grams always count (ADR 0035 rule 6).
+    /// </summary>
+    /// <param name="canonicalName">Canonical name of the recipe line.</param>
+    /// <param name="grams">Grams of the food per serving, or null when unknown.</param>
+    public bool Tolerates(string? canonicalName, decimal? grams = null) =>
+        !DoesNotTolerate(canonicalName)
+        && (Tolerated ?? []).Any(word => TasteRule.MatchesWhole(word, canonicalName) && Covers(UpTo(word), grams));
+
+    /// <summary>
+    /// The amount the person tolerates this ingredient up to (the smallest of the matching
+    /// words with an amount), or null when no matching word has one. For the "why?" text.
+    /// </summary>
+    public int? UpToFor(string? canonicalName) =>
+        (Tolerated ?? []).Where(w => TasteRule.MatchesWhole(w, canonicalName)).Select(UpTo).OfType<int>().Order().FirstOrDefault() is var g and > 0
+            ? g
+            : null;
+
+    /// <summary>The amount a tolerated word is limited to, or null for any amount.</summary>
+    public int? UpTo(string word) =>
+        ToleratedUpTo?.FirstOrDefault(e => string.Equals(e.Key, word, StringComparison.OrdinalIgnoreCase)) is { Key: not null } entry
+            ? entry.Value
+            : null;
+
+    private static bool Covers(int? upTo, decimal? grams) =>
+        upTo is not { } limit || (grams is { } g && g <= limit);
 
     /// <summary>Whether the person does not tolerate this ingredient by their own experience.</summary>
     public bool DoesNotTolerate(string? canonicalName) =>
