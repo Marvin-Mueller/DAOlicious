@@ -64,6 +64,14 @@ public sealed class FlagTextTests
     }
 
     [Fact]
+    public void Reason_NamedNutAndOtherNutsUncertain_SaysBoth()
+    {
+        var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.TreeNuts | FoodTraits.Almond, FoodTraits.Hazelnut));
+
+        Assert.Equal("Enthält Mandeln und kann Haselnüsse enthalten.", text);
+    }
+
+    [Fact]
     public void Reason_OnlyOneNutAvoided_GenericNutsMayContainIt()
     {
         var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.None, FoodTraits.Hazelnut));

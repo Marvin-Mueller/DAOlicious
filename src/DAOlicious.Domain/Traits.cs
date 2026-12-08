@@ -127,6 +127,13 @@ public static class TreeNutKinds
         | FoodTraits.Pecan | FoodTraits.BrazilNut | FoodTraits.Pistachio | FoodTraits.Macadamia;
 
     /// <summary>
+    /// For what a substitute fixes or a qualifier removes: "nuts" means every single nut too
+    /// ("nussfrei", a substitute that fixes nuts). Contained traits use <see cref="Normalize"/>.
+    /// </summary>
+    public static FoodTraits WithKinds(FoodTraits traits) =>
+        traits.HasFlag(FoodTraits.TreeNuts) ? traits | All : traits;
+
+    /// <summary>
     /// Keeps parent and children consistent: a named single nut always carries
     /// <see cref="FoodTraits.TreeNuts"/> too (so "no nuts" still catches it), and nuts that
     /// name no single kind ("Nüsse", "Nussmischung") make every single nut depend on the

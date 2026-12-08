@@ -136,11 +136,16 @@ public static class FlagText
     }
 
     /// <summary>
-    /// Single nuts that may be in it are not worth naming when nuts as such are certain
-    /// ("contains nuts") or uncertain too ("may contain nuts" covers "hazelnuts").
+    /// Single nuts that may be in it are not worth naming when the reason already says
+    /// "nuts" ("contains nuts", "may contain nuts" covers "hazelnuts"). After a named nut
+    /// ("contains almonds") they stay: "may contain hazelnuts" is news then.
     /// </summary>
-    private static FoodTraits UncertainNuts(FoodTraits certain, FoodTraits uncertain) =>
-        (certain | uncertain).HasFlag(FoodTraits.TreeNuts) ? uncertain & ~TreeNutKinds.All : uncertain;
+    private static FoodTraits UncertainNuts(FoodTraits certain, FoodTraits uncertain)
+    {
+        var saysNuts = uncertain.HasFlag(FoodTraits.TreeNuts)
+            || (certain.HasFlag(FoodTraits.TreeNuts) && (certain & TreeNutKinds.All) == FoodTraits.None);
+        return saysNuts ? uncertain & ~TreeNutKinds.All : uncertain;
+    }
 
     private static List<string> TraitLabels(Texts t, FoodTraits traits)
     {

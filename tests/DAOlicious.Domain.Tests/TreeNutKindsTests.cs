@@ -19,6 +19,23 @@ public class TreeNutKindsTests
         Assert.Equal(8, Enum.GetValues<FoodTraits>().Count(t => t != FoodTraits.None && TreeNutKinds.All.HasFlag(t)));
 
     [Fact]
+    public void EveryTrait_IsItsOwnSingleBit()
+    {
+        // Parallel PRs add traits; two names on one bit would silently merge them.
+        var bits = Enum.GetValues<FoodTraits>().Where(t => t != FoodTraits.None).Select(t => (long)t).ToList();
+        Assert.All(bits, b => Assert.True(long.IsPow2(b), $"{(FoodTraits)b} is not a single bit"));
+        Assert.Equal(bits.Count, bits.Distinct().Count());
+        Assert.Equal(bits.Count, Enum.GetNames<FoodTraits>().Length - 1);
+    }
+
+    [Fact]
+    public void WithKinds_NutsMeanEveryNut()
+    {
+        Assert.Equal(FoodTraits.TreeNuts | TreeNutKinds.All, TreeNutKinds.WithKinds(FoodTraits.TreeNuts));
+        Assert.Equal(FoodTraits.Almond, TreeNutKinds.WithKinds(FoodTraits.Almond));
+    }
+
+    [Fact]
     public void Normalize_SingleNutImpliesNuts()
     {
         var (contains, may) = TreeNutKinds.Normalize(FoodTraits.Almond, FoodTraits.None);
