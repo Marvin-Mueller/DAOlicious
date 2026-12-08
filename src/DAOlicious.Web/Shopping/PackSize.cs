@@ -87,7 +87,7 @@ public sealed partial record PackSize(decimal Amount, string Unit)
             "CL" => (10m, Millilitres),
             "DL" => (100m, Millilitres),
             "L" or "LT" or "LITER" => (1000m, Millilitres),
-            "STK" or "ST" or "STÜCK" or "ER" or "PCE" or "PC" => (1m, Pieces),
+            "STK" or "ST" or "ST\u00DCCK" or "ER" or "PCE" or "PC" => (1m, Pieces),
             _ => (0m, ""),
         };
         var size = amount * factor * times;
@@ -99,6 +99,6 @@ public sealed partial record PackSize(decimal Amount, string Unit)
 
     // "1l", "0.5 l", "500g", "2,5dl", "4x125g", "6 x 0.5l", "6er", "10 Stk": a number glued to or followed by a unit,
     // standing on its own (not inside "M-Budget2" or a code); optional multipack factor in front.
-    [GeneratedRegex(@"(?<![\p{L}\d.,])(?:(?<times>\d{1,2})\s*[x×]\s*)?(?<n>\d{1,5}(?:[.,]\d{1,3})?)\s*(?<u>kg|gr|g|mg|ml|cl|dl|lt|l|stk\.?|st\.?|stück|er|pce?)(?![\p{L}\d])", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?<![\p{L}\d.,])(?:(?<times>\d{1,2})\s*[x×]\s*)?(?<n>\d{1,5}(?:[.,]\d{1,3})?)\s*(?<u>kg|gr|g|mg|ml|cl|dl|lt|l|stk\.?|st\.?|st\u00FCck|er|pce?)(?![\p{L}\d])", RegexOptions.IgnoreCase)]
     private static partial Regex SizeInName();
 }

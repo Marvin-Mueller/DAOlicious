@@ -15,6 +15,7 @@ public sealed class PackSizeTests
     [InlineData("Joghurt Nature 4x125g", 1, 500, PackSize.Grams)]
     [InlineData("Eier Freiland 6er", 1, 6, PackSize.Pieces)]
     [InlineData("Zitronen 3 Stk", 1, 3, PackSize.Pieces)]
+    [InlineData("Eier 10 Stück", 1, 10, PackSize.Pieces)]
     [InlineData("Mineral 6 x 1.5l", 1, 9000, PackSize.Millilitres)]
     public void InName_ReadsTheSize_TimesThePacks(string name, int count, double amount, string unit) =>
         Assert.Equal(new PackSize((decimal)amount, unit), PackSize.InName(name, count));
