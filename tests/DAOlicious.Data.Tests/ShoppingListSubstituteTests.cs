@@ -127,4 +127,24 @@ public sealed class ShoppingListSubstituteTests
 
         Assert.Equal(onPage.SuggestedSubstitution?.ToDisplay, onList.Name);
     }
+
+    [Fact]
+    public void Substitute_WithARatio_IsBoughtInItsAmount()
+    {
+        // ADR 0034, 15d: the list buys what the adapted line says (200 ml × 0.5), scaled once.
+        var half = LactoseFreeCream with { Ratio = 0.5 };
+        var entries = ShoppingList.FromRecipe(Gratin(half), [LactoseOnly], NewId, portions: 4, servings: 2);
+
+        var cream = Assert.Single(entries, e => e.Replaces == "Sahne");
+        Assert.Equal(200, cream.Amount);
+        Assert.Equal(1600, Assert.Single(entries, e => e.Name == "Kartoffeln").Amount);
+    }
+
+    [Fact]
+    public void Substitute_WithoutARatio_KeepsTheOriginalAmount()
+    {
+        var entries = ShoppingList.FromRecipe(Gratin(LactoseFreeCream), [LactoseOnly], NewId);
+
+        Assert.Equal(200, Assert.Single(entries, e => e.Replaces == "Sahne").Amount);
+    }
 }
