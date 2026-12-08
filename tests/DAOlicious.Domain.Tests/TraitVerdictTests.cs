@@ -191,6 +191,43 @@ public class TraitVerdictTests
     }
 
     [Fact]
+    public void Legumes_CoverSoyPeanutAndLupin_ButNotTheOtherWayRound()
+    {
+        var legumes = Nothing with { Avoid = FoodTraits.Legumes };
+        var tofu = Flag("Tofu", contains: FoodTraits.Soy, role: StructuralRole.Defining);
+        var lentils = Flag("Linsen", contains: FoodTraits.Legumes, role: StructuralRole.Defining);
+
+        Assert.Equal(Verdict.Red, VerdictRule.Evaluate([tofu], legumes).Verdict);
+        Assert.Equal(Verdict.Red, VerdictRule.Evaluate([lentils], legumes).Verdict);
+        Assert.Equal(FoodTraits.Soy, VerdictRule.ConcernsFor(tofu.Load, [legumes]).Traits);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([lentils], Nothing with { Avoid = FoodTraits.Soy | FoodTraits.Peanut }).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([lentils, tofu], IntoleranceSettings.Default).Verdict);
+    }
+
+    [Fact]
+    public void Legumes_SoyDrinkIsNoSubstituteForWhoAvoidsLegumes()
+    {
+        var milk = Flag("Milch", contains: FoodTraits.Milk, role: StructuralRole.Defining,
+            alternatives: [Sub("Sojadrink", Load(contains: FoodTraits.Soy)), Sub("Reisdrink", Load())]);
+        var both = Nothing with { Avoid = FoodTraits.Milk | FoodTraits.Legumes };
+
+        var result = VerdictRule.Evaluate([milk], both);
+
+        Assert.Equal(Verdict.Yellow, result.Verdict);
+        Assert.Equal("Reisdrink", result.Flags[0].SuggestedSubstitution?.ToDisplay);
+    }
+
+    [Fact]
+    public void Legumes_MayContain_AsksToCheckTheLabel()
+    {
+        var curry = Flag("Currypulver", may: FoodTraits.Legumes);
+        var concerns = VerdictRule.ConcernsFor(curry.Load, [Nothing with { Avoid = FoodTraits.Legumes }]);
+
+        Assert.Equal(FoodTraits.None, concerns.Traits);
+        Assert.Equal(FoodTraits.Legumes, concerns.UncertainTraits);
+    }
+
+    [Fact]
     public void AllowAnimalRennet_LeftOnFromVegetarian_DoesNotLiftVeganBlock()
     {
         var vegan = Vegan with { AllowAnimalRennet = true };
