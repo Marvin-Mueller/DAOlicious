@@ -91,7 +91,7 @@ public sealed record RecipeDetail(
     RecipeSeason? Season = null,
     /// <summary>Kitchen techniques per step, tagged at ingest (techniques_json, docs/features/techniques.md); null = none or an older row.</summary>
     IReadOnlyList<StepTechnique>? Techniques = null,
-    /// <summary>Picture and video link per step, stored at ingest (step_media_json, docs/plans/step-media.md); empty = none or an older row.</summary>
+    /// <summary>Picture and video link per step, stored at ingest (step_media_json, docs/features/step-media.md); empty = none or an older row.</summary>
     IReadOnlyList<StepMedia>? StepMedia = null,
     /// <summary>Tags per step from ingest (step_tags_json, docs/plans/kids.md point 5), e.g. steps kids can help with; null = an older row.</summary>
     StepTags? StepTags = null);

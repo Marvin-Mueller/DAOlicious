@@ -71,7 +71,7 @@ public sealed class RecipeSharing(HouseholdRegistry registry, SharedRecipes shar
         }
 
         var sent = from.Extras.Get(recipeId);
-        var room = RecipePhotoStore.MaxPerRecipe - (to.Extras.Get(recipeId).Photos?.Count ?? 0);
+        var room = RecipePhotoStore.MaxPerRecipe - to.Extras.Get(recipeId).PhotoCount;
         var photos = CopyPhotos(sent.Photos ?? [], Math.Max(room, 0));
         var tried = sent.Tried ?? [];
         var day = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);

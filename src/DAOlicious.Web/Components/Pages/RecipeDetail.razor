@@ -257,7 +257,7 @@ else
             <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="@(ShowAdapted ? _adapted : null)" />
         }
 
-        <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" Adapted="@(ShowAdapted ? _adapted : null)" />
+        <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" OwnPhotoSteps="@([.. _extras.StepPhotos?.Select(p => p.Step) ?? []])" Adapted="@(ShowAdapted ? _adapted : null)" />
 
         @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
         @if (_recipe.Verdict == Verdict.Yellow)
@@ -271,7 +271,7 @@ else
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects" />
         <RecipeSubstituteWorked RecipeId="@_recipe.Id" Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
 
-        <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
+        <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" StepPhotoCount="@(_extras.StepPhotos?.Count ?? 0)" Problem="@MediaProblem" />
 
         @if (_extras.DeletedAt is null)
         {

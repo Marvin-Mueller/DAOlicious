@@ -101,6 +101,8 @@ else
             {
                 var screen = screens[n - 1];
                 var used = StepIngredients.For(screen.Text, _recipe.Ingredients);
+                @* Pictures on a step's last part; the household's own one replaces the source's (docs/features/step-media.md). *@
+                var lastPart = screen.Part == screen.PartCount;
                 <li class="cook-step" id="schritt-@n" data-step>
                     <p class="cook-step__label">
                         @T["Cook.Step", screen.Step, steps]
@@ -129,7 +131,9 @@ else
                             }
                         }
                     </p>
-                    <CookStepMedia Media="@(screen.Part == screen.PartCount ? StepMedia.At(_recipe.StepMedia, screen.Step - 1, steps) : null)" Step="screen.Step" SourceUrl="@_recipe.SourceUrl" />
+                    <CookStepMedia Media="@(lastPart ? StepMedia.At(_recipe.StepMedia, screen.Step - 1, steps) : null)" Step="screen.Step" SourceUrl="@_recipe.SourceUrl"
+                                   RecipeId="@_recipe.Id" Screen="n" Own="@(lastPart ? _extras.StepPhotoOf(screen.Step) : null)" CanAdd="@(lastPart && _extras.PhotoCount < RecipePhotoStore.MaxPerRecipe)"
+                                   Original="@OriginalRaw" Version="@VersionRaw" />
                     <CookHowTos Ids="HowTosOf(screen)" Tour="@(n == firstHowTo ? "cook-howto" : null)" />
                     @if (KidsCanHelp(screen))
                     {
@@ -228,6 +232,9 @@ else
     private IReadOnlyList<DAOlicious.Domain.PersonProfile> _cooking = [];
     private IReadOnlyList<DAOlicious.Domain.IntoleranceSettings> _settings = [];
     private IReadOnlyList<TriedEntry>? _tried;
+
+    // The household's extras of this recipe: own step pictures and the photo limit.
+    private RecipeExtras _extras = new("");
     private IReadOnlyList<RatingEntry>? _ratings;
 
     // Amounts for everyone at the table, guests included, as on the recipe page.
@@ -241,7 +248,7 @@ else
             var stored = RecipeQuery.GetById(Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content);
             // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
             _recipe = stored?.EvaluatedFor(audience.Settings);
-            var extras = Extras.Get(Id);
+            var extras = _extras = Extras.Get(Id);
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
             _cooking = audience.People;

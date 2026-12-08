@@ -27,7 +27,7 @@ public static class RecipeMediaEndpoints
                 return Results.LocalRedirect("/");
             }
 
-            var free = RecipePhotoStore.MaxPerRecipe - (extras.Get(id).Photos?.Count ?? 0);
+            var free = RecipePhotoStore.MaxPerRecipe - extras.Get(id).PhotoCount;
             IReadOnlyList<IFormFile> chosen = files is null ? [] : [.. files];
             var saved = new List<string>();
             string? problem = null;
@@ -111,7 +111,7 @@ public static class RecipeMediaEndpoints
             return Results.LocalRedirect(MediaPath(id, null));
         });
 
-        return app;
+        return app.MapStepPhotoEndpoints();
     }
 
     private static string MediaPath(string id, string? problem) =>
