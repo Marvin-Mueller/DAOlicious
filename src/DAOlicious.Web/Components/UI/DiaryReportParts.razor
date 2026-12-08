@@ -12,7 +12,7 @@
         <h2 id="report-parts-title" class="sheet__title">@T["Diary.Report.Parts.Title"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="report-parts-sheet" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
-    <form method="get" action="@DAOlicious.Web.Components.Pages.DiaryReport.ReportPath" class="form">
+    <form method="get" action="@DAOlicious.Web.Components.Pages.DiaryReport.ReportPath" class="form" data-close-sheet>
         <input type="hidden" name="person" value="@PersonId" />
         <input type="hidden" name="wochen" value="@Weeks" />
         @* Always sent, so "every part off" is not read as "no choice yet" (the defaults). *@
