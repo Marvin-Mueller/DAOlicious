@@ -17,3 +17,7 @@
 .menu-questions__list {
     font-size: var(--text-lg);
 }
+
+.menu-questions > :last-child {
+    margin-block-end: 0;
+}

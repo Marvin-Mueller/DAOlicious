@@ -42,9 +42,9 @@ menu's language, ready to show the staff, built from the dish's open points.
 
 ## Design
 
-- `rate-dishes` (`MenuRating`): `DishLineOutputDto.Name` = canonical name of the line
-  (described: the parsed canonical name; likely: the table name). `MenuStore` reads it into
-  `SavedDishLine.Name` (nullable).
+- `rate-dishes` (`MenuRating`): the line's canonical name, stored as `canonical_name` next
+  to its `role` (added by #241 for own experience; this stage reuses that field instead of a
+  second `name`). `MenuStore` reads it into `SavedDishLine.CanonicalName` (nullable).
 - `allergy-card.json`, every language:
   - `dish.without`: "Could you make it without {0}?" ({0} = the menu's own wording),
   - `dish.contains`: "Is there {0} in it?" ({0} = the food in the menu's language),
@@ -53,6 +53,15 @@ menu's language, ready to show the staff, built from the dish's open points.
 - `DishQuestions.For(dish, estimate, language)`: per described point the "without"
   question with the menu's wording; per likely point the "contains" question; points that
   cannot be named in that language, or no points at all, give the "how" question once.
+- **Load-bearing points are never asked about** (review round 1): a described point with
+  `Blocking` is an ingredient that cannot sensibly be replaced (central domain rule), which is
+  why the dish is "probably not"; "could you make it without tomato?" would suggest a swap the
+  rating rejects. Such points give no question; a dish with only such points shows no
+  question box at all (decided against the general "how" question: it adds nothing to
+  "probably not"). Likely points are still asked ("is there X in it?"), because asking
+  whether something is there never suggests a swap.
+- Likely points only produce questions when they are flagged for "Today for", exactly as the
+  estimate lists them; a likely ingredient that is fine for the party is not asked about.
 - UI: under the reasons in the open row, heading "Ask the staff" (UI language), the
   questions in the menu's language (`lang`), and "not checked yet" for unreviewed languages.
 
