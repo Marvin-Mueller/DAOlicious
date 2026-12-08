@@ -27,7 +27,7 @@
     {
         <section class="verdict-panel verdict-panel--@VerdictText.Tone(verdict)" aria-label="@T["Recipe.Verdict"]">
             <p class="verdict-panel__label">
-                <span class="verdict__dot" aria-hidden="true"></span>@T.Label(verdict)
+                <span class="verdict__dot" aria-hidden="true"></span>@(_answer.Lifted.Count > 0 ? T["Scan.Small.Label"] : T.Label(verdict))
             </p>
             @if (_reasons.Count == 0)
             {

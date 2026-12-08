@@ -45,7 +45,8 @@ test('Check a product: a small amount late on the label is Yellow with the switc
 
   panel = await check();
   await expect(panel).toHaveClass(/verdict-panel--warn/);
-  await expect(panel).toContainText('In kleinen Mengen okay');
+  await expect(panel.locator('.verdict-panel__label')).toHaveText('In kleinen Mengen okay');
+  await expect(panel).toContainText('Mehr als eine Portion kann zu viel sein');
   await expect(panel.locator('.why__item--ok')).toContainText('Honig');
   await expectNoHorizontalScroll(page);
 
