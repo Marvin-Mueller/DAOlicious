@@ -72,3 +72,4 @@ Briefly, with a reason.
 - [0038 Agent key: automated checks from the cloud read the live app without a passkey](0038-agent-key-for-cloud-checks.md)
 - [0039 Seasonal and regional: calendar in the knowledge base, month masks stored at ingest](0039-seasonal-calendar-as-stored-month-masks.md)
 - [0048 Recipe from leftovers: a coverage filter on the recipe list, and an LLM draft only through the reviewed import](0048-leftovers-as-a-list-filter-and-a-reviewed-draft.md)
+- [0043 Voice in the cooking mode: on-device recognition only, fixed commands, browser only](0043-voice-in-the-cooking-mode-on-device-only.md)
