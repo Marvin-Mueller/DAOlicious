@@ -1,0 +1,22 @@
+@using DAOlicious.Web.Articles
+
+@* "Hintergründe" on the help page (ADR 0041; the plan said "Gut zu wissen", which is already the title of the disclaimer note): the only list of all knowledge articles,
+   between the tours and the common questions. No feed, no dates, no new tab. *@
+<section class="section" id="wissen" aria-labelledby="knowledge-heading">
+    <h2 id="knowledge-heading" class="section__title">@T["Articles.Section"]</h2>
+    <ul class="list">
+        @foreach (var article in ArticleCatalog.Shared.All)
+        {
+            var text = ArticleCatalog.Text(article, T.Language);
+            <li>
+                <a href="@ArticleTopics.Href(article.Id, "/hilfe#wissen")" class="row row--compact">
+                    <span class="row__body">
+                        <span class="row__title">@text.Title</span>
+                        <span class="row__meta">@T["Articles.Minutes", text.Minutes]</span>
+                    </span>
+                    <Icon Name="chevron-right" Class="row__chevron" />
+                </a>
+            </li>
+        }
+    </ul>
+</section>
