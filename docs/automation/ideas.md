@@ -28,12 +28,13 @@ Nothing open.
 
 ## Ready (sorted by score)
 
-Rows with an open auto PR are reserved (none at the moment).
+Rows with an open auto PR are reserved (`more-portals`: #151).
 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
 | `leftovers-histamine` | **Leftovers hint for histamine**: histamine builds up in cooked food kept in the fridge; when the week plan has the same dish on two days in a row and the party includes someone histamine-sensitive, show a calm hint on both days ("Freeze the second portion right after cooking"); plain rule over stored flags and the plan, no lookup (feature map gap: planning with guidance) | 3 | 2 | 1 | 1 | 2.5 | |
 | `fresh-fish-timing` | **Buy fish fresh**: fish and minced meat gain histamine fast; the ingest marks such ingredients with a `perishable` trait (knowledge base, skill `maintain-knowledge-base`, contract change), and the shopping list and week plan say "buy on the cooking day or frozen" for histamine-sensitive parties when the dish is later in the week (feature map gap: shopping with guidance) | 3 | 2 | 2 | 1 | 1.7 | |
+| `more-portals` | **Traffic light on more recipe portals**: the browser extension shows the traffic light only on chefkoch.de; extend it to further portals (check ToS/robots.txt per portal). Import by link already covers any schema.org/Recipe site. Reserved by #151 | 3 | 1 | 3 | 1 | 1.0 | |
 | `own-item-department-memory` | **Remember the aisle of own items**: when an own line is moved to another department, use that department the next time the same name is added with "automatic" (small store on the household folder) (idea from #149) | 2 | 0 | 2 | 0 | 1.0 | |
 | `market-default-chain` | **Default market from the chain choice**: with no favourite market set, preselect a market of the chosen chains for a shopping trip (idea from #134) | 1 | 0 | 1 | 0 | 1.0 | |
 | `price-per-market` | **Price per market**: keep the last noted price per item and market, show the one of the current trip's market (idea from #139, #141) | 1 | 0 | 1 | 0 | 1.0 | |
@@ -49,7 +50,7 @@ Rows with an open auto PR are reserved (none at the moment).
 
 | Date | Source | New entries |
 |---|---|---|
-| 2026-12-08 | Feature map gaps (map almost complete; two histamine gaps in planning and shopping: leftovers and fresh fish); ideas for later from #121–#150 (skipped: print a week range and the sheet check on desktop, too little benefit for the CI time; partial substitute amounts need per-person portions first; diary hints already count meals without complaints); 25 merged entries to Done, `more-portals` to Done (#50), feature map status fixed | 12 |
+| 2026-12-08 | Feature map gaps (map almost complete; two histamine gaps in planning and shopping: leftovers and fresh fish); ideas for later from #121–#150 (skipped: print a week range and the sheet check on desktop, too little benefit for the CI time; partial substitute amounts need per-person portions first; diary hints already count meals without complaints); 25 merged entries to Done, `more-portals` reworded (extension traffic light, reserved by #151), feature map status fixed | 12 |
 | 2026-12-07 | Duplication sweep (149 clones incl. tests, 2.3 %; 3 groups entered; dark tokens in `tokens.css` left alone on purpose, the two blocks must stay identical for auto and explicit dark; `app.css` repeats too small and scattered for one row); ideas for later from #93–#120 (`csp-enforce` held back: nothing reports CSP violations yet, so "ran clean" cannot be checked); 27 merged entries and wish 6b to Done | 8 |
 | 2026-12-07 | Feature map gaps (own walking order per market still open); ideas for later from #34–#88; 33 merged entries and all wishes but 6b to Done, feature map status fixed | 15 |
 | 2026-12-07 | Architecture check (manual review: SQLite concurrency, list performance, JSON stores, security headers) | 4 |
@@ -59,6 +60,7 @@ Rows with an open auto PR are reserved (none at the moment).
 | 2026-12-07 | Comparison with recipe, planner and histamine apps (web search); issue #70, review note #65; #52, #65, #69 to Done | 7 |
 | 2026-12-07 | UX walkthrough (demo data, phone, all flows calm) plus issue #53, ideas from #62; M rows "Tolerated it?" and fructose/sorbitol added; 12 entries to Done | 9 |
 | 2026-12-07 | Feature map gaps (search, cooking mode, sharing, favourites, onboarding, servings, own tolerance, aisles, portals); M rows tastes and translation added | 16 |
+| 2026-12-07 | Switch to the score backlog (existing candidates scored, review notes #26/#32) | 3 |
 
 ## Manual only (protected paths, the automation must not)
 
@@ -137,5 +139,4 @@ Nothing open. (Login via Google/Apple was replaced by `accounts-passkeys` on 202
 - Restore from the ZIP (#136), split the import module (#137), household folder stages 1–2 (#138, #146)
 - Last paid prices and trip total (#139, #141), configurable CLI path (#140), untick all (#144)
 - Week plan fail-safe query (#143), schema mismatch alert (#148), move a line to another aisle (#149)
-- More recipe portals: any site imports through schema.org/Recipe with a robots.txt check (#50)
 - `share-recipe-link` rejected (#133, see rejected.md)
