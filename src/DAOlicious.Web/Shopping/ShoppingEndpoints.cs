@@ -56,7 +56,7 @@ public static class ShoppingEndpoints
             }
 
             var audience = audiences.Resolve(ctx);
-            var people = audience.People.Select(p => new ShoppingPerson(p.Name, p.Settings)).ToList();
+            var people = ShoppingCost.Party(audience);
             var by = Accounts.SignedIn.Account(ctx)?.Name;
             var entries = ShoppingList.FromRecipe(
                     recipe, people, StoreText.NewId, audience.Headcount, extras.Get(recipe.Id).Servings)

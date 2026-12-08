@@ -3,9 +3,10 @@
 
 @* Department of an own entry on the shopping list. "Automatic" guesses it on the server from
    the departments stored for ingredient names (OwnEntryDepartment); a picked one is taken as
-   it is, so the line sits in the walking order. *@
+   it is, so the line sits in the walking order. Shown only once the field has text
+   (css/shop-add.css), so it is clearly part of adding. *@
 <label for="shop-add-dept" class="visually-hidden">@T["Shopping.AddDept"]</label>
-<select id="shop-add-dept" name="department" class="input select shop-add__dept" data-tour="shop-add-dept">
+<select id="shop-add-dept" name="department" class="input select shop-add__dept">
     <option value="@OwnEntryDepartment.GuessValue" selected>@T["Shopping.AddDept.Guess"]</option>
     @foreach (var department in ShoppingDepartments.Order)
     {

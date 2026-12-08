@@ -328,13 +328,31 @@
     // reopen it ourselves, waiting a little longer each time.
     let retryTimer;
     let retryDelay = 5000;
+    // Safari (iPhone) holds window.print() back while any request is still open, and the
+    // stream never ends: the dialog only came up after leaving the page. js/print.js closes
+    // the stream first; it opens again once the dialog is done (or after a minute at most).
+    let printing = false;
+    let printTimer;
+    const resumeLive = () => {
+        clearTimeout(printTimer);
+        if (!printing) return;
+        printing = false;
+        armLive();
+    };
+    window.dao.pauseLive = () => {
+        printing = true;
+        armLive();
+        clearTimeout(printTimer);
+        printTimer = setTimeout(resumeLive, 60000);
+    };
+    window.addEventListener('afterprint', resumeLive);
     const armLive = () => {
         clearTimeout(retryTimer);
         clearTimeout(idleTimer);
         const el = liveEl();
         const idleFor = Date.now() - lastUse;
         // Offline: no stream and no reconnects (each try is a failed request); "online" reopens it.
-        const url = el && navigator.onLine && document.visibilityState === 'visible' && idleFor < liveIdleMs ? el.dataset.live : null;
+        const url = el && !printing && navigator.onLine && document.visibilityState === 'visible' && idleFor < liveIdleMs ? el.dataset.live : null;
         if (url) idleTimer = setTimeout(armLive, liveIdleMs - idleFor);
         if (source && source.readyState !== EventSource.CLOSED && source.url.endsWith(url ?? '\u0000')) return;
         source?.close();
