@@ -1,0 +1,7 @@
+/* "Buy it on the cooking day" on fish and meat lines of the shopping list (ShopFreshNote):
+   calm secondary text like the product hint, icon aligned with the first line. */
+.shop-item__note--fresh {
+    align-items: flex-start;
+    color: var(--color-text-2);
+}
+.shop-item__note--fresh .icon { margin-top: 0.15em; }

@@ -145,9 +145,9 @@ public sealed class DraftPageNumbersTests : IDisposable
         var page = await resp.Content.ReadAsStringAsync();
         Assert.Contains("notice--error", page, StringComparison.Ordinal);
         Assert.Contains("value=\"Omas Suppe neu\"", page, StringComparison.Ordinal);
-        // Nothing stored: the draft still has its old title and servings.
+        // The typed text is kept for later (open drafts), the bad number is not stored.
         var stored = _host.Services.GetRequiredService<DraftStore>().Read(id)!;
-        Assert.Equal("Omas Suppe", stored.Title);
+        Assert.Equal("Omas Suppe neu", stored.Title);
         Assert.Equal(2, stored.Numbers?.Servings);
     }
 }

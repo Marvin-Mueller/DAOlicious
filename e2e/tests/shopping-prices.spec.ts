@@ -6,7 +6,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 test('Shopping list: a noted price shows on the line next time', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
-  test.setTimeout(90_000); // room for a retry of the price step below
+  test.setTimeout(120_000); // room for the retries of the price steps below
 
   let item = '';
   const add = async () => {
@@ -42,9 +42,17 @@ test('Shopping list: a noted price shows on the line next time', async ({ page }
   await expect(page.locator('.shop-prices__total')).toBeVisible();
 
   // Clear the ticked-off lines, put the item on the list again: the line shows the price.
+  // Retried like the step above: another spec may clear or tick lines in between, and one
+  // that picks a market for the trip turns the note into "Zuletzt 2.40 bei <market>".
   await afterPost(page, () => page.locator('form[action="/einkauf/erledigte-entfernen"] button').tap());
-  await add();
-  await expect(page.locator('.shop-item', { hasText: item }).locator('.shop-item__note--price')).toHaveText('Zuletzt 2.40');
+  await expect(async () => {
+    await page.goto('/einkauf');
+    if (await page.locator('.shop-item', { hasText: item }).count() === 0) {
+      await add();
+    }
+    await expect(page.locator('.shop-item', { hasText: item }).locator('.shop-item__note--price'))
+      .toHaveText(/^Zuletzt 2\.40\b/, { timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
 
   // Clean up: tick it off and remove the ticked-off lines.
   await afterPost(page, () => page.locator('.shop-item', { hasText: item }).tap());

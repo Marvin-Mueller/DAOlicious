@@ -42,7 +42,7 @@ public sealed record DraftFile(string FileName, string? ContentType, Stream Cont
 /// <c>draft.json</c> written by <c>extract_draft</c>. Only plain files, no logic: reading
 /// and rating happen in the Python ingest.
 /// </summary>
-public sealed class DraftStore(string root, TimeProvider time)
+public sealed partial class DraftStore(string root, TimeProvider time)
 {
     /// <summary>Drafts older than this are removed when a new one is created.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromDays(3);
@@ -207,6 +207,7 @@ public sealed class DraftStore(string root, TimeProvider time)
         }
 
         File.WriteAllText(path, json.ToJsonString(Indented));
+        Touch(id);
     }
 
     /// <summary>The Instagram/TikTok link the draft was started with, if any.</summary>

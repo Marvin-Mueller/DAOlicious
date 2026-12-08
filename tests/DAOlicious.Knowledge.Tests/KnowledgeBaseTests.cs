@@ -131,6 +131,17 @@ public class KnowledgeBaseTests
         _ = Assert.Single(flag.Candidates, c => c.ToDisplay == "Traubenzucker");
     }
 
+    [Theory]
+    [InlineData("100 g Fruktose-Glukose-Sirup", "fruktose-glukose-sirup")]
+    [InlineData("2 EL Glukose-Fruktose-Sirup", "glukose-fruktose-sirup")]
+    public void FructoseSyrups_GlucoseSyrupSolvesFructose(string line, string canonical)
+    {
+        var flag = FlagFor(line, canonical);
+        var glucose = Assert.Single(flag.Candidates, c => c.ToDisplay == "Glukosesirup");
+
+        Assert.Equal(FoodTraits.None, glucose.Remaining!.AnyTraits);
+    }
+
     [Fact]
     public void AppleSauce_AsSubstitute_BringsFructoseAndSorbitolAlong()
     {
