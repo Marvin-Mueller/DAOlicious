@@ -91,32 +91,25 @@ public static class CoursePathFile
 
     private static CoursePathText? Section(IReadOnlyList<string> lines)
     {
-        string? title = null, shortTitle = null;
+        if (ArticleFile.Heading(lines) is not var (title, shortTitle, body))
+        {
+            return null;
+        }
+
         var intro = new List<string>();
         var why = new List<string>();
-        foreach (var raw in lines)
+        foreach (var line in body.Select(l => l.Trim()).Where(l => l.Length > 0))
         {
-            var line = raw.Trim();
-            if (title is null && line.StartsWith("# ", StringComparison.Ordinal))
-            {
-                title = line[2..].Trim();
-            }
-            else if (shortTitle is null && line.StartsWith("short:", StringComparison.Ordinal))
-            {
-                shortTitle = line[6..].Trim();
-            }
-            else if (title is not null && line.StartsWith($"{why.Count + 1}. ", StringComparison.Ordinal))
+            if (line.StartsWith($"{why.Count + 1}. ", StringComparison.Ordinal))
             {
                 why.Add(line[(line.IndexOf(' ', StringComparison.Ordinal) + 1)..].Trim());
             }
-            else if (title is not null && why.Count == 0 && line.Length > 0)
+            else if (why.Count == 0)
             {
                 intro.Add(line);
             }
         }
 
-        return title is { Length: > 0 } && shortTitle is { Length: > 0 } && intro.Count > 0
-            ? new CoursePathText(title, shortTitle, intro, why)
-            : null;
+        return intro.Count > 0 ? new CoursePathText(title, shortTitle, intro, why) : null;
     }
 }

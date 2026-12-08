@@ -19,15 +19,7 @@
         <ul class="list">
             @foreach (var path in CoursePathCatalog.Shared.All)
             {
-                <li>
-                    <a href="@CoursePathCatalog.Href(path.Id, "/hilfe#kochkurse")" class="row row--compact">
-                        <span class="row__body">
-                            <span class="row__title">@CoursePathCatalog.Text(path, T.Language).Title</span>
-                            <span class="row__meta">@T["Paths.Steps", path.Steps.Count]</span>
-                        </span>
-                        <Icon Name="chevron-right" Class="row__chevron" />
-                    </a>
-                </li>
+                <ArticleRow Href="@CoursePathCatalog.Href(path.Id, "/hilfe#kochkurse")" Title="@CoursePathCatalog.Text(path, T.Language).Title" Meta="@T["Paths.Steps", path.Steps.Count]" />
             }
         </ul>
     }
@@ -39,16 +31,7 @@
         <ul class="list">
             @foreach (var article in articles)
             {
-                var text = ArticleCatalog.Text(article, T.Language);
-                <li>
-                    <a href="@ArticleTopics.Href(article.Id, "/hilfe#wissen")" class="row row--compact">
-                        <span class="row__body">
-                            <span class="row__title">@text.Title</span>
-                            <span class="row__meta">@T["Articles.Minutes", text.Minutes]</span>
-                        </span>
-                        <Icon Name="chevron-right" Class="row__chevron" />
-                    </a>
-                </li>
+                @ArticleRow.For(article, "/hilfe#wissen", T)
             }
         </ul>
     };

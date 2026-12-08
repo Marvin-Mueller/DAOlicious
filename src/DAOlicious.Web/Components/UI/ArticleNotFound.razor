@@ -1,0 +1,15 @@
+@* Not found in the article family (an article or a cooking course that does not exist):
+   the app's empty state with one way back into help. *@
+<PageTitle>@T["Page.Title", T["NotFound.Title"]]</PageTitle>
+<EmptyState Title="@T["NotFound.Heading"]" IconName="info">
+    <ChildContent><p>@T["NotFound.Text"]</p></ChildContent>
+    <Actions><a href="@Href" class="btn btn--primary">@Label</a></Actions>
+</EmptyState>
+
+@code {
+    /// <summary>Where the button leads.</summary>
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+
+    /// <summary>Button text.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+}

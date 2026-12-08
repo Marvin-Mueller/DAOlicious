@@ -14,11 +14,7 @@
    is read from those answers, nothing is stored; no badges, no streaks. *@
 @if (_path is null || _text is null)
 {
-    <PageTitle>@T["Page.Title", T["NotFound.Title"]]</PageTitle>
-    <EmptyState Title="@T["NotFound.Heading"]" IconName="info">
-        <ChildContent><p>@T["NotFound.Text"]</p></ChildContent>
-        <Actions><a href="/hilfe#kochkurse" class="btn btn--primary">@T["Paths.Group"]</a></Actions>
-    </EmptyState>
+    <ArticleNotFound Href="/hilfe#kochkurse" Label="@T["Paths.Group"]" />
 }
 else
 {
@@ -50,18 +46,7 @@ else
                         <p class="steps-list__why">@_text.Why[i]</p>
                         @if (step.Article is { } articleId && ArticleCatalog.Shared.Find(articleId) is { } article)
                         {
-                            var text = ArticleCatalog.Text(article, T.Language);
-                            <ul class="list">
-                                <li>
-                                    <a href="@ArticleTopics.Href(article.Id, Self)" class="row row--compact">
-                                        <span class="row__body">
-                                            <span class="row__title">@text.Title</span>
-                                            <span class="row__meta">@T["Articles.Minutes", text.Minutes]</span>
-                                        </span>
-                                        <Icon Name="chevron-right" Class="row__chevron" />
-                                    </a>
-                                </li>
-                            </ul>
+                            <ul class="list">@ArticleRow.For(article, Self, T)</ul>
                         }
                         else
                         {

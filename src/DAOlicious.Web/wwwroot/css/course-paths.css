@@ -56,12 +56,3 @@
 .path-progress--warn .icon { color: var(--color-warn); }
 
 .diary-phase__path { margin: var(--space-3) 0 0; }
-
-.diary-phase__path a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-min);
-    color: var(--color-text);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-}
