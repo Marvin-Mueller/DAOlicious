@@ -1512,7 +1512,7 @@
   "Pantry.Cooked.Keep": "Change nothing",
   "Pantry.Cooked.Intro": "The recipe used these things from home. Matching amounts are taken out; a tick means: all used up.",
   "Pantry.Cooked.Empty": "Empty",
-  "Pantry.Cooked.Unclear": "Amount unclear: empty?",
+  "Pantry.Cooked.Unclear": "Amount unclear",
   "Pantry.Cooked.Gone": "{0} taken out, none left",
   "Pantry.Cooked.Taken": "{0} taken out, {1} left",
   "Pantry.Cooked.TakenUnclear": "{0} taken out, rest unclear",

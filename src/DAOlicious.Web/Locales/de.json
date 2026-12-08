@@ -1512,7 +1512,7 @@
   "Pantry.Cooked.Keep": "Nichts ändern",
   "Pantry.Cooked.Intro": "Das Rezept hat diese Sachen von zu Hause gebraucht. Gleiche Mengen ziehen wir ab; der Haken heisst: ganz aufgebraucht.",
   "Pantry.Cooked.Empty": "Leer",
-  "Pantry.Cooked.Unclear": "Menge unklar: leer?",
+  "Pantry.Cooked.Unclear": "Menge unklar",
   "Pantry.Cooked.Gone": "{0} abgezogen, nichts mehr da",
   "Pantry.Cooked.Taken": "{0} abgezogen, {1} bleiben",
   "Pantry.Cooked.TakenUnclear": "{0} abgezogen, Rest unklar",

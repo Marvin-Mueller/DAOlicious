@@ -1512,7 +1512,7 @@
   "Pantry.Cooked.Keep": "No cambiar nada",
   "Pantry.Cooked.Intro": "La receta usó estas cosas de casa. Las cantidades en la misma unidad se descuentan; la marca significa: terminado.",
   "Pantry.Cooked.Empty": "Vacío",
-  "Pantry.Cooked.Unclear": "Cantidad dudosa: ¿vacío?",
+  "Pantry.Cooked.Unclear": "Cantidad dudosa",
   "Pantry.Cooked.Gone": "{0} descontado, no queda nada",
   "Pantry.Cooked.Taken": "{0} descontado, quedan {1}",
   "Pantry.Cooked.TakenUnclear": "{0} descontado, el resto no se sabe",

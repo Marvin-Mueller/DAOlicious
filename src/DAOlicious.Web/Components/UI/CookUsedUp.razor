@@ -9,18 +9,19 @@
 @* "Was ist aufgebraucht?" on the cooking mode's last screen (wish 20b part 2, ADR 0040
    point 4): only when the pantry holds something the recipe used. One quiet button opens a
    sheet: amounts in the same unit are taken out automatically and shown, everything else
-   gets one checkbox "leer". Nothing changes without "Speichern" (POST, then back here). *@
+   gets one checkbox "leer". Nothing changes without "Speichern" (enhanced post, back to this
+   screen by its #schritt-N; js/cooking.js re-reads it on enhancedload). *@
 @if (Changed is not null)
 {
     <p class="cook-used-up__done" role="status"><Icon Name="home" />@T.Plural("Pantry.Cooked.Done", Changed.Value)</p>
 }
 else if (_uses.Count > 0)
 {
-    <div class="cook-used-up" data-tour="cook-used-up">
+    <div class="cook-used-up">
         <button type="button" class="btn btn--secondary" popovertarget="cook-used-up-sheet">
             <Icon Name="home" />@T["Pantry.Cooked.Open"]
         </button>
-        <form id="cook-used-up-sheet" popover class="sheet" method="post" action="@PantryCookedEndpoints.CookedPath" aria-labelledby="cook-used-up-title">
+        <form id="cook-used-up-sheet" popover class="sheet" method="post" action="@PantryCookedEndpoints.CookedPath" data-enhance aria-labelledby="cook-used-up-title">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
             <input type="hidden" name="schritt" value="@Step" />
