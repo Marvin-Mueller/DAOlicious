@@ -26,5 +26,11 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async 
   await expect(page).toHaveURL(/\/recipe\/[^/]+$/, { timeout: 30_000 });
   await expect(page.locator('h1')).toHaveText('Hirse-Pfanne mit Pastinake');
   await expect(page.getByText('Von der KI entworfen, von dir geprüft')).toBeVisible();
+
+  // Clean up: the fresh household is shared, so a retry must find the empty state again.
+  await page.getByRole('button', { name: 'Rezept löschen' }).click();
+  await expect(page).toHaveURL(/[?&]geloescht=/);
+  await page.goto('/?showRed=true&habe=Pastinake&habe=Hirse');
+  await expect(page.locator('.empty__title')).toHaveText('Kein Rezept braucht das');
   expect(errors).toEqual([]);
 });

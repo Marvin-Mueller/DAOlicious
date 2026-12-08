@@ -355,6 +355,15 @@ def test_refresh_all_rerates_drafts_without_fetching(tmp_path: Path) -> None:
     assert _row(db, "eigen-abc")[0] == "Omas Linsensuppe"
 
 
+def test_stored_drafts_include_generated_recipes(tmp_path: Path) -> None:
+    db = str(tmp_path / "r.db")
+    generated = {**DRAFT, "source_kind": "generated"}
+    import_draft(generated, db_path=db, ingested_at=NOW, draft_name="gen", score_fn=_score,
+                 role_classifier=_NoRoles())  # fmt: skip
+    stored = [(d["id"], d["source_kind"]) for _u, d in stored_drafts(db)]
+    assert stored == [("eigen-gen", "generated")]
+
+
 def test_refresh_all_skips_recipes_in_the_trash(tmp_path: Path) -> None:
     db = str(tmp_path / "r.db")
     import_draft(DRAFT, db_path=db, ingested_at=NOW, draft_name="abc", score_fn=_score,
@@ -450,6 +459,14 @@ def test_generate_request_drops_unknown_keys_and_needs_words(tmp_path: Path) -> 
     path.write_text(json.dumps({"words": [], "avoid": []}), encoding="utf-8")
     with pytest.raises(GenerateError):
         read_request(path)
+
+
+def test_fodmap_traits_get_plain_names_in_the_prompt() -> None:
+    from daolicious_ingest.generate_draft import restriction  # noqa: PLC0415
+
+    assert "galacto-oligosaccharides" in restriction("trait:Gos")
+    assert "fructans" in restriction("trait:Fructans")
+    assert restriction("trait:TreeNuts") == "no tree nuts"
 
 
 def test_generate_without_key_or_words_fails_with_a_code(tmp_path: Path) -> None:

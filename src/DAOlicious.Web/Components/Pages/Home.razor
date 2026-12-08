@@ -113,7 +113,7 @@ else if (!_recipes.Any())
                 }
             </ChildContent>
             <Actions>
-                @if (_view.HasHave && !_view.HasQuery)
+                @if (_view.OnlyHaveFilters)
                 {
                     <RecipeLeftoverDraft Words="_view.HaveWords" Back="@_view.Url()" />
                 }

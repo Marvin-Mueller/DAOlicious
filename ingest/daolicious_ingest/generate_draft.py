@@ -63,6 +63,15 @@ _RESTRICTIONS = {
     "lactose-strict": (
         "lactose intolerance, strict (no residual lactose, also no hard cheese or butter)"
     ),
+    # Trait names the model would not read right on their own (FODMAP groups and the like).
+    "trait:Fructose": "fructose malabsorption (no excess free fructose)",
+    "trait:Sorbitol": "sorbitol intolerance (no sorbitol, E 420)",
+    "trait:Fructans": "no fructans (no wheat, rye, onion, garlic or leek)",
+    "trait:Gos": "no galacto-oligosaccharides (GOS: no beans, lentils or chickpeas)",
+    "trait:Mannitol": "no mannitol (no mushrooms or cauliflower, E 421)",
+    "trait:Salicylates": "low salicylate",
+    "trait:AnimalRennet": "no cheese made with animal rennet",
+    "trait:Nightshades": "no nightshades (no tomato, potato, pepper or aubergine)",
 }
 
 

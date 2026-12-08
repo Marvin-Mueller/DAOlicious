@@ -165,7 +165,8 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
 def stored_drafts(db_path: str) -> list[tuple[str, dict[str, Any]]]:
     """Rows that "refresh all" re-rates from their stored lines instead of fetching.
 
-    Covers origins photo/text/social/edited. Older rows without origin are left
+    Covers every origin in ``DRAFT_ORIGINS`` (photo, text, social, edited, generated).
+    Older rows without origin are left
     to the URL logic of ``refresh.refresh_all``.
     """
     if not Path(db_path).exists():
@@ -173,10 +174,13 @@ def stored_drafts(db_path: str) -> list[tuple[str, dict[str, Any]]]:
     conn = connect(db_path)
     try:
         create_schema(conn)
+        origins = sorted(DRAFT_ORIGINS)
+        marks = ", ".join("?" for _ in origins)
         rows = conn.execute(
             "SELECT id, title, source_url, ingredients_json, instructions_json, origin,"
             " servings, prep_time_minutes, cook_time_minutes, rest_time_minutes, total_time_minutes"
-            " FROM recipes WHERE origin IN ('photo', 'text', 'social', 'edited')"
+            f" FROM recipes WHERE origin IN ({marks})",
+            origins,
         ).fetchall()
     finally:
         conn.close()

@@ -29,21 +29,20 @@ public static class LeftoverDraftEndpoints
         {
             IReadOnlyList<string> clean = [.. TasteRule.Clean(words ?? []).Take(RecipeListView.MaxHaveWords)];
             // Back to the list as it was (filters kept); only a local path, never another site.
-            var list = IsLocal(back) ? back! : new RecipeListView { Have = clean.Count == 0 ? null : clean }.Url();
+            var list = string.IsNullOrEmpty(back)
+                ? new RecipeListView { Have = clean.Count == 0 ? null : clean }.Url()
+                : ProfileEndpoints.SafeReturnUrl(back);
             if (!reading.Enabled || clean.Count == 0)
             {
-                return Results.Redirect(list);
+                return Results.LocalRedirect(list);
             }
 
             var party = audiences.Resolve(ctx);
-            var id = drafts.CreateGenerated(LeftoverDraftRequest.For(clean, party.Settings, party.Headcount));
+            var id = drafts.CreateGenerated(LeftoverDraftRequest.For(clean, party.Settings, party.Headcount), list);
             return id is null
-                ? Results.Redirect(list)
+                ? Results.LocalRedirect(list)
                 : Results.Redirect($"/import/status/{jobs.EnqueueExtractDraft(id).Id}");
         });
         return app;
     }
-
-    private static bool IsLocal(string? url) =>
-        url is { Length: > 0 } && url[0] == '/' && (url.Length == 1 || (url[1] != '/' && url[1] != '\\'));
 }

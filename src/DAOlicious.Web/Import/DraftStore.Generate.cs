@@ -9,26 +9,56 @@ public sealed partial class DraftStore
     public const int MaxGeneratedPerDay = 5;
 
     private const string GeneratedLog = "generated.log";
+    private const string GenerateFile = "generate.json";
+    private const string BackFile = "back.txt";
+
+    /// <summary>
+    /// Check and append of the cap must not interleave (a double tap at 4 of 5 made 6 calls).
+    /// Static: the store may be created per household and request, the log file is what counts.
+    /// </summary>
+    private static readonly Lock GenerateLock = new();
 
     /// <summary>
     /// Creates a draft folder with <c>generate.json</c> for the reading job and returns its id,
     /// or null when today's cap is reached. Each draft is counted, also when it is later
-    /// discarded or saved.
+    /// discarded or saved. <paramref name="back"/> is the list address "Try again" returns to.
     /// </summary>
-    public string? CreateGenerated(LeftoverDraftRequest request)
+    public string? CreateGenerated(LeftoverDraftRequest request, string? back = null)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (GeneratedToday() >= MaxGeneratedPerDay)
+        string id;
+        lock (GenerateLock)
         {
-            return null;
+            if (GeneratedToday() >= MaxGeneratedPerDay)
+            {
+                return null;
+            }
+
+            _ = Directory.CreateDirectory(Root);
+            File.AppendAllLines(Path.Combine(Root, GeneratedLog), [time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture)]);
+            id = Guid.NewGuid().ToString("N");
         }
 
         PruneOld();
-        var id = Guid.NewGuid().ToString("N");
         var dir = Directory.CreateDirectory(FolderOf(id)).FullName;
-        File.WriteAllText(Path.Combine(dir, "generate.json"), request.ToJson());
-        File.AppendAllLines(Path.Combine(Root, GeneratedLog), [time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture)]);
+        if (back is { Length: > 0 })
+        {
+            File.WriteAllText(Path.Combine(dir, BackFile), back);
+        }
+
+        File.WriteAllText(Path.Combine(dir, GenerateFile), request.ToJson());
         return id;
+    }
+
+    /// <summary>True when the draft is drafted from leftovers rather than read from a source.</summary>
+    public bool IsGenerated(string id) =>
+        IsValidId(id) && File.Exists(Path.Combine(FolderOf(id), GenerateFile));
+
+    /// <summary>The list address a draft from leftovers was started from, or null.</summary>
+    public string? GeneratedBackOf(string id)
+    {
+        var path = IsValidId(id) ? Path.Combine(FolderOf(id), BackFile) : null;
+        return path is not null && File.Exists(path) ? File.ReadAllText(path).Trim() : null;
     }
 
     /// <summary>Drafts from leftovers started within the last 24 hours.</summary>

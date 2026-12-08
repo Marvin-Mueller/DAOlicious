@@ -80,4 +80,30 @@ public sealed class LeftoverDraftTests : IDisposable
         Assert.Equal(0, store.GeneratedToday());
         Assert.NotNull(store.CreateGenerated(new(["Reis"], [], 2)));
     }
+
+    [Fact]
+    public void CreateGenerated_ParallelTaps_NeverPassTheCap()
+    {
+        var store = new DraftStore(_root, _time);
+
+        var ids = new string?[DraftStore.MaxGeneratedPerDay * 3];
+        _ = Parallel.For(0, ids.Length, i => ids[i] = store.CreateGenerated(new(["Reis"], [], 2)));
+
+        Assert.Equal(DraftStore.MaxGeneratedPerDay, ids.Count(id => id is not null));
+        Assert.Equal(DraftStore.MaxGeneratedPerDay, store.GeneratedToday());
+    }
+
+    [Fact]
+    public void CreateGenerated_RemembersTheListToRetryFrom()
+    {
+        var store = new DraftStore(_root, _time);
+
+        var id = store.CreateGenerated(new(["Reis"], [], 2), "/?habe=Reis")!;
+        var plain = store.CreateGenerated(new(["Reis"], [], 2))!;
+
+        Assert.True(store.IsGenerated(id));
+        Assert.Equal("/?habe=Reis", store.GeneratedBackOf(id));
+        Assert.Null(store.GeneratedBackOf(plain));
+        Assert.False(store.IsGenerated(Guid.NewGuid().ToString("N")));
+    }
 }
