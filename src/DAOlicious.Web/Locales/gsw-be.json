@@ -736,6 +736,8 @@
   "Shopping.Prices.LastAt": "Zletscht {0} bim {1}",
   "Shopping.Prices.Total": "Zäme {0}",
   "Shopping.Prices.TotalPartial": "Zäme {0}, für {1} vo {2} Artikle",
+  "Shopping.Prices.TotalElsewhere.one": "Dervo {0} Prys vomne angere Märit.",
+  "Shopping.Prices.TotalElsewhere.other": "Dervo {0} Prys vo angere Märit.",
   "Shopping.RemoveRecipe": "{0} vo dr Lischte näh",
   "Shopping.Replaces": "statt {0}",
   "Shopping.ProductHint": "Bim Ichoufe: ",

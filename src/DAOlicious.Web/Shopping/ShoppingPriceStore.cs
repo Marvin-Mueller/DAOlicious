@@ -109,15 +109,19 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null)
         prices is not null && prices.TryGetValue(Key(name), out var price) ? price : null;
 
     /// <summary>
-    /// Sum of the last paid prices of <paramref name="names"/> (each item once) and how many of
-    /// them have a price; the "together" line under the noted prices.
+    /// Sum of the last paid prices of <paramref name="names"/> (each item once), how many of
+    /// them have a price and, with a trip <paramref name="market"/>, how many of those were paid
+    /// at another market (the fallback of <see cref="All"/>); the "together" line under the noted
+    /// prices says so, rather than passing a mixed sum off as this market's.
     /// </summary>
-    public static (decimal Sum, int Known, int Items) Total(IReadOnlyDictionary<string, PaidPrice> prices, IEnumerable<string> names)
+    public static (decimal Sum, int Known, int Items, int Elsewhere) Total(
+        IReadOnlyDictionary<string, PaidPrice> prices, IEnumerable<string> names, string? market = null)
     {
         ArgumentNullException.ThrowIfNull(names);
         var items = names.Select(Key).Where(k => k.Length > 0).Distinct(StringComparer.Ordinal).ToList();
         var known = items.Select(k => For(prices, k)).OfType<PaidPrice>().ToList();
-        return (known.Sum(p => p.Amount), known.Count, items.Count);
+        var elsewhere = string.IsNullOrWhiteSpace(market) ? 0 : known.Count(p => !SameMarket(p.Market, market));
+        return (known.Sum(p => p.Amount), known.Count, items.Count, elsewhere);
     }
 
     /// <summary>
