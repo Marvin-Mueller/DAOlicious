@@ -294,6 +294,26 @@ The "Say" and "Don't say" columns are the German UI words.
 | vom Tag | RI, Referenzwert, Tagesbedarf | share of the reference intake for one day (EU 1169/2011), a neutral number, never coloured |
 | Nutri-Score-Methode; short „Nutri B“ in the list badge, „Nutri-Score“ as the name of the choice | offizieller Nutri-Score, Nutri-Score-Logo or its colours, gesund/ungesund | the letter computed with the Nutri-Score method; never presented as the official label |
 | Teller | optimaler Teller, Tellermodell | the balanced-plate check (vegetables, protein, starch) |
+| Texte: Normal / Einfach | Leichte Sprache, Plain Mode | the device setting for plain language ([plans/display-settings.md](../plans/display-settings.md), point 4) |
+
+**Plain language (`Key.Plain`)**
+
+With "Texte: Einfach" on, `Texts` shows a key's `.Plain` version where one exists. Only the
+texts that decide what is safe to eat have one: the verdict meanings, the "why" lines, the
+disclaimer, "So bewerten wir" and the recipe list's empty states (the set is listed in
+`PlainLanguageTests`; a new key there needs its `.Plain` in de, en and es; Swiss German shows
+German plain). Rules for a plain version:
+- One idea per sentence, about twelve words at most; split rather than join with commas.
+- The app's own words (Ampel, Ersatz, die Liste, Passt / Mit Anpassung / Passt nicht); the
+  verdict labels themselves never get a plain version.
+- Everyday words for technical terms („Stoffe ähnlich wie Histamin“, not „biogene Amine“),
+  numbers always with their unit.
+- The same meaning: never drop a cause, a person or a limit; the disclaimer still says that
+  "Passt" is no medical promise.
+- Keep the placeholders of the normal text (CI checks it); "why" fragments stay lower case and
+  without a full stop, `FlagText` joins them.
+- A key that merely ends in `.Plain` would be picked up as a plain version: name other keys
+  differently (`.Only`, `.Short`).
 
 ## Decisions (2026-12-06)
 

@@ -193,7 +193,7 @@ other gaps).
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |
-| Large text and plain language as settings, read each new step aloud | ⬜ M | design (wish 45a, #367); 45b to 45d follow |
+| Large text and plain language as settings, read each new step aloud | 🟡 M | design (wish 45a, #367); plain language: Settings → Darstellung → "Texte: Einfach" shows short sentences for the verdict meanings, "why" lines, disclaimer and empty states (45d); 45b and 45c follow |
 | In-app feedback ("Send a wish" → GitHub issue) | ✅ | "?" top right → Feedback, the ops check files the issues |
 
 ### Releases and quality
