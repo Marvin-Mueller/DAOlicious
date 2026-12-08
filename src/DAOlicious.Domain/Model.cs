@@ -85,6 +85,13 @@ public sealed record Substitution(
     /// knowledge base; null = no hint. Display only, never part of the rating.
     /// </summary>
     public string? Product { get; init; }
+
+    /// <summary>
+    /// Amount of the substitute per amount of the original (0.5 = half as much); null = 1:1.
+    /// From the knowledge base, persisted in the flags; the adapted recipe view (ADR 0034)
+    /// scales the line with it.
+    /// </summary>
+    public double? Ratio { get; init; }
 }
 
 /// <summary>
