@@ -94,3 +94,4 @@ Briefly, with a reason.
 - [0058 Cooking course paths: content files that point at kinds of dishes, progress read from "Vertragen?"](0058-cooking-course-paths-as-content-files-progress-from-answers.md)
 - [0061 Plate photo: today's dishes first, a photo only picks among the household's own recipes](0061-plate-photo-matches-own-recipes.md)
 - [0062 Our version of a recipe: a household base text next to the original](0062-our-version-as-a-household-base-variant.md)
+- [0069 Accessibility for everyone: text size and plain language as device display settings](0069-display-settings-for-text-size-and-plain-language.md)
