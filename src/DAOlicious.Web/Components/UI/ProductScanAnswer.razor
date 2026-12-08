@@ -92,6 +92,11 @@
         <p class="scan-answer__source">@T["Scan.Source", Product.DataDate.ToString("d", T.Language.Culture)]</p>
     }
 
+    @if (Product.Name.Length > 0 && _answer.State != ProductState.NotFound)
+    {
+        <ProductScanLines ProductName="@Product.Name" Barcode="@Product.Barcode" />
+    }
+
     <div class="actions scan-answer__actions">
         <a href="@ProductEndpoints.StartAddress" class="btn btn--primary" data-scan-next>@T["Scan.Next"]</a>
         @if (Product.Name.Length > 0 && _answer.State != ProductState.NotFound)
