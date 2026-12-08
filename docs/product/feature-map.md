@@ -160,7 +160,7 @@ other gaps).
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | PDF via the print view (#44); a public link was rejected (`rejected.md`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |
-| Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263); stages 17b parts 2–3 and 17c–17f in `docs/plans/auto-2026-12-08-households-design.md` |
+| Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263); isolation checks (17d); stages 17b parts 2–3 and 17c–17f in `docs/plans/auto-2026-12-08-households-design.md` |
 | Print a recipe or save it as PDF (ingredients with the substitute for the chosen party, reasons as numbered notes) | ✅ M | print view, `docs/plans/auto-2026-12-07-print-recipe.md` |
 
 ### Usability and accessibility

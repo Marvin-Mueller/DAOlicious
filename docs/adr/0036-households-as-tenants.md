@@ -163,3 +163,12 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   another household has too is refused for now (`SharedRecipeError`); writing a copy per
   household is open for 17c. Still open for 17c: the web app's import
   jobs pass the request's household (today every job imports for `home`, the only one).
+
+## Amendment 2026-12-08 (wish 17d)
+
+Point 8 is partly in place. `HouseholdIsolationTests` (Web tests) checks, generically over
+`HouseholdStores`, that every store of a household is its own instance with every path inside
+its folder, that a request is served exactly its household's stores, that pages of the demo
+household (ADR 0038) never show household one's data, and that writes of one household leave
+the other's files unchanged. Still open: the architecture test (protected path, manual
+thread) and the E2E with two signed-in households, which needs the invitation of 17c.
