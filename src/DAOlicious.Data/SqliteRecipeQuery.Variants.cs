@@ -1,0 +1,114 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using DAOlicious.Domain;
+using Microsoft.Data.Sqlite;
+
+namespace DAOlicious.Data;
+
+/// <summary>Reading written variants (table recipe_variants, ADR 0034, wish 15c).</summary>
+public sealed partial class SqliteRecipeQuery
+{
+    private const string VariantsTable = "recipe_variants";
+
+    /// <inheritdoc />
+    public IReadOnlyList<StoredVariant> Variants(string recipeId)
+    {
+        ArgumentNullException.ThrowIfNull(recipeId);
+        using var conn = OpenConnection();
+        if (!VariantsTableExists(conn))
+        {
+            // A DB from before schema version 4: no variant was ever written.
+            return [];
+        }
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = $"""
+            SELECT base, concerns, verdict, ingredients_json, flags_json, instructions_json, changes_json,
+                   prep_time_minutes, cook_time_minutes, rest_time_minutes, total_time_minutes,
+                   flags_version, source_hash, written_at
+            FROM   {VariantsTable}
+            WHERE  recipe_id = @id
+            ORDER  BY base, concerns
+            """;
+        _ = cmd.Parameters.AddWithValue("@id", recipeId);
+        using var reader = cmd.ExecuteReader();
+        var variants = new List<StoredVariant>();
+        while (reader.Read())
+        {
+            var ingredientsJson = reader.GetString(3);
+            var lines = DeserializeIngredients(ingredientsJson);
+            var replaces = ReadReplaces(ingredientsJson, lines.Length);
+            variants.Add(new StoredVariant(
+                reader.GetString(0),
+                reader.GetString(1),
+                (Verdict)reader.GetInt32(2),
+                [.. lines.Select((line, i) => new VariantLine(line, replaces[i]))],
+                DeserializeFlags(reader.GetString(4)),
+                DeserializeInstructions(reader.GetString(5)),
+                ReadChanges(reader.GetString(6)),
+                reader.IsDBNull(7) ? null : reader.GetInt32(7),
+                reader.IsDBNull(8) ? null : reader.GetInt32(8),
+                reader.IsDBNull(9) ? null : reader.GetInt32(9),
+                reader.IsDBNull(10) ? null : reader.GetInt32(10),
+                IsLegacy(reader, 11),
+                reader.GetString(12),
+                reader.GetString(13)));
+        }
+
+        return variants;
+    }
+
+    private static bool VariantsTableExists(SqliteConnection connection)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '{VariantsTable}'";
+        return Convert.ToInt64(cmd.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) > 0;
+    }
+
+    /// <summary>Base line index per variant line (-1 = new helper ingredient); -1 where unreadable.</summary>
+    private static int[] ReadReplaces(string json, int count)
+    {
+        var result = Enumerable.Repeat(-1, count).ToArray();
+        try
+        {
+            var raw = JsonSerializer.Deserialize<ReplacesJson?[]>(json, JsonOptions) ?? [];
+            for (var i = 0; i < Math.Min(raw.Length, count); i++)
+            {
+                result[i] = raw[i]?.Replaces ?? -1;
+            }
+        }
+        catch (JsonException)
+        {
+            // Lines stay "new": the page then marks more, never less.
+        }
+
+        return result;
+    }
+
+    private static VariantChange[] ReadChanges(string json)
+    {
+        try
+        {
+            return [.. (JsonSerializer.Deserialize<ChangeJson?[]>(json, JsonOptions) ?? [])
+                .OfType<ChangeJson>()
+                .Where(c => !string.IsNullOrWhiteSpace(c.Kind) && !string.IsNullOrWhiteSpace(c.Reason))
+                .Select(c => new VariantChange(c.Kind!, c.Where, c.Reason!))];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    private sealed class ReplacesJson
+    {
+        [JsonPropertyName("replaces")] public int? Replaces { get; set; }
+    }
+
+    private sealed class ChangeJson
+    {
+        [JsonPropertyName("kind")] public string? Kind { get; set; }
+        [JsonPropertyName("where")] public int Where { get; set; }
+        [JsonPropertyName("reason")] public string? Reason { get; set; }
+    }
+}

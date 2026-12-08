@@ -26,6 +26,9 @@ public sealed partial class FailSafeRecipeQuery(IRecipeQuery inner, ILogger logg
     /// <inheritdoc/>
     public IReadOnlyList<string> IngredientNames(int max = 800) => Guard(() => inner.IngredientNames(max), []);
 
+    /// <inheritdoc/>
+    public IReadOnlyList<StoredVariant> Variants(string recipeId) => Guard(() => inner.Variants(recipeId), []);
+
     private T Guard<T>(Func<T> read, T fallback)
     {
         if (Failed)

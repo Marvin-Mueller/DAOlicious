@@ -21,18 +21,23 @@ public static class SecurityHeaders
     /// <summary>Origin only to other sites: OSM tiles and the video players need a referrer, recipe paths stay here.</summary>
     public const string ReferrerPolicy = "strict-origin-when-cross-origin";
 
-    /// <summary>Location for "markets near me"; no camera, microphone, payment or USB for any frame.</summary>
-    public const string PermissionsPolicy = "camera=(), microphone=(), geolocation=(self), payment=(), usb=()";
+    /// <summary>
+    /// Location for "markets near me" and the camera for the product scanner (the image is read
+    /// on the device, ADR 0032), both only for the app itself; no microphone, payment or USB.
+    /// </summary>
+    public const string PermissionsPolicy = "camera=(self), microphone=(), geolocation=(self), payment=(), usb=()";
 
     /// <summary>
     /// The full policy, report-only for now. External sources are only those the app uses
     /// on purpose: OpenStreetMap tiles on the market map (ADR 0020) and the privacy-mode
     /// video players on the recipe page. Inline style attributes stay allowed (markup and
     /// Leaflet use them); inline scripts only with this response's nonce (the import map).
+    /// <c>'wasm-unsafe-eval'</c> lets the self-hosted barcode reader compile its WebAssembly
+    /// (<c>/lib/barcode/</c>); it allows no JavaScript eval.
     /// </summary>
     public static string ReportOnlyPolicy(string nonce) =>
         "default-src 'self'; " +
-        $"script-src 'self' 'nonce-{nonce}'; " +
+        $"script-src 'self' 'nonce-{nonce}' 'wasm-unsafe-eval'; " +
         "style-src 'self' 'unsafe-inline'; " +
         "img-src 'self' data: blob: https://tile.openstreetmap.org; " +
         "font-src 'self'; " +

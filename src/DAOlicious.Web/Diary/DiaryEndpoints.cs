@@ -38,7 +38,16 @@ public static class DiaryEndpoints
             var meal = MealFrom(recipeId, form["what"].ToString(), recipes, language)
                 ?? (recipes.Failed ? PlannedFallback(recipeId, services.GetRequiredService<MealPlanStore>()) : null);
             if (meal is null
-                || !services.GetRequiredService<DiaryStore>().Add(meal with { PersonId = person.Id, At = at, Note = form["note"].ToString(), IsTest = form["test"] == "true" }, now))
+                || !services.GetRequiredService<DiaryStore>().Add(
+                    meal with
+                    {
+                        PersonId = person.Id,
+                        At = at,
+                        Note = form["note"].ToString(),
+                        IsTest = form["test"] == "true",
+                        Nutrition = NutritionOf(meal.RecipeId, person.Settings, recipes, services.GetRequiredService<RecipeExtrasStore>()),
+                    },
+                    now))
             {
                 return "fehlt";
             }
@@ -100,6 +109,47 @@ public static class DiaryEndpoints
             return saved.Id == person.Id ? "gemerkt" : "fehlt";
         });
 
+        // Threshold offers (ADR 0035): "Yes" sets the trait's "small amounts are fine", "Undo"
+        // clears it again, "Not now" is remembered with the count at that time.
+        MapPost(app, "/tagebuch/schwelle", (ctx, form, person, now) =>
+        {
+            if (!Enum.TryParse<FoodTraits>(form["trait"].ToString(), out var trait)
+                || trait == FoodTraits.None
+                || (trait & TraitDoseRule.Dosable) != trait
+                || (person.Settings.EffectiveAvoid & trait) != trait)
+            {
+                return "fehlt";
+            }
+
+            var services = ctx.RequestServices;
+            var answer = form["answer"].ToString();
+            if (answer == "spaeter")
+            {
+                var count = int.TryParse(form["count"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var c) ? Math.Min(c, 10_000) : 0;
+                var dismissal = new DiaryEntry("", person.Id, now, DiaryKind.ThresholdDismissed, Title: trait.ToString(), Count: count);
+                return services.GetRequiredService<DiaryStore>().Add(dismissal, now) ? "schwelle-spaeter" : "fehlt";
+            }
+
+            var fine = answer switch
+            {
+                "ja" => person.Settings.SmallAmountsFine | trait,
+                "zurueck" => person.Settings.SmallAmountsFine & ~trait,
+                _ => (FoodTraits?)null,
+            };
+            if (fine is not { } small)
+            {
+                return "fehlt";
+            }
+
+            var saved = services.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, person.Settings with { SmallAmountsFine = small }, person.Dislikes);
+            return (saved.Id == person.Id, answer) switch
+            {
+                (false, _) => "fehlt",
+                (true, "ja") => $"schwelle-{trait}",
+                _ => "schwelle-zurueck",
+            };
+        });
+
         return app;
     }
 
@@ -151,6 +201,25 @@ public static class DiaryEndpoints
         }
 
         return text is null ? null : new DiaryEntry("", "", default, DiaryKind.Meal, Title: text);
+    }
+
+    /// <summary>
+    /// The values of one serving of the recipe for this person, as the recipe page shows them
+    /// for the person alone (their substitutes, the household's servings correction first);
+    /// null for free text or when the recipe has no values to show (ADR 0031, point 8).
+    /// </summary>
+    public static MealNutrition? NutritionOf(string? recipeId, IntoleranceSettings settings, IRecipeQuery recipes, RecipeExtrasStore extras)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(recipes);
+        ArgumentNullException.ThrowIfNull(extras);
+        if (string.IsNullOrWhiteSpace(recipeId) || recipes.GetById(recipeId) is not { } recipe)
+        {
+            return null;
+        }
+
+        var servings = extras.Get(recipe.Id).Servings ?? recipe.Servings;
+        return DiaryNutrition.Snapshot(recipe.EvaluatedFor([settings]).NutritionPerServing(servings));
     }
 
     /// <summary>The time field as a moment in the household's zone; empty, broken or future values mean now.</summary>

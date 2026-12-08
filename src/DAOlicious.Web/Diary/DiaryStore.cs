@@ -23,8 +23,15 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 
-    /// <summary>One person's entries, newest first.</summary>
-    public IReadOnlyList<DiaryEntry> For(string? personId)
+    /// <summary>One person's entries, newest first (meals, complaints, phases; no "Not now" answers).</summary>
+    public IReadOnlyList<DiaryEntry> For(string? personId) =>
+        [.. Of(personId).Where(e => e.Kind != DiaryKind.ThresholdDismissed)];
+
+    /// <summary>One person's "Not now" answers on threshold offers (ADR 0035).</summary>
+    public IReadOnlyList<ThresholdDismissal> Dismissals(string? personId) =>
+        ThresholdSuggestions.Dismissals(Of(personId));
+
+    private List<DiaryEntry> Of(string? personId)
     {
         lock (_gate)
         {
@@ -86,6 +93,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
         Note = DiaryEntry.Clean(entry.Note),
         Foods = entry.Kind == DiaryKind.Meal && entry.Foods is { Count: > 0 } foods ? foods : null,
         IsTest = entry.Kind == DiaryKind.Meal && entry.IsTest,
+        Nutrition = entry.Kind == DiaryKind.Meal ? entry.Nutrition : null,
     };
 
     /// <summary>Removes one of the person's entries.</summary>
