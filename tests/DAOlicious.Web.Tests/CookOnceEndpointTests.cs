@@ -21,7 +21,7 @@ public sealed partial class MealPlanEndpointsTests
         var second = Assert.Single(_plan.GetAll(), m => m.Day == tomorrow);
 
         var before = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/woche?ab={Iso(tomorrow)}", UriKind.Relative)));
-        Assert.Contains("Als Reste planen", before, StringComparison.Ordinal);
+        Assert.Contains("Vorkochen", before, StringComparison.Ordinal);
 
         var resp = await MarkLeftoversAsync(second.Id, tomorrow);
 

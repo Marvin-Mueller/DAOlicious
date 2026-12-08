@@ -1,12 +1,31 @@
-@* "Cook once, eat twice" in the week plan (CookOnce over the stored plan): the cooking day
-   says how many portions to cook, the leftovers day that nothing needs buying. Same quiet
-   look as the other plan hints (plan-hints.css). *@
+@using DAOlicious.Web.Planning
+@* Cooking once for several meals in the week plan (CookOnce over the stored plan, ADR 0042):
+   the cooking day says how many portions to cook and how many go to the freezer, a meal cooked
+   in it that nothing needs buying. Same quiet look as the other plan hints (plan-hints.css). *@
 <span class="plan-hint" data-tour="plan-cook-once-hint">
-    <Icon Name="refresh" />
-    <span>@(Portions is { } portions ? T.Plural("Plan.CookOnce.CookFor", portions) : T["Plan.CookOnce.Leftovers"])</span>
+    <Icon Name="@(Freezer > 0 ? "snowflake" : "refresh")" />
+    <span>@Text</span>
 </span>
 
 @code {
-    /// <summary>Portions to cook on the cooking day; null on the leftovers day.</summary>
+    /// <summary>Portions to cook on the cooking day; null on a meal cooked in another one.</summary>
     [Parameter] public int? Portions { get; set; }
+
+    /// <summary>Of those, portions for the freezer.</summary>
+    [Parameter] public int Freezer { get; set; }
+
+    /// <summary>The cooking feeds only the next day (the older "cook once, eat twice" case).</summary>
+    [Parameter] public bool ForTomorrow { get; set; }
+
+    /// <summary>Day the batch is cooked, on a meal cooked in it; null when that is the day before.</summary>
+    [Parameter] public DateOnly? CookedOn { get; set; }
+
+    private string Text => Portions switch
+    {
+        null when CookedOn is { } day => T["Plan.MealPrep.CookedOn", PlanDates.Weekday(day, T)],
+        null => T["Plan.CookOnce.Leftovers"],
+        { } p when ForTomorrow && Freezer == 0 => T.Plural("Plan.CookOnce.CookFor", p),
+        { } p when Freezer > 0 => $"{T.Plural("Plan.MealPrep.CookFor", p)} {T.Plural("Plan.MealPrep.Frozen", Freezer)}",
+        { } p => T.Plural("Plan.MealPrep.CookFor", p),
+    };
 }

@@ -49,7 +49,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **The adapted recipe.** Switch between *Original* and *Adapted*: the substitutes go
   into the ingredient lines with scaled amounts and are named in the steps.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
-  amount and substitute follows the strictest verdict at the table.
+  amount and substitute follows the strictest verdict at the table. Children get an age
+  group and count as part of a portion, so amounts fit a family.
 - **Check an ingredient.** Type it into the search and see at once what it means for
   each person.
 - **Nutri-Score and balanced plate.** Each person picks which score the recipe list
@@ -65,8 +66,9 @@ and that is often lacking in histamine intolerance, where the project started.
 
 **Plan, shop, cook**
 - **Week plan** with a traffic light per dish, "Fill the week" with green dinners,
-  dishes you can move to another day, histamine hints for leftovers and fresh fish, and
-  roughly what the week's shopping costs from the prices you paid.
+  dishes you can move to another day, cooking ahead for later days and the freezer
+  (bought once), histamine hints for leftovers and fresh fish, and roughly what the
+  week's shopping costs from the prices you paid.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your
   favourite markets, opening hours, the prices you paid (also read from a receipt) and your usual product per item.
