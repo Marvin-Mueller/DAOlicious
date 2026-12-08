@@ -103,6 +103,8 @@ else
 
         if (Form.Check(out var numbers) is { } problem)
         {
+            // Keep what was typed so far: the draft shows it again from the import page.
+            Drafts.SaveCorrections(DraftId, Form.Title ?? string.Empty, Form.IngredientLines, Form.StepLines);
             _error = problem;
             return;
         }
