@@ -4,7 +4,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Data.Tests;
 
 /// <summary>
-/// Household experience only reorders the stored substitutes (wish 36c, ADR 0056 decision 5):
+/// Household experience only reorders the stored substitutes (wish 36c, docs/features/substitutes.md decision 5):
 /// the verdict never changes, ties keep the knowledge-base order, a substitute that did not
 /// work is still chosen when it is the only one that works, and the nutrition per candidate
 /// moves along.

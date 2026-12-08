@@ -67,8 +67,10 @@ Two independent axes: intrinsic load (belongs to the ingredient) vs. structural 
   Commit author is Marvin's GitHub noreply address.
 - Use current C# language features where they make the code clearer; do not set
   `LangVersion`, it follows the SDK (`Directory.Build.props`).
-- Structure follows `docs/architecture.md`; structural decisions go into an ADR in
-  `docs/adr/`. Architecture tests and the file size limit run in CI.
+- Structure follows `docs/architecture.md`; structural decisions go into a short ADR in
+  `docs/adr/`, feature designs into a plan in `docs/plans/<feature>.md` (deleted once the
+  feature is live, lasting parts move to `docs/features/`; rules in each folder's README).
+  Architecture tests and the file size limit run in CI.
 - Every user-visible change gets a changelog fragment in `changelog.d/` (en, de, es;
   ADR 0023), and README, docs and in-app help are updated in the same PR where the change
   makes them wrong or incomplete (README screenshots: `scripts/screenshots.sh`).
@@ -138,4 +140,4 @@ Rating per person: profiles (`profiles.json` next to the DB, page `/profile`), g
 until 04:00, ADR 0006), API with optional `?profile=<id|id,id|g-…|alle>`; without a
 choice the default group applies, otherwise "everyone together" (strictest verdict).
 Shopping list (`/einkauf`, `shopping-list.json`): recipes for "Today for", substitutes
-instead of originals; stages in `docs/plans/shopping-list.md`.
+instead of originals.

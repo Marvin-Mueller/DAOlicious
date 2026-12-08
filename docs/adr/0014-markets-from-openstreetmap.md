@@ -4,7 +4,7 @@
 - Date: 2026-12-07
 
 ## Context
-Stage 3 of the shopping list (`docs/plans/shopping-list.md`): favourite markets with
+Stage 3 of the shopping list: favourite markets with
 opening hours and directions. No retailer has a public API; OpenStreetMap knows the
 branches (Overpass, ODbL). The plan foresaw a map with Leaflet and OSM tiles for this.
 At the same time the following apply: runtime without network (ADR 0001), no data to third

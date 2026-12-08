@@ -1,5 +1,4 @@
-// Mock-up of voice in the cooking mode (ADR 0043, plan
-// docs/plans/auto-2026-12-08-voice-design.md). Not shipped code: it rewrites the live
+// Mock-up of voice in the cooking mode (docs/features/voice-in-cooking-mode.md). Not shipped code: it rewrites the live
 // cooking mode in the browser so the mock-up uses the real tokens and components. Render:
 // start the app with demo data (skill check-ui), open /recipe/<id>/kochen#schritt-1 at
 // 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright

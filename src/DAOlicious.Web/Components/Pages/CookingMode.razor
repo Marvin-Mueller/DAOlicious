@@ -6,7 +6,7 @@
 @inject RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
 
-@* Cooking mode (ADR 0021): one step per screen, timers from the step text, the screen stays
+@* Cooking mode (docs/features/cooking-mode.md): one step per screen, timers from the step text, the screen stays
    on. Static page: without JavaScript all steps are listed below each other and the arrows
    are plain anchors. js/cooking.js pages through the steps, runs timers and the wake lock.
    Works offline like the recipe page (sw.js keeps /recipe/*). *@
@@ -40,7 +40,7 @@ else
     var steps = _recipe.Instructions.Count;
     var screens = Screens(_recipe.Instructions);
     var last = screens.Count;
-    @* Kitchen how-tos tagged at ingest (ADR 0054): a pill on the step, one sheet per technique. *@
+    @* Kitchen how-tos tagged at ingest (docs/features/techniques.md): a pill on the step, one sheet per technique. *@
     var howTos = StepHowTos.Sheets(_recipe.Techniques);
     var firstHowTo = screens.FindIndex(screen => HowTosOf(screen).Count > 0) + 1;
 
@@ -224,7 +224,7 @@ else
     private IReadOnlyList<TriedEntry>? _tried;
     private IReadOnlyList<RatingEntry>? _ratings;
 
-    // Amounts for everyone at the table, guests included, as on the recipe page (portions.md).
+    // Amounts for everyone at the table, guests included, as on the recipe page.
     private double _factor = 1.0;
 
     protected override void OnParametersSet()
@@ -303,7 +303,7 @@ else
         }),
     ];
 
-    /// <summary>The how-tos of one screen (ADR 0054): tags of its step placed by offset, or on the first screen.</summary>
+    /// <summary>The how-tos of one screen (docs/features/techniques.md): tags of its step placed by offset, or on the first screen.</summary>
     private IReadOnlyList<string> HowTosOf(CookScreen screen) =>
         StepHowTos.For(_recipe?.Techniques, screen.Step - 1, screen.Part - 1, _recipe!.Instructions[screen.Step - 1], screen.Parts, !_recipe.IsTranslated);
 
@@ -316,7 +316,7 @@ else
         <RecipeSubstituteWorked RecipeId="@_recipe!.Id" Audience="_settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" OnlyOpen="true" />
     };
 
-    /// <summary>Reads the screen aloud with a voice on the device (js/cook-voice.js shows it only then, ADR 0043).</summary>
+    /// <summary>Reads the screen aloud with a voice on the device (js/cook-voice.js shows it only then, docs/features/voice-in-cooking-mode.md).</summary>
     private RenderFragment ReadAloud() => __builder =>
     {
         <button type="button" class="icon-btn cook-read" data-voice-read hidden

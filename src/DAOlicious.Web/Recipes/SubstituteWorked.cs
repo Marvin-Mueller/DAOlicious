@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Recipes;
 public sealed record SubstituteWorkedRow(string Original, string Substitute, string OriginalShown, string SubstituteShown, SubstituteAnswer? Answer);
 
 /// <summary>
-/// "Hat der Ersatz geklappt?" (wish 36c, ADR 0056 decision 3): the endpoint and the rows of the
+/// "Hat der Ersatz geklappt?" (wish 36c, docs/features/substitutes.md decision 3): the endpoint and the rows of the
 /// question. Rows are the substitutes the party uses for this recipe now, plus those the household
 /// already answered for it (after a "no" the next substitute takes over, the answer stays visible).
 /// </summary>

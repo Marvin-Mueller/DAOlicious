@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// All about a substitute (ADR 0056, wish 36b): the substitute's name opens a sheet with the
+// All about a substitute (docs/features/substitutes.md, wish 36b): the substitute's name opens a sheet with the
 // stored facts, in the recipe's "why" rows and in "Check an ingredient". Reads only, so the
 // shared demo household is enough.
 

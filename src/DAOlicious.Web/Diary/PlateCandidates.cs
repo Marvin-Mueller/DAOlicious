@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Diary;
 
 /// <summary>
 /// Which of the household's own recipes the meal sheet offers first and a plate photo may
-/// match (wish 38b, ADR 0061). Pure: callers pass what is stored (plan, extras, diary, titles).
+/// match (wish 38b, docs/features/plate-photo.md). Pure: callers pass what is stored (plan, extras, diary, titles).
 /// </summary>
 public static class PlateCandidates
 {

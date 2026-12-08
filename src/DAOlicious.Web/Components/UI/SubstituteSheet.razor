@@ -1,7 +1,7 @@
 @using DAOlicious.Data
 @using DAOlicious.Domain
 
-@* All about one substitute (ADR 0056, wish 36b): opened from its name in the "why" rows and in
+@* All about one substitute (docs/features/substitutes.md, wish 36b): opened from its name in the "why" rows and in
    "Check an ingredient". Only what the stored flag carries; a fact without data is left out.
    Server-rendered like every sheet, so it opens without JavaScript. *@
 <div id="@Id" popover class="sheet swap-sheet" aria-labelledby="@($"{Id}-title")" data-testid="swap-sheet">

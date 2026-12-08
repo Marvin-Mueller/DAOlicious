@@ -89,9 +89,9 @@ public sealed record RecipeDetail(
     IReadOnlyList<int?>? ChosenCandidates = null,
     /// <summary>Month masks stored at ingest (season_json, ADR 0039); null = no seasonal line or an older row.</summary>
     RecipeSeason? Season = null,
-    /// <summary>Kitchen techniques per step, tagged at ingest (techniques_json, ADR 0054); null = none or an older row.</summary>
+    /// <summary>Kitchen techniques per step, tagged at ingest (techniques_json, docs/features/techniques.md); null = none or an older row.</summary>
     IReadOnlyList<StepTechnique>? Techniques = null,
-    /// <summary>Picture and video link per step, stored at ingest (step_media_json, ADR 0060); empty = none or an older row.</summary>
+    /// <summary>Picture and video link per step, stored at ingest (step_media_json, docs/plans/step-media.md); empty = none or an older row.</summary>
     IReadOnlyList<StepMedia>? StepMedia = null);
 
 /// <summary>
@@ -107,9 +107,9 @@ public sealed record RecipeIngredientDto(
     string? Item = null,
     /// <summary>Store department set by the ingest (<see cref="ShoppingDepartments"/>); null = rated before departments existed.</summary>
     string? Department = null,
-    /// <summary>Usually at home (salt, oil, spices; stamped at ingest, ADR 0044): left out of the shopping cost. False on older rows.</summary>
+    /// <summary>Usually at home (salt, oil, spices; stamped at ingest, docs/plans/budget.md): left out of the shopping cost. False on older rows.</summary>
     bool Basic = false,
-    /// <summary>Taste tags stamped at ingest (ADR 0045 point 4, "hot"); null on older rows and lines without one.</summary>
+    /// <summary>Taste tags stamped at ingest (docs/plans/kids.md point 4, "hot"); null on older rows and lines without one.</summary>
     IReadOnlyList<string>? Tastes = null)
 {
     /// <summary>The ingest stamped the line hot (chili, wasabi, …): a note for people who like it mild.</summary>
@@ -143,7 +143,7 @@ public sealed record FlaggedIngredientDto(
     IReadOnlyDictionary<string, string>? DisplayNames = null,
     /// <summary>Amount class per dose-sensitive trait ("Fructose" → "small", flags_version 5); null = none decided.</summary>
     IReadOnlyDictionary<string, string>? Doses = null,
-    /// <summary>Grams of the food per serving (flags_version 6, ADR 0035); null = unknown.</summary>
+    /// <summary>Grams of the food per serving (flags_version 6, docs/features/personal-thresholds.md); null = unknown.</summary>
     decimal? Grams = null);
 
 /// <summary>

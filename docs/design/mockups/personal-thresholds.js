@@ -1,5 +1,4 @@
-// Mock-up of personal thresholds (ADR 0035, plan
-// docs/plans/auto-2026-12-08-thresholds-design.md). Not shipped code: it rewrites the live
+// Mock-up of personal thresholds (docs/features/personal-thresholds.md). Not shipped code: it rewrites the live
 // diary and person pages in the browser so the mock-up uses the real tokens and components.
 // Render: start the app with demo data (skill check-ui), open /tagebuch or
 // /profile/person/standard at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g.

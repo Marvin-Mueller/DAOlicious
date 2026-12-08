@@ -157,7 +157,7 @@ else
             @Toggle("household", _inHousehold, T["People.Household"],
                 _lastInHousehold ? T["People.Household.Last"] : T["People.Household.Hint"], master: true, disabled: _lastInHousehold)
         </div>
-        @* Who the person is comes before what they avoid (ADR 0045): child or adult. *@
+        @* Who the person is comes before what they avoid (docs/plans/kids.md): child or adult. *@
         <PersonAgeGroup Value="_person?.AgeGroup ?? AgeGroup.Adult" Name="@name" />
         <fieldset class="group__set">
             <legend class="group__legend">@T["People.Intolerances"]</legend>
@@ -182,7 +182,7 @@ else
                 <fieldset class="group__set group__set--rows">
                     <legend class="group__legend">@T["People.Own"]</legend>
                     <p class="hint">@T["People.Own.Hint"]</p>
-                    @* An amount from a diary offer (ADR 0035) shows on its chip and is posted along;
+                    @* An amount from a diary offer (docs/features/personal-thresholds.md) shows on its chip and is posted along;
                        the server keeps it only while its word stays ticked. *@
                     <ChipInput Field="tolerated" Small Label="@T["People.Tolerated"]" Placeholder="@T["People.Tolerated.Placeholder"]"
                                Values="s.Tolerated ?? []" SuggestionsId="@SuggestionsId"
@@ -205,7 +205,7 @@ else
         <div class="group__set">
             <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
                        Hint="@T["People.Dislikes.Hint"]" Values="dislikes" SuggestionsId="@SuggestionsId" />
-            @* Taste, like the dislikes (ADR 0045 point 4): hot lines get a quiet note, never a colour. *@
+            @* Taste, like the dislikes (docs/plans/kids.md point 4): hot lines get a quiet note, never a colour. *@
             <input type="hidden" name="mildShown" value="true" />
             <div data-tour="person-mild">
                 @Toggle("mild", _person?.LikesMild() ?? false, T["People.Mild"], T["People.Mild.Hint"])

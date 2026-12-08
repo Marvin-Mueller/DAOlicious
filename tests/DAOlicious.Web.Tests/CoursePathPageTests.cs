@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Cooking course path page and its help group (ADR 0058, wish 39b).</summary>
+/// <summary>Cooking course path page and its help group (docs/features/course-paths.md, wish 39b).</summary>
 public sealed class CoursePathPageTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-paths-" + Guid.NewGuid().ToString("N"));

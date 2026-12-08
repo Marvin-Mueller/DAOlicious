@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Kitchen how-tos on a cooking step (ADR 0054, wish 34b): the demo pasta says "Knoblauch kurz
+// Kitchen how-tos on a cooking step (docs/features/techniques.md, wish 34b): the demo pasta says "Knoblauch kurz
 // anschwitzen"; the step shows "So geht's: Anschwitzen", the sheet opens over the step and
 // closes again, and a running timer keeps running.
 

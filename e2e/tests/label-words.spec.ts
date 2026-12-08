@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Label words under the kitchen card (wish 25b, ADR 0046): pick the card language, open
+// Label words under the kitchen card (wish 25b, docs/features/travel-packs.md): pick the card language, open
 // "Auf Etiketten im Laden" and see the words packs print, with the gloss for histamine
 // categories. Read-only.
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the words are read in the shop.');

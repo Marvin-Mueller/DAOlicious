@@ -1,4 +1,4 @@
-/* Occasions on the week plan (PlanOccasion, PlanTimelineSheet; wish 33b, ADR 0053). The
+/* Occasions on the week plan (PlanOccasion, PlanTimelineSheet; wish 33b, docs/features/occasions.md). The
    occasion block sits at the top of its day like the guest strip: a quiet sunken fill with an accent edge
    that names the meal, not a card of its own. The timeline list (time column plus text) is
    a design-system pattern, documented in /design and docs/design/README.md. */

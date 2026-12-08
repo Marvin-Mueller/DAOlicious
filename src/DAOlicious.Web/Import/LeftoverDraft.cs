@@ -4,7 +4,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Web.Import;
 
 /// <summary>
-/// What the ingest gets to draft a recipe from leftovers (wish 28c, ADR 0048): the typed words,
+/// What the ingest gets to draft a recipe from leftovers (wish 28c, docs/features/leftovers.md): the typed words,
 /// the party's restrictions as keys and the portions. Never names, profile ids or other personal
 /// data: the keys only say which axes, traits and diets are avoided at the table.
 /// </summary>

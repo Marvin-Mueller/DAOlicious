@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// "Cook with what I have" (wish 20d, ADR 0040): something at home opens the recipe list with
+// "Cook with what I have" (wish 20d, docs/features/pantry.md): something at home opens the recipe list with
 // the pantry filter, each row says what is still missing, the chip removes the filter.
 // Shared pantry, so phone run only.
 

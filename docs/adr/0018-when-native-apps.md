@@ -23,7 +23,7 @@ that the browser cannot meet well:
 | Reliable reminders and push on iOS | Web push only for installed PWAs, no rich or scheduled notifications, no background tasks |
 | Sync in the background without opening the app | Background Sync and Periodic Sync are missing in Safari |
 | Deep OS integration: Siri/Shortcuts, Apple Health, Share extension with full control, Live Activities | Not reachable from the web |
-| A running cooking timer on the lock screen and in the Dynamic Island (iOS Live Activity, Android ongoing notification with a live countdown); asked by Marvin 2026-12-07 | Not reachable from the web; the PWA can only notify when a timer ends. Bridge until then: on iPhones a Shortcut hands the timer to the Clock app (ADR 0021, point 5); on Android none |
+| A running cooking timer on the lock screen and in the Dynamic Island (iOS Live Activity, Android ongoing notification with a live countdown); asked by Marvin 2026-12-07 | Not reachable from the web; the PWA can only notify when a timer ends. Bridge until then: on iPhones a Shortcut hands the timer to the Clock app ([features/cooking-mode.md](../features/cooking-mode.md), point 5); on Android none |
 | Store presence is needed to reach users (public launch, trust, payments) | Installing a PWA on iOS stays hidden in the share menu |
 
 Not reasons on their own: offline use (ADR 0017), "feels more native" (design work),

@@ -10,7 +10,7 @@ namespace DAOlicious.Data;
 public sealed record PortionBand(int KcalMale, int KcalFemale, double Factor);
 
 /// <summary>
-/// Portion factor per age band (ADR 0045, wish 26b): band energy guide value divided by the
+/// Portion factor per age band (docs/plans/kids.md, wish 26b): band energy guide value divided by the
 /// adult guide value (means of boys and girls, women and men), rounded to quarters. The table
 /// is data with its source (<c>data/portion-factors.json</c>), read once; the runtime only
 /// multiplies. Adults count 1, guests count 1.

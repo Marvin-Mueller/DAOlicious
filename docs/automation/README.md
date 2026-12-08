@@ -30,6 +30,10 @@ review slots any more. Three roles, each as its own cloud session:
                                                                    → squash merge → deploy
 ```
 
+- **Docs per kind** ([ADRs](../adr/README.md), [plans](../plans/README.md),
+  [features](../features/README.md)): ADRs only for structural decisions; a feature's design
+  is a plan in `docs/plans/<feature>.md` (one-PR changes: in the PR body) until the feature is
+  live; then the plan is deleted and what lasts goes into `docs/features/<feature>.md`.
 - **Ideas** ([idea-finder.md](idea-finder.md)): a step of its own, separate from building.
   Collects and scores continuously; the result is the prioritized backlog in
   [ideas.md](ideas.md) with a visible score. Marvin's wishes are always on top.

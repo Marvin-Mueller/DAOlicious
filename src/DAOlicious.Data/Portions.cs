@@ -19,7 +19,7 @@ public static class Portions
 
     /// <summary>
     /// Whole portions to buy and cook for <paramref name="portions"/> eaten: rounded up, so
-    /// 2.5 portions (two adults and a toddler, ADR 0045) buy 3.
+    /// 2.5 portions (two adults and a toddler, docs/plans/kids.md) buy 3.
     /// </summary>
     public static int ToBuy(double portions) => (int)Math.Ceiling(portions - 0.001);
 

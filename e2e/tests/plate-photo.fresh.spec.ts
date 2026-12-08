@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Log by plate photo (wish 38b, ADR 0061): "Foto vom Teller" in the diary's meal sheet uploads
+// Log by plate photo (wish 38b, docs/features/plate-photo.md): "Foto vom Teller" in the diary's meal sheet uploads
 // a photo, the matching job runs for real with the fixed model answer of scripts/e2e.sh (two
 // demo recipes), the sheet stays open while it runs and then offers them as chips. "Keins
 // davon" puts the cursor into the text field; a chip logs the recipe meal. Runs in the second

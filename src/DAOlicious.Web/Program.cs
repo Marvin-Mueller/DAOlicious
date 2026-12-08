@@ -238,7 +238,7 @@ catch (Microsoft.Data.Sqlite.SqliteException)
     // No DB yet or locked by an import: the next delete purges.
 }
 
-// Guests whose meal is over go for good (ADR 0047); also whenever the week plan is shown.
+// Guests whose meal is over go for good (docs/features/guests.md); also whenever the week plan is shown.
 var homeHousehold = app.Services.GetRequiredService<HouseholdRegistry>().Home;
 GuestHost.Sweep(homeHousehold.GuestInvites, homeHousehold.People, app.Services.GetRequiredService<AudienceResolver>().Today());
 

@@ -1,4 +1,4 @@
-"""test_basics.py -- lines usually at home, left out of the shopping cost (ADR 0044)."""
+"""test_basics.py -- lines usually at home, left out of the shopping cost (docs/plans/budget.md)."""
 
 from __future__ import annotations
 

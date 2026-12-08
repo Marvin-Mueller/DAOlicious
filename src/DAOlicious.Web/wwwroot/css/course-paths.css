@@ -1,4 +1,4 @@
-/* Cooking course paths (ADR 0058): the numbered step list (a pattern the article page family
+/* Cooking course paths (docs/features/course-paths.md): the numbered step list (a pattern the article page family
    can reuse, documented in docs/design/README.md) and the quiet progress lines. Tokens only. */
 
 .steps-list {

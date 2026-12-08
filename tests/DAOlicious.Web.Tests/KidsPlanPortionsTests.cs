@@ -6,7 +6,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Children count part of a portion in the week plan and its shopping, like on the recipe page (ADR 0045).</summary>
+/// <summary>Children count part of a portion in the week plan and its shopping, like on the recipe page (docs/plans/kids.md).</summary>
 public sealed partial class MealPlanEndpointsTests
 {
     /// <summary>Everyone: Marvin and Robin (adults) and a toddler, half a portion: 2.5 portions.</summary>

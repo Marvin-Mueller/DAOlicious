@@ -5,7 +5,7 @@
 @inject RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
 
-@* "Kochen mit dem, was da ist" on "Zu Hause" (wish 20d, ADR 0040 point 6): opens the recipe
+@* "Kochen mit dem, was da ist" on "Zu Hause" (wish 20d, docs/features/pantry.md point 6): opens the recipe
    list with the pantry filter for "Heute für". Shown only when some recipe has something at
    home; the counts are a lookup over stored names, no scoring. *@
 @if (_counts)

@@ -116,7 +116,7 @@ public sealed class MealPlanTests
     [Fact]
     public void ShoppingEntries_ChildPortions_BuyWholePortionsRoundedUp()
     {
-        // Two adults and a toddler eat 2.5 portions: bought as 3 of the recipe's 4 (ADR 0045).
+        // Two adults and a toddler eat 2.5 portions: bought as 3 of the recipe's 4 (docs/plans/kids.md).
         var cooking = new PlannedCooking(Gratin() with { Servings = 4 }, [Guest, LactoseOnly], Portions: 2.5);
         var byRecipe = MealPlan.ShoppingEntries([cooking], NewId);
 

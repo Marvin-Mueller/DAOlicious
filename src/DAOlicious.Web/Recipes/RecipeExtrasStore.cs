@@ -18,9 +18,9 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Tried">Per person whether they tolerated the recipe after cooking; null when nobody answered.</param>
 /// <param name="FavoriteSince">
 /// Day the heart was switched on (household time zone), for "new favourites" in the monthly
-/// review (ADR 0052); null for favourites from before it was stored and when not a favourite.
+/// review (docs/features/monthly-review.md); null for favourites from before it was stored and when not a favourite.
 /// </param>
-/// <param name="Ratings">Per person how many stars (1 to 5) they gave the recipe (ADR 0055); null when nobody rated.</param>
+/// <param name="Ratings">Per person how many stars (1 to 5) they gave the recipe (docs/features/rating.md); null when nobody rated.</param>
 public sealed record RecipeExtras(
     string RecipeId,
     bool Favorite = false,

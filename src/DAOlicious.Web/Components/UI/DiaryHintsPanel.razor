@@ -84,13 +84,13 @@
     /// <summary>Show everything expanded (the printed report).</summary>
     [Parameter] public bool Open { get; set; }
 
-    /// <summary>Threshold offers (ADR 0035); none in the printed report.</summary>
+    /// <summary>Threshold offers (docs/features/personal-thresholds.md); none in the printed report.</summary>
     [Parameter] public IReadOnlyList<ThresholdOffer> Offers { get; set; } = [];
 
     /// <summary>The page's confirmation, passed on to the offers.</summary>
     [Parameter] public string? Saved { get; set; }
 
-    /// <summary>The person's stored amount for a tolerated food (ingredient offers, ADR 0035).</summary>
+    /// <summary>The person's stored amount for a tolerated food (ingredient offers, docs/features/personal-thresholds.md).</summary>
     [Parameter] public Func<string, int?>? UpTo { get; set; }
 
     /// <summary>Suspected foods the person has not noted as "does not tolerate" yet.</summary>

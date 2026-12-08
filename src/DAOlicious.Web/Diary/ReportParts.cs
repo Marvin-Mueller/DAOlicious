@@ -3,7 +3,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Diary;
 
 /// <summary>
-/// The parts of the doctor report the person chose (ADR 0051): settings, overview with hints,
+/// The parts of the doctor report the person chose (docs/features/doctor-report.md): settings, overview with hints,
 /// nutrition, entries and, inside the entries, the free-text notes. Carried in the query value
 /// <c>teile</c> like the period, never stored. A missing value means <see cref="Default"/>;
 /// unknown words are ignored; notes without entries are dropped.

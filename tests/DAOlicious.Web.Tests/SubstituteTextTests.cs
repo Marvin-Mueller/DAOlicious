@@ -5,7 +5,7 @@ using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Wording of the substitute sheet (ADR 0056): only facts the stored candidate carries.</summary>
+/// <summary>Wording of the substitute sheet (docs/features/substitutes.md): only facts the stored candidate carries.</summary>
 public sealed class SubstituteTextTests
 {
     private static readonly Texts De = Texts.For(UiLanguage.German);

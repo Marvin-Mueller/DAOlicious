@@ -68,7 +68,7 @@ public static class DiaryHints
     /// <summary>
     /// Foods of the person's logged and answered recipes that carry a trait the person avoids
     /// without a published threshold (allergen, diet): never offered as "fine up to X g"
-    /// (ADR 0035 rule 2). Reads the stored flags of those recipes only.
+    /// (docs/features/personal-thresholds.md rule 2). Reads the stored flags of those recipes only.
     /// </summary>
     public static IReadOnlySet<string> NotByAmount(
         IReadOnlyList<DiaryEntry> entries,

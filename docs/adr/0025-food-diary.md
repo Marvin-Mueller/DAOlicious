@@ -8,7 +8,7 @@
 Marvin asked whether the app can help find out if someone has a histamine intolerance.
 It cannot diagnose (no reliable single test exists; diagnosis goes through a guided
 elimination diet and re-tests). A diary of meals and complaints can show patterns and give
-the doctor an overview (plan: `docs/plans/food-diary.md`). This is health data of a single
+the doctor an overview. This is health data of a single
 person, and so far all household state was shared by every account.
 
 ## Decision
@@ -44,7 +44,7 @@ person, and so far all household state was shared by every account.
 ## Addendum 2026-12-08: the diary is a main tab
 
 The diary first lived under Settings → Health, one row on `/profile`. It is daily use
-(log a meal, log complaints) and will hold nutrition tracking (`docs/plans/nutrition.md`),
+(log a meal, log complaints) and will hold nutrition tracking (`docs/knowledge-base/nutrition.md`),
 so it is now the fourth place in the main navigation (`NavMenu.razor`): Recipes, Week,
 Shopping, Diary, Settings. That is the five-tab maximum of the design system; a sixth
 place must replace one or move under another. The Settings row and its "Health" section

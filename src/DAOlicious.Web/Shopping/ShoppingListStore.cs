@@ -264,7 +264,7 @@ public sealed class ShoppingListStore(string filePath, Lock? gate = null)
     /// <summary>Removes all ticked-off entries.</summary>
     public void RemoveDone() => _ = TakeDone();
 
-    /// <summary>Removes all ticked-off entries and returns them (to put them away, ADR 0040).</summary>
+    /// <summary>Removes all ticked-off entries and returns them (to put them away, docs/features/pantry.md).</summary>
     public IReadOnlyList<ShoppingEntry> TakeDone()
     {
         List<ShoppingEntry> taken = [];

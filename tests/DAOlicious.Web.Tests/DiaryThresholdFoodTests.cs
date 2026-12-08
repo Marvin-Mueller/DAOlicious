@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Ingredient offers in the diary hints (ADR 0035, wish 16c).</summary>
+/// <summary>Ingredient offers in the diary hints (docs/features/personal-thresholds.md, wish 16c).</summary>
 public sealed partial class DiaryEndpointTests
 {
     private void FiveMealsWithParmesan()

@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Pictures per step (ADR 0060, wish 41b): the demo chicken rice has a picture on its last
+// Pictures per step (docs/plans/step-media.md, wish 41b): the demo chicken rice has a picture on its last
 // step. The cooking mode shows it under the step text, loaded and within the screen; tapping
 // it opens the picture at full size. The recipe page only marks the step.
 

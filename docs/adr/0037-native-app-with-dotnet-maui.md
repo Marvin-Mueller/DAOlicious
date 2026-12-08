@@ -6,7 +6,7 @@
 - Supersedes: point 3 of [ADR 0004](0004-platform-strategy.md) (MAUI **Blazor Hybrid** with a
   Razor Class Library as the way to native)
 
-Design and stages: [auto-2026-12-08-native-design.md](../plans/auto-2026-12-08-native-design.md),
+Design and stages: [docs/plans/native-app.md](../plans/native-app.md),
 wishes 18a to 18g in [big-directions.md](../plans/big-directions.md#18-native-app).
 
 ## Context

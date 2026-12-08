@@ -54,7 +54,7 @@ do on every start. The machine on Fly starts often (it sleeps without traffic, A
 
 ## Addendum 2026-12-07: number of portions for older recipes
 
-Scaling amounts to the people at the table (`docs/plans/portions.md`) needs each recipe's
+Scaling amounts to the people at the table needs each recipe's
 number of portions (`recipes.servings`), which rows imported before it lack. Re-rating
 still never fetches the source. After the re-rating, on a start where there was **nothing
 to re-rate and nothing failed**, the same job reads the yield of a few older web recipes

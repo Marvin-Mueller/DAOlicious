@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Grams per serving in the stored flags (flags_version 6, ADR 0035).</summary>
+/// <summary>Grams per serving in the stored flags (flags_version 6, docs/features/personal-thresholds.md).</summary>
 public sealed partial class SqliteRecipeQueryTests
 {
     [Fact]

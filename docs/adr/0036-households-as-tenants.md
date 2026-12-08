@@ -21,7 +21,7 @@ towards a public app. Today there is exactly one household:
 
 The open question of the architecture review (2026-12-07) is the same: stores are
 singletons, so a second household has nowhere to go and nothing proves isolation.
-Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-08-households-design.md).
+Design and stages: [docs/plans/households.md](../plans/households.md).
 
 ## Decision
 1. **The household folder is the tenant boundary.** Everything a household owns lives in
@@ -224,4 +224,4 @@ thread) and the E2E with two signed-in households, which needs the invitation of
   used; the redemption checks the household limit once more and creates nothing beyond it.
   The operator changes the numbers through configuration (`SignUp__Households` …), not code.
 - Deleting a household, abuse handling and the cost check are later stages of 17f
-  ([plan](../plans/auto-2026-12-08-public-readiness.md)).
+  ([plan](../plans/public-readiness.md)).

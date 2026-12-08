@@ -11,9 +11,12 @@ limits every stage keeps, and the order. Each stage still writes its own
 ## Rules for all of them
 
 - **Fit, not bolt-on** (principles item 3). Every feature starts with a design and
-  architecture stage (the `a` row): ADR, place in the information architecture and
-  navigation, phone mockups light and dark with the `ui-design` skill. No code before it
-  is merged. When a later stage no longer fits, update plan and ADR first.
+  architecture stage (the `a` row): the feature's plan `docs/plans/<feature>.md` with its
+  place in the information architecture and navigation and phone mockups light and dark
+  (`ui-design` skill), plus a short ADR only if the structure changes
+  (`docs/adr/README.md`). No code before it is merged. When a later stage no longer fits,
+  update the plan (and the ADR, if there is one) first. Once the feature is live, the plan
+  is deleted and what lasts moves to `docs/features/<feature>.md`.
 - **Runtime stays read-only.** Network lookups (Open Food Facts), vision calls (menu photos)
   and LLM rewrites are ingest jobs in the Python strand, started by a person like the
   photo import (ADR 0011), with a reviewed draft where errors could go unseen. The runtime
@@ -55,8 +58,7 @@ recipes and is the feature the market trip (ADR 0024) is missing.
 - **Limits:** product data is crowd-sourced and can be stale. The answer always shows the
   data date, "check the label", and "unknown" when the ingredient list is missing; never
   Green on missing data.
-- **Design (13a):** [ADR 0032](../adr/0032-products-as-one-line-per-ingredient-recipes.md) and
-  [plan](auto-2026-12-08-scanner-design.md).
+- **Design (13a):** [ADR 0032](../adr/0032-products-as-one-line-per-ingredient-recipes.md).
 
 ## 14 Eating out
 
@@ -79,7 +81,7 @@ questions for the staff in the local language.
   plan tab, decided in 14a; the card also from a person's settings.
 - **Limits:** kitchens vary; the text says the estimate is a starting point for the
   conversation, not a promise.
-- **Designed** (14a): [ADR 0033](../adr/0033-eating-out.md), [plan](auto-2026-12-08-eating-out-design.md):
+- **Designed** (14a): [ADR 0033](../adr/0033-eating-out.md):
   page `/auswaerts` under the Recipes tab, UI word „Küchenkarte“.
 
 ## 15 Rewrite whole recipes
@@ -223,10 +225,10 @@ everyone.
   one through 17c.
 - **Privacy:** the guest's health data stays in the host household's folder, the form says
   so and who sees it; deleted with the event.
-- **Decided (21a, [ADR 0047](../adr/0047-guest-invites-write-a-dated-guest-person.md)):**
+- **Decided (21a, [features/guests.md](../features/guests.md)):**
   the invitation belongs to a week-plan meal, each answer is a dated guest person in
   `profiles.json` that joins that meal's party, consent on the form, deleted the day after
-  unless the guest asks to be kept; [plan](auto-2026-12-08-guests-design.md).
+  unless the guest asks to be kept.
 
 ## 22 Voice in the cooking mode
 
@@ -239,8 +241,8 @@ Hands-free "next", "back", "repeat", "start timer" while cooking.
 - **Small fixed command set** per UI language (de, en, es and the Swiss variants map to
   de), so recognition is reliable; everything else is ignored.
 - **Where it lives:** one switch in the cooking mode's toolbar; wake lock already keeps the
-  screen on (ADR 0021).
-- **Decided (22a, [ADR 0043](../adr/0043-voice-in-the-cooking-mode-on-device-only.md)):**
+  screen on ([features/cooking-mode.md](../features/cooking-mode.md)).
+- **Decided (22a, [features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md)):**
   on-device recognition only (`processLocally`, no cloud fallback, so no iPhone commands
   until WebKit or the native app offers it), fixed phrases as locale keys, read-aloud with
   local voices only, off by default per device.
@@ -288,8 +290,8 @@ Allergy cards, typical dishes and shop tips for the destination, available offli
 - **Offline:** the chosen destination's pack (cards, dish table, shop words) is cached by
   the service worker (ADR 0017) before the trip.
 - **Data:** curated, reviewed data files with sources, no machine translation at runtime.
-- **Designed** (25a): [ADR 0046](../adr/0046-travel-packs-from-the-card-language.md),
-  [plan](auto-2026-12-08-travel-design.md): no destination picker, the card language is the
+- **Designed** (25a): [features/travel-packs.md](../features/travel-packs.md),
+  no destination picker, the card language is the
   destination; label words under the card, typical dishes in the Speisekarte segment.
 
 ## 26 Kids profiles
@@ -302,7 +304,7 @@ Child-appropriate portions, milder spices and recipes kids can help with.
   "kids can help" tag on steps that are safe (stirring, washing, no knives or heat), set at
   ingest.
 - **No health claims about children;** intolerance settings work the same as for adults.
-- **Decided (26a, [ADR 0045](../adr/0045-kids-as-people-with-an-age-group.md)):**
+- **Decided (26a, [plans/kids.md](kids.md)):**
   age group from the D-A-CH bands on the person, portion factor from the energy guide values
   as knowledge base data, head count becomes portions, "mild" as a taste with `hot` tagged at
   ingest, "kids can help" step tags by strict keyword rules, no LLM.
@@ -315,7 +317,7 @@ Plan the week against what the household actually pays.
   serving from the last paid prices, "unknown" where none is known, never guessed.
 - **Where it lives:** an optional weekly budget in the week plan; "Fill the week" can
   prefer cheaper recipes; the trip total already exists. Pure arithmetic over stored data.
-- **Decided (27a, [ADR 0044](../adr/0044-budget-from-paid-prices.md)):** shopping cost
+- **Decided (27a, [plans/budget.md](budget.md)):** shopping cost
   from last paid prices per item (whole packs, basics stamped at ingest and left out,
   unknown never guessed, nothing shown below half coverage), weekly budget in
   `plan-settings.json` set on `/woche`, "Fill the week" cheaper only within a rank; cost
@@ -330,11 +332,10 @@ Plan the week against what the household actually pays.
 - **Build** (28c): when nothing fits, an ingest job asks the LLM for a recipe from those
   ingredients and the party's restrictions; the result is a draft of an own recipe (ADR
   0011 draft), rated by the normal pipeline, marked "generated", saved only after review.
-- **Decided (28a, [ADR 0048](../adr/0048-leftovers-as-a-list-filter-and-a-reviewed-draft.md)):**
+- **Decided (28a, [features/leftovers.md](../features/leftovers.md)):**
   "Ich habe noch" is a chip filter in the recipe list's filter sheet ranking by coverage of
   the stored canonical names (the pantry's 20d fills the same words), and building is a
-  `GenerateDraft` import job whose draft the household reviews;
-  [plan](auto-2026-12-08-leftover-recipes-design.md).
+  `GenerateDraft` import job whose draft the household reviews.
 
 ## 29 Sharing with a doctor or dietitian
 
@@ -348,8 +349,8 @@ Read-only access to a person's diary report, with explicit consent.
   texts, no other household data. Alternatively the existing PDF; the ADR weighs whether a
   link is worth the extra unauthenticated page (the reason `share-recipe-link` was
   rejected); if not, the feature is the PDF plus consent log and goes to rejected.md.
-- **Design (29a):** [ADR 0051](../adr/0051-doctor-report-stays-a-document.md) and
-  [plan](auto-2026-12-08-care-share-design.md): no link (rejected.md, 2026-12-08); the
+- **Design (29a):** [features/doctor-report.md](../features/doctor-report.md) and
+  no link (rejected.md, 2026-12-08); the
   report stays a document the person hands over, and 29b lets the person choose its parts
   (notes off by default) with a line on the document that says what it contains. No
   sharing log: the app cannot see what happens to a PDF.
@@ -381,7 +382,7 @@ Everyone in the party picks from two or three suitable suggestions.
 - Suggestions are Green or Yellow for the whole party; each person of the household votes
   on their own phone (accounts, ADR 0015), the winner goes into the week plan. Guests
   (21) can vote through their invite link. No new tab: from the recipe list's "Today for".
-- **Decided (31a, [ADR 0050](../adr/0050-votes-on-tonights-dish.md)):** the vote is a
+- **Decided (31a, [plans/dish-vote.md](dish-vote.md)):** the vote is a
   state of the "Today" card under "Today for" (offer, ballot, result), three candidates
   from `WeekFill`'s rules (Green first, Yellow fills up, never Red), ballots per person with
   the diary's access rule, ended by the last ballot or "Jetzt entscheiden" (no timer), the
@@ -395,7 +396,7 @@ What was cooked, what was tolerated, which recipes became favourites. Counting o
 - Plain counts over the week plan, cooking mode "done", "Tolerated it?" and favourites
   for one month, per person; no scores, no inference, no diagnosis (rejected.md). Lives
   in the diary (its own tab from 12a) as a month card; shareable as an image.
-- **Decided (32a, [ADR 0052](../adr/0052-monthly-review-counts-stored-data.md)):** a pure
+- **Decided (32a, [features/monthly-review.md](../features/monthly-review.md)):** a pure
   `MonthReview` counts per person and month from the week plan, the diary and "Tolerated
   it?" (new favourites through an optional `FavoriteSince` date); a card on `/tagebuch`,
   by itself in a month's first week, otherwise through "Monatsrückblick"; the shared image
@@ -410,11 +411,11 @@ A menu for an occasion (Christmas, birthday, Easter) with a prep timeline.
   times (own recipe times #116, cooking mode timers): what can be prepared a day ahead
   (histamine rules from 24 decide what must not), what starts when, backwards from the
   serving time. Pure arithmetic over stored data.
-- **Decided (33a, [ADR 0053](../adr/0053-occasion-menus-with-a-backward-timeline.md)):** an
-  occasion is the meal slot of ADR 0047 with a name and serving time (`plan-occasions.json`,
+- **Decided (33a, [features/occasions.md](../features/occasions.md)):** an
+  occasion is the meal slot of [features/guests.md](../features/guests.md) with a name and serving time (`plan-occasions.json`,
   optional `Course` on plan entries, up to a year ahead), created in a day's add sheet on
   `/woche`; a pure `PrepTimeline` counts back from stored times and the recipe's own waits,
-  shows "Zeit fehlt" instead of guessing, and moves things ahead only under ADR 0042's
+  shows "Zeit fehlt" instead of guessing, and moves things ahead only under [features/meal-prep.md](../features/meal-prep.md)'s
   storage rules for the party.
 
 ## 34 Technique how-tos in the cooking mode
@@ -425,7 +426,7 @@ there.
 - Techniques are tagged on steps at ingest (keyword list first, LLM only for borderline
   cases, like the structural role); the how-to texts are content files like the knowledge
   articles (23), with the same review and sources rules. No video hosting.
-- **Decided (34a, [ADR 0054](../adr/0054-technique-how-tos-as-tagged-steps.md)):** a pure
+- **Decided (34a, [features/techniques.md](../features/techniques.md)):** a pure
   ingest tagger (`techniques.py`, curated German vocabulary, keywords only for now) stores
   `techniques_json` (step, offset, id) on recipes and variants, translations reuse the step
   index; how-tos are knowledge articles of kind `technique`, opened as a sheet from a
@@ -439,7 +440,7 @@ Stars, "cook again?", a taste axis separate from tolerance.
   traffic light. Stored per person and recipe in the household folder (recipe extras),
   shown next to "Tolerated it?" after cooking, not a second prompt.
 - Feeds "Surprise me" (37), the monthly review (32) and the sort order "liked by everyone".
-- **Decided (35a, [ADR 0055](../adr/0055-rating-per-person.md)):** one to five stars per
+- **Decided (35a, [features/rating.md](../features/rating.md)):** one to five stars per
   person (words under them carry "cook again"), `RecipeExtras.Ratings` next to but separate
   from `Tried`, asked in the same row ("Wie war's?"), read by the list sort "Meiste Sterne",
   37, 32 and 31; never the traffic light, never "Bewertung" in German.
@@ -456,7 +457,7 @@ Stars, "cook again?", a taste axis separate from tolerance.
   asks "Did the substitute work?" (one tap, optional). Liked substitutes are offered first
   for that household; a substitute that did not work moves down. Counting only, per
   household, never changes the knowledge base.
-- **Decided (36a, [ADR 0056](../adr/0056-substitute-sheet-and-household-learning.md)):** one
+- **Decided (36a, [features/substitutes.md](../features/substitutes.md)):** one
   substitute sheet from the substitute's name in the "why" rows and "Check an ingredient",
   showing only what the stored flag carries (amount, where it works, taste, what it brings
   for the party, product hint, note, other substitutes); "Hat der Ersatz geklappt?" once per
@@ -470,7 +471,7 @@ A week plan from favourites everyone likes and tolerates.
 - A mode of "Fill the week" (#48, #107): picks from recipes rated well by every person of
   the party (35) and Green (Yellow only if the party allows substitutes), still with the
   stable order per week (determinism). Variety rules from #107 apply.
-- **Decided (37a, [ADR 0057](../adr/0057-surprise-me-fills-the-week-from-dishes-everyone-liked.md)):**
+- **Decided (37a, [features/surprise-me.md](../features/surprise-me.md)):**
   a quiet "Überrasch mich" button in the "Woche füllen" form, shown only when something
   fits; pool = every person of the party gave 4 or 5 stars, nobody's latest "Vertragen?" is
   no, Green before Yellow, never Red, the heart is no criterion; all "Woche füllen" rules
@@ -486,11 +487,11 @@ Photograph the finished plate; the app recognises the recipe and logs it.
   that only matches against the household's own recipes and returns candidates; the person
   picks one. No guess at ingredients of unknown dishes, no nutrition estimate from a photo.
   The photo is deleted after matching.
-- **Design (38a):** [ADR 0061](../adr/0061-plate-photo-matches-own-recipes.md) and
-  [plan](auto-2026-12-08-plate-photo-design.md): the meal sheet offers today's planned and
+- **Design (38a):** [features/plate-photo.md](../features/plate-photo.md) and
+  the meal sheet offers today's planned and
   cooked dishes first; the photo job picks at most three of the household's own recipes,
   the person chooses.
-- **Built (38b):** [plan](auto-2026-12-08-plate-photo.md): "cooked today" is read from today's
+- **Built (38b):** "cooked today" is read from today's
   "Tolerated it?" answers and stars instead of a new "cooked on" field.
 
 ## 39 Cooking course paths
@@ -500,7 +501,7 @@ Guided series such as "Low-histamine basics in 5 dishes".
 - A path is a curated list of recipes plus knowledge articles (23) in order, with progress
   per person (cooked, tolerated). Content files, reviewed; recipes from the household's own
   or curated own recipes (no third-party texts republished). Lives in help and knowledge.
-- **Decided (39a, [ADR 0058](../adr/0058-cooking-course-paths-as-content-files-progress-from-answers.md)):**
+- **Decided (39a, [features/course-paths.md](../features/course-paths.md)):**
   a path is a content file next to the articles (`Articles/Paths/`); a step is either an
   article or a *kind of dish* from a fixed vocabulary of stored fields (verdict, category,
   technique, freshness, main ingredient, a load solved by a substitute), filled with the
@@ -520,8 +521,8 @@ several pages into one reviewed draft.
   not through 17e).
 - **Meal kits:** recipe cards from meal-kit boxes work the same way through the photo
   import; a line in the import help says so (40c), no feature of its own.
-- **Design (40a):** [ADR 0059](../adr/0059-book-source-as-a-household-detail.md), plan
-  [auto-2026-12-08-cookbook-design.md](auto-2026-12-08-cookbook-design.md): the book is a
+- **Design (40a):** [plans/cookbook-pages.md](cookbook-pages.md), plan
+  [cookbook-pages.md](cookbook-pages.md): the book is a
   household detail in `recipe-extras.json`, set on the draft check page, shown instead of
   the "Original" link, never sent to another household.
 
@@ -532,8 +533,8 @@ several pages into one reviewed draft.
   recipe image, `recipe_images.py`); own photos per step can be added like recipe media
   (#60). The cooking mode shows them under the step, tap to enlarge. No hosting of
   third-party videos: a video is a link to the source.
-- **Design (41a):** [ADR 0060](../adr/0060-step-media-stored-per-step-index.md), plan
-  [auto-2026-12-08-step-media-design.md](auto-2026-12-08-step-media-design.md): source
+- **Design (41a):** [plans/step-media.md](step-media.md), plan
+  [step-media.md](step-media.md): source
   pictures only when the step counts match, own photo per step as a household extra.
 
 ## 42 Shopping together, live
@@ -552,7 +553,7 @@ ones.
   explicit states with ids, so ticks made offline merge without conflicts when the phone is
   back online. One machine stays one machine (cost brake).
 - **Where it lives:** in the trip ("Shop together"), not a new page.
-- **Decided (42a, [ADR 0064](../adr/0064-shopping-together-splits-the-trip.md)):** the list
+- **Decided (42a, [plans/shopping-together.md](shopping-together.md)):** the list
   is already live (version stream `/einkauf/live`, explicit tick states), so 42 adds only the
   split: "Gemeinsam einkaufen" in the trip card, parts are contiguous runs of departments in
   walking order balanced by open lines (42b) or markets from 48b (42c), stored with the trip
@@ -573,8 +574,8 @@ ones.
   hint "Calcium is low this week" with recipes from the household that cover it and suit
   the person. Reference intake from the same published source as 12; wording without
   medical claim, with the dietitian note. Counting only.
-- **Design (44a):** [ADR 0063](../adr/0063-nutrient-gaps-compare-the-person-with-themselves.md),
-  plan [auto-2026-12-08-nutrient-gaps-design.md](auto-2026-12-08-nutrient-gaps-design.md):
+- **Design (44a):** [plans/nutrient-gaps.md](nutrient-gaps.md),
+  plan [nutrient-gaps.md](nutrient-gaps.md):
   fibre and calcium, last week's meals against the person's own weeks before the phase, a
   quiet block in the phase card with up to three suitable recipes.
 
@@ -584,8 +585,8 @@ ones.
   in the cooking mode (shares the speech synthesis of 22), a plain-language variant of the
   key texts (verdict, "why", disclaimer) as an optional locale-like setting. The a11y gate
   in CI (#120, #130) grows with each.
-- Design (45a, [ADR 0069](../adr/0069-display-settings-for-text-size-and-plain-language.md),
-  plan `auto-2026-12-08-a11y-plus-design.md`): text size and plain language are device display
+- Design (45a, [plans/display-settings.md](display-settings.md),
+  plan `display-settings.md`): text size and plain language are device display
   settings next to theme and accent; plain language is a `.Plain` overlay on a small key set,
   not a locale; read-aloud of each new step is a cooking-mode choice. Measured: the layout
   holds at 150 %, breaks at 200 % (tab bar, recipe page).
@@ -596,8 +597,8 @@ ones.
   like markets, ADR 0014), what each person ordered and whether it was tolerated (same
   "Tolerated it?" answers). Shown in "Eating out" (14) before the next visit. No ratings
   of restaurants for others, no public data.
-- **Design (46a):** [ADR 0066](../adr/0066-restaurant-memory-as-a-household-store.md), plan
-  [auto-2026-12-08-restaurant-memory-design.md](auto-2026-12-08-restaurant-memory-design.md):
+- **Design (46a):** [plans/restaurant-memory.md](restaurant-memory.md), plan
+  [restaurant-memory.md](restaurant-memory.md):
   `restaurants.json` per household, a third segment "Restaurants" in "Auswärts essen",
   answers are the "Tolerated it?" yes/no, a kept menu can be linked to a restaurant; no map
   point and no stars for now.
@@ -608,8 +609,8 @@ ones.
   pantry (20) says one is running low or was used up in cooking, it goes onto the shopping
   list automatically (a quiet line "restock"), and into the daily reminder (30) only if
   the person opted in.
-- **Design (47a):** [ADR 0068](../adr/0068-restock-staples-by-item-key.md), plan
-  [auto-2026-12-08-restock-design.md](auto-2026-12-08-restock-design.md): `staples.json`
+- **Design (47a):** [plans/restock.md](restock.md), plan
+  [restock.md](restock.md): `staples.json`
   per household (item keys), marked in the two item sheets, a restock line is added when a
   pantry change crosses into "used up" or below "Nachkaufen ab", never on a timer.
 
@@ -638,7 +639,7 @@ ones.
 | 25b | 25a, 14b | |
 | 26b | 26a | |
 | 27b | 27a | |
-| 28b, 28c | 28a, 27b (`basic` stamp, ADR 0048); 28c also 28b | |
+| 28b, 28c | 28a, 27b (`basic` stamp, [features/leftovers.md](../features/leftovers.md)); 28c also 28b | |
 | 29b | 29a | |
 | 30b | 30a, Marvin (VAPID secret) | |
 | 31b | 31a; guest votes also 21b | |

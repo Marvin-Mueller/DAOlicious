@@ -1,5 +1,5 @@
 {
-  "_comment": "Lines that make a dish hot (ADR 0045 point 4, wish 26b stage 3 'Mag es mild'). Hand-kept; black pepper, sweet paprika, ginger and mustard are not hot for this purpose. Matched on the normalized canonical name, and the raw text (lower case, umlauts folded, accents dropped).",
+  "_comment": "Lines that make a dish hot (docs/plans/kids.md point 4, wish 26b stage 3 'Mag es mild'). Hand-kept; black pepper, sweet paprika, ginger and mustard are not hot for this purpose. Matched on the normalized canonical name, and the raw text (lower case, umlauts folded, accents dropped).",
   "hot": {
     "prefixes": ["chili", "chilli", "jalapeno", "habanero", "peperoncin", "cayenne", "sambal", "harissa", "sriracha", "tabasco", "wasabi", "meerrettich", "gochujang", "guindilla"],
     "stems": ["chili", "chilli", "cayennepfeffer", "jalapeno", "habanero", "peperoncino", "sambal", "harissa", "wasabi", "meerrettich", "kren", "horseradish", "gochujang"],

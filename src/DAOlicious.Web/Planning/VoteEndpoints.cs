@@ -10,7 +10,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// Form posts of the vote on tonight's dish (ADR 0050), shown in the "Today" card on the
+/// Form posts of the vote on tonight's dish (docs/plans/dish-vote.md), shown in the "Today" card on the
 /// recipe list. Antiforgery-validated by <c>UseAntiforgery()</c> (every handler reads the
 /// form). Candidates and verdicts come from stored flags and the party's settings only; the
 /// winner becomes a normal week-plan entry.
@@ -35,7 +35,7 @@ public static class VoteEndpoints
     /// <summary>Query parameter that picks who votes on this device ("Wer wählt?").</summary>
     public const string VoterParam = "waehlt";
 
-    /// <summary>The meal a vote is for (ADR 0050, decision 1: tonight's dinner).</summary>
+    /// <summary>The meal a vote is for (docs/plans/dish-vote.md, decision 1: tonight's dinner).</summary>
     public const MealSlot Meal = MealSlot.Dinner;
 
     /// <summary>Whether a vote can be offered: a party of two or more and no dinner planned on the day.</summary>
@@ -126,7 +126,7 @@ public static class VoteEndpoints
 
     /// <summary>
     /// One person's ballot (a household person here, a guest on the invitation page): only a
-    /// candidate that still suits the whole party takes it (ADR 0050, decision 3); the last
+    /// candidate that still suits the whole party takes it (docs/plans/dish-vote.md, decision 3); the last
     /// ballot of the party decides. Returns the notice for the page, or null.
     /// </summary>
     public static string? Cast(
@@ -190,7 +190,7 @@ public static class VoteEndpoints
         }, clock.GetUtcNow(), today);
         if (ended is { Winner: not null })
         {
-            // The dish was planned for the household's party; the guests of the meal join it (ADR 0047, decision 4).
+            // The dish was planned for the household's party; the guests of the meal join it (docs/features/guests.md, decision 4).
             guests.Seat(ended);
         }
 

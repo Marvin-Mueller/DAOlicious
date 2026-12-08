@@ -146,7 +146,7 @@ means: a line in `docs/product/rejected.md` (date, idea, reason) and naming it i
 final message.
 
 **Reserve right away:** branch `auto/<slug>` from `origin/master` (or stacked, see below),
-push a first commit with the plan skeleton and open a **draft PR** (`"draft": true`) right
+push a first commit (the plan skeleton, or an empty commit when the plan lives in the PR body, section 4c) and open a **draft PR** (`"draft": true`) right
 away with the labels `auto` and `auto:in-progress`. That way no parallel run picks the same
 entry. If your push is rejected because `auto/<slug>` already exists, a parallel run beat
 you: take the next free entry.
@@ -186,8 +186,10 @@ feature belongs to):
 
 If the honest answer to any question is "the existing structure does not fit", **change the
 structure first**: restructure the page or navigation, extend the design system or the
-architecture, and write that down in the plan (section "Fit") and, for navigation, data or
-layer changes, in an ADR. If that restructuring is too big for this PR, build it as its own
+architecture, and write that down in the plan (section "Fit"). Only a structural decision
+(new project, layer, dependency, kind of store, data contract, hosting or security boundary)
+also gets a short ADR ([when an ADR](../adr/README.md#when-an-adr-when-not)); navigation, pages
+and flows are design and stay in the plan. If that restructuring is too big for this PR, build it as its own
 stage first (stacked, section 4a) and note the feature as depending on it; do not ship the
 feature as a bolt-on "for now". A restructuring that moves or removes something people
 already use is named in the PR body and the changelog, and reported to Marvin in the final
@@ -195,7 +197,12 @@ message.
 
 ### 4c. Write the plan
 
-File `docs/plans/auto-<YYYY-MM-DD>-<slug>.md` with: status/date/origin (automatic),
+**Where the plan goes.** A feature with stages, a design stage or several PRs gets one
+plan file per feature, `docs/plans/<feature>.md` (no date in the name; later stages update the
+same file and its stage table). A fix, chore, dedupe or a feature that fits in one PR writes
+no plan file: the plan is the section "Plan" of the PR body. Rules: [plans README](../plans/README.md).
+
+The plan has: status/date/origin (automatic),
 problem and benefit, alternatives considered and why rejected, **fit** (the answers from
 4b: where it lives in the flow, which existing concepts and components it reuses, what
 was restructured and why), design (affected projects/files, data model, UI),
@@ -204,6 +211,16 @@ was restructured and why), design (affected projects/files, data model, UI),
 ingest, what at runtime; if it does not fit the picture, first write an ADR following
 `docs/adr/README.md` instead of building around it), test strategy, risks, acceptance
 criteria, explicitly out of scope.
+**ADR or plan?** An ADR records a structural decision in about one page; the feature's
+design (flow, pages, texts, rules, stages, limits) never goes into an ADR. A feature that
+also makes a structural decision writes both and links them.
+
+**When the feature is live, its plan goes.** The PR that ships the last open stage of a
+feature deletes `docs/plans/<feature>.md`. Before that it moves what stays useful (how it
+works, rules not obvious from the code, deliberate limits, rejected alternatives) into a
+short `docs/features/<feature>.md` ([features README](../features/README.md)) or into an ADR,
+and points every reference to the plan (code comments, docs, mock-ups) there. A feature
+document, like the README and help, is kept true by later PRs that change the feature.
 New ideas that come up on the way go only into the PR body under "Ideas for later" (the
 idea agent picks them up); do not touch `ideas.md` (avoids conflicts between parallel PRs).
 
@@ -253,7 +270,8 @@ properties of a page next to the code that uses them, not at the end of `@code`.
 
 ## 5. Finish the PR
 
-PR against `master` (or the stack base), English title, body: link to the plan, what
+PR against `master` (or the stack base), English title, body: link to the plan file or the
+section "Plan", what
 changes for users, proof of testing, known limits, "Ideas for later". No AI attribution
 (see 0.4). If the PR is not open yet, open it as a draft. Then:
 1. `git merge origin/master` (resolve conflicts now, do not leave them to the reviewer),
@@ -396,7 +414,8 @@ does not apply, justify briefly as "n/a" in the PR body.
   blocks new copy-paste, `scripts/check.sh duplication`); Razor
   pages get data through interfaces, not directly from SQLite (keeps the way to native apps
   open, ADR 0004). A new project, data store or contract change updates
-  `docs/architecture.md` in the same PR.
+  `docs/architecture.md` in the same PR. ADRs only for structural decisions; feature designs
+  live in `docs/plans/` until live and then, if still useful, in `docs/features/`.
 - **Traceability:** tests for new logic, a changelog fragment, feature map status, README,
   docs and help where the change makes them outdated (definition of done in 4d).
 

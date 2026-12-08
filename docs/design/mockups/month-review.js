@@ -1,4 +1,4 @@
-// Mock-up of the monthly review (ADR 0052, plan docs/plans/auto-2026-12-08-month-review-design.md).
+// Mock-up of the monthly review (docs/features/monthly-review.md).
 // Not shipped code: it rewrites the live diary page in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), open
 // `/tagebuch` at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with

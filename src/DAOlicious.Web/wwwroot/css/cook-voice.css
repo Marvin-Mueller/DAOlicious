@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Voice in the cooking mode (ADR 0043, js/cook-voice.js): the switch in the cooking bar
+   Voice in the cooking mode (docs/features/voice-in-cooking-mode.md, js/cook-voice.js): the switch in the cooking bar
    rings in the accent colour while it listens, the read-aloud button sits at the end of
    the step label, the pill below the bar says what was heard.
 --------------------------------------------------------------------------- */
