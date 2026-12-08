@@ -18,6 +18,7 @@ internal static class AccessEndpoints
     {
         MapManageEndpoints(app);
         MapAgentKeyEndpoints(app);
+        Household.HouseholdDeleteEndpoints.MapHouseholdDeleteEndpoints(app);
 
         // Invite a person from their page: the link (secret token) is shown once there, and
         // the new account becomes that person.

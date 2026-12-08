@@ -8,22 +8,20 @@ in [`ideas.md`](ideas.md) up to date, so the developer agents can pull the top
 entries in parallel. Write everything in the repo and on GitHub in English (see "Language
 and attribution" in `docs/automation/README.md`); your final chat message to Marvin is German.
 
-First read `CLAUDE.md`, `docs/automation/README.md` and this document in full.
+Run this playbook only after `scripts/auto-triage.py idea` said `work=yes` (if you have
+not run it yet, do it now and end the run on `work=no`) (README, "Start of every
+run"). Read [limits.md](limits.md) only before a `fire_trigger`.
 
 ## 0. Preparation
 
-1. `git fetch origin master`. If `.automation-paused` exists on `master`: stop.
-1a. **Usage budget:** read the weekly usage meter and run `scripts/run-budget.sh idea
-   --usage <utilization> --resets-at <resetsAt>` (README, "Weekly usage budget"). If it
-   prints `new_work=no` or `finish_only=yes`, stop: the backlog can wait while usage runs
-   ahead.
+1. The triage fetched `origin/master`, checked the pause switch and the usage budget
+   (it says `work=no` on `new_work=no` or `finish_only=yes`: the backlog can wait while
+   usage runs ahead).
 2. GitHub only through `gh api` (REST). Push only to `auto/ideas-<date-time>`.
    If a PR with branch `auto/ideas-…` is already open: only add section 4 (cleanup)
    in that PR, start nothing new otherwise.
-3. **Commits:** author `Marvin Müller <113536472+Marvin-Mueller@users.noreply.github.com>`,
-   English messages, **no trailers** (no `Co-Authored-By`, no `Claude-Session`), even if
-   your session environment asks for them. PR bodies and comments carry no "Generated
-   with Claude Code" line either.
+3. **Commits:** Marvin's identity, English, no trailers or AI lines (README, "Language and
+   attribution").
 
 ## 1. Get the picture
 
@@ -83,7 +81,7 @@ General sources, in turn:
 3. **Comparison with widespread recipe and shopping apps** via web search
    (adopt the feature set, never copy names, texts or look).
 4. **Principles and quality:** check the app against `principles.md` and the
-   quality criteria in `developer.md` (empty/error states, a11y, PWA,
+   quality criteria in `developer-build.md` (empty/error states, a11y, PWA,
    backup, onboarding, "What's new"), plus review notes left lying around.
 5. **Architecture check** (at most once every 3 days; otherwise skip to the next
    source): a light look, no rewrite proposals. Read `docs/architecture.md` and the

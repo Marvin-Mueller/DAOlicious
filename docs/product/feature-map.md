@@ -43,7 +43,7 @@ turn into clutter.
   item next to it. Same terms everywhere.
 - Sensible defaults instead of settings; show advanced things only on request.
 - **Fit instead of bolt-on** (Marvin, 2026-12-08): every feature starts with a fit check
-  (navigation, concepts, design system, architecture; `developer.md` section 4b) and adapts
+  (navigation, concepts, design system, architecture; `developer-build.md` section 4b) and adapts
   the app where it does not fit; the reviewer blocks bolt-ons. The idea agent checks the
   whole app's coherence daily and as areas pile up, and proposes consolidations
   (`idea-finder.md`, source "Coherence check").
@@ -132,7 +132,7 @@ other gaps).
 | Scale servings to "Today for" (people + guests), recipe page and shopping list | ✅ M | `servings` column from schema.org `recipeYield`, backfill at startup, household correction |
 | Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode, shopping list and week plan | ✅ | `kids-profiles` stage 1, `kids-plan-portions` stage 2, `kids-help-steps` stage 4: steps kids can help with marked in the cooking mode (wish 26b, [plans/kids.md](../plans/kids.md)); next: "Mag es mild" |
 | Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche` |
-| **Choose together**: vote on tonight's dish from three suggestions that suit the whole party, the winner goes into the week plan | ✅ | "Today" card on the recipe list, [plans/dish-vote.md](../plans/dish-vote.md) (wish 31b); guests of tonight vote on their invitation page (31c); swapping a candidate and sharing the link still open |
+| **Choose together**: vote on tonight's dish from three suggestions that suit the whole party, the winner goes into the week plan | ✅ | "Today" card on the recipe list, [features/dish-vote.md](../features/dish-vote.md) (wish 31b); guests of tonight vote on their invitation page (31c); whoever started it swaps a candidate through a pick mode ("Zur Wahl" on the recipe page) and shares the link |
 | Move a planned dish to another day or meal (party, leftovers mark and fresh lines follow) | ✅ | sheet next to the dish, `MealPlan.Move` |
 | "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | `WeekFill` |
 | "Surprise me": the free evenings from dishes everyone of the party gave 4 or 5 stars and tolerated, Green before Yellow | ✅ | wish 37b, [features/surprise-me.md](../features/surprise-me.md), `WeekFillMode` |
@@ -176,7 +176,7 @@ other gaps).
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | PDF via the print view (#44); a public link was rejected (`rejected.md`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading, "added by" per account |
-| Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263), recipes and background jobs per household (17b part 2, #314), backup per household (17b part 3, #317), isolation checks (17d, #330); another household by invitation link from Settings, "Other households" (17c); send a vetted recipe with note, photos and tolerated count to another household from the share sheet (17e); sign-up limits and the privacy note for invited households (17f stage 1, `docs/plans/public-readiness.md`); later stages of 17f in `docs/plans/households.md` |
+| Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263), recipes and background jobs per household (17b part 2, #314), backup per household (17b part 3, #317), isolation checks (17d, #330); another household by invitation link from Settings, "Other households" (17c); send a vetted recipe with note, photos and tolerated count to another household from the share sheet (17e); sign-up limits and the privacy note for invited households (17f stage 1, `docs/plans/public-readiness.md`); delete a household from Settings, typed name to confirm (17f stage 2); later stages of 17f in `docs/plans/households.md` |
 | Print a recipe or save it as PDF (ingredients with the substitute for the chosen party, reasons as numbered notes) | ✅ M | print view |
 | Shopping together: live ticks for everyone, aisles or markets split between people | ⬜ M | design and ADR (wish 42a, #357); 42b (one market) and 42c (several markets) follow |
 | Our version of a recipe: the household's changes as its own version, the original one tap away | ⬜ M | design and ADR (wish 43a, #355); 43b follows |

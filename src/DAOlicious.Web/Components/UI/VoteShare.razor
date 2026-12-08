@@ -1,0 +1,21 @@
+@using DAOlicious.Web.Accounts
+@* "Link teilen" under the ballot (docs/features/dish-vote.md, decision 7): the recipe list's
+   address through the system share sheet, or copied where there is none (js/app.js,
+   [data-share-from]). It opens the same card for anyone of the household; there are no
+   live updates, so the link is how the others hear that a vote runs. *@
+<div class="vote__share" data-share-from="vote-link" data-share-title="@T["Vote.Share.Title"]" data-testid="vote-share">
+    <label for="vote-link" class="visually-hidden">@T["Vote.Share.Link"]</label>
+    <input id="vote-link" class="input" readonly value="@_link" />
+    <button type="button" class="btn btn--quiet btn--sm" data-share hidden><Icon Name="share" />@T["Vote.Share"]</button>
+    <button type="button" class="btn btn--quiet btn--sm" data-copy hidden><Icon Name="copy" />@T["Guests.Link.Copy"]</button>
+    <p class="hint" role="status" data-copy-status="@T["Guests.Link.Copied"]"></p>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string _link = "/";
+
+    protected override void OnParametersSet() =>
+        _link = HttpContext is null ? "/" : $"{AccountEndpoints.Origin(HttpContext.Request)}/";
+}
