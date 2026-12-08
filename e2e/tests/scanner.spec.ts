@@ -111,3 +111,70 @@ test('Check a product: the self-hosted barcode reader loads and runs under the C
   expect(found).toBe(0);
   expect(await page.evaluate(() => (window as unknown as { cspViolations: string[] }).cspViolations)).toEqual([]);
 });
+
+// A stand-in camera: a grey canvas stream that answers after a short delay, like a real one,
+// so the starts of an in-place re-render (`toggle` and `enhancedload`) really overlap. Every
+// track handed out is kept, so the test can see whether one is left running.
+type FakeCamera = { tracks: MediaStreamTrack[]; calls: number; hidden: boolean };
+const fakeCamera = () => {
+  const cam: FakeCamera = { tracks: [], calls: 0, hidden: false };
+  (window as unknown as { cam: FakeCamera }).cam = cam;
+  Object.defineProperty(document, 'visibilityState', { get: () => (cam.hidden ? 'hidden' : 'visible') });
+  const getUserMedia = async () => {
+    cam.calls++;
+    await new Promise(r => setTimeout(r, 250));
+    const canvas = document.createElement('canvas');
+    canvas.width = 320;
+    canvas.height = 240;
+    const context = canvas.getContext('2d')!;
+    setInterval(() => { context.fillStyle = '#888'; context.fillRect(0, 0, 320, 240); }, 100);
+    const stream = canvas.captureStream(10);
+    cam.tracks.push(...stream.getTracks());
+    return stream;
+  };
+  Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true });
+};
+
+const liveTracks = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => (window as unknown as { cam: FakeCamera }).cam.tracks.filter(t => t.readyState === 'live').length);
+
+test('Check a product: the camera keeps working after "Next product" and after the background', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone tool');
+
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(fakeCamera);
+  await page.goto('/einkauf?scan=2000000000015');
+  const sheet = page.locator('#scan');
+  await expect(sheet.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+
+  // Next product: back on the camera step with exactly one running camera, no "no camera" hint.
+  await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());
+  const view = sheet.locator('[data-scan-view]');
+  await expect(view).toBeVisible();
+  await expect(sheet.getByText('Kamera nicht verfügbar')).toBeHidden();
+  await expect.poll(() => liveTracks(page)).toBe(1);
+  // Overlapping starts are settled, not stacked: still one camera a moment later.
+  await page.waitForTimeout(600);
+  expect(await liveTracks(page)).toBe(1);
+  await expect(view).toBeVisible();
+
+  // App in the background frees the camera; back in front it comes back on its own.
+  await page.evaluate(() => {
+    (window as unknown as { cam: FakeCamera }).cam.hidden = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(() => liveTracks(page)).toBe(0);
+  await page.evaluate(() => {
+    (window as unknown as { cam: FakeCamera }).cam.hidden = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(() => liveTracks(page)).toBe(1);
+  await expect(view).toBeVisible();
+  await expect(sheet.getByText('Kamera nicht verfügbar')).toBeHidden();
+
+  // Closing stops it.
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect.poll(() => liveTracks(page)).toBe(0);
+  expect(errors).toEqual([]);
+});

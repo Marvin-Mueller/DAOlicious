@@ -12,6 +12,11 @@
     let stream = null;
     let timer = null;
     let detect = null;
+    // Every start and stop gets a new generation; an older start that is still waiting for
+    // the camera sees it lost and stops its own stream instead of taking over (a re-render
+    // fires both `toggle` and `enhancedload`, so two starts overlap).
+    let generation = 0;
+    let startingFor = null;
 
     const sheet = () => document.querySelector('[data-scan-sheet]');
 
@@ -28,6 +33,7 @@
     };
 
     const stop = () => {
+        generation++;
         clearTimeout(timer);
         timer = null;
         stream?.getTracks().forEach(t => t.stop());
@@ -80,9 +86,9 @@
         form.requestSubmit();
     };
 
-    const scanLoop = (video, form) => {
+    const scanLoop = (video, form, mine) => {
         timer = setTimeout(async () => {
-            if (!stream) return;
+            if (!stream || mine !== generation) return;
             try {
                 const [hit] = await detect(video);
                 if (hit && /^\d{8,14}$/.test(hit.text)) {
@@ -90,7 +96,7 @@
                     return;
                 }
             } catch { /* a frame that cannot be read: try the next one */ }
-            if (stream) scanLoop(video, form);
+            if (stream && mine === generation) scanLoop(video, form, mine);
         }, intervalMs);
     };
 
@@ -113,26 +119,46 @@
         const form = el.querySelector('[data-scan-form]');
         const noCamera = el.querySelector('[data-scan-nocam]');
         el.querySelector('[data-scan-offline]')?.toggleAttribute('hidden', navigator.onLine);
-        if (!view || !form || stream) return;
+        if (!view || !form) return;
         if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
             if (noCamera) noCamera.hidden = false;
             return;
         }
+        const video = view.querySelector('video');
+        // Already live in this very sheet, or already starting for it: nothing to do.
+        if ((stream && video.srcObject === stream) || startingFor === video) return;
+        stop();
+        const mine = generation;
+        const lost = () => mine !== generation || !el.isConnected || !el.matches(':popover-open');
+        startingFor = video;
+        let own = null;
         try {
-            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-            if (!el.matches(':popover-open')) { stop(); return; } // closed while asking for permission
-            const video = view.querySelector('video');
+            own = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+            if (lost()) { own.getTracks().forEach(t => t.stop()); return; }
+            stream = own;
             video.srcObject = stream;
             await video.play();
+            if (lost()) return;
             view.hidden = false;
+            if (noCamera) noCamera.hidden = true;
             setUpTorch(view, stream.getVideoTracks()[0]);
             detect ??= await makeDetector();
-            scanLoop(video, form);
+            if (lost()) return;
+            scanLoop(video, form, mine);
         } catch {
+            if (mine !== generation) { own?.getTracks().forEach(t => t.stop()); return; }
             stop();
             view.hidden = true;
             if (noCamera) noCamera.hidden = false;
+        } finally {
+            if (startingFor === video) startingFor = null;
         }
+    };
+
+    // The open sheet on its camera step, if there is one.
+    const openCameraSheet = () => {
+        const el = sheet();
+        return el?.matches(':popover-open') && el.querySelector('[data-scan-view]') ? el : null;
     };
 
     // Opening starts the camera; closing stops it and takes the step out of the address,
@@ -157,11 +183,17 @@
     }, true);
 
     document.addEventListener('submit', e => { if (e.target.matches?.('[data-scan-form]')) stop(); }, true);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') stop(); });
+    // Hidden (app switched, screen off): free the camera. Visible again with the sheet still
+    // on its camera step: start it again, so the viewport does not stay black.
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { stop(); return; }
+        const el = openCameraSheet();
+        if (el) start(el);
+    });
     // After an in-place re-render the sheet may already be open with a fresh camera step.
     window.Blazor?.addEventListener('enhancedload', () => {
-        const el = sheet();
-        if (el?.matches(':popover-open') && el.querySelector('[data-scan-view]')) start(el);
-        else if (!el?.querySelector('[data-scan-view]')) stop();
+        const el = openCameraSheet();
+        if (el) start(el);
+        else if (!sheet()?.querySelector('[data-scan-view]')) stop();
     });
 })();
