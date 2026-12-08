@@ -70,7 +70,7 @@ public sealed partial class AgentDemoHousehold(
             // Shutting down.
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException
-            or System.ComponentModel.Win32Exception or Microsoft.Data.Sqlite.SqliteException)
+            or System.ComponentModel.Win32Exception or System.Data.Common.DbException)
         {
             LogFailed(logger, ex.Message);
         }
