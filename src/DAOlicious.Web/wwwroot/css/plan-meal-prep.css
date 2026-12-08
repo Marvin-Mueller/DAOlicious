@@ -12,14 +12,3 @@
 .plan-meal-prep .chip:has(input:disabled) { opacity: 0.55; cursor: default; }
 .plan-meal-prep__freezer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
 .plan-meal-prep__freezer .plan-meal-prep__label { margin-bottom: 0; }
-.plan-meal-prep__count {
-    width: 3rem;
-    border: 0;
-    background: transparent;
-    color: var(--color-text);
-    -moz-appearance: textfield;
-    appearance: textfield;
-}
-.plan-meal-prep__count::-webkit-inner-spin-button,
-.plan-meal-prep__count::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.plan-meal-prep__count:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }

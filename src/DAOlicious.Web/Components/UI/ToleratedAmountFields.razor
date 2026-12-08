@@ -1,0 +1,35 @@
+@using DAOlicious.Domain
+@* "Tolerated up to X g" per word of "Verträgt trotzdem" (docs/features/personal-thresholds.md),
+   changed in place with a stepper instead of removing the chip and waiting for a new offer.
+   Posted with the person form as upToWord/upToGrams pairs; an empty field means "in any
+   amount". Steps of 5 g, of 1 g below 10 g like the offers (js/tolerated-amount.js); without
+   script the number is typed. The server keeps an amount only while its word stays ticked. *@
+@if (Amounts.Count > 0)
+{
+    <div class="upto" data-testid="tolerated-amounts">
+        <p class="field__label">@T["People.UpTo.Label"]</p>
+        <ul class="upto__list">
+            @foreach (var (word, grams, index) in Amounts.OrderBy(a => a.Key, StringComparer.CurrentCultureIgnoreCase).Select((a, i) => (a.Key, a.Value, i)))
+            {
+                var id = $"upto-{index}";
+                <li class="upto__row">
+                    <label for="@id" class="upto__word">@word</label>
+                    <input type="hidden" name="upToWord" value="@word" />
+                    <div class="stepper" role="group" aria-label="@T["People.UpTo.For", word]" data-upto-stepper>
+                        <button type="button" class="stepper__btn" data-upto-step="-1" aria-label="@T["People.UpTo.Less", word]"><Icon Name="minus" /></button>
+                        <input id="@id" type="number" name="upToGrams" class="stepper__value stepper__input" inputmode="numeric"
+                               min="1" max="@ToleratedAmounts.MaxGrams" value="@grams" />
+                        <span class="upto__unit" aria-hidden="true">g</span>
+                        <button type="button" class="stepper__btn" data-upto-step="1" aria-label="@T["People.UpTo.More", word]"><Icon Name="plus" /></button>
+                    </div>
+                </li>
+            }
+        </ul>
+        <p class="hint">@T["People.UpTo.Hint"]</p>
+    </div>
+}
+
+@code {
+    /// <summary>The person's stored amounts (word to grams per serving).</summary>
+    [Parameter] public IReadOnlyDictionary<string, int> Amounts { get; set; } = new Dictionary<string, int>();
+}

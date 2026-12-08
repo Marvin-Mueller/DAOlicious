@@ -42,7 +42,7 @@
             <label for="@($"{SheetId}-freezer")" id="@($"{SheetId}-freezer-label")" class="plan-meal-prep__label">@T["Plan.MealPrep.Freezer"]</label>
             <div class="stepper" role="group" aria-labelledby="@($"{SheetId}-freezer-label")" data-meal-prep-stepper>
                 <button type="button" class="stepper__btn" data-step="-1" aria-label="@T["Plan.MealPrep.Freezer.Less"]"><Icon Name="minus" /></button>
-                <input id="@($"{SheetId}-freezer")" type="number" name="einfrieren" class="stepper__value plan-meal-prep__count"
+                <input id="@($"{SheetId}-freezer")" type="number" name="einfrieren" class="stepper__value stepper__input"
                        inputmode="numeric" min="0" max="@MealPrep.MaxFreezerPortions" value="@Meal.FreezerPortions" />
                 <button type="button" class="stepper__btn" data-step="1" aria-label="@T["Plan.MealPrep.Freezer.More"]"><Icon Name="plus" /></button>
             </div>
