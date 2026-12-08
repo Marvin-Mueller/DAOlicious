@@ -47,9 +47,14 @@ the public repository from the app.
 ## Consequences
 - The only outbound HTTP call of the app. It is on a meta page, never on the rating path:
   verdicts stay deterministic and offline (ADR 0001).
-- Backlog and PR titles stay English (repo language) in every UI language, by decision:
-  agents write them in English, and translating them would need a network or LLM call on
-  this page. "Live" is localized because it comes from the translated changelog.
+- Backlog titles are English (repo language). Amended 2026-12-08
+  (`roadmap-titles-localized`): optional translations per backlog slug ship with the app in
+  `src/DAOlicious.Web/Locales/roadmap/<code>.json` (`"slug": "Title"`, `RoadmapTitles`), used
+  for planned items and for pull requests on `auto/<slug>`. A slug without a translation
+  keeps the English title; a language only falls back within itself (Swiss German to
+  German), never to another language. No network or LLM call is added. Titles of manual
+  pull requests stay English. "Live" is localized because it comes from the translated
+  changelog.
 - Fly machines share egress IPs, so the anonymous limit of 60 requests per hour may be
   shared with other tenants. The fallback (last good board, retry after a minute) covers
   a rate-limited answer.

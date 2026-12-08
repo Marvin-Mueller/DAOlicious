@@ -76,7 +76,7 @@
                     <li>
                         @* The visible text is the link's name (WCAG 2.5.3, speech control); where it leads follows hidden. *@
                         <a href="@work.Url" class="roadmap-item roadmap-item--link" target="_blank" rel="noopener">
-                            <span class="roadmap-item__title">@work.Title</span>
+                            <span class="roadmap-item__title">@RoadmapTitles.Shared.For(T.Language, work.Slug, work.Title)</span>
                             <span class="roadmap-item__meta">
                                 <span class="roadmap-tag @TagClass(work.Status)">@StatusText(work.Status)</span>
                                 <span class="roadmap-item__ref">#@work.Number</span>
