@@ -12,6 +12,7 @@
         <p class="hint more__subhint">@T["People.Allergies.SingleNuts"]</p>
         @Chips(TraitText.SingleNuts)
     </details>
+    @AllergyExtra
 </fieldset>
 <fieldset class="group__set diet">
     <legend class="group__legend">@T["People.Diet"]</legend>
@@ -33,6 +34,9 @@
     [Parameter] public FoodTraits Avoid { get; set; }
 
     [Parameter] public Diet Diet { get; set; } = Diet.Omnivore;
+
+    /// <summary>Extra fields under the allergy chips (the "small amounts" switches on the person page).</summary>
+    [Parameter] public RenderFragment? AllergyExtra { get; set; }
 
     /// <summary>Extra fields under the diet chips (the rennet switch on the person page).</summary>
     [Parameter] public RenderFragment? DietExtra { get; set; }

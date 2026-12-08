@@ -108,10 +108,20 @@ public sealed record FlaggedIngredient(
     /// </summary>
     IReadOnlyList<Substitution>? Alternatives = null,
     /// <summary>Canonical name of the recipe line this flag belongs to (links flag and ingredient line).</summary>
-    string? CanonicalName = null)
+    string? CanonicalName = null,
+    /// <summary>
+    /// Amount class per serving for each dose-sensitive trait of the line (ADR 0028, ingest);
+    /// null = none decided (older rows, traits without a threshold): everything counts.
+    /// </summary>
+    IReadOnlyDictionary<FoodTraits, DoseClass>? Doses = null)
 {
     /// <summary>The intrinsic load of the flagged ingredient.</summary>
     public IngredientLoad Load => new(HistamineClass, FreshnessDependent, Lactose, Contains, MayContain);
+
+    /// <summary>Traits this line brings only in a small amount per serving.</summary>
+    public FoodTraits SmallDose => (Doses ?? new Dictionary<FoodTraits, DoseClass>())
+        .Where(d => d.Value == DoseClass.Small)
+        .Aggregate(FoodTraits.None, (all, d) => all | d.Key);
 
     /// <summary>Candidates for the runtime choice; falls back to the single suggestion.</summary>
     public IReadOnlyList<Substitution> Candidates =>
@@ -192,6 +202,13 @@ public sealed record IntoleranceSettings(
     /// side. Wins over <see cref="Tolerated"/>. null = none.
     /// </summary>
     public IReadOnlyList<string>? NotTolerated { get; init; }
+
+    /// <summary>
+    /// Avoided traits where a small amount per serving is fine for this person (ADR 0028; only
+    /// <see cref="TraitDoseRule.Dosable"/> counts). A line the ingest classed as small then no
+    /// longer counts for that trait; an unknown amount always does.
+    /// </summary>
+    public FoodTraits SmallAmountsFine { get; init; }
 
     /// <summary>Whether the person tolerates this ingredient by their own experience.</summary>
     public bool Tolerates(string? canonicalName) =>
