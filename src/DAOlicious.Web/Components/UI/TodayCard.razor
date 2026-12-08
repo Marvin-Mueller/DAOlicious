@@ -87,7 +87,7 @@
 
         // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive.
         bool Sensitive(PlannedMeal m) => Audiences.Resolve(m.AudienceKey).Settings.Any(s => s.HistamineActive);
-        var leftovers = Leftovers.Roles(plan.Where(m => m.Day >= today), Sensitive);
+        var leftovers = Leftovers.Roles(plan, Sensitive); // the whole plan: a batch cooked before today still feeds today
         _fresh = [.. TodayGlance.FreshAhead(plan, today, leftovers)
             .Where(Sensitive)
             .Select(m => (Meal: m, Recipe: recipes.GetById(m.RecipeId, language)))

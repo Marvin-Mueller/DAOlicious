@@ -456,6 +456,12 @@ Stars, "cook again?", a taste axis separate from tolerance.
   asks "Did the substitute work?" (one tap, optional). Liked substitutes are offered first
   for that household; a substitute that did not work moves down. Counting only, per
   household, never changes the knowledge base.
+- **Decided (36a, [ADR 0056](../adr/0056-substitute-sheet-and-household-learning.md)):** one
+  substitute sheet from the substitute's name in the "why" rows and "Check an ingredient",
+  showing only what the stored flag carries (amount, where it works, taste, what it brings
+  for the party, product hint, note, other substitutes); "Hat der Ersatz geklappt?" once per
+  household in "Wie war's?", stored as a household memory, and it only reorders the
+  substitutes that work for everyone: the verdict never changes, nothing is hidden.
 
 ## 37 Surprise me
 

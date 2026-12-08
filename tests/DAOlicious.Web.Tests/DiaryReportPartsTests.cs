@@ -1,0 +1,74 @@
+using DAOlicious.Web.Diary;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>Choosing the parts of the doctor report (ADR 0051, wish 29b).</summary>
+public sealed class ReportPartsTests
+{
+    [Fact]
+    public void NoValue_MeansTheDefaults_WithoutNotesAndNutrition()
+    {
+        Assert.Equal(ReportParts.Default, ReportParts.Parse(null));
+        Assert.Equal(ReportParts.Default, ReportParts.Parse([]));
+        Assert.Equal(new ReportParts(true, true, false, true, false), ReportParts.Default);
+    }
+
+    [Fact]
+    public void CommaListsAndRepeatedValues_AreRead_UnknownWordsIgnored()
+    {
+        Assert.Equal(new ReportParts(false, true, true, false, false), ReportParts.Parse(["uebersicht,naehrwerte,quatsch"]));
+        Assert.Equal(new ReportParts(true, false, false, true, true), ReportParts.Parse(["", "einstellungen", "eintraege", "notizen"]));
+    }
+
+    [Fact]
+    public void NotesWithoutEntries_AreDropped_AndTheEmptyMarkerMeansNothing()
+    {
+        Assert.Equal(new ReportParts(false, false, false, false, false), ReportParts.Parse(["notizen"]));
+        Assert.Equal(new ReportParts(false, false, false, false, false), ReportParts.Parse([""]));
+    }
+
+    [Theory]
+    [InlineData("einstellungen,uebersicht,eintraege")]
+    [InlineData("naehrwerte,eintraege,notizen")]
+    [InlineData("")]
+    public void Query_RoundTrips(string query) =>
+        Assert.Equal(query, ReportParts.Parse([query]).ToQuery());
+}
+
+/// <summary>The doctor report renders only the chosen parts and says so (ADR 0051).</summary>
+public sealed partial class DiaryEndpointTests
+{
+    [Fact]
+    public async Task Report_LeavesOutNotesByDefault_AndShowsThemWhenChosen()
+    {
+        _ = await PostAsync("/tagebuch/beschwerden", ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "2"), ("note", "Nachbarin krank"));
+
+        var standard = await Report("");
+        Assert.DoesNotContain("Nachbarin krank", standard, StringComparison.Ordinal);
+        Assert.Contains("Enthält: Einstellungen, Übersicht und Hinweise, Alle Einträge. Weggelassen: Nährwerte, Notizen.", standard, StringComparison.Ordinal);
+        Assert.Contains("report-footer", standard, StringComparison.Ordinal);
+        Assert.Matches(@"Erstellt am \S+ um \S+ für [^,]+, 4 Wochen\. Enthält:", standard);
+
+        var withNotes = await Report("&teile=eintraege,notizen");
+        Assert.Contains("Nachbarin krank", withNotes, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"report-person\"", withNotes, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"report-overview\"", withNotes, StringComparison.Ordinal);
+        Assert.Contains("Weggelassen: Einstellungen, Übersicht und Hinweise, Nährwerte.", withNotes, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Report_ChoiceSurvivesThePeriodLinks_AndTheSheetPreselectsIt()
+    {
+        var html = await Report("&teile=uebersicht,eintraege");
+
+        Assert.Contains("wochen=12&amp;teile=uebersicht%2Ceintraege", html, StringComparison.Ordinal);
+        Assert.Matches("value=\"uebersicht\" checked", html);
+        Assert.DoesNotMatch("value=\"einstellungen\" checked", html);
+        Assert.DoesNotContain("id=\"report-entries\"", await Report("&teile="), StringComparison.Ordinal);
+        Assert.Contains("Alle Teile weggelassen.", await Report("&teile="), StringComparison.Ordinal);
+    }
+
+    private Task<string> Report(string query) =>
+        _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}&wochen=4{query}", UriKind.Relative));
+}

@@ -131,6 +131,16 @@ public static class MealPlanEndpoints
             return Results.LocalRedirect(WeekUrl(ParseDay(form[WeekParam]) ?? today));
         });
 
+        // Meal prep (ADR 0042): the ticked later days eat from this meal, plus freezer portions.
+        _ = app.MapPost("/woche/vorkochen", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
+        {
+            var today = audiences.Today();
+            var days = form["tag"].Select(d => ParseDay(d)).OfType<DateOnly>().ToList();
+            var freezer = int.TryParse(form["einfrieren"], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : 0;
+            plan.SaveBatch(form["id"].ToString(), days, freezer, today);
+            return Results.LocalRedirect(WeekUrl(ParseDay(form[WeekParam]) ?? today));
+        });
+
         _ = app.MapPost("/woche/entfernen", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
         {
             var today = audiences.Today();
@@ -213,15 +223,18 @@ public static class MealPlanEndpoints
             .Where(c => c.Recipe is not null)
             .Select(c => Cooked(c.Recipe!, c.Cooking, audiences))];
 
-    /// <summary>The party of the cooking day plus everyone eating its leftovers; portions for all meals.</summary>
+    /// <summary>
+    /// The party of the cooking day plus everyone eating from the batch; portions for all meals
+    /// and the freezer (ADR 0042: one pot, substitutes for the union of the parties).
+    /// </summary>
     private static PlannedCooking Cooked(RecipeDetail recipe, Cooking cooking, AudienceResolver audiences)
     {
         var parties = cooking.Leftovers.Prepend(cooking.Meal).Select(m => audiences.Resolve(m.AudienceKey).People).ToList();
         return new PlannedCooking(
             recipe,
             [.. parties.SelectMany(p => p).DistinctBy(p => p.Id).Select(p => new ShoppingPerson(p.Name, p.Settings))],
-            cooking.Leftovers.Count == 0 ? null : parties.Sum(p => p.Count),
-            parties.Count,
+            cooking.IsBatch ? parties.Sum(p => p.Count) + cooking.Meal.FreezerPortions : null,
+            parties.Count + (cooking.Meal.FreezerPortions > 0 ? 1 : 0),
             cooking.Meal.Day);
     }
 }

@@ -2,8 +2,14 @@ using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.Data;
 
-/// <summary>Deletes recipes from SQLite (ADR 0013). The schema stays owned by the ingest (write_db.py).</summary>
-public sealed class SqliteRecipeCommands(string connectionString) : IRecipeCommands
+/// <summary>
+/// Deletes recipes from SQLite (ADR 0013). The schema stays owned by the ingest (write_db.py).
+/// With a <paramref name="household"/>, a purge removes that household's membership and the
+/// row only when no other household still has the recipe (ADR 0036, decision 5).
+/// </summary>
+/// <param name="connectionString">The recipe DB.</param>
+/// <param name="household">The household that purges, or null to delete rows outright (a household's own DB).</param>
+public sealed class SqliteRecipeCommands(string connectionString, string? household = null) : IRecipeCommands
 {
     /// <inheritdoc />
     public RecipeDeletion? Delete(string id)
@@ -15,7 +21,40 @@ public sealed class SqliteRecipeCommands(string connectionString) : IRecipeComma
 
         using var conn = new SqliteConnection(connectionString);
         conn.Open();
+        if (household is null || !RecipeHouseholds.HasTable(conn))
+        {
+            return household is null or RecipeHouseholds.Home ? DeleteRow(conn, id, null) : null;
+        }
+
+        // One transaction: no import can add a membership between the check and the delete.
+        using var tx = conn.BeginTransaction(System.Data.IsolationLevel.Serializable);
+        var owners = RecipeHouseholds.Owners(conn, id, tx);
+        var sees = owners.Contains(household) || (household == RecipeHouseholds.Home && owners.Count == 0);
+        if (!sees)
+        {
+            return null;
+        }
+
+        _ = owners.Remove(household);
+        var deletion = owners.Count == 0 ? DeleteRow(conn, id, tx) : KeepRow(conn, id, tx);
+        using (var leave = conn.CreateCommand())
+        {
+            leave.Transaction = tx;
+            leave.CommandText = "DELETE FROM recipe_households WHERE recipe_id = $id AND household_id = $household";
+            _ = leave.Parameters.AddWithValue("$id", id);
+            _ = leave.Parameters.AddWithValue("$household", household);
+            _ = leave.ExecuteNonQuery();
+        }
+
+        tx.Commit();
+        return deletion;
+    }
+
+    /// <summary>Deletes the row; returns what it was, or null if the id was not found.</summary>
+    private static RecipeDeletion? DeleteRow(SqliteConnection conn, string id, SqliteTransaction? tx)
+    {
         using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
         // One statement: no window in which another writer could change the row in between.
         cmd.CommandText = "DELETE FROM recipes WHERE id = $id RETURNING id, title, image_path";
         _ = cmd.Parameters.AddWithValue("$id", id);
@@ -24,5 +63,16 @@ public sealed class SqliteRecipeCommands(string connectionString) : IRecipeComma
         return reader.Read()
             ? new RecipeDeletion(reader.GetString(0), reader.GetString(1), reader.IsDBNull(2) ? null : reader.GetString(2))
             : null;
+    }
+
+    /// <summary>Another household still has the recipe: the row and its image stay.</summary>
+    private static RecipeDeletion? KeepRow(SqliteConnection conn, string id, SqliteTransaction tx)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "SELECT id, title FROM recipes WHERE id = $id";
+        _ = cmd.Parameters.AddWithValue("$id", id);
+        using var reader = cmd.ExecuteReader();
+        return reader.Read() ? new RecipeDeletion(reader.GetString(0), reader.GetString(1), ImagePath: null) : null;
     }
 }
