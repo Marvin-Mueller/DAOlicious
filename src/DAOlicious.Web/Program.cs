@@ -268,6 +268,8 @@ _ = app.UseAuthentication();
 var sitePassword = new SitePasswordOptions();
 app.Configuration.GetSection("Daolicious:Auth").Bind(sitePassword);
 sitePassword.IsDevelopment = app.Environment.IsDevelopment();
+// Automated checks from the cloud with the household's agent key (ADR 0038), read-only.
+_ = app.UseMiddleware<AgentAccessMiddleware>();
 _ = app.UseMiddleware<SitePasswordMiddleware>(sitePassword);
 _ = app.UseAuthorization();
 
