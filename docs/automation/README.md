@@ -36,7 +36,9 @@ review slots any more. Three roles, each as its own cloud session:
   live; then the plan is deleted and what lasts goes into `docs/features/<feature>.md`.
 - **Ideas** ([idea-finder.md](idea-finder.md)): a step of its own, separate from building.
   Collects and scores continuously; the result is the prioritized backlog in
-  [ideas.md](ideas.md) with a visible score. Marvin's wishes are always on top.
+  [ideas.md](ideas.md) with a visible score, in two tracks: about 70 % core (detection,
+  intolerances, substitutes, accuracy, quality) and 30 % breadth (Marvin's wishes in his
+  order, then the rest); developer.md 4a picks the due track.
 - **Developer** ([developer.md](developer.md)): nearly nonstop. A run starts hourly as a
   safety net; in between runs fire their successors themselves (developer.md section 8:
   one more run in parallel right after reserving a feature, one successor when a run stops
@@ -87,6 +89,7 @@ review slots any more. Three roles, each as its own cloud session:
 | `auto:changes-requested` | reviewer has findings or there is a conflict; the reviewer fires the developer right away |
 | `auto:in-progress` | a developer run is working on it right now (lock, expires after 2 h) |
 | `auto:stacked` | stacked PR, its base is another open PR |
+| `auto:core` | built from the core track (developer.md 4a counts it for the 70/30 split) |
 | `auto:needs-human` | the automation is stuck (e.g. > 4 rounds), Marvin decides |
 
 ## Throughput limits

@@ -130,8 +130,23 @@ Order, always the first **free** entry:
    details into plan and PR. If the wish cannot be built or is not allowed: close the issue
    with a short reason (rejected entirely: `rejected.md`) or set `auto:needs-human`; those
    do not count as free);
-2. "Marvin's wishes" in `docs/automation/ideas.md`, from the top;
-3. "Ready", highest score first.
+2. the next entry of the **track** that is due (below).
+
+**Two tracks (Marvin, 2026-12-08):** about 70 % of the feature work goes to the core of the
+app (precise detection per person, more intolerances, better substitutes, how sure a verdict
+is, and the quality that protects it), about 30 % finishes the breadth features already
+planned. Nothing planned is dropped; only the order changes. To pick the track, look at the
+last 10 merged PRs with label `auto` whose branch is neither `auto/ideas-…` nor
+`auto/fix-…`, plus the open drafts reserved in the last 2 hours: if fewer than 7 of them carry
+the label `auto:core`, take the **core track**, otherwise the **breadth track**. If the due
+track has no free entry, take the other one.
+- **Core track:** the table "Core track" in `docs/automation/ideas.md`, highest score first.
+- **Breadth track:** "Marvin's wishes" from the top (his order), then "Ready", highest score
+  first.
+
+A PR built from the core track carries the label `auto:core` next to `auto` (set it when you
+open the draft). A `feedback` or `prod-error` fix that corrects a verdict, a flag, a
+substitute or a knowledge-base entry carries it too.
 An entry is free if it is not listed under "In progress", has no unexpired `auto-fanout`
 reservation for another run, no open PR has its slug in the
 branch (`auto/<slug>`), no PR merged in the last 7 days had that branch (then it is done,
@@ -147,7 +162,7 @@ final message.
 
 **Reserve right away:** branch `auto/<slug>` from `origin/master` (or stacked, see below),
 push a first commit (the plan skeleton, or an empty commit when the plan lives in the PR body, section 4c) and open a **draft PR** (`"draft": true`) right
-away with the labels `auto` and `auto:in-progress`. That way no parallel run picks the same
+away with the labels `auto` and `auto:in-progress` (plus `auto:core` for a core entry). That way no parallel run picks the same
 entry. If your push is rejected because `auto/<slug>` already exists, a parallel run beat
 you: take the next free entry.
 
@@ -341,7 +356,8 @@ normal column by date). The conflict brake there blocks fan-out and successors.
 - **Fan-out** (at most once per run, right after reserving a backlog entry in 4a): fire
   one developer run if at least the fan-out threshold of more free entries remain (4a) and
   fewer open auto PRs carry `auto:in-progress` than "Max developer runs in parallel".
-  Before firing, reserve the next free entry for it with an `auto-fanout` ledger comment
+  Before firing, reserve the next free entry for it (track rule of 4a, counting your own
+  just-opened draft) with an `auto-fanout` ledger comment
   (entries with an unexpired `auto-fanout` comment are not free for anyone else). A run
   that starts takes an unexpired, untaken `auto-fanout` entry first (4a, before the
   normal order) and marks it taken; expired ones are free again.
