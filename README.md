@@ -88,7 +88,9 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline, and
   shared as an image, as text or on paper; below it, the words packs in that language
-  print for what to avoid, for the shop abroad.
+  print for what to avoid, for the shop abroad. A photographed menu, checked once, marks
+  each dish "probably not" or "ask about X", including what kitchens often add; never
+  "fine", because a menu names too little.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before
