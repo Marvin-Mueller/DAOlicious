@@ -51,13 +51,16 @@ public sealed class NutritionOutputTests
         Assert.Equal(2, lines.Count);
         Assert.Equal(0, lines[0].GetProperty("i").GetInt32());
         Assert.Equal(8, lines[0].GetProperty("n").GetArrayLength());
-        Assert.False(lines[0].TryGetProperty("flag", out _));
 
-        // The cream carries the lactose flag: its swaps line up with the flag's alternatives.
-        var cream = lines[1];
-        var flag = cream.GetProperty("flag").GetInt32();
-        var alternatives = json.RootElement.GetProperty("flags")[flag].GetProperty("alternatives").GetArrayLength();
-        Assert.Equal(alternatives, cream.GetProperty("swaps").GetArrayLength());
+        // A flagged line's swaps line up with its flag's alternatives: the cream carries the
+        // lactose flag, the potatoes the nightshade flag.
+        var flags = json.RootElement.GetProperty("flags");
+        foreach (var line in lines)
+        {
+            var flag = line.GetProperty("flag").GetInt32();
+            var alternatives = flags[flag].GetProperty("alternatives").GetArrayLength();
+            Assert.Equal(alternatives, line.TryGetProperty("swaps", out var swaps) ? swaps.GetArrayLength() : 0);
+        }
     }
 
     [Fact]
