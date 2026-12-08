@@ -169,7 +169,7 @@ other gaps).
 | Installable as an app (PWA) | ✅ | manifest + icons; shortcuts on the app icon (shopping list, week plan, import) in the UI language, manifest served per language (`Pwa/AppManifest.cs`) |
 | Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
 | Shopping list offline (tick off, sync later) | ✅ | ADR 0017 |
-| Native apps (App Store, Play Store) | ⬜ | decided: one .NET MAUI codebase with native screens, Swift extensions for Watch and widgets (ADR 0037); stages 18b to 18g; 18b part 1 (device tokens, passkey sign-in, read API `/api/app/v1`) built |
+| Native apps (App Store, Play Store) | ⬜ | decided: one .NET MAUI codebase with native screens, Swift extensions for Watch and widgets (ADR 0037); stages 18b to 18g; 18b part 1 (device tokens, passkey sign-in, read API `/api/app/v1`) and part 2 (shopping list, week plan and diary with outbox sync) built |
 | Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |
