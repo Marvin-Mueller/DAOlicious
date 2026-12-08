@@ -78,6 +78,22 @@ public sealed class PantryStore(HouseholdFolder household)
         return Change(all => Pantry.Update(all, key ?? "", left, opened));
     }
 
+    /// <summary>
+    /// Takes out what a cooked recipe used (<see cref="Pantry.TakeOut(IReadOnlyList{PantryItem}, IReadOnlyList{PantryUse}, IReadOnlyCollection{string}, DateOnly)"/>);
+    /// only keys of <paramref name="uses"/> count as "empty". Returns how many rows changed.
+    /// </summary>
+    public int TakeOut(IReadOnlyList<PantryUse> uses, IReadOnlyCollection<string> emptyKeys, DateOnly today)
+    {
+        var changed = 0;
+        _ = Change(all =>
+        {
+            var after = Pantry.TakeOut(all, uses, emptyKeys, today);
+            changed = all.Count - after.Count + after.Count(p => !all.Contains(p));
+            return after;
+        });
+        return changed;
+    }
+
     /// <summary>Removes a used-up item. True when it was there.</summary>
     public bool UseUp(string? key) => Change(all => Pantry.UseUp(all, key ?? ""));
 

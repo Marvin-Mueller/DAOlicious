@@ -1507,6 +1507,17 @@
   "Pantry.Item.Opened": "Offe sit",
   "Pantry.Item.Opened.Hint": "Läär la, solang's zue isch.",
   "Pantry.Item.UsedUp": "Ufbrucht",
+  "Pantry.Cooked.Open": "Was isch ufbrucht?",
+  "Pantry.Cooked.Title": "Was isch ufbrucht?",
+  "Pantry.Cooked.Keep": "Nüt ändere",
+  "Pantry.Cooked.Intro": "S Rezäpt het die Sache vo deheime brucht. Gliichi Mängine zieht d App ab; dr Haagge heisst: ganz ufbrucht.",
+  "Pantry.Cooked.Empty": "Läär",
+  "Pantry.Cooked.Unclear": "Mängi unklar: läär?",
+  "Pantry.Cooked.Gone": "{0} abzoge, nüt meh da",
+  "Pantry.Cooked.Taken": "{0} abzoge, {1} blibe",
+  "Pantry.Cooked.TakenUnclear": "{0} abzoge, Rescht unklar",
+  "Pantry.Cooked.Done.one": "Deheime aapasst: {0} Sach",
+  "Pantry.Cooked.Done.other": "Deheime aapasst: {0} Sache",
   "Shopping.PutAway": "Iruume",
   "Shopping.PutAway.Hint": "Iruume: Abghäklets chunnt mit Mängi u Datum under «Deheime».",
   "Home.Filter.Pantry": "Mit däm, wo deheime isch",
@@ -1521,5 +1532,7 @@
   "Pantry.Recipes.AlmostOnly.one": "{0} Rezäpt: fasch aues da",
   "Pantry.Recipes.AlmostOnly.other": "{0} Rezäpt: fasch aues da",
   "Help.Pantry.Q": "Wie fingt „Choche mit däm, wo deheime isch“ Rezäpt?",
-  "Help.Pantry.A": "D App vergliicht d Näme under „Deheime“ mit de Zuetate vo de Rezäpt, ohni Mängine: „Basmatireis“ zellt für Reis, „Tomate“ für Tomate. Salz, Pfäffer, Öl u Wasser zelle geng aus da. Es chöme Rezäpt, für die mindestens ei Zuetat da isch, zersch die, wo für „Hüt für“ passe, när die, wo am wenigschte fäut. D Ampele änderet sech nie."
+  "Help.Pantry.A": "D App vergliicht d Näme under „Deheime“ mit de Zuetate vo de Rezäpt, ohni Mängine: „Basmatireis“ zellt für Reis, „Tomate“ für Tomate. Salz, Pfäffer, Öl u Wasser zelle geng aus da. Es chöme Rezäpt, für die mindestens ei Zuetat da isch, zersch die, wo für „Hüt für“ passe, när die, wo am wenigschte fäut. D Ampele änderet sech nie.",
+  "Help.PantryCooked.Q": "Wie chunnt öppis vo „Deheime“ wider wäg?",
+  "Help.PantryCooked.A": "Nach em Poschte ruumsch Abghaaggets mit „Iruume“ ii. Am Änd vom Kochmodus fragt „Was isch ufbrucht?“ nach auem vo deheime, wo s Rezäpt für „Hüt für“ brucht het: Mängine i dr gliiche Einheit (o g u kg, ml u l) zieht d App ab, aus angere haagglisch ab, wenns läär isch. Ohni „Spichere“ änderet nüt. Einzelnes änderisch jederzyt under „Deheime“ mit emne Tipp uf d Zyle."
 }

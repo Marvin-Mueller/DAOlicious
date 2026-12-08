@@ -1,0 +1,102 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@using DAOlicious.Web.Shopping
+@inject IRecipeQuery RecipeQuery
+@inject AudienceResolver Audiences
+@inject RecipeExtrasStore Extras
+@inject PantryStore PantryRows
+
+@* "Was ist aufgebraucht?" on the cooking mode's last screen (wish 20b part 2, ADR 0040
+   point 4): only when the pantry holds something the recipe used. One quiet button opens a
+   sheet: amounts in the same unit are taken out automatically and shown, everything else
+   gets one checkbox "leer". Nothing changes without "Speichern" (POST, then back here). *@
+@if (Changed is not null)
+{
+    <p class="cook-used-up__done" role="status"><Icon Name="home" />@T.Plural("Pantry.Cooked.Done", Changed.Value)</p>
+}
+else if (_uses.Count > 0)
+{
+    <div class="cook-used-up" data-tour="cook-used-up">
+        <button type="button" class="btn btn--secondary" popovertarget="cook-used-up-sheet">
+            <Icon Name="home" />@T["Pantry.Cooked.Open"]
+        </button>
+        <form id="cook-used-up-sheet" popover class="sheet" method="post" action="@PantryCookedEndpoints.CookedPath" aria-labelledby="cook-used-up-title">
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+            <input type="hidden" name="schritt" value="@Step" />
+            <input type="hidden" name="original" value="@Original" />
+            <input type="hidden" name="fassung" value="@Version" />
+            <div class="sheet__head">
+                <h2 id="cook-used-up-title" class="sheet__title">@T["Pantry.Cooked.Title"]</h2>
+                <button type="button" class="btn btn--quiet" popovertarget="cook-used-up-sheet" popovertargetaction="hide">@T["Pantry.Cooked.Keep"]</button>
+            </div>
+            <p class="hint">@T["Pantry.Cooked.Intro"]</p>
+            <ul class="list cook-used-up__list">
+                @foreach (var use in _uses)
+                {
+                    <li class="cook-used-up__row">
+                        <span class="cook-used-up__name">@use.Name</span>
+                        <span class="cook-used-up__what">@What(use)</span>
+                        @if (!use.UsedUp)
+                        {
+                            <label class="cook-used-up__empty">
+                                <input type="checkbox" name="leer" value="@use.Key" />
+                                @T["Pantry.Cooked.Empty"]<span class="visually-hidden"> (@use.Name)</span>
+                            </label>
+                        }
+                    </li>
+                }
+            </ul>
+            <div class="sheet__actions">
+                <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+            </div>
+        </form>
+    </div>
+}
+
+@code {
+    /// <summary>The recipe being cooked.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Number of the last screen, to come back to it after saving.</summary>
+    [Parameter] public int Step { get; set; }
+
+    /// <summary>"1" when cooking in the original language (query <c>original</c>).</summary>
+    [Parameter] public string? Original { get; set; }
+
+    /// <summary>"original" when cooking the recipe as written (query <c>fassung</c>).</summary>
+    [Parameter] public string? Version { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    // Set after saving: how many pantry rows changed.
+    [SupplyParameterFromQuery(Name = PantryCookedEndpoints.DoneParam)]
+    private int? Changed { get; set; }
+
+    private IReadOnlyList<PantryUse> _uses = [];
+
+    protected override void OnParametersSet()
+    {
+        var recipe = RecipeQuery.GetById(RecipeId, Original == "1" ? ContentLanguage.Original : T.Language.Content);
+        _uses = recipe is null
+            ? []
+            : PantryCookedEndpoints.Uses(recipe, Audiences.Resolve(HttpContext), Extras.Get(RecipeId).Servings, PantryRows);
+    }
+
+    // "300 g weg, 200 g bleiben", "aufgebraucht" or "Menge unklar".
+    private string What(PantryUse use)
+    {
+        var culture = T.Language.Culture;
+        if (use.Taken.Count == 0)
+        {
+            return T["Pantry.Cooked.Unclear"];
+        }
+
+        var taken = DAOlicious.Data.Pantry.Format(use.Taken, culture);
+        return use.UsedUp
+            ? T["Pantry.Cooked.Gone", taken]
+            : use.Left.Count == 0
+                ? T["Pantry.Cooked.TakenUnclear", taken]
+                : T["Pantry.Cooked.Taken", taken, DAOlicious.Data.Pantry.Format(use.Left, culture)];
+    }
+}
