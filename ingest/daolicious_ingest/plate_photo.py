@@ -101,10 +101,10 @@ def picks(answer: dict[str, Any], ids: list[str]) -> list[str]:
 
 
 def _listing(recipes: list[dict[str, Any]]) -> str:
-    lines = [
-        f"{r['id']}: {r['title']}" + (f" ({', '.join(r['ingredients'])})" if r["ingredients"] else "")
-        for r in recipes
-    ]
+    lines = []
+    for r in recipes:
+        names = f" ({', '.join(r['ingredients'])})" if r["ingredients"] else ""
+        lines.append(f"{r['id']}: {r['title']}{names}")
     return "Recipes:\n" + "\n".join(lines)
 
 

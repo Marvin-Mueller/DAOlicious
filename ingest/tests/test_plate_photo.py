@@ -24,7 +24,7 @@ class FakeClient:
         self._fail = fail
         self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
 
-    def _create(self, **kwargs: Any) -> Any:  # noqa: ANN401 -- duck-typed response
+    def _create(self, **kwargs: Any) -> Any:
         self.requests.append(kwargs)
         if self._fail:
             raise RuntimeError("boom")
@@ -43,11 +43,15 @@ def _draft(tmp_path: Path, recipes: list[dict[str, Any]] | None = None) -> Path:
     (folder / "input").mkdir(parents=True)
     (folder / "input" / "plate.jpg").write_bytes(_jpeg())
     (folder / "kind.txt").write_text("plate", encoding="utf-8")
-    sent = recipes if recipes is not None else [
-        {"id": "risotto", "title": "Kürbisrisotto", "ingredients": ["Reis", "Kürbis"]},
-        {"id": "gratin", "title": "Kartoffelgratin", "ingredients": ["Kartoffel", "Rahm"]},
-        {"id": "salat", "title": "Linsensalat", "ingredients": ["Linsen"]},
-    ]
+    sent = (
+        recipes
+        if recipes is not None
+        else [
+            {"id": "risotto", "title": "Kürbisrisotto", "ingredients": ["Reis", "Kürbis"]},
+            {"id": "gratin", "title": "Kartoffelgratin", "ingredients": ["Kartoffel", "Rahm"]},
+            {"id": "salat", "title": "Linsensalat", "ingredients": ["Linsen"]},
+        ]
+    )
     (folder / "plate-candidates.json").write_text(
         json.dumps({"v": 1, "recipes": sent}), encoding="utf-8"
     )
@@ -113,18 +117,23 @@ def test_no_recipes_means_no_request(tmp_path: Path) -> None:
 
 
 def test_candidates_are_cleaned(tmp_path: Path) -> None:
-    folder = _draft(tmp_path, recipes=[
-        {"id": "a", "title": "A", "ingredients": [str(i) for i in range(12)]},
-        {"id": "a", "title": "again"},
-        {"id": "", "title": "no id"},
-        "junk",
-    ])
+    folder = _draft(
+        tmp_path,
+        recipes=[
+            {"id": "a", "title": "A", "ingredients": [str(i) for i in range(12)]},
+            {"id": "a", "title": "again"},
+            {"id": "", "title": "no id"},
+            "junk",
+        ],
+    )
     recipes = read_candidates(folder)
     assert [r["id"] for r in recipes] == ["a"]
     assert len(recipes[0]["ingredients"]) == 8
 
 
-def test_cli_dispatches_on_kind(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_dispatches_on_kind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     folder = _draft(tmp_path)
     fixture = tmp_path / "answer.json"
     fixture.write_text(json.dumps({"recipe_ids": ["risotto", "salat"]}), encoding="utf-8")
