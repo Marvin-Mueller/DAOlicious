@@ -208,7 +208,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
         Assert.Contains("diary-item__energy\">400 kcal", page, StringComparison.Ordinal);
         Assert.Contains("href=\"shortcuts://run-shortcut?name=DAOlicious%20Health&amp;input=text&amp;text=", page, StringComparison.Ordinal);
 
-        var report = await _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}", UriKind.Relative));
+        var report = await _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}&teile=naehrwerte,eintraege", UriKind.Relative));
         Assert.Contains("Durchschnitt pro Tag, aus 1 Tag mit erfassten Mahlzeiten.", report, StringComparison.Ordinal);
         Assert.Contains("1 Mahlzeit ohne Werte", report, StringComparison.Ordinal);
         Assert.Contains("Pasta mit Zucchini · 400 kcal", report, StringComparison.Ordinal);
@@ -343,7 +343,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
         Assert.Contains("1 Mahlzeiten und 1-mal Beschwerden eingetragen.", report, StringComparison.Ordinal);
         Assert.Contains("1-mal, davon 1-mal stark", report, StringComparison.Ordinal);
         Assert.Contains("Shakshuka", report, StringComparison.Ordinal);
-        Assert.Contains("Flush", report, StringComparison.Ordinal);
+        Assert.DoesNotContain("Flush", report, StringComparison.Ordinal); // notes only when chosen (ADR 0051)
         Assert.DoesNotContain("Alter Eintrag", report, StringComparison.Ordinal);
         Assert.Contains("data-print", report, StringComparison.Ordinal);
 

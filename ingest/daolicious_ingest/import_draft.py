@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest import translate_recipes as translation
+from daolicious_ingest.households import refuse_shared
 from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.recipe_images import _IMAGE_DIR_NAME, download_recipe_image
@@ -44,7 +45,13 @@ from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_web import canonical_url
 from daolicious_ingest.servings import parse_servings
 from daolicious_ingest.trash import deleted_recipe_ids
-from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
+from daolicious_ingest.write_db import (
+    HOME_HOUSEHOLD,
+    add_membership,
+    connect,
+    create_schema,
+    upsert_recipe,
+)
 
 #: Origins whose recipes are fetched again by "refresh all"; all others are re-rated
 #: from their stored lines.
@@ -93,6 +100,7 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     *,
     db_path: str,
     ingested_at: str,
+    household: str | None = HOME_HOUSEHOLD,
     draft_name: str,
     score_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     image_fetch_fn: Callable[[str], bytes] | None = None,
@@ -101,6 +109,9 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     translate: bool = True,
 ) -> dict[str, Any]:
     """Rate *draft* like a scraped recipe and store it. Returns the enriched dict.
+
+    *household* joins the recipe (ADR 0036); None only re-stores it ("refresh all"). A recipe
+    another household has too is refused (``SharedRecipeError``), not rewritten for both.
 
     Like a link import, the stored recipe is translated right away (ADR 0008 step 2)
     unless *translate* is false ("refresh all" translates everything afterwards).
@@ -152,7 +163,11 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     conn = connect(db_path)
     try:
         create_schema(conn)
+        if household is not None:
+            refuse_shared(conn, recipe_id, household)
         upsert_recipe(conn, enriched, ingested_at)
+        if household is not None:
+            add_membership(conn, recipe_id, household, ingested_at)
         conn.commit()
         effective_translator = translation.resolve(translator, db_path) if translate else None
         if effective_translator is not None:
@@ -209,6 +224,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m daolicious_ingest.import_draft")
     parser.add_argument("draft", help="Path of the reviewed draft.json")
     parser.add_argument("--db", default="data/recipes.db")
+    parser.add_argument(
+        "--household", default=HOME_HOUSEHOLD, help="Household that gets the recipe (ADR 0036)"
+    )
     args = parser.parse_args(argv)
     path = Path(args.draft)
     try:
@@ -218,6 +236,7 @@ def main(argv: list[str] | None = None) -> int:
             db_path=args.db,
             ingested_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
             draft_name=path.parent.name,
+            household=args.household,
         )
     except (OSError, ValueError) as exc:
         print(f"  ERR     {path}  -- {exc}")

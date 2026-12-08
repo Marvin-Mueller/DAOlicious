@@ -69,7 +69,7 @@ page in the same PR.
 |---|---|---|
 | `recipes.db` (SQLite) | Python ingest; runtime only deletes (trash) | recipes, flags, nutrition per line (`nutrition_json`, ADR 0031), translations, products from Open Food Facts ([ADR 0032](adr/0032-products-as-one-line-per-ingredient-recipes.md)), written recipe variants (`recipe_variants`, [ADR 0034](adr/0034-recipe-variants.md)); contract above |
 | `llm-role-cache.sqlite` | ingest | cache of borderline role decisions |
-| JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `markets.json`, `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`, `shopping-prices.json`, `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`, `pantry.json`, `menus.json` (rated menu dishes, wish 14c), `accounts.json` | the web app (one store class each, atomic write-then-move); paths and the shared lock come from `Household/HouseholdFolder` (ADR 0027); the stores of a household are built once in `Household/HouseholdStores` and resolve per request through `HouseholdRegistry` (the signed-in account's household, household one without a request), never as root singletons (ADR 0036) | household state; one household (one folder) today, several planned as tenants (ADR 0036: `households/<id>/`, recipes by membership); all listed in `DataFiles` and in the daily backup |
+| JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `markets.json`, `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`, `shopping-prices.json`, `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`, `pantry.json`, `menus.json` (rated menu dishes, wish 14c), `accounts.json` | the web app (one store class each, atomic write-then-move); paths and the shared lock come from `Household/HouseholdFolder` (ADR 0027); the stores of a household are built once in `Household/HouseholdStores` and resolve per request through `HouseholdRegistry` (the signed-in account's household, household one without a request), never as root singletons (ADR 0036) | household state; one household (one folder) today, several planned as tenants (ADR 0036: `households/<id>/`); recipes join a household by membership (`recipe_households`, read through `SharedRecipes.For(id)`); all listed in `DataFiles` and in the daily backup |
 | `recipe-images/`, own photos | ingest / web app | photos only in the backup with `?bilder=1`; Fly volume snapshots cover them |
 | `ops/` (`errors.jsonl`, feedback) | web app | operations, ADR 0009 |
 
@@ -107,9 +107,14 @@ they check for themselves.
 The native app (ADR 0037) talks to `/api/app/v1` (`Api/AppApi.cs`, contract in
 `Api/AppApiContracts.cs`): it signs in with the same passkeys and gets a token per device
 (`Authorization: Bearer daoapp_…`, only its hash in `accounts.json`, `AppDevice`), which ends
-with sign-out or when the account's security stamp changes. The routes only read stored data
-(recipes with their stored flags, people, groups); the app rates on the device with
-`DAOlicious.Domain`. A breaking change gets a new version prefix.
+with sign-out or when the account's security stamp changes. Recipes are read only (stored
+flags, people, groups); the app rates on the device with `DAOlicious.Domain`. Shopping list,
+week plan and diary (`Api/AppApiSync.cs`, `Api/AppApiDiary.cs`) are read and written through
+an outbox sync: the app sends its changes in order, each safe to replay (explicit states, ids
+made on the device), and gets the fresh state back; the shopping part shares `ShoppingSync`
+with the PWA's offline sync (ADR 0017). The token check fixes the request's account and
+household (`HouseholdRegistry.Pin`), so household stores are taken from the request services
+after it, never as handler parameters. A breaking change gets a new version prefix.
 
 ## Operations
 
