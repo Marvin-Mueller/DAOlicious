@@ -1,4 +1,4 @@
-# 0029. Nutrition as its own axis: per-line values at ingest, sums at runtime
+# 0031. Nutrition as its own axis: per-line values at ingest, sums at runtime
 
 - Status: accepted
 - Date: 2026-12-08
@@ -29,28 +29,42 @@ Three forces shape it:
 2. **Per line, decided at ingest.** For every ingredient line the ingest stores the grams it
    counted and eight nutrient amounts for the recipe's own servings: energy (kcal; kJ is
    derived), fat, saturates, carbohydrate, sugars, fibre, protein, salt (the EU 1169/2011
-   declaration plus fibre). For every substitute candidate on a flag it stores the same
-   vector for the candidate (same grams, the candidate's food). Lines without grams or
-   without a food are stored as "not counted" with their index.
+   declaration plus fibre). A line that carries a flag also stores the index of that flag
+   (`flag`) and one vector per substitute candidate, in the flag's candidate order
+   (`swaps`), so the runtime finds the line of a chosen candidate without matching names
+   (flags themselves carry no line index). Candidate values: a real substitute gets the
+   same grams with the substitute's food; "check the label" keeps the original's values
+   (same food, the product only differs in a trait); "leave out" or "use sparingly" counts
+   as 0 g (counted, not skipped). Lines without grams or without a food are stored as
+   "not counted" with their index (`skipped`).
 3. **Own column, not `flags_json`.** A new column `nutrition_json` on `recipes` (all lines,
    not only flagged ones), contract change through the `change-schema` skill
    ([ADR 0026](0026-versioned-db-contract.md)) in stage 12c. Shape, version 1:
-   `{"v":1,"servings":4,"coverage":0.93,"lines":[{"i":0,"g":800,"n":[...8]}],
-   "swaps":{"<flag index>":[[...8], ...]},"skipped":[5],"scores":{...}}`.
-4. **Coverage is stored, not guessed.** `coverage` = counted grams / all grams the ingest
-   could read. The runtime shows values with "≈" from 80 %, a "rough estimate" with the
-   not-counted lines from 50 %, and nothing below.
+   `{"v":1,"servings":4,"coverage":0.9,"lines":[{"i":0,"g":800,"n":[...8]},
+   {"i":1,"g":200,"n":[...8],"flag":0,"swaps":[[...8], ...]}],"skipped":[5],
+   "negligible":[6],"scores":{...}}`.
+4. **Coverage is stored, not guessed, and counts lines.** Grams are unknown for exactly the
+   lines that were not counted ("2 Zwiebeln" without a piece weight, "etwas Öl"), so a
+   weight share would hide them. `coverage` = counted lines / all lines that are not
+   negligible. Negligible (`negligible`) are only seasonings without an amount or "nach
+   Geschmack", a pinch, and water; they are listed but never lower coverage. The runtime
+   shows values with "≈" only when every non-negligible line is counted (coverage 1), a
+   "rough estimate" naming the not-counted lines from 0.8, and nothing below.
 5. **Runtime only sums and divides.** A pure function in `DAOlicious.Domain`
    (`NutritionSummary`) takes the stored lines, the candidate the evaluation already picked
    per flag for the chosen party (`RecipeEvaluation`, the same choice the ingredient list
    and the shopping list show) and divides by the recipe's servings. Values are **per
-   person** (one serving), so guests and "Today for" never change them; only the chosen
-   substitute does.
-6. **Scores at ingest, for two variants.** The 2023 Nutri-Score method (solid foods, per
-   100 g of the dish) and the "optimal plate" check are computed at ingest for the original
-   and for the default substitution (first candidate per flag, as the `verdict` column holds
-   the verdict for `IntoleranceSettings.Default`). The runtime picks the stored variant that
-   matches whether a substitute is shown; it does not compute a score.
+   person** (one serving): the number of people and guests never scales them; "Today
+   for" changes them only through the substitute it picks.
+6. **Scores at ingest, for two variants.** The 2023 Nutri-Score method (solid foods) and
+   the "optimal plate" check are computed at ingest for the original and for the default
+   substitution: exactly the candidates the evaluation picks for
+   `IntoleranceSettings.Default` (as the `verdict` column holds that verdict), which is
+   often only some of the flags. "Per 100 g" uses the summed raw weight of the counted
+   lines (no cooking loss; published tables for cooked dishes are not per recipe). The
+   runtime shows the substituted score when the party's chosen candidates equal the
+   default ones, otherwise the original's score marked "ohne Ersatz berechnet"; it never
+   computes a score.
 7. **Knowledge, not code.** The food composition source is the BLS 4.0 (CC BY 4.0, credited);
    the raw table lives in the private data repo next to the SIGHI cache, the repo carries a
    demo excerpt (`data/nutrition-demo.json`) for CI and the demo DB, like the SIGHI excerpt
@@ -77,8 +91,8 @@ Three forces shape it:
 - Every gap in the mapping is visible ("not counted"), never an invented value; the knowledge
   base needs a golden set of real ingredient lines with expected grams, like the traits.
 - The score shown for a party that picks a different substitute than the default is the
-  default-substitution score; the values on the recipe page are exact for the chosen
-  substitute. Stated in "why ≈" text; revisit if the letters differ often.
+  original's score with the note "ohne Ersatz berechnet"; the values on the recipe page
+  are exact for the chosen substitute. Revisit (more stored variants) if that is common.
 - `docs/architecture.md` (data contract, "where a new feature goes") and `data-contract.md`
   change in stage 12c, together with the column.
 - An architecture test that `NutriScore` is not called from `DAOlicious.Web` is wanted; the

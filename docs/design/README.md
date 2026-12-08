@@ -260,9 +260,9 @@ The "Say" and "Don't say" columns are the German UI words.
 | Kochmodus, Schritt für Schritt kochen | Kochansicht, Step-Modus | cooking mode: page `/recipe/<id>/kochen`, one step per screen |
 | Timer | Wecker, Countdown, Kurzzeitmesser | timer started from a time in a step |
 | Uhr-App, Sperrbildschirm, Kurzbefehl | Wecker-App, Lockscreen, Shortcut | Clock app, lock screen, Shortcut: Apple's own German names |
-| Nährwerte, „Nährwerte pro Person“ | Nährstoffe, Makros, Kalorien (as a heading) | nutrition values of one serving; always per person, never per recipe or per party (ADR 0029) |
+| Nährwerte, „Nährwerte pro Person“ | Nährstoffe, Makros, Kalorien (as a heading) | nutrition values of one serving; always per person, never per recipe or per party (ADR 0031) |
 | vom Tag | RI, Referenzwert, Tagesbedarf | share of the reference intake for one day (EU 1169/2011), a neutral number, never coloured |
-| Nutri-Score-Methode | Nutri-Score (as a label), gesund/ungesund | the letter computed with the Nutri-Score method; not the official label |
+| Nutri-Score-Methode; short „Nutri B“ in the list badge, „Nutri-Score“ as the name of the choice | offizieller Nutri-Score, Nutri-Score-Logo or its colours, gesund/ungesund | the letter computed with the Nutri-Score method; never presented as the official label |
 | Teller | optimaler Teller, Tellermodell | the balanced-plate check (vegetables, protein, starch) |
 
 ## Decisions (2026-12-06)

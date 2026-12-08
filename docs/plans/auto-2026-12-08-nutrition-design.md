@@ -11,7 +11,7 @@ data contract. If each stage decided its own place, nutrition would arrive as bl
 onto five pages. This stage fixes the places, the building blocks and the architecture
 first, so 12c–12h only fill them in.
 
-Result: [ADR 0029](../adr/0029-nutrition-as-its-own-axis.md) (architecture), this plan
+Result: [ADR 0031](../adr/0031-nutrition-as-its-own-axis.md) (architecture), this plan
 (places, building blocks, texts, stage order) and phone mock-ups light and dark (in the
 project thread, not in the repo: no images in the repo).
 
@@ -40,8 +40,8 @@ project thread, not in the repo: no images in the repo).
      person chose one, and one note: which substitute was counted, "estimated from public
      tables", what was not counted. Collapsed by default: anyone who does not care sees one
      quiet line.
-   - **Recipe list row** (`RecipeRow`, meta line): a neutral score badge ("Nutri B" or the
-     plate), only if a person in "Today for" chose a score. Default: nothing.
+   - **Recipe list row** (`RecipeRow`, meta line): a neutral score badge ("Nutri B" with
+     the accessible name "Nutri-Score-Methode: B", or the plate), only if a person in "Today for" chose a score. Default: nothing.
    - **Diary** (`/tagebuch`, its own tab from 12a): the day heading carries the day total
      ("1 840 von 2 000 kcal"), each meal row its own energy; the full eight values sit in
      the doctor report (12f). No second log.
@@ -50,8 +50,8 @@ project thread, not in the repo: no images in the repo).
      target below it (dependent option, only visible once tracking exists). Not a trait,
      so it stays outside the intolerance picker the fit stage `intolerance-settings-fit`
      designs.
-2. **Concepts.** Reuses "pro Person" and the servings of the portions feature (ADR on
-   portions), the substitute choice of the evaluation (the same one the ingredient list
+2. **Concepts.** Reuses "pro Person" and the servings of the portions feature
+   (`PortionsEditor`, servings column), the substitute choice of the evaluation (the same one the ingredient list
    and shopping list show), the diary entries (ADR 0025) instead of a second log, and the
    person settings instead of a nutrition profile. New terms go into the glossary first
    (done in this PR): Nährwerte, vom Tag, Nutri-Score-Methode, Teller.
@@ -67,7 +67,7 @@ project thread, not in the repo: no images in the repo).
      Same badge on the recipe page and in the list.
    - Day total in `.plan-day__title`: value right-aligned, regular weight, number in
      `--color-text`.
-4. **Code architecture.** ADR 0029: own axis, per-line values and coverage at ingest in a
+4. **Code architecture.** ADR 0031: own axis, per-line values and coverage at ingest in a
    new `nutrition_json` column, pure `NutritionSummary` in Domain, scores at ingest for two
    variants, snapshot on the diary entry, per-person choice on `PersonProfile`. Nothing
    bends an existing layer; `Program.cs` gains no logic (a `Nutrition/` folder in the Web
@@ -104,15 +104,15 @@ Texts (de; keys come with the stages):
 | Row value | ≈ {kcal} kcal · {protein} g Eiweiß |
 | Column | vom Tag |
 | Rows | Energie, Fett, davon gesättigte, Kohlenhydrate, davon Zucker, Ballaststoffe, Eiweiß, Salz |
-| Score line | Nutri-Score-Methode / Teller |
+| Score line | Nutri-Score-Methode / Teller; when the party's substitute differs from the default: „ohne Ersatz berechnet“ |
 | Note | Mit {Ersatz} gerechnet. Geschätzt aus öffentlichen Tabellen; nicht gezählt: {Zutaten}. |
-| Low coverage | Grobe Schätzung: {n} Zutaten nicht gezählt. |
+| Not every line counted (from 80 %) | Grobe Schätzung, nicht gezählt: {Zutaten}. |
 | Person group | Nährwerte · "Beim Rezept stehen sie immer. In der Liste zeigen:" · Nichts / Nutri-Score / Teller |
 | Diary heading | {eaten} von {target} kcal (without a target: {eaten} kcal) |
 
 ## Architecture
 
-See [ADR 0029](../adr/0029-nutrition-as-its-own-axis.md). Per stage:
+See [ADR 0031](../adr/0031-nutrition-as-its-own-axis.md). Per stage:
 
 | Stage | Project | Ingest or runtime |
 |---|---|---|
@@ -145,7 +145,7 @@ See [ADR 0029](../adr/0029-nutrition-as-its-own-axis.md). Per stage:
 
 ## Acceptance criteria (this stage)
 
-- ADR 0029 accepted and listed; this plan names the place, building block and text of
+- ADR 0031 accepted and listed; this plan names the place, building block and text of
   every nutrition surface; mock-ups light and dark for recipe page (closed and open), list,
   person page and diary; glossary has the new terms; no code changed.
 
