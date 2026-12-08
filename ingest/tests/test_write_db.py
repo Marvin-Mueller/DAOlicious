@@ -120,6 +120,7 @@ class TestCreateSchema:
             "rules_stamp",
             "servings",
             "nutrition_json",
+            "season_json",
         }
         assert expected == columns, f"Fehlende/extra Spalten: {columns ^ expected}"
 
@@ -529,4 +530,47 @@ class TestNutritionJson:
         )
         create_schema(db_conn)
         row = db_conn.execute("SELECT id, nutrition_json FROM recipes").fetchone()
+        assert row == ("old", None)
+
+
+class TestSeasonJson:
+    """season_json (ADR 0039, wish 19b): month masks from the scorer, NULL without, migrated."""
+
+    def _recipe(self, **extra):
+        return {
+            "id": "s1",
+            "title": "T",
+            "source_url": "u",
+            "verdict": 0,
+            "has_unfixable_core": False,
+            "ingredients": [],
+            "flags": [],
+            **extra,
+        }
+
+    def test_stored_as_json(self, db_conn):
+        create_schema(db_conn)
+        season = {"CH": {"recipe": 56, "lines": {"0": 56, "3": 4095}}}
+        upsert_recipe(db_conn, self._recipe(season=season), "2026-12-08T00:00:00Z")
+        (stored,) = db_conn.execute("SELECT season_json FROM recipes").fetchone()
+        assert json.loads(stored) == season
+
+    def test_null_without_season(self, db_conn):
+        create_schema(db_conn)
+        upsert_recipe(db_conn, self._recipe(), "2026-12-08T00:00:00Z")
+        (stored,) = db_conn.execute("SELECT season_json FROM recipes").fetchone()
+        assert stored is None
+
+    def test_old_table_gets_the_column(self, db_conn):
+        db_conn.execute(
+            "CREATE TABLE recipes (id TEXT PRIMARY KEY, title TEXT NOT NULL,"
+            " source_url TEXT NOT NULL, verdict INTEGER NOT NULL,"
+            " has_unfixable_core INTEGER NOT NULL, ingredients_json TEXT NOT NULL,"
+            " flags_json TEXT NOT NULL, ingested_at TEXT NOT NULL)"
+        )
+        db_conn.execute(
+            "INSERT INTO recipes VALUES ('old', 'Alt', 'u', 0, 0, '[]', '[]', '2026-01-01')"
+        )
+        create_schema(db_conn)
+        row = db_conn.execute("SELECT id, season_json FROM recipes").fetchone()
         assert row == ("old", None)

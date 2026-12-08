@@ -114,6 +114,34 @@ public sealed class RecipeDbContractTests : IDisposable
     }
 
     [Fact]
+    public void ReadSide_ProductDoses_MakeItYellow_WithTheSmallLineAsReason()
+    {
+        using var contract = Contract();
+        CreateFromContract(contract);
+        using (var conn = Open())
+        {
+            conn.Execute("""
+                INSERT INTO products (barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,
+                    traces_json, coverage, lactose_free, flags_version, rules_stamp, source_modified, fetched_at)
+                VALUES ('2000000000046', 'Riegel', '', '', 'ok',
+                    '[{"raw": "Reis", "canonical_name": "reis", "percent": 70, "nested": false}, {"raw": "Honig", "canonical_name": "honig", "percent": 2, "nested": false}]',
+                    '[{"display_name": "Honig", "role": "Defining", "histamine_class": "WellTolerated", "lactose": "None", "contains": ["Honey", "Fructose"], "canonical_name": "honig", "doses": {"Fructose": "small"}}]',
+                    '[]', '[]', 1, 0, 5, 's', '2026-11-30T08:00:00+00:00', '2026-12-08T07:00:00+00:00')
+                """);
+        }
+
+        var product = new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("2000000000046");
+        Assert.NotNull(product);
+
+        var avoider = new DAOlicious.Domain.IntoleranceSettings(false, false, true) { Avoid = DAOlicious.Domain.FoodTraits.Fructose };
+        var small = avoider with { SmallAmountsFine = DAOlicious.Domain.FoodTraits.Fructose };
+        var (answer, reasons) = ProductEvaluation.Evaluate(product, [small]);
+        Assert.Equal(DAOlicious.Domain.Verdict.Yellow, answer.Verdict);
+        Assert.Equal("Honig", Assert.Single(reasons).DisplayName);
+        Assert.Equal(DAOlicious.Domain.Verdict.Red, ProductEvaluation.Evaluate(product, [avoider]).Answer.Verdict);
+    }
+
+    [Fact]
     public void ProductQuery_OnADatabaseWithoutProducts_FindsNothing()
     {
         using (var conn = Open())
