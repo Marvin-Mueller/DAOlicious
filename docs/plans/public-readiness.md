@@ -94,12 +94,17 @@ that misbehaves or was created by mistake.
   demo household are never deletable.
 - **Confirmation** (`IsConfirmed`): the typed text must match the name (case and outer spaces
   ignored); otherwise nothing happens and an error notice says so.
-- **Order** (`HouseholdDeletion.Delete`): read the household's own photo names; remove its
-  accounts with their device links and tokens, invitations into it and those its accounts
-  made (`AccountStore.DeleteHousehold`); drop the `households.json` entry; forget the cached
-  stores (`HouseholdRegistry.Forget`); purge its recipe memberships in the shared DB (rows
-  only when no other household has them, their downloaded images with them); delete its own
-  photos; delete its folder last under the household's gate.
+- **Order** (`HouseholdDeletion.Delete`): read the household's own photo names; purge its
+  recipe memberships in the shared DB (rows only when no other household has them; repeated
+  until none is left, so one added meanwhile goes too). This is the only step that can fail
+  (busy or broken DB): then nothing else has happened, the person sees an error notice and
+  can delete again. Then remove its accounts with their device links and tokens, invitations
+  into it and those its accounts made (`AccountStore.DeleteHousehold`); drop the
+  `households.json` entry; forget the cached stores (`HouseholdRegistry.Forget`); delete the
+  downloaded images of purged rows and its own photos (best-effort, logged); delete its
+  folder last under the household's gate. A repeated or parallel delete changes nothing and
+  shows no success notice. Import jobs still queued for the household fail quietly instead of
+  adding a recipe to a deleted id or to household one.
 - **Signed-in sessions**: deleting your own household signs you out (with `Clear-Site-Data`)
   and lands on the sign-in page with a notice. Other devices of the deleted accounts:
   `UnknownHouseholdMiddleware` now also signs out a cookie whose account no longer exists.

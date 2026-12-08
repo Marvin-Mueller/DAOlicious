@@ -238,10 +238,12 @@ thread) and the E2E with two signed-in households, which needs the invitation of
 - **Deleting a household** ([plan](../plans/public-readiness.md#stage-2-delete-a-household-built)): an account
   of a further household deletes its own, an account of household one any further one (abuse
   case); household one and the demo household never. The household's name is typed to
-  confirm. `HouseholdDeletion` removes, in this order, the accounts with their device links,
-  tokens and invitations, the `households.json` entry (entries are no longer only added), the
-  cached stores, the recipe memberships (rows and their images only when no other household
-  has them, decision 5), its own photos and its folder last. Backups keep it about 14 days.
+  confirm. `HouseholdDeletion` removes, in this order, the recipe memberships (rows and their
+  images only when no other household has them, decision 5; the one step that can fail, so a
+  failure leaves the household as it was and deletable again), the accounts with their device
+  links, tokens and invitations, the `households.json` entry (entries are no longer only
+  added), the cached stores, its own photos and its folder last (best-effort after the entry
+  is gone). Import jobs queued for a deleted household add nothing. Backups keep it about 14 days.
 - **Cookies of deleted accounts**: `UnknownHouseholdMiddleware` signs out a sign-in cookie
   whose account no longer exists, so it never falls back to household one before the
   stamp check.
