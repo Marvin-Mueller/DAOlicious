@@ -28,6 +28,9 @@ public static class TraitText
         FoodTraits.Mustard, FoodTraits.Lupin, FoodTraits.Sulphites, FoodTraits.Pork, FoodTraits.Alcohol,
     ];
 
+    /// <summary>Traits with a published threshold per serving: "small amounts are fine" (ADR 0028).</summary>
+    public static readonly FoodTraits[] Dosable = [FoodTraits.Fructose, FoodTraits.Sorbitol];
+
     /// <summary>Every trait in display order (incl. those only reachable via a diet).</summary>
     private static readonly FoodTraits[] DisplayOrder =
         [.. Common, .. More, FoodTraits.Meat, FoodTraits.Honey, FoodTraits.AnimalRennet];

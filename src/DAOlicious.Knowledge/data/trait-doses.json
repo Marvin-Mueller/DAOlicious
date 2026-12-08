@@ -1,0 +1,22 @@
+// Dose data for "small amounts are fine" (ADR 0028). Ingest only.
+// thresholds: grams of the substance per serving below which a serving counts as low,
+// published low-FODMAP cut-offs [VA]: excess fructose < 0.15 g, sorbitol < 0.2 g.
+// foods: content in g per 100 g of the food, rounded up (conservative), and grams per recipe
+// unit ("" = a bare count like "2 Äpfel"). Keys are matched against the whole folded
+// canonical name, so "Apfelsaft" or "Bio-Honig" get no entry and stay "unknown".
+// Excess fructose = fructose minus glucose, from USDA FoodData Central, SR Legacy [FDC].
+// A trait without content here is "unknown" for that food and always counts.
+{
+  "thresholds": { "Fructose": 0.15, "Sorbitol": 0.2 },
+  "foods": [
+    { "keys": ["honig"], "source": "FDC 169640: fructose 40.9 g, glucose 35.8 g",
+      "contents": { "Fructose": 5.2 },
+      "units": { "el": 21, "tl": 7, "ml": 1.42 } },
+    { "keys": ["apfel", "aepfel"], "source": "FDC 171688 (NDB 09003): fructose 5.9 g, glucose 2.4 g; medium apple 182 g",
+      "contents": { "Fructose": 3.5 },
+      "units": { "": 182, "stück": 182 } },
+    { "keys": ["birne", "birnen"], "source": "FDC 169118 (NDB 09252): fructose 6.4 g, glucose 2.6 g; medium pear 178 g",
+      "contents": { "Fructose": 3.9 },
+      "units": { "": 178, "stück": 178 } }
+  ]
+}

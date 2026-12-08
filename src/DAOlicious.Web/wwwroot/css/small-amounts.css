@@ -1,0 +1,6 @@
+/* "Small amounts are fine" (ADR 0028): a switch only while its trait's chip is ticked. */
+.person-form:not(:has(input[name="avoid"][value="Fructose"]:checked)) .small-amounts__switch[data-trait="Fructose"],
+.person-form:not(:has(input[name="avoid"][value="Sorbitol"]:checked)) .small-amounts__switch[data-trait="Sorbitol"],
+.person-form:not(:has(input[name="avoid"][value="Fructose"]:checked, input[name="avoid"][value="Sorbitol"]:checked)) .small-amounts {
+    display: none;
+}

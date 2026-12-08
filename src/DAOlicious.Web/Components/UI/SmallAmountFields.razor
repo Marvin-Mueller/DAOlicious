@@ -1,0 +1,24 @@
+@* "Small amounts are fine" per dose-sensitive trait (ADR 0028). Each switch only shows while its
+   trait's chip is ticked (CSS :has in small-amounts.css), the whole set only while one is; the
+   endpoint stores a switch only for an avoided trait. Form names "smallFine-<Trait>". *@
+
+<fieldset class="group__set small-amounts">
+    <legend class="group__legend">@T["People.SmallAmounts"]</legend>
+    <p class="hint">@T["People.SmallAmounts.Hint"]</p>
+    @foreach (var trait in TraitText.Dosable)
+    {
+        var field = Field(trait);
+        <label class="toggle toggle--sub small-amounts__switch" data-trait="@trait" for="@field">
+            <span class="toggle__text"><span>@T["People.SmallAmounts.Trait", T.TraitWord(trait)]</span></span>
+            <input type="checkbox" role="switch" class="switch" id="@field" name="@field" value="true" checked="@Fine.HasFlag(trait)" />
+        </label>
+    }
+</fieldset>
+
+@code {
+    /// <summary>Traits the person already takes in small amounts.</summary>
+    [Parameter] public FoodTraits Fine { get; set; }
+
+    /// <summary>Form field of one trait's switch.</summary>
+    public static string Field(FoodTraits trait) => $"smallFine-{trait}";
+}

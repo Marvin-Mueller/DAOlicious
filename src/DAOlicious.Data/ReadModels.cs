@@ -71,7 +71,9 @@ public sealed record RecipeDetail(
     /// After evaluation for an audience: flags the list counts but someone tolerates by own
     /// experience, so they no longer count (kept as reasons: "why green?"); null before evaluation.
     /// </summary>
-    IReadOnlyList<FlaggedIngredientDto>? ToleratedFlags = null);
+    IReadOnlyList<FlaggedIngredientDto>? ToleratedFlags = null,
+    /// <summary>Flags that count by the list but are only a small amount, which the party takes (ADR 0028).</summary>
+    IReadOnlyList<FlaggedIngredientDto>? SmallAmountFlags = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).
@@ -111,7 +113,9 @@ public sealed record FlaggedIngredientDto(
     /// <summary>Canonical name of the flagged recipe line; null for rows imported before it was stored.</summary>
     string? CanonicalName = null,
     /// <summary>Knowledge-base name in other languages (code → text), stored by ingest; null = German only.</summary>
-    IReadOnlyDictionary<string, string>? DisplayNames = null);
+    IReadOnlyDictionary<string, string>? DisplayNames = null,
+    /// <summary>Amount class per dose-sensitive trait ("Fructose" → "small", flags_version 5); null = none decided.</summary>
+    IReadOnlyDictionary<string, string>? Doses = null);
 
 /// <summary>
 /// Substitution suggestion from flags_json.

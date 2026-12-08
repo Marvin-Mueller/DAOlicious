@@ -15,7 +15,8 @@ namespace DAOlicious.Domain;
 /// </summary>
 public sealed class RecipeScorer(
     IIntoleranceProfileLookup profiles,
-    ISubstitutionLookup substitutions)
+    ISubstitutionLookup substitutions,
+    ITraitDoseLookup? doses = null)
 {
     /// <summary>
     /// Calculates the RecipeAssessment for the given ingredients and settings.
@@ -36,7 +37,9 @@ public sealed class RecipeScorer(
     /// (load, structural role, substitution). This is the person-independent part that ingest
     /// persists; the per-person verdict is derived from it by <see cref="VerdictRule"/>.
     /// </summary>
-    public IReadOnlyList<FlaggedIngredient> CollectFlags(IReadOnlyList<RecipeIngredient> ingredients)
+    /// <param name="ingredients">The recipe lines.</param>
+    /// <param name="servings">Portions the amounts are for; null = unknown (doses stay unknown).</param>
+    public IReadOnlyList<FlaggedIngredient> CollectFlags(IReadOnlyList<RecipeIngredient> ingredients, int? servings = null)
     {
         ArgumentNullException.ThrowIfNull(ingredients);
 
@@ -68,7 +71,11 @@ public sealed class RecipeScorer(
                 Contains: load.Contains,
                 MayContain: load.MayContain,
                 Alternatives: candidates,
-                CanonicalName: ingredient.CanonicalName));
+                CanonicalName: ingredient.CanonicalName,
+                Doses: doses is null
+                    ? null
+                    : TraitDoseRule.Classify(load.AnyTraits, ingredient.Amount, servings,
+                        doses.Lookup(ingredient.CanonicalName), doses.Thresholds)));
         }
 
         return flags;
