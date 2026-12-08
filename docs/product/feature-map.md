@@ -117,7 +117,7 @@ other gaps).
 | "Today at a glance" card on the recipe list (today's dishes, party, what to buy fresh) | ✅ | #177 |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf`, stage 1 in `docs/plans/shopping-list.md` |
 | Shopping list grouped by store department in a default walking order | ✅ | ADR 0024, `ingest/daolicious_ingest/departments.json`, plan `auto-2026-12-07-shopping-aisles.md`; own walking order per market (`market-walk-orders.json`, plan `auto-2026-12-07-shopping-aisles-order.md`); department choice for own entries (#125), move a line to another aisle (#149), remembered for the next add (`shopping-aisles.json`) |
-| Check a product in the shop: barcode by camera or number, answer for "Today for" with the why, never green on missing data | ✅ | wish 13c, ADR 0032, `ProductScanSheet`, `js/scanner.js`, plan `auto-2026-12-08-scanner-camera.md` |
+| Check a product in the shop: barcode by camera or number, answer for "Today for" with the why, never green on missing data | ✅ | wish 13c, ADR 0032, `ProductScanSheet`, `js/scanner.js`, plan `auto-2026-12-08-scanner-camera.md`; scan to tick off the matching line and keep the product as our product (wish 13e, `ProductScanLines`) |
 | Our product per item and market (household memory, set in the item sheet) | ✅ | wish 11c, `shopping-products.json`, plan `auto-2026-12-08-preferred-product.md` |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
 | Send the shopping list to Bring! (official deep link, token link) | ✅ M | stage 2, `docs/plans/auto-2026-12-07-shopping-stage-2.md` |

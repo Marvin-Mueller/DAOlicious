@@ -181,7 +181,7 @@
   "Help.News.Meta": "What changed recently",
   "Help.Offline.A": "Yes, for the essentials: recipes you have opened, your favourites and the shopping list are saved on your phone. In the shop you can tick items off without reception; the app syncs as soon as you are back online. Importing recipes and changing settings need a connection.",
   "Help.Offline.Q": "Does the app work without internet?",
-  "Help.Scan.A": "On the shopping list, tap \"Check a product\" and hold the barcode inside the frame, or type the number under it. The camera image stays on your phone. The ingredient list comes from Open Food Facts (open data, ODbL); when the app does not know an ingredient it says \"Not sure\" instead of guessing. Still check the label, recipes change.",
+  "Help.Scan.A": "On the shopping list, tap \"Check a product\" and hold the barcode inside the frame, or type the number under it. The camera image stays on your phone. The ingredient list comes from Open Food Facts (open data, ODbL); when the app does not know an ingredient it says \"Not sure\" instead of guessing. Still check the label, recipes change. If the product is on your list, tick the line off right there and keep it as your product.",
   "Help.Scan.Q": "How do I check a product in the shop?",
   "Help.Questions": "Common questions",
   "Help.Roadmap.Meta": "Planned, in progress, live",

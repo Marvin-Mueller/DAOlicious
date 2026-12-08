@@ -62,7 +62,8 @@ and that is often lacking in histamine intolerance, where the project started.
   favourite markets, opening hours and the prices you paid.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether
   it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
-  an ingredient the app does not know makes it "not sure", never green.
+  an ingredient the app does not know makes it "not sure", never green. A scanned product
+  on your list ticks its line off and can be kept as your product for that item.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
   ingredients each step needs, and "Tolerated it?" at the end.
 
