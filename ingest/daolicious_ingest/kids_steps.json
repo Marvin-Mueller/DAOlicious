@@ -11,18 +11,18 @@
   ],
   "never": [
     "messer", "schneid", "geschnitten", "schnitt(?!lauch)", "hack", "würfel", "hobel", "reib", "rieben", "rasp", "abrieb",
-    "schäl", "zerkleiner", "püri", "mixer", "mixen", "gemixt", "erhitz", "hitze", "heiß", "heiss", "warm",
+    "schäl", "zerkleiner", "püri", "mixer", "mixen", "gemixt", "erhitz", "hitze", "heiß", "heiss", "warm", "wärm", "wasserbad", "dampf", "dämpf", "thermomix", "küchenmaschine", "bräter", "kasserolle", "fritteuse", "mandoline", "schere",
     "pfanne", "topf", "ofen", "backen", "gebacken", "backblech", "backform", "koch", "köchel", "sied", "brat",
     "frittier", "dünst", "röst", "grill", "flamme", "herd", "mikrowelle", "schmelz", "geschmolzen", "karamell",
     "blanchier", "abgieß", "abgiess", "abschreck", "flambier", "fleisch", "fisch", "lachs", "garnel", "geflügel",
     "hähnchen", "huhn", "hühn", "pute", "schwein", "rind", "lamm", "speck", "gar ziehen", "\\bglut\\b",
     "\\bknife", "\\bcut", "\\bchop", "\\bdic(e|ing)", "\\bslic", "\\bminc", "\\bgrat", "\\bpeel", "\\bblend",
-    "processor", "\\bheat", "\\bhot\\b", "\\bpan\\b", "\\bpans\\b", "\\bpot\\b", "\\bpots\\b", "\\boven", "\\bbak",
+    "processor", "\\bheat", "\\bhot\\b", "pan\\b", "pans\\b", "\\bwok", "skillet", "griddle", "casserole", "\\bsteam", "food processor", "\\bscissor", "mandolin", "\\bpot\\b", "\\bpots\\b", "\\boven", "\\bbak",
     "\\bboil", "\\bsimmer", "\\bfr(y|ie)", "\\broast", "\\bgrill", "\\bsaut", "\\bmicrowav", "\\bstove", "\\bmelt",
     "\\bmeat", "\\bfish", "\\bchicken", "\\bbeef", "\\bpork", "\\bsalmon", "\\bshrimp", "\\braw\\b",
     "cuchill", "\\bcort", "\\bpic[ao]", "\\btroce", "\\brall", "\\bpel[ae]", "batidora", "\\btritur", "\\bcalent",
     "caliente", "sartén", "\\bolla", "\\bcazo", "\\bhorn", "\\bhierv", "\\bherv", "\\bcoc[ei]", "\\bcuec", "\\bfre[ií]",
     "\\bfr[ií]", "\\basa", "\\bsalte", "microondas", "\\bfuego", "\\bderret", "\\bcarne", "\\bpescad", "\\bpollo",
-    "\\bcerdo", "\\bternera", "salmón", "\\bgamba", "\\bcrud"
+    "\\bcerdo", "\\bternera", "salmón", "\\bgamba", "\\bcrud", "\\bvapor", "baño mar", "cacerola", "plancha", "tijera", "freidora"
   ]
 }
