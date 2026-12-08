@@ -1,4 +1,6 @@
 using System.Globalization;
+using DAOlicious.Data;
+using DAOlicious.Domain;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
@@ -24,6 +26,12 @@ public static class PantryEndpoints
     /// <summary>Removes a used-up item (item sheet).</summary>
     public const string UseUpPath = "/einkauf/zuhause/aufgebraucht";
 
+    /// <summary>Puts a scanned product away (wish 20c), from the scan sheet's answer.</summary>
+    public const string ScanPath = "/einkauf/zuhause/scan";
+
+    /// <summary>Query key set on the scan answer after the product was put away.</summary>
+    public const string StockedParam = "eingeraeumt";
+
     /// <summary>Maps the pantry routes.</summary>
     public static IEndpointRouteBuilder MapPantryEndpoints(this IEndpointRouteBuilder app)
     {
@@ -44,6 +52,9 @@ public static class PantryEndpoints
             _ = pantry.Add(name, departments.For(form["department"].ToString(), name), audiences.Today());
             return Results.LocalRedirect(PagePath);
         });
+
+        _ = app.MapPost(ScanPath, (IFormCollection form, IProductQuery products, PantryStore pantry, OwnEntryDepartment departments, AudienceResolver audiences) =>
+            Results.LocalRedirect(PutAwayScanned(form["code"].ToString(), products, pantry, name => departments.For(OwnEntryDepartment.GuessValue, name), audiences.Today())));
 
         _ = app.MapPost(UpdatePath, (IFormCollection form, PantryStore pantry) =>
         {
@@ -66,6 +77,28 @@ public static class PantryEndpoints
         });
 
         return app;
+    }
+
+    /// <summary>
+    /// Puts the stored product of <paramref name="code"/> away under its own name and package
+    /// size (only what was looked up on the server, never a name from the form) and returns the
+    /// scan answer with a confirmation. An unknown or unnamed product changes nothing.
+    /// </summary>
+    internal static string PutAwayScanned(string? code, IProductQuery products, PantryStore pantry, Func<string, string> departmentOf, DateOnly today)
+    {
+        if (Gtin.Normalise(code) is not { } barcode)
+        {
+            return ProductEndpoints.StartAddress;
+        }
+
+        var address = $"{ShoppingEndpoints.PagePath}?{ProductEndpoints.ScanParam}={barcode}";
+        if (products.Find(barcode) is not { Name.Length: > 0, State: not ProductState.NotFound } product)
+        {
+            return address;
+        }
+
+        _ = pantry.PutAwayProduct(product.Name, product.Quantity, departmentOf(product.Name), today);
+        return $"{address}&{StockedParam}=1";
     }
 
     /// <summary>Empty = unknown (null); a comma works as decimal point too; anything else is NaN (ignored).</summary>

@@ -92,6 +92,14 @@
         <p class="scan-answer__source">@T["Scan.Source", Product.DataDate.ToString("d", T.Language.Culture)]</p>
     }
 
+    @if (Stocked == 1)
+    {
+        <p class="scan-answer__stocked" role="status">
+            <Icon Name="home" />@T["Scan.Stocked"]
+            <a href="@PantryEndpoints.PagePath">@T["Scan.Stocked.Open"]</a>
+        </p>
+    }
+
     <div class="actions scan-answer__actions">
         <a href="@ProductEndpoints.StartAddress" class="btn btn--primary" data-scan-next>@T["Scan.Next"]</a>
         @if (Product.Name.Length > 0 && _answer.State != ProductState.NotFound)
@@ -100,6 +108,12 @@
                 <AntiforgeryToken />
                 <input type="hidden" name="name" value="@ListName" />
                 <button type="submit" class="btn btn--secondary">@T["Scan.AddToList"]</button>
+            </form>
+            @* Wish 20c (ADR 0040, item 3): bought without a list line, straight into "Zu Hause". *@
+            <form method="post" data-enhance action="@PantryEndpoints.ScanPath">
+                <AntiforgeryToken />
+                <input type="hidden" name="code" value="@Product.Barcode" />
+                <button type="submit" class="btn btn--secondary" data-scan-stock><Icon Name="home" />@T["Scan.Stock"]</button>
             </form>
         }
     </div>
@@ -111,6 +125,9 @@
 
     /// <summary>Who the answer is for ("Today for").</summary>
     [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
+
+    /// <summary>1 right after the product was put away at home (wish 20c).</summary>
+    [SupplyParameterFromQuery(Name = PantryEndpoints.StockedParam)] private int? Stocked { get; set; }
 
     private ProductAnswer _answer = null!;
     private IReadOnlyList<FlaggedIngredientDto> _reasons = [];
