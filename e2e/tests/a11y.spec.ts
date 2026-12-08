@@ -16,8 +16,9 @@ const schemes = ['light', 'dark'] as const;
 
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the layout that most people use; desktop adds CI time, not new rules.');
 
-async function seriousViolations(page: import('@playwright/test').Page): Promise<string[]> {
-  const result = await new AxeBuilder({ page }).exclude('.market-map__canvas').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+async function seriousViolations(page: import('@playwright/test').Page, only?: string): Promise<string[]> {
+  const builder = new AxeBuilder({ page }).exclude('.market-map__canvas').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+  const result = await (only ? builder.include(only) : builder).analyze();
   return result.violations
     .filter(v => v.impact === 'serious' || v.impact === 'critical')
     .map(v => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')}`);
@@ -70,4 +71,39 @@ for (const scheme of schemes) {
     await page.waitForLoadState('networkidle');
     expect(await seriousViolations(page)).toEqual([]);
   });
+}
+
+// Sheets (native popovers) are hidden while a page is checked, so axe never saw them (idea
+// `a11y-sheets` from #130). Open every sheet of these pages one after the other and check
+// only the sheet; new sheets are covered without a test of their own.
+const sheetPages = ['/', '/recipe/yellow-kartoffelgratin', '/einkauf', '/tagebuch?person=standard', '/einkauf/maerkte'];
+
+for (const scheme of schemes) {
+  for (const path of sheetPages) {
+    test(`No serious a11y violation in the sheets on ${path} (${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      await blankMapTiles(page);
+      await page.goto(path);
+      if (path === '/einkauf' && await page.locator('#share').count() === 0) {
+        // An empty list has no sheets: one own line brings the share and move sheets.
+        await page.locator('#shop-add-name').fill(`Kerzen ${Date.now()}`);
+        await page.locator('form[action="/einkauf/eigener"] button[type=submit]').click();
+        await expect(page.locator('#share')).toHaveCount(1);
+      }
+      await page.waitForLoadState('networkidle');
+      const ids = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('[popover]')].map(s => s.id).filter(id => id));
+      expect(ids.length, `no sheet found on ${path}; drop the page from sheetPages`).toBeGreaterThan(0);
+
+      const found: string[] = [];
+      for (const id of ids) {
+        await page.evaluate(sheetId => document.getElementById(sheetId)?.showPopover(), id);
+        await expect(page.locator(`#${id}`)).toBeVisible();
+        found.push(...(await seriousViolations(page, `#${id}`)).map(v => `#${id} ${v}`));
+        await page.evaluate(sheetId => document.getElementById(sheetId)?.hidePopover(), id);
+      }
+
+      expect(found).toEqual([]);
+    });
+  }
 }
