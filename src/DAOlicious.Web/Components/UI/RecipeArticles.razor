@@ -1,0 +1,52 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Articles
+
+@* "Mehr dazu" under the reasons (ADR 0041): the articles behind the shown rows, distinct, in
+   their order, at most three, then "Alle Hintergründe". "So bewerten wir" sits right below,
+   so the rating article is not repeated here. Nothing when no row has an article. *@
+@if (_shown.Count > 0)
+{
+    <p class="verdict-panel__more" data-tour="recipe-articles">
+        <span>@T["Articles.More"]</span>
+        @foreach (var article in _shown)
+        {
+            <a href="@ArticleTopics.Href(article.Id, Back)">@ArticleCatalog.Text(article, T.Language).ShortTitle</a>
+        }
+        @if (_more)
+        {
+            <a href="/hilfe#wissen">@T["Articles.All"]</a>
+        }
+    </p>
+}
+
+@code {
+    private const int MaxLinks = 3;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>Problematic lines shown under "Why?".</summary>
+    [Parameter] public IReadOnlyList<FlaggedIngredientDto> Flags { get; set; } = [];
+
+    /// <summary>Lines lifted by own experience.</summary>
+    [Parameter] public IReadOnlyList<FlaggedIngredientDto> Tolerated { get; set; } = [];
+
+    /// <summary>Lines lifted as small amounts.</summary>
+    [Parameter] public IReadOnlyList<FlaggedIngredientDto> Small { get; set; } = [];
+
+    /// <summary>Settings of the people the recipe is rated for.</summary>
+    [Parameter] public IReadOnlyList<IntoleranceSettings> Audience { get; set; } = [];
+
+    private List<Article> _shown = [];
+    private bool _more;
+
+    private string Back => ReturnUrl.Without(HttpContext, []);
+
+    protected override void OnParametersSet()
+    {
+        var all = ArticleCatalog.Shared.For(ArticleTopics.ForPanel(Flags, Tolerated, Small, Audience))
+            .Where(a => !a.Topics.Contains(ArticleTopics.Rating))
+            .ToList();
+        _shown = [.. all.Take(MaxLinks)];
+        _more = all.Count > MaxLinks;
+    }
+}
