@@ -4,7 +4,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // chains' apps send it) is chosen on the receipt page, read in the background without Claude,
 // and lands on the same check form as pasted text. Runs in the second household of
 // scripts/e2e.sh (project "handy-fresh"), so the list is not shared with
-// shopping-receipt.spec.ts; it removes its own line again. It ticks its line off first, like
+// shopping-receipt.spec.ts. It ticks its line off first, like
 // after a trip: a receipt is matched to the ticked-off lines only, and scanner-tick.fresh.spec.ts
 // leaves (or, running in parallel, has) a ticked-off line in this household, which would
 // otherwise be the only line the receipt is matched to.
@@ -62,11 +62,10 @@ test('Receipt: a PDF from the shop app is read and checked like pasted text', as
   await afterPost(page, () => page.getByRole('button', { name: 'Preise speichern' }).tap());
   await expect(page.getByRole('status').filter({ hasText: /1 Preis gespeichert/ })).toBeVisible();
 
-  // Clean up: our line (ticked off above) goes again with the other ticked-off lines.
-  await page.goto('/einkauf');
-  await page.locator('.shop-done__summary').tap();
-  await afterPost(page, () => page.locator('form[action="/einkauf/erledigte-entfernen"] button').tap());
-  await expect(line).toHaveCount(0);
+  // No clean-up with "remove ticked-off lines": that removes every ticked-off line of the
+  // household, including the one scanner-tick.fresh.spec.ts has just ticked off while running
+  // in parallel (it then cannot find its line again). Our line has a unique name and stays
+  // ticked off in the collapsed "done" part, where it matches no other spec.
 
   expect(errors).toEqual([]);
 });

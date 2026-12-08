@@ -62,6 +62,8 @@
         </section>
     }
 
+    <SettingsGuests Guests="_guests" Today="@Audiences.Today()" />
+
     @if (!IsAgent)
     {
         @* The agent works in its demo household and never sees who has access (ADR 0038). *@
@@ -133,6 +135,7 @@
     private CookingGroup? _home;
     private IReadOnlyList<PersonProfile> _household = [];
     private IReadOnlyList<PersonProfile> _others = [];
+    private IReadOnlyList<PersonProfile> _guests = [];
     private HashSet<string> _signsIn = [];
     private ThemeMode _theme;
     private string? _myPerson;
@@ -144,8 +147,10 @@
         _groups = Audiences.Groups;
         // The household is the default group; without one everybody belongs to it.
         _home = _groups.FirstOrDefault(g => g.IsDefault);
-        _household = [.. _people.Where(p => _home is null || _home.MemberIds.Contains(p.Id))];
-        _others = [.. _people.Where(p => !_household.Contains(p))];
+        // Guests of one meal (ADR 0047) have their own short list.
+        _guests = [.. _people.Where(p => p.Guest is not null)];
+        _household = [.. _people.Where(p => p.Guest is null && (_home is null || _home.MemberIds.Contains(p.Id)))];
+        _others = [.. _people.Where(p => p.Guest is null && !_household.Contains(p))];
         _signsIn = [.. (HttpContext?.RequestServices.CurrentAccounts() ?? []).Select(a => a.ProfileId).OfType<string>()];
         _theme = ThemePreference.Resolve(HttpContext);
     }

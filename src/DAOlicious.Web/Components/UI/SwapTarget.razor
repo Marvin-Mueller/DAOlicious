@@ -1,8 +1,17 @@
 @using DAOlicious.Data
 
 @* The substitute of a swap: its name, plus the optional product hint. Shared by the recipe
-   "why?" rows and the ingredient check, so both read the same. *@
-<strong>@Sub.ToDisplay</strong>
+   "why?" rows and the ingredient check, so both read the same. With a sheet id the name is a
+   button that opens the substitute sheet (ADR 0056); without one (print, share) plain text. *@
+@if (SheetId is { Length: > 0 } sheet)
+{
+    <button type="button" class="swap-link" popovertarget="@sheet" aria-haspopup="dialog"
+            aria-label="@T["Swap.Sheet.Open", Sub.ToDisplay]">@Sub.ToDisplay</button>
+}
+else
+{
+    <strong>@Sub.ToDisplay</strong>
+}
 @if (T.SwapDetail(Sub) is { } detail)
 {
     <span class="why__detail">@detail</span>
@@ -10,4 +19,7 @@
 
 @code {
     [Parameter, EditorRequired] public SubstitutionDto Sub { get; set; } = null!;
+
+    /// <summary>Id of the <see cref="SubstituteSheet"/> the name opens; null = plain text.</summary>
+    [Parameter] public string? SheetId { get; set; }
 }
