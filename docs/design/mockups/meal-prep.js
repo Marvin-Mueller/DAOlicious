@@ -1,4 +1,4 @@
-// Mock-up of meal prep in the week plan (ADR 0043, plan docs/plans/auto-2026-12-08-meal-prep-design.md).
+// Mock-up of meal prep in the week plan (ADR 0042, plan docs/plans/auto-2026-12-08-meal-prep-design.md).
 // Not shipped code: it rewrites the live week plan in the browser so the mock-up uses the real
 // tokens and components. Render: start the app with demo data (skill check-ui), plan the
 // gratin on Tuesday dinner, Wednesday lunch (as leftovers) and Saturday dinner, open /woche at

@@ -1,4 +1,4 @@
-# 0043. Meal prep: a batch is a planned meal that later meals are cooked in
+# 0042. Meal prep: a batch is a planned meal that later meals are cooked in
 
 - Status: proposed
 - Date: 2026-12-08

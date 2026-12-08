@@ -3,7 +3,7 @@
 - Status: design done (docs only), automatic (developer agent)
 - Date: 2026-12-08
 - Origin: Marvin's wish 24a ([big-directions.md](big-directions.md#24-meal-prep)); decision in
-  [ADR 0043](../adr/0043-meal-prep-as-batches-in-the-week-plan.md); mock-up
+  [ADR 0042](../adr/0042-meal-prep-as-batches-in-the-week-plan.md); mock-up
   `docs/design/mockups/meal-prep.js`
 
 Docs only, no code. This stage fixes how batch cooking fits the week plan, shopping, the
@@ -21,7 +21,7 @@ same dish tomorrow as leftovers" (#180) and a hint for that pair (#153).
 
 A separate meal-prep page or list, a batch entity next to the plan, a freezer list of its
 own, taking portions out automatically when a day passes, storage times in code. Reasons in
-ADR 0043, "Rejected alternatives".
+ADR 0042, "Rejected alternatives".
 
 Note: big-directions.md calls the `leftovers-cook-once` attempt #180 "closed"; it was in
 fact merged (`CookOnce`, `PlannedMeal.Leftovers`). This design therefore extends that code
@@ -127,7 +127,7 @@ for the picker.
 
 ## Acceptance criteria
 
-- ADR 0043 fixes the model (one optional relation on the planned meal, old flag readable),
+- ADR 0042 fixes the model (one optional relation on the planned meal, old flag readable),
   shopping (once, union party), the place (plan row and one sheet, no new page), storage
   hints (data with sources, per party, quiet), the freezer (pantry rows, no guessing) and
   the runtime boundary, with alternatives.
