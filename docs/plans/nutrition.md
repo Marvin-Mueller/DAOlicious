@@ -7,6 +7,8 @@ popular tracking apps)
 The backlog rows are wishes 12a–12h in [`docs/automation/ideas.md`](../automation/ideas.md).
 This file holds what they share: sources, scores, targets and the limits every stage keeps.
 Each stage still writes its own `docs/plans/auto-…` plan before building.
+Design and architecture (wish 12b) are settled in [ADR 0031](../adr/0031-nutrition-as-its-own-axis.md) and
+[auto-2026-12-08-nutrition-design.md](auto-2026-12-08-nutrition-design.md): places, building blocks, texts, stage split.
 
 ## Fit in, do not bolt on
 
