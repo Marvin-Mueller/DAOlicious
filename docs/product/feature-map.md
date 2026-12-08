@@ -80,7 +80,7 @@ other gaps).
 |---|---|---|
 | Traffic light with reasons ("Why yellow?") | ✅ | |
 | Substitutes per ingredient | ✅ | |
-| Adapted recipe: "Original · Adapted" switch, substitutes in the lines (amount × ratio) and next to the original in the steps | ✅ M | recipe page and print; cooking mode, share and list follow in 15d; ADR 0034, `docs/plans/auto-2026-12-08-rewrite-deterministic.md` |
+| Adapted recipe: "Original · Adapted" switch, substitutes in the lines (amount × ratio) and next to the original in the steps | ✅ M | recipe page, print, cooking mode and share text; the list buys the substitute in its amount (15d, `docs/plans/auto-2026-12-08-rewrite-everywhere.md`); ADR 0034, `docs/plans/auto-2026-12-08-rewrite-deterministic.md` |
 | Written variant where a substitute cooks differently (steps, amounts, times), on request, reviewed once | 🟡 M | stage 1 built (storage, ingest job, re-rating, reader); request, review and display follow; ADR 0034 addendum, `docs/plans/auto-2026-12-08-rewrite-llm.md` |
 | Cooking context (frying vs. dough) | ✅ | |
 | Rating per person (profiles) | ✅ | `/profile` |
@@ -127,6 +127,7 @@ other gaps).
 | Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; map with "Search this area" up to 25 km and more chains, ADR 0020; household notes per favourite market (`market-notes.json`) |
 | Hints per chain where to find substitute products (own brands lactose/gluten-free) | ✅ M | stage 4, `docs/plans/auto-2026-12-07-shopping-stage-4.md`, maintained by hand in ingest |
 | Own prices ("last paid") per item | ✅ | noted per item while shopping, trip total after saving (#139, #141), per market (#159) |
+| Nutrition per person on the recipe page (energy and seven nutrients, share of the reference intake, substitutes of "Today for" counted) | ✅ | ADR 0031, wish 12d; values from the ingest (12c), hidden below 80 % counted lines; next: scores (12e), diary (12f) |
 | Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021); "Untick all" clears the ticks for a second round; the last step asks "Tolerated it?" for people who have not answered |
 
 ### Sharing and access

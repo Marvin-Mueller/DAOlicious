@@ -18,9 +18,11 @@ public static class RecipeShareText
     /// text then carries the same caveat, because it leaves the app without that warning.
     /// <paramref name="line"/> renders an ingredient line as the page shows it (amounts
     /// scaled to the portions); without it the imported text is used.
+    /// <paramref name="adapted"/> is the adapted view when the page shows it (ADR 0034): its
+    /// changed lines and its steps replace the recipe's, so the text says what the page says.
     /// </summary>
     public static string RecipeShare(this Texts t, RecipeDetail recipe, string audience, bool legacy = false,
-        Func<RecipeIngredientDto, string>? line = null)
+        Func<RecipeIngredientDto, string>? line = null, AdaptedRecipe? adapted = null)
     {
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(recipe);
@@ -45,7 +47,9 @@ public static class RecipeShareText
         if (recipe.Ingredients.Count > 0)
         {
             lines.AddRange(["", t["Recipe.Ingredients"]]);
-            lines.AddRange(recipe.Ingredients.Zip(marks, (ing, flag) => "- " + line(ing) + Action(t, flag)));
+            lines.AddRange(recipe.Ingredients.Select((ing, i) => "- " + (adapted?.LineAt(i) is { } swapped
+                ? t.AdaptedLine(swapped)
+                : line(ing) + Action(t, marks[i]))));
         }
 
         var unmatched = recipe.Flags.Where(f => !marks.Any(m => ReferenceEquals(m, f))).ToList();
@@ -58,7 +62,8 @@ public static class RecipeShareText
         if (recipe.Instructions.Count > 0)
         {
             lines.AddRange(["", t["Recipe.Steps"]]);
-            lines.AddRange(recipe.Instructions.Select((step, i) => $"{i + 1}. {step}"));
+            lines.AddRange(recipe.Instructions.Select((step, i) =>
+                $"{i + 1}. {(adapted is not null && i < adapted.Steps.Count ? t.AdaptedStep(adapted.Steps[i]) : step)}"));
         }
 
         if (Uri.TryCreate(recipe.SourceUrl, UriKind.Absolute, out var source) && source.Scheme is "http" or "https")
