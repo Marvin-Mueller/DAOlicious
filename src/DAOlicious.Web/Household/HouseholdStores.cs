@@ -122,11 +122,13 @@ public sealed class HouseholdStores
 /// <param name="Commands">Changes recipes (delete, restore, servings).</param>
 /// <param name="Products">Reads checked products.</param>
 /// <param name="Photos">The household's own recipe photos.</param>
+/// <param name="StorageRules">How long opened foods keep (ADR 0040 point 5), exported with the DB.</param>
 public sealed record HouseholdRecipes(
     DAOlicious.Data.IRecipeQuery Query,
     DAOlicious.Data.IRecipeCommands Commands,
     DAOlicious.Data.IProductQuery Products,
-    RecipePhotoStore Photos)
+    RecipePhotoStore Photos,
+    DAOlicious.Data.IStorageRules StorageRules)
 {
     /// <summary>The recipe DB at <paramref name="dbPath"/> and the photos in <paramref name="photosPath"/>.</summary>
     /// <param name="dbPath">The recipe DB.</param>
@@ -139,5 +141,6 @@ public sealed record HouseholdRecipes(
         new DAOlicious.Data.SqliteRecipeQuery($"Data Source={dbPath}", household),
         new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}", household),
         new DAOlicious.Data.SqliteProductQuery($"Data Source={dbPath}"),
-        new RecipePhotoStore(photosPath));
+        new RecipePhotoStore(photosPath),
+        new DAOlicious.Data.SqliteStorageRules($"Data Source={dbPath}"));
 }

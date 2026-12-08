@@ -41,6 +41,7 @@ _ = builder.Services.AddSingleton(new SharedRecipes(
     dbAbsPath, Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Query);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Products);
+_ = builder.Services.AddTransient(sp => sp.CurrentRecipes().StorageRules);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Commands);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Photos);
 // The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.
