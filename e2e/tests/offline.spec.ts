@@ -79,7 +79,7 @@ test('Own items typed in offline wait on the phone and land on the list once bac
 test('An own item typed in offline keeps the department picked for it', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
   const stamp = Date.now();
-  const frozen = `Offline-Erbsen ${stamp}`;
+  const frozen = `Offline-Eiswürfel ${stamp}`; // no guess from recipe names, so only the pick puts it there
   const other = `Offline-Batterien ${stamp}`;
 
   await page.goto('/einkauf');
