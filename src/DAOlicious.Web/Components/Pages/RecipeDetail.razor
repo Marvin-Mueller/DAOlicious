@@ -209,11 +209,11 @@ else
                 <button type="submit" class="btn @(_recipe.Verdict == Verdict.Red || Picking ? "btn--secondary" : "btn--primary") btn--block">
                     <Icon Name="basket" />@(AddedToList is null ? T["Recipe.ShoppingAdd"] : T["Recipe.ShoppingUpdate"])
                 </button>
+                @if (_cost is { } cost)
+                {
+                    <ShoppingCostLine Cost="cost" />
+                }
             </form>
-            @if (_cost is { } cost)
-            {
-                <ShoppingCostLine Cost="cost" />
-            }
         }
 
         <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
