@@ -20,10 +20,6 @@
 {
     <Notice Kind="success" Toast>@T["Household.Delete.Done"]</Notice>
 }
-@if (ErrorParam == "haushalt-name")
-{
-    <Notice Kind="error">@T["Household.Delete.WrongName"]</Notice>
-}
 @if (ErrorParam == "passkey")
 {
     <Notice Kind="error">@T["Passkey.SaveFailed"]</Notice>

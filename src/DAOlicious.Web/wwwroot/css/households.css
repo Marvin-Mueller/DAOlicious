@@ -3,3 +3,4 @@
 .household-delete > summary::-webkit-details-marker { display: none; }
 .household-delete[open] { padding-bottom: var(--space-3); }
 .household-delete[open] > .hint { margin-block: var(--space-2); }
+.households { margin-bottom: var(--space-4); }

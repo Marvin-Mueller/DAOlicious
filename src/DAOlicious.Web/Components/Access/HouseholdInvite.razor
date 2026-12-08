@@ -11,6 +11,7 @@
     <section class="section household-own" id="haushalte" aria-labelledby="household-own-heading" data-tour="household-invite">
         <h2 id="household-own-heading" class="section__title">@T["Household.Own.Title"]</h2>
         <p class="hint">@T["Household.Own.Hint", HouseholdDeletion.ConfirmWord(_own)]</p>
+        @WrongName
         <HouseholdDeleteForm Entry="_own" />
     </section>
 }
@@ -19,9 +20,10 @@ else if (_me is not null)
     <section class="section household-invite" id="haushalte" aria-labelledby="household-invite-heading" data-tour="household-invite">
         <h2 id="household-invite-heading" class="section__title">@T["Household.Invite.Title"]</h2>
         <p class="hint">@T["Household.Invite.Hint"]</p>
+        @WrongName
         @if (_households.Count > 0)
         {
-            <ul class="list" data-testid="households">
+            <ul class="list households" data-testid="households">
                 @foreach (var h in _households)
                 {
                     <li>
@@ -78,6 +80,13 @@ else if (_me is not null)
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private const string Back = AccountEndpoints.SettingsPath + "#haushalte";
+
+    // Shown here, not with the access notices above: the page comes back scrolled to this section.
+    [SupplyParameterFromQuery(Name = "fehler")] private string? Error { get; set; }
+
+    private RenderFragment? WrongName => Error == "haushalt-name"
+        ? @<Notice Kind="error">@T["Household.Delete.WrongName"]</Notice>
+        : null;
 
     private Account? _me;
     private HouseholdEntry? _own;

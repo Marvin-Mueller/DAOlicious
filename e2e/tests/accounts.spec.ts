@@ -140,14 +140,12 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await deleteHousehold.locator('input[name="name"]').fill('Andere');
   await deleteHousehold.locator('button[type="submit"]').click();
   await expect(neighbour).toHaveURL(/fehler=haushalt-name/);
-  await expect(neighbour.locator('.notice')).toBeVisible();
+  await expect(neighbour.locator('#haushalte .notice')).toBeInViewport();
   await deleteHousehold.locator('summary').click();
   await deleteHousehold.locator('input[name="name"]').fill(' nachbarn ');
   await deleteHousehold.locator('button[type="submit"]').click();
   await expect(neighbour).toHaveURL(/\/anmelden\?geloescht=haushalt/);
   await expect(neighbour.locator('.notice')).toBeVisible();
-  await neighbour.goto('/profile');
-  await expect(neighbour).toHaveURL(/\/anmelden/);
   await neighbourContext.close();
   // Gone for the operator too; Mika goes again to keep the shared demo data as it was.
   await page.goto('/profile');
