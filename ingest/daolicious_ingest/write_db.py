@@ -331,7 +331,8 @@ def upsert_recipe(
             techniques_json,
             step_tags_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?, ?, ?, ?)
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?),
+                  ?, ?, ?, ?, ?, ?)
         """,
         (
             enriched_recipe["id"],

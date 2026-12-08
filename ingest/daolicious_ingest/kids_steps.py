@@ -38,7 +38,7 @@ def _lists() -> tuple[re.Pattern[str], re.Pattern[str]]:
     )
 
 
-def can_help(step: Any) -> bool:
+def can_help(step: object) -> bool:
     """Whether a child can help with this step: a safe action and nothing on the never list."""
     if not isinstance(step, str) or not step.strip():
         return False
