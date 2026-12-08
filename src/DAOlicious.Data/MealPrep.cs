@@ -20,12 +20,12 @@ public static class MealPrep
     /// <summary>Most freezer portions for one batch.</summary>
     public const int MaxFreezerPortions = 12;
 
-    /// <summary>Whether <paramref name="meal"/> can be cooked as a batch: it is cooked itself and not in the past.</summary>
+    /// <summary>Whether <paramref name="meal"/> can be cooked as a batch: it is cooked itself (not in another meal, not from the freezer) and not in the past.</summary>
     public static bool CanCookAhead(PlannedMeal meal, IReadOnlyDictionary<string, PlannedMeal> cookedIn, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(meal);
         ArgumentNullException.ThrowIfNull(cookedIn);
-        return meal.Day >= today && !cookedIn.ContainsKey(meal.Id);
+        return meal.Day >= today && !meal.FromFreezer && !cookedIn.ContainsKey(meal.Id);
     }
 
     /// <summary>
@@ -90,7 +90,7 @@ public static class MealPrep
             var index = all.FindIndex(m => m.Day == day && m.RecipeId == batch.RecipeId);
             if (index >= 0)
             {
-                all[index] = all[index] with { CookedIn = batch.Id, Leftovers = false };
+                all[index] = all[index] with { CookedIn = batch.Id, Leftovers = false, FromFreezer = false };
             }
             else if (all.Count(m => m.Day == day) < MealPlan.MaxPerDay)
             {

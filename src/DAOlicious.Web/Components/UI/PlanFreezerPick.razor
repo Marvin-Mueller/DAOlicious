@@ -1,0 +1,37 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Shopping
+@inject PantryStore Pantry
+@* While a day of the week plan is being filled ("+"), frozen dishes come first (wish 24c,
+   ADR 0042 point 5): one tap plans the dish from the freezer, nothing to cook or buy. *@
+@if (_dishes.Count > 0)
+{
+    <section class="freezer-pick" aria-labelledby="freezer-pick-title" data-tour="freezer-pick">
+        <h2 id="freezer-pick-title" class="shop-group__title">@T["Freezer.Pick.Title"]</h2>
+        <ul class="list shop-list">
+            @foreach (var dish in _dishes)
+            {
+                <li>
+                    <form method="post" data-enhance action="@FreezerEndpoints.PlanPath">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="recipeId" value="@Freezer.RecipeId(dish)" />
+                        <button type="submit" class="shop-item pantry-item" aria-label="@T["Freezer.Pick.Plan", dish.Name]">
+                            <span class="shop-item__body">
+                                <span class="shop-item__name">@dish.Name</span>
+                                <span class="shop-item__qty">@T.Plural("Freezer.Portions", Freezer.Portions(dish))</span>
+                                <span class="pantry-item__since">@T["Freezer.FrozenSince", dish.Added.ToString(T.Language.Culture.DateTimeFormat.MonthDayPattern, T.Language.Culture)]</span>
+                            </span>
+                            <Icon Name="plus" Class="pantry-item__chevron" />
+                        </button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<PantryItem> _dishes = [];
+
+    protected override void OnInitialized() => _dishes = Freezer.Dishes(Pantry.All());
+}

@@ -1447,6 +1447,18 @@
   "Pantry.Item.Opened": "Geöffnet am",
   "Pantry.Item.Opened.Hint": "Leer lassen, solange es zu ist.",
   "Pantry.Item.UsedUp": "Aufgebraucht",
+  "Freezer.Portions.one": "{0} Portion",
+  "Freezer.Portions.other": "{0} Portionen",
+  "Freezer.FrozenSince": "eingefroren {0}",
+  "Freezer.PutIn.one": "{0} Portion in den Tiefkühler",
+  "Freezer.PutIn.other": "{0} Portionen in den Tiefkühler",
+  "Freezer.PutIn.Done": "Im Tiefkühler unter „Zu Hause“.",
+  "Freezer.FromFreezer": "Aus dem Tiefkühler: Nichts zu kochen oder einzukaufen.",
+  "Freezer.TakeOut": "Herausgenommen",
+  "Freezer.TakeOut.Label": "{0}: aus dem Tiefkühler genommen",
+  "Freezer.TakenOut": "Herausgenommen: Im Kühlschrank auftauen lassen und am selben Tag essen.",
+  "Freezer.Pick.Title": "Im Tiefkühler",
+  "Freezer.Pick.Plan": "{0} aus dem Tiefkühler planen",
   "Shopping.PutAway": "Einräumen",
   "Shopping.PutAway.Hint": "Einräumen: Abgehaktes kommt mit Menge und Datum unter «Zu Hause»."
 }

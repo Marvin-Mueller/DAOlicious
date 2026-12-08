@@ -17,7 +17,7 @@ public sealed record PantryAmount(double Amount, string? Unit);
 /// <param name="Department">Store department (ADR 0024), for grouping like the list.</param>
 /// <param name="Added">When it last came home.</param>
 /// <param name="Opened">When it was opened; null = closed or not said.</param>
-/// <param name="Source">How it came in: <see cref="Pantry.FromTrip"/> or <see cref="Pantry.ByHand"/>.</param>
+/// <param name="Source">How it came in: <see cref="Pantry.FromTrip"/>, <see cref="Pantry.ByHand"/> or <see cref="Freezer.Cooked"/>.</param>
 public sealed record PantryItem(
     string Key,
     string Name,

@@ -1447,6 +1447,18 @@
   "Pantry.Item.Opened": "Offe sit",
   "Pantry.Item.Opened.Hint": "Läär la, solang's zue isch.",
   "Pantry.Item.UsedUp": "Ufbrucht",
+  "Freezer.Portions.one": "{0} Portion",
+  "Freezer.Portions.other": "{0} Portione",
+  "Freezer.FrozenSince": "ygfrore {0}",
+  "Freezer.PutIn.one": "{0} Portion i Tiefchüeler",
+  "Freezer.PutIn.other": "{0} Portione i Tiefchüeler",
+  "Freezer.PutIn.Done": "Im Tiefchüeler unger „Deheime“.",
+  "Freezer.FromFreezer": "Us em Tiefchüeler: Nüt z choche oder yzchoufe.",
+  "Freezer.TakeOut": "Usegno",
+  "Freezer.TakeOut.Label": "{0}: us em Tiefchüeler gno",
+  "Freezer.TakenOut": "Usegno: Im Chüeuschrank la uftoue u am glyche Tag ässe.",
+  "Freezer.Pick.Title": "Im Tiefchüeler",
+  "Freezer.Pick.Plan": "{0} us em Tiefchüeler plane",
   "Shopping.PutAway": "Iruume",
   "Shopping.PutAway.Hint": "Iruume: Abghäklets chunnt mit Mängi u Datum under «Deheime»."
 }

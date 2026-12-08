@@ -37,8 +37,9 @@ public sealed class MealPlanStore(HouseholdFolder household)
     /// Plans a recipe for a day and meal. The same recipe on the same meal is kept once;
     /// planning it again for another party moves it to that party (the latest choice wins).
     /// Returns false when the day is full (<see cref="MealPlan.MaxPerDay"/>) or input is missing.
+    /// <paramref name="fromFreezer"/> plans it as eaten from frozen portions (wish 24c).
     /// </summary>
-    public bool Add(DateOnly day, MealSlot meal, string recipeId, string recipeTitle, string audienceKey, DateOnly today)
+    public bool Add(DateOnly day, MealSlot meal, string recipeId, string recipeTitle, string audienceKey, DateOnly today, bool fromFreezer = false)
     {
         if (string.IsNullOrWhiteSpace(recipeId) || !Enum.IsDefined(meal))
         {
@@ -51,7 +52,7 @@ public sealed class MealPlanStore(HouseholdFolder household)
             var existing = all.FindIndex(e => e.Day == day && e.Meal == meal && e.RecipeId == recipeId);
             if (existing >= 0)
             {
-                all[existing] = all[existing] with { AudienceKey = audienceKey ?? "", RecipeTitle = recipeTitle.Trim() };
+                all[existing] = all[existing] with { AudienceKey = audienceKey ?? "", RecipeTitle = recipeTitle.Trim(), FromFreezer = all[existing].FromFreezer || fromFreezer };
                 added = true;
                 return;
             }
@@ -61,7 +62,7 @@ public sealed class MealPlanStore(HouseholdFolder household)
                 return;
             }
 
-            all.Add(new PlannedMeal(StoreText.NewId(), day, meal, recipeId, recipeTitle.Trim(), audienceKey ?? ""));
+            all.Add(new PlannedMeal(StoreText.NewId(), day, meal, recipeId, recipeTitle.Trim(), audienceKey ?? "", FromFreezer: fromFreezer));
             added = true;
         });
         return added;
@@ -91,6 +92,28 @@ public sealed class MealPlanStore(HouseholdFolder household)
         all.Clear();
         all.AddRange(saved);
     });
+
+    /// <summary>
+    /// Marks the freezer step of one meal as done when <paramref name="allowed"/> says it is due
+    /// (<see cref="Freezer.CanPutIn"/>, <see cref="Freezer.CanTakeOut"/>). Returns the meal as it
+    /// was, or null when nothing changed, so the caller moves the portions exactly once.
+    /// </summary>
+    public PlannedMeal? MarkFreezerDone(string? id, Func<PlannedMeal, bool> allowed, DateOnly today)
+    {
+        PlannedMeal? done = null;
+        Change(today, all =>
+        {
+            var meal = all.FirstOrDefault(e => e.Id == id);
+            if (meal is not null && allowed(meal))
+            {
+                var marked = Freezer.MarkDone(all, id);
+                all.Clear();
+                all.AddRange(marked);
+                done = meal;
+            }
+        });
+        return done;
+    }
 
     /// <summary>Removes one entry.</summary>
     public void Remove(string? id, DateOnly today) => Change(today, all => all.RemoveAll(e => e.Id == id));

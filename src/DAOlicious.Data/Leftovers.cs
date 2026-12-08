@@ -38,9 +38,10 @@ public static class Leftovers
         ArgumentNullException.ThrowIfNull(sensitive);
 
         var meals = plan.ToList();
-        var byRecipeDay = meals.ToLookup(m => (m.RecipeId, m.Day));
+        // A meal from the freezer is no leftover of a fresh cooking (wish 24c): it has its own hint.
+        var byRecipeDay = meals.Where(m => !m.FromFreezer).ToLookup(m => (m.RecipeId, m.Day));
         var roles = new Dictionary<string, LeftoverRole>(StringComparer.Ordinal);
-        foreach (var later in meals.Where(sensitive))
+        foreach (var later in meals.Where(m => !m.FromFreezer && sensitive(m)))
         {
             var earlier = byRecipeDay[(later.RecipeId, later.Day.AddDays(-1))].ToList();
             if (earlier.Count == 0)
