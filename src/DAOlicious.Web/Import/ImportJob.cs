@@ -57,7 +57,7 @@ public sealed record ImportJob(
     /// Stable recipe ID derived from <see cref="Url"/> (for example
     /// <c>chefkoch-123</c>), or null for jobs without a URL.
     /// </summary>
-    public string? RecipeId => Outcome?.RecipeId ?? RecipeImportHelper.RecipeIdFromAddress(Url);
+    public string? RecipeId => Outcome?.RecipeId ?? WebRecipeId.RecipeIdFor(Url);
 
     /// <summary>True once the job has succeeded or failed.</summary>
     public bool IsFinished => State is ImportJobState.Succeeded or ImportJobState.Failed;

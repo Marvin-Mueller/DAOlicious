@@ -24,8 +24,8 @@ namespace DAOlicious.Web.Api;
 /// </summary>
 public static partial class VerdictEndpoints
 {
-    // Valid batch ID pattern: chefkoch-<digits>
-    [GeneratedRegex(@"^chefkoch-[0-9]+$", RegexOptions.CultureInvariant)]
+    // Valid batch ID pattern: chefkoch-<digits> or web-<16 hex digits>
+    [GeneratedRegex(@"^(chefkoch-[0-9]+|web-[0-9a-f]{16})$", RegexOptions.CultureInvariant)]
     private static partial Regex ValidIdRegex();
 
     // Source-generated LoggerMessage to satisfy CA1848.
@@ -60,8 +60,11 @@ public static partial class VerdictEndpoints
                 return tokenCheck;
             }
 
-            // Derive stable recipe ID from the URL.
-            var id = RecipeImportHelper.RecipeIdFromAddress(req.Url);
+            // Derive the stable recipe ID from the URL: chefkoch-<digits> or, for any other
+            // recipe site, web-<hash> exactly as the ingest stores it. Chefkoch links in any
+            // form (http, no www, mobile) are normalised first, so they never become web- IDs.
+            var url = WebRecipeId.NormalizeChefkoch(req.Url);
+            var id = WebRecipeId.RecipeIdFor(url);
             if (id is null)
             {
                 return Results.Json(new ErrorResponse("invalid_url"),
@@ -78,20 +81,21 @@ public static partial class VerdictEndpoints
             // Cache miss — validate, then run the import through the shared
             // background queue (serialised with imports started in the web UI;
             // a concurrent request for the same URL joins the existing job).
-            var urlError = RecipeImportHelper.ValidateChefkochAddress(req.Url!);
+            var urlError = ValidateForImport(id, url!);
             if (urlError is not null)
             {
                 return Results.Json(new ErrorResponse("invalid_url", urlError.ToString()),
                     statusCode: StatusCodes.Status400BadRequest);
             }
 
-            var job = jobs.EnqueueRecipe(req.Url!);
+            var job = jobs.EnqueueRecipe(url!);
             var finished = await jobs.WaitForCompletionAsync(job.Id, ct).ConfigureAwait(false);
             var outcome = finished.Outcome ?? ImportOutcome.Failed(new TextRef("Import.Error.NoResult"));
 
             return outcome.Kind switch
             {
-                ImportOutcome.ResultKind.Success => HandleImportSuccess(query, id, AudienceFor(audiences, profile)),
+                ImportOutcome.ResultKind.Success =>
+                    HandleImportSuccess(query, outcome.RecipeId ?? id, AudienceFor(audiences, profile)),
                 ImportOutcome.ResultKind.Invalid =>
                     Results.Json(new ErrorResponse("invalid_url", outcome.Message.ToString()),
                         statusCode: StatusCodes.Status400BadRequest),
@@ -141,7 +145,7 @@ public static partial class VerdictEndpoints
             var verdicts = new Dictionary<string, DAOlicious.Domain.Verdict>(StringComparer.Ordinal);
             foreach (var id in req.Ids)
             {
-                // Null entries and entries that do not match chefkoch-<digits> are skipped.
+                // Null entries and entries that are no recipe ID are skipped.
                 if (string.IsNullOrEmpty(id) || !ValidIdRegex().IsMatch(id))
                 {
                     continue; // skip invalid formats
@@ -225,6 +229,26 @@ public static partial class VerdictEndpoints
 
         return Unauthorized();
     }
+
+    /// <summary>
+    /// Checks the URL before a cache miss starts an import: Chefkoch links against the
+    /// Chefkoch pattern, other sites as a plain web link. Instagram and TikTok posts are no
+    /// recipe pages (the recipe is in the caption, read only through the import page).
+    /// </summary>
+    private static TextRef? ValidateForImport(string id, string url) => id switch
+    {
+        _ when id.StartsWith("chefkoch-", StringComparison.Ordinal) || IsChefkochLink(url) =>
+            RecipeImportHelper.ValidateChefkochAddress(url),
+        _ when DraftEndpoints.IsSocial(url) => new TextRef("Import.Error.BadLink"),
+        _ => RecipeImportHelper.ValidateRecipeAddress(url),
+    };
+
+    /// <summary>
+    /// True for any chefkoch.de link: a Chefkoch page that is no recipe (category, search)
+    /// must not go through the generic scraper as a web- recipe.
+    /// </summary>
+    private static bool IsChefkochLink(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && WebRecipeId.IsChefkochHost(uri.Host);
 
     private static IResult Unauthorized() =>
         Results.Json(new ErrorResponse("unauthorized"),

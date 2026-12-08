@@ -2,10 +2,18 @@
 
 A cross-platform browser extension (Chromium, Firefox, Safari) that shows a
 tolerability traffic light (green/yellow/red) for histamine and lactose intolerance
-on [chefkoch.de](https://www.chefkoch.de), right next to the recipe title.
+on [chefkoch.de](https://www.chefkoch.de) and on the Swiss portals Fooby, Betty Bossi,
+Swissmilk, Migusto and GuteKüche, right next to the recipe title.
 
 ## What the extension does
 
+- **Other portals** (`fooby.ch`, `bettybossi.ch`, `swissmilk.ch`, `migusto.migros.ch`,
+  `gutekueche.ch`): every page that publishes a schema.org/Recipe (JSON-LD) gets the same
+  traffic light next to its first heading; category and search pages publish none and stay
+  untouched. The backend finds the recipe by the same `web-<hash>` ID the ingest stores
+  (`WebRecipeId`, parity fixture `ingest/tests/fixtures/web_recipe_ids.json`); an unknown
+  recipe is imported once, respecting the portal's robots.txt. List pages there get no
+  traffic lights.
 - **Recipe detail pages** (`/rezepte/<id>/...`): the extension injects a traffic light
   next to the title. On the first visit to a recipe that isn't known yet, a one-time
   ingest is triggered automatically (scrape → parse → score → persist); after that it's a
@@ -263,8 +271,10 @@ After loading and configuring:
 
 ### No traffic light on the recipe page
 
-- Is the content script loaded for the matching URL? Only `*://www.chefkoch.de/rezepte/*`
-  (except categories/search) triggers the detail page script.
+- Is the content script loaded for the matching URL? `*://www.chefkoch.de/rezepte/*`
+  (except categories/search) and the portal hosts in `manifest.json` trigger the detail
+  page script. On a portal, the page must publish a schema.org/Recipe as JSON-LD
+  (`extension/src/lib/recipe-page.ts`).
 - Open the browser console (F12) on the Chefkoch page: error messages from the
   content script appear there.
 - Has the DOM selector for the recipe title changed? Chefkoch occasionally changes
