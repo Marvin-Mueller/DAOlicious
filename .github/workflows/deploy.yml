@@ -145,10 +145,22 @@ jobs:
         # A deploy swaps the single machine: about half a minute without a server. Wait until
         # nobody has used a page for 2 minutes (/ops/status timings.lastRequestAt), at most
         # 15 minutes. If a newer commit lands meanwhile, leave the deploy to its run (pending
-        # in the concurrency group), so a burst of merges restarts the app only once.
+        # in the concurrency group), so a burst of merges restarts the app only once. But once
+        # the oldest change not yet live is 20 minutes old, deploy now: with merges every few
+        # minutes, every run would otherwise hand over to the next and nothing would go live.
         run: |
           url="https://${FLY_APP}.fly.dev"
-          quiet=120; max=900; started=$(date +%s)
+          quiet=120; max=900; started=$(date +%s); overdue=1200
+          live=$(curl --fail --silent --max-time 30 --user "dao:$SITE_PASSWORD" "$url/ops/status" | jq -r '.version // empty' || true)
+          oldest=""
+          if [ -n "$live" ] && [ "$live" != "$GITHUB_SHA" ]; then
+            oldest=$(gh api "repos/$GITHUB_REPOSITORY/compare/$live...$GITHUB_SHA" \
+              --jq '[.commits[].commit.committer.date] | min // empty' 2>/dev/null || true)
+          fi
+          if [ -n "$oldest" ] && [ $(( $(date +%s) - $(date -d "$oldest" +%s) )) -ge "$overdue" ]; then
+            echo "::notice::Changes waiting since $oldest (over $((overdue / 60)) minutes): deploying now."
+            exit 0
+          fi
           while :; do
             if [ "$GITHUB_EVENT_NAME" = push ]; then
               latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha 2>/dev/null || true)
