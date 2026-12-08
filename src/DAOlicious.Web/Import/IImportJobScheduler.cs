@@ -26,6 +26,9 @@ public interface IImportJobScheduler
     /// <summary>Queues reading a draft folder (photo, PDF, text, post) with Claude.</summary>
     ImportJob EnqueueExtractDraft(string draftId);
 
+    /// <summary>Queues reading a receipt folder (<see cref="DraftStore.CreateReceiptAsync"/>).</summary>
+    ImportJob EnqueueExtractReceipt(string draftId);
+
     /// <summary>Queues rating and storing a checked draft.</summary>
     ImportJob EnqueueSaveDraft(string draftId);
 

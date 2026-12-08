@@ -132,6 +132,7 @@ other gaps).
 | Pantry "Zu Hause" in the Shopping tab: put ticked lines away, add by hand, amount left, opened date, used up | ✅ | wish 20b part 1, ADR 0040, `pantry.json`, plan `auto-2026-12-08-pantry-store.md`; take-out after cooking next |
 | Scan into the pantry: "Zu Hause einräumen" on the scan answer, package size as amount | ✅ | wish 20c, ADR 0040 item 3, plan `auto-2026-12-08-pantry-scan.md` |
 | Our product learned from a receipt (switch on the receipt check, never over a hand-set product) | ✅ | wish 11c, plan `auto-2026-12-08-preferred-product-receipts.md` |
+| Receipt photo or PDF on the receipt page: PDFs from the chains' apps read without Claude, photos with one Claude call, checked on the same form, file deleted once read, folder when saved | ✅ | wish 11a stage 2, ADR 0030 amendment, plan `auto-2026-12-08-receipt-photo-pdf.md` |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
 | Send the shopping list to Bring! (official deep link, token link) | ✅ M | stage 2, `docs/plans/auto-2026-12-07-shopping-stage-2.md` |
 | Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; map with "Search this area" up to 25 km and more chains, ADR 0020; household notes per favourite market (`market-notes.json`) |

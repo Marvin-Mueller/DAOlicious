@@ -22,6 +22,9 @@ public enum ImportJobKind
 
     /// <summary>Fetch, rate and store one product from Open Food Facts (ADR 0032, wish 13c).</summary>
     Product = 5,
+
+    /// <summary>Read a receipt photo or PDF into receipt text (ADR 0030 point 4, wish 11a stage 2).</summary>
+    ExtractReceipt = 6,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>

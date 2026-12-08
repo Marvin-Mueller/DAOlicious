@@ -15,7 +15,7 @@
 }
 else
 {
-    <Notice Kind="error">@T[FailedKey]</Notice>
+    <Notice Kind="error">@Failed</Notice>
 }
 
 @code {
@@ -27,11 +27,11 @@ else
     protected override void OnParametersSet() => _job = JobId is { } id ? Jobs.Find(id) : null;
 
     // The ingest's codes (extract_draft): no key for photos, nothing that looks like a receipt.
-    private string FailedKey => _job?.Outcome?.Message.Key switch
+    private string Failed => _job?.Outcome?.Message.Key switch
     {
-        "Draft.Error.Off" => "Receipt.File.Off",
-        "Draft.Error.NotRecipe" => "Receipt.File.NotReceipt",
-        "Draft.Error.TooLarge" or "Draft.Error.FileType" => "Receipt.File.Type",
-        _ => "Receipt.File.Failed",
+        "Draft.Error.Off" => T["Receipt.File.Off"],
+        "Draft.Error.NotRecipe" => T["Receipt.File.NotReceipt"],
+        "Draft.Error.TooLarge" or "Draft.Error.FileType" => T["Receipt.File.Type"],
+        _ => T["Receipt.File.Failed"],
     };
 }

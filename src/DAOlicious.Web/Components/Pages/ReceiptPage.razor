@@ -135,7 +135,7 @@ else if (FileId is not null && _reading is null)
     @if (Jobs.Find(JobId ?? Guid.Empty) is not { IsFinished: false })
     {
         <div class="actions">
-            <a href="@ReceiptCheck.PagePath" class="btn btn--primary">@T["Receipt.Again"]</a>
+            <a href="@ReceiptCheck.PagePath" class="btn btn--primary">@T["Receipt.Another"]</a>
         </div>
     }
 }

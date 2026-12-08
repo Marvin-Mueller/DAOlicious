@@ -8,7 +8,7 @@
     <AntiforgeryToken />
     @if (Problem is { Length: > 0 } problem)
     {
-        <Notice Kind="error">@T[ProblemKey(problem)]</Notice>
+        <Notice Kind="error">@ProblemText(problem)</Notice>
     }
     <label class="btn btn--secondary btn--block upload">
         <Icon Name="camera" />@T["Receipt.File"]
@@ -22,10 +22,10 @@
     /// <summary>Problem code of the last upload (empty, type, large), if any.</summary>
     [Parameter] public string? Problem { get; set; }
 
-    private static string ProblemKey(string problem) => problem switch
+    private string ProblemText(string problem) => problem switch
     {
-        "large" => "Receipt.File.Large",
-        "type" => "Receipt.File.Type",
-        _ => "Receipt.File.Empty",
+        "large" => T["Receipt.File.Large"],
+        "type" => T["Receipt.File.Type"],
+        _ => T["Receipt.File.Empty"],
     };
 }

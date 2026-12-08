@@ -41,7 +41,7 @@ public sealed partial class MarketEndpointsTests
         var html = await PageAsync($"{ReceiptCheck.PagePath}?{ReceiptUploadEndpoints.ReceiptParam}=0123456789abcdef0123456789abcdef&{ReceiptUploadEndpoints.JobParam}={Guid.NewGuid()}");
 
         Assert.Contains("Lesen hat gerade nicht geklappt.", html, StringComparison.Ordinal);
-        Assert.Contains("Anderen Text lesen", html, StringComparison.Ordinal);
+        Assert.Contains("Noch ein Kassenzettel", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-autorefresh", html, StringComparison.Ordinal);
     }
 

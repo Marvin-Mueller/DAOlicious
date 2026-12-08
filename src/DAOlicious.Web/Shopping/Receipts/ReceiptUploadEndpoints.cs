@@ -38,7 +38,7 @@ public static class ReceiptUploadEndpoints
             await using (upload.Content.ConfigureAwait(false))
             {
                 var id = await drafts.CreateReceiptAsync(upload, ct).ConfigureAwait(false);
-                var job = jobs.EnqueueExtractDraft(id);
+                var job = jobs.EnqueueExtractReceipt(id);
                 return Results.LocalRedirect($"{ReceiptCheck.PagePath}?{ReceiptParam}={id}&{JobParam}={job.Id}");
             }
         }).WithMetadata(new RequestSizeLimitAttribute(DraftEndpoints.MaxFileBytes + (1024 * 1024)));
