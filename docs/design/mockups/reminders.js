@@ -1,4 +1,4 @@
-// Mock-up of reminders (ADR 0049, plan docs/plans/auto-2026-12-08-reminders-design.md).
+// Mock-up of reminders (ADR 0049, plan docs/plans/reminders.md).
 // Not shipped code: it rewrites live pages in the browser so the mock-up uses the real tokens
 // and components. Render: start the app with demo data (skill check-ui), open the page named
 // below at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright

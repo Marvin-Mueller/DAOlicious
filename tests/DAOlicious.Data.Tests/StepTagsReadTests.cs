@@ -2,7 +2,7 @@ using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>step_tags_json (ADR 0045 point 5) is read into the detail; older files without the column read as none.</summary>
+/// <summary>step_tags_json (docs/plans/kids.md point 5) is read into the detail; older files without the column read as none.</summary>
 public sealed class StepTagsReadTests : IDisposable
 {
     private const string Connection = "Data Source=test_step_tags_read;Mode=Memory;Cache=Shared";

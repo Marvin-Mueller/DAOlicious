@@ -3,7 +3,7 @@
 @inject DraftReading Reading
 @inject DraftStore Drafts
 @* "Rezept daraus entwerfen" in the list's empty state when no recipe uses the typed words
-   (wish 28c, ADR 0048). Only with a Claude key; the drafting runs as an ingest job and the
+   (wish 28c, docs/features/leftovers.md). Only with a Claude key; the drafting runs as an ingest job and the
    household checks the draft before it is saved and rated. *@
 @if (Reading.Enabled && Words.Count > 0)
 {

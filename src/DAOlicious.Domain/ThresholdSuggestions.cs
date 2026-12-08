@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain;
 
 /// <summary>
-/// An offer to count small amounts as fine (ADR 0035): of an avoided trait (wish 16b) or, with
+/// An offer to count small amounts as fine (docs/features/personal-thresholds.md): of an avoided trait (wish 16b) or, with
 /// <see cref="Food"/>, of one ingredient up to <see cref="UpToGrams"/> per serving (wish 16c).
 /// </summary>
 /// <param name="Trait">The dose-sensitive trait (one of <see cref="TraitDoseRule.Dosable"/>); None for an ingredient offer.</param>
@@ -21,7 +21,7 @@ public sealed record ThresholdOffer(FoodTraits Trait, int Tolerated, string? Foo
 public sealed record ThresholdDismissal(string Key, DateOnly On, int Tolerated);
 
 /// <summary>
-/// Suggests thresholds from the person's own counts (ADR 0035): pure, deterministic counting
+/// Suggests thresholds from the person's own counts (docs/features/personal-thresholds.md): pure, deterministic counting
 /// like <see cref="DiaryPatterns"/>, no inference. A trait is offered when the person avoids it
 /// without "small amounts are fine", ate it only in small amounts in at least
 /// <see cref="MinTolerated"/> meals of the last <see cref="WindowDays"/> days without

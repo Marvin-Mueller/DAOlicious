@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Scan into the pantry (wish 20c, ADR 0040 item 3): the confirmation on the scan answer
+   Scan into the pantry (wish 20c, docs/features/pantry.md item 3): the confirmation on the scan answer
    after "Zu Hause einräumen". Calm success line like the trip's status texts.
 --------------------------------------------------------------------------- */
 .scan-answer__stocked {

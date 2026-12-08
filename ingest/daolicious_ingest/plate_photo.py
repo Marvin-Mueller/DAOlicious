@@ -1,13 +1,13 @@
 """plate_photo.py -- Match a photo of a plate against the household's own recipes (wish 38b).
 
-The diary's meal sheet offers "Foto vom Teller" (ADR 0061): the web app stores the photo in a
-draft folder marked ``kind.txt`` = ``plate`` together with ``plate-candidates.json``, the
-household's recipes it may match (today's planned and cooked dishes first, at most
-``MAX_CANDIDATES``, each with its title and a few main ingredient names). This module asks
-Claude once which of those recipes the photo shows, best first, and writes their ids to
-``candidates.json``. The person then picks one; nothing is logged here.
+The diary's meal sheet offers "Foto vom Teller" (docs/features/plate-photo.md): the web app
+stores the photo in a draft folder marked ``kind.txt`` = ``plate`` together with
+``plate-candidates.json``, the household's recipes it may match (today's planned and cooked
+dishes first, at most ``MAX_CANDIDATES``, each with its title and a few main ingredient names).
+This module asks Claude once which of those recipes the photo shows, best first, and writes
+their ids to ``candidates.json``. The person then picks one; nothing is logged here.
 
-Design constraints (CLAUDE.md, ADR 0001/0011/0061):
+Design constraints (CLAUDE.md, ADR 0001, ADR 0011, docs/features/plate-photo.md):
   - Ingest only: runs as a background job in a draft folder, never at runtime.
   - The model may only answer with ids from the sent list (a JSON schema enum); any other id
     is dropped. It never names a dish, guesses ingredients or estimates amounts.

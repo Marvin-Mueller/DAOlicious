@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// "Ich habe noch" (wish 28b, ADR 0048): words typed in the filter sheet become chips, the list
+// "Ich habe noch" (wish 28b, docs/features/leftovers.md): words typed in the filter sheet become chips, the list
 // keeps recipes using them with "Hast du" on the row, removing a chip widens the list again.
 
 test('Ich habe noch: type two words, see what uses them, remove one', async ({ page }) => {

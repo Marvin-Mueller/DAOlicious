@@ -15,7 +15,7 @@
 // "negligible": "always" (pepper, water) or "without-amount" (salt "nach Geschmack"):
 //   listed, never lowers the coverage.
 // Piece weights are rounded edible-portion weights of a medium piece (to be sourced with the
-// BLS import, see docs/plans/auto-2026-12-08-nutrition-ingest.md).
+// BLS import).
 {
   "entries": [
     { "key": "kartoffel", "mode": "suffix", "food": "kartoffel-roh", "units": { "": 150 } },

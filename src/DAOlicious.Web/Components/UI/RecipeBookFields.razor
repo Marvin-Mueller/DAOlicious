@@ -1,7 +1,7 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Recipes
 
-@* "Aus einem Buch?" on the draft check page and the edit page (ADR 0059): book, author and
+@* "Aus einem Buch?" on the draft check page and the edit page (docs/plans/cookbook-pages.md): book, author and
    page of a cookbook recipe. Closed until used; the title suggests the household's earlier
    books. Only the fields: the page owns the form and stores the book in the extras. *@
 <details class="more recipe-book" open="@(Form?.BookTitle is { Length: > 0 })" data-tour="recipe-book">

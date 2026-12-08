@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Articles;
 /// <summary>
 /// Turns the small Markdown subset of an article body into HTML (ADR 0041): paragraphs
 /// (separated by an empty line), lists (<c>- item</c>), numbered steps (<c>1. step</c>, for the
-/// kitchen how-tos of ADR 0054) and <c>**bold**</c>. Everything is
+/// kitchen how-tos of docs/features/techniques.md) and <c>**bold**</c>. Everything is
 /// HTML-encoded first, so nothing else from a file reaches the page. Pure.
 /// </summary>
 public static partial class ArticleMarkup

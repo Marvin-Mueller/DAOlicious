@@ -1,4 +1,4 @@
-// Mock-up of "Unsere Fassung" (ADR 0062, plan docs/plans/auto-2026-12-08-our-version-design.md).
+// Mock-up of "Unsere Fassung" (docs/plans/our-version.md, plan docs/plans/our-version.md).
 // Not shipped code: it rewrites the live pages in the browser so the mock-up uses the real
 // tokens and components. Render: start the app with demo data (skill check-ui), open
 // `/recipe/yellow-kartoffelgratin` (states switch, changed) or

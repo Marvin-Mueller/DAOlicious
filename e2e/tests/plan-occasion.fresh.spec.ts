@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Occasions on the week plan (wish 33b, ADR 0053): "Anlass" names a day's meal with a serving
+// Occasions on the week plan (wish 33b, docs/features/occasions.md): "Anlass" names a day's meal with a serving
 // time, the dish of that meal shows its course, "Ablauf" opens the timeline counted back from
 // the time (or names the dish under "Zeit fehlt"), and removing the occasion keeps the dish.
 // Runs in the second household of scripts/e2e.sh (project "handy-fresh"), so the shared week

@@ -296,7 +296,7 @@ def scrape_web_recipe(
         "source_url": url,
         "ingredients": ingredients,
         "instructions": instructions,
-        # Picture and video URLs per step (ADR 0060); downloaded in import_url.
+        # Picture and video URLs per step (docs/plans/step-media.md); downloaded in import_url.
         "step_media": step_media_from_scraper(scraper, url, len(instructions)),
         "image_url": image.strip() if isinstance(image, str) and image.strip() else None,
         "prep_time_minutes": _minutes(_call(scraper, "prep_time")),

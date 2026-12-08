@@ -1,4 +1,5 @@
-"""generate_draft.py -- Draft a recipe from ingredients someone still has (wish 28c, ADR 0048).
+"""generate_draft.py -- Draft a recipe from ingredients someone still has (wish 28c,
+docs/features/leftovers.md).
 
 When no stored recipe uses what is left in the kitchen, the recipe list offers
 "Rezept daraus entwerfen". The web app writes ``generate.json`` into a new draft
@@ -7,7 +8,7 @@ such a folder to this module. One Claude request writes a short home recipe, whi
 becomes an ordinary import draft marked ``generated``. The household checks it on
 the draft page, and saving rates it with the normal pipeline like any recipe.
 
-Design constraints (CLAUDE.md, ADR 0001/0011/0048):
+Design constraints (CLAUDE.md, ADR 0001, ADR 0011, docs/features/leftovers.md):
   - Ingest only: runs as a background job, never in the runtime read path.
   - The request carries only the typed words, the party's restriction keys (traits,
     diet, histamine, lactose) and the portions: never names or other personal data.

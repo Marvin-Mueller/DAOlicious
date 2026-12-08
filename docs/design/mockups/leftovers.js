@@ -1,5 +1,4 @@
-// Mock-up of recipe from leftovers (ADR 0048, plan
-// docs/plans/auto-2026-12-08-leftover-recipes-design.md). Not shipped code: it rewrites the
+// Mock-up of recipe from leftovers (docs/features/leftovers.md). Not shipped code: it rewrites the
 // live recipe list in the browser so the mock-up uses the real tokens and components.
 // Render: start the app with demo data (skill check-ui), open / at 390 px, set
 // `window.MOCK_STATE` and evaluate this file, e.g. with Playwright `page.evaluate(...)`, in
@@ -40,7 +39,7 @@ if (state === 'filter') {
 }
 
 // Coverage per demo recipe for "Zucchini, Reis, Hähnchen" (what 28b computes from the
-// stored canonical names; lines stamped `basic` at ingest (ADR 0044) never count as missing).
+// stored canonical names; lines stamped `basic` at ingest (docs/plans/budget.md) never count as missing).
 const rows = {
   '/recipe/green-haehnchen-reis': { have: 'Hähnchen, Reis', missing: 'Fehlt: Ingwer' },
   '/recipe/yellow-pasta-cremefraiche': { have: 'Zucchini', missing: 'Fehlt: Pasta, Crème fraîche' },

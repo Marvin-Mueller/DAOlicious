@@ -1,4 +1,4 @@
-/* Stars per person (ADR 0055): one compact line under the tolerance answer. */
+/* Stars per person (docs/features/rating.md): one compact line under the tolerance answer. */
 .star-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-top: var(--space-2); }
 .star-row__stars { display: inline-flex; }
 .star-row__star {

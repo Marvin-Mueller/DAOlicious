@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Taste tags per line stamped at ingest (ADR 0045 point 4): read from ingredients_json, old rows without them.</summary>
+/// <summary>Taste tags per line stamped at ingest (docs/plans/kids.md point 4): read from ingredients_json, old rows without them.</summary>
 public sealed class IngredientTastesTests : IDisposable
 {
     private const string Db = "Data Source=test_tastes;Mode=Memory;Cache=Shared";

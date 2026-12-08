@@ -5,7 +5,7 @@ using DAOlicious.Web.News;
 namespace DAOlicious.Web.Articles;
 
 /// <summary>
-/// Reads one path file (ADR 0058) in the articles' layout (<see cref="SectionedFile"/>): front
+/// Reads one path file (docs/features/course-paths.md) in the articles' layout (<see cref="SectionedFile"/>): front
 /// matter <c>id</c>, optional <c>for</c> (an <see cref="EliminationDiet"/> value),
 /// <c>reviewed</c> (<c>yyyy-MM</c>) and one line per step, <c>step1: read: dao</c> or
 /// <c>step2: cook: green category:hauptgericht</c>; then per language a <c># Title</c>, a

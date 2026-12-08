@@ -42,12 +42,12 @@ public sealed record PrepTimelinePlan(IReadOnlyList<TimelineCourse> MissingTime,
 }
 
 /// <summary>
-/// The prep timeline of an occasion (ADR 0053 point 3), counted back from the serving time.
+/// The prep timeline of an occasion (docs/features/occasions.md point 3), counted back from the serving time.
 /// Pure arithmetic over stored data: the first course is ready at the serving time, every
 /// later course after the occasion's gaps, each dish starts its total time before it is
 /// ready. No time, no guess: a dish without one is listed as missing. Steps that ask for the
 /// day before ("über Nacht", "am Vortag" and their en/es forms) go to the day before as they
-/// are written; nothing else is moved ahead (ADR 0053 point 4, storage rules in a later stage).
+/// are written; nothing else is moved ahead (docs/features/occasions.md point 4, storage rules in a later stage).
 /// Same input, same timeline.
 /// </summary>
 public static partial class PrepTimeline

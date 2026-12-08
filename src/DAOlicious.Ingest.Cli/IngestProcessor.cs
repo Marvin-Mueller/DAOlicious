@@ -124,7 +124,7 @@ public sealed class IngestProcessor(
                 : null);
 
     /// <summary>
-    /// Grams per serving of each flag (ADR 0035 rule 5): the nutrition table converts more units
+    /// Grams per serving of each flag (docs/features/personal-thresholds.md rule 5): the nutrition table converts more units
     /// (volume through density, the food's own units) than the dose data, so its grams win where
     /// it counted the line; otherwise the scorer's mass and dose units stay.
     /// </summary>

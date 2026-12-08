@@ -75,7 +75,8 @@ next one in this order:
    Enter what you find as rows `consolidate-<area>` with the target picture in one or two
    sentences (what merges, where things move, what disappears) and a score as usual;
    a restructuring of navigation or a data model is effort 3 or more, so split it, the
-   first stage being a plan and ADR with design screenshots. Note date and time under
+   first stage being a plan with design screenshots (and a short ADR only if the structure
+   changes, see `docs/adr/README.md`). Note date and time under
    "Recent idea runs" so the next run knows when the last check was.
    **README freshness** is part of this check: compare the README (tagline, "Features",
    the gallery "A closer look", quick start), `docs/hosting.md` and the in-app help with
@@ -106,8 +107,9 @@ Ideas that fail this are not entered; ideas rejected entirely go with a reason i
 
 **Fit stage first:** an idea or wish that brings a new area, page, tab or settings section,
 a new kind of per-person setting, or has effort 3 or more, gets a first row
-`<slug>-fit` (or one shared row for a group of wishes): a plan, and an ADR where
-navigation, data model or layers change, that decides where it lives in the flow, what
+`<slug>-fit` (or one shared row for a group of wishes): a plan (`docs/plans/<feature>.md`),
+plus a short ADR only where the structure changes (layers, dependencies, kind of store, data
+contract; not navigation or pages), that decides where it lives in the flow, what
 existing concepts it reuses or merges and which design-system components it needs, with
 design screenshots for UI. The build rows depend on it. Check Marvin's wishes in every run:
 if a group of wishes lacks such a stage and needs one, add it above them (it does not
@@ -136,6 +138,9 @@ In `ideas.md`:
 - insert new rows into "Ready" and sort the table by score; every row
   has a unique slug (it becomes the branch `auto/<slug>`);
 - move merged entries to "Done" (with PR number), check the feature map status;
+- when a feature's last stage is merged and its plan is still in `docs/plans/`, add a row
+  `cleanup-plan-<feature>` (score 3, effort 1): delete the plan after moving what lasts into
+  `docs/features/<feature>.md` or an ADR (`docs/plans/README.md`);
 - adjust outdated scores when the situation has changed;
 - under "Recent idea runs" note date, source and number of new entries
   (keep at most the last 10 rows).

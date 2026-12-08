@@ -4,7 +4,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Shopping cost of a recipe or week from the household's paid prices (ADR 0044).</summary>
+/// <summary>Shopping cost of a recipe or week from the household's paid prices (docs/plans/budget.md).</summary>
 public sealed class ShoppingCostTests
 {
     private static readonly DateTimeOffset At = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);

@@ -1,4 +1,4 @@
-/* "Move to another aisle" (ShopMoveAisle, plan docs/plans/auto-2026-12-08-shopping-move-aisle.md):
+/* "Move to another aisle" (ShopMoveAisle):
    a quiet signpost button at the end of each open line, and a sheet with the departments.
    The line keeps its full-width tick-off target; the button only takes its own tap area. */
 .shop-row { display: flex; align-items: flex-start; gap: var(--space-2); }

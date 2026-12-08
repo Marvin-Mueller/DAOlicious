@@ -56,7 +56,7 @@ public static class Leftovers
             }
         }
 
-        // Meal prep (ADR 0042): batches for later days or the freezer get the wider wording.
+        // Meal prep (docs/features/meal-prep.md): batches for later days or the freezer get the wider wording.
         foreach (var (id, batch) in CookOnce.CookedIn(meals))
         {
             var meal = meals.First(m => m.Id == id);

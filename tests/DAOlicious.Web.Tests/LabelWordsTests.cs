@@ -3,7 +3,7 @@ using DAOlicious.Web.EatingOut;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Label words under the kitchen card (wish 25b, ADR 0046): data and the page block.</summary>
+/// <summary>Label words under the kitchen card (wish 25b, docs/features/travel-packs.md): data and the page block.</summary>
 public sealed class LabelWordsTests : ProfileHostTestBase
 {
     private static readonly LabelWords Words = LabelWords.Shared;

@@ -1,4 +1,4 @@
-/* Meal prep in the week plan (PlanMealPrep.razor, ADR 0042): the "Vorkochen" button sits on
+/* Meal prep in the week plan (PlanMealPrep.razor, docs/features/meal-prep.md): the "Vorkochen" button sits on
    its own row under the meal like the other plan actions; its sheet reuses the bottom sheet,
    chip choices and the stepper of the design system. */
 .plan-meal:has(.plan-meal-prep) { flex-wrap: wrap; row-gap: 0; }

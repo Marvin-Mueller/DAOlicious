@@ -144,7 +144,7 @@ public static class ProfileEndpoints
     }
 
     /// <summary>
-    /// "Tolerated up to" amounts posted as <c>grams:word</c> (ADR 0035); malformed ones are
+    /// "Tolerated up to" amounts posted as <c>grams:word</c> (docs/features/personal-thresholds.md); malformed ones are
     /// dropped. <see cref="ToleratedAmounts.Keep"/> later keeps only words still ticked.
     /// </summary>
     internal static Dictionary<string, int>? ParseUpTo(StringValues values)
@@ -164,7 +164,7 @@ public static class ProfileEndpoints
         return amounts.Count == 0 ? null : amounts;
     }
 
-    /// <summary>A choice of the person form (list score, wish 12e; age group, ADR 0045) by its
+    /// <summary>A choice of the person form (list score, wish 12e; age group, docs/plans/kids.md) by its
     /// name; absent, unknown or numeric = keep the stored one.</summary>
     private static T? ParseEnum<T>(string? value)
         where T : struct, Enum =>

@@ -5,7 +5,7 @@ namespace DAOlicious.Data;
 
 /// <summary>
 /// A kitchen technique tagged at ingest on a stored German step (<c>techniques_json</c>,
-/// ADR 0054, wish 34b). The runtime only maps the id to a how-to article and places it on a
+/// docs/features/techniques.md, wish 34b). The runtime only maps the id to a how-to article and places it on a
 /// screen of the step; it never matches words itself.
 /// </summary>
 /// <param name="Step">0-based index into the recipe's steps (holds for translations too: same step count).</param>

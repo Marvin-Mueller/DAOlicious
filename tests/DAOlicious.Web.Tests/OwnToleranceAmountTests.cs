@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Tolerated up to X g" (ADR 0035, wish 16c): kept on the person page, used for the verdict and the "why?".</summary>
+/// <summary>"Tolerated up to X g" (docs/features/personal-thresholds.md, wish 16c): kept on the person page, used for the verdict and the "why?".</summary>
 public sealed class OwnToleranceAmountTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-upto-" + Guid.NewGuid().ToString("N"));

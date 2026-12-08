@@ -6,8 +6,8 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Guests;
 
 /// <summary>
-/// Guests in the vote on tonight's dish (wish 31c, ADR 0050 decision 8): the guests who
-/// answered the invitation of the voted meal (ADR 0047) belong to the vote's party, so their
+/// Guests in the vote on tonight's dish (wish 31c, docs/plans/dish-vote.md decision 8): the guests who
+/// answered the invitation of the voted meal (docs/features/guests.md) belong to the vote's party, so their
 /// settings choose and rate the candidates and their ballots count. The vote keeps the
 /// household's own party key; guests are added when it is read, so a guest who withdraws
 /// simply drops out and nothing has to be rewritten.
@@ -53,7 +53,7 @@ public sealed class VoteGuests(GuestInviteStore invites, GuestHost host, Audienc
         host.Seat(vote.Day, vote.Meal);
     }
 
-    /// <summary>The party key of a household party with guests: the same rule as for a planned dish (ADR 0047, decision 4).</summary>
+    /// <summary>The party key of a household party with guests: the same rule as for a planned dish (docs/features/guests.md, decision 4).</summary>
     public static string KeyWithGuests(ActiveAudience own, IReadOnlyList<string> guestIds)
     {
         ArgumentNullException.ThrowIfNull(own);

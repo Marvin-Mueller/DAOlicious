@@ -43,7 +43,7 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// Cooking day from the week plan when the line is freshness-dependent fish or meat (stored flag)
 /// and the meal's party has someone histamine-sensitive: buy it on that day or frozen. Null otherwise.
 /// </param>
-/// <param name="Basic">Usually at home (stamped at ingest, ADR 0044): left out of the shopping cost.
+/// <param name="Basic">Usually at home (stamped at ingest, docs/plans/budget.md): left out of the shopping cost.
 /// Never set for a substitute, which is bought on purpose.</param>
 public sealed record ShoppingEntry(
     string Id,

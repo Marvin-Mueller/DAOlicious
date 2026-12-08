@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import type { Page } from '@playwright/test';
 
-// Voice in the cooking mode (ADR 0043, wish 22b). The real microphone is never used: the
+// Voice in the cooking mode (docs/features/voice-in-cooking-mode.md, wish 22b). The real microphone is never used: the
 // speech APIs are replaced before the page loads, the same way the passkey tests replace
 // the authenticator. window.__say(text) delivers a final transcript to the running recognizer.
 

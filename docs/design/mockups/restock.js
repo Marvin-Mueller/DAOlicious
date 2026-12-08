@@ -1,4 +1,4 @@
-// Mock-up of restocking the basics (ADR 0068, plan docs/plans/auto-2026-12-08-restock-design.md).
+// Mock-up of restocking the basics (docs/plans/restock.md, plan docs/plans/restock.md).
 // Not shipped code: it rewrites the live "Zu Hause" page in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), add a few
 // items on /einkauf/zuhause (e.g. "Hafercreme", "Laktosefreie Milch", "Reisnudeln"), open it at

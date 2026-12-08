@@ -73,8 +73,17 @@ heartbeat does not block it). At most once per run; if the fire is refused, do n
    *changes needed*. Checks still running: **review right away anyway** (steps 2 and 3),
    only the merge waits for CI (step 4).
 2. **Review thoroughly**, skeptical and independent of the developer:
-   - Read the plan in `docs/plans/auto-*`: Is the idea sensible, correct in the domain
-     (histamine/lactose), and does the diff implement exactly the plan, without sprawling?
+   - Read the plan (`docs/plans/<feature>.md`, or the section "Plan" of the PR body for a
+     one-PR change; when the PR deletes the plan, read it from the base branch): Is the idea
+     sensible, correct in the domain (histamine/lactose), and does the diff implement exactly
+     the plan, without sprawling?
+   - **Docs lifecycle** (`docs/adr/README.md`, `docs/plans/README.md`): a feature design
+     written as an ADR, or an ADR that is mostly feature design: "should" (move it to the
+     plan, keep only the structural decision). A new dated plan file per stage instead of
+     updating the feature's plan: "should". A PR that ships a feature's last open stage but
+     leaves its plan in `docs/plans/`, or deletes it without moving what lasts into
+     `docs/features/<feature>.md` or an ADR, or leaves references to the deleted plan:
+     "should".
    - `CLAUDE.md` rules: architecture split (no LLM calls and no scoring at
      runtime), the two axes not mixed, `FlaggedIngredient` reasoning kept,
      determinism, no data/SIGHI PDF in the repo.
@@ -83,7 +92,7 @@ heartbeat does not block it). At most once per run; if the fire is refused, do n
    - Guardrails: no changes to `fly.toml`, workflows, `scripts/guardrails.sh`
      or the playbooks; no new cost, accounts, secrets.
    - **Architecture:** Does the diff fit `docs/architecture.md` and the ADRs? New
-     layer, dependency or data contract change without an ADR, logic in the wrong
+     layer, dependency, kind of store or data contract change without an ADR, logic in the wrong
      project or bypassing the architecture tests: blocking. Unnecessary abstraction
      or duplicates: "should".
    - **Quality criteria** from `developer.md` (section "Quality criteria of

@@ -27,7 +27,7 @@ public static class DataExport
     /// Data files left out: the passkey accounts (sign-in data), the token of the public
     /// Bring! link (whoever has it can read the list) and the food diary as a whole (health
     /// data per person: only the diaries the downloader may see go in, ADR 0025) and the guest
-    /// invitations (short-lived links for one meal, ADR 0047).
+    /// invitations (short-lived links for one meal, docs/features/guests.md).
     /// </summary>
     public static IReadOnlyList<string> Excluded { get; } =
         [AccountStore.FileName, ShoppingShareStore.FileName, DiaryStore.FileName, Guests.GuestInviteStore.FileName];

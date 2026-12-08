@@ -6,8 +6,7 @@
 ## Context
 So far recipes only came from Chefkoch. Marvin wants to take over any recipe pages, photos
 and PDFs (handwritten or printed) and posts from Instagram and TikTok,
-preferably via "Share" in the respective app. Plan:
-[`docs/plans/import-sources.md`](../plans/import-sources.md).
+preferably via "Share" in the respective app.
 
 ## Decision
 1. **Recipe pages** are read by the Python ingest with `recipe-scrapers` in "wild mode"

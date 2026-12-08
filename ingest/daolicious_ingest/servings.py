@@ -1,6 +1,6 @@
 """servings.py -- How many portions a recipe makes, and filling it in for older rows.
 
-The app scales amounts to the people cooked for (docs/plans/portions.md): factor =
+The app scales amounts to the people cooked for: factor =
 people / servings. That needs the recipe's own number of portions, read once at
 ingest from schema.org ``recipeYield`` (or the draft) and stored in ``recipes.servings``.
 

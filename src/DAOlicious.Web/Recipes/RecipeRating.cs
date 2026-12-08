@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// How much one person liked a recipe: one to five stars (ADR 0055). Stored with the
+/// How much one person liked a recipe: one to five stars (docs/features/rating.md). Stored with the
 /// household's extras (<see cref="RecipeExtras.Ratings"/>) next to the "Tolerated it?"
 /// answers, one entry per person, the latest answer wins. Taste only: it never touches the
 /// traffic light, the "why" or the default order.
@@ -37,7 +37,7 @@ public sealed record RatingEntry(string PersonId, int Stars, DateOnly On)
     };
 }
 
-/// <summary>The words under the stars (ADR 0055).</summary>
+/// <summary>The words under the stars (docs/features/rating.md).</summary>
 public enum CookAgain
 {
     /// <summary>1 or 2 stars: „lieber nicht wieder“.</summary>

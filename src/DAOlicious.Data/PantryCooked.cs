@@ -1,7 +1,7 @@
 namespace DAOlicious.Data;
 
 /// <summary>
-/// What cooking a recipe took out of one pantry row (wish 20b part 2, ADR 0040 point 4).
+/// What cooking a recipe took out of one pantry row (wish 20b part 2, docs/features/pantry.md point 4).
 /// </summary>
 /// <param name="Key">Item key of the pantry row.</param>
 /// <param name="Name">Display name of the pantry row.</param>
@@ -23,7 +23,7 @@ public sealed record PantryUse(
 public static partial class Pantry
 {
     /// <summary>
-    /// Which pantry rows a cooked recipe used and how much of them (ADR 0040 point 4). An entry
+    /// Which pantry rows a cooked recipe used and how much of them (docs/features/pantry.md point 4). An entry
     /// (from <see cref="ShoppingList.FromRecipe"/>: substitutes applied, scaled to the party)
     /// uses a row with the same item key or one the row's name covers
     /// (<see cref="PantryCoverage.Covers"/>, "Basmatireis" for "Reis"). Amounts in the row's unit

@@ -6,7 +6,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// Form posts of "Zu Hause" (wish 20b, ADR 0040): put the ticked-off lines away, add by hand,
+/// Form posts of "Zu Hause" (wish 20b, docs/features/pantry.md): put the ticked-off lines away, add by hand,
 /// change amount and opened date, use up. Antiforgery-validated like every form post.
 /// </summary>
 public static class PantryEndpoints

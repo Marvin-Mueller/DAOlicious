@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Foto vom Teller" and today's cooked dishes in the meal sheet (wish 38b, ADR 0061).</summary>
+/// <summary>"Foto vom Teller" and today's cooked dishes in the meal sheet (wish 38b, docs/features/plate-photo.md).</summary>
 public sealed partial class DiaryEndpointTests
 {
     private WebApplicationFactory<Program> WithPhotos(FakeRecipeImporter importer) => _factory.WithWebHostBuilder(b => b.ConfigureServices(s =>

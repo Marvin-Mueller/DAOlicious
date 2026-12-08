@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Surprise me" (ADR 0057): the week from dishes everyone of the party liked.</summary>
+/// <summary>"Surprise me" (docs/features/surprise-me.md): the week from dishes everyone of the party liked.</summary>
 public sealed class WeekFillSurpriseTests
 {
     private static readonly DateOnly Monday = new(2026, 12, 7);

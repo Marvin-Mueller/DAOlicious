@@ -5,3 +5,5 @@ current state; follow `CLAUDE.md`, `docs/architecture.md` and `docs/adr/` instea
 
 - [BRIEF.md](BRIEF.md): the original project briefing (goal, two axes, ingest/runtime cut).
   Code comments cite it as "BRIEF §n".
+- [iteration-1.md](iteration-1.md): the first implementation plan (schema, ingest steps,
+  substitution rule). Code comments cite it as "iteration-1.md §n".

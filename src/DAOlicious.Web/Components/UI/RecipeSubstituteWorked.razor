@@ -3,7 +3,7 @@
 @inject IRecipeQuery Recipes
 @inject SubstituteExperienceStore Experience
 
-@* "Hat der Ersatz geklappt?" (wish 36c, ADR 0056 decision 3): one row per substitute the party
+@* "Hat der Ersatz geklappt?" (wish 36c, docs/features/substitutes.md decision 3): one row per substitute the party
    cooks with, right below "Wie war's?". Taste and cooking only, never tolerance; a "no" moves
    the substitute down for the household, it never changes the traffic light. Plain form posts. *@
 @if (_rows.Count > 0)

@@ -1,4 +1,4 @@
-/* Number row (design system, ADR 0052): up to three large counts with a label under each, as a
+/* Number row (design system, docs/features/monthly-review.md): up to three large counts with a label under each, as a
    <dl> whose <div>s hold <dt> label and <dd> number. Used by the monthly review in the diary;
    later totals (budget, nutrition) reuse it. Plain numbers: never traffic-light colours. */
 .number-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }

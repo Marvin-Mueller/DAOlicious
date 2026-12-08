@@ -264,7 +264,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     /// <summary>Removes all ticked-off entries.</summary>
     public void RemoveDone() => _ = TakeDone();
 
-    /// <summary>Removes all ticked-off entries and returns them (to put them away, ADR 0040).</summary>
+    /// <summary>Removes all ticked-off entries and returns them (to put them away, docs/features/pantry.md).</summary>
     public IReadOnlyList<ShoppingEntry> TakeDone()
     {
         List<ShoppingEntry> taken = [];
@@ -331,7 +331,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             }
 
             // Ending the choice remembers the market for the next trip (LastTripMarketId). A split
-            // belongs to the market it was made for (ADR 0064 point 4).
+            // belongs to the market it was made for (docs/plans/shopping-together.md point 4).
             _ = EndTogetherLocked();
             _trip.Save([next is null ? new ShoppingTrip("", LastMarketId: current) : new ShoppingTrip(next)]);
             Bump();

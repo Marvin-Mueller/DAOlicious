@@ -3,7 +3,7 @@ using System.Globalization;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// Occasions on <c>/woche</c> (wish 33b, ADR 0053): name a day's slot with a serving time,
+/// Occasions on <c>/woche</c> (wish 33b, docs/features/occasions.md): name a day's slot with a serving time,
 /// or remove the name (the dishes stay). Plain form posts, antiforgery checked by the form
 /// binding; the week page shows the block and the timeline.
 /// </summary>

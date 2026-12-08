@@ -90,7 +90,7 @@ public sealed record RecipeOutputDto(
     /// 3 = each flag also names its recipe line (canonical_name, used by the shopping list);
     /// 4 = flags carry food traits and all substitution candidates with their remaining load (ADR 0007);
     /// 5 = flags carry the amount class per dose-sensitive trait (<c>doses</c>, ADR 0028);
-    /// 6 = flags carry the grams of the food per serving (<c>grams</c>, ADR 0035).
+    /// 6 = flags carry the grams of the food per serving (<c>grams</c>, docs/features/personal-thresholds.md).
     /// </summary>
     public const int CurrentFlagsVersion = 6;
 }
@@ -117,7 +117,7 @@ public sealed record FlagOutputDto(
     // Amount class per dose-sensitive trait ("Fructose": "small"); left out when none was decided.
     [property: JsonPropertyName("doses"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     IReadOnlyDictionary<string, string>? Doses = null,
-    // Grams of the food per serving (ADR 0035); left out when they cannot be known.
+    // Grams of the food per serving (docs/features/personal-thresholds.md); left out when they cannot be known.
     [property: JsonPropertyName("grams"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     decimal? Grams = null);
 

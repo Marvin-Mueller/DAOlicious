@@ -1,4 +1,4 @@
-// Mock-up of occasions and holiday menus (ADR 0053, plan docs/plans/auto-2026-12-08-occasions-design.md).
+// Mock-up of occasions and holiday menus (docs/features/occasions.md).
 // Not shipped code: it rewrites the live week plan in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), open
 // `/woche` at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright

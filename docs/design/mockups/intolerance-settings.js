@@ -1,5 +1,4 @@
-// Mock-up of the person page with the trait picker (ADR 0029, plan
-// docs/plans/auto-2026-12-08-intolerance-settings-fit.md). Not shipped code: it rewrites the
+// Mock-up of the person page with the trait picker (ADR 0029). Not shipped code: it rewrites the
 // live person page in the browser so the mock-up uses the real tokens and components.
 // Render: start the app with demo data (skill check-ui), open /profile/person/standard at
 // 390 px, set `window.MOCK_OPEN = true|false` (picker open or closed) and evaluate this file,

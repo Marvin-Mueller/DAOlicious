@@ -20,7 +20,7 @@ public static class RecipeShareText
     /// scaled to the portions); without it the imported text is used.
     /// <paramref name="adapted"/> is the adapted view when the page shows it (ADR 0034): its
     /// changed lines and its steps replace the recipe's, so the text says what the page says.
-    /// <paramref name="book"/> is the cookbook it comes from (ADR 0059): the text then names the
+    /// <paramref name="book"/> is the cookbook it comes from (docs/plans/cookbook-pages.md): the text then names the
     /// book instead of the steps, which stay in the book.
     /// </summary>
     public static string RecipeShare(this Texts t, RecipeDetail recipe, string audience, bool legacy = false,
