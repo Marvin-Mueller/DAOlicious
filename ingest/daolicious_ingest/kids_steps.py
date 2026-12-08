@@ -4,7 +4,9 @@ Ingest-side, deterministic and offline, like ``techniques.py``: the hand-kept wo
 ``kids_steps.json`` decide per stored step whether it gets the tag ``kids``. A step is tagged
 only when it names a safe action (washing, stirring, mixing, kneading, weighing, sprinkling,
 tearing herbs, cracking eggs, ...) **and** none of the ``never`` words (knife, grater,
-blender, heat, pan, pot, oven, boiling, frying, raw meat or fish, ...). When unsure, no tag:
+blender, heat, pan, pot, oven, boiling, frying, raw meat or fish, ...) **and** no duration
+("10 Minuten", "for 5 minutes"): a timed step is nearly always a cooking step, so a heat verb
+missing from the list still keeps the tag away. When unsure, no tag:
 the runtime only shows the tag; an adult decides what their child does.
 
 The result is stored as ``step_tags_json`` on the recipe row, one list per step, parallel to
@@ -34,12 +36,12 @@ def _lists() -> tuple[re.Pattern[str], re.Pattern[str]]:
     data = json.loads(_WORDS.read_text(encoding="utf-8"))
     return (
         re.compile("|".join(f"(?:{p})" for p in data["safe"])),
-        re.compile("|".join(f"(?:{p})" for p in data["never"])),
+        re.compile("|".join(f"(?:{p})" for p in data["never"] + data["duration"])),
     )
 
 
 def can_help(step: object) -> bool:
-    """Whether a child can help with this step: a safe action and nothing on the never list."""
+    """Whether a child can help: a safe action, nothing on the never list and no duration."""
     if not isinstance(step, str) or not step.strip():
         return False
     lower = step.lower()

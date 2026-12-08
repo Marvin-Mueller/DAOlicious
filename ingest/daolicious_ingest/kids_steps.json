@@ -1,5 +1,5 @@
 {
-  "$comment": "Steps children can help with (ADR 0045 point 5, wish 26b stage 4). A step is tagged `kids` only when it names at least one `safe` action and none of the `never` words. Patterns are Python regexes on the lowercased step; German words are matched inside compounds on purpose (\"Backofen\", \"Gemüsemesser\"), so a `never` word rules out more rather than less. When unsure, no tag: a missed tag costs nothing, a wrong one could put a child next to a knife or a hot pan. Changing this file re-tags every recipe (rules stamp).",
+  "$comment": "Steps children can help with (ADR 0045 point 5, wish 26b stage 4). A step is tagged `kids` only when it names at least one `safe` action and none of the `never` words. Patterns are Python regexes on the lowercased step; German words are matched inside compounds on purpose (\"Backofen\", \"Gemüsemesser\"), so a `never` word rules out more rather than less. When unsure, no tag: a missed tag costs nothing, a wrong one could put a child next to a knife or a hot pan. A step that names a duration (`duration`, e.g. \"10 Minuten\", \"for 5 minutes\") gets no tag either: a child's stirring or kneading step rarely has one, a cooking step nearly always does, so the rule stays safe against a heat verb missing from `never`. Changing this file re-tags every recipe (rules stamp).",
   "safe": [
     "wasch", "gewaschen", "abspül", "abgespült", "abbraus", "rühr", "gerührt", "misch", "gemischt", "knet", "geknetet",
     "wieg", "gewogen", "abmess", "abgemessen", "bestreu", "streu", "bestreich", "verstreich", "beleg", "verteil",
@@ -23,6 +23,13 @@
     "cuchill", "\\bcort", "\\bpic[ao]", "\\btroce", "\\brall", "\\bpel[ae]", "batidora", "\\btritur", "\\bcalent",
     "caliente", "sartén", "\\bolla", "\\bcazo", "\\bhorn", "\\bhierv", "\\bherv", "\\bcoc[ei]", "\\bcuec", "\\bfre[ií]",
     "\\bfr[ií]", "\\basa", "\\bsalte", "microondas", "\\bfuego", "\\bderret", "\\bcarne", "\\bpescad", "\\bpollo",
-    "\\bcerdo", "\\bternera", "salmón", "\\bgamba", "\\bcrud", "\\bvapor", "baño mar", "cacerola", "plancha", "tijera", "freidora"
+    "\\bcerdo", "\\bternera", "salmón", "\\bgamba", "\\bcrud", "\\bvapor", "baño mar", "cacerola", "plancha", "tijera", "freidora",
+    "garen", "\\bgart\\b", "gegart", "garzeit", "schmor", "pochier", "toast", "reduzier", "brüh", "glasier", "kandier",
+    "\\bcook", "\\bpoach", "\\bsear", "\\bbroil", "\\bchar(?:r|s\\b|\\b)", "\\bscald", "\\bblanch", "\\bbrais", "\\bstew",
+    "\\bcaramel", "\\breduc", "\\bzest", "\\bescald", "\\bguis", "\\bestof", "\\brehog", "\\bdora", "\\btost", "gratin", "\\brallad"
+  ],
+  "duration": [
+    "\\bminut", "\\bstund", "\\bhour", "\\bhora", "\\bsekund", "\\bseconds\\b", "\\bsegundos\\b",
+    "\\d\\s*(?:min|std|h|hrs?|sek|sec|seg)\\b"
   ]
 }

@@ -66,9 +66,39 @@ def test_safe_actions_without_danger_are_tagged(step):
         "Remover al baño maría.",
         "Mezclar en la cacerola.",
         "Repartir sobre la plancha.",
+        "Stir and cook until thickened.",
+        "Mix everything and cook until thickened.",
+        "Gemüse verteilen und zugedeckt garen.",
+        "Alles verrühren und schmoren.",
+        "Eier pochieren und auf dem Toast verteilen.",
+        "Mix the eggs and poach them.",
+        "Brot toasten und mit Käse belegen.",
+        "Sear the tofu, then stir in the sauce.",
+        "Spread on a tray and broil.",
+        "Stir in the cream and reduce by half.",
+        "Zest the lemon and mix with the sugar.",
+        "Tee aufbrühen und Honig einrühren.",
+        "Mezclar y dorar las verduras.",
+        "Mezclar el guiso.",
     ],
 )
 def test_any_knife_heat_or_raw_meat_rules_the_step_out(step):
+    assert not kids_steps.can_help(step)
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "Stir and cook for 5 minutes.",
+        "Gemüse verteilen und zugedeckt 10 Minuten garen.",
+        "Alles verrühren und 2 Stunden ruhen lassen.",
+        "Mix the eggs and poach for 4 minutes.",
+        "Mezclar durante 10 minutos.",
+        "Alles 1 h verrühren.",
+        "Den Teig eine Minute kneten.",
+    ],
+)
+def test_a_step_with_a_duration_gets_no_tag(step):
     assert not kids_steps.can_help(step)
 
 
@@ -86,7 +116,7 @@ def test_tags_run_parallel_to_the_steps():
 
 def test_every_pattern_compiles():
     data = json.loads(kids_steps._WORDS.read_text(encoding="utf-8"))
-    for pattern in data["safe"] + data["never"]:
+    for pattern in data["safe"] + data["never"] + data["duration"]:
         re.compile(pattern)
 
 
