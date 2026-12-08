@@ -179,7 +179,8 @@ async function fetchVerdict(
 
 async function fetchBatch(
   config: BackendConfig,
-  ids: string[]
+  ids: string[],
+  urls?: string[]
 ): Promise<ExtensionResponse> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -191,7 +192,7 @@ async function fetchBatch(
         "Content-Type": "application/json",
         ...authHeaders(config),
       },
-      body: JSON.stringify({ ids }),
+      body: JSON.stringify(urls === undefined ? { ids } : { ids, urls }),
       signal: controller.signal,
     });
 
@@ -227,7 +228,7 @@ export async function handleMessage(message: unknown): Promise<ExtensionResponse
   }
 
   if (isBatchRequest(message)) {
-    return fetchBatch(config, message.ids);
+    return fetchBatch(config, message.ids, message.urls);
   }
 
   // Unknown message type — ignore
