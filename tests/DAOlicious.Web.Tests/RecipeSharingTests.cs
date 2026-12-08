@@ -94,6 +94,17 @@ public sealed class RecipeSharingTests : IDisposable
     }
 
     [Fact]
+    public void Send_RefusesARecipeFromABook()
+    {
+        _registry.Home.Extras.SetBook("gratin", new BookReference("Kochen für alle", "A. Muster", "42"));
+
+        Assert.True(RecipeSharing.IsFromBook(_registry.Home, "gratin"));
+        Assert.False(_sharing.Send(_registry.Home, "gratin", _neighbours.Id));
+        Assert.Null(_shared.For(_neighbours.Id).Query.GetById("gratin"));
+        Assert.Null(Neighbours.Extras.Get("gratin").SharedFrom);
+    }
+
+    [Fact]
     public void Send_KeepsTheirOwnNote_AndLiftsTheirDeletedMark()
     {
         Neighbours.Extras.SetNote("gratin", "Unsere Notiz");

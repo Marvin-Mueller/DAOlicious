@@ -5,7 +5,11 @@
 @* "Send to another household" in the share sheet (wish 17e): only when this household knows
    another one (household one and the households it started). The receiver gets the recipe
    in its own list, with this household's note, photos and how it went, never a public link. *@
-@if (_targets.Count > 0)
+@if (_targets.Count > 0 && _fromBook)
+{
+    <p class="hint share-household__book"><Icon Name="book" />@T["Recipe.ShareHousehold.FromBook"]</p>
+}
+else if (_targets.Count > 0)
 {
     <form class="share-household" method="post" action="@RecipeSharing.Path" data-enhance aria-labelledby="share-household-title">
         <AntiforgeryToken />
@@ -49,12 +53,14 @@
 
     private IReadOnlyList<ShareTarget> _targets = [];
     private ShareTarget? _sentTo;
+    private bool _fromBook;
 
     protected override void OnParametersSet()
     {
         var from = Households.For(HttpContext);
         _targets = Sharing.Targets(from);
         _sentTo = Sharing.Target(from, Sent);
+        _fromBook = RecipeSharing.IsFromBook(from, RecipeId);
     }
 
     // Household one has no name; the others see it as the household that invited them.

@@ -48,13 +48,23 @@ public sealed class RecipeSharing(HouseholdRegistry registry, SharedRecipes shar
         Targets(from).FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.Ordinal));
 
     /// <summary>
+    /// A recipe written down from a cookbook stays in its household (ADR 0059 point 4): the
+    /// book's text is not this household's to pass on.
+    /// </summary>
+    public static bool IsFromBook(HouseholdStores from, string recipeId)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        return from.Extras.Get(recipeId).Book is not null;
+    }
+
+    /// <summary>
     /// Sends the recipe: membership first (only a recipe <paramref name="from"/> has), then the
     /// extras. True when the receiver has it afterwards.
     /// </summary>
     public bool Send(HouseholdStores from, string recipeId, string toId)
     {
         ArgumentNullException.ThrowIfNull(from);
-        if (Target(from, toId) is null || registry.Find(toId) is not { } to
+        if (IsFromBook(from, recipeId) || Target(from, toId) is null || registry.Find(toId) is not { } to
             || !shared.For(from.Id).Commands.Share(recipeId, toId, clock.GetUtcNow()))
         {
             return false;

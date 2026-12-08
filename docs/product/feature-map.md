@@ -63,6 +63,7 @@ other gaps).
 | Create your own recipes by hand (no source) | ✅ | #71; times and servings fields (#116) |
 | Import any recipe page by link (schema.org/Recipe) | ✅ M | robots.txt is checked, `docs/plans/import-sources.md` |
 | Import by **photo, camera or PDF** (handwritten/printed), with a review page | ✅ M | Claude reads it, ADR 0011 |
+| Recipes **from a cookbook**: book, author and page instead of a link | ✅ | "Aus einem Buch?" on the draft check and edit page, line on the recipe page, print foot, share text without the method; household knowledge in `recipe-extras.json` (wish 40b, ADR 0059, `docs/plans/auto-2026-12-08-cookbook-source.md`) |
 | Import from **Instagram/TikTok** (post caption) and pasted text | ✅ M | oEmbed or shared text, no scraping |
 | **Share → DAOlicious** from other apps | ✅ M | Android: installed app as share target; iPhone via copied link or Shortcut. Illustrated setup guide per phone at `/anleitung/teilen` (import page, "Help and tours") |
 
