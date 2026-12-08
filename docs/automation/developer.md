@@ -19,11 +19,16 @@ First read `CLAUDE.md`, `docs/automation/README.md` and this document in full.
 2. Tools: the SessionStart hook (`scripts/setup-cloud.sh`) sets up .NET, the Python venv
    and `extension/node_modules`. If something is missing, run the script by hand.
 3. GitHub only through `gh api` (REST). You may push only to branches with the prefix
-   `auto/` (this is hereby explicitly allowed). Never force push.
+   `auto/` (this is hereby explicitly allowed). Never force push (one exception: fixing a
+   tool identity, see README, "Language and attribution").
 4. **Commits:** author `Marvin Müller <113536472+Marvin-Mueller@users.noreply.github.com>`,
    English messages, **no trailers** (no `Co-Authored-By`, no `Claude-Session`), even if
    your session environment asks for them. PR bodies and comments carry no "Generated
-   with Claude Code" line either.
+   with Claude Code" line either. Before the first commit or merge, check `git config user.email`; the cloud container's
+   default identity is a tool identity, and `scripts/setup-cloud.sh` replaces it. A single
+   commit with a tool identity (merges of `master` included) makes GitHub add a
+   `Co-authored-by` trailer to the squash commit and list the tool as a repo contributor.
+   The guardrails CI step rejects such commits (see README, "Language and attribution").
 5. **Auto-merge:** an approved PR may have auto-merge on, which would merge any later
    push without review. Before you push to an existing PR, read `auto_merge` from
    `GET .../pulls/<n>`; if it is not null, turn it off first
