@@ -21,6 +21,16 @@
     <Icon Name="mic" />
 </button>
 
+@* Read each new step aloud (wish 45c, docs/plans/display-settings.md): a switch next to the
+   microphone, per device, off by default; shown only where the browser has a voice on the
+   device, so it works on the iPhone too, where the microphone stays hidden. *@
+<button type="button" class="icon-btn cook-voice cook-voice--auto" data-voice-auto hidden aria-pressed="false"
+        aria-label="@T["Cook.Voice.Auto.On"]" title="@T["Cook.Voice.Auto.On"]"
+        data-text-on="@T["Cook.Voice.Auto.On"]" data-text-off="@T["Cook.Voice.Auto.Off"]"
+        data-text-started="@T["Cook.Voice.Auto.Started"]" data-text-stopped="@T["Cook.Voice.Auto.Stopped"]">
+    <Icon Name="speaker-steps" />
+</button>
+
 <div id="voice-intro" popover class="sheet voice-intro" aria-labelledby="voice-intro-title" data-voice-intro>
     <div class="sheet__head">
         <h2 id="voice-intro-title" class="sheet__title">@T["Cook.Voice.Intro.Title"]</h2>

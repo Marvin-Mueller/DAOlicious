@@ -16,6 +16,10 @@ First read `CLAUDE.md`, `docs/automation/README.md` and this document in full.
 ## 0. Preparation
 
 1. `git fetch origin master`. If `.automation-paused` exists on `master`: stop.
+1a. **Usage budget:** read the weekly usage meter and run `scripts/run-budget.sh review
+   --usage <utilization> --resets-at <resetsAt> --ignore-own-heartbeat <your run id>` once
+   (README, "Weekly usage budget"); this records the reading. Reviews and merges go on
+   whatever it prints; pass the same values to every later `run-budget.sh` call.
 2. GitHub only through `gh api` (REST).
 3. **No AI attribution:** comments, issues and merge commits carry no "Generated with
    Claude Code" line and no `Co-Authored-By` or `Claude-Session` trailers, even if your

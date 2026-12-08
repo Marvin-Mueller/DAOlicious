@@ -111,10 +111,51 @@ anything. To end the boost early, set the date to the past.
 | Fire the idea agent when free "Ready" entries drop below | 3 | 24 (2 × parallel) |
 | Max fired runs per rolling 60 minutes (all kinds, ledger below) | 5 | 8 |
 | Max fired runs per rolling 24 hours (all kinds, ledger below) | 100 | 160 |
+| Weekly Claude usage kept free for Marvin (%, "Weekly usage budget" below) | 10 | 10 |
 
 **Conflict brake (always):** if **4 or more** open auto PRs currently have a merge
 conflict (`mergeable: false` on `GET .../pulls/<n>`), no fan-out and no successor runs;
 the runs work off the conflicts (developer.md section 2) until fewer remain.
+
+## Weekly usage budget
+
+Marvin's Claude plan has a weekly usage limit; when it is used up, every run and every one
+of his own threads stops until it resets. The automation paces itself so that usage reaches
+100 % minus the reserve in the throughput table only at the reset, never before.
+
+- **Reading the meter:** every session sees the account's weekly usage in its own transcript.
+  At the start of a run, call `get_session` without an id (your session id), then
+  `list_events` for that id with `kinds: ["rate_limit_event"]` and `limit: 100`, and take
+  the newest event's `rate_limit_info.unifiedWindows.seven_day.utilization` (0..1) and
+  `resetsAt` (epoch seconds). The number includes Marvin's own use and his other projects,
+  so the budget automatically leaves room when he works himself.
+- **Checking it:** pass both to the budget script once per run, before any decision about
+  new work or firing: `scripts/run-budget.sh <dev|review|idea> --usage <utilization>
+  --resets-at <resetsAt>`. Later checks in the same run pass the same values again. If no
+  `rate_limit_event` is there, call the script without them; it then uses the newest
+  reading in the ledger (up to 3 hours old).
+- **What it computes:** the script records the reading in the run ledger as
+  `<!-- auto-usage pct=<percent> resets=<epoch> -->` (at most every 20 minutes) and compares
+  two speeds: `rate`, the measured usage per hour against a reading 1 to 4 hours older, and
+  `pace`, what may still be used per hour until the reset
+  (`(100 - reserve - usage) / hours left`). `factor = pace / rate`, at most 1.
+  - `factor=1` (on pace or slower, or not enough readings yet): the throughput table
+    applies unchanged.
+  - `factor` below 1: "Max fired runs per rolling 60 minutes" and "Max developer runs in
+    parallel" are multiplied by it (at least 1 each); the script prints the results as
+    `fired_60m=…/<limit>` and `max_parallel=<n>`. Use `max_parallel` instead of the table
+    value.
+  - `factor` below 0.5: also `finish_only=yes` (rule 5 below): no fan-out, no successor,
+    no idea agent.
+  - usage at or above 100 % minus the reserve: `new_work=no` and `fire=no` for every kind.
+    Developer runs then start no backlog entry (developer.md section 4); they still fix red
+    deploys and hand-backs, and the reviewer still reviews and merges.
+  - When the week resets, usage drops and the next reading lifts all of this again.
+- **Recalibrating by hand:** Marvin (or the coordinator for him) can post the percentage
+  from claude.ai, Settings, Usage as a comment in the run ledger issue #322, first line
+  `<!-- auto-usage pct=53 -->`. It counts like any reading; runs without a meter reading
+  use it. To give the agents more or less room, change the reserve row in the throughput
+  table.
 
 ## Start budget and run ledger
 
@@ -171,8 +212,9 @@ nothing and say so in the final message.
   before "ready": it is faster than waiting for a runner. The private repo `DAOlicious-data` still has
   limited minutes (see operations.md).
 - **Claude usage:** every run uses quota from Marvin's Claude plan. Empty runs end after a
-  few steps. When the quota is used up, runs are skipped until it renews; nothing is
-  lost, the next run carries on.
+  few steps. The weekly usage budget above slows the automation down before the quota
+  runs out; if it runs out anyway, runs are skipped until it renews; nothing is lost, the
+  next run carries on.
 - **Schedules:** scheduled tasks run at most hourly (the scheduler rejects shorter
   intervals). Faster only through firing right away: developer runs chain and fan out
   (developer.md section 8), developers fire the review. The scheduler also limits how often

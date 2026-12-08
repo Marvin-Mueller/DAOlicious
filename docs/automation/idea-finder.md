@@ -13,6 +13,10 @@ First read `CLAUDE.md`, `docs/automation/README.md` and this document in full.
 ## 0. Preparation
 
 1. `git fetch origin master`. If `.automation-paused` exists on `master`: stop.
+1a. **Usage budget:** read the weekly usage meter and run `scripts/run-budget.sh idea
+   --usage <utilization> --resets-at <resetsAt>` (README, "Weekly usage budget"). If it
+   prints `new_work=no` or `finish_only=yes`, stop: the backlog can wait while usage runs
+   ahead.
 2. GitHub only through `gh api` (REST). Push only to `auto/ideas-<date-time>`.
    If a PR with branch `auto/ideas-…` is already open: only add section 4 (cleanup)
    in that PR, start nothing new otherwise.
