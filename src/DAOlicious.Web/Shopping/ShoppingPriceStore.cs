@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Shopping;
 /// household knows its own. Not a price comparison and no shop data (live prices are rejected,
 /// docs/product/rejected.md).
 /// </summary>
-/// <param name="Item">Normalised item name (<see cref="ShoppingPriceStore.Key"/>), one entry per item.</param>
+/// <param name="Item">Normalised item name (<see cref="ShoppingPriceStore.Key"/>); one entry per item and market.</param>
 /// <param name="Name">Item name as shown on the list when it was noted.</param>
 /// <param name="Amount">Amount paid, more than 0 and below <see cref="Max"/>, two decimals.</param>
 /// <param name="Market">Name of the market of the trip, if one was chosen.</param>
@@ -44,8 +44,9 @@ public sealed record PaidPrice(string Item, string Name, decimal Amount, string?
 }
 
 /// <summary>
-/// Last paid prices per item in <c>shopping-prices.json</c> next to the profiles (also in the
-/// backup and the export). Kept across trips: clearing the list does not clear them.
+/// Last paid prices per item and market in <c>shopping-prices.json</c> next to the profiles
+/// (also in the backup and the export). Kept across trips: clearing the list does not clear
+/// them. A trip at Coop shows the Coop price, not the one last paid at Migros.
 /// Runtime path: file reads and writes only.
 /// </summary>
 public sealed class ShoppingPriceStore(string filePath)
@@ -53,8 +54,8 @@ public sealed class ShoppingPriceStore(string filePath)
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "shopping-prices.json";
 
-    /// <summary>Most items kept; the oldest go first.</summary>
-    public const int MaxItems = 500;
+    /// <summary>Most entries (item and market) kept; the oldest go first.</summary>
+    public const int MaxItems = 1000;
 
     private readonly Lock _gate = new();
     private readonly JsonListFile<PaidPrice> _file = new(filePath);
@@ -67,14 +68,40 @@ public sealed class ShoppingPriceStore(string filePath)
         string.Join(' ', (name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             .ToUpperInvariant();
 
-    /// <summary>Last paid price per normalised item name.</summary>
-    public IReadOnlyDictionary<string, PaidPrice> All()
+    /// <summary>
+    /// The price to show per normalised item name: the one last paid at
+    /// <paramref name="market"/> (the current trip's market) when there is one, otherwise the
+    /// one last paid anywhere. Its <see cref="PaidPrice.Market"/> says where it was paid.
+    /// </summary>
+    public IReadOnlyDictionary<string, PaidPrice> All(string? market = null)
     {
         lock (_gate)
         {
-            return Load().ToDictionary(p => p.Item, StringComparer.Ordinal);
+            return Load()
+                .GroupBy(p => p.Item, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => Preferred(g, market), StringComparer.Ordinal);
         }
     }
+
+    /// <summary>Same market (case-insensitive) or, both unset, no market.</summary>
+    public static bool SameMarket(string? a, string? b) =>
+        string.Equals(a?.Trim() ?? "", b?.Trim() ?? "", StringComparison.OrdinalIgnoreCase);
+
+    private static PaidPrice Preferred(IEnumerable<PaidPrice> prices, string? market)
+    {
+        var newestFirst = prices.OrderByDescending(p => p.At).ToList();
+        return (string.IsNullOrWhiteSpace(market) ? null : newestFirst.FirstOrDefault(p => SameMarket(p.Market, market)))
+            ?? newestFirst[0];
+    }
+
+    /// <summary>
+    /// The price to prefill in "Note prices" with <paramref name="tripMarket"/> chosen: only one
+    /// paid at that market (without a trip market the last one anywhere), so saving the form
+    /// never notes another market's price as this market's. A fallback from elsewhere is null
+    /// here and only shown as a placeholder.
+    /// </summary>
+    public static PaidPrice? Prefill(PaidPrice? last, string? tripMarket) =>
+        last is not null && (string.IsNullOrWhiteSpace(tripMarket) || SameMarket(last.Market, tripMarket)) ? last : null;
 
     /// <summary>The last paid price of an item, or null.</summary>
     public static PaidPrice? For(IReadOnlyDictionary<string, PaidPrice> prices, string? name) =>
@@ -118,13 +145,10 @@ public sealed class ShoppingPriceStore(string filePath)
 
         lock (_gate)
         {
-            var byItem = Load().ToDictionary(p => p.Item, StringComparer.Ordinal);
-            foreach (var price in noted)
-            {
-                byItem[price.Item] = price;
-            }
-
-            _file.Save([.. byItem.Values.OrderByDescending(p => p.At).ThenBy(p => p.Item, StringComparer.Ordinal).Take(MaxItems)]);
+            // One entry per item and market: a new price replaces only the one of the same market.
+            var kept = Load().Where(old => !noted.Any(p => p.Item == old.Item && SameMarket(p.Market, old.Market)));
+            var latest = noted.GroupBy(p => p.Item, StringComparer.Ordinal).Select(g => g.Last());
+            _file.Save([.. latest.Concat(kept).OrderByDescending(p => p.At).ThenBy(p => p.Item, StringComparer.Ordinal).Take(MaxItems)]);
         }
 
         return noted.Select(p => p.Item).Distinct(StringComparer.Ordinal).Count();

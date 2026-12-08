@@ -1,3 +1,4 @@
+using System.Globalization;
 using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
@@ -58,6 +59,57 @@ public sealed class ShoppingPriceTests : IDisposable
         Assert.Null(milk.Market);
         Assert.Equal("Migros Bern", ShoppingPriceStore.For(all, "reis")?.Market);
         Assert.Null(ShoppingPriceStore.For(all, "Brot"));
+    }
+
+    [Fact]
+    public void All_PrefersThePriceOfTheTripMarket_ElseTheNewestAnywhere()
+    {
+        var store = Store();
+        _ = store.Note([("Reis", "2.40"), ("Hafermilch", "1.95")], "Migros Bern", Now);
+        _ = store.Note([("Reis", "2.80")], "Coop Bern", Now.AddDays(3));
+
+        Assert.Equal(2.40m, ShoppingPriceStore.For(store.All("migros bern"), "Reis")?.Amount);
+        Assert.Equal(2.80m, ShoppingPriceStore.For(store.All("Coop Bern"), "Reis")?.Amount);
+        Assert.Equal(2.80m, ShoppingPriceStore.For(store.All(), "Reis")?.Amount);
+        // No Coop price yet: the Migros one, and it says where it was paid.
+        var milk = ShoppingPriceStore.For(store.All("Coop Bern"), "Hafermilch");
+        Assert.Equal(("Migros Bern", 1.95m), (milk?.Market, milk?.Amount));
+        Assert.Equal(2.40m + 1.95m, ShoppingPriceStore.Total(store.All("Migros Bern"), ["Reis", "Hafermilch"]).Sum);
+    }
+
+    [Fact]
+    public void Prefill_OnlyTheTripMarketsOwnPrice_SoSavingAtCoopNeverCopiesMigros()
+    {
+        var store = Store();
+        _ = store.Note([("Hafermilch", "1.95")], "Migros Bern", Now);
+        var prices = store.All("Coop Bern");
+        var milk = ShoppingPriceStore.For(prices, "Hafermilch");
+
+        // The list may show the Migros price as a fallback, but the form leaves the field empty.
+        Assert.Null(ShoppingPriceStore.Prefill(milk, "Coop Bern"));
+        Assert.Equal(1.95m, ShoppingPriceStore.Prefill(milk, "migros bern")?.Amount);
+        Assert.Equal(1.95m, ShoppingPriceStore.Prefill(milk, null)?.Amount);
+        Assert.Null(ShoppingPriceStore.Prefill(null, "Coop Bern"));
+
+        // What the form posts at Coop (empty field) notes nothing for Hafermilch there.
+        _ = store.Note([("Hafermilch", ShoppingPriceStore.Prefill(milk, "Coop Bern")?.Amount.ToString(CultureInfo.InvariantCulture))], "Coop Bern", Now.AddDays(1));
+        Assert.Equal("Migros Bern", ShoppingPriceStore.For(Store().All("Coop Bern"), "Hafermilch")?.Market);
+        _ = Assert.Single(Store().All());
+    }
+
+    [Fact]
+    public void Note_ReplacesOnlyThePriceOfTheSameMarket()
+    {
+        var store = Store();
+        _ = store.Note([("Reis", "2.40")], "Migros Bern", Now);
+        _ = store.Note([("Reis", "2.80")], "Coop Bern", Now.AddDays(1));
+
+        _ = Store().Note([("reis", "2.50")], "MIGROS BERN", Now.AddDays(2));
+
+        var fresh = Store();
+        Assert.Equal(2.50m, ShoppingPriceStore.For(fresh.All("Migros Bern"), "Reis")?.Amount);
+        Assert.Equal(2.80m, ShoppingPriceStore.For(fresh.All("Coop Bern"), "Reis")?.Amount);
+        _ = Assert.Single(fresh.All());
     }
 
     [Fact]

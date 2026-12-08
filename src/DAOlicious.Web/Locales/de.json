@@ -725,7 +725,7 @@
   "Shopping.Recipes": "Für diese Rezepte",
   "Shopping.RemoveDone": "Erledigtes entfernen",
   "Shopping.Prices": "Preise notieren",
-  "Shopping.Prices.Hint": "Trag ein, was du bezahlt hast. Beim nächsten Einkauf steht es bei der Zeile. Leere Felder bleiben, wie sie sind.",
+  "Shopping.Prices.Hint": "Trag ein, was du bezahlt hast. Beim nächsten Einkauf steht es bei der Zeile, pro Markt. Leere Felder bleiben, wie sie sind.",
   "Shopping.Prices.Save": "Preise speichern",
   "Shopping.Prices.Noted.one": "{0} Preis gespeichert.",
   "Shopping.Prices.Noted.other": "{0} Preise gespeichert.",

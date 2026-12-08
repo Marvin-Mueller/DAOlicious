@@ -725,7 +725,7 @@
   "Shopping.Recipes": "For these recipes",
   "Shopping.RemoveDone": "Remove done items",
   "Shopping.Prices": "Note prices",
-  "Shopping.Prices.Hint": "Type what you paid. Next time it shows next to the line. Empty fields stay as they are.",
+  "Shopping.Prices.Hint": "Type what you paid. Next time it shows next to the line, per market. Empty fields stay as they are.",
   "Shopping.Prices.Save": "Save prices",
   "Shopping.Prices.Noted.one": "{0} price saved.",
   "Shopping.Prices.Noted.other": "{0} prices saved.",
