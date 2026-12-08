@@ -1,0 +1,37 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Shopping.Receipts
+@inject IImportJobScheduler Jobs
+@* A receipt photo or PDF being read in the background (wish 11a stage 2): the page re-renders
+   itself every two seconds (data-autorefresh, js/app.js) until the text is there or reading
+   failed; then the receipt page shows the check form or this explains what to do instead. *@
+@if (_job is { IsFinished: false })
+{
+    <div class="receipt-file-status" aria-live="polite" data-autorefresh="2000">
+        <progress class="progress" aria-label="@T["Receipt.File.Reading"]"></progress>
+        <p>@T["Receipt.File.Reading"]</p>
+        <p class="hint">@T["Receipt.File.Reading.Hint"]</p>
+        <noscript><p><a href="">@T["Status.Reload"]</a></p></noscript>
+    </div>
+}
+else
+{
+    <Notice Kind="error">@T[FailedKey]</Notice>
+}
+
+@code {
+    /// <summary>The reading job, from the upload's redirect.</summary>
+    [Parameter] public Guid? JobId { get; set; }
+
+    private ImportJob? _job;
+
+    protected override void OnParametersSet() => _job = JobId is { } id ? Jobs.Find(id) : null;
+
+    // The ingest's codes (extract_draft): no key for photos, nothing that looks like a receipt.
+    private string FailedKey => _job?.Outcome?.Message.Key switch
+    {
+        "Draft.Error.Off" => "Receipt.File.Off",
+        "Draft.Error.NotRecipe" => "Receipt.File.NotReceipt",
+        "Draft.Error.TooLarge" or "Draft.Error.FileType" => "Receipt.File.Type",
+        _ => "Receipt.File.Failed",
+    };
+}

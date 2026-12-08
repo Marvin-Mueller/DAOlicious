@@ -1,0 +1,31 @@
+@using DAOlicious.Web.Shopping.Receipts
+@* Second way in on the receipt page (wish 11a stage 2): a photo of the paper receipt or the
+   PDF from the chain's app instead of pasting its text. Same upload button as the photo
+   import (js/app.js sends the form once a file is chosen; without JavaScript the button in
+   noscript does). Read in the background, checked on the same form, deleted once read. *@
+<form method="post" action="@ReceiptUploadEndpoints.Path" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000"
+      class="import-source receipt-file" data-tour="receipt-file">
+    <AntiforgeryToken />
+    @if (Problem is { Length: > 0 } problem)
+    {
+        <Notice Kind="error">@T[ProblemKey(problem)]</Notice>
+    }
+    <label class="btn btn--secondary btn--block upload">
+        <Icon Name="camera" />@T["Receipt.File"]
+        <input type="file" name="file" accept="image/*,application/pdf" class="upload__input" />
+    </label>
+    <p class="hint">@T["Receipt.File.Hint"]</p>
+    <noscript><button type="submit" class="btn btn--quiet">@T["Receipt.File.Read"]</button></noscript>
+</form>
+
+@code {
+    /// <summary>Problem code of the last upload (empty, type, large), if any.</summary>
+    [Parameter] public string? Problem { get; set; }
+
+    private static string ProblemKey(string problem) => problem switch
+    {
+        "large" => "Receipt.File.Large",
+        "type" => "Receipt.File.Type",
+        _ => "Receipt.File.Empty",
+    };
+}
