@@ -1,0 +1,40 @@
+using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Diary;
+using DAOlicious.Web.Household;
+
+namespace DAOlicious.Web.Profiles;
+
+/// <summary>
+/// Deleting a person touches three stores: the person's diary goes (health data, ADR 0025),
+/// accounts that were this person have no person any more ("that's me" again), and the
+/// person itself goes. All of it happens in one step under the household's gate (ADR 0027),
+/// so nobody sees a half-deleted person; the person is written last, so a crash in between
+/// leaves a person without diary rather than a diary without person.
+/// </summary>
+public static class PersonRemoval
+{
+    /// <summary>Deletes the person with everything that belongs to them; false when it does not exist or is the last one.</summary>
+    public static bool Delete(string? id, HouseholdFolder household, ProfileStore people, AccountStore accounts, DiaryStore diary, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(household);
+        ArgumentNullException.ThrowIfNull(people);
+        ArgumentNullException.ThrowIfNull(accounts);
+        ArgumentNullException.ThrowIfNull(diary);
+
+        lock (household.Gate)
+        {
+            if (!people.CanDelete(id))
+            {
+                return false;
+            }
+
+            diary.RemovePerson(id, now);
+            foreach (var account in accounts.All().Where(a => string.Equals(a.ProfileId, id, StringComparison.Ordinal)))
+            {
+                accounts.SetPerson(account.Id, null);
+            }
+
+            return people.Delete(id);
+        }
+    }
+}

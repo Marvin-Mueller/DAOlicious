@@ -1,0 +1,103 @@
+using DAOlicious.Domain;
+using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Diary;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>Deleting a person with diary and account in one step under the household gate (ADR 0027).</summary>
+public sealed class PersonRemovalTests : IDisposable
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-removal-" + Guid.NewGuid().ToString("N"));
+    private readonly HouseholdFolder _household;
+    private readonly ProfileStore _people;
+    private readonly AccountStore _accounts;
+    private readonly DiaryStore _diary;
+    private readonly PersonProfile _robin;
+
+    public PersonRemovalTests()
+    {
+        _household = new HouseholdFolder(_dir);
+        _people = new ProfileStore(_household.PathOf("profiles.json"), _household.Gate);
+        _accounts = new AccountStore(_household.PathOf(AccountStore.FileName), new ManualTimeProvider(), _household.Gate);
+        _diary = new DiaryStore(_household.PathOf(DiaryStore.FileName), _household.Gate);
+        _ = _people.Save(ProfileStore.DefaultId, "Kim", IntoleranceSettings.Default);
+        _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
+        Assert.True(_accounts.TryCreate(new Account { Id = "a1", Name = "Robin", SecurityStamp = "s", CreatedAt = Now }));
+        _accounts.SetPerson("a1", _robin.Id);
+        Assert.True(_diary.Add(new DiaryEntry("", _robin.Id, Now, DiaryKind.Meal, Title: "Gratin"), Now));
+        Assert.True(_diary.Add(new DiaryEntry("", ProfileStore.DefaultId, Now, DiaryKind.Meal, Title: "Salat"), Now));
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Delete_TakesDiaryAndAccountLinkAlong()
+    {
+        Assert.True(PersonRemoval.Delete(_robin.Id, _household, _people, _accounts, _diary, Now));
+
+        Assert.Null(_people.Find(_robin.Id));
+        Assert.Empty(_diary.For(_robin.Id));
+        _ = Assert.Single(_diary.For(ProfileStore.DefaultId));
+        Assert.Null(_accounts.Find("a1")!.ProfileId);
+    }
+
+    [Fact]
+    public void Delete_UnknownPerson_TouchesNothing()
+    {
+        Assert.False(PersonRemoval.Delete("nobody", _household, _people, _accounts, _diary, Now));
+
+        Assert.Equal(2, _people.GetAll().Count);
+        _ = Assert.Single(_diary.For(_robin.Id));
+        Assert.Equal(_robin.Id, _accounts.Find("a1")!.ProfileId);
+    }
+
+    [Fact]
+    public void Delete_LastPerson_KeepsTheirDiary()
+    {
+        Assert.True(PersonRemoval.Delete(_robin.Id, _household, _people, _accounts, _diary, Now));
+
+        Assert.False(PersonRemoval.Delete(ProfileStore.DefaultId, _household, _people, _accounts, _diary, Now));
+
+        _ = Assert.Single(_people.GetAll());
+        _ = Assert.Single(_diary.For(ProfileStore.DefaultId));
+    }
+
+    [Fact]
+    public async Task Delete_WaitsWhileTheHouseholdIsBusy()
+    {
+        using var held = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = Task.Factory.StartNew(
+            () =>
+            {
+                lock (_household.Gate)
+                {
+                    held.Set();
+                    release.Wait();
+                }
+            },
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
+        held.Wait();
+
+        var deleting = Task.Run(() => PersonRemoval.Delete(_robin.Id, _household, _people, _accounts, _diary, Now));
+        await Task.Delay(200);
+        Assert.False(deleting.IsCompleted);
+
+        release.Set();
+        await holder;
+        Assert.True(await deleting);
+        Assert.Empty(_diary.For(_robin.Id));
+    }
+}
