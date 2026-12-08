@@ -57,6 +57,12 @@ public static class MenuEndpoints
                 return Results.Redirect(PagePath);
             }
 
+            // A kept (or kept and deleted) menu is not rated again: show it, if it is still there.
+            if (drafts.IsSaved(id))
+            {
+                return Results.Redirect($"{PagePath}?karte={Uri.EscapeDataString(id)}");
+            }
+
             // The [FromForm] parameter makes the form binding check the antiforgery token.
             _ = language;
             var corrected = MenuReview.Apply(menu, request.Form);

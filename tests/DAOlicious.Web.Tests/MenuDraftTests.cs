@@ -12,7 +12,8 @@ public sealed class MenuDraftTests : IDisposable
     private const string Dishes = """
         {"v": 1, "dishes": [
           {"name": "Risotto ai funghi",
-           "lines": [{"text": "funghi porcini", "likely": false}, {"text": "Parmesan", "likely": true}],
+           "lines": [{"text": "funghi porcini", "likely": false, "canonical_name": "steinpilz", "role": "Defining"},
+                     {"text": "Parmesan", "likely": true, "canonical_name": "Parmesan", "role": "Supporting"}],
            "flags": [{"display_name": "Parmesan", "role": "supporting", "histamine_class": "Avoid"}],
            "likely": ["Parmesan"], "flags_version": 6},
           {"name": " ", "lines": [], "flags": [], "likely": [], "flags_version": 6}
@@ -92,7 +93,7 @@ public sealed class MenuDraftTests : IDisposable
         _ = menus.Add("a", "it", Dishes, at.AddHours(2));
 
         var dish = Assert.Single(menu!.Dishes);
-        Assert.Equal([new("funghi porcini", false), new("Parmesan", true)], dish.Lines);
+        Assert.Equal([new("funghi porcini", false, "steinpilz", "Defining"), new("Parmesan", true, "Parmesan", "Supporting")], dish.Lines);
         Assert.Equal(["Parmesan"], dish.Likely);
         Assert.StartsWith("[{", dish.FlagsJson, StringComparison.Ordinal);
         Assert.Equal(["b", "a"], Menus().Recent().Select(m => m.Id));

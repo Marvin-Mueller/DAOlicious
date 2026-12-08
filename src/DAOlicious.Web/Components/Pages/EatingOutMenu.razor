@@ -8,6 +8,7 @@
 @inject DraftStore Drafts
 @inject DraftReading Reading
 @inject TimeProvider Time
+@inject TimeZoneInfo Zone
 
 @* Menu photo (wish 14c, ADR 0033): a photographed menu, read and checked once, each dish
    estimated for "Today for" from its stored flags. Never "fine": only "probably not" or
@@ -40,7 +41,7 @@
 @if (_menu is { } menu)
 {
     <section class="section" aria-labelledby="menu-dishes">
-        <h2 id="menu-dishes" class="section__title">@T["Menu.Dishes", menu.At.ToLocalTime().ToString("d", T.Language.Culture)]</h2>
+        <h2 id="menu-dishes" class="section__title">@T["Menu.Dishes", LocalDate(menu.At)]</h2>
         <ul class="list menu-dishes" data-tour="menu-dishes">
             @foreach (var (dish, estimate) in _estimates)
             {
@@ -60,7 +61,7 @@
                             }
                             @if (dish.Lines.Any(l => l.Likely))
                             {
-                                <p class="hint">@T["Menu.Likely", TextRef.List([.. dish.Lines.Where(l => l.Likely).Select(l => l.Text)])]</p>
+                                <p class="hint">@T["Menu.Likely", TextRef.List([.. dish.Lines.Where(l => l.Likely).Select(l => LikelyName(dish, l))])]</p>
                             }
                         </div>
                     </details>
@@ -106,7 +107,7 @@ else
                 <li class="row menu-saved">
                     <a href="/auswaerts/speisekarte?karte=@saved.Id" class="menu-saved__link" aria-current="@(saved.Id == _menu?.Id ? "page" : null)">
                         <span class="menu-saved__title" lang="@saved.Language">@T.Text(TextRef.List([.. saved.Dishes.Take(2).Select(d => d.Name)]))</span>
-                        <span class="hint">@T.Plural("Menu.Count", saved.Dishes.Count) · @saved.At.ToLocalTime().ToString("d", T.Language.Culture)</span>
+                        <span class="hint">@T.Plural("Menu.Count", saved.Dishes.Count) · @LocalDate(saved.At)</span>
                     </a>
                     <form method="post" action="/auswaerts/speisekarte/loeschen" data-enhance>
                         <AntiforgeryToken />
@@ -148,7 +149,12 @@ else
     protected override void OnParametersSet()
     {
         var id = MenuParam;
-        if (DraftParam is { } draftId && DraftStore.IsValidId(draftId)
+        if (DraftParam is { } savedId && DraftStore.IsValidId(savedId) && Drafts.IsSaved(savedId))
+        {
+            // Kept before (maybe deleted since): never add it again, only show it while it exists.
+            id = savedId;
+        }
+        else if (DraftParam is { } draftId && DraftStore.IsValidId(draftId)
             && Drafts.ReadMenu(draftId) is { } draft && Drafts.ReadDishesJson(draftId) is { } dishes
             && Menus.Add(draftId, draft.Language, dishes, Time.GetUtcNow()) is not null)
         {
@@ -161,8 +167,20 @@ else
         var party = Audiences.Resolve(HttpContext).Settings;
         _estimates = _menu is null
             ? []
-            : [.. _menu.Dishes.Select(d => (d, DishRating.For(d.FlagsJson, d.Likely, party)))];
+            : [.. _menu.Dishes.Select(d => (d, DishRating.For(d.FlagsJson, d.Likely, LinesOf(d), party, T.Language.Content)))];
     }
+
+    private static IReadOnlyList<DishLine> LinesOf(SavedDish dish) =>
+        [.. dish.Lines.Where(l => l.CanonicalName is not null).Select(l => new DishLine(l.CanonicalName!, l.Role ?? "Supporting"))];
+
+    // A likely line is the table's German name; the flag of that food knows it in other languages.
+    private string LikelyName(SavedDish dish, SavedDishLine line) =>
+        DishRating.ShownNames(dish.FlagsJson, T.Language.Content).TryGetValue(line.CanonicalName ?? line.Text, out var shown)
+            ? shown
+            : T.Language.Content.Pick(line.Text, null);
+
+    // Day the menu was read, in the household's time zone like the rest of the app.
+    private string LocalDate(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, Zone).ToString("d", T.Language.Culture);
 
     private string WhyLine(DishEstimateResult estimate)
     {

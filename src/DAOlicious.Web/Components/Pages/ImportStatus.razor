@@ -96,15 +96,7 @@
     private ImportJob? _job;
     private int _ahead;
 
-    private string Title => _job?.Kind switch
-    {
-        ImportJobKind.Reevaluate => T["Import.ReevaluateJob"],
-        ImportJobKind.ExtractDraft => T["Draft.Job.Read"],
-        ImportJobKind.SaveDraft => T["Draft.Job.Save"],
-        ImportJobKind.ReadMenu => T["Menu.Job.Read"],
-        ImportJobKind.RateMenu => T["Menu.Job.Rate"],
-        _ => T["Import.Title"],
-    };
+    private string Title => _job is not null && ImportJob.TitleOf(_job.Kind) is { } title ? T.Text(title) : T["Import.Title"];
 
     private string FailedTitle => _job?.Kind switch
     {

@@ -1,3 +1,5 @@
+using DAOlicious.Web.Localization;
+
 namespace DAOlicious.Web.Import;
 
 /// <summary>What an import job does.</summary>
@@ -71,4 +73,16 @@ public sealed record ImportJob(
 
     /// <summary>True once the job has succeeded or failed.</summary>
     public bool IsFinished => State is ImportJobState.Succeeded or ImportJobState.Failed;
+
+    /// <summary>Text naming a job of this kind in lists and on the status page; null = named by its URL or barcode.</summary>
+    public static TextRef? TitleOf(ImportJobKind kind) => kind switch
+    {
+        ImportJobKind.Reevaluate => new TextRef("Import.ReevaluateJob"),
+        ImportJobKind.ExtractDraft => new TextRef("Draft.Job.Read"),
+        ImportJobKind.SaveDraft => new TextRef("Draft.Job.Save"),
+        ImportJobKind.ReadMenu => new TextRef("Menu.Job.Read"),
+        ImportJobKind.RateMenu => new TextRef("Menu.Job.Rate"),
+        ImportJobKind.Recipe or ImportJobKind.Product => null,
+        _ => null,
+    };
 }

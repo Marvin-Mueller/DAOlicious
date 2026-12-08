@@ -59,7 +59,7 @@ public sealed class MenuRatingTests
         var pasta = Rate().Dishes[0];
 
         Assert.Equal("Spaghetti al pomodoro", pasta.Name);
-        Assert.Equal([new("pomodoro fresco", false), new("Parmesan", true)], pasta.Lines);
+        Assert.Equal([new("pomodoro fresco", false, "tomate", "Defining"), new("Parmesan", true, "Parmesan", "Supporting")], pasta.Lines);
     }
 
     [Fact]

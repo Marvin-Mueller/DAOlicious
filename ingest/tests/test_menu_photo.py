@@ -119,6 +119,7 @@ def test_read_menu_sends_the_photo_with_the_menu_prompt_and_writes_menu_json(
     assert [b["type"] for b in request["messages"][0]["content"]] == ["image", "text"]
     assert "Never judge" in request["system"]
     assert request["output_config"]["format"]["schema"]["required"] == ["language", "dishes"]
+    assert request["max_tokens"] > 8000  # a long menu must not run out of tokens
     assert json.loads((tmp_path / "menu.json").read_text(encoding="utf-8")) == menu
 
 
@@ -197,3 +198,10 @@ def test_rate_menu_without_a_reviewed_menu_or_with_a_failing_cli(tmp_path: Path)
     with pytest.raises(DraftError) as failed:
         rate_menu(tmp_path, cli_cmd=[sys.executable, "-c", "import sys; sys.exit(3)"])
     assert failed.value.code == "rating_failed"
+    with pytest.raises(DraftError) as no_cli:
+        rate_menu(tmp_path, cli_cmd=[str(tmp_path / "no-such-cli")])
+    assert no_cli.value.code == "rating_failed"
+    (tmp_path / "menu.json").write_text("{broken", encoding="utf-8")
+    with pytest.raises(DraftError) as broken:
+        rate_menu(tmp_path, cli_cmd=[sys.executable, "-c", "pass"])
+    assert broken.value.code == "rating_failed"

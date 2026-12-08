@@ -13,15 +13,29 @@ public sealed class HiddenIngredientsTests
 
     [Theory]
     [InlineData("Risotto ai funghi", null, "Gemüsebouillon,Butter,Parmesan,Weißwein")]
-    [InlineData("Zürcher Geschnetzeltes mit Rösti", null, "Rahm,Butter,Weißwein,Gemüsebouillon,Weizenmehl,Ei,Paniermehl")]
+    [InlineData("Zürcher Geschnetzeltes mit Rösti", null, "Rahm,Butter,Weißwein,Gemüsebouillon")]
+    [InlineData("Wiener Schnitzel mit Salat", null, "Weizenmehl,Ei,Paniermehl,Butter,Essig,Senf")]
     [InlineData("Tagesteller", "soup", "Gemüsebouillon")]
+    [InlineData("Spaghetti al pomodoro", "soup", "Gemüsebouillon")]
+    [InlineData("Spaghetti al pomodoro", "unknown", "Parmesan,Butter")]
     [InlineData("Grilled chicken", null, "")]
-    public void For_UnitesTheTypesOfNameAndReader(string dish, string? type, string expected) =>
+    public void For_TypeOfTheReaderWins_ElseTheNamedTypes(string dish, string? type, string expected) =>
         Assert.Equal((expected ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries), Embedded.For(dish, type, []));
 
     [Fact]
     public void For_LeavesOutWhatTheMenuDescribes() =>
         Assert.Equal(["Gemüsebouillon", "Weißwein"], Embedded.For("Risotto", null, ["butter", "Parmesan"]));
+
+    [Theory]
+    [InlineData("Tortellini alla panna", "pasta")]
+    [InlineData("Flammkuchen Elsässer Art", "pizza")]
+    [InlineData("Fishcakes with herbs", "fish")]
+    [InlineData("Saucisse de Toulouse", "")]
+    [InlineData("Tomatensuppe", "soup")]
+    [InlineData("Schokoladentorten", "dessert")]
+    [InlineData("Panna cotta", "dessert")]
+    public void TypesNamedIn_MatchesWordsAndCompoundEnds_NotInsideWords(string dish, string expected) =>
+        Assert.Equal((expected ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries), Embedded.TypesNamedIn(dish).Select(t => t.Type));
 
     [Fact]
     public void For_FoldsUmlautsAndAccents() =>

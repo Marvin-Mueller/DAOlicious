@@ -29,9 +29,9 @@ public sealed class HiddenIngredients
     public IReadOnlyList<DishType> Types { get; }
 
     /// <summary>
-    /// Likely ingredients of a dish: those of the type the reader named (if known) and of every
-    /// type whose keyword is part of the dish name, in order, without duplicates and without
-    /// what the menu already describes.
+    /// Likely ingredients of a dish, in order, without duplicates and without what the menu
+    /// already describes. The type the reader chose wins; only without a known type do the
+    /// keywords of the dish name decide (<see cref="TypesNamedIn"/>).
     /// </summary>
     /// <param name="dishName">Dish name as on the menu, any language.</param>
     /// <param name="type">Dish type the reader chose, or null.</param>
@@ -40,13 +40,52 @@ public sealed class HiddenIngredients
     {
         ArgumentNullException.ThrowIfNull(dishName);
         ArgumentNullException.ThrowIfNull(described);
-        var name = TraitMatcher.Fold(dishName);
         var seen = new HashSet<string>(described.Select(TraitMatcher.Fold), StringComparer.Ordinal);
-        return [.. Types
-            .Where(t => string.Equals(t.Type, type, StringComparison.OrdinalIgnoreCase) || t.Keywords.Any(k => name.Contains(k, StringComparison.Ordinal)))
+        var chosen = Types.Where(t => string.Equals(t.Type, type, StringComparison.OrdinalIgnoreCase)).ToList();
+        return [.. (chosen.Count > 0 ? chosen : TypesNamedIn(dishName))
             .SelectMany(t => t.Likely)
             .Where(l => seen.Add(TraitMatcher.Fold(l)))];
     }
+
+    /// <summary>
+    /// The types a dish name names, in file order. A keyword counts only as a whole word or as
+    /// the end of a compound ("Tomatensuppe", "Schokoladentorte"), also with a plural ending,
+    /// never inside a word ("Tortellini" is no "Torte", "Saucisse" no "Sauce"); per word the
+    /// longest matching keyword wins ("Flammkuchen" is pizza, not "Kuchen").
+    /// </summary>
+    public IReadOnlyList<DishType> TypesNamedIn(string dishName)
+    {
+        ArgumentNullException.ThrowIfNull(dishName);
+        var name = TraitMatcher.Fold(dishName);
+        var padded = $" {name} ";
+        var named = new HashSet<DishType>();
+        foreach (var word in name.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var best = Types
+                .SelectMany(t => t.Keywords.Where(k => !k.Contains(' ', StringComparison.Ordinal) && EndsWord(word, k)).Select(k => (Type: t, k.Length)))
+                .OrderByDescending(m => m.Length)
+                .FirstOrDefault();
+            if (best.Type is not null)
+            {
+                _ = named.Add(best.Type);
+            }
+        }
+
+        foreach (var type in Types)
+        {
+            if (type.Keywords.Any(k => k.Contains(' ', StringComparison.Ordinal) && PluralEndings.Any(e => padded.Contains($" {k}{e} ", StringComparison.Ordinal))))
+            {
+                _ = named.Add(type);
+            }
+        }
+
+        return [.. Types.Where(named.Contains)];
+    }
+
+    private static readonly string[] PluralEndings = ["", "s", "e", "n", "en", "es", "i"];
+
+    private static bool EndsWord(string word, string keyword) =>
+        PluralEndings.Any(e => word.EndsWith(keyword + e, StringComparison.Ordinal));
 
     /// <summary>The embedded data.</summary>
     public static HiddenIngredients LoadEmbedded()
