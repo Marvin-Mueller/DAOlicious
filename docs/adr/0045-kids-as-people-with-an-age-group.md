@@ -78,6 +78,12 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
    compounds so "Backofen" or "Gemüsemesser" rule a step out); the hint sits on the first
    *tagged* step, where it is read; only `recipes` carries the column: a written variant (15c)
    shows no tags, because its steps are its own (schema version 9).
+   *Amended 2026-12-08 (review round 4 of `kids-help-steps`):* the rule decides **per recipe**:
+   if any step names a knife, grater, blender, heat word (including preheating and putting
+   water on), hot appliance, raw meat or fish, or a duration, no step of that recipe is
+   tagged. A word list cannot tell that "stir the soup" is hot when the pot went on two
+   steps earlier, so only recipes that need none of it at all (salads, dressings, muesli,
+   cold desserts) carry the tag. Rather too few tags than one wrong one.
 6. **No health claims about children.** The age group only scales amounts. The nutrition
    reference intake (ADR 0031) stays an adult reference: for a person below `Adult` the
    "share of reference intake" is not shown (only absolute values), with the line "Richtwerte

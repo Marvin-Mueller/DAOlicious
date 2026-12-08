@@ -36,9 +36,11 @@ where a child can join in.
   raw meat), `heat` words (heat verbs, sources, hot appliances), `duration` patterns and
   `preheat` clauses (de, en, es), regexes on the lowercased step; German words also inside
   compounds.
-- Fail-safe (review round 3): tagging stops at the first step that names heat or a duration,
-  because later "stir the soup" steps are hot without saying so. Clauses that only preheat
-  the oven do not count, so prep steps after "Backofen vorheizen." can still be tagged.
+- Per recipe (review round 4, decision on the PR): if any step names a `never`, `heat` or
+  `duration` word, no step of the recipe is tagged; only recipes that need no knife, heat or
+  hot appliance at all (salads, dressings, muesli, cold desserts) carry tags. The round-3
+  hot-phase rule with its preheat exception was dropped: "Pfanne vorheizen" and "Wasser
+  aufsetzen" showed that a word list cannot find where the heat starts.
 - `kids_steps.tag(steps)` -> `[["kids"], [], ...]`, written by `write_db.upsert_recipe`.
 - Contract: `schemaVersion` 9, `recipes.step_tags_json TEXT` (nullable), migration via
   `_NULLABLE_COLUMNS`; C# `RecipeDbSchema.KnownVersion = 9`.
@@ -51,8 +53,9 @@ where a child can join in.
 - Python: `test_kids_steps.py` (safe and ruled-out steps in three languages, parallel lists,
   every pattern compiles, upsert stores the column); contract and schema tests updated.
 - C#: `StepTagsReadTests` (read, old file without the column, unreadable values, variants).
-- E2E: `kids-help.fresh.spec.ts` (no tag for adults only; with a child the gratin's mixing step
-  carries the tag and the hint, oven and knife steps do not).
+- E2E: `kids-help.fresh.spec.ts` (a cold own recipe, muesli: no tag for adults only; with a
+  child its washing step carries the tag and the hint; the demo gratin, which uses the oven
+  and a knife, has no tag at all).
 
 ## Risks
 - A wrong tag on a dangerous step: mitigated by "safe action and nothing on the never list",

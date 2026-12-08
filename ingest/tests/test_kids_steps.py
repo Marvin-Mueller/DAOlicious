@@ -127,65 +127,54 @@ def test_steps_without_a_safe_action_get_no_tag():
 
 
 def test_tags_run_parallel_to_the_steps():
-    steps = ["Salat waschen.", "Zwiebel würfeln.", "", "Kräuter zupfen."]
+    steps = ["Salat waschen.", "Den Teig ruhen lassen.", "", "Kräuter zupfen."]
 
     assert kids_steps.tag(steps) == [["kids"], [], [], ["kids"]]
 
 
+def test_a_cold_recipe_gets_its_safe_steps_tagged():
+    steps = ["Beeren waschen.", "Joghurt und Haferflocken verrühren.", "Beeren darüber verteilen."]
+
+    assert kids_steps.tag(steps) == [["kids"], ["kids"], ["kids"]]
+
+
 @pytest.mark.parametrize(
-    "step",
+    "steps",
     [
-        "Stir the soup and season to taste.",
-        "Die Suppe umrühren und abschmecken.",
-        "Kräuter zupfen und über die Suppe streuen.",
+        ["Bring the stock to the boil.", "Stir the soup and season to taste."],
+        [
+            "Den Backofen auf 180 °C vorheizen.",
+            "Mehl und Zucker mischen.",
+            "Mit Puderzucker bestreuen.",
+        ],
+        ["Preheat the oven to 200 °C.", "Mix the flour."],
+        ["Die Pfanne vorheizen.", "Eier aufschlagen und rühren."],
+        ["Preheat a large skillet over medium heat.", "Crack the eggs and stir."],
+        ["Preheat the grill.", "Mix the marinade."],
+        ["Wasser aufsetzen.", "Nudeln hineingeben und umrühren."],
+        ["Put the water on.", "Mix the sauce."],
+        ["Poner agua en una olla.", "Mezclar la salsa."],
+        ["Salat waschen.", "Zwiebel fein würfeln.", "Alles mischen."],
+        ["Salat waschen.", "Den Teig 30 Minuten ruhen lassen.", "Kräuter zupfen."],
+        ["Kräuter zupfen.", "Den Kuchen 40 Minuten backen."],
     ],
 )
-def test_no_step_after_the_recipe_went_onto_the_heat_is_tagged(step):
-    assert kids_steps.can_help(step)
-    assert kids_steps.tag(["Bring the stock to the boil.", step]) == [[], []]
+def test_one_risky_step_keeps_the_whole_recipe_untagged(steps):
+    assert kids_steps.tag(steps) == [[] for _ in steps]
+
+
+@pytest.mark.parametrize(
+    "step",
+    ["Stir the soup and season to taste.", "Die Suppe umrühren und abschmecken."],
+)
+def test_a_step_that_reads_cold_is_tagged_only_in_a_cold_recipe(step):
     assert kids_steps.tag([step]) == [["kids"]]
-
-
-def test_a_timed_step_also_ends_the_tagging():
-    steps = ["Salat waschen.", "Den Teig 30 Minuten ruhen lassen.", "Kräuter zupfen."]
-
-    assert kids_steps.tag(steps) == [["kids"], [], []]
-
-
-def test_a_knife_step_does_not_end_the_tagging():
-    steps = ["Zwiebel fein würfeln.", "Salat waschen."]
-
-    assert kids_steps.tag(steps) == [[], ["kids"]]
-
-
-def test_preheating_the_oven_does_not_end_the_tagging():
-    steps = [
-        "Den Backofen auf 180 °C vorheizen.",
-        "Mehl und Zucker mischen.",
-        "Den Teig in die Form geben und 30 Minuten backen.",
-        "Mit Puderzucker bestreuen.",
-    ]
-
-    assert kids_steps.tag(steps) == [[], ["kids"], [], []]
-    assert kids_steps.tag(["Preheat the oven to 200 °C.", "Mix the flour."]) == [[], ["kids"]]
-
-
-@pytest.mark.parametrize(
-    "first",
-    [
-        "Im vorgeheizten Ofen 45 Minuten backen.",
-        "Bake in the preheated oven.",
-        "Backofen vorheizen und Wasser zum Kochen bringen.",
-        "Preheat the oven, then melt the butter.",
-    ],
-)
-def test_a_preheat_word_does_not_hide_real_heat(first):
-    assert kids_steps.tag([first, "Mit Puderzucker bestreuen."]) == [[], []]
+    assert kids_steps.tag(["Bring the stock to the boil.", step]) == [[], []]
 
 
 def test_every_pattern_compiles():
     data = json.loads(kids_steps._WORDS.read_text(encoding="utf-8"))
-    for key in ("safe", "never", "heat", "preheat", "duration"):
+    for key in ("safe", "never", "heat", "duration"):
         for pattern in data[key]:
             re.compile(pattern)
 
@@ -201,10 +190,10 @@ def test_upsert_stores_the_tags():
         "has_unfixable_core": False,
         "ingredients": [],
         "flags": [],
-        "instructions": ["Salat waschen.", "Speck in der Pfanne braten."],
+        "instructions": ["Salat waschen.", "Dressing verrühren."],
     }
 
     upsert_recipe(conn, recipe, "2026-12-08T10:00:00Z")
 
     (stored,) = conn.execute("SELECT step_tags_json FROM recipes WHERE id = 'r'").fetchone()
-    assert json.loads(stored) == [["kids"], []]
+    assert json.loads(stored) == [["kids"], ["kids"]]
