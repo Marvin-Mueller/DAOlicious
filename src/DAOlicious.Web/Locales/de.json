@@ -1224,6 +1224,8 @@
   "Privacy.Stored.People": "Namen, Unverträglichkeiten, Ernährungsweise und Allergien der Personen, die ihr anlegt, und eure Gruppen. Im Tagebuch Mahlzeiten und Beschwerden; das sieht nur die Person selbst, oder der Haushalt, wenn sie kein eigenes Konto hat.",
   "Privacy.Stored.Plans.Title": "Listen und Pläne",
   "Privacy.Stored.Plans": "Einkaufsliste, Wochenplan und die Märkte, die ihr gewählt habt.",
+  "Privacy.Stored.Guests.Title": "Gäste",
+  "Privacy.Stored.Guests": "Wer über einen Einladungslink antwortet, gibt Namen und Unverträglichkeiten mit Einverständnis an. Nur der einladende Haushalt sieht sie; am Tag nach dem Essen werden sie gelöscht (aus den Sicherungen etwa 14 Tage später), außer der Gast will für nächstes Mal bleiben und der Haushalt bestätigt das.",
   "Privacy.Stored.Accounts.Title": "Anmeldung",
   "Privacy.Stored.Accounts": "Zum Beispiel dein Name, die Namen deiner Geräte und der öffentliche Teil deines Passkeys. Passwörter gibt es keine: Der Passkey selbst verlässt dein Gerät nie.",
   "Privacy.Stored.Where": "Alles liegt auf dem eigenen Server der App (Fly.io, Rechenzentrum in Frankfurt) und in einer täglichen Sicherung in einem privaten Bereich bei GitHub.",
@@ -1330,6 +1332,11 @@
   "Guests.NewLink": "Neuer Link",
   "Guests.End": "Link beenden",
   "Guests.Remove": "{0} entfernen",
+  "Guests.Settings.Title": "Gäste",
+  "Guests.Settings.WantsToStay": "Möchte fürs nächste Mal bleiben",
+  "Guests.Settings.Keep": "Behalten",
+  "Guests.Settings.Delete": "Löschen",
+  "Guests.Settings.Hint": "Gäste aus einem Einladungslink. Sie werden am Tag nach dem Essen gelöscht; wer bleiben möchte, wartet eine Woche auf deine Antwort.",
   "GuestForm.Title": "Du bist zum Essen eingeladen",
   "GuestForm.Title.Host": "{0} lädt dich zum Essen ein",
   "GuestForm.Lead": "Sag kurz, was du nicht verträgst oder nicht magst. So gibt es etwas, das allen schmeckt.",
@@ -1352,5 +1359,7 @@
   "Season.Line": "Gerade Saison",
   "Season.Hint": "Gerade Saison in der Schweiz",
   "Help.Season.Q": "Was heisst „Saison“?",
-  "Help.Season.A": "Ein Rezept hat das Blatt, wenn alle Hauptzutaten, die einen Saisonkalender haben, diesen Monat frisch aus der Schweiz kommen; in der Zutatenliste steht es auch an der einzelnen Zutat. Lagerware wie Äpfel im März zählt nicht. Rezepte ohne solche Zutat bekommen kein Blatt, und Saison ändert nie die Ampel. Die Monate sind vorsichtig nach öffentlichen Saisonkalendern zusammengestellt (Ebenrain Basel-Landschaft, WWF Schweiz, Schweizer Bauernverband) und eher knapp gefasst; einzelne Monate können abweichen."
+  "Help.Season.A": "Ein Rezept hat das Blatt, wenn alle Hauptzutaten, die einen Saisonkalender haben, diesen Monat frisch aus der Schweiz kommen; in der Zutatenliste steht es auch an der einzelnen Zutat. Lagerware wie Äpfel im März zählt nicht. Rezepte ohne solche Zutat bekommen kein Blatt, und Saison ändert nie die Ampel. Die Monate sind vorsichtig nach öffentlichen Saisonkalendern zusammengestellt (Ebenrain Basel-Landschaft, WWF Schweiz, Schweizer Bauernverband) und eher knapp gefasst; einzelne Monate können abweichen.",
+  "Help.Guests.Q": "Wie lade ich Gäste ein?",
+  "Help.Guests.A": "Im Wochenplan tippst du an einem Tag auf „Gäste einladen“, wählst Mittag- oder Abendessen und teilst den Link. Deine Gäste sagen darin ohne Konto, was sie nicht vertragen oder nicht mögen, und kommen dann an den Tisch jedes Gerichts dieser Mahlzeit. Der Link gilt bis zum Ende des Tages; am Tag nach dem Essen werden die Angaben gelöscht, außer jemand will für nächstes Mal bleiben."
 }

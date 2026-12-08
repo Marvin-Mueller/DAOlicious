@@ -94,6 +94,7 @@ other gaps).
 | Grouped allergy picker with search | ✅ M | groups and six common chips on the person page (wish 10d, #221) |
 | Product scanner (barcode in the shop, answer per person) | 🟡 M | design ADR 0032 (#217), products from Open Food Facts at import (13b, #235); camera sheet 13c in progress |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
+| Guests fill in themselves (invite link per meal, deleted the day after) | ✅ M | "Invite guests" on a week-plan day, guest form without account, guest joins the dishes of that meal; ADR 0047, `docs/plans/auto-2026-12-08-guests-invite.md`; menu for everyone is 21c |
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | ✅ M | dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); note per row on the list and filter "Everyone likes it" (#35) |
 | Override your own tolerance per ingredient ("I do tolerate it") | ✅ | per person "tolerates anyway" / "does not tolerate" in the settings; runtime compares names with flags and recipe lines (#70) |

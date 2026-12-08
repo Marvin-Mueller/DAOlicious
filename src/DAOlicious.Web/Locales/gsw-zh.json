@@ -1224,6 +1224,8 @@
   "Privacy.Stored.People": "Näme, Unverträglichkeite, Ernährig und Allergie vo de Persone, wo ihr aaleged, und eui Gruppe. Im Tagebuech Mahlziite und Beschwärde; das gseht nur d Person sälber, oder de Huushalt, wänn si kei eigets Konto hät.",
   "Privacy.Stored.Plans.Title": "Liste und Plän",
   "Privacy.Stored.Plans": "Iichaufsliste, Wucheplan und d Märkt, wo ihr gwählt händ.",
+  "Privacy.Stored.Guests.Title": "Gäst",
+  "Privacy.Stored.Guests": "Wer über en Iladigslink antwortet, git Name und Unverträglichkeite mit Iverständnis aa. Nur de iladend Huushalt gseht sie; am Tag nach em Ässe werded sie glöscht (us de Sicherige öppe 14 Täg spöter), ussert de Gast will fürs nächscht Mal bliibe und de Huushalt bestätigt das.",
   "Privacy.Stored.Accounts.Title": "Aamäldig",
   "Privacy.Stored.Accounts": "Zum Biispiil din Name, d Näme vo dine Grät und de öffentlich Teil vo dim Passkey. Passwörter gits keini: De Passkey sälber verlaat dis Grät nie.",
   "Privacy.Stored.Where": "Alles liit uf em eigete Server vo de App (Fly.io, Rächezäntrum in Frankfurt) und i de tägliche Sicherig imene private Beriich bi GitHub.",
@@ -1330,6 +1332,11 @@
   "Guests.NewLink": "Neue Link",
   "Guests.End": "Link beände",
   "Guests.Remove": "{0} entferne",
+  "Guests.Settings.Title": "Gäst",
+  "Guests.Settings.WantsToStay": "Möcht fürs nächscht Mal bliibe",
+  "Guests.Settings.Keep": "Bhalte",
+  "Guests.Settings.Delete": "Lösche",
+  "Guests.Settings.Hint": "Gäst us emne Iladigslink. Sie werded am Tag nach em Ässe glöscht; wer bliibe möcht, wartet e Wuche uf dini Antwort.",
   "GuestForm.Title": "Du bisch zum Ässe iglade",
   "GuestForm.Title.Host": "{0} ladt dich zum Ässe ii",
   "GuestForm.Lead": "Säg churz, was du nöd verträisch oder nöd magsch. So gits öppis, wo allne schmöckt.",
@@ -1352,5 +1359,7 @@
   "Season.Line": "Grad Saison",
   "Season.Hint": "Grad Saison i de Schwiiz",
   "Help.Season.Q": "Was heisst „Saison“?",
-  "Help.Season.A": "Es Rezäpt hät s Blatt, wänn all Hauptzuetaate, wo en Saisonkaländer händ, dä Monet frisch us de Schwiiz chömed; i de Zuetaateliste staht s au bi de einzelne Zuetaat. Lagerwar wie Öpfel im März zellt nöd. Rezäpt ohni so e Zuetaat überchömed kei Blatt, und d Saison änderet nie d Ample. D Mönet sind vorsichtig nach öffentliche Saisonkaländer zämegstellt (Ebenrain Baselland, WWF Schwiiz, Schwiizer Puureverband) und eher knapp gfasst; einzelni Mönet chönd abwiiche."
+  "Help.Season.A": "Es Rezäpt hät s Blatt, wänn all Hauptzuetaate, wo en Saisonkaländer händ, dä Monet frisch us de Schwiiz chömed; i de Zuetaateliste staht s au bi de einzelne Zuetaat. Lagerwar wie Öpfel im März zellt nöd. Rezäpt ohni so e Zuetaat überchömed kei Blatt, und d Saison änderet nie d Ample. D Mönet sind vorsichtig nach öffentliche Saisonkaländer zämegstellt (Ebenrain Baselland, WWF Schwiiz, Schwiizer Puureverband) und eher knapp gfasst; einzelni Mönet chönd abwiiche.",
+  "Help.Guests.Q": "Wie lad ich Gäst ii?",
+  "Help.Guests.A": "Im Wucheplan tippsch amne Tag uf „Gäst ilade“, wählsch Zmittag oder Znacht und teilsch de Link. Dini Gäst säged drin ohni Konto, was sie nöd vertraged oder nöd möged, und chömed dänn a de Tisch vo jedem Gricht vo dere Mahlziit. De Link gilt bis am Änd vom Tag; am Tag nach em Ässe werded d Aagabe glöscht, ussert öpper will fürs nächscht Mal bliibe."
 }

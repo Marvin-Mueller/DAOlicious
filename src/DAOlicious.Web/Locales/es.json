@@ -1224,6 +1224,8 @@
   "Privacy.Stored.People": "Nombres, intolerancias, dietas y alergias de las personas que creáis, y vuestros grupos. En el diario, comidas y molestias; solo las ve esa persona, o el hogar si no tiene cuenta propia.",
   "Privacy.Stored.Plans.Title": "Listas y planes",
   "Privacy.Stored.Plans": "Lista de la compra, plan semanal y los supermercados que elegisteis.",
+  "Privacy.Stored.Guests.Title": "Invitados",
+  "Privacy.Stored.Guests": "Quien responde mediante un enlace de invitación da su nombre e intolerancias con su consentimiento. Solo los ve el hogar que invita; se borran al día siguiente de la comida (de las copias de seguridad unos 14 días después), salvo que el invitado quiera quedarse para la próxima vez y el hogar lo confirme.",
   "Privacy.Stored.Accounts.Title": "Acceso",
   "Privacy.Stored.Accounts": "Por ejemplo tu nombre, el nombre de tus dispositivos y la parte pública de tu llave de acceso. No hay contraseñas: la llave nunca sale de tu dispositivo.",
   "Privacy.Stored.Where": "Todo está en el servidor propio de la app (Fly.io, centro de datos en Fráncfort) y en una copia de seguridad diaria en un espacio privado de GitHub.",
@@ -1330,6 +1332,11 @@
   "Guests.NewLink": "Nuevo enlace",
   "Guests.End": "Cerrar enlace",
   "Guests.Remove": "Quitar a {0}",
+  "Guests.Settings.Title": "Invitados",
+  "Guests.Settings.WantsToStay": "Quiere quedarse para la próxima vez",
+  "Guests.Settings.Keep": "Guardar",
+  "Guests.Settings.Delete": "Borrar",
+  "Guests.Settings.Hint": "Invitados de un enlace de invitación. Se borran al día siguiente de la comida; quien quiera quedarse espera una semana tu respuesta.",
   "GuestForm.Title": "Estás invitado a comer",
   "GuestForm.Title.Host": "{0} te invita a comer",
   "GuestForm.Lead": "Di brevemente qué no toleras o qué no te gusta. Así habrá algo que guste a todos.",
@@ -1352,5 +1359,7 @@
   "Season.Line": "De temporada ahora",
   "Season.Hint": "De temporada en Suiza ahora",
   "Help.Season.Q": "¿Qué significa «de temporada»?",
-  "Help.Season.A": "Una receta lleva la hoja cuando todos sus ingredientes principales que tienen calendario de temporada llegan frescos de Suiza este mes; la lista de ingredientes marca también cada ingrediente. Lo almacenado, como las manzanas en marzo, no cuenta. Las recetas sin un ingrediente así no llevan hoja, y la temporada nunca cambia el semáforo. Los meses se han recopilado con cuidado a partir de calendarios de temporada públicos (Ebenrain Basilea-Campiña, WWF Suiza, Unión Suiza de Campesinos), más bien ajustados; algún mes puede variar."
+  "Help.Season.A": "Una receta lleva la hoja cuando todos sus ingredientes principales que tienen calendario de temporada llegan frescos de Suiza este mes; la lista de ingredientes marca también cada ingrediente. Lo almacenado, como las manzanas en marzo, no cuenta. Las recetas sin un ingrediente así no llevan hoja, y la temporada nunca cambia el semáforo. Los meses se han recopilado con cuidado a partir de calendarios de temporada públicos (Ebenrain Basilea-Campiña, WWF Suiza, Unión Suiza de Campesinos), más bien ajustados; algún mes puede variar.",
+  "Help.Guests.Q": "¿Cómo invito a alguien a comer?",
+  "Help.Guests.A": "En el plan semanal, toca «Invitar» en un día, elige comida o cena y comparte el enlace. Tus invitados indican en él, sin cuenta, qué no toleran o qué no les gusta, y se suman a la mesa de cada plato de esa comida. El enlace vale hasta el final del día; las respuestas se borran al día siguiente, salvo que alguien quiera quedarse para la próxima vez."
 }

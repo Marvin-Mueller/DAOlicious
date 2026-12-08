@@ -63,6 +63,16 @@ public static class GuestEndpoints
             return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(audiences.Today()));
         });
 
+        // A guest of a past meal who asked to stay: the host keeps them as a person or deletes them now.
+        _ = app.MapPost("/profile/gast", (IFormCollection form, ProfileStore people) =>
+        {
+            var id = form["id"].ToString();
+            _ = form["keep"].ToString() == "1"
+                ? people.KeepGuest(id)
+                : people.RemoveWhere(p => p.Id == id && p.Guest is not null).Count > 0;
+            return Results.LocalRedirect("/profile#gaeste");
+        });
+
         _ = app.MapPost($"{GuestPath}/{{token}}", (string token, IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, LoginThrottle throttle) =>
         {
             NoTrace(ctx);
