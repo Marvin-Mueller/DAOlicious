@@ -7,7 +7,8 @@
 | EUK | Commission Notice 2017/C 428/01 | interpretation of allergen labelling |
 | DZG | Deutsche Zöliakie Gesellschaft (German Celiac Society), cereal list | gluten-free: buckwheat, millet, corn, rice, quinoa, amaranth, teff; baking powder rarely with wheat starch |
 | PV | ProVeg / Vegetarierbund (German vegetarian society) | animal rennet, gelatin, hidden animal ingredients |
-| FM | Monash University FODMAP research (food groups "excess fructose" and "sorbitol"); DGE and clinic patient leaflets on fructose malabsorption | fructose and sorbitol: only clearly high sources (apple, pear, mango, watermelon, cherries, figs, dates, raisins, asparagus, honey, agave; sorbitol in apple, pear, stone fruit, blackberries, avocado, E 420). Balanced fruit (banana, berries, citrus) stays unflagged |
+| FM | Monash University FODMAP research (food groups "excess fructose" and "sorbitol"); DGE and clinic patient leaflets on fructose malabsorption | fructose and sorbitol: only clearly high sources (apple, pear, mango, watermelon, cherries, figs, dates, raisins, asparagus, honey, agave; sorbitol in apple, pear, stone fruit, blackberries, avocado, E 420); hidden in processed ingredients: apple and pear juice, concentrates and "Dicksaft", Swiss "Süssmost" (contains), generic fruit juice and fruit sweetener (depends on the product). Balanced fruit (banana, berries, citrus) stays unflagged |
+| EUZ | Council Directive 2001/111/EC relating to certain sugars intended for human consumption (Annex, "glucose syrup"); German Zuckerartenverordnung | naming of fructose syrups: more than 50 % fructose in the dry matter is "Fruktose-Glukose-Sirup" (contains fructose), otherwise "Glukose-Fruktose-Sirup" (up to 50 %, depends on the product) |
 | PDO | PDO product specifications (g.U./AOP) | calf rennet mandatory: Parmigiano Reggiano, Grana Padano (additionally lysozyme from egg), Pecorino Romano, Gruyère, Sbrinz |
 
 ## Rules for new entries (`traits.json`)
