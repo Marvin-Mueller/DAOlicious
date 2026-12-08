@@ -1,0 +1,14 @@
+/* Monthly review card in the diary (DiaryMonthCard, ADR 0052). */
+.month-card { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-line); scroll-margin-top: var(--space-8); }
+.month-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.month-card__title { margin: 0; font-size: var(--text-lg); }
+.month-card__nav { display: flex; gap: var(--space-1); margin-left: auto; }
+.month-card__group { display: grid; gap: var(--space-1); }
+.month-card__group h3 { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); font-weight: var(--weight-medium); }
+.month-card__group p { margin: 0; }
+.month-card__source { margin: 0; font-size: var(--text-xs); color: var(--color-text-2); }
+.month-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.month-card .hint { margin: 0; }
+
+/* "Monthly review" next to the report: both quiet links share the row on the phone. */
+.diary__actions .diary__month { justify-content: flex-start; }
