@@ -41,12 +41,28 @@ ls -1t "$BACKUP_DIR"/recipes-*.db 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) |
 # only when in the package; keep the old version next to it. A test checks that this
 # list names every file of DataFiles.NextToProfiles.
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
-for f in profiles.json groups.json shopping-list.json shopping-trip.json shopping-share.json meal-plan.json food-diary.json markets.json market-favourites.json market-notes.json market-walk-orders.json shopping-prices.json receipt-aliases.json shopping-aisles.json shopping-products.json pantry.json recipe-extras.json guest-invites.json accounts.json llm-role-cache.sqlite; do
+for f in profiles.json groups.json shopping-list.json shopping-trip.json shopping-share.json meal-plan.json plan-settings.json food-diary.json markets.json market-favourites.json market-notes.json market-walk-orders.json shopping-prices.json receipt-aliases.json shopping-aisles.json shopping-products.json pantry.json recipe-extras.json menus.json guest-invites.json accounts.json llm-role-cache.sqlite; do
     [ -f "$WORK/$f" ] || continue
     [ -f "$DATA_DIR/$f" ] && cp "$DATA_DIR/$f" "$BACKUP_DIR/$f.$STAMP"
     mv "$WORK/$f" "$DATA_DIR/$f"
 done
 ls -1t "$BACKUP_DIR"/*.json.* "$BACKUP_DIR"/*.sqlite.* 2>/dev/null | tail -n +$((KEEP_BACKUPS * 10 + 1)) | xargs -r rm -f
+
+# Further households (ADR 0036, decision 9): the same files under households/<id>/, put back
+# into the same folder on the volume; the old version is kept next to the others.
+if [ -d "$WORK/households" ]; then
+    for dir in "$WORK"/households/*/; do
+        [ -d "$dir" ] || continue
+        id="$(basename "$dir")"
+        mkdir -p "$DATA_DIR/households/$id"
+        for f in "$dir"*.json; do
+            [ -f "$f" ] || continue
+            name="$(basename "$f")"
+            [ -f "$DATA_DIR/households/$id/$name" ] && cp "$DATA_DIR/households/$id/$name" "$BACKUP_DIR/households-$id-$name.$STAMP"
+            mv "$f" "$DATA_DIR/households/$id/$name"
+        done
+    done
+fi
 
 # Add open feedback (no issue yet) only if there is none on the volume.
 if [ -f "$WORK/ops/feedback.jsonl" ] && [ ! -s "$DATA_DIR/ops/feedback.jsonl" ]; then

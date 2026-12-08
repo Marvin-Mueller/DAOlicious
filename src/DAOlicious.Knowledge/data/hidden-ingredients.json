@@ -1,0 +1,29 @@
+// Likely hidden ingredients per dish type for the menu photo (ADR 0033, wish 14c). Ingest only.
+// A menu names a dish and a few ingredients; restaurant kitchens commonly add more. Each type
+// lists ingredients that are usual for that kind of dish in Central European restaurant
+// cooking (standard culinary practice, e.g. stock for risotto, butter and cream in sauces,
+// aged cheese on pasta). They are marked "likely" on the dish and can only ever lead to
+// "ask about X", never to "probably not" (DishEstimate). Keep the lists short: only what most
+// kitchens add, so the questions stay few and useful.
+// keywords: words of the dish name in the menu languages (de, en, fr, it, es, pt), matched as a
+// whole word or the end of a compound, longest first; only used when the vision call named no
+// known type (that type wins). likely: German canonical names.
+{
+  "version": 1,
+  "types": [
+    { "type": "risotto", "keywords": ["risotto"], "likely": ["Gemüsebouillon", "Butter", "Parmesan", "Weißwein"] },
+    { "type": "pasta", "keywords": ["pasta", "spaghetti", "penne", "tagliatelle", "linguine", "ravioli", "tortellini", "gnocchi", "lasagne", "nudeln"], "likely": ["Parmesan", "Butter"] },
+    { "type": "cream-soup", "keywords": ["cremesuppe", "velouté", "veloute", "crema di", "crema de", "cream soup", "rahmsuppe"], "likely": ["Rahm", "Butter", "Gemüsebouillon"] },
+    { "type": "soup", "keywords": ["suppe", "soup", "soupe", "zuppa", "sopa", "minestrone"], "likely": ["Gemüsebouillon"] },
+    { "type": "sauce-dish", "keywords": ["sauce", "sosse", "soße", "rahmsauce", "geschnetzeltes", "ragout", "ragù", "ragu", "stroganoff", "salsa", "demi-glace"], "likely": ["Rahm", "Butter", "Weißwein", "Gemüsebouillon"] },
+    { "type": "vegetables", "keywords": ["gemüse", "gemuese", "vegetables", "légumes", "legumes", "verdure", "verduras"], "likely": ["Butter"] },
+    { "type": "mashed", "keywords": ["püree", "puree", "kartoffelstock", "mash", "purè"], "likely": ["Butter", "Milch", "Rahm"] },
+    { "type": "gratin", "keywords": ["gratin", "überbacken", "ueberbacken", "au four", "al forno", "gratinado"], "likely": ["Rahm", "Käse", "Butter"] },
+    { "type": "fried", "keywords": ["paniert", "schnitzel", "cordon bleu", "frittiert", "fried", "breaded", "pané", "fritto", "frito"], "likely": ["Weizenmehl", "Ei", "Paniermehl", "Butter"] },
+    { "type": "salad", "keywords": ["salat", "salad", "salade", "insalata", "ensalada", "salada"], "likely": ["Essig", "Senf"] },
+    { "type": "fish", "keywords": ["fisch", "fish", "poisson", "pesce", "pescado", "peixe", "lachs", "salmon", "thunfisch", "tuna", "fishcake", "fischknusperli"], "likely": ["Butter", "Weißwein"] },
+    { "type": "dessert", "keywords": ["dessert", "kuchen", "torte", "cake", "tarte", "tiramisu", "mousse", "panna cotta", "crème brûlée", "creme brulee", "glace", "gelato", "eiscreme", "glacé"], "likely": ["Rahm", "Milch", "Ei", "Zucker"] },
+    { "type": "asian-stir-fry", "keywords": ["wok", "curry", "stir fry", "stir-fry", "pad thai", "teriyaki"], "likely": ["Sojasauce", "Fischsauce", "Erdnuss"] },
+    { "type": "pizza", "keywords": ["pizza", "flammkuchen"], "likely": ["Mozzarella", "Tomate", "Weizenmehl"] }
+  ]
+}

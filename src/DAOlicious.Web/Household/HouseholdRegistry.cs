@@ -33,6 +33,13 @@ public sealed class HouseholdRegistry(HouseholdStores home)
         Volatile.Write(ref _demo, demo);
     }
 
+    /// <summary>
+    /// The households whose data is kept and backed up (ADR 0036, decision 9): household one
+    /// today; 17c adds the ones of <c>households.json</c>. The agent's demo household is not
+    /// among them: it is built afresh from demo data after every start (ADR 0038).
+    /// </summary>
+    public IReadOnlyList<HouseholdStores> Kept => [Home];
+
     /// <summary>The household with this id, or null when there is none.</summary>
     /// <param name="id">Household id; null or empty means household one.</param>
     public HouseholdStores? Find(string? id) => id switch
@@ -63,6 +70,21 @@ public sealed class HouseholdRegistry(HouseholdStores home)
         // The agent key works on the demo household only, never on home (ADR 0038).
         var id = Security.AgentAccessMiddleware.IsAgent(context) ? DemoId : SignedIn.Account(context)?.HouseholdId;
         var stores = Find(id) ?? throw new UnknownHouseholdException(id!);
+        context.Items[CurrentKey] = stores;
+        return stores;
+    }
+
+    /// <summary>
+    /// Fixes the household of a request that is signed in by other means than the cookie (an
+    /// app's device token, ADR 0037): from here on <see cref="For"/> answers the account's
+    /// household, even if something earlier in the request asked before the token was checked.
+    /// </summary>
+    /// <exception cref="UnknownHouseholdException">The account names a household that does not exist.</exception>
+    public HouseholdStores Pin(HttpContext context, Account account)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(account);
+        var stores = Find(account.HouseholdId) ?? throw new UnknownHouseholdException(account.HouseholdId!);
         context.Items[CurrentKey] = stores;
         return stores;
     }

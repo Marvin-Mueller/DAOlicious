@@ -425,6 +425,11 @@ there.
 - Techniques are tagged on steps at ingest (keyword list first, LLM only for borderline
   cases, like the structural role); the how-to texts are content files like the knowledge
   articles (23), with the same review and sources rules. No video hosting.
+- **Decided (34a, [ADR 0054](../adr/0054-technique-how-tos-as-tagged-steps.md)):** a pure
+  ingest tagger (`techniques.py`, curated German vocabulary, keywords only for now) stores
+  `techniques_json` (step, offset, id) on recipes and variants, translations reuse the step
+  index; how-tos are knowledge articles of kind `technique`, opened as a sheet from a
+  "So geht's" row on the step's screen, listed in help as "Küchentechniken".
 
 ## 35 Rating per person
 
@@ -451,6 +456,12 @@ Stars, "cook again?", a taste axis separate from tolerance.
   asks "Did the substitute work?" (one tap, optional). Liked substitutes are offered first
   for that household; a substitute that did not work moves down. Counting only, per
   household, never changes the knowledge base.
+- **Decided (36a, [ADR 0056](../adr/0056-substitute-sheet-and-household-learning.md)):** one
+  substitute sheet from the substitute's name in the "why" rows and "Check an ingredient",
+  showing only what the stored flag carries (amount, where it works, taste, what it brings
+  for the party, product hint, note, other substitutes); "Hat der Ersatz geklappt?" once per
+  household in "Wie war's?", stored as a household memory, and it only reorders the
+  substitutes that work for everyone: the verdict never changes, nothing is hidden.
 
 ## 37 Surprise me
 
@@ -477,6 +488,14 @@ Guided series such as "Low-histamine basics in 5 dishes".
 - A path is a curated list of recipes plus knowledge articles (23) in order, with progress
   per person (cooked, tolerated). Content files, reviewed; recipes from the household's own
   or curated own recipes (no third-party texts republished). Lives in help and knowledge.
+- **Decided (39a, [ADR 0058](../adr/0058-cooking-course-paths-as-content-files-progress-from-answers.md)):**
+  a path is a content file next to the articles (`Articles/Paths/`); a step is either an
+  article or a *kind of dish* from a fixed vocabulary of stored fields (verdict, category,
+  technique, freshness, main ingredient, a load solved by a substitute), filled with the
+  household's own matching recipes, so nothing third-party is republished; progress per
+  person is read from "Vertragen?" answers, no new store; a third help group "Kochkurse",
+  a page `/wissen/kurs/{id}` and one link on the diary's elimination phase card; no badges
+  or streaks.
 
 ## 40 Cookbook pages
 

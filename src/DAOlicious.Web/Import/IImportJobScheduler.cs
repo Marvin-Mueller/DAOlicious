@@ -26,6 +26,9 @@ public interface IImportJobScheduler
     /// <summary>Queues reading a draft folder (photo, PDF, text, post) with Claude.</summary>
     ImportJob EnqueueExtractDraft(string draftId);
 
+    /// <summary>Queues reading a receipt folder (<see cref="DraftStore.CreateReceiptAsync"/>).</summary>
+    ImportJob EnqueueExtractReceipt(string draftId);
+
     /// <summary>Queues rating and storing a checked draft.</summary>
     ImportJob EnqueueSaveDraft(string draftId);
 
@@ -34,6 +37,12 @@ public interface IImportJobScheduler
     /// barcode is queued or running; that one is returned.
     /// </summary>
     ImportJob EnqueueProduct(string barcode);
+
+    /// <summary>Queues reading a menu photo draft (wish 14c).</summary>
+    ImportJob EnqueueReadMenu(string draftId);
+
+    /// <summary>Queues rating the dishes of a checked menu draft (wish 14c).</summary>
+    ImportJob EnqueueRateMenu(string draftId);
 
     /// <summary>Returns the current snapshot of a job, or null if it is unknown or expired.</summary>
     ImportJob? Find(Guid id);

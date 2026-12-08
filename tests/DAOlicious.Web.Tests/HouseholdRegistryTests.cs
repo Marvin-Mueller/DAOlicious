@@ -31,7 +31,7 @@ public sealed class HouseholdRegistryTests : IDisposable
     public static TheoryData<string> StoreProperties() =>
     [
         .. typeof(HouseholdStores).GetProperties(BindingFlags.Instance | BindingFlags.Public)
-            .Where(p => p.Name is not (nameof(HouseholdStores.Id) or nameof(HouseholdStores.Recipes)))
+            .Where(p => p.Name is not (nameof(HouseholdStores.Id) or nameof(HouseholdStores.Recipes) or nameof(HouseholdStores.ProfilesFileName)))
             .Select(p => p.Name),
     ];
 

@@ -22,26 +22,7 @@ else if (DayFull)
     <form method="post" data-enhance action="/woche/planen" class="plan-form">
         <AntiforgeryToken />
         <input type="hidden" name="recipeId" value="@RecipeId" />
-        <div class="plan-form__fields">
-            <label class="field">
-                <span class="field__label">@T["Plan.Day"]</span>
-                <select name="day" class="input select">
-                    @foreach (var day in Enumerable.Range(0, MealPlanEndpoints.DaysAhead + 1).Select(_today.AddDays))
-                    {
-                        <option value="@MealPlanEndpoints.Iso(day)" selected="@(day == _day)">@PlanDates.Relative(day, _today, T, brief: true)</option>
-                    }
-                </select>
-            </label>
-            <label class="field">
-                <span class="field__label">@T["Plan.MealLabel"]</span>
-                <select name="meal" class="input select">
-                    @foreach (var meal in Enum.GetValues<MealSlot>())
-                    {
-                        <option value="@meal" selected="@(meal == _meal)">@PlanDates.Meal(meal, T)</option>
-                    }
-                </select>
-            </label>
-        </div>
+        <PlanSlotFields Today="_today" Day="_day" Meal="_meal" />
         <p class="hint">@T["Plan.For", Audience.Label]</p>
         <button type="submit" class="btn btn--primary">@T["Plan.Submit"]</button>
     </form>

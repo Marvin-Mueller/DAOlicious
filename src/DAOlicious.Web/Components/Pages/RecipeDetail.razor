@@ -107,9 +107,13 @@ else
                                 {
                                     <Icon Name="chevron-right" Class="why__arrow" />
                                     <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
-                                    <SwapTarget Sub="sub" />
+                                    <SwapTarget Sub="sub" SheetId="@SubstituteText.SheetId("swap", flag, sub)" />
                                 }
                             </p>
+                            @if (FlagText.HasSwap(flag) && flag.SuggestedSubstitution is { } sheetSub)
+                            {
+                                <SubstituteSheet Flag="flag" Sub="sheetSub" People="_audience.People" Id="@SubstituteText.SheetId("swap", flag, sheetSub)" />
+                            }
                             <p class="why__reason">
                                 @T.Reason(flag, RecipeEvaluation.ConcernsFor(flag, _audience.Settings))
                                 @T.WithoutSwap(flag)
@@ -238,6 +242,10 @@ else
                     <span class="recipe__edited">@T["Recipe.Edited"]</span>
                 }
             }
+            @if (_recipe.Origin == "generated")
+            {
+                <span class="recipe__edited">@T["Recipe.Generated"]</span>
+            }
             @* Shown by js/print.js; without script the browser menu prints the same view (css/print.css). *@
             <button type="button" class="btn btn--quiet" data-print hidden data-tour="print"><Icon Name="printer" />@T["Recipe.Print"]</button>
         </div>
@@ -258,7 +266,7 @@ else
 
         <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
 
-        <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Suspects="_suspects" />
+        <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects" />
 
         <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
 

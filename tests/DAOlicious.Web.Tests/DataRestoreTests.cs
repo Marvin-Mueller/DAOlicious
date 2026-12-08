@@ -250,19 +250,17 @@ public sealed class DataRestoreTests : IDisposable
     private byte[] Export(IReadOnlyList<DiaryEntry>? diary = null)
     {
         using var output = new MemoryStream();
-        _ = DataExport.Write(Paths(_from), _query, new Dictionary<string, RecipeExtras>(StringComparer.Ordinal), output, Now, diary);
+        _ = DataExport.Write(Files(_from), "test", _query, new Dictionary<string, RecipeExtras>(StringComparer.Ordinal), output, Now, diary);
         return output.ToArray();
     }
 
     private RestoreResult Restore(byte[] zip)
     {
         using var stream = new MemoryStream(zip);
-        return DataRestore.Restore(Paths(_to), stream, Now);
+        return DataRestore.Restore(Files(_to), stream, Now);
     }
 
-    private static OpsPaths Paths(string dir) => new(
-        Path.Combine(dir, "recipes.db"), Path.Combine(dir, "profiles.json"), Path.Combine(dir, "groups.json"),
-        Path.Combine(dir, "recipe-images"), "test", Now);
+    private static HouseholdFiles Files(string dir) => new("home", dir, Path.Combine(dir, "profiles.json"));
 
     private static byte[] Zip(Dictionary<string, string> entries)
     {

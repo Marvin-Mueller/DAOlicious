@@ -30,8 +30,11 @@ test('Recipe: "So bewerten wir" opens the rating article', async ({ page }) => {
 
 test('Help: "Hintergründe" lists the articles', async ({ page }) => {
   await page.goto('/hilfe');
-  const rows = page.locator('#wissen a.row');
-  await expect(rows).toHaveCount(6);
+  // The background articles come first; the kitchen how-tos follow as their own group.
+  const rows = page.locator('#wissen > ul.list').first().locator('a.row');
+  await expect(rows).toHaveCount(10);
+  await expect(rows.filter({ hasText: 'Nickel im Essen' })).toHaveCount(1);
+  await expect(page.locator('#techniken + ul.list a.row')).toHaveCount(3);
   await rows.filter({ hasText: 'Was ist DAO?' }).click();
   await expect(page.locator('h1')).toHaveText('Was ist DAO?');
   await page.locator('a.back-link').click();

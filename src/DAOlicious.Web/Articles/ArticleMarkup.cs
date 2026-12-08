@@ -6,7 +6,8 @@ namespace DAOlicious.Web.Articles;
 
 /// <summary>
 /// Turns the small Markdown subset of an article body into HTML (ADR 0041): paragraphs
-/// (separated by an empty line), lists (<c>- item</c>) and <c>**bold**</c>. Everything is
+/// (separated by an empty line), lists (<c>- item</c>), numbered steps (<c>1. step</c>, for the
+/// kitchen how-tos of ADR 0054) and <c>**bold**</c>. Everything is
 /// HTML-encoded first, so nothing else from a file reaches the page. Pure.
 /// </summary>
 public static partial class ArticleMarkup
@@ -18,6 +19,7 @@ public static partial class ArticleMarkup
         var html = new StringBuilder();
         var paragraph = new List<string>();
         var list = new List<string>();
+        var ordered = false;
 
         void Flush()
         {
@@ -29,13 +31,13 @@ public static partial class ArticleMarkup
 
             if (list.Count > 0)
             {
-                _ = html.Append("<ul>");
+                _ = html.Append(ordered ? "<ol>" : "<ul>");
                 foreach (var item in list)
                 {
                     _ = html.Append("<li>").Append(Inline(item)).Append("</li>");
                 }
 
-                _ = html.Append("</ul>");
+                _ = html.Append(ordered ? "</ol>" : "</ul>");
                 list.Clear();
             }
         }
@@ -43,14 +45,16 @@ public static partial class ArticleMarkup
         foreach (var raw in body)
         {
             var line = raw.Trim();
-            if (line.StartsWith("- ", StringComparison.Ordinal))
+            var step = Step().Match(line);
+            if (line.StartsWith("- ", StringComparison.Ordinal) || step.Success)
             {
-                if (paragraph.Count > 0)
+                if (paragraph.Count > 0 || (list.Count > 0 && ordered != step.Success))
                 {
                     Flush();
                 }
 
-                list.Add(line[2..].Trim());
+                ordered = step.Success;
+                list.Add(step.Success ? line[step.Length..].Trim() : line[2..].Trim());
             }
             else if (line.Length == 0)
             {
@@ -77,6 +81,9 @@ public static partial class ArticleMarkup
 
     private static string Inline(string text) =>
         Bold().Replace(WebUtility.HtmlEncode(text), "<strong>$1</strong>");
+
+    [GeneratedRegex(@"^\d{1,2}\. ")]
+    private static partial Regex Step();
 
     [GeneratedRegex(@"\*\*(.+?)\*\*")]
     private static partial Regex Bold();

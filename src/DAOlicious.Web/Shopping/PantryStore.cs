@@ -78,6 +78,32 @@ public sealed class PantryStore(HouseholdFolder household)
         return Change(all => Pantry.Update(all, key ?? "", left, opened));
     }
 
+    /// <summary>
+    /// Takes out what a cooked recipe used (<see cref="Pantry.Used"/>, then
+    /// <see cref="Pantry.TakeOut(IReadOnlyList{PantryItem}, IReadOnlyList{PantryUse}, IReadOnlyCollection{string}, DateOnly)"/>).
+    /// Both run on the file's current rows inside the lock, so a parallel change is never
+    /// overwritten with stale amounts; only keys of used rows count as "empty". Returns how many rows changed.
+    /// </summary>
+    public int TakeOut(IReadOnlyList<ShoppingEntry> cooked, IReadOnlyCollection<string> emptyKeys, DateOnly today)
+    {
+        var changed = 0;
+        _ = Change(all =>
+        {
+            var after = Pantry.TakeOut(all, Pantry.Used(all, cooked), emptyKeys, today);
+            changed = all.Count - after.Count + after.Count(p => !all.Contains(p));
+            return after;
+        });
+        return changed;
+    }
+
+    /// <summary>Puts cooked portions of a dish into the freezer (<see cref="Freezer.PutIn"/>).</summary>
+    public bool PutInFreezer(string recipeId, string title, int portions, DateOnly today) =>
+        Change(all => Freezer.PutIn(all, recipeId, title, portions, today));
+
+    /// <summary>Takes portions of a dish out of the freezer (<see cref="Freezer.TakeOut"/>).</summary>
+    public bool TakeOutOfFreezer(string recipeId, int portions) =>
+        Change(all => Freezer.TakeOut(all, recipeId, portions));
+
     /// <summary>Removes a used-up item. True when it was there.</summary>
     public bool UseUp(string? key) => Change(all => Pantry.UseUp(all, key ?? ""));
 

@@ -85,4 +85,7 @@ Briefly, with a reason.
 - [0048 Recipe from leftovers: a coverage filter on the recipe list, and an LLM draft only through the reviewed import](0048-leftovers-as-a-list-filter-and-a-reviewed-draft.md)
 - [0052 Monthly review: a month card in the diary that only counts what is stored](0052-monthly-review-counts-stored-data.md)
 - [0053 Occasions: a named meal slot with courses and a prep timeline counted back from serving time](0053-occasion-menus-with-a-backward-timeline.md)
+- [0054 Technique how-tos: steps tagged at ingest, how-tos as knowledge articles](0054-technique-how-tos-as-tagged-steps.md)
 - [0055 Rating per person: stars next to "Tolerated it?", never part of the traffic light](0055-rating-per-person.md)
+- [0056 Substitutes: one sheet from the stored flag, household learning only reorders](0056-substitute-sheet-and-household-learning.md)
+- [0058 Cooking course paths: content files that point at kinds of dishes, progress read from "Vertragen?"](0058-cooking-course-paths-as-content-files-progress-from-answers.md)

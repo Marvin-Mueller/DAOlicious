@@ -84,6 +84,18 @@ public sealed class MealPlanStoreTests : IDisposable
         _store.Remove(keep.Id, Today);
         Assert.Equal(["other"], _store.GetAll().Select(e => e.RecipeId));
     }
+
+    [Fact]
+    public void Move_ThatChangesNothing_KeepsThePlan()
+    {
+        _ = _store.Add(Today, MealSlot.Dinner, "gratin", "Gratin", "alle", Today);
+        var id = Assert.Single(_store.GetAll()).Id;
+
+        Assert.Equal(PlanMoveResult.NotFound, _store.Move("gone", Today, MealSlot.Lunch, Today).Result);
+        Assert.Equal(PlanMoveResult.Moved, _store.Move(id, Today, MealSlot.Dinner, Today).Result);
+
+        _ = Assert.Single(_store.GetAll());
+    }
 }
 
 /// <summary>Integration tests: plan a recipe for today's people, see the week, shop the week.</summary>
@@ -94,6 +106,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
     private readonly ProfileStore _people;
     private readonly ShoppingListStore _list;
     private readonly MealPlanStore _plan;
+    private readonly PantryStore _pantry;
     private readonly PlanFactory _factory;
     private readonly HttpClient _client;
     private readonly PersonProfile _robin;
@@ -107,13 +120,14 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
         _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
         _plan = new MealPlanStore(new HouseholdFolder(_dir));
+        _pantry = new PantryStore(new HouseholdFolder(_dir));
         _query.Setup("gratin", new RecipeDetail(
             "gratin", "Kartoffelgratin", "manual", Verdict.Yellow, false,
             [new("200 ml Sahne", "sahne", 200, "ml", "Supporting"), new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")],
             [new("Sahne", "supporting", "WellTolerated", [], false, "High",
                 new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", ""), CanonicalName: "sahne")],
             []));
-        _factory = new PlanFactory(_query, _people, _list, _plan);
+        _factory = new PlanFactory(_query, _people, _list, _plan, _pantry);
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
 
@@ -261,7 +275,61 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         Assert.Contains($"{open} Abendessen eingeplant.", page, StringComparison.Ordinal);
     }
 
-    private sealed class PlanFactory(IRecipeQuery query, ProfileStore people, ShoppingListStore list, MealPlanStore plan)
+    [Fact]
+    public async Task Move_GoesToTheNewWeek_AndFreshLinesFollow()
+    {
+        var day = _today.AddDays(1);
+        var target = _today.AddDays(8);
+        _ = _plan.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        var id = Assert.Single(_plan.GetAll()).Id;
+        _list.SetRecipe("gratin", [
+            new ShoppingEntry("e1", "Lachs", 200, "g", null, [], false, "gratin", "Kartoffelgratin", false, FreshOn: day),
+            new ShoppingEntry("e2", "Kartoffeln", 800, "g", null, [], false, "gratin", "Kartoffelgratin", false)]);
+        var week = MealPlanEndpoints.WeekUrl(day);
+        Assert.Contains("action=\"/woche/verschieben\"", await _client.GetStringAsync(new Uri(week, UriKind.Relative)), StringComparison.Ordinal);
+
+        var resp = await MoveAsync(week, id, target, "Lunch", day);
+
+        Assert.Equal($"{MealPlanEndpoints.WeekUrl(target)}&verschoben={Iso(target)}", resp.Headers.Location?.OriginalString);
+        var moved = Assert.Single(_plan.GetAll());
+        Assert.Equal((target, MealSlot.Lunch, _robin.Id), (moved.Day, moved.Meal, moved.AudienceKey));
+        Assert.Equal(target, Assert.Single(_list.GetAll(), e => e.Name == "Lachs").FreshOn);
+        Assert.Null(Assert.Single(_list.GetAll(), e => e.Name == "Kartoffeln").FreshOn);
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(resp.Headers.Location));
+        Assert.Contains("Verschoben auf", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Move_RefusesPastDays_AndFullDays()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        var id = Assert.Single(_plan.GetAll()).Id;
+        var full = _today.AddDays(2);
+        for (var i = 0; i < MealPlan.MaxPerDay; i++)
+        {
+            _ = _plan.Add(full, MealSlot.Lunch, $"r{i}", $"R{i}", "alle", _today);
+        }
+
+        var past = await MoveAsync("/woche", id, _today.AddDays(-1), "Dinner", _today);
+        var refused = await MoveAsync("/woche", id, full, "Dinner", _today);
+
+        Assert.Equal(MealPlanEndpoints.WeekUrl(_today), past.Headers.Location?.OriginalString);
+        Assert.EndsWith("&verschoben=voll", refused.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Equal(_today, Assert.Single(_plan.GetAll(), m => m.Id == id).Day);
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(refused.Headers.Location));
+        Assert.Contains("An diesem Tag ist schon viel geplant.", page, StringComparison.Ordinal);
+    }
+
+    private Task<HttpResponseMessage> MoveAsync(string page, string id, DateOnly day, string meal, DateOnly week) =>
+        PostAsync(page, "/woche/verschieben", new()
+        {
+            ["id"] = id,
+            ["day"] = Iso(day),
+            ["meal"] = meal,
+            [MealPlanEndpoints.WeekParam] = Iso(week),
+        });
+
+    private sealed class PlanFactory(IRecipeQuery query, ProfileStore people, ShoppingListStore list, MealPlanStore plan, PantryStore pantry)
         : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -277,11 +345,13 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
                 _ = services.RemoveAll<GroupStore>();
                 _ = services.RemoveAll<ShoppingListStore>();
                 _ = services.RemoveAll<MealPlanStore>();
+                _ = services.RemoveAll<PantryStore>();
                 _ = services.AddSingleton(query);
                 _ = services.AddSingleton(people);
                 _ = services.AddSingleton(new GroupStore(Path.Combine(Path.GetDirectoryName(people.FilePath)!, "groups.json")));
                 _ = services.AddSingleton(list);
                 _ = services.AddSingleton(plan);
+                _ = services.AddSingleton(pantry);
                 _ = services.AddScoped<IRecipeImporter>(_ => new FakeRecipeImporter());
             });
         }

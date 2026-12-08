@@ -1,0 +1,208 @@
+@page "/auswaerts/speisekarte"
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.EatingOut
+@using DAOlicious.Web.Import
+@inject AudienceResolver Audiences
+@inject MenuStore Menus
+@inject DraftStore Drafts
+@inject DraftReading Reading
+@inject TimeProvider Time
+
+@* Menu photo (wish 14c, ADR 0033): a photographed menu, read and checked once, each dish
+   estimated for "Today for" from its stored flags. Never "fine": only "probably not" or
+   "ask about X" (DishEstimate). *@
+<PageTitle>@T["Page.Title", T["EatingOut.Tab.Menu"]]</PageTitle>
+
+<div class="narrow">
+<a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+<EatingOutTabs Menu="true" Subtitle="@T["Menu.Subtitle"]" />
+<AudiencePicker LabelId="menu-audience" ShowEatingOut="false" />
+
+@if (Deleted is not null)
+{
+    @* Undo right where the person ends up after deleting; stays ten seconds (notice--undo). *@
+    <Notice Kind="success" Toast Class="notice--undo">
+        <span>@T["Menu.Deleted"]</span>
+        <form method="post" action="/auswaerts/speisekarte/zurueck" data-enhance class="notice__action">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@Deleted" />
+            <button type="submit" class="btn btn--quiet">@T["Menu.Undo"]</button>
+        </form>
+    </Notice>
+}
+
+@if (ProblemText is { } problem)
+{
+    <Notice Kind="error">@problem</Notice>
+}
+
+@if (_menu is { } menu)
+{
+    <section class="section" aria-labelledby="menu-dishes">
+        <h2 id="menu-dishes" class="section__title">@T["Menu.Dishes", LocalDate(menu.At)]</h2>
+        <ul class="list menu-dishes" data-tour="menu-dishes">
+            @foreach (var (dish, estimate, shown) in _estimates)
+            {
+                <li class="row menu-dish">
+                    <details class="menu-dish__why">
+                        <summary class="menu-dish__head">
+                            <span class="menu-dish__name" lang="@menu.Language">@dish.Name</span>
+                            <span class="verdict verdict--@(estimate.Answer == DishAnswer.ProbablyNot ? "stop" : "warn")">
+                                <span class="verdict__dot" aria-hidden="true"></span>@(estimate.Answer == DishAnswer.ProbablyNot ? T["Menu.ProbablyNot"] : T["Menu.Ask"])
+                            </span>
+                            <span class="menu-dish__line hint">@WhyLine(estimate)</span>
+                        </summary>
+                        <div class="menu-dish__more">
+                            @if (dish.Lines.Any(l => !l.Likely))
+                            {
+                                <p class="hint">@T["Menu.Described", TextRef.List([.. dish.Lines.Where(l => !l.Likely).Select(l => l.Text)])]</p>
+                            }
+                            @if (dish.Lines.Any(l => l.Likely))
+                            {
+                                <p class="hint">@T["Menu.Likely", TextRef.List([.. dish.Lines.Where(l => l.Likely).Select(l => LikelyName(shown, l))])]</p>
+                            }
+                            <MenuDishQuestions Dish="dish" Estimate="estimate" MenuLanguage="@menu.Language" />
+                        </div>
+                    </details>
+                </li>
+            }
+        </ul>
+        <p class="hint eat__hint">@T["Menu.Hint"]</p>
+    </section>
+}
+else
+{
+    @if (Reading.Enabled)
+    {
+        <form method="post" action="/auswaerts/speisekarte/lesen" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000" class="menu-upload" data-tour="menu-photo">
+            <AntiforgeryToken />
+            <label class="btn btn--primary btn--block upload">
+                <Icon Name="camera" />@T["Menu.Photo"]
+                <input type="file" name="files" accept="image/*,application/pdf" multiple class="upload__input" />
+            </label>
+            <p class="hint">@T["Menu.Photo.Hint"]</p>
+            <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
+        </form>
+    }
+    else
+    {
+        <Notice Kind="info">@T["Menu.Off"]</Notice>
+    }
+}
+
+<MenuPending />
+
+<section class="section" aria-labelledby="menu-recent">
+    <h2 id="menu-recent" class="section__title">@T["Menu.Recent"]</h2>
+    @if (_recent.Count == 0)
+    {
+        <EmptyState Title="@T["Menu.Empty"]" IconName="camera">
+            <p>@T["Menu.Empty.Text"]</p>
+        </EmptyState>
+    }
+    else
+    {
+        <ul class="list">
+            @foreach (var saved in _recent)
+            {
+                <li class="row menu-saved">
+                    <a href="/auswaerts/speisekarte?karte=@saved.Id" class="menu-saved__link" aria-current="@(saved.Id == _menu?.Id ? "page" : null)">
+                        <span class="menu-saved__title" lang="@saved.Language">@T.Text(TextRef.List([.. saved.Dishes.Take(2).Select(d => d.Name)]))</span>
+                        <span class="hint">@T.Plural("Menu.Count", saved.Dishes.Count) · @LocalDate(saved.At)</span>
+                    </a>
+                    <form method="post" action="/auswaerts/speisekarte/loeschen" data-enhance>
+                        <AntiforgeryToken />
+                        <input type="hidden" name="id" value="@saved.Id" />
+                        <button type="submit" class="icon-btn" aria-label="@T["Menu.Delete"]" title="@T["Menu.Delete"]"><Icon Name="trash" /></button>
+                    </form>
+                </li>
+            }
+        </ul>
+        @if (_menu is not null && Reading.Enabled)
+        {
+            <a href="/auswaerts/speisekarte?neu=1" class="btn btn--secondary btn--block menu-new"><Icon Name="camera" />@T["Menu.Another"]</a>
+        }
+    }
+</section>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>The menu to show (its id).</summary>
+    [SupplyParameterFromQuery(Name = "karte")] private string? MenuParam { get; set; }
+
+    /// <summary>A menu draft whose dishes were just rated: kept, then shown.</summary>
+    [SupplyParameterFromQuery(Name = "entwurf")] private string? DraftParam { get; set; }
+
+    /// <summary>Show the photo button instead of the latest menu.</summary>
+    [SupplyParameterFromQuery(Name = "neu")] private string? NewParam { get; set; }
+
+    /// <summary>A menu that was just removed (undo).</summary>
+    [SupplyParameterFromQuery(Name = "geloescht")] private string? Deleted { get; set; }
+
+    [SupplyParameterFromQuery(Name = "problem")] private string? Problem { get; set; }
+
+    private SavedMenu? _menu;
+    private IReadOnlyList<SavedMenu> _recent = [];
+    private List<(SavedDish Dish, DishEstimateResult Estimate, IReadOnlyDictionary<string, string> Shown)> _estimates = [];
+
+    protected override void OnParametersSet()
+    {
+        var id = MenuParam;
+        if (DraftParam is { } savedId && DraftStore.IsValidId(savedId) && Drafts.IsSaved(savedId))
+        {
+            // Kept before (maybe deleted since): never add it again, only show it while it exists.
+            id = savedId;
+        }
+        else if (DraftParam is { } draftId && DraftStore.IsValidId(draftId)
+            && Drafts.ReadMenu(draftId) is { } draft && Drafts.ReadDishesJson(draftId) is { } dishes
+            && Menus.Add(draftId, draft.Language, dishes, Time.GetUtcNow()) is not null)
+        {
+            Drafts.MarkSaved(draftId);
+            id = draftId;
+        }
+
+        _recent = Menus.Recent();
+        _menu = Menus.Find(id) ?? (id is null && NewParam is null && Deleted is null ? _recent.FirstOrDefault() : null);
+        var party = Audiences.Resolve(HttpContext).Settings;
+        _estimates = _menu is null
+            ? []
+            : [.. _menu.Dishes.Select(d => (d, DishRating.For(d.FlagsJson, d.Likely, LinesOf(d), party, T.Language.Content), DishRating.ShownNames(d.FlagsJson, T.Language.Content)))];
+    }
+
+    private static IReadOnlyList<DishLine> LinesOf(SavedDish dish) =>
+        [.. dish.Lines.Where(l => l.CanonicalName is not null).Select(l => new DishLine(l.CanonicalName!, l.Role ?? "Supporting", l.Likely))];
+
+    // A likely line is the table's German name; the flag of that food knows it in other languages.
+    private string LikelyName(IReadOnlyDictionary<string, string> shown, SavedDishLine line) =>
+        shown.TryGetValue(line.CanonicalName ?? line.Text, out var name)
+            ? name
+            : T.Language.Content.Pick(line.Text, null);
+
+    // Day the menu was read, in the household time zone, as everywhere else in the app (AudienceResolver holds it).
+    private string LocalDate(DateTimeOffset at) => Audiences.ToLocal(at).ToString("d", T.Language.Culture);
+
+    private string WhyLine(DishEstimateResult estimate)
+    {
+        var described = estimate.Points.Where(p => !p.Likely).Select(p => p.Name).ToList();
+        var likely = estimate.Points.Where(p => p.Likely).Select(p => p.Name).ToList();
+        return (described.Count, likely.Count) switch
+        {
+            (0, 0) => T["Menu.Why.HowMade"],
+            (> 0, 0) => T["Menu.Why.Described", TextRef.List(described)],
+            (0, > 0) => T["Menu.Why.Likely", TextRef.List(likely)],
+            _ => T["Menu.Why.Both", TextRef.List(described), TextRef.List(likely)],
+        };
+    }
+
+    private string? ProblemText => Problem switch
+    {
+        "off" => T["Menu.Off"],
+        "empty" => T["Menu.Error.Empty"],
+        "large" => T["Menu.Error.TooLarge"],
+        "type" => T["Draft.Error.FileType"],
+        _ => null,
+    };
+}

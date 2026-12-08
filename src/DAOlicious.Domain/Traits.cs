@@ -142,18 +142,27 @@ public enum FoodTraits : long
     // --- Plant families ---
 
     /// <summary>
+    /// Legumes (Fabaceae) eaten as food: beans, lentils, peas, chickpeas, fenugreek.
+    /// Soy, peanut and lupin keep their own allergen traits; avoiding legumes covers them
+    /// too (<see cref="TraitFamilies"/>), so they are not flagged twice.
+    /// </summary>
+    Legumes = 1L << 48,
+
+    /// <summary>
     /// Nightshades (Solanaceae): tomato, potato (not sweet potato), bell pepper, chili, paprika
     /// and cayenne powder, aubergine, goji, tomatillo, physalis. Black pepper is no nightshade.
     /// Bit 49: 27-31 and 40-48 are taken by parallel stages (FODMAP, salicylates, nickel, tree nuts, legumes).
     /// </summary>
     Nightshades = 1L << 49,
 
+    // --- Seeds ---
+
     /// <summary>
-    /// Legumes (Fabaceae) eaten as food: beans, lentils, peas, chickpeas, fenugreek.
-    /// Soy, peanut and lupin keep their own allergen traits; avoiding legumes covers them
-    /// too (<see cref="TraitFamilies"/>), so they are not flagged twice.
+    /// Pine nuts: seeds of pine trees, not one of the tree nuts of the EU list (so
+    /// <see cref="TreeNuts"/> does not cover them), but a frequent allergy of their own.
+    /// Bit 50: 27-31 and 40-49 are taken.
     /// </summary>
-    Legumes = 1L << 48,
+    PineNuts = 1L << 50,
 }
 
 /// <summary>

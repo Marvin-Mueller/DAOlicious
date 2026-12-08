@@ -1,0 +1,45 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+
+@* "Move" on a planned dish: another day and meal in the planning window, as a sheet next to
+   the dish's remove button. Party and leftovers mark go with it; lines on the shopping list
+   to buy fresh on the cooking day follow the new day (MealPlanEndpoints, "/woche/verschieben"). *@
+<button type="button" class="btn btn--quiet btn--sm" popovertarget="@_id"
+        aria-label="@T["Plan.Move.Label", Title]" title="@T["Plan.Move.Label", Title]" data-plan-move data-tour="@Tour">
+    <Icon Name="swap" />
+</button>
+<div id="@_id" popover class="sheet plan-move" aria-labelledby="@($"{_id}-title")">
+    <div class="sheet__head">
+        <h2 id="@($"{_id}-title")" class="sheet__title">@T["Plan.Move.Title", Title]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@_id" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <form method="post" data-enhance data-close-sheet action="/woche/verschieben" class="plan-form">
+        <AntiforgeryToken />
+        <input type="hidden" name="id" value="@Meal.Id" />
+        <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
+        <PlanSlotFields Today="Today" Day="Meal.Day" Meal="Meal.Meal" />
+        <p class="hint">@T["Plan.Move.Hint"]</p>
+        <button type="submit" class="btn btn--primary">@T["Plan.Move.Submit"]</button>
+    </form>
+</div>
+
+@code {
+    /// <summary>The planned dish.</summary>
+    [Parameter, EditorRequired] public PlannedMeal Meal { get; set; } = null!;
+
+    /// <summary>Title as shown in the week.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Monday of the shown week (where a refused move returns to).</summary>
+    [Parameter, EditorRequired] public DateOnly WeekStart { get; set; }
+
+    /// <summary>The household's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>Tour target on this dish's button (the first movable dish of the week), else null.</summary>
+    [Parameter] public string? Tour { get; set; }
+
+    private string _id = "";
+
+    protected override void OnParametersSet() => _id = $"plan-move-{Meal.Id}";
+}

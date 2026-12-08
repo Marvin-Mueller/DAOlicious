@@ -36,10 +36,22 @@ public static class ShoppingEndpoints
     public const string ProductPath = "/einkauf/produkt";
 
     /// <summary>Most lines one sync may change (a long list, with room to spare).</summary>
-    public const int MaxSyncChanges = 500;
+    public const int MaxSyncChanges = ShoppingSync.MaxChanges;
 
     /// <summary>Query parameter that reopens the share sheet after a share action.</summary>
     public const string ShareParam = "teilen";
+
+    /// <summary>
+    /// The recipe of a form's <c>recipeId</c> in the reader's language (or as written when
+    /// <paramref name="original"/>); null when missing or unknown.
+    /// </summary>
+    internal static RecipeDetail? PostedRecipe(IFormCollection form, HttpContext ctx, IRecipeQuery recipes, bool original = false)
+    {
+        var id = form["recipeId"].ToString();
+        return string.IsNullOrWhiteSpace(id)
+            ? null
+            : recipes.GetById(id, original ? ContentLanguage.Original : LanguagePreference.Resolve(ctx).Content);
+    }
 
     /// <summary>Maps the shopping-list routes.</summary>
     public static IEndpointRouteBuilder MapShoppingEndpoints(this IEndpointRouteBuilder app)
@@ -48,8 +60,7 @@ public static class ShoppingEndpoints
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, ShoppingListStore list,
             RecipeExtrasStore extras) =>
         {
-            var id = form["recipeId"].ToString();
-            var recipe = string.IsNullOrWhiteSpace(id) ? null : recipes.GetById(id, LanguagePreference.Resolve(ctx).Content);
+            var recipe = PostedRecipe(form, ctx, recipes);
             if (recipe is null)
             {
                 return Results.LocalRedirect(PagePath);
@@ -104,26 +115,11 @@ public static class ShoppingEndpoints
             }
 
             // Phones from before the department was sent leave it out: then every line is guessed.
-            var picked = new Dictionary<string, (string Name, string Department)>(StringComparer.Ordinal);
-            for (var i = 0; i < ownDepartments.Count; i++)
-            {
-                _ = picked.TryAdd(ownIds[i] ?? "", (ownNames[i] ?? "", ownDepartments[i] ?? ""));
-            }
-
-            var added = list.AddOwnOffline(
-                [.. ownIds.Zip(ownNames, (id, name) => (id ?? "", name ?? ""))], Accounts.SignedIn.Account(ctx)?.Name,
-                item => departments.For(picked.GetValueOrDefault(item.Id).Department, item.Name));
-            // Like the online form: a hand-picked department is remembered, but only for a line
-            // that is really new, so a replayed sync never undoes a later move.
-            foreach (var id in added)
-            {
-                if (picked.TryGetValue(id, out var pick) && OwnEntryDepartment.IsKnown(pick.Department))
-                {
-                    memory.Remember(pick.Name, pick.Department, time.GetUtcNow());
-                }
-            }
-
-            list.SetDone([.. keys.Zip(done, (k, d) => (k ?? "", string.Equals(d, "true", StringComparison.Ordinal)))]);
+            OfflineOwnLine[] own = [.. ownIds.Select((id, i) => new OfflineOwnLine(
+                id ?? "", ownNames[i] ?? "", ownDepartments.Count == 0 ? null : ownDepartments[i]))];
+            new ShoppingSync(list, departments, memory, time).Apply(
+                [.. keys.Zip(done, (k, d) => (k ?? "", string.Equals(d, "true", StringComparison.Ordinal)))],
+                own, Accounts.SignedIn.Account(ctx)?.Name);
             return Results.NoContent();
         });
 

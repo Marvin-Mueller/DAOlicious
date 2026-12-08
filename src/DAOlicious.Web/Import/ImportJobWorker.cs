@@ -61,9 +61,12 @@ public sealed partial class ImportJobWorker(
             outcome = job.Kind switch
             {
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
-                ImportJobKind.ExtractDraft => await ExtractAsync(scope, importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt => await ExtractAsync(scope, importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
                     scope.ServiceProvider.GetRequiredService<DraftStore>().DraftFileOf(job.DraftId!), ct).ConfigureAwait(false),
+                ImportJobKind.ReadMenu => await ReadMenuAsync(scope, importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.RateMenu => await importer.RateMenuAsync(
+                    scope.ServiceProvider.GetRequiredService<DraftStore>().FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.Product => await importer.ImportProductAsync(job.Barcode ?? string.Empty, ct).ConfigureAwait(false),
                 ImportJobKind.Recipe => await importer.ImportAsync(job.Url ?? string.Empty, progress, ct).ConfigureAwait(false),
                 _ => throw new InvalidOperationException($"Unknown job kind {job.Kind}."),
@@ -117,6 +120,16 @@ public sealed partial class ImportJobWorker(
     {
         var drafts = scope.ServiceProvider.GetRequiredService<DraftStore>();
         var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
+        drafts.DeleteInputs(draftId);
+        return outcome;
+    }
+
+    /// <summary>Reads a menu photo, then drops the photo: only the dish list stays (ADR 0033).</summary>
+    private static async Task<ImportOutcome> ReadMenuAsync(
+        IServiceScope scope, IRecipeImporter importer, string draftId, CancellationToken ct)
+    {
+        var drafts = scope.ServiceProvider.GetRequiredService<DraftStore>();
+        var outcome = await importer.ReadMenuAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
         drafts.DeleteInputs(draftId);
         return outcome;
     }

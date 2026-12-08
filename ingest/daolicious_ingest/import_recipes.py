@@ -15,6 +15,7 @@ from pathlib import Path
 from daolicious_ingest.importer import ImportResult, error_code, import_many, import_url
 from daolicious_ingest.recipe_images import download_recipe_image
 from daolicious_ingest.refresh import is_refreshable_url, read_source_urls, refresh_all
+from daolicious_ingest.write_db import HOME_HOUSEHOLD
 
 __all__ = [
     "ImportResult",
@@ -153,6 +154,11 @@ def main() -> None:
         help="Path to the SQLite database (default: data/recipes.db).",
     )
     parser.add_argument(
+        "--household",
+        default=HOME_HOUSEHOLD,
+        help="Household that gets the imported recipes (ADR 0036, default: home).",
+    )
+    parser.add_argument(
         "--delay",
         type=float,
         default=2.0,
@@ -210,6 +216,7 @@ def main() -> None:
         db_path=args.db,
         delay_s=args.delay,
         progress_fn=_print_progress,
+        household=args.household,
     )
 
     _print_results(results)

@@ -76,7 +76,7 @@ would leave two ways to say the same thing.
    lookup, no scoring, no network on the runtime path (ADR 0001).
 
 ## Consequences
-- `meal-plan.json` gains optional fields (two in 24b, `FromFreezer` in 24c); older files read unchanged, and the old
+- `meal-plan.json` gains optional fields (two in 24b, `FromFreezer` and `FreezerDone` in 24c); older files read unchanged, and the old
   `Leftovers` flag stays readable for good (no rewrite of user data).
 - `CookOnce` and `Leftovers` become one module over the `CookedIn` relation; their tests
   carry over with the day-before case as one of many.
@@ -86,6 +86,21 @@ would leave two ways to say the same thing.
   exports (20d); 24b does not and can ship first.
 - Restock (47) and "cook with what I have" (20d) see frozen dishes as pantry rows without
   extra work; household isolation checks (17d) cover them with `pantry.json`.
+
+## Amendment 2026-12-08 (24c, `meal-prep-freezer`)
+
+- The cooking mode has no "Gekocht" end sheet yet (pantry ADR point 4 is not built), so the
+  person's tap that puts the portions in lives on the batch's plan row instead: "N Portionen
+  in den Tiefkühler" from the cooking day on, once (`FreezerDone` on the planned meal). When
+  the end sheet arrives it calls the same rule (`Freezer.PutIn`) and sets the same mark.
+- Taking out by hand is the meal's own button "Herausgenommen", from the evening before
+  (thaw in the fridge overnight), once per meal; it takes one portion per person of the
+  meal's party, never below zero. Logging the meal in the diary does not take portions out
+  yet; the pantry item sheet still corrects the count by hand.
+- Frozen rows count portions without a unit (`dish:<recipe id>`, department `frozen`,
+  source `cooked`); the UI says "Portionen" in the person's language.
+- The storage-rule rows for cooked dishes and the "too long in the freezer" hint wait for
+  the pantry's rule data (20d); until then the frozen date is shown, no time limit.
 
 ## Rejected alternatives
 - **A separate meal-prep list or page** ("Vorkochen" as its own tool): a second place for

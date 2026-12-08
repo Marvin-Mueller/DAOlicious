@@ -1,4 +1,5 @@
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Guests;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
@@ -35,6 +36,7 @@ public sealed class HouseholdStores
         ArgumentNullException.ThrowIfNull(clock);
         Id = id;
         Folder = folder;
+        ProfilesFileName = profilesFileName;
         Recipes = recipes;
         var gate = folder.Gate;
         var local = zone ?? TimeZoneInfo.Utc;
@@ -47,6 +49,7 @@ public sealed class HouseholdStores
         Pantry = new PantryStore(folder);
         Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate);
         MealPlan = new MealPlanStore(folder);
+        PlanSettings = new PlanSettingsStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate);
         MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate);
         Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate);
@@ -55,10 +58,14 @@ public sealed class HouseholdStores
         Share = new ShoppingShareStore(folder.PathOf(ShoppingShareStore.FileName), clock, gate);
         Extras = new RecipeExtrasStore(folder.PathOf(RecipeExtrasStore.FileName), gate);
         GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate);
+        Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate);
     }
 
     /// <summary>File name of the saved groups.</summary>
     public const string GroupsFileName = "groups.json";
+
+    /// <summary>Menus read from photos, rated per dish (wish 14c).</summary>
+    public MenuStore Menus { get; }
 
     /// <summary>The household's id.</summary>
     public string Id { get; }
@@ -68,6 +75,9 @@ public sealed class HouseholdStores
     /// reads the app's shared <c>recipes.db</c> (ADR 0036 decision 5).
     /// </summary>
     public HouseholdRecipes? Recipes { get; }
+
+    /// <summary>File name of the people in <see cref="Folder"/> (<c>profiles.json</c> unless configured).</summary>
+    public string ProfilesFileName { get; }
 
     /// <summary>The household's folder and gate.</summary>
     public HouseholdFolder Folder { get; }
@@ -95,6 +105,9 @@ public sealed class HouseholdStores
 
     /// <summary>The week plan.</summary>
     public MealPlanStore MealPlan { get; }
+
+    /// <summary>Household settings of the week plan (weekly budget, ADR 0044).</summary>
+    public PlanSettingsStore PlanSettings { get; }
 
     /// <summary>Markets near the household and favourites.</summary>
     public MarketStore Markets { get; }
@@ -126,16 +139,25 @@ public sealed class HouseholdStores
 /// <param name="Commands">Changes recipes (delete, restore, servings).</param>
 /// <param name="Products">Reads checked products.</param>
 /// <param name="Photos">The household's own recipe photos.</param>
+/// <param name="StorageRules">How long opened foods keep (ADR 0040 point 5), exported with the DB.</param>
 public sealed record HouseholdRecipes(
     DAOlicious.Data.IRecipeQuery Query,
     DAOlicious.Data.IRecipeCommands Commands,
     DAOlicious.Data.IProductQuery Products,
-    RecipePhotoStore Photos)
+    RecipePhotoStore Photos,
+    DAOlicious.Data.IStorageRules StorageRules)
 {
     /// <summary>The recipe DB at <paramref name="dbPath"/> and the photos in <paramref name="photosPath"/>.</summary>
-    public static HouseholdRecipes At(string dbPath, string photosPath) => new(
-        new DAOlicious.Data.SqliteRecipeQuery($"Data Source={dbPath}"),
-        new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}"),
+    /// <param name="dbPath">The recipe DB.</param>
+    /// <param name="photosPath">The folder of own recipe photos.</param>
+    /// <param name="household">
+    /// The household whose recipes a shared DB shows (memberships, ADR 0036 decision 5), or null
+    /// for a DB of the household's own: every row is its.
+    /// </param>
+    public static HouseholdRecipes At(string dbPath, string photosPath, string? household = null) => new(
+        new DAOlicious.Data.SqliteRecipeQuery($"Data Source={dbPath}", household),
+        new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}", household),
         new DAOlicious.Data.SqliteProductQuery($"Data Source={dbPath}"),
-        new RecipePhotoStore(photosPath));
+        new RecipePhotoStore(photosPath),
+        new DAOlicious.Data.SqliteStorageRules($"Data Source={dbPath}"));
 }
