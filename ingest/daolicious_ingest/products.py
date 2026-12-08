@@ -243,13 +243,11 @@ def _split(text: str, *, nested: bool) -> list[ProductLine]:
             continue
         line = _line(part, nested=nested)
         share = _BRACKET_SHARE.match(inner)
-        if share:
-            if line is not None and line.percent is None:
-                line = replace(line, percent=float(share.group(1).replace(",", ".")))
-            inner = ""
+        if share and line is not None and line.percent is None:
+            line = replace(line, percent=float(share.group(1).replace(",", ".")))
         if line is not None:
             lines.append(line)
-        if inner:
+        if inner and not share:
             lines.extend(_split(inner, nested=True))
     return lines
 

@@ -18,7 +18,12 @@ def _product(text: str, **extra: object) -> dict[str, object]:
     return {
         "status": 1,
         "code": EAN13,
-        "product": {"lang": "de", "product_name_de": "Riegel", "ingredients_text_de": text, **extra},
+        "product": {
+            "lang": "de",
+            "product_name_de": "Riegel",
+            "ingredients_text_de": text,
+            **extra,
+        },
     }
 
 
