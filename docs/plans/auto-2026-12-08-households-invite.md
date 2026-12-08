@@ -1,6 +1,6 @@
 # Invite another household (wish 17c)
 
-Status: in progress · Date: 2026-12-08 · Origin: automatic (developer agent), Marvin's wish 17c
+Status: built (PR #325) · Date: 2026-12-08 · Origin: automatic (developer agent), Marvin's wish 17c
 Stacked on 17b part 3 (#317, backup per household) and part 2 (#314, recipe memberships).
 
 ## Problem and benefit
@@ -63,11 +63,16 @@ registers a passkey with it becomes the first account of a fresh, empty househol
    every kept household in turn; few households, so no `links.json` index for now). Open:
    recipe photos of further households in their folder (photo names are random and follow
    the household's extras, so nothing is shown across households today).
-4. Open: "Invite a new household" on the household overview (name field, link sheet as
-   for people), texts in all languages, help and changelog fragment, E2E on `handy`
-   (virtual authenticator as in `accounts.spec.ts`): the new account lands on an empty
-   household and sees none of household one's people, recipes or list. The button comes
-   last, once stage 3 is in, so no second household can exist before isolation holds.
+4. Done: "Other households" on the household overview (Settings), only for accounts of
+   household one: name field, one-time link (shared `InvitationLink` component with the
+   person invitations), open links with "End"; the invitation page says which household is
+   started; help question, changelog fragment with a spot, E2E in `accounts.spec.ts` on
+   `handy` (the new account sees none of household one's people or accounts and cannot
+   start households itself).
+
+Known limit: recipe photos of further households still go to the shared photo folder next
+to the DB (random names, reachable only through the household's own recipes and extras);
+moving them is left for 17d with the isolation tests.
 
 ## Test strategy
 Unit tests for the index (create, folder, hand-edited entry ignored), the registry (lazy,
