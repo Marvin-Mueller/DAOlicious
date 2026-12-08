@@ -1,0 +1,37 @@
+/* The substitute sheet (ADR 0056, wish 36b): the substitute's name opens it, the facts sit in a
+   definition list (.facts, design system: term and value per row, reusable by later sheets). */
+.swap-link {
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    min-height: 44px;
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.swap-link:hover,
+.swap-link:focus-visible { text-decoration-color: currentColor; }
+
+.facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-2) var(--space-3);
+    margin: 0 0 var(--space-4);
+}
+.facts dt { color: var(--color-text-2); font-size: var(--text-sm); padding-top: 2px; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.swap-sheet__group {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-2);
+}
+.swap-sheet__others { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.swap-sheet__others li { display: grid; gap: 2px; }
+.swap-sheet__fit { color: var(--color-text-2); font-size: var(--text-sm); }
