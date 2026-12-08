@@ -19,11 +19,16 @@ First read `CLAUDE.md`, `docs/automation/README.md` and this document in full.
 2. Tools: the SessionStart hook (`scripts/setup-cloud.sh`) sets up .NET, the Python venv
    and `extension/node_modules`. If something is missing, run the script by hand.
 3. GitHub only through `gh api` (REST). You may push only to branches with the prefix
-   `auto/` (this is hereby explicitly allowed). Never force push.
+   `auto/` (this is hereby explicitly allowed). Never force push (one exception: fixing a
+   tool identity, see README, "Language and attribution").
 4. **Commits:** author `Marvin Müller <113536472+Marvin-Mueller@users.noreply.github.com>`,
    English messages, **no trailers** (no `Co-Authored-By`, no `Claude-Session`), even if
    your session environment asks for them. PR bodies and comments carry no "Generated
-   with Claude Code" line either.
+   with Claude Code" line either. Before the first commit or merge, check `git config user.email`; the cloud container's
+   default identity is a tool identity, and `scripts/setup-cloud.sh` replaces it. A single
+   commit with a tool identity (merges of `master` included) makes GitHub add a
+   `Co-authored-by` trailer to the squash commit and list the tool as a repo contributor.
+   The guardrails CI step rejects such commits (see README, "Language and attribution").
 5. **Auto-merge:** an approved PR may have auto-merge on, which would merge any later
    push without review. Before you push to an existing PR, read `auto_merge` from
    `GET .../pulls/<n>`; if it is not null, turn it off first
@@ -224,6 +229,15 @@ The app shows the changelog as "News", so the **definition of done** includes:
   afterwards (value changed, sheet still open, focus and scroll kept, no console error).
   Unit tests on the server response alone do not count. Sheets are covered generically by
   `e2e/tests/sheets.spec.ts`; add a new page with sheets to its page list.
+- **README, docs and help stay true.** If the change makes something wrong or incomplete,
+  fix it in the same PR: the README (positioning, "Features", the gallery "A closer
+  look"), `docs/product/feature-map.md`, `docs/architecture.md`, `docs/hosting.md`, the
+  in-app help (`HelpPage`: common questions, "How we rate" `About.Text`) and the app's
+  self-description (`App.Description`, used by the manifest). A new tab or main feature
+  gets a line under "Features"; when a page shown in the README images changes visibly,
+  run `scripts/screenshots.sh` (demo data only, English UI, light and dark), look at every
+  changed image and commit them (details: `docs/assets/README.md`). A changed
+  `social-preview.png` goes in "Needs Marvin" of the PR body: he uploads it by hand.
 
 **Avoid shared hotspots** (ADR 0023; on 2026-12-07, 64 of 74 merge conflicts were in the
 changelog): a new page section is its own component (`Components/UI/Recipe*.razor` on
@@ -298,9 +312,15 @@ normal column by date). The conflict brake there blocks fan-out and successors.
 - **Successor** (once, at the very end of the run): fire one developer run if you stopped
   because of the 90-minute, 5-task or context rule **and** there is still work (a free
   backlog entry, a PR needing work, a red deploy).
-- **Never fire** when you stopped because nothing applies, because of the open-PR limit, the conflict brake,
-  `.automation-paused`, a repeating error or `auto:needs-human`, or when you are a run that
-  is only cleaning up. Idle runs end the chain; the hourly run restarts it.
+- **Never fire** a developer run when your run neither reserved an entry nor worked on a
+  PR (an idle run never starts a successor or a fan-out, whatever the reason), nor when you
+  stopped because nothing applies, because of the open-PR limit, the conflict brake,
+  `.automation-paused`, a repeating error or `auto:needs-human`. Idle runs end the chain;
+  the hourly run restarts it.
+- **At the open-PR limit, help the review instead:** if you stop because of the open-PR
+  limit and at least **3** PRs with `auto:review-requested` have no active lock, fire the
+  scheduled task "DAOlicious review agent" once (without text) and stop. Review is then
+  the bottleneck, another developer would only hit the same limit.
 - **Backlog running dry:** when free "Ready" entries drop below the idea-agent threshold
   (check after reserving in 4a and at the end of the run), fire the scheduled task
   "DAOlicious idea agent" once (without text) instead of waiting for its next slot, but
@@ -361,8 +381,8 @@ does not apply, justify briefly as "n/a" in the PR body.
   pages get data through interfaces, not directly from SQLite (keeps the way to native apps
   open, ADR 0004). A new project, data store or contract change updates
   `docs/architecture.md` in the same PR.
-- **Traceability:** tests for new logic, `CHANGELOG.md`, feature map status, README where
-  usage or operations change.
+- **Traceability:** tests for new logic, a changelog fragment, feature map status, README,
+  docs and help where the change makes them outdated (definition of done in 4d).
 
 ## Wrap-up
 

@@ -3,7 +3,7 @@ namespace DAOlicious.Domain;
 /// <summary>
 /// Qualitative food traits of an ingredient (ADR 0007): the 14 EU allergens
 /// (Regulation (EU) No 1169/2011, Annex II), diet-relevant traits and sugars that matter for
-/// an intolerance (fructose, sorbitol).
+/// an intolerance (fructose, sorbitol), salicylates and plant families (nightshades).
 /// Like the histamine load they belong to the ingredient, never to the recipe line.
 /// Values are persisted by name, so the bit positions may change; names may not.
 /// </summary>
@@ -86,7 +86,49 @@ public enum FoodTraits : long
     /// <summary>Sorbitol (stone fruit, apple, pear, the sweetener E 420): relevant for sorbitol intolerance.</summary>
     Sorbitol = 1L << 26,
 
+    // --- Other food sensitivities ---
+
+    /// <summary>
+    /// Salicylates (dried spices, dried fruit, many berries, tomato paste, honey, mint, tea,
+    /// wine): relevant for salicylate sensitivity. Only foods high in every source; values
+    /// vary with variety and ripeness, so the data is less certain than the histamine list.
+    /// </summary>
+    Salicylates = 1L << 30,
+
+    // --- Single tree nuts (subsets of TreeNuts, like Pork under Meat) ---
+
+    /// <summary>Almond (subset of <see cref="TreeNuts"/>).</summary>
+    Almond = 1L << 40,
+
+    /// <summary>Hazelnut (subset of <see cref="TreeNuts"/>).</summary>
+    Hazelnut = 1L << 41,
+
+    /// <summary>Walnut (subset of <see cref="TreeNuts"/>).</summary>
+    Walnut = 1L << 42,
+
+    /// <summary>Cashew (subset of <see cref="TreeNuts"/>).</summary>
+    Cashew = 1L << 43,
+
+    /// <summary>Pecan (subset of <see cref="TreeNuts"/>).</summary>
+    Pecan = 1L << 44,
+
+    /// <summary>Brazil nut (subset of <see cref="TreeNuts"/>).</summary>
+    BrazilNut = 1L << 45,
+
+    /// <summary>Pistachio (subset of <see cref="TreeNuts"/>).</summary>
+    Pistachio = 1L << 46,
+
+    /// <summary>Macadamia (subset of <see cref="TreeNuts"/>).</summary>
+    Macadamia = 1L << 47,
+
     // --- Plant families ---
+
+    /// <summary>
+    /// Nightshades (Solanaceae): tomato, potato (not sweet potato), bell pepper, chili, paprika
+    /// and cayenne powder, aubergine, goji, tomatillo, physalis. Black pepper is no nightshade.
+    /// Bit 49: 27-31 and 40-48 are taken by parallel stages (FODMAP, salicylates, nickel, tree nuts, legumes).
+    /// </summary>
+    Nightshades = 1L << 49,
 
     /// <summary>
     /// Legumes (Fabaceae) eaten as food: beans, lentils, peas, chickpeas, fenugreek.
@@ -108,9 +150,61 @@ public static class TraitFamilies
     /// <summary>Legumes with an allergen trait of their own.</summary>
     private const FoodTraits LegumeAllergens = FoodTraits.Soy | FoodTraits.Peanut | FoodTraits.Lupin;
 
-    /// <summary>The avoided traits plus every member of an avoided family.</summary>
+    /// <summary>
+    /// The avoided traits plus every member of an avoided family: legumes cover soy, peanut
+    /// and lupin; nuts cover the eight single nuts (<see cref="TreeNutKinds"/>, whose ingest
+    /// side also marks generic nuts as "may be any nut").
+    /// </summary>
     public static FoodTraits Expand(FoodTraits avoided) =>
-        avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens : avoided;
+        TreeNutKinds.WithKinds(avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens : avoided);
+}
+
+/// <summary>
+/// The eight single tree nuts of the EU list as sub-traits of <see cref="FoodTraits.TreeNuts"/>
+/// (wish 10a). "Nuts" still covers every one of them; a single nut flags only that nut.
+/// Pure; used at ingest when the traits of an ingredient line are put together.
+/// </summary>
+public static class TreeNutKinds
+{
+    /// <summary>All eight single tree nuts.</summary>
+    public const FoodTraits All =
+        FoodTraits.Almond | FoodTraits.Hazelnut | FoodTraits.Walnut | FoodTraits.Cashew
+        | FoodTraits.Pecan | FoodTraits.BrazilNut | FoodTraits.Pistachio | FoodTraits.Macadamia;
+
+    /// <summary>
+    /// For what a substitute fixes or a qualifier removes: "nuts" means every single nut too
+    /// ("nussfrei", a substitute that fixes nuts). Contained traits use <see cref="Normalize"/>.
+    /// </summary>
+    public static FoodTraits WithKinds(FoodTraits traits) =>
+        traits.HasFlag(FoodTraits.TreeNuts) ? traits | All : traits;
+
+    /// <summary>
+    /// Keeps parent and children consistent: a named single nut always carries
+    /// <see cref="FoodTraits.TreeNuts"/> too (so "no nuts" still catches it), and nuts that
+    /// name no single kind ("Nüsse", "Nussmischung") make every single nut depend on the
+    /// product. Nuts in <paramref name="excluded"/> (e.g. "ohne Mandeln") are never added back.
+    /// </summary>
+    public static (FoodTraits Contains, FoodTraits MayContain) Normalize(
+        FoodTraits contains, FoodTraits mayContain, FoodTraits excluded = FoodTraits.None)
+    {
+        if ((contains & All) != FoodTraits.None)
+        {
+            contains |= FoodTraits.TreeNuts;
+        }
+
+        if ((mayContain & All) != FoodTraits.None && !contains.HasFlag(FoodTraits.TreeNuts))
+        {
+            mayContain |= FoodTraits.TreeNuts;
+        }
+
+        var anyNuts = (contains | mayContain).HasFlag(FoodTraits.TreeNuts);
+        if (anyNuts && ((contains | mayContain) & All) == FoodTraits.None)
+        {
+            mayContain |= All & ~excluded;
+        }
+
+        return (contains, mayContain & ~contains);
+    }
 }
 
 /// <summary>Diet of a person. A preset that expands to avoided <see cref="FoodTraits"/>.</summary>

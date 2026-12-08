@@ -85,6 +85,13 @@ public sealed record Substitution(
     /// knowledge base; null = no hint. Display only, never part of the rating.
     /// </summary>
     public string? Product { get; init; }
+
+    /// <summary>
+    /// Amount of the substitute per amount of the original (0.5 = half as much); null = 1:1.
+    /// From the knowledge base, persisted in the flags; the adapted recipe view (ADR 0034)
+    /// scales the line with it.
+    /// </summary>
+    public double? Ratio { get; init; }
 }
 
 /// <summary>
@@ -108,10 +115,20 @@ public sealed record FlaggedIngredient(
     /// </summary>
     IReadOnlyList<Substitution>? Alternatives = null,
     /// <summary>Canonical name of the recipe line this flag belongs to (links flag and ingredient line).</summary>
-    string? CanonicalName = null)
+    string? CanonicalName = null,
+    /// <summary>
+    /// Amount class per serving for each dose-sensitive trait of the line (ADR 0028, ingest);
+    /// null = none decided (older rows, traits without a threshold): everything counts.
+    /// </summary>
+    IReadOnlyDictionary<FoodTraits, DoseClass>? Doses = null)
 {
     /// <summary>The intrinsic load of the flagged ingredient.</summary>
     public IngredientLoad Load => new(HistamineClass, FreshnessDependent, Lactose, Contains, MayContain);
+
+    /// <summary>Traits this line brings only in a small amount per serving.</summary>
+    public FoodTraits SmallDose => (Doses ?? new Dictionary<FoodTraits, DoseClass>())
+        .Where(d => d.Value == DoseClass.Small)
+        .Aggregate(FoodTraits.None, (all, d) => all | d.Key);
 
     /// <summary>Candidates for the runtime choice; falls back to the single suggestion.</summary>
     public IReadOnlyList<Substitution> Candidates =>
@@ -193,6 +210,13 @@ public sealed record IntoleranceSettings(
     /// </summary>
     public IReadOnlyList<string>? NotTolerated { get; init; }
 
+    /// <summary>
+    /// Avoided traits where a small amount per serving is fine for this person (ADR 0028; only
+    /// <see cref="TraitDoseRule.Dosable"/> counts). A line the ingest classed as small then no
+    /// longer counts for that trait; an unknown amount always does.
+    /// </summary>
+    public FoodTraits SmallAmountsFine { get; init; }
+
     /// <summary>Whether the person tolerates this ingredient by their own experience.</summary>
     public bool Tolerates(string? canonicalName) =>
         !DoesNotTolerate(canonicalName) && (Tolerated ?? []).Any(word => TasteRule.MatchesWhole(word, canonicalName));
@@ -210,7 +234,27 @@ public sealed record IntoleranceSettings(
 /// Ingredients the person does not like (taste, ADR 0006): a second axis next to the traffic light
 /// that never changes the verdict (<see cref="TasteRule"/>). null or empty = none.
 /// </param>
-public sealed record PersonProfile(string Id, string Name, IntoleranceSettings Settings, IReadOnlyList<string>? Dislikes = null);
+public sealed record PersonProfile(string Id, string Name, IntoleranceSettings Settings, IReadOnlyList<string>? Dislikes = null)
+{
+    /// <summary>
+    /// Which nutrition score the recipe list shows for this person (ADR 0031, point 9; wish 12e).
+    /// Not an intolerance setting: it never touches the verdict.
+    /// </summary>
+    public ListScore ListScore { get; init; }
+}
+
+/// <summary>The score a person wants in the recipe list (ADR 0031): none by default.</summary>
+public enum ListScore
+{
+    /// <summary>No score in the list.</summary>
+    None = 0,
+
+    /// <summary>Nutri-Score letter, computed with the 2023 method.</summary>
+    NutriScore = 1,
+
+    /// <summary>Balanced plate: how many of vegetables, protein and starch the dish has.</summary>
+    Plate = 2,
+}
 
 /// <summary>Look up intolerance profiles from the knowledge base.</summary>
 public interface IIntoleranceProfileLookup

@@ -43,7 +43,8 @@ public sealed partial class SqliteRecipeQuery
         string[] Tags,
         string? AddedAt,
         FoodTraits? Traits,
-        string[] MainNames);
+        string[] MainNames,
+        RecipeScores? Scores);
 
     private sealed record RowsSnapshot(FileStamp Stamp, IReadOnlyList<ListRow> Rows);
 
@@ -129,7 +130,7 @@ public sealed partial class SqliteRecipeQuery
 #pragma warning disable CA2100 // fixed column names or literals — no user input
         cmd.CommandText = $"""
             SELECT id, title, source_url, verdict, has_unfixable_core, flags_json, {FlagsVersionExpression(conn)}, image_path,
-                   {ListExtrasColumns(conn)}
+                   {ListExtrasColumns(conn)}, {ColumnOrNull(conn, "nutrition_json")}
             FROM   recipes
             ORDER  BY verdict, title
             """;
@@ -162,7 +163,8 @@ public sealed partial class SqliteRecipeQuery
                 ReadTags(reader, 12),
                 reader.IsDBNull(13) ? null : reader.GetString(13),
                 legacy ? null : ContainedTraits(flags),
-                MainNames(ingredients)));
+                MainNames(ingredients),
+                RecipeScores.Parse(reader.IsDBNull(14) ? null : reader.GetString(14))));
         }
 
         return rows;

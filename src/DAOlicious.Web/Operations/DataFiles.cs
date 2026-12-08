@@ -30,6 +30,7 @@ public static class DataFiles
         ShoppingPriceStore.FileName,
         Shopping.Receipts.ReceiptAliasStore.FileName,
         ShoppingAisleMemory.FileName,
+        ShoppingProductStore.FileName,
         RecipeExtrasStore.FileName,
         // Accounts: names and public passkey keys only (nothing that signs anyone in).
         AccountStore.FileName,

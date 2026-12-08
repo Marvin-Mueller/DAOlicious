@@ -55,6 +55,8 @@ recipes and is the feature the market trip (ADR 0024) is missing.
 - **Limits:** product data is crowd-sourced and can be stale. The answer always shows the
   data date, "check the label", and "unknown" when the ingredient list is missing; never
   Green on missing data.
+- **Design (13a):** [ADR 0032](../adr/0032-products-as-one-line-per-ingredient-recipes.md) and
+  [plan](auto-2026-12-08-scanner-design.md).
 
 ## 14 Eating out
 
@@ -77,6 +79,8 @@ questions for the staff in the local language.
   plan tab, decided in 14a; the card also from a person's settings.
 - **Limits:** kitchens vary; the text says the estimate is a starting point for the
   conversation, not a promise.
+- **Designed** (14a): [ADR 0033](../adr/0033-eating-out.md), [plan](auto-2026-12-08-eating-out-design.md):
+  page `/auswaerts` under the Recipes tab, UI word „Küchenkarte“.
 
 ## 15 Rewrite whole recipes
 
@@ -135,20 +139,41 @@ public app.
 
 ## 18 Native app
 
-Widgets, barcode camera, Apple Health directly and an Apple Watch for the cooking mode.
+Widgets, barcode camera, Apple Health directly and an Apple Watch for the cooking mode, on
+all Apple platforms and Android (Marvin, 2026-12-08: one shared codebase, really native,
+nothing like Electron that would make it slow).
 
 - ADR 0018's criteria are met by now: scanner (13), widgets, Apple Health (wish 12h),
   timers on the lock screen.
-- **ADR first** (18a, docs only): Capacitor wrapper around the existing web app vs. .NET
-  MAUI Blazor Hybrid (ADR 0004), what each needs (API, offline, passkeys in a web view),
-  the Watch question (no cross-platform watchOS path: a small Swift companion just for
-  cooking steps and timers would be a narrow exception to the rejected "separate Swift
-  apps" line, decided in the ADR), and the release path next to Fly.
-- **Needs Marvin:** Apple developer account (99 USD per year) and, for Android, Google Play
-  (25 USD once). Only 18a runs before that decision.
-- **Stages after the decision:** API for the app's data, iOS shell with native scanner,
-  widgets (shopping list, today's dish), HealthKit write for the diary's nutrition, Watch
-  companion for the cooking mode.
+- **Platforms:** iPhone, iPad, Mac, Apple Watch (cooking mode) and Android phones and
+  tablets, as one product. Wear OS only if the Watch companion proves itself.
+- **Direction for the ADR (18a): .NET MAUI** (current major, CoreCLR from .NET 11) as the
+  one codebase for iOS, iPadOS, Android and macOS (Mac Catalyst). It compiles to native apps
+  with native controls, and it reuses the C# domain (`VerdictRule`, traits, portions), so
+  the app can rate stored data on the device, offline, with the same result as the server.
+  No Electron and no bundled browser. Blazor Hybrid (Razor components in the system web view)
+  only where reusing a rarely used web page saves real work; the main screens (recipe list,
+  recipe page, shopping trip, cooking mode, scanner) are native. The ADR draws that line.
+- **What MAUI cannot do, kept small and native:** the Watch app (no watchOS in MAUI: a small
+  SwiftUI companion for cooking steps and timers), iOS widgets and Live Activities (WidgetKit
+  extensions in Swift), Android widgets (Glance or plain Android views). These are thin views
+  over data the main app hands them. This narrows the rejected "separate Swift/Kotlin apps"
+  line (removed from rejected.md, Marvin reopened native apps on 2026-12-08): no second app,
+  only extensions the platforms require.
+- **Alternatives the ADR weighs:** Capacitor (fastest, but the web app in a web view, not
+  native), Flutter (own rendering engine, Dart, no reuse of the C# domain), Kotlin or Compose
+  Multiplatform (Kotlin, no reuse), React Native (JavaScript), Avalonia (no native controls).
+- **Build without costs first:** the repo is public, so GitHub's macOS runners are free.
+  CI builds and tests the iOS app in the simulator, the Android app in the emulator, and the
+  Mac app; Android APKs install directly without a Play account. The Apple developer account
+  (99 USD per year) is needed only when the app should run on Marvin's iPhone through
+  TestFlight (18g), Google Play (25 USD once) only for the store. **Marvin decides** both
+  when that stage comes; everything before it runs without.
+- **Prerequisites** (ADR 0004): an authenticated API for the app's data (18b); passkeys work
+  natively (AuthenticationServices on Apple, Credential Manager on Android) against the same
+  WebAuthn server (ADR 0015).
+- **Release path:** the web app keeps deploying to Fly on every merge; app builds are CI
+  artifacts until the store stage, then a tagged release path next to Fly.
 
 ## 19 Seasonal and regional
 
@@ -473,7 +498,8 @@ ones.
 | 15c, 15d | 15b | |
 | 16b, 16c | 16a, wish 7b | |
 | 17b–17f | 17a, in order | |
-| 18b–18e | 18a and Marvin's account decision | |
+| 18b–18f | 18a; 18d also 13b | 13, 14, 15 |
+| 18g | 18c, Marvin's account decision | |
 | 19a, 20a, 21a, 22a, 23a, 24a | – | each other and the first six `a` stages |
 | 19b, 19c | 19a | |
 | 20b–20d | 20a; 20c also 13c | |

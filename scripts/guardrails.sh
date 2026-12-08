@@ -4,6 +4,7 @@
 # 2. No private data (recipe DB, images, PDFs, full SIGHI list) in the repo.
 # 3. Auto PRs (branch auto/*) must not change infrastructure and playbooks.
 # 4. File size limited (against sprawl).
+# 5. No tool or AI identity in commits (author, committer, trailers).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fail=0
@@ -82,6 +83,23 @@ if [[ "$branch" == auto/* ]]; then
     fi
   fi
 fi
+
+# 5. Every commit is Marvin's (CLAUDE.md, "Conventions"). A single commit with a tool
+#    identity in a PR makes GitHub add a Co-authored-by trailer to the squash commit and
+#    list the tool as a repo contributor, which cannot be undone without rewriting
+#    master. CI passes the range (PR: base..head, push: before..after); locally the
+#    commits not yet on origin/master are checked.
+range="${COMMIT_RANGE:-origin/master..HEAD}"
+if [ "${range%%..*}" = "0000000000000000000000000000000000000000" ] || ! git rev-parse -q --verify "${range%%..*}^{commit}" >/dev/null; then
+  range="${range##*..}~1..${range##*..}"
+fi
+tool_id='claude|anthropic'
+tool_trailer='^(co-authored-by:.*(claude|anthropic)|claude-session:|.*generated with \[?claude)'
+while IFS= read -r c; do
+  who=$(git log -1 --format='%an <%ae> / %cn <%ce>' "$c")
+  grep -Eiq "$tool_id" <<<"$who" && err "Commit ${c:0:7} has a tool identity ($who): set git user.name/email to Marvin's (scripts/setup-cloud.sh) and rewrite the branch commit"
+  git log -1 --format=%B "$c" | grep -Eiq "$tool_trailer" && err "Commit ${c:0:7} carries a tool attribution trailer: remove it from the message"
+done < <(git rev-list "$range" 2>/dev/null || true)
 
 [ "$fail" = 0 ] && echo "Guardrails ok"
 exit "$fail"

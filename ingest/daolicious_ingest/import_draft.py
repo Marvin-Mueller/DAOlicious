@@ -121,6 +121,8 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
         "ingredients": ingredients,
         "instructions": _lines(draft.get("instructions")),
         **{key: draft.get(key) for key in _TIME_KEYS},
+        # Portions the amounts are for: the scorer needs them for the dose per serving (ADR 0028).
+        "servings": parse_servings(draft.get("servings")),
     }
     classifier = (
         role_classifier if role_classifier is not None else default_role_classifier(db_path)
