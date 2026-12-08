@@ -480,7 +480,7 @@ Photograph the finished plate; the app recognises the recipe and logs it.
   that only matches against the household's own recipes and returns candidates; the person
   picks one. No guess at ingredients of unknown dishes, no nutrition estimate from a photo.
   The photo is deleted after matching.
-- **Design (38a):** [ADR 0057](../adr/0057-plate-photo-matches-own-recipes.md) and
+- **Design (38a):** [ADR 0061](../adr/0061-plate-photo-matches-own-recipes.md) and
   [plan](auto-2026-12-08-plate-photo-design.md): the meal sheet offers today's planned and
   cooked dishes first; the photo job picks at most three of the household's own recipes,
   the person chooses.

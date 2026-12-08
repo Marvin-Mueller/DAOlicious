@@ -88,4 +88,4 @@ Briefly, with a reason.
 - [0054 Technique how-tos: steps tagged at ingest, how-tos as knowledge articles](0054-technique-how-tos-as-tagged-steps.md)
 - [0055 Rating per person: stars next to "Tolerated it?", never part of the traffic light](0055-rating-per-person.md)
 - [0056 Substitutes: one sheet from the stored flag, household learning only reorders](0056-substitute-sheet-and-household-learning.md)
-- [0057 Plate photo: today's dishes first, a photo only picks among the household's own recipes](0057-plate-photo-matches-own-recipes.md)
+- [0061 Plate photo: today's dishes first, a photo only picks among the household's own recipes](0061-plate-photo-matches-own-recipes.md)

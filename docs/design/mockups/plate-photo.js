@@ -1,4 +1,4 @@
-// Mock-up of the plate photo in the diary (ADR 0057, plan docs/plans/auto-2026-12-08-plate-photo-design.md).
+// Mock-up of the plate photo in the diary (ADR 0061, plan docs/plans/auto-2026-12-08-plate-photo-design.md).
 // Not shipped code: it rewrites the live diary's meal sheet in the browser so the mock-up
 // uses the real tokens and components. Render: start the app with demo data (skill
 // check-ui), open `/tagebuch` at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g.

@@ -1,4 +1,4 @@
-# 0057. Plate photo: today's dishes first, a photo only picks among the household's own recipes
+# 0061. Plate photo: today's dishes first, a photo only picks among the household's own recipes
 
 - Status: accepted
 - Date: 2026-12-08
@@ -48,8 +48,10 @@ photo, and what is logged.
 5. **The photo is deleted right after the call**, success or failure, as for the other
    photo jobs; the draft folder with the candidate ids is deleted when the meal is logged
    or after 24 hours. No photo ever reaches the diary, the doctor report or a backup.
-6. **Privacy.** The picture goes to Anthropic for this one call, like an imported photo;
-   the privacy page's import item names the plate photo too. A plate photo may show people
+6. **Privacy.** The picture goes to Anthropic for this one call, like an imported photo,
+   together with the candidate list (the household's recipe titles and their main
+   ingredients, no person data); the privacy page's import item names the plate photo and
+   that recipe titles go along with it. A plate photo may show people
    or a table: the hint under the button says "Nur den Teller fotografieren".
 
 ## Alternatives considered

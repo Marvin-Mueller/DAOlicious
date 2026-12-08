@@ -2,7 +2,7 @@
 
 Status: done (docs only) · 2026-12-08 · origin: automatic (developer agent), wish 38a
 (`plate-photo-design`), direction 38 of [big-directions.md](big-directions.md#38-plate-photo-into-the-diary).
-Decision: [ADR 0057](../adr/0057-plate-photo-matches-own-recipes.md).
+Decision: [ADR 0061](../adr/0061-plate-photo-matches-own-recipes.md).
 Mock-up: [`docs/design/mockups/plate-photo.js`](../design/mockups/plate-photo.js).
 
 ## Problem and benefit
@@ -13,7 +13,7 @@ the own recipes down to three, makes logging a few seconds.
 
 ## Alternatives considered
 Free-text recognition of any dish, nutrition from the photo, keeping the photo, on-device
-recognition and logging the best match automatically: all rejected in ADR 0057 with reasons.
+recognition and logging the best match automatically: all rejected in ADR 0061 with reasons.
 
 ## Fit (developer.md 4b)
 1. **Flow and navigation:** everything happens in the diary's existing meal sheet
@@ -79,7 +79,7 @@ recognition and logging the best match automatically: all rejected in ADR 0057 w
   after the call.
 
 ## Acceptance criteria
-- ADR 0057 merged, plan and mock-up in the repo, big-directions.md records the decision;
+- ADR 0061 merged, plan and mock-up in the repo, big-directions.md records the decision;
   38b can be built without new design questions.
 
 ## Out of scope
