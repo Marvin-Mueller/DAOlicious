@@ -20,9 +20,10 @@ under "Needs Marvin" read `- YYYY-MM-DD · **Title**: …` and go once they are 
 As of 2026-12-08. Wishes 0a to 6b are done (see "Done"). Wishes 7a to 10d come from Marvin
 asking for more intolerances (2026-12-08); shared scope, sources, accuracy and medical limits
 for all of them are in [more-intolerances.md](../plans/more-intolerances.md) (read it before planning one).
-Wishes 12a to 12g come from Marvin asking for nutrition values, a score and tracking
-(2026-12-08); sources, scores and limits are in [nutrition.md](../plans/nutrition.md), and 12a
-(design and architecture) comes before any code.
+Wishes 12a to 12h come from Marvin asking for nutrition values, a score and tracking
+(2026-12-08); sources, scores and limits are in [nutrition.md](../plans/nutrition.md), 12a moves the diary,
+the home of tracking, into the main navigation, and 12b (design and architecture) comes before
+any nutrition code.
 Rows without a dependency can be built in parallel.
 
 | # | Slug | Wish | Depends on |
@@ -38,13 +39,14 @@ Rows without a dependency can be built in parallel.
 | 10b | `nightshades` | **Nightshades**: trait for tomato, potato, peppers, chili, paprika powder, aubergine, goji, physalis; spice mixes depend on the product; black pepper and sweet potato are counterexamples |  |
 | 10c | `legumes` | **Legumes**: trait for beans, lentils, peas, chickpeas, soy, peanut, lupin, fenugreek, on top of the allergen traits |  |
 | 10d | `traits-picker-groups` | **Grouped allergy picker**: once "More" passes about 25 choices, group it (allergens, sugars and FODMAP, plant families, other) with a search field; common six stay on top | `single-tree-nuts` |
-| 12a | `nutrition-design` | **Nutrition: design and architecture**: no code yet; ADR "nutrition as its own axis" (per-line amounts at ingest, runtime only sums and scales), where it lives (recipe page summary, list badge, diary totals, person settings, no new menu entry), phone mockups light and dark with the `ui-design` skill, so it fits in and is not bolted on ([nutrition.md](../plans/nutrition.md)) |  |
-| 12b | `nutrition-ingest` | **Nutrition values at import**: BLS 4.0 (CC BY) as source, ingredient-to-food mapping in the knowledge base, amounts to grams, per-line values for original and substitute, coverage per recipe; contract change (`change-schema` skill), existing recipes via re-rating | `nutrition-design` |
-| 12c | `nutrition-recipe-page` | **Nutrition per serving**: calm summary on the recipe page for "Today for" (energy, fat, saturates, carbs, sugars, fibre, protein, salt, share of reference intake), substitutes counted, "not counted" and estimate note | `nutrition-ingest` |
-| 12d | `nutrition-scores` | **Nutri-Score and balanced plate**: letter from the 2023 Nutri-Score method (own badge, not the logo) and the "optimal plate" check, computed at ingest; per person choose which shows (or none), optional badge and filter in the list | `nutrition-ingest` |
-| 12e | `nutrition-diary` | **Track nutrition in the diary**: logged meals keep the eaten portion's values, day and week totals per person against reference intake or an own target, totals in the doctor report; no second log | `nutrition-recipe-page` |
-| 12f | `nutrition-export` | **Nutrition CSV export**: diary nutrients per meal and per day for a period, for spreadsheets and other tracking apps | `nutrition-diary` |
-| 12g | `apple-health-shortcut` | **Add to Apple Health**: diary button opens a one-time iOS Shortcut with the meal as JSON, the shortcut writes the nutrients to Health; help page with set-up steps | `nutrition-diary` |
+| 12a | `diary-tab` | **Diary in the main navigation**: the food diary (`/tagebuch`) becomes its own tab next to Plan and Shopping instead of sitting under Settings → Health, because it is daily use and will hold nutrition tracking; walk the whole navigation (five tabs on phones, top bar on desktop, tours, app-icon shortcut, help) and move what no longer belongs in Settings |  |
+| 12b | `nutrition-design` | **Nutrition: design and architecture**: no code yet; ADR "nutrition as its own axis" (per-line amounts at ingest, runtime only sums and scales), where it lives (recipe page summary, list badge, diary totals, person settings, no new menu entry), phone mockups light and dark with the `ui-design` skill, so it fits in and is not bolted on ([nutrition.md](../plans/nutrition.md)) |  |
+| 12c | `nutrition-ingest` | **Nutrition values at import**: BLS 4.0 (CC BY) as source, ingredient-to-food mapping in the knowledge base, amounts to grams, per-line values for original and substitute, coverage per recipe; contract change (`change-schema` skill), existing recipes via re-rating | `nutrition-design` |
+| 12d | `nutrition-recipe-page` | **Nutrition per serving**: calm summary on the recipe page for "Today for" (energy, fat, saturates, carbs, sugars, fibre, protein, salt, share of reference intake), substitutes counted, "not counted" and estimate note | `nutrition-ingest` |
+| 12e | `nutrition-scores` | **Nutri-Score and balanced plate**: letter from the 2023 Nutri-Score method (own badge, not the logo) and the "optimal plate" check, computed at ingest; per person choose which shows (or none), optional badge and filter in the list | `nutrition-ingest` |
+| 12f | `nutrition-diary` | **Track nutrition in the diary**: logged meals keep the eaten portion's values, day and week totals per person against reference intake or an own target, totals in the doctor report; no second log | `nutrition-recipe-page` |
+| 12g | `nutrition-export` | **Nutrition CSV export**: diary nutrients per meal and per day for a period, for spreadsheets and other tracking apps | `nutrition-diary` |
+| 12h | `apple-health-shortcut` | **Add to Apple Health**: diary button opens a one-time iOS Shortcut with the meal as JSON, the shortcut writes the nutrients to Health; help page with set-up steps | `nutrition-diary` |
 
 ## In progress (manual threads, do not duplicate)
 

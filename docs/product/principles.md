@@ -26,6 +26,3 @@ Feature wishes go into `docs/automation/ideas.md`, operations and cost into `CLA
 8. **Always the newest .NET** (2026-12-07). Newest major, even without long-term support
    (STS); switch soon after release (November), at the latest before end of support, and
    use current language features. Version in one place: `Directory.Build.props`.
-9. **Fit in, do not bolt on** (2026-12-08). A new feature may change navigation, page
-   layout, design and code architecture (with an ADR) so it sits where it belongs; when it
-   touches several places, its first stage is design and architecture only.

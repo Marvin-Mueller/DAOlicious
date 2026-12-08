@@ -4,7 +4,7 @@ Status: planned · Date: 2026-12-08 · Origin: Marvin (nutrition values per reci
 tracking, "something like Nutri-Score, ideally official, or a choice of scores", hand-over to
 popular tracking apps)
 
-The backlog rows are wishes 12a–12g in [`docs/automation/ideas.md`](../automation/ideas.md).
+The backlog rows are wishes 12a–12h in [`docs/automation/ideas.md`](../automation/ideas.md).
 This file holds what they share: sources, scores, targets and the limits every stage keeps.
 Each stage still writes its own `docs/plans/auto-…` plan before building.
 
@@ -12,12 +12,12 @@ Each stage still writes its own `docs/plans/auto-…` plan before building.
 
 Nutrition is a new axis next to the traffic light, and it touches the recipe page, the list,
 the diary and the settings. It must not arrive as a block glued under the ingredients
-(principle 9). That is why stage 12a is design and architecture only, and every later
-stage follows it:
+(principles item 3, "fit, not bolted on"). That is why 12a first moves the diary into the main
+navigation and 12b is design and architecture only; every later stage follows them:
 
 - **Information architecture**: no new top-level navigation entry. Nutrition lives where
   the decision happens: a calm summary on the recipe page (per serving for "Today for"),
-  optional score badge in the list, day totals inside the diary (`/tagebuch`, ADR 0025),
+  optional score badge in the list, day totals inside the diary (`/tagebuch`, ADR 0025, its own tab from 12a on),
   per-person switches and targets in the person's settings. Nobody who does not care sees
   more than one quiet line.
 - **Hierarchy**: the traffic light stays first (principle 1). The score never competes with
