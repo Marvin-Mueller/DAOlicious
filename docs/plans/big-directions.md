@@ -276,6 +276,9 @@ Allergy cards, typical dishes and shop tips for the destination, available offli
 - **Offline:** the chosen destination's pack (cards, dish table, shop words) is cached by
   the service worker (ADR 0017) before the trip.
 - **Data:** curated, reviewed data files with sources, no machine translation at runtime.
+- **Designed** (25a): [ADR 0044](../adr/0044-travel-packs-from-the-card-language.md),
+  [plan](auto-2026-12-08-travel-design.md): no destination picker, the card language is the
+  destination; label words under the card, typical dishes in the Speisekarte segment.
 
 ## 26 Kids profiles
 
