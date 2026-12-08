@@ -105,6 +105,22 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
     }
 
     /// <summary>
+    /// Seats the guests of a meal at a dish planned after they answered (the winner of a vote,
+    /// ADR 0050 decision 8): the same as when a guest answers, so the dish gets its own party
+    /// back once the last guest is gone. Does nothing without an invitation or answers.
+    /// </summary>
+    public void Seat(DateOnly day, MealSlot meal)
+    {
+        lock (invites.Gate)
+        {
+            if (invites.For(day, meal) is { Answers.Count: > 0 } current)
+            {
+                Rejoin(current, audiences.Today());
+            }
+        }
+    }
+
+    /// <summary>
     /// Deletes guests whose meal is over (not the kept ones the host still decides on) and
     /// the invitations of past days. Runs at start-up and when the week plan is shown.
     /// </summary>

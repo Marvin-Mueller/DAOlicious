@@ -355,11 +355,16 @@ def main(argv: list[str] | None = None) -> int:
     model = os.environ.get("DAOLICIOUS_LLM_MODEL", "").strip() or DEFAULT_MODEL
     folder = Path(args.dir)
     try:
-        if _read(folder / "kind.txt") == "receipt":
+        kind = _read(folder / "kind.txt")
+        if kind == "receipt":
             # Imported here: receipt_extract imports this module (no cycle at load time).
             from daolicious_ingest.receipt_extract import extract_receipt  # noqa: PLC0415
 
             extract_receipt(folder, client=default_client(), model=model)
+        elif kind == "plate":
+            from daolicious_ingest.plate_photo import match_plate  # noqa: PLC0415 -- as above
+
+            match_plate(folder, client=default_client(), model=model)
         else:
             extract(folder, client=default_client(), model=model)
     except DraftError as exc:

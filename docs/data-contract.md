@@ -34,6 +34,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 | 6 | `recipe_households`: which household has which recipe (`recipe_id`, `household_id`, `added_at`; [ADR 0036](adr/0036-households-as-tenants.md) decision 5, wish 17b). Created with a `home` membership for every existing row; a row without any membership counts as `home`'s, so a reader without the table (older file) shows everything to household one |
 | 7 | `recipes.techniques_json` and `recipe_variants.techniques_json`: kitchen techniques per stored German step (`[{"step", "at", "id"}]`, [ADR 0054](adr/0054-technique-how-tos-as-tagged-steps.md), wish 34b); NULL = not tagged yet, `[]` = nothing found |
 | 8 | `storage_rules`: how long an opened, refrigerated food keeps (`id`, `position` = match order, `words_json`, `unless_json`, `opened_days`, `source`, `source_url`; [ADR 0040](adr/0040-pantry-as-the-shopping-lists-third-state.md) point 5, wish 20d), replaced from `ingest/daolicious_ingest/storage_rules.json` on every ingest run; a file without the table shows no opened hint |
+| 9 | `recipes.step_media_json`: picture and video link per stored step, aligned with `instructions_json` (`[{"image": "/recipe-images/<id>-s1.jpg", "video": "https://…"}]`, either may be null; [ADR 0060](adr/0060-step-media-stored-per-step-index.md), wish 41b, `step_media.py`); NULL = the page had none, or an older row. Re-rating keeps it, a re-import refreshes it |
 
 ## Rules
 
