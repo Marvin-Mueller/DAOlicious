@@ -1,0 +1,86 @@
+@page "/auswaerts/speisekarte/entwurf/{DraftId}"
+@using DAOlicious.Web.EatingOut
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+
+@* Menu variant of the draft review (ADR 0033): the household checks what was read from the
+   photo before any dish is estimated. Per dish the name, the foods as we understand them
+   (German names, one per line) and a switch to leave the dish out. The form posts to
+   MenuEndpoints, which writes menu.json and starts the rating job. *@
+<PageTitle>@T["Page.Title", T["Menu.Review.Title"]]</PageTitle>
+
+<div class="narrow">
+<a href="/auswaerts/speisekarte" class="back-link"><Icon Name="chevron-left" />@T["EatingOut.Tab.Menu"]</a>
+
+@if (_menu is null)
+{
+    <EmptyState Title="@T["Draft.Gone"]" IconName="info">
+        <ChildContent><p>@T["Menu.Review.Gone"]</p></ChildContent>
+        <Actions>
+            <a href="/auswaerts/speisekarte?neu=1" class="btn btn--primary">@T["Menu.Photo"]</a>
+        </Actions>
+    </EmptyState>
+}
+else
+{
+    <header class="page-header">
+        <h1 class="page-title">@T["Menu.Review.Title"]</h1>
+        <p class="page-subtitle">@T["Menu.Review.Subtitle"]</p>
+    </header>
+
+    @if (Problem == "empty")
+    {
+        <Notice Kind="error">@T["Menu.Review.Empty"]</Notice>
+    }
+
+    <form method="post" action="/auswaerts/speisekarte/entwurf/@DraftId" data-enhance class="form menu-review">
+        <AntiforgeryToken />
+        <div class="field">
+            <label for="menu-language" class="field__label">@T["Menu.Review.Language"]</label>
+            <select id="menu-language" name="language" class="input">
+                @foreach (var lang in AllergyCardTemplates.Shared.Languages)
+                {
+                    <option value="@lang.Code" selected="@(lang.Code == _menu.Language)">@lang.Name</option>
+                }
+            </select>
+        </div>
+
+        <p id="menu-lines-hint" class="hint">@T["Menu.Review.Lines.Hint"]</p>
+
+        @for (var i = 0; i < _menu.Dishes.Count; i++)
+        {
+            var dish = _menu.Dishes[i];
+            <fieldset class="group menu-review__dish">
+                <legend class="visually-hidden">@dish.Name</legend>
+                <div class="field">
+                    <label for="@($"dish-name-{i}")" class="field__label">@T["Menu.Review.Dish"]</label>
+                    <input id="@($"dish-name-{i}")" name="@($"name-{i}")" value="@dish.Name" class="input" maxlength="@MenuReview.MaxText" lang="@_menu.Language" />
+                </div>
+                <div class="field">
+                    <label for="@($"dish-lines-{i}")" class="field__label">@T["Menu.Review.Lines"]</label>
+                    <textarea id="@($"dish-lines-{i}")" name="@($"lines-{i}")" rows="@Math.Max(2, dish.Lines.Count + 1)"
+                              class="input input--area" aria-describedby="menu-lines-hint">@MenuReview.LinesText(dish)</textarea>
+                </div>
+                <label class="toggle" for="@($"dish-remove-{i}")">
+                    <span class="toggle__text"><span>@T["Menu.Review.Remove"]</span></span>
+                    <input type="checkbox" role="switch" class="switch" id="@($"dish-remove-{i}")" name="@($"remove-{i}")" value="true" />
+                </label>
+            </fieldset>
+        }
+        <div class="actions">
+            <button type="submit" class="btn btn--primary">@T["Menu.Review.Rate"]</button>
+        </div>
+    </form>
+}
+</div>
+
+@code {
+    [Parameter] public string DraftId { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = "problem")] private string? Problem { get; set; }
+
+    private MenuDraft? _menu;
+
+    protected override void OnParametersSet() =>
+        _menu = DraftStore.IsValidId(DraftId) && !Drafts.IsSaved(DraftId) ? Drafts.ReadMenu(DraftId) : null;
+}
