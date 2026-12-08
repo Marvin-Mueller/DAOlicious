@@ -14,7 +14,7 @@ public class ProductEndpointsTests
     private const string Barcode = "4006381333931";
 
     private readonly FixedTime _time = new(new DateTimeOffset(2026, 12, 8, 9, 0, 0, TimeSpan.Zero));
-    private readonly FakeProducts _products = new();
+    private readonly FakeProductQuery _products = new();
     private readonly ImportJobScheduler _jobs;
 
     public ProductEndpointsTests()
@@ -89,14 +89,5 @@ public class ProductEndpointsTests
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;
-    }
-
-    private sealed class FakeProducts : IProductQuery
-    {
-        private readonly Dictionary<string, ProductReadModel> _rows = [];
-
-        public void Add(ProductReadModel product) => _rows[product.Barcode] = product;
-
-        public ProductReadModel? Find(string barcode) => _rows.GetValueOrDefault(barcode);
     }
 }
