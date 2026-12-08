@@ -75,3 +75,7 @@
 .restaurant-order--open .tried__quick {
     flex: 1 1 100%;
 }
+
+.menu-restaurant {
+    margin-block: var(--space-2) var(--space-4);
+}

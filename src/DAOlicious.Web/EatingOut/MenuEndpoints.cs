@@ -81,6 +81,14 @@ public static class MenuEndpoints
         _ = app.MapPost(PagePath + "/zurueck", ([FromForm] string? id, MenuStore menus) =>
             Results.Redirect(menus.Restore(id) ? $"{PagePath}?karte={Uri.EscapeDataString(id!)}" : PagePath));
 
+        // A kept menu picked for one of the household's restaurants (wish 46b); an unknown one unlinks.
+        _ = app.MapPost(PagePath + "/restaurant", (IFormCollection form, MenuStore menus, RestaurantStore restaurants) =>
+        {
+            var id = form["id"].ToString();
+            var restaurant = restaurants.Find(form["restaurant"].ToString());
+            return Results.LocalRedirect(menus.Link(id, restaurant?.Id) ? $"{PagePath}?karte={Uri.EscapeDataString(id)}" : PagePath);
+        });
+
         // The third half of "Auswärts essen" (wish 46b) maps with the menu half.
         return app.MapRestaurantEndpoints();
     }

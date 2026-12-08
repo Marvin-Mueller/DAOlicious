@@ -19,6 +19,7 @@ public sealed partial class RestaurantEndpointTests : IDisposable
     private readonly string _dir = Directory.CreateTempSubdirectory("dao-restaurant-web-").FullName;
     private readonly ProfileStore _people;
     private readonly RestaurantStore _restaurants;
+    private readonly MenuStore _menus;
     private readonly Factory _factory;
     private readonly HttpClient _client;
     private readonly PersonProfile _robin;
@@ -29,7 +30,8 @@ public sealed partial class RestaurantEndpointTests : IDisposable
         _ = _people.Save(ProfileStore.DefaultId, "Marvin", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
         _restaurants = new RestaurantStore(new HouseholdFolder(_dir));
-        _factory = new Factory(_people, _restaurants);
+        _menus = new MenuStore(Path.Combine(_dir, MenuStore.FileName));
+        _factory = new Factory(_people, _restaurants, _menus);
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
 
@@ -140,7 +142,29 @@ public sealed partial class RestaurantEndpointTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
 
-    private sealed class Factory(ProfileStore people, RestaurantStore restaurants) : WebApplicationFactory<Program>
+    [Fact]
+    public async Task Menu_LinkedToARestaurant_ShowsLastTimeUnderTheSameDish()
+    {
+        var place = _restaurants.Add("Da Mario", null)!;
+        var visit = _restaurants.AddVisit(place.Id, new DateOnly(2026, 11, 28), [(_robin.Id, "risotto ai funghi"), (ProfileStore.DefaultId, "Tiramisu")])!;
+        _ = _restaurants.Answer(place.Id, visit.Id, _robin.Id, false);
+        _ = _menus.Add("m1", "it", """{"v": 1, "dishes": [{"name": "Risotto ai Funghi", "lines": [], "flags": []}, {"name": "Tiramisù", "lines": [], "flags": []}]}""", DateTimeOffset.UtcNow);
+        Assert.DoesNotContain("Letztes Mal", await PageAsync("/auswaerts/speisekarte?karte=m1"), StringComparison.Ordinal);
+
+        var linked = await PostAsync("/auswaerts/speisekarte/restaurant", new() { ["id"] = "m1", ["restaurant"] = place.Id });
+
+        Assert.Equal("/auswaerts/speisekarte?karte=m1", linked.Headers.Location?.OriginalString);
+        Assert.Equal(place.Id, _menus.Find("m1")!.RestaurantId);
+        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={AudienceResolver.AllKey}", UriKind.Relative));
+        var html = await PageAsync("/auswaerts/speisekarte?karte=m1");
+        Assert.Contains("Letztes Mal: Robin nicht vertragen", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Letztes Mal: Marvin", html, StringComparison.Ordinal);
+
+        _ = await PostAsync("/auswaerts/speisekarte/restaurant", new() { ["id"] = "m1", ["restaurant"] = "" });
+        Assert.Null(_menus.Find("m1")!.RestaurantId);
+    }
+
+    private sealed class Factory(ProfileStore people, RestaurantStore restaurants, MenuStore menus) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -153,6 +177,8 @@ public sealed partial class RestaurantEndpointTests : IDisposable
                 _ = services.RemoveAll<ProfileStore>();
                 _ = services.RemoveAll<GroupStore>();
                 _ = services.RemoveAll<RestaurantStore>();
+                _ = services.RemoveAll<MenuStore>();
+                _ = services.AddSingleton(menus);
                 _ = services.AddSingleton(people);
                 _ = services.AddSingleton(new GroupStore(Path.Combine(Path.GetDirectoryName(people.FilePath)!, "groups.json")));
                 _ = services.AddSingleton(restaurants);
