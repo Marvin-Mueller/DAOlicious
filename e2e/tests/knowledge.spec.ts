@@ -16,7 +16,7 @@ test('Recipe: "Mehr dazu" opens the article and comes back', async ({ page }) =>
   await expect(page.locator('.article__disclaimer')).toContainText('Kein medizinisches Versprechen');
   await expectNoHorizontalScroll(page);
 
-  await page.locator('a.article__back').click();
+  await page.locator('a.back-link').click();
   await expect(page).toHaveURL(/\/recipe\/yellow-pasta-cremefraiche$/);
   await expect(page.locator('.verdict-panel')).toBeVisible();
 });
@@ -34,6 +34,6 @@ test('Help: "Hintergründe" lists the articles', async ({ page }) => {
   await expect(rows).toHaveCount(6);
   await rows.filter({ hasText: 'Was ist DAO?' }).click();
   await expect(page.locator('h1')).toHaveText('Was ist DAO?');
-  await page.locator('a.article__back').click();
+  await page.locator('a.back-link').click();
   await expect(page).toHaveURL(/\/hilfe#wissen$/);
 });

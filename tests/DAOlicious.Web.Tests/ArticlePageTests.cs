@@ -41,7 +41,7 @@ public sealed class ArticlePageTests : IDisposable
         Assert.Contains("Kein medizinisches Versprechen", html, StringComparison.Ordinal);
         Assert.Contains("https://doi.org/10.1007/s40629-017-0011-5", html, StringComparison.Ordinal);
         Assert.Contains("Stand: Dezember 2026", html, StringComparison.Ordinal);
-        Assert.Contains("class=\"article__back\" href=\"/recipe/x\"", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"back-link\" href=\"/recipe/x\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class ArticlePageTests : IDisposable
     {
         var html = await Get("/wissen/dao?returnUrl=https%3A%2F%2Fevil.example");
 
-        Assert.Contains("class=\"article__back\" href=\"/\"", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"back-link\" href=\"/\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("evil.example", html, StringComparison.Ordinal);
     }
 
