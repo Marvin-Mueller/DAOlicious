@@ -146,7 +146,8 @@ nothing and say so in the final message.
   and CI, CodeQL, deploy and the footer workflow share them. So CI skips drafts and runs in
   full on "ready", every later push and every master push; docs-only PRs skip unit tests,
   E2E and the Docker build (`scripts/ci-scope.sh`); PRs run the phone E2E only, the
-  desktop E2E runs on every master push. E2E specs that change the shared week
+  desktop E2E runs on every master push. Master runs are never cancelled (that turns the
+  README badge red); one that is overtaken by a newer push skips its checks. E2E specs that change the shared week
   plan run one after the other (project `handy-plan`). Run `scripts/check.sh` locally
   before "ready": it is faster than waiting for a runner. The private repo `DAOlicious-data` still has
   limited minutes (see operations.md).

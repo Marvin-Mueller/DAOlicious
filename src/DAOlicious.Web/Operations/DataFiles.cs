@@ -21,6 +21,7 @@ public static class DataFiles
         ShoppingListStore.TripFileName,
         ShoppingShareStore.FileName,
         MealPlanStore.FileName,
+        DishVoteStore.FileName,
         PlanSettingsStore.FileName,
         OccasionStore.FileName,
         // Food and symptom diary: health data per person (ADR 0025).
