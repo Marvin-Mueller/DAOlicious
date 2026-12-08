@@ -1,6 +1,7 @@
 @page "/woche"
 @using DAOlicious.Data
 @using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
 @inject MealPlanStore Plan
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
@@ -170,26 +171,17 @@
         _weekStart = MealPlan.WeekStart(MealPlanEndpoints.ParseDay(WeekRaw) ?? _today);
         var language = T.Language.Content;
         // Each meal is evaluated for its own party with the runtime rule only (no scoring).
-        var week = MealPlan.InWeek(Plan.GetAll(), _weekStart);
-        try
+        // An unreadable recipe DB (missing, locked, broken) keeps the plan with the stored titles.
+        var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<WeekPlanPage>());
+        _meals = [.. MealPlan.InWeek(Plan.GetAll(), _weekStart).Select(entry =>
         {
-            _meals = [.. week.Select(entry =>
-            {
-                var party = Audiences.Resolve(entry.AudienceKey);
-                var recipe = RecipeQuery.GetById(entry.RecipeId, language);
-                return recipe is null
-                    ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label)
-                    : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label);
-            })];
-            _loadError = false;
-        }
-        catch (Exception ex)
-        {
-            // The recipe DB is unreadable (missing, locked, broken): keep the plan with the stored titles.
-            _meals = [.. week.Select(entry => new ShownMeal(entry, entry.RecipeTitle, null, Audiences.Resolve(entry.AudienceKey).Label))];
-            _loadError = true;
-            Logs.CreateLogger<WeekPlanPage>().LogError(ex, "Loading the recipes of the week plan failed");
-        }
+            var party = Audiences.Resolve(entry.AudienceKey);
+            var recipe = recipes.GetById(entry.RecipeId, language);
+            return recipe is null
+                ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label)
+                : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label);
+        })];
+        _loadError = recipes.Failed;
         _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null);
         _openEvenings = WeekFill.OpenEvenings(Plan.GetAll(), _weekStart, _today).Count;
         _party = Audiences.Resolve(HttpContext).Label;
