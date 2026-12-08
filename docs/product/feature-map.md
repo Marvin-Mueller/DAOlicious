@@ -128,7 +128,8 @@ other gaps).
 | "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | plan `auto-2026-12-07-week-plan-fill.md` |
 | Histamine hints in planning: leftovers ("freeze the second portion"), perishable fish and minced meat ("buy on the cooking day or frozen") | ✅ | `leftovers-histamine` (#153), `fresh-fish-timing` (#154); next: `today-card`, `leftovers-cook-once` |
 | "Cook once, eat twice": plan leftovers, the list counts the amounts once | ✅ | #180 |
-| Meal prep: "Vorkochen" sheet in the plan row, later days and freezer portions eat from one batch, bought once, histamine storage hints (wish 24b, ADR 0042) | ✅ | `meal-prep-plan`; next: `meal-prep-freezer` (24c) |
+| Meal prep: "Vorkochen" sheet in the plan row, later days and freezer portions eat from one batch, bought once, histamine storage hints (wish 24b, ADR 0042) | ✅ | `meal-prep-plan` |
+| Freezer: batch portions go into "Zu Hause" as dish rows, frozen dishes first when picking a day, planned from the freezer buys nothing, "Herausgenommen" takes portions out (wish 24c, ADR 0042 point 5) | ✅ | `meal-prep-freezer`; storage-time rows with sources and "too long in the freezer" next |
 | "Today at a glance" card on the recipe list (today's dishes, party, what to buy fresh) | ✅ | #177 |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf`, stage 1 in `docs/plans/shopping-list.md` |
 | Shopping list grouped by store department in a default walking order | ✅ | ADR 0024, `ingest/daolicious_ingest/departments.json`, plan `auto-2026-12-07-shopping-aisles.md`; own walking order per market (`market-walk-orders.json`, plan `auto-2026-12-07-shopping-aisles-order.md`); department choice for own entries (#125), move a line to another aisle (#149), remembered for the next add (`shopping-aisles.json`) |

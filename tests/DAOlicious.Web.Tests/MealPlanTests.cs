@@ -106,6 +106,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
     private readonly ProfileStore _people;
     private readonly ShoppingListStore _list;
     private readonly MealPlanStore _plan;
+    private readonly PantryStore _pantry;
     private readonly PlanFactory _factory;
     private readonly HttpClient _client;
     private readonly PersonProfile _robin;
@@ -119,13 +120,14 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
         _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
         _plan = new MealPlanStore(new HouseholdFolder(_dir));
+        _pantry = new PantryStore(new HouseholdFolder(_dir));
         _query.Setup("gratin", new RecipeDetail(
             "gratin", "Kartoffelgratin", "manual", Verdict.Yellow, false,
             [new("200 ml Sahne", "sahne", 200, "ml", "Supporting"), new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")],
             [new("Sahne", "supporting", "WellTolerated", [], false, "High",
                 new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", ""), CanonicalName: "sahne")],
             []));
-        _factory = new PlanFactory(_query, _people, _list, _plan);
+        _factory = new PlanFactory(_query, _people, _list, _plan, _pantry);
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
 
@@ -327,7 +329,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
             [MealPlanEndpoints.WeekParam] = Iso(week),
         });
 
-    private sealed class PlanFactory(IRecipeQuery query, ProfileStore people, ShoppingListStore list, MealPlanStore plan)
+    private sealed class PlanFactory(IRecipeQuery query, ProfileStore people, ShoppingListStore list, MealPlanStore plan, PantryStore pantry)
         : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -343,11 +345,13 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
                 _ = services.RemoveAll<GroupStore>();
                 _ = services.RemoveAll<ShoppingListStore>();
                 _ = services.RemoveAll<MealPlanStore>();
+                _ = services.RemoveAll<PantryStore>();
                 _ = services.AddSingleton(query);
                 _ = services.AddSingleton(people);
                 _ = services.AddSingleton(new GroupStore(Path.Combine(Path.GetDirectoryName(people.FilePath)!, "groups.json")));
                 _ = services.AddSingleton(list);
                 _ = services.AddSingleton(plan);
+                _ = services.AddSingleton(pantry);
                 _ = services.AddScoped<IRecipeImporter>(_ => new FakeRecipeImporter());
             });
         }
