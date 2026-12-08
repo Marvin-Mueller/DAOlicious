@@ -3,7 +3,13 @@ namespace DAOlicious.Data;
 /// <summary>A piece of a line or step: plain text, or an original name with its substitute.</summary>
 /// <param name="Text">The text as written in the recipe.</param>
 /// <param name="Substitute">Set when <paramref name="Text"/> names an original that is replaced; null = plain text.</param>
-public sealed record AdaptedSegment(string Text, string? Substitute = null);
+/// <param name="Ratio">Amount of the substitute per amount of the original; a step names it when it is not 1,
+/// because an amount written in the step ("200 g Mehl") stays the original's.</param>
+public sealed record AdaptedSegment(string Text, string? Substitute = null, double Ratio = 1.0)
+{
+    /// <summary>True when the substitute is used in another amount than the original.</summary>
+    public bool HasRatio => Substitute is not null && Math.Abs(Ratio - 1.0) > 0.001;
+}
 
 /// <summary>One original and its substitute, with every name the original goes by in the text.</summary>
 /// <param name="Original">Name shown for the original ("Sahne").</param>
@@ -85,7 +91,7 @@ public sealed record AdaptedRecipe(IReadOnlyList<AdaptedLine> Lines, IReadOnlyLi
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(swaps);
         var names = swaps
-            .SelectMany(s => s.Names.Select(n => (Name: n, s.Substitute)))
+            .SelectMany(s => s.Names.Select(n => (Name: n, s.Substitute, s.Ratio)))
             .OrderByDescending(n => n.Name.Length)
             .ToList();
 
@@ -94,7 +100,7 @@ public sealed record AdaptedRecipe(IReadOnlyList<AdaptedLine> Lines, IReadOnlyLi
         var pos = 0;
         while (pos < text.Length)
         {
-            var (name, substitute) = names.FirstOrDefault(n => IsWordAt(text, pos, n.Name));
+            var (name, substitute, ratio) = names.FirstOrDefault(n => IsWordAt(text, pos, n.Name));
             if (name is null)
             {
                 pos++;
@@ -106,7 +112,7 @@ public sealed record AdaptedRecipe(IReadOnlyList<AdaptedLine> Lines, IReadOnlyLi
                 segments.Add(new AdaptedSegment(text[plainStart..pos]));
             }
 
-            segments.Add(new AdaptedSegment(text.Substring(pos, name.Length), substitute));
+            segments.Add(new AdaptedSegment(text.Substring(pos, name.Length), substitute, ratio));
             pos += name.Length;
             plainStart = pos;
         }

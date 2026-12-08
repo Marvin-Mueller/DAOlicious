@@ -6,6 +6,16 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
 const recipe = '/recipe/yellow-kartoffelgratin';
 
+/** The switch is fully visible below the sticky top bar (toBeInViewport also passes when covered). */
+async function expectBelowTopBar(page: import('@playwright/test').Page, toggle: import('@playwright/test').Locator) {
+  await expect(async () => {
+    const bar = await page.locator('.topbar').boundingBox();
+    const box = await toggle.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.y).toBeGreaterThanOrEqual((bar ? bar.y + bar.height : 0) - 1);
+  }).toPass();
+}
+
 test('The switch toggles between the adapted and the original recipe', async ({ page, hasTouch }) => {
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const errors: string[] = [];
@@ -30,10 +40,12 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   await expect(page.locator('mark.adapted')).toHaveCount(0);
   await expect(page.locator('.adapt__summary')).toHaveCount(0);
   await expect(toggle).toBeInViewport();
+  await expectBelowTopBar(page, toggle);
 
   await tap(adapted);
   await expect(page).not.toHaveURL(/fassung=/);
   await expect(marks).toHaveCount(1);
+  await expectBelowTopBar(page, toggle);
   expect(errors).toEqual([]);
 });
 

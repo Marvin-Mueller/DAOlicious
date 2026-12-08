@@ -86,6 +86,25 @@ public sealed class AdaptedRecipeTests
     }
 
     [Fact]
+    public void Ratio_IsNamedInTheStep_WhereTheStepsAmountStaysTheOriginals()
+    {
+        var flour = Line("200 g Mehl", "mehl", 200, "g");
+        var adapted = AdaptedRecipe.For(Recipe([flour], [Flag("Mehl", "mehl", Sub("Speisestärke", ratio: 0.5))], ["200 g Mehl einrühren."]))!;
+
+        var mark = adapted.Steps[0].Single(s => s.Substitute is not null);
+        Assert.True(mark.HasRatio);
+        Assert.Equal(0.5, mark.Ratio);
+    }
+
+    [Fact]
+    public void OneToOne_NamesNoRatio()
+    {
+        var adapted = AdaptedRecipe.For(Recipe([Line("1 Becher Sahne", "sahne", 1, "Becher")], [CreamFlag], ["Sahne zugeben."]))!;
+
+        Assert.False(adapted.Steps[0].Single(s => s.Substitute is not null).HasRatio);
+    }
+
+    [Fact]
     public void LineThatNamesTheOriginalDifferently_KeepsAmountAndUnit()
     {
         var adapted = AdaptedRecipe.For(Recipe([Line("1 Becher Rahm", "sahne", 1, "Becher")], [CreamFlag], []))!;
