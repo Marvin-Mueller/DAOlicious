@@ -22,7 +22,7 @@
     .shop-group { break-inside: avoid; }
 
     /* Week plan: seven days in two columns, no planning controls. */
-    .plan-nav, .plan-nav__now, .plan-fill, .plan-shop, .plan-empty, .plan-day__add, .plan-meal form {
+    .plan-nav, .plan-nav__now, .plan-fill, .plan-shop, .plan-empty, .plan-day__add, .plan-meal form, .plan-meal-prep {
         display: none !important;
     }
     .plan-week { display: block; columns: 2; column-gap: var(--space-8); }
