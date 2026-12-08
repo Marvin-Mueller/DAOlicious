@@ -490,6 +490,8 @@ Photograph the finished plate; the app recognises the recipe and logs it.
   [plan](auto-2026-12-08-plate-photo-design.md): the meal sheet offers today's planned and
   cooked dishes first; the photo job picks at most three of the household's own recipes,
   the person chooses.
+- **Built (38b):** [plan](auto-2026-12-08-plate-photo.md): "cooked today" is read from today's
+  "Tolerated it?" answers and stars instead of a new "cooked on" field.
 
 ## 39 Cooking course paths
 
