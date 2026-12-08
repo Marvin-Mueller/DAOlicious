@@ -1,0 +1,14 @@
+@using DAOlicious.Web.Shopping
+@* End of the trip (ADR 0040): ticked-off lines go home ("Einräumen", the usual way) or are
+   only removed, as before the pantry. *@
+<div class="shop-done__actions">
+    <form method="post" data-enhance action="@PantryEndpoints.PutAwayPath">
+        <AntiforgeryToken />
+        <button type="submit" class="btn btn--secondary" data-tour="shop-put-away"><Icon Name="home" />@T["Shopping.PutAway"]</button>
+    </form>
+    <form method="post" data-enhance action="/einkauf/erledigte-entfernen">
+        <AntiforgeryToken />
+        <button type="submit" class="btn btn--quiet">@T["Shopping.RemoveDone"]</button>
+    </form>
+</div>
+<p class="hint">@T["Shopping.PutAway.Hint"]</p>
