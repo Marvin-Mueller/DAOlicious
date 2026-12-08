@@ -84,6 +84,7 @@ other gaps).
 | Adapted recipe: "Original · Adapted" switch, substitutes in the lines (amount × ratio) and next to the original in the steps | ✅ M | recipe page, print, cooking mode and share text; the list buys the substitute in its amount (15d, `docs/plans/auto-2026-12-08-rewrite-everywhere.md`); ADR 0034, `docs/plans/auto-2026-12-08-rewrite-deterministic.md` |
 | Written variant where a substitute cooks differently (steps, amounts, times), on request, reviewed once | 🟡 M | stage 1 built (storage, ingest job, re-rating, reader); request, review and display follow; ADR 0034 addendum, `docs/plans/auto-2026-12-08-rewrite-llm.md` |
 | Cooking context (frying vs. dough) | ✅ | |
+| Substitutes that worked for us: "Did the substitute work?" below "How was it?", the household's answers put working substitutes first | ✅ M | recipe page and cooking mode; only reorders, never the traffic light; `substitute-experience.json`, ADR 0056, `docs/plans/auto-2026-12-08-substitute-learning.md` |
 | Rating per person (profiles) | ✅ | `/profile` |
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
 | Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; ADR 0007, `docs/plans/diets-allergens.md` |

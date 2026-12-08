@@ -92,7 +92,9 @@ public sealed class HouseholdRegistryTests : IDisposable
         var shared = factory.Services.GetRequiredService<SharedRecipes>().Value;
 
         Assert.Null(factory.Services.GetRequiredService<HouseholdRegistry>().Home.Recipes);
-        Assert.Same(shared.Query, factory.Services.GetRequiredService<DAOlicious.Data.IRecipeQuery>());
+        // Read through the household's substitute experience (wish 36c), over the shared DB.
+        var reader = Assert.IsType<DAOlicious.Web.Recipes.RankedRecipeQuery>(factory.Services.GetRequiredService<DAOlicious.Data.IRecipeQuery>());
+        Assert.Same(shared.Query, reader.Inner);
         Assert.Same(shared.Commands, factory.Services.GetRequiredService<DAOlicious.Data.IRecipeCommands>());
         Assert.Same(shared.Photos, factory.Services.GetRequiredService<DAOlicious.Web.Recipes.RecipePhotoStore>());
     }
