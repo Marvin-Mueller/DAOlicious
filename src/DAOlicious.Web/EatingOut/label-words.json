@@ -1,0 +1,140 @@
+{
+  "de": {
+    "reviewed": false,
+    "may-contain": "kann Spuren enthalten von",
+    "topics": {
+      "avoid.lactose": {"look-for": ["laktosefrei"], "watch-for": ["Milch", "Rahm", "Sahne", "Molke", "Milchpulver", "Laktose"]},
+      "avoid.lactose-strict": {"look-for": ["laktosefrei"], "watch-for": ["Milch", "Rahm", "Sahne", "Molke", "Milchpulver", "Laktose", "Butter", "Käse"]},
+      "avoid.histamine": {"watch-for": [{"word": "gereift", "gloss": "aged"}, {"word": "luftgetrocknet", "gloss": "cured"}, {"word": "geräuchert", "gloss": "smoked"}, {"word": "fermentiert", "gloss": "fermented"}, {"word": "Essig", "gloss": "vinegar"}, {"word": "Wein", "gloss": "wine"}]},
+      "avoid.trait.Gluten": {"look-for": ["glutenfrei"], "watch-for": ["Weizen", "Roggen", "Gerste", "Hafer", "Dinkel", "Kamut"]},
+      "avoid.trait.Milk": {"watch-for": ["Milch", "Rahm", "Sahne", "Butter", "Käse", "Molke", "Milcheiweiß"]},
+      "avoid.trait.Egg": {"watch-for": ["Ei", "Eier", "Eigelb", "Eiweiß"]},
+      "avoid.trait.Fish": {"watch-for": ["Fisch", "Sardellen"]},
+      "avoid.trait.Crustaceans": {"watch-for": ["Krebstiere", "Garnelen"]},
+      "avoid.trait.Molluscs": {"watch-for": ["Weichtiere"]},
+      "avoid.trait.Peanut": {"watch-for": ["Erdnüsse"]},
+      "avoid.trait.TreeNuts": {"watch-for": ["Schalenfrüchte", "Mandeln", "Haselnüsse", "Walnüsse", "Kaschunüsse", "Pecannüsse", "Paranüsse", "Pistazien", "Macadamianüsse"]},
+      "avoid.trait.Soy": {"watch-for": ["Soja", "Sojabohnen"]},
+      "avoid.trait.Celery": {"watch-for": ["Sellerie"]},
+      "avoid.trait.Mustard": {"watch-for": ["Senf"]},
+      "avoid.trait.Sesame": {"watch-for": ["Sesam", "Sesamsamen"]},
+      "avoid.trait.Sulphites": {"watch-for": ["Sulfite", "Schwefeldioxid"]},
+      "avoid.trait.Lupin": {"watch-for": ["Lupinen"]}
+    }
+  },
+  "en": {
+    "reviewed": false,
+    "may-contain": "may contain traces of",
+    "topics": {
+      "avoid.lactose": {"look-for": ["lactose free"], "watch-for": ["milk", "cream", "whey", "milk powder", "lactose"]},
+      "avoid.lactose-strict": {"look-for": ["lactose free"], "watch-for": ["milk", "cream", "whey", "milk powder", "lactose", "butter", "cheese"]},
+      "avoid.histamine": {"watch-for": [{"word": "matured", "gloss": "aged"}, {"word": "aged", "gloss": "aged"}, {"word": "cured", "gloss": "cured"}, {"word": "smoked", "gloss": "smoked"}, {"word": "fermented", "gloss": "fermented"}, {"word": "vinegar", "gloss": "vinegar"}, {"word": "wine", "gloss": "wine"}]},
+      "avoid.trait.Gluten": {"look-for": ["gluten free"], "watch-for": ["wheat", "rye", "barley", "oats", "spelt", "kamut"]},
+      "avoid.trait.Milk": {"watch-for": ["milk", "cream", "butter", "cheese", "whey", "milk protein"]},
+      "avoid.trait.Egg": {"watch-for": ["egg", "eggs", "egg yolk", "egg white"]},
+      "avoid.trait.Fish": {"watch-for": ["fish", "anchovies"]},
+      "avoid.trait.Crustaceans": {"watch-for": ["crustaceans", "prawns", "shrimp"]},
+      "avoid.trait.Molluscs": {"watch-for": ["molluscs"]},
+      "avoid.trait.Peanut": {"watch-for": ["peanuts"]},
+      "avoid.trait.TreeNuts": {"watch-for": ["nuts", "almonds", "hazelnuts", "walnuts", "cashews", "pecan nuts", "Brazil nuts", "pistachio nuts", "macadamia nuts"]},
+      "avoid.trait.Soy": {"watch-for": ["soya", "soybeans"]},
+      "avoid.trait.Celery": {"watch-for": ["celery"]},
+      "avoid.trait.Mustard": {"watch-for": ["mustard"]},
+      "avoid.trait.Sesame": {"watch-for": ["sesame", "sesame seeds"]},
+      "avoid.trait.Sulphites": {"watch-for": ["sulphites", "sulphur dioxide"]},
+      "avoid.trait.Lupin": {"watch-for": ["lupin"]}
+    }
+  },
+  "es": {
+    "reviewed": false,
+    "may-contain": "puede contener trazas de",
+    "topics": {
+      "avoid.lactose": {"look-for": ["sin lactosa"], "watch-for": ["leche", "nata", "suero de leche", "leche en polvo", "lactosa"]},
+      "avoid.lactose-strict": {"look-for": ["sin lactosa"], "watch-for": ["leche", "nata", "suero de leche", "leche en polvo", "lactosa", "mantequilla", "queso"]},
+      "avoid.histamine": {"watch-for": [{"word": "madurado", "gloss": "aged"}, {"word": "curado", "gloss": "cured"}, {"word": "ahumado", "gloss": "smoked"}, {"word": "fermentado", "gloss": "fermented"}, {"word": "vinagre", "gloss": "vinegar"}, {"word": "vino", "gloss": "wine"}]},
+      "avoid.trait.Gluten": {"look-for": ["sin gluten"], "watch-for": ["trigo", "centeno", "cebada", "avena", "espelta", "kamut"]},
+      "avoid.trait.Milk": {"watch-for": ["leche", "nata", "mantequilla", "queso", "suero de leche", "proteína de leche"]},
+      "avoid.trait.Egg": {"watch-for": ["huevo", "huevos", "yema", "clara de huevo"]},
+      "avoid.trait.Fish": {"watch-for": ["pescado", "anchoas"]},
+      "avoid.trait.Crustaceans": {"watch-for": ["crustáceos", "gambas", "langostinos"]},
+      "avoid.trait.Molluscs": {"watch-for": ["moluscos"]},
+      "avoid.trait.Peanut": {"watch-for": ["cacahuetes", "maní"]},
+      "avoid.trait.TreeNuts": {"watch-for": ["frutos de cáscara", "almendras", "avellanas", "nueces", "anacardos", "pacanas", "nueces de Brasil", "pistachos", "nueces de macadamia"]},
+      "avoid.trait.Soy": {"watch-for": ["soja"]},
+      "avoid.trait.Celery": {"watch-for": ["apio"]},
+      "avoid.trait.Mustard": {"watch-for": ["mostaza"]},
+      "avoid.trait.Sesame": {"watch-for": ["sésamo", "granos de sésamo"]},
+      "avoid.trait.Sulphites": {"watch-for": ["sulfitos", "dióxido de azufre"]},
+      "avoid.trait.Lupin": {"watch-for": ["altramuces"]}
+    }
+  },
+  "fr": {
+    "reviewed": false,
+    "may-contain": "peut contenir des traces de",
+    "topics": {
+      "avoid.lactose": {"look-for": ["sans lactose"], "watch-for": ["lait", "crème", "lactosérum", "lait en poudre", "lactose"]},
+      "avoid.lactose-strict": {"look-for": ["sans lactose"], "watch-for": ["lait", "crème", "lactosérum", "lait en poudre", "lactose", "beurre", "fromage"]},
+      "avoid.histamine": {"watch-for": [{"word": "affiné", "gloss": "aged"}, {"word": "séché", "gloss": "cured"}, {"word": "fumé", "gloss": "smoked"}, {"word": "fermenté", "gloss": "fermented"}, {"word": "vinaigre", "gloss": "vinegar"}, {"word": "vin", "gloss": "wine"}]},
+      "avoid.trait.Gluten": {"look-for": ["sans gluten"], "watch-for": ["blé", "froment", "seigle", "orge", "avoine", "épeautre", "kamut"]},
+      "avoid.trait.Milk": {"watch-for": ["lait", "crème", "beurre", "fromage", "lactosérum", "protéines de lait"]},
+      "avoid.trait.Egg": {"watch-for": ["œuf", "œufs", "jaune d'œuf", "blanc d'œuf"]},
+      "avoid.trait.Fish": {"watch-for": ["poisson", "anchois"]},
+      "avoid.trait.Crustaceans": {"watch-for": ["crustacés", "crevettes"]},
+      "avoid.trait.Molluscs": {"watch-for": ["mollusques"]},
+      "avoid.trait.Peanut": {"watch-for": ["arachides", "cacahuètes"]},
+      "avoid.trait.TreeNuts": {"watch-for": ["fruits à coque", "amandes", "noisettes", "noix", "noix de cajou", "noix de pécan", "noix du Brésil", "pistaches", "noix de macadamia"]},
+      "avoid.trait.Soy": {"watch-for": ["soja"]},
+      "avoid.trait.Celery": {"watch-for": ["céleri"]},
+      "avoid.trait.Mustard": {"watch-for": ["moutarde"]},
+      "avoid.trait.Sesame": {"watch-for": ["sésame", "graines de sésame"]},
+      "avoid.trait.Sulphites": {"watch-for": ["sulfites", "anhydride sulfureux"]},
+      "avoid.trait.Lupin": {"watch-for": ["lupin"]}
+    }
+  },
+  "it": {
+    "reviewed": false,
+    "may-contain": "può contenere tracce di",
+    "topics": {
+      "avoid.lactose": {"look-for": ["senza lattosio"], "watch-for": ["latte", "panna", "siero di latte", "latte in polvere", "lattosio"]},
+      "avoid.lactose-strict": {"look-for": ["senza lattosio"], "watch-for": ["latte", "panna", "siero di latte", "latte in polvere", "lattosio", "burro", "formaggio"]},
+      "avoid.histamine": {"watch-for": [{"word": "stagionato", "gloss": "aged"}, {"word": "stagionatura", "gloss": "aged"}, {"word": "affumicato", "gloss": "smoked"}, {"word": "fermentato", "gloss": "fermented"}, {"word": "aceto", "gloss": "vinegar"}, {"word": "vino", "gloss": "wine"}]},
+      "avoid.trait.Gluten": {"look-for": ["senza glutine"], "watch-for": ["frumento", "grano", "segale", "orzo", "avena", "farro", "kamut"]},
+      "avoid.trait.Milk": {"watch-for": ["latte", "panna", "burro", "formaggio", "siero di latte", "proteine del latte"]},
+      "avoid.trait.Egg": {"watch-for": ["uovo", "uova", "tuorlo", "albume"]},
+      "avoid.trait.Fish": {"watch-for": ["pesce", "acciughe", "alici"]},
+      "avoid.trait.Crustaceans": {"watch-for": ["crostacei", "gamberi"]},
+      "avoid.trait.Molluscs": {"watch-for": ["molluschi"]},
+      "avoid.trait.Peanut": {"watch-for": ["arachidi"]},
+      "avoid.trait.TreeNuts": {"watch-for": ["frutta a guscio", "mandorle", "nocciole", "noci", "anacardi", "noci pecan", "noci del Brasile", "pistacchi", "noci macadamia"]},
+      "avoid.trait.Soy": {"watch-for": ["soia"]},
+      "avoid.trait.Celery": {"watch-for": ["sedano"]},
+      "avoid.trait.Mustard": {"watch-for": ["senape"]},
+      "avoid.trait.Sesame": {"watch-for": ["sesamo", "semi di sesamo"]},
+      "avoid.trait.Sulphites": {"watch-for": ["solfiti", "anidride solforosa"]},
+      "avoid.trait.Lupin": {"watch-for": ["lupini"]}
+    }
+  },
+  "pt": {
+    "reviewed": false,
+    "may-contain": "pode conter vestígios de",
+    "topics": {
+      "avoid.lactose": {"look-for": ["sem lactose"], "watch-for": ["leite", "natas", "soro de leite", "leite em pó", "lactose"]},
+      "avoid.lactose-strict": {"look-for": ["sem lactose"], "watch-for": ["leite", "natas", "soro de leite", "leite em pó", "lactose", "manteiga", "queijo"]},
+      "avoid.histamine": {"watch-for": [{"word": "curado", "gloss": "cured"}, {"word": "fumado", "gloss": "smoked"}, {"word": "defumado", "gloss": "smoked"}, {"word": "fermentado", "gloss": "fermented"}, {"word": "vinagre", "gloss": "vinegar"}, {"word": "vinho", "gloss": "wine"}]},
+      "avoid.trait.Gluten": {"look-for": ["sem glúten"], "watch-for": ["trigo", "centeio", "cevada", "aveia", "espelta", "kamut"]},
+      "avoid.trait.Milk": {"watch-for": ["leite", "natas", "manteiga", "queijo", "soro de leite", "proteína do leite"]},
+      "avoid.trait.Egg": {"watch-for": ["ovo", "ovos", "gema", "clara de ovo"]},
+      "avoid.trait.Fish": {"watch-for": ["peixe", "anchovas"]},
+      "avoid.trait.Crustaceans": {"watch-for": ["crustáceos", "camarão"]},
+      "avoid.trait.Molluscs": {"watch-for": ["moluscos"]},
+      "avoid.trait.Peanut": {"watch-for": ["amendoins", "amendoim"]},
+      "avoid.trait.TreeNuts": {"watch-for": ["frutos de casca rija", "amêndoas", "avelãs", "nozes", "castanhas de caju", "nozes pécan", "castanhas do Brasil", "pistácios", "nozes de macadâmia"]},
+      "avoid.trait.Soy": {"watch-for": ["soja"]},
+      "avoid.trait.Celery": {"watch-for": ["aipo"]},
+      "avoid.trait.Mustard": {"watch-for": ["mostarda"]},
+      "avoid.trait.Sesame": {"watch-for": ["sésamo", "sementes de sésamo"]},
+      "avoid.trait.Sulphites": {"watch-for": ["sulfitos", "dióxido de enxofre"]},
+      "avoid.trait.Lupin": {"watch-for": ["tremoço"]}
+    }
+  }
+}

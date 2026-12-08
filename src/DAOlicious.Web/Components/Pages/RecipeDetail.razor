@@ -7,6 +7,7 @@
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
+@inject DAOlicious.Web.Shopping.ShoppingPriceStore Prices
 @inject ILoggerFactory Logs
 
 <PageTitle>@T["Page.Title", _recipe?.Title ?? T["Recipe.NotFound"]]</PageTitle>
@@ -210,6 +211,10 @@ else
                 <button type="submit" class="btn @(_recipe.Verdict == Verdict.Red || Picking ? "btn--secondary" : "btn--primary") btn--block">
                     <Icon Name="basket" />@(AddedToList is null ? T["Recipe.ShoppingAdd"] : T["Recipe.ShoppingUpdate"])
                 </button>
+                @if (_cost is { } cost)
+                {
+                    <ShoppingCostLine Cost="cost" />
+                }
             </form>
         }
 
@@ -341,6 +346,7 @@ else
 
     // Portions the amounts are for: the household's correction, else the imported number.
     private int? _servings;
+    private DAOlicious.Web.Shopping.ShoppingCost? _cost;
     private double _factor = 1.0;
 
     private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
@@ -363,6 +369,10 @@ else
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Headcount);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
+            // What "Add to shopping list" would buy, priced from the household's own notes (ADR 0044).
+            // The list adds lines in the UI content language, so price those names, also under "show original".
+            var priced = ShowOriginal && !T.Language.Content.IsOriginal ? RecipeQuery.GetById(Id, T.Language.Content) : stored;
+            _cost      = priced is null ? null : DAOlicious.Web.Shopping.ShoppingCost.ForRecipe(priced, _audience, _extras.Servings, Prices.All());
             _loadError = false;
         }
         catch (Exception ex)

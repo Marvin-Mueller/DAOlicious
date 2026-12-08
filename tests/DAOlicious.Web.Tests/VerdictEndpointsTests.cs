@@ -36,6 +36,9 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     /// <summary>Language of the last GetById call (null = none given).</summary>
     public ContentLanguage? LastLanguage { get; private set; }
 
+    /// <summary>Languages of all GetById calls, in order.</summary>
+    public List<ContentLanguage?> Languages { get; } = [];
+
     /// <inheritdoc/>
     public RecipeDetail? GetById(string id, ContentLanguage? language = null)
     {
@@ -46,6 +49,7 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
         }
 
         LastLanguage = language;
+        Languages.Add(language);
         return _db.TryGetValue(id, out var r) ? r : null;
     }
 
