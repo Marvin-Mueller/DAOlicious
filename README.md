@@ -67,8 +67,8 @@ and that is often lacking in histamine intolerance, where the project started.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before
-  complaints, a report for the doctor and elimination phases. Hints only, never a
-  diagnosis.
+  complaints, a report for the doctor and elimination phases, nutrition per meal and day
+  with a CSV export for spreadsheets. Hints only, never a diagnosis.
 
 **Everywhere**
 - **Made for the phone.** Installable PWA that works offline in the shop, passkey

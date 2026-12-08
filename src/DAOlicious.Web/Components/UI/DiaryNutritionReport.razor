@@ -5,7 +5,7 @@
    counted meals, all eight values with the share of the reference intake, and the sum per
    week. Only the snapshots stored on the meals are added up, never a recipe read again. *@
 
-<section class="section diary-report__nutrition" aria-labelledby="report-nutrition">
+<section class="section diary-report__nutrition" data-tour="diary-export" aria-labelledby="report-nutrition">
     <h2 id="report-nutrition" class="section__title">@T["Diary.Report.Nutrition"]</h2>
     @if (DiaryNutrition.DailyAverage(Entries, LocalDate) is not { } average)
     {

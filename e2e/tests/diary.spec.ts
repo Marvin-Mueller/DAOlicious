@@ -1,25 +1,9 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { ownPerson } from './diary-person';
 
 // Food and symptom diary (/tagebuch, ADR 0025): both sheets open with a tap, an entry
 // lands in today's list without a reload, and its x deletes it again. Unique texts per
 // project, because phone and desktop share the demo app.
-
-type Page = import('@playwright/test').Page;
-
-// A person of its own for tests that change state other tests would see; delete it in finally.
-async function ownPerson(page: Page, name: string) {
-  const token = async () => {
-    await page.goto('/tagebuch');
-    return page.locator('input[name="__RequestVerificationToken"]').first().inputValue();
-  };
-  const post = async (url: string, fields: Record<string, string>) =>
-    page.request.post(url, { form: { __RequestVerificationToken: await token(), ...fields }, maxRedirects: 0 });
-  await post('/profile/speichern', { id: '', name });
-  await page.goto('/tagebuch');
-  const href = await page.locator('.diary__people a', { hasText: name }).getAttribute('href') ?? '';
-  const personId = new URL(href, 'http://x').searchParams.get('person')!;
-  return { personId, post };
-}
 
 test('Diary: log a meal and complaints, then delete them', async ({ page }, testInfo) => {
   const meal = `Testbrot ${testInfo.project.name}`;
