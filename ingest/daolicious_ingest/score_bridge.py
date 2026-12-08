@@ -36,6 +36,9 @@ class ScoreBridgeError(RuntimeError):
 _REPO_ROOT = (Path(__file__).parent / ".." / "..").resolve()
 
 
+#: Environment variable with the path of the nutrition food table (ADR 0031).
+NUTRITION_TABLE_ENV = "DAOLICIOUS_NUTRITION_TABLE"
+
 #: Environment variable that points to the folder of a built CLI (e.g. a Release publish).
 CLI_DIR_ENV = "DAOLICIOUS_CLI_DIR"
 
@@ -142,6 +145,11 @@ def score_recipe(
         sighi_cache_path = os.environ.get("DAOLICIOUS_SIGHI_CACHE") or None
     if sighi_cache_path is not None:
         cmd.extend(["--sighi-cache", sighi_cache_path])
+    # Food table for nutrition values (ADR 0031); without it the CLI uses
+    # data/nutrition-cache.json or stores none. Demo and E2E point it at the excerpt.
+    nutrition_table = os.environ.get(NUTRITION_TABLE_ENV) or None
+    if nutrition_table is not None:
+        cmd.extend(["--nutrition-table", nutrition_table])
 
     input_json = json.dumps(recipe_dict, ensure_ascii=False)
 

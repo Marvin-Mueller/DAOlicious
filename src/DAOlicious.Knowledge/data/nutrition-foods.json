@@ -1,0 +1,56 @@
+// Ingredient -> food mapping for nutrition values (ADR 0031, wish 12c). Knowledge base data,
+// maintained with the maintain-knowledge-base skill; ingest only, never read at runtime.
+//
+// "key": normalised ingredient name (lower case, ae/oe/ue/ss, "laktosefreie" dropped: a
+// lactose-free dairy product counts with the values of the normal one).
+// "mode": "word" = the whole name; "suffix" = also the head of a compound ("Kirschtomate").
+//   The longest matching key wins. A name nothing matches is "not counted", never guessed.
+// "food": id in the food table (data/nutrition-demo.json, production: nutrition-cache.json).
+// "units": grams per recipe unit for this food ("" = a bare count or "Stück"); g, kg, ml, l,
+//   dl, cl, EL and TL are converted for every food (ml through "density", default 1.0).
+// "negligible": "always" (pepper, water) or "without-amount" (salt "nach Geschmack"):
+//   listed, never lowers the coverage.
+// Piece weights are rounded edible-portion weights of a medium piece (to be sourced with the
+// BLS import, see docs/plans/auto-2026-12-08-nutrition-ingest.md).
+{
+  "entries": [
+    { "key": "kartoffel", "mode": "suffix", "food": "kartoffel-roh", "units": { "": 150 } },
+    { "key": "reis", "mode": "suffix", "food": "reis-roh", "density": 0.85 },
+    { "key": "teigwaren", "mode": "word", "food": "teigwaren-roh" },
+    { "key": "nudel", "mode": "suffix", "food": "teigwaren-roh" },
+    { "key": "spaghetti", "mode": "word", "food": "teigwaren-roh" },
+    { "key": "penne", "mode": "word", "food": "teigwaren-roh" },
+    { "key": "mehl", "mode": "suffix", "food": "weizenmehl", "density": 0.55 },
+    { "key": "butter", "mode": "word", "food": "butter", "density": 0.91 },
+    { "key": "sahne", "mode": "word", "food": "sahne-30" },
+    { "key": "schlagsahne", "mode": "word", "food": "sahne-30" },
+    { "key": "rahm", "mode": "word", "food": "sahne-30" },
+    { "key": "vollrahm", "mode": "word", "food": "sahne-30" },
+    { "key": "creme fraiche", "mode": "word", "food": "creme-fraiche" },
+    { "key": "milch", "mode": "word", "food": "milch-35", "density": 1.03 },
+    { "key": "vollmilch", "mode": "word", "food": "milch-35", "density": 1.03 },
+    { "key": "joghurt", "mode": "suffix", "food": "joghurt-35" },
+    { "key": "magerquark", "mode": "word", "food": "magerquark" },
+    { "key": "gouda", "mode": "word", "food": "gouda-jung" },
+    { "key": "junger gouda", "mode": "word", "food": "gouda-jung" },
+    { "key": "parmesan", "mode": "word", "food": "hartkaese", "density": 0.4 },
+    { "key": "hartkaese", "mode": "word", "food": "hartkaese", "density": 0.4 },
+    { "key": "ei", "mode": "word", "food": "ei", "units": { "": 55 } },
+    { "key": "haehnchenschenkel", "mode": "word", "food": "haehnchenschenkel", "units": { "": 180 } },
+    { "key": "knoblauch", "mode": "word", "food": "knoblauch", "units": { "zehe": 4, "": 40 } },
+    { "key": "knoblauchzehe", "mode": "word", "food": "knoblauch", "units": { "": 4, "zehe": 4 } },
+    { "key": "zwiebel", "mode": "suffix", "food": "zwiebel", "units": { "": 80 } },
+    { "key": "fruehlingszwiebel", "mode": "word", "food": "zwiebel", "units": { "": 15 } },
+    { "key": "tomate", "mode": "suffix", "food": "tomate", "units": { "": 100 } },
+    { "key": "gemuese allgemein", "mode": "word", "food": "gemuese-gemischt" },
+    { "key": "pflanzenoel", "mode": "word", "food": "rapsoel", "density": 0.92 },
+    { "key": "rapsoel", "mode": "word", "food": "rapsoel", "density": 0.92 },
+    { "key": "kokosmilch", "mode": "word", "food": "kokosmilch" },
+    { "key": "haferdrink", "mode": "word", "food": "haferdrink", "density": 1.03 },
+    { "key": "sojadrink", "mode": "word", "food": "sojadrink", "density": 1.03 },
+    { "key": "zucker", "mode": "word", "food": "zucker", "density": 0.85 },
+    { "key": "salz", "mode": "word", "food": "salz", "density": 1.2, "negligible": "without-amount" },
+    { "key": "pfeffer", "mode": "word", "negligible": "always" },
+    { "key": "wasser", "mode": "word", "negligible": "always" }
+  ]
+}

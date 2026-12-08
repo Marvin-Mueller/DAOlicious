@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sqlite3
 import sys
 from pathlib import Path
@@ -33,13 +34,17 @@ DEFAULT_DB = REPO_ROOT / "data" / "recipes.db"
 # Full SIGHI list (private data repo) when present, else the small demo excerpt.
 SIGHI_CACHE = REPO_ROOT / "data" / "sighi-cache.json"
 SIGHI_DEMO = REPO_ROOT / "data" / "sighi-demo.json"
+# Nutrition food table (ADR 0031): the BLS table from the private data repo when present,
+# else the demo excerpt (its values are demo values, not BLS figures).
+NUTRITION_CACHE = REPO_ROOT / "data" / "nutrition-cache.json"
+NUTRITION_DEMO = REPO_ROOT / "data" / "nutrition-demo.json"
 INGESTED_AT = "2026-06-10T10:00:00Z"  # fixed value -> deterministic
 
 # ---------------------------------------------------------------------------
 # score_bridge import (from the same package)
 # ---------------------------------------------------------------------------
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ingest"))
-from daolicious_ingest.score_bridge import score_recipe  # noqa: E402
+from daolicious_ingest.score_bridge import NUTRITION_TABLE_ENV, score_recipe  # noqa: E402
 from daolicious_ingest.translate_recipes import (  # noqa: E402
     Translation,
     translate_recipe,
@@ -89,6 +94,9 @@ def main() -> None:
         sys.exit(1)
 
     sighi_arg = str(SIGHI_CACHE if SIGHI_CACHE.exists() else SIGHI_DEMO)
+    os.environ.setdefault(
+        NUTRITION_TABLE_ENV, str(NUTRITION_CACHE if NUTRITION_CACHE.exists() else NUTRITION_DEMO)
+    )
     translations = json.loads(SAMPLE_TRANSLATIONS.read_text(encoding="utf-8"))
 
     print(f"Writing demo data to {db_path} ...")

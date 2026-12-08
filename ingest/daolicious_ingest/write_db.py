@@ -32,7 +32,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -81,7 +81,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             tags_json           TEXT,
             first_ingested_at   TEXT,
             rules_stamp         TEXT,
-            servings            INTEGER
+            servings            INTEGER,
+            nutrition_json      TEXT
         )
     """)
     conn.execute("""
@@ -129,6 +130,10 @@ def create_schema(conn: sqlite3.Connection) -> None:
     # pieces, the app then shows the amounts as written.
     if "servings" not in existing_columns:
         conn.execute("ALTER TABLE recipes ADD COLUMN servings INTEGER")
+    # nutrition_json: nutrient values per ingredient line (ADR 0031, wish 12c), its own axis
+    # next to flags_json; NULL = not computed (older row, or no food table at ingest).
+    if "nutrition_json" not in existing_columns:
+        conn.execute("ALTER TABLE recipes ADD COLUMN nutrition_json TEXT")
     _backfill_tags(conn)
 
     # Ingest bookkeeping (key/value), e.g. which rules stamp the translations were
@@ -202,9 +207,10 @@ def upsert_recipe(
             tags_json,
             first_ingested_at,
             rules_stamp,
-            servings
+            servings,
+            nutrition_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?)
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -228,8 +234,15 @@ def upsert_recipe(
             ingested_at,
             enriched_recipe.get("rules_stamp") or current_stamp(),
             enriched_recipe.get("servings"),
+            _nutrition(enriched_recipe),
         ),
     )
+
+
+def _nutrition(enriched_recipe: dict[str, Any]) -> str | None:
+    """nutrition_json from the scorer (ADR 0031), or NULL when it computed none."""
+    nutrition = enriched_recipe.get("nutrition")
+    return None if nutrition is None else json.dumps(nutrition, ensure_ascii=False)
 
 
 def _tags(enriched_recipe: dict[str, Any]) -> list[str]:
