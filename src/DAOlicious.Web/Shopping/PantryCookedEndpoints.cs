@@ -1,5 +1,4 @@
 using DAOlicious.Data;
-using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 
@@ -64,9 +63,7 @@ public static class PantryCookedEndpoints
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, RecipeExtrasStore extras,
             PantryStore pantry) =>
         {
-            var id = form["recipeId"].ToString();
-            var recipe = string.IsNullOrWhiteSpace(id) ? null : recipes.GetById(id, LanguagePreference.Resolve(ctx).Content);
-            if (recipe is null)
+            if (ShoppingEndpoints.PostedRecipe(form, ctx, recipes) is not { } recipe)
             {
                 return Results.LocalRedirect(PantryEndpoints.PagePath);
             }

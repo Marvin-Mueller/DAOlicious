@@ -41,6 +41,13 @@ public static class ShoppingEndpoints
     /// <summary>Query parameter that reopens the share sheet after a share action.</summary>
     public const string ShareParam = "teilen";
 
+    /// <summary>The recipe of a form's <c>recipeId</c> in the reader's language; null when missing or unknown.</summary>
+    internal static RecipeDetail? PostedRecipe(IFormCollection form, HttpContext ctx, IRecipeQuery recipes)
+    {
+        var id = form["recipeId"].ToString();
+        return string.IsNullOrWhiteSpace(id) ? null : recipes.GetById(id, LanguagePreference.Resolve(ctx).Content);
+    }
+
     /// <summary>Maps the shopping-list routes.</summary>
     public static IEndpointRouteBuilder MapShoppingEndpoints(this IEndpointRouteBuilder app)
     {
@@ -48,8 +55,7 @@ public static class ShoppingEndpoints
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, ShoppingListStore list,
             RecipeExtrasStore extras) =>
         {
-            var id = form["recipeId"].ToString();
-            var recipe = string.IsNullOrWhiteSpace(id) ? null : recipes.GetById(id, LanguagePreference.Resolve(ctx).Content);
+            var recipe = PostedRecipe(form, ctx, recipes);
             if (recipe is null)
             {
                 return Results.LocalRedirect(PagePath);
