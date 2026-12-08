@@ -22,6 +22,7 @@ from typing import Any, TypedDict
 
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.cooking_context import detect_context
+from daolicious_ingest.households import join_existing
 from daolicious_ingest.llm_role import RecipeContext, RoleClassifier, default_role_classifier
 from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.recipe_images import _IMAGE_DIR_NAME, download_recipe_image
@@ -211,8 +212,7 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
 ) -> dict[str, Any]:
     """Validate, scrape, score, and persist a single recipe URL (any website).
 
-    *household* joins the recipe (ADR 0036); None only re-stores it ("refresh all").
-
+    *household* joins the recipe (ADR 0036, ``households.join_existing``); None re-stores it.
     This function is the primary building block used by the CLI and batch
     importer.  All external I/O is injectable for deterministic unit tests.
 
@@ -261,6 +261,10 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
     if is_social_url(url):
         raise UnsafeUrlError("Instagram and TikTok posts are read from their caption, not scraped.")
     recipe_id = recipe_id_for_url(url)
+    if household is not None:
+        stored = join_existing(db_path, recipe_id, household, ingested_at)
+        if stored is not None:
+            return stored
 
     effective_scrape = scrape_fn if scrape_fn is not None else _default_scrape_fn
     effective_score = score_fn if score_fn is not None else _default_score_fn

@@ -12,13 +12,14 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest import translate_recipes as translation
+from daolicious_ingest.households import members, set_members
 from daolicious_ingest.importer import ImportResult, _ok_result, import_many
 from daolicious_ingest.scrape_web import (
     is_social_url,
     validate_recipe_url,
 )
 from daolicious_ingest.trash import deleted_recipe_ids
-from daolicious_ingest.write_db import connect
+from daolicious_ingest.write_db import connect, create_schema
 
 
 def is_refreshable_url(url: str) -> bool:
@@ -136,6 +137,7 @@ def refresh_all(  # noqa: PLR0913 -- injection parameters mirror import_many int
         Returns an empty list when the DB is empty or does not exist.
     """
     urls = read_source_urls(db_path)
+    owners_before = _owners_by_url(db_path)
     rerated = _rerate_stored_drafts(db_path, now_fn, score_fn)
     effective_translator = translation.resolve(translator, db_path)
 
@@ -168,6 +170,7 @@ def refresh_all(  # noqa: PLR0913 -- injection parameters mirror import_many int
             translator=effective_translator,
             household=None,  # re-storing changes how it is rated, not who has it
         )
+        _carry_owners(db_path, imported, owners_before, now_fn())
 
     if effective_translator is not None:
         translation.translate_all(db_path, effective_translator)
@@ -199,3 +202,48 @@ def _rerate_stored_drafts(
         except Exception as exc:  # one broken row must not stop the refresh
             results.append(ImportResult(url=url, status="error", code="failed", message=str(exc)))
     return results
+
+
+def _owners_by_url(db_path: str) -> dict[str, tuple[str, set[str]]]:
+    """Source URL -> (stored id, households that have it), read before the refresh."""
+    if not Path(db_path).exists():
+        return {}
+    conn = connect(db_path)
+    try:
+        create_schema(conn)
+        conn.commit()
+        rows = conn.execute("SELECT source_url, id FROM recipes").fetchall()
+        return {str(url): (str(rid), members(conn, str(rid))) for url, rid in rows}
+    finally:
+        conn.close()
+
+
+def _carry_owners(
+    db_path: str,
+    imported: list[ImportResult],
+    owners_before: dict[str, tuple[str, set[str]]],
+    now: str,
+) -> None:
+    """A re-import that stored a recipe under a new id (the canonical URL changed) keeps its
+    households: the new row belongs to exactly the households of the old one (ADR 0036)."""
+    moved = [
+        (result["id"], owners_before[result["url"]][1])
+        for result in imported
+        if result["status"] == "ok"
+        and result["url"] in owners_before
+        and result.get("id") != owners_before[result["url"]][0]
+        and owners_before[result["url"]][1]
+    ]
+    if not moved:
+        return
+    conn = connect(db_path)
+    try:
+        known = {rid for rid, _ in owners_before.values()}
+        for new_id, households in moved:
+            # A row the refresh created belongs to exactly the old households (not to household
+            # one by the backfill of a later create_schema); a row that existed keeps its own.
+            kept = members(conn, new_id) if new_id in known else set()
+            set_members(conn, new_id, households | kept, now)
+        conn.commit()
+    finally:
+        conn.close()

@@ -17,7 +17,8 @@ public sealed partial class SqliteRecipeQuery
         using var conn = OpenConnection();
         if (!VariantsTableExists(conn) || (household is not null && !RecipeHouseholds.Sees(conn, household, recipeId)))
         {
-            // A DB from before schema version 4: no variant was ever written.
+            // A DB from before schema version 4 (no variant was ever written), or a recipe this
+            // household does not have (ADR 0036).
             return [];
         }
 

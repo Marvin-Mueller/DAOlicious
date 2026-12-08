@@ -136,4 +136,36 @@ public sealed class RecipeHouseholdsTests : IDisposable
         Assert.Equal("shared", new SqliteRecipeCommands(Cs).Delete("shared")?.Id);
         Assert.DoesNotContain("shared", Ids(null));
     }
+
+    [Fact]
+    public void FindIngredient_CountsOnlyTheHouseholdsRecipes()
+    {
+        Create();
+        using (var conn = new SqliteConnection(Cs))
+        {
+            conn.Open();
+            const string Saffron = """[ { "raw": "1 g Safran", "canonical_name": "safran", "amount": 1, "unit": "g", "role": "Supporting" } ]""";
+            conn.Execute($"UPDATE recipes SET ingredients_json = '{Saffron}' WHERE id IN ('theirs', 'shared')");
+        }
+
+        Assert.Equal(2, new SqliteRecipeQuery(Cs, "family-2").FindIngredient("Safran")?.RecipeCount);
+        Assert.Equal(1, new SqliteRecipeQuery(Cs, RecipeHouseholds.Home).FindIngredient("Safran")?.RecipeCount);
+        Assert.Null(new SqliteRecipeQuery(Cs, "family-3").FindIngredient("Safran"));
+    }
+
+    [Fact]
+    public void Query_SameInstance_SeesANewMembership()
+    {
+        Create();
+        var query = new SqliteRecipeQuery(Cs, "family-2");
+        Assert.Equal(["shared", "theirs"], query.Query(new RecipeFilter(HideRed: false)).Select(r => r.Id).Order(StringComparer.Ordinal));
+
+        using (var conn = new SqliteConnection(Cs))
+        {
+            conn.Open();
+            conn.Execute("INSERT INTO recipe_households VALUES ('ours', 'family-2', 'y')");
+        }
+
+        Assert.Equal(["ours", "shared", "theirs"], query.Query(new RecipeFilter(HideRed: false)).Select(r => r.Id).Order(StringComparer.Ordinal));
+    }
 }
