@@ -62,7 +62,10 @@ else
             <span class="row__body"><span class="row__title">@T["People.KitchenCard", _person.Name]</span></span>
             <Icon Name="chevron-right" Class="row__chevron" />
         </a>
-        <PersonAccess Person="_person" />
+        @if (!IsAgent)
+        {
+            <PersonAccess Person="_person" />
+        }
     }
     @if (_person is not null && _count > 1)
     {
@@ -81,6 +84,8 @@ else
     private bool IsNew => Id == "neu";
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private bool IsAgent => HttpContext is { } ctx && DAOlicious.Web.Security.AgentAccessMiddleware.IsAgent(ctx);
 
     /// <summary>First sign-in with a new passkey lands here (AccountEndpoints.WelcomePath).</summary>
     [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }

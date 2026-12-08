@@ -1,6 +1,7 @@
 using System.Globalization;
 using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Household;
 
 namespace DAOlicious.Web.Profiles;
 
@@ -127,8 +128,9 @@ public static class ProfileEndpoints
 
         _ = app.MapPost("/profile/loeschen", (
             IFormCollection form, ProfileStore store, Accounts.AccountStore accounts, Diary.DiaryStore diary,
-            Household.HouseholdFolder household, TimeProvider time) =>
-            Results.LocalRedirect(PersonRemoval.Delete(form["id"].ToString(), household, store, accounts, diary, time.GetUtcNow())
+            Household.HouseholdFolder household, TimeProvider time, HttpContext context) =>
+            Results.LocalRedirect(PersonRemoval.Delete(
+                form["id"].ToString(), context.RequestServices.CurrentHousehold().Id, household, store, accounts, diary, time.GetUtcNow())
                 ? "/profile?geloescht=1"
                 : "/profile"));
 
