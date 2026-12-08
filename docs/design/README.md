@@ -75,6 +75,23 @@ bg / surface / surface-2 / soft, on-accent on accent):
 | Pflaume | 7.3 / 7.8 / 6.7 / 6.4, 7.8 | 8.1 / 7.5 / 6.8 / 6.8, 7.8 |
 | Rote Bete | 6.9 / 7.4 / 6.4 / 6.1, 7.4 | 7.8 / 7.2 / 6.6 / 6.7, 7.5 |
 
+### Text size
+
+Under Settings → Darstellung the person picks **Normal**, **Gross** (125 %) or **Sehr gross**
+(150 %) for this device (wish 45b, [plans/display-settings.md](../plans/display-settings.md)).
+`/darstellung?text=normal|gross|sehr-gross` sets the cookie `dao-text`, `App.razor` writes
+`data-text="large|larger"` onto `<html>`, and `tokens.css` raises the root size; everything in
+`rem` follows, media queries keep their breakpoints. Rules for building with it:
+- Size text, spacing and tap targets in `rem` (they grow); a hard minimum that must not grow
+  is `--tap-floor` (44 px). Pictures without text may keep their pixel size.
+- `--text-2xl` and `--text-3xl` keep their normal pixel size at every text size: they are
+  large already.
+- Large-text exceptions live in `css/text-size.css` under `:root[data-text]`, never on a page.
+  Tab bar: labels grow only while the longest one fits (`3cqi`), below 360 px icons only, the
+  label stays the link's accessible name.
+- Every page must hold at 320 px with *Sehr gross* without sideways scrolling: a new main page
+  goes into the list in `e2e/tests/text-size.spec.ts`.
+
 ### Contrast (checked, WCAG AA)
 
 Text ≥ 4.5:1, large text and UI elements (switch, traffic-light dot) ≥ 3:1, in both
