@@ -106,3 +106,34 @@ test('An own item typed in offline keeps the department picked for it', async ({
   await expect(group.getByText(frozen)).toBeVisible();
   await expect(group.getByText(other)).toHaveCount(0);
 });
+
+test('Ticking off online stays quiet: no "not synced yet" hint flashes up', async ({ page }, testInfo) => {
+  const item = `Online-Reis ${testInfo.project.name}`;
+
+  await page.goto('/einkauf');
+  await page.locator('#shop-add-name').fill(item);
+  await page.locator('form[action="/einkauf/eigener"] button[type=submit]').click();
+  const row = page.locator('form[action="/einkauf/abhaken"] button', { hasText: item });
+  await expect(row).toHaveAttribute('aria-pressed', 'false');
+
+  // Records whether the hint is ever shown, even for a moment, also across re-renders.
+  await page.evaluate(() => {
+    const w = window as unknown as { shownPending: boolean };
+    w.shownPending = false;
+    const check = () => {
+      const hint = document.querySelector('[data-shop-pending]') as HTMLElement | null;
+      if (hint && !hint.hidden) w.shownPending = true;
+    };
+    new MutationObserver(check).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+  });
+
+  await row.click();
+  await expect(row).toHaveAttribute('aria-pressed', 'true');
+  // Through to the server: nothing waits on the device any more.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('dao-shop-pending'))).toBeNull();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as { shownPending: boolean }).shownPending)).toBe(false);
+
+  await page.reload();
+  await expect(row).toHaveAttribute('aria-pressed', 'true');
+});
