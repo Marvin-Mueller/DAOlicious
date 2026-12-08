@@ -124,6 +124,10 @@
                                 {
                                     <PlanLeftoverHint Role="leftover" />
                                 }
+                                @if (day > _today && meal.Leftover != LeftoverRole.FromYesterday && meal.Fresh.Count > 0)
+                                {
+                                    <PlanFreshHint Items="meal.Fresh" />
+                                }
                             </a>
                             <form method="post" data-enhance action="/woche/entfernen">
                                 <AntiforgeryToken />
@@ -159,7 +163,11 @@
 
     private int? AddedRecipes => int.TryParse(AddedRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
-    private sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, LeftoverRole? Leftover);
+    private sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, LeftoverRole? Leftover)
+    {
+        /// <summary>Fish and meat to buy on the cooking day (histamine-sensitive party only).</summary>
+        public IReadOnlyList<string> Fresh { get; init; } = [];
+    }
 
     private DateOnly _today;
     private DateOnly _weekStart;
@@ -189,7 +197,10 @@
             var leftover = leftovers.TryGetValue(entry.Id, out var role) ? role : (LeftoverRole?)null;
             return recipe is null
                 ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label, leftover)
-                : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label, leftover);
+                : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label, leftover)
+                {
+                    Fresh = party.Settings.Any(p => p.HistamineActive) ? FreshBuying.Items(recipe) : [],
+                };
         })];
         _loadError = recipes.Failed;
         _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null);
