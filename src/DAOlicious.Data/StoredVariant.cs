@@ -77,6 +77,9 @@ public sealed record StoredVariant(
             IsTranslated = false,
             ToleratedFlags = null,
             SmallAmountFlags = null,
+            // Line masks are keyed by the base recipe's line indices (ADR 0039); a variant's
+            // lines may be inserted or reordered, so it shows no season until it has its own.
+            Season = null,
         };
     }
 }

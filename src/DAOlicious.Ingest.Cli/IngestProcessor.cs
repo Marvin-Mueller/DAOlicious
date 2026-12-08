@@ -16,12 +16,15 @@ namespace DAOlicious.Ingest.Cli;
 /// null or a null result = German only. Stored with each flag so the runtime only picks.
 /// </param>
 /// <param name="nutrition">Nutrition per line (ADR 0031); null = no nutrition stored.</param>
+/// <param name="doses">Content data for "small amounts are fine" (ADR 0028).</param>
+/// <param name="seasons">Seasonal calendar (ADR 0039); null = no season stored.</param>
 public sealed class IngestProcessor(
     IIntoleranceProfileLookup profiles,
     ISubstitutionLookup substitutions,
     Func<string, IReadOnlyDictionary<string, string>?>? translate = null,
     NutritionCalculator? nutrition = null,
-    ITraitDoseLookup? doses = null)
+    ITraitDoseLookup? doses = null,
+    SeasonCalendar? seasons = null)
 {
     private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
 
@@ -71,7 +74,39 @@ public sealed class IngestProcessor(
             Nutrition: Nutrition(nutritionResult))
         {
             UnknownIngredients = input.ReportUnknown ? UnknownNames(input.Ingredients) : null,
+            Season = Season(ingredients, input.Ingredients),
         };
+    }
+
+    /// <summary>Month masks per region (ADR 0039); null when no line is seasonal anywhere.</summary>
+    private Dictionary<string, SeasonOutputDto>? Season(IReadOnlyList<RecipeIngredient> lines, IReadOnlyList<IngredientInputDto> input)
+    {
+        if (seasons is null)
+        {
+            return null;
+        }
+
+        var result = new Dictionary<string, SeasonOutputDto>(StringComparer.Ordinal);
+        foreach (var region in seasons.Regions)
+        {
+            // Canned, frozen, dried or spooned lines are never fresh produce, whatever their name.
+            var masks = lines.Select((l, i) => SeasonCalendar.CanBeFresh(input[i].Unit, input[i].Raw)
+                ? seasons.Lookup(region, l.CanonicalName)?.Fresh
+                : null).ToList();
+            if (masks.All(m => m is null))
+            {
+                continue;
+            }
+
+            var recipe = SeasonMask.ForRecipe(lines.Select((l, i) => (l.Role, masks[i])));
+            var seasonal = masks
+                .Select((m, i) => (Index: i, Mask: m))
+                .Where(x => x.Mask is not null)
+                .ToDictionary(x => x.Index.ToString(System.Globalization.CultureInfo.InvariantCulture), x => x.Mask!.Value, StringComparer.Ordinal);
+            result[region] = new SeasonOutputDto(recipe, seasonal);
+        }
+
+        return result.Count == 0 ? null : result;
     }
 
     /// <summary>Nutrition per line for the stored column; its own axis, never part of the verdict.</summary>
