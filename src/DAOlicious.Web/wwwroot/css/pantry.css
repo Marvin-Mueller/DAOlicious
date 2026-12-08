@@ -1,0 +1,17 @@
+/* ---------------------------------------------------------------------------
+   Pantry "Zu Hause" (ADR 0040): the Shopping tab's switch, the end-of-trip actions and the
+   rows at home. Rows reuse the list's .shop-item; they open a sheet instead of ticking.
+--------------------------------------------------------------------------- */
+.shop-views { margin-bottom: var(--space-4); }
+.shop-done__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.shop-done__actions .btn .icon { width: 1.125rem; height: 1.125rem; }
+.pantry-item { align-items: center; }
+.pantry-item .shop-item__body { flex: 1; }
+.pantry-item__since { flex-basis: 100%; font-size: var(--text-sm); color: var(--color-text-2); }
+.pantry-item__chevron { flex-shrink: 0; width: 1.25rem; height: 1.25rem; color: var(--color-text-2); }
+.pantry-sheet__form { display: grid; gap: var(--space-2); }
+.pantry-sheet__amount { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.pantry-sheet__amount legend { grid-column: 1 / -1; margin-bottom: var(--space-2); }
+.pantry-sheet__form .btn--primary { margin-top: var(--space-2); }
+.pantry-sheet__used { margin-top: var(--space-3); }
+.pantry-sheet__used .btn .icon { width: 1.125rem; height: 1.125rem; }

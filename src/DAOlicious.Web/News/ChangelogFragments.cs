@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 
 namespace DAOlicious.Web.News;
 
@@ -43,37 +42,12 @@ public sealed record ChangelogFragment(string Name, string Kind, string? Tour, I
     public static ChangelogFragment Parse(string name, string text, DateTimeOffset? released = null)
     {
         ArgumentNullException.ThrowIfNull(text);
-        var lines = text.Replace("\r", "", StringComparison.Ordinal).Split('\n');
-        var meta = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var bodies = new Dictionary<string, StringBuilder>(StringComparer.OrdinalIgnoreCase);
-        StringBuilder? current = null;
-        var i = 0;
-        if (lines.Length > 0 && lines[0].Trim() == "---")
-        {
-            for (i = 1; i < lines.Length && lines[i].Trim() != "---"; i++)
-            {
-                var colon = lines[i].IndexOf(':', StringComparison.Ordinal);
-                if (colon > 0)
-                {
-                    meta[lines[i][..colon].Trim()] = lines[i][(colon + 1)..].Trim();
-                }
-            }
-
-            i++;
-        }
-
-        for (; i < lines.Length; i++)
-        {
-            var line = lines[i];
-            if (line.StartsWith("## ", StringComparison.Ordinal))
-            {
-                current = bodies[line[3..].Trim()] = new StringBuilder();
-            }
-            else if (current is not null && line.Trim().Length > 0)
-            {
-                _ = current.Append(current.Length > 0 ? " " : "").Append(line.Trim().TrimStart('-').Trim());
-            }
-        }
+        var file = SectionedFile.Read(text);
+        var meta = file.Meta;
+        var bodies = file.Sections.ToDictionary(
+            s => s.Key,
+            s => string.Join(' ', s.Value.Where(l => l.Trim().Length > 0).Select(l => l.Trim().TrimStart('-').Trim())),
+            StringComparer.OrdinalIgnoreCase);
 
         var raw = meta.GetValueOrDefault("kind", "");
         var kind = KindOrder.FirstOrDefault(k => k.Equals(raw, StringComparison.OrdinalIgnoreCase)) ?? "";
@@ -95,7 +69,7 @@ public sealed record ChangelogFragment(string Name, string Kind, string? Tour, I
             name,
             kind,
             string.IsNullOrWhiteSpace(tour) ? null : tour,
-            bodies.Where(b => b.Value.Length > 0).ToDictionary(b => b.Key, b => b.Value.ToString(), StringComparer.OrdinalIgnoreCase),
+            bodies.Where(b => b.Value.Length > 0).ToDictionary(b => b.Key, b => b.Value, StringComparer.OrdinalIgnoreCase),
             released,
             string.IsNullOrWhiteSpace(spot) ? null : spot);
     }
