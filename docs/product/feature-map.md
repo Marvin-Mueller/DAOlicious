@@ -123,7 +123,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Scale servings to "Today for" (people + guests), recipe page and shopping list | ✅ M | `servings` column from schema.org `recipeYield`, backfill at startup, household correction; `docs/plans/portions.md` |
-| Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode and shopping list | ✅ | `kids-profiles` stage 1 (wish 26b, ADR 0045); next: week plan portions, "Mag es mild", "kids can help" steps |
+| Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode, shopping list and week plan | ✅ | `kids-profiles` stage 1, `kids-plan-portions` stage 2 (wish 26b, ADR 0045); next: "Mag es mild", "kids can help" steps |
 | Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche`, stage 1 in `docs/plans/week-plan.md` |
 | Move a planned dish to another day or meal (party, leftovers mark and fresh lines follow) | ✅ | sheet next to the dish, `MealPlan.Move`, plan `auto-2026-12-08-plan-move-dish.md` |
 | "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | plan `auto-2026-12-07-week-plan-fill.md` |
@@ -137,7 +137,7 @@ other gaps).
 | Check a product in the shop: barcode by camera or number, answer for "Today for" with the why, never green on missing data | ✅ | wish 13c, ADR 0032, `ProductScanSheet`, `js/scanner.js`, plan `auto-2026-12-08-scanner-camera.md`; scan to tick off the matching line and keep the product as our product (wish 13e, `ProductScanLines`) |
 | Products with small amounts: label percentages and serving size give an upper bound per serving, Yellow where a person takes small amounts | ✅ | wish 13d, ADR 0032 (addendum 13d), `product_doses.py`, `ProductAnswer.Lifted`, plan `auto-2026-12-08-scanner-small-amounts.md` |
 | Our product per item and market (household memory, set in the item sheet) | ✅ | wish 11c, `shopping-products.json`, plan `auto-2026-12-08-preferred-product.md` |
-| Pantry "Zu Hause" in the Shopping tab: put ticked lines away, add by hand, amount left, opened date, used up | ✅ | wish 20b part 1, ADR 0040, `pantry.json`, plan `auto-2026-12-08-pantry-store.md`; take-out after cooking next |
+| Pantry "Zu Hause" in the Shopping tab: put ticked lines away, add by hand, amount left, opened date, used up | ✅ | wish 20b part 1, ADR 0040, `pantry.json`, plan `auto-2026-12-08-pantry-store.md`; take-out after cooking ("Was ist aufgebraucht?" on the cooking mode's last screen) in wish 20b part 2, plan `auto-2026-12-08-pantry-cooked.md`; offline pantry changes through the outbox next |
 | Scan into the pantry: "Zu Hause einräumen" on the scan answer, package size as amount | ✅ | wish 20c, ADR 0040 item 3, plan `auto-2026-12-08-pantry-scan.md` |
 | "Cook with what I have": recipe list filter by pantry coverage for "Heute für", missing ingredients per row, entry on "Zu Hause" | ✅ | wish 20d part 1, ADR 0040 point 6, plan `auto-2026-12-08-pantry-recipes.md`; opened-too-long hint (storage rules) next |
 | "I still have": typed words in the filter sheet, recipes that use most of them first, "You have / Missing" per row, chips to remove | ✅ | wish 28b, ADR 0048 (amendment 28b), `RecipeListView.Have.cs`, same rule as 20d (`PantryCoverage`), plan `auto-2026-12-08-leftover-recipes-find.md` |
