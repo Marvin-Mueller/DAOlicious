@@ -25,6 +25,7 @@ Each stage still writes its own `docs/plans/auto-…` plan before building.
 
 | # | Slug | What | Depends on |
 |---|---|---|---|
+| 7· | `intolerance-settings-fit` | Fit stage: how the settings scale (plan, ADR, mock-ups) | |
 | 7a | `fructose-hidden-sugars` | Fructose and sorbitol in processed ingredients | |
 | 7b | `trait-dose` | Amount per serving at ingest; "small amounts are fine" per person and trait | |
 | 8a | `fodmap-groups` | FODMAP groups as traits, choice "low FODMAP" | |
@@ -37,7 +38,27 @@ Each stage still writes its own `docs/plans/auto-…` plan before building.
 | 10c | `legumes` | Legumes as a trait | |
 | 10d | `traits-picker-groups` | Grouped picker with search once the list is long | 10a |
 
-Everything without a dependency can run in parallel. 7b is the only engine change (flag
+Everything without a dependency can run in parallel. 7b, 8a, 8b, 10a and 10d also depend on
+the fit stage 7·, because they add per-person options or sub-choices; 7a, 9a, 9b, 10b and
+10c only add knowledge base and a trait name to "More" and can start right away.
+
+### Fit stage first (Marvin, 2026-12-08)
+
+Together these stages roughly triple what a person can set, so they must not each add their
+own switch, section or kind of phase. Stage 7· (docs and design only, no code) decides once:
+- **One picker** for every trait (allergens, sugars, FODMAP groups, plant families, other)
+  with groups, a search field and the common choices on top; 10d then builds it.
+- **Per-trait options inside the trait:** "small amounts are fine" (7b) and a personal
+  reintroduction result (8b) are states of the chosen trait (e.g. avoid / small amounts
+  fine / tested fine), not separate switch lists.
+- **Presets, not new concepts:** "low FODMAP" ticks the six FODMAP traits and stays
+  editable; it is not a diet of its own.
+- **One kind of phase:** FODMAP elimination and reintroduction reuse the diary phases of
+  ADR 0025 with the test-food marker; no second phase model.
+- **Recipe page:** how the verdict panel stays one row per problematic ingredient when a
+  person has many traits.
+Output: a plan `docs/plans/auto-<date>-intolerance-settings-fit.md`, an ADR (settings
+model and navigation), and phone mock-ups light and dark of the person page and the picker. 7b is the only engine change (flag
 contract); everything else is knowledge base, a trait name, texts and chips.
 
 ### Parallel work
