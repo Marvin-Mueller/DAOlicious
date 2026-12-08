@@ -66,3 +66,31 @@ public sealed class ProductHintTests
         Assert.Equal("Im Kühlregal", entries[0].ToDomain().Product);
     }
 }
+
+/// <summary>A substitute with a ratio, to check the flags carry it (ADR 0034).</summary>
+file sealed class HalfStarch : ISubstitutionLookup
+{
+    public Substitution? Find(string canonicalName, CookingContext context) =>
+        new(canonicalName, "Speisestärke", CookingContext.Any, SubstitutionQuality.Equivalent, "")
+        {
+            Fixes = new SubstitutionFixes(false, true, FoodTraits.None, "speisestärke"),
+            Ratio = 0.5,
+        };
+}
+
+/// <summary>The substitute's ratio is written into the flags only when it is not 1:1.</summary>
+public sealed class SubstitutionRatioOutputTests
+{
+    [Fact]
+    public void Ratio_IsWritten_WhenSet_AndLeftOutOtherwise()
+    {
+        var input = new RecipeInputDto(Id: "x", Title: "x", SourceUrl: "manual",
+            Ingredients: [new IngredientInputDto("100 ml Milch", "milch", null, null, "supporting", null)]);
+
+        var half = new IngestProcessor(new LactoseProfiles(), new HalfStarch(), new NameTranslations().For).Process(input);
+        var plain = new IngestProcessor(new LactoseProfiles(), new SubstitutionRepository(), new NameTranslations().For).Process(input);
+
+        Assert.Equal(0.5, Assert.Single(half.Flags).SuggestedSubstitution!.Ratio);
+        Assert.DoesNotContain("ratio", System.Text.Json.JsonSerializer.Serialize(Assert.Single(plain.Flags).SuggestedSubstitution), StringComparison.Ordinal);
+    }
+}

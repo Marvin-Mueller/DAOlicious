@@ -3,7 +3,7 @@ namespace DAOlicious.Domain;
 /// <summary>
 /// Qualitative food traits of an ingredient (ADR 0007): the 14 EU allergens
 /// (Regulation (EU) No 1169/2011, Annex II), diet-relevant traits and sugars that matter for
-/// an intolerance (fructose, sorbitol) and plant families (nightshades).
+/// an intolerance (fructose, sorbitol), salicylates and plant families (nightshades).
 /// Like the histamine load they belong to the ingredient, never to the recipe line.
 /// Values are persisted by name, so the bit positions may change; names may not.
 /// </summary>
@@ -85,6 +85,15 @@ public enum FoodTraits : long
 
     /// <summary>Sorbitol (stone fruit, apple, pear, the sweetener E 420): relevant for sorbitol intolerance.</summary>
     Sorbitol = 1L << 26,
+
+    // --- Other food sensitivities ---
+
+    /// <summary>
+    /// Salicylates (dried spices, dried fruit, many berries, tomato paste, honey, mint, tea,
+    /// wine): relevant for salicylate sensitivity. Only foods high in every source; values
+    /// vary with variety and ripeness, so the data is less certain than the histamine list.
+    /// </summary>
+    Salicylates = 1L << 30,
 
     // --- Single tree nuts (subsets of TreeNuts, like Pork under Meat) ---
 

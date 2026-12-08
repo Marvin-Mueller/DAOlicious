@@ -21,7 +21,12 @@ public sealed record RecipeInputDto(
     [property: JsonPropertyName("prep_time_minutes")] int? PrepTimeMinutes = null,
     [property: JsonPropertyName("cook_time_minutes")] int? CookTimeMinutes = null,
     [property: JsonPropertyName("rest_time_minutes")] int? RestTimeMinutes = null,
-    [property: JsonPropertyName("total_time_minutes")] int? TotalTimeMinutes = null);
+    [property: JsonPropertyName("total_time_minutes")] int? TotalTimeMinutes = null)
+{
+    /// <summary>true = name the lines the knowledge base does not know (products, ADR 0032).</summary>
+    [JsonPropertyName("report_unknown")]
+    public bool ReportUnknown { get; init; }
+}
 
 /// <summary>
 /// An ingredient in the input DTO.
@@ -65,6 +70,14 @@ public sealed record RecipeOutputDto(
     [property: JsonPropertyName("nutrition"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     NutritionOutputDto? Nutrition = null)
 {
+    /// <summary>
+    /// Canonical names the knowledge base does not know at all, in input order, only when the
+    /// input asked for them (<c>report_unknown</c>, products: ADR 0032). Left out otherwise, so
+    /// recipe output keeps its former JSON.
+    /// </summary>
+    [JsonPropertyName("unknown_ingredients"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? UnknownIngredients { get; init; }
+
     /// <summary>
     /// 2 = flags hold every potentially problematic ingredient (per-person evaluation);
     /// 3 = each flag also names its recipe line (canonical_name, used by the shopping list);
@@ -113,7 +126,9 @@ public sealed record SubstitutionOutputDto(
     // Optional and new: left out when empty, so rows without a hint keep their former JSON.
     [property: JsonPropertyName("product"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Product = null,
     [property: JsonPropertyName("product_names"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyDictionary<string, string>? ProductNames = null);
+    IReadOnlyDictionary<string, string>? ProductNames = null,
+    // Amount of the substitute per amount of the original; left out for 1:1 (ADR 0034).
+    [property: JsonPropertyName("ratio"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Ratio = null);
 
 /// <summary>Load on every axis (histamine, lactose, traits) — persisted for substitutes.</summary>
 public sealed record LoadOutputDto(
