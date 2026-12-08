@@ -46,6 +46,10 @@ fructose and sorbitol since #192.
   `knoblauchzehe(n)` (bare count = cloves), `mehl`, `weizenmehl`, `weissmehl`. Everything
   else (onion, leek, wholemeal or spelt flour, bread) stays `unknown` and always counts.
 
+- Side effect: the diary's threshold offers (ADR 0035, `ThresholdSuggestions`) loop over
+  `TraitDoseRule.Dosable`, so the diary can now also offer "small amounts of fructans are
+  fine" after enough tolerated meals; the help answer `Help.Threshold.A` names fructans.
+
 ## Architecture
 Knowledge (data, ingest only), Domain (one constant), Web (switch list and CSS). Runtime
 still only compares stored classes with the profile (ADR 0001, ADR 0028).
