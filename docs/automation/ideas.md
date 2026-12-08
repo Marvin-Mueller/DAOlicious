@@ -95,11 +95,13 @@ add per-person options (Marvin, 2026-12-08: features are not bolted on, the app 
 | 17d | `households-isolation` | **Household isolation checks**: architecture and E2E tests that no page or API reads another household's data | `households-folders` |
 | 17e | `households-share-recipes` | **Share vetted recipes**: send a recipe with own notes, photos and "tolerated" marks to another household's account; the receiver gets a copy; no public link | `households-invite` |
 | 17f | `public-readiness` | **Ready for the public**: mandatory disclaimer, privacy text for third parties, sign-up limits and abuse handling, delete a household, cost check on the one Fly machine (never more machines without Marvin) | `households-isolation` |
-| 18a | `native-design` | **Native app: decision basis**: no code; ADR Capacitor vs. MAUI Hybrid, API needs, passkeys in a web view, Watch companion for the cooking mode as a narrow Swift exception or not, release path next to Fly, costs ([big-directions.md](../plans/big-directions.md#18-native-app)); stages 18b–18e wait for Marvin's account decision (Needs Marvin) |  |
-| 18b | `native-api` | **API for the app**: the data the app needs behind authenticated endpoints | `native-design`, Marvin |
-| 18c | `native-shell` | **iOS app shell**: the web app in the chosen shell, native barcode scanner for 13, TestFlight for the household | `native-api` |
-| 18d | `native-widgets-health` | **Widgets and Apple Health**: shopping list and today's dish widgets, diary nutrition written to Health directly (replaces the shortcut of 12h) | `native-shell` |
-| 18e | `native-watch` | **Cooking mode on the Watch**: steps and timers on the wrist, if 18a keeps it | `native-shell` |
+| 18a | `native-design` | **Native app: decision basis**: no code; ADR for one .NET MAUI codebase for iPhone, iPad, Mac (Catalyst) and Android with native screens and the shared C# domain on the device, Blazor Hybrid only where it saves real work, no Electron; small native parts MAUI cannot do (SwiftUI Watch companion, WidgetKit widgets, Live Activities, Android widgets); alternatives (Capacitor, Flutter, Compose Multiplatform, React Native, Avalonia); CI on free macOS runners; passkeys native; release path next to Fly ([big-directions.md](../plans/big-directions.md#18-native-app)) |  |
+| 18b | `native-api` | **API for the app**: the data the app needs behind authenticated endpoints, passkey sign-in for native clients | `native-design` |
+| 18c | `native-app-core` | **App on every device**: MAUI app for iOS, iPadOS, Android and macOS with sign-in, recipe list and page, shopping trip and cooking mode, native screens; CI builds and tests in simulator and emulator, Android APK and Mac build as artifacts; no paid account needed | `native-api` |
+| 18d | `native-scanner` | **Scanner in the app**: native camera barcode scanning with torch for the product scanner | `native-app-core`, `scanner-ingest` |
+| 18e | `native-widgets-health` | **Widgets and health apps**: iOS widgets and Live Activity for cooking timers (Swift extensions), Android widget, diary nutrition written to Apple Health and Health Connect (replaces the shortcut of 12h) | `native-app-core` |
+| 18f | `native-watch` | **Cooking mode on the Watch**: small SwiftUI companion with steps and timers, fed by the phone app | `native-app-core` |
+| 18g | `native-distribution` | **On your phone**: TestFlight and Play internal testing for the household; needs Marvin's Apple developer account (99 USD per year) and Google Play (25 USD once) | `native-app-core`, Marvin |
 | 19a | `seasonal-design` | **Seasonal and regional: design**: no code; seasonal calendar per ingredient and region (CH first) as knowledge base data with sources, month as runtime input, where the mark, sort and "Fill the week" preference sit, mockups ([big-directions.md](../plans/big-directions.md#19-seasonal-and-regional)) |  |
 | 19b | `seasonal-data` | **Seasonal calendar**: knowledge base file per ingredient and region with sources; "in season" mark on ingredient lines and recipe cards | `seasonal-design` |
 | 19c | `seasonal-planning` | **Seasonal in planning**: sort and filter "in season" in the list, "Fill the week" prefers seasonal recipes, never above the traffic light | `seasonal-data` |
@@ -229,7 +231,7 @@ Rows with an open auto PR are reserved.
 
 ## Needs Marvin
 
-- 2026-12-08 · **Apple developer account**: the native app (wishes 18b–18e) needs an Apple developer account (99 USD per year; Google Play 25 USD once for Android). Marvin decides; 18a runs before.
+- 2026-12-08 · **Apple developer account**: needed only when the native app should run on Marvin's iPhone through TestFlight (wish 18g; 99 USD per year; Google Play 25 USD once for the store). Marvin decided 2026-12-08: later; 18a–18f run without it.
 
 ## Done
 
