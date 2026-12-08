@@ -48,6 +48,7 @@ public sealed class HouseholdStores
         Share = new ShoppingShareStore(folder.PathOf(ShoppingShareStore.FileName), clock, gate);
         Extras = new RecipeExtrasStore(folder.PathOf(RecipeExtrasStore.FileName), gate);
         Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate);
+        SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate);
     }
 
     /// <summary>File name of the saved groups.</summary>
@@ -115,6 +116,9 @@ public sealed class HouseholdStores
 
     /// <summary>What the household adds to recipes (favourites, notes, photos, tried marks).</summary>
     public RecipeExtrasStore Extras { get; }
+
+    /// <summary>Which substitutes worked for the household (wish 36c); reorders substitutes only.</summary>
+    public SubstituteExperienceStore SubstituteExperience { get; }
 }
 
 /// <summary>A recipe DB of a household's own, with its photo folder (ADR 0038 demo household).</summary>

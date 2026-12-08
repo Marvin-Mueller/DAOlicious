@@ -36,6 +36,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.Share);
         PerRequest(services, h => h.Extras);
         PerRequest(services, h => h.Menus);
+        PerRequest(services, h => h.SubstituteExperience);
         return services;
     }
 

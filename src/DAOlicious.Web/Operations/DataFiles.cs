@@ -35,6 +35,7 @@ public static class DataFiles
         ShoppingProductStore.FileName,
         PantryStore.FileName,
         RecipeExtrasStore.FileName,
+        SubstituteExperienceStore.FileName,
         // Accounts: names and public passkey keys only (nothing that signs anyone in).
         AccountStore.FileName,
     ];
