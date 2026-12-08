@@ -36,14 +36,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
     public bool Add(DiaryEntry entry, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        var clean = entry with
-        {
-            Id = string.IsNullOrWhiteSpace(entry.Id) ? StoreText.NewId() : entry.Id,
-            Title = DiaryEntry.Clean(entry.Title),
-            Note = DiaryEntry.Clean(entry.Note),
-            Foods = entry.Kind == DiaryKind.Meal && entry.Foods is { Count: > 0 } foods ? foods : null,
-            IsTest = entry.Kind == DiaryKind.Meal && entry.IsTest,
-        };
+        var clean = Cleaned(entry);
         if (!clean.IsValid)
         {
             return false;
@@ -52,6 +45,48 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
         Change(now, all => all.Add(clean));
         return true;
     }
+
+    /// <summary>
+    /// Adds the entries of a restored ZIP: only those of <paramref name="people"/> (whose diary
+    /// the restoring account may see, <see cref="DiaryAccess"/>), cleaned like new entries, and
+    /// only ones not already there (same id), so a restore never removes or doubles an entry.
+    /// Entries older than <see cref="KeepDays"/> are not taken. Returns how many were added.
+    /// </summary>
+    public int Restore(IEnumerable<DiaryEntry> entries, IReadOnlySet<string> people, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(people);
+        var candidates = entries
+            .Where(e => !string.IsNullOrWhiteSpace(e.Id) && people.Contains(e.PersonId) && e.At >= now.AddDays(-KeepDays))
+            .Select(Cleaned)
+            .Where(e => e.IsValid)
+            .ToList();
+        if (candidates.Count == 0)
+        {
+            return 0;
+        }
+
+        var added = 0;
+        Change(now, all =>
+        {
+            var known = all.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+            foreach (var entry in candidates.Where(e => known.Add(e.Id)))
+            {
+                all.Add(entry);
+                added++;
+            }
+        });
+        return added;
+    }
+
+    private static DiaryEntry Cleaned(DiaryEntry entry) => entry with
+    {
+        Id = string.IsNullOrWhiteSpace(entry.Id) ? StoreText.NewId() : entry.Id,
+        Title = DiaryEntry.Clean(entry.Title),
+        Note = DiaryEntry.Clean(entry.Note),
+        Foods = entry.Kind == DiaryKind.Meal && entry.Foods is { Count: > 0 } foods ? foods : null,
+        IsTest = entry.Kind == DiaryKind.Meal && entry.IsTest,
+    };
 
     /// <summary>Removes one of the person's entries.</summary>
     public void Remove(string? id, string? personId, DateTimeOffset now) =>
