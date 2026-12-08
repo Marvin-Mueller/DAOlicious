@@ -81,6 +81,9 @@ versioned and tested on both sides: `data/recipes-db-contract.json`, described i
 `ingest/daolicious_ingest/write_db.py`, reading in `src/DAOlicious.Data/SqliteRecipeQuery.cs`,
 version of the flags in `flags_version`, fingerprint of the rating rules in `rules_stamp`
 (after updates the ingest re-rates outdated rows at startup, [ADR 0019](adr/0019-re-rating-after-updates.md)).
+Precomputed step data lives there too: `techniques_json` on `recipes` and `recipe_variants`
+(kitchen techniques per stored German step, `techniques.py`, [ADR 0054](adr/0054-technique-how-tos-as-tagged-steps.md));
+the runtime only maps the ids to embedded how-to articles (`Recipes/StepHowTos`).
 Change them only together: skill
 `.claude/skills/change-schema`. The only exception: the runtime deletes rows permanently
 (`SqliteRecipeCommands`, after 7 days in the trash, ADR 0013).
