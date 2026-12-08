@@ -183,15 +183,7 @@ public static class MealPlanEndpoints
         {
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
-            var language = LanguagePreference.Resolve(ctx).Content;
-            // Leftover meals are bought with their cooking day: it cooks for both parties.
-            var all = plan.GetAll();
-            var meals = CookOnce.Cookings(MealPlan.InWeek(all, weekStart).Where(m => m.Day >= today), all)
-                .Select(c => (Cooking: c, Recipe: recipes.GetById(c.Meal.RecipeId, language)))
-                .Where(c => c.Recipe is not null)
-                .Select(c => Cooked(c.Recipe!, c.Cooking, audiences))
-                .ToList();
-
+            var meals = Upcoming(plan.GetAll(), weekStart, today, recipes, LanguagePreference.Resolve(ctx).Content, audiences);
             var byRecipe = MealPlan.ShoppingEntries(meals, StoreText.NewId, id => extras.Get(id).Servings);
             foreach (var (recipeId, entries) in byRecipe)
             {
@@ -203,6 +195,19 @@ public static class MealPlanEndpoints
 
         return app;
     }
+
+    /// <summary>
+    /// The rest of the week from <paramref name="today"/> as it is shopped for: leftover meals are
+    /// bought with their cooking day, which cooks for both parties. Same meals for "Woche auf die
+    /// Einkaufsliste" and the week's shopping cost (ADR 0044).
+    /// </summary>
+    public static IReadOnlyList<PlannedCooking> Upcoming(
+        IReadOnlyList<PlannedMeal> all, DateOnly weekStart, DateOnly today, IRecipeQuery recipes, ContentLanguage? language,
+        AudienceResolver audiences) =>
+        [.. CookOnce.Cookings(MealPlan.InWeek(all, weekStart).Where(m => m.Day >= today), all)
+            .Select(c => (Cooking: c, Recipe: recipes.GetById(c.Meal.RecipeId, language)))
+            .Where(c => c.Recipe is not null)
+            .Select(c => Cooked(c.Recipe!, c.Cooking, audiences))];
 
     /// <summary>
     /// The party of the cooking day plus everyone eating from the batch; portions for all meals
