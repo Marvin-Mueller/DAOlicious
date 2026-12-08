@@ -215,6 +215,7 @@ public static class ShoppingEndpoints
             return Results.LocalRedirect(PagePath);
         });
 
-        return app;
+        // Shopping together (wish 42b, ADR 0064): the split of the trip lives on the trip card.
+        return app.MapShoppingTogetherEndpoints();
     }
 }
