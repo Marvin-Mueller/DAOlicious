@@ -1,0 +1,10 @@
+/* Low FODMAP reintroduction in the diary phase card (DiaryFodmapGroups.razor): one row per
+   group, its tests and the person's result as a small pill, the result button on the right. */
+.diary-phase__subtitle { font-size: var(--text-md); font-weight: var(--weight-strong); margin: var(--space-3) 0 0; }
+.diary-hints__list.diary-fodmap { gap: var(--space-3); }
+.diary-hint.diary-fodmap__group { align-items: center; flex-wrap: nowrap; }
+.diary-fodmap__text { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
+.diary-fodmap__text .diary-hint__name { flex-basis: 100%; }
+/* The pill itself shares the diary's badge rules (diary.css); "gemieden" stays quiet. */
+.diary-fodmap__state:not(.diary-fodmap__state--allowed) { color: var(--color-text-2); }
+.diary-fodmap__form { flex-shrink: 0; }

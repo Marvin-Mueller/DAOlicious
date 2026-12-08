@@ -6,6 +6,7 @@ using DAOlicious.Domain;
 using System.Security.Claims;
 using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
@@ -133,7 +134,11 @@ public sealed class DataExportTests : IDisposable
         var accounts = new AccountStore(Path.Combine(_dir, AccountStore.FileName), TimeProvider.System);
         Assert.True(accounts.TryCreate(new Account { Id = "a1", Name = "Kim", ProfileId = "kim", SecurityStamp = "s" }));
         Assert.True(accounts.TryCreate(new Account { Id = "a2", Name = "Robin", ProfileId = "robin", SecurityStamp = "s" }));
-        var services = new ServiceCollection().AddSingleton(accounts).BuildServiceProvider();
+        var services = new ServiceCollection()
+            .AddSingleton(accounts)
+            .AddSingleton(new HouseholdRegistry(new HouseholdStores(HouseholdRegistry.HomeId, new HouseholdFolder(_dir), TimeProvider.System)))
+            .AddHttpContextAccessor()
+            .BuildServiceProvider();
         var asRobin = new DefaultHttpContext
         {
             RequestServices = services,

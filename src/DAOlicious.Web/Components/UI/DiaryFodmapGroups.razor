@@ -1,0 +1,40 @@
+@using DAOlicious.Web.Diary
+
+@* Low FODMAP reintroduction (wish 8b): one row per group with its test meals and the person's
+   result. The result is the setting itself: "Tolerated" stops avoiding the group, "Avoid
+   again" brings it back; nothing is stored twice. *@
+<h3 class="diary-hints__title">@T["Diary.Fodmap.Groups"]</h3>
+<ul class="diary-hints__list diary-fodmap" data-fodmap-groups>
+    @foreach (var result in Results)
+    {
+        <li class="diary-hint diary-fodmap__group" data-group="@result.Group">
+            <span class="diary-fodmap__text">
+                <span class="diary-hint__name">@DiaryText.Group(result.Group, T)</span>
+                <span class="diary-hint__count">@(result.Tests > 0
+                    ? T["Diary.Phase.TestResult", result.Tests, result.WithComplaints]
+                    : T["Diary.Fodmap.NotTested"])</span>
+                <span class="diary-fodmap__state @(result.Avoided ? "" : "diary-fodmap__state--allowed")">@(result.Avoided
+                    ? T["Diary.Fodmap.Avoided"]
+                    : T["Diary.Fodmap.Allowed"])</span>
+            </span>
+            <form method="post" action="/tagebuch/fodmap-ergebnis" data-enhance class="diary-fodmap__form">
+                <AntiforgeryToken />
+                <input type="hidden" name="personId" value="@PersonId" />
+                <input type="hidden" name="group" value="@result.Group" />
+                <input type="hidden" name="tolerated" value="@(result.Avoided ? "true" : "false")" />
+                <button type="submit" class="btn btn--secondary">@(result.Avoided
+                    ? T["Diary.Fodmap.Tolerated"]
+                    : T["Diary.Fodmap.AvoidAgain"])<span class="visually-hidden"> (@DiaryText.Group(result.Group, T))</span></button>
+            </form>
+        </li>
+    }
+</ul>
+<p class="hint">@T["Diary.Fodmap.ResultHint"]</p>
+
+@code {
+    /// <summary>The six groups with tests and current result.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<FodmapGroupResult> Results { get; set; } = [];
+
+    /// <summary>Whose diary it is.</summary>
+    [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+}

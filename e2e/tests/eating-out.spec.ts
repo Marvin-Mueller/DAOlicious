@@ -49,3 +49,47 @@ test('A person\'s kitchen card opens from their settings page', async ({ page })
   await expect(page.locator('#kitchen-card')).toBeVisible();
   await expect(page.locator('.audience')).toHaveCount(0);
 });
+
+test('"Share card" opens one sheet: image, text and print; the language is remembered', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+  await page.goto('/auswaerts');
+  await page.locator('.eat__languages a', { hasText: 'Français' }).click();
+  await expect(page).toHaveURL(/sprache=fr/);
+
+  // The actions stay on one row on the phone: full screen and share, nothing wraps alone.
+  const full = page.locator('[data-card-full]');
+  const share = page.locator('[data-tour="kitchen-card-share"]');
+  await expect(full).toBeVisible();
+  await expect(share).toBeVisible();
+  const [a, b] = [await full.boundingBox(), await share.boundingBox()];
+  expect(Math.abs((a?.y ?? 0) - (b?.y ?? 1))).toBeLessThan(4);
+
+  await share.click();
+  const sheet = page.locator('#card-share');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: 'Karte teilen' })).toBeVisible();
+  await expect(sheet.locator('[data-print]')).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  // Without a share sheet for files (desktop Chromium in CI) the image is saved instead.
+  const image = sheet.locator('[data-card-image]');
+  await expect(image).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), image.click()]);
+  expect(download.suggestedFilename()).toBe('kitchen-card-fr.png');
+  const size = (await download.createReadStream().then(s => new Promise<number>(done => {
+    let n = 0; s.on('data', (c: Buffer) => { n += c.length; }); s.on('end', () => done(n));
+  })));
+  expect(size).toBeGreaterThan(5000);
+
+  await sheet.locator('button[popovertargetaction="hide"]').click();
+  await expect(sheet).toBeHidden();
+
+  // Next time the card opens in French without choosing again.
+  await page.goto('/auswaerts');
+  await expect(page.locator('#kitchen-card')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('.eat__languages a[aria-current="true"]')).toContainText('Français');
+
+  expect(errors).toEqual([]);
+});
