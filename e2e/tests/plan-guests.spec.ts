@@ -3,8 +3,9 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 // Cooking for guests (ADR 0047): the host makes a link for a meal on the week plan, a guest
 // without an account answers it, joins the party of the dish and can withdraw again. Day
-// nine ahead, so the shared week plan of the other plan specs (days 0 to 6) never overlaps.
-// Phone run only; the dish and the guest are removed again and the link is ended.
+// twelve ahead, so the shared week plan of the other plan specs (days 0 to 6, the move spec's
+// day 9, days 10 and 11 below) never overlaps: the menu step counts every dish of the day.
+// Phone run only; the dishes and the guest are removed again and the link is ended.
 
 const recipe = '/recipe/yellow-kartoffelgratin';
 
@@ -15,7 +16,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await page.goto(recipe);
   await page.locator('.plan-cta > summary').click();
   const select = page.locator('form[action="/woche/planen"] select[name=day]');
-  const day = (await select.locator('option').nth(9).getAttribute('value'))!;
+  const day = (await select.locator('option').nth(12).getAttribute('value'))!;
   await select.selectOption(day);
   await page.locator('form[action="/woche/planen"] select[name=meal]').selectOption('Dinner');
   await afterPost(page, () => page.locator('form[action="/woche/planen"] button[type=submit]').click());
@@ -55,13 +56,36 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await expect(strip).toContainText('Lena');
   await expect(dayBox.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) })).toContainText('Lena');
 
+  // Menu for everyone (wish 21c): with the dish removed, the suggestion plans the courses that
+  // suit host and guest. The demo recipes are main dishes; other specs may import a starter or
+  // dessert into the shared household first, so the count of courses is not fixed.
+  const meals = dayBox.locator('.plan-meal');
+  await afterPost(page, () => meals.first().locator('form[action="/woche/entfernen"] button').click());
+  await expect(meals).toHaveCount(0);
+  // The outcome shows inside the strip, where the thumb is (the page scrolls back to the button).
+  const suggest = strip.getByRole('button', { name: 'Menü für alle vorschlagen' });
+  const notice = strip.locator('.plan-guests__notice');
+  await afterPost(page, () => suggest.click());
+  await expect(notice).toHaveText(/Gänge? für alle eingeplant\./);
+  await expect(notice).toBeInViewport();
+  await expect(suggest).toBeInViewport();
+  const courses = await meals.count();
+  expect(courses).toBeGreaterThan(0);
+  await expect(meals.first()).toContainText('Lena');
+  await expectNoHorizontalScroll(page);
+  // Again: every course that fits is planned already, so nothing new comes in.
+  await afterPost(page, () => suggest.click());
+  await expect(notice).toHaveText(/Kein passendes Menü gefunden|schon Vorspeise, Hauptgericht und Dessert/);
+  await expect(notice).toBeInViewport();
+  await expect(meals).toHaveCount(courses);
+
   // The guest withdraws on the same device: gone from strip and table.
   await guest.getByRole('button', { name: 'Angaben zurückziehen' }).click();
   await expect(guest.getByText('Deine Angaben sind gelöscht.')).toBeVisible();
   await guestContext.close();
   await page.reload();
   await expect(strip).toContainText('Noch keine Antwort.');
-  await expect(dayBox.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) })).not.toContainText('Lena');
+  await expect(meals.first()).not.toContainText('Lena');
 
   // Clean up: end the link (it then opens nothing) and remove the dish.
   await afterPost(page, () => strip.getByRole('button', { name: 'Link beenden' }).click());
@@ -70,9 +94,10 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await other.goto(link);
   await expect(other.locator('h1')).toHaveText('Diese Einladung ist vorbei');
   await other.close();
-  const meal = dayBox.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
-  await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').click());
-  await expect(meal).toHaveCount(0);
+  for (let left = courses; left > 0; left--) {
+    await afterPost(page, () => meals.first().locator('form[action="/woche/entfernen"] button').click());
+    await expect(meals).toHaveCount(left - 1);
+  }
 });
 
 // Shared steps of the tests below: a dinner dish on day `index`, the week of that day, a link.

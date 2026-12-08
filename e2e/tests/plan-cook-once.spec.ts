@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 
 // Meal prep (ADR 0042): a dish cooked ahead for the next day and the freezer, from the
 // "Vorkochen" sheet. Days five and six ahead and another recipe than plan-leftovers.spec.ts, so the shared week
-// plan of both specs never overlaps. Phone run only.
+// plan of both specs never overlaps. Phone run only, in the serial project "handy-plan" (playwright.config.ts).
 
 const recipe = '/recipe/yellow-kartoffelgratin';
 
@@ -18,8 +18,7 @@ async function plan(page: Page, dayIndex: number): Promise<string> {
   return value!;
 }
 
-test('Week plan: cook ahead for the next day and the freezer, then cook fresh again', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy', 'shared week plan, phone run only');
+test('Week plan: cook ahead for the next day and the freezer, then cook fresh again', async ({ page }) => {
 
   const first = await plan(page, 5);
 

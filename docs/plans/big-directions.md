@@ -526,6 +526,9 @@ several pages into one reviewed draft.
   recipe image, `recipe_images.py`); own photos per step can be added like recipe media
   (#60). The cooking mode shows them under the step, tap to enlarge. No hosting of
   third-party videos: a video is a link to the source.
+- **Design (41a):** [ADR 0060](../adr/0060-step-media-stored-per-step-index.md), plan
+  [auto-2026-12-08-step-media-design.md](auto-2026-12-08-step-media-design.md): source
+  pictures only when the step counts match, own photo per step as a household extra.
 
 ## 42 Shopping together, live
 
