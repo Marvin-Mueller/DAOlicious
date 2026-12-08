@@ -245,6 +245,8 @@
   "Home.Filter.Favorites": "Favorite",
   "Home.Filter.Liked": "Schmöckt aune",
   "Home.Filter.Liked.Hint": "Ohni das, wo öpper am Tisch nid mag",
+  "Home.Filter.Season": "Saison",
+  "Home.Filter.Season.Hint": "Hauptzuetate grad frisch us dr Schwiz",
   "Home.Filter.Remove": "{0} wäg",
   "Home.Filter.Reset": "Filter zrügg setze",
   "Home.Filter.Time": "Zyt",
@@ -1343,5 +1345,5 @@
   "Season.Line": "Grad Saison",
   "Season.Hint": "Grad Saison ir Schwiz",
   "Help.Season.Q": "Was heisst „Saison“?",
-  "Help.Season.A": "Es Rezäpt het ds Blatt, we aui Hauptzuetate, wo ne Saisonkaländer hei, dä Monet frisch us dr Schwiz chöme; ir Zuetateliste steit's o bi dr einzelne Zuetat. Lagerwar wie Öpfu im März zeut nid. Rezäpt ohni so ne Zuetat überchöme kes Blatt, u d Saison änderet nie d Ample. D Mönet si vorsichtig nach öffentleche Saisonkaländer zämegstellt (Ebenrain Baselland, WWF Schwiz, Schwizer Purenverband) u eher knapp gfasst; einzelni Mönet chöi abwiche."
+  "Help.Season.A": "Es Rezäpt het ds Blatt, we aui Hauptzuetate, wo ne Saisonkaländer hei, dä Monet frisch us dr Schwiz chöme; ir Zuetateliste steit's o bi dr einzelne Zuetat. Lagerwar wie Öpfu im März zeut nid. Rezäpt ohni so ne Zuetat überchöme kes Blatt, u d Saison änderet nie d Ample. D Mönet si vorsichtig nach öffentleche Saisonkaländer zämegstellt (Ebenrain Baselland, WWF Schwiz, Schwizer Purenverband) u eher knapp gfasst; einzelni Mönet chöi abwiche. Dr Filter „Saison“ zeigt nume so Rezäpt, u „Wuche fülle“ nimmt se zersch, we si süsch glich guet passe."
 }
