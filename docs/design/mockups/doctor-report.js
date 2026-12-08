@@ -1,4 +1,4 @@
-// Mock-up of the report contents choice (ADR 0049, plan docs/plans/auto-2026-12-08-care-share-design.md).
+// Mock-up of the report contents choice (ADR 0051, plan docs/plans/auto-2026-12-08-care-share-design.md).
 // Not shipped code: it rewrites the live report page in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), open
 // /tagebuch/bericht?person=standard at 390 px, set `window.MOCK_STATE` and evaluate this

@@ -1,4 +1,4 @@
-# 0049. Sharing the diary with a doctor: the report stays a document the person hands over, no read-only link
+# 0051. Sharing the diary with a doctor: the report stays a document the person hands over, no read-only link
 
 - Status: proposed
 - Date: 2026-12-08

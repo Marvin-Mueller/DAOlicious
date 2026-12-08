@@ -3,7 +3,7 @@
 Status: design done, 29b open · Date: 2026-12-08 · Origin: automatic (wish 29a,
 [big-directions.md](big-directions.md#29-sharing-with-a-doctor-or-dietitian))
 
-Decision: [ADR 0049](../adr/0049-doctor-report-stays-a-document.md). Mock-up:
+Decision: [ADR 0051](../adr/0051-doctor-report-stays-a-document.md). Mock-up:
 [docs/design/mockups/doctor-report.js](../design/mockups/doctor-report.js). Docs only, no
 product code.
 
@@ -27,7 +27,7 @@ Two things are missing today:
 1. **Read-only link with expiry, revocation and a view log** (original 29b). Rejected:
    first unauthenticated page with health data, links travel and get opened by scanners
    (a useless view log), revocation does not undo a saved copy, a doctor's record wants a
-   dated document. Details in ADR 0049; line in `docs/product/rejected.md`.
+   dated document. Details in ADR 0051; line in `docs/product/rejected.md`.
 2. **Read-only account for the doctor.** Breaks the household boundary (ADR 0036) and needs
    a passkey per practice.
 3. **Send by mail from the app.** Needs a mail service (account, cost); the phone's share
@@ -122,7 +122,7 @@ Tagebuch?" with the parts, notes off by default, and print or share as PDF.
 
 ## Out of scope
 
-- Any link, token or view log for third parties (rejected, ADR 0049).
+- Any link, token or view log for third parties (rejected, ADR 0051).
 - Structured export for practice software (the nutrition CSV, wish 12g, is the pattern if
   asked for).
 - Anonymising names inside notes.
