@@ -55,7 +55,7 @@ else
             <div class="recipe__title-row">
                 <h1 class="recipe__title">@_recipe.Title</h1>
                 <div class="recipe__tools">
-                    <RecipeShare Title="@_recipe.Title" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line)" />
+                    <RecipeShare Title="@_recipe.Title" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShowAdapted ? _adapted : null)" />
                     <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@_recipe.Id" />
@@ -338,7 +338,7 @@ else
     private double _factor = 1.0;
 
     private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
-    private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{(ShowOriginal ? "?original=1" : "")}";
+    private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{UI.RecipeAdaptSwitch.Query(ShowOriginal, _adapted is not null && !ShowAdapted)}";
 
     protected override void OnParametersSet()
     {

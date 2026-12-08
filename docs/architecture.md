@@ -103,6 +103,13 @@ The site password (Basic auth, secret `SITE_PASSWORD`) only opens `/ops/*` for m
 passkey steps, static files) and `/api` (`X-DAO-Token`), `/healthz`, `/teilen/…` stay open;
 they check for themselves.
 
+The native app (ADR 0037) talks to `/api/app/v1` (`Api/AppApi.cs`, contract in
+`Api/AppApiContracts.cs`): it signs in with the same passkeys and gets a token per device
+(`Authorization: Bearer daoapp_…`, only its hash in `accounts.json`, `AppDevice`), which ends
+with sign-out or when the account's security stamp changes. The routes only read stored data
+(recipes with their stored flags, people, groups); the app rates on the device with
+`DAOlicious.Domain`. A breaking change gets a new version prefix.
+
 ## Operations
 
 Fly.io, exactly one machine with volume `/data` ([ADR 0003](adr/0003-hosting-fly-one-machine.md)),

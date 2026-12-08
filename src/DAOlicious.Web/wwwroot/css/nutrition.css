@@ -1,0 +1,54 @@
+/* "Nährwerte pro Person" at the end of the ingredients (RecipeNutrition.razor, ADR 0031).
+   Quiet on purpose: values in the secondary text colour, the "vom Tag" column never coloured,
+   no traffic-light colours anywhere (nutrition is information, not a rating). */
+.nutri {
+    margin-top: var(--space-5);
+    border-top: 1px solid var(--color-line);
+}
+.nutri__summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
+    min-height: var(--tap-min);
+    padding-block: var(--space-3);
+    cursor: pointer;
+    list-style: none;
+}
+.nutri__summary::-webkit-details-marker { display: none; }
+.nutri__label { font-weight: var(--weight-medium); margin-inline-end: auto; }
+.nutri__short {
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+    font-variant-numeric: tabular-nums;
+}
+.nutri__chevron {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-text-2);
+    transition: transform var(--dur-fast) var(--ease);
+}
+.nutri[open] .nutri__chevron { transform: rotate(180deg); }
+.nutri__summary:hover .nutri__short { color: var(--color-text); }
+
+.nutri__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+.nutri__table th,
+.nutri__table td {
+    padding-block: var(--space-2);
+    text-align: end;
+    font-weight: var(--weight-regular);
+}
+.nutri__table tbody th { text-align: start; }
+.nutri__table tbody tr + tr { border-top: 1px solid var(--color-line); }
+.nutri__table thead th { padding-block: 0; font-size: var(--text-sm); color: var(--color-text-2); }
+.nutri__share { width: 4.5rem; color: var(--color-text-2); }
+.nutri__sub th { padding-inline-start: var(--space-4); color: var(--color-text-2); }
+.nutri__note { margin-top: var(--space-3); }
+
+@media print {
+    .nutri:not([open]) { display: none; }
+}

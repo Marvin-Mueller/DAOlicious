@@ -210,11 +210,9 @@ public static partial class VerdictEndpoints
         }
 
         var client = LoginThrottle.ClientKey(ctx);
-        if (throttle.RetryAfterSeconds(client) is { } retryAfter)
+        if (TooManyAttempts(ctx, throttle, client) is { } tooMany)
         {
-            ctx.Response.Headers.RetryAfter = retryAfter.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            return Results.Json(new ErrorResponse("too_many_attempts"),
-                statusCode: StatusCodes.Status429TooManyRequests);
+            return tooMany;
         }
 
         var providedHeader = ctx.Request.Headers["X-DAO-Token"].FirstOrDefault();
@@ -260,6 +258,18 @@ public static partial class VerdictEndpoints
     /// </summary>
     private static bool IsChefkochLink(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && WebRecipeId.IsChefkochHost(uri.Host);
+
+    /// <summary>A 429 answer with <c>Retry-After</c> while <paramref name="client"/> is throttled, else null (shared with the app API).</summary>
+    internal static IResult? TooManyAttempts(HttpContext ctx, LoginThrottle throttle, string client)
+    {
+        if (throttle.RetryAfterSeconds(client) is not { } retryAfter)
+        {
+            return null;
+        }
+
+        ctx.Response.Headers.RetryAfter = retryAfter.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return Results.Json(new ErrorResponse("too_many_attempts"), statusCode: StatusCodes.Status429TooManyRequests);
+    }
 
     private static IResult Unauthorized() =>
         Results.Json(new ErrorResponse("unauthorized"),

@@ -55,3 +55,31 @@ test('Green and Red recipes have no switch', async ({ page }) => {
   await page.goto('/recipe/red-shakshuka');
   await expect(page.locator('[data-tour="recipe-adapt"]')).toHaveCount(0);
 });
+
+test('Cooking mode follows the chosen version', async ({ page, hasTouch }) => {
+  // Wish 15d: "Schritt für Schritt kochen" carries the switch, so cooking shows the same text.
+  const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const cook = page.getByRole('link', { name: 'Schritt für Schritt kochen' });
+
+  await page.goto(recipe);
+  await tap(cook);
+  await expect(page).toHaveURL(/\/kochen$/);
+  const prepare = page.locator('#schritt-0');
+  await expect(prepare.locator('mark.adapted')).toHaveText([/Laktosefreie Sahne|Laktosefreier Rahm/]);
+  await expect(prepare).toContainText(/statt (Sahne|Rahm)/);
+  await expect(page.locator('.cook-step__text mark.adapted--step').first()).toContainText(/Laktosefreie Sahne|Laktosefreier Rahm/);
+  await expectNoHorizontalScroll(page);
+
+  // Closing leads back to the same version; "Original" there opens cooking as written.
+  await tap(page.getByRole('link', { name: 'Kochmodus beenden' }));
+  await expect(page).not.toHaveURL(/fassung=/);
+  await tap(page.getByRole('navigation', { name: 'Fassung' }).getByRole('link', { name: 'Original' }));
+  await expect(page).toHaveURL(/fassung=original/);
+  await tap(cook);
+  await expect(page).toHaveURL(/\/kochen\?fassung=original$/);
+  await expect(page.locator('mark.adapted')).toHaveCount(0);
+  await expect(page.locator('#schritt-0')).toContainText(/(Sahne|Rahm)/);
+  expect(errors).toEqual([]);
+});
