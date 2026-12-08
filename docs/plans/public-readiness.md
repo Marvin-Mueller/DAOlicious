@@ -133,10 +133,31 @@ that misbehaves or was created by mistake.
 - A wrong name deletes nothing.
 
 ## Stage 3: abuse handling and cost check
-- Household one sees per household: created, accounts, recipes, folder size; can pause a
-  household (sign-in refused with a clear text) or delete it (stage 2).
-- `/ops/status` gains the volume use and the household count against the limits, so the
-  live check and Marvin see when the one machine gets tight; no new machine, no autoscaling.
+| Part | State |
+|---|---|
+| 1. Capacity in `/ops/status` | built |
+| 2. Overview and pause in "Other households" | next, after stage 2 has landed (same component as the delete) |
+
+- **Part 1:** `/ops/status` reports the further households against the sign-up limit and
+  the volume's use, so the live check and Marvin see when the one machine gets tight; no new
+  machine, no autoscaling, more volume only by Marvin.
+  - `Operations/CapacityCheck.cs` (pure): `HouseholdPercent`, `DiskUsedPercent`,
+    `HouseholdsTight`, `DiskTight`, `Tight` (80 %); `FolderSize.Of(dir)` beside it (0 for a
+    missing or unreadable folder).
+  - `/ops/status`: `households { count, limit, accountsPerHousehold, largest[5] { id,
+    createdAt, bytes } }` and `capacity { householdPercent, diskUsedPercent, tight }`; ids
+    and sizes only, never names or content. Access unchanged (site password or agent key,
+    ADR 0038); runtime reads only the index file and folder sizes.
+  - `scripts/live-check.sh` prints one `WARN capacity tight …` line; exit code unchanged.
+  - Rejected: an alert of its own when tight (the scheduled ops check and the live check
+    already read `/ops/status`); failing the live check when tight (tight is Marvin's
+    decision, not a broken deploy).
+  - Tests: `CapacityCheckTests` (thresholds, unknown volume, folder size),
+    `OpsEndpointTests` (a created household shows with id and size, never its name).
+  - Risk: summing a large household folder costs some file system calls per status
+    request; acceptable while households are few and only the five largest are listed.
+- **Part 2:** household one sees per household created, accounts, recipes and folder size;
+  can pause a household (sign-in refused with a clear text) or delete it (stage 2).
 
 ## Test strategy (stage 1)
 - `SignUpLimitsTests`: pure rules, configuration parsing, `Join` beyond the limit, counting
