@@ -470,6 +470,12 @@ A week plan from favourites everyone likes and tolerates.
 - A mode of "Fill the week" (#48, #107): picks from recipes rated well by every person of
   the party (35) and Green (Yellow only if the party allows substitutes), still with the
   stable order per week (determinism). Variety rules from #107 apply.
+- **Decided (37a, [ADR 0057](../adr/0057-surprise-me-fills-the-week-from-dishes-everyone-liked.md)):**
+  a quiet "Überrasch mich" button in the "Woche füllen" form, shown only when something
+  fits; pool = every person of the party gave 4 or 5 stars, nobody's latest "Vertragen?" is
+  no, Green before Yellow, never Red, the heart is no criterion; all "Woche füllen" rules
+  (category, recent, variety, season, budget) apply on top; a stable order per week with its
+  own seed; fewer such dishes than evenings leaves the rest open with a notice.
 
 ## 38 Plate photo into the diary
 
@@ -480,6 +486,10 @@ Photograph the finished plate; the app recognises the recipe and logs it.
   that only matches against the household's own recipes and returns candidates; the person
   picks one. No guess at ingredients of unknown dishes, no nutrition estimate from a photo.
   The photo is deleted after matching.
+- **Design (38a):** [ADR 0061](../adr/0061-plate-photo-matches-own-recipes.md) and
+  [plan](auto-2026-12-08-plate-photo-design.md): the meal sheet offers today's planned and
+  cooked dishes first; the photo job picks at most three of the household's own recipes,
+  the person chooses.
 
 ## 39 Cooking course paths
 

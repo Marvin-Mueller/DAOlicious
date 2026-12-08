@@ -89,4 +89,6 @@ Briefly, with a reason.
 - [0055 Rating per person: stars next to "Tolerated it?", never part of the traffic light](0055-rating-per-person.md)
 - [0056 Substitutes: one sheet from the stored flag, household learning only reorders](0056-substitute-sheet-and-household-learning.md)
 - [0059 Cookbook pages: the book is a household detail of the recipe, not a source URL](0059-book-source-as-a-household-detail.md)
+- [0057 "Surprise me" fills the week from dishes everyone liked, as a mode of "Fill the week"](0057-surprise-me-fills-the-week-from-dishes-everyone-liked.md)
 - [0058 Cooking course paths: content files that point at kinds of dishes, progress read from "Vertragen?"](0058-cooking-course-paths-as-content-files-progress-from-answers.md)
+- [0061 Plate photo: today's dishes first, a photo only picks among the household's own recipes](0061-plate-photo-matches-own-recipes.md)

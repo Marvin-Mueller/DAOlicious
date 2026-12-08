@@ -107,4 +107,29 @@ public sealed class TasteRuleTests
         Assert.False(TasteRule.MatchesWhole("Tomates", "tomat"));
         Assert.False(TasteRule.Matches("berries", "berry"));
     }
+
+    [Fact]
+    public void FindHot_OneNotePerMildPersonAndHotLine()
+    {
+        PersonProfile[] people =
+        [
+            new("a", "Marvin", IntoleranceSettings.Default),
+            new("b", "Mia", IntoleranceSettings.Default) { Mild = true },
+        ];
+
+        var notes = TasteRule.FindHot(people, ["1 Chilischote", "", "1 TL Sambal Oelek", "1 Chilischote"]);
+
+        Assert.Equal(
+            [new TasteNote("Mia", "", "1 Chilischote", Hot: true), new TasteNote("Mia", "", "1 TL Sambal Oelek", Hot: true)],
+            notes);
+        Assert.Empty(TasteRule.FindHot([people[0]], ["1 Chilischote"]));
+    }
+
+    [Theory]
+    [InlineData(AgeGroup.Toddler, true)]
+    [InlineData(AgeGroup.Small, true)]
+    [InlineData(AgeGroup.School, false)]
+    [InlineData(AgeGroup.Adult, false)]
+    public void MildByDefault_OnlyForOneToSixYears(AgeGroup group, bool expected) =>
+        Assert.Equal(expected, PersonProfile.MildByDefault(group));
 }
