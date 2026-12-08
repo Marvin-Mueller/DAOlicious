@@ -537,6 +537,7 @@
   "Plan.MealPrep.Intro": "Cook once, eat on several days. Whatever has no day goes into the freezer.",
   "Plan.MealPrep.Days": "When do you eat it again?",
   "Plan.MealPrep.Full": "full",
+  "Plan.MealPrep.OtherBatch": "cooked ahead already",
   "Plan.MealPrep.Freezer": "Freeze extra",
   "Plan.MealPrep.Freezer.Less": "Freeze one portion less",
   "Plan.MealPrep.Freezer.More": "Freeze one portion more",

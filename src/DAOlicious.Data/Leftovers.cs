@@ -66,7 +66,9 @@ public static class Leftovers
             }
         }
 
-        foreach (var batch in meals.Where(m => m.FreezerPortions > 0 && sensitive(m)))
+        // A meal cooked in another one is no batch, even with freezer portions left from before.
+        var linked = CookOnce.CookedIn(meals);
+        foreach (var batch in meals.Where(m => m.FreezerPortions > 0 && !linked.ContainsKey(m.Id) && sensitive(m)))
         {
             roles[batch.Id] = LeftoverRole.CookedForLater;
         }

@@ -22,13 +22,17 @@
             <div class="chip-choices">
                 @foreach (var day in Days)
                 {
-                    <label class="chip @(day.Full ? "chip--disabled" : "")">
+                    <label class="chip @(day.Open ? "" : "chip--disabled")">
                         <input type="checkbox" name="tag" value="@MealPlanEndpoints.Iso(day.Day)" class="visually-hidden"
-                               checked="@day.Ticked" disabled="@day.Full" />
-                        <Icon Name="check" Class="chip__check" />@PlanDates.Weekday(day.Day, T)
+                               checked="@day.Ticked" disabled="@(!day.Open)" />
+                        <Icon Name="check" Class="chip__check" />@ChipLabel(day.Day)
                         @if (day.Full)
                         {
                             <span class="plan-meal-prep__full">@T["Plan.MealPrep.Full"]</span>
+                        }
+                        else if (day.OtherBatch)
+                        {
+                            <span class="plan-meal-prep__full">@T["Plan.MealPrep.OtherBatch"]</span>
                         }
                     </label>
                 }
@@ -64,4 +68,12 @@
     [Parameter] public DateOnly WeekStart { get; set; }
 
     private string SheetId => $"prep-{Meal.Id}";
+
+    // Days in a later week than the cooking day also show the date, so next Wednesday is not
+    // mistaken for the cooking day itself ("Mi, 16. Dezember").
+    private string ChipLabel(DateOnly day) => WeekOf(day) > WeekOf(Meal.Day)
+        ? T["Plan.DayDate", PlanDates.ShortWeekday(day, T), PlanDates.Date(day, T)]
+        : PlanDates.Weekday(day, T);
+
+    private static int WeekOf(DateOnly day) => (day.DayNumber - (((int)day.DayOfWeek + 6) % 7)) / 7;
 }
