@@ -188,6 +188,7 @@ else
     private string _text = "";
     private IReadOnlyList<Market> _markets = [];
     private Market? _trip;
+    private IReadOnlyList<Market> _suggested = [];
     private string? _lastMarket;
     private IReadOnlyList<string>? _walkOrder;
     private IReadOnlyDictionary<string, IReadOnlyList<MarketNote>> _marketNotes = new Dictionary<string, IReadOnlyList<MarketNote>>();
@@ -213,7 +214,11 @@ else
         var entries = Store.GetAll();
         _lines = ShoppingList.Merge(entries);
         _lastMarket = Store.LastTripMarketId();
-        _markets = MarketTrip.Order(Markets.Favourites(), Audiences.LocalNow(), _lastMarket);
+        var favourites = Markets.Favourites();
+        // Without favourites, the chains chosen on this device suggest where to shop.
+        _suggested = MarketTrip.Suggested(favourites, Markets.Snapshot()?.Markets,
+            MarketChains.Parse(HttpContext?.Request.Cookies[MarketChains.Cookie]), Audiences.LocalNow());
+        _markets = favourites.Count > 0 ? MarketTrip.Order(favourites, Audiences.LocalNow(), _lastMarket) : _suggested;
         _trip = MarketTrip.Chosen(_markets, Store.TripMarketId());
         // At the chosen market the list follows the household's walk through it.
         _walkOrder = WalkOrders.For(_trip?.Id);
@@ -258,7 +263,7 @@ else
     // Reachable with an empty list too: choosing markets does not need anything to buy.
     private RenderFragment MarketsSection() => __builder =>
     {
-        <TripMarkets Markets="_markets" Chosen="_trip" Last="@_lastMarket" Notes="_marketNotes" ShowHints="_hasSubstitutes" />
+        <TripMarkets Markets="_markets" Chosen="_trip" Last="@_lastMarket" Notes="_marketNotes" ShowHints="_hasSubstitutes" Suggested="_suggested.Count > 0" />
     };
 
     // Sharing in one sheet: the system share sheet (WhatsApp, Messages, Mail, ...) or copying,

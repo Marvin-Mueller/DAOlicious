@@ -1044,6 +1044,7 @@
   "Shopping.Trip.Again": "Wieder hier einkaufen",
   "Shopping.Trip.Here": "Du kaufst hier ein",
   "Shopping.Trip.End": "Nicht mehr hier",
+  "Shopping.Trip.Suggested": "Aus deinen Ketten in der Nähe. Kaufst du hier ein, kommt der Markt zu „Deine Märkte“.",
   "Shopping.Walk.Open": "Laufweg",
   "Shopping.Walk.OpenLabel": "Laufweg bei {0} anpassen",
   "Shopping.Walk.Title": "Euer Laufweg bei {0}",
