@@ -3,3 +3,8 @@
 .plan-guests__menu {
     margin-block: var(--space-2);
 }
+
+/* The outcome of the tap, right under the button (the post keeps the scroll position). */
+.plan-guests__notice {
+    margin-block-end: var(--space-2);
+}

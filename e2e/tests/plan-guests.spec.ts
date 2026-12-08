@@ -60,11 +60,17 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   const meals = dayBox.locator('.plan-meal');
   await afterPost(page, () => meals.first().locator('form[action="/woche/entfernen"] button').click());
   await expect(meals).toHaveCount(0);
-  await afterPost(page, () => strip.getByRole('button', { name: 'Menü für alle vorschlagen' }).click());
-  await expect(page.locator('.notice').filter({ hasText: '1 Gang für alle eingeplant.' })).toBeVisible();
+  // The outcome shows inside the strip, where the thumb is (the post keeps the scroll position).
+  const suggest = strip.getByRole('button', { name: 'Menü für alle vorschlagen' });
+  await afterPost(page, () => suggest.click());
+  await expect(strip.locator('.notice').filter({ hasText: '1 Gang für alle eingeplant.' })).toBeInViewport();
   await expect(meals).toHaveCount(1);
   await expect(meals.first()).toContainText('Lena');
   await expectNoHorizontalScroll(page);
+  // Again: the main dish is there, and no starter or dessert exists in the demo data.
+  await afterPost(page, () => suggest.click());
+  await expect(strip.locator('.notice').filter({ hasText: 'Kein passendes Menü gefunden' })).toBeInViewport();
+  await expect(meals).toHaveCount(1);
 
   // The guest withdraws on the same device: gone from strip and table.
   await guest.getByRole('button', { name: 'Angaben zurückziehen' }).click();

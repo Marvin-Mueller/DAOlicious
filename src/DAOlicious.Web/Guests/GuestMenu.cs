@@ -40,7 +40,8 @@ public static class GuestMenu
     /// planned that day. For variety a course avoids the main ingredients of the other dishes
     /// of the meal while something else is left. A course without a suitable recipe stays open.
     /// </summary>
-    /// <param name="evaluated">The recipe list, evaluated for the whole table (red and deleted ones already left out).</param>
+    /// <param name="evaluated">The recipe list, evaluated for the whole table, Red included (deleted ones left out): a
+    /// planned dish that is Red for the table still counts as its course, it is only never suggested.</param>
     /// <param name="extras">Household changes per recipe id (own categories).</param>
     /// <param name="plan">The whole plan.</param>
     /// <param name="day">Day of the meal.</param>
@@ -56,19 +57,15 @@ public static class GuestMenu
         ArgumentNullException.ThrowIfNull(extras);
         ArgumentNullException.ThrowIfNull(plan);
 
-        var byId = evaluated.ToDictionary(r => r.Id, StringComparer.Ordinal);
         var planned = plan.Where(m => m.Day == day).Select(m => m.RecipeId).ToHashSet(StringComparer.Ordinal);
-        var atTable = plan.Where(m => m.Day == day && m.Meal == meal)
-            .Select(m => byId.GetValueOrDefault(m.RecipeId))
-            .OfType<RecipeListItem>()
-            .ToList();
+        var atTable = AtTable(evaluated, plan, day, meal);
         var taken = atTable.SelectMany(WeekFill.MainsOf).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var seed = $"menu|{MealPlanEndpoints.Iso(day)}|{meal}";
 
         var picks = new List<(MenuCourse, RecipeListItem)>();
         foreach (var (course, tags) in Courses)
         {
-            if (atTable.Any(r => CourseRank(Tags(r, extras), tags) is not null))
+            if (Has(atTable, extras, tags))
             {
                 continue; // the meal has this course already
             }
@@ -96,6 +93,41 @@ public static class GuestMenu
 
         return picks;
     }
+
+    /// <summary>
+    /// How many of the three courses the meal does not have yet. 0 means the meal is complete
+    /// and there is nothing to suggest (not that nothing suits the table).
+    /// </summary>
+    /// <param name="evaluated">The recipe list, Red included (see <see cref="Suggest"/>).</param>
+    /// <param name="extras">Household changes per recipe id (own categories).</param>
+    /// <param name="plan">The whole plan.</param>
+    /// <param name="day">Day of the meal.</param>
+    /// <param name="meal">The meal.</param>
+    public static int OpenCourses(
+        IReadOnlyList<RecipeListItem> evaluated,
+        IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlyList<PlannedMeal> plan,
+        DateOnly day,
+        MealSlot meal)
+    {
+        ArgumentNullException.ThrowIfNull(evaluated);
+        ArgumentNullException.ThrowIfNull(extras);
+        ArgumentNullException.ThrowIfNull(plan);
+        var atTable = AtTable(evaluated, plan, day, meal);
+        return Courses.Count(c => !Has(atTable, extras, c.Tags));
+    }
+
+    /// <summary>The dishes already planned for the meal, whatever their verdict.</summary>
+    private static List<RecipeListItem> AtTable(IReadOnlyList<RecipeListItem> evaluated, IReadOnlyList<PlannedMeal> plan, DateOnly day, MealSlot meal)
+    {
+        var byId = evaluated.ToDictionary(r => r.Id, StringComparer.Ordinal);
+        return [.. plan.Where(m => m.Day == day && m.Meal == meal)
+            .Select(m => byId.GetValueOrDefault(m.RecipeId))
+            .OfType<RecipeListItem>()];
+    }
+
+    private static bool Has(List<RecipeListItem> atTable, IReadOnlyDictionary<string, RecipeExtras> extras, string[] courseTags) =>
+        atTable.Any(r => CourseRank(Tags(r, extras), courseTags) is not null);
 
     private static IReadOnlyList<string> Tags(RecipeListItem recipe, IReadOnlyDictionary<string, RecipeExtras> extras) =>
         RecipeTags.Effective(recipe.Tags, extras.GetValueOrDefault(recipe.Id));

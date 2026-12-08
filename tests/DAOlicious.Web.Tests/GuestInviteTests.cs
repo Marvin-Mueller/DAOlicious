@@ -83,7 +83,7 @@ public sealed class GuestInviteTests : IDisposable
 
         Assert.True(host.Remove(_invites.GetAll().Single(), lena.Id));
         Assert.All(_plan.GetAll(), d => Assert.Equal(_marvin.Id, d.AudienceKey));
-        Assert.Equal(0, Host(Noon.AddDays(1)).PlanMenu(_invites.GetAll().Single(), [("late", "Zu spät")], _marvin.Id));
+        Assert.Null(Host(Noon.AddDays(1)).PlanMenu(_invites.GetAll().Single(), [("late", "Zu spät")], _marvin.Id));
     }
 
     [Fact]

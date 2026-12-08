@@ -91,4 +91,35 @@ public sealed class GuestMenuTests
             Ids(GuestMenu.Suggest(list, NoExtras, [], Day, MealSlot.Dinner)),
             Ids(GuestMenu.Suggest([.. list.Reverse()], NoExtras, [], Day, MealSlot.Dinner)));
     }
+
+    [Fact]
+    public void APlannedDishThatIsRedForTheTable_StillFillsItsCourse_ButRedIsNeverSuggested()
+    {
+        RecipeListItem[] list =
+        [
+            Recipe("red-main", Verdict.Red, "tomate", "hauptgericht"),
+            Recipe("main", Verdict.Green, "huhn", "hauptgericht"),
+            Recipe("red-dessert", Verdict.Red, "schokolade", "dessert"),
+        ];
+
+        var menu = GuestMenu.Suggest(list, NoExtras, [Meal("red-main")], Day, MealSlot.Dinner);
+
+        Assert.Empty(menu);
+        Assert.Equal(2, GuestMenu.OpenCourses(list, NoExtras, [Meal("red-main")], Day, MealSlot.Dinner));
+    }
+
+    [Fact]
+    public void OpenCourses_IsZero_WhenTheMealHasEveryCourse()
+    {
+        RecipeListItem[] list =
+        [
+            Recipe("soup", Verdict.Green, "kürbis", "suppe"),
+            Recipe("main", Verdict.Yellow, "huhn", "hauptgericht"),
+            Recipe("dessert", Verdict.Red, "schokolade", "dessert"),
+        ];
+        PlannedMeal[] plan = [Meal("soup"), Meal("main"), Meal("dessert")];
+
+        Assert.Equal(0, GuestMenu.OpenCourses(list, NoExtras, plan, Day, MealSlot.Dinner));
+        Assert.Equal(3, GuestMenu.OpenCourses(list, NoExtras, plan, Day, MealSlot.Lunch));
+    }
 }
