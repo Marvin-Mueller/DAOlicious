@@ -1,18 +1,9 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // The printer button on the shopping list and the week plan: tapping it opens the print
 // dialog (stubbed here), and the print view keeps the lines but drops every control.
 // Both lists are shared server state, so only the phone run taps through it.
-
-async function afterPost(page: Page, action: () => Promise<void>): Promise<void> {
-  const done = page.evaluate(() => new Promise<void>(resolve => {
-    (window as unknown as { Blazor: { addEventListener: (e: string, f: () => void) => void } })
-      .Blazor.addEventListener('enhancedload', () => resolve());
-  }));
-  await action();
-  await done;
-}
 
 async function stubPrint(page: Page): Promise<void> {
   await page.evaluate(() => {
