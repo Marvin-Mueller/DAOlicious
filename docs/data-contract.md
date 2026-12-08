@@ -1,0 +1,40 @@
+# Data contract of recipes.db
+
+`recipes.db` (SQLite) is the boundary between the Python ingest, which writes it, and the C#
+runtime, which only reads it (and deletes single rows from the trash, ADR 0013). The contract is
+versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
+
+| What | Where |
+|---|---|
+| Machine-readable contract (tables, columns, types, versions) | `data/recipes-db-contract.json` |
+| Schema and migrations (writer) | `ingest/daolicious_ingest/write_db.py` (`create_schema`, `SCHEMA_VERSION`) |
+| Reading | `src/DAOlicious.Data/SqliteRecipeQuery*.cs`, `RecipeTranslations.cs`; versions in `RecipeDbSchema` |
+| Contents of `flags_json` | `src/DAOlicious.Ingest.Cli/Dtos.cs` (`RecipeOutputDto.CurrentFlagsVersion`, ADR 0007) |
+| Tests on both sides | `ingest/tests/test_db_contract.py`, `tests/DAOlicious.Data.Tests/RecipeDbContractTests.cs`, `tests/DAOlicious.Ingest.Cli.Tests/FlagsVersionContractTests.cs` |
+
+## Versions
+
+- **`schemaVersion`** (`PRAGMA user_version`): which tables and columns a file has. The ingest
+  stamps it after all migrations and never lowers it. `0` = file from before the stamp.
+  `/ops/status` shows `schema.db` (the file) next to `schema.app` (the newest version this
+  app knows).
+- **`flagsVersion`** (column `flags_version`, per row): the format of `flags_json`. Rows with an
+  older version are read as "legacy" (flags only for the default profile) until the ingest
+  re-rates them (ADR 0019).
+
+| Schema version | Change |
+|---|---|
+| 1 | First stamped version: `recipes` (20 columns), `recipe_translations`, `ingest_meta` |
+
+## Rules
+
+- Only **add**: new columns nullable or with a default, never drop, rename or retype one, never
+  recreate a table. The DB on the Fly volume holds real data, and an older app image (rollback)
+  must still read a newer file.
+- The reader keeps working without a new column (`ColumnOrNull`, `pragma_table_info`).
+- A new table or column changes, in one PR: the contract file (and the table above),
+  `SCHEMA_VERSION`, `RecipeDbSchema.KnownVersion`, the migration in `create_schema`, the reader.
+  The contract keeps a fingerprint of the tables per schema version (`tablesFingerprints`,
+  frozen in `test_db_contract.py`), so a changed table list without a new version fails CI.
+  A new `flags_json` format raises `flagsVersion` in the contract and in both constants.
+  Step by step: skill `.claude/skills/change-schema`.

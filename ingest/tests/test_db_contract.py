@@ -1,0 +1,118 @@
+"""The recipes.db contract (data/recipes-db-contract.json) seen from the writer.
+
+The C# reader checks the same file (RecipeDbContractTests), so a column added on one
+side only fails one of the two suites. No network, temporary files only.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from daolicious_ingest.write_db import SCHEMA_VERSION, create_schema
+
+CONTRACT_PATH = Path(__file__).resolve().parents[2] / "data" / "recipes-db-contract.json"
+
+# Fingerprints of the tables of every released schema version, frozen here on purpose: a
+# changed table list then fails unless it comes with a new schemaVersion (and a new entry
+# here and in the contract). Never edit a released line.
+RELEASED_FINGERPRINTS = {
+    1: "4692f44f7873d8edd51b27f4720bf285f2dc475bc1cada486872a1c49dade019",
+}
+
+
+def _contract() -> dict[str, Any]:
+    return json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+
+
+def _columns(conn: sqlite3.Connection, table: str) -> list[tuple[str, str]]:
+    # table is a fixed name from the contract file, never input.
+    return [(row[1], row[2].upper()) for row in conn.execute(f"PRAGMA table_info({table})")]
+
+
+def _expected(table: str) -> list[tuple[str, str]]:
+    return [(c["name"], c["type"]) for c in _contract()["tables"][table]]
+
+
+@pytest.fixture
+def conn(tmp_path):
+    connection = sqlite3.connect(str(tmp_path / "recipes.db"))
+    yield connection
+    connection.close()
+
+
+def _fingerprint(tables: dict[str, Any]) -> str:
+    canonical = json.dumps(tables, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def test_schema_version_matches_the_contract():
+    assert _contract()["schemaVersion"] == SCHEMA_VERSION
+
+
+def test_tables_match_the_fingerprint_of_the_current_schema_version():
+    contract = _contract()
+    version = contract["schemaVersion"]
+    assert contract["tablesFingerprints"][str(version)] == _fingerprint(contract["tables"]), (
+        "The tables changed: raise schemaVersion and add a fingerprint for the new version."
+    )
+
+
+def test_released_fingerprints_are_never_edited():
+    contract = _contract()
+    listed = {int(v): f for v, f in contract["tablesFingerprints"].items()}
+    assert sorted(listed) == list(range(1, contract["schemaVersion"] + 1))
+    for version, fingerprint in RELEASED_FINGERPRINTS.items():
+        assert listed[version] == fingerprint
+    assert max(RELEASED_FINGERPRINTS) == contract["schemaVersion"], (
+        "Freeze the fingerprint of the new schema version in RELEASED_FINGERPRINTS."
+    )
+
+
+@pytest.mark.parametrize("table", ["recipes", "recipe_translations", "ingest_meta"])
+def test_fresh_db_has_exactly_the_contract_columns(conn, table):
+    create_schema(conn)
+    assert _columns(conn, table) == _expected(table)
+
+
+def test_contract_lists_every_table_the_ingest_creates(conn):
+    create_schema(conn)
+    tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    assert tables == set(_contract()["tables"])
+
+
+def test_fresh_db_is_stamped_with_the_schema_version(conn):
+    create_schema(conn)
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+
+
+def test_oldest_table_is_migrated_to_the_contract_and_stamped(conn):
+    # The first schema (iteration 1): no times, image, flags version, origin, tags, stamp, servings.
+    conn.execute("""
+        CREATE TABLE recipes (
+            id TEXT PRIMARY KEY, title TEXT NOT NULL, source_url TEXT NOT NULL,
+            verdict INTEGER NOT NULL, has_unfixable_core INTEGER NOT NULL,
+            ingredients_json TEXT NOT NULL, flags_json TEXT NOT NULL, ingested_at TEXT NOT NULL
+        )
+    """)
+    conn.execute(
+        "INSERT INTO recipes VALUES ('a', 'Gratin', 'manual', 1, 0, '[]', '[]', '2026-01-01')"
+    )
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == 0
+
+    create_schema(conn)
+
+    assert sorted(_columns(conn, "recipes")) == sorted(_expected("recipes"))
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+    assert conn.execute("SELECT title FROM recipes WHERE id = 'a'").fetchone()[0] == "Gratin"
+
+
+def test_a_newer_stamp_is_never_lowered(conn):
+    conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION + 1}")
+    create_schema(conn)
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION + 1
