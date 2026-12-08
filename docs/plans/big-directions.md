@@ -345,6 +345,13 @@ Only reminders that save food or health: "freeze the fish today", "the opened sa
 - **Sources of reminders:** perishable lines with a cooking day (#154, #182), pantry
   "opened" (20), freezer dates (24). A scheduled job in the app decides from stored data;
   no LLM.
+- **Decided (30a, [ADR 0049](../adr/0049-reminders-one-daily-digest.md)):** one digest per
+  device and day with the today card's own lines (`ReminderDigest`), kinds opt-in and only
+  once their data exists (fresh, thaw, opened, freezer), one hour per device (default 17:00),
+  a scheduled workflow in the public repo wakes the suspended machine (no always-on or second
+  machine), own small web push sender on the BCL, a row "Erinnerungen" in Settings plus a
+  quiet bell link on the today card. 30b needs Marvin for the VAPID keys, the wake token and
+  the workflow file.
 
 ## 31 Vote on tonight's dish
 
