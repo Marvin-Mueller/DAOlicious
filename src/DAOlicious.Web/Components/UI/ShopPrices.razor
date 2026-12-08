@@ -25,11 +25,13 @@
             @foreach (var (line, i) in Lines.Select((l, i) => (l, i)))
             {
                 var last = ShoppingPriceStore.For(Prices, line.Name);
+                var own = ShoppingPriceStore.Prefill(last, TripMarket);
                 <div class="shop-prices__row">
                     <label for="price-@i" class="shop-prices__name">@line.Name</label>
                     <input type="hidden" name="name" value="@line.Name" />
                     <input id="price-@i" name="price" type="text" inputmode="decimal" autocomplete="off" maxlength="12"
-                           class="input shop-prices__input" value="@(last is null ? "" : last.Amount.ToString("0.00", T.Language.Culture))" />
+                           class="input shop-prices__input" value="@(own is null ? "" : own.Amount.ToString("0.00", T.Language.Culture))"
+                           placeholder="@(own is null && last is not null ? last.Amount.ToString("0.00", T.Language.Culture) : null)" />
                 </div>
             }
             <button type="submit" class="btn btn--secondary">@T["Shopping.Prices.Save"]</button>
@@ -43,6 +45,9 @@
 
     /// <summary>Last paid prices by item.</summary>
     [Parameter, EditorRequired] public IReadOnlyDictionary<string, PaidPrice> Prices { get; set; } = new Dictionary<string, PaidPrice>();
+
+    /// <summary>Name of the trip's market, if one is chosen; prices are noted for it.</summary>
+    [Parameter] public string? TripMarket { get; set; }
 
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? Noted { get; set; }
 }

@@ -157,9 +157,10 @@ public sealed class DataRestoreTests : IDisposable
         ]);
         var jobs = new ImportJobScheduler(TimeProvider.System);
 
-        var (queued, missing) = DataRestoreEndpoints.QueueMissing(result, _query, jobs);
+        var (queued, own, missing) = DataRestoreEndpoints.QueueMissing(result, _query, jobs, Drafts());
 
         Assert.Equal(1, queued);
+        Assert.Equal(0, own);
         Assert.Equal(2, missing);
         Assert.Equal("https://www.chefkoch.de/rezepte/2/neu.html", Assert.Single(jobs.Recent(10)).Url);
     }
@@ -188,7 +189,7 @@ public sealed class DataRestoreTests : IDisposable
         ]);
         var jobs = new ImportJobScheduler(TimeProvider.System);
 
-        var (queued, missing) = DataRestoreEndpoints.QueueMissing(result, _query, jobs);
+        var (queued, _, missing) = DataRestoreEndpoints.QueueMissing(result, _query, jobs, Drafts());
 
         Assert.Equal(1, queued);
         Assert.Equal(0, missing);
@@ -243,6 +244,8 @@ public sealed class DataRestoreTests : IDisposable
 
         Assert.Empty(result.Diary ?? []);
     }
+
+    private DraftStore Drafts() => new(Path.Combine(_to, "import-drafts"), TimeProvider.System);
 
     private byte[] Export(IReadOnlyList<DiaryEntry>? diary = null)
     {

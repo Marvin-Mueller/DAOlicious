@@ -35,6 +35,7 @@ public static class DataRestoreEndpoints
             Profiles.ProfileStore people,
             Diary.DiaryStore diary,
             HttpContext context,
+            DraftStore drafts,
             TimeProvider time,
             ILogger<DataRestoreMarker> logger) =>
         {
@@ -75,30 +76,34 @@ public static class DataRestoreEndpoints
                 });
             }
 
-            var (queued, missing) = QueueMissing(result, recipes, jobs);
+            var (queued, own, missing) = QueueMissing(result, recipes, jobs, drafts);
             // Diary entries only for people this account may see; the people were just restored.
             var visible = Diary.DiaryAccess.Visible(context, people.GetAll()).Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
             var entries = diary.Restore(result.Diary ?? [], visible, time.GetUtcNow());
-            DataRestoreMarker.LogRestored(logger, result.Files, queued, missing, entries);
+            DataRestoreMarker.LogRestored(logger, result.Files, queued, own, missing, entries);
             return Results.LocalRedirect(
-                $"/datenschutz?{ResultKey}=ok&rezepte={queued}&fehlen={missing}&{DiaryKey}={entries}#privacy-restore");
+                $"/datenschutz?{ResultKey}=ok&rezepte={queued}&eigene={own}&fehlen={missing}&{DiaryKey}={entries}#privacy-restore");
         }).WithMetadata(new RequestSizeLimitAttribute(DataRestore.MaxZipBytes + (1024 * 1024)));
 
         return app;
     }
 
     /// <summary>
-    /// Queues a normal import for every listed recipe that is not in the recipe DB and has a
-    /// link that the import accepts; returns how many were queued and how many stay missing
-    /// (own recipes without a link, or links the import refuses).
+    /// For every listed recipe that is not in the recipe DB: queues a normal import when it
+    /// has a link that the import accepts, else stores it again from its text (own recipes:
+    /// a ready draft under the old id, rated anew by the ingest). Returns how many links were
+    /// queued, how many own recipes are being stored and how many stay missing (no link and
+    /// no usable text).
     /// </summary>
-    public static (int Queued, int Missing) QueueMissing(RestoreResult result, IRecipeQuery recipes, IImportJobScheduler jobs)
+    public static (int Queued, int Own, int Missing) QueueMissing(
+        RestoreResult result, IRecipeQuery recipes, IImportJobScheduler jobs, DraftStore drafts)
     {
         ArgumentNullException.ThrowIfNull(result);
         ArgumentNullException.ThrowIfNull(recipes);
         ArgumentNullException.ThrowIfNull(jobs);
+        ArgumentNullException.ThrowIfNull(drafts);
 
-        int queued = 0, missing = 0;
+        int queued = 0, own = 0, missing = 0;
         HashSet<string> seen = [with(StringComparer.OrdinalIgnoreCase)];
         foreach (var recipe in result.Recipes)
         {
@@ -116,13 +121,18 @@ public static class DataRestoreEndpoints
                     queued++;
                 }
             }
+            else if (recipe.CanBeStoredFromText)
+            {
+                _ = jobs.EnqueueSaveDraft(drafts.CreateRestored(recipe.ToDraft()));
+                own++;
+            }
             else
             {
                 missing++;
             }
         }
 
-        return (queued, missing);
+        return (queued, own, missing);
     }
 
     private static IResult Back(string code) => Results.LocalRedirect($"/datenschutz?{ResultKey}={code}#privacy-restore");
@@ -134,6 +144,6 @@ public sealed partial class DataRestoreMarker
     [LoggerMessage(Level = LogLevel.Error, Message = "Data restore failed")]
     internal static partial void LogFailed(ILogger logger, Exception exception);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Data restored: {Files} files, {Queued} recipes queued, {Missing} recipes missing, {DiaryEntries} diary entries added")]
-    internal static partial void LogRestored(ILogger logger, int files, int queued, int missing, int diaryEntries);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Data restored: {Files} files, {Queued} recipes queued, {Own} own recipes stored again, {Missing} recipes missing, {DiaryEntries} diary entries added")]
+    internal static partial void LogRestored(ILogger logger, int files, int queued, int own, int missing, int diaryEntries);
 }

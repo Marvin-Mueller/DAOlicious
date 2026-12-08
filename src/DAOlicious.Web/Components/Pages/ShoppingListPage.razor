@@ -146,7 +146,7 @@ else
                     <li>@LineRow(line)</li>
                 }
             </ul>
-            <ShopPrices Lines="_done" Prices="_prices" />
+            <ShopPrices Lines="_done" Prices="_prices" TripMarket="@_trip?.Name" />
             <form method="post" data-enhance action="/einkauf/erledigte-entfernen">
                 <AntiforgeryToken />
                 <button type="submit" class="btn btn--quiet">@T["Shopping.RemoveDone"]</button>
@@ -225,7 +225,7 @@ else
         _lines = ShoppingList.InWalkingOrder(_lines, _walkOrder);
         _open = [.. _lines.Where(l => !l.Done)];
         _done = [.. _lines.Where(l => l.Done)];
-        _prices = Prices.All();
+        _prices = Prices.All(_trip?.Name); // at a chosen market its own last prices first
         // Headings only help when the list spans more than one department.
         _groups = ShoppingList.ByDepartment(_open, _walkOrder);
         _recipes = [.. entries

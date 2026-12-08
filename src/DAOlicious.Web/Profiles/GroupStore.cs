@@ -6,10 +6,11 @@ namespace DAOlicious.Web.Profiles;
 /// Stores saved groups ("Haushalt" = Marvin + Robin) in <c>groups.json</c> next to the
 /// profiles. User configuration like <see cref="ProfileStore"/>; an empty or missing file
 /// simply means "no groups". At most one group is the default.
+/// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class GroupStore(string filePath)
+public sealed class GroupStore(string filePath, Lock? gate = null)
 {
-    private readonly Lock _gate = new();
+    private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<CookingGroup> _file = new(filePath);
 
     /// <summary>Path of the JSON file.</summary>

@@ -29,6 +29,7 @@
 @code {
     [SupplyParameterFromQuery(Name = DataRestoreEndpoints.ResultKey)] private string? Result { get; set; }
     [SupplyParameterFromQuery(Name = "rezepte")] private int Queued { get; set; }
+    [SupplyParameterFromQuery(Name = "eigene")] private int Own { get; set; }
     [SupplyParameterFromQuery(Name = "fehlen")] private int Missing { get; set; }
     [SupplyParameterFromQuery(Name = DataRestoreEndpoints.DiaryKey)] private int DiaryEntries { get; set; }
 
@@ -39,6 +40,7 @@
         {
             T["Privacy.Restore.Done"],
             Queued > 0 ? T.Plural("Privacy.Restore.Queued", Queued) : null,
+            Own > 0 ? T.Plural("Privacy.Restore.Own", Own) : null,
             Missing > 0 ? T.Plural("Privacy.Restore.Missing", Missing) : null,
             DiaryEntries > 0 ? T.Plural("Privacy.Restore.Diary", DiaryEntries) : null,
         }.OfType<string>()),
