@@ -73,6 +73,21 @@ public sealed class HouseholdRegistry(HouseholdStores home)
         context.Items[CurrentKey] = stores;
         return stores;
     }
+
+    /// <summary>
+    /// Fixes the household of a request that is signed in by other means than the cookie (an
+    /// app's device token, ADR 0037): from here on <see cref="For"/> answers the account's
+    /// household, even if something earlier in the request asked before the token was checked.
+    /// </summary>
+    /// <exception cref="UnknownHouseholdException">The account names a household that does not exist.</exception>
+    public HouseholdStores Pin(HttpContext context, Account account)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(account);
+        var stores = Find(account.HouseholdId) ?? throw new UnknownHouseholdException(account.HouseholdId!);
+        context.Items[CurrentKey] = stores;
+        return stores;
+    }
 }
 
 /// <summary>An account points at a household the registry does not know (never shown as data of another).</summary>

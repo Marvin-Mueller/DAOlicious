@@ -1,0 +1,116 @@
+# 0056. Substitutes: one sheet from the stored flag, household learning only reorders
+
+- Status: accepted
+- Date: 2026-12-08
+
+## Context
+Wish 36 ([big-directions.md](../plans/big-directions.md#36-substitutes-look-up-and-learn)):
+"What instead of parmesan?" in depth, and the household's own experience with substitutes.
+Plan: [auto-2026-12-08-substitutes-design.md](../plans/auto-2026-12-08-substitutes-design.md).
+
+What exists today:
+- **The "why" rows** on the recipe page (`.why`, `FlagText`): ingredient > substitute
+  (`SwapTarget`: name, context such as "zum Backen", "schmeckt anders"), the note and the
+  product hint (#98) below it, "only some of you" (`RecipePartialSwap`).
+- **"Check an ingredient"** (#53, `IngredientCheck`): from the recipe search, per person of
+  "Today for" the verdict and the substitute (`SwapTarget`), no page of its own.
+- **The stored flag** (`FlaggedIngredientDto`, written at ingest): `SuggestedSubstitution`
+  and all candidates in order (`Alternatives`), each `SubstitutionDto` with context,
+  quality, note, product hint, ratio (ADR 0034), the load it still carries (`Remaining`)
+  and its translations. `RecipeEvaluation` picks, per party, the first candidate that works
+  for everyone; the adapted view (ADR 0034), the shopping list and the cooking mode show that
+  one.
+- **Household memories** that learn from use without touching the knowledge base: the own
+  walking order per market, the remembered aisle (`ShoppingAisleMemory`), the usual product
+  per item (11c, `ShoppingProductStore`).
+- **"Vertragen?"** per person after cooking (`RecipeTried`), on the recipe page and the
+  cooking mode's last screen; ADR 0055 adds the stars in the same rows ("Wie war's?").
+
+Open questions: where the details of a substitute live, which facts may show (runtime reads
+stored fields only), what "worked" means next to "tolerated", where it is stored and what it
+may change.
+
+## Decision
+1. **One substitute sheet, opened from the substitute's name.** Wherever `SwapTarget`
+   shows a substitute (the "why" rows, "Check an ingredient"), its name becomes a button that
+   opens a bottom sheet (`[popover].sheet`, design system) for that flag. No new page, no new
+   navigation (#53 decided that the check stays in the search). One component
+   `<SubstituteSheet Flag Sub People>` serves both places, so they never drift apart.
+2. **The sheet shows only what the stored flag carries** (runtime stays read-only, no
+   knowledge-base lookup, CLAUDE.md), in this order:
+   - title "Hafersahne statt Sahne";
+   - **amount:** the ratio as words ("halb so viel", ADR 0034); without a ratio
+     "gleiche Menge" (the data contract says a missing ratio is 1:1);
+   - **where it works:** the context ("überall", "zum Backen", "zum Anbraten", "in Saucen",
+     "als Topping"). "Not for" shows only what the data says: a context other than "Any" reads
+     "nur zum Backen", and the curated note (e.g. "nicht zum Aufschlagen"). No derived
+     "not for" list: a guess here would read like advice;
+   - **taste:** the quality in words ("gleichwertig", "kaum anders", "schmeckt anders");
+   - **what it still brings** for the party: the substitute's own load (`Remaining`), named
+     per person it matters to ("bringt Gluten mit: Lena"), the same sentence logic as the
+     "why" rows;
+   - the **product hint** and the **note**;
+   - **other substitutes** for this ingredient (`Alternatives`), each with one word whether
+     it works for the party, so "what instead of parmesan?" has more than one answer. They
+     are information only: choosing another substitute for a recipe is a later wish
+     ("Ideas for later" in the plan);
+   - **your experience** (decision 4), only when there is any.
+   A row without data is left out, never filled with a placeholder.
+3. **"Hat der Ersatz geklappt?" is a household answer next to "Vertragen?".** In the
+   "Wie war's?" section (ADR 0055) a recipe that the party cooked with substitutes gets one
+   extra row per substitute used: "Hafersahne statt Sahne · Hat's geklappt?" with two quiet
+   buttons (yes, no), optional, no prompt or reminder. "Geklappt" means the dish worked
+   (taste, texture, cooking), never tolerance: whether a person tolerated it stays the
+   per-person "Vertragen?" answer, and the hint under the row says so. One answer per
+   substitute, recipe and day; a second tap the same day replaces it.
+4. **Stored as a household memory, counts only.** A new store
+   `SubstituteExperienceStore` (`substitute-experience.json` in the household folder, built
+   in `HouseholdStores`, listed in `DataFiles` so backup, export and restore carry it, ADR
+   0027, 0036). Entry: original canonical name, substitute (its German display name, the
+   stable key the ingest writes), recipe id, date, worked yes/no. Nothing goes to the
+   knowledge base, the ingest or another household; a renamed substitute in the knowledge
+   base starts with no experience (accepted, said in the plan).
+5. **Learning only reorders, never decides tolerance.** Before `RecipeEvaluation` picks the
+   substitute for a party, the candidates that work for everyone are ordered by the
+   household's balance (answers "geklappt" minus "nicht geklappt"), ties keep the
+   knowledge-base order. Consequences by construction:
+   - the **verdict never changes**: it depends on whether some candidate works, not which
+     one comes first;
+   - a substitute that did not work **moves down but is never hidden**: if it is the only
+     one that works for the party it is still offered (hiding it could turn Yellow into Red);
+   - the chosen substitute is the same everywhere it is read (adapted view, shopping list,
+     cooking mode, nutrition note), because the order is applied in the one place that picks
+     it. A pure function `SubstituteRanking.Order(candidates, experience)` in Data, unit
+     tested, deterministic (same file, same order).
+6. **Words.** "Ersatz" and "geklappt" (dish worked), never "vertragen" for this answer. The
+   glossary in `docs/design/README.md` gets the row "Ersatz hat geklappt" (don't say
+   "vertragen", "bewährt" for it): the dish worked with the substitute; tolerance stays
+   "vertragen".
+
+## Consequences
+- 36b: one sheet component, `SwapTarget` gains an optional sheet trigger, texts in all
+  locales, a sheet test in `e2e/tests/sheets.spec.ts` and a tap test on the phone profile.
+  No DB, contract or ingest change.
+- 36c: one store, one endpoint (form post with `data-enhance`, like "Vertragen?"), the
+  ranking function and one optional parameter on the evaluation; the experience row in the
+  sheet. No change to the verdict, `VerdictRule` or the stored flags.
+- The recipe list's cached rows are untouched; ordering runs per request on the parsed
+  candidates (a few per flag).
+
+## Rejected alternatives
+- **A substitute page or a substitute index:** a second place to look things up; #53 put
+  the check into the search on purpose, and the sheet answers the question where it comes up.
+- **Looking up the knowledge base at runtime** for more facts (all substitutes of an
+  ingredient across recipes, curated "not for" lists): breaks the ingest/runtime split; the
+  stored `Alternatives` already carry every candidate of the flag.
+- **"Worked" per person, or inside `TriedEntry`:** whether a dish worked with oat cream is
+  one result for the table; per-person tolerance already has its answer, and mixing them
+  would let "did not taste right" look like "did not tolerate".
+- **Hiding substitutes that did not work** or letting experience change the verdict: the
+  traffic light stays about tolerance (CLAUDE.md, ADR 0006); a ranking can only change
+  which working substitute is offered first.
+- **Learning into the knowledge base** (household answers changing `substitutions.json`
+  or the ingest order): one household's taste is not curated knowledge, and it would need
+  a re-rating for everyone.
+- **Asking after every cooking** (pop-up, reminder): the row sits in "Wie war's?" where the
+  household already answers; reminders are wish 30 and opt-in.

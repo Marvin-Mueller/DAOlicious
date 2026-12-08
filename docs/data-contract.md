@@ -54,3 +54,23 @@ the same ID from a URL to find a stored recipe without importing it again
 (`WebRecipeId.RecipeIdFor` in `DAOlicious.Web`). Both sides read the shared fixture
 `ingest/tests/fixtures/web_recipe_ids.json`; a change to the URL normalisation changes both
 and the fixture in one PR, and changes the ID of already stored rows (re-import duplicates).
+
+## Menu photo (wish 14c, ADR 0033)
+
+Two job files in the draft folder, not in `recipes.db`, versioned on their own (`v: 1`):
+
+- `menu.json`, written by `daolicious_ingest.menu_photo` and corrected on the review page:
+  `{ "v": 1, "language": "it", "dishes": [{ "name", "type": <dish type of
+  hidden-ingredients.json or null>, "lines": [{ "text": <menu wording>, "de": <German food
+  name>, "main": <bool> }] }] }`.
+- `dishes.json`, written by `menu_photo --rate` through `DAOlicious.Ingest.Cli rate-dishes`
+  (input: the dishes with `canonical_name` per line): `{ "v": 1, "dishes": [{ "name",
+  "lines": [{ "text", "likely", "canonical_name", "role" }], "flags": [<same objects as
+  flags_json>], "likely": [<canonical names of flags that are only likely>], "flags_version" }] }`.
+  `canonical_name` and `role` (`Defining`/`Supporting`) are optional (null for a line that
+  names no food and in menus kept before they were added); the runtime uses them for the
+  party's own experience (`RecipeEvaluation.WithOwnExperience`), like recipe lines.
+
+The web app keeps the rated dishes in the household's `menus.json` (flags as a JSON string,
+read with the recipes' flag parser). Tests on both sides: `test_menu_photo.py`,
+`MenuRatingTests`, `MenuDraftTests`.

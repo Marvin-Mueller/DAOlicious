@@ -1,0 +1,51 @@
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+
+@* Menus on their way (wish 14c): being read or rated, read and still to check, or rated and
+   not looked at yet. A person who left the status page finds them here again; a rated one
+   is kept as soon as it is opened (?entwurf=). Nothing shows when nothing is pending. *@
+@if (_rows.Count > 0)
+{
+    <section class="section" aria-labelledby="menu-pending" data-testid="menu-pending">
+        <h2 id="menu-pending" class="section__title">@T["Menu.Pending"]</h2>
+        <ul class="list">
+            @foreach (var row in _rows)
+            {
+                <li class="row menu-saved">
+                    <a href="@row.Href" class="menu-saved__link">
+                        <span class="menu-saved__title" lang="@row.Language">@row.Title</span>
+                        <span class="hint">@row.State</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    private sealed record Row(string Href, string Title, string? Language, string State);
+
+    private List<Row> _rows = [];
+
+    protected override void OnParametersSet()
+    {
+        var running = Jobs.Recent(50)
+            .Where(static j => j is { Kind: ImportJobKind.ReadMenu or ImportJobKind.RateMenu, IsFinished: false, DraftId: not null })
+            .ToList();
+        var busy = running.Select(static j => j.DraftId!).ToHashSet(StringComparer.Ordinal);
+        var open = Drafts.OpenMenus();
+
+        _rows =
+        [
+            .. running.Select(j => open.FirstOrDefault(m => m.Id == j.DraftId) is { } read
+                ? new Row($"/import/status/{j.Id}", Names(read), read.Language, T["Menu.Job.Rate"])
+                : new Row($"/import/status/{j.Id}", T["Menu.Job.Read"], null, T["Menu.Pending.Wait"])),
+            .. open.Where(m => !busy.Contains(m.Id)).Select(m => m.Rated
+                ? new Row($"{EatingOut.MenuEndpoints.PagePath}?entwurf={m.Id}", Names(m), m.Language, T["Menu.Pending.Rated"])
+                : new Row($"{EatingOut.MenuEndpoints.PagePath}/entwurf/{m.Id}", Names(m), m.Language, T["Menu.Pending.Check"])),
+        ];
+    }
+
+    private string Names(OpenMenuDraft menu) => T.Text(TextRef.List([.. menu.Dishes]));
+}
