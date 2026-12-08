@@ -84,6 +84,12 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
    tagged. A word list cannot tell that "stir the soup" is hot when the pot went on two
    steps earlier, so only recipes that need none of it at all (salads, dressings, muesli,
    cold desserts) carry the tag. Rather too few tags than one wrong one.
+   *Amended 2026-12-08 (round 5, coordinator decision):* an **allow list**, not a block
+   list: a step is tagged only when every sentence of it names a safe action, and never in a
+   recipe whose steps or ingredient lines name raw meat or fish (including dishes such as
+   Mett, Tatar, Carpaccio), eggs (raw in a cold recipe), knife work ("gehackt", "gewürfelt")
+   or heat. Cracking eggs is no longer a safe action. Anything not clearly safe stays
+   untagged.
 6. **No health claims about children.** The age group only scales amounts. The nutrition
    reference intake (ADR 0031) stays an adult reference: for a person below `Adult` the
    "share of reference intake" is not shown (only absolute values), with the line "Richtwerte

@@ -361,8 +361,14 @@ def upsert_recipe(
             # Tagged here from the stored steps, so import, re-rating and the demo seed all
             # store it, and a vocabulary change re-tags old rows through the rules stamp.
             json.dumps(techniques.tag(enriched_recipe.get("instructions", [])), ensure_ascii=False),
-            # Steps children can help with (ADR 0045 point 5), tagged the same way.
-            json.dumps(kids_steps.tag(enriched_recipe.get("instructions", []))),
+            # Steps children can help with (ADR 0045 point 5), tagged the same way; the
+            # ingredient lines count too (raw meat, "gehackt").
+            json.dumps(
+                kids_steps.tag(
+                    enriched_recipe.get("instructions", []),
+                    enriched_recipe.get("ingredients", []),
+                )
+            ),
         ),
     )
     _drop_stale_variants(conn, enriched_recipe)

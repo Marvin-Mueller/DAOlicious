@@ -17,9 +17,8 @@ from daolicious_ingest.write_db import create_schema, upsert_recipe
     [
         "Salat waschen und trocken schleudern.",
         "Alle Zutaten für das Dressing verrühren.",
-        "Mehl, Zucker und Eier zu einem glatten Teig verkneten.",
+        "Mehl, Zucker und Butter zu einem glatten Teig verkneten.",
         "Basilikum zupfen und darüber streuen.",
-        "Eier aufschlagen und verquirlen.",
         "Schnittlauch darüber streuen.",
         "Wash the lettuce.",
         "Mix the flour with the sugar.",
@@ -172,9 +171,60 @@ def test_a_step_that_reads_cold_is_tagged_only_in_a_cold_recipe(step):
     assert kids_steps.tag(["Bring the stock to the boil.", step]) == [[], []]
 
 
+@pytest.mark.parametrize(
+    ("steps", "ingredients"),
+    [
+        (
+            [
+                "Mett mit den Zwiebeln vermischen.",
+                "Auf die Brötchenhälften verteilen und mit Pfeffer bestreuen.",
+            ],
+            [],
+        ),
+        (["Das Carpaccio auf Tellern verteilen.", "Mit Rucola und Parmesan bestreuen."], []),
+        (["Das Tatar mit Eigelb, Kapern und Senf verrühren.", "Auf Tellern anrichten."], []),
+        (["Eier aufschlagen und verquirlen."], []),
+        (["Alles in einer Schüssel mischen."], ["1 Gurke, gewürfelt"]),
+        (["Alles in einer Schüssel mischen."], [{"raw": "200 g Lachs", "name": "Lachs"}]),
+        (["Alles verrühren."], ["2 Eier"]),
+    ],
+)
+def test_raw_meat_fish_eggs_or_knife_work_in_steps_or_ingredients_rule_the_recipe_out(
+    steps, ingredients
+):
+    assert kids_steps.tag(steps, ingredients) == [[] for _ in steps]
+
+
+def test_cold_plain_ingredients_keep_the_tags():
+    steps = [
+        "Die Beeren waschen.",
+        "Joghurt und Haferflocken verrühren.",
+        "Die Beeren darüber verteilen.",
+    ]
+    ingredients = [
+        "100 g Haferflocken",
+        {"raw": "150 g Joghurt", "name": "Joghurt"},
+        "100 g Beeren",
+    ]
+
+    assert kids_steps.tag(steps, ingredients) == [["kids"], ["kids"], ["kids"]]
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "Salat waschen. Auf Tellern anrichten.",
+        "Auf Tellern anrichten.",
+        "Mix the dressing, then serve.",
+    ],
+)
+def test_every_sentence_of_a_step_needs_a_safe_action(step):
+    assert not kids_steps.can_help(step)
+
+
 def test_every_pattern_compiles():
     data = json.loads(kids_steps._WORDS.read_text(encoding="utf-8"))
-    for key in ("safe", "never", "heat", "duration"):
+    for key in ("safe", "never", "raw", "heat", "duration"):
         for pattern in data[key]:
             re.compile(pattern)
 

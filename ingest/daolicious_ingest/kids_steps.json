@@ -1,5 +1,5 @@
 {
-  "$comment": "Steps children can help with (ADR 0045 point 5, wish 26b stage 4). Tags only go to recipes that need no heat, no knife and no hot or sharp appliance at all: if any step of a recipe names a `never` word (knife, grater, blender, raw meat or fish), a `heat` word (heat verbs, heat sources, hot appliances, preheating, putting water on) or a `duration` (\"10 Minuten\", \"for 5 minutes\"), no step of that recipe is tagged. In a recipe without any of them, a step is tagged `kids` when it names at least one `safe` action. A word list cannot prove a single step is cold when the stove is on two steps earlier, so the rule decides per recipe (decision on PR #346, round 4). Patterns are Python regexes on the lowercased step; German words are matched inside compounds on purpose (\"Backofen\", \"Gemüsemesser\"), so a word rules out more rather than less. When unsure, no tag: a missed tag costs nothing, a wrong one could put a child next to a knife or a hot pan. Changing this file re-tags every recipe (rules stamp).",
+  "$comment": "Steps children can help with (ADR 0045 point 5, wish 26b stage 4). An allow list, not a block list (decision on PR #346, round 5): a step is tagged `kids` only when every sentence of it names a `safe` action, and only in a recipe that is cold and plain from start to end: no step and no ingredient line names a `never` word (knife, grater, blender, raw meat or fish words), a `raw` word (raw meat dishes, raw fish, eggs: raw eggs count as risky in a cold recipe) or a `heat` word, and no step names a `duration`. Anything not clearly safe stays untagged. Patterns are Python regexes on the lowercased text; German words are matched inside compounds on purpose (\"Backofen\", \"Gemüsemesser\"), so a word rules out more rather than less (\"Fleischtomaten\" too: the safe side). A missed tag costs nothing, a wrong one could put a child next to a knife, a hot pan or raw meat. Changing this file re-tags every recipe (rules stamp).",
   "safe": [
     "wasch",
     "gewaschen",
@@ -24,8 +24,6 @@
     "verteil",
     "zupf",
     "gezupft",
-    "aufschlag",
-    "aufgeschlagen",
     "bereitstell",
     "bereitleg",
     "garnier",
@@ -42,7 +40,6 @@
     "\\bspread",
     "\\btop with",
     "\\btear",
-    "\\bcrack",
     "\\bset out",
     "\\barrang",
     "\\blav[ae]",
@@ -57,7 +54,6 @@
     "\\bunta\\b",
     "\\breparte",
     "\\brepart",
-    "\\bcasca",
     "\\bdeshoj"
   ],
   "never": [
@@ -134,6 +130,33 @@
     "tijera",
     "\\bzest",
     "\\brallad"
+  ],
+  "raw": [
+    "mett",
+    "tatar",
+    "tartar",
+    "carpaccio",
+    "hackepeter",
+    "sushi",
+    "sashimi",
+    "ceviche",
+    "\\bpoke\\b",
+    "\\bsteak",
+    "thunfisch",
+    "\\btuna",
+    "\\bei\\b",
+    "\\beier",
+    "eigelb",
+    "eiweiss",
+    "eiweiß",
+    "eidotter",
+    "\\begg",
+    "\\byolk",
+    "\\bhuevo",
+    "\\byema",
+    "\\bclaras?\\b",
+    "tiramisu",
+    "mousse"
   ],
   "heat": [
     "erhitz",

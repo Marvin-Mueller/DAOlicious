@@ -41,6 +41,10 @@ where a child can join in.
   hot appliance at all (salads, dressings, muesli, cold desserts) carry tags. The round-3
   hot-phase rule with its preheat exception was dropped: "Pfanne vorheizen" and "Wasser
   aufsetzen" showed that a word list cannot find where the heat starts.
+- Allow list (round 5, coordinator decision): every sentence of a tagged step names a safe
+  action; `raw` words (raw meat dishes, raw fish, eggs) and knife or heat words are also
+  checked in the ingredient lines (`write_db` passes them to `kids_steps.tag`). Egg cracking
+  left the safe list.
 - `kids_steps.tag(steps)` -> `[["kids"], [], ...]`, written by `write_db.upsert_recipe`.
 - Contract: `schemaVersion` 9, `recipes.step_tags_json TEXT` (nullable), migration via
   `_NULLABLE_COLUMNS`; C# `RecipeDbSchema.KnownVersion = 9`.
