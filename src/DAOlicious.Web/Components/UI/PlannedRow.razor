@@ -2,7 +2,7 @@
 
 @* One planned feature on the roadmap page: title, and a tag for wishes and decisions. *@
 <li class="roadmap-item">
-    <span class="roadmap-item__title">@Item.Title</span>
+    <span class="roadmap-item__title">@RoadmapTitles.Shared.For(T.Language, Item.Slug, Item.Title)</span>
     @if (Item.Tag == PlanTag.Wish)
     {
         <span class="roadmap-tag roadmap-tag--wish">@T["Roadmap.Tag.Wish"]</span>

@@ -7,6 +7,7 @@
  *  - For a custom backend URL (neither the online app nor localhost) requests
  *    the host permission (optional_host_permissions in the manifest).
  *  - Quick choice "online app" / "local" for the backend URL.
+ *  - "Eigene Rezeptseiten": sites the person adds themselves (options-sites.ts).
  *  - "Test connection" button: sends {type:"batch", ids:[]} to the worker
  *    and shows the result (ok / error).
  *
@@ -26,6 +27,7 @@ import {
   originPattern,
   resolveConfig,
 } from "./lib/config";
+import { initOwnSites } from "./options-sites";
 
 // ---------------------------------------------------------------------------
 // DOM references (set after DOMContentLoaded)
@@ -191,4 +193,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("presetLocal")?.addEventListener("click", () => {
     urlInput.value = LOCAL_BACKEND_URL;
   });
+
+  // Last and not awaited: a slow or failing own-sites section never blocks the backend controls.
+  initOwnSites(document).catch((err) => console.warn("DAOlicious: own sites", err));
 });
