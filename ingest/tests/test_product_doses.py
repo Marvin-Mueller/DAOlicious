@@ -55,7 +55,11 @@ def test_a_bracket_with_only_a_percentage_is_the_share():
         # A weight per piece is no serving: the bracketed total counts, or nothing.
         ({"serving_size": "2 Riegel à 12,5 g (25 g)"}, 25.0),
         (
-            {"serving_size": "2 Riegel à 12,5 g", "serving_quantity": 12.5, "serving_quantity_unit": "g"},
+            {
+                "serving_size": "2 Riegel à 12,5 g",
+                "serving_quantity": 12.5,
+                "serving_quantity_unit": "g",
+            },
             None,
         ),
         ({"serving_size": "3 Scheiben à 10 g"}, None),

@@ -34,7 +34,7 @@ _SERVING_GRAMS = re.compile(r"(\d+(?:[.,]\d+)?)\s*g\b", re.IGNORECASE)
 # The total in brackets: "2 Riegel à 12,5 g (25 g)".
 _BRACKET_GRAMS = re.compile(r"\(\s*(\d+(?:[.,]\d+)?)\s*g\s*\)", re.IGNORECASE)
 # A weight per piece: "3 Scheiben à 10 g", "2 x 15 g", "je 20 g". Its grams are not the serving.
-_PER_PIECE = re.compile(r"(?:\bà\b|\ba\s+\d|\bje\b|\bpro\s+st|\d\s*[x×]\s*\d)", re.IGNORECASE)
+_PER_PIECE = re.compile(r"(?:\bà\b|\ba\s+\d|\bje\b|\bpro\s+st|\d\s*[x\u00d7]\s*\d)", re.IGNORECASE)
 
 #: EU labels may list ingredients under 2 % in any order (Reg. 1169/2011, Annex VII A.2).
 ANY_ORDER_BELOW = 2.0
