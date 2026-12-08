@@ -42,7 +42,7 @@ and that is often lacking in histamine intolerance, where the project started.
   public sources explain the background ("why matured foods?", "what is DAO?", "how much
   lactose is fine?"), one tap behind the reasons and listed in the help.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
-  sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts, pork and alcohol,
+  sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts and pine nuts, pork and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
   amounts are fine" and "I do tolerate it" exceptions from your own experience (also up to an amount per
   serving, suggested from the diary).
@@ -61,12 +61,13 @@ and that is often lacking in histamine intolerance, where the project started.
   printed or handwritten recipe, pasted text, Instagram/TikTok captions, the share
   sheet on the phone, and a browser extension for Chefkoch and Swiss portals.
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
-  your own photos and videos, your own recipes, editing with re-rating.
+  your own photos and videos, your own recipes, editing with re-rating. "I still have"
+  finds the recipes that use up what is left, those using most of it first.
 
 **Plan, shop, cook**
 - **Week plan** with a traffic light per dish, "Fill the week" with green dinners,
-  histamine hints for leftovers and fresh fish, and roughly what the week's shopping costs
-  from the prices you paid.
+  dishes you can move to another day, histamine hints for leftovers and fresh fish, and
+  roughly what the week's shopping costs from the prices you paid.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your
   favourite markets, opening hours, the prices you paid (also read from a receipt) and your usual product per item.
@@ -89,7 +90,9 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline, and
   shared as an image, as text or on paper; below it, the words packs in that language
-  print for what to avoid, for the shop abroad.
+  print for what to avoid, for the shop abroad. A photographed menu, checked once, marks
+  each dish "probably not" or "ask about X", including what kitchens often add; never
+  "fine", because a menu names too little.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before

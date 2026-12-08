@@ -1,4 +1,5 @@
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Guests;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
@@ -55,10 +56,14 @@ public sealed class HouseholdStores
         Share = new ShoppingShareStore(folder.PathOf(ShoppingShareStore.FileName), clock, gate);
         Extras = new RecipeExtrasStore(folder.PathOf(RecipeExtrasStore.FileName), gate);
         GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate);
+        Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate);
     }
 
     /// <summary>File name of the saved groups.</summary>
     public const string GroupsFileName = "groups.json";
+
+    /// <summary>Menus read from photos, rated per dish (wish 14c).</summary>
+    public MenuStore Menus { get; }
 
     /// <summary>The household's id.</summary>
     public string Id { get; }

@@ -35,6 +35,12 @@ public interface IImportJobScheduler
     /// </summary>
     ImportJob EnqueueProduct(string barcode);
 
+    /// <summary>Queues reading a menu photo draft (wish 14c).</summary>
+    ImportJob EnqueueReadMenu(string draftId);
+
+    /// <summary>Queues rating the dishes of a checked menu draft (wish 14c).</summary>
+    ImportJob EnqueueRateMenu(string draftId);
+
     /// <summary>Returns the current snapshot of a job, or null if it is unknown or expired.</summary>
     ImportJob? Find(Guid id);
 

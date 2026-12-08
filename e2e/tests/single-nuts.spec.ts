@@ -19,3 +19,24 @@ test('A single nut can be picked without ticking all nuts', async ({ page }) => 
   await expect(more).toHaveAttribute('open', '');
   await expectNoHorizontalScroll(page);
 });
+
+// Pine nuts are seeds, not tree nuts: their own chip under "Sonstiges" with a hint that
+// "Nüsse" does not cover them. Read-only like above.
+test('Pine nuts are their own choice next to nuts', async ({ page }) => {
+  await page.goto('/profile/person/neu');
+  // The common "Nüsse" chip points to pine nuts before the panel is opened.
+  await expect(page.locator('[data-trait-hint="TreeNuts"]').first()).toBeVisible();
+  const more = page.locator('details.traits__all');
+  await more.locator('.more__summary').click();
+
+  const pineNuts = page.locator('input[name="avoid"][value="PineNuts"]');
+  const allNuts = page.locator('input[name="avoid"][value="TreeNuts"]');
+  await expect(more.locator('[data-trait-family] input[value="PineNuts"]')).toHaveCount(0);
+  await expect(page.locator('[data-trait-hint="PineNuts"]')).toBeVisible();
+  await page.locator('label.chip', { has: pineNuts }).click();
+
+  await expect(pineNuts).toBeChecked();
+  await expect(allNuts).not.toBeChecked();
+  await expect(page.locator('[data-trait-hint="PineNuts"]')).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});

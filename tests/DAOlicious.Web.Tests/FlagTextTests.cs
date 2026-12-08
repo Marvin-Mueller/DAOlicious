@@ -72,6 +72,14 @@ public sealed class FlagTextTests
     }
 
     [Fact]
+    public void Reason_PineNuts_AreNamedOnTheirOwn_NextToNuts()
+    {
+        var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.TreeNuts | FoodTraits.PineNuts, FoodTraits.Hazelnut));
+
+        Assert.Equal("Enthält Nüsse und Pinienkerne.", text);
+    }
+
+    [Fact]
     public void Reason_OnlyOneNutAvoided_GenericNutsMayContainIt()
     {
         var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.None, FoodTraits.Hazelnut));

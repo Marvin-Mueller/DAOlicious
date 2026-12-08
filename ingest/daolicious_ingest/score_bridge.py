@@ -100,6 +100,11 @@ def _default_cli_cmd(
     return ["dotnet", "run", "--project", str(project), "--"]
 
 
+def default_cli_cmd() -> list[str]:
+    """The command that starts the CLI here (for callers that add a sub-command)."""
+    return _default_cli_cmd()
+
+
 def nutrition_table_path(
     repo_root: Path = _REPO_ROOT, environ: Mapping[str, str] | None = None
 ) -> str | None:

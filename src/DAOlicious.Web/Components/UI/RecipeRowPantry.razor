@@ -1,27 +1,41 @@
 @using DAOlicious.Data
+@using DAOlicious.Web.Recipes
 
-@* "Cook with what I have" (wish 20d): under a list row, what of the recipe is at home. A
-   quiet line, never a traffic-light colour: guidance, not a verdict (ADR 0040). *@
+@* "Cook with what I have" (wish 20d) and "Ich habe noch" (wish 28b): under a list row, what of
+   the recipe is there. A quiet line, never a traffic-light colour: guidance, not a verdict
+   (ADR 0040, ADR 0048). *@
 @if (Match.Counts)
 {
     <span class="row__pantry">
         <Icon Name="home" />
-        @(Match.Complete ? T["Home.Pantry.Complete"] : T["Home.Pantry.Missing", Missing])
+        @if (Typed)
+        {
+            @T["Home.Have.Row", Listed(Match.Covered)]
+            @if (Match.Missing.Count > 0)
+            {
+                @(" · ")@T["Home.Have.Row.Missing", Listed(Match.Missing)]
+            }
+        }
+        else
+        {
+            @(Match.Complete ? T["Home.Pantry.Complete"] : T["Home.Pantry.Missing", Listed(Match.Missing)])
+        }
     </span>
 }
 
 @code {
-    /// <summary>What of the recipe is at home; <see cref="PantryMatch.None"/> shows nothing.</summary>
+    /// <summary>What of the recipe is there; <see cref="PantryMatch.None"/> shows nothing.</summary>
     [Parameter, EditorRequired] public PantryMatch Match { get; set; } = PantryMatch.None;
 
-    /// <summary>At most this many missing names are listed; the rest is "…".</summary>
+    /// <summary>Words were typed under "Ich habe noch": say what is used and what is missing.</summary>
+    [Parameter] public bool Typed { get; set; }
+
+    /// <summary>At most this many names are listed; the rest is "…".</summary>
     private const int MaxListed = 3;
 
     // Canonical names are stored in lower case ("reis"); start each with a capital like a
     // German noun, as the shopping list does.
-    private string Missing => string.Join(", ", Match.Missing.Take(MaxListed).Select(Capitalized))
-        + (Match.Missing.Count > MaxListed ? " …" : "");
-
-    private static string Capitalized(string name) =>
-        name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name[1..];
+    private static string Listed(IReadOnlyList<string> names) =>
+        string.Join(", ", names.Take(MaxListed).Select(RecipeListView.Capitalized))
+        + (names.Count > MaxListed ? " …" : "");
 }
