@@ -52,6 +52,17 @@ def test_a_bracket_with_only_a_percentage_is_the_share():
         ({"serving_quantity": 250, "serving_quantity_unit": "ml", "serving_size": "250 ml"}, None),
         ({"serving_size": "1 Stück"}, None),
         ({"serving_quantity": 0, "serving_quantity_unit": "g"}, None),
+        # A weight per piece is no serving: the bracketed total counts, or nothing.
+        ({"serving_size": "2 Riegel à 12,5 g (25 g)"}, 25.0),
+        (
+            {"serving_size": "2 Riegel à 12,5 g", "serving_quantity": 12.5, "serving_quantity_unit": "g"},
+            None,
+        ),
+        ({"serving_size": "3 Scheiben à 10 g"}, None),
+        ({"serving_size": "2 x 15 g"}, None),
+        ({"serving_size": "je 20 g"}, None),
+        # Otherwise the largest gram value: too high is safe, too low is not.
+        ({"serving_size": "1 Portion 10 g Pulver + 200 g Wasser"}, 200.0),
         ({}, None),
     ],
 )
@@ -65,6 +76,40 @@ def test_serving_size_counts_only_in_grams(product, expected):
 def test_an_unprinted_share_is_at_most_the_smallest_printed_one_before_it():
     lines = split_label("Haferflocken 70 %, Honig 3 %, Salz, Zimt")
     assert share_bounds(lines) == [70.0, 3.0, 3.0, 3.0]
+
+
+def test_lines_under_two_percent_may_come_in_any_order():
+    # Reg. (EU) 1169/2011, Annex VII A.2: honey after 0.5 % salt can still weigh up to 2 %.
+    lines = split_label("Haferflocken 70 %, Salz 0,5 %, Honig")
+    assert share_bounds(lines) == [70.0, 0.5, 2.0]
+    assert grams_per_serving(lines, 25.0) == [17.5, 0.125, 0.5]
+
+
+def test_a_compound_without_a_share_after_a_tiny_one_is_bounded_by_two_percent():
+    lines = split_label("Reis 80 %, Salz 1 %, Gewürze (Pfeffer, Muskat)")
+    assert share_bounds(lines) == [80.0, 1.0, 2.0, 2.0, 2.0]
+
+
+def test_a_minimum_or_a_fat_content_at_top_level_is_no_share():
+    lines = split_label("Zucker, Haselnüsse mind. 13 %, Vollmilch 3,5 % Fett, Kakao 5 %, Salz")
+    assert [line.percent for line in lines] == [None, None, None, 5.0, None]
+    assert share_bounds(lines) == [None, None, None, 5.0, 5.0]
+
+
+def test_a_bare_bracket_percentage_on_dairy_is_its_fat_not_its_share():
+    lines = split_label("Joghurt (3,5 %), Erdbeeren 10 %, Zucker")
+    assert [(line.raw, line.percent) for line in lines] == [
+        ("Joghurt", None),
+        ("Erdbeeren", 10.0),
+        ("Zucker", None),
+    ]
+    assert share_bounds(lines) == [None, 10.0, 10.0]
+
+
+def test_a_bracket_percentage_above_an_earlier_share_is_no_share():
+    lines = split_label("Reis 40 %, Erbsen (60 %), Salz")
+    assert [line.percent for line in lines] == [40.0, None, None]
+    assert share_bounds(lines) == [40.0, 40.0, 40.0]
 
 
 def test_lines_before_the_first_printed_share_have_no_bound():

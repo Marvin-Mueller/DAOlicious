@@ -764,7 +764,7 @@
   "Scan.NotFound": "Produkt nöd gfunde",
   "Scan.NotFound.Text": "Open Food Facts kännt dä Strichcode no nöd.",
   "Scan.NotFound.Add": "Bi Open Food Facts iitrage",
-  "Scan.Small": "Laut Etikette hät's i einere Portion nur wenig devo. Meh als ei Portion cha z'vill sii.",
+  "Scan.Small": "Gilt für ei Portion, wie si uf de Etikette staht. Meh als ei Portion cha z'vill sii.",
   "Scan.Small.Label": "I chliine Mängene okay",
   "Scan.Source": "Date: Open Food Facts, Stand {0}. Etikette prüefe, Rezeptur ändered sich.",
   "Scan.Next": "Nächschts Produkt",

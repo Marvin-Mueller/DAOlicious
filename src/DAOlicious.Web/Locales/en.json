@@ -764,7 +764,7 @@
   "Scan.NotFound": "Product not found",
   "Scan.NotFound.Text": "Open Food Facts does not know this barcode yet.",
   "Scan.NotFound.Add": "Add it at Open Food Facts",
-  "Scan.Small": "By the label, one serving has only a little of it. More than one serving can be too much.",
+  "Scan.Small": "Holds for one serving as the label gives it. More than one serving can be too much.",
   "Scan.Small.Label": "Fine in small amounts",
   "Scan.Source": "Data: Open Food Facts, as of {0}. Check the label, recipes change.",
   "Scan.Next": "Next product",

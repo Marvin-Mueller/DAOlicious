@@ -74,6 +74,15 @@ _QUALIFIER = re.compile(
 # "Tomaten (90 %)": a bracket that holds nothing but a percentage is the parent's share. "mind."
 # or "ca." in front makes it no exact share, so it stays a qualifier without a share.
 _BRACKET_SHARE = re.compile(r"^\s*(\d+(?:[.,]\d+)?)\s*%\s*$")
+# A percentage in front of which "mind."/"min."/"ca." stands is a lower or rough value, no share.
+_NOT_EXACT = re.compile(r"(?:mind(?:estens|\.)?|min\.|ca\.)\s*$", re.IGNORECASE)
+# Dairy and fats print their fat content as a bare bracket percentage ("Joghurt (3,5 %)",
+# "Sahne (30 %)"); there it is no share of the product (13d).
+_FAT_BEARING = re.compile(
+    r"milch|joghurt|jogurt|sahne|rahm|quark|k(?:ä|ae)se|butter|creme|crème|schmand|kefir|"
+    r"buttermilch|molke|mascarpone|ricotta|frischk|fett|(?:ö|oe)l\b",
+    re.IGNORECASE,
+)
 _LEAD_IN = re.compile(r"^\s*(zutaten|ingredients)\s*:\s*", re.IGNORECASE)
 _SEPARATORS = ",;"
 
@@ -238,18 +247,35 @@ def split_label(text: str) -> list[ProductLine]:
 
 def _split(text: str, *, nested: bool) -> list[ProductLine]:
     lines: list[ProductLine] = []
+    smallest: float | None = None
     for part, inner in _top_level(text):
         if nested and _QUALIFIER.match(part):
             continue
         line = _line(part, nested=nested)
         share = _BRACKET_SHARE.match(inner)
         if share and line is not None and line.percent is None:
-            line = replace(line, percent=float(share.group(1).replace(",", ".")))
+            percent = float(share.group(1).replace(",", "."))
+            if _is_share(line, percent, smallest):
+                line = replace(line, percent=percent)
         if line is not None:
             lines.append(line)
+            if line.percent is not None and not nested:
+                smallest = line.percent if smallest is None else min(smallest, line.percent)
         if inner and not share:
             lines.extend(_split(inner, nested=True))
     return lines
+
+
+def _is_share(line: ProductLine, percent: float, smallest: float | None) -> bool:
+    """A bare bracket percentage counts as the line's share only when it can be one.
+
+    Not when it is above a share printed before it (labels go by descending weight) and not on
+    dairy or fats, which print their fat content that way ("Joghurt (3,5 %)"). Otherwise it
+    stays a qualifier: a missing share leaves the bound higher, never lower.
+    """
+    if smallest is not None and percent > smallest:
+        return False
+    return not _FAT_BEARING.search(line.raw)
 
 
 def traces_of(product: dict[str, Any]) -> list[str]:
@@ -315,8 +341,13 @@ def _line(part: str, *, nested: bool) -> ProductLine | None:
     percent = None
     match = _PERCENT.search(raw)
     if match:
-        percent = float(match.group(1).replace(",", "."))
-        raw = (raw[: match.start()] + raw[match.end() :]).strip(" ,.")
+        before, after = raw[: match.start()], raw[match.end() :].strip(" ,.")
+        # "Haselnüsse mind. 13 %" is a lower bound and "Vollmilch 3,5 % Fett" a fat content:
+        # only a percentage that ends the line without a qualifier in front is its share (13d).
+        if not _NOT_EXACT.search(before) and not after:
+            percent = float(match.group(1).replace(",", "."))
+        raw = (before + " " + after).strip(" ,.")
+        raw = " ".join(raw.split())
     if not raw or raw.isdigit():
         return None
     name = parse_ingredient(raw).name or raw.lower()
