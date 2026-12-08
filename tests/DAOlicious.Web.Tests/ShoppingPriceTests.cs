@@ -1,3 +1,4 @@
+using System.Globalization;
 using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
@@ -74,6 +75,26 @@ public sealed class ShoppingPriceTests : IDisposable
         var milk = ShoppingPriceStore.For(store.All("Coop Bern"), "Hafermilch");
         Assert.Equal(("Migros Bern", 1.95m), (milk?.Market, milk?.Amount));
         Assert.Equal(2.40m + 1.95m, ShoppingPriceStore.Total(store.All("Migros Bern"), ["Reis", "Hafermilch"]).Sum);
+    }
+
+    [Fact]
+    public void Prefill_OnlyTheTripMarketsOwnPrice_SoSavingAtCoopNeverCopiesMigros()
+    {
+        var store = Store();
+        _ = store.Note([("Hafermilch", "1.95")], "Migros Bern", Now);
+        var prices = store.All("Coop Bern");
+        var milk = ShoppingPriceStore.For(prices, "Hafermilch");
+
+        // The list may show the Migros price as a fallback, but the form leaves the field empty.
+        Assert.Null(ShoppingPriceStore.Prefill(milk, "Coop Bern"));
+        Assert.Equal(1.95m, ShoppingPriceStore.Prefill(milk, "migros bern")?.Amount);
+        Assert.Equal(1.95m, ShoppingPriceStore.Prefill(milk, null)?.Amount);
+        Assert.Null(ShoppingPriceStore.Prefill(null, "Coop Bern"));
+
+        // What the form posts at Coop (empty field) notes nothing for Hafermilch there.
+        _ = store.Note([("Hafermilch", ShoppingPriceStore.Prefill(milk, "Coop Bern")?.Amount.ToString(CultureInfo.InvariantCulture))], "Coop Bern", Now.AddDays(1));
+        Assert.Equal("Migros Bern", ShoppingPriceStore.For(Store().All("Coop Bern"), "Hafermilch")?.Market);
+        _ = Assert.Single(Store().All());
     }
 
     [Fact]

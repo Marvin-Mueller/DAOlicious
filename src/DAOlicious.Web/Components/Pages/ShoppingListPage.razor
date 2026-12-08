@@ -146,7 +146,7 @@ else
                     <li>@LineRow(line)</li>
                 }
             </ul>
-            <ShopPrices Lines="_done" Prices="_prices" />
+            <ShopPrices Lines="_done" Prices="_prices" TripMarket="@_trip?.Name" />
             <form method="post" data-enhance action="/einkauf/erledigte-entfernen">
                 <AntiforgeryToken />
                 <button type="submit" class="btn btn--quiet">@T["Shopping.RemoveDone"]</button>

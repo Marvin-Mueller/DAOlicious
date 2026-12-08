@@ -94,6 +94,15 @@ public sealed class ShoppingPriceStore(string filePath)
             ?? newestFirst[0];
     }
 
+    /// <summary>
+    /// The price to prefill in "Note prices" with <paramref name="tripMarket"/> chosen: only one
+    /// paid at that market (without a trip market the last one anywhere), so saving the form
+    /// never notes another market's price as this market's. A fallback from elsewhere is null
+    /// here and only shown as a placeholder.
+    /// </summary>
+    public static PaidPrice? Prefill(PaidPrice? last, string? tripMarket) =>
+        last is not null && (string.IsNullOrWhiteSpace(tripMarket) || SameMarket(last.Market, tripMarket)) ? last : null;
+
     /// <summary>The last paid price of an item, or null.</summary>
     public static PaidPrice? For(IReadOnlyDictionary<string, PaidPrice> prices, string? name) =>
         prices is not null && prices.TryGetValue(Key(name), out var price) ? price : null;
