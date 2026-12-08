@@ -1413,6 +1413,8 @@
   "Household.Invite.NameHint": "Zum Beispiel «Familie Muster». Der Link gilt 7 Tage und nur einmal.",
   "Household.Invite.Button": "Link für neuen Haushalt erstellen",
   "Household.Invite.For": "Neuer Haushalt: {0}",
+  "SignUp.Full.Households": "Gerade können keine weiteren Haushalte dazukommen: Die Grenze für diese App ist erreicht. Offene Links funktionieren weiter.",
+  "SignUp.Full.Accounts": "Dieser Haushalt hat seine Zahl an Konten erreicht. Beende einen offenen Link oder frag, wer die App betreibt.",
   "Help.Households.Q": "Können Freunde oder Familie die App auch nutzen?",
   "Help.Households.A": "Ja, mit einem eigenen Haushalt: In den Einstellungen unter «Weitere Haushalte» erstellst du einen Link. Wer ihn öffnet, legt einen Passkey an und bekommt eigene Leute, Listen, Wochenplan, Tagebuch und Rezepte. Ihr seht nichts voneinander. Wer zu eurem eigenen Haushalt gehören soll, lädst du stattdessen auf seiner Personenseite ein.",
   "Invite.Invalid": "Dieser Link ist abgelaufen oder wurde schon benutzt. Bitte um einen neuen.",

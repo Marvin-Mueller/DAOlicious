@@ -1413,6 +1413,8 @@
   "Household.Invite.NameHint": "Por ejemplo «Familia García». El enlace vale 7 días y una sola vez.",
   "Household.Invite.Button": "Crear un enlace para un hogar nuevo",
   "Household.Invite.For": "Hogar nuevo: {0}",
+  "SignUp.Full.Households": "Ahora no se pueden añadir más hogares: se alcanzó el límite de esta app. Los enlaces abiertos siguen funcionando.",
+  "SignUp.Full.Accounts": "Este hogar alcanzó su número de cuentas. Termina un enlace abierto o pregunta a quien gestiona la app.",
   "Help.Households.Q": "¿Pueden usar la app amigos o familia?",
   "Help.Households.A": "Sí, con un hogar propio: en Ajustes, «Otros hogares» crea un enlace. Quien lo abre crea una llave de acceso y recibe su propia gente, listas, plan semanal, diario y recetas. Ninguno ve lo del otro. Para añadir a alguien a tu propio hogar, invítalo desde su página de persona.",
   "Invite.Invalid": "Este enlace ha caducado o ya se ha usado. Pide uno nuevo.",
