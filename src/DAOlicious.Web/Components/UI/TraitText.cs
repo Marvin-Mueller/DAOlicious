@@ -21,7 +21,7 @@ public static class TraitText
         ];
 
     /// <summary>Traits with a published threshold per serving: "small amounts are fine" (ADR 0028).</summary>
-    public static readonly FoodTraits[] Dosable = [FoodTraits.Fructose, FoodTraits.Sorbitol];
+    public static readonly FoodTraits[] Dosable = [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans];
 
     /// <summary>
     /// The eight single tree nuts (wish 10a): members of the family <see cref="FoodTraits.TreeNuts"/>,
