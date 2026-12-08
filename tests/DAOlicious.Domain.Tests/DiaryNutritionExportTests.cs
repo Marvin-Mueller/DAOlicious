@@ -69,6 +69,7 @@ public sealed class DiaryNutritionExportTests
     [InlineData("Der \"gute\" Kuchen", "\"Der \"\"gute\"\" Kuchen\"")]
     [InlineData("Zeile\neins", "\"Zeile\neins\"")]
     [InlineData("=HYPERLINK(\"x\")", "\"'=HYPERLINK(\"\"x\"\")\"")]
+    [InlineData("  =1+1", "'  =1+1")]
     [InlineData("+41", "'+41")]
     [InlineData("-", "'-")]
     [InlineData("@home", "'@home")]

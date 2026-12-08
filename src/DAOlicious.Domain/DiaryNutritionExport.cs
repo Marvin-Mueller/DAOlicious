@@ -112,13 +112,15 @@ public static class DiaryNutritionExport
 
     /// <summary>
     /// One field: quoted when it holds a comma, quote or line break; a text that a spreadsheet
-    /// would read as a formula (starts with =, +, -, @, tab or carriage return) gets a leading
-    /// apostrophe (OWASP CSV injection). Numbers never reach this guard with a sign.
+    /// would read as a formula (starts with =, +, -, @, tab or carriage return, also after leading
+    /// spaces) gets a leading apostrophe (OWASP CSV injection). Numbers never reach this guard
+    /// with a sign.
     /// </summary>
     public static string Field(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
+        var start = value.AsSpan().TrimStart(' ');
+        if (start.Length > 0 && start[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
         {
             value = "'" + value;
         }
