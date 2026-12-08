@@ -22,15 +22,16 @@ public sealed record ShoppingShare(string Token, DateTimeOffset Created, string?
 /// <summary>
 /// The shared shopping-list link in <c>shopping-share.json</c> next to the list. At most one
 /// link exists; revoking deletes it, a new link gets a new token, so old links stop working.
+/// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class ShoppingShareStore(string filePath, TimeProvider clock)
+public sealed class ShoppingShareStore(string filePath, TimeProvider clock, Lock? gate = null)
 {
     /// <summary>File name next to the profiles (also in the backup, so the shared link survives a restore).</summary>
     public const string FileName = "shopping-share.json";
 
     private const int TokenBytes = 24;
 
-    private readonly Lock _gate = new();
+    private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<ShoppingShare> _file = new(filePath);
 
     /// <summary>Path of the JSON file.</summary>
