@@ -17,10 +17,8 @@
         for (const el of document.querySelectorAll('[data-apple-health][hidden]')) el.hidden = false;
     };
 
-    const start = () => {
-        reveal();
-        window.Blazor?.addEventListener('enhancedload', reveal);
-    };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-    else start();
+    // Enhanced navigation swaps the page without a load event; Blazor exists only after load.
+    window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', reveal));
+    document.addEventListener('DOMContentLoaded', reveal);
+    reveal();
 })();
