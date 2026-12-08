@@ -721,7 +721,7 @@
   "Plan.Filled.None": "Nüt Passends meh frei",
   "Plan.Filled.None.Text": "Aui grüene Hauptgricht stöh scho im Plan vo dere oder dr letschte Wuche. Importier nöii Rezäpt oder plan vo Hand.",
   "Plan.Filled.Budget": "Meh hätt s Budget überschritte, di angere Abe si frei.",
-  "Plan.Filled.BudgetNone": "Scho s günschtigschte passende Gricht hätt s Budget überschritte. D Abe blibe frei.",
+  "Plan.Filled.BudgetNone": "Scho s nächschte passende Gricht hätt s Budget überschritte. D Abe blibe frei.",
   "Plan.Surprise": "Überrasch mi",
   "Plan.Surprise.Hint": "Nume Gricht, wo aui 4 oder 5 Stärne gä hei, passend für {0}.",
   "Plan.Surprised.one": "{0} Gricht iplanet, wo aune gschmöckt het.",

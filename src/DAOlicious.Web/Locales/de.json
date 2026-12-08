@@ -721,7 +721,7 @@
   "Plan.Filled.None": "Nichts Passendes mehr frei",
   "Plan.Filled.None.Text": "Alle grünen Hauptgerichte stehen schon im Plan dieser oder der letzten Woche. Importiere neue Rezepte oder plane von Hand.",
   "Plan.Filled.Budget": "Mehr hätte das Budget überschritten, die übrigen Abende sind frei.",
-  "Plan.Filled.BudgetNone": "Schon das günstigste passende Gericht hätte das Budget überschritten. Die Abende bleiben frei.",
+  "Plan.Filled.BudgetNone": "Schon das nächste passende Gericht hätte das Budget überschritten. Die Abende bleiben frei.",
   "Plan.Surprise": "Überrasch mich",
   "Plan.Surprise.Hint": "Nur Gerichte, denen alle 4 oder 5 Sterne gegeben haben, passend für {0}.",
   "Plan.Surprised.one": "{0} Gericht eingeplant, das allen geschmeckt hat.",

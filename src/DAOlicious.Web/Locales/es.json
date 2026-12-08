@@ -721,7 +721,7 @@
   "Plan.Filled.None": "No queda nada adecuado",
   "Plan.Filled.None.Text": "Todos los platos principales verdes ya están en el plan de esta semana o de la anterior. Importa recetas nuevas o planifica a mano.",
   "Plan.Filled.Budget": "Más habría superado el presupuesto, así que las otras noches quedan libres.",
-  "Plan.Filled.BudgetNone": "Incluso el plato adecuado más barato habría superado el presupuesto. Las noches quedan libres.",
+  "Plan.Filled.BudgetNone": "El siguiente plato adecuado ya habría superado el presupuesto. Las noches quedan libres.",
   "Plan.Surprise": "Sorpréndeme",
   "Plan.Surprise.Hint": "Solo platos a los que todos dieron 4 o 5 estrellas, adecuados para {0}.",
   "Plan.Surprised.one": "{0} plato planificado que gustó a todos.",

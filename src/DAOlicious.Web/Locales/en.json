@@ -721,7 +721,7 @@
   "Plan.Filled.None": "Nothing suitable left",
   "Plan.Filled.None.Text": "All green main dishes are already planned this week or last week. Import new recipes or plan by hand.",
   "Plan.Filled.Budget": "More would have gone over the budget, so the other evenings are open.",
-  "Plan.Filled.BudgetNone": "Even the cheapest suitable dish would have gone over the budget. The evenings stay open.",
+  "Plan.Filled.BudgetNone": "The next suitable dish would already have gone over the budget. The evenings stay open.",
   "Plan.Surprise": "Surprise me",
   "Plan.Surprise.Hint": "Only dishes everyone gave 4 or 5 stars, suitable for {0}.",
   "Plan.Surprised.one": "{0} dish planned that everyone liked.",
