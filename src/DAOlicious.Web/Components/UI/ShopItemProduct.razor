@@ -1,0 +1,41 @@
+@using DAOlicious.Web.Shopping
+@* "Our product" in the item sheet (ShopMoveAisle): which product the household buys for the
+   item and at which market (wish 11c, ShoppingProductStore). js/shop-move.js puts the line's
+   name and its current product in when the sheet opens. Saving it empty removes it. A product
+   is only shown on the line, it never changes a verdict. *@
+<section class="shop-product" aria-labelledby="shop-product-title">
+    <h3 id="shop-product-title" class="shop-move__label">@T["Shopping.Item.Product"]</h3>
+    <p class="hint" id="shop-product-hint">@T["Shopping.Item.ProductHint"]</p>
+    <form method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.ProductPath" class="form shop-product__form">
+        <AntiforgeryToken />
+        <input type="hidden" name="name" value="" data-move-name-field />
+        <div class="field">
+            <label for="shop-product-input" class="field__label">@T["Shopping.Item.ProductLabel"]</label>
+            <input id="shop-product-input" name="product" type="text" class="input" autocomplete="off"
+                   maxlength="@ShoppingProductStore.MaxProductLength" placeholder="@T["Shopping.Item.ProductPlaceholder"]"
+                   aria-describedby="shop-product-hint" data-product-field />
+        </div>
+        @if (Markets.Count > 0)
+        {
+            <div class="field">
+                <label for="shop-product-market" class="field__label">@T["Shopping.Item.Market"]</label>
+                <select id="shop-product-market" name="market" class="input select" data-product-market-field>
+                    <option value="" selected="@(TripMarketId is null)">@T["Shopping.Item.AnyMarket"]</option>
+                    @foreach (var market in Markets)
+                    {
+                        <option value="@market.Id" selected="@(market.Id == TripMarketId)" data-market-name="@market.Name">@market.Name</option>
+                    }
+                </select>
+            </div>
+        }
+        <button type="submit" class="btn btn--secondary">@T["Shopping.Item.Save"]</button>
+    </form>
+</section>
+
+@code {
+    /// <summary>The household's markets; empty = only "at any market".</summary>
+    [Parameter] public IReadOnlyList<Market> Markets { get; set; } = [];
+
+    /// <summary>Id of the trip's market, preselected.</summary>
+    [Parameter] public string? TripMarketId { get; set; }
+}
