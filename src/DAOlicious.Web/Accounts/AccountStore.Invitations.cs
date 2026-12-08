@@ -10,9 +10,13 @@ public sealed partial class AccountStore
     /// Creates a one-time invitation and returns the secret token for the link (shown once,
     /// only its hash is stored). <paramref name="forAccountId"/> makes it a link that adds a
     /// device to that account; <paramref name="forProfileId"/> links the new account to that
-    /// person.
+    /// person. <paramref name="householdId"/> is the household the new account joins (the
+    /// inviter's); <paramref name="newHousehold"/>, when set, makes it a link that starts a new
+    /// household with that name instead (wish 17c).
     /// </summary>
-    public string Invite(string createdBy, string? name = null, string? forAccountId = null, string? forProfileId = null)
+    public string Invite(
+        string createdBy, string? name = null, string? forAccountId = null, string? forProfileId = null,
+        string? householdId = null, string? newHousehold = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(createdBy);
         var token = EncodeId(RandomNumberGenerator.GetBytes(32));
@@ -25,7 +29,9 @@ public sealed partial class AccountStore
             createdBy,
             now,
             now + InvitationLifetime,
-            forAccountId is null ? forProfileId : null);
+            forAccountId is null && newHousehold is null ? forProfileId : null,
+            forAccountId is null && newHousehold is null && householdId is not Household.HouseholdRegistry.HomeId ? householdId : null,
+            forAccountId is null ? newHousehold?.Trim() : null);
         lock (_lock)
         {
             using var guard = LockFile();
