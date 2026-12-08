@@ -1,4 +1,4 @@
-// Mock-up of cooking for guests (ADR 0041, plan
+// Mock-up of cooking for guests (ADR 0047, plan
 // docs/plans/auto-2026-12-08-guests-design.md). Not shipped code: it rewrites live pages in
 // the browser so the mock-up uses the real tokens and components. Render: start the app with
 // demo data (skill check-ui), open the page at 390 px, set `window.MOCK_STATE` and evaluate
@@ -74,7 +74,7 @@ if (state === 'sheet') {
     <h2 id="guest-sheet-title" class="sheet__title">Gäste einladen</h2>
     <button type="button" class="btn btn--quiet">Schliessen</button>
   </div>
-  <p class="hint">Heute, Abendessen. Jeder Gast sagt im Link selbst, was er nicht verträgt; die Ampel rechnet dann für alle am Tisch.</p>
+  <p class="hint">Heute, Abendessen. Deine Gäste sagen im Link selbst, was sie nicht vertragen; die Ampel rechnet dann für alle am Tisch.</p>
   <fieldset class="group__set">
     <legend class="group__legend">Mahlzeit</legend>
     <div class="segmented segmented--fill segmented--radio">

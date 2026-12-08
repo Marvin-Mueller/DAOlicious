@@ -2,7 +2,7 @@
 
 Status: done (docs only) · 2026-12-08 · origin: automatic (developer agent), wish 21a
 (`guests-design`), direction 21 of [big-directions.md](big-directions.md#21-cooking-for-guests).
-Decision: [ADR 0041](../adr/0041-guest-invites-write-a-dated-guest-person.md).
+Decision: [ADR 0047](../adr/0047-guest-invites-write-a-dated-guest-person.md).
 Mock-up: [`docs/design/mockups/guests.js`](../design/mockups/guests.js).
 
 ## Problem and benefit
@@ -43,14 +43,14 @@ already rates every recipe for the whole table; 21c then suggests a menu.
    voting (31) can reuse it for "something attached to this meal".
 4. **Code architecture:** fits ADR 0001 (no ingest step at all; the runtime only compares
    flags with the guest's settings), ADR 0027/0036 (one more household store, built through
-   the household's stores) and ADR 0015's link pattern. Recorded in ADR 0041.
+   the household's stores) and ADR 0015's link pattern. Recorded in ADR 0047.
 
 ## Design
 
 ### Data
 - `guest-invites.json` (household folder, new store `GuestInviteStore`):
   `[{ "id", "tokenHash", "day": "2026-12-12", "meal": "Dinner", "createdBy": "<personId>",
-  "createdAt", "endsAt", "answers": ["<personId>"] }]`. At most one open invitation per
+  "createdAt", "endsAt", "answers": ["<personId>"], "partyBefore": { "<plannedMealId>": "g-…" } }]`. At most one open invitation per
   day and meal; "share again" returns the same link only while it is shown (the token is
   never stored in clear text; after the sheet closes, "Link teilen" creates a fresh token
   and the old one stops working, like the shopping share link).
@@ -66,10 +66,14 @@ already rates every recipe for the whole table; 21c then suggests a menu.
   as `POST /fuer/gast`), dislikes (same limits as the person page) and consent (required).
   It saves the guest person, adds the id to `answers` and to the party of every
   `PlannedMeal` of that day and slot (a group key or `alle` becomes explicit ids plus the
-  guest), and sets the edit cookie (`dao-gast-<inviteId>`, `HttpOnly`, `Secure`,
+  guest; the dish's original key is kept in `partyBefore` the first time), and sets the edit cookie (`dao-gast-<inviteId>`, `HttpOnly`, `Secure`,
   `SameSite=Lax`, expires with the link).
 - **Edit and withdraw:** the same device opens the link again and sees its answers with
   "Angaben ändern" and "Zurückziehen" (deletes the person and removes it from the party).
+- **Party restored:** when the last guest of an invitation is withdrawn or deleted, every
+  dish of that slot whose party is still "`partyBefore` plus guests" gets the `partyBefore`
+  key back, so a dish planned for a group or for `alle` follows later changes to that group
+  again. A party the host edited by hand in between stays as it is.
 - **After the meal:** guests whose `day` is before the household's today are filtered from
   every read; the next write to people or invitations (and startup) deletes them and the
   ended invitation. If the guest switched on "keep", the person list on `/profile` shows
@@ -78,13 +82,14 @@ already rates every recipe for the whole table; 21c then suggests a menu.
 - **Limits:** `Portions.MaxGuests` answers per link, `LoginThrottle` on the POST, form body
   size limit as the other forms.
 
-### UI (draft wording, German; keys in `Locales/*.json` for all five languages when built)
+### UI (draft wording, German; keys in all locale files under `Locales/` when built)
 - Week plan day: button "Gäste einladen" (icon `users`); guest strip title
   "Gäste zum Abendessen" / "Gäste zum Mittagessen", hint "2 Antworten. Der Link gilt bis
   heute Abend; danach werden die Angaben gelöscht.", actions "Link teilen",
   "Einladung beenden". Party line of the dish: "Alle + Lena, Tom".
-- Sheet "Gäste einladen": hint "Heute, Abendessen. Jeder Gast sagt im Link selbst, was er
-  nicht verträgt; die Ampel rechnet dann für alle am Tisch.", segmented "Mittagessen /
+- Sheet "Gäste einladen": hint "Heute, Abendessen. Deine Gäste sagen im Link selbst, was sie
+  nicht vertragen; die Ampel rechnet dann für alle am Tisch." (gender-neutral; check against
+  the glossary in 21b), segmented "Mittagessen /
   Abendessen", field "Link für deine Gäste" with hint "Gilt bis heute 23:59. Gäste sehen nur
   das Formular, keine Rezepte und keine Angaben von anderen.", buttons "Link teilen",
   "Link kopieren". The share text: "Ich koche am Samstag. Sag mir hier kurz, was du nicht
@@ -129,7 +134,7 @@ meaning except the existing verdict.
 
 ## Test strategy
 - Domain: `IsOver` around midnight, party rewrite for group key, `alle`, id list, id already
-  present.
+  present, restore of the original key when the last guest leaves (and not after a hand edit).
 - Store: create, end, expiry, at most one open invitation per day and meal, answers limit,
   hash only on disk, sweep deletes guests and invitations, "keep" survives until decided.
 - Endpoints: unknown or ended token gives the calm page (no difference between them),
@@ -147,7 +152,7 @@ meaning except the existing verdict.
   plan), never the server's UTC date.
 
 ## Acceptance criteria
-- ADR 0041 proposed, plan and mock-up in the repo, ideas rows 21b and 21c match the stages.
+- ADR 0047 proposed, plan and mock-up in the repo, ideas rows 21b and 21c match the stages.
 - Mock-up rendered at 390 px in light and dark, no horizontal scrolling.
 
 ## Out of scope

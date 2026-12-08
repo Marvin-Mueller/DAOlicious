@@ -1,4 +1,4 @@
-# 0041. Cooking for guests: an expiring form link writes a dated guest person into the host household
+# 0047. Cooking for guests: an expiring form link writes a dated guest person into the host household
 
 - Status: proposed
 - Date: 2026-12-08
@@ -34,7 +34,7 @@ with consent, for one meal, and for that data to disappear afterwards.
    meal; it expires at the end of that day (household time zone) or when the host ends it.
    At most `Portions.MaxGuests` answers per link.
 3. **Stored in the host household.** `guest-invites.json` in the household folder
-   (`{ id, tokenHash, day, meal, createdBy, createdAt, endsAt, answers: [personId] }`), built
+   (`{ id, tokenHash, day, meal, createdBy, createdAt, endsAt, answers: [personId], partyBefore }`), built
    through the household's stores like every other store (ADR 0027, ADR 0036). Each answer
    is a `PersonProfile` in `profiles.json` with a new optional `Guest` record
    (`{ inviteId, day, meal, keep, editHash }`). So the verdict, "Today for", the shopping
@@ -42,7 +42,11 @@ with consent, for one meal, and for that data to disappear afterwards.
    people list.
 4. **The guest joins the party.** On save, the guest's id is added to the party of every
    dish planned for that day and slot (a group key or `alle` becomes the explicit ids plus
-   the guest), and the guest appears as a chip in "Today for" on that day. A guest is
+   the guest), and the guest appears as a chip in "Today for" on that day. The invitation
+   remembers each dish's original party key (`partyBefore: { plannedMealId: key }`); when
+   the last guest is withdrawn or deleted, a dish whose party is still "original plus
+   guests" gets its original key back, so a group or `alle` keeps following later changes
+   to the household. A dish whose party the host changed by hand in between keeps that. A guest is
    never a diary subject and has no settings page of their own.
 5. **The form shows nothing of the household.** Host's first name, date and meal, the
    fields (name, histamine and lactose switches, the grouped allergy and diet picker

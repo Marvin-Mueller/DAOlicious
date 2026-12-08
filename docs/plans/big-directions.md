@@ -223,7 +223,7 @@ everyone.
   one through 17c.
 - **Privacy:** the guest's health data stays in the host household's folder, the form says
   so and who sees it; deleted with the event.
-- **Decided (21a, [ADR 0041](../adr/0041-guest-invites-write-a-dated-guest-person.md)):**
+- **Decided (21a, [ADR 0047](../adr/0047-guest-invites-write-a-dated-guest-person.md)):**
   the invitation belongs to a week-plan meal, each answer is a dated guest person in
   `profiles.json` that joins that meal's party, consent on the form, deleted the day after
   unless the guest asks to be kept; [plan](auto-2026-12-08-guests-design.md).
