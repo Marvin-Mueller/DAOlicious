@@ -25,6 +25,7 @@ RELEASED_FINGERPRINTS = {
     1: "4692f44f7873d8edd51b27f4720bf285f2dc475bc1cada486872a1c49dade019",
     2: "a03d6cf9c5f6e0be4d6ec3aaada86a3d69c5e9553e6b28fe1d22cfd119f78efc",
     3: "e575a71069491805445906ce82a188870faba3df9dd788ddf490c0a004ef3567",
+    4: "3038d4ead5bb6d6d1f7dc05ae3c29bb6ebc7ca4a0cc5ec4473ff149b08c20f36",
 }
 
 

@@ -32,7 +32,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -82,7 +82,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             first_ingested_at   TEXT,
             rules_stamp         TEXT,
             servings            INTEGER,
-            nutrition_json      TEXT
+            nutrition_json      TEXT,
+            season_json         TEXT
         )
     """)
     conn.execute("""
@@ -134,6 +135,10 @@ def create_schema(conn: sqlite3.Connection) -> None:
     # next to flags_json; NULL = not computed (older row, or no food table at ingest).
     if "nutrition_json" not in existing_columns:
         conn.execute("ALTER TABLE recipes ADD COLUMN nutrition_json TEXT")
+    # season_json: month masks per region for seasonal lines and the recipe (ADR 0039,
+    # wish 19b); NULL = no seasonal line, or an older row (neutral until re-rated).
+    if "season_json" not in existing_columns:
+        conn.execute("ALTER TABLE recipes ADD COLUMN season_json TEXT")
     _backfill_tags(conn)
 
     # Ingest bookkeeping (key/value), e.g. which rules stamp the translations were
@@ -230,9 +235,10 @@ def upsert_recipe(
             first_ingested_at,
             rules_stamp,
             servings,
-            nutrition_json
+            nutrition_json,
+            season_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?)
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -257,8 +263,14 @@ def upsert_recipe(
             enriched_recipe.get("rules_stamp") or current_stamp(),
             enriched_recipe.get("servings"),
             _nutrition(enriched_recipe),
+            _json_or_null(enriched_recipe.get("season")),
         ),
     )
+
+
+def _json_or_null(value: object) -> str | None:
+    """A scorer field as JSON text, or NULL when the scorer left it out."""
+    return None if value is None else json.dumps(value, ensure_ascii=False)
 
 
 def _nutrition(enriched_recipe: dict[str, Any]) -> str | None:

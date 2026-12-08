@@ -29,6 +29,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 | 1 | First stamped version: `recipes` (20 columns), `recipe_translations`, `ingest_meta` |
 | 2 | `recipes.nutrition_json`: nutrient values per ingredient line, coverage, not-counted and negligible lines ([ADR 0031](adr/0031-nutrition-as-its-own-axis.md), wish 12c); NULL = not computed. Inside the JSON, without a schema change: `scores` (wish 12e) with the Nutri-Score letter and plate parts for the original and the default substitution plus the default picks per flag; missing when any non-negligible line was not counted |
 | 3 | `products`: products from Open Food Facts, one row per barcode (ADR 0032, wish 13b) |
+| 4 | `recipes.season_json`: month masks per region for seasonal lines and the recipe ([ADR 0039](adr/0039-seasonal-calendar-as-stored-month-masks.md), wish 19b); NULL = no seasonal line or not rated since |
 
 ## Rules
 
