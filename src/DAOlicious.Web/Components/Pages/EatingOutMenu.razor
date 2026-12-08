@@ -22,15 +22,7 @@
 
 @if (Deleted is not null)
 {
-    @* Undo right where the person ends up after deleting; stays ten seconds (notice--undo). *@
-    <Notice Kind="success" Toast Class="notice--undo">
-        <span>@T["Menu.Deleted"]</span>
-        <form method="post" action="/auswaerts/speisekarte/zurueck" data-enhance class="notice__action">
-            <AntiforgeryToken />
-            <input type="hidden" name="id" value="@Deleted" />
-            <button type="submit" class="btn btn--quiet">@T["Menu.Undo"]</button>
-        </form>
-    </Notice>
+    <UndoNotice Text="@T["Menu.Deleted"]" Action="/auswaerts/speisekarte/zurueck" Id="@Deleted" />
 }
 
 @if (ProblemText is { } problem)

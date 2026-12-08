@@ -15,14 +15,7 @@
 
 @if (Deleted is not null)
 {
-    <Notice Kind="success" Toast Class="notice--undo">
-        <span>@T["Restaurants.Deleted"]</span>
-        <form method="post" action="@(RestaurantEndpoints.PagePath)/zurueck" data-enhance class="notice__action">
-            <AntiforgeryToken />
-            <input type="hidden" name="id" value="@Deleted" />
-            <button type="submit" class="btn btn--quiet">@T["Menu.Undo"]</button>
-        </form>
-    </Notice>
+    <UndoNotice Text="@T["Restaurants.Deleted"]" Action="@(RestaurantEndpoints.PagePath + "/zurueck")" Id="@Deleted" />
 }
 
 @if (Problem == "name")

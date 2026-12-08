@@ -1,0 +1,21 @@
+@* "Deleted" with an undo right where the person ends up after deleting; stays ten seconds
+   (notice--undo). The form posts the removed item's id to the restore action. *@
+<Notice Kind="success" Toast Class="notice--undo">
+    <span>@Text</span>
+    <form method="post" action="@Action" data-enhance class="notice__action">
+        <AntiforgeryToken />
+        <input type="hidden" name="id" value="@Id" />
+        <button type="submit" class="btn btn--quiet">@T["Menu.Undo"]</button>
+    </form>
+</Notice>
+
+@code {
+    /// <summary>What was removed ("Restaurant gelöscht").</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>The restore endpoint.</summary>
+    [Parameter, EditorRequired] public string Action { get; set; } = "";
+
+    /// <summary>Id of the removed item.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+}
