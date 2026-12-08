@@ -1,6 +1,6 @@
 # 0034. Adapted recipes: variants next to the original, one switch the whole app follows
 
-- Status: accepted (stage 15b built: derived view on the recipe page; 15c storage and job built, see addendum)
+- Status: accepted (15b: derived view on the recipe page; 15c: written versions, see addendum and [features/written-version.md](../features/written-version.md))
 - Date: 2026-12-08
 
 ## Context

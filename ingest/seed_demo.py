@@ -43,6 +43,7 @@ INGESTED_AT = "2026-06-10T10:00:00Z"  # fixed value -> deterministic
 # score_bridge import (from the same package)
 # ---------------------------------------------------------------------------
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ingest"))
+from daolicious_ingest.llm_variant import Change, WrittenVariant  # noqa: E402
 from daolicious_ingest.product_import import rate_product, upsert_product  # noqa: E402
 from daolicious_ingest.products import parse_product  # noqa: E402
 from daolicious_ingest.score_bridge import score_recipe  # noqa: E402
@@ -51,6 +52,7 @@ from daolicious_ingest.translate_recipes import (  # noqa: E402
     translate_recipe,
 )
 from daolicious_ingest.write_db import create_schema, upsert_recipe  # noqa: E402
+from daolicious_ingest.write_variant import write_variant  # noqa: E402
 
 # Hand-written translations of the demo recipes (en/es), so the demo shows translated
 # recipes without an API key. Real imports are translated by Claude (translate_recipes).
@@ -127,7 +129,49 @@ def main() -> None:
         _seed_products(conn, sighi_arg)
         conn.commit()
 
+    _seed_variant(str(db_path), sighi_arg)
+
     print(f"\nDone. {len(sample_files)} recipe(s) written to {db_path}.")
+
+
+# A written adapted version of the demo mash (wish 15c), so the recipe page shows the
+# one-time review without an API key. Written as Claude would, rated by the real pipeline.
+DEMO_VARIANT = WrittenVariant(
+    ingredients=(("1 kg Kartoffeln", 0), ("150 ml Laktosefreie Sahne", 1), ("2 EL Butter", 2)),
+    instructions=(
+        "Kartoffeln schälen, in gleich grosse Stücke schneiden und in Salzwasser "
+        "etwa 20 Minuten weich kochen.",
+        "Laktosefreie Sahne in einer kleinen Pfanne nur lauwarm werden lassen, nicht kochen.",
+        "Kartoffeln abgiessen, kurz ausdampfen lassen und durch die Presse drücken.",
+        "Warme Sahne und Butter unterrühren, bis der Stock luftig ist. Mit Salz abschmecken.",
+    ),
+    times=(None, None, None, None),
+    changes=(
+        Change("ingredient", 1, "Laktosefreie Sahne statt Sahne, gleiche Menge."),
+        Change(
+            "step", 1, "Laktosefreie Sahne flockt bei starker Hitze leichter aus, also nur lauwarm."
+        ),
+    ),
+)
+
+
+class _StaticVariantWriter:
+    """Serves the demo variant through the normal write_variant path."""
+
+    def write(self, source: object) -> WrittenVariant:
+        return DEMO_VARIANT
+
+
+def _seed_variant(db_path: str, sighi_arg: str) -> None:
+    result = write_variant(
+        db_path,
+        "yellow-kartoffelstock",
+        {1: "Laktosefreie Sahne"},
+        writer=_StaticVariantWriter(),
+        score_fn=lambda recipe: score_recipe(recipe, sighi_cache_path=sighi_arg),
+        now_fn=lambda: INGESTED_AT,
+    )
+    print(f"  Variant: yellow-kartoffelstock -> {result}")
 
 
 def _demo_step_media(recipe: dict, step: object, data_dir: Path) -> list[dict] | None:

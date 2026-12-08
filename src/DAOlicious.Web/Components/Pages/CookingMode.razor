@@ -1,10 +1,14 @@
 @page "/recipe/{Id}/kochen"
 @using DAOlicious.Data
 @using DAOlicious.Web.Recipes
+@using DAOlicious.Web.Household
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
+@inject DAOlicious.Web.Import.IImportJobScheduler Jobs
+@inject DAOlicious.Web.Import.DraftReading Reading
+@inject IServiceProvider Services
 
 @* Cooking mode (docs/features/cooking-mode.md): one step per screen, timers from the step text, the screen stays
    on. Static page: without JavaScript all steps are listed below each other and the arrows
@@ -251,6 +255,14 @@ else
             var extras = _extras = Extras.Get(Id);
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
+            // An accepted written version (wish 15c) is what the recipe page shows under "Angepasst".
+            if (_adapted is not null
+                && RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, audience, Jobs, Reading, Services.CurrentHousehold().Id) is { } written
+                && RecipeVariantEndpoints.AcceptedVersion(written, Id, RecipeQuery, audience) is { } version)
+            {
+                _recipe = version;
+                _adapted = null;
+            }
             _cooking = audience.People;
             _settings = audience.Settings;
             _tried = extras.Tried;
