@@ -54,7 +54,11 @@
     }
     else if (filled > 0)
     {
-        <Notice Kind="success"><span>@T.Plural("Plan.Filled", filled)</span></Notice>
+        <Notice Kind="success"><span>@(BudgetReached ? $"{T.Plural("Plan.Filled", filled)} {T["Plan.Filled.Budget"]}" : T.Plural("Plan.Filled", filled))</span></Notice>
+    }
+    else if (BudgetReached)
+    {
+        <Notice Kind="info"><span>@T["Plan.Filled.BudgetNone"]</span></Notice>
     }
     else
     {
@@ -225,6 +229,11 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.FilledParam)] private string? FilledRaw { get; set; }
 
+    [SupplyParameterFromQuery(Name = MealPlanEndpoints.BudgetReachedParam)] private string? BudgetReachedRaw { get; set; }
+
+    /// <summary>"Fill the week" stopped at the weekly budget (docs/features/budget.md point 8).</summary>
+    private bool BudgetReached => BudgetReachedRaw == "1";
+
     [SupplyParameterFromQuery(Name = GuestEndpoints.SheetParam)] private string? SheetDay { get; set; }
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.MovedParam)] private string? MovedRaw { get; set; }
@@ -318,11 +327,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         // What "Add the week" would buy, priced from the household's own notes (docs/plans/budget.md).
         _cost = _upcoming == 0 || _loadError
             ? null
-            : DAOlicious.Web.Shopping.ShoppingCost.Of(
-                MealPlan.ShoppingEntries(
-                    MealPlanEndpoints.Upcoming(plan, _weekStart, _today, recipes, language, Audiences),
-                    DAOlicious.Web.Shopping.ShoppingCost.NoId, id => Extras.Get(id).Servings).Values.SelectMany(e => e),
-                Prices.All());
+            : PlanCost.Week(plan, _weekStart, _today, recipes, language, Audiences, Extras, Prices.All());
         _budget = PlanSettings.Get().WeeklyBudget;
         var audience = Audiences.Resolve(HttpContext);
         _party = audience.Label;
