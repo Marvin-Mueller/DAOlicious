@@ -43,6 +43,8 @@ else
     @* Kitchen how-tos tagged at ingest (docs/features/techniques.md): a pill on the step, one sheet per technique. *@
     var howTos = StepHowTos.Sheets(_recipe.Techniques);
     var firstHowTo = screens.FindIndex(screen => HowTosOf(screen).Count > 0) + 1;
+    @* Steps kids can help with (docs/plans/kids.md point 5): only when a child is in today's party. *@
+    var firstKids = screens.FindIndex(KidsCanHelp) + 1;
 
     <div class="cook" data-cook="@_recipe.Id"
          data-text-done="@T["Cook.Timer.Done"]" data-text-cancel="@T["Cook.Timer.Cancel"]"
@@ -129,6 +131,10 @@ else
                     </p>
                     <CookStepMedia Media="@(screen.Part == screen.PartCount ? StepMedia.At(_recipe.StepMedia, screen.Step - 1, steps) : null)" Step="screen.Step" SourceUrl="@_recipe.SourceUrl" />
                     <CookHowTos Ids="HowTosOf(screen)" Tour="@(n == firstHowTo ? "cook-howto" : null)" />
+                    @if (KidsCanHelp(screen))
+                    {
+                        <CookKidsHelp First="n == firstKids" />
+                    }
                     @if (screen.Note is { } note)
                     {
                         <p class="cook-step__note"><Icon Name="info" /><span>@note</span></p>
@@ -291,6 +297,11 @@ else
             }
         </span>
     };
+
+    /// <summary>Whether children can help with this screen's step (ingest tag) and a child is in today's party.</summary>
+    private bool KidsCanHelp(CookScreen screen) =>
+        _cooking.Any(p => p.AgeGroup != DAOlicious.Domain.AgeGroup.Adult)
+        && _recipe?.StepTags is { } tags && tags.Has(screen.Step - 1, DAOlicious.Data.StepTags.Kids);
 
     /// <summary>One screen per part of a step; the remark of a step shows on its last part.</summary>
     private static List<CookScreen> Screens(IReadOnlyList<string> instructions) =>

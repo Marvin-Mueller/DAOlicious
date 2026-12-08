@@ -31,6 +31,8 @@ public static class HouseholdSetup
                 (entry, dir) => new HouseholdStores(entry.Id, new HouseholdFolder(dir), clock, profilesFileName, zone: zone));
         });
 
+        // Sending a recipe to another household (wish 17e) works across two households' stores.
+        _ = services.AddSingleton<RecipeSharing>();
         PerRequest(services, h => h.Folder);
         PerRequest(services, h => h.People);
         PerRequest(services, h => h.Groups);

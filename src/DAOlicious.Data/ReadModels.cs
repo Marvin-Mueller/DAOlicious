@@ -92,7 +92,9 @@ public sealed record RecipeDetail(
     /// <summary>Kitchen techniques per step, tagged at ingest (techniques_json, docs/features/techniques.md); null = none or an older row.</summary>
     IReadOnlyList<StepTechnique>? Techniques = null,
     /// <summary>Picture and video link per step, stored at ingest (step_media_json, docs/plans/step-media.md); empty = none or an older row.</summary>
-    IReadOnlyList<StepMedia>? StepMedia = null);
+    IReadOnlyList<StepMedia>? StepMedia = null,
+    /// <summary>Tags per step from ingest (step_tags_json, docs/plans/kids.md point 5), e.g. steps kids can help with; null = an older row.</summary>
+    StepTags? StepTags = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).

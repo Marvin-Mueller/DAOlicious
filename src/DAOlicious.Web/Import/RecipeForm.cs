@@ -1,3 +1,4 @@
+using DAOlicious.Web.Recipes;
 using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Web.Localization;
@@ -59,6 +60,20 @@ public class RecipeFormInput
     public string? Cook { get; set; }
     public string? Total { get; set; }
     public string? Servings { get; set; }
+    public string? BookTitle { get; set; }
+    public string? BookAuthor { get; set; }
+    public string? BookPage { get; set; }
+
+    /// <summary>The cookbook typed into the form (docs/plans/cookbook-pages.md); null when the title is empty.</summary>
+    public BookReference? Book => BookReference.From(BookTitle, BookAuthor, BookPage);
+
+    /// <summary>Fills the book fields from a stored reference.</summary>
+    public void SetBook(BookReference? book)
+    {
+        BookTitle = book?.Title;
+        BookAuthor = book?.Author;
+        BookPage = book?.Page;
+    }
 
     /// <summary>Ingredients, one per non-empty line.</summary>
     public IReadOnlyList<string> IngredientLines => Lines(Ingredients);

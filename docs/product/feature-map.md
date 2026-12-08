@@ -63,6 +63,7 @@ other gaps).
 | Create your own recipes by hand (no source) | ✅ | #71; times and servings fields (#116) |
 | Import any recipe page by link (schema.org/Recipe) | ✅ M | robots.txt is checked |
 | Import by **photo, camera or PDF** (handwritten/printed), with a review page | ✅ M | Claude reads it, ADR 0011 |
+| Recipes **from a cookbook**: book, author and page instead of a link | ✅ | "Aus einem Buch?" on the draft check and edit page, line on the recipe page, print foot, share text without the method; household knowledge in `recipe-extras.json` (wish 40b, [plans/cookbook-pages.md](../plans/cookbook-pages.md)) |
 | Import from **Instagram/TikTok** (post caption) and pasted text | ✅ M | oEmbed or shared text, no scraping |
 | **Share → DAOlicious** from other apps | ✅ M | Android: installed app as share target; iPhone via copied link or Shortcut. Illustrated setup guide per phone at `/anleitung/teilen` (import page, "Help and tours") |
 
@@ -129,7 +130,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Scale servings to "Today for" (people + guests), recipe page and shopping list | ✅ M | `servings` column from schema.org `recipeYield`, backfill at startup, household correction |
-| Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode, shopping list and week plan | ✅ | `kids-profiles` stage 1, `kids-plan-portions` stage 2 (wish 26b, [plans/kids.md](../plans/kids.md)); next: "Mag es mild", "kids can help" steps |
+| Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode, shopping list and week plan | ✅ | `kids-profiles` stage 1, `kids-plan-portions` stage 2, `kids-help-steps` stage 4: steps kids can help with marked in the cooking mode (wish 26b, [plans/kids.md](../plans/kids.md)); next: "Mag es mild" |
 | Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche` |
 | **Choose together**: vote on tonight's dish from three suggestions that suit the whole party, the winner goes into the week plan | ✅ | "Today" card on the recipe list, [plans/dish-vote.md](../plans/dish-vote.md) (wish 31b); guests of tonight vote on their invitation page (31c); swapping a candidate and sharing the link still open |
 | Move a planned dish to another day or meal (party, leftovers mark and fresh lines follow) | ✅ | sheet next to the dish, `MealPlan.Move` |
@@ -142,6 +143,7 @@ other gaps).
 | "Today at a glance" card on the recipe list (today's dishes, party, what to buy fresh) | ✅ | #177 |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf` |
 | Shopping list grouped by store department in a default walking order | ✅ | ADR 0024, `ingest/daolicious_ingest/departments.json`; own walking order per market (`market-walk-orders.json`); department choice for own entries (#125), move a line to another aisle (#149), remembered for the next add (`shopping-aisles.json`) |
+| Shop together in one market: split the list by department between the people shopping along | 🚧 | wish 42b, [plans/shopping-together.md](../plans/shopping-together.md), `ShoppingSplit`, `shopping-together.json`; stage 1 (split, give a department on, stop) built; next: "Nur meinen Teil", owner on department headings, who ticked it |
 | Check a product in the shop: barcode by camera or number, answer for "Today for" with the why, never green on missing data | ✅ | wish 13c, ADR 0032, `ProductScanSheet`, `js/scanner.js`; scan to tick off the matching line and keep the product as our product (wish 13e, `ProductScanLines`) |
 | Products with small amounts: label percentages and serving size give an upper bound per serving, Yellow where a person takes small amounts | ✅ | wish 13d, ADR 0032 (addendum 13d), `product_doses.py`, `ProductAnswer.Lifted` |
 | Our product per item and market (household memory, set in the item sheet) | ✅ | wish 11c, `shopping-products.json` |
@@ -174,7 +176,7 @@ other gaps).
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | PDF via the print view (#44); a public link was rejected (`rejected.md`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading, "added by" per account |
-| Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263), recipes and background jobs per household (17b part 2, #314), backup per household (17b part 3, #317), isolation checks (17d, #330); another household by invitation link from Settings, "Other households" (17c); sign-up limits and the privacy note for invited households (17f stage 1, `docs/plans/public-readiness.md`); later stages of 17f in `docs/plans/households.md` |
+| Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263), recipes and background jobs per household (17b part 2, #314), backup per household (17b part 3, #317), isolation checks (17d, #330); another household by invitation link from Settings, "Other households" (17c); send a vetted recipe with note, photos and tolerated count to another household from the share sheet (17e); sign-up limits and the privacy note for invited households (17f stage 1, `docs/plans/public-readiness.md`); later stages of 17f in `docs/plans/households.md` |
 | Print a recipe or save it as PDF (ingredients with the substitute for the chosen party, reasons as numbered notes) | ✅ M | print view |
 | Shopping together: live ticks for everyone, aisles or markets split between people | ⬜ M | design and ADR (wish 42a, #357); 42b (one market) and 42c (several markets) follow |
 | Our version of a recipe: the household's changes as its own version, the original one tap away | ⬜ M | design and ADR (wish 43a, #355); 43b follows |

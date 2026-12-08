@@ -52,6 +52,15 @@ plus copied extras. Plan: [`docs/plans/cookbook-pages.md`](cookbook-pages.md).
 - **Letting the LLM fill title and author on its own:** wrong guesses would go unseen;
   only the page number is suggested, and only into a field the person checks.
 
+## Amendment (2026-12-08, wish 40b, live)
+Building 40b changed two details:
+- The draft keeps the book in `book.json` next to `draft.json`, not as a key inside it: the
+  ingest never reads or rewrites it, and the save job copies it into the extras once the
+  recipe has its id.
+- The page number suggested by the photo read-out and the 17e guard (no sending of a book
+  recipe to another household) are not in 40b: the read-out change is ingest work of its
+  own, and 17e (#334) was still open; both are noted for later.
+
 ## Design stage plan
 
 From the design stage (Cookbook pages: design (wish 40a)).

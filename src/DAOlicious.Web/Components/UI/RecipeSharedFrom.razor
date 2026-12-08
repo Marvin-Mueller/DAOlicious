@@ -1,0 +1,28 @@
+@using DAOlicious.Web.Household
+@inject HouseholdRegistry Households
+
+@* "Sent by …" on the recipe page (wish 17e): who sent the recipe and how it went for their
+   people. Their marks are counts only: their people are not this household's. *@
+@if (From is { } from)
+{
+    <p class="hint recipe-shared-from"><Icon Name="home" />@Line(from)</p>
+}
+
+@code {
+    /// <summary>Who sent the recipe; nothing shows when null.</summary>
+    [Parameter] public DAOlicious.Web.Recipes.RecipeSharedFrom? From { get; set; }
+
+    private string Line(DAOlicious.Web.Recipes.RecipeSharedFrom from)
+    {
+        var name = T["Recipe.ShareHousehold.Inviter"];
+        if (from.Household != HouseholdRegistry.HomeId)
+        {
+            name = Households.Index?.Find(from.Household)?.Name is { Length: > 0 } known ? known : T["Recipe.SharedFrom.Unknown"];
+        }
+
+        var date = from.On.ToString("d", T.Language.Culture);
+        return from.Tried == 0
+            ? T["Recipe.SharedFrom", name, date]
+            : T["Recipe.SharedFrom.Tried", name, date, from.Tolerated, from.Tried];
+    }
+}

@@ -1,0 +1,11 @@
+/* "Kinder können mithelfen" on a cooking step (docs/plans/kids.md point 5, wish 26b): a static step tag,
+   not a tap target, so it is no .chip; quiet surface pill like .word-tag, with an icon. */
+.kids-help { margin-top: var(--space-4); }
+/* The pill itself is shared with .word-tag (label-words.css); here only the icon alignment. */
+.step-tag { align-items: center; gap: var(--space-2); }
+.step-tag .icon { width: 1rem; height: 1rem; color: var(--color-accent); }
+.kids-help__hint {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}

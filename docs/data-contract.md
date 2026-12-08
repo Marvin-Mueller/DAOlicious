@@ -35,6 +35,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 | 7 | `recipes.techniques_json` and `recipe_variants.techniques_json`: kitchen techniques per stored German step (`[{"step", "at", "id"}]`, [features/techniques.md](features/techniques.md), wish 34b); NULL = not tagged yet, `[]` = nothing found |
 | 8 | `storage_rules`: how long an opened, refrigerated food keeps (`id`, `position` = match order, `words_json`, `unless_json`, `opened_days`, `source`, `source_url`; [features/pantry.md](features/pantry.md) point 5, wish 20d), replaced from `ingest/daolicious_ingest/storage_rules.json` on every ingest run; a file without the table shows no opened hint |
 | 9 | `recipes.step_media_json`: picture and video link per stored step, aligned with `instructions_json` (`[{"image": "/recipe-images/<id>-s1.jpg", "video": "https://…"}]`, either may be null; [plans/step-media.md](plans/step-media.md), wish 41b, `step_media.py`); NULL = the page had none, or an older row. Re-rating keeps it, a re-import refreshes it |
+| 10 | `recipes.step_tags_json`: tags per stored step, one list per step parallel to `instructions_json` (`[["kids"], []]`, [plans/kids.md](plans/kids.md) point 5, wish 26b, `kids_steps.py`); NULL = not tagged yet. Written variants carry no step tags |
 
 ## Rules
 

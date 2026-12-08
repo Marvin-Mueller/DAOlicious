@@ -40,6 +40,7 @@ else
         <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.Ingredients)" Steps="@(Form?.Steps)" />
 
         <RecipeTimesFields Prefix="Form." Prep="@(Form?.Prep)" Cook="@(Form?.Cook)" Total="@(Form?.Total)" />
+        <RecipeBookFields Prefix="Form." Form="Form" Titles="Extras.BookTitles()" />
 
         <div class="actions">
             <button type="submit" class="btn btn--primary">@T["Draft.Save"]</button>
@@ -72,6 +73,7 @@ else
             Form.Prep = RecipeFormNumbers.Format(_recipe.PrepTimeMinutes);
             Form.Cook = RecipeFormNumbers.Format(_recipe.CookTimeMinutes);
             Form.Total = RecipeFormNumbers.Format(_recipe.TotalTimeMinutes);
+            Form.SetBook(Extras.Get(Id).Book);
         }
     }
 
@@ -89,6 +91,8 @@ else
             return;
         }
 
+        // The book is household knowledge (docs/plans/cookbook-pages.md): stored right away, not part of the re-rating.
+        Extras.SetBook(_recipe.Id, Form.Book);
         var draftId = Drafts.CreateEdit(new RecipeEdit(
             _recipe.Id, Form.Title!, Form.IngredientLines, Form.StepLines, numbers.PrepTimeMinutes, numbers.CookTimeMinutes,
             _recipe.RestTimeMinutes, numbers.TotalTimeMinutes, _recipe.SourceUrl, _recipe.Servings));

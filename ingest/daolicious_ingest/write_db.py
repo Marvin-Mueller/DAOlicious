@@ -16,7 +16,7 @@ import json
 import sqlite3
 from typing import Any
 
-from daolicious_ingest import departments, storage_rules, techniques
+from daolicious_ingest import departments, kids_steps, storage_rules, techniques
 from daolicious_ingest.categorize import suggest_tags
 from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.rules_stamp import current_stamp
@@ -34,7 +34,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -88,6 +88,8 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # step_media_json: picture and video link per step, aligned with instructions_json
     # (docs/plans/step-media.md, wish 41b, step_media.py); NULL = none, or an older row.
     ("step_media_json", "TEXT"),
+    # step_tags_json: tags per step (docs/plans/kids.md point 5, kids_steps.py); NULL = untagged.
+    ("step_tags_json", "TEXT"),
 )
 
 
@@ -128,7 +130,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             nutrition_json      TEXT,
             season_json         TEXT,
             techniques_json     TEXT,
-            step_media_json     TEXT
+            step_media_json     TEXT,
+            step_tags_json      TEXT
         )
     """)
     conn.execute("""
@@ -215,8 +218,7 @@ def create_schema(conn: sqlite3.Connection) -> None:
             PRIMARY KEY (recipe_id, base, concerns)
         )
     """)
-    # Techniques of the variant's own steps (docs/features/techniques.md); NULL = written before
-    # the column.
+    # Techniques of the variant's own steps (docs/features/techniques.md); NULL = older row.
     variant_columns = {
         row[1] for row in conn.execute("PRAGMA table_info(recipe_variants)").fetchall()
     }
@@ -330,10 +332,11 @@ def upsert_recipe(
             nutrition_json,
             season_json,
             techniques_json,
-            step_media_json
+            step_media_json,
+            step_tags_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                   COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?),
-                  ?, ?, ?, ?, ?, ?)
+                  ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -363,6 +366,14 @@ def upsert_recipe(
             # store it, and a vocabulary change re-tags old rows through the rules stamp.
             json.dumps(techniques.tag(enriched_recipe.get("instructions", [])), ensure_ascii=False),
             _json_or_null(enriched_recipe.get("step_media")),
+            # Steps children can help with (docs/plans/kids.md point 5), tagged the same way; the
+            # ingredient lines count too (raw meat, "gehackt").
+            json.dumps(
+                kids_steps.tag(
+                    enriched_recipe.get("instructions", []),
+                    enriched_recipe.get("ingredients", []),
+                )
+            ),
         ),
     )
     _drop_stale_variants(conn, enriched_recipe)

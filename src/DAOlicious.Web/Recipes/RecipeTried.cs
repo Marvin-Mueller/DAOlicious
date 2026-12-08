@@ -87,3 +87,10 @@ public static class TriedSuspects
         return result;
     }
 }
+
+/// <summary>Who sent a recipe and how it went for them (wish 17e), shown on the recipe page.</summary>
+/// <param name="Household">Id of the sending household (household one is <c>home</c>).</param>
+/// <param name="On">Day it was sent.</param>
+/// <param name="Tolerated">How many of the sender's people tolerated it after cooking.</param>
+/// <param name="Tried">How many of the sender's people answered "Tolerated it?".</param>
+public sealed record RecipeSharedFrom(string Household, DateOnly On, int Tolerated, int Tried);

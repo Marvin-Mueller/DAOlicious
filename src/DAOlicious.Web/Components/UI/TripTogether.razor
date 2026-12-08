@@ -1,0 +1,104 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Profiles
+@inject ShoppingListStore Store
+@inject ProfileStore People
+@inject TimeProvider Time
+@* "Gemeinsam einkaufen" in the trip card (wish 42b, docs/plans/shopping-together.md): before a split, a quiet button
+   opens the sheet "who shops along"; while one runs, each person's departments with their open
+   count, every department one tap away from going to the next person, and "Beenden". Hidden
+   with fewer than two people in the household (nobody to split with). *@
+@if (_split is { } split)
+{
+    <div class="together">
+        <p class="together__status">@T["Shopping.Together.Running"]</p>
+        <ul class="together__parts">
+            @foreach (var part in split.Parts)
+            {
+                <li class="together__part">
+                    <p class="together__who">
+                        <span class="together__name">@NameOf(part.PersonId)</span>
+                        <span class="together__count">@T["Shopping.Together.OpenCount", OpenIn(part)]</span>
+                    </p>
+                    @if (part.Departments.Count > 0)
+                    {
+                        <div class="together__depts">
+                            @foreach (var department in part.Departments)
+                            {
+                                var name = T.DepartmentName(department);
+                                <form method="post" data-enhance action="@ShoppingTogetherEndpoints.MovePath">
+                                    <AntiforgeryToken />
+                                    <input type="hidden" name="department" value="@department" />
+                                    <button type="submit" class="chip together__dept" aria-label="@T["Shopping.Together.Move", name]">@name</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+        <p class="hint">@T["Shopping.Together.MoveHint"]</p>
+        <form method="post" data-enhance action="@ShoppingTogetherEndpoints.EndPath" class="together__actions">
+            <AntiforgeryToken />
+            <button type="submit" class="btn btn--quiet btn--sm">@T["Shopping.Together.End"]</button>
+        </form>
+    </div>
+}
+else if (_people.Count >= ShoppingListStore.MinShoppersTogether)
+{
+    <div class="together">
+        <p class="together__status">@T["Shopping.Together.Hint"]</p>
+        <button type="button" class="btn btn--secondary btn--sm" popovertarget="together-sheet">
+            <Icon Name="users" />@T["Shopping.Together.Open"]
+        </button>
+    </div>
+    <div id="together-sheet" popover class="sheet" aria-labelledby="together-title">
+        <div class="sheet__head">
+            <h2 id="together-title" class="sheet__title">@T["Shopping.Together.Title"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="together-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
+        </div>
+        <form method="post" data-enhance action="@ShoppingTogetherEndpoints.StartPath" class="form">
+            <AntiforgeryToken />
+            <fieldset class="together__pick">
+                <legend class="field__label">@T["Shopping.Together.Who"]</legend>
+                <div class="chip-choices">
+                    @foreach (var person in _people)
+                    {
+                        <label class="chip">
+                            <input type="checkbox" name="person" value="@person.Id" checked="@(person.Id == _me)" class="visually-hidden" />
+                            <Icon Name="check" Class="chip__check" />@NameOf(person.Id)
+                        </label>
+                    }
+                </div>
+            </fieldset>
+            <p class="hint">@T["Shopping.Together.SheetHint"]</p>
+            <div class="sheet__actions">
+                <button type="submit" class="btn btn--primary">@T["Shopping.Together.Start"]</button>
+            </div>
+        </form>
+    </div>
+}
+
+@code {
+    /// <summary>The open lines by department in the walk through the trip's market (as the list shows them).</summary>
+    [Parameter] public IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> Groups { get; set; } = [];
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private ShoppingTogether? _split;
+    private IReadOnlyList<PersonProfile> _people = [];
+    private string? _me;
+
+    protected override void OnParametersSet()
+    {
+        _people = [.. People.GetAll().Where(p => p.Guest is null)];
+        _me = SignedIn.Account(HttpContext)?.ProfileId;
+        _split = Store.Together(Time.GetUtcNow());
+    }
+
+    private string NameOf(string personId) =>
+        personId == _me ? T["Shopping.Together.You"] : _people.FirstOrDefault(p => p.Id == personId)?.Name ?? personId;
+
+    private int OpenIn(ShoppingPart part) =>
+        Groups.Where(g => part.Departments.Contains(g.Department)).Sum(g => g.Lines.Count);
+}
