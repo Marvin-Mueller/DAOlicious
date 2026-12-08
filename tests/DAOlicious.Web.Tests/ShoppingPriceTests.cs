@@ -61,6 +61,37 @@ public sealed class ShoppingPriceTests : IDisposable
     }
 
     [Fact]
+    public void All_PrefersThePriceOfTheTripMarket_ElseTheNewestAnywhere()
+    {
+        var store = Store();
+        _ = store.Note([("Reis", "2.40"), ("Hafermilch", "1.95")], "Migros Bern", Now);
+        _ = store.Note([("Reis", "2.80")], "Coop Bern", Now.AddDays(3));
+
+        Assert.Equal(2.40m, ShoppingPriceStore.For(store.All("migros bern"), "Reis")?.Amount);
+        Assert.Equal(2.80m, ShoppingPriceStore.For(store.All("Coop Bern"), "Reis")?.Amount);
+        Assert.Equal(2.80m, ShoppingPriceStore.For(store.All(), "Reis")?.Amount);
+        // No Coop price yet: the Migros one, and it says where it was paid.
+        var milk = ShoppingPriceStore.For(store.All("Coop Bern"), "Hafermilch");
+        Assert.Equal(("Migros Bern", 1.95m), (milk?.Market, milk?.Amount));
+        Assert.Equal(2.40m + 1.95m, ShoppingPriceStore.Total(store.All("Migros Bern"), ["Reis", "Hafermilch"]).Sum);
+    }
+
+    [Fact]
+    public void Note_ReplacesOnlyThePriceOfTheSameMarket()
+    {
+        var store = Store();
+        _ = store.Note([("Reis", "2.40")], "Migros Bern", Now);
+        _ = store.Note([("Reis", "2.80")], "Coop Bern", Now.AddDays(1));
+
+        _ = Store().Note([("reis", "2.50")], "MIGROS BERN", Now.AddDays(2));
+
+        var fresh = Store();
+        Assert.Equal(2.50m, ShoppingPriceStore.For(fresh.All("Migros Bern"), "Reis")?.Amount);
+        Assert.Equal(2.80m, ShoppingPriceStore.For(fresh.All("Coop Bern"), "Reis")?.Amount);
+        _ = Assert.Single(fresh.All());
+    }
+
+    [Fact]
     public void Note_WithNothingReadable_WritesNoFile()
     {
         var store = Store();

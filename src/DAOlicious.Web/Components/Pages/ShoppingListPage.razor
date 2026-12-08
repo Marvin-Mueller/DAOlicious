@@ -220,7 +220,7 @@ else
         _lines = ShoppingList.InWalkingOrder(_lines, _walkOrder);
         _open = [.. _lines.Where(l => !l.Done)];
         _done = [.. _lines.Where(l => l.Done)];
-        _prices = Prices.All();
+        _prices = Prices.All(_trip?.Name); // at a chosen market its own last prices first
         // Headings only help when the list spans more than one department.
         _groups = ShoppingList.ByDepartment(_open, _walkOrder);
         _recipes = [.. entries
