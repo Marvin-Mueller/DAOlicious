@@ -1,0 +1,36 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping
+@* "Move to another aisle": one sheet for the whole list. The small button next to an open
+   line (ShopMoveAisle.Button) opens it; js/shop-move.js puts that line's key and name in and
+   marks its department. A tap on a department moves the line, the page re-renders in place
+   and the sheet closes (data-close-sheet). The departments follow the walking order of the
+   chosen market, like the list. *@
+<div id="@SheetId" popover class="sheet shop-move" aria-labelledby="shop-move-title">
+    <div class="sheet__head">
+        <h2 id="shop-move-title" class="sheet__title" data-move-title="@T["Shopping.Move.Title", "{0}"]">@T["Shopping.Move.TitlePlain"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <form method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.MovePath" class="shop-move__form">
+        <AntiforgeryToken />
+        <input type="hidden" name="key" value="" data-move-key />
+        <ul class="shop-move__list">
+            @foreach (var department in ShoppingDepartments.Complete(WalkOrder))
+            {
+                <li>
+                    <button type="submit" name="department" value="@department" class="shop-move__option" data-department="@department">
+                        <span>@T.DepartmentName(department)</span>
+                        <Icon Name="check" Class="shop-move__check" />
+                    </button>
+                </li>
+            }
+        </ul>
+    </form>
+</div>
+
+@code {
+    /// <summary>Id of the sheet, the target of every line's button.</summary>
+    public const string SheetId = "shop-move";
+
+    /// <summary>The household's walking order at the chosen market; null = default order.</summary>
+    [Parameter] public IReadOnlyList<string>? WalkOrder { get; set; }
+}
