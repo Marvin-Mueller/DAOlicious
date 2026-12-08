@@ -42,7 +42,7 @@ else
     var last = screens.Count;
     @* Kitchen how-tos tagged at ingest (ADR 0054): a pill on the step, one sheet per technique. *@
     var howTos = StepHowTos.Sheets(_recipe.Techniques);
-    var howToTour = howTos.Count > 0 ? "cook-howto" : null;
+    var firstHowTo = screens.FindIndex(screen => HowTosOf(screen).Count > 0) + 1;
 
     <div class="cook" data-cook="@_recipe.Id"
          data-text-done="@T["Cook.Timer.Done"]" data-text-cancel="@T["Cook.Timer.Cancel"]"
@@ -126,12 +126,7 @@ else
                             }
                         }
                     </p>
-                    @if (howTos.Count > 0 && StepHowTos.For(_recipe.Techniques, screen.Step - 1, screen.Part - 1,
-                             _recipe.Instructions[screen.Step - 1], screen.Parts, !_recipe.IsTranslated) is { Count: > 0 } ids)
-                    {
-                        <CookHowTos Ids="ids" Tour="@howToTour" />
-                        howToTour = null;
-                    }
+                    <CookHowTos Ids="HowTosOf(screen)" Tour="@(n == firstHowTo ? "cook-howto" : null)" />
                     @if (screen.Note is { } note)
                     {
                         <p class="cook-step__note"><Icon Name="info" /><span>@note</span></p>
@@ -300,6 +295,10 @@ else
                 k == split.Parts.Count - 1 ? split.Note : null, split.Parts));
         }),
     ];
+
+    /// <summary>The how-tos of one screen (ADR 0054): tags of its step placed by offset, or on the first screen.</summary>
+    private IReadOnlyList<string> HowTosOf(CookScreen screen) =>
+        StepHowTos.For(_recipe?.Techniques, screen.Step - 1, screen.Part - 1, _recipe!.Instructions[screen.Step - 1], screen.Parts, !_recipe.IsTranslated);
 
     private sealed record CookScreen(int Step, int Part, int PartCount, string Text, string? Note, IReadOnlyList<string> Parts);
 
