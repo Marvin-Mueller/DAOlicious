@@ -14,8 +14,8 @@ public sealed class DataFilesTests
     /// <summary>Stores whose data the backup handles separately or deliberately leaves out.</summary>
     private static readonly Dictionary<string, string> Elsewhere = new(StringComparer.Ordinal)
     {
-        ["ProfileStore"] = "profiles.json via OpsPaths.ProfilesPath",
-        ["GroupStore"] = "groups.json via OpsPaths.GroupsPath",
+        ["ProfileStore"] = "profiles.json via HouseholdFiles.ProfilesPath",
+        ["GroupStore"] = "groups.json via HouseholdFiles.GroupsPath",
         ["FeedbackStore"] = "ops/feedback.jsonl and ops/feedback-filed.jsonl",
         ["RecipePhotoStore"] = "recipe-photos/ with ?bilder=1, otherwise the volume snapshots",
         ["DraftStore"] = "import drafts are temporary and expire",
