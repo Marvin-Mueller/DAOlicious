@@ -223,6 +223,10 @@ everyone.
   one through 17c.
 - **Privacy:** the guest's health data stays in the host household's folder, the form says
   so and who sees it; deleted with the event.
+- **Decided (21a, [ADR 0047](../adr/0047-guest-invites-write-a-dated-guest-person.md)):**
+  the invitation belongs to a week-plan meal, each answer is a dated guest person in
+  `profiles.json` that joins that meal's party, consent on the form, deleted the day after
+  unless the guest asks to be kept; [plan](auto-2026-12-08-guests-design.md).
 
 ## 22 Voice in the cooking mode
 
@@ -391,6 +395,11 @@ What was cooked, what was tolerated, which recipes became favourites. Counting o
 - Plain counts over the week plan, cooking mode "done", "Tolerated it?" and favourites
   for one month, per person; no scores, no inference, no diagnosis (rejected.md). Lives
   in the diary (its own tab from 12a) as a month card; shareable as an image.
+- **Decided (32a, [ADR 0052](../adr/0052-monthly-review-counts-stored-data.md)):** a pure
+  `MonthReview` counts per person and month from the week plan, the diary and "Tolerated
+  it?" (new favourites through an optional `FavoriteSince` date); a card on `/tagebuch`,
+  by itself in a month's first week, otherwise through "Monatsrückblick"; the shared image
+  never carries complaints or "not tolerated". No new store.
 
 ## 33 Occasions and holiday menus
 
