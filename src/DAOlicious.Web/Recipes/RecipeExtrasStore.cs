@@ -21,6 +21,7 @@ namespace DAOlicious.Web.Recipes;
 /// review (ADR 0052); null for favourites from before it was stored and when not a favourite.
 /// </param>
 /// <param name="Ratings">Per person how many stars (1 to 5) they gave the recipe (ADR 0055); null when nobody rated.</param>
+/// <param name="Book">The cookbook the recipe comes from (ADR 0059); null when none.</param>
 public sealed record RecipeExtras(
     string RecipeId,
     bool Favorite = false,
@@ -32,13 +33,14 @@ public sealed record RecipeExtras(
     IReadOnlyList<TriedEntry>? Tried = null,
     int? Servings = null,
     DateOnly? FavoriteSince = null,
-    IReadOnlyList<RatingEntry>? Ratings = null)
+    IReadOnlyList<RatingEntry>? Ratings = null,
+    BookReference? Book = null)
 {
     /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty =>
         !Favorite && Tags is null && string.IsNullOrWhiteSpace(Note) && (Photos?.Count ?? 0) == 0 && (Videos?.Count ?? 0) == 0
-        && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null && (Ratings?.Count ?? 0) == 0;
+        && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null && (Ratings?.Count ?? 0) == 0 && Book is null;
 
     /// <summary>Longest note that is kept.</summary>
     public const int MaxNoteLength = 2000;
@@ -98,6 +100,14 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
     /// </summary>
     public void SetServings(string recipeId, int? servings) =>
         Change(recipeId, e => e with { Servings = servings is >= 1 and <= Portions.MaxServings ? servings : null });
+
+    /// <summary>Stores the book a recipe comes from (ADR 0059); null removes it.</summary>
+    public void SetBook(string recipeId, BookReference? book) =>
+        Change(recipeId, e => e with { Book = book });
+
+    /// <summary>The household's earlier book titles, for suggestions: distinct, alphabetical.</summary>
+    public IReadOnlyList<string> BookTitles() =>
+        [.. GetAll().Values.Select(e => e.Book?.Title).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase)];
 
     /// <summary>Stores the household's categories; null goes back to the import's suggestion.</summary>
     public void SetTags(string recipeId, IReadOnlyList<string>? tags) =>

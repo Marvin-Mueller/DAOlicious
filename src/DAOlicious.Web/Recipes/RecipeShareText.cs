@@ -20,9 +20,11 @@ public static class RecipeShareText
     /// scaled to the portions); without it the imported text is used.
     /// <paramref name="adapted"/> is the adapted view when the page shows it (ADR 0034): its
     /// changed lines and its steps replace the recipe's, so the text says what the page says.
+    /// <paramref name="book"/> is the cookbook it comes from (ADR 0059): the text then names the
+    /// book instead of the steps, which stay in the book.
     /// </summary>
     public static string RecipeShare(this Texts t, RecipeDetail recipe, string audience, bool legacy = false,
-        Func<RecipeIngredientDto, string>? line = null, AdaptedRecipe? adapted = null)
+        Func<RecipeIngredientDto, string>? line = null, AdaptedRecipe? adapted = null, BookReference? book = null)
     {
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(recipe);
@@ -59,7 +61,11 @@ public static class RecipeShareText
             lines.AddRange(unmatched.Select(f => "- " + f.DisplayName + Action(t, f)));
         }
 
-        if (recipe.Instructions.Count > 0)
+        if (book is not null)
+        {
+            lines.AddRange(["", book.Display(t) + ". " + t["Book.StepsInBook"]]);
+        }
+        else if (recipe.Instructions.Count > 0)
         {
             lines.AddRange(["", t["Recipe.Steps"]]);
             lines.AddRange(recipe.Instructions.Select((step, i) =>
