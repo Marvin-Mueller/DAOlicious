@@ -2,7 +2,8 @@
 #
 # The image mirrors the repo structure under /app, because the web app, ingest CLI and
 # Python pipeline resolve paths relative to the repo root (e.g. 5 levels above
-# bin/<Config>/net11.0, score_bridge.py expects bin/Debug/net11.0).
+# bin/<Config>/<tfm>, score_bridge.py expects bin/Debug/<tfm>). The target framework <tfm>
+# is read from Directory.Build.props, so a .NET major bump needs no edit here.
 
 # ---------------------------------------------------------------------------
 # Build: .NET
@@ -14,12 +15,15 @@ COPY . .
 # here they only cost time (about 5x slower compile) and do not change the output.
 # The NuGet cache mount survives between builds on the builder, so restore downloads nothing.
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
-    dotnet publish src/DAOlicious.Web/DAOlicious.Web.csproj -c Release \
+    tfm=$(sed -n 's:.*<TargetFramework>[[:space:]]*\([^<[:space:]]*\)[[:space:]]*</TargetFramework>.*:\1:p' Directory.Build.props | head -n 1) \
+ && test -n "$tfm" \
+ && dotnet publish src/DAOlicious.Web/DAOlicious.Web.csproj -c Release \
         -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false \
-        -o /out/src/DAOlicious.Web/bin/Release/net11.0 \
+        -o "/out/src/DAOlicious.Web/bin/Release/$tfm" \
  && dotnet publish src/DAOlicious.Ingest.Cli/DAOlicious.Ingest.Cli.csproj -c Release \
         -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false \
-        -o /out/src/DAOlicious.Ingest.Cli/bin/Debug/net11.0
+        -o "/out/src/DAOlicious.Ingest.Cli/bin/Debug/$tfm" \
+ && cp Directory.Build.props /out/
 
 # ---------------------------------------------------------------------------
 # Runtime: ASP.NET + Python for the on-demand import

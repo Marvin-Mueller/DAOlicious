@@ -12,9 +12,24 @@ from daolicious_ingest.score_bridge import (
     ScoreBridgeError,
     _default_cli_cmd,
     cli_binary_dir,
+    target_framework,
 )
 
-DEBUG_DIR = Path("src") / "DAOlicious.Ingest.Cli" / "bin" / "Debug" / "net11.0"
+DEBUG_DIR = Path("src") / "DAOlicious.Ingest.Cli" / "bin" / "Debug" / "net42.0"
+
+_PROPS = """<Project>
+  <PropertyGroup>
+    <!-- One place for the .NET version -->
+    <TargetFramework>net42.0</TargetFramework>
+  </PropertyGroup>
+</Project>
+"""
+
+
+@pytest.fixture(autouse=True)
+def _props(tmp_path):
+    """Each fake repository root names its own target framework."""
+    (tmp_path / "Directory.Build.props").write_text(_PROPS, encoding="utf-8")
 
 
 def _build(folder: Path) -> Path:
@@ -62,3 +77,18 @@ def test_rules_stamp_hashes_the_configured_build(tmp_path, monkeypatch):
     _build(tmp_path / "publish")
     monkeypatch.setenv(CLI_DIR_ENV, str(tmp_path / "publish"))
     assert [p.name for p in _scorer_files(tmp_path)] == ["DAOlicious.Domain.dll"]
+
+
+def test_framework_comes_from_directory_build_props(tmp_path):
+    assert target_framework(tmp_path) == "net42.0"
+
+
+def test_repository_framework_is_found():
+    assert (target_framework() or "").startswith("net")
+
+
+def test_without_props_the_debug_folder_has_no_framework(tmp_path):
+    root = tmp_path / "bare"
+    root.mkdir()
+    assert target_framework(root) is None
+    assert cli_binary_dir(root, {}) == root / "src" / "DAOlicious.Ingest.Cli" / "bin" / "Debug"

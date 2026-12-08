@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from collections.abc import Mapping
 from pathlib import Path
@@ -38,19 +39,37 @@ _REPO_ROOT = (Path(__file__).parent / ".." / "..").resolve()
 #: Environment variable that points to the folder of a built CLI (e.g. a Release publish).
 CLI_DIR_ENV = "DAOLICIOUS_CLI_DIR"
 
+_TFM_PATTERN = re.compile(r"<TargetFramework>\s*([^<\s]+)\s*</TargetFramework>")
+
+
+def target_framework(repo_root: Path = _REPO_ROOT) -> str | None:
+    """Target framework from ``Directory.Build.props``, the one place for the .NET version.
+
+    None when the file is missing or names none, so a .NET major bump needs no edit here.
+    """
+    try:
+        text = (repo_root / "Directory.Build.props").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    match = _TFM_PATTERN.search(text)
+    return match.group(1) if match else None
+
 
 def cli_binary_dir(repo_root: Path = _REPO_ROOT, environ: Mapping[str, str] | None = None) -> Path:
     """Folder of the built CLI.
 
     ``DAOLICIOUS_CLI_DIR`` wins when set (relative paths count from the repository root);
-    otherwise the Debug build output, where the Docker image also publishes it.
+    otherwise the Debug build output for the target framework of ``Directory.Build.props``,
+    where the Docker image also publishes it.
     """
     env = os.environ if environ is None else environ
     configured = env.get(CLI_DIR_ENV, "").strip()
     if configured:
         path = Path(configured).expanduser()
         return path if path.is_absolute() else repo_root / path
-    return repo_root / "src" / "DAOlicious.Ingest.Cli" / "bin" / "Debug" / "net11.0"
+    debug = repo_root / "src" / "DAOlicious.Ingest.Cli" / "bin" / "Debug"
+    framework = target_framework(repo_root)
+    return debug / framework if framework else debug
 
 
 def _default_cli_cmd(
