@@ -77,6 +77,7 @@ public static partial class DraftEndpoints
         _ = app.MapGet("/teilen", (string? url, string? text, string? title) =>
             Results.Redirect(PrefillAddress(new ShareInput(url, $"{title}\n{text}".Trim(), EmptyFiles))));
 
+        _ = app.MapLeftoverDraftEndpoints();
         return app;
     }
 
