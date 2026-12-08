@@ -3,6 +3,7 @@
 @using DAOlicious.Domain
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Recipes
+@using DAOlicious.Web.Articles
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
@@ -140,9 +141,10 @@ else
                 </ul>
             }
             <RecipeSmallAmounts Flags="small" />
+            <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Audience="_audience.Settings" />
             <p class="verdict-panel__audience">
                 @* The "Today for" chips right below already show who it is rated for. *@
-                <a href="/profile#bewertung" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
+                <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
             </p>
             @if (_perPerson.Count > 1)
             {

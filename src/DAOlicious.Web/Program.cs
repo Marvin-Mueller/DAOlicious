@@ -291,6 +291,7 @@ app.MapDisclaimerEndpoints();
 app.MapFirstSetupEndpoints();
 app.MapShoppingEndpoints();
 app.MapShoppingPriceEndpoints();
+app.MapPantryEndpoints();
 app.MapProductEndpoints();
 app.MapMealPlanEndpoints();
 app.MapDiaryEndpoints();
