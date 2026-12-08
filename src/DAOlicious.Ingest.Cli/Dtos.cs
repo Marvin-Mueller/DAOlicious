@@ -113,7 +113,9 @@ public sealed record SubstitutionOutputDto(
     // Optional and new: left out when empty, so rows without a hint keep their former JSON.
     [property: JsonPropertyName("product"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Product = null,
     [property: JsonPropertyName("product_names"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyDictionary<string, string>? ProductNames = null);
+    IReadOnlyDictionary<string, string>? ProductNames = null,
+    // Amount of the substitute per amount of the original; left out for 1:1 (ADR 0034).
+    [property: JsonPropertyName("ratio"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Ratio = null);
 
 /// <summary>Load on every axis (histamine, lactose, traits) — persisted for substitutes.</summary>
 public sealed record LoadOutputDto(

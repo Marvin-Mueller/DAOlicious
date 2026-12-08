@@ -90,7 +90,7 @@
     { "key": "backpulver",  "match": "part",   "may": ["Gluten"], "note": "Rarely with wheat starch [DZG]" },
     { "key": "mehl",        "match": "part",   "contains": ["Gluten"], "note": "Without a named grain, wheat flour is meant",
       "alternatives": [
-        { "toDisplay": "Speisestärke", "context": "Sauce", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Zum Binden: halbe Menge, kalt anrühren." },
+        { "toDisplay": "Speisestärke", "context": "Sauce", "quality": "Equivalent", "fixes": ["Gluten"], "ratio": 0.5, "note": "Zum Binden: halbe Menge, kalt anrühren." },
         { "toDisplay": "Glutenfreie Mehlmischung", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten"], "note": "Backverhalten anders; Mischungen mit Bindemittel nehmen." } ] },
     // gluten-free flours and starches (swallow "mehl")
     { "key": "buchweizenmehl",      "match": "part" },
