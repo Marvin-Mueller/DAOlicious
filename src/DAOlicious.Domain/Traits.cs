@@ -3,8 +3,8 @@ namespace DAOlicious.Domain;
 /// <summary>
 /// Qualitative food traits of an ingredient (ADR 0007): the 14 EU allergens
 /// (Regulation (EU) No 1169/2011, Annex II), diet-relevant traits and sugars that matter for
-/// an intolerance (fructose, sorbitol), salicylates, plant families (nightshades) and nickel
-/// for a diagnosed nickel allergy.
+/// an intolerance (fructose, sorbitol and the other FODMAP groups), salicylates, plant families (nightshades)
+/// and nickel for a diagnosed nickel allergy.
 /// Like the histamine load they belong to the ingredient, never to the recipe line.
 /// Values are persisted by name, so the bit positions may change; names may not.
 /// </summary>
@@ -87,6 +87,16 @@ public enum FoodTraits : long
     /// <summary>Sorbitol (stone fruit, apple, pear, the sweetener E 420): relevant for sorbitol intolerance.</summary>
     Sorbitol = 1L << 26,
 
+    // --- FODMAP groups (with fructose, sorbitol and lactose all six) ---
+
+    /// <summary>Fructans (wheat, rye, barley, onion, garlic, leek, inulin): a FODMAP group.</summary>
+    Fructans = 1L << 27,
+
+    /// <summary>Galacto-oligosaccharides (legumes, cashew, pistachio): a FODMAP group.</summary>
+    Gos = 1L << 28,
+
+    /// <summary>Mannitol (mushrooms, cauliflower, celery stalk, the sweetener E 421): a FODMAP group.</summary>
+    Mannitol = 1L << 29,
     // --- Other food sensitivities ---
 
     /// <summary>
@@ -144,6 +154,24 @@ public enum FoodTraits : long
     /// too (<see cref="TraitFamilies"/>), so they are not flagged twice.
     /// </summary>
     Legumes = 1L << 48,
+}
+
+/// <summary>
+/// The FODMAP groups as traits. The sixth group, lactose, is its own axis
+/// (<see cref="IntoleranceSettings.LactoseActive"/>), so "low FODMAP" means these five plus lactose.
+/// </summary>
+public static class Fodmap
+{
+    /// <summary>Excess fructose, sorbitol, mannitol, fructans and GOS.</summary>
+    public const FoodTraits Traits =
+        FoodTraits.Fructose | FoodTraits.Sorbitol | FoodTraits.Mannitol | FoodTraits.Fructans | FoodTraits.Gos;
+
+    /// <summary>Whether a person follows low FODMAP: all five trait groups avoided and lactose on.</summary>
+    public static bool IsLowFodmap(IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return settings.LactoseActive && (settings.Avoid & Traits) == Traits;
+    }
 }
 
 /// <summary>

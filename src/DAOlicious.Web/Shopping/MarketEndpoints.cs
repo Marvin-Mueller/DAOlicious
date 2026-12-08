@@ -13,7 +13,7 @@ public static class MarketEndpoints
     /// <summary>Maps the market routes.</summary>
     public static IEndpointRouteBuilder MapMarketEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost($"{PagePath}/laden", async (IFormCollection form, IMarketLoader loader, CancellationToken ct) =>
+        _ = app.MapPost($"{PagePath}/laden", async (IFormCollection form, IMarketLoader loader, MarketStore markets, CancellationToken ct) =>
         {
             var location = ParseLocation(form);
             if (location is not var (lat, lon))
@@ -25,7 +25,7 @@ public static class MarketEndpoints
                 ? r
                 : MarketRadius.DefaultM;
             var fromMap = form["origin"] == MarketSnapshot.FromMap;
-            var result = await loader.LoadAsync(new MarketSearch(lat, lon, radius, fromMap), ct).ConfigureAwait(false);
+            var result = await loader.LoadAsync(new MarketSearch(lat, lon, radius, fromMap, markets.MarketsPath), ct).ConfigureAwait(false);
             return Results.LocalRedirect(result switch
             {
                 MarketLoad.Loaded => PagePath,

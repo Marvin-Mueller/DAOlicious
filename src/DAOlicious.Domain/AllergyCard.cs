@@ -64,14 +64,14 @@ public static class AllergyCard
 
     /// <summary>Traits that hide in stock and stock cubes.</summary>
     private const FoodTraits InStock =
-        FoodTraits.Celery | FoodTraits.Gluten | FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Fish;
+        FoodTraits.Celery | FoodTraits.Gluten | FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Fish | FoodTraits.Fructans;
 
     /// <summary>Traits that hide in sauces, dressings and marinades.</summary>
     private const FoodTraits InSauce =
         FoodTraits.Gluten | FoodTraits.Egg | FoodTraits.Milk | FoodTraits.Mustard | FoodTraits.Soy | FoodTraits.Sesame
         | FoodTraits.Fish | FoodTraits.TreeNuts | FoodTraits.Peanut | FoodTraits.Alcohol | FoodTraits.Sulphites
         | FoodTraits.Honey | FoodTraits.Fructose | FoodTraits.Celery | FoodTraits.Nightshades | FoodTraits.Legumes
-        | FoodTraits.Lupin;
+        | FoodTraits.Lupin | FoodTraits.Fructans;
 
     /// <summary>Traits a shared fryer passes on.</summary>
     private const FoodTraits InFryer = FoodTraits.Gluten | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs;
