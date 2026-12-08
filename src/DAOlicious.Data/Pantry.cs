@@ -67,6 +67,9 @@ public static partial class Pantry
     /// Puts a scanned product away (wish 20c, ADR 0040 item 3): one row under the product's
     /// name with the package size as amount when it reads as one ("500 g"), else unknown.
     /// A product already at home gets the amount added and today's date, like the trip.
+    /// The name comes from the stored product, never from a form, so <c>PantryStore</c> cuts an
+    /// overlong one to the list's length instead of ignoring it as <c>Add</c> does for typed
+    /// names; the two paths differ on purpose.
     /// </summary>
     public static IReadOnlyList<PantryItem> PutAwayProduct(
         IReadOnlyList<PantryItem> pantry, string name, string? quantity, string department, DateOnly today)

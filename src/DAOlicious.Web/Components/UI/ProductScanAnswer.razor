@@ -2,6 +2,9 @@
 @using DAOlicious.Domain
 @using DAOlicious.Web.Profiles
 @using DAOlicious.Web.Shopping
+@inject ShoppingListStore List
+@inject ShoppingProductStore Kept
+@inject MarketStore Markets
 @* The answer for a scanned product (ADR 0032, items 4, 6 and 10): the same verdict panel and
    "why" rows as a recipe, for the people of "Today for". Never Green on missing data: a list
    that is missing, not German or has an unrecognised line says "not sure" and what is missing.
@@ -92,9 +95,9 @@
         <p class="scan-answer__source">@T["Scan.Source", Product.DataDate.ToString("d", T.Language.Culture)]</p>
     }
 
-    @if (Product.Name.Length > 0 && _answer.State != ProductState.NotFound)
+    @if (Named)
     {
-        <ProductScanLines ProductName="@Product.Name" Barcode="@Product.Barcode" />
+        <ProductScanLines Barcode="@Product.Barcode" Lines="_lines" Ticked="@_ticked" />
     }
 
     @if (Stocked == 1)
@@ -107,19 +110,24 @@
 
     <div class="actions scan-answer__actions">
         <a href="@ProductEndpoints.StartAddress" class="btn btn--primary" data-scan-next>@T["Scan.Next"]</a>
-        @if (Product.Name.Length > 0 && _answer.State != ProductState.NotFound)
+        @if (Named)
         {
             <form method="post" data-enhance data-close-sheet action="/einkauf/eigener">
                 <AntiforgeryToken />
                 <input type="hidden" name="name" value="@ListName" />
                 <button type="submit" class="btn btn--secondary">@T["Scan.AddToList"]</button>
             </form>
-            @* Wish 20c (ADR 0040, item 3): bought without a list line, straight into "Zu Hause". *@
-            <form method="post" data-enhance action="@PantryEndpoints.ScanPath">
-                <AntiforgeryToken />
-                <input type="hidden" name="code" value="@Product.Barcode" />
-                <button type="submit" class="btn btn--secondary" data-scan-stock><Icon Name="home" />@T["Scan.Stock"]</button>
-            </form>
+            @* Wish 20c (ADR 0040, item 3): bought without a list line, straight into "Zu Hause".
+               Hidden while a list line matches or was just ticked: that line goes home with the
+               trip's "Einräumen", so both would put the product away twice. *@
+            @if (_lines.Count == 0 && _ticked is null)
+            {
+                <form method="post" data-enhance action="@PantryEndpoints.ScanPath">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="code" value="@Product.Barcode" />
+                    <button type="submit" class="btn btn--secondary" data-scan-stock><Icon Name="home" />@T["Scan.Stock"]</button>
+                </form>
+            }
         }
     </div>
 </div>
@@ -137,6 +145,13 @@
     private ProductAnswer _answer = null!;
     private IReadOnlyList<FlaggedIngredientDto> _reasons = [];
     private List<(string Name, Verdict? Verdict)> _perPerson = [];
+    private IReadOnlyList<ScanListLine> _lines = [];
+    private string? _ticked;
+
+    [SupplyParameterFromQuery(Name = ProductEndpoints.TickedParam)] private string? TickedKey { get; set; }
+
+    /// <summary>A product with a name and data: it can go on the list, be ticked off or put away.</summary>
+    private bool Named => Product.Name.Length > 0 && _answer.State != ProductState.NotFound;
 
     /// <summary>Brand and package size, as far as known.</summary>
     private string Meta => string.Join(" · ", new[] { Product.Brand, Product.Quantity }.Where(s => s.Length > 0));
@@ -159,5 +174,8 @@
         (_answer, _reasons) = ProductEvaluation.Evaluate(Product, Audience.Settings);
         var facts = Product.Facts;
         _perPerson = [.. Audience.People.Select(p => (p.Name, ProductAnswer.For(facts, [p.Settings]).Verdict))];
+        (_lines, _ticked) = Named
+            ? ProductScanLines.Find(List, Kept, Markets, Product.Name, Product.Barcode, TickedKey)
+            : ([], null);
     }
 }
