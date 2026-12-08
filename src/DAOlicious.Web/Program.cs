@@ -49,55 +49,27 @@ profilesPath = string.IsNullOrWhiteSpace(profilesPath)
     ? Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "profiles.json")
     : profilesPath;
 // The household's folder (next to the profiles) with the one lock its stores share (ADR 0027).
+// Its stores resolve per request through the household registry (ADR 0036): pages and
+// endpoints inject the store types as before, each one is the request's household's.
 var household = new HouseholdFolder(Path.GetDirectoryName(Path.GetFullPath(profilesPath))!);
-_ = builder.Services.AddSingleton(household);
-_ = builder.Services.AddSingleton(new ProfileStore(profilesPath, household.Gate));
-
-// Saved groups ("Haushalt") next to the profiles; today's choice resets at night in this zone.
-var groupsPath = household.PathOf("groups.json");
-_ = builder.Services.AddSingleton(new GroupStore(groupsPath, household.Gate));
 _ = builder.Services.AddSingleton(TimeProvider.System);
-_ = builder.Services.AddSingleton(sp => new AudienceResolver(
+_ = builder.Services.AddHouseholds(household, Path.GetFileName(profilesPath));
+var groupsPath = household.PathOf(HouseholdStores.GroupsFileName);
+// Today's choice resets at night in this zone; per request like the stores it reads.
+var audienceZone = AudienceZone.Find(builder.Configuration["Daolicious:TimeZone"]);
+_ = builder.Services.AddTransient(sp => new AudienceResolver(
     sp.GetRequiredService<ProfileStore>(),
     sp.GetRequiredService<GroupStore>(),
     sp.GetRequiredService<TimeProvider>(),
-    AudienceZone.Find(builder.Configuration["Daolicious:TimeZone"])));
+    audienceZone));
 
-// Accounts with passkeys (ADR 0015), next to the profiles.
+// Accounts with passkeys (ADR 0015): the global account index in the data root (ADR 0036).
 var accountsPath = household.PathOf(AccountStore.FileName);
 _ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment(), household.Gate);
-
-// The household's shopping list, also next to the profiles.
-_ = builder.Services.AddSingleton(new ShoppingListStore(
-    household.PathOf(ShoppingListStore.FileName), household.Gate));
 _ = builder.Services.AddScoped<OwnEntryDepartment>();
-_ = builder.Services.AddSingleton(new ShoppingAisleMemory(household));
-_ = builder.Services.AddSingleton(new ShoppingProductStore(household));
-// The food and symptom diary, per person (ADR 0025).
-_ = builder.Services.AddSingleton(new DiaryStore(household.PathOf(DiaryStore.FileName), household.Gate));
-// The week plan (recipes per day and meal with their party), next to the list.
-_ = builder.Services.AddSingleton<MealPlanStore>();
-// Markets near the household (loaded by the ingest from OpenStreetMap) and favourites.
-_ = builder.Services.AddSingleton(new MarketStore(
-    household.PathOf(MarketStore.FileName),
-    household.PathOf(MarketStore.FavouritesFileName),
-    household.Gate));
-_ = builder.Services.AddSingleton(new MarketNoteStore(
-    household.PathOf(MarketNoteStore.FileName), household.Gate));
-_ = builder.Services.AddSingleton(new ShoppingPriceStore(
-    household.PathOf(ShoppingPriceStore.FileName), household.Gate));
-_ = builder.Services.AddSingleton(new DAOlicious.Web.Shopping.Receipts.ReceiptAliasStore(
-    household.PathOf(DAOlicious.Web.Shopping.Receipts.ReceiptAliasStore.FileName), household.Gate));
-_ = builder.Services.AddSingleton(new MarketWalkOrderStore(
-    household.PathOf(MarketWalkOrderStore.FileName), household.Gate));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
 _ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
     sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));
-// The shared link for Bring! (token only, no list data), next to the list.
-_ = builder.Services.AddSingleton(sp => new ShoppingShareStore(
-    household.PathOf(ShoppingShareStore.FileName),
-    sp.GetRequiredService<TimeProvider>(),
-    household.Gate));
 
 // Roadmap page: backlog and open pull requests of the public repository, read
 // anonymously and cached (ADR 0022). Never on the rating path.
@@ -112,14 +84,12 @@ _ = builder.Services.AddHttpClient(RoadmapSource.ClientName, c =>
 });
 _ = builder.Services.AddSingleton<RoadmapSource>();
 
-// What the household adds to recipes (favourites, later notes, tags, photos): next to the
-// profiles, outside recipes.db, so re-evaluating a recipe keeps it (ADR 0012).
+// Recipe commands, trash and photos; what the household adds to recipes (favourites, notes,
+// tags) is its RecipeExtrasStore, outside recipes.db, so re-rating keeps it (ADR 0012).
 _ = builder.Services.AddSingleton<IRecipeCommands>(new SqliteRecipeCommands($"Data Source={dbAbsPath}"));
-_ = builder.Services.AddSingleton<RecipeTrash>();
+_ = builder.Services.AddTransient<RecipeTrash>();
 _ = builder.Services.AddSingleton(new RecipePhotoStore(
     Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
-_ = builder.Services.AddSingleton(new RecipeExtrasStore(
-    household.PathOf(RecipeExtrasStore.FileName), household.Gate));
 
 // ---------------------------------------------------------------------------
 // DAOlicious: register recipe importer (on-demand ingest, delegates to Python)
