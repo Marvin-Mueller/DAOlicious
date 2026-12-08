@@ -518,6 +518,10 @@ several pages into one reviewed draft.
   not through 17e).
 - **Meal kits:** recipe cards from meal-kit boxes work the same way through the photo
   import; a line in the import help says so (40c), no feature of its own.
+- **Design (40a):** [ADR 0059](../adr/0059-book-source-as-a-household-detail.md), plan
+  [auto-2026-12-08-cookbook-design.md](auto-2026-12-08-cookbook-design.md): the book is a
+  household detail in `recipe-extras.json`, set on the draft check page, shown instead of
+  the "Original" link, never sent to another household.
 
 ## 41 Step photos and videos in the cooking mode
 
@@ -546,6 +550,12 @@ ones.
   explicit states with ids, so ticks made offline merge without conflicts when the phone is
   back online. One machine stays one machine (cost brake).
 - **Where it lives:** in the trip ("Shop together"), not a new page.
+- **Decided (42a, [ADR 0064](../adr/0064-shopping-together-splits-the-trip.md)):** the list
+  is already live (version stream `/einkauf/live`, explicit tick states), so 42 adds only the
+  split: "Gemeinsam einkaufen" in the trip card, parts are contiguous runs of departments in
+  walking order balanced by open lines (42b) or markets from 48b (42c), stored with the trip
+  in `shopping-together.json` (ends with "Beenden", "Liste leeren" or after 6 h), "Nur meinen
+  Teil" as a per-device view, "Tom hat es" from `DoneBy` on ticks. No new channel or service.
 
 ## 43 Our version of a recipe
 
@@ -561,6 +571,10 @@ ones.
   hint "Calcium is low this week" with recipes from the household that cover it and suit
   the person. Reference intake from the same published source as 12; wording without
   medical claim, with the dietitian note. Counting only.
+- **Design (44a):** [ADR 0063](../adr/0063-nutrient-gaps-compare-the-person-with-themselves.md),
+  plan [auto-2026-12-08-nutrient-gaps-design.md](auto-2026-12-08-nutrient-gaps-design.md):
+  fibre and calcium, last week's meals against the person's own weeks before the phase, a
+  quiet block in the phase card with up to three suitable recipes.
 
 ## 45 Accessibility for everyone
 

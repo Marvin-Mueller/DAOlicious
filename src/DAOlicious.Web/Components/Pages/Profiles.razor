@@ -68,6 +68,7 @@
     {
         @* The agent works in its demo household and never sees who has access (ADR 0038). *@
         <AccessOverview />
+        <HouseholdInvite />
     }
 
     @* The extra circles (the household is the section above). Always shown, so groups left
@@ -108,7 +109,7 @@
         </div>
     </section>
 
-    <section class="section" id="bewertung" aria-labelledby="about-heading">
+    <section class="section" id="bewertung" aria-labelledby="about-heading" data-tour="about-rating">
         <h2 id="about-heading" class="section__title">@T["About.Title"]</h2>
         <p>@T["About.Text"]</p>
         <p class="hint">@T["About.Disclaimer"]</p>

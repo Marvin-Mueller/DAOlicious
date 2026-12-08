@@ -2,6 +2,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.Guests;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
@@ -45,11 +46,14 @@ public static class VoteEndpoints
         return party.People.Count >= 2 && !plan.Any(m => m.Day == day && m.Meal == Meal);
     }
 
-    /// <summary>The people of the vote's party this request may cast ballots for (the diary's rule, ADR 0025).</summary>
+    /// <summary>
+    /// The people of the vote's party this request may cast ballots for (the diary's rule, ADR 0025).
+    /// Guests are never among them: they vote on their own invitation page (wish 31c).
+    /// </summary>
     public static IReadOnlyList<PersonProfile> Voters(HttpContext? context, ActiveAudience party)
     {
         ArgumentNullException.ThrowIfNull(party);
-        return [.. DiaryAccess.Visible(context, party.People)];
+        return [.. DiaryAccess.Visible(context, party.People).Where(p => p.Guest is null)];
     }
 
     /// <summary>Maps the vote routes.</summary>
@@ -57,11 +61,13 @@ public static class VoteEndpoints
     {
         _ = app.MapPost("/heute/wahl/starten", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, RecipeExtrasStore extras, DishVoteStore votes, TimeProvider clock) =>
+            MealPlanStore plan, RecipeExtrasStore extras, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>
         {
             _ = form; // a form parameter makes UseAntiforgery() validate the token
             var today = audiences.Today();
-            var party = audiences.Resolve(ctx);
+            var own = audiences.Resolve(ctx);
+            // Guests who answered tonight's invitation choose with the household (wish 31c).
+            var party = guests.PartyOf(own, today, Meal);
             var meals = plan.GetAll();
             if (!CanStart(party, meals, today) || votes.Find(today, Meal, today) is { IsOpen: true })
             {
@@ -77,13 +83,13 @@ public static class VoteEndpoints
                 return Results.LocalRedirect($"{ReturnUrl}?{TooFewParam}={TooFew}");
             }
 
-            _ = votes.Start(today, Meal, party.Key, [.. candidates.Select(c => c.Id)], SignedIn.Account(ctx)?.Id, clock.GetUtcNow(), today);
+            _ = votes.Start(today, Meal, own.Key, [.. candidates.Select(c => c.Id)], SignedIn.Account(ctx)?.Id, clock.GetUtcNow(), today);
             return Results.LocalRedirect(ReturnUrl);
         });
 
         _ = app.MapPost("/heute/wahl/stimme", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, DishVoteStore votes, TimeProvider clock) =>
+            MealPlanStore plan, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>
         {
             var today = audiences.Today();
             var vote = votes.Find(today, Meal, today);
@@ -93,29 +99,19 @@ public static class VoteEndpoints
                 return Results.LocalRedirect(ReturnUrl);
             }
 
-            var party = audiences.Resolve(vote.PartyKey);
-            var recipeId = form["recipeId"].ToString();
-            var language = LanguagePreference.Resolve(ctx).Content;
-            // Only a candidate that still suits the whole party takes a ballot (ADR 0050, decision 3).
-            if (!Voters(ctx, party).Any(p => p.Id == personId)
-                || !VoteCount.CanWin(recipes.GetById(recipeId, language)?.EvaluatedFor(party.Settings).Verdict))
-            {
-                return Results.LocalRedirect(ReturnUrl);
-            }
-
-            var cast = votes.Cast(vote.Id, personId, recipeId, today);
-            return cast is not null && VoteCount.IsComplete(cast, party.People.Select(p => p.Id))
-                ? Redirect(Decide(cast, party, recipes, plan, votes, clock, today, language))
+            var party = guests.PartyOf(vote);
+            return Voters(ctx, party).Any(p => p.Id == personId)
+                ? Redirect(Cast(vote, party, personId, form["recipeId"].ToString(), recipes, plan, votes, guests, clock, today, LanguagePreference.Resolve(ctx).Content))
                 : Results.LocalRedirect(ReturnUrl);
         });
 
         _ = app.MapPost("/heute/wahl/entscheiden", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, DishVoteStore votes, TimeProvider clock) =>
+            MealPlanStore plan, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>
         {
             var today = audiences.Today();
             return votes.Find(today, Meal, today) is { IsOpen: true } vote && vote.Id == form["voteId"].ToString()
-                ? Redirect(Decide(vote, audiences.Resolve(vote.PartyKey), recipes, plan, votes, clock, today, LanguagePreference.Resolve(ctx).Content))
+                ? Redirect(Decide(vote, guests.PartyOf(vote), recipes, plan, votes, guests, clock, today, LanguagePreference.Resolve(ctx).Content))
                 : Results.LocalRedirect(ReturnUrl);
         });
 
@@ -124,6 +120,35 @@ public static class VoteEndpoints
 
     private static IResult Redirect(string? notice) =>
         Results.LocalRedirect(notice is null ? ReturnUrl : $"{ReturnUrl}?{TooFewParam}={notice}");
+
+    /// <summary>Notice of <see cref="Cast"/> when the ballot was not taken (not a candidate that suits the party, or the vote is over).</summary>
+    public const string NotCast = "ungezaehlt";
+
+    /// <summary>
+    /// One person's ballot (a household person here, a guest on the invitation page): only a
+    /// candidate that still suits the whole party takes it (ADR 0050, decision 3); the last
+    /// ballot of the party decides. Returns the notice for the page, or null.
+    /// </summary>
+    public static string? Cast(
+        DishVote vote, ActiveAudience party, string personId, string? recipeId, IRecipeQuery recipes,
+        MealPlanStore plan, DishVoteStore votes, VoteGuests guests, TimeProvider clock, DateOnly today, ContentLanguage language)
+    {
+        ArgumentNullException.ThrowIfNull(vote);
+        ArgumentNullException.ThrowIfNull(party);
+        ArgumentNullException.ThrowIfNull(recipes);
+        ArgumentNullException.ThrowIfNull(votes);
+        ArgumentNullException.ThrowIfNull(guests);
+        ArgumentNullException.ThrowIfNull(clock);
+        var cast = VoteCount.CanWin(recipes.GetById(recipeId ?? "", language)?.EvaluatedFor(party.Settings).Verdict)
+            ? votes.Cast(vote.Id, personId, recipeId, today)
+            : null;
+        return cast switch
+        {
+            null => NotCast,
+            _ when VoteCount.IsComplete(cast, party.People.Select(p => p.Id)) => Decide(cast, party, recipes, plan, votes, guests, clock, today, language),
+            _ => null,
+        };
+    }
 
     /// <summary>
     /// Counts the ballots inside the store's lock and ends the vote: the winner is planned for
@@ -134,7 +159,7 @@ public static class VoteEndpoints
     /// </summary>
     private static string? Decide(
         DishVote vote, ActiveAudience party, IRecipeQuery recipes,
-        MealPlanStore plan, DishVoteStore votes, TimeProvider clock, DateOnly today, ContentLanguage language)
+        MealPlanStore plan, DishVoteStore votes, VoteGuests guests, TimeProvider clock, DateOnly today, ContentLanguage language)
     {
         var details = vote.Candidates
             .Select(id => recipes.GetById(id, language))
@@ -146,7 +171,7 @@ public static class VoteEndpoints
         }
 
         string? notice = null;
-        _ = votes.End(vote.Id, current =>
+        var ended = votes.End(vote.Id, current =>
         {
             if (plan.GetAll().Any(m => m.Day == current.Day && m.Meal == current.Meal))
             {
@@ -163,6 +188,12 @@ public static class VoteEndpoints
             return new VoteSettlement(
                 plan.Add(current.Day, current.Meal, outcome.RecipeId, details[outcome.RecipeId].Title, current.PartyKey, today), outcome);
         }, clock.GetUtcNow(), today);
+        if (ended is { Winner: not null })
+        {
+            // The dish was planned for the household's party; the guests of the meal join it (ADR 0047, decision 4).
+            guests.Seat(ended);
+        }
+
         return notice;
     }
 }

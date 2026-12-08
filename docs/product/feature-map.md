@@ -128,9 +128,10 @@ other gaps).
 | Scale servings to "Today for" (people + guests), recipe page and shopping list | ✅ M | `servings` column from schema.org `recipeYield`, backfill at startup, household correction; `docs/plans/portions.md` |
 | Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode, shopping list and week plan | ✅ | `kids-profiles` stage 1, `kids-plan-portions` stage 2 (wish 26b, ADR 0045); next: "Mag es mild", "kids can help" steps |
 | Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche`, stage 1 in `docs/plans/week-plan.md` |
-| **Choose together**: vote on tonight's dish from three suggestions that suit the whole party, the winner goes into the week plan | ✅ | "Today" card on the recipe list, ADR 0050, plan `auto-2026-12-08-vote-dish.md` (wish 31b); swapping a candidate, sharing the link and guests voting still open |
+| **Choose together**: vote on tonight's dish from three suggestions that suit the whole party, the winner goes into the week plan | ✅ | "Today" card on the recipe list, ADR 0050, plan `auto-2026-12-08-vote-dish.md` (wish 31b); guests of tonight vote on their invitation page (31c, plan `auto-2026-12-08-vote-guests.md`); swapping a candidate and sharing the link still open |
 | Move a planned dish to another day or meal (party, leftovers mark and fresh lines follow) | ✅ | sheet next to the dish, `MealPlan.Move`, plan `auto-2026-12-08-plan-move-dish.md` |
 | "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | plan `auto-2026-12-07-week-plan-fill.md` |
+| "Surprise me": the free evenings from dishes everyone of the party gave 4 or 5 stars and tolerated, Green before Yellow | ✅ | wish 37b, ADR 0057, `WeekFillMode`, plan `auto-2026-12-08-surprise-week.md` |
 | Histamine hints in planning: leftovers ("freeze the second portion"), perishable fish and minced meat ("buy on the cooking day or frozen") | ✅ | `leftovers-histamine` (#153), `fresh-fish-timing` (#154); next: `today-card`, `leftovers-cook-once` |
 | "Cook once, eat twice": plan leftovers, the list counts the amounts once | ✅ | #180 |
 | Meal prep: "Vorkochen" sheet in the plan row, later days and freezer portions eat from one batch, bought once, histamine storage hints (wish 24b, ADR 0042) | ✅ | `meal-prep-plan` |
@@ -168,7 +169,7 @@ other gaps).
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | PDF via the print view (#44); a public link was rejected (`rejected.md`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |
-| Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263), recipes and background jobs per household (17b part 2, #314), backup per household (17b part 3, #317), isolation checks (17d, #330); stages 17c–17f in `docs/plans/auto-2026-12-08-households-design.md` |
+| Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263), recipes and background jobs per household (17b part 2, #314), backup per household (17b part 3, #317), isolation checks (17d, #330); another household by invitation link from Settings, "Other households" (17c, plan `auto-2026-12-08-households-invite.md`); stages 17e–17f in `docs/plans/auto-2026-12-08-households-design.md` |
 | Print a recipe or save it as PDF (ingredients with the substitute for the chosen party, reasons as numbered notes) | ✅ M | print view, `docs/plans/auto-2026-12-07-print-recipe.md` |
 
 ### Usability and accessibility
@@ -194,6 +195,7 @@ other gaps).
 | "What's new" hint after an update (can be turned off) | ✅ M | `/neuigkeiten`, ADR 0010 |
 | Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "?" → "Help and feedback" |
 | Knowledge articles: short, sourced background behind the "why" (histamine in food, fresh and leftovers, DAO, small amounts, lactose, how we rate, allergens and "may contain", fructose/sorbitol/FODMAP, salicylates, nickel) | ✅ M | `/wissen/{id}`, "Mehr dazu" in the verdict panel, help section "Hintergründe" (ADR 0041, wishes 23b, 23b·); nightshades, legumes and diets later |
+| Cooking course paths: a short order of articles and kinds of dishes from the household's own recipes, progress from "How was it?" | ✅ | `/wissen/kurs/{id}`, help group "Kochkurse", link on the diary's histamine phase card; first path "Low-histamine cooking: the basics" (wish 39b, ADR 0058, `docs/plans/auto-2026-12-08-course-paths.md`) |
 | Roadmap: planned, in progress, live at a glance | ✅ M | `/entwicklung` under "?" → "Help and feedback", ADR 0022 |
 | Onboarding on the first visit (pick a profile, explain the traffic light) | ✅ | the recipe list first asks for name and intolerances while only "Standard" exists (#60), then offers the five-step tour |
 | Well-designed empty, loading and error states on all pages | ✅ | recipe list and drawn empty states (#68), week plan and walk of the other pages (#117); diary without the recipe DB: `diary-without-db` |

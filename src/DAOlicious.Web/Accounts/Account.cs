@@ -108,6 +108,13 @@ public sealed record StoredPasskey(
 /// <param name="CreatedAt">When the link was created.</param>
 /// <param name="ExpiresAt">When the link stops working.</param>
 /// <param name="ForProfileId">Person in the settings the new account becomes (invited from their page).</param>
+/// <param name="HouseholdId">
+/// The household the new account joins: the inviter's (ADR 0036, decision 4); null is household one.
+/// </param>
+/// <param name="NewHousehold">
+/// Set when the link starts a new household (wish 17c, ADR 0036 decision 7): its name. The
+/// household is created only when the passkey is saved, so an unused link leaves nothing behind.
+/// </param>
 public sealed record Invitation(
     string Id,
     string TokenHash,
@@ -116,4 +123,10 @@ public sealed record Invitation(
     string CreatedBy,
     DateTimeOffset CreatedAt,
     DateTimeOffset ExpiresAt,
-    string? ForProfileId = null);
+    string? ForProfileId = null,
+    string? HouseholdId = null,
+    string? NewHousehold = null)
+{
+    /// <summary>Whether the link starts a new household instead of joining one.</summary>
+    public bool StartsHousehold => NewHousehold is not null;
+}
