@@ -128,6 +128,7 @@ other gaps).
 | Sign-in with passkeys, invitations, own token for the extension (ADR 0015; site password only for `/ops`) | ✅ | |
 | Browser extension for chefkoch.de | ✅ | |
 | Extension traffic light on more portals (Fooby, Betty Bossi, Swissmilk, Migusto, GuteKüche; schema.org/Recipe pages) | ✅ | `more-portals` |
+| Extension traffic light on any site the person adds (options page, access per site) | ✅ | `extension-any-site` |
 | Share a recipe as text (Web Share or copy), substitutes for the chosen party in the ingredient lines | ✅ M | PDF via the print view (#44); a public link was rejected (`rejected.md`) |
 | Multiple logins (own accounts per person, household, "that's me", "added by") | ✅ | plan `docs/plans/multiple-logins.md` stages 1–3, ADR 0015 |
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading (`docs/plans/auto-2026-12-07-shopping-live.md`), "added by" per account |
