@@ -55,7 +55,7 @@ internal static class AccessEndpoints
             }
 
             var token = store.Invite(me.Id, newHousehold: name);
-            OneTimeSecret.Put(ctx, OneTimeSecret.InvitationLink, token, AccountEndpoints.SettingsPath);
+            OneTimeSecret.Put(ctx, OneTimeSecret.HouseholdLink, token, AccountEndpoints.SettingsPath);
             return Results.LocalRedirect(Back(form, me));
         });
 

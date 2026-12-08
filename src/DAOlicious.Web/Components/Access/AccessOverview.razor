@@ -125,7 +125,8 @@
         // your own access, or here.
         var open = _me is null ? [] : Accounts.OpenInvitations().Where(i => HouseholdInvites.BelongsTo(i, _me)).ToList();
         _mine = _me is null ? [] : [.. open.Where(i => i.ForAccountId == _me.Id)];
-        _looseInvitations = [.. open.Where(i => i.ForAccountId != _me?.Id
+        // Links that start a household are listed in their own section (HouseholdInvite).
+        _looseInvitations = [.. open.Where(i => !i.StartsHousehold && i.ForAccountId != _me?.Id
             && !(i.ForProfileId is { } p && known.Contains(p))
             && !(i.ForAccountId is { } acc && HasPerson(_accounts.FirstOrDefault(a => a.Id == acc))))];
     }

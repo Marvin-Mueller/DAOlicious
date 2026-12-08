@@ -1,0 +1,74 @@
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Household
+@using Microsoft.AspNetCore.Identity
+@inject AccountStore Accounts
+@* Another household for friends or family (wish 17c, ADR 0036 decision 7): only accounts of
+   household one may start one. The link is shown once; open links can be ended here. *@
+@if (_me is not null)
+{
+    <section class="section household-invite" id="haushalte" aria-labelledby="household-invite-heading">
+        <h2 id="household-invite-heading" class="section__title">@T["Household.Invite.Title"]</h2>
+        <p class="hint">@T["Household.Invite.Hint"]</p>
+        @if (_newLink is not null)
+        {
+            <div class="group access-link">
+                <p class="group__title">@T["Access.Link.Title"]</p>
+                <p class="hint">@T["Access.Link.Hint"]</p>
+                <label for="household-link" class="visually-hidden">@T["Access.Link.Title"]</label>
+                <input id="household-link" class="input" readonly value="@_newLink" />
+                <div class="sheet__actions" data-share-from="household-link" data-share-title="@T["Access.Link.Title"]">
+                    <button type="button" class="btn btn--secondary" data-share hidden><Icon Name="share" />@T["Access.Link.Share"]</button>
+                    <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Access.Link.Copy"]</button>
+                    <p class="hint" role="status" data-copy-status="@T["Access.Link.Copied"]"></p>
+                </div>
+            </div>
+        }
+        @if (_open.Count > 0)
+        {
+            <ul class="list">
+                @foreach (var i in _open)
+                {
+                    <InvitationRow Invitation="i" Back="@Back" Title="@T["Household.Invite.For", i.NewHousehold ?? ""]" />
+                }
+            </ul>
+        }
+        <form method="post" data-enhance action="/konto/haushalt-einladen" class="form">
+            <AntiforgeryToken />
+            <input type="hidden" name="zurueck" value="@Back" />
+            <div class="field">
+                <label for="household-name" class="field__label">@T["Household.Invite.Name"]</label>
+                <input id="household-name" name="haushalt" class="input" required maxlength="@HouseholdInvites.MaxNameLength"
+                       autocomplete="off" aria-describedby="household-name-hint" />
+                <p id="household-name-hint" class="field__hint">@T["Household.Invite.NameHint"]</p>
+            </div>
+            <button type="submit" class="btn btn--secondary">@T["Household.Invite.Button"]</button>
+        </form>
+    </section>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private const string Back = AccountEndpoints.SettingsPath + "#haushalte";
+
+    private Account? _me;
+    private IReadOnlyList<Invitation> _open = [];
+    private string? _newLink;
+
+    protected override void OnInitialized()
+    {
+        if (HttpContext is not { } ctx
+            || AccessEndpoints.Me(ctx, Accounts, ctx.RequestServices.GetRequiredService<UserManager<Account>>()) is not { } me
+            || !HouseholdInvites.MayStartHousehold(me))
+        {
+            return;
+        }
+
+        _me = me;
+        _open = [.. Accounts.OpenInvitations().Where(i => i.StartsHousehold && HouseholdInvites.BelongsTo(i, me))];
+        _newLink = OneTimeSecret.Take(ctx, OneTimeSecret.HouseholdLink, AccountEndpoints.SettingsPath) is { } token
+            && Accounts.FindInvitation(token) is not null
+                ? $"{AccountEndpoints.Origin(ctx.Request)}{AccountEndpoints.InvitationPath}/{token}"
+                : null;
+    }
+}
