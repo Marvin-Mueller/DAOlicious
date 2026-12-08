@@ -16,23 +16,33 @@
             }
         </ol>
         @PhaseButton(DietPhase.Avoidance, T["Diary.Phase.Begin.Avoidance"], "btn--secondary")
+        @* Low FODMAP uses the same three phases; its results live in the person's settings. *@
+        <h3 class="diary-phase__subtitle">@T["Diary.Fodmap.Title"]</h3>
+        <p class="hint">@T["Diary.Fodmap.Intro"]</p>
+        @PhaseButton(DietPhase.Avoidance, T["Diary.Fodmap.Begin"], "btn--secondary", EliminationDiet.LowFodmap)
     </details>
 }
 else
 {
     <section class="diary-phase diary-phase--active" aria-labelledby="diary-phase-title" data-tour="diary-phase">
         <h2 id="diary-phase-title" class="diary-phase__title">
-            @DiaryText.Phase(Current.Phase, T)
+            @DiaryText.Phase(Current.Phase, T, Current.Diet)
             <span class="diary-phase__day">@(Current.Phase == DietPhase.LongTerm
                 ? T["Diary.Phase.Since", PlanDates.Date(LocalDate(Current.Since), T)]
                 : T["Diary.Phase.Day", Current.Day(Today, LocalDate)])</span>
         </h2>
-        <p class="hint">@DiaryText.PhaseText(Current.Phase, T)</p>
+        <p class="hint">@DiaryText.PhaseText(Current.Phase, T, Current.Diet)</p>
         @if (Current.Phase == DietPhase.Avoidance)
         {
-            <p class="hint">@T["Diary.Phase.AvoidanceDays", DiaryPhases.AvoidanceDays.From, DiaryPhases.AvoidanceDays.To]</p>
+            <p class="hint">@(IsFodmap
+                ? T["Diary.Fodmap.AvoidanceWeeks", FodmapPhases.AvoidanceWeeks.From, FodmapPhases.AvoidanceWeeks.To]
+                : T["Diary.Phase.AvoidanceDays", DiaryPhases.AvoidanceDays.From, DiaryPhases.AvoidanceDays.To])</p>
         }
-        @if (Tests.Count > 0)
+        @if (IsFodmap && Current.Phase != DietPhase.Avoidance)
+        {
+            <DiaryFodmapGroups Results="Results" PersonId="@PersonId" />
+        }
+        else if (Tests.Count > 0)
         {
             <h3 class="diary-hints__title">@T["Diary.Phase.Tests"]</h3>
             <ul class="diary-hints__list">
@@ -48,13 +58,13 @@ else
         <div class="diary-phase__actions">
             @if (Current.Phase == DietPhase.Avoidance)
             {
-                @PhaseButton(DietPhase.Testing, T["Diary.Phase.Begin.Testing"], Current.Day(Today, LocalDate) >= DiaryPhases.AvoidanceDays.From ? "btn--primary" : "btn--secondary")
+                @PhaseButton(DietPhase.Testing, T["Diary.Phase.Begin.Testing"], Current.Day(Today, LocalDate) >= MinAvoidanceDays ? "btn--primary" : "btn--secondary", Current.Diet)
             }
             else if (Current.Phase == DietPhase.Testing)
             {
-                @PhaseButton(DietPhase.LongTerm, T["Diary.Phase.Begin.LongTerm"], "btn--secondary")
+                @PhaseButton(DietPhase.LongTerm, IsFodmap ? T["Diary.Fodmap.Begin.LongTerm"] : T["Diary.Phase.Begin.LongTerm"], "btn--secondary", Current.Diet)
             }
-            @PhaseButton(DietPhase.None, T["Diary.Phase.End"], "btn--quiet")
+            @PhaseButton(DietPhase.None, T["Diary.Phase.End"], "btn--quiet", Current.Diet)
         </div>
     </section>
 }
@@ -68,6 +78,9 @@ else
     /// <summary>Test meals and what followed.</summary>
     [Parameter] public IReadOnlyList<TestResult> Tests { get; set; } = [];
 
+    /// <summary>The six FODMAP groups with their tests and the person's current result (low FODMAP only).</summary>
+    [Parameter] public IReadOnlyList<FodmapGroupResult> Results { get; set; } = [];
+
     /// <summary>Today in the household's zone.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }
 
@@ -77,12 +90,18 @@ else
     /// <summary>Whose diary it is.</summary>
     [Parameter, EditorRequired] public string PersonId { get; set; } = "";
 
-    private RenderFragment PhaseButton(DietPhase phase, string label, string style) => __builder =>
+    private bool IsFodmap => Current?.Diet == EliminationDiet.LowFodmap;
+
+    // The testing button turns primary once the shortest recommended avoidance is over.
+    private int MinAvoidanceDays => IsFodmap ? FodmapPhases.AvoidanceWeeks.From * 7 : DiaryPhases.AvoidanceDays.From;
+
+    private RenderFragment PhaseButton(DietPhase phase, string label, string style, EliminationDiet diet = EliminationDiet.Histamine) => __builder =>
     {
         <form method="post" action="/tagebuch/phase" data-enhance class="diary-phase__form">
             <AntiforgeryToken />
             <input type="hidden" name="personId" value="@PersonId" />
             <input type="hidden" name="phase" value="@phase" />
+            <input type="hidden" name="diet" value="@diet" />
             <button type="submit" class="btn @style">@label</button>
         </form>
     };

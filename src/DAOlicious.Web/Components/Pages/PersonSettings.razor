@@ -169,7 +169,7 @@ else
             <ChipInput Field="notTolerated" Small Label="@T["People.NotTolerated"]" Placeholder="@T["People.NotTolerated.Placeholder"]"
                        Values="s.NotTolerated ?? []" SuggestionsId="@SuggestionsId" />
         </fieldset>
-        <TraitFields Avoid="s.Avoid" Diet="s.Diet">
+        <TraitFields Avoid="s.Avoid" Diet="s.Diet" LactoseActive="s.LactoseActive">
             <DietExtra>
                 @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
                 <div class="diet__rennet">

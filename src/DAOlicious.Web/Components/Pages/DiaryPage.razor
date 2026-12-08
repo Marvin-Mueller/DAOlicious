@@ -44,6 +44,9 @@
     case "phase":
         <Notice Kind="success" Toast>@T["Diary.Saved.Phase"]</Notice>
         break;
+    case "ergebnis":
+        <Notice Kind="success" Toast>@T["Diary.Fodmap.Saved"]</Notice>
+        break;
     case "gemerkt":
         <Notice Kind="success" Toast>@T["Diary.Hints.Noted"]</Notice>
         break;
@@ -109,7 +112,22 @@
         <p id="diary-what-hint" class="hint">@T["Diary.Meal.What.Hint"]</p>
     </div>
     @When("diary-meal-at")
-    @if (_phase?.Phase == DietPhase.Testing)
+    @if (_phase is { Phase: DietPhase.Testing, Diet: EliminationDiet.LowFodmap })
+    {
+        @* Low FODMAP: the group being tested marks the meal as a test. *@
+        <div class="field">
+            <label for="diary-test-group" class="field__label">@T["Diary.Fodmap.TestGroup"]</label>
+            <select id="diary-test-group" name="testGroup" class="input select" aria-describedby="diary-test-group-hint">
+                <option value="">@T["Diary.Fodmap.TestGroup.None"]</option>
+                @foreach (var group in FodmapPhases.Groups)
+                {
+                    <option value="@group">@DiaryText.Group(group, T)</option>
+                }
+            </select>
+            <p id="diary-test-group-hint" class="hint">@T["Diary.Fodmap.TestGroup.Hint"]</p>
+        </div>
+    }
+    else if (_phase?.Phase == DietPhase.Testing)
     {
         <label class="toggle" for="diary-test">
             <span class="toggle__text"><span>@T["Diary.Meal.Test"]</span><span class="hint">@T["Diary.Meal.Test.Hint"]</span></span>
@@ -162,7 +180,7 @@
     </div>
 </form>
 
-<DiaryPhaseCard Current="_phase" Tests="_tests" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" />
+<DiaryPhaseCard Current="_phase" Tests="_tests" Results="_fodmap" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" />
 
 <div class="diary__layout">
 <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Learnable="_learnable" />
@@ -295,6 +313,7 @@ else
     private List<string> _learnable = [];
     private CurrentPhase? _phase;
     private IReadOnlyList<TestResult> _tests = [];
+    private IReadOnlyList<FodmapGroupResult> _fodmap = [];
 
     protected override void OnParametersSet()
     {
@@ -332,6 +351,7 @@ else
 
         _phase = DiaryPhases.Current(entries);
         _tests = DiaryPhases.Tests(entries);
+        _fodmap = _phase?.Diet == EliminationDiet.LowFodmap ? FodmapPhases.Results(entries, _person.Settings) : [];
         _hints = DiaryPatterns.Count(DiaryHints.Meals(entries, triedBy, recipes, Audiences.LocalDate));
         _learnable = [.. _hints.Suspects
             .Select(h => h.Food)

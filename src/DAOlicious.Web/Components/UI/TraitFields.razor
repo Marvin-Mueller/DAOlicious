@@ -6,7 +6,19 @@
     <legend class="group__legend">@T["People.Allergies"]</legend>
     <p class="hint">@T["People.Allergies.Hint"]</p>
     @Chips(TraitText.Common)
-    <details class="more" open="@TraitText.More.Any(t => Avoid.HasFlag(t))">
+    @* Low FODMAP is a shortcut, not a stored choice: it ticks the five FODMAP traits and the
+       lactose switch (the sixth group). wwwroot/js/low-fodmap.js keeps it in step; without
+       script the server applies it only when it was switched on or off ("lowFodmapWas"), so
+       a save that does not touch it never changes the lactose switch or the groups. *@
+    <div class="chip-choices" data-low-fodmap>
+        <input type="hidden" name="lowFodmapWas" value="@(IsLowFodmap ? "true" : "false")" />
+        <label class="chip">
+            <input type="checkbox" name="lowFodmap" value="true" checked="@IsLowFodmap" class="visually-hidden" aria-describedby="@_hintId" />
+            <Icon Name="check" Class="chip__check" />@T["People.LowFodmap"]
+        </label>
+    </div>
+    <p class="hint" id="@_hintId">@T["People.LowFodmap.Hint"]</p>
+    <details class="more" open="@TraitText.More.Any(t => Avoid.HasFlag(t))" data-traits-more>
         <summary class="more__summary">@T["People.Allergies.More"]<Icon Name="chevron-down" /></summary>
         @Chips(TraitText.More)
     </details>
@@ -32,8 +44,16 @@
 
     [Parameter] public Diet Diet { get; set; } = Diet.Omnivore;
 
+    /// <summary>The lactose switch of the same form: "low FODMAP" counts only with lactose on.</summary>
+    [Parameter] public bool LactoseActive { get; set; }
+
+    private bool IsLowFodmap => LactoseActive && (Avoid & Fodmap.Traits) == Fodmap.Traits;
+
     /// <summary>Extra fields under the diet chips (the rennet switch on the person page).</summary>
     [Parameter] public RenderFragment? DietExtra { get; set; }
+
+    /// <summary>Unique per instance: the person page and the guest sheet can share a page.</summary>
+    private readonly string _hintId = $"low-fodmap-{Guid.NewGuid():N}";
 
     private RenderFragment Chips(IEnumerable<FoodTraits> traits) => __builder =>
     {

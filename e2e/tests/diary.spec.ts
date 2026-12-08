@@ -130,3 +130,38 @@ test('Diary: the elimination diet starts, moves to testing, marks a test food an
     await post('/profile/loeschen', { id: personId });
   }
 });
+
+test('Diary: low FODMAP starts, tests a group and its result changes the settings', async ({ page }, testInfo) => {
+  const { personId, post } = await ownPerson(page, `FODMAP ${testInfo.project.name}`);
+  try {
+    await page.goto(`/tagebuch?person=${personId}`);
+    const phase = page.locator('[data-tour="diary-phase"]');
+    await phase.locator('summary').click();
+    await phase.getByRole('button', { name: 'Low FODMAP beginnen' }).click();
+    await expect(phase.locator('h2')).toContainText('Low FODMAP: Karenzphase');
+
+    await phase.getByRole('button', { name: 'Weiter zur Testphase' }).click();
+    await expect(phase.locator('h2')).toContainText('Low FODMAP: Testphase');
+    const lactose = phase.locator('[data-group="Lactose"]');
+    await expect(lactose).toContainText('noch nicht getestet');
+    await expect(lactose).toContainText('gemieden');
+
+    await page.getByRole('button', { name: 'Mahlzeit', exact: true }).click();
+    const sheet = page.locator('#diary-meal');
+    await sheet.getByLabel('Was hast du gegessen?').fill('Glas Milch');
+    await sheet.getByLabel('Welche Gruppe testest du?').selectOption('Lactose');
+    await sheet.getByRole('button', { name: 'Eintragen' }).click();
+    await expect(page.locator('.diary-item', { hasText: 'Glas Milch' }).locator('.diary-item__test')).toBeVisible();
+    await expect(lactose).toContainText('1-mal getestet');
+
+    await lactose.getByRole('button', { name: /Vertragen/ }).click();
+    await expect(lactose).toContainText('vertragen');
+    await expect(lactose.getByRole('button', { name: /Wieder meiden/ })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+
+    await phase.getByRole('button', { name: 'Auslassdiät beenden' }).click();
+    await expect(page.locator('details[data-tour="diary-phase"]')).toBeVisible();
+  } finally {
+    await post('/profile/loeschen', { id: personId });
+  }
+});
