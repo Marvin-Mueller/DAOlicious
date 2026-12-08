@@ -30,7 +30,8 @@ public static class DataExport
     /// </summary>
     public static IReadOnlyList<string> Excluded { get; } = [AccountStore.FileName, ShoppingShareStore.FileName, DiaryStore.FileName];
 
-    private static readonly JsonSerializerOptions DiaryJson = new(JsonSerializerDefaults.Web)
+    /// <summary>How the diary is written into the ZIP (enums as names); the restore reads it the same way.</summary>
+    internal static readonly JsonSerializerOptions DiaryJson = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
         Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
