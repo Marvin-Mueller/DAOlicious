@@ -1339,5 +1339,11 @@
   "Season.Line": "Grad Saison",
   "Season.Hint": "Grad Saison ir Schwiz",
   "Help.Season.Q": "Was heisst „Saison“?",
-  "Help.Season.A": "Es Rezäpt het ds Blatt, we aui Hauptzuetate, wo ne Saisonkaländer hei, dä Monet frisch us dr Schwiz chöme; ir Zuetateliste steit's o bi dr einzelne Zuetat. Lagerwar wie Öpfu im März zeut nid. Rezäpt ohni so ne Zuetat überchöme kes Blatt, u d Saison änderet nie d Ample. D Mönet si vorsichtig nach öffentleche Saisonkaländer zämegstellt (Ebenrain Baselland, WWF Schwiz, Schwizer Purenverband) u eher knapp gfasst; einzelni Mönet chöi abwiche."
+  "Help.Season.A": "Es Rezäpt het ds Blatt, we aui Hauptzuetate, wo ne Saisonkaländer hei, dä Monet frisch us dr Schwiz chöme; ir Zuetateliste steit's o bi dr einzelne Zuetat. Lagerwar wie Öpfu im März zeut nid. Rezäpt ohni so ne Zuetat überchöme kes Blatt, u d Saison änderet nie d Ample. D Mönet si vorsichtig nach öffentleche Saisonkaländer zämegstellt (Ebenrain Baselland, WWF Schwiz, Schwizer Purenverband) u eher knapp gfasst; einzelni Mönet chöi abwiche.",
+  "Shopping.Cost": "Ichouf öppe {0}",
+  "Shopping.Cost.Unpriced.one": "Ichouf öppe {1} · {0} Zuetat ohni Pris",
+  "Shopping.Cost.Unpriced.other": "Ichouf öppe {1} · {0} Zuetate ohni Pris",
+  "Shopping.Cost.TooFew": "No z weni Priise für ne Schätzig",
+  "Help.Cost.Q": "Wie rächnet d App der Ichouf us?",
+  "Help.Cost.A": "Us de Priise, wo dir bim Poschte notiert oder vom Kassezedu übernoh heit: pro Zuetat der zletscht zauti Pris, aus ganzi Packig, mit em Ersatz, wo „Hüt für“ bruucht. Grundzuetate wie Salz, Pfäffer, Öu, Essig, Zucker, Mähu u tröchneti Gwürz zeue nid mit. Zuetate ohni Pris wärde nie gschätzt, nume zeut; het weniger aus d Hälfti e Pris, zeigt d App ke Betrag."
 }

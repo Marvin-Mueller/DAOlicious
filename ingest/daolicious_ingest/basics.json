@@ -1,0 +1,17 @@
+{
+  "_comment": "Lines usually at home (ADR 0044): left out of the shopping cost. Stems match at the end of a word like departments.json; 'words' only as whole words; a line naming a fresh marker is bought, not a basic.",
+  "stems": [
+    "salz", "meersalz", "pfeffer", "pfefferkorn", "pfefferkoerner",
+    "oel", "olivenoel", "rapsoel", "sonnenblumenoel", "speiseoel",
+    "essig", "balsamico",
+    "zucker", "rohrzucker", "puderzucker",
+    "mehl", "weizenmehl", "dinkelmehl",
+    "gewuerz", "paprikapulver", "edelsuess", "rosenscharf", "chilipulver", "chiliflocke",
+    "currypulver", "curry", "kurkuma", "kreuzkuemmel", "kuemmel", "zimt", "muskat",
+    "muskatnuss", "nelke", "gewuerznelke", "kardamom", "sternanis", "lorbeer",
+    "lorbeerblatt", "lorbeerblaetter", "oregano", "thymian", "rosmarin", "majoran", "garam masala",
+    "piment", "senfkorn", "salt", "pepper", "oil", "cinnamon", "nutmeg", "cumin", "spice"
+  ],
+  "words": ["wasser", "water"],
+  "fresh_markers": ["frisch", "frische", "frischer", "frischen", "frisches", "bund", "zweig", "zweige", "zweiglein", "fresh"]
+}

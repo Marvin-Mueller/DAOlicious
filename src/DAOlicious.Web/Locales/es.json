@@ -1339,5 +1339,11 @@
   "Season.Line": "De temporada ahora",
   "Season.Hint": "De temporada en Suiza ahora",
   "Help.Season.Q": "¿Qué significa «de temporada»?",
-  "Help.Season.A": "Una receta lleva la hoja cuando todos sus ingredientes principales que tienen calendario de temporada llegan frescos de Suiza este mes; la lista de ingredientes marca también cada ingrediente. Lo almacenado, como las manzanas en marzo, no cuenta. Las recetas sin un ingrediente así no llevan hoja, y la temporada nunca cambia el semáforo. Los meses se han recopilado con cuidado a partir de calendarios de temporada públicos (Ebenrain Basilea-Campiña, WWF Suiza, Unión Suiza de Campesinos), más bien ajustados; algún mes puede variar."
+  "Help.Season.A": "Una receta lleva la hoja cuando todos sus ingredientes principales que tienen calendario de temporada llegan frescos de Suiza este mes; la lista de ingredientes marca también cada ingrediente. Lo almacenado, como las manzanas en marzo, no cuenta. Las recetas sin un ingrediente así no llevan hoja, y la temporada nunca cambia el semáforo. Los meses se han recopilado con cuidado a partir de calendarios de temporada públicos (Ebenrain Basilea-Campiña, WWF Suiza, Unión Suiza de Campesinos), más bien ajustados; algún mes puede variar.",
+  "Shopping.Cost": "Compra aprox. {0}",
+  "Shopping.Cost.Unpriced.one": "Compra aprox. {1} · {0} ingrediente sin precio",
+  "Shopping.Cost.Unpriced.other": "Compra aprox. {1} · {0} ingredientes sin precio",
+  "Shopping.Cost.TooFew": "Aún faltan precios para una estimación",
+  "Help.Cost.Q": "¿Cómo calcula la app el coste de la compra?",
+  "Help.Cost.A": "Con los precios que anotasteis al comprar o sacasteis de un tique: por ingrediente el último precio pagado, por paquete entero, con los sustitutos que necesita «Hoy para». Lo básico como sal, pimienta, aceite, vinagre, azúcar, harina y especias secas no cuenta. Los ingredientes sin precio nunca se estiman, solo se cuentan; si menos de la mitad tiene precio, la app no muestra importe."
 }
