@@ -52,7 +52,7 @@ These rules are checked by `tests/DAOlicious.Architecture.Tests` (layers) and
 | Rule that decides a verdict or a load | `DAOlicious.Domain` (pure, unit tests), never in the Web project |
 | Ingredient data, substitutes, traits | knowledge base files (skill `maintain-knowledge-base`) |
 | Something computed per recipe | ingest + new field in `flags_json` or a column (skill `change-schema`) |
-| Read model or query over recipes | `DAOlicious.Data` behind `IRecipeQuery` / `IRecipeCommands` (ingredient check: `IIngredientCatalog`) |
+| Read model or query over recipes | `DAOlicious.Data` behind `IRecipeQuery` / `IRecipeCommands` (ingredient check: `IIngredientCatalog`; scanned products: `IProductQuery`, answer rule `ProductAnswer` in the domain) |
 | Household state (lists, plans, settings) | a store in the feature folder of `DAOlicious.Web`, file listed in `Operations/DataFiles.cs` (backup) |
 | Endpoints, store, helpers of a feature | one folder per feature in `DAOlicious.Web` (`Shopping/`, `Planning/`, `Recipes/` …), `Map…Endpoints` extension |
 | Pages and UI parts | `Components/Pages`, `Components/UI`; data through the services above, never SQLite directly (ADR 0004) |

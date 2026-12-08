@@ -104,6 +104,27 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
             ct).ConfigureAwait(false);
     }
 
+    /// <inheritdoc />
+    public async Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(barcode);
+        // Defense in depth: only digits reach the argument list (the endpoint checked the check digit).
+        if (barcode.Length is < 8 or > 14 || !barcode.All(char.IsAsciiDigit))
+        {
+            return ImportOutcome.Invalid(new TextRef("Scan.Invalid"));
+        }
+
+        var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
+        return await RunPipelineAsync(
+            pythonPath,
+            workingDir,
+            ["-m", "daolicious_ingest.product_import", barcode, "--db", dbPath],
+            timeoutSeconds: _options.ProductTimeoutSeconds,
+            successFallback: new TextRef("Scan.Found"),
+            progress: null,
+            ct).ConfigureAwait(false);
+    }
+
     // ------------------------------------------------------------------
     // Shared subprocess runner
     // ------------------------------------------------------------------

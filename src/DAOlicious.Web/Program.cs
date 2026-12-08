@@ -34,6 +34,8 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
 
 _ = builder.Services.AddSingleton<IRecipeQuery>(_ =>
     new SqliteRecipeQuery($"Data Source={dbAbsPath}"));
+// Products checked in the shop (ADR 0032): the same database, written only by the ingest.
+_ = builder.Services.AddSingleton<IProductQuery>(_ => new SqliteProductQuery($"Data Source={dbAbsPath}"));
 // The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.
 _ = builder.Services.AddSingleton<IIngredientCatalog>(sp =>
     sp.GetRequiredService<IRecipeQuery>() as IIngredientCatalog ?? NoIngredientCatalog.Instance);
@@ -309,6 +311,7 @@ app.MapDisclaimerEndpoints();
 app.MapFirstSetupEndpoints();
 app.MapShoppingEndpoints();
 app.MapShoppingPriceEndpoints();
+app.MapProductEndpoints();
 app.MapMealPlanEndpoints();
 app.MapDiaryEndpoints();
 app.MapShoppingShareEndpoints();

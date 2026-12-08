@@ -33,6 +33,11 @@ cp e2e/fixtures/markets.json "$fresh/markets.json"
 [ -f data/sighi-cache.json ] || export DAOLICIOUS_SIGHI_CACHE="$root/data/sighi-demo.json"
 [ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$root/data/nutrition-demo.json"
 
+# Product lookups never leave the machine: a closed local port instead of Open Food Facts, so
+# a scan of an unknown barcode always ends "could not look it up" and the stored demo
+# products are never replaced by a refresh, with or without a network (CI has one).
+export DAOLICIOUS_PRODUCT_API_URL="http://127.0.0.1:9/{code}.json"
+
 # The app runs the ingest for imports and edits with the same Python as the seed.
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" \
   Daolicious__Ingest__PythonPath="$(command -v "$py")" \
