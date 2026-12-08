@@ -59,6 +59,13 @@ public sealed record RecipeExtras(
     [System.Text.Json.Serialization.JsonIgnore]
     public int PhotoCount => (Photos?.Count ?? 0) + (StepPhotos?.Count ?? 0);
 
+    /// <summary>
+    /// Every own photo file of the recipe, step photos included: whatever deletes a recipe or a
+    /// household removes these, so a new kind of photo only has to be added here.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IEnumerable<string> AllPhotoFiles => (Photos ?? []).Concat(StepPhotos?.Select(p => p.Photo) ?? []);
+
     /// <summary>The own picture of step <paramref name="step"/> (1-based); null when none.</summary>
     public string? StepPhotoOf(int step) => StepPhotos?.FirstOrDefault(p => p.Step == step)?.Photo;
 

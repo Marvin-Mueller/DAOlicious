@@ -54,7 +54,7 @@ public sealed partial class RecipeTrash(
         {
             var row = commands.Delete(entry.RecipeId);
             DeleteImage(paths.ImagesPath, row?.ImagePath, logger);
-            foreach (var photo in (entry.Photos ?? []).Concat(entry.StepPhotos?.Select(p => p.Photo) ?? []))
+            foreach (var photo in entry.AllPhotoFiles)
             {
                 photos.Delete(photo);
             }
