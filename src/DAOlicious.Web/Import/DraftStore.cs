@@ -33,6 +33,12 @@ public sealed record RecipeEdit(
     string? SourceUrl,
     int? Servings = null);
 
+/// <summary>
+/// A draft that is ready to check but not saved yet, for the list on the import page.
+/// <paramref name="KeptUntil"/> is when the store removes it (see <see cref="DraftStore.Lifetime"/>).
+/// </summary>
+public sealed record OpenDraft(string Id, string Title, string SourceKind, DateTimeOffset KeptUntil);
+
 /// <summary>An uploaded file for a draft: original name, declared type and content.</summary>
 public sealed record DraftFile(string FileName, string? ContentType, Stream Content);
 
@@ -214,6 +220,80 @@ public sealed class DraftStore(string root, TimeProvider time)
     {
         var path = IsValidId(id) ? Path.Combine(FolderOf(id), "url.txt") : null;
         return path is not null && File.Exists(path) ? File.ReadAllText(path).Trim() : null;
+    }
+
+    /// <summary>
+    /// Drafts the person can still continue, newest first: read (or started by hand and
+    /// typed into), not saved yet and not edits or restores of stored recipes (those carry
+    /// a recipe id and are saved right away). Untouched empty own-recipe drafts are left out.
+    /// </summary>
+    public IReadOnlyList<OpenDraft> Open()
+    {
+        if (!Directory.Exists(Root))
+        {
+            return [];
+        }
+
+        var now = time.GetUtcNow();
+        var open = new List<OpenDraft>();
+        foreach (var dir in Directory.EnumerateDirectories(Root))
+        {
+            var id = Path.GetFileName(dir);
+            if (!IsValidId(id) || File.Exists(SavedMarkerOf(id)) || ReadOpen(id) is not { } draft)
+            {
+                continue;
+            }
+
+            var keptUntil = new DateTimeOffset(Directory.GetLastWriteTimeUtc(dir), TimeSpan.Zero) + Lifetime;
+            if (keptUntil > now)
+            {
+                open.Add(draft with { KeptUntil = keptUntil });
+            }
+        }
+
+        return [.. open.OrderByDescending(static d => d.KeptUntil)];
+    }
+
+    /// <summary>
+    /// Notes that the draft was saved as a recipe, so it no longer shows as open. The draft
+    /// itself stays until it expires (the status page can still lead back to it).
+    /// </summary>
+    public void MarkSaved(string id)
+    {
+        if (IsValidId(id) && Directory.Exists(FolderOf(id)))
+        {
+            File.WriteAllText(SavedMarkerOf(id), string.Empty);
+        }
+    }
+
+    private string SavedMarkerOf(string id) => Path.Combine(FolderOf(id), "saved");
+
+    private OpenDraft? ReadOpen(string id)
+    {
+        if (!File.Exists(DraftFileOf(id)))
+        {
+            return null;
+        }
+
+        JsonObject? json;
+        try
+        {
+            json = JsonNode.Parse(File.ReadAllText(DraftFileOf(id)))?.AsObject();
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or IOException)
+        {
+            return null;
+        }
+
+        if (json is null || json["id"] is not null)
+        {
+            return null;
+        }
+
+        var title = ((string?)json["title"])?.Trim() ?? string.Empty;
+        return title.Length == 0 && Lines(json["ingredients"]).Count == 0
+            ? null
+            : new OpenDraft(id, title, (string?)json["source_kind"] ?? "text", default);
     }
 
     /// <summary>Deletes the uploaded files once the draft exists (saves volume space).</summary>

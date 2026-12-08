@@ -80,6 +80,13 @@ public sealed partial class ImportJobWorker(
             scope.ServiceProvider.GetService<Recipes.RecipeExtrasStore>()?.SetDeleted(recipeId, null);
         }
 
+        // A saved draft is no longer open on the import page.
+        if (outcome.IsSuccess && job is { Kind: ImportJobKind.SaveDraft, DraftId: { } savedDraft })
+        {
+            using var scope = scopeFactory.CreateScope();
+            scope.ServiceProvider.GetService<DraftStore>()?.MarkSaved(savedDraft);
+        }
+
         queue.Complete(id, outcome);
         LogJobFinished(logger, id, job.Kind, outcome.IsSuccess ? ImportJobState.Succeeded : ImportJobState.Failed);
     }

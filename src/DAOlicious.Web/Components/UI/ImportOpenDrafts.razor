@@ -1,0 +1,46 @@
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@* Drafts read from a photo, PDF or text (or typed by hand) that were not saved yet: the
+   person can pick them up again after leaving the check page. Nothing shows without any. *@
+@if (_open.Count > 0)
+{
+    <section class="section" aria-labelledby="drafts-heading" data-tour="import-drafts">
+        <h2 id="drafts-heading" class="section__title">@T["Draft.Open"]</h2>
+        <ul class="list">
+            @foreach (var draft in _open)
+            {
+                var title = draft.Title.Length > 0 ? draft.Title : T["Draft.Open.Untitled"];
+                <li class="row row--compact open-draft">
+                    <a href="@($"/import/entwurf/{draft.Id}")" class="row__body open-draft__link">
+                        <span class="row__title row__title--truncate">@title</span>
+                        <span class="row__meta">@Meta(draft)</span>
+                    </a>
+                    <details class="confirm open-draft__discard">
+                        <summary class="btn btn--quiet btn--danger">@T["Draft.Discard"]<span class="visually-hidden"> (@title)</span></summary>
+                        <form method="post" action="/import/entwurf/verwerfen" data-enhance>
+                            <AntiforgeryToken />
+                            <input type="hidden" name="id" value="@draft.Id" />
+                            <button type="submit" class="btn btn--secondary btn--danger">@T["Draft.Open.DiscardConfirm"]<span class="visually-hidden"> (@title)</span></button>
+                        </form>
+                    </details>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<OpenDraft> _open = [];
+
+    protected override void OnInitialized() => _open = Drafts.Open();
+
+    private string Meta(OpenDraft draft) =>
+        $"{SourceLabel(draft.SourceKind)} · {T["Draft.Open.Until", draft.KeptUntil.ToString("d", T.Language.Culture)]}";
+
+    private string SourceLabel(string kind) => kind switch
+    {
+        "photo" => T["Draft.Open.FromPhoto"],
+        "social" => T["Draft.Open.FromPost"],
+        _ => T["Draft.Open.FromText"],
+    };
+}

@@ -65,6 +65,17 @@ public static partial class DraftEndpoints
                 : Results.Redirect(PrefillAddress(input));
         }).DisableAntiforgery().WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
+        // "Discard" in the open drafts on the import page (antiforgery checked by the form binding).
+        _ = app.MapPost("/import/entwurf/verwerfen", ([FromForm] string? id, DraftStore drafts) =>
+        {
+            if (DraftStore.IsValidId(id))
+            {
+                drafts.Delete(id!);
+            }
+
+            return Results.Redirect("/import");
+        });
+
         // iPhone shortcut and links: GET never starts work, it fills the import page.
         _ = app.MapGet("/teilen", (string? url, string? text, string? title) =>
             Results.Redirect(PrefillAddress(new ShareInput(url, $"{title}\n{text}".Trim(), EmptyFiles))));
