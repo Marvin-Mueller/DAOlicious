@@ -1,0 +1,4 @@
+/* Receipt photo or PDF (wish 11a stage 2): the upload sits above the paste form with the
+   same gap as two import sources; the reading state is the import status's progress. */
+.receipt-file { margin-bottom: var(--space-6); }
+.receipt-file-status { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }

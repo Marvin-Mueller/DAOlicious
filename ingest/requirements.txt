@@ -90,6 +90,8 @@ pygments==2.21.0
     # via pytest
 pyparsing==3.3.3
     # via rdflib
+pypdf==7.3.0
+    # via daolicious-ingest (pyproject.toml)
 pyrdfa3==3.6.5
     # via extruct
 pytest==9.2.0
