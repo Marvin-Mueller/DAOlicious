@@ -31,7 +31,7 @@ public sealed class HouseholdRegistryTests : IDisposable
     public static TheoryData<string> StoreProperties() =>
     [
         .. typeof(HouseholdStores).GetProperties(BindingFlags.Instance | BindingFlags.Public)
-            .Where(p => p.Name != nameof(HouseholdStores.Id))
+            .Where(p => p.Name is not (nameof(HouseholdStores.Id) or nameof(HouseholdStores.Recipes)))
             .Select(p => p.Name),
     ];
 
@@ -60,7 +60,8 @@ public sealed class HouseholdRegistryTests : IDisposable
         IServiceCollection? registered = null;
         using var factory = new Factory(_dir, services => registered = services);
         var root = factory.Services; // builds the host, which runs the callback
-        var storeTypes = typeof(HouseholdStores).GetProperties().Select(p => p.PropertyType).Where(t => t != typeof(string)).ToHashSet();
+        var storeTypes = typeof(HouseholdStores).GetProperties().Select(p => p.PropertyType)
+            .Where(t => t != typeof(string) && t != typeof(HouseholdRecipes)).ToHashSet();
         var appWide = registered!
             .Where(d => d.Lifetime == ServiceLifetime.Singleton && !d.ServiceType.IsGenericTypeDefinition
                 && d.ServiceType.Namespace?.StartsWith("DAOlicious", StringComparison.Ordinal) == true
@@ -80,6 +81,20 @@ public sealed class HouseholdRegistryTests : IDisposable
                 .ToList();
             Assert.True(held.Count == 0, $"{type.Name} holds {string.Join(", ", held)}");
         });
+    }
+
+    [Fact]
+    public void HouseholdOne_ReadsTheSharedRecipeDb()
+    {
+        // Only the agent's demo household brings a recipe DB of its own (ADR 0038).
+        _ = Directory.CreateDirectory(_dir);
+        using var factory = new Factory(_dir);
+        var shared = factory.Services.GetRequiredService<SharedRecipes>().Value;
+
+        Assert.Null(factory.Services.GetRequiredService<HouseholdRegistry>().Home.Recipes);
+        Assert.Same(shared.Query, factory.Services.GetRequiredService<DAOlicious.Data.IRecipeQuery>());
+        Assert.Same(shared.Commands, factory.Services.GetRequiredService<DAOlicious.Data.IRecipeCommands>());
+        Assert.Same(shared.Photos, factory.Services.GetRequiredService<DAOlicious.Web.Recipes.RecipePhotoStore>());
     }
 
     [Fact]

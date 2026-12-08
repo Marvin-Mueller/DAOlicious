@@ -67,6 +67,13 @@ traffic light. Three things have to be settled before any code:
 - The pantry (wish 20) and meal prep (wish 24) can later reuse `stored` for "keeps well".
 - A wrong month in the calendar shows a wrong mark, not a wrong verdict: the risk stays
   outside the traffic light.
+- Stage 19b (2026-12-08) ships the Swiss calendar as **provisional**: the calendars are
+  colour grids that could not be read entry by entry from the build environment, so the
+  months are conservative core months compiled by hand and the "two calendars agree" rule
+  is not yet verified per entry. Sources carry no `checked` date until that spot check is
+  done; the help text does not claim more. Lines measured in preserve or spice units or
+  named as frozen, dried, ground or canned never count as fresh (the parser drops those
+  words from the canonical name).
 
 ## Rejected alternatives
 - **Calendar lookup at runtime** with the current month: simpler, but a knowledge base

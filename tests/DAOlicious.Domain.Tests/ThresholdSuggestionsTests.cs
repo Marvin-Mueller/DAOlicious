@@ -68,6 +68,15 @@ public sealed class ThresholdSuggestionsTests
         Assert.Empty(Offers(Small(5, FoodTraits.Gluten), AvoidsFructose with { Avoid = FoodTraits.Gluten }));
     }
 
+    [Fact]
+    public void Fructans_AreOffered_UntilTheirSwitchIsOn()
+    {
+        var avoidsFructans = IntoleranceSettings.Default with { Avoid = FoodTraits.Fructans | FoodTraits.Gluten };
+
+        Assert.Equal([new ThresholdOffer(FoodTraits.Fructans, 5)], Offers(Small(5, FoodTraits.Fructans), avoidsFructans));
+        Assert.Empty(Offers(Small(5, FoodTraits.Fructans), avoidsFructans with { SmallAmountsFine = FoodTraits.Fructans }));
+    }
+
     [Theory]
     [InlineData(DietPhase.Avoidance, 0)]
     [InlineData(DietPhase.Testing, 0)]

@@ -35,7 +35,7 @@ The app loads nearby markets the same way at the push of a button via the ingest
 | Project | Job | may use |
 |---|---|---|
 | `DAOlicious.Domain` | model, `RecipeScorer`, `VerdictRule`; pure, without I/O | nothing |
-| `DAOlicious.Knowledge` | load the knowledge base (SIGHI cache, lactose, traits/allergens, substitutes; ADR 0007) | Domain |
+| `DAOlicious.Knowledge` | load the knowledge base (SIGHI cache, lactose, traits/allergens, substitutes; ADR 0007; seasonal calendar, ADR 0039) | Domain |
 | `DAOlicious.Ingest.Cli` | rating in the ingest (JSON in/out) | Domain, Knowledge |
 | `DAOlicious.Data` | SQLite read path, verdict per profile at runtime, search (ADR 0012) | Domain |
 | `DAOlicious.Web` | UI, API, import jobs, profiles, accounts (`Accounts/`, ASP.NET Core Identity with passkeys, ADR 0015), operations (`/ops`, ADR 0009) | Domain, Data |

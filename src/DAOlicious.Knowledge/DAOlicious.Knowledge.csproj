@@ -19,6 +19,7 @@
     <EmbeddedResource Include="..\..\data\nutrition-demo.json" LogicalName="DAOlicious.Knowledge.data.nutrition-demo.json" />
     <EmbeddedResource Include="data\trait-doses.json" />
     <EmbeddedResource Include="data\hidden-ingredients.json" />
+    <EmbeddedResource Include="data\seasons.json" />
   </ItemGroup>
 
   <PropertyGroup>

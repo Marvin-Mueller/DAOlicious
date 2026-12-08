@@ -54,12 +54,17 @@
         @if (_phase is { } phase)
         {
             <dt>@T["Diary.Phase.Label"]</dt>
-            <dd>@DiaryText.Phase(phase.Phase, T), @T["Diary.Phase.Since", PlanDates.Date(Audiences.LocalDate(phase.Since), T)]</dd>
+            <dd>@DiaryText.Phase(phase.Phase, T, phase.Diet), @T["Diary.Phase.Since", PlanDates.Date(Audiences.LocalDate(phase.Since), T)]</dd>
         }
         @foreach (var test in _tests)
         {
             <dt>@T["Diary.Meal.Test.Badge"]: @test.Food</dt>
             <dd>@T["Diary.Phase.TestResult", test.Tests, test.WithComplaints]</dd>
+        }
+        @foreach (var group in _fodmap.Where(g => g.Tests > 0))
+        {
+            <dt>@T["Diary.Fodmap.Groups"]: @DiaryText.Group(group.Group, T)</dt>
+            <dd>@T["Diary.Phase.TestResult", group.Tests, group.WithComplaints], @(group.Avoided ? T["Diary.Fodmap.Avoided"] : T["Diary.Fodmap.Allowed"])</dd>
         }
         @if (_person.Settings.NotTolerated is { Count: > 0 } not)
         {
@@ -172,6 +177,7 @@
     private DiaryPatternResult _hints = null!;
     private bool _recipesFailed;
     private CurrentPhase? _phase;
+    private IReadOnlyList<FodmapGroupResult> _fodmap = [];
     private IReadOnlyList<TestResult> _tests = [];
 
     protected override void OnParametersSet()
@@ -190,6 +196,7 @@
         var all = Diary.For(_person.Id);
         _phase = DiaryPhases.Current(all);
         _tests = DiaryPhases.Tests(_entries);
+        _fodmap = FodmapPhases.Results(_entries, _person.Settings);
         var complaints = _entries.Where(e => e.Kind == DiaryKind.Complaint).ToList();
         _byKind = [.. DiaryEntry.ComplaintKinds
             .Select(k => (k, complaints.Count(c => c.Complaints.HasFlag(k)), complaints.Count(c => c.Complaints.HasFlag(k) && c.Strength == 3)))

@@ -85,18 +85,12 @@ else
         <Notice Kind="info">@T["EatingOut.Unchecked"]</Notice>
     }
 
-    <div class="eat__actions" data-share-from="kitchen-card-text" data-share-title="@_card.Language["title"]">
+    <div class="eat__actions">
         <button type="button" class="btn btn--primary" data-card-full hidden data-tour="kitchen-card-full">
             <Icon Name="maximize" />@T["EatingOut.Full"]
         </button>
-        <button type="button" class="btn btn--secondary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
-        <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Shopping.Share.Copy"]</button>
-        <PrintButton />
-        <p class="hint shop-share__status" role="status" data-copy-status="@T["Shopping.Share.Copied"]"></p>
+        <KitchenCardShare Title="@_card.Language["title"]" Text="@_card.ToText()" FileName="@($"kitchen-card-{_card.Language.Code}.png")" />
     </div>
-    @* Fallback where neither sharing nor copying works: the text to copy by hand (js/app.js hides it otherwise). *@
-    <label for="kitchen-card-text" class="field__label">@T["EatingOut.Text"]</label>
-    <textarea id="kitchen-card-text" class="input shop-text" readonly rows="8">@_card.ToText()</textarea>
 
     <p class="hint eat__hint">@T["EatingOut.Hint"]</p>
 }
@@ -122,7 +116,7 @@ else
             ? null
             : Audiences.People.FirstOrDefault(p => string.Equals(p.Id, PersonParam, StringComparison.Ordinal));
         var party = _person is not null ? [_person.Settings] : Audiences.Resolve(HttpContext).Settings;
-        _card = KitchenCard.For(party, Templates.Pick(LanguageParam, T.Language.BaseLanguage));
+        _card = KitchenCard.For(party, Templates.Pick(CardLanguageMemory.Choose(HttpContext, LanguageParam, Templates), T.Language.BaseLanguage));
     }
 
     private string LanguageQuery => LanguageParam is null ? "" : $"?sprache={Uri.EscapeDataString(_card.Language.Code)}";
