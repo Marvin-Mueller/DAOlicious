@@ -85,6 +85,32 @@ public enum FoodTraits : long
 
     /// <summary>Sorbitol (stone fruit, apple, pear, the sweetener E 420): relevant for sorbitol intolerance.</summary>
     Sorbitol = 1L << 26,
+
+    // --- Plant families ---
+
+    /// <summary>
+    /// Legumes (Fabaceae) eaten as food: beans, lentils, peas, chickpeas, fenugreek.
+    /// Soy, peanut and lupin keep their own allergen traits; avoiding legumes covers them
+    /// too (<see cref="TraitFamilies"/>), so they are not flagged twice.
+    /// </summary>
+    Legumes = 1L << 48,
+}
+
+/// <summary>
+/// Traits that cover others (ADR 0007): avoiding a family also avoids its members that carry a
+/// trait of their own. The ingredient keeps only its most specific trait, so the "why?" text
+/// names soy, not "soy and legumes", and recipes rated before the family existed need no new flags.
+/// The one place for "avoiding X also avoids Y": new trait hierarchies add their rule here
+/// instead of a mechanism of their own.
+/// </summary>
+public static class TraitFamilies
+{
+    /// <summary>Legumes with an allergen trait of their own.</summary>
+    private const FoodTraits LegumeAllergens = FoodTraits.Soy | FoodTraits.Peanut | FoodTraits.Lupin;
+
+    /// <summary>The avoided traits plus every member of an avoided family.</summary>
+    public static FoodTraits Expand(FoodTraits avoided) =>
+        avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens : avoided;
 }
 
 /// <summary>Diet of a person. A preset that expands to avoided <see cref="FoodTraits"/>.</summary>
