@@ -85,6 +85,11 @@ public sealed partial class ImportJobWorker(
         {
             using var scope = scopeFactory.CreateScope();
             scope.ServiceProvider.GetService<Recipes.RecipeExtrasStore>()?.SetDeleted(recipeId, null);
+            // A cookbook page keeps its book as household knowledge (ADR 0059).
+            if (job.Kind == ImportJobKind.SaveDraft && scope.ServiceProvider.GetService<DraftStore>()?.Book(job.DraftId!) is { } book)
+            {
+                scope.ServiceProvider.GetService<Recipes.RecipeExtrasStore>()?.SetBook(recipeId, book);
+            }
         }
 
         // A saved draft is no longer open on the import page.
