@@ -22,7 +22,13 @@ from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_chefkoch import scrape_recipe as scrape_chefkoch
 from daolicious_ingest.scrape_web import recipe_id_for_url
-from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
+from daolicious_ingest.write_db import (
+    HOME_HOUSEHOLD,
+    add_membership,
+    connect,
+    create_schema,
+    upsert_recipe,
+)
 
 # ---------------------------------------------------------------------------
 # Public pipeline function
@@ -95,6 +101,7 @@ def run_pipeline(  # noqa: PLR0913 -- distinct injection points, mirrors import_
     try:
         create_schema(conn)
         upsert_recipe(conn, enriched, ingested_at)
+        add_membership(conn, recipe_id, HOME_HOUSEHOLD, ingested_at)
         conn.commit()
     finally:
         conn.close()

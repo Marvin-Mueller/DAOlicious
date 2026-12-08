@@ -134,3 +134,32 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   - an account with an unknown household is signed out instead of getting a server error;
   - `accounts.json` still takes household one's gate; as the global account index it needs
     its own lock (or stays on household one's) — decide in 17c.
+
+## Amendment 2026-12-08 (wish 17b, part 2)
+- **Memberships as built:** `recipe_households (recipe_id, household_id, added_at)`, schema 6
+  ([data contract](../data-contract.md)). Every ingest run (`create_schema`) gives each row
+  without a membership a `home` one: the rows that existed when the table came, and rows an
+  older ingest or a rollback wrote later. The read side also counts a row **without any membership** as household one's,
+  and every row of a file without the table (an older file after a rollback of the ingest),
+  so household one never loses a recipe to a missing migration step.
+- **Read side:** `SqliteRecipeQuery` and `SqliteRecipeCommands` take an optional household;
+  `SharedRecipes.For(id)` builds one reader per household of the shared DB (row cache per
+  household), a household with a DB of its own (the agent's demo household) reads all its
+  rows. `GetById` and `Variants` return nothing for another household's recipe, and the
+  ingredient check counts and finds only the household's recipes. The filtered list is cached
+  with the row cache (same file stamp). Still open: the ingredient name suggestions
+  (`IngredientNames`) read every row, so another household's unusual ingredient names can be
+  suggested (names only, never a recipe); each household reader parses its own copy of all
+  rows (one shared unfiltered cache before 17c adds many households).
+- **Purge:** a household's purge removes its membership; the row and its image go only when
+  no household has it any more. `trash.py` skips a recipe in "refresh all" only when every
+  household that has it marked it deleted (`households/<id>/recipe-extras.json` for others).
+- **Writers:** `import_recipes`, `import_draft` take `--household` (default `home`);
+  re-rating and "refresh all" add no membership. A link import of a recipe that is already
+  stored and that anyone but the importing household alone has only adds the membership (no
+  scrape, no scoring, the shared row stays as it is; decision 5); a recipe only the importing
+  household has is fetched again as before. "Refresh all" carries the memberships over when a
+  recipe lands under a new id (canonical URL changed). Editing (`import_draft`) a recipe that
+  another household has too is refused for now (`SharedRecipeError`); writing a copy per
+  household is open for 17c. Still open for 17c: the web app's import
+  jobs pass the request's household (today every job imports for `home`, the only one).
