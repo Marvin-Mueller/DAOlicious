@@ -3,7 +3,7 @@
 Status: proposed · Date: 2026-12-08 · Origin: automatic (developer agent), wish 13a in
 `docs/automation/ideas.md`, background in [`big-directions.md`](big-directions.md#13-product-scanner-in-the-shop)
 
-Docs only. Decision record: [ADR 0031](../adr/0031-products-as-one-line-per-ingredient-recipes.md).
+Docs only. Decision record: [ADR 0032](../adr/0032-products-as-one-line-per-ingredient-recipes.md).
 Stages 13b–13e build on it.
 
 ## Problem and benefit
@@ -37,7 +37,7 @@ piece the market trip (ADR 0024) is missing.
    shortcuts that is the limit Android shows. No new tab (the tab bar is full), no header
    button (print and share are the page's tools for the list, not for products).
 2. **Concepts.** A product is rated like a recipe: same knowledge base, same `VerdictRule`,
-   same "why" rows (`FlagText`), every line load-bearing (ADR 0031). The answer follows
+   same "why" rows (`FlagText`), every line load-bearing (ADR 0032). The answer follows
    "Today for" (`AudienceResolver`) like everything else. Fetching runs as an import job in the
    existing queue (`ImportJobKind.Product`) and its progress uses the same status polling as
    the link import. "Mein Produkt" (13e) shares the store of wish 11c instead of a second
@@ -120,6 +120,10 @@ States:
   traces never change the light, groups take the strictest).
 - Ingest: parsing of real-shaped Open Food Facts JSON fixtures (written by hand, no third-party
   texts), nested sub-ingredients, missing German text, declared percentages; HTTP mocked.
+- Lactose-free claim (13b, ADR 0032 item 9): fixtures for a lactose-free milk recognised by
+  the label, by the product name and by lactase in the list, each with lactose load `None`
+  on the dairy line but `Milk` and the histamine flags unchanged (a lactose-free yoghurt stays
+  Red for histamine-sensitive people); a regular milk keeps its lactose load.
 - Contract: `test_db_contract.py` and `RecipeDbContractTests` cover the new table.
 - E2E (phone): the sheet opens from the button and from `?scan=1`, typing a known demo barcode
   shows the answer, "Nächstes Produkt" returns to the input, camera denied falls back to
@@ -131,13 +135,18 @@ States:
 - Data quality at Open Food Facts varies; Swiss own-brand products may be missing. The
   "unknown" state and the data date keep it honest; the label photo idea covers the gap later.
 - iOS Safari has no `BarcodeDetector`; the WebAssembly reader is the fallback (about 1 MB once).
-- Additive coverage decides how often answers are "unknown"; measured on the demo set in 13b.
+- Additive coverage decides how often answers are "unknown"; measured on the demo set in 13b
+  (acceptance criterion below).
 
 ## Acceptance criteria (for the stages)
 
 - A scan of a product with a complete German list answers within the time of one Open Food
   Facts call the first time and instantly afterwards.
 - The answer is never Green when the list is missing, not German or has an unrecognised line.
+- Additive coverage (13b): at least 90 % of the additive lines in the demo product set are
+  recognised by the knowledge base, so most answers are a traffic light, not "unknown";
+  the 13b PR reports the measured number.
+- A lactose-free milk or yoghurt is not Red for lactose alone (claim recognised, ADR 0032 item 9).
 - The camera image never leaves the phone; no third-party script or CDN is loaded.
 - Works with the thumb on a phone, light and dark, every text in all UI languages.
 

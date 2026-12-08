@@ -55,7 +55,7 @@ recipes and is the feature the market trip (ADR 0024) is missing.
 - **Limits:** product data is crowd-sourced and can be stale. The answer always shows the
   data date, "check the label", and "unknown" when the ingredient list is missing; never
   Green on missing data.
-- **Design (13a):** [ADR 0031](../adr/0031-products-as-one-line-per-ingredient-recipes.md) and
+- **Design (13a):** [ADR 0032](../adr/0032-products-as-one-line-per-ingredient-recipes.md) and
   [plan](auto-2026-12-08-scanner-design.md).
 
 ## 14 Eating out

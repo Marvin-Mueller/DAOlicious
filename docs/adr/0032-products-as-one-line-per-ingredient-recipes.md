@@ -1,4 +1,4 @@
-# 0031. Products as one-line-per-ingredient recipes
+# 0032. Products as one-line-per-ingredient recipes
 
 - Status: proposed
 - Date: 2026-12-08
@@ -60,7 +60,16 @@ must never be better than the data behind it (no medical promise).
    under `wwwroot/lib/barcode/` and loaded only when the scan sheet opens. The WebAssembly file
    is served by the app itself, never from a CDN. Formats: EAN-13, EAN-8, UPC-A, UPC-E.
    Typing the number is always possible (camera denied, no camera, accessibility).
-9. **Attribution and licence.** Every answer shows "Daten: Open Food Facts" with the data date;
+9. **Lactose-free products (stage 13b).** A lactose-free milk or yoghurt lists "Milch" (and
+   lactase) like the regular one; with every line load-bearing it would be Red, wrong for the
+   products lactose-intolerant people buy most. The job therefore recognises a lactose-free
+   claim from any of: the Open Food Facts labels `en:no-lactose` or `en:lactose-free`,
+   "laktosefrei"/"lactosefrei" in the product name, or "Laktase"/"Lactase" in the ingredient
+   list. A recognised claim sets the lactose load of the dairy lines to `None`, exactly like
+   the `laktosefrei` qualifier in a recipe line; it changes nothing else: the `Milk` allergen
+   trait and every histamine flag of those lines stay (a lactose-free yoghurt is still
+   fermented). Without a claim the dairy lines keep their normal load.
+10. **Attribution and licence.** Every answer shows "Daten: Open Food Facts" with the data date;
    help and privacy page name the source and its licence (ODbL for the database, DbCL for
    the contents). The `products` table is a derived database: before the app is public
    (wish 17f) it must be offered under the ODbL, which only means publishing the product rows
