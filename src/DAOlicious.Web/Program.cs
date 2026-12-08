@@ -91,7 +91,8 @@ _ = builder.Services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader
 // The shared link for Bring! (token only, no list data), next to the list.
 _ = builder.Services.AddSingleton(sp => new ShoppingShareStore(
     household.PathOf(ShoppingShareStore.FileName),
-    sp.GetRequiredService<TimeProvider>()));
+    sp.GetRequiredService<TimeProvider>(),
+    household.Gate));
 
 // Roadmap page: backlog and open pull requests of the public repository, read
 // anonymously and cached (ADR 0022). Never on the rating path.

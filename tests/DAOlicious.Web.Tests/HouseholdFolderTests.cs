@@ -94,6 +94,21 @@ public sealed class HouseholdFolderTests : IDisposable
     }
 
     [Fact]
+    public async Task ShareLink_WaitsForTheHouseholdGate()
+    {
+        var household = new HouseholdFolder(_dir);
+        var share = new ShoppingShareStore(household.PathOf(ShoppingShareStore.FileName), TimeProvider.System, household.Gate);
+
+        await AssertWaitsForGate(
+            household,
+            whileHeld: () => share.Prepare("de"),
+            blocked: () => share.Activate("de"));
+
+        var active = Assert.IsType<ShoppingShare>(share.Current());
+        Assert.True(share.IsValid(active.Token));
+    }
+
+    [Fact]
     public async Task Prices_WaitForTheHouseholdGate()
     {
         var household = new HouseholdFolder(_dir);
