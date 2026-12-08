@@ -1,81 +1,56 @@
 # Automatic development
 
 DAOlicious is developed further by Claude agents in the cloud, without Marvin having to
-step in (approved on 2026-12-06). No Mac needed: all agents run as scheduled Claude Code
-cloud sessions, CI and deploy run on GitHub Actions and Fly.io.
+step in (approved on 2026-12-06). All agents run as scheduled Claude Code cloud sessions;
+CI and deploy run on GitHub Actions and Fly.io. Three roles, each its own session:
+the **idea agent** ([idea-finder.md](idea-finder.md), every 3 h) scores ideas into the
+backlog [ideas.md](ideas.md); **developer runs** ([developer.md](developer.md), hourly
+and fired by each other) build the top free entry as a PR on `auto/<slug>`; **review
+runs** ([reviewer.md](reviewer.md), fired right away, hourly as safety net) review and
+merge, which deploys. The long version: [background.md](background.md).
 
-## Flow
+## Start of every run (keeps empty runs cheap)
 
-Since 2026-12-07 (Marvin's wish: "as fast as possible, in parallel") there are no fixed
-review slots any more. Three roles, each as its own cloud session:
+Every run is paid from Marvin's weekly Claude usage, and every step resends the whole
+context. So a run first finds out *whether* it has work, and only then reads the
+playbook it needs:
 
-```
- Idea agent (every 3 h and     Developer agent (nearly nonstop:     Review agent (right away when
- when the backlog runs dry)    runs fire each other, hourly start)  triggered, hourly as safety net)
- ───────────────────           ───────────────────────────          ──────────────────────────
- gaps, UX walkthrough,
- comparison, principles
- → scored lines in
-   ideas.md (score)  ───────►  take the top free line
-                               → draft PR on auto/<slug>
-                                 (= reservation)
-                               → plan, implementation,
-                                 local scripts/check.sh
-                               → PR "ready" + trigger
-                                 review right away ─────────────►  fresh, independent session
-                                                                   checks plan, diff, CI, UI
-                               ◄──────────────────────────────── changes needed
-                               next run works them off
-                               → trigger again ─────────────────►  ✔ approval + CI green
-                                                                   → squash merge → deploy
-```
+1. Read the weekly usage meter: `get_session` without an id, then `list_events` for that
+   id with `kinds: ["rate_limit_event"]`, `limit: 100`; take the newest event's
+   `rate_limit_info.unifiedWindows.seven_day.utilization` and `resetsAt`. None there:
+   leave the two arguments out below.
+2. Run `scripts/auto-triage.py <dev|review|idea> --usage <utilization> --resets-at
+   <resetsAt>` from a fresh `origin/master`. It checks the pause switch, the budget
+   (`scripts/run-budget.sh`) and GitHub, and ends with `work=yes` or `work=no`.
+3. `work=no`: end the run right away with the single line "Nichts Wichtiges." Read no
+   playbook, fire nothing.
+4. `work=yes`: read your role's playbook and only the parts it points you to. Keep the
+   triage output; it replaces reading `ideas.md` and listing all PRs again.
 
-- **Docs per kind** ([ADRs](../adr/README.md), [plans](../plans/README.md),
-  [features](../features/README.md)): ADRs only for structural decisions; a feature's design
-  is a plan in `docs/plans/<feature>.md` (one-PR changes: in the PR body) until the feature is
-  live; then the plan is deleted and what lasts goes into `docs/features/<feature>.md`.
-- **Ideas** ([idea-finder.md](idea-finder.md)): a step of its own, separate from building.
-  Collects and scores continuously; the result is the prioritized backlog in
-  [ideas.md](ideas.md) with a visible score. Marvin's wishes are always on top.
-- **Developer** ([developer.md](developer.md)): nearly nonstop. A run starts hourly as a
-  safety net; in between runs fire their successors themselves (developer.md section 8:
-  one more run in parallel right after reserving a feature, one successor when a run stops
-  with work left, the idea agent when the backlog runs dry). Each run works through tasks one
-  after the other (red deploy/`prod-error` > findings/conflicts on its own PRs > next
-  backlog entry) until nothing is left or a stop rule applies (90 minutes, 5 tasks,
-  context running low; developer.md section 7). Because runs overlap and manual threads
-  work along, several auto PRs are open at once, each on its own branch.
-- **Review** ([reviewer.md](reviewer.md)): as soon as a PR is "ready", the developer
-  triggers a fresh review session (fire the scheduled task right away, otherwise a review
-  subagent with an empty context), unless a review run is already working: that one picks
-  up newly ready PRs before it ends (see "Start budget and run ledger"). The hourly review run is only the safety net for
-  anything left behind. The reviewer writes no code and merges only with a verdict for
-  exactly the current commit and green CI; while CI is still running it turns on GitHub
-  auto-merge instead of waiting (reviewer.md step 4). Whoever pushes to a PR with
-  auto-merge on turns it off first.
-- **Parallel without chaos:** shared files are avoided by design (changelog fragments,
-  components per page section, auto-loaded CSS/JS; ADR 0023). The developer resolves conflicts by merging `master` in (no
-  force push). If a feature depends on an open PR, it is opened as a **stacked PR** on
-  that PR's branch and re-targeted to `master` only after that PR is merged.
-- **Dependencies:** Dependabot opens update PRs weekly; the reviewer checks and merges
-  them itself ([reviewer.md](reviewer.md), section 2b).
-- **Security alerts:** Dependabot alerts and security updates plus CodeQL
-  (`.github/workflows/codeql.yml`, skips drafts and docs-only PRs) run on GitHub; the reviewer works them off and blocks PRs that add CodeQL alerts
-  ([reviewer.md](reviewer.md), section 2c).
-- **No waiting queue:** developer and reviewer fire each other right away (developer.md
-  section 6, reviewer.md step 2.5) instead of waiting for the hourly run; a watchdog in
-  every review run flags anything that waited more than 30 minutes, resolves conflicts on
-  approved PRs at once, releases orphaned or idle locks (30/60 min), picks up non-draft
-  PRs a thread forgot to hand over, and raises a stuck alert after 60 min (reviewer.md 2a). PRs that a manual
-  thread handed over on a `claude/…` branch are adopted onto `auto/adopt-…` after 30
-  minutes without movement (developer.md section 2), because agents may only push to
-  `auto/…`. Threads that hand over a PR stay on it until it is merged. A hand-over needs both
-  labels `auto` and `auto:review-requested`; the reviewer adds a missing `auto` itself.
-- **Nothing gets stuck:** in every run the reviewer goes through all open PRs (PR hygiene,
-  [reviewer.md](reviewer.md), section 2a), but only PRs from the trusted circle (see "Whom
-  the automation trusts").
-- Ideas that need Marvin (cost, accounts, secrets) go into `ideas.md` under "Needs
-  Marvin" and are not built.
+| Read | When |
+|---|---|
+| this README | every run, before anything else |
+| [developer.md](developer.md) / [reviewer.md](reviewer.md) / [idea-finder.md](idea-finder.md) | your role, when triage says `work=yes` |
+| [limits.md](limits.md) | before the first `fire_trigger` of the run and before starting new backlog work |
+| [developer-build.md](developer-build.md) | developer: only when building a new feature or finishing a draft |
+| [reviewer-checklist.md](reviewer-checklist.md) | reviewer: only when a feature or fix PR is up for a full review |
+| [reviewer-deps.md](reviewer-deps.md) | reviewer: only when triage lists Dependabot PRs or new alerts |
+| [background.md](background.md), [operations.md](operations.md) | only when a task needs them |
+
+## Keeping runs lean (all roles)
+
+- **Short runs, fresh context.** Every step resends the whole conversation, so a long run
+  gets more expensive with every step. After each task, read your context size
+  (`get_session` without an id, `external_metadata.context_usage.used_tokens`). At
+  **150,000 tokens** or more, or once the context has been summarized, start no further
+  task: wrap up and hand over to a successor where the playbook allows one.
+- **Filter big outputs.** Never read a whole CI log, test run or large diff. CI logs:
+  `gh api …/actions/jobs/<id>/logs | grep -nE 'error|Error|FAIL|failed' | head -40`,
+  then a window around the first hit (`sed -n`). Tests: `scripts/check.sh … 2>&1 | tail
+  -40`, re-run only what failed. Diffs: `git diff --stat` first, then file by file.
+  API lists: `--jq` to the fields you need. Large files: `grep -n` and read the section.
+- **Read once.** Do not re-read a playbook or file you already have in context; do not
+  list all PRs again when triage already listed the work.
 
 ## States (labels)
 
@@ -89,118 +64,6 @@ review slots any more. Three roles, each as its own cloud session:
 | `auto:stacked` | stacked PR, its base is another open PR |
 | `auto:needs-human` | the automation is stuck (e.g. > 4 rounds), Marvin decides |
 
-## Throughput limits
-
-The single source for how hard the automation pushes; developer.md and reviewer.md refer
-to these values. The reason for limits is review capacity, merge conflicts and Claude
-usage, not the technology; Marvin can change the numbers here.
-
-**Boost until 2026-12-10 12:00 UTC** (Marvin has extra Claude usage until his weekly reset then). Compare
-the current UTC time with this date at the start of every run: before that moment the
-"Boost" column applies, afterwards the "Normal" column, without anyone having to change
-anything. To end the boost early, set the date to the past.
-
-| Value | Normal | Boost |
-|---|---|---|
-| Max open auto PRs (drafts included; `auto/ideas-…` and Dependabot do not count) | 10 | 20 |
-| Max developer runs in parallel (open auto PRs with `auto:in-progress`) | 6 | 12 |
-| Fan-out only while at least this many more free entries remain | 2 | 1 |
-| Fire the idea agent when free "Ready" entries drop below | 3 | 24 (2 × parallel) |
-| Max fired runs per rolling 60 minutes (all kinds, ledger below) | 5 | 8 |
-| Max fired runs per rolling 24 hours (all kinds, ledger below) | 100 | 160 |
-
-**Conflict brake (always):** if **4 or more** open auto PRs currently have a merge
-conflict (`mergeable: false` on `GET .../pulls/<n>`), no fan-out and no successor runs;
-the runs work off the conflicts (developer.md section 2) until fewer remain.
-
-## Start budget and run ledger
-
-Every session start counts against Marvin's account limit of **500 starts per rolling
-24 hours**, shared with his own threads. Most starts used to be runs that found nothing
-("Nichts Wichtiges."): several review runs for the same PRs and fan-out runs whose entry a
-parallel run had already taken. So a run is only fired when the firing run has already
-checked that work is waiting for it, and every fire is written down in issue
-**#322 "Automation run ledger"** (label `auto:ledger`). Each entry is one comment whose
-first line is a marker:
-
-| Marker | Written by | Meaning |
-|---|---|---|
-| `<!-- auto-fire kind=dev\|review\|idea run=<id> -->` | any run, right **before** `fire_trigger` | one fired run; counts against the budget |
-| `<!-- auto-review-active run=<id> until=<UTC ISO time> -->` | review run | a review run is working; edit `until` forward (now + 20 min) after every PR, set it to now at the end |
-| `<!-- auto-fanout slug=<slug> run=<id> until=<UTC ISO time> -->` | developer run, before a fan-out | backlog entry reserved for the fired run (15 min); the fired run edits it to `auto-fanout taken slug=…` |
-
-Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
-1. Check the budget with `scripts/run-budget.sh <dev|review|idea>` (from `origin/master`).
-   It reads the ledger, compares it with both "Max fired runs" rows of the throughput
-   table (boost or normal by date) and prints e.g.
-   `fired_60m=3/8 fired_24h=41/160 review_active=no finish_only=no fire=yes`; exit code 1 means
-   do **not** fire. A review run doing a review fan-out passes
-   `--ignore-own-heartbeat <its run id>`.
-2. If it says `fire=no`: do **not** fire and do not retry; the hourly run or a later run
-   picks the work up. This is normal, not an error, and needs no message to Marvin.
-3. **Review** is fired only if no `auto-review-active` comment has `until` in the future
-   (the script checks this for `review`). A review run that is already working picks up
-   newly ready PRs itself (reviewer.md section 1), so a second one would only find locked PRs.
-4. **Only fire for work that exists now and that nobody holds:** a dev run only for a
-   reserved `auto-fanout` entry, a PR with `auto:changes-requested` without an active
-   lock, or a red deploy; a review run only for an unlocked PR with
-   `auto:review-requested` whose CI is not red. "Probably more work later" is no reason.
-5. **Finishing beats starting:** once `fired_24h` has reached three quarters of the daily
-   maximum (`finish_only=yes`), only hand-backs (`auto:changes-requested`, red deploy) and reviews are fired;
-   no fan-out, no successor and no idea agent until the count drops again.
-6. Otherwise post the `auto-fire` comment, then fire. If the fire is refused, edit the
-   comment to `auto-fire refused …` (it no longer counts).
-
-Hourly scheduled runs do not write `auto-fire` comments. The ledger is never cleaned by
-hand; only the last 60 minutes matter. If the ledger issue is missing or closed, fire
-nothing and say so in the final message.
-
-## Limits (honestly)
-
-- **GitHub Actions minutes:** free on standard runners since the repo is public. The real
-  limit is concurrency: GitHub Free runs at most 20 jobs at a time for the whole account,
-  and CI, CodeQL, deploy and the footer workflow share them. So CI skips drafts and runs in
-  full on "ready", every later push and every master push; docs-only PRs skip unit tests,
-  E2E and the Docker build (`scripts/ci-scope.sh`); PRs run the phone E2E only, the
-  desktop E2E runs on every master push. Master runs are never cancelled (that turns the
-  README badge red); one that is overtaken by a newer push skips its checks. E2E specs that change the shared week
-  plan run one after the other (project `handy-plan`). Run `scripts/check.sh` locally
-  before "ready": it is faster than waiting for a runner. The private repo `DAOlicious-data` still has
-  limited minutes (see operations.md).
-- **Claude usage:** every run uses quota from Marvin's Claude plan. Empty runs end after a
-  few steps. When the quota is used up, runs are skipped until it renews; nothing is
-  lost, the next run carries on.
-- **Schedules:** scheduled tasks run at most hourly (the scheduler rejects shorter
-  intervals). Faster only through firing right away: developer runs chain and fan out
-  (developer.md section 8), developers fire the review. The scheduler also limits how often
-  a task may be fired per hour; when that limit hits, the chain pauses until the next
-  hourly run. Idle runs end the chain, so an empty backlog costs no quota.
-- **Session starts:** at most 500 per rolling 24 hours for Marvin's whole account; when it
-  is used up, *every* start is refused, Marvin's own threads included (2026-12-08: about
-  9 hours without any run). The automation stays well below 300 starts a day: scheduled
-  runs are 56 a day (developer and review hourly, idea agent every 3 hours), fired runs at most 160 a day in boost and 100 normally (8 or 5 per hour), so
-  well over 250 starts stay free for Marvin.
-- **Branches** are deleted by GitHub after the merge ("Automatically delete head
-  branches"); the cloud proxy refuses branch deletion by agents (403).
-
-## Releases
-
-- **Rollout:** every merge to `master` that can change the image is deployed to
-  daolicious.fly.dev right away (docs, tests, E2E and extension-only merges are skipped;
-  during a running deploy a newer merge replaces the waiting one). Fly checks `/healthz` before the new version gets traffic, then a smoke test checks the
-  live app. If something fails, the deploy is red and the developer agent fixes that
-  first in its next run.
-- **Version:** release date (`YYYY.MM.DD`, several on one day `.2`, `.3`).
-- **Changelog:** one new file per change in [`changelog.d/`](../../changelog.d/README.md)
-  with the entry in en, de and es (ADR 0023), understandable for users. Every auto PR
-  that changes `src/` or `extension/src/` must add one (CI checks it, job Guardrails). The
-  reviewer checks that the entry is understandable and complete. The app merges the
-  fragments into [`CHANGELOG.md`](../../CHANGELOG.md) and
-  `src/DAOlicious.Web/Locales/changelog/{de,es}.md` (the history) and shows them as
-  "News" (hint after updates, tours, ADR 0010). Nobody edits those three files in a
-  feature PR any more: they were the cause of most merge conflicts.
-- **Rollback:** `git revert` of the merge commit on `master` (as a PR), which deploys the
-  previous state. Data on the volume stays untouched.
 
 ## Guardrails
 
@@ -209,28 +72,13 @@ nothing and say so in the final message.
   DB, images or PDFs in the repo. Auto PRs must also not change `fly.toml`, `deploy.yml`,
   `ci.yml`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
   `scripts/setup-cloud.sh`), the architecture tests (`tests/DAOlicious.Architecture.Tests/`)
-  and `docs/automation/README.md`, `developer.md`, `reviewer.md`, `idea-finder.md`.
+  and the playbooks in `docs/automation/` (all `.md` files except `ideas.md` and
+  `prod-access.md`) plus `scripts/run-budget.sh` and `scripts/auto-triage.py`.
 - Questions to Marvin only for new accounts, cost, secrets/keys or irreversible data
   changes (label `auto:needs-human`).
 - The architecture rules from `CLAUDE.md` apply unchanged (ingest expensive/offline,
   runtime cheap/read-only, no LLM calls at runtime).
 
-## Duplication
-
-With many agents working in parallel, copy-paste is the main risk to code quality. Two
-mechanisms keep it in check, both free (no extra Claude runs):
-
-- **Gate:** the CI job Guardrails runs `scripts/duplication.sh` on every PR
-  ([jscpd](https://github.com/kucherenko/jscpd), config `.jscpd.json`: C#, Razor, CSS,
-  JS, TS and Python of the production code, at least 50 tokens and 5 lines). It compares
-  the PR with its base and fails only on **new** clones; existing duplication and moved
-  code never fail. Fix: extract a shared helper, component or CSS class. Intentional
-  duplication (rare, e.g. a deliberately frozen copy) is wrapped in
-  `jscpd:ignore-start` / `jscpd:ignore-end` comments with the reason; the reviewer
-  checks that reason. Locally: `scripts/check.sh duplication`.
-- **Weekly cleanup:** the idea agent turns the existing duplication (tests included,
-  `scripts/duplication.sh report`) into small backlog rows once a week
-  ([idea-finder.md](idea-finder.md), source 7); developers build them like any other row.
 
 ## Language and attribution
 
@@ -257,6 +105,7 @@ mechanisms keep it in check, both free (no extra Claude runs):
   `git push --force-with-lease=<branch>:<old-head> origin fix:<branch>`. Turn auto-merge off
   first; the new head needs a fresh review.
 
+
 ## Whom the automation trusts (public repo)
 
 When the repo is public, anyone can open PRs, issues and comments. The agents therefore
@@ -276,6 +125,7 @@ only act on work from the trusted circle:
 - **CI for outsiders:** the repo settings require "Require approval for all external
   contributors"; workflows run with `permissions: contents: read`, secrets exist only in
   the deploy on `master`.
+
 
 ## Pausing
 

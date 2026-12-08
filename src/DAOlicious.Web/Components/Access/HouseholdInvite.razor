@@ -2,13 +2,43 @@
 @using DAOlicious.Web.Household
 @using Microsoft.AspNetCore.Identity
 @inject AccountStore Accounts
-@* Another household for friends or family (wish 17c, ADR 0036 decision 7): only accounts of
-   household one may start one. The link is shown once; open links can be ended here. *@
-@if (_me is not null)
+@inject DAOlicious.Web.Profiles.AudienceResolver Audiences
+@* The households section of the settings. Household one (wish 17c, ADR 0036 decision 7):
+   other households for friends or family, each deletable (abuse case, wish 17f), and links
+   that start one, shown once, open ones can be ended. An invited household (wish 17f): its
+   own name and "Delete household". *@
+@if (_own is not null)
+{
+    <section class="section household-own" id="haushalte" aria-labelledby="household-own-heading" data-tour="household-invite">
+        <h2 id="household-own-heading" class="section__title">@T["Household.Own.Title"]</h2>
+        <p class="hint">@T["Household.Own.Hint", HouseholdDeletion.ConfirmWord(_own)]</p>
+        @WrongName
+        <HouseholdDeleteForm Entry="_own" />
+    </section>
+}
+else if (_me is not null)
 {
     <section class="section household-invite" id="haushalte" aria-labelledby="household-invite-heading" data-tour="household-invite">
         <h2 id="household-invite-heading" class="section__title">@T["Household.Invite.Title"]</h2>
         <p class="hint">@T["Household.Invite.Hint"]</p>
+        @WrongName
+        @if (_households.Count > 0)
+        {
+            <ul class="list households" data-testid="households">
+                @foreach (var h in _households)
+                {
+                    <li>
+                        <div class="row row--compact">
+                            <div class="row__body">
+                                <span class="row__title">@HouseholdDeletion.ConfirmWord(h)</span>
+                                <span class="row__meta">@T["Household.List.Meta", Audiences.LocalDate(h.CreatedAt).ToString("d", T.Language.Culture), Accounts.OfHousehold(h.Id).Count]</span>
+                            </div>
+                        </div>
+                        <HouseholdDeleteForm Entry="h" />
+                    </li>
+                }
+            </ul>
+        }
         @if (_newLink is not null)
         {
             <InvitationLink Id="household-link" Link="@_newLink" />
@@ -52,7 +82,16 @@
 
     private const string Back = AccountEndpoints.SettingsPath + "#haushalte";
 
+    // Shown here, not with the access notices above: the page comes back scrolled to this section.
+    [SupplyParameterFromQuery(Name = "fehler")] private string? Error { get; set; }
+
+    private RenderFragment? WrongName => Error == "haushalt-name"
+        ? @<Notice Kind="error">@T["Household.Delete.WrongName"]</Notice>
+        : null;
+
     private Account? _me;
+    private HouseholdEntry? _own;
+    private IReadOnlyList<HouseholdEntry> _households = [];
     private IReadOnlyList<Invitation> _open = [];
     private string? _newLink;
 
@@ -63,13 +102,20 @@
     protected override void OnInitialized()
     {
         if (HttpContext is not { } ctx
-            || AccessEndpoints.Me(ctx, Accounts, ctx.RequestServices.GetRequiredService<UserManager<Account>>()) is not { } me
-            || !HouseholdInvites.MayStartHousehold(me))
+            || AccessEndpoints.Me(ctx, Accounts, ctx.RequestServices.GetRequiredService<UserManager<Account>>()) is not { } me)
         {
             return;
         }
 
+        var deletion = ctx.RequestServices.GetRequiredService<HouseholdDeletion>();
+        if (!HouseholdInvites.MayStartHousehold(me))
+        {
+            _own = deletion.Find(me.HouseholdId);
+            return;
+        }
+
         _me = me;
+        _households = deletion.All();
         _limits = ctx.RequestServices.GetRequiredService<SignUpLimits>();
         _limit = HouseholdInvites.StartLinkLimit(me, Accounts, ctx.RequestServices.GetRequiredService<HouseholdRegistry>(), _limits);
         _open = [.. Accounts.OpenInvitations().Where(i => i.StartsHousehold && HouseholdInvites.BelongsTo(i, me))];

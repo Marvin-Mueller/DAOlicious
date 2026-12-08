@@ -125,7 +125,7 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
   not per flag in `flags_json`. Flags only exist for lines with a load; chili, wasabi or
   horseradish often carry none, so a flag-only tag would miss them or need flags without a
   load, which every verdict path would have to skip. A line field is the same pattern as
-  `basic` ([plans/budget.md](budget.md)) and `department` (ADR 0024): stamped in `departments.annotate` on every
+  `basic` ([features/budget.md](../features/budget.md)) and `department` (ADR 0024): stamped in `departments.annotate` on every
   write (import, re-rating, demo seed), read as `RecipeIngredientDto.Tastes`; older rows read
   as untagged. No schema or `flags_version` change: the line JSON is open for additive fields.
 - **Where the hot list lives:** `ingest/daolicious_ingest/tastes.json` next to `basics.json`,

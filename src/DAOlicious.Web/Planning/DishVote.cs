@@ -4,7 +4,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// A vote on one meal of one day (docs/plans/dish-vote.md): the party of "Today for" when it started, two or
+/// A vote on one meal of one day (docs/features/dish-vote.md): the party of "Today for" when it started, two or
 /// three candidate recipes and one ballot per person (person id to recipe id). Ending it
 /// writes a normal <see cref="PlannedMeal"/>; the vote itself never changes a verdict.
 /// </summary>
@@ -53,7 +53,7 @@ public sealed record VoteOutcome(string RecipeId, int Votes, bool Tie, int Count
 public sealed record VoteSettlement(bool End, VoteOutcome? Outcome);
 
 /// <summary>
-/// Counting a vote (docs/plans/dish-vote.md, decision 5): pure, no I/O. Most ballots win; on a tie Green
+/// Counting a vote (docs/features/dish-vote.md, decision 5): pure, no I/O. Most ballots win; on a tie Green
 /// before Yellow, then the order of the suggestion. A candidate that is Red for the party at
 /// that moment (a setting changed) or gone cannot win.
 /// </summary>

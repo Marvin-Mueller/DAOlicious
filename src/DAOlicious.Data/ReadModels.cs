@@ -109,7 +109,7 @@ public sealed record RecipeIngredientDto(
     string? Item = null,
     /// <summary>Store department set by the ingest (<see cref="ShoppingDepartments"/>); null = rated before departments existed.</summary>
     string? Department = null,
-    /// <summary>Usually at home (salt, oil, spices; stamped at ingest, docs/plans/budget.md): left out of the shopping cost. False on older rows.</summary>
+    /// <summary>Usually at home (salt, oil, spices; stamped at ingest, docs/features/budget.md): left out of the shopping cost. False on older rows.</summary>
     bool Basic = false,
     /// <summary>Taste tags stamped at ingest (docs/plans/kids.md point 4, "hot"); null on older rows and lines without one.</summary>
     IReadOnlyList<string>? Tastes = null)
