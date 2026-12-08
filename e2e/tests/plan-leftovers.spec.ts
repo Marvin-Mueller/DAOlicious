@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 // Histamine hints in the week plan and the "Today" card on the recipe list. Leftovers: the same dish
 // today and tomorrow, for the demo person (histamine active), shows a calm hint on both days. Buy
 // fresh: chicken later in the week, in the plan, on the Today card and on the shopping list.
-// Shared week plan, phone run only.
+// Shared week plan: phone run only, in the serial project "handy-plan" (playwright.config.ts).
 
 // Both tests plan the same recipe on neighbouring days: run them one after the other.
 test.describe.configure({ mode: 'serial' });
@@ -22,8 +22,7 @@ async function plan(page: Page, dayIndex: number, meal = 'Lunch', path = recipe)
   return value!;
 }
 
-test('Week plan: same dish two days in a row shows the leftovers hint', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy', 'shared week plan, phone run only');
+test('Week plan: same dish two days in a row shows the leftovers hint', async ({ page }) => {
 
   const today = await plan(page, 0);
   const tomorrow = await plan(page, 1);
@@ -48,8 +47,7 @@ test('Week plan: same dish two days in a row shows the leftovers hint', async ({
   await expect(mealOn(today)).toHaveCount(0);
 });
 
-test('Week plan: fish or meat later in the week says to buy it fresh', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy', 'shared week plan, phone run only');
+test('Week plan: fish or meat later in the week says to buy it fresh', async ({ page }) => {
 
   // Two days ahead: a later day, and not part of a leftovers pair with the test above.
   const later = await plan(page, 2);
@@ -64,8 +62,7 @@ test('Week plan: fish or meat later in the week says to buy it fresh', async ({ 
   await expect(meal).toHaveCount(0);
 });
 
-test('Recipe list: today\'s dish shows on the Today card, tapping it opens the recipe', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy', 'shared week plan, phone run only');
+test('Recipe list: today\'s dish shows on the Today card, tapping it opens the recipe', async ({ page }) => {
 
   const gratin = '/recipe/yellow-kartoffelgratin';
   const today = await plan(page, 0, 'Breakfast', gratin);
@@ -96,8 +93,7 @@ test('Recipe list: today\'s dish shows on the Today card, tapping it opens the r
   await expect(meal).toHaveCount(0);
 });
 
-test('Recipe list: meat planned in a few days gets a buy-fresh reminder on the Today card', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy', 'shared week plan, phone run only');
+test('Recipe list: meat planned in a few days gets a buy-fresh reminder on the Today card', async ({ page }) => {
 
   const later = await plan(page, 3, 'Breakfast');
   await page.goto('/');
@@ -114,8 +110,7 @@ test('Recipe list: meat planned in a few days gets a buy-fresh reminder on the T
   await expect(meal).toHaveCount(0);
 });
 
-test('Shopping list: fish or meat from the week plan names its cooking day', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy', 'shared week plan and shopping list, phone run only');
+test('Shopping list: fish or meat from the week plan names its cooking day', async ({ page }) => {
 
   const recipeIds = async () => page.locator('.shop-recipe form[action="/einkauf/rezept-entfernen"] input[name=recipeId]')
     .evaluateAll(inputs => inputs.map(i => (i as HTMLInputElement).value));

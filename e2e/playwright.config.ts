@@ -9,6 +9,12 @@ const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:5241';
 // states the shared demo household never reaches, without racing the specs that use it.
 const freshURL = process.env.E2E_FRESH_URL ?? 'http://localhost:5242';
 const fresh = /.*\.fresh\.spec\.ts/;
+// Specs that plan and remove dishes in the shared week plan of the demo household. In parallel
+// workers they removed or counted each other's dishes (flaky in CI), so they run one after
+// the other in their own phone project; the other specs keep running in parallel beside them.
+const sharedPlan = /(plan-cook-once|plan-leftovers|plan-move|print-lists)\.spec\.ts/;
+// Of those, the specs that are phone-only as a whole (print-lists also has a desktop test).
+const phonePlanOnly = /(plan-cook-once|plan-leftovers|plan-move)\.spec\.ts/;
 // Claude cloud sessions have a preinstalled Chromium; use it so a newer
 // @playwright/test does not need a browser download there.
 const channel = process.env.CI ? 'chrome' : undefined;
@@ -27,8 +33,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'handy', testIgnore: fresh, use: { ...devices['Pixel 7'], channel, launchOptions } },
-    { name: 'desktop', testIgnore: fresh, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, channel, launchOptions } },
+    { name: 'handy', testIgnore: [fresh, sharedPlan], use: { ...devices['Pixel 7'], channel, launchOptions } },
+    { name: 'handy-plan', testMatch: sharedPlan, workers: 1, use: { ...devices['Pixel 7'], channel, launchOptions } },
+    { name: 'desktop', testIgnore: [fresh, phonePlanOnly], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, channel, launchOptions } },
     { name: 'handy-fresh', testMatch: fresh, use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
   ],
 });
