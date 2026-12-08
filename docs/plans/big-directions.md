@@ -55,6 +55,8 @@ recipes and is the feature the market trip (ADR 0024) is missing.
 - **Limits:** product data is crowd-sourced and can be stale. The answer always shows the
   data date, "check the label", and "unknown" when the ingredient list is missing; never
   Green on missing data.
+- **Design (13a):** [ADR 0032](../adr/0032-products-as-one-line-per-ingredient-recipes.md) and
+  [plan](auto-2026-12-08-scanner-design.md).
 
 ## 14 Eating out
 
@@ -185,6 +187,9 @@ Prefer what is in season where the household lives; highlight fresh, low-histami
   never outranks the traffic light.
 - **Histamine angle:** fresh, in-season produce bought and cooked soon is the low-histamine
   case; the hint names that only where the knowledge base agrees (no new claim).
+- **Decided (19a, [ADR 0039](../adr/0039-seasonal-calendar-as-stored-month-masks.md)):**
+  month masks stored at ingest, "in season" from the defining lines, Switzerland only until
+  a second region, a filter instead of a sort, no histamine wording on the mark.
 
 ## 20 Pantry
 
@@ -231,6 +236,10 @@ Hands-free "next", "back", "repeat", "start timer" while cooking.
   de), so recognition is reliable; everything else is ignored.
 - **Where it lives:** one switch in the cooking mode's toolbar; wake lock already keeps the
   screen on (ADR 0021).
+- **Decided (22a, [ADR 0043](../adr/0043-voice-in-the-cooking-mode-on-device-only.md)):**
+  on-device recognition only (`processLocally`, no cloud fallback, so no iPhone commands
+  until WebKit or the native app offers it), fixed phrases as locale keys, read-aloud with
+  local voices only, off by default per device.
 
 ## 23 Knowledge
 

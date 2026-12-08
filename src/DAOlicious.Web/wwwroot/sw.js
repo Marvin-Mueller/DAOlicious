@@ -150,8 +150,23 @@ const worthKeeping = (res, url) => res.ok && res.type === 'basic' && !res.redire
 async function matchPage(url) {
     const cache = await caches.open(PAGES);
     // "/?filter=..." or another week offline: the list or week as last seen is better than nothing.
-    const loose = url.pathname === '/' || url.pathname === '/woche' || url.pathname === '/auswaerts';
-    return await cache.match(pageKey(url)) ?? (loose ? cache.match(url.pathname, { ignoreSearch: true }) : undefined);
+    const loose = url.pathname === '/' || url.pathname === '/woche';
+    const exact = await cache.match(pageKey(url));
+    if (exact) return exact;
+    // The kitchen card never matches loosely like the list: another person's card would
+    // look the same in full screen. Only a stored card of the same person (or the same
+    // "Today for" card) in another language stands in (ADR 0033).
+    if (url.pathname === '/auswaerts') return samePersonCard(cache, url);
+    return loose ? cache.match(url.pathname, { ignoreSearch: true }) : undefined;
+}
+
+async function samePersonCard(cache, url) {
+    const person = url.searchParams.get('person');
+    for (const req of await cache.keys()) {
+        const stored = new URL(req.url);
+        if (stored.pathname === '/auswaerts' && stored.searchParams.get('person') === person) return cache.match(req);
+    }
+    return undefined;
 }
 
 // The cooking mode of a recipe that was read but never cooked offline: the stored recipe.

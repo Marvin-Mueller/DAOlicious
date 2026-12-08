@@ -51,7 +51,15 @@ Answers to developer.md 4b, as designed in the eating-out plan:
   Questions follow from the axes and trait groups (stock, sauce, fryer, separate
   preparation, wine and vinegar, fish fresh, freshly cooked, cream and butter). Dislikes
   and own "not tolerated" words never reach the card.
-- Templates: 53 keys per language, de and en `reviewed: true`, es, fr, it, pt
+- Card wording: an intolerance or allergy is only claimed when someone in the party has
+  one (`AllergyCard.IsMedical`); diets and choices alone (vegetarian, pork, alcohol) give
+  a neutral "do not eat" intro and note. A diet never hides a trait someone ticked
+  themselves (a fish allergy next to a vegetarian stays on the card).
+- The German card uses Swiss spelling and words (ss, Rahm, Peperoni) on purpose: the
+  household eats out mainly in Switzerland; German and Austrian staff understand it.
+- Offline the service worker answers `/auswaerts` only with a stored card of the same
+  person (or the same "Today for" card), never loosely like the list.
+- Templates: 56 keys per language, de and en `reviewed: true`, es, fr, it, pt
   `reviewed: false` with a notice under the card. Allergen names follow the EU Annex II
   wording.
 - Page `/auswaerts?sprache=<code>&person=<id>`: default card language is the UI's base

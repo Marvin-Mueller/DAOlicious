@@ -165,7 +165,7 @@
 <DiaryPhaseCard Current="_phase" Tests="_tests" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" />
 
 <div class="diary__layout">
-<DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Learnable="_learnable" />
+<DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Learnable="_learnable" Offers="_offers" Saved="@SavedParam" UpTo="_person.Settings.UpTo" />
 <div class="diary__timeline">
 @if (_days.Count == 0)
 {
@@ -177,7 +177,13 @@ else
         @foreach (var day in _days)
         {
             <section class="diary-day" aria-labelledby="diary-day-@day.Date.DayNumber">
-                <h2 id="diary-day-@day.Date.DayNumber" class="plan-day__title">@PlanDates.Relative(day.Date, _today, T)</h2>
+                <h2 id="diary-day-@day.Date.DayNumber" class="plan-day__title diary-day__title">
+                    <span>@PlanDates.Relative(day.Date, _today, T)</span>
+                    @if (DiaryNutrition.Total(day.Items.Select(i => i.Entry).OfType<DiaryEntry>()) is { } total)
+                    {
+                        <span class="diary-day__energy">@T["Diary.Energy.Day", NutritionTable.Whole(total.Values.EnergyKcal), NutritionTable.Whole(ReferenceIntake.Adult.EnergyKcal)]</span>
+                    }
+                </h2>
                 <ul class="list diary-day__list">
                     @foreach (var item in day.Items)
                     {
@@ -238,6 +244,10 @@ else
                                     </span>
                                 }
                             </span>
+                            @if (item.Entry is { Kind: DiaryKind.Meal, Nutrition: { } eaten })
+                            {
+                                <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]</span>
+                            }
                             @if (item.Entry is { } own)
                             {
                                 <form method="post" action="/tagebuch/loeschen" data-enhance>
@@ -292,6 +302,7 @@ else
     private bool _recipesFailed;
     private string _now = "";
     private DiaryPatternResult _hints = null!;
+    private IReadOnlyList<ThresholdOffer> _offers = [];
     private List<string> _learnable = [];
     private CurrentPhase? _phase;
     private IReadOnlyList<TestResult> _tests = [];
@@ -332,7 +343,11 @@ else
 
         _phase = DiaryPhases.Current(entries);
         _tests = DiaryPhases.Tests(entries);
-        _hints = DiaryPatterns.Count(DiaryHints.Meals(entries, triedBy, recipes, Audiences.LocalDate));
+        var meals = DiaryHints.Meals(entries, triedBy, recipes, Audiences.LocalDate);
+        _hints = DiaryPatterns.Count(meals);
+        _offers = ThresholdSuggestions.For(
+            meals, _person.Settings, _phase?.Phase, Diary.Dismissals(_person.Id), _today,
+            DiaryHints.NotByAmount(entries, triedBy, recipes, _person.Settings));
         _learnable = [.. _hints.Suspects
             .Select(h => h.Food)
             .OfType<string>()

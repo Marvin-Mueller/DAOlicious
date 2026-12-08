@@ -16,6 +16,10 @@ fresh=$(mktemp -d)
 py="$root/ingest/.venv/bin/python"
 [ -x "$py" ] || py=python3
 
+# Without the food table (private repo DAOlicious-data, ADR 0016) the seed, edits and imports
+# use the demo excerpt; set before seeding, so the demo recipes get nutrition values and scores.
+[ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$root/data/nutrition-demo.json"
+
 "$py" ingest/seed_demo.py --db "$data/recipes.db" >/dev/null
 # One made-up favourite market, so the trip and its walking order can be tapped through.
 cp e2e/fixtures/market-favourites.json "$data/market-favourites.json"
@@ -27,6 +31,12 @@ cp e2e/fixtures/markets.json "$fresh/markets.json"
 # Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) edits and
 # imports are scored with the demo excerpt, like the seed.
 [ -f data/sighi-cache.json ] || export DAOLICIOUS_SIGHI_CACHE="$root/data/sighi-demo.json"
+[ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$root/data/nutrition-demo.json"
+
+# Product lookups never leave the machine: a closed local port instead of Open Food Facts, so
+# a scan of an unknown barcode always ends "could not look it up" and the stored demo
+# products are never replaced by a refresh, with or without a network (CI has one).
+export DAOLICIOUS_PRODUCT_API_URL="http://127.0.0.1:9/{code}.json"
 
 # The app runs the ingest for imports and edits with the same Python as the seed.
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" \

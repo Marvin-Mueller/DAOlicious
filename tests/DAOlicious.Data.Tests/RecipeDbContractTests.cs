@@ -79,6 +79,79 @@ public sealed class RecipeDbContractTests : IDisposable
         Assert.Null(RecipeDbSchema.ReadVersion(Db));
     }
 
+    [Fact]
+    public void ReadSide_ReadsAProductFromTheContractColumns()
+    {
+        using var contract = Contract();
+        CreateFromContract(contract);
+        using (var conn = Open())
+        {
+            conn.Execute("""
+                INSERT INTO products (barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,
+                    traces_json, coverage, lactose_free, flags_version, rules_stamp, source_modified, fetched_at)
+                VALUES ('7610000000001', 'Joghurt', 'Hof', '180 g', 'ok',
+                    '[{"raw": "Milch", "canonical_name": "milch", "percent": null, "nested": false}, {"raw": "Kulturen", "canonical_name": "kulturen", "percent": null, "nested": false}]',
+                    '[{"display_name": "Milch", "role": "Defining", "histamine_class": "WellTolerated", "lactose": "High", "contains": ["Milk"], "canonical_name": "milch"}]',
+                    '["kulturen"]', '["TreeNuts"]', 0.5, 0, 4, 's', '2026-11-30T08:00:00+00:00', '2026-12-08T07:00:00+00:00')
+                """);
+        }
+
+        var products = new SqliteProductQuery($"Data Source={Db};Pooling=False");
+        var product = products.Find("7610000000001");
+
+        Assert.NotNull(product);
+        Assert.Equal(DAOlicious.Domain.ProductState.Ok, product.State);
+        Assert.Equal(["Milch", "Kulturen"], product.Lines.Select(l => l.Raw));
+        Assert.Equal("Milch", Assert.Single(product.Flags).DisplayName);
+        Assert.Equal(["kulturen"], product.Unknown);
+        Assert.Equal(new DateTimeOffset(2026, 11, 30, 8, 0, 0, TimeSpan.Zero), product.DataDate);
+        Assert.Null(products.Find("4000000000000"));
+
+        var lactose = new DAOlicious.Domain.IntoleranceSettings(false, true, true);
+        var (answer, reasons) = ProductEvaluation.Evaluate(product, [lactose]);
+        Assert.Equal(DAOlicious.Domain.Verdict.Red, answer.Verdict);
+        Assert.Equal("Milch", Assert.Single(reasons).DisplayName);
+    }
+
+    [Fact]
+    public void ReadSide_ProductDoses_MakeItYellow_WithTheSmallLineAsReason()
+    {
+        using var contract = Contract();
+        CreateFromContract(contract);
+        using (var conn = Open())
+        {
+            conn.Execute("""
+                INSERT INTO products (barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,
+                    traces_json, coverage, lactose_free, flags_version, rules_stamp, source_modified, fetched_at)
+                VALUES ('2000000000046', 'Riegel', '', '', 'ok',
+                    '[{"raw": "Reis", "canonical_name": "reis", "percent": 70, "nested": false}, {"raw": "Honig", "canonical_name": "honig", "percent": 2, "nested": false}]',
+                    '[{"display_name": "Honig", "role": "Defining", "histamine_class": "WellTolerated", "lactose": "None", "contains": ["Honey", "Fructose"], "canonical_name": "honig", "doses": {"Fructose": "small"}}]',
+                    '[]', '[]', 1, 0, 5, 's', '2026-11-30T08:00:00+00:00', '2026-12-08T07:00:00+00:00')
+                """);
+        }
+
+        var product = new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("2000000000046");
+        Assert.NotNull(product);
+
+        var avoider = new DAOlicious.Domain.IntoleranceSettings(false, false, true) { Avoid = DAOlicious.Domain.FoodTraits.Fructose };
+        var small = avoider with { SmallAmountsFine = DAOlicious.Domain.FoodTraits.Fructose };
+        var (answer, reasons) = ProductEvaluation.Evaluate(product, [small]);
+        Assert.Equal(DAOlicious.Domain.Verdict.Yellow, answer.Verdict);
+        Assert.Equal("Honig", Assert.Single(reasons).DisplayName);
+        Assert.Equal(DAOlicious.Domain.Verdict.Red, ProductEvaluation.Evaluate(product, [avoider]).Answer.Verdict);
+    }
+
+    [Fact]
+    public void ProductQuery_OnADatabaseWithoutProducts_FindsNothing()
+    {
+        using (var conn = Open())
+        {
+            conn.Execute("CREATE TABLE recipes (id TEXT)");
+        }
+
+        Assert.Null(new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("7610000000001"));
+    }
+
     private SqliteConnection Open()
     {
         var conn = new SqliteConnection($"Data Source={Db};Pooling=False");

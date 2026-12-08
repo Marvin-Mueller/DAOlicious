@@ -76,6 +76,13 @@ public enum DiaryKind
 
     /// <summary>A phase of the elimination diet starts (or the diet ends).</summary>
     Phase = 2,
+
+    /// <summary>
+    /// "Not now" on a threshold offer (ADR 0035): <see cref="DiaryEntry.Title"/> names the
+    /// offer, <see cref="DiaryEntry.Count"/> the tolerated meals at that time. Not shown in the
+    /// timeline; only <see cref="ThresholdSuggestions"/> reads it.
+    /// </summary>
+    ThresholdDismissed = 3,
 }
 
 /// <summary>
@@ -101,7 +108,17 @@ public enum DietPhase
 /// <summary>One food of a logged meal: canonical name as stored by the ingest and its loads.</summary>
 /// <param name="Name">Canonical name (German, as in the recipe lines and the profile lists).</param>
 /// <param name="Loads">What the list says about it.</param>
-public sealed record DiaryFood(string Name, FoodLoads Loads = FoodLoads.None);
+/// <param name="Doses">
+/// Amount class per serving of each dose-sensitive trait the food has (ADR 0028), as stored
+/// when the meal was logged; a trait the food has without a decided class is
+/// <see cref="DoseClass.Unknown"/>. Null for older entries and foods without such a trait.
+/// </param>
+/// <param name="Grams">
+/// Grams of the food per serving as stored when the meal was logged (ADR 0035 rule 7; the
+/// flagged lines of that name added up). Null when unknown, for unflagged foods and older entries.
+/// </param>
+public sealed record DiaryFood(
+    string Name, FoodLoads Loads = FoodLoads.None, IReadOnlyDictionary<FoodTraits, DoseClass>? Doses = null, decimal? Grams = null);
 
 /// <summary>
 /// One entry of a person's food and symptom diary (ADR 0025). A meal names a recipe (with a
@@ -119,6 +136,8 @@ public sealed record DiaryFood(string Name, FoodLoads Loads = FoodLoads.None);
 /// <param name="Note">Short note.</param>
 /// <param name="Phase">The phase that starts (phase entries only; <see cref="DietPhase.None"/> ends the diet).</param>
 /// <param name="IsTest">The meal tests one food in the test phase (meal entries only).</param>
+/// <param name="Nutrition">Values of the eaten serving at logging time (meals from the collection only, ADR 0031).</param>
+/// <param name="Count">Tolerated meals when a threshold offer was dismissed (dismissals only).</param>
 public sealed record DiaryEntry(
     string Id,
     string PersonId,
@@ -131,7 +150,9 @@ public sealed record DiaryEntry(
     int Strength = 0,
     string? Note = null,
     DietPhase Phase = DietPhase.None,
-    bool IsTest = false)
+    bool IsTest = false,
+    MealNutrition? Nutrition = null,
+    int Count = 0)
 {
     /// <summary>Longest note and meal text that is kept.</summary>
     public const int MaxTextLength = 300;
@@ -154,6 +175,7 @@ public sealed record DiaryEntry(
             DiaryKind.Meal => !string.IsNullOrWhiteSpace(Title),
             DiaryKind.Complaint => Complaints != Complaints.None && Strengths.Contains(Strength),
             DiaryKind.Phase => Enum.IsDefined(Phase),
+            DiaryKind.ThresholdDismissed => !string.IsNullOrWhiteSpace(Title) && Count >= 0,
             _ => false,
         };
 
@@ -184,35 +206,86 @@ public static class DiaryFoods
         ArgumentNullException.ThrowIfNull(lineNames);
         ArgumentNullException.ThrowIfNull(flags);
         var loads = new Dictionary<string, FoodLoads>(StringComparer.OrdinalIgnoreCase);
+        var doses = new Dictionary<string, Dictionary<FoodTraits, DoseClass>>(StringComparer.OrdinalIgnoreCase);
+        var grams = new Dictionary<string, decimal?>(StringComparer.OrdinalIgnoreCase);
         var order = new List<string>();
         foreach (var name in lineNames)
         {
-            Add(name, FoodLoads.None);
+            _ = Add(name, FoodLoads.None);
         }
 
         foreach (var flag in flags)
         {
-            Add(flag.CanonicalName, LoadsOf(flag));
+            if (Add(flag.CanonicalName, LoadsOf(flag)) is { } key)
+            {
+                AddDoses(doses, key, DosesOf(flag));
+                // Two lines of one food add up; one unknown line makes the sum unknown.
+                grams[key] = grams.TryGetValue(key, out var sum) ? sum + flag.Grams : flag.Grams;
+            }
         }
 
-        return [.. order.Select(n => new DiaryFood(n, loads[n]))];
+        return [.. order.Select(n => new DiaryFood(n, loads[n], doses.GetValueOrDefault(n), grams.GetValueOrDefault(n)))];
 
-        void Add(string? name, FoodLoads load)
+        string? Add(string? name, FoodLoads load)
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                return;
+                return null;
             }
 
             var key = name.Trim();
             if (loads.TryGetValue(key, out var known))
             {
                 loads[key] = known | load;
-                return;
+                return order.First(n => string.Equals(n, key, StringComparison.OrdinalIgnoreCase));
             }
 
             loads[key] = load;
             order.Add(key);
+            return key;
+        }
+    }
+
+    /// <summary>
+    /// The amount class per dose-sensitive trait of one flag: the stored classes, and
+    /// <see cref="DoseClass.Unknown"/> for a dose-sensitive trait the flag has (or may have)
+    /// without a class. Null when it has none.
+    /// </summary>
+    public static IReadOnlyDictionary<FoodTraits, DoseClass>? DosesOf(FlaggedIngredient flag)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        var doses = new Dictionary<FoodTraits, DoseClass>(flag.Doses ?? new Dictionary<FoodTraits, DoseClass>());
+        foreach (var trait in Enum.GetValues<FoodTraits>().Where(t => t != FoodTraits.None && (t & TraitDoseRule.Dosable) == t))
+        {
+            if (((flag.Contains | flag.MayContain) & trait) == trait)
+            {
+                _ = doses.TryAdd(trait, DoseClass.Unknown);
+            }
+        }
+
+        return doses.Count == 0 ? null : doses;
+    }
+
+    /// <summary>Large wins, then unknown; small only when both say small.</summary>
+    private static DoseClass Worse(DoseClass a, DoseClass b) => (a, b) switch
+    {
+        (DoseClass.Large, _) or (_, DoseClass.Large) => DoseClass.Large,
+        _ when a == b => a,
+        _ => DoseClass.Unknown,
+    };
+
+    /// <summary>Two flags on one name: a trait stays small only when both say small.</summary>
+    private static void AddDoses(Dictionary<string, Dictionary<FoodTraits, DoseClass>> all, string name, IReadOnlyDictionary<FoodTraits, DoseClass>? doses)
+    {
+        if (doses is null)
+        {
+            return;
+        }
+
+        var known = all.TryGetValue(name, out var existing) ? existing : all[name] = [];
+        foreach (var (trait, dose) in doses)
+        {
+            known[trait] = known.TryGetValue(trait, out var before) ? Worse(before, dose) : dose;
         }
     }
 

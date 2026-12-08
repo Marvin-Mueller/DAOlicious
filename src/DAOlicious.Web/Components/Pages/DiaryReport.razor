@@ -69,7 +69,7 @@
         @if (_person.Settings.Tolerated is { Count: > 0 } yes)
         {
             <dt>@T["People.Tolerated"]</dt>
-            <dd>@string.Join(", ", yes)</dd>
+            <dd>@string.Join(", ", yes.Select(w => _person.Settings.UpTo(w) is { } g ? T["People.Tolerated.UpTo", w, g] : w))</dd>
         }
     </dl>
 </section>
@@ -95,6 +95,8 @@
 {
     <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open />
 }
+
+<DiaryNutritionReport Entries="_entries" LocalDate="Audiences.LocalDate" />
 
 <section class="section" aria-labelledby="report-entries">
     <h2 id="report-entries" class="section__title">@T["Diary.Report.Entries"]</h2>
@@ -130,6 +132,10 @@
                                 @if (entry.IsTest)
                                 {
                                     @($" ({T["Diary.Meal.Test.Badge"]})")
+                                }
+                                @if (entry.Nutrition is { } eaten)
+                                {
+                                    @($" · {T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]}")
                                 }
                             }
                             @if (entry.Note is { Length: > 0 } note)

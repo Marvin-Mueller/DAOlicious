@@ -66,8 +66,55 @@ public class AllergyCardTests
         var vegan = Nothing with { Diet = Diet.Vegan, Avoid = FoodTraits.Pork | FoodTraits.Sesame };
 
         Assert.Equal(
-            [AllergyCard.DietKey(Diet.Vegan), AllergyCard.TraitKey(FoodTraits.Sesame), AllergyCard.TraitKey(FoodTraits.AnimalRennet)],
+            [AllergyCard.DietKey(Diet.Vegan), AllergyCard.TraitKey(FoodTraits.Sesame), AllergyCard.TraitKey(FoodTraits.Pork),
+             AllergyCard.TraitKey(FoodTraits.AnimalRennet)],
             Avoid(vegetarian, vegan));
+    }
+
+    [Theory]
+    [InlineData(Diet.Vegetarian, FoodTraits.Fish)]
+    [InlineData(Diet.Vegan, FoodTraits.Milk)]
+    [InlineData(Diet.Vegan, FoodTraits.Egg)]
+    public void Compose_DietNeverHidesAnAllergyOfAnotherPerson(Diet diet, FoodTraits allergy)
+    {
+        var dieter = Nothing with { Diet = diet };
+        var allergic = Nothing with { Avoid = allergy };
+
+        Assert.Contains(AllergyCard.TraitKey(allergy), Avoid(dieter, allergic));
+        Assert.Contains(AllergyCard.DietKey(diet), Avoid(dieter, allergic));
+    }
+
+    [Fact]
+    public void Compose_VeganWhoAlsoTickedEgg_NamesEggToo()
+    {
+        var vegan = Nothing with { Diet = Diet.Vegan, Avoid = FoodTraits.Egg };
+
+        Assert.Equal([AllergyCard.DietKey(Diet.Vegan), AllergyCard.TraitKey(FoodTraits.Egg), AllergyCard.TraitKey(FoodTraits.AnimalRennet)], Avoid(vegan));
+    }
+
+    [Fact]
+    public void IsMedical_DietAndChoicesAreNot()
+    {
+        Assert.False(AllergyCard.IsMedical(Nothing with { Diet = Diet.Vegan, Avoid = FoodTraits.Pork | FoodTraits.Alcohol }));
+        Assert.True(AllergyCard.IsMedical(Nothing with { Avoid = FoodTraits.Celery }));
+        Assert.True(AllergyCard.IsMedical(Nothing with { Avoid = FoodTraits.Legumes }));
+        Assert.True(AllergyCard.IsMedical(Nothing with { LactoseActive = true }));
+    }
+
+    [Fact]
+    public void Compose_NightshadesAndPork_AskWhereTheyHide()
+    {
+        Assert.Contains(AllergyCard.AskSauce, Ask(Nothing with { Avoid = FoodTraits.Nightshades }));
+        Assert.Contains(AllergyCard.AskStock, Ask(Nothing with { Avoid = FoodTraits.Pork }));
+    }
+
+    [Fact]
+    public void Compose_Fructans_AskAboutStockAndSauce()
+    {
+        var asked = Ask(Nothing with { Avoid = FoodTraits.Fructans });
+
+        Assert.Contains(AllergyCard.AskStock, asked);
+        Assert.Contains(AllergyCard.AskSauce, asked);
     }
 
     [Fact]

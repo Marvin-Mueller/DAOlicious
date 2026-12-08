@@ -74,7 +74,7 @@ public sealed partial class SqliteRecipeQuery
         }
     }
 
-    private static FlaggedIngredientDto[] DeserializeFlags(string json)
+    internal static FlaggedIngredientDto[] DeserializeFlags(string json)
     {
         if (string.IsNullOrWhiteSpace(json) || json == "[]")
         {
@@ -99,7 +99,8 @@ public sealed partial class SqliteRecipeQuery
                     f.Alternatives is null ? null : [.. f.Alternatives.Select(ToDto).OfType<SubstitutionDto>()],
                     string.IsNullOrWhiteSpace(f.CanonicalName) ? null : f.CanonicalName,
                     f.DisplayNames,
-                    f.Doses))];
+                    f.Doses,
+                    f.Grams))];
         }
         catch (JsonException ex)
         {
@@ -129,7 +130,8 @@ public sealed partial class SqliteRecipeQuery
                 s.NoteNames,
                 s.Department,
                 string.IsNullOrWhiteSpace(s.Product) ? null : s.Product,
-                s.ProductNames);
+                s.ProductNames,
+                s.Ratio is > 0 and var ratio ? ratio : null);
 
     // -----------------------------------------------------------------------
     // Private JSON helper types (snake_case, contract from flags_json column)
@@ -160,6 +162,7 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("canonical_name")] public string? CanonicalName { get; set; }
         [JsonPropertyName("display_names")] public Dictionary<string, string>? DisplayNames { get; set; }
         [JsonPropertyName("doses")] public Dictionary<string, string>? Doses { get; set; }
+        [JsonPropertyName("grams")] public decimal? Grams { get; set; }
     }
 
     private sealed class SubstitutionJson
@@ -175,6 +178,7 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("department")] public string? Department { get; set; }
         [JsonPropertyName("product")] public string? Product { get; set; }
         [JsonPropertyName("product_names")] public Dictionary<string, string>? ProductNames { get; set; }
+        [JsonPropertyName("ratio")] public double? Ratio { get; set; }
     }
 
     private sealed class LoadJson

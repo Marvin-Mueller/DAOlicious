@@ -1,0 +1,105 @@
+@using DAOlicious.Web.Diary
+
+@* Threshold offers at the top of the diary hints (ADR 0035, wishes 16b and 16c): counted,
+   never inferred, and nothing changes without "Yes". A trait answer goes into the trait's
+   "small amounts are fine" setting, an ingredient answer onto "tolerates" with its amount;
+   both live on the person page, where they can be changed any time. *@
+@if (Offers.Count > 0 || SavedTrait is not null || SavedFood is not null)
+{
+    <div class="diary-offers" role="group" aria-labelledby="diary-offers-title">
+        <h3 id="diary-offers-title" class="diary-hints__title">@T["Diary.Offer"]</h3>
+        @if (SavedTrait is { } saved)
+        {
+            <form class="diary-offer" method="post" action="/tagebuch/schwelle" data-enhance role="status">
+                <AntiforgeryToken />
+                <input type="hidden" name="personId" value="@PersonId" />
+                <input type="hidden" name="trait" value="@saved" />
+                <p class="diary-offer__text"><Icon Name="check" />@T["Diary.Offer.Saved", T.TraitWord(saved)]</p>
+                <div class="diary-offer__actions">
+                    <button type="submit" name="answer" value="zurueck" class="btn btn--secondary btn--sm">@T["Diary.Offer.Undo"]</button>
+                </div>
+            </form>
+        }
+        @if (SavedFood is { } food)
+        {
+            <form class="diary-offer" method="post" action="/tagebuch/schwelle-zutat" data-enhance role="status">
+                <AntiforgeryToken />
+                <input type="hidden" name="personId" value="@PersonId" />
+                <input type="hidden" name="food" value="@food" />
+                <p class="diary-offer__text"><Icon Name="check" />@T["Diary.Offer.FoodSaved", food, UpTo?.Invoke(food) ?? 0]</p>
+                <div class="diary-offer__actions">
+                    <button type="submit" name="answer" value="zurueck" class="btn btn--secondary btn--sm">@T["Diary.Offer.Undo"]</button>
+                </div>
+            </form>
+        }
+        @foreach (var offer in Offers.Where(o => o.Food is { } f ? !string.Equals(f, SavedFood, StringComparison.OrdinalIgnoreCase) : o.Trait != SavedTrait))
+        {
+            var isFood = offer.Food is not null;
+            <form class="diary-offer" method="post" action="@(isFood ? "/tagebuch/schwelle-zutat" : "/tagebuch/schwelle")" data-enhance>
+                <AntiforgeryToken />
+                <input type="hidden" name="personId" value="@PersonId" />
+                @if (isFood)
+                {
+                    <input type="hidden" name="food" value="@offer.Food" />
+                    <input type="hidden" name="grams" value="@offer.UpToGrams" />
+                }
+                else
+                {
+                    <input type="hidden" name="trait" value="@offer.Key" />
+                }
+                <input type="hidden" name="count" value="@offer.Tolerated" />
+                <p class="diary-hint">
+                    <span class="diary-hint__name">@(isFood ? T["Diary.Offer.FoodName", offer.Food!, offer.UpToGrams ?? 0] : T["Diary.Offer.Name", T.TraitName(offer.Trait)])</span>
+                    <span class="diary-hint__count">@T["Diary.Offer.Count", offer.Tolerated]</span>
+                </p>
+                <p class="diary-offer__text">@(isFood ? T["Diary.Offer.FoodQuestion", offer.Food!, offer.UpToGrams ?? 0] : T["Diary.Offer.Question", T.TraitWord(offer.Trait)])</p>
+                <div class="diary-offer__actions">
+                    <button type="submit" name="answer" value="ja" class="btn btn--primary btn--sm">@T["Diary.Offer.Yes"]</button>
+                    <button type="submit" name="answer" value="spaeter" class="btn btn--quiet btn--sm">@T["Diary.Offer.NotNow"]</button>
+                </div>
+            </form>
+        }
+        <p class="hint">@How</p>
+    </div>
+}
+@switch (Saved)
+{
+    case "schwelle-zurueck":
+        <Notice Kind="success" Toast>@T["Diary.Offer.Undone"]</Notice>
+        break;
+    case "schwelle-spaeter":
+        <Notice Kind="success" Toast>@T["Diary.Offer.Later"]</Notice>
+        break;
+}
+
+@code {
+    /// <summary>The offers for the person (at most two).</summary>
+    [Parameter] public IReadOnlyList<ThresholdOffer> Offers { get; set; } = [];
+
+    /// <summary>Whose diary it is.</summary>
+    [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+
+    /// <summary>The page's confirmation (<c>eingetragen</c>), to offer "Undo" right after "Yes".</summary>
+    [Parameter] public string? Saved { get; set; }
+
+    /// <summary>The amount the person's settings now hold for a food (for the "Saved" line after "Yes").</summary>
+    [Parameter] public Func<string, int?>? UpTo { get; set; }
+
+    /// <summary>How the offers come about; with an ingredient offer also how its amount is chosen.</summary>
+    private string How =>
+        T["Diary.Offer.How", ThresholdSuggestions.MinTolerated, ThresholdSuggestions.WindowDays]
+        + (Offers.Any(o => o.Food is not null) ? " " + T["Diary.Offer.HowFood"] : "");
+
+    /// <summary>The food just saved with an amount, from the page's confirmation.</summary>
+    private string? SavedFood =>
+        Saved is { } s && s.StartsWith(DiaryEndpoints.SavedFood, StringComparison.Ordinal) && s.Length > DiaryEndpoints.SavedFood.Length
+            ? s[DiaryEndpoints.SavedFood.Length..]
+            : null;
+
+    private FoodTraits? SavedTrait =>
+        Saved is { } s && s.StartsWith("schwelle-", StringComparison.Ordinal)
+        && Enum.TryParse<FoodTraits>(s["schwelle-".Length..], out var trait)
+        && trait != FoodTraits.None && (trait & TraitDoseRule.Dosable) == trait
+            ? trait
+            : null;
+}

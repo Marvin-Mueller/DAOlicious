@@ -1,0 +1,198 @@
+namespace DAOlicious.Data;
+
+/// <summary>A piece of a line or step: plain text, or an original name with its substitute.</summary>
+/// <param name="Text">The text as written in the recipe.</param>
+/// <param name="Substitute">Set when <paramref name="Text"/> names an original that is replaced; null = plain text.</param>
+/// <param name="Ratio">Amount of the substitute per amount of the original; a step names it when it is not 1,
+/// because an amount written in the step ("200 g Mehl") stays the original's.</param>
+public sealed record AdaptedSegment(string Text, string? Substitute = null, double Ratio = 1.0)
+{
+    /// <summary>True when the substitute is used in another amount than the original.</summary>
+    public bool HasRatio => Substitute is not null && Math.Abs(Ratio - 1.0) > 0.001;
+}
+
+/// <summary>One original and its substitute, with every name the original goes by in the text.</summary>
+/// <param name="Original">Name shown for the original ("Sahne").</param>
+/// <param name="Substitute">Substitute as shown ("Laktosefreie Sahne").</param>
+/// <param name="Names">Names to look for: canonical name and shown name of the flag.</param>
+/// <param name="Ratio">Amount of the substitute per amount of the original.</param>
+public sealed record AdaptedSwap(string Original, string Substitute, IReadOnlyList<string> Names, double Ratio);
+
+/// <summary>An ingredient line of the adapted view.</summary>
+/// <param name="Index">Position of the line in <see cref="RecipeDetail.Ingredients"/>.</param>
+/// <param name="Segments">The line with the amount scaled by the substitute's ratio and the original's name replaced.</param>
+/// <param name="Original">What the line used to say ("Sahne"), for "statt Sahne".</param>
+public sealed record AdaptedLine(int Index, IReadOnlyList<AdaptedSegment> Segments, string Original);
+
+/// <summary>
+/// The recipe as the party of "Today for" can cook it, derived from stored data only
+/// (ADR 0034, stage 15b): the substitutes the evaluation already picked replace their
+/// originals in the ingredient lines (amount × the substitute's ratio), and steps that name an
+/// original by a whole word get the substitute next to it. No LLM, no knowledge base, no I/O.
+/// </summary>
+/// <param name="Lines">The ingredient lines that changed.</param>
+/// <param name="Steps">Every step, split at the originals it names.</param>
+/// <param name="Swaps">The substitutes in use, so other surfaces can mark their own pieces of a
+/// step the same way (cooking mode splits steps into screens and timers, stage 15d).</param>
+public sealed record AdaptedRecipe(
+    IReadOnlyList<AdaptedLine> Lines,
+    IReadOnlyList<IReadOnlyList<AdaptedSegment>> Steps,
+    IReadOnlyList<AdaptedSwap> Swaps)
+{
+    /// <summary>Number of ingredient lines that changed.</summary>
+    public int ChangedLines => Lines.Count;
+
+    /// <summary>Number of steps that name at least one substitute.</summary>
+    public int ChangedSteps => Steps.Count(s => s.Any(p => p.Substitute is not null));
+
+    /// <summary>The changed line at an ingredient index, or null.</summary>
+    public AdaptedLine? LineAt(int index) => Lines.FirstOrDefault(l => l.Index == index);
+
+    /// <summary>A piece of a step (a cooking-mode screen, a text part between timers) marked like <see cref="Steps"/>.</summary>
+    public IReadOnlyList<AdaptedSegment> MarkStep(string text) => Mark(text, Swaps);
+
+    /// <summary>
+    /// The adapted view of a recipe already evaluated for the party
+    /// (<see cref="RecipeEvaluation"/>), with amounts scaled by <paramref name="portionFactor"/>;
+    /// null when nothing changes or the recipe is Red (a load-bearing ingredient has no
+    /// substitute: that is another dish, not an adaptation).
+    /// </summary>
+    public static AdaptedRecipe? For(RecipeDetail recipe, double portionFactor = 1.0)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        if (recipe.Verdict == Domain.Verdict.Red)
+        {
+            return null;
+        }
+
+        var swaps = SwapsOf(recipe.Flags);
+        if (swaps.Count == 0)
+        {
+            return null;
+        }
+
+        var lines = new List<AdaptedLine>();
+        for (var i = 0; i < recipe.Ingredients.Count; i++)
+        {
+            if (AdaptLine(i, recipe.Ingredients[i], swaps, portionFactor) is { } line)
+            {
+                lines.Add(line);
+            }
+        }
+
+        if (lines.Count == 0)
+        {
+            // No line could be linked to its substitute: the steps alone would be a half view.
+            return null;
+        }
+
+        var used = swaps.Where(s => lines.Any(l => l.Original == s.Original)).ToList();
+        var steps = recipe.Instructions.Select(step => Mark(step, used)).ToList();
+        return new AdaptedRecipe(lines, steps, used);
+    }
+
+    /// <summary>
+    /// Splits <paramref name="text"/> at every whole-word occurrence of an original's name.
+    /// Whole words only ("Sahne", never inside "Sahnesauce"), case-insensitive; when names
+    /// overlap the longer one wins ("Saure Sahne" before "Sahne").
+    /// </summary>
+    public static IReadOnlyList<AdaptedSegment> Mark(string text, IReadOnlyList<AdaptedSwap> swaps)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(swaps);
+        var names = swaps
+            .SelectMany(s => s.Names.Select(n => (Name: n, s.Substitute, s.Ratio)))
+            .OrderByDescending(n => n.Name.Length)
+            .ToList();
+
+        var segments = new List<AdaptedSegment>();
+        var plainStart = 0;
+        var pos = 0;
+        while (pos < text.Length)
+        {
+            var (name, substitute, ratio) = names.FirstOrDefault(n => IsWordAt(text, pos, n.Name));
+            if (name is null)
+            {
+                pos++;
+                continue;
+            }
+
+            if (pos > plainStart)
+            {
+                segments.Add(new AdaptedSegment(text[plainStart..pos]));
+            }
+
+            segments.Add(new AdaptedSegment(text.Substring(pos, name.Length), substitute, ratio));
+            pos += name.Length;
+            plainStart = pos;
+        }
+
+        if (plainStart < text.Length || segments.Count == 0)
+        {
+            segments.Add(new AdaptedSegment(text[plainStart..]));
+        }
+
+        return segments;
+    }
+
+    private static List<AdaptedSwap> SwapsOf(IReadOnlyList<FlaggedIngredientDto> flags) =>
+        [.. flags
+            .Where(f => f.SuggestedSubstitution is { LabelCheck: false, ToDisplay.Length: > 0 })
+            .Select(f => new AdaptedSwap(
+                Core(f.DisplayName),
+                Core(f.SuggestedSubstitution!.ToDisplay),
+                [.. new[] { f.CanonicalName, f.DisplayName }
+                    .OfType<string>()
+                    .Select(Core)
+                    .Where(n => n.Length > 1)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)],
+                f.SuggestedSubstitution.Ratio is > 0 and var r ? r : 1.0))
+            .Where(s => s.Names.Count > 0)];
+
+    private static AdaptedLine? AdaptLine(int index, RecipeIngredientDto line, List<AdaptedSwap> swaps, double factor)
+    {
+        var swap = swaps.FirstOrDefault(s => s.Names.Any(n => Same(n, line.CanonicalName)));
+        if (swap is null)
+        {
+            return null;
+        }
+
+        var scaled = Portions.ScaleLine(line.RawText, line.Amount, line.Unit, factor * swap.Ratio);
+        var segments = Mark(scaled, [swap]);
+        if (segments.All(s => s.Substitute is null))
+        {
+            // The line names the original differently ("1 Becher Rahm"): keep the scaled
+            // amount and unit, put the substitute in place of the rest.
+            segments = Fallback(line, swap, factor);
+        }
+
+        return new AdaptedLine(index, segments, swap.Original);
+    }
+
+    private static List<AdaptedSegment> Fallback(RecipeIngredientDto line, AdaptedSwap swap, double factor)
+    {
+        var amount = line.Amount is > 0 and var a
+            ? Portions.FormatAmount(a * factor * swap.Ratio, line.Unit)
+            : null;
+        var prefix = string.Join(' ', new[] { amount, line.Unit }.Where(p => !string.IsNullOrWhiteSpace(p)));
+        return prefix.Length == 0
+            ? [new AdaptedSegment(swap.Original, swap.Substitute)]
+            : [new AdaptedSegment(prefix + " "), new AdaptedSegment(swap.Original, swap.Substitute)];
+    }
+
+    private static bool IsWordAt(string text, int pos, string word) =>
+        pos + word.Length <= text.Length
+        && string.Compare(text, pos, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0
+        && (pos == 0 || !char.IsLetterOrDigit(text[pos - 1]))
+        && (pos + word.Length == text.Length || !char.IsLetterOrDigit(text[pos + word.Length]));
+
+    private static bool Same(string a, string b) =>
+        string.Equals(Core(a), Core(b), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>"Pflanzenöl (z. B. Rapsöl)" → "Pflanzenöl".</summary>
+    private static string Core(string name)
+    {
+        var bracket = name.IndexOf('(', StringComparison.Ordinal);
+        return (bracket >= 0 ? name[..bracket] : name).Trim();
+    }
+}

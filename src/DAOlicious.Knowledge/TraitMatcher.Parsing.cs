@@ -22,7 +22,8 @@ public sealed partial class TraitMatcher
             raw.Note ?? string.Empty,
             traits,
             fixes.Contains("Histamine"),
-            fixes.Contains("Lactose"));
+            fixes.Contains("Lactose"),
+            SubstitutionRatio.Parse(raw.Ratio, key, raw.ToDisplay));
     }
 
     /// <summary>Parses a list of trait names; fail-fast on unknown names.</summary>
@@ -59,7 +60,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("key")] string? Key,
         [property: JsonPropertyName("match")] string? Match,
         [property: JsonPropertyName("removes")] List<string>? Removes,
-        [property: JsonPropertyName("removesLactose")] bool RemovesLactose);
+        [property: JsonPropertyName("removesLactose")] bool RemovesLactose,
+        [property: JsonPropertyName("removesAlong")] List<string>? RemovesAlong);
 
     private sealed record EntryRaw(
         [property: JsonPropertyName("key")] string? Key,
@@ -77,5 +79,6 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("context")] string? Context,
         [property: JsonPropertyName("quality")] string? Quality,
         [property: JsonPropertyName("note")] string? Note,
-        [property: JsonPropertyName("fixes")] List<string>? Fixes);
+        [property: JsonPropertyName("fixes")] List<string>? Fixes,
+        [property: JsonPropertyName("ratio")] double? Ratio = null);
 }

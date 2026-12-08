@@ -57,6 +57,9 @@
         case "pencil":
             <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" />
             break;
+        case "receipt":
+            <path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z" /><path d="M9 8h6" /><path d="M9 12h6" /><path d="M9 16h3" />
+            break;
         case "tag":
             <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z" /><circle cx="8" cy="8" r="1.5" />
             break;
@@ -125,6 +128,12 @@
         case "notebook":
             @* The diary tab: a bound notebook with two written lines. *@
             <rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 3v18" /><path d="M12.5 8h3" /><path d="M12.5 12h3" />
+            break;
+        case "barcode":
+            <path d="M4 7V5h3" /><path d="M17 5h3v2" /><path d="M20 17v2h-3" /><path d="M7 19H4v-2" /><path d="M8 9v6" /><path d="M11 9v6" /><path d="M13.5 9v6" /><path d="M16 9v6" />
+            break;
+        case "flashlight":
+            <path d="M8 3h8v4l-2 3v10a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V10L8 7z" /><path d="M8 7h8" /><path d="M12 13v2" />
             break;
         case "heart":
             @* Filled via CSS (.icon--filled) for the "on" state. *@

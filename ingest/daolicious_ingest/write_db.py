@@ -11,12 +11,14 @@ Design principle (CLAUDE.md):
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sqlite3
 from typing import Any
 
 from daolicious_ingest import departments
 from daolicious_ingest.categorize import suggest_tags
+from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.rules_stamp import current_stamp
 
 # ---------------------------------------------------------------------------
@@ -32,7 +34,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 4
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -81,7 +83,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             tags_json           TEXT,
             first_ingested_at   TEXT,
             rules_stamp         TEXT,
-            servings            INTEGER
+            servings            INTEGER,
+            nutrition_json      TEXT
         )
     """)
     conn.execute("""
@@ -129,6 +132,10 @@ def create_schema(conn: sqlite3.Connection) -> None:
     # pieces, the app then shows the amounts as written.
     if "servings" not in existing_columns:
         conn.execute("ALTER TABLE recipes ADD COLUMN servings INTEGER")
+    # nutrition_json: nutrient values per ingredient line (ADR 0031, wish 12c), its own axis
+    # next to flags_json; NULL = not computed (older row, or no food table at ingest).
+    if "nutrition_json" not in existing_columns:
+        conn.execute("ALTER TABLE recipes ADD COLUMN nutrition_json TEXT")
     _backfill_tags(conn)
 
     # Ingest bookkeeping (key/value), e.g. which rules stamp the translations were
@@ -147,6 +154,55 @@ def create_schema(conn: sqlite3.Connection) -> None:
             instructions_json  TEXT NOT NULL,
             source_hash        TEXT NOT NULL,
             PRIMARY KEY (recipe_id, lang)
+        )
+    """)
+
+    # Products from Open Food Facts (ADR 0032, product_import.py): one row per barcode,
+    # every label line load-bearing. Written only by the ingest, read by the app.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS products (
+            barcode          TEXT PRIMARY KEY,
+            name             TEXT NOT NULL DEFAULT '',
+            brand            TEXT NOT NULL DEFAULT '',
+            quantity         TEXT NOT NULL DEFAULT '',
+            state            TEXT NOT NULL,
+            lines_json       TEXT NOT NULL DEFAULT '[]',
+            flags_json       TEXT NOT NULL DEFAULT '[]',
+            unknown_json     TEXT NOT NULL DEFAULT '[]',
+            traces_json      TEXT NOT NULL DEFAULT '[]',
+            coverage         REAL,
+            lactose_free     INTEGER NOT NULL DEFAULT 0,
+            flags_version    INTEGER,
+            rules_stamp      TEXT,
+            source_modified  TEXT,
+            fetched_at       TEXT NOT NULL
+        )
+    """)
+
+    # Written variants of a recipe (ADR 0034 with addendum, wish 15c, write_variant.py): one row
+    # per recipe, base (``original``; ``own`` for wish 43) and the swaps it resolves, stored in
+    # ``concerns`` as ``line=substitute`` by line, joined with ``|``. Lines (each with
+    # ``replaces``) and flags in the same format as ``recipes``; changes_json lists every change
+    # with its reason; source_hash is the hash of the base text it was written from.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS recipe_variants (
+            recipe_id           TEXT NOT NULL,
+            base                TEXT NOT NULL,
+            concerns            TEXT NOT NULL,
+            ingredients_json    TEXT NOT NULL,
+            instructions_json   TEXT NOT NULL,
+            flags_json          TEXT NOT NULL,
+            changes_json        TEXT NOT NULL,
+            verdict             INTEGER NOT NULL,
+            prep_time_minutes   INTEGER,
+            cook_time_minutes   INTEGER,
+            rest_time_minutes   INTEGER,
+            total_time_minutes  INTEGER,
+            flags_version       INTEGER,
+            rules_stamp         TEXT,
+            source_hash         TEXT NOT NULL,
+            written_at          TEXT NOT NULL,
+            PRIMARY KEY (recipe_id, base, concerns)
         )
     """)
 
@@ -202,9 +258,10 @@ def upsert_recipe(
             tags_json,
             first_ingested_at,
             rules_stamp,
-            servings
+            servings,
+            nutrition_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?)
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -228,8 +285,39 @@ def upsert_recipe(
             ingested_at,
             enriched_recipe.get("rules_stamp") or current_stamp(),
             enriched_recipe.get("servings"),
+            _nutrition(enriched_recipe),
         ),
     )
+    _drop_stale_variants(conn, enriched_recipe)
+
+
+def _drop_stale_variants(conn: sqlite3.Connection, enriched_recipe: dict[str, Any]) -> None:
+    """A recipe written with other text (edit, re-import) loses its written variants.
+
+    Their lines and swap keys point at the old text (ADR 0034 addendum); the app falls back
+    to the derived view until one is written again. Re-rating keeps the text and the variants.
+    """
+    source = RecipeSource(
+        str(enriched_recipe["title"]),
+        tuple(
+            str(item.get("raw", "")).strip()
+            for item in enriched_recipe.get("ingredients", [])
+            if isinstance(item, dict)
+        ),
+        tuple(str(step) for step in enriched_recipe.get("instructions", [])),
+    )
+    # A table not created yet (schema older than version 4) has nothing to drop.
+    with contextlib.suppress(sqlite3.OperationalError):
+        conn.execute(
+            "DELETE FROM recipe_variants WHERE recipe_id = ? AND source_hash <> ?",
+            (enriched_recipe["id"], source.source_hash()),
+        )
+
+
+def _nutrition(enriched_recipe: dict[str, Any]) -> str | None:
+    """nutrition_json from the scorer (ADR 0031), or NULL when it computed none."""
+    nutrition = enriched_recipe.get("nutrition")
+    return None if nutrition is None else json.dumps(nutrition, ensure_ascii=False)
 
 
 def _tags(enriched_recipe: dict[str, Any]) -> list[str]:

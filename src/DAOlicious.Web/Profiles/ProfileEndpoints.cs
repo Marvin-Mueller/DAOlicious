@@ -1,6 +1,7 @@
 using System.Globalization;
 using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
+using Microsoft.Extensions.Primitives;
 
 namespace DAOlicious.Web.Profiles;
 
@@ -88,10 +89,10 @@ public static class ProfileEndpoints
             IFormCollection form, ProfileStore store, GroupStore groups, Household.HouseholdFolder household, Localization.Texts texts) =>
         {
             var diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var parsed) && Enum.IsDefined(parsed) ? parsed : Diet.Omnivore;
-            var avoid = ParseTraits(form["avoid"]);
+            var avoid = AvoidedTraits(form);
             var settings = new IntoleranceSettings(
                 HistamineActive: IsChecked(form, "histamine"),
-                LactoseActive: IsChecked(form, "lactose"),
+                LactoseActive: LowFodmapLactose(form),
                 AssumeFresh: IsChecked(form, "assumeFresh"),
                 AvoidUncertainHistamine: IsChecked(form, "avoidUncertain"),
                 AvoidLowLactose: IsChecked(form, "avoidLowLactose"),
@@ -103,6 +104,7 @@ public static class ProfileEndpoints
             {
                 // Own experience per ingredient, cleaned like dislikes; none is not written at all.
                 Tolerated = NoneAsNull(Words(form, "tolerated")),
+                ToleratedUpTo = ParseUpTo(form["toleratedUpTo"]),
                 NotTolerated = NoneAsNull(Words(form, "notTolerated")),
                 // Hidden switches are posted too: keep one only for a trait the person avoids.
                 SmallAmountsFine = Components.UI.TraitText.Dosable
@@ -113,7 +115,9 @@ public static class ProfileEndpoints
             // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.
             lock (household.Gate)
             {
-                var saved = store.Save(form["id"].ToString(), form["name"].ToString(), settings, Words(form, "dislikes"));
+                var saved = store.Save(
+                    form["id"].ToString(), form["name"].ToString(), ToleratedAmounts.Keep(settings, settings.ToleratedUpTo),
+                    Words(form, "dislikes"), ParseListScore(form["listScore"]));
                 // The household switch on the person page (absent in older forms: membership stays).
                 if (IsChecked(form, "householdShown"))
                 {
@@ -134,6 +138,31 @@ public static class ProfileEndpoints
 
         return app;
     }
+
+    /// <summary>
+    /// "Tolerated up to" amounts posted as <c>grams:word</c> (ADR 0035); malformed ones are
+    /// dropped. <see cref="ToleratedAmounts.Keep"/> later keeps only words still ticked.
+    /// </summary>
+    internal static Dictionary<string, int>? ParseUpTo(StringValues values)
+    {
+        var amounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var value in values)
+        {
+            var colon = value?.IndexOf(':', StringComparison.Ordinal) ?? -1;
+            if (colon > 0
+                && int.TryParse(value.AsSpan(0, colon), NumberStyles.None, CultureInfo.InvariantCulture, out var grams)
+                && value![(colon + 1)..].Trim() is { Length: > 0 } word)
+            {
+                amounts[word] = grams;
+            }
+        }
+
+        return amounts.Count == 0 ? null : amounts;
+    }
+
+    /// <summary>The list score of the person form (wish 12e); absent or unknown = keep the stored one.</summary>
+    private static ListScore? ParseListScore(string? value) =>
+        Enum.TryParse<ListScore>(value, out var score) && Enum.IsDefined(score) && !int.TryParse(value, out _) ? score : null;
 
     /// <summary>The selection after one tap: a person toggles, a group or "alle" replaces.</summary>
     private static string NextKey(AudienceResolver audiences, ActiveAudience current, string? person, string? group, string? all) =>
@@ -165,9 +194,35 @@ public static class ProfileEndpoints
         IntoleranceSettings.Default with
         {
             HistamineActive = IsChecked(form, "histamine"),
-            LactoseActive = IsChecked(form, "lactose"),
+            LactoseActive = LowFodmapLactose(form),
             Diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var diet) && Enum.IsDefined(diet) ? diet : Diet.Omnivore,
-            Avoid = ParseTraits(form["avoid"]),
+            Avoid = AvoidedTraits(form),
+        };
+
+    /// <summary>
+    /// The ticked chips. The "low FODMAP" shortcut (TraitFields) counts only when it was just
+    /// switched: on adds all five FODMAP traits, off removes them. With script the chips are
+    /// already in step and the shortcut never looks switched; this is the no-script path.
+    /// </summary>
+    private static FoodTraits AvoidedTraits(IFormCollection form) =>
+        LowFodmapSwitch(form) switch
+        {
+            true => ParseTraits(form["avoid"]) | Fodmap.Traits,
+            false => ParseTraits(form["avoid"]) & ~Fodmap.Traits,
+            null => ParseTraits(form["avoid"]),
+        };
+
+    /// <summary>The lactose switch; switching "low FODMAP" on turns it on too (the sixth group).</summary>
+    private static bool LowFodmapLactose(IFormCollection form) =>
+        IsChecked(form, "lactose") || LowFodmapSwitch(form) == true;
+
+    /// <summary>true when the shortcut was switched on with this post, false when off, otherwise null.</summary>
+    private static bool? LowFodmapSwitch(IFormCollection form) =>
+        (IsChecked(form, "lowFodmap"), IsChecked(form, "lowFodmapWas")) switch
+        {
+            (true, false) => true,
+            (false, true) => false,
+            _ => null,
         };
 
     /// <summary>"Gast", then "Gast 2", "Gast 3" … whichever is still free.</summary>

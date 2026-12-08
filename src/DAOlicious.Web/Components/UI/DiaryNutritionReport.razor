@@ -1,0 +1,40 @@
+@using DAOlicious.Web.Planning
+
+@* Nutrition in the doctor report (wish 12f, ADR 0031): the average day over the days with
+   counted meals, all eight values with the share of the reference intake, and the sum per
+   week. Only the snapshots stored on the meals are added up, never a recipe read again. *@
+
+<section class="section diary-report__nutrition" aria-labelledby="report-nutrition">
+    <h2 id="report-nutrition" class="section__title">@T["Diary.Report.Nutrition"]</h2>
+    @if (DiaryNutrition.DailyAverage(Entries, LocalDate) is not { } average)
+    {
+        <p class="hint">@T["Diary.Report.Nutrition.None"]</p>
+    }
+    else
+    {
+        <p>
+            @T.Plural("Diary.Report.Nutrition.Average", average.Days)
+            @if (average.Uncounted > 0)
+            {
+                @(" " + T.Plural("Diary.Report.Nutrition.Uncounted", average.Uncounted))
+            }
+        </p>
+        <NutritionTable Values="average.PerDay" Caption="@T["Diary.Report.Nutrition.Caption"]" />
+        <dl class="diary-report__facts">
+            @foreach (var week in DiaryNutrition.Weeks(Entries, LocalDate))
+            {
+                <dt>@T["Diary.Report.Nutrition.Week", PlanDates.Date(week.Monday, T)]</dt>
+                <dd>@T["Diary.Report.Nutrition.WeekTotal", NutritionTable.Whole(week.Total.Values.EnergyKcal), NutritionTable.Whole(week.Total.Values.EnergyKcal / week.Days)]</dd>
+            }
+        </dl>
+        <p class="hint">@T["Nutrition.Note.Estimate"]</p>
+    }
+</section>
+
+@code {
+    /// <summary>The person's entries of the report period.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<DiaryEntry> Entries { get; set; } = [];
+
+    /// <summary>Local calendar day of a moment (the household's zone).</summary>
+    [Parameter, EditorRequired] public Func<DateTimeOffset, DateOnly> LocalDate { get; set; } = d => DateOnly.FromDateTime(d.DateTime);
+}

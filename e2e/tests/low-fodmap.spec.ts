@@ -1,0 +1,54 @@
+import { test, expect, expectNoHorizontalScroll } from './fixtures';
+
+// "Low FODMAP" on the person page (wish 8a): one tap ticks the five FODMAP groups and the
+// lactose switch, opens "All" so the new groups are visible, and a second tap clears them.
+// Nothing is saved, so the shared demo data stays as it is.
+test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async ({ page }) => {
+  await page.goto('/profile/person/neu');
+  const form = page.locator('form[action="/profile/speichern"]');
+  const lactose = form.locator('input[name="lactose"]');
+  await lactose.setChecked(false, { force: true });
+
+  const groups = ['Fructose', 'Sorbitol', 'Fructans', 'Gos', 'Mannitol'];
+  const box = (value: string) => form.locator(`input[name="avoid"][value="${value}"]`);
+  const shortcut = form.locator('input[name="lowFodmap"]');
+  const chipOf = (input: string) => form.locator('label.chip', { has: page.locator(input) });
+  const chip = chipOf('input[name="lowFodmap"]');
+  const groupChip = (value: string) => chipOf(`input[name="avoid"][value="${value}"]`);
+
+  await chip.click();
+  await expect(shortcut).toBeChecked();
+  for (const g of groups) await expect(box(g)).toBeChecked();
+  await expect(lactose).toBeChecked();
+  await expect(form.locator('.traits__all')).toHaveAttribute('open', '');
+  await expect(groupChip('Gos')).toBeVisible();
+  await expect(box('Egg')).not.toBeChecked();
+  await expectNoHorizontalScroll(page);
+
+  // Unticking one group unticks the shortcut; ticking it again ticks the shortcut.
+  await groupChip('Mannitol').click();
+  await expect(shortcut).not.toBeChecked();
+  await groupChip('Mannitol').click();
+  await expect(shortcut).toBeChecked();
+
+  // Turning lactose off unticks the shortcut but keeps the five groups (no silent switch back on).
+  const lactoseToggle = form.locator('label[for="lactose"]');
+  await lactoseToggle.click();
+  await expect(lactose).not.toBeChecked();
+  await expect(shortcut).not.toBeChecked();
+  for (const g of groups) await expect(box(g)).toBeChecked();
+  await expect(form.locator('input[name="lowFodmapWas"]')).toHaveValue('false');
+  await lactoseToggle.click();
+  await expect(lactose).toBeChecked();
+  await expect(shortcut).toBeChecked();
+
+  // The picker search treats the shortcut like a chip and brings it back when cleared.
+  const search = form.locator('[data-trait-search]');
+  await search.fill('sesam');
+  await expect(chip).toBeHidden();
+  await search.fill('');
+  await expect(chip).toBeVisible();
+
+  await chip.click();
+  for (const g of groups) await expect(box(g)).not.toBeChecked();
+});

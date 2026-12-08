@@ -50,6 +50,7 @@ else
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_person?.Id" />
         @Fields(_person?.Name ?? "", _person?.Settings ?? IntoleranceSettings.Default, _person?.Dislikes ?? [])
+        <PersonListScore Value="_person?.ListScore ?? ListScore.None" />
         <div class="person-form__footer">
             <button type="submit" class="btn btn--primary">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
         </div>
@@ -165,19 +166,28 @@ else
                 @Toggle("avoidLowLactose", s.AvoidLowLactose, T["People.AvoidLowLactose"], T["People.AvoidLowLactose.Hint"])
             </div>
         </fieldset>
-        @* Own experience beats the list (individual threshold): plain words, strict for "tolerates", broad for "does not". *@
-        <fieldset class="group__set group__set--rows">
-            <legend class="group__legend">@T["People.Own"]</legend>
-            <p class="hint">@T["People.Own.Hint"]</p>
-            <ChipInput Field="tolerated" Small Label="@T["People.Tolerated"]" Placeholder="@T["People.Tolerated.Placeholder"]"
-                       Values="s.Tolerated ?? []" SuggestionsId="@SuggestionsId" />
-            <ChipInput Field="notTolerated" Small Label="@T["People.NotTolerated"]" Placeholder="@T["People.NotTolerated.Placeholder"]"
-                       Values="s.NotTolerated ?? []" SuggestionsId="@SuggestionsId" />
-        </fieldset>
-        <TraitFields Avoid="s.Avoid" Diet="s.Diet">
+        <TraitFields Avoid="s.Avoid" Diet="s.Diet" LactoseActive="s.LactoseActive">
             <AllergyExtra>
                 <SmallAmountFields Fine="s.SmallAmountsFine" />
             </AllergyExtra>
+            <AfterAllergies>
+                @* Own experience beats the list (individual threshold): plain words, strict for "tolerates", broad for "does not". *@
+                <fieldset class="group__set group__set--rows">
+                    <legend class="group__legend">@T["People.Own"]</legend>
+                    <p class="hint">@T["People.Own.Hint"]</p>
+                    @* An amount from a diary offer (ADR 0035) shows on its chip and is posted along;
+                       the server keeps it only while its word stays ticked. *@
+                    <ChipInput Field="tolerated" Small Label="@T["People.Tolerated"]" Placeholder="@T["People.Tolerated.Placeholder"]"
+                               Values="s.Tolerated ?? []" SuggestionsId="@SuggestionsId"
+                               Display="@(w => s.UpTo(w) is { } g ? T["People.Tolerated.UpTo", w, g] : w)" />
+                    @foreach (var (word, grams) in s.ToleratedUpTo ?? new Dictionary<string, int>())
+                    {
+                        <input type="hidden" name="toleratedUpTo" value="@($"{grams}:{word}")" />
+                    }
+                    <ChipInput Field="notTolerated" Small Label="@T["People.NotTolerated"]" Placeholder="@T["People.NotTolerated.Placeholder"]"
+                               Values="s.NotTolerated ?? []" SuggestionsId="@SuggestionsId" />
+                </fieldset>
+            </AfterAllergies>
             <DietExtra>
                 @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
                 <div class="diet__rennet">

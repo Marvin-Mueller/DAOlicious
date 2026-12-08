@@ -9,7 +9,7 @@
 <PageTitle>@T["Page.Title", T["EatingOut.Title"]]</PageTitle>
 
 <div class="narrow">
-<a href="@(_person is null ? "/" : $"/profile/person/{_person.Id}")" class="back-link">
+<a href="@(_person is null ? "/" : $"/profile/person/{Uri.EscapeDataString(_person.Id)}")" class="back-link">
     <Icon Name="chevron-left" />@(_person is null ? T["Nav.Recipes"] : _person.Name)
 </a>
 <header class="page-header">
@@ -80,7 +80,7 @@ else
             </ul>
         }
         <p class="allergy-card__thanks">@_card.Language["thanks"]</p>
-        <p class="allergy-card__note">@_card.Language["note"]</p>
+        <p class="allergy-card__note">@_card.Note</p>
     </article>
 
     @if (!_card.Language.Reviewed)
@@ -97,8 +97,9 @@ else
         <PrintButton />
         <p class="hint shop-share__status" role="status" data-copy-status="@T["Shopping.Share.Copied"]"></p>
     </div>
-    <label for="kitchen-card-text" class="visually-hidden">@T["EatingOut.Text"]</label>
-    <textarea id="kitchen-card-text" class="visually-hidden" readonly tabindex="-1">@_card.ToText()</textarea>
+    @* Fallback where neither sharing nor copying works: the text to copy by hand (js/app.js hides it otherwise). *@
+    <label for="kitchen-card-text" class="field__label">@T["EatingOut.Text"]</label>
+    <textarea id="kitchen-card-text" class="input shop-text" readonly rows="8">@_card.ToText()</textarea>
 
     <p class="hint eat__hint">@T["EatingOut.Hint"]</p>
 }

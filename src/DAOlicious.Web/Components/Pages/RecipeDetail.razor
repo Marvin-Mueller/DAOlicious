@@ -55,7 +55,7 @@ else
             <div class="recipe__title-row">
                 <h1 class="recipe__title">@_recipe.Title</h1>
                 <div class="recipe__tools">
-                    <RecipeShare Title="@_recipe.Title" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line)" />
+                    <RecipeShare Title="@_recipe.Title" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShowAdapted ? _adapted : null)" />
                     <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@_recipe.Id" />
@@ -133,7 +133,7 @@ else
                     {
                         <li class="why__item why__item--ok">
                             <p class="why__head"><strong>@flag.DisplayName</strong></p>
-                            <p class="why__reason">@T["Why.Tolerated"]</p>
+                            <p class="why__reason">@(UpTo(flag) is { } grams ? T["Why.ToleratedUpTo", grams] : T["Why.Tolerated"])</p>
                         </li>
                     }
                 </ul>
@@ -184,6 +184,11 @@ else
         @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
         <AudiencePicker DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" ShowGuests="true" />
 
+        @if (_adapted is { } adapted)
+        {
+            <RecipeAdaptSwitch Adapted="adapted" ShowAdapted="ShowAdapted" Party="@T.Text(_audience.Label)" />
+        }
+
         @if (AddedToList is { } added)
         {
             <Notice Kind="success">
@@ -233,10 +238,10 @@ else
         </div>
         @if (_recipe.Ingredients.Any())
         {
-            <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Headcount="_audience.Headcount" />
+            <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Headcount="_audience.Headcount" Adapted="@(ShowAdapted ? _adapted : null)" />
         }
 
-        <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" />
+        <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" Adapted="@(ShowAdapted ? _adapted : null)" />
 
         @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
         @if (_recipe.Verdict == Verdict.Yellow)
@@ -268,6 +273,10 @@ else
 }
 
 @code {
+    /// <summary>The smallest "tolerated up to" amount someone of the party set for this line (ADR 0035), if any.</summary>
+    private int? UpTo(FlaggedIngredientDto flag) =>
+        _audience.Settings.Select(s => s.UpToFor(flag.CanonicalName)).OfType<int>().Order().FirstOrDefault() is var g and > 0 ? g : null;
+
     [Parameter] public string Id { get; set; } = "";
 
     /// <summary>Text of a verdict without remaining reasons: own experience, small amounts (ADR 0028) or the plain explanation.</summary>
@@ -333,7 +342,7 @@ else
     private double _factor = 1.0;
 
     private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
-    private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{(ShowOriginal ? "?original=1" : "")}";
+    private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{UI.RecipeAdaptSwitch.Query(ShowOriginal, _adapted is not null && !ShowAdapted)}";
 
     protected override void OnParametersSet()
     {
@@ -351,6 +360,7 @@ else
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Headcount);
+            _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
             _loadError = false;
         }
         catch (Exception ex)

@@ -49,7 +49,7 @@ public sealed class EatingOutTests : ProfileHostTestBase
 
         Assert.StartsWith("Please note", text, StringComparison.Ordinal);
         Assert.Contains("Please leave out:", text, StringComparison.Ordinal);
-        Assert.Contains("• milk, cream and soft cheese (lactose)", text, StringComparison.Ordinal);
+        Assert.Contains("• milk, cream and fresh cheese such as cream cheese (lactose)", text, StringComparison.Ordinal);
         Assert.Contains("Could you tell me:", text, StringComparison.Ordinal);
         Assert.Contains("I cannot tolerate some foods.", text, StringComparison.Ordinal);
     }
@@ -64,6 +64,23 @@ public sealed class EatingOutTests : ProfileHostTestBase
         Assert.StartsWith("2 people at this table", KitchenCard.For([IntoleranceSettings.Default, lactose], en).Intro, StringComparison.Ordinal);
         Assert.StartsWith("I cannot", KitchenCard.For([lactose, nothing], en).Intro, StringComparison.Ordinal);
         Assert.True(KitchenCard.For([nothing], en).IsEmpty);
+    }
+
+    [Fact]
+    public void Card_DietsOnly_MakeNoMedicalClaim_AndCountOnlyTheConcerned()
+    {
+        var en = Templates.Pick("en", "de");
+        var vegan = new IntoleranceSettings(false, false, true, Diet: Diet.Vegan);
+        var vegetarian = new IntoleranceSettings(false, false, true, Diet: Diet.Vegetarian);
+        var lactose = new IntoleranceSettings(false, true, true);
+
+        var choice = KitchenCard.For([vegan, vegetarian], en);
+        Assert.StartsWith("2 people at this table do not eat", choice.Intro, StringComparison.Ordinal);
+        Assert.DoesNotContain("intolerance", choice.ToText(), StringComparison.OrdinalIgnoreCase);
+
+        var mixed = KitchenCard.For([vegan, lactose], en);
+        Assert.StartsWith("I cannot tolerate", mixed.Intro, StringComparison.Ordinal);
+        Assert.Contains("intolerance or allergy", mixed.Note, StringComparison.Ordinal);
     }
 
     [Fact]

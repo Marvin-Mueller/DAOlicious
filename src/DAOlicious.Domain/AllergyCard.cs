@@ -63,13 +63,15 @@ public static class AllergyCard
         [AskFishFresh, AskFreshlyCooked, AskWineVinegar, AskCreamButter, AskStock, AskSauce, AskFryer, AskSeparate];
 
     /// <summary>Traits that hide in stock and stock cubes.</summary>
-    private const FoodTraits InStock = FoodTraits.Celery | FoodTraits.Gluten | FoodTraits.Meat | FoodTraits.Fish;
+    private const FoodTraits InStock =
+        FoodTraits.Celery | FoodTraits.Gluten | FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Fish | FoodTraits.Fructans;
 
     /// <summary>Traits that hide in sauces, dressings and marinades.</summary>
     private const FoodTraits InSauce =
         FoodTraits.Gluten | FoodTraits.Egg | FoodTraits.Milk | FoodTraits.Mustard | FoodTraits.Soy | FoodTraits.Sesame
         | FoodTraits.Fish | FoodTraits.TreeNuts | FoodTraits.Peanut | FoodTraits.Alcohol | FoodTraits.Sulphites
-        | FoodTraits.Honey | FoodTraits.Fructose | FoodTraits.Celery;
+        | FoodTraits.Honey | FoodTraits.Fructose | FoodTraits.Celery | FoodTraits.Nightshades | FoodTraits.Legumes
+        | FoodTraits.Lupin | FoodTraits.Fructans;
 
     /// <summary>Traits a shared fryer passes on.</summary>
     private const FoodTraits InFryer = FoodTraits.Gluten | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs;
@@ -82,6 +84,24 @@ public static class AllergyCard
 
     /// <summary>Traits that wine, vinegar and soy sauce bring.</summary>
     private const FoodTraits InWine = FoodTraits.Alcohol | FoodTraits.Sulphites;
+
+    /// <summary>
+    /// Traits avoided by choice (diet, faith, abstinence), not because the body reacts:
+    /// a card with only these must not claim an intolerance or allergy.
+    /// </summary>
+    public const FoodTraits ChoiceTraits =
+        FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Honey | FoodTraits.AnimalRennet | FoodTraits.Alcohol;
+
+    /// <summary>
+    /// Whether a person's card lines include an intolerance or allergy (histamine, lactose or
+    /// a trait that is no choice), so the card may say so; diet and choice alone do not.
+    /// </summary>
+    public static bool IsMedical(IntoleranceSettings person)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return person.HistamineActive || person.LactoseActive
+            || (TraitFamilies.Expand(person.Avoid) & ~ChoiceTraits) != FoodTraits.None;
+    }
 
     /// <summary>Every named trait in declaration order (one card line each).</summary>
     public static IReadOnlyList<FoodTraits> Traits { get; } =
@@ -114,7 +134,9 @@ public static class AllergyCard
         var lactose = people.Any(p => p.LactoseActive);
         var lactoseStrict = people.Any(p => p.LactoseActive && p.AvoidLowLactose);
         var diet = people.Select(p => p.Diet).DefaultIfEmpty(Diet.Omnivore).Max();
-        var rennetAllowed = people.Count > 0 && people.All(p => p.Diet == Diet.Omnivore || p.RennetAllowed);
+        // Ticked by the person themselves: always named, even when a diet line covers it
+        // (a fish allergy next to a vegetarian must not read as a diet choice).
+        var ticked = people.Aggregate(FoodTraits.None, (all, p) => all | TraitFamilies.Expand(p.Avoid));
         var avoided = people.Aggregate(FoodTraits.None, (all, p) => all | p.EffectiveAvoid);
 
         List<CardItem> items = [];
@@ -133,7 +155,7 @@ public static class AllergyCard
             items.Add(new(CardItemKind.Avoid, DietKey(diet)));
         }
 
-        foreach (var trait in ShownTraits(avoided, diet, rennetAllowed))
+        foreach (var trait in ShownTraits(avoided, ticked, diet))
         {
             items.Add(new(CardItemKind.Avoid, TraitKey(trait)));
         }
@@ -144,21 +166,17 @@ public static class AllergyCard
     }
 
     /// <summary>
-    /// Traits named on their own: what the diet already says is left out, and single nuts
-    /// are dropped when "nuts" covers them. Animal rennet stays when a meat-free diet is on
-    /// the card, because kitchens rarely think of it.
+    /// Traits named on their own: what only the diet leaves out is said by the diet line,
+    /// but a trait someone ticked themselves is always named. Single nuts are dropped when
+    /// "nuts" covers them. Animal rennet stays with a meat-free diet unless everyone allows
+    /// it (<see cref="IntoleranceSettings.EffectiveAvoid"/>), because kitchens rarely think of it.
     /// </summary>
-    private static IEnumerable<FoodTraits> ShownTraits(FoodTraits avoided, Diet diet, bool rennetAllowed)
+    private static IEnumerable<FoodTraits> ShownTraits(FoodTraits avoided, FoodTraits ticked, Diet diet)
     {
-        var covered = DietRules.Excludes(diet) & ~FoodTraits.AnimalRennet;
+        var covered = DietRules.Excludes(diet) & ~FoodTraits.AnimalRennet & ~ticked;
         if (avoided.HasFlag(FoodTraits.TreeNuts))
         {
             covered |= TreeNutKinds.All;
-        }
-
-        if (rennetAllowed)
-        {
-            covered |= FoodTraits.AnimalRennet;
         }
 
         return Traits.Where(t => avoided.HasFlag(t) && !covered.HasFlag(t));

@@ -10,10 +10,28 @@
     const card = () => document.getElementById('kitchen-card');
     const reveal = () => document.querySelectorAll('[data-card-full][hidden]').forEach(el => el.hidden = false);
 
+    const isFull = () => card()?.classList.contains('allergy-card--full') === true;
+
     const keepAwake = async () => {
         if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
-        try { lock = await navigator.wakeLock.request('screen'); } catch { lock = null; }
+        try {
+            const granted = await navigator.wakeLock.request('screen');
+            // Closed while the request was pending: let the screen sleep again.
+            if (isFull()) { lock = granted; } else { granted.release().catch(() => {}); }
+        } catch { lock = null; }
     };
+
+    // While the card fills the screen, everything else is inert (also for screen readers
+    // in the fixed-layer mode without the Fullscreen API).
+    let inerted = [];
+    const setInert = el => {
+        for (let node = el; node && node !== document.body; node = node.parentElement) {
+            for (const sibling of node.parentElement?.children ?? []) {
+                if (sibling !== node && !sibling.inert) { sibling.inert = true; inerted.push(sibling); }
+            }
+        }
+    };
+    const clearInert = () => { inerted.forEach(el => { el.inert = false; }); inerted = []; };
     const letSleep = () => { lock?.release().catch(() => {}); lock = null; };
 
     const open = async button => {
@@ -23,6 +41,7 @@
         el.classList.add('allergy-card--full');
         el.setAttribute('role', 'dialog');
         el.setAttribute('aria-modal', 'true');
+        setInert(el);
         const close = el.querySelector('[data-card-close]');
         if (close) { close.hidden = false; close.focus(); }
         if (typeof el.requestFullscreen === 'function') el.requestFullscreen().catch(() => { /* fixed layer is enough */ });
@@ -35,6 +54,7 @@
         el.classList.remove('allergy-card--full');
         el.removeAttribute('role');
         el.removeAttribute('aria-modal');
+        clearInert();
         const button = el.querySelector('[data-card-close]');
         if (button) button.hidden = true;
         letSleep();
@@ -54,9 +74,9 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) close(); });
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && card()?.classList.contains('allergy-card--full')) keepAwake();
+        if (document.visibilityState === 'visible' && isFull()) keepAwake();
     });
     document.addEventListener('DOMContentLoaded', reveal);
-    window.Blazor?.addEventListener('enhancedload', () => { letSleep(); reveal(); });
+    window.Blazor?.addEventListener('enhancedload', () => { letSleep(); clearInert(); reveal(); });
     reveal();
 })();

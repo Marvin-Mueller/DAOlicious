@@ -12,7 +12,8 @@ public sealed record KitchenCard(
     CardLanguage Language,
     string Intro,
     IReadOnlyList<string> Avoid,
-    IReadOnlyList<string> Ask)
+    IReadOnlyList<string> Ask,
+    string Note)
 {
     /// <summary>Whether the party has anything the kitchen needs to know.</summary>
     public bool IsEmpty => Avoid.Count == 0 && Ask.Count == 0;
@@ -23,16 +24,22 @@ public sealed record KitchenCard(
         ArgumentNullException.ThrowIfNull(party);
         ArgumentNullException.ThrowIfNull(language);
         var items = AllergyCard.Compose(party);
-        // Only people with something to leave out count for "n people at this table".
-        var concerned = party.Count(p => AllergyCard.Compose([p]).Count > 0);
+        // Intolerance or allergy wording only when someone has one; a card with diets and
+        // choices alone says "do not eat" (no medical claim). Count only those it is about.
+        var medical = party.Any(AllergyCard.IsMedical);
+        var concerned = medical
+            ? party.Count(AllergyCard.IsMedical)
+            : party.Count(p => AllergyCard.Compose([p]).Count > 0);
+        var kind = medical ? "intro" : "intro.choice";
         var intro = concerned > 1
-            ? language["intro.party"].Replace("{0}", concerned.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
-            : language["intro.one"];
+            ? language[$"{kind}.party"].Replace("{0}", concerned.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            : language[$"{kind}.one"];
         return new KitchenCard(
             language,
             intro,
             [.. items.Where(i => i.Kind == CardItemKind.Avoid).Select(i => language[i.Key])],
-            [.. items.Where(i => i.Kind == CardItemKind.Ask).Select(i => language[i.Key])]);
+            [.. items.Where(i => i.Kind == CardItemKind.Ask).Select(i => language[i.Key])],
+            language[medical ? "note" : "note.choice"]);
     }
 
     /// <summary>The card as plain text for sharing (messenger, notes).</summary>
@@ -62,7 +69,7 @@ public sealed record KitchenCard(
             _ = text.AppendLine();
         }
 
-        _ = text.AppendLine(Language["thanks"]).Append(Language["note"]);
+        _ = text.AppendLine(Language["thanks"]).Append(Note);
         return text.ToString();
     }
 }

@@ -36,6 +36,9 @@
     "avoid.trait.Alcohol": "Alkohol, auch Wein oder Likör in Saucen und Desserts",
     "avoid.trait.Fructose": "viel Fruchtzucker: Apfel, Birne, Mango, Honig, Agavendicksaft",
     "avoid.trait.Sorbitol": "Sorbit: Steinobst, Apfel, Birne, Trockenfrüchte, zuckerfreie Süsswaren",
+    "avoid.trait.Fructans": "Fruktane: Weizen, Roggen, Gerste, Zwiebel, Knoblauch, Lauch",
+    "avoid.trait.Gos": "GOS: Bohnen, Linsen, Kichererbsen, Erbsen, Cashewnüsse",
+    "avoid.trait.Mannitol": "Mannit: Pilze, Blumenkohl, Stangensellerie, Süssstoff E 421",
     "avoid.trait.Almond": "Mandeln",
     "avoid.trait.Hazelnut": "Haselnüsse",
     "avoid.trait.Walnut": "Walnüsse",
@@ -45,6 +48,7 @@
     "avoid.trait.Pistachio": "Pistazien",
     "avoid.trait.Macadamia": "Macadamianüsse",
     "avoid.trait.Legumes": "Hülsenfrüchte: Bohnen, Linsen, Erbsen, Kichererbsen, Bockshornklee",
+    "avoid.trait.Salicylates": "Salicylate: getrocknete Kräuter und Gewürze, Trockenfrüchte, Beeren, Tomatenmark, Minze, Tee, Wein",
     "ask.fish-fresh": "Ist der Fisch heute frisch oder war er tiefgekühlt?",
     "ask.freshly-cooked": "Wird das Gericht frisch gekocht und nicht warm gehalten oder vom Vortag?",
     "ask.wine-vinegar": "Ist Wein, Essig oder Sojasauce darin?",
@@ -53,7 +57,11 @@
     "ask.sauce": "Was ist in der Sauce, im Dressing oder in der Marinade?",
     "ask.fryer": "Wird im selben Öl auch Fisch, Meeresfrüchte oder Paniertes frittiert?",
     "ask.separate": "Kann es separat und mit sauberem Geschirr zubereitet werden?",
-    "avoid.trait.Nightshades": "Nachtschattengewächse: Tomate, Kartoffel, Peperoni, Chili, Paprikapulver, Aubergine, Goji, Physalis"
+    "avoid.trait.Nightshades": "Nachtschattengewächse: Tomate, Kartoffel, Peperoni, Chili, Paprikapulver, Aubergine, Goji, Physalis",
+    "avoid.trait.Nickel": "Nickel: Kakao und Schokolade, Soja, Hülsenfrüchte, Nüsse, Hafer, Buchweizen, Vollkorn",
+    "intro.choice.one": "Ich esse einige Lebensmittel nicht. Danke, dass Sie darauf achten.",
+    "intro.choice.party": "{0} Personen an diesem Tisch essen einige Lebensmittel nicht. Danke, dass Sie darauf achten.",
+    "note.choice": "Bitte auch nicht in Brühe, Saucen oder Beilagen."
   },
   "en": {
     "reviewed": true,
@@ -66,7 +74,7 @@
     "thanks": "Thank you very much!",
     "note": "This is an intolerance or allergy, not a preference.",
     "avoid.histamine": "aged cheese, cured meats, ham, smoked fish, canned fish, wine, vinegar, sauerkraut and other fermented foods (histamine)",
-    "avoid.lactose": "milk, cream and soft cheese (lactose)",
+    "avoid.lactose": "milk, cream and fresh cheese such as cream cheese (lactose)",
     "avoid.lactose-strict": "all dairy, including butter and hard cheese (lactose)",
     "avoid.diet.Pescetarian": "meat and poultry, including meat stock (pescatarian)",
     "avoid.diet.Vegetarian": "meat, poultry, fish and seafood, including stock made from them (vegetarian)",
@@ -92,6 +100,9 @@
     "avoid.trait.Alcohol": "alcohol, including wine or liqueur in sauces and desserts",
     "avoid.trait.Fructose": "foods high in fructose: apple, pear, mango, honey, agave syrup",
     "avoid.trait.Sorbitol": "sorbitol: stone fruit, apple, pear, dried fruit, sugar-free sweets",
+    "avoid.trait.Fructans": "fructans: wheat, rye, barley, onion, garlic, leek",
+    "avoid.trait.Gos": "GOS: beans, lentils, chickpeas, peas, cashews",
+    "avoid.trait.Mannitol": "mannitol: mushrooms, cauliflower, celery, the sweetener E 421",
     "avoid.trait.Almond": "almonds",
     "avoid.trait.Hazelnut": "hazelnuts",
     "avoid.trait.Walnut": "walnuts",
@@ -101,6 +112,7 @@
     "avoid.trait.Pistachio": "pistachios",
     "avoid.trait.Macadamia": "macadamia nuts",
     "avoid.trait.Legumes": "legumes: beans, lentils, peas, chickpeas, fenugreek",
+    "avoid.trait.Salicylates": "salicylates: dried herbs and spices, dried fruit, berries, tomato paste, mint, tea, wine",
     "ask.fish-fresh": "Is the fish fresh today or was it frozen?",
     "ask.freshly-cooked": "Is the dish freshly cooked, not kept warm or from the day before?",
     "ask.wine-vinegar": "Is there wine, vinegar or soy sauce in it?",
@@ -109,7 +121,11 @@
     "ask.sauce": "What is in the sauce, dressing or marinade?",
     "ask.fryer": "Is fish, seafood or breaded food fried in the same oil?",
     "ask.separate": "Can it be prepared separately with clean utensils?",
-    "avoid.trait.Nightshades": "nightshades: tomato, potato, peppers, chilli, paprika, aubergine, goji, physalis"
+    "avoid.trait.Nightshades": "nightshades: tomato, potato, peppers, chilli, paprika, aubergine, goji, physalis",
+    "avoid.trait.Nickel": "nickel: cocoa and chocolate, soy, legumes, nuts, oats, buckwheat, whole grains",
+    "intro.choice.one": "I do not eat some foods. Thank you for taking care.",
+    "intro.choice.party": "{0} people at this table do not eat some foods. Thank you for taking care.",
+    "note.choice": "Please also not in stock, sauces or side dishes."
   },
   "es": {
     "reviewed": false,
@@ -148,6 +164,9 @@
     "avoid.trait.Alcohol": "alcohol, también vino o licor en salsas y postres",
     "avoid.trait.Fructose": "alimentos ricos en fructosa: manzana, pera, mango, miel, sirope de agave",
     "avoid.trait.Sorbitol": "sorbitol: fruta de hueso, manzana, pera, frutas secas, dulces sin azúcar",
+    "avoid.trait.Fructans": "fructanos: trigo, centeno, cebada, cebolla, ajo, puerro",
+    "avoid.trait.Gos": "GOS: judías, lentejas, garbanzos, guisantes, anacardos",
+    "avoid.trait.Mannitol": "manitol: setas, coliflor, apio, el edulcorante E 421",
     "avoid.trait.Almond": "almendras",
     "avoid.trait.Hazelnut": "avellanas",
     "avoid.trait.Walnut": "nueces",
@@ -157,6 +176,7 @@
     "avoid.trait.Pistachio": "pistachos",
     "avoid.trait.Macadamia": "nueces de macadamia",
     "avoid.trait.Legumes": "legumbres: judías, lentejas, guisantes, garbanzos, fenogreco",
+    "avoid.trait.Salicylates": "salicilatos: hierbas y especias secas, fruta seca, bayas, concentrado de tomate, menta, té, vino",
     "ask.fish-fresh": "¿El pescado es fresco de hoy o estaba congelado?",
     "ask.freshly-cooked": "¿El plato está recién hecho, no mantenido caliente ni del día anterior?",
     "ask.wine-vinegar": "¿Lleva vino, vinagre o salsa de soja?",
@@ -165,7 +185,11 @@
     "ask.sauce": "¿Qué lleva la salsa, el aliño o el adobo?",
     "ask.fryer": "¿Se fríe pescado, marisco o rebozados en el mismo aceite?",
     "ask.separate": "¿Se puede preparar aparte y con utensilios limpios?",
-    "avoid.trait.Nightshades": "solanáceas: tomate, patata, pimiento, guindilla, pimentón, berenjena, goji, physalis"
+    "avoid.trait.Nightshades": "solanáceas: tomate, patata, pimiento, guindilla, pimentón, berenjena, goji, physalis",
+    "avoid.trait.Nickel": "níquel: cacao y chocolate, soja, legumbres, frutos secos, avena, trigo sarraceno, cereales integrales",
+    "intro.choice.one": "No como algunos alimentos. Gracias por tenerlo en cuenta.",
+    "intro.choice.party": "{0} personas en esta mesa no comen algunos alimentos. Gracias por tenerlo en cuenta.",
+    "note.choice": "Por favor, tampoco en caldos, salsas ni guarniciones."
   },
   "fr": {
     "reviewed": false,
@@ -204,6 +228,9 @@
     "avoid.trait.Alcohol": "alcool, y compris le vin ou la liqueur dans les sauces et les desserts",
     "avoid.trait.Fructose": "aliments riches en fructose : pomme, poire, mangue, miel, sirop d'agave",
     "avoid.trait.Sorbitol": "sorbitol : fruits à noyau, pomme, poire, fruits secs, confiseries sans sucre",
+    "avoid.trait.Fructans": "fructanes : blé, seigle, orge, oignon, ail, poireau",
+    "avoid.trait.Gos": "GOS : haricots, lentilles, pois chiches, pois, noix de cajou",
+    "avoid.trait.Mannitol": "mannitol : champignons, chou-fleur, céleri, l'édulcorant E 421",
     "avoid.trait.Almond": "amandes",
     "avoid.trait.Hazelnut": "noisettes",
     "avoid.trait.Walnut": "noix",
@@ -213,6 +240,7 @@
     "avoid.trait.Pistachio": "pistaches",
     "avoid.trait.Macadamia": "noix de macadamia",
     "avoid.trait.Legumes": "légumineuses : haricots, lentilles, pois, pois chiches, fenugrec",
+    "avoid.trait.Salicylates": "salicylates : herbes et épices séchées, fruits secs, baies, concentré de tomate, menthe, thé, vin",
     "ask.fish-fresh": "Le poisson est-il frais du jour ou a-t-il été congelé ?",
     "ask.freshly-cooked": "Le plat est-il cuisiné à la minute, ni maintenu au chaud ni de la veille ?",
     "ask.wine-vinegar": "Y a-t-il du vin, du vinaigre ou de la sauce soja ?",
@@ -221,7 +249,11 @@
     "ask.sauce": "Que contient la sauce, la vinaigrette ou la marinade ?",
     "ask.fryer": "Du poisson, des fruits de mer ou des aliments panés sont-ils frits dans la même huile ?",
     "ask.separate": "Peut-on le préparer à part, avec des ustensiles propres ?",
-    "avoid.trait.Nightshades": "solanacées : tomate, pomme de terre, poivron, piment, paprika, aubergine, goji, physalis"
+    "avoid.trait.Nightshades": "solanacées : tomate, pomme de terre, poivron, piment, paprika, aubergine, goji, physalis",
+    "avoid.trait.Nickel": "nickel : cacao et chocolat, soja, légumineuses, noix, avoine, sarrasin, céréales complètes",
+    "intro.choice.one": "Je ne mange pas certains aliments. Merci d'y faire attention.",
+    "intro.choice.party": "{0} personnes à cette table ne mangent pas certains aliments. Merci d'y faire attention.",
+    "note.choice": "Merci de ne pas en mettre non plus dans le bouillon, les sauces ou les accompagnements."
   },
   "it": {
     "reviewed": false,
@@ -260,6 +292,9 @@
     "avoid.trait.Alcohol": "alcol, anche vino o liquore in salse e dolci",
     "avoid.trait.Fructose": "alimenti ricchi di fruttosio: mela, pera, mango, miele, sciroppo d'agave",
     "avoid.trait.Sorbitol": "sorbitolo: frutta con nocciolo, mela, pera, frutta secca, dolciumi senza zucchero",
+    "avoid.trait.Fructans": "fruttani: frumento, segale, orzo, cipolla, aglio, porro",
+    "avoid.trait.Gos": "GOS: fagioli, lenticchie, ceci, piselli, anacardi",
+    "avoid.trait.Mannitol": "mannitolo: funghi, cavolfiore, sedano, il dolcificante E 421",
     "avoid.trait.Almond": "mandorle",
     "avoid.trait.Hazelnut": "nocciole",
     "avoid.trait.Walnut": "noci",
@@ -269,6 +304,7 @@
     "avoid.trait.Pistachio": "pistacchi",
     "avoid.trait.Macadamia": "noci macadamia",
     "avoid.trait.Legumes": "legumi: fagioli, lenticchie, piselli, ceci, fieno greco",
+    "avoid.trait.Salicylates": "salicilati: erbe e spezie essiccate, frutta secca, frutti di bosco, concentrato di pomodoro, menta, tè, vino",
     "ask.fish-fresh": "Il pesce è fresco di oggi o era surgelato?",
     "ask.freshly-cooked": "Il piatto è cucinato al momento, non tenuto in caldo né del giorno prima?",
     "ask.wine-vinegar": "Contiene vino, aceto o salsa di soia?",
@@ -277,7 +313,11 @@
     "ask.sauce": "Cosa c'è nella salsa, nel condimento o nella marinata?",
     "ask.fryer": "Nello stesso olio si friggono anche pesce, frutti di mare o impanati?",
     "ask.separate": "Si può preparare a parte, con utensili puliti?",
-    "avoid.trait.Nightshades": "solanacee: pomodoro, patata, peperone, peperoncino, paprika, melanzana, goji, alchechengi"
+    "avoid.trait.Nightshades": "solanacee: pomodoro, patata, peperone, peperoncino, paprika, melanzana, goji, alchechengi",
+    "avoid.trait.Nickel": "nichel: cacao e cioccolato, soia, legumi, frutta a guscio, avena, grano saraceno, cereali integrali",
+    "intro.choice.one": "Non mangio alcuni alimenti. Grazie per l'attenzione.",
+    "intro.choice.party": "{0} persone a questo tavolo non mangiano alcuni alimenti. Grazie per l'attenzione.",
+    "note.choice": "Per favore, nemmeno nel brodo, nelle salse o nei contorni."
   },
   "pt": {
     "reviewed": false,
@@ -316,6 +356,9 @@
     "avoid.trait.Alcohol": "álcool, incluindo vinho ou licor em molhos e sobremesas",
     "avoid.trait.Fructose": "alimentos ricos em frutose: maçã, pera, manga, mel, xarope de agave",
     "avoid.trait.Sorbitol": "sorbitol: fruta de caroço, maçã, pera, frutos secos, doces sem açúcar",
+    "avoid.trait.Fructans": "frutanos: trigo, centeio, cevada, cebola, alho, alho-francês",
+    "avoid.trait.Gos": "GOS: feijão, lentilhas, grão-de-bico, ervilhas, cajus",
+    "avoid.trait.Mannitol": "manitol: cogumelos, couve-flor, aipo, o adoçante E 421",
     "avoid.trait.Almond": "amêndoas",
     "avoid.trait.Hazelnut": "avelãs",
     "avoid.trait.Walnut": "nozes",
@@ -325,6 +368,7 @@
     "avoid.trait.Pistachio": "pistácios",
     "avoid.trait.Macadamia": "nozes de macadâmia",
     "avoid.trait.Legumes": "leguminosas: feijão, lentilhas, ervilhas, grão-de-bico, feno-grego",
+    "avoid.trait.Salicylates": "salicilatos: ervas e especiarias secas, frutos secos, frutos vermelhos, concentrado de tomate, hortelã, chá, vinho",
     "ask.fish-fresh": "O peixe é fresco de hoje ou estava congelado?",
     "ask.freshly-cooked": "O prato é feito na hora, não mantido quente nem do dia anterior?",
     "ask.wine-vinegar": "Leva vinho, vinagre ou molho de soja?",
@@ -333,6 +377,10 @@
     "ask.sauce": "O que leva o molho, o tempero ou a marinada?",
     "ask.fryer": "Frita-se peixe, marisco ou panados no mesmo óleo?",
     "ask.separate": "Pode ser preparado à parte, com utensílios limpos?",
-    "avoid.trait.Nightshades": "solanáceas: tomate, batata, pimento, malagueta, colorau, beringela, goji, physalis"
+    "avoid.trait.Nightshades": "solanáceas: tomate, batata, pimento, malagueta, colorau, beringela, goji, physalis",
+    "avoid.trait.Nickel": "níquel: cacau e chocolate, soja, leguminosas, frutos de casca rija, aveia, trigo-sarraceno, cereais integrais",
+    "intro.choice.one": "Não como alguns alimentos. Obrigado pela atenção.",
+    "intro.choice.party": "{0} pessoas nesta mesa não comem alguns alimentos. Obrigado pela atenção.",
+    "note.choice": "Por favor, também não em caldos, molhos ou acompanhamentos."
   }
 }
