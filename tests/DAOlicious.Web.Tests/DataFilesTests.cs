@@ -21,7 +21,7 @@ public sealed class DataFilesTests
         ["DraftStore"] = "import drafts are temporary and expire",
     };
 
-    // A store gets its file either as a path (string) or from the household folder (ADR 0027).
+    /// <summary>A store gets its file either as a path (string) or from the household folder (ADR 0027).</summary>
     private static IEnumerable<Type> FileStores() =>
         typeof(DataFiles).Assembly.GetTypes().Where(t =>
             t is { IsClass: true, IsAbstract: false }

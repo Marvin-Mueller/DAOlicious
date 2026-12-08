@@ -37,7 +37,7 @@ public sealed class HouseholdFolder
             : throw new ArgumentException("A plain file name is expected, without directories.", nameof(fileName));
     }
 
-    // Both separators on every OS, so "sub\\x.json" is refused on Linux too.
+    /// <summary>No directory part: both separators on every OS, so <c>sub\x.json</c> is refused on Linux too.</summary>
     private static bool IsPlainFileName(string fileName) =>
         fileName is not ("." or "..")
         && fileName.IndexOfAny(['/', '\\', .. Path.GetInvalidFileNameChars()]) < 0;
