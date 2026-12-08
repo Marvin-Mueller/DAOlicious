@@ -8,6 +8,12 @@ public enum LeftoverRole
 
     /// <summary>The same dish was planned for the day before: likely eaten as leftovers.</summary>
     FromYesterday = 1,
+
+    /// <summary>Cooked as a batch for later days or the freezer (meal prep): freeze what is not eaten today.</summary>
+    CookedForLater = 2,
+
+    /// <summary>Eaten from a batch cooked more than a day before: thaw it in the fridge the evening before.</summary>
+    FromBatch = 3,
 }
 
 /// <summary>
@@ -49,6 +55,25 @@ public static class Leftovers
             }
         }
 
+        // Meal prep (ADR 0042): batches for later days or the freezer get the wider wording.
+        foreach (var (id, batch) in CookOnce.CookedIn(meals))
+        {
+            var meal = meals.First(m => m.Id == id);
+            if (meal.Day > batch.Day.AddDays(1) && sensitive(meal))
+            {
+                roles[id] = LeftoverRole.FromBatch;
+                roles[batch.Id] = LeftoverRole.CookedForLater;
+            }
+        }
+
+        foreach (var batch in meals.Where(m => m.FreezerPortions > 0 && sensitive(m)))
+        {
+            roles[batch.Id] = LeftoverRole.CookedForLater;
+        }
+
         return roles;
     }
+
+    /// <summary>Whether the role belongs to a meal eaten from an earlier cooking (nothing to buy or cook fresh).</summary>
+    public static bool EatsEarlierCooking(this LeftoverRole role) => role is LeftoverRole.FromYesterday or LeftoverRole.FromBatch;
 }

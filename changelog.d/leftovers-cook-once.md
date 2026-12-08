@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /woche plan-cook-once
+spot: /woche plan-meal-prep
 ---
 
 ## en

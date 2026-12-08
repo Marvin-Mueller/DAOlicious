@@ -1,8 +1,8 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 import type { Page } from '@playwright/test';
 
-// Cook once, eat twice: the same dish on two days in a row, the second planned as leftovers.
-// Days five and six ahead and another recipe than plan-leftovers.spec.ts, so the shared week
+// Meal prep (ADR 0042): a dish cooked ahead for the next day and the freezer, from the
+// "Vorkochen" sheet. Days five and six ahead and another recipe than plan-leftovers.spec.ts, so the shared week
 // plan of both specs never overlaps. Phone run only.
 
 const recipe = '/recipe/yellow-kartoffelgratin';
@@ -18,35 +18,42 @@ async function plan(page: Page, dayIndex: number): Promise<string> {
   return value!;
 }
 
-test('Week plan: plan the second day as leftovers and back', async ({ page }, info) => {
+test('Week plan: cook ahead for the next day and the freezer, then cook fresh again', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared week plan, phone run only');
 
   const first = await plan(page, 5);
-  const second = await plan(page, 6);
 
   const mealOn = (day: string) => page
     .locator('.plan-day', { has: page.locator(`a[href*="tag=${day}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
 
-  await page.goto(`/woche?ab=${second}`);
-  const toggle = mealOn(second).locator('[data-tour=plan-cook-once] button');
-  await expect(toggle).toContainText('Als Reste planen');
-  await expect(mealOn(first).locator('[data-tour=plan-cook-once]')).toHaveCount(0);
-
-  // Tap like a person: the second day becomes leftovers, the first day cooks for both.
-  await afterPost(page, () => toggle.click());
-  await expect(mealOn(second).locator('[data-tour=plan-cook-once-hint]')).toContainText('Gekocht wird am Vortag');
-  await expect(mealOn(second).locator('[data-tour=plan-cook-once] button')).toHaveAttribute('aria-pressed', 'true');
-  await expectNoHorizontalScroll(page);
-
+  // Open the sheet like a person: tick the next day, two portions more for the freezer, save.
   await page.goto(`/woche?ab=${first}`);
-  await expect(mealOn(first).locator('[data-tour=plan-cook-once-hint]')).toContainText('Portionen, der Rest ist für morgen');
+  await mealOn(first).locator('[data-tour=plan-meal-prep] > button').click();
+  const sheet = mealOn(first).locator('form[action="/woche/vorkochen"]');
+  await expect(sheet).toBeVisible();
+  const nextDay = sheet.locator('input[name=tag]').first();
+  const second = (await nextDay.getAttribute('value'))!;
+  await sheet.locator('.chip').first().click();
+  await expect(nextDay).toBeChecked();
+  const plus = sheet.locator('[data-step="1"]');
+  await plus.click();
+  await plus.click();
+  await expect(sheet.locator('input[name=einfrieren]')).toHaveValue('2');
+  await expectNoHorizontalScroll(page);
+  await afterPost(page, () => sheet.locator('button[type=submit]').click());
 
-  // And back: cooking fresh again removes both hints.
+  // The cooking day names the batch and the freezer portions.
+  await page.goto(`/woche?ab=${first}`);
+  await expect(mealOn(first).locator('[data-tour=plan-cook-once-hint]')).toContainText('Portionen auf einmal');
+  await expect(mealOn(first).locator('[data-tour=plan-cook-once-hint]')).toContainText('Tiefkühler');
+
+  // The next day eats from it; "Doch frisch kochen" ends that.
   await page.goto(`/woche?ab=${second}`);
-  await afterPost(page, () => mealOn(second).locator('[data-tour=plan-cook-once] button').click());
-  await expect(mealOn(second).locator('[data-tour=plan-cook-once] button')).toContainText('Als Reste planen');
+  await expect(mealOn(second).locator('[data-tour=plan-cook-once-hint]')).toContainText('Gekocht wird am Vortag');
+  await afterPost(page, () => mealOn(second).locator('[data-tour=plan-cook-fresh] button').click());
   await expect(mealOn(second).locator('[data-tour=plan-cook-once-hint]')).toHaveCount(0);
+  await expect(mealOn(second).locator('[data-tour=plan-meal-prep] > button')).toBeVisible();
 
   // Tidy up: remove both dishes.
   for (const day of [first, second]) {

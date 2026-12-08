@@ -61,8 +61,9 @@ and that is often lacking in histamine intolerance, where the project started.
   your own photos and videos, your own recipes, editing with re-rating.
 
 **Plan, shop, cook**
-- **Week plan** with a traffic light per dish, "Fill the week" with green dinners and
-  histamine hints for leftovers and fresh fish.
+- **Week plan** with a traffic light per dish, "Fill the week" with green dinners, cooking
+  ahead for later days and the freezer (bought once), and histamine hints for leftovers and
+  fresh fish.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your
   favourite markets, opening hours, the prices you paid and your usual product per item.
