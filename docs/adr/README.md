@@ -69,3 +69,4 @@ Briefly, with a reason.
 - [0035 Personal thresholds: suggested from counting, stored in the existing settings](0035-personal-thresholds-from-counting.md)
 - [0031 Nutrition as its own axis: per-line values at ingest, sums at runtime](0031-nutrition-as-its-own-axis.md)
 - [0037 Native app: one .NET MAUI codebase with native screens, small platform extensions](0037-native-app-with-dotnet-maui.md)
+- [0039 Pantry: "Zu Hause" is the shopping list's third state, inside the Shopping tab](0039-pantry-as-the-shopping-lists-third-state.md)

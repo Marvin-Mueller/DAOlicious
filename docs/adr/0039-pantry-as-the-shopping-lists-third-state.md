@@ -1,0 +1,83 @@
+# 0039. Pantry: "Zu Hause" is the shopping list's third state, inside the Shopping tab
+
+- Status: proposed
+- Date: 2026-12-08
+- Extends: [ADR 0024](0024-store-departments.md) (departments), [ADR 0027](0027-household-data-folder.md)
+  (household folder), [ADR 0017](0017-offline-mode.md) (offline sync)
+
+Design and stages: [auto-2026-12-08-pantry-design.md](../plans/auto-2026-12-08-pantry-design.md),
+wishes 20a to 20d in [big-directions.md](../plans/big-directions.md#20-pantry). Mock-up:
+`docs/design/mockups/pantry.js`.
+
+## Context
+Marvin wants the app to know what is at home, suggest recipes from it and warn about opened
+items that wait too long (2026-12-08). The Shopping tab already carries the list, the trip,
+markets, paid prices, products and receipts, each added in its own place. A pantry built as
+a fourth tool next to them would duplicate the item, its department and its product, and
+make people type what they just ticked off in the shop. The bottom tab bar is full (five
+tabs, ADR 0025).
+
+## Decision
+1. **One item, three states.** An item of the household moves *to buy* (list line) →
+   *in the cart* (ticked on the trip) → *at home* (pantry) → gone. The pantry is that third
+   state, not a separate inventory: it uses the shopping list's item key
+   (`ShoppingList.KeyOf`, shared with prices and products through `PerItem`), its department
+   (ADR 0024) and the item's product (11c). It is stored per household as
+   `pantry.json` in the household folder (ADR 0027, same gate), one row per item key:
+   name, canonical name when known, amount and unit when known, department, added date,
+   optional opened date, optional frozen date (24c), source (`trip`, `hand`, `scan`).
+   It is its own file because its rows are per item while list lines are per recipe; the
+   list file and its offline contract stay unchanged.
+2. **Where it lives: inside the Shopping tab.** A `.segmented` switch "Liste · Zu Hause"
+   under the page title of `/einkauf`; "Zu Hause" is `/einkauf/zuhause`, the same tab stays
+   active. No new tab, no settings section. The trip (markets, prices, receipts) stays on
+   "Liste"; "Zu Hause" holds only what is there, grouped by department like the list.
+3. **How things come in, without typing twice.**
+   - The "Erledigt" block of the list gets **"Einräumen"**: ticked lines move to "Zu Hause"
+     with their summed amount and today's date, and leave the list. "Nur entfernen" keeps
+     today's behaviour. Lines that came as a substitute go in under the substitute's name.
+   - The add field on "Zu Hause" (same `.shop-add` pattern) for things bought elsewhere.
+   - A scanned product (13e) that matches no open line can go straight in (20c).
+4. **How things go out.** After cooking (the cooking mode's end, "Gekocht" in the diary)
+   one sheet "Was ist aufgebraucht?" lists the pantry items the recipe used: amounts in the
+   same unit are taken out automatically and shown ("300 g abgezogen, 200 g bleiben"),
+   everything else is asked with one checkbox ("Menge unklar: leer?"). Nothing changes
+   without "Speichern". On "Zu Hause" each row opens an item sheet: amount, "geöffnet am",
+   "aufgebraucht".
+5. **Opened too long, from stored rules.** Storage rules (days after opening per food or
+   group, with source; histamine-sensitive parties stricter) live in the knowledge base as
+   `storage-rules.json`, shared with meal prep (24: thawing, freezer days). The ingest
+   exports them into the recipe DB with the ingredient catalogue (contract change through
+   `change-schema`, ADR 0026), like departments; the runtime reads the rows and a pure
+   function compares the opened date with today (date as input, deterministic). The hint is
+   a quiet line with a clock icon in `--color-text-2`, never a traffic-light colour, never a
+   verdict change. Items without a rule show none. No rule without a source.
+6. **Recipes from what is there (20d).** "Kochen mit dem, was da ist" on "Zu Hause" opens
+   the recipe list with a filter that ranks recipes by how many of their lines the pantry
+   covers (stored canonical names against pantry canonical names), for "Heute für", with
+   the traffic light first as everywhere. Salt, pepper, oil and water count as covered.
+7. **Offline.** "Zu Hause" is readable offline like the list; changes go through the same
+   explicit-state outbox as list ticks (ADR 0017: "set opened date", "set amount",
+   "remove", never "toggle").
+
+## Consequences
+- The Shopping tab becomes "Liste · Zu Hause"; the switch adds one row to `/einkauf`.
+  The later consolidation plan of the tab (Ready entry `consolidate-shopping`) takes this
+  switch as given.
+- Meal prep (24) and restock (47) build on this file: frozen portions are pantry rows with
+  a frozen date; "staples low" reads the same rows.
+- A new household file means backup, export and restore (ADR 0027, `DataExport`) include
+  `pantry.json`, and the household isolation checks (17d) cover it.
+- The ingest gets one more knowledge file to export; the runtime stays a lookup.
+
+## Rejected alternatives
+- **Pantry as a new tab or settings page**: the tab bar is full and the pantry belongs to
+  shopping; a fifth place to look would split one flow.
+- **Pantry rows inside `shopping-list.json`**: the list's lines are per recipe and its
+  offline contract is in use; mixing per-item rows in would change both.
+- **Guessing stock from purchases without asking** (no "Einräumen"): ticking off in the shop
+  does not mean everything went home; one tap keeps the person in charge.
+- **Exact amounts everywhere**: units differ between recipe and pack ("1 Dose", "200 g",
+  "etwas"); asking where unsure is calmer than wrong numbers.
+- **Best-before dates per item**: much typing for little benefit; the opened date plus
+  source-backed rules cover the histamine case.
