@@ -127,7 +127,7 @@ after it, never as handler parameters. A breaking change gets a new version pref
 
 Fly.io, exactly one machine with volume `/data` ([ADR 0003](adr/0003-hosting-fly-one-machine.md)),
 deploy on every merge to `master`, health check `/healthz`, smoke test.
-Release process: `docs/automation/README.md`.
+Release process: `docs/automation/background.md`.
 
 ## Platforms
 

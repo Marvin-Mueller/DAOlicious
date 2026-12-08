@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""Cheap pre-check for automation runs (docs/automation/README.md, "Start of every run").
+
+Decides from GitHub state alone whether a run of the given role has work, before the run
+reads any playbook. Prints a few lines and ends with `work=yes` or `work=no`.
+
+  scripts/auto-triage.py dev    [--usage U --resets-at T]
+  scripts/auto-triage.py review [--usage U --resets-at T]
+  scripts/auto-triage.py idea   [--usage U --resets-at T]
+
+For `dev` it also prints the first free backlog entries with their full row, so a
+developer run does not have to read docs/automation/ideas.md (section 4a).
+The check is conservative: when in doubt it says `work=yes`; a wrong "yes" only costs a
+normal run, a wrong "no" delays work until the next hourly run.
+Exit code 0 in both cases; 2 when GitHub cannot be read (treat as work=yes).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+REPO = "Marvin-Mueller/DAOlicious"
+DATA_REPO = "Marvin-Mueller/DAOlicious-data"
+LEDGER = 322
+ROOT = Path(__file__).resolve().parent.parent
+IDEAS = ROOT / "docs/automation/ideas.md"
+LIMITS = ROOT / "docs/automation/limits.md"
+TRUSTED = {"Marvin-Mueller", "dependabot[bot]"}
+NOW = datetime.now(UTC)
+
+
+def api(path: str) -> list | dict:
+    out = subprocess.run(["gh", "api", path], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout or "null")
+
+
+def ts(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def age_min(value: str) -> float:
+    return (NOW - ts(value)).total_seconds() / 60
+
+
+def labels(pr: dict) -> set[str]:
+    return {label["name"] for label in pr.get("labels", [])}
+
+
+def paused() -> bool:
+    res = subprocess.run(
+        ["git", "-C", str(ROOT), "cat-file", "-e", "origin/master:.automation-paused"],
+        capture_output=True,
+    )
+    return res.returncode == 0
+
+
+def limit(row: str) -> int:
+    """Value of a throughput-table row in limits.md, boost or normal column by date."""
+    text = LIMITS.read_text(encoding="utf-8")
+    col = 1
+    match = re.search(r"Boost until (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC", text)
+    if match and NOW < datetime.strptime(match.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=UTC):
+        col = 2
+    for line in text.splitlines():
+        if line.startswith(f"| {row}"):
+            cell = line.split("|")[col + 1].strip()
+            return int(re.match(r"\d+", cell).group(0))  # type: ignore[union-attr]
+    raise SystemExit(f"row not found in limits.md: {row}")
+
+
+def budget(kind: str, passthrough: list[str]) -> dict[str, str]:
+    res = subprocess.run(
+        [str(ROOT / "scripts/run-budget.sh"), kind, *passthrough],
+        capture_output=True,
+        text=True,
+    )
+    line = (res.stdout.strip().splitlines() or [""])[-1]
+    print(f"budget: {line}")
+    return dict(re.findall(r"(\w+)=(\S+)", line))
+
+
+def trusted(pr: dict) -> bool:
+    return pr["head"]["repo"] is not None and (
+        pr["head"]["repo"]["full_name"] == REPO and pr["user"]["login"] in TRUSTED
+    )
+
+
+def locked(pr: dict) -> bool:
+    """A lock with recent activity; the precise lock rules stay with the run."""
+    return "auto:in-progress" in labels(pr) and age_min(pr["updated_at"]) < 60
+
+
+def ci_red(sha: str) -> bool:
+    runs = api(f"repos/{REPO}/commits/{sha}/check-runs?per_page=100")["check_runs"]  # type: ignore[index]
+    return any(r["conclusion"] in ("failure", "timed_out", "action_required") for r in runs)
+
+
+def mergeable(number: int) -> bool | None:
+    return api(f"repos/{REPO}/pulls/{number}").get("mergeable")  # type: ignore[union-attr]
+
+
+# --- backlog ---------------------------------------------------------------------------
+
+
+def rows(section: str, text: str) -> list[tuple[str, str, list[str]]]:
+    """(slug, full row, depends-on slugs) of the table in an ideas.md section."""
+    body = text.split(f"## {section}", 1)[1].split("\n## ", 1)[0]
+    result = []
+    for line in body.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        slug_cell = next((c for c in cells[:2] if c.startswith("`")), None)
+        if not line.startswith("|") or slug_cell is None:
+            continue
+        deps = [d.strip().strip("`") for d in cells[-1].split(",") if d.strip()]
+        result.append((slug_cell.strip("`"), line, deps))
+    return result
+
+
+def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list[str]]:
+    """Free entries in build order (wishes, then Ready), free Ready rows, fan-out reservations."""
+    text = IDEAS.read_text(encoding="utf-8")
+    wishes = rows("Marvin's wishes", text)
+    ready = rows("Ready", text)
+    in_progress = text.split("## In progress", 1)[1].split("\n## ", 1)[0]
+    pending = {slug for slug, _, _ in wishes + ready}
+
+    open_branches = {pr["head"]["ref"] for pr in open_prs}
+    closed = api(f"repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=100")
+    merged_recent = {
+        pr["head"]["ref"]
+        for pr in closed  # type: ignore[union-attr]
+        if pr.get("merged_at") and NOW - ts(pr["merged_at"]) < timedelta(days=7)
+    }
+    reserved = set()
+    for c in ledger_comments(minutes=15):
+        m = re.match(r"<!-- auto-fanout slug=(\S+) run=\S+ until=(\S+) -->", c["body"])
+        if m and ts(m.group(2)) > NOW:
+            reserved.add(m.group(1))
+
+    def free(slug: str, deps: list[str]) -> bool:
+        branch = f"auto/{slug}"
+        if branch in open_branches or branch in merged_recent or slug in reserved:
+            return False
+        if f"`{slug}`" in in_progress:
+            return False
+        # A dependency is met when it has an open PR or is no longer a pending row;
+        # anything that is not a slug (e.g. "Marvin") is never met by the automation.
+        return all(
+            re.fullmatch(r"[a-z0-9-]+", d) and (d not in pending or f"auto/{d}" in open_branches)
+            for d in deps
+        )
+
+    ordered = [(s, line) for s, line, d in wishes + ready if free(s, d)]
+    ready_free = sum(1 for s, _, d in ready if free(s, d))
+    return ordered, ready_free, sorted(s for s in reserved if f"auto/{s}" not in open_branches)
+
+
+def ledger_comments(minutes: int) -> list[dict]:
+    since = (NOW - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return api(f"repos/{REPO}/issues/{LEDGER}/comments?since={since}&per_page=100")  # type: ignore[return-value]
+
+
+# --- roles -----------------------------------------------------------------------------
+
+
+def open_prs() -> list[dict]:
+    return [p for p in api(f"repos/{REPO}/pulls?state=open&per_page=100") if trusted(p)]  # type: ignore[union-attr]
+
+
+def is_auto(pr: dict) -> bool:
+    ref = pr["head"]["ref"]
+    return "auto" in labels(pr) and not ref.startswith("auto/ideas-")
+
+
+def dev(passthrough: list[str]) -> list[str]:
+    work = []
+    for issue in api(f"repos/{DATA_REPO}/issues?labels=prod-error&state=open&per_page=20"):  # type: ignore[union-attr]
+        work.append(f"prod-error: {DATA_REPO}#{issue['number']}")
+    runs = api(f"repos/{REPO}/actions/workflows/deploy.yml/runs?branch=master&per_page=1")
+    last = runs["workflow_runs"][:1]  # type: ignore[index]
+    if last and last[0]["conclusion"] == "failure":
+        work.append(f"red deploy: {last[0]['html_url']}")
+
+    prs = open_prs()
+    for pr in sorted(prs, key=lambda p: p["created_at"]):
+        lab = labels(pr)
+        if not is_auto(pr) or "auto:needs-human" in lab or locked(pr):
+            continue
+        n = pr["number"]
+        if pr["draft"]:
+            if "auto:changes-requested" in lab or age_min(pr["updated_at"]) > 120:
+                work.append(f"draft left behind: #{n} {pr['head']['ref']}")
+            continue
+        if "auto:changes-requested" in lab:
+            work.append(f"changes requested: #{n} {pr['head']['ref']}")
+        elif "auto:stacked" in lab and pr["base"]["ref"] not in {p["head"]["ref"] for p in prs}:
+            work.append(f"stacked, base merged: #{n}")
+        elif mergeable(n) is False:
+            work.append(f"conflict: #{n} {pr['head']['ref']}")
+        elif ci_red(pr["head"]["sha"]):
+            work.append(f"red CI: #{n} {pr['head']['ref']}")
+
+    b = budget("dev", passthrough)
+    auto_open = [p for p in prs if is_auto(p) and p["user"]["login"] != "dependabot[bot]"]
+    in_progress = sum(1 for p in auto_open if "auto:in-progress" in labels(p))
+    max_parallel = int(b.get("max_parallel", limit("Max developer runs in parallel")))
+    max_open = limit("Max open auto PRs")
+    feedback = [
+        i
+        for i in api(f"repos/{DATA_REPO}/issues?labels=feedback&state=open&per_page=50")  # type: ignore[union-attr]
+        if "pull_request" not in i and "auto:needs-human" not in {x["name"] for x in i["labels"]}
+    ]
+    entries, ready_free, fanouts = free_entries(prs)
+    for slug in fanouts:
+        work.append(f"fanout reservation: {slug}")
+        print(f"fanout: {slug}")
+    print(f"open_auto_prs={len(auto_open)}/{max_open} in_progress={in_progress}/{max_parallel}")
+    print(f"free_entries={len(entries)} free_ready={ready_free} feedback_issues={len(feedback)}")
+    capacity = (
+        b.get("new_work", "yes") == "yes" and len(auto_open) < max_open and in_progress < max_parallel
+    )
+    if capacity and (entries or feedback):
+        work.append("new work: " + ("feedback issue" if feedback else entries[0][0]))
+    elif not capacity:
+        print("no capacity for new backlog work (usage, open-PR or parallel limit)")
+    for slug, line in entries[:3]:
+        print(f"next: {slug}\n  {line}")
+    return work
+
+
+def review(passthrough: list[str]) -> list[str]:
+    fired = any(c["body"].startswith("<!-- auto-fire kind=review") for c in ledger_comments(15))
+    if budget("review", passthrough).get("review_active") == "yes" and not fired:
+        # The active review run picks up newly ready PRs and does the hygiene itself;
+        # only a review fan-out (an auto-fire in the last 15 minutes) runs next to it.
+        print("another review run is active (heartbeat in the ledger)")
+        return []
+    work = []
+    for pr in sorted(open_prs(), key=lambda p: p["created_at"]):
+        lab, n = labels(pr), pr["number"]
+        if "auto:needs-human" in lab:
+            continue
+        if pr["user"]["login"] == "dependabot[bot]":
+            work.append(f"dependabot: #{n}")
+            continue
+        if pr["draft"]:
+            if age_min(pr["updated_at"]) > 24 * 60:
+                work.append(f"quiet draft: #{n}")
+            continue
+        if "auto:review-requested" in lab and not locked(pr):
+            work.append(f"review: #{n} {pr['head']['ref']}")
+        elif not lab and age_min(pr["updated_at"]) > 30:
+            work.append(f"not handed over: #{n}")
+        elif age_min(pr["updated_at"]) > 30 and not stuck_alert_posted(pr):
+            # Hygiene (watchdog, stale lock, approved-but-conflicting, auto-merge guard).
+            work.append(f"hygiene: #{n} quiet for {int(age_min(pr['updated_at']))} min")
+    alerts = api(f"repos/{REPO}/dependabot/alerts?state=open&per_page=100")
+    fresh = [a for a in alerts if age_min(a["created_at"]) < 24 * 60]  # type: ignore[union-attr]
+    if fresh:
+        work.append(f"new dependabot alerts: {len(fresh)}")
+    return work
+
+
+def stuck_alert_posted(pr: dict) -> bool:
+    """The watchdog already alerted for this head SHA: nothing new until it moves."""
+    comments = api(f"repos/{REPO}/issues/{pr['number']}/comments?per_page=100")
+    marker = f"<!-- auto-watchdog stuck sha={pr['head']['sha']} -->"
+    return any(c["body"].startswith(marker) for c in comments)  # type: ignore[union-attr]
+
+
+def idea(passthrough: list[str]) -> list[str]:
+    b = budget("idea", passthrough)
+    if b.get("new_work") == "no" or b.get("finish_only") == "yes":
+        print("usage runs ahead: the backlog can wait")
+        return []
+    prs = open_prs()
+    ideas_open = [p for p in prs if p["head"]["ref"].startswith("auto/ideas-")]
+    if ideas_open:
+        print(f"ideas PR already open: #{ideas_open[0]['number']} (only cleanup, section 4)")
+    return [f"idea run{' (cleanup only)' if ideas_open else ''}"]
+
+
+def main() -> int:
+    if len(sys.argv) < 2 or sys.argv[1] not in ("dev", "review", "idea"):
+        print(__doc__)
+        return 2
+    role, passthrough = sys.argv[1], sys.argv[2:]
+    subprocess.run(["git", "-C", str(ROOT), "fetch", "-q", "origin", "master"], check=False)
+    if paused():
+        print("paused (.automation-paused on master)\nwork=no")
+        return 0
+    try:
+        work = {"dev": dev, "review": review, "idea": idea}[role](passthrough)
+    except (subprocess.CalledProcessError, KeyError, ValueError) as error:
+        print(f"GitHub not readable ({error}): treat as work=yes\nwork=yes")
+        return 2
+    for item in work:
+        print(f"work: {item}")
+    print(f"work={'yes' if work else 'no'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
