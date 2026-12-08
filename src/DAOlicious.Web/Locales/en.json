@@ -128,6 +128,7 @@
   "Draft.Field.Title": "Title",
   "Draft.Gone": "Draft not found",
   "Draft.Gone.Text": "Drafts are kept for three days. Just read the recipe in again.",
+  "Draft.Job.Generate": "Drafting recipe",
   "Draft.Job.Read": "Reading recipe",
   "Draft.Job.Save": "Saving recipe",
   "Draft.More": "More ways",
@@ -1613,7 +1614,7 @@
   "Home.NotFound.Have": "No recipe needs that",
   "Home.NotFound.Have.Text": "None of the recipes here contain {0}. Remove a word or reset the filters.",
   "Help.Have.Q": "What do I cook with what is left?",
-  "Help.Have.A": "In the filter, type under “I still have” what needs using up, for example Zucchini and Reis (ingredients go by their German names). The list then shows only recipes that need some of it, those using most of it and missing least first. “Reis” also counts for “Basmatireis” and “Hähnchen” for “Hähnchenschenkel”, as ingredients are stored in German. Salt, pepper, oil and water never count as missing. The traffic light stays as it is: what does not suit “Today for” stays hidden.",
+  "Help.Have.A": "In the filter, type under “I still have” what needs using up, for example Zucchini and Reis (ingredients go by their German names). The list then shows only recipes that need some of it, those using most of it and missing least first. “Reis” also counts for “Basmatireis” and “Hähnchen” for “Hähnchenschenkel”, as ingredients are stored in German. Salt, pepper, oil and water never count as missing. The traffic light stays as it is: what does not suit “Today for” stays hidden. If none of your recipes needs the words, the AI can write a draft from them (with a Claude key, at most five a day). You check it, and it is rated when saved like any recipe.",
   "Pantry.Recipes": "Cook with what's at home",
   "Pantry.Recipes.Fit.one": "{0} recipe fits",
   "Pantry.Recipes.Fit.other": "{0} recipes fit",
@@ -1622,5 +1623,12 @@
   "Pantry.Recipes.AlmostOnly.one": "{0} recipe: almost everything there",
   "Pantry.Recipes.AlmostOnly.other": "{0} recipes: almost everything there",
   "Help.Pantry.Q": "How does \"Cook with what's at home\" find recipes?",
-  "Help.Pantry.A": "The app compares the names under \"At home\" with the recipes' ingredient names, which are stored in German, without amounts: \"Basmatireis\" counts for rice (Reis), \"Tomaten\" for tomato (Tomate). Salt, pepper, oil and water always count as there. You see recipes with at least one ingredient at home, those that suit \"Cooking for\" first, then those missing the least. It never changes the traffic light."
+  "Help.Pantry.A": "The app compares the names under \"At home\" with the recipes' ingredient names, which are stored in German, without amounts: \"Basmatireis\" counts for rice (Reis), \"Tomaten\" for tomato (Tomate). Salt, pepper, oil and water always count as there. You see recipes with at least one ingredient at home, those that suit \"Cooking for\" first, then those missing the least. It never changes the traffic light.",
+  "Home.Generate.Action": "Draft a recipe from these",
+  "Home.Generate.Hint": "The AI writes a draft that is rated like any recipe. You check it before it is saved.",
+  "Home.Generate.Limit": "{0} drafts have been written in the last 24 hours already. You can draft again later.",
+  "Draft.Generated": "Drafted by the AI",
+  "Draft.Generated.Text": "Check ingredients, amounts and steps. It is rated when you save it, like any recipe.",
+  "Recipe.Generated": "Drafted by the AI, checked by you",
+  "Draft.Error.NoDish": "No recipe could be drafted from these ingredients. Add or remove a word."
 }
