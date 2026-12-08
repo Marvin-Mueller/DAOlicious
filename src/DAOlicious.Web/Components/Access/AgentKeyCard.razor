@@ -1,0 +1,49 @@
+@using DAOlicious.Web.Accounts
+@inject AccountStore Accounts
+@* The household's agent key for automated checks from the cloud (ADR 0038), on your own
+   person page. Shown once after creating; only its hash is stored. *@
+<div class="group">
+    <p class="group__title">@T["Access.Agent.Title"]</p>
+    @if (_newKey is not null)
+    {
+        <SecretOnce Id="agent-key" Title="@T["Access.Agent.Title"]" Hint="@T["Access.Agent.New"]" Value="@_newKey" />
+    }
+    else if (_current is { } key)
+    {
+        <p class="hint">@T["Access.Agent.Active", key.CreatedAt.ToString("d", T.Language.Culture)]</p>
+    }
+    else
+    {
+        <p class="hint">@T["Access.Agent.Hint"]</p>
+    }
+    <div class="actions">
+        <form method="post" data-enhance action="/konto/agent">
+            <AntiforgeryToken />
+            <input type="hidden" name="zurueck" value="@Back" />
+            <button type="submit" class="btn btn--secondary">@(_current is null ? T["Access.Agent.Create"] : T["Access.Agent.Renew"])</button>
+        </form>
+        @if (_current is not null)
+        {
+            <form method="post" data-enhance action="/konto/agent-entfernen">
+                <AntiforgeryToken />
+                <input type="hidden" name="zurueck" value="@Back" />
+                <button type="submit" class="btn btn--quiet btn--danger">@T["Access.Agent.Revoke"]</button>
+            </form>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>The page the forms come back to.</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "";
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string? _newKey;
+    private AgentKey? _current;
+
+    protected override void OnInitialized()
+    {
+        _newKey = HttpContext is { } ctx ? OneTimeSecret.Take(ctx, OneTimeSecret.AgentKey, AccountEndpoints.SettingsPath) : null;
+        _current = Accounts.CurrentAgentKey;
+    }
+}
