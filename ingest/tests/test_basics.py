@@ -106,7 +106,9 @@ def test_raw_fallback_reads_only_the_item(raw: str) -> None:
     assert not is_basic(None, raw)
 
 
-@pytest.mark.parametrize("raw", ["Salz und Pfeffer", "1 EL Olivenöl", "1 tsp black pepper", "1 TL Senfkörner"])
+@pytest.mark.parametrize(
+    "raw", ["Salz und Pfeffer", "1 EL Olivenöl", "1 tsp black pepper", "1 TL Senfkörner"]
+)
 def test_raw_fallback_basics(raw: str) -> None:
     assert is_basic(None, raw)
 

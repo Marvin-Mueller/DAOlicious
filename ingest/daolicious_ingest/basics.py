@@ -82,7 +82,7 @@ def _matches(tokens: list[str], vocab: _Vocabulary) -> bool:
 
 
 def is_basic(name: str | None, raw: str | None = None) -> bool:
-    """True when ``name`` (else the item part of ``raw``) is a basic and ``raw`` names no fresh marker.
+    """True when ``name`` (else the item part of ``raw``) is a basic and ``raw`` is not fresh.
 
     The canonical name decides when there is one; the raw text is only the fallback, and then
     only the item it names ("Lachs mit Salz" is salmon, "Zucchini, in Öl angebraten" zucchini).
