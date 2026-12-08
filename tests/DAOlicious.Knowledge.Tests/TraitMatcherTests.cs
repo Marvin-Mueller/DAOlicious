@@ -70,7 +70,8 @@ public class TraitMatcherTests
     [Fact]
     public void LongestMatch_Wins_BuckwheatIsGlutenFree()
     {
-        Assert.Equal(FoodTraits.None, Matcher.Match("buchweizen").Contains);
+        Assert.False(Matcher.Match("buchweizen").Contains.HasFlag(FoodTraits.Gluten));
+        Assert.False(Matcher.Match("buchweizen").Contains.HasFlag(FoodTraits.Fructans));
         Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans, Matcher.Match("weizen").Contains);
     }
 
@@ -199,9 +200,12 @@ public class TraitMatcherTests
 
     private static string Format(FoodTraits traits)
     {
+        // "AllNutKinds" in the golden set stands for all eight single tree nuts at once.
+        var allNuts = (traits & TreeNutKinds.All) == TreeNutKinds.All;
         var names = Enum.GetValues<FoodTraits>()
-            .Where(t => t != FoodTraits.None && traits.HasFlag(t))
+            .Where(t => t != FoodTraits.None && traits.HasFlag(t) && !(allNuts && TreeNutKinds.All.HasFlag(t)))
             .Select(t => t.ToString())
+            .Concat(allNuts ? ["AllNutKinds"] : [])
             .Order(StringComparer.Ordinal)
             .ToList();
         return names.Count == 0 ? "-" : string.Join(", ", names);

@@ -76,7 +76,7 @@ public class KnowledgeBaseTests
         Assert.Equal(FoodTraits.Milk, byName["Laktosefreie Milch"].Remaining!.Contains);
         Assert.Equal(LactoseLoad.None, byName["Laktosefreie Milch"].Remaining!.Lactose);
         Assert.True(byName["Haferdrink"].Remaining!.Contains.HasFlag(FoodTraits.Gluten));
-        Assert.Equal(FoodTraits.Soy, byName["Sojadrink"].Remaining!.Contains);
+        Assert.Equal(FoodTraits.Soy | FoodTraits.Nickel, byName["Sojadrink"].Remaining!.Contains);
         Assert.Equal("Laktosefreie Milch", flag.Candidates[0].ToDisplay);
     }
 
@@ -99,18 +99,28 @@ public class KnowledgeBaseTests
         var juice = Assert.Single(flag.Candidates);
 
         Assert.Equal("Traubensaft", juice.ToDisplay);
-        Assert.Equal(FoodTraits.None, juice.Remaining!.Contains);
+        // Grapes are high in salicylates too, so the juice does not solve that trait.
+        Assert.Equal(FoodTraits.Salicylates, juice.Remaining!.Contains);
         Assert.Equal(ToleranceClass.WellTolerated, juice.Remaining.Histamine);
     }
 
     [Fact]
-    public void Honey_MapleSyrupSolvesHoneyAndFructose()
+    public void Honey_MapleSyrupSolvesHoneyFructoseAndSalicylates()
     {
         var flag = FlagFor("2 EL Honig", "honig");
         var maple = Assert.Single(flag.Candidates, c => c.ToDisplay == "Ahornsirup");
 
-        Assert.Equal(FoodTraits.Honey | FoodTraits.Fructose, flag.Contains);
+        Assert.Equal(FoodTraits.Honey | FoodTraits.Fructose | FoodTraits.Salicylates, flag.Contains);
         Assert.Equal(FoodTraits.None, maple.Remaining!.AnyTraits);
+    }
+
+    [Fact]
+    public void Salicylates_TomatoPasteCarriesTheTrait_WithoutAnyOtherConcern()
+    {
+        var flag = FlagFor("2 EL Tomatenmark", "tomatenmark");
+
+        Assert.Equal(FoodTraits.Salicylates | FoodTraits.Nightshades, flag.Contains);
+        Assert.Equal(FoodTraits.None, flag.MayContain);
     }
 
     [Fact]
@@ -176,7 +186,7 @@ public class KnowledgeBaseTests
     {
         var own = Kb.LookupProfile("linse", "Rote Linsen")!;
 
-        Assert.Equal(FoodTraits.Gos | FoodTraits.Legumes, own.Contains);
+        Assert.Equal(FoodTraits.Gos | FoodTraits.Legumes | FoodTraits.Nickel, own.Contains);
     }
 
     [Fact]

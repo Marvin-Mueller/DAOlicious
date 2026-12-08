@@ -46,8 +46,10 @@ COPY ingest/ ingest/
 RUN ingest/.venv/bin/pip install --no-cache-dir --no-deps -e ingest/
 
 # Full SIGHI list if present (the deploy fetches it from DAOlicious-data and aborts
-# without it, ADR 0016), otherwise only the demo excerpt (CI build, forks).
-COPY data/sighi-*.json data/
+# without it, ADR 0016), otherwise only the demo excerpt (CI build, forks). The same for
+# the nutrition food table (ADR 0031): nutrition-cache.json when the deploy copied it; the
+# demo excerpt is never used by itself (score_bridge.nutrition_table_path).
+COPY data/sighi-*.json data/nutrition-*.json data/
 COPY --from=build /out/ /app/
 COPY deploy/entrypoint.sh /entrypoint.sh
 COPY deploy/restore-data.sh /app/restore-data.sh

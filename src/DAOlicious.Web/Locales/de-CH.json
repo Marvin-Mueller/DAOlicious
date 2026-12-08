@@ -2,5 +2,8 @@
   "Status.Retry": "Nochmals versuchen",
   "Markets.Open.ClosingSoon": "Schliesst in {0} Min.",
   "Theme.Accent.Beetroot": "Rande",
-  "Theme.Accent.Plum": "Zwetschge"
+  "Theme.Accent.Plum": "Zwetschge",
+  "Trait.Walnut": "Baumnüsse",
+  "Nutrition.Short": "≈ {0} kcal · {1} g Eiweiss",
+  "Nutrition.Protein": "Eiweiss"
 }

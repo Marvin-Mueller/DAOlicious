@@ -5,7 +5,8 @@
 <h1 align="center">DAOlicious</h1>
 
 <p align="center">
-  <strong>Recipes rated for histamine and lactose intolerance, per person, with clear substitutions.</strong>
+  <strong>Recipes, planning and shopping for households with food intolerances.<br>
+  Rated per person, and every verdict shows why and what to swap.</strong>
 </p>
 
 <p align="center">
@@ -17,43 +18,158 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshots.png" alt="DAOlicious on the phone: recipe list and recipe page, light and dark" width="100%">
+  <img src="docs/assets/screenshots.png" alt="DAOlicious on the phone: recipe list rated for the people at the table, and a recipe page with its substitute, light and dark" width="100%">
 </p>
 
-DAOlicious is a recipe app for households where people live with **histamine
-intolerance**, **lactose intolerance**, allergies or diets. You import recipes from
-the web, and every recipe gets a traffic light for exactly the people you cook for
-today, together with the reason and what to swap.
+DAOlicious is a recipe app for households where people live with **food
+intolerances, allergies or diets**: histamine, lactose, fructose and sorbitol, the 14 EU
+allergens, vegetarian or vegan, and plain dislikes. Every person gets their own profile.
+You import recipes from anywhere, and each one gets a traffic light for exactly the
+people you cook for today, with the reason and what to swap. From there the app follows
+the everyday flow: plan the week, shop, cook, and keep a diary of how it went.
 
 The name comes from **DAO** (diamine oxidase), the enzyme that breaks down histamine
-and that is often lacking in histamine intolerance.
+and that is often lacking in histamine intolerance, where the project started.
 
 ## Features
 
+**Rate**
 - **Traffic light per person.** 🟢 *Suits* as written, 🟡 *With changes* using clearly
   marked substitutes, 🔴 *Doesn't suit* when a load-bearing ingredient is the problem
   (tomato in shakshuka) and cannot sensibly be replaced.
 - **Every verdict explains itself.** Each problematic ingredient is listed with the
-  reason and a substitute ("Cream → lactose-free cream: whips and works in sauces the
-  same way"). No black box.
-- **Load and role are separate.** How problematic an ingredient is (its intrinsic load)
-  and how much the dish depends on it (its structural role in the recipe) are two
-  independent axes. A high load that can be swapped is yellow, not red.
-- **Cooking for.** Profiles with their own intolerances, diets (vegetarian, vegan,
-  pescatarian) and the 14 EU allergens. Pick who is eating today, add a guest in one
-  tap, and the list shows the strictest verdict for everyone at the table.
+  reason, a substitute and where to find it in the shop. No black box.
+- **Per person, not per app.** Histamine and lactose intolerance, fructose and
+  sorbitol, salicylates, the 14 EU allergens plus single tree nuts, pork and alcohol,
+  nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
+  amounts are fine" and "I do tolerate it" exceptions from your own experience.
+- **The adapted recipe.** Switch between *Original* and *Adapted*: the substitutes go
+  into the ingredient lines with scaled amounts and are named in the steps.
+- **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
+  amount and substitute follows the strictest verdict at the table.
+- **Check an ingredient.** Type it into the search and see at once what it means for
+  each person.
+- **Nutri-Score and balanced plate.** Each person picks which score the recipe list
+  shows, computed at import for the original and the substituted recipe.
+
+**Collect**
 - **Import from anywhere.** Any recipe page with schema.org markup, a photo or PDF of a
   printed or handwritten recipe, pasted text, Instagram/TikTok captions, the share
-  sheet on the phone, and a browser extension for chefkoch.de.
-- **Shopping list** that follows "Cooking for", lists the substitute instead of the
-  original, can be sent to Bring! and shows nearby markets (OpenStreetMap).
+  sheet on the phone, and a browser extension for Chefkoch and Swiss portals.
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
-  your own photos and videos, editing with re-rating.
-- **Made for the phone.** Installable PWA, light and dark mode, multilingual UI
-  (English, German, Spanish, Swiss German variants).
+  your own photos and videos, your own recipes, editing with re-rating.
+
+**Plan, shop, cook**
+- **Week plan** with a traffic light per dish, "Fill the week" with green dinners and
+  histamine hints for leftovers and fresh fish.
+- **Shopping list** that lists the substitute instead of the original, sorted by store
+  department, shared live with the household, sent to Bring! if you like, with your
+  favourite markets, opening hours, the prices you paid and your usual product per item.
+- **Check a product in the shop.** Scan the barcode (or type the number) and see whether
+  it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
+  an ingredient the app does not know makes it "not sure", never green.
+- **Nutrition per person** at the end of the ingredients, counted with the substitutes
+  of the people you cook for, as an estimate from public tables.
+- **Cooking mode** step by step: the screen stays on, timers from the step text, the
+  ingredients each step needs, and "Tolerated it?" at the end.
+- **Eating out.** A kitchen card for the restaurant staff in six languages: what to
+  leave out and what to ask, for everyone at the table, full screen and offline.
+
+**Look back**
+- **Food and symptom diary** per person with hints about what often came before
+  complaints, a report for the doctor and elimination phases. Hints only, never a
+  diagnosis.
+
+**Everywhere**
+- **Made for the phone.** Installable PWA that works offline in the shop, passkey
+  sign-in with invitations for the household, light and dark mode with accent colours,
+  multilingual (English, German, Spanish, Swiss Standard German, Zurich and Bernese
+  German), print view, data export and restore.
 
 > **No medical advice.** "Suits" means tolerable according to the underlying food
 > lists. Individual thresholds differ: test what works for you.
+
+## A closer look
+
+Demo recipes and a made-up household of two: Alex avoids histamine and lactose, Sam
+lactose and tree nuts and doesn't like courgette.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/recipes-dark.png">
+  <img src="docs/assets/screens/recipes-light.png" alt="Recipe list with the Cooking for chips, today's dish and traffic lights">
+</picture>
+<br><b>Cooking for</b>: everyone at the table, today's dish and what suits them.
+</td>
+<td width="33%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/why-dark.png">
+  <img src="docs/assets/screens/why-light.png" alt="Verdict panel: cream to lactose-free cream, with the reason and the verdict per person">
+</picture>
+<br><b>Why yellow?</b> The reason, the substitute and the verdict per person.
+</td>
+<td width="33%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/check-dark.png">
+  <img src="docs/assets/screens/check-light.png" alt="Searching for tomato shows what it means for each person">
+</picture>
+<br><b>Check an ingredient</b> right in the search.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/person-dark.png">
+  <img src="docs/assets/screens/person-light.png" alt="Person settings with allergies, diet and dislikes">
+</picture>
+<br><b>Per person</b>: allergies, diet, dislikes.
+</td>
+<td valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/week-dark.png">
+  <img src="docs/assets/screens/week-light.png" alt="Week plan with a traffic light per dish">
+</picture>
+<br><b>Week plan</b>, filled in one tap and onto the shopping list.
+</td>
+<td valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/shopping-dark.png">
+  <img src="docs/assets/screens/shopping-light.png" alt="Shopping list by store department with the substitute instead of the original">
+</picture>
+<br><b>Shopping list</b> by department, substitutes included.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/cooking-dark.png">
+  <img src="docs/assets/screens/cooking-light.png" alt="Cooking mode: ingredients to tick off before the first step">
+</picture>
+<br><b>Cooking mode</b> with timers, the screen stays on.
+</td>
+<td valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/diary-dark.png">
+  <img src="docs/assets/screens/diary-light.png" alt="Food and symptom diary with meals, complaints and hints">
+</picture>
+<br><b>Diary</b>: meals, complaints, hints for the doctor.
+</td>
+<td valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/import-dark.png">
+  <img src="docs/assets/screens/import-light.png" alt="Import page: link, photo, text or your own recipe">
+</picture>
+<br><b>Import</b> from a link, photo, PDF, text or social media.
+</td>
+</tr>
+</table>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/desktop-dark.png">
+  <img src="docs/assets/desktop-light.png" alt="Recipe page on the desktop: verdict on the left, ingredients with substitutes on the right" width="100%">
+</picture>
 
 ## How it works
 
@@ -122,6 +238,14 @@ a small excerpt for the demo recipes and tests (`data/sighi-demo.json`). The ful
 lives in a private data repository ([ADR 0016](docs/adr/0016-public-code-private-data.md)).
 Ingredients that are not in your data are treated as unknown.
 
+### About the nutrition data
+
+Nutrition values come from the German food composition database Bundeslebensmittelschlüssel
+(BLS) 4.0 by the Max Rubner-Institut, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+DOI [10.25826/Data20251217-134202-0](https://doi.org/10.25826/Data20251217-134202-0).
+The converted table is provided at deploy time; this repository only contains a demo table
+with rounded values (`data/nutrition-demo.json`) that are not BLS figures.
+
 ## Hosting
 
 There is **no public demo**. The instance at https://daolicious.fly.dev is a private,
@@ -145,5 +269,5 @@ project follows a [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-Code under the [GNU AGPL-3.0](LICENSE). Fonts and the SIGHI demo excerpt have their own
+Code under the [GNU AGPL-3.0](LICENSE). Fonts, the SIGHI demo excerpt and the BLS nutrition data have their own
 terms, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

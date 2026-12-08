@@ -34,9 +34,17 @@
             <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
         }
         <ol class="steps">
-            @foreach (var step in Recipe.Instructions)
+            @foreach (var (i, step) in Recipe.Instructions.Index())
             {
-                <li class="steps__item"><CheckLine>@step</CheckLine></li>
+                @if (Adapted is { } adapted && i < adapted.Steps.Count)
+                {
+                    var parts = adapted.Steps[i];
+                    <li class="steps__item"><CheckLine><AdaptedText Segments="parts" InStep="true" /></CheckLine></li>
+                }
+                else
+                {
+                    <li class="steps__item"><CheckLine>@step</CheckLine></li>
+                }
             }
         </ol>
     }
@@ -49,6 +57,9 @@
 @code {
     /// <summary>The recipe as shown.</summary>
     [Parameter, EditorRequired] public RecipeDetail Recipe { get; set; } = null!;
+
+    /// <summary>The adapted view when it is shown (ADR 0034); null = the original steps.</summary>
+    [Parameter] public AdaptedRecipe? Adapted { get; set; }
 
     /// <summary>Link into cooking mode (keeps "?original=1").</summary>
     [Parameter, EditorRequired] public string CookUrl { get; set; } = "";

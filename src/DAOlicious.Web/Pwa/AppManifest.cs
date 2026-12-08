@@ -23,6 +23,9 @@ public static class AppManifest
         ("/woche", "Plan.Title"),
         ("/import", "Import.Title"),
         ("/tagebuch", "Diary.Title"),
+        // Straight into the product check in the shop (wish 13c); launchers show the first four or five.
+        (DAOlicious.Web.Shopping.ProductEndpoints.StartAddress, "Scan.Title"),
+        ("/auswaerts", "EatingOut.Title"),
     ];
 
     private static readonly ConcurrentDictionary<string, string> Cache = new(StringComparer.Ordinal);
@@ -55,6 +58,7 @@ public static class AppManifest
         ["id"] = "/",
         ["name"] = "DAOlicious",
         ["short_name"] = "DAOlicious",
+        ["description"] = t["App.Description"],
         ["lang"] = t.Language.HtmlLang,
         ["start_url"] = "/",
         ["scope"] = "/",

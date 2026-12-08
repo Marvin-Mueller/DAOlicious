@@ -122,6 +122,8 @@
     --color-focus:       var(--color-accent);
     --color-overlay:     rgba(30, 27, 22, 0.06); /* press state */
     --color-scrim:       rgba(30, 27, 22, 0.32); /* behind sheets */
+    --color-media:       #14120F;  /* behind a live camera image, the same in both modes */
+    --color-on-media:    #FFFFFF;  /* text and lines on top of a camera image */
     --color-control-on:  #FFFFFF;  /* selected segment, sits on surface-2 */
     --color-switch-off:  #958A79;  /* switch track when off, >= 3:1 against bg */
     --color-knob:        #FFFFFF;  /* switch knob, same in both themes (like iOS) */

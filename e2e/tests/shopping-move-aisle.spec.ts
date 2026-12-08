@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 // "Move to another department" on the shopping list: the signpost next to an open line opens
-// one sheet, a tap on a department moves the line under that heading. The list is shared
+// the item sheet, a tap on a department moves the line under that heading. The list is shared
 // server state, so only the phone run taps it.
 
 test('Move a line: the sheet names the line, and the line lands under the new heading', async ({ page }, info) => {
@@ -19,10 +19,10 @@ test('Move a line: the sheet names the line, and the line lands under the new he
     await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
   }
 
-  await page.getByRole('button', { name: `${item} in eine andere Abteilung verschieben` }).click();
+  await page.getByRole('button', { name: `${item}: Abteilung und Produkt` }).click();
   const sheet = page.locator('#shop-move');
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole('heading')).toHaveText(`„${item}“ verschieben nach`);
+  await expect(sheet.getByRole('heading', { level: 2 })).toHaveText(item);
   // The department the line sits in now is marked.
   await expect(sheet.locator('[aria-current]')).toHaveAttribute('data-department', 'other');
 
@@ -54,7 +54,7 @@ test('Forget a remembered aisle: the sheet names it, and after "Forget" it is go
   await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
 
   // Picked by hand, so remembered: the sheet says where it goes next time.
-  const opener = page.getByRole('button', { name: `${item} in eine andere Abteilung verschieben` });
+  const opener = page.getByRole('button', { name: `${item}: Abteilung und Produkt` });
   await opener.click();
   const sheet = page.locator('#shop-move');
   const forget = sheet.locator('form[data-move-forget]');

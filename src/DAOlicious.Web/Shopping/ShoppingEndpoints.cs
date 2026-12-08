@@ -32,6 +32,9 @@ public static class ShoppingEndpoints
     /// <summary>Forgets the department remembered for an item (from the move sheet).</summary>
     public const string ForgetAislePath = "/einkauf/gang-vergessen";
 
+    /// <summary>Sets the household's product for an item (from the item sheet, wish 11c).</summary>
+    public const string ProductPath = "/einkauf/produkt";
+
     /// <summary>Most lines one sync may change (a long list, with room to spare).</summary>
     public const int MaxSyncChanges = 500;
 
@@ -139,6 +142,19 @@ public static class ShoppingEndpoints
         _ = app.MapPost(ForgetAislePath, (IFormCollection form, ShoppingAisleMemory memory) =>
         {
             _ = memory.Forget(form["key"].ToString());
+            return Results.LocalRedirect(PagePath);
+        });
+
+        // Household memory only: the line itself does not change. Only one of the household's
+        // markets (or none = any market) can be named, so a tampered form adds no free text.
+        _ = app.MapPost(ProductPath, (IFormCollection form, MarketStore markets, ShoppingProductStore products, TimeProvider time) =>
+        {
+            var market = form["market"].ToString();
+            var known = markets.Favourites().FirstOrDefault(m => m.Id == market)?.Name;
+            if (market.Length == 0 || known is not null)
+            {
+                _ = products.Set(form["name"].ToString(), form["product"].ToString(), known, time.GetUtcNow());
+            }
             return Results.LocalRedirect(PagePath);
         });
 

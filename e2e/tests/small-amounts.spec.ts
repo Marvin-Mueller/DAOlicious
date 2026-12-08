@@ -12,7 +12,8 @@ test('Settings: small amounts of fructose can be marked as fine', async ({ page 
   const fructose = page.locator('#smallFine-Fructose');
   await expect(set).toBeHidden();
 
-  // Tapping the chip shows the matching switch only, without leaving the page.
+  // Tapping the chip (under "Alle", group "Zucker") shows the matching switch only, without leaving the page.
+  await page.locator('details.traits__all .more__summary').click();
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Fructose"]') }).click();
   await expect(set).toBeVisible();
   await expect(fructose).toBeVisible();

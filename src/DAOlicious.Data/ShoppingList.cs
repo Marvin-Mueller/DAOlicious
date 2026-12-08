@@ -144,7 +144,14 @@ public static class ShoppingList
             if (flagIndex >= 0)
             {
                 var (dto, domain) = unusedFlags[flagIndex];
-                entries.AddRange(Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId));
+                // A substitute used in another amount (ratio, ADR 0034) is bought in that amount,
+                // scaled in one go like the adapted line on the recipe page.
+                double? AmountAt(double ratio)
+                {
+                    return DAOlicious.Data.Portions.Scale(line.Amount, Clean(line.Unit), factor * ratio);
+                }
+
+                entries.AddRange(Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId, AmountAt));
                 unusedFlags.RemoveAt(flagIndex);
             }
             else
@@ -178,7 +185,8 @@ public static class ShoppingList
     /// extra entry for the people it helps, without an amount (how much of it is the household's call).
     /// </summary>
     private static List<ShoppingEntry> Apply(
-        ShoppingEntry entry, FlaggedIngredientDto dto, FlaggedIngredient domain, IReadOnlyList<ShoppingPerson> audience, Func<string> newId)
+        ShoppingEntry entry, FlaggedIngredientDto dto, FlaggedIngredient domain, IReadOnlyList<ShoppingPerson> audience, Func<string> newId,
+        Func<double, double?>? amountAt = null)
     {
         var affected = audience
             .Where(p => VerdictRule.IsProblematicForAny(domain, [p.Settings]))
@@ -194,7 +202,7 @@ public static class ShoppingList
         IReadOnlyList<IntoleranceSettings> settings = [.. audience.Select(p => p.Settings)];
         if (RecipeEvaluation.ChosenSubstitution(dto, domain, settings) is { } chosen && !string.IsNullOrWhiteSpace(chosen.ToDisplay))
         {
-            return [Swapped(entry, dto, chosen, affected)];
+            return [Swapped(entry, dto, chosen, affected, amountAt)];
         }
 
         if (RecipeEvaluation.PartialSubstitutionFor(dto, settings) is { } partial && !string.IsNullOrWhiteSpace(partial.Substitution.ToDisplay))
@@ -211,12 +219,15 @@ public static class ShoppingList
     }
 
     /// <summary>The entry bought as the substitute instead of the original, for the given people.</summary>
-    private static ShoppingEntry Swapped(ShoppingEntry entry, FlaggedIngredientDto dto, SubstitutionDto chosen, IReadOnlyList<string> forPeople)
+    private static ShoppingEntry Swapped(
+        ShoppingEntry entry, FlaggedIngredientDto dto, SubstitutionDto chosen, IReadOnlyList<string> forPeople,
+        Func<double, double?>? amountAt = null)
     {
         var substitute = chosen.ToDisplay;
         return entry with
         {
             Name = substitute.Trim(),
+            Amount = chosen.Ratio is > 0 and var ratio && amountAt is not null ? amountAt(ratio) : entry.Amount,
             Replaces = dto.DisplayName.Trim(),
             ForPeople = forPeople,
             FreshOn = null, // the substitute is bought instead, the freshness rule was the original's
@@ -330,9 +341,13 @@ public static class ShoppingList
             || string.Equals(stem, line.CanonicalName.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>The recipe's own wording; the SIGHI name only appears in "instead of …".</summary>
-    private static string NameOf(RecipeIngredientDto line)
+    /// <summary>
+    /// What a line is, without amount, in the recipe's own wording (also used for "not counted"
+    /// in the nutrition note); the SIGHI name only appears in "instead of …".
+    /// </summary>
+    public static string NameOf(RecipeIngredientDto line)
     {
+        ArgumentNullException.ThrowIfNull(line);
         // The recipe's own wording ("Zucchini") is more precise than a generic canonical name.
         var name = string.IsNullOrWhiteSpace(line.Item) ? WithoutQuantity(line.RawText, line.Unit) : line.Item.Trim();
         if (name.Length == 0)

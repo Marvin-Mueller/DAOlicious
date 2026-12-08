@@ -13,7 +13,7 @@ public sealed partial class TraitMatcher
     private static TraitAlternative ParseAlternative(AlternativeRaw raw, string? key)
     {
         var fixes = raw.Fixes ?? throw new InvalidOperationException($"Alternative for '{key}' without fixes.");
-        var traits = ParseTraits([.. fixes.Where(f => f is not "Histamine" and not "Lactose")], key);
+        var traits = TreeNutKinds.WithKinds(ParseTraits([.. fixes.Where(f => f is not "Histamine" and not "Lactose")], key));
         return new TraitAlternative(
             raw.ToDisplay ?? throw new InvalidOperationException($"Alternative for '{key}' without toDisplay."),
             raw.ToCanonical,
@@ -22,7 +22,8 @@ public sealed partial class TraitMatcher
             raw.Note ?? string.Empty,
             traits,
             fixes.Contains("Histamine"),
-            fixes.Contains("Lactose"));
+            fixes.Contains("Lactose"),
+            SubstitutionRatio.Parse(raw.Ratio, key, raw.ToDisplay));
     }
 
     /// <summary>Parses a list of trait names; fail-fast on unknown names.</summary>
@@ -78,5 +79,6 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("context")] string? Context,
         [property: JsonPropertyName("quality")] string? Quality,
         [property: JsonPropertyName("note")] string? Note,
-        [property: JsonPropertyName("fixes")] List<string>? Fixes);
+        [property: JsonPropertyName("fixes")] List<string>? Fixes,
+        [property: JsonPropertyName("ratio")] double? Ratio = null);
 }

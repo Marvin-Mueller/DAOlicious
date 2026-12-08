@@ -24,6 +24,12 @@ namespace DAOlicious.Web.Api;
 /// </summary>
 public static partial class VerdictEndpoints
 {
+    /// <summary>At most this many IDs and addresses together per batch request.</summary>
+    private const int MaxBatchEntries = 100;
+
+    /// <summary>Longer addresses are skipped in a batch (no recipe page needs more).</summary>
+    private const int MaxUrlLength = 2048;
+
     // Valid batch ID pattern: chefkoch-<digits> or web-<16 hex digits>
     [GeneratedRegex(@"^(chefkoch-[0-9]+|web-[0-9a-f]{16})$", RegexOptions.CultureInvariant)]
     private static partial Regex ValidIdRegex();
@@ -125,40 +131,45 @@ public static partial class VerdictEndpoints
                 return tokenCheck;
             }
 
-            // Empty list: return empty map immediately.
-            if (req.Ids is null || req.Ids.Count == 0)
-            {
-                return Results.Ok(new BatchResponse(
-                    new Dictionary<string, DAOlicious.Domain.Verdict>(StringComparer.Ordinal)));
-            }
+            var ids = req.Ids ?? [];
+            var urls = req.Urls ?? [];
 
-            // Too many IDs.
-            if (req.Ids.Count > 100)
+            // Too many entries.
+            if (ids.Count + urls.Count > MaxBatchEntries)
             {
                 return Results.Json(new ErrorResponse("bad_request"),
                     statusCode: StatusCodes.Status400BadRequest);
             }
 
-            // Pure DB-read loop. Invalid IDs are silently skipped; unknown IDs
-            // produce no entry in the result map. The importer is never touched.
+            // Pure DB-read loop. Invalid IDs and addresses are silently skipped; unknown
+            // recipes produce no entry in the result map. The importer is never touched.
             var audience = AudienceFor(audiences, profile);
             var verdicts = new Dictionary<string, DAOlicious.Domain.Verdict>(StringComparer.Ordinal);
-            foreach (var id in req.Ids)
+            foreach (var id in ids)
             {
                 // Null entries and entries that are no recipe ID are skipped.
-                if (string.IsNullOrEmpty(id) || !ValidIdRegex().IsMatch(id))
+                if (!string.IsNullOrEmpty(id) && ValidIdRegex().IsMatch(id)
+                    && query.GetById(id) is { } recipe)
                 {
-                    continue; // skip invalid formats
-                }
-
-                var recipeDetail = query.GetById(id);
-                if (recipeDetail is not null)
-                {
-                    verdicts[id] = recipeDetail.EvaluatedFor(audience).Verdict;
+                    verdicts[id] = recipe.EvaluatedFor(audience).Verdict;
                 }
             }
 
-            return Results.Ok(new BatchResponse(verdicts));
+            // Addresses (portal list pages): same lookup under the ID the ingest stores, with
+            // Chefkoch links normalised first like /api/recipe-verdict.
+            var urlIds = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var url in urls)
+            {
+                if (url is { Length: > 0 and <= MaxUrlLength }
+                    && WebRecipeId.RecipeIdFor(WebRecipeId.NormalizeChefkoch(url)) is { } id
+                    && query.GetById(id) is { } recipe)
+                {
+                    verdicts[url] = recipe.EvaluatedFor(audience).Verdict;
+                    urlIds[url] = id;
+                }
+            }
+
+            return Results.Ok(new BatchResponse(verdicts, urls.Count > 0 ? urlIds : null));
         });
 
         return app;
@@ -199,11 +210,9 @@ public static partial class VerdictEndpoints
         }
 
         var client = LoginThrottle.ClientKey(ctx);
-        if (throttle.RetryAfterSeconds(client) is { } retryAfter)
+        if (TooManyAttempts(ctx, throttle, client) is { } tooMany)
         {
-            ctx.Response.Headers.RetryAfter = retryAfter.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            return Results.Json(new ErrorResponse("too_many_attempts"),
-                statusCode: StatusCodes.Status429TooManyRequests);
+            return tooMany;
         }
 
         var providedHeader = ctx.Request.Headers["X-DAO-Token"].FirstOrDefault();
@@ -249,6 +258,18 @@ public static partial class VerdictEndpoints
     /// </summary>
     private static bool IsChefkochLink(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && WebRecipeId.IsChefkochHost(uri.Host);
+
+    /// <summary>A 429 answer with <c>Retry-After</c> while <paramref name="client"/> is throttled, else null (shared with the app API).</summary>
+    internal static IResult? TooManyAttempts(HttpContext ctx, LoginThrottle throttle, string client)
+    {
+        if (throttle.RetryAfterSeconds(client) is not { } retryAfter)
+        {
+            return null;
+        }
+
+        ctx.Response.Headers.RetryAfter = retryAfter.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return Results.Json(new ErrorResponse("too_many_attempts"), statusCode: StatusCodes.Status429TooManyRequests);
+    }
 
     private static IResult Unauthorized() =>
         Results.Json(new ErrorResponse("unauthorized"),

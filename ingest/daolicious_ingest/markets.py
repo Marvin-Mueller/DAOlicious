@@ -79,7 +79,20 @@ CHAINS: dict[str, tuple[str, ...]] = {
     "billa": ("billa",),
     "hofer": ("hofer",),
     "mpreis": ("mpreis",),
+    "denns": ("denn's", "denns"),
+    "biocompany": ("bio company",),
 }
+
+# Drugstores (OSM shop=chemist) carry many lactose-free and free-from products. They are
+# asked for separately: matching their short names ("dm") against every supermarket would
+# catch unrelated shops.
+DRUGSTORES: dict[str, tuple[str, ...]] = {
+    "dm": ("dm",),
+    "mueller": ("müller",),
+    "rossmann": ("rossmann",),
+    "budni": ("budni",),
+}
+CHAINS.update(DRUGSTORES)
 
 
 HINT_KINDS = frozenset({"lactose", "gluten"})
@@ -123,24 +136,35 @@ def query_timeout(radius_m: int) -> int:
     return TIMEOUT_S if radius_m <= WIDE_RADIUS_M else 45
 
 
+def _pattern(chains: dict[str, tuple[str, ...]]) -> str:
+    return "^(" + "|".join(sorted({p for names in chains.values() for p in names})) + ")"
+
+
 def build_query(lat: float, lon: float, radius_m: int) -> str:
-    """Overpass QL for supermarkets of the known chains around a point."""
-    prefixes = sorted({p for names in CHAINS.values() for p in names})
-    pattern = "^(" + "|".join(prefixes) + ")"
+    """Overpass QL for supermarkets and drugstores of the known chains around a point."""
+    grocery = _pattern({k: v for k, v in CHAINS.items() if k not in DRUGSTORES})
+    drug = _pattern(DRUGSTORES)
     around = f"around:{radius_m},{lat},{lon}"
+    shops = '["shop"~"^(supermarket|convenience)$"]'
     return (
         f"[out:json][timeout:{query_timeout(radius_m)}];("
-        f'nwr["shop"~"^(supermarket|convenience)$"]["brand"~"{pattern}",i]({around});'
-        f'nwr["shop"~"^(supermarket|convenience)$"]["name"~"{pattern}",i]({around});'
+        f'nwr{shops}["brand"~"{grocery}",i]({around});'
+        f'nwr{shops}["name"~"{grocery}",i]({around});'
+        f'nwr["shop"="chemist"]["brand"~"{drug}",i]({around});'
+        f'nwr["shop"="chemist"]["name"~"{drug}",i]({around});'
         ");out center tags;"
     )
 
 
 def chain_of(tags: dict[str, str]) -> str | None:
-    """Chain key for an OSM element, from brand first, then name."""
+    """Chain key for an OSM element, from brand first, then name. Drugstore chains count only
+    for drugstores (shop=chemist), grocery chains only for everything else."""
+    is_drugstore = tags.get("shop") == "chemist"
     for field in ("brand", "name"):
         value = (tags.get(field) or "").strip().lower()
         for key, prefixes in CHAINS.items():
+            if (key in DRUGSTORES) != is_drugstore:
+                continue
             if any(value.startswith(p) for p in prefixes):
                 return key
     return None

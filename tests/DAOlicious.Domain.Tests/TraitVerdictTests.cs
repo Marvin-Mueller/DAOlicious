@@ -177,6 +177,27 @@ public class TraitVerdictTests
     }
 
     [Fact]
+    public void Nickel_TofuCurry_IsRedOnlyForWhoAvoidsNickel()
+    {
+        var tofu = Flag("Tofu", contains: FoodTraits.Soy | FoodTraits.Nickel, role: StructuralRole.Defining);
+        var nickel = Nothing with { Avoid = FoodTraits.Nickel };
+
+        Assert.Equal(Verdict.Red, VerdictRule.Evaluate([tofu], nickel).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([tofu], Celiac).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([tofu], IntoleranceSettings.Default).Verdict);
+    }
+
+    [Fact]
+    public void Salicylates_CinnamonGarnish_MattersOnlyForWhoAvoidsThem()
+    {
+        var cinnamon = Flag("Zimt", contains: FoodTraits.Salicylates, role: StructuralRole.Garnish);
+
+        Assert.Equal(Verdict.Yellow, VerdictRule.Evaluate([cinnamon], Nothing with { Avoid = FoodTraits.Salicylates }).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([cinnamon], IntoleranceSettings.Default).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([cinnamon], Celiac).Verdict);
+    }
+
+    [Fact]
     public void Fructose_HoneyWithMapleSyrup_IsYellow_AndNamesTheConcern()
     {
         var honey = Flag("Honig", contains: FoodTraits.Honey | FoodTraits.Fructose, role: StructuralRole.Supporting,
@@ -237,5 +258,31 @@ public class TraitVerdictTests
         Assert.True(vegan.EffectiveAvoid.HasFlag(FoodTraits.AnimalRennet));
         Assert.Equal(Verdict.Red, VerdictRule.Evaluate([rennet], vegan).Verdict);
         Assert.True((Nothing with { Diet = Diet.Pescetarian, AllowAnimalRennet = true }).RennetAllowed);
+    }
+
+    [Fact]
+    public void Nightshades_TomatoCarryingTheDish_IsRedOnlyForWhoAvoidsThem()
+    {
+        var tomato = Flag("Tomate", contains: FoodTraits.Nightshades, role: StructuralRole.Defining);
+        var curry = Flag("Currypulver", may: FoodTraits.Nightshades);
+        var nightshades = Nothing with { Avoid = FoodTraits.Nightshades };
+
+        Assert.Equal(Verdict.Red, VerdictRule.Evaluate([tomato], nightshades).Verdict);
+        Assert.Equal(Verdict.Yellow, VerdictRule.Evaluate([curry], nightshades).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([tomato, curry], Nothing with { Avoid = FoodTraits.Fructose }).Verdict);
+    }
+
+    [Fact]
+    public void EveryNamedSingleTrait_HasItsOwnBit()
+    {
+        // C# accepts duplicate enum values silently; parallel stages picking the same bit
+        // would make HasFlag true for the wrong trait.
+        var singles = Enum.GetNames<FoodTraits>()
+            .Select(Enum.Parse<FoodTraits>)
+            .Where(t => long.IsPow2((long)t))
+            .Select(t => (long)t)
+            .ToList();
+
+        Assert.Equal(singles.Count, singles.Distinct().Count());
     }
 }

@@ -1,0 +1,81 @@
+/* Product scanner on the shopping list (wish 13c, ADR 0032): the quiet entry below the
+   add form, the camera viewport (.scan-view, a design-system building block that later
+   camera uses such as the pantry scan reuse), the number field and the answer card. */
+.shop-scan {
+    gap: var(--space-2);
+    /* Close to the add form it belongs with; the icon lines up with the field's edge. */
+    margin-top: calc(-1 * var(--space-3));
+    padding-inline: 0;
+    min-height: 2.75rem;
+}
+
+.scan-view {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    margin-bottom: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-media);
+}
+.scan-view__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* The frame: where the barcode goes. A wide, low box like a barcode itself. */
+.scan-view__frame {
+    position: absolute;
+    inset: 32% 12%;
+    border: 2px solid var(--color-on-media);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-media) 45%, transparent);
+}
+.scan-view__hint {
+    position: absolute;
+    inset: auto var(--space-3) var(--space-3);
+    margin: 0;
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--color-on-media);
+}
+.scan-view__torch {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    color: var(--color-on-media);
+    background: color-mix(in srgb, var(--color-media) 60%, transparent);
+}
+.scan-view__torch[aria-pressed="true"] {
+    color: var(--color-text);
+    background: var(--color-surface);
+}
+
+.scan-form { display: grid; gap: var(--space-2); }
+.scan-form__label { font-weight: 600; }
+.scan-form__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+}
+.scan-form__error { margin: 0; color: var(--color-stop); font-size: var(--text-sm); }
+
+.scan__lookup { display: grid; gap: var(--space-3); padding-block: var(--space-4); }
+.scan__code,
+.scan-answer__meta { margin: 0; color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+
+.scan-answer { display: grid; gap: var(--space-4); }
+.scan-answer__head { display: grid; gap: var(--space-1); }
+.scan-answer__name { margin: 0; font-size: var(--text-lg); }
+.scan-answer__for { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
+.scan-answer__traces {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+    margin: 0;
+    color: var(--color-warn);
+}
+.scan-answer__traces .icon { flex: none; width: 1.25rem; height: 1.25rem; }
+.scan-answer__unsure { font-size: var(--text-sm); color: var(--color-text-2); }
+.scan-answer__source { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
+.scan-answer__actions { flex-wrap: wrap; }

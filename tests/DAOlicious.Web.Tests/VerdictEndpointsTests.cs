@@ -111,6 +111,16 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
         DraftCalls.Add(draftFile);
         return Task.FromResult(_outcome);
     }
+
+    /// <summary>Barcodes passed to <see cref="ImportProductAsync"/>, in call order.</summary>
+    public List<string> ProductCalls { get; } = [];
+
+    /// <inheritdoc/>
+    public Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct)
+    {
+        ProductCalls.Add(barcode);
+        return Task.FromResult(_outcome);
+    }
 }
 
 /// <summary>
@@ -460,6 +470,64 @@ public sealed class VerdictEndpointsTests : IDisposable
         Assert.Equal("Green", verdicts.GetProperty(PortalId).GetString());
         _ = Assert.Single(verdicts.EnumerateObject());
     }
+
+    [Fact]
+    public async Task Batch_Urls_AreKeyedByTheAddressAsSent_ImporterNeverCalled()
+    {
+        _query.Setup(PortalId, TestData.MakeDetail(PortalId, Verdict.Yellow));
+        _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Red));
+        const string portalLink = "https://www.fooby.ch/de/rezepte/21359/risotto-mit-kuerbis/?utm_source=x";
+        const string unknownLink = "https://fooby.ch/de/rezepte/1/unbekannt";
+
+        var resp = await PostBatchAsync(_client,
+            new { urls = new[] { portalLink, unknownLink, TestData.ValidUrl, "not a link", "" } });
+
+        var body = await ParseJsonAsync(resp);
+        var verdicts = body.GetProperty("verdicts");
+        Assert.Equal("Yellow", verdicts.GetProperty(portalLink).GetString());
+        Assert.Equal(PortalId, body.GetProperty("urlIds").GetProperty(portalLink).GetString());
+        Assert.Equal("Red", verdicts.GetProperty(TestData.ValidUrl).GetString());
+        Assert.Equal(2, verdicts.EnumerateObject().Count());
+        Assert.Equal(0, _importer.ImportCallCount);
+    }
+
+    [Fact]
+    public async Task Batch_ChefkochUrlInAnyForm_FindsTheChefkochRecipe()
+    {
+        // Same rule as /api/recipe-verdict: http, no www or the mobile site never become a web- ID.
+        _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Yellow));
+        const string mobile = "http://m.chefkoch.de/rezepte/4432551781096876/Shakshuka.html";
+
+        var body = await ParseJsonAsync(await PostBatchAsync(_client, new { urls = new[] { mobile } }));
+
+        Assert.Equal("Yellow", body.GetProperty("verdicts").GetProperty(mobile).GetString());
+        Assert.Equal(TestData.ValidId, body.GetProperty("urlIds").GetProperty(mobile).GetString());
+    }
+
+    [Fact]
+    public async Task Batch_IdsAndUrlsTogether_OverTheCap_Returns400()
+    {
+        var ids = Enumerable.Range(0, 60).Select(i => $"chefkoch-{i}").ToArray();
+        var urls = Enumerable.Range(0, 41).Select(i => $"https://fooby.ch/de/rezepte/{i}/x").ToArray();
+
+        var resp = await PostBatchAsync(_client, new { ids, urls });
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+    }
+
+    [Fact]
+    public async Task Batch_OverlongUrl_IsSkipped()
+    {
+        var longLink = PortalUrl + "?q=" + new string('a', 2100);
+        _query.Setup(WebRecipeIdOf(longLink), TestData.MakeDetail(PortalId, Verdict.Green));
+
+        var resp = await PostBatchAsync(_client, new { urls = new[] { longLink } });
+
+        Assert.Empty((await ParseJsonAsync(resp)).GetProperty("verdicts").EnumerateObject());
+    }
+
+    private static string WebRecipeIdOf(string address) =>
+        DAOlicious.Web.Import.WebRecipeId.RecipeIdFor(address)!;
 
     // -----------------------------------------------------------------------
     // Cache hit — no import
