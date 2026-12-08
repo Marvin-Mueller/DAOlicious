@@ -128,7 +128,7 @@
 
 <DiaryMonthCard Person="_person" Private="_private" />
 
-<DiaryPhaseCard Current="_phase" Tests="_tests" Results="_fodmap" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" />
+<DiaryPhaseCard Current="_phase" Gaps="_gaps" Tests="_tests" Results="_fodmap" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" />
 
 <div class="diary__layout">
 <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Learnable="_learnable" Offers="_offers" Saved="@SavedParam" UpTo="_person.Settings.UpTo" />
@@ -295,6 +295,7 @@ else
     private CurrentPhase? _phase;
     private IReadOnlyList<TestResult> _tests = [];
     private IReadOnlyList<FodmapGroupResult> _fodmap = [];
+    private IReadOnlyList<NutrientGapView> _gaps = [];
 
     protected override void OnParametersSet()
     {
@@ -334,6 +335,7 @@ else
         _tests = DiaryPhases.Tests(entries);
         var meals = DiaryHints.Meals(entries, triedBy, recipes, Audiences.LocalDate);
         _fodmap = _phase?.Diet == EliminationDiet.LowFodmap ? FodmapPhases.Results(entries, _person.Settings) : [];
+        _gaps = NutrientGapRecipes.For(NutrientGaps.For(entries, _today, Audiences.LocalDate), _person.Settings, recipes, Extras, language);
         _hints = DiaryPatterns.Count(meals);
         _offers = ThresholdSuggestions.For(
             meals, _person.Settings, _phase?.Phase, Diary.Dismissals(_person.Id), _today,

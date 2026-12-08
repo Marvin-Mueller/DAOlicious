@@ -1,0 +1,41 @@
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Recipes
+
+@* Nutrient gaps of the running phase (wish 44b, docs/plans/nutrient-gaps.md points 3 to 6): one quiet
+   block per gap, the person's own averages compared, up to three recipes that suit them. Words
+   without a medical claim: numbers only, no notice colour, and the dietitian line at the end. *@
+@foreach (var view in Gaps)
+{
+    <div class="diary-gap" data-nutrient-gap>
+        <h3 class="diary-hints__title">@T["Diary.Gap.Title.Fibre"]</h3>
+        <p class="hint">@T["Diary.Gap.Compare.Fibre", Shown(view.Gap.LastWeek), Shown(view.Gap.Before)]</p>
+        @if (view.Recipes.Count > 0)
+        {
+            <p class="hint">@T["Diary.Gap.Recipes"]</p>
+            <ul class="diary-hints__list">
+                @foreach (var recipe in view.Recipes)
+                {
+                    <li class="diary-hint diary-gap__recipe">
+                        <a class="diary-hint__name" href="@RecipeEndpoints.RecipePath(recipe.Id)">@recipe.Title</a>
+                        <span class="diary-hint__count">@T["Diary.Gap.PerServing.Fibre", Shown(recipe.Amount)]</span>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="hint">@T["Diary.Gap.NoRecipe"]</p>
+        }
+        <p class="hint">@T["Diary.Gap.Note"]</p>
+    </div>
+}
+
+@code {
+    /// <summary>The gaps with their recipes; nothing renders when empty.</summary>
+    [Parameter] public IReadOnlyList<NutrientGapView> Gaps { get; set; } = [];
+
+    // Grams with one decimal below 10, whole above, no trailing zero ("5 g", "4.5 g"); the
+    // culture of the UI language formats them.
+    private static double Shown(decimal amount) =>
+        (double)Math.Round(amount, amount < 10m ? 1 : 0, MidpointRounding.AwayFromZero);
+}

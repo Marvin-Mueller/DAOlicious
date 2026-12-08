@@ -390,7 +390,7 @@ else
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
             LoadWritten();
-            // What "Add to shopping list" would buy, priced from the household's own notes (docs/plans/budget.md).
+            // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
             var priced = ShowOriginal && !T.Language.Content.IsOriginal ? RecipeQuery.GetById(Id, T.Language.Content) : stored;
             _cost      = priced is null ? null : DAOlicious.Web.Shopping.ShoppingCost.ForRecipe(priced, _audience, _extras.Servings, Prices.All());

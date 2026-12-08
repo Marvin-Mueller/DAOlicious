@@ -1,4 +1,4 @@
-"""basics.py -- Lines usually at home (docs/plans/budget.md): salt, pepper, oil, water, vinegar,
+"""basics.py -- Lines usually at home (docs/features/budget.md): salt, pepper, oil, water, vinegar,
 sugar, flour, dried herbs and spices.
 
 Ingest-side, deterministic and offline, like the store department (``departments.py``): the

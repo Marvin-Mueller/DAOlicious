@@ -50,7 +50,7 @@ Plan: [restock.md](restock.md).
 
 ## Consequences
 - One more household file; the list's file format is unchanged (a known `Batch` value).
-- Shopping cost ([plans/budget.md](budget.md)) counts restock lines like hand-added lines.
+- Shopping cost ([features/budget.md](../features/budget.md)) counts restock lines like hand-added lines.
 - The offline list renders restock lines like own lines; the tag is a known batch.
 - "Cook with what is there" (20d) is unaffected: a muted staple row is not "at home".
 
