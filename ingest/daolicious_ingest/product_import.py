@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sqlite3
 import sys
 import time
@@ -28,6 +29,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from daolicious_ingest.products import (
+    STATE_NOT_FOUND,
     STATE_OK,
     ParsedProduct,
     lookup_code,
@@ -40,7 +42,10 @@ from daolicious_ingest.write_db import connect, create_schema
 
 log = logging.getLogger(__name__)
 
-API_URL = "https://world.openfoodfacts.org/api/v2/product/{code}.json"
+DEFAULT_API_URL = "https://world.openfoodfacts.org/api/v2/product/{code}.json"
+# The E2E run points this at a closed local port, so tests never ask Open Food Facts and
+# every lookup ends the same way ("could not look it up"), with or without a network.
+API_URL = os.environ.get("DAOLICIOUS_PRODUCT_API_URL") or DEFAULT_API_URL
 # Open Food Facts asks every client to name itself (AppName/Version (contact)).
 USER_AGENT = "DAOlicious/1.0 (recipe tool; +https://github.com/Marvin-Mueller/DAOlicious)"
 TIMEOUT_S = 10.0
@@ -199,11 +204,29 @@ def import_product(  # noqa: PLR0913 -- distinct injection points, like pipeline
     conn = connect(db_path)
     try:
         create_schema(conn)
-        upsert_product(conn, row, fetched_at)
+        if row["state"] == STATE_NOT_FOUND and (kept := _stored_answer(conn, barcode)):
+            # A refresh that Open Food Facts no longer answers keeps the stored answer: a
+            # product that was rated stays rated instead of turning into "not found".
+            log.info("Open Food Facts no longer knows %s; keeping the stored answer", barcode)
+            conn.execute(
+                "UPDATE products SET fetched_at = ? WHERE barcode = ?", (fetched_at, barcode)
+            )
+            row = {**row, **kept}
+        else:
+            upsert_product(conn, row, fetched_at)
         conn.commit()
     finally:
         conn.close()
     return row
+
+
+def _stored_answer(conn: sqlite3.Connection, barcode: str) -> dict[str, Any] | None:
+    """State and coverage of a stored row that is more than "not found", else None."""
+    found = conn.execute(
+        "SELECT state, coverage FROM products WHERE barcode = ? AND state <> ?",
+        (barcode, STATE_NOT_FOUND),
+    ).fetchone()
+    return {"state": found[0], "coverage": found[1]} if found else None
 
 
 def _without_substitutes(flag: dict[str, Any]) -> dict[str, Any]:

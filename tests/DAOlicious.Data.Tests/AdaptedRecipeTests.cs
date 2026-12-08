@@ -163,4 +163,16 @@ public sealed class AdaptedRecipeTests
         Assert.Equal(0.5, flag.SuggestedSubstitution!.Ratio);
         Assert.Null(flag.Alternatives![1].Ratio);
     }
+
+    [Fact]
+    public void MarkStep_MarksAPieceOfAStep_WithTheSwapsInUse()
+    {
+        var adapted = AdaptedRecipe.For(Recipe([Cream], [CreamFlag], ["Sahne dazugeben und 10 Minuten köcheln."]))!;
+
+        var piece = adapted.MarkStep(" und die Sahne unterrühren");
+
+        Assert.Equal("Laktosefreie Sahne", piece.Single(s => s.Substitute is not null).Substitute);
+        Assert.Equal(" und die Sahne unterrühren", string.Concat(piece.Select(s => s.Text)));
+        Assert.Equal(["Sahne"], adapted.Swaps.Select(s => s.Original));
+    }
 }

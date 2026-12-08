@@ -151,8 +151,9 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null)
     }
 
     /// <summary>
-    /// Notes the amounts typed after a trip; lines with an empty or unreadable amount are
-    /// skipped. Returns how many prices were noted.
+    /// Notes the amounts typed after a trip or checked from a receipt (<paramref name="at"/> is
+    /// then the receipt's date); lines with an empty or unreadable amount are skipped. Returns
+    /// how many prices were noted (an older one than the stored price of the same market is not).
     /// </summary>
     public int Note(IEnumerable<(string? Name, string? Amount)> typed, string? market, DateTimeOffset at)
     {
@@ -174,16 +175,25 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null)
             return 0;
         }
 
+        int count;
         lock (_gate)
         {
-            // One entry per item and market: a new price replaces only the one of the same market.
-            var kept = Load().Where(old => !noted.Any(p => p.Item == old.Item && SameMarket(p.Market, old.Market)));
-            var latest = noted.GroupBy(p => p.Item, StringComparer.Ordinal).Select(g => g.Last());
+            // One entry per item and market: a new price replaces only the one of the same market,
+            // and only when it is not from an earlier day (a receipt from last week does not undo
+            // today's price; a receipt of today does correct a price typed by hand today).
+            var stored = Load();
+            var latest = noted.GroupBy(p => p.Item, StringComparer.Ordinal).Select(g => g.Last())
+                .Where(p => !stored.Any(old => old.Item == p.Item && SameMarket(p.Market, old.Market) && Day(old.At) > Day(p.At)))
+                .ToList();
+            count = latest.Count;
+            var kept = stored.Where(old => !latest.Any(p => p.Item == old.Item && SameMarket(p.Market, old.Market)));
             _file.Save([.. latest.Concat(kept).OrderByDescending(p => p.At).ThenBy(p => p.Item, StringComparer.Ordinal).Take(MaxItems)]);
         }
 
-        return noted.Select(p => p.Item).Distinct(StringComparer.Ordinal).Count();
+        return count;
     }
+
+    private static DateOnly Day(DateTimeOffset at) => DateOnly.FromDateTime(at.UtcDateTime);
 
     private List<PaidPrice> Load() =>
         [.. _file.Load(p => p is { Item.Length: > 0, Name.Length: > 0 } && p.Amount > 0) ?? []];
