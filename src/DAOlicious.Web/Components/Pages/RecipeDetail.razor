@@ -4,8 +4,6 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Recipes
 @inject IRecipeQuery RecipeQuery
-@inject IImportJobScheduler Jobs
-@inject NavigationManager Nav
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
@@ -208,28 +206,11 @@ else
 
         <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
 
-        @* Ratings follow rule updates on their own (ReevaluateOnStartup). Only a recipe the
-           automatic update could not handle still needs a manual fetch from its page.
-           The named form renders whenever the recipe can be fetched, not only with the
-           notice: SSR binds a POST only to a form that renders again, and the rating can
-           turn current between GET and POST (startup update, "Today for" in another tab). *@
-        @if (CanRefetch)
-        {
-            <form id="refresh-form" method="post" data-enhance @formname="@($"refresh-form-{Id}")" @onsubmit="HandleRefresh" hidden>
-                <AntiforgeryToken />
-            </form>
-        }
+        @* Ratings follow rule updates on their own (ReevaluateOnStartup, ADR 0019); there is
+           nothing to tap. The notice stays for a recipe the automatic update could not handle. *@
         @if (ShowsLegacyWarning)
         {
-            <Notice Kind="warn" Title="@T["Recipe.Legacy"]">
-                @T["Recipe.Legacy.Text"]
-                @if (CanRefetch)
-                {
-                    <div class="notice__action">
-                        <button type="submit" form="refresh-form" class="btn btn--secondary"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
-                    </div>
-                }
-            </Notice>
+            <Notice Kind="warn" Title="@T["Recipe.Legacy"]">@T["Recipe.Legacy.Text"]</Notice>
         }
 
         <div class="actions">
@@ -238,12 +219,6 @@ else
                 <a href="@_recipe.SourceUrl" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
                     <Icon Name="external" />@T["Recipe.Original"]
                 </a>
-                @* Quiet way to fetch a single recipe again, also when its automatic update
-                   failed; the old-rating notice above carries the prominent one. *@
-                @if (CanRefetch && !ShowsLegacyWarning)
-                {
-                    <button type="submit" form="refresh-form" class="btn btn--quiet"><Icon Name="refresh" />@T["Recipe.Refresh"]</button>
-                }
                 @if (IsEdited)
                 {
                     <span class="recipe__edited">@T["Recipe.Edited"]</span>
