@@ -17,6 +17,11 @@
         for (const chip of picker.querySelectorAll('[data-trait-chip]')) {
             chip.hidden = query !== '' && !fold(chip.textContent).includes(query);
         }
+        // A trait's caution (e.g. nickel) follows its chip.
+        for (const hint of picker.querySelectorAll('[data-trait-hint]')) {
+            const input = hint.parentElement.querySelector(`input[name="avoid"][value="${hint.dataset.traitHint}"]`);
+            hint.hidden = !!input?.closest('[data-trait-chip]')?.hidden;
+        }
         // Hide what has no visible chip left: chip rows, labelled parts, families, groups.
         for (const row of picker.querySelectorAll('.chip-choices')) {
             row.hidden = !row.querySelector('[data-trait-chip]:not([hidden])');

@@ -13,40 +13,55 @@ public sealed partial class AccountStore
     public string? CreateApiToken(string accountId)
     {
         var token = ApiTokenPrefix + EncodeId(RandomNumberGenerator.GetBytes(32));
+        return ChangeAccount(accountId, changed =>
+        {
+            changed.ApiTokenHash = Hash(token);
+            changed.ApiTokenCreatedAt = _time.GetUtcNow();
+            return true;
+        })
+            ? token
+            : null;
+    }
+
+    /// <summary>Removes the account's extension token (nothing happens when it has none).</summary>
+    public void RevokeApiToken(string accountId)
+    {
+        _ = ChangeAccount(accountId, changed =>
+        {
+            if (changed.ApiTokenHash is null)
+            {
+                return false;
+            }
+
+            changed.ApiTokenHash = null;
+            changed.ApiTokenCreatedAt = null;
+            return true;
+        });
+    }
+
+    /// <summary>
+    /// Changes one account under the file lock: <paramref name="change"/> gets a copy and
+    /// returns whether to save it. False when the account does not exist or nothing changed.
+    /// </summary>
+    private bool ChangeAccount(string accountId, Func<Account, bool> change)
+    {
         lock (_lock)
         {
             using var guard = LockFile();
             var data = Fresh();
             if (data.Accounts.FirstOrDefault(a => a.Id == accountId) is not { } account)
             {
-                return null;
+                return false;
             }
 
             var changed = account.Copy();
-            changed.ApiTokenHash = Hash(token);
-            changed.ApiTokenCreatedAt = _time.GetUtcNow();
-            Write(data with { Accounts = [.. data.Accounts.Select(a => a.Id == accountId ? changed : a)] });
-        }
-
-        return token;
-    }
-
-    /// <summary>Removes the account's extension token (nothing happens when it has none).</summary>
-    public void RevokeApiToken(string accountId)
-    {
-        lock (_lock)
-        {
-            using var guard = LockFile();
-            var data = Fresh();
-            if (data.Accounts.FirstOrDefault(a => a.Id == accountId) is not { ApiTokenHash: not null } account)
+            if (!change(changed))
             {
-                return;
+                return false;
             }
 
-            var changed = account.Copy();
-            changed.ApiTokenHash = null;
-            changed.ApiTokenCreatedAt = null;
-            Write(data with { Accounts = [.. data.Accounts.Select(a => a.Id == accountId ? changed : a)] });
+            Write(data with { Accounts = data.Accounts.ConvertAll(a => a.Id == accountId ? changed : a) });
+            return true;
         }
     }
 

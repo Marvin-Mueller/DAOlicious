@@ -114,3 +114,35 @@ test('Diary: the elimination diet starts, moves to testing, marks a test food an
     await post('/profile/loeschen', { id: personId });
   }
 });
+
+test('Diary: a threshold offer is accepted, undone and put off', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'handy', 'one person is enough; the phone is where it is used');
+  // Shakshuka has half a teaspoon of honey: a small amount of fructose per serving.
+  const { personId, post } = await ownPerson(page, `Schwelle ${Date.now() % 100000}`, { avoid: 'Fructose' });
+  try {
+    for (let i = 1; i <= 5; i++) {
+      const d = new Date(Date.now() - i * 86_400_000);
+      await post('/tagebuch/mahlzeit', { personId, recipeId: 'red-shakshuka', at: `${d.toISOString().slice(0, 10)}T12:00` });
+    }
+
+    await page.goto(`/tagebuch?person=${personId}`);
+    const offers = page.locator('.diary-offers');
+    await expect(offers).toContainText('Fruktose in kleinen Mengen');
+    await expect(offers).toContainText('5-mal ohne Beschwerden');
+    await expectNoHorizontalScroll(page);
+
+    await offers.getByRole('button', { name: 'Ja, zählen' }).click();
+    await expect(offers.getByRole('status')).toContainText('zählt jetzt als okay');
+    await expect(offers.getByRole('button', { name: 'Ja, zählen' })).toHaveCount(0);
+
+    await offers.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(page.getByText('Zurückgenommen.')).toBeVisible();
+    await expect(offers.getByRole('button', { name: 'Ja, zählen' })).toBeVisible();
+
+    await offers.getByRole('button', { name: 'Nicht jetzt' }).click();
+    await expect(page.locator('.diary-offers')).toHaveCount(0);
+    await expect(page.locator('.diary-item', { hasText: 'Shakshuka' }).first()).toBeVisible();
+  } finally {
+    await post('/profile/loeschen', { id: personId });
+  }
+});

@@ -84,6 +84,8 @@ _ = builder.Services.AddSingleton(new MarketNoteStore(
     household.PathOf(MarketNoteStore.FileName), household.Gate));
 _ = builder.Services.AddSingleton(new ShoppingPriceStore(
     household.PathOf(ShoppingPriceStore.FileName), household.Gate));
+_ = builder.Services.AddSingleton(new DAOlicious.Web.Shopping.Receipts.ReceiptAliasStore(
+    household.PathOf(DAOlicious.Web.Shopping.Receipts.ReceiptAliasStore.FileName), household.Gate));
 _ = builder.Services.AddSingleton(new MarketWalkOrderStore(
     household.PathOf(MarketWalkOrderStore.FileName), household.Gate));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
@@ -318,6 +320,7 @@ app.MapAccountEndpoints();
 
 // Verdict API — extension/browser-facing endpoints.
 app.MapVerdictApi();
+app.MapAppApi();
 
 // Machine-readable status and backups for the scheduled ops check.
 app.MapOpsEndpoints();
