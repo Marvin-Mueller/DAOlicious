@@ -68,6 +68,25 @@ public sealed class GuestInviteTests : IDisposable
     }
 
     [Fact]
+    public void PlanMenu_AddsTheCourses_ForTheHostsPeopleAndTheGuests_AndGivesThemBackWhenGuestsLeave()
+    {
+        var (invite, _) = _invites.Open(Day, MealSlot.Dinner, "Robin", "de");
+        var host = Host();
+        var lena = host.Answer(invite, null, "Lena", Histamine, [], keep: false, "hash")!;
+
+        var planned = host.PlanMenu(invite, [("starter", "Salat"), ("main", "Risotto"), ("dessert", "Sorbet")], _marvin.Id);
+
+        Assert.Equal(3, planned);
+        var dishes = _plan.GetAll().Where(m => m.Day == Day && m.Meal == MealSlot.Dinner).ToList();
+        Assert.Equal(["starter", "main", "dessert"], dishes.Select(d => d.RecipeId));
+        Assert.All(dishes, d => Assert.Equal($"{_marvin.Id},{lena.Id}", d.AudienceKey));
+
+        Assert.True(host.Remove(_invites.GetAll().Single(), lena.Id));
+        Assert.All(_plan.GetAll(), d => Assert.Equal(_marvin.Id, d.AudienceKey));
+        Assert.Null(Host(Noon.AddDays(1)).PlanMenu(_invites.GetAll().Single(), [("late", "Zu spät")], _marvin.Id));
+    }
+
+    [Fact]
     public void Answer_SavesADatedGuest_AndAddsThemToTheDishesOfThatMeal()
     {
         Assert.True(_plan.Add(Day, MealSlot.Dinner, "r1", "Risotto", AudienceResolver.AllKey, Day));

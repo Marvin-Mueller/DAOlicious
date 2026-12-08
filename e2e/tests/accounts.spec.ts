@@ -1,6 +1,10 @@
 import { test, expect } from './fixtures';
 import type { Page } from '@playwright/test';
 
+// Signing out sends Clear-Site-Data, which removes the service worker mid-request; a favicon
+// it was still fetching then fails with net::ERR_FAILED in the console. Passkeys need no worker.
+test.use({ serviceWorkers: 'block' });
+
 // Accounts with passkeys (ADR 0015), driven by Chromium's virtual authenticator.
 // The E2E server runs without a site password, so the first account can be set up
 // directly. Accounts live in one file per server run: only the phone project runs this.
