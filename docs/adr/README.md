@@ -59,3 +59,4 @@ Briefly, with a reason.
 - [0025 Food and symptom diary: own store per person, hints from counting](0025-food-diary.md)
 - [0026 Versioned contract for recipes.db](0026-versioned-db-contract.md)
 - [0027 Household data: plain JSON files in one household folder behind one gate](0027-household-data-folder.md)
+- [0029 Intolerance settings that scale: one picker, options inside the trait](0029-intolerance-settings-that-scale.md)
