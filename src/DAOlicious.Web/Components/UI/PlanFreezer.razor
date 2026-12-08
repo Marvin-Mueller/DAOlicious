@@ -1,41 +1,39 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Planning
+@using DAOlicious.Web.Shopping
 @* The freezer step of a planned meal (wish 24c, ADR 0042 point 5): a cooked batch puts its
    freezer portions into "At home", a meal from the freezer takes its portions out from the
    evening before. One quiet button, like "Vorkochen"; nothing moves without the tap. *@
 @if (Freezer.CanPutIn(Meal, Today))
 {
-    <form method="post" data-enhance action="@FreezerEndpoints.PutInPath" class="plan-meal-prep" data-tour="plan-freezer">
-        <AntiforgeryToken />
-        <input type="hidden" name="id" value="@Meal.Id" />
-        <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
-        <button type="submit" class="btn btn--quiet btn--sm">
-            <Icon Name="snowflake" />@T.Plural("Freezer.PutIn", Meal.FreezerPortions)<span class="visually-hidden"> (@Title)</span>
-        </button>
-    </form>
+    <PlanMealForm Action="@FreezerEndpoints.PutInPath" MealId="@Meal.Id" WeekStart="WeekStart" Tour="plan-freezer"
+                  Label="@($"{T.Plural("Freezer.PutIn", Meal.FreezerPortions)} ({Title})")">
+        <Icon Name="snowflake" />@T.Plural("Freezer.PutIn", Meal.FreezerPortions)
+    </PlanMealForm>
 }
 else if (Freezer.CanTakeOut(Meal, Today))
 {
-    <form method="post" data-enhance action="@FreezerEndpoints.TakeOutPath" class="plan-meal-prep">
-        <AntiforgeryToken />
-        <input type="hidden" name="id" value="@Meal.Id" />
-        <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
-        <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Freezer.TakeOut.Label", Title]">
-            <Icon Name="snowflake" />@T["Freezer.TakeOut"]
-        </button>
-    </form>
+    <PlanMealForm Action="@FreezerEndpoints.TakeOutPath" MealId="@Meal.Id" WeekStart="WeekStart" Label="@T["Freezer.TakeOut.Label", Title]">
+        <Icon Name="snowflake" />@T["Freezer.TakeOut"]
+    </PlanMealForm>
+}
+else if (Meal is { FreezerDone: true, FromFreezer: false, FreezerPortions: > 0 })
+{
+    <p class="plan-meal-prep plan-freezer-done">
+        <a href="@PantryEndpoints.PagePath"><Icon Name="snowflake" />@T["Freezer.PutIn.Done"]</a>
+    </p>
 }
 
 @code {
-    /// <summary>The planned meal.</summary>
-    [Parameter, EditorRequired] public PlannedMeal Meal { get; set; } = null!;
-
-    /// <summary>Shown title of the dish, for screen readers.</summary>
-    [Parameter, EditorRequired] public string Title { get; set; } = "";
-
-    /// <summary>Monday of the shown week, to come back to it.</summary>
-    [Parameter] public DateOnly WeekStart { get; set; }
-
     /// <summary>The household's today.</summary>
     [Parameter] public DateOnly Today { get; set; }
+
+    /// <summary>The planned meal with its freezer fields.</summary>
+    [Parameter, EditorRequired] public PlannedMeal Meal { get; set; } = null!;
+
+    /// <summary>Dish title for the accessible names.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Shown week, to come back to it.</summary>
+    [Parameter] public DateOnly WeekStart { get; set; }
 }

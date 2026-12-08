@@ -106,8 +106,5 @@ else
         : T["Pantry.Since", Day(item.Added)];
 
     // This week by weekday ("Mo"), older by date: "seit Mo", "offen seit 3. Dez.".
-    private string Day(DateOnly day) =>
-        day == _today ? T["Pantry.Today"]
-        : _today.DayNumber - day.DayNumber is > 0 and < 7 ? PlanDates.ShortWeekday(day, T)
-        : day.ToString(T.Language.Culture.DateTimeFormat.MonthDayPattern, T.Language.Culture);
+    private string Day(DateOnly day) => PlanDates.Since(day, _today, T);
 }

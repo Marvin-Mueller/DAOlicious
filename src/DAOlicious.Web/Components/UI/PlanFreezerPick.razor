@@ -2,6 +2,7 @@
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Shopping
 @inject PantryStore Pantry
+@inject AudienceResolver Audiences
 @* While a day of the week plan is being filled ("+"), frozen dishes come first (wish 24c,
    ADR 0042 point 5): one tap plans the dish from the freezer, nothing to cook or buy. *@
 @if (_dishes.Count > 0)
@@ -19,7 +20,7 @@
                             <span class="shop-item__body">
                                 <span class="shop-item__name">@dish.Name</span>
                                 <span class="shop-item__qty">@T.Plural("Freezer.Portions", Freezer.Portions(dish))</span>
-                                <span class="pantry-item__since">@T["Freezer.FrozenSince", dish.Added.ToString(T.Language.Culture.DateTimeFormat.MonthDayPattern, T.Language.Culture)]</span>
+                                <span class="pantry-item__since">@T["Freezer.FrozenSince", PlanDates.Since(dish.Added, _today, T)]</span>
                             </span>
                             <Icon Name="plus" Class="pantry-item__chevron" />
                         </button>
@@ -32,6 +33,11 @@
 
 @code {
     private IReadOnlyList<PantryItem> _dishes = [];
+    private DateOnly _today;
 
-    protected override void OnInitialized() => _dishes = Freezer.Dishes(Pantry.All());
+    protected override void OnInitialized()
+    {
+        _today = Audiences.Today();
+        _dishes = Freezer.Dishes(Pantry.All());
+    }
 }
