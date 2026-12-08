@@ -1,0 +1,26 @@
+@using DAOlicious.Web.Shopping
+@* The last paid price on an open line ("Last 2.80 at Coop"), plus what the item last cost at
+   up to two other markets ("· Migros 2.40"). Only the household's own notes, no shop data. *@
+@if (Price is { } paid)
+{
+    @* One inline run of text inside the note (a flex row), so the comparison wraps like a sentence. *@
+    <span class="shop-item__note shop-item__note--price"><span>@Shown(paid)
+        @foreach (var other in Others)
+        {
+            @(" · ")<span class="shop-item__price-other">@T["Shopping.Prices.Other", Amount(other), other.Market!]</span>
+        }
+    </span></span>
+}
+
+@code {
+    /// <summary>The price shown for the line (the trip market's, else the newest), or null.</summary>
+    [Parameter] public PaidPrice? Price { get; set; }
+
+    /// <summary>Last prices of the same item at other markets, newest first.</summary>
+    [Parameter] public IReadOnlyList<PaidPrice> Others { get; set; } = [];
+
+    private string Shown(PaidPrice paid) =>
+        paid.Market is null ? T["Shopping.Prices.Last", Amount(paid)] : T["Shopping.Prices.LastAt", Amount(paid), paid.Market];
+
+    private string Amount(PaidPrice price) => price.Amount.ToString("0.00", T.Language.Culture);
+}

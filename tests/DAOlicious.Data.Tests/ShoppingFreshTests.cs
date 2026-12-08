@@ -62,7 +62,7 @@ public sealed class ShoppingFreshTests
     {
         var salmon = Salmon();
         var byRecipe = MealPlan.ShoppingEntries(
-            [new PlannedCooking(salmon, [Histamine], Saturday), new PlannedCooking(salmon, [Histamine], Thursday)], NewId);
+            [new PlannedCooking(salmon, [Histamine], Day: Saturday), new PlannedCooking(salmon, [Histamine], Day: Thursday)], NewId);
 
         var line = ShoppingList.Merge(Assert.Single(byRecipe).Value).Single(l => l.Name == "Lachsfilet");
 

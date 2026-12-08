@@ -7,8 +7,7 @@
         const sheet = opener ? document.getElementById(opener.getAttribute('popovertarget')) : null;
         if (!sheet) return;
 
-        const key = sheet.querySelector('input[data-move-key]');
-        if (key) key.value = opener.dataset.moveKey;
+        sheet.querySelectorAll('input[data-move-key]').forEach(key => { key.value = opener.dataset.moveKey; });
         const title = sheet.querySelector('[data-move-title]');
         if (title) title.textContent = title.dataset.moveTitle.replace('{0}', opener.dataset.moveName ?? '');
         const current = opener.dataset.moveDepartment || 'other';
@@ -17,5 +16,15 @@
             if (here) option.setAttribute('aria-current', 'true');
             else option.removeAttribute('aria-current');
         });
+
+        // A department remembered for this item: name it and offer to forget it.
+        const forget = sheet.querySelector('[data-move-forget]');
+        const remembered = opener.dataset.moveRemembered;
+        const label = remembered ? sheet.querySelector(`[data-department="${CSS.escape(remembered)}"] span`) : null;
+        if (forget) {
+            forget.hidden = !label;
+            const hint = forget.querySelector('[data-move-remembered]');
+            if (hint && label) hint.textContent = hint.dataset.moveRemembered.replace('{0}', label.textContent);
+        }
     });
 })();

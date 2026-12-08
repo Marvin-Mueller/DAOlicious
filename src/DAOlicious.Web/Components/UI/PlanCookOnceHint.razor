@@ -1,0 +1,12 @@
+@* "Cook once, eat twice" in the week plan (CookOnce over the stored plan): the cooking day
+   says how many portions to cook, the leftovers day that nothing needs buying. Same quiet
+   look as the other plan hints (plan-hints.css). *@
+<span class="plan-hint" data-tour="plan-cook-once-hint">
+    <Icon Name="refresh" />
+    <span>@(Portions is { } portions ? T.Plural("Plan.CookOnce.CookFor", portions) : T["Plan.CookOnce.Leftovers"])</span>
+</span>
+
+@code {
+    /// <summary>Portions to cook on the cooking day; null on the leftovers day.</summary>
+    [Parameter] public int? Portions { get; set; }
+}

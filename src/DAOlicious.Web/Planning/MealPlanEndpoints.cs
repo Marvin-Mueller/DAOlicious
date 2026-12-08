@@ -120,6 +120,14 @@ public static class MealPlanEndpoints
             return Results.LocalRedirect($"{recipeUrl}?{PlannedParam}={Iso(day)}");
         });
 
+        // "Plan as leftovers" / "Cook fresh instead" on a meal whose dish is planned the day before.
+        _ = app.MapPost("/woche/reste", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
+        {
+            var today = audiences.Today();
+            plan.SetLeftovers(form["id"].ToString(), form["reste"] == "1", today);
+            return Results.LocalRedirect(WeekUrl(ParseDay(form[WeekParam]) ?? today));
+        });
+
         _ = app.MapPost("/woche/entfernen", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
         {
             var today = audiences.Today();
@@ -164,12 +172,12 @@ public static class MealPlanEndpoints
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
             var language = LanguagePreference.Resolve(ctx).Content;
-            var meals = MealPlan.InWeek(plan.GetAll(), weekStart)
-                .Where(m => m.Day >= today)
-                .Select(m => (Meal: m, Recipe: recipes.GetById(m.RecipeId, language)))
-                .Where(m => m.Recipe is not null)
-                .Select(m => new PlannedCooking(m.Recipe!, [.. audiences.Resolve(m.Meal.AudienceKey).People
-                    .Select(p => new ShoppingPerson(p.Name, p.Settings))], m.Meal.Day))
+            // Leftover meals are bought with their cooking day: it cooks for both parties.
+            var all = plan.GetAll();
+            var meals = CookOnce.Cookings(MealPlan.InWeek(all, weekStart).Where(m => m.Day >= today), all)
+                .Select(c => (Cooking: c, Recipe: recipes.GetById(c.Meal.RecipeId, language)))
+                .Where(c => c.Recipe is not null)
+                .Select(c => Cooked(c.Recipe!, c.Cooking, audiences))
                 .ToList();
 
             var byRecipe = MealPlan.ShoppingEntries(meals, StoreText.NewId, id => extras.Get(id).Servings);
@@ -182,5 +190,17 @@ public static class MealPlanEndpoints
         });
 
         return app;
+    }
+
+    /// <summary>The party of the cooking day plus everyone eating its leftovers; portions for all meals.</summary>
+    private static PlannedCooking Cooked(RecipeDetail recipe, Cooking cooking, AudienceResolver audiences)
+    {
+        var parties = cooking.Leftovers.Prepend(cooking.Meal).Select(m => audiences.Resolve(m.AudienceKey).People).ToList();
+        return new PlannedCooking(
+            recipe,
+            [.. parties.SelectMany(p => p).DistinctBy(p => p.Id).Select(p => new ShoppingPerson(p.Name, p.Settings))],
+            cooking.Leftovers.Count == 0 ? null : parties.Sum(p => p.Count),
+            parties.Count,
+            cooking.Meal.Day);
     }
 }
