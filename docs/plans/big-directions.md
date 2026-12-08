@@ -591,6 +591,11 @@ ones.
   like markets, ADR 0014), what each person ordered and whether it was tolerated (same
   "Tolerated it?" answers). Shown in "Eating out" (14) before the next visit. No ratings
   of restaurants for others, no public data.
+- **Design (46a):** [ADR 0066](../adr/0066-restaurant-memory-as-a-household-store.md), plan
+  [auto-2026-12-08-restaurant-memory-design.md](auto-2026-12-08-restaurant-memory-design.md):
+  `restaurants.json` per household, a third segment "Restaurants" in "Auswärts essen",
+  answers are the "Tolerated it?" yes/no, a kept menu can be linked to a restaurant; no map
+  point and no stars for now.
 
 ## 47 Restock the basics
 
