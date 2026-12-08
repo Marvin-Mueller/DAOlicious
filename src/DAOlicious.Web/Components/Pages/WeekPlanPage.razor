@@ -120,6 +120,10 @@
                                         <span class="plan-meal__party"><Icon Name="users" />@T.Text(meal.Party)</span>
                                     }
                                 </span>
+                                @if (!past && meal.Leftover is { } leftover)
+                                {
+                                    <PlanLeftoverHint Role="leftover" />
+                                }
                             </a>
                             <form method="post" data-enhance action="/woche/entfernen">
                                 <AntiforgeryToken />
@@ -155,7 +159,7 @@
 
     private int? AddedRecipes => int.TryParse(AddedRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
-    private sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party);
+    private sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, LeftoverRole? Leftover);
 
     private DateOnly _today;
     private DateOnly _weekStart;
@@ -173,17 +177,23 @@
         // Each meal is evaluated for its own party with the runtime rule only (no scoring).
         // An unreadable recipe DB (missing, locked, broken) keeps the plan with the stored titles.
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<WeekPlanPage>());
-        _meals = [.. MealPlan.InWeek(Plan.GetAll(), _weekStart).Select(entry =>
+        var plan = Plan.GetAll();
+        // Same dish on consecutive days, eaten by someone histamine-sensitive (pairs may span weeks).
+        var leftovers = Leftovers.Roles(
+            plan.Where(m => m.Day >= _weekStart.AddDays(-1) && m.Day <= _weekStart.AddDays(7)),
+            m => Audiences.Resolve(m.AudienceKey).Settings.Any(s => s.HistamineActive));
+        _meals = [.. MealPlan.InWeek(plan, _weekStart).Select(entry =>
         {
             var party = Audiences.Resolve(entry.AudienceKey);
             var recipe = recipes.GetById(entry.RecipeId, language);
+            var leftover = leftovers.TryGetValue(entry.Id, out var role) ? role : (LeftoverRole?)null;
             return recipe is null
-                ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label)
-                : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label);
+                ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label, leftover)
+                : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label, leftover);
         })];
         _loadError = recipes.Failed;
         _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null);
-        _openEvenings = WeekFill.OpenEvenings(Plan.GetAll(), _weekStart, _today).Count;
+        _openEvenings = WeekFill.OpenEvenings(plan, _weekStart, _today).Count;
         _party = Audiences.Resolve(HttpContext).Label;
     }
 
