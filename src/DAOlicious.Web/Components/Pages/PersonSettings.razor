@@ -170,6 +170,9 @@ else
                        Values="s.NotTolerated ?? []" SuggestionsId="@SuggestionsId" />
         </fieldset>
         <TraitFields Avoid="s.Avoid" Diet="s.Diet">
+            <AllergyExtra>
+                <SmallAmountFields Fine="s.SmallAmountsFine" />
+            </AllergyExtra>
             <DietExtra>
                 @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
                 <div class="diet__rennet">
@@ -177,7 +180,6 @@ else
                 </div>
             </DietExtra>
         </TraitFields>
-        <SmallAmountFields Fine="s.SmallAmountsFine" />
         <div class="group__set">
             <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
                        Hint="@T["People.Dislikes.Hint"]" Values="dislikes" SuggestionsId="@SuggestionsId" />

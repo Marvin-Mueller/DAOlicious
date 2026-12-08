@@ -1,9 +1,9 @@
-@* "Small amounts are fine" per dose-sensitive trait (ADR 0028). Each switch only shows while its
+@* "Small amounts are fine" per dose-sensitive trait (ADR 0028), right under the allergy chips. Each switch only shows while its
    trait's chip is ticked (CSS :has in small-amounts.css), the whole set only while one is; the
    endpoint stores a switch only for an avoided trait. Form names "smallFine-<Trait>". *@
 
-<fieldset class="group__set small-amounts">
-    <legend class="group__legend">@T["People.SmallAmounts"]</legend>
+<div class="small-amounts" role="group" aria-labelledby="small-amounts-title">
+    <p class="small-amounts__title" id="small-amounts-title">@T["People.SmallAmounts"]</p>
     <p class="hint">@T["People.SmallAmounts.Hint"]</p>
     @foreach (var trait in TraitText.Dosable)
     {
@@ -13,7 +13,7 @@
             <input type="checkbox" role="switch" class="switch" id="@field" name="@field" value="true" checked="@Fine.HasFlag(trait)" />
         </label>
     }
-</fieldset>
+</div>
 
 @code {
     /// <summary>Traits the person already takes in small amounts.</summary>

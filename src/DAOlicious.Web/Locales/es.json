@@ -405,7 +405,7 @@
   "People.Dislikes.Hint": "En alemán, como las recetas. No cambia el semáforo: la receta solo muestra un aviso.",
   "People.Dislikes.Placeholder": "Ingrediente, p. ej. Oliven",
   "People.SmallAmounts": "Pequeñas cantidades",
-  "People.SmallAmounts.Hint": "Por debajo del límite publicado por ración (umbrales low FODMAP). Sin cantidad, el ingrediente siempre cuenta. Prueba tu propio umbral.",
+  "People.SmallAmounts.Hint": "Por debajo del límite publicado por ración. Sin cantidad, el ingrediente siempre cuenta.",
   "People.SmallAmounts.Trait": "Un poco de {0} por ración está bien",
   "People.Title": "Personas",
   "People.Tolerated": "Lo tolera de todos modos",

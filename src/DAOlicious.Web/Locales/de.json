@@ -405,7 +405,7 @@
   "People.Dislikes.Hint": "Ändert die Ampel nicht: Das Rezept zeigt nur einen Hinweis.",
   "People.Dislikes.Placeholder": "Zutat, z. B. Oliven",
   "People.SmallAmounts": "Kleine Mengen",
-  "People.SmallAmounts.Hint": "Unter dem veröffentlichten Grenzwert pro Portion (Low-FODMAP-Grenzen). Ohne Mengenangabe zählt die Zutat immer. Teste deine eigene Schwelle.",
+  "People.SmallAmounts.Hint": "Pro Portion unter dem veröffentlichten Grenzwert. Ohne Mengenangabe zählt die Zutat immer.",
   "People.SmallAmounts.Trait": "Wenig {0} pro Portion ist ok",
   "People.Title": "Personen",
   "People.Tolerated": "Verträgt trotzdem",
