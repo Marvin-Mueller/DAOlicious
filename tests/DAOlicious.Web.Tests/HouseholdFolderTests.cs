@@ -125,6 +125,21 @@ public sealed class HouseholdFolderTests : IDisposable
     }
 
     [Fact]
+    public async Task ShoppingListAndTrip_WaitForTheHouseholdGate()
+    {
+        var household = new HouseholdFolder(_dir);
+        var list = new ShoppingListStore(household.PathOf(ShoppingListStore.FileName), household.Gate);
+
+        await AssertWaitsForGate(
+            household,
+            whileHeld: () => _ = list.AddOwn("Reis"),
+            blocked: () => list.ChooseTrip("node/1"));
+
+        Assert.Equal("Reis", Assert.Single(list.GetAll()).Name);
+        Assert.Equal("node/1", list.TripMarketId());
+    }
+
+    [Fact]
     public async Task Markets_WaitForTheHouseholdGate()
     {
         var household = new HouseholdFolder(_dir);
