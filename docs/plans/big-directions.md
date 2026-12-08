@@ -284,6 +284,9 @@ Allergy cards, typical dishes and shop tips for the destination, available offli
 - **Offline:** the chosen destination's pack (cards, dish table, shop words) is cached by
   the service worker (ADR 0017) before the trip.
 - **Data:** curated, reviewed data files with sources, no machine translation at runtime.
+- **Designed** (25a): [ADR 0046](../adr/0046-travel-packs-from-the-card-language.md),
+  [plan](auto-2026-12-08-travel-design.md): no destination picker, the card language is the
+  destination; label words under the card, typical dishes in the Speisekarte segment.
 
 ## 26 Kids profiles
 
@@ -341,6 +344,11 @@ Read-only access to a person's diary report, with explicit consent.
   texts, no other household data. Alternatively the existing PDF; the ADR weighs whether a
   link is worth the extra unauthenticated page (the reason `share-recipe-link` was
   rejected); if not, the feature is the PDF plus consent log and goes to rejected.md.
+- **Design (29a):** [ADR 0051](../adr/0051-doctor-report-stays-a-document.md) and
+  [plan](auto-2026-12-08-care-share-design.md): no link (rejected.md, 2026-12-08); the
+  report stays a document the person hands over, and 29b lets the person choose its parts
+  (notes off by default) with a line on the document that says what it contains. No
+  sharing log: the app cannot see what happens to a PDF.
 
 ## 30 Reminders without spam
 
@@ -385,6 +393,12 @@ A menu for an occasion (Christmas, birthday, Easter) with a prep timeline.
   times (own recipe times #116, cooking mode timers): what can be prepared a day ahead
   (histamine rules from 24 decide what must not), what starts when, backwards from the
   serving time. Pure arithmetic over stored data.
+- **Decided (33a, [ADR 0053](../adr/0053-occasion-menus-with-a-backward-timeline.md)):** an
+  occasion is the meal slot of ADR 0047 with a name and serving time (`plan-occasions.json`,
+  optional `Course` on plan entries, up to a year ahead), created in a day's add sheet on
+  `/woche`; a pure `PrepTimeline` counts back from stored times and the recipe's own waits,
+  shows "Zeit fehlt" instead of guessing, and moves things ahead only under ADR 0042's
+  storage rules for the party.
 
 ## 34 Technique how-tos in the cooking mode
 
