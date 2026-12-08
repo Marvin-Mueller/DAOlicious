@@ -57,8 +57,9 @@ own switch, section or kind of phase. Stage 7· (docs and design only, no code) 
   ADR 0025 with the test-food marker; no second phase model.
 - **Recipe page:** how the verdict panel stays one row per problematic ingredient when a
   person has many traits.
-Output: a plan `docs/plans/auto-<date>-intolerance-settings-fit.md`, an ADR (settings
-model and navigation), and phone mock-ups light and dark of the person page and the picker. 7b is the only engine change (flag
+Output: [the plan](auto-2026-12-08-intolerance-settings-fit.md), [ADR 0029](../adr/0029-intolerance-settings-that-scale.md)
+(settings model and navigation) and phone mock-ups light and dark of the person page and the picker
+([`docs/design/mockups/intolerance-settings.js`](../design/mockups/intolerance-settings.js)). 7b is the only engine change (flag
 contract); everything else is knowledge base, a trait name, texts and chips.
 
 ### Parallel work
