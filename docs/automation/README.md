@@ -84,9 +84,27 @@ review slots any more. Three roles, each as its own cloud session:
 | `auto:stacked` | stacked PR, its base is another open PR |
 | `auto:needs-human` | the automation is stuck (e.g. > 4 rounds), Marvin decides |
 
-At most **10 open auto PRs** at once (drafts included; raised from 5 on 2026-12-07).
-The reason is review capacity and Claude usage, not the technology; Marvin can change
-the number here.
+## Throughput limits
+
+The single source for how hard the automation pushes; developer.md and reviewer.md refer
+to these values. The reason for limits is review capacity, merge conflicts and Claude
+usage, not the technology; Marvin can change the numbers here.
+
+**Boost until 2026-12-10 12:00 UTC** (Marvin has extra Claude usage until his weekly reset then). Compare
+the current UTC time with this date at the start of every run: before that moment the
+"Boost" column applies, afterwards the "Normal" column, without anyone having to change
+anything. To end the boost early, set the date to the past.
+
+| Value | Normal | Boost |
+|---|---|---|
+| Max open auto PRs (drafts included; `auto/ideas-…` and Dependabot do not count) | 10 | 20 |
+| Max developer runs in parallel (open auto PRs with `auto:in-progress`) | 6 | 12 |
+| Fan-out only while at least this many more free entries remain | 2 | 1 |
+| Fire the idea agent when free "Ready" entries drop below | 3 | 24 (2 × parallel) |
+
+**Conflict brake (always):** if **4 or more** open auto PRs currently have a merge
+conflict (`mergeable: false` on `GET .../pulls/<n>`), no fan-out and no successor runs;
+the runs work off the conflicts (developer.md section 2) until fewer remain.
 
 ## Limits (honestly)
 
