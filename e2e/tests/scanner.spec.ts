@@ -70,8 +70,8 @@ test('Check a product: an unknown barcode is looked up in the background', async
 
   await page.goto('/einkauf?scan=1');
   const sheet = page.locator('#scan');
-  // An in-store barcode no demo product carries (0046 is the demo oat bar): Open Food Facts answers "not found", or, without
-  // a network in the test run, the lookup fails. Either way the sheet ends calm, never blank.
+  // An in-store barcode no demo product carries (0046 is the demo oat bar). The E2E run sends
+  // lookups to a closed local port (scripts/e2e.sh), so the lookup fails; the sheet ends calm, never blank.
   await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000091');
   await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen' }).click());
   await expect(page).toHaveURL(/scan=2000000000091/);

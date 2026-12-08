@@ -1,0 +1,93 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+
+@* "Nährwerte pro Person" at the end of the ingredients (ADR 0031, wish 12d): one quiet,
+   collapsed row; opened, the eight values with the share of the reference intake and one note
+   on what was counted. Values per serving for "Today for": the substitutes it picks are
+   counted, the number of people never scales them. Nothing shows below 80 % coverage. *@
+
+@if (Summary is { Certainty: not NutritionCertainty.None } s)
+{
+    <details class="nutri" data-tour="@Tour">
+        <summary class="nutri__summary">
+            <span class="nutri__label">@T["Nutrition.Title"]</span>
+            <span class="nutri__short">@T["Nutrition.Short", Whole(s.Values.EnergyKcal), Amount(s.Values.Protein)]</span>
+            <Icon Name="chevron-down" Class="nutri__chevron" />
+        </summary>
+        <table class="nutri__table">
+            <caption class="visually-hidden">@T["Nutrition.Caption"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col"><span class="visually-hidden">@T["Nutrition.Column.Nutrient"]</span></th>
+                    <th scope="col"><span class="visually-hidden">@T["Nutrition.Column.Amount"]</span></th>
+                    <th scope="col" class="nutri__share">@T["Nutrition.Column.Share"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Rows(s.Values))
+                {
+                    <tr class="@(row.Sub ? "nutri__sub" : null)">
+                        <th scope="row">@row.Label</th>
+                        <td>@row.Amount</td>
+                        <td class="nutri__share">@(row.Percent is { } p ? T["Nutrition.Percent", p] : null)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="hint nutri__note">@Note(s)</p>
+    </details>
+}
+
+@code {
+    /// <summary>One serving for "Today for"; null or <see cref="NutritionCertainty.None"/> shows nothing.</summary>
+    [Parameter] public NutritionPerServing? Summary { get; set; }
+
+    /// <summary>"Show me" target of the news spot (set by the ingredients, so the spot test sees it on the page).</summary>
+    [Parameter] public string? Tour { get; set; }
+
+    /// <summary>The recipe's lines (names of what was not counted).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<RecipeIngredientDto> Ingredients { get; set; } = [];
+
+    /// <summary>Per line, the flag the ingredient list shows (null = none), for the counted substitutes' names.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<FlaggedIngredientDto?> Marks { get; set; } = [];
+
+    private sealed record Row(string Label, string Amount, int? Percent, bool Sub = false);
+
+    private IEnumerable<Row> Rows(Nutrients v)
+    {
+        var ri = ReferenceIntake.Adult;
+        yield return new(T["Nutrition.Energy"], T["Nutrition.Kcal", Whole(v.EnergyKcal)], ReferenceIntake.Percent(v.EnergyKcal, ri.EnergyKcal));
+        yield return new(T["Nutrition.Fat"], Grams(v.Fat), ReferenceIntake.Percent(v.Fat, ri.Fat));
+        yield return new(T["Nutrition.Saturates"], Grams(v.Saturates), ReferenceIntake.Percent(v.Saturates, ri.Saturates), Sub: true);
+        yield return new(T["Nutrition.Carbohydrate"], Grams(v.Carbohydrate), ReferenceIntake.Percent(v.Carbohydrate, ri.Carbohydrate));
+        yield return new(T["Nutrition.Sugars"], Grams(v.Sugars), ReferenceIntake.Percent(v.Sugars, ri.Sugars), Sub: true);
+        yield return new(T["Nutrition.Fibre"], Grams(v.Fibre), null);
+        yield return new(T["Nutrition.Protein"], Grams(v.Protein), ReferenceIntake.Percent(v.Protein, ri.Protein));
+        yield return new(T["Nutrition.Salt"], Grams(v.Salt), ReferenceIntake.Percent(v.Salt, ri.Salt));
+    }
+
+    private string Grams(decimal value) => T["Nutrition.Grams", Amount(value)];
+
+    private string Note(NutritionPerServing s)
+    {
+        var swapped = s.Swapped
+            .Select(i => i < Marks.Count && Marks[i] is { } flag && FlagText.HasSwap(flag) ? T.ShortAction(flag) : null)
+            .OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var counted = swapped.Count > 0 ? T["Nutrition.Note.With", T.Text(TextRef.List(swapped))] + " " : "";
+        if (s.Certainty == NutritionCertainty.Estimate)
+        {
+            return counted + T["Nutrition.Note.Estimate"];
+        }
+
+        var missing = s.NotCounted.Where(i => i < Ingredients.Count).Select(i => ShoppingList.NameOf(Ingredients[i]));
+        return counted + T["Nutrition.Note.Rough", T.Text(TextRef.List(missing.Distinct(StringComparer.OrdinalIgnoreCase)))];
+    }
+
+    // Whole numbers for energy; grams whole from 10 g, with one decimal below (salt, fibre).
+    private static double Whole(decimal value) => (double)Math.Round(value, 0, MidpointRounding.AwayFromZero);
+
+    private static double Amount(decimal value) =>
+        (double)Math.Round(value, value >= 10m ? 0 : 1, MidpointRounding.AwayFromZero);
+}

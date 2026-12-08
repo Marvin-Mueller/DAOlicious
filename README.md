@@ -40,12 +40,17 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Every verdict explains itself.** Each problematic ingredient is listed with the
   reason, a substitute and where to find it in the shop. No black box.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
-  sorbitol, the 14 EU allergens plus pork and alcohol, diets (pescatarian, vegetarian,
-  vegan), dislikes, and "I do tolerate it" exceptions from your own experience.
+  sorbitol, salicylates, the 14 EU allergens plus single tree nuts, pork and alcohol,
+  nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
+  amounts are fine" and "I do tolerate it" exceptions from your own experience.
+- **The adapted recipe.** Switch between *Original* and *Adapted*: the substitutes go
+  into the ingredient lines with scaled amounts and are named in the steps.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
   amount and substitute follows the strictest verdict at the table.
 - **Check an ingredient.** Type it into the search and see at once what it means for
   each person.
+- **Nutri-Score and balanced plate.** Each person picks which score the recipe list
+  shows, computed at import for the original and the substituted recipe.
 
 **Collect**
 - **Import from anywhere.** Any recipe page with schema.org markup, a photo or PDF of a
@@ -59,13 +64,14 @@ and that is often lacking in histamine intolerance, where the project started.
   histamine hints for leftovers and fresh fish.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your
-  favourite markets, opening hours and the prices you paid.
+  favourite markets, opening hours, the prices you paid and your usual product per item.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether
   it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
   an ingredient the app does not know makes it "not sure", never green.
+- **Nutrition per person** at the end of the ingredients, counted with the substitutes
+  of the people you cook for, as an estimate from public tables.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
   ingredients each step needs, and "Tolerated it?" at the end.
-
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline.
 
