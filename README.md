@@ -42,7 +42,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
   sorbitol, salicylates, the 14 EU allergens plus single tree nuts, pork and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
-  amounts are fine" and "I do tolerate it" exceptions from your own experience.
+  amounts are fine" and "I do tolerate it" exceptions from your own experience (also up to an amount per
+  serving, suggested from the diary).
 - **The adapted recipe.** Switch between *Original* and *Adapted*: the substitutes go
   into the ingredient lines with scaled amounts and are named in the steps.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
@@ -70,6 +71,8 @@ and that is often lacking in histamine intolerance, where the project started.
   an ingredient the app does not know makes it "not sure", never green.
 - **Nutrition per person** at the end of the ingredients, counted with the substitutes
   of the people you cook for, as an estimate from public tables.
+- **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland
+  this month, from public seasonal calendars; it never changes the traffic light.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
   ingredients each step needs, and "Tolerated it?" at the end.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to

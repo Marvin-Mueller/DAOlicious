@@ -22,6 +22,7 @@
             {
                 <span class="row__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
             }
+            <SeasonMark Season="Recipe.Season" />
             @ChildContent
             @if (Tastes is { Count: > 0 } tastes)
             {

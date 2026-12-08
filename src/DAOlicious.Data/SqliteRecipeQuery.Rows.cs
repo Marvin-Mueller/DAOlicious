@@ -44,7 +44,8 @@ public sealed partial class SqliteRecipeQuery
         string? AddedAt,
         FoodTraits? Traits,
         string[] MainNames,
-        RecipeScores? Scores);
+        RecipeScores? Scores,
+        RecipeSeason? Season);
 
     private sealed record RowsSnapshot(FileStamp Stamp, IReadOnlyList<ListRow> Rows);
 
@@ -130,7 +131,7 @@ public sealed partial class SqliteRecipeQuery
 #pragma warning disable CA2100 // fixed column names or literals — no user input
         cmd.CommandText = $"""
             SELECT id, title, source_url, verdict, has_unfixable_core, flags_json, {FlagsVersionExpression(conn)}, image_path,
-                   {ListExtrasColumns(conn)}, {ColumnOrNull(conn, "nutrition_json")}
+                   {ListExtrasColumns(conn)}, {ColumnOrNull(conn, "nutrition_json")}, {ColumnOrNull(conn, "season_json")}
             FROM   recipes
             ORDER  BY verdict, title
             """;
@@ -164,7 +165,8 @@ public sealed partial class SqliteRecipeQuery
                 reader.IsDBNull(13) ? null : reader.GetString(13),
                 legacy ? null : ContainedTraits(flags),
                 MainNames(ingredients),
-                RecipeScores.Parse(reader.IsDBNull(14) ? null : reader.GetString(14))));
+                RecipeScores.Parse(reader.IsDBNull(14) ? null : reader.GetString(14)),
+                RecipeSeason.Parse(reader.IsDBNull(15) ? null : reader.GetString(15))));
         }
 
         return rows;

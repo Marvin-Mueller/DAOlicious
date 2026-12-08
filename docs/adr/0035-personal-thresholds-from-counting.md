@@ -115,3 +115,22 @@ experience, in grams.
   serving; inventing one would be a medical claim.
 - **Ask the "Tolerated it?" question with an amount**: more friction on a one-tap answer; the
   amount is already known from the recipe and the servings.
+
+## Addendum: stage 16c as built (2026-12-08)
+- **Stored shape of the amount (rule 3).** `Tolerated` stays a list of words; the amount of an
+  entry lives next to it in `ToleratedUpTo` (word → grams per serving). Same meaning as an
+  entry `{ word, maxGramsPerServing }`: an amount whose word is not on `Tolerated` means
+  nothing and is dropped on every save (`ToleratedAmounts.Keep`). This keeps `profiles.json`,
+  backups and exports readable by older images (a plain string list) without a custom
+  converter, and every place that only lists the words keeps working unchanged.
+- **Grams per flag (rule 5).** The scorer stores `grams` (one decimal) from mass units and the
+  dose data's own units; where the nutrition table counted the line, its grams win (more
+  units: volume through density, the food's own units). `flags_version` 6.
+- **What a tolerated line lifts (rule 6).** Histamine and lactose load as before, and its
+  dose-sensitive traits (fructose, sorbitol); never an allergen or a diet.
+- **Offer order.** A food whose only reason is a dose-sensitive trait that already has a trait
+  offer (also one put off with "Not now") gets no ingredient offer of its own: one question
+  per thing. Foods with an avoided trait without a threshold are found from the stored flags
+  of the logged and answered recipes (`DiaryHints.NotByAmount`).
+- **Not built:** editing the amount on the person page; the chip can be removed, and a word
+  typed by hand again means "any amount".
