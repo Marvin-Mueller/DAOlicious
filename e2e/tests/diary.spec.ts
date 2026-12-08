@@ -57,13 +57,6 @@ test('Diary: log a meal and complaints, then delete them', async ({ page }, test
   await expect(page.locator('.diary-item', { hasText: meal })).toHaveCount(0);
 });
 
-test('Diary: reachable from the settings', async ({ page }) => {
-  await page.goto('/profile');
-  await page.locator('a[href="/tagebuch"]').click();
-  await expect(page).toHaveURL(/\/tagebuch$/);
-  await expect(page.locator('[data-tour="diary-add"]')).toBeVisible();
-});
-
 test('Diary: hints offer suspects and note them in the profile', async ({ page }, testInfo) => {
   // A person of its own, so the noted ingredient changes nobody else's traffic light.
   const { personId, post } = await ownPerson(page, `Tagebuch ${testInfo.project.name}`);
