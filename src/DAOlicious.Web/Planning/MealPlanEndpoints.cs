@@ -144,20 +144,9 @@ public static class MealPlanEndpoints
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
             var audience = audiences.Resolve(ctx);
             var all = extras.GetAll();
-            var filter = new RecipeFilter(Audience: audience.Settings, Language: LanguagePreference.Resolve(ctx).Content);
-            IReadOnlyList<RecipeListItem> evaluated = [.. recipes.Query(filter)
-                .Where(r => !(all.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))];
-
-            // Planned neighbours outside the list (red for this party) still count for variety.
             var meals = plan.GetAll();
-            var known = evaluated.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
-            var missing = meals
-                .Where(m => m.Day >= weekStart.AddDays(-1) && m.Day <= weekStart.AddDays(7) && !known.Contains(m.RecipeId))
-                .Select(m => m.RecipeId)
-                .ToHashSet(StringComparer.Ordinal);
-            IReadOnlyList<RecipeListItem> planned = missing.Count == 0
-                ? []
-                : [.. recipes.Query(filter with { HideRed = false }).Where(r => missing.Contains(r.Id))];
+            var (evaluated, planned) = PlanCandidates.For(
+                recipes, all, audience.Settings, LanguagePreference.Resolve(ctx).Content, meals, weekStart.AddDays(-1), weekStart.AddDays(7));
 
             var filled = WeekFill.Suggest(evaluated, all, meals, weekStart, today, planned)
                 .Count(s => plan.Add(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));

@@ -294,6 +294,7 @@ app.MapShoppingPriceEndpoints();
 app.MapPantryEndpoints();
 app.MapProductEndpoints();
 app.MapMealPlanEndpoints();
+app.MapVoteEndpoints();
 app.MapDiaryEndpoints();
 app.MapShoppingShareEndpoints();
 app.MapShoppingLiveEndpoints();

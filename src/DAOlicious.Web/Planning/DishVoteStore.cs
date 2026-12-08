@@ -1,0 +1,110 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Planning;
+
+/// <summary>
+/// Votes on tonight's dish (ADR 0050, decision 6) in <c>dish-votes.json</c> in the household
+/// folder (ADR 0027; also in the backup and the export). At most one vote per day and meal;
+/// votes of past days are left out of every read and dropped on the next write, so nothing
+/// needs a background job. Holds ids and names of picks only, nothing about health.
+/// </summary>
+public sealed class DishVoteStore(HouseholdFolder household)
+{
+    /// <summary>File name in the household folder.</summary>
+    public const string FileName = "dish-votes.json";
+
+    private readonly Lock _gate = household.Gate;
+    private readonly JsonListFile<DishVote> _file = household.ListFile<DishVote>(FileName);
+
+    /// <summary>Path of the JSON file.</summary>
+    public string FilePath => _file.FilePath;
+
+    /// <summary>The vote on this day and meal, open or ended, or null.</summary>
+    public DishVote? Find(DateOnly day, MealSlot meal, DateOnly today)
+    {
+        lock (_gate)
+        {
+            return Load(today).FirstOrDefault(v => v.Day == day && v.Meal == meal);
+        }
+    }
+
+    /// <summary>
+    /// Starts a vote. An open vote on the same day and meal is kept and returned instead; an
+    /// ended one is replaced (its dish was taken off the plan again).
+    /// </summary>
+    public DishVote Start(
+        DateOnly day, MealSlot meal, string partyKey, IReadOnlyList<string> candidates, string? startedBy, DateTimeOffset now, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(candidates);
+        DishVote? result = null;
+        Change(today, all =>
+        {
+            result = all.FirstOrDefault(v => v.Day == day && v.Meal == meal && v.IsOpen);
+            if (result is not null)
+            {
+                return;
+            }
+
+            _ = all.RemoveAll(v => v.Day == day && v.Meal == meal);
+            result = new DishVote(
+                StoreText.NewId(), day, meal, partyKey ?? "", [.. candidates], new Dictionary<string, string>(StringComparer.Ordinal), startedBy, now);
+            all.Add(result);
+        });
+        return result!;
+    }
+
+    /// <summary>
+    /// One person's pick on an open vote; a new pick replaces the old one. Returns the changed
+    /// vote, or null when the vote is gone, ended or the recipe is not a candidate.
+    /// </summary>
+    public DishVote? Cast(string? voteId, string personId, string? recipeId, DateOnly today)
+    {
+        DishVote? result = null;
+        Change(today, all =>
+        {
+            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen && v.Candidates.Contains(recipeId ?? ""));
+            if (index < 0)
+            {
+                return;
+            }
+
+            var ballots = new Dictionary<string, string>(all[index].Ballots, StringComparer.Ordinal) { [personId] = recipeId! };
+            all[index] = result = all[index] with { Ballots = ballots };
+        });
+        return result;
+    }
+
+    /// <summary>Ends an open vote with its winner. Returns the ended vote, or null when it was already ended or is gone.</summary>
+    public DishVote? End(string? voteId, string winner, DateTimeOffset now, DateOnly today)
+    {
+        DishVote? result = null;
+        Change(today, all =>
+        {
+            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen);
+            if (index >= 0)
+            {
+                all[index] = result = all[index] with { EndedAt = now, Winner = winner };
+            }
+        });
+        return result;
+    }
+
+    private void Change(DateOnly today, Action<List<DishVote>> change)
+    {
+        lock (_gate)
+        {
+            var all = Load(today);
+            change(all);
+            _file.Save(all);
+        }
+    }
+
+    private List<DishVote> Load(DateOnly today) =>
+        _file.Load(v => !string.IsNullOrWhiteSpace(v.Id) && v.Candidates is { Count: > 0 })
+            ?.Where(v => v.Day >= today)
+            .Select(v => v with { Ballots = v.Ballots ?? new Dictionary<string, string>(), PartyKey = v.PartyKey ?? "" })
+            .ToList()
+        ?? [];
+}

@@ -56,32 +56,11 @@ public static class WeekFill
         ArgumentNullException.ThrowIfNull(extras);
         ArgumentNullException.ThrowIfNull(plan);
 
-        var recent = plan
-            .Where(m => m.Day >= weekStart.AddDays(-7) && m.Day < weekStart.AddDays(7))
-            .Select(m => m.RecipeId)
-            .ToHashSet(StringComparer.Ordinal);
-        var seed = MealPlanEndpoints.Iso(weekStart);
-
-        var candidates = evaluated
-            .Where(r => r.Verdict == Verdict.Green && !recent.Contains(r.Id))
-            .Select(r => (Recipe: r, Rank: Rank(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)))))
-            .Where(c => c.Rank is not null)
-            .OrderBy(c => c.Rank)
-            .ThenBy(c => Shuffle(seed, c.Recipe.Id))
-            .ThenBy(c => c.Recipe.Id, StringComparer.Ordinal)
-            .Select(c => (c.Recipe, Rank: c.Rank!.Value, Mains: MainsOf(c.Recipe)))
-            .ToList();
+        var recent = Recent(plan, weekStart.AddDays(-7), weekStart.AddDays(6));
+        var candidates = Ranked(evaluated, Verdict.Green, extras, recent, MealPlanEndpoints.Iso(weekStart));
 
         // Main ingredients per day around the week, from what is planned already (any verdict).
-        var mains = evaluated.Concat(planned ?? [])
-            .GroupBy(r => r.Id, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => MainsOf(g.First()), StringComparer.Ordinal);
-        var byDay = plan
-            .Where(m => m.Day >= weekStart.AddDays(-1) && m.Day <= weekStart.AddDays(7))
-            .GroupBy(m => m.Day)
-            .ToDictionary(
-                g => g.Key,
-                g => g.SelectMany(m => mains.GetValueOrDefault(m.RecipeId) ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase));
+        var byDay = MainsByDay(evaluated, planned, plan, weekStart.AddDays(-1), weekStart.AddDays(7));
 
         var picks = new List<(DateOnly Day, RecipeListItem Recipe)>();
         foreach (var day in OpenEvenings(plan, weekStart, today))
@@ -114,6 +93,42 @@ public static class WeekFill
         }
 
         return picks;
+    }
+
+    /// <summary>Ids of recipes planned from <paramref name="from"/> to <paramref name="to"/> (both included).</summary>
+    internal static HashSet<string> Recent(IReadOnlyList<PlannedMeal> plan, DateOnly from, DateOnly to) =>
+        plan.Where(m => m.Day >= from && m.Day <= to).Select(m => m.RecipeId).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Dinner candidates of one verdict that are not in <paramref name="recent"/>: main dishes
+    /// first, then untagged ones, soups and salads (never sides or desserts), shuffled stably by
+    /// <paramref name="seed"/> within a category.
+    /// </summary>
+    internal static List<(RecipeListItem Recipe, int Rank, HashSet<string> Mains)> Ranked(
+        IEnumerable<RecipeListItem> evaluated, Verdict verdict, IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlySet<string> recent, string seed) =>
+        [.. evaluated
+            .Where(r => r.Verdict == verdict && !recent.Contains(r.Id))
+            .Select(r => (Recipe: r, Rank: Rank(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)))))
+            .Where(c => c.Rank is not null)
+            .OrderBy(c => c.Rank)
+            .ThenBy(c => Shuffle(seed, c.Recipe.Id))
+            .ThenBy(c => c.Recipe.Id, StringComparer.Ordinal)
+            .Select(c => (c.Recipe, Rank: c.Rank!.Value, Mains: MainsOf(c.Recipe)))];
+
+    /// <summary>Main ingredients of the planned meals per day from <paramref name="from"/> to <paramref name="to"/> (any verdict).</summary>
+    internal static Dictionary<DateOnly, HashSet<string>> MainsByDay(
+        IReadOnlyList<RecipeListItem> evaluated, IReadOnlyList<RecipeListItem>? planned, IReadOnlyList<PlannedMeal> plan, DateOnly from, DateOnly to)
+    {
+        var mains = evaluated.Concat(planned ?? [])
+            .GroupBy(r => r.Id, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => MainsOf(g.First()), StringComparer.Ordinal);
+        return plan
+            .Where(m => m.Day >= from && m.Day <= to)
+            .GroupBy(m => m.Day)
+            .ToDictionary(
+                g => g.Key,
+                g => g.SelectMany(m => mains.GetValueOrDefault(m.RecipeId) ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase));
     }
 
     /// <summary>The recipe's stored season mask covers the planned day's month (ADR 0039); neutral recipes never do.</summary>
