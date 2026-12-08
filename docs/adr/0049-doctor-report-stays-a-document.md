@@ -17,7 +17,7 @@ What exists today:
 - The diary is personal (ADR 0025): `DiaryAccess` shows a diary only to the account linked
   to the person, or to every account of the household for people without one (children,
   people who never sign in). Every diary page and endpoint goes through it.
-- The report `/tagebuch/bericht` (ADR 0025 stage 3) shows one person over 2, 4 or 8 weeks:
+- The report `/tagebuch/bericht` (ADR 0025 stage 3) shows one person over 2, 4 or 12 weeks:
   the person's settings (intolerances, phase, test foods, FODMAP groups, not tolerated and
   tolerated foods), counts of meals and complaints, the counted hints, nutrition per day
   (wish 12f), and every entry with its free-text note. "Print or save as PDF" uses the
@@ -51,7 +51,7 @@ What exists today:
    defaults.
 3. **The document says what it is.** The printed report ends with one line: created on
    (date and time, household time zone), for whom, the period, and which parts are
-   included or left out ("Notes left out by NAME"). A reader can see that the document is
+   included or left out ("Notes and nutrition left out"). A reader can see that the document is
    a chosen excerpt and when it was made; no claim beyond that.
 4. **Only those who may see the diary.** The report keeps going through `DiaryAccess`; no
    new rule. A person with a linked account is the only one who can create their report

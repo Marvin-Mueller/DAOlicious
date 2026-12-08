@@ -328,6 +328,11 @@ Read-only access to a person's diary report, with explicit consent.
   texts, no other household data. Alternatively the existing PDF; the ADR weighs whether a
   link is worth the extra unauthenticated page (the reason `share-recipe-link` was
   rejected); if not, the feature is the PDF plus consent log and goes to rejected.md.
+- **Design (29a):** [ADR 0049](../adr/0049-doctor-report-stays-a-document.md) and
+  [plan](auto-2026-12-08-care-share-design.md): no link (rejected.md, 2026-12-08); the
+  report stays a document the person hands over, and 29b lets the person choose its parts
+  (notes off by default) with a line on the document that says what it contains. No
+  sharing log: the app cannot see what happens to a PDF.
 
 ## 30 Reminders without spam
 
