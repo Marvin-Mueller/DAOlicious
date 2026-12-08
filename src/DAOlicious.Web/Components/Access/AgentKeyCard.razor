@@ -6,13 +6,7 @@
     <p class="group__title">@T["Access.Agent.Title"]</p>
     @if (_newKey is not null)
     {
-        <p class="hint">@T["Access.Agent.New"]</p>
-        <label for="agent-key" class="visually-hidden">@T["Access.Agent.Title"]</label>
-        <input id="agent-key" class="input access-secret" readonly value="@_newKey" />
-        <div class="sheet__actions" data-share-from="agent-key" data-share-title="@T["Access.Agent.Title"]">
-            <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Access.Link.Copy"]</button>
-            <p class="hint" role="status" data-copy-status="@T["Access.Link.Copied"]"></p>
-        </div>
+        <SecretOnce Id="agent-key" Title="@T["Access.Agent.Title"]" Hint="@T["Access.Agent.New"]" Value="@_newKey" />
     }
     else if (_current is { } key)
     {
