@@ -42,9 +42,9 @@
         }
         @if (IsFavourite && CanEditNotes)
         {
-            <button type="button" class="btn btn--quiet btn--sm market__note-btn" popovertarget="@SheetId"
-                    aria-label="@T["Markets.Notes.Open", Market.Name]">
-                <Icon Name="@(Notes.Count == 0 ? "plus" : "pencil")" />@(Notes.Count == 0 ? T["Markets.Notes.Add"] : T["Markets.Notes.Edit"])
+            @* The visible text stays the accessible name (WCAG 2.5.3); the market name is added for screen readers. *@
+            <button type="button" class="btn btn--quiet btn--sm market__note-btn" popovertarget="@SheetId">
+                <Icon Name="@(Notes.Count == 0 ? "plus" : "pencil")" />@(Notes.Count == 0 ? T["Markets.Notes.Add"] : T["Markets.Notes.Edit"])<span class="visually-hidden"> (@Market.Name)</span>
             </button>
             <div id="@SheetId" popover class="sheet" aria-labelledby="@(SheetId)-title" data-open="@(OpenNotes ? "" : null)">
                 <div class="sheet__head">

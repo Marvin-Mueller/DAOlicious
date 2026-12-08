@@ -1,0 +1,10 @@
+{
+  "loadedAt": "2026-12-07T08:00:00+00:00",
+  "radiusM": 1500,
+  "origin": "location",
+  "markets": [
+    { "id": "node/e2e-11", "chain": "migros", "name": "Migros Beispielplatz", "address": "Beispielplatz 2, 8000 Zürich", "openingHours": "Mo-Sa 08:00-20:00", "lat": 47.381, "lon": 8.541, "distanceM": 120 },
+    { "id": "node/e2e-12", "chain": "coop", "name": "Coop Musterstrasse", "address": "Musterstrasse 5, 8000 Zürich", "openingHours": "Mo-Sa 08:00-20:00", "lat": 47.382, "lon": 8.542, "distanceM": 340 },
+    { "id": "node/e2e-13", "chain": "migros", "name": "Migros Demoweg", "address": "Demoweg 9, 8000 Zürich", "openingHours": "Mo-Sa 08:00-19:00", "lat": 47.383, "lon": 8.539, "distanceM": 610 }
+  ]
+}

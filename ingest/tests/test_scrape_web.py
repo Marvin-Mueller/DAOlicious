@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-import daolicious_ingest.import_recipes as ir
+import daolicious_ingest.recipe_images as ir
 import daolicious_ingest.scrape_web as sw
 from daolicious_ingest.import_recipes import error_code, is_refreshable_url
 from daolicious_ingest.scrape_chefkoch import RobotsBlockedError
