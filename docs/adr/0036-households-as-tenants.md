@@ -201,6 +201,11 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
 - **Decision 6 changed:** the public shopping share link asks the request's household, then
   every kept household in turn instead of a global `links.json`; with a handful of households
   this is cheaper than keeping a second index in step. Revisit with 17f (public sign-up).
+- **Account actions stay in the household:** removing another account works only for an
+  account of the same household (`HouseholdInvites.MayRemove`), and "delete my account" counts
+  only the own household's accounts, so no household is left without access. The agent key
+  (ADR 0038) is app-wide and belongs to the operator: only accounts of household one see the
+  card and may create, renew or revoke it (`HouseholdInvites.IsOperator`).
 
 ## Amendment 2026-12-08 (wish 17e)
 - **Sharing as built:** `IRecipeCommands.Share` adds the receiver's membership (an unclaimed

@@ -136,10 +136,8 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await neighbour.goto(recipe);
   await expect(neighbour.locator('.recipe-shared-from')).toBeVisible();
   await neighbour.goto('/profile');
-  const neighbourRemove = neighbour.locator('#zugang .delete-account');
-  await neighbourRemove.locator('summary').click();
-  await neighbourRemove.locator('form[action="/konto/loeschen"] button').click();
-  await expect(neighbour).toHaveURL(/\/anmelden\?geloescht=1/);
+  // Kim is the only account of the new household, so it cannot delete itself.
+  await expect(neighbour.locator('#zugang .delete-account .hint')).toBeVisible();
   await neighbourContext.close();
   // The used link is gone; Mika goes again to keep the shared demo data as it was.
   await page.goto('/profile');

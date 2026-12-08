@@ -169,6 +169,29 @@ public sealed class HouseholdInviteTests : IDisposable
     }
 
     [Fact]
+    public void Remove_OnlyReachesAccountsOfTheSameHousehold()
+    {
+        var home = new Account { Id = "a1" };
+        var homeOther = new Account { Id = "a2" };
+        var invited = new Account { Id = "b1", HouseholdId = "abcdefghij" };
+        var invitedOther = new Account { Id = "b2", HouseholdId = "abcdefghij" };
+
+        Assert.True(HouseholdInvites.MayRemove(home, homeOther));
+        Assert.True(HouseholdInvites.MayRemove(invited, invitedOther));
+        Assert.False(HouseholdInvites.MayRemove(invited, home));
+        Assert.False(HouseholdInvites.MayRemove(home, invited));
+        Assert.False(HouseholdInvites.MayRemove(home, home));
+        Assert.False(HouseholdInvites.MayRemove(home, null));
+    }
+
+    [Fact]
+    public void AgentKey_BelongsToHouseholdOneOnly()
+    {
+        Assert.True(HouseholdInvites.IsOperator(new Account { Id = "a1" }));
+        Assert.False(HouseholdInvites.IsOperator(new Account { Id = "b1", HouseholdId = "abcdefghij" }));
+    }
+
+    [Fact]
     public void For_AccountOfACreatedHousehold_GetsThatHousehold()
     {
         var registry = Registry();
