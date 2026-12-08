@@ -31,8 +31,31 @@ internal static class AccessEndpoints
             var people = ctx.RequestServices.GetRequiredService<Profiles.ProfileStore>();
             var person = people.GetAll().FirstOrDefault(p => p.Id == form["person"].ToString());
             var name = (person?.Name ?? form["name"].ToString()).Trim();
-            var token = store.Invite(me.Id, name.Length <= PasskeyTarget.MaxNameLength ? name : null, forProfileId: person?.Id);
+            // The new account joins the inviter's household (ADR 0036, decision 4).
+            var token = store.Invite(
+                me.Id, name.Length <= PasskeyTarget.MaxNameLength ? name : null, forProfileId: person?.Id, householdId: me.HouseholdId);
             OneTimeSecret.Put(ctx, OneTimeSecret.InvitationLink, token, AccountEndpoints.SettingsPath);
+            return Results.LocalRedirect(Back(form, me));
+        });
+
+        // Start a new household (wish 17c, ADR 0036 decision 7): only accounts of household one
+        // (the operator household) may; whoever registers a passkey with the link becomes the
+        // first account of a fresh, empty household.
+        _ = app.MapPost("/konto/haushalt-einladen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        {
+            if (Me(ctx, store, users) is not { } me || !Household.HouseholdInvites.MayStartHousehold(me))
+            {
+                return Results.Forbid();
+            }
+
+            var name = form["haushalt"].ToString().Trim();
+            if (name.Length is 0 or > Household.HouseholdInvites.MaxNameLength)
+            {
+                return Results.LocalRedirect(Back(form, me));
+            }
+
+            var token = store.Invite(me.Id, newHousehold: name);
+            OneTimeSecret.Put(ctx, OneTimeSecret.HouseholdLink, token, AccountEndpoints.SettingsPath);
             return Results.LocalRedirect(Back(form, me));
         });
 
@@ -56,7 +79,13 @@ internal static class AccessEndpoints
                 return Results.Forbid();
             }
 
-            _ = store.RemoveInvitation(form["id"].ToString());
+            // Only an invitation of my own household (or one I made) can be ended from here.
+            var id = form["id"].ToString();
+            if (store.OpenInvitations().Any(i => i.Id == id && Household.HouseholdInvites.BelongsTo(i, me)))
+            {
+                _ = store.RemoveInvitation(id);
+            }
+
             return Results.LocalRedirect(Back(form, me));
         });
 

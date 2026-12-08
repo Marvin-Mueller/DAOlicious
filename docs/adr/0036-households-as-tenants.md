@@ -182,3 +182,22 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   households (photo names are random, a recipe's photos follow its extras); moving them into
   the household folder belongs to 17c. The restore queues missing recipes as import jobs for
   `home` until import jobs carry the household (see the part 2 amendment).
+
+## Amendment 2026-12-08 (wish 17c, in progress)
+- **Index as built:** `Household/HouseholdIndex` reads `households.json`; an entry counts only
+  when its directory is exactly `households/<id>`, so a hand-edited index cannot point at
+  household one's folder. `HouseholdRegistry` builds a listed household on first use and keeps
+  it; `Kept` lists them for the backup.
+- **Invitations:** `Invitation.HouseholdId` (the inviter's, null = household one) and
+  `Invitation.NewHousehold` (name). The new household is created when its first passkey is
+  saved (`HouseholdInvites.Join`), so an unused link leaves nothing behind. Only accounts of
+  household one may start a household; accounts see and end only their household's
+  invitations.
+- **Preconditions met:** an account of an unknown household is signed out
+  (`UnknownHouseholdMiddleware`); requests with an extension or app token are pinned to that
+  account's household before endpoint parameters are bound; import jobs carry the household
+  (`--household` for link import and saved drafts); import drafts live per household
+  (household one's stay next to the DB); the accounts index keeps household one's gate.
+- **Decision 6 changed:** the public shopping share link asks the request's household, then
+  every kept household in turn instead of a global `links.json`; with a handful of households
+  this is cheaper than keeping a second index in step. Revisit with 17f (public sign-up).
