@@ -678,6 +678,8 @@
   "Roadmap.Live": "Listo",
   "Roadmap.MoreIdeas.one": "Una idea más",
   "Roadmap.MoreIdeas.other": "{0} ideas más",
+  "Roadmap.MoreLive.one": "Una función más",
+  "Roadmap.MoreLive.other": "{0} funciones más",
   "Roadmap.Offline": "Ahora no se puede acceder a GitHub",
   "Roadmap.Planned": "Previsto",
   "Roadmap.Planned.Empty": "Ahora no hay nada previsto",

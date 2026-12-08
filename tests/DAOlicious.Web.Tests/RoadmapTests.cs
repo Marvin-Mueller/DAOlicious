@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.News;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Roadmap;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -292,6 +294,44 @@ public sealed class RoadmapTests : IDisposable
 
         var planned = await client.GetStringAsync(new Uri("/entwicklung?zeige=geplant", UriKind.Relative));
         Assert.Contains("roadmap__col roadmap__col--active\" aria-labelledby=\"col-planned\"", planned, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Live_ListsEveryTitledNewEntry_NewestFirst()
+    {
+        static ChangeEntry Entry(ChangeKind kind, string? title)
+        {
+            return new("k", kind, title, "text", null);
+        }
+
+        var versions = new List<ChangeVersion>
+        {
+            new("2026.12.07", new DateOnly(2026, 12, 7), [.. Enumerable.Range(1, 20).Select(i => Entry(ChangeKind.New, $"Feature {i}")), Entry(ChangeKind.Improved, "Better"), Entry(ChangeKind.New, null)]),
+            new("2026.06.29", new DateOnly(2026, 6, 29), [Entry(ChangeKind.New, "Old feature")]),
+        };
+
+        var live = LiveList.From(versions);
+
+        Assert.Equal(21, live.Count);
+        Assert.Equal(new LiveItem(new DateOnly(2026, 12, 7), "Feature 1"), live[0]);
+        Assert.Equal(new LiveItem(new DateOnly(2026, 6, 29), "Old feature"), live[^1]);
+    }
+
+    [Fact]
+    public async Task Page_ShowsEveryLiveFeature_FoldingAwayTheOlderOnes()
+    {
+        await using var baseFactory = new ProfileTestFactory(new FakeRecipeQuery(), new ProfileStore(Path.Combine(_dir, "profiles.json")));
+        await using var factory = baseFactory.WithWebHostBuilder(b => b.ConfigureServices(s =>
+                s.AddHttpClient(RoadmapSource.ClientName).ConfigurePrimaryHttpMessageHandler(() => new FakeGitHub())));
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var live = LiveList.From(NewsCatalog.Shared.Versions(UiLanguage.German));
+        Assert.True(live.Count > LiveList.Shown, "The shipped changelog has more features than the page shows open.");
+
+        var html = await client.GetStringAsync(new Uri("/entwicklung?zeige=live", UriKind.Relative));
+
+        Assert.Contains($"Live<span class=\"roadmap__count\">{live.Count}</span>", html, StringComparison.Ordinal);
+        Assert.Contains($"{live.Count - LiveList.Shown} weitere Features", html, StringComparison.Ordinal);
+        Assert.Contains(WebUtility.HtmlEncode(live[^1].Title), html, StringComparison.Ordinal);
     }
 
     private static string Root()

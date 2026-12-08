@@ -678,6 +678,8 @@
   "Roadmap.Live": "Live",
   "Roadmap.MoreIdeas.one": "No en Idee",
   "Roadmap.MoreIdeas.other": "{0} wiiteri Idee",
+  "Roadmap.MoreLive.one": "No es Feature",
+  "Roadmap.MoreLive.other": "{0} wiiteri Features",
   "Roadmap.Offline": "GitHub isch grad nöd erreichbar",
   "Roadmap.Planned": "Planet",
   "Roadmap.Planned.Empty": "Grad isch nüt planet",

@@ -92,14 +92,24 @@
     <section class="roadmap__col @Active(Live)" aria-labelledby="col-live">
         <h2 id="col-live" class="section__title roadmap__title">@T["Roadmap.Live"]<span class="roadmap__count">@_live.Count</span></h2>
         <ul class="list">
-            @foreach (var (date, title) in _live)
+            @foreach (var item in _live.Take(LiveList.Shown))
             {
-                <li class="roadmap-item">
-                    <span class="roadmap-item__title">@title</span>
-                    <time class="roadmap-item__ref" datetime="@date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@date.ToString(T["Roadmap.DateFormat"], T.Language.Culture)</time>
-                </li>
+                @LiveRow(item)
             }
         </ul>
+        @if (_live.Count > LiveList.Shown)
+        {
+            @* Older features folded away like the rest of the backlog (native details, no JS). *@
+            <details class="roadmap__all">
+                <summary class="roadmap__more">@T.Plural("Roadmap.MoreLive", _live.Count - LiveList.Shown)<Icon Name="chevron-down" Class="roadmap__chevron" /></summary>
+                <ul class="list">
+                    @foreach (var item in _live.Skip(LiveList.Shown))
+                    {
+                        @LiveRow(item)
+                    }
+                </ul>
+            </details>
+        }
         <a href="/neuigkeiten" class="roadmap__more">@T["Roadmap.AllNews"]<Icon Name="chevron-right" /></a>
     </section>
 </div>
@@ -109,13 +119,12 @@
     private const string Planned = "geplant";
     private const string Working = "arbeit";
     private const string Live = "live";
-    private const int LiveShown = 12;
 
     [SupplyParameterFromQuery(Name = "zeige")] private string? Show { get; set; }
 
     private string _show = Working;
     private RoadmapBoard? _board;
-    private List<(DateOnly Date, string Title)> _live = [];
+    private IReadOnlyList<LiveItem> _live = [];
 
     private string PlannedCount => _board is not { BacklogRead: true } ? "" : _board.Planned.Count.ToString(T.Language.Culture);
     private string WorkingCount => _board?.InProgress.Count.ToString(T.Language.Culture) ?? "";
@@ -147,9 +156,13 @@
     protected override async Task OnInitializedAsync()
     {
         _show = Show is Planned or Working or Live ? Show : Working;
-        _live = [.. NewsCatalog.Shared.Versions(T.Language)
-            .SelectMany(v => v.Of(ChangeKind.New).Where(e => e.Title is not null).Select(e => (v.Date, e.Title!)))
-            .Take(LiveShown)];
+        _live = LiveList.From(NewsCatalog.Shared.Versions(T.Language));
         _board = await Roadmap.GetAsync();
     }
+
+    private RenderFragment LiveRow(LiveItem item) =>
+        @<li class="roadmap-item">
+            <span class="roadmap-item__title">@item.Title</span>
+            <time class="roadmap-item__ref" datetime="@item.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@item.Date.ToString(T["Roadmap.DateFormat"], T.Language.Culture)</time>
+        </li>;
 }
