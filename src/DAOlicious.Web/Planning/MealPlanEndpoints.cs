@@ -32,6 +32,9 @@ public static class MealPlanEndpoints
     /// <summary>Query parameter on the week after "Fill the week": how many dinners were planned.</summary>
     public const string FilledParam = "gefuellt";
 
+    /// <summary>Form field and query parameter of the fill mode ("Surprise me", ADR 0057).</summary>
+    public const string ModeParam = "modus";
+
     /// <summary>How far ahead a recipe can be planned.</summary>
     public const int DaysAhead = 28;
 
@@ -188,9 +191,13 @@ public static class MealPlanEndpoints
             var (evaluated, planned) = PlanCandidates.For(
                 recipes, all, audience.Settings, LanguagePreference.Resolve(ctx).Content, meals, weekStart.AddDays(-1), weekStart.AddDays(7));
 
-            var filled = WeekFill.Suggest(evaluated, all, meals, weekStart, today, planned)
+            // "Surprise me" (ADR 0057): only dishes everyone of the party liked, same rules after that.
+            var liked = WeekFillMode.IsLiked(form[ModeParam]);
+            var mode = liked ? WeekFillMode.Liked(all, audience.People) : WeekFillMode.Plain;
+            var filled = WeekFill.Suggest(evaluated, all, meals, weekStart, today, planned, mode)
                 .Count(s => plan.Add(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
-            return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}");
+            var modeQuery = liked ? $"&{ModeParam}={WeekFillMode.LikedValue}" : string.Empty;
+            return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}{modeQuery}");
         });
 
         // The rest of the shown week (from today) onto the shopping list, each meal for its party.

@@ -1,0 +1,58 @@
+/* Cooking course paths (ADR 0058): the numbered step list (a pattern the article page family
+   can reuse, documented in docs/design/README.md) and the quiet progress lines. Tokens only. */
+
+.steps-list {
+    list-style: none;
+    margin: var(--space-5) 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+    counter-reset: step;
+}
+
+.steps-list > li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: var(--space-3);
+    counter-increment: step;
+}
+
+.steps-list > li::before {
+    content: counter(step);
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-weight: 600;
+}
+
+.steps-list__why {
+    margin: 0.25rem 0 var(--space-2);
+    line-height: var(--leading-body);
+}
+
+.steps-list .list { margin: 0; }
+
+.path-progress {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+
+.path-progress .icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--color-accent);
+}
+
+.path-progress--warn,
+.path-progress--warn .icon { color: var(--color-warn); }
+
+.diary-phase__path { margin: var(--space-3) 0 0; }

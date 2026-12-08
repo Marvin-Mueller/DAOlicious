@@ -19,6 +19,8 @@
     <!-- Knowledge articles (ADR 0041): one file per article plus the shared sources. -->
     <EmbeddedResource Include="Articles\*.md" LogicalName="DAOlicious.Web.Articles.%(Filename)%(Extension)" WithCulture="false" />
     <EmbeddedResource Include="Articles\sources.json" LogicalName="DAOlicious.Web.Articles.sources.json" WithCulture="false" />
+    <!-- Cooking course paths (ADR 0058): one file per path, next to the articles they link. -->
+    <EmbeddedResource Include="Articles\Paths\*.md" LogicalName="DAOlicious.Web.CoursePaths.%(Filename)%(Extension)" WithCulture="false" />
     <!-- "News": CHANGELOG.md is the English changelog; German (the source of keys) and Spanish live next to the UI texts. -->
     <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="DAOlicious.Web.News.en.md" WithCulture="false" />
     <EmbeddedResource Include="Locales\changelog\*.md" LogicalName="DAOlicious.Web.News.%(Filename).md" WithCulture="false" />

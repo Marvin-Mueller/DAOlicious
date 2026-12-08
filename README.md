@@ -69,7 +69,7 @@ and that is often lacking in histamine intolerance, where the project started.
   finds the recipes that use up what is left, those using most of it first.
 
 **Plan, shop, cook**
-- **Week plan** with a traffic light per dish, "Fill the week" with green dinners,
+- **Week plan** with a traffic light per dish, "Fill the week" with green dinners or, with "Surprise me", dishes everyone liked,
   dishes you can move to another day, cooking ahead for later days and the freezer
   (bought once), frozen portions kept under "At home" and offered first when you plan a
   day, histamine hints for leftovers and fresh fish, and roughly what the week's shopping
