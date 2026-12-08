@@ -4,7 +4,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Names of diets and food traits (allergens, pork, alcohol, fructose, sorbitol, FODMAP groups, legumes) from the person's view, and the
+/// Names of diets and food traits (allergens, single nuts, pork, alcohol, fructose, sorbitol, FODMAP groups, legumes, nightshades) from the person's view, and the
 /// order in which they are offered (ADR 0007). The one place for these labels: settings,
 /// guest sheet and the reasons under "Why?" all use it, in sentence form (<see cref="TraitWord"/>)
 /// or as a standalone name (<see cref="TraitName"/>).
@@ -18,24 +18,54 @@ public static class TraitText
     public static readonly FoodTraits[] Common =
         [
             FoodTraits.Gluten, FoodTraits.Milk, FoodTraits.Egg, FoodTraits.TreeNuts, FoodTraits.Peanut, FoodTraits.Soy,
-            FoodTraits.Fructose, FoodTraits.Sorbitol,
         ];
 
-    /// <summary>The remaining EU allergens and further avoidable traits, behind "more".</summary>
-    public static readonly FoodTraits[] More =
+    /// <summary>Traits with a published threshold per serving: "small amounts are fine" (ADR 0028).</summary>
+    public static readonly FoodTraits[] Dosable = [FoodTraits.Fructose, FoodTraits.Sorbitol];
+
+    /// <summary>
+    /// The eight single tree nuts (wish 10a): members of the family <see cref="FoodTraits.TreeNuts"/>,
+    /// for people who react to some nuts only. "Nuts" still covers them all.
+    /// </summary>
+    public static readonly FoodTraits[] SingleNuts =
     [
-        FoodTraits.Fish, FoodTraits.Crustaceans, FoodTraits.Molluscs, FoodTraits.Sesame, FoodTraits.Celery,
-        FoodTraits.Mustard, FoodTraits.Lupin, FoodTraits.Sulphites, FoodTraits.Pork, FoodTraits.Alcohol,
-        FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol,
-        FoodTraits.Legumes,
+        FoodTraits.Almond, FoodTraits.Hazelnut, FoodTraits.Walnut, FoodTraits.Cashew,
+        FoodTraits.Pistachio, FoodTraits.Pecan, FoodTraits.BrazilNut, FoodTraits.Macadamia,
     ];
+
+    /// <summary>
+    /// The catalogue of the picker (ADR 0029): every selectable trait in exactly one group, in
+    /// display order. Members of a family (<see cref="Members"/>) follow their parent and are not
+    /// listed here. New traits get one entry here; no page keeps its own list.
+    /// </summary>
+    public static readonly TraitGroup[] Groups =
+    [
+        new(new TextRef("People.Allergies.Group.Allergens"),
+        [
+            FoodTraits.Gluten, FoodTraits.Milk, FoodTraits.Egg, FoodTraits.TreeNuts, FoodTraits.Peanut, FoodTraits.Soy,
+            FoodTraits.Fish, FoodTraits.Crustaceans, FoodTraits.Molluscs, FoodTraits.Sesame, FoodTraits.Celery,
+            FoodTraits.Mustard, FoodTraits.Lupin, FoodTraits.Sulphites,
+        ]),
+        new(new TextRef("People.Allergies.Group.Sugars"),
+        [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol]),
+        new(new TextRef("People.Allergies.Group.Plants"), [FoodTraits.Legumes, FoodTraits.Nightshades]),
+        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.Pork, FoodTraits.Alcohol]),
+    ];
+
+    /// <summary>Members of a family parent, shown indented under it (empty for any other trait).</summary>
+    public static IReadOnlyList<FoodTraits> Members(FoodTraits parent) =>
+        parent == FoodTraits.TreeNuts ? SingleNuts : [];
+
+    /// <summary>Every trait a person can tick, in catalogue order (parents before their members).</summary>
+    public static readonly FoodTraits[] Choices =
+        [.. Groups.SelectMany(g => g.Traits).SelectMany(t => (FoodTraits[])[t, .. Members(t)])];
 
     /// <summary>Every trait in display order (incl. those only reachable via a diet).</summary>
     private static readonly FoodTraits[] DisplayOrder =
-        [.. Common, .. More, FoodTraits.Meat, FoodTraits.Honey, FoodTraits.AnimalRennet];
+        [.. Choices, FoodTraits.Meat, FoodTraits.Honey, FoodTraits.AnimalRennet];
 
     /// <summary>Selectable traits a person can tick individually.</summary>
-    public static FoodTraits Selectable => Common.Concat(More).Aggregate(FoodTraits.None, (all, t) => all | t);
+    public static FoodTraits Selectable => Choices.Aggregate(FoodTraits.None, (all, t) => all | t);
 
     /// <summary>Label of a diet.</summary>
     public static string DietName(this Texts t, Diet diet)
@@ -68,6 +98,14 @@ public static class TraitText
             FoodTraits.Soy => t["Trait.Soy"],
             FoodTraits.Milk => t["Trait.Milk"],
             FoodTraits.TreeNuts => t["Trait.TreeNuts"],
+            FoodTraits.Almond => t["Trait.Almond"],
+            FoodTraits.Hazelnut => t["Trait.Hazelnut"],
+            FoodTraits.Walnut => t["Trait.Walnut"],
+            FoodTraits.Cashew => t["Trait.Cashew"],
+            FoodTraits.Pecan => t["Trait.Pecan"],
+            FoodTraits.BrazilNut => t["Trait.BrazilNut"],
+            FoodTraits.Pistachio => t["Trait.Pistachio"],
+            FoodTraits.Macadamia => t["Trait.Macadamia"],
             FoodTraits.Celery => t["Trait.Celery"],
             FoodTraits.Mustard => t["Trait.Mustard"],
             FoodTraits.Sesame => t["Trait.Sesame"],
@@ -85,6 +123,7 @@ public static class TraitText
             FoodTraits.Gos => t["Trait.Gos"],
             FoodTraits.Mannitol => t["Trait.Mannitol"],
             FoodTraits.Legumes => t["Trait.Legumes"],
+            FoodTraits.Nightshades => t["Trait.Nightshades"],
             FoodTraits.None => "",
             _ => trait.ToString(),
         };
@@ -108,3 +147,8 @@ public static class TraitText
     public static string TraitNames(this Texts t, FoodTraits traits) =>
         string.Join(", ", DisplayOrder.Where(d => traits.HasFlag(d)).Select(t.TraitName));
 }
+
+/// <summary>One heading of the allergy picker with its traits (<see cref="TraitText.Groups"/>).</summary>
+/// <param name="Title">Heading of the group.</param>
+/// <param name="Traits">Traits in display order; family members are not listed.</param>
+public sealed record TraitGroup(TextRef Title, IReadOnlyList<FoodTraits> Traits);

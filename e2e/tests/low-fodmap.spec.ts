@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
 // "Low FODMAP" on the person page (wish 8a): one tap ticks the five FODMAP groups and the
-// lactose switch, opens "More" so the new groups are visible, and a second tap clears them.
+// lactose switch, opens "All" so the new groups are visible, and a second tap clears them.
 // Nothing is saved, so the shared demo data stays as it is.
 test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async ({ page }) => {
   await page.goto('/profile/person/neu');
@@ -20,7 +20,7 @@ test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async 
   await expect(shortcut).toBeChecked();
   for (const g of groups) await expect(box(g)).toBeChecked();
   await expect(lactose).toBeChecked();
-  await expect(form.locator('[data-traits-more]')).toHaveAttribute('open', '');
+  await expect(form.locator('.traits__all')).toHaveAttribute('open', '');
   await expect(groupChip('Gos')).toBeVisible();
   await expect(box('Egg')).not.toBeChecked();
   await expectNoHorizontalScroll(page);
@@ -41,6 +41,13 @@ test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async 
   await lactoseToggle.click();
   await expect(lactose).toBeChecked();
   await expect(shortcut).toBeChecked();
+
+  // The picker search treats the shortcut like a chip and brings it back when cleared.
+  const search = form.locator('[data-trait-search]');
+  await search.fill('sesam');
+  await expect(chip).toBeHidden();
+  await search.fill('');
+  await expect(chip).toBeVisible();
 
   await chip.click();
   for (const g of groups) await expect(box(g)).not.toBeChecked();

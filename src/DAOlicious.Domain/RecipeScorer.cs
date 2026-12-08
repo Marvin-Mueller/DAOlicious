@@ -15,7 +15,8 @@ namespace DAOlicious.Domain;
 /// </summary>
 public sealed class RecipeScorer(
     IIntoleranceProfileLookup profiles,
-    ISubstitutionLookup substitutions)
+    ISubstitutionLookup substitutions,
+    ITraitDoseLookup? doses = null)
 {
     /// <summary>
     /// Calculates the RecipeAssessment for the given ingredients and settings.
@@ -36,11 +37,14 @@ public sealed class RecipeScorer(
     /// (load, structural role, substitution). This is the person-independent part that ingest
     /// persists; the per-person verdict is derived from it by <see cref="VerdictRule"/>.
     /// </summary>
-    public IReadOnlyList<FlaggedIngredient> CollectFlags(IReadOnlyList<RecipeIngredient> ingredients)
+    /// <param name="ingredients">The recipe lines.</param>
+    /// <param name="servings">Portions the amounts are for; null = unknown (doses stay unknown).</param>
+    public IReadOnlyList<FlaggedIngredient> CollectFlags(IReadOnlyList<RecipeIngredient> ingredients, int? servings = null)
     {
         ArgumentNullException.ThrowIfNull(ingredients);
 
         var flags = new List<FlaggedIngredient>();
+        var doseLines = new List<DoseLine>();
         foreach (var ingredient in ingredients)
         {
             var profile = profiles.LookupProfile(ingredient.CanonicalName, ingredient.RawText);
@@ -69,9 +73,17 @@ public sealed class RecipeScorer(
                 MayContain: load.MayContain,
                 Alternatives: candidates,
                 CanonicalName: ingredient.CanonicalName));
+            doseLines.Add(new DoseLine(load.AnyTraits, ingredient.Amount, doses?.Lookup(ingredient.CanonicalName)));
         }
 
-        return flags;
+        if (doses is null)
+        {
+            return flags;
+        }
+
+        // Amounts are classed per recipe, not per line: small lines of one trait add up.
+        var classes = TraitDoseRule.ClassifyRecipe(doseLines, servings, doses.Thresholds);
+        return [.. flags.Select((flag, i) => flag with { Doses = classes[i] })];
     }
 
     /// <summary>

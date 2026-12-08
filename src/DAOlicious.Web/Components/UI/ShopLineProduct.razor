@@ -1,0 +1,13 @@
+@using DAOlicious.Web.Shopping
+@* The household's product on an open line ("Our product at Coop: Valflora lactose-free 1 l"),
+   set in the item sheet (wish 11c). Display only: it never changes the line's verdict. *@
+<span class="shop-item__note shop-item__note--mine">
+    <Icon Name="basket" /><span>@(Product.Market is null
+        ? T["Shopping.Product.Line", Product.Product]
+        : T["Shopping.Product.LineAt", Product.Product, Product.Market])</span>
+</span>
+
+@code {
+    /// <summary>The product shown for the line (the trip market's, else the usual one).</summary>
+    [Parameter, EditorRequired] public ItemProduct Product { get; set; } = default!;
+}

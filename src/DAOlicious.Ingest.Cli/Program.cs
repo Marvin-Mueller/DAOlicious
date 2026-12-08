@@ -35,7 +35,11 @@ var sighi = sighiCachePath is not null
 // Histamine (SIGHI), lactose, food traits and substitutions in one knowledge base (ADR 0007).
 var knowledge = KnowledgeBase.Create(sighi);
 var names = new NameTranslations();
-var processor = new IngestProcessor(knowledge, knowledge, names.For);
+// Nutrition (ADR 0031): only with --nutrition-table (score_bridge passes data/nutrition-cache.json
+// when it exists, or DAOLICIOUS_NUTRITION_TABLE); without it no nutrition is stored.
+var nutritionTable = NutritionKnowledge.Load(ArgValue(args, "--nutrition-table"));
+var nutrition = nutritionTable is null ? null : new NutritionCalculator(nutritionTable);
+var processor = new IngestProcessor(knowledge, knowledge, names.For, nutrition, TraitDoseRepository.LoadEmbedded());
 
 // JSON serialiser options
 // UnsafeRelaxedJsonEscaping: emit Unicode characters (umlauts) as-is instead of \uXXXX escaping.
@@ -118,4 +122,18 @@ static string LoadEmbeddedLactoseJson()
 
     using var reader = new StreamReader(stream);
     return reader.ReadToEnd();
+}
+
+// Value after a named argument, or null.
+static string? ArgValue(string[] arguments, string name)
+{
+    for (var i = 0; i < arguments.Length - 1; i++)
+    {
+        if (arguments[i] == name)
+        {
+            return arguments[i + 1];
+        }
+    }
+
+    return null;
 }

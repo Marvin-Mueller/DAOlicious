@@ -199,9 +199,12 @@ public class TraitMatcherTests
 
     private static string Format(FoodTraits traits)
     {
+        // "AllNutKinds" in the golden set stands for all eight single tree nuts at once.
+        var allNuts = (traits & TreeNutKinds.All) == TreeNutKinds.All;
         var names = Enum.GetValues<FoodTraits>()
-            .Where(t => t != FoodTraits.None && traits.HasFlag(t))
+            .Where(t => t != FoodTraits.None && traits.HasFlag(t) && !(allNuts && TreeNutKinds.All.HasFlag(t)))
             .Select(t => t.ToString())
+            .Concat(allNuts ? ["AllNutKinds"] : [])
             .Order(StringComparer.Ordinal)
             .ToList();
         return names.Count == 0 ? "-" : string.Join(", ", names);

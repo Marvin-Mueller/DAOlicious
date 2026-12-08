@@ -29,7 +29,7 @@
             if (input.checked) {
                 const lactose = form.querySelector('input[name="lactose"]');
                 if (lactose) lactose.checked = true;
-                const more = form.querySelector('[data-traits-more]');
+                const more = form.querySelector('.traits__all');
                 if (more) more.open = true;
             }
             sync(form, shortcut);
