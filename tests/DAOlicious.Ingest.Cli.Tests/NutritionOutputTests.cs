@@ -51,13 +51,16 @@ public sealed class NutritionOutputTests
         Assert.Equal(2, lines.Count);
         Assert.Equal(0, lines[0].GetProperty("i").GetInt32());
         Assert.Equal(8, lines[0].GetProperty("n").GetArrayLength());
-        Assert.False(lines[0].TryGetProperty("flag", out _));
 
-        // The cream carries the lactose flag: its swaps line up with the flag's alternatives.
-        var cream = lines[1];
-        var flag = cream.GetProperty("flag").GetInt32();
-        var alternatives = json.RootElement.GetProperty("flags")[flag].GetProperty("alternatives").GetArrayLength();
-        Assert.Equal(alternatives, cream.GetProperty("swaps").GetArrayLength());
+        // A flagged line's swaps line up with its flag's alternatives: the cream carries the
+        // lactose flag, the potatoes the nightshade flag.
+        var flags = json.RootElement.GetProperty("flags");
+        foreach (var line in lines)
+        {
+            int flag = line.GetProperty("flag").GetInt32();
+            int alternatives = flags[flag].GetProperty("alternatives").GetArrayLength();
+            Assert.Equal(alternatives, line.TryGetProperty("swaps", out JsonElement swaps) ? swaps.GetArrayLength() : 0);
+        }
     }
 
     [Fact]
@@ -67,6 +70,24 @@ public sealed class NutritionOutputTests
         var with = Processor(new NutritionCalculator(NutritionKnowledge.LoadDemo())).Process(Gratin());
         Assert.Equal(without.Verdict, with.Verdict);
         Assert.Equal(JsonSerializer.Serialize(without.Flags), JsonSerializer.Serialize(with.Flags));
+    }
+
+    [Fact]
+    public void Scores_HaveTheStoredShape_AndAreMissingWithASkippedLine()
+    {
+        var processor = Processor(new NutritionCalculator(NutritionKnowledge.LoadDemo()));
+        var full = Gratin() with { Ingredients = [.. Gratin().Ingredients.Take(3)] };
+        using var json = JsonDocument.Parse(JsonSerializer.Serialize(processor.Process(full)));
+        var scores = json.RootElement.GetProperty("nutrition").GetProperty("scores");
+
+        Assert.Matches("^[A-E]$", scores.GetProperty("original").GetProperty("nutri").GetString());
+        Assert.Matches("^[A-E]$", scores.GetProperty("default").GetProperty("nutri").GetString());
+        Assert.Equal(["starch"], scores.GetProperty("original").GetProperty("plate").EnumerateArray().Select(e => e.GetString()));
+        var flags = json.RootElement.GetProperty("flags").GetArrayLength();
+        Assert.Equal(flags, scores.GetProperty("picks").GetArrayLength());
+
+        using var partial = JsonDocument.Parse(JsonSerializer.Serialize(processor.Process(Gratin())));
+        Assert.False(partial.RootElement.GetProperty("nutrition").TryGetProperty("scores", out _));
     }
 
     private static string RepoRoot()

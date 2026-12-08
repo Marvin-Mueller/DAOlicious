@@ -54,4 +54,48 @@ public sealed class TraitTextTests
             }
         }
     }
+
+    [Fact]
+    public void Catalogue_OffersEveryTraitOnce_ExceptDietOnly()
+    {
+        // ADR 0029: one catalogue; a new trait without an entry would be unreachable on the person page.
+        FoodTraits[] dietOnly = [FoodTraits.Meat, FoodTraits.Honey, FoodTraits.AnimalRennet];
+        var single = Enum.GetValues<FoodTraits>().Where(f => long.IsPow2((long)f)).Except(dietOnly).Order();
+
+        Assert.Equal(TraitText.Choices.Length, TraitText.Choices.Distinct().Count());
+        Assert.Equal(single, TraitText.Choices.Order());
+        Assert.All(TraitText.Common, t => Assert.Contains(t, TraitText.Choices));
+    }
+
+    [Fact]
+    public void Catalogue_ListsFamilyMembers_OnlyUnderTheirParent()
+    {
+        var listed = TraitText.Groups.SelectMany(g => g.Traits).ToList();
+
+        Assert.Contains(FoodTraits.TreeNuts, listed);
+        Assert.DoesNotContain(FoodTraits.Hazelnut, listed);
+        Assert.Equal(TraitText.SingleNuts, TraitText.Members(FoodTraits.TreeNuts));
+        Assert.Empty(TraitText.Members(FoodTraits.Gluten));
+        var nuts = Array.IndexOf(TraitText.Choices, FoodTraits.TreeNuts);
+        Assert.Equal(FoodTraits.Almond, TraitText.Choices[nuts + 1]);
+    }
+
+    [Fact]
+    public void Catalogue_GroupTitles_ExistInEveryLanguage()
+    {
+        foreach (var lang in UiLanguage.All)
+        {
+            var t = Texts.For(lang);
+            Assert.All(TraitText.Groups, g => Assert.NotEqual(g.Title.Key, t.Text(g.Title)));
+        }
+    }
+
+    [Fact]
+    public void EveryGroup_CanShow_ForAPersonWithNothingChosen()
+    {
+        // Common chips are left out of the groups; a group made only of them would never show.
+        Assert.All(TraitText.Groups, g => Assert.True(
+            g.Traits.Any(t => !TraitText.Common.Contains(t) || TraitText.Members(t).Count > 0),
+            g.Title.Key));
+    }
 }

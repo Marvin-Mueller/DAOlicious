@@ -36,7 +36,9 @@ public sealed record RecipeListItem(
     /// <summary>Ingredient items translated at import into the shown language, for tastes typed in it; null in German or without a translation.</summary>
     IReadOnlyList<string>? TranslatedNames = null,
     /// <summary>Canonical names of the lines that define the dish (ingest role "Defining"), for a varied week; empty when unknown.</summary>
-    IReadOnlyList<string>? MainIngredients = null);
+    IReadOnlyList<string>? MainIngredients = null,
+    /// <summary>Nutri-Score and plate stored at ingest, the variant for the chosen party (wish 12e); null when none is stored.</summary>
+    RecipeScore? Score = null);
 
 /// <summary>
 /// Detail view: fully deserialised flags for the "why yellow/red?" explanation.
@@ -72,12 +74,15 @@ public sealed record RecipeDetail(
     /// experience, so they no longer count (kept as reasons: "why green?"); null before evaluation.
     /// </summary>
     IReadOnlyList<FlaggedIngredientDto>? ToleratedFlags = null,
+    /// <summary>Flags that count by the list but are only a small amount, which the party takes (ADR 0028).</summary>
+    IReadOnlyList<FlaggedIngredientDto>? SmallAmountFlags = null,
     /// <summary>Stored nutrient values per line (nutrition_json, ADR 0031); null = not computed.</summary>
     StoredNutrition? Nutrition = null,
     /// <summary>
     /// After evaluation for an audience: per stored flag (index into the flags as read from the
     /// DB), the position of the candidate the audience uses, or null when the original stays.
-    /// Null before evaluation.
+    /// Null before evaluation. Indexes the unfiltered stored flags (as <c>nutrition_json</c> does),
+    /// so evaluation must run on the detail as read, never on an already evaluated one.
     /// </summary>
     IReadOnlyList<int?>? ChosenCandidates = null);
 
@@ -119,7 +124,9 @@ public sealed record FlaggedIngredientDto(
     /// <summary>Canonical name of the flagged recipe line; null for rows imported before it was stored.</summary>
     string? CanonicalName = null,
     /// <summary>Knowledge-base name in other languages (code → text), stored by ingest; null = German only.</summary>
-    IReadOnlyDictionary<string, string>? DisplayNames = null);
+    IReadOnlyDictionary<string, string>? DisplayNames = null,
+    /// <summary>Amount class per dose-sensitive trait ("Fructose" → "small", flags_version 5); null = none decided.</summary>
+    IReadOnlyDictionary<string, string>? Doses = null);
 
 /// <summary>
 /// Substitution suggestion from flags_json.

@@ -16,11 +16,8 @@ fresh=$(mktemp -d)
 py="$root/ingest/.venv/bin/python"
 [ -x "$py" ] || py=python3
 
-# Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) the seed, edits and
-# imports are scored with the demo excerpt. Set before the seed, so the demo recipes carry
-# nutrition values from the start (ADR 0031) and the app never re-rates them in the
-# background while specs run.
-[ -f data/sighi-cache.json ] || export DAOLICIOUS_SIGHI_CACHE="$root/data/sighi-demo.json"
+# Without the food table (private repo DAOlicious-data, ADR 0016) the seed, edits and imports
+# use the demo excerpt; set before seeding, so the demo recipes get nutrition values and scores.
 [ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$root/data/nutrition-demo.json"
 
 "$py" ingest/seed_demo.py --db "$data/recipes.db" >/dev/null
@@ -30,6 +27,11 @@ cp e2e/fixtures/market-favourites.json "$data/market-favourites.json"
 cp e2e/fixtures/markets.json "$data/markets.json"
 "$py" ingest/seed_demo.py --db "$fresh/recipes.db" >/dev/null
 cp e2e/fixtures/markets.json "$fresh/markets.json"
+
+# Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) edits and
+# imports are scored with the demo excerpt, like the seed.
+[ -f data/sighi-cache.json ] || export DAOLICIOUS_SIGHI_CACHE="$root/data/sighi-demo.json"
+[ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$root/data/nutrition-demo.json"
 
 # The app runs the ingest for imports and edits with the same Python as the seed.
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" \

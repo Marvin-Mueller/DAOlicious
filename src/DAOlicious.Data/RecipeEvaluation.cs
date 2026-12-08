@@ -35,7 +35,31 @@ public static class RecipeEvaluation
             Contains: ParseTraits(dto.Contains),
             MayContain: ParseTraits(dto.MayContain),
             Alternatives: dto.Alternatives is { Count: > 0 } all ? [.. all.Select(ToDomain)] : null,
-            CanonicalName: dto.CanonicalName);
+            CanonicalName: dto.CanonicalName,
+            Doses: ParseDoses(dto.Doses));
+    }
+
+    /// <summary>
+    /// Stored amount classes; an unknown trait name is dropped and an unknown class reads as
+    /// <see cref="DoseClass.Unknown"/>, so nothing is lifted by a value this app does not understand.
+    /// </summary>
+    private static Dictionary<FoodTraits, DoseClass>? ParseDoses(IReadOnlyDictionary<string, string>? doses)
+    {
+        if (doses is not { Count: > 0 })
+        {
+            return null;
+        }
+
+        var result = new Dictionary<FoodTraits, DoseClass>();
+        foreach (var (name, value) in doses)
+        {
+            if (Enum.TryParse<FoodTraits>(name, ignoreCase: false, out var trait) && Enum.IsDefined(trait) && trait != FoodTraits.None)
+            {
+                result[trait] = ParseOr(value, DoseClass.Unknown);
+            }
+        }
+
+        return result;
     }
 
     /// <summary>Converts a persisted substitution (incl. remaining load) into the domain record.</summary>
@@ -203,12 +227,15 @@ public static class RecipeEvaluation
         var (verdict, unfixable, relevant) = Evaluate(detail.Flags, detail.Ingredients, audience);
         IReadOnlyList<FlaggedIngredientDto> tolerated =
             [.. detail.Flags.Where(f => VerdictRule.IsLiftedByOwnExperience(ToDomain(f), audience))];
+        IReadOnlyList<FlaggedIngredientDto> small =
+            [.. detail.Flags.Where(f => VerdictRule.IsLiftedBySmallAmount(ToDomain(f), audience))];
         return detail with
         {
             Verdict = verdict,
             HasUnfixableCore = unfixable,
             Flags = relevant,
             ToleratedFlags = tolerated,
+            SmallAmountFlags = small,
             ChosenCandidates = ChosenCandidates(detail.Flags, audience),
         };
     }
