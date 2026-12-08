@@ -177,6 +177,17 @@ public class TraitVerdictTests
     }
 
     [Fact]
+    public void Nickel_TofuCurry_IsRedOnlyForWhoAvoidsNickel()
+    {
+        var tofu = Flag("Tofu", contains: FoodTraits.Soy | FoodTraits.Nickel, role: StructuralRole.Defining);
+        var nickel = Nothing with { Avoid = FoodTraits.Nickel };
+
+        Assert.Equal(Verdict.Red, VerdictRule.Evaluate([tofu], nickel).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([tofu], Celiac).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([tofu], IntoleranceSettings.Default).Verdict);
+    }
+
+    [Fact]
     public void Salicylates_CinnamonGarnish_MattersOnlyForWhoAvoidsThem()
     {
         var cinnamon = Flag("Zimt", contains: FoodTraits.Salicylates, role: StructuralRole.Garnish);
