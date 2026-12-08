@@ -59,9 +59,10 @@ registers a passkey with it becomes the first account of a fresh, empty househol
    further ones in `households/<id>/import-drafts`); requests with an extension or app token
    work on that account's household (`UnknownHouseholdMiddleware` pins it before endpoint
    parameters are bound), a token of a gone household gets 401.
-3. Open: the shopping share link of a further household (decision 6, `links.json`; today
-   such a link finds nothing, it never shows household one's list), recipe photos of
-   further households in their folder.
+3. Done: the public shopping share link finds its household (the request's first, then
+   every kept household in turn; few households, so no `links.json` index for now). Open:
+   recipe photos of further households in their folder (photo names are random and follow
+   the household's extras, so nothing is shown across households today).
 4. Open: "Invite a new household" on the household overview (name field, link sheet as
    for people), texts in all languages, help and changelog fragment, E2E on `handy`
    (virtual authenticator as in `accounts.spec.ts`): the new account lands on an empty

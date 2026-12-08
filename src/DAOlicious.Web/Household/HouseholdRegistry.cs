@@ -76,6 +76,14 @@ public sealed class HouseholdRegistry(
     }
 
     /// <summary>
+    /// The kept household whose shopping share link is <paramref name="token"/>, or null. Few
+    /// households, so they are asked in turn instead of keeping a global link index (ADR 0036
+    /// decision 6, amended for wish 17c); each compares in constant time.
+    /// </summary>
+    public HouseholdStores? OwnerOfShareLink(string? token) =>
+        string.IsNullOrEmpty(token) ? null : Kept.FirstOrDefault(h => h.Share.Find(token) is not null);
+
+    /// <summary>
     /// Makes <paramref name="household"/> the request's household before anything resolves a
     /// store: for requests that carry a token instead of a sign-in cookie (extension, app).
     /// </summary>

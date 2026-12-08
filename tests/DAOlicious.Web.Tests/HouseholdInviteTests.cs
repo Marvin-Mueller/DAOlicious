@@ -224,6 +224,20 @@ public sealed class HouseholdInviteTests : IDisposable
         Assert.Equal(StatusCodes.Status401Unauthorized, context.Response.StatusCode);
     }
 
+    [Fact]
+    public void ShareLink_FindsTheHouseholdItBelongsTo()
+    {
+        var registry = Registry();
+        var other = registry.Find(registry.Index!.Create("Zweiter").Id)!;
+        var homeLink = registry.Home.Share.Activate().Token;
+        var otherLink = other.Share.Activate().Token;
+
+        Assert.Same(registry.Home, registry.OwnerOfShareLink(homeLink));
+        Assert.Same(other, registry.OwnerOfShareLink(otherLink));
+        Assert.Null(registry.OwnerOfShareLink("nope"));
+        Assert.Null(registry.OwnerOfShareLink(null));
+    }
+
     private HouseholdStores Home() => new(HouseholdRegistry.HomeId, new HouseholdFolder(_dir), TimeProvider.System);
 
     private HouseholdRegistry Registry() =>
