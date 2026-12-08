@@ -78,6 +78,8 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
         lock (_gate)
         {
             var all = Load();
+            // Saving the item sheet unchanged keeps the barcode a scan stored (wish 13e).
+            var previous = all.FirstOrDefault(p => p.Item == key && ShoppingPriceStore.SameMarket(p.Market, where));
             var removed = all.RemoveAll(p => p.Item == key && ShoppingPriceStore.SameMarket(p.Market, where));
             if (text.Length == 0)
             {
@@ -90,10 +92,27 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
                 return true;
             }
 
-            all.Add(new ItemProduct(key, text, where, at, Gtin.Normalise(barcode)));
+            var code = Gtin.Normalise(barcode) ?? (previous is { } same && same.Product == text ? same.Barcode : null);
+            all.Add(new ItemProduct(key, text, where, at, code));
             _file.Save([.. all.OrderByDescending(p => p.At).ThenBy(p => p.Item, StringComparer.Ordinal).Take(MaxItems)]);
             return true;
         }
+    }
+
+    /// <summary>
+    /// A product name cut to <see cref="MaxProductLength"/> without splitting an emoji or other
+    /// surrogate pair.
+    /// </summary>
+    public static string Shorten(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        if (name.Length <= MaxProductLength)
+        {
+            return name;
+        }
+
+        var end = char.IsHighSurrogate(name[MaxProductLength - 1]) ? MaxProductLength - 1 : MaxProductLength;
+        return name[..end];
     }
 
     private static ItemProduct Preferred(IEnumerable<ItemProduct> products, string? market)

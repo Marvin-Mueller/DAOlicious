@@ -3,6 +3,7 @@
 @using DAOlicious.Web.Shopping
 @inject ShoppingListStore List
 @inject ShoppingProductStore Kept
+@inject MarketStore Markets
 @* Scan to tick off (wish 13e, ADR 0032): the open list lines the scanned product probably is
    (the kept product's barcode first, then the line's words in the product name). A tap ticks
    the line off; "Keep as our product" also stores the product for that item at the trip's
@@ -46,7 +47,8 @@
     protected override void OnParametersSet()
     {
         var all = ShoppingList.Merge(List.GetAll());
-        var kept = Kept.All();
+        // The product kept at the trip's market, as the list and the tick show it.
+        var kept = Kept.All(MarketTrip.Chosen(Markets.Favourites(), List.TripMarketId())?.Name);
         _lines = ScannedProductLines.Suggest(ProductName, Barcode,
             all.Where(l => !l.Done).Select(l => new ScanListLine(l.Key, l.Name, ShoppingProductStore.For(kept, l.Name)?.Barcode)));
         _ticked = all.FirstOrDefault(l => l.Done && l.Key == TickedKey)?.Name;

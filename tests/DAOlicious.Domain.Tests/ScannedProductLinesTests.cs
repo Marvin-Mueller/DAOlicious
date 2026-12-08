@@ -55,4 +55,14 @@ public sealed class ScannedProductLinesTests
         Assert.Equal(ScannedProductLines.MaxSuggestions,
             ScannedProductLines.Suggest("Milch Rahm Butter Quark", Barcode, [Line("Milch"), Line("Rahm"), Line("Butter"), Line("Quark")]).Count);
     }
+
+    [Theory]
+    [InlineData("Weissbrot hell", "Eis")]
+    [InlineData("Preiselbeeren Konfitüre", "Reis")]
+    public void AWordInsideAnother_IsNoMatch_OnlyStartOrEndOfACompound(string product, string line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        Assert.Empty(ScannedProductLines.Suggest(product, Barcode, [Line(line)]));
+        _ = Assert.Single(ScannedProductLines.Suggest("Kartoffelstock Pulver", Barcode, [Line("Kartoffel")]));
+    }
 }

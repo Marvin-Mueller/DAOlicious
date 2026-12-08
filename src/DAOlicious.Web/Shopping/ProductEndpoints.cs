@@ -76,15 +76,16 @@ public static class ProductEndpoints
         ArgumentNullException.ThrowIfNull(time);
         var key = form["key"].ToString();
         if (Gtin.Normalise(form["code"].ToString()) is not { } barcode
+            || products.Find(barcode) is not { } product
             || ShoppingList.Merge(list.GetAll()).FirstOrDefault(l => l.Key == key) is not { } line)
         {
             return ShoppingEndpoints.PagePath;
         }
 
         list.SetDone([(line.Key, true)]);
-        if (form["keep"] == "1" && products.Find(barcode) is { Name.Length: > 0 } product)
+        if (form["keep"] == "1" && product.Name.Length > 0)
         {
-            var name = product.Name.Length > ShoppingProductStore.MaxProductLength ? product.Name[..ShoppingProductStore.MaxProductLength] : product.Name;
+            var name = ShoppingProductStore.Shorten(product.Name);
             var market = MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name;
             _ = kept.Set(line.Name, name, market, time.GetUtcNow(), barcode);
         }

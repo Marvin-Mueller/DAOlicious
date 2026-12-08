@@ -8,8 +8,8 @@ public sealed record ScanListLine(string Key, string Name, string? Barcode = nul
 
 /// <summary>
 /// Which open shopping-list lines a scanned product probably is (wish 13e, ADR 0032): first the
-/// lines whose kept product has this very barcode, then lines whose every word appears in the
-/// product's name ("Milch" in "Valflora Vollmilch UHT", "Rahm" in "Vollrahm"). Only a
+/// lines whose kept product has this very barcode, then lines whose every word starts or ends a word of
+/// the product's name ("Milch" in "Valflora Vollmilch UHT", "Rahm" in "Vollrahm"). Only a
 /// suggestion: the person ticks the line off by tapping, nothing happens on its own. Pure.
 /// </summary>
 public static class ScannedProductLines
@@ -46,9 +46,17 @@ public static class ScannedProductLines
 
         var lineWords = Words(line.Name).Where(w => w.Length >= MinWordLength).ToList();
         var matches = lineWords.Count > 0
-            && lineWords.All(w => productWords.Any(p => p.Contains(w, StringComparison.Ordinal)));
+            && lineWords.All(w => productWords.Any(p => PartOfCompound(p, w)));
         return matches ? 1 + (Math.Min(line.Name.Length, 80) / 1000.0) : 0;
     }
+
+    /// <summary>
+    /// Whether <paramref name="word"/> is the product word or its start or end, as parts of a
+    /// German compound are ("MILCH" in "VOLLMILCH", "KARTOFFEL" in "KARTOFFELSTOCK"), not
+    /// anywhere inside it ("EIS" is not in "WEISSBROT", "REIS" not in "PREISELBEEREN").
+    /// </summary>
+    private static bool PartOfCompound(string productWord, string word) =>
+        productWord.StartsWith(word, StringComparison.Ordinal) || productWord.EndsWith(word, StringComparison.Ordinal);
 
     /// <summary>Upper-case words of letters and digits; "ß" counts as "ss" so Swiss and German spellings meet.</summary>
     private static List<string> Words(string? text)

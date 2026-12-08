@@ -77,6 +77,7 @@ public sealed class ProductTickTests : IDisposable
     [Theory]
     [InlineData("4006381333932", "MILCH")]
     [InlineData(Barcode, "KAESE")]
+    [InlineData("4000000000006", "MILCH")] // valid barcode, but not a stored product
     public void WrongCodeOrUnknownLine_ChangesNothing(string code, string key)
     {
         var next = Tick(("code", code), ("key", key), ("keep", "1"));
@@ -84,5 +85,26 @@ public sealed class ProductTickTests : IDisposable
         Assert.Equal("/einkauf", next);
         Assert.All(ShoppingList.Merge(_list.GetAll()), l => Assert.False(l.Done));
         Assert.Empty(_kept.All());
+    }
+
+    [Fact]
+    public void SavingTheItemSheetUnchanged_KeepsTheScannedBarcode()
+    {
+        _ = Tick(("code", Barcode), ("key", "MILCH"), ("keep", "1"));
+
+        _ = _kept.Set("Milch", "Valflora Vollmilch UHT", null, _time.GetUtcNow());
+        Assert.Equal(Barcode, ShoppingProductStore.For(_kept.All(), "Milch")?.Barcode);
+
+        _ = _kept.Set("Milch", "Coop Vollmilch", null, _time.GetUtcNow());
+        Assert.Null(ShoppingProductStore.For(_kept.All(), "Milch")?.Barcode);
+    }
+
+    [Fact]
+    public void Shorten_DoesNotSplitASurrogatePair()
+    {
+        var name = new string('a', ShoppingProductStore.MaxProductLength - 1) + "\U0001F95B";
+
+        Assert.Equal(new string('a', ShoppingProductStore.MaxProductLength - 1), ShoppingProductStore.Shorten(name));
+        Assert.Equal("Milch", ShoppingProductStore.Shorten("Milch"));
     }
 }
