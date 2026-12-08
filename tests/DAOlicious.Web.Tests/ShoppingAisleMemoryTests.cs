@@ -86,4 +86,29 @@ public sealed class ShoppingAisleMemoryTests : IDisposable
         Assert.Equal("drinks", memory.For("Hafermilch"));
         Assert.Null(memory.For("Item 1"));
     }
+
+    [Fact]
+    public void Forget_RemovesOnlyThatItem_AndSurvivesARestart()
+    {
+        var memory = NewMemory();
+        memory.Remember("Kerzen", "pantry", Noon);
+        memory.Remember("Hafer Drink", "drinks", Noon);
+
+        Assert.True(memory.Forget(" kerzen "));
+
+        var reloaded = NewMemory();
+        Assert.Null(reloaded.For("Kerzen"));
+        Assert.Equal("drinks", reloaded.For("Hafer Drink"));
+        Assert.Equal(new Dictionary<string, string> { ["HAFER DRINK"] = "drinks" }, reloaded.Snapshot());
+    }
+
+    [Fact]
+    public void Forget_AnUnknownOrEmptyItem_ChangesNothing()
+    {
+        var memory = NewMemory();
+
+        Assert.False(memory.Forget("Kerzen"));
+        Assert.False(memory.Forget("  "));
+        Assert.Empty(memory.Snapshot());
+    }
 }

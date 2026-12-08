@@ -41,3 +41,38 @@ test('Move a line: the sheet names the line, and the line lands under the new he
     await afterPost(page, () => page.locator('.shop-item', { hasText: name }).click());
   }
 });
+
+test('Forget a remembered aisle: the sheet names it, and after "Forget" it is gone', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
+  const errors: string[] = [];
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+  await page.goto('/einkauf');
+  const item = `Lampions ${Date.now()}`;
+  await page.locator('#shop-add-name').fill(item);
+  await page.getByLabel('Abteilung', { exact: true }).selectOption('frozen');
+  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+
+  // Picked by hand, so remembered: the sheet says where it goes next time.
+  const opener = page.getByRole('button', { name: `${item} in eine andere Abteilung verschieben` });
+  await opener.click();
+  const sheet = page.locator('#shop-move');
+  const forget = sheet.locator('form[data-move-forget]');
+  await expect(forget).toBeVisible();
+  await expect(forget).toContainText('Gemerkt: kommt nächstes Mal wieder zu Tiefkühl.');
+
+  await afterPost(page, () => forget.getByRole('button', { name: 'Vergessen' }).click());
+  await expect(sheet).toBeHidden();
+
+  // The line stays where it is, only the memory is gone.
+  const frozen = page.locator('.shop-group', { has: page.locator('#shop-dept-frozen') });
+  await expect(frozen.getByText(item)).toBeVisible();
+  await opener.click();
+  await expect(sheet).toBeVisible();
+  await expect(forget).toBeHidden();
+  await expectNoHorizontalScroll(page);
+  await page.keyboard.press('Escape');
+  expect(errors).toEqual([]);
+
+  await afterPost(page, () => page.locator('.shop-item', { hasText: item }).click());
+});
