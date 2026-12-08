@@ -6,13 +6,7 @@
     <p class="group__title">@T["Access.Extension.Title"]</p>
     @if (_newToken is not null)
     {
-        <p class="hint">@T["Access.Extension.New"]</p>
-        <label for="extension-token" class="visually-hidden">@T["Access.Extension.Title"]</label>
-        <input id="extension-token" class="input access-secret" readonly value="@_newToken" />
-        <div class="sheet__actions" data-share-from="extension-token" data-share-title="@T["Access.Extension.Title"]">
-            <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Access.Link.Copy"]</button>
-            <p class="hint" role="status" data-copy-status="@T["Access.Link.Copied"]"></p>
-        </div>
+        <SecretOnce Id="extension-token" Title="@T["Access.Extension.Title"]" Hint="@T["Access.Extension.New"]" Value="@_newToken" />
     }
     else if (Me.ApiTokenCreatedAt is { } since)
     {
