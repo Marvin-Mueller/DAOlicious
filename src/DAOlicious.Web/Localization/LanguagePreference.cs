@@ -1,5 +1,6 @@
 using System.Globalization;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.Localization;
 
@@ -73,14 +74,7 @@ public static class LanguagePreference
         {
             if (UiLanguage.Find(code) is { } lang)
             {
-                ctx.Response.Cookies.Append(CookieName, lang.Code, new CookieOptions
-                {
-                    HttpOnly = true,
-                    IsEssential = true,
-                    SameSite = SameSiteMode.Lax,
-                    Secure = ctx.Request.IsHttps,
-                    MaxAge = TimeSpan.FromDays(365),
-                });
+                PreferenceCookie.Append(ctx, CookieName, lang.Code, TimeSpan.FromDays(365));
             }
             else
             {
