@@ -22,10 +22,36 @@ them, including soy, peanut and lupin.
 - **Separate sub-traits per legume (beans, lentils, peas).** Out of scope; the wish asks for
   one trait. Single choices could follow the pattern of wish 10a (single tree nuts).
 
+## Fit
+
+1. **Flow and navigation:** legumes are one more thing a person avoids, so they live where
+   every avoided trait lives: the "Allergies and more" chips on the person page and the
+   guest sheet (both `TraitFields`), in "More". No new page, tab or settings section; the
+   recipe page explains the verdict as for every trait.
+2. **Concepts:** no new list or store: one `FoodTraits` value. The only new idea is a
+   family ("avoiding legumes also avoids soy, peanut and lupin"). It lives in
+   `TraitFamilies.Expand`, next to `DietRules`, which already widens avoided traits for
+   diets, and is documented as **the one place** for "avoiding X also avoids Y".
+   Why at runtime: the members (soy, peanut, lupin) are existing allergens whose flags are
+   already stored; expanding the *avoided* set is a constant bit mask, needs no new flags for
+   old recipes and keeps the "why?" text specific ("contains soy"). Single tree nuts (#200)
+   solve a different job at ingest (`TreeNutKinds.Normalize` keeps an *ingredient's*
+   parent and child traits consistent, e.g. generic "Nüsse" makes each nut "depends on the
+   product"); that is ingredient data, not a hierarchy of choices. If an avoid-side rule
+   for nuts is ever needed ("nuts" covers each single nut), it goes into `TraitFamilies`,
+   so the app keeps one concept for "this trait covers those".
+3. **Design system:** the existing chip component; nothing styled by hand.
+4. **Code architecture:** fits `docs/architecture.md`: data in the knowledge base
+   (ingest), the runtime compares stored trait names with a pure mask in the domain; no
+   page logic, no new store.
+
+Nothing had to be restructured.
+
 ## Design
 
-- `Domain/Traits.cs`: `FoodTraits.Legumes = 1L << 40` (a high free bit, so the parallel
-  trait PRs 8a, 9a, 9b, 10a, 10b that take the next bits after 26 do not collide); new
+- `Domain/Traits.cs`: `FoodTraits.Legumes = 1L << 48` (a bit no open trait PR uses: FODMAP
+  27–29, salicylates 30, nickel 31, single tree nuts 40–47; a domain test now fails CI on
+  any duplicate or multi-bit trait value); new
   static `TraitFamilies.Expand`. `IntoleranceSettings.EffectiveAvoid` runs through it.
 - `Knowledge/data/traits.json`: section "Legumes [BOT]": `bohne`, `erbse`, `linse` as word
   parts, `zuckerschote`, `kefe` (Swiss), `cannellini`, `borlotti`, `dal`/`dhal`, `falafel`,
@@ -60,7 +86,8 @@ dependency.
 
 - `bohne`, `erbse`, `linse` as word parts could hit non-legumes; covered by the neutral
   entries above and the golden counterexamples.
-- Bit 40 vs. the parallel trait PRs: names are what is persisted, bits may move on conflict.
+- Bits vs. the parallel trait PRs: names are what is persisted, bits may move on conflict;
+  `FoodTraitsTests.EveryNamedTrait_IsADistinctSingleBit` catches a collision in CI.
 
 ## Acceptance criteria
 
