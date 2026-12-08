@@ -30,6 +30,9 @@ public static class TraitText
         FoodTraits.Nightshades,
     ];
 
+    /// <summary>Traits with a published threshold per serving: "small amounts are fine" (ADR 0028).</summary>
+    public static readonly FoodTraits[] Dosable = [FoodTraits.Fructose, FoodTraits.Sorbitol];
+
     /// <summary>
     /// The eight single tree nuts (wish 10a), behind "more" under their own hint: for people
     /// who react to some nuts only. "Nuts" in <see cref="Common"/> still covers them all.

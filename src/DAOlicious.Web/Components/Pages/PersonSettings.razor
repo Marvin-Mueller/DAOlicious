@@ -170,6 +170,9 @@ else
                        Values="s.NotTolerated ?? []" SuggestionsId="@SuggestionsId" />
         </fieldset>
         <TraitFields Avoid="s.Avoid" Diet="s.Diet">
+            <AllergyExtra>
+                <SmallAmountFields Fine="s.SmallAmountsFine" />
+            </AllergyExtra>
             <DietExtra>
                 @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
                 <div class="diet__rennet">

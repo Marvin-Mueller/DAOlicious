@@ -130,6 +130,8 @@ def _scorer_input(row: dict[str, Any], classifier: RoleClassifier | None) -> dic
         "ingredients": lines,
         "instructions": json.loads(row["instructions_json"] or "[]"),
         **{key: row[key] for key in _TIME_KEYS},
+        # The scorer needs the portions for the dose per serving (ADR 0028).
+        "servings": row["servings"],
     }
     return _build_recipe_dict(str(row["source_url"]), str(row["id"]), raw, classifier)
 
