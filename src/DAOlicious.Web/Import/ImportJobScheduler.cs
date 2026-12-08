@@ -58,6 +58,13 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
+    public ImportJob EnqueueMatchPlate(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.MatchPlate, url: null, draftId);
+    }
+
+    /// <inheritdoc />
     public ImportJob EnqueueSaveDraft(string draftId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);

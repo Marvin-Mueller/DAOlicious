@@ -101,6 +101,24 @@ public static class GuestMenu
         return new(picks, Courses.Count(c => !Has(atTable, extras, c.Tags)));
     }
 
+    /// <summary>
+    /// The course of a dish from its categories (own categories count), the first that fits in
+    /// course order; a dish without a course category counts as the main dish (occasions, ADR 0053).
+    /// </summary>
+    public static MenuCourse CourseOf(IReadOnlyList<string> effectiveTags)
+    {
+        ArgumentNullException.ThrowIfNull(effectiveTags);
+        foreach (var (course, tags) in Courses)
+        {
+            if (CourseRank(effectiveTags, tags) is not null)
+            {
+                return course;
+            }
+        }
+
+        return MenuCourse.Main;
+    }
+
     /// <summary>The dishes already planned for the meal, whatever their verdict.</summary>
     private static List<RecipeListItem> AtTable(IReadOnlyList<RecipeListItem> evaluated, IReadOnlyList<PlannedMeal> plan, DateOnly day, MealSlot meal)
     {
