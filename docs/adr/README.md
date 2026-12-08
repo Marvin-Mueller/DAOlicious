@@ -62,4 +62,5 @@ Briefly, with a reason.
 - [0033 Eating out: allergy card from reviewed templates, menu photo as a reviewed draft](0033-eating-out.md)
 - [0029 Intolerance settings that scale: one picker, options inside the trait](0029-intolerance-settings-that-scale.md)
 - [0034 Adapted recipes: variants next to the original, one switch the whole app follows](0034-recipe-variants.md)
+- [0035 Personal thresholds: suggested from counting, stored in the existing settings](0035-personal-thresholds-from-counting.md)
 - [0031 Nutrition as its own axis: per-line values at ingest, sums at runtime](0031-nutrition-as-its-own-axis.md)
