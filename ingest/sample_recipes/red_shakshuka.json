@@ -30,11 +30,18 @@
       "amount": 1,
       "unit": "EL",
       "role": "Supporting"
+    },
+    {
+      "raw": "½ TL Honig",
+      "canonical_name": "honig",
+      "amount": 0.5,
+      "unit": "TL",
+      "role": "Garnish"
     }
   ],
   "instructions": [
     "Zwiebel schälen und fein würfeln. Öl in einer weiten Pfanne bei mittlerer Hitze erhitzen und die Zwiebeln darin glasig dünsten.",
-    "Tomaten vierteln und in die Pfanne geben. Alles kräftig würzen und bei mittlerer Hitze 10 Minuten einkochen, bis eine sämige Sauce entsteht.",
+    "Tomaten vierteln und in die Pfanne geben. Alles kräftig würzen, den Honig gegen die Säure einrühren und bei mittlerer Hitze 10 Minuten einkochen, bis eine sämige Sauce entsteht.",
     "Mit einem Löffel drei Mulden in die Tomatensauce drücken. Je ein Ei hineinschlagen und zugedeckt 6–8 Minuten bei niedriger Hitze stocken lassen – das Eigelb sollte noch leicht flüssig sein.",
     "Direkt in der Pfanne servieren."
   ],

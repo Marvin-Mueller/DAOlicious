@@ -49,7 +49,7 @@ public static class DiaryText
         {
             DiaryKind.Complaint => ComplaintList(entry.Complaints, t),
             DiaryKind.Phase => entry.Phase == DietPhase.None ? t["Diary.Phase.Ended"] : Phase(entry.Phase, t),
-            DiaryKind.Meal or _ => entry.Title ?? "",
+            DiaryKind.Meal or DiaryKind.ThresholdDismissed or _ => entry.Title ?? "",
         };
     }
 

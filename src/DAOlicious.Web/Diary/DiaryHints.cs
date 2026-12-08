@@ -46,7 +46,7 @@ public static class DiaryHints
             if (!logged && recipes.GetById(recipeId) is { } recipe)
             {
                 var foods = DiaryFoods.Snapshot(recipe.Ingredients.Select(i => i.CanonicalName), recipe.Flags.Select(RecipeEvaluation.ToDomain));
-                meals.Add(new CountedMeal(foods, !answer.Tolerated));
+                meals.Add(new CountedMeal(foods, !answer.Tolerated, answer.On));
             }
         }
 
