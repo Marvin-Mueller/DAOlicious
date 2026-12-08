@@ -44,32 +44,22 @@ public static class WeekFill
     /// <param name="plan">The whole plan.</param>
     /// <param name="weekStart">Monday of the week to fill.</param>
     /// <param name="today">Household's today.</param>
+    /// <param name="mode">Which recipes may be picked; null is the plain fill (<see cref="WeekFillMode.Plain"/>).</param>
     public static IReadOnlyList<(DateOnly Day, RecipeListItem Recipe)> Suggest(
         IReadOnlyList<RecipeListItem> evaluated,
         IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlyList<PlannedMeal> plan,
         DateOnly weekStart,
         DateOnly today,
-        IReadOnlyList<RecipeListItem>? planned = null)
+        IReadOnlyList<RecipeListItem>? planned = null,
+        WeekFillMode? mode = null)
     {
         ArgumentNullException.ThrowIfNull(evaluated);
         ArgumentNullException.ThrowIfNull(extras);
         ArgumentNullException.ThrowIfNull(plan);
 
-        var recent = plan
-            .Where(m => m.Day >= weekStart.AddDays(-7) && m.Day < weekStart.AddDays(7))
-            .Select(m => m.RecipeId)
-            .ToHashSet(StringComparer.Ordinal);
-        var seed = MealPlanEndpoints.Iso(weekStart);
-
-        var candidates = evaluated
-            .Where(r => r.Verdict == Verdict.Green && !recent.Contains(r.Id))
-            .Select(r => (Recipe: r, Rank: Rank(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)))))
-            .Where(c => c.Rank is not null)
-            .OrderBy(c => c.Rank)
-            .ThenBy(c => Shuffle(seed, c.Recipe.Id))
-            .ThenBy(c => c.Recipe.Id, StringComparer.Ordinal)
-            .Select(c => (c.Recipe, Rank: c.Rank!.Value, Mains: MainsOf(c.Recipe)))
+        var candidates = Candidates(evaluated, extras, plan, weekStart, mode ?? WeekFillMode.Plain)
+            .Select(c => (c.Recipe, c.Rank, Mains: MainsOf(c.Recipe)))
             .ToList();
 
         // Main ingredients per day around the week, from what is planned already (any verdict).
@@ -114,6 +104,35 @@ public static class WeekFill
         }
 
         return picks;
+    }
+
+    /// <summary>
+    /// The dinners the mode may pick for the week, in order: category rank, then Green before
+    /// Yellow (only "Surprise me" keeps Yellow), then a hash of mode, week and id that is stable
+    /// for a week. Nothing planned this week or the week before.
+    /// </summary>
+    internal static IEnumerable<(RecipeListItem Recipe, int Rank)> Candidates(
+        IReadOnlyList<RecipeListItem> evaluated,
+        IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlyList<PlannedMeal> plan,
+        DateOnly weekStart,
+        WeekFillMode mode)
+    {
+        var recent = plan
+            .Where(m => m.Day >= weekStart.AddDays(-7) && m.Day < weekStart.AddDays(7))
+            .Select(m => m.RecipeId)
+            .ToHashSet(StringComparer.Ordinal);
+        var seed = mode.Seed + MealPlanEndpoints.Iso(weekStart);
+
+        return evaluated
+            .Where(r => mode.Keeps(r) && !recent.Contains(r.Id))
+            .Select(r => (Recipe: r, Rank: Rank(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)))))
+            .Where(c => c.Rank is not null)
+            .OrderBy(c => c.Rank)
+            .ThenBy(c => c.Recipe.Verdict)
+            .ThenBy(c => Shuffle(seed, c.Recipe.Id))
+            .ThenBy(c => c.Recipe.Id, StringComparer.Ordinal)
+            .Select(c => (c.Recipe, c.Rank!.Value));
     }
 
     /// <summary>The recipe's stored season mask covers the planned day's month (ADR 0039); neutral recipes never do.</summary>
