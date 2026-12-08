@@ -121,7 +121,7 @@ Four things have to be settled before any code:
   "EL", "Bund", "Dose" do not convert) and, with a known pack in the same base unit, counts
   `ceil(needed / pack)` whole packs for the shopping sum and `needed / pack × price` as the
   used share. Without a pack, or when the units differ, the whole pack counts for both.
-- The recipe page adds "pro Portion ca. X" (used shares divided by the portions the lines are
+- The recipe page adds a line "Pro Portion ca. X" (used shares divided by the portions the lines are
   scaled to) only when the sum itself is shown and at least half of the priced items know
   their share, so a price of whole packs is never passed off as a serving price. The week
   shows no serving price.

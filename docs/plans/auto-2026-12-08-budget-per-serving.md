@@ -23,11 +23,11 @@ know it without guessing.
 ## Fit (developer.md 4b)
 1. **Flow and navigation:** no new place. The pack size is taken silently in the receipt
    check that already notes prices; the result shows in the existing cost line under
-   "Auf die Einkaufsliste" ("· pro Portion ca. 2.10").
+   "Auf die Einkaufsliste" (a second line "Pro Portion ca. 2.10").
 2. **Concepts:** no second price memory: an optional field on `PaidPrice` in
    `shopping-prices.json`; older entries read as "no pack". Units follow the ingest's units.
-3. **Design system:** the existing `hint` line; one more phrase in it, kept on one line
-   (`white-space: nowrap`), muted, never traffic-light colours.
+3. **Design system:** the existing `hint` line; the serving price is its own second line in
+   it (a separate fact, no dangling "·" when it wraps), muted, never traffic-light colours.
 4. **Code architecture:** pure `PackSize` in `Shopping/` next to `ShoppingCost`; receipt
    reading stays in `ReceiptText` (pure). Runtime is arithmetic over stored data (ADR 0001).
 

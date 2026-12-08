@@ -24,7 +24,7 @@
         }
         @if (Cost.PerServing is { } perServing)
         {
-            @(" ")<span class="shop-cost__serving" data-testid="shop-cost-serving">@T["Shopping.Cost.PerServing", perServing.ToString("0.00", T.Language.Culture)]</span>
+            <span class="shop-cost__serving" data-testid="shop-cost-serving">@T["Shopping.Cost.PerServing", perServing.ToString("0.00", T.Language.Culture)]</span>
         }
     </p>
 }
