@@ -115,7 +115,7 @@ public sealed class HouseholdFolderTests : IDisposable
         var markets = new MarketStore(
             household.PathOf(MarketStore.FileName), household.PathOf(MarketStore.FavouritesFileName), household.Gate);
         _ = Directory.CreateDirectory(_dir);
-        File.WriteAllText(markets.MarketsPath, MarketStoreTests.SampleJson);
+        await File.WriteAllTextAsync(markets.MarketsPath, MarketStoreTests.SampleJson);
 
         await AssertWaitsForGate(
             household,
