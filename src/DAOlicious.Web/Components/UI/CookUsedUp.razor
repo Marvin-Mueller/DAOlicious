@@ -10,10 +10,10 @@
    point 4): only when the pantry holds something the recipe used. One quiet button opens a
    sheet: amounts in the same unit are taken out automatically and shown, everything else
    gets one checkbox "leer". Nothing changes without "Speichern" (enhanced post, back to this
-   screen by its #schritt-N; js/cooking.js re-reads it on enhancedload). *@
+   screen: js/cook-here.js turns data-cook-here into its #schritt-N). *@
 @if (Changed is not null)
 {
-    <p class="cook-used-up__done" role="status"><Icon Name="home" />@T.Plural("Pantry.Cooked.Done", Changed.Value)</p>
+    <p class="cook-used-up__done" role="status" data-cook-here="@Step"><Icon Name="home" />@T.Plural("Pantry.Cooked.Done", Changed.Value)</p>
 }
 else if (_uses.Count > 0)
 {
