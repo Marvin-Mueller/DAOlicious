@@ -31,6 +31,10 @@ public sealed class HouseholdFolderTests : IDisposable
     [InlineData("../profiles.json")]
     [InlineData("sub/meal-plan.json")]
     [InlineData(" ")]
+    [InlineData("..")]
+    [InlineData(".")]
+    [InlineData("sub\\meal-plan.json")]
+    [InlineData("meal\0plan.json")]
     public void PathOf_RefusesAnythingButAPlainFileName(string name) =>
         _ = Assert.ThrowsAny<ArgumentException>(() => new HouseholdFolder(_dir).PathOf(name));
 
@@ -65,15 +69,22 @@ public sealed class HouseholdFolderTests : IDisposable
             CancellationToken.None,
             TaskCreationOptions.LongRunning,
             TaskScheduler.Default);
-        held.Wait();
+        try
+        {
+            Assert.True(held.Wait(TimeSpan.FromSeconds(10)));
 
-        var adding = Task.Run(() => plan.Add(Today, MealSlot.Dinner, "gratin", "Gratin", "alle", Today));
-        await Task.Delay(200);
-        Assert.False(adding.IsCompleted);
+            var adding = Task.Run(() => plan.Add(Today, MealSlot.Dinner, "gratin", "Gratin", "alle", Today));
+            await Task.Delay(200);
+            Assert.False(adding.IsCompleted);
 
-        release.Set();
-        await holder;
-        Assert.True(await adding);
-        Assert.Equal(2, plan.GetAll().Count);
+            release.Set();
+            await holder;
+            Assert.True(await adding);
+            Assert.Equal(2, plan.GetAll().Count);
+        }
+        finally
+        {
+            release.Set();
+        }
     }
 }

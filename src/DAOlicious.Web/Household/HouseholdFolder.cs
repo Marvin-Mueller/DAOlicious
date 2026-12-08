@@ -32,10 +32,15 @@ public sealed class HouseholdFolder
     public string PathOf(string fileName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
-        return string.Equals(Path.GetFileName(fileName), fileName, StringComparison.Ordinal)
+        return IsPlainFileName(fileName)
             ? Path.Combine(Directory, fileName)
             : throw new ArgumentException("A plain file name is expected, without directories.", nameof(fileName));
     }
+
+    // Both separators on every OS, so "sub\\x.json" is refused on Linux too.
+    private static bool IsPlainFileName(string fileName) =>
+        fileName is not ("." or "..")
+        && fileName.IndexOfAny(['/', '\\', .. Path.GetInvalidFileNameChars()]) < 0;
 
     /// <summary>A JSON list file of this household (the caller holds <see cref="Gate"/> around every use).</summary>
     internal JsonListFile<T> ListFile<T>(string fileName) => new(PathOf(fileName));

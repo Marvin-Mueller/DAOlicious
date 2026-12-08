@@ -1,0 +1,50 @@
+@using DAOlicious.Web.Operations
+@* "Restore from the ZIP" (DataRestore): the counterpart of "Download everything" on the
+   privacy page. Collapsed by default because it replaces the household's data; the box
+   must be ticked, and the replaced files are kept on the server (restore-backup/). *@
+<section class="section" aria-labelledby="privacy-restore-title" id="privacy-restore" data-tour="privacy-restore">
+    <h2 id="privacy-restore-title" class="section__title">@T["Privacy.Restore"]</h2>
+    @if (Message() is { } message)
+    {
+        <Notice Kind="@(Result == "ok" ? "success" : "error")">@message</Notice>
+    }
+    <details class="group group--add privacy__restore" open="@(Result is not null && Result != "ok")">
+        <summary class="group__summary"><Icon Name="refresh" />@T["Privacy.Restore.Open"]</summary>
+        <p class="hint">@T["Privacy.Restore.Text"]</p>
+        <form method="post" action="@DataRestoreEndpoints.Path" enctype="multipart/form-data" class="form" data-enhance>
+            <AntiforgeryToken />
+            <div class="field">
+                <label for="restore-file" class="field__label">@T["Privacy.Restore.File"]</label>
+                <input id="restore-file" name="file" type="file" accept=".zip,application/zip" required class="privacy__file" />
+            </div>
+            <label class="toggle" for="restore-confirm">
+                <span class="toggle__text"><span>@T["Privacy.Restore.Confirm"]</span><span class="toggle__hint">@T["Privacy.Restore.Confirm.Hint"]</span></span>
+                <input type="checkbox" role="switch" class="switch" id="restore-confirm" name="confirm" value="ja" required />
+            </label>
+            <button type="submit" class="btn btn--secondary btn--danger">@T["Privacy.Restore.Submit"]</button>
+        </form>
+    </details>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = DataRestoreEndpoints.ResultKey)] private string? Result { get; set; }
+    [SupplyParameterFromQuery(Name = "rezepte")] private int Queued { get; set; }
+    [SupplyParameterFromQuery(Name = "fehlen")] private int Missing { get; set; }
+
+    private string? Message() => Result switch
+    {
+        null => null,
+        "ok" => string.Join(' ', new[]
+        {
+            T["Privacy.Restore.Done"],
+            Queued > 0 ? T.Plural("Privacy.Restore.Queued", Queued) : null,
+            Missing > 0 ? T.Plural("Privacy.Restore.Missing", Missing) : null,
+        }.OfType<string>()),
+        "leer" => T["Privacy.Restore.Error.Empty"],
+        "bestaetigen" => T["Privacy.Restore.Error.Confirm"],
+        "gross" => T["Privacy.Restore.Error.TooLarge"],
+        "fremd" => T["Privacy.Restore.Error.NotAnExport"],
+        "kaputt" => T["Privacy.Restore.Error.Unreadable"],
+        _ => T["Privacy.Restore.Error.Failed"],
+    };
+}

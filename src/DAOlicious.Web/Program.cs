@@ -80,6 +80,8 @@ _ = builder.Services.AddSingleton(new MarketStore(
     household.PathOf(MarketStore.FavouritesFileName)));
 _ = builder.Services.AddSingleton(new MarketNoteStore(
     household.PathOf(MarketNoteStore.FileName)));
+_ = builder.Services.AddSingleton(new ShoppingPriceStore(
+    household.PathOf(ShoppingPriceStore.FileName)));
 _ = builder.Services.AddSingleton(new MarketWalkOrderStore(
     household.PathOf(MarketWalkOrderStore.FileName)));
 _ = builder.Services.AddSingleton<PythonMarketLoader>();
@@ -300,6 +302,7 @@ app.MapNewsEndpoints();
 app.MapDisclaimerEndpoints();
 app.MapFirstSetupEndpoints();
 app.MapShoppingEndpoints();
+app.MapShoppingPriceEndpoints();
 app.MapMealPlanEndpoints();
 app.MapDiaryEndpoints();
 app.MapShoppingShareEndpoints();
@@ -315,6 +318,7 @@ app.MapVerdictApi();
 // Machine-readable status and backups for the scheduled ops check.
 app.MapOpsEndpoints();
 app.MapDataExportEndpoints();
+app.MapDataRestoreEndpoints();
 app.MapFeedbackEndpoints();
 
 app.Run();
