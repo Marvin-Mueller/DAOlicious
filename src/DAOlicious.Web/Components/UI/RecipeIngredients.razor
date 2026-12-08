@@ -1,5 +1,6 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Recipes
+@inject SeasonMonth Month
 
 @* Ingredients of the recipe page: amounts scaled to "Today for", flagged lines with their
    substitute and, on paper, the number of their reason under "Why?". Own component so that
@@ -25,7 +26,7 @@
             }
             else if (flag is null)
             {
-                <li class="ingredients__item"><CheckLine CheckKey="index">@Line(ing)</CheckLine></li>
+                <li class="ingredients__item"><CheckLine CheckKey="index"><span>@Line(ing)<SeasonMark Season="Recipe.Season" Line="index" /></span></CheckLine></li>
             }
             else
             {
@@ -33,7 +34,7 @@
                     <CheckLine Class="ingredients__line" CheckKey="index">
                     <span class="ingredients__dot" aria-hidden="true"></span>
                     <span>
-                        @Line(ing)
+                        @Line(ing)<SeasonMark Season="Recipe.Season" Line="index" />
                         <sup class="print-only">@(Flags.IndexOf(flag) + 1)</sup> @* on paper: number of the reason under "Why?" *@
                         <span class="ingredients__action">
                             @if (FlagText.HasSwap(flag))
@@ -49,6 +50,10 @@
             }
         }
     </ul>
+    @if (Recipe.Season is { } season && season.InSeason(Month.Current) && !season.Lines.Keys.Any(i => Adapted?.LineAt(i) is not null))
+    {
+        <p class="hint season-hint"><Icon Name="leaf" />@T["Season.Hint"]</p>
+    }
     <ChecksReset RecipeId="@Recipe.Id" />
     <RecipeNutrition Summary="Recipe.NutritionPerServing(Servings)" Ingredients="Recipe.Ingredients" Marks="Marks" Tour="nutrition" />
 </aside>
