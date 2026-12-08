@@ -138,6 +138,7 @@ other gaps).
 | Favourite markets with opening hours and directions (OpenStreetMap, loaded on request) | ✅ M | `/einkauf/maerkte`, stage 3, ADR 0014; map with "Search this area" up to 25 km and more chains, ADR 0020; household notes per favourite market (`market-notes.json`) |
 | Hints per chain where to find substitute products (own brands lactose/gluten-free) | ✅ M | stage 4, `docs/plans/auto-2026-12-07-shopping-stage-4.md`, maintained by hand in ingest |
 | Own prices ("last paid") per item | ✅ | noted per item while shopping, trip total after saving (#139, #141), per market (#159) |
+| Shopping cost per recipe and for the rest of the week (own paid prices, basics left out, nothing guessed) | ✅ | wish 27b stage 1, ADR 0044, `ShoppingCost`, `basics.json` at ingest; next: weekly budget and cheaper "Fill the week" (stage 2), cost per serving (27c) |
 | Nutrition per person on the recipe page (energy and seven nutrients, share of the reference intake, substitutes of "Today for" counted) | ✅ | ADR 0031, wish 12d; values from the ingest (12c), hidden below 80 % counted lines; next: scores (12e), diary (12f) |
 | Cooking mode (screen stays on, tick off ingredients, step by step) | ✅ | `/recipe/<id>/kochen`, timers from the step text, ingredients per step with substitute (ADR 0021); "Untick all" clears the ticks for a second round; the last step asks "Tolerated it?" for people who have not answered; voice commands and read-aloud on the device only (22b, ADR 0043, `docs/plans/auto-2026-12-08-voice-commands.md`) |
 
