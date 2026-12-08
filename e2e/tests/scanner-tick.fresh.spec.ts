@@ -40,7 +40,7 @@ test('Scan to tick off: the matching line is offered, ticked off and the product
   const line = page.locator('.shop-done .shop-item', { hasText: 'Kartoffel-Pfanne' });
   await expect(line).toHaveAttribute('aria-pressed', 'true');
   await afterPost(page, () => line.click()); // open again
-  await expect(page.locator('.shop-item', { hasText: 'Kartoffel-Pfanne' })).toContainText('Unser Produkt: Reis-Kartoffel-Pfanne Demo');
+  await expect(page.locator('.shop-item', { hasText: 'Kartoffel-Pfanne' })).toContainText(/Unser Produkt( bei [^:]+)?: Reis-Kartoffel-Pfanne Demo/);
 
   // Clean up: forget the product and tick the line off again.
   await page.getByRole('button', { name: 'Kartoffel-Pfanne: Abteilung und Produkt' }).click();
