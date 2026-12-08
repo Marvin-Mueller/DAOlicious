@@ -1043,6 +1043,7 @@
   "Shopping.Trip.Again": "Comprar aquí otra vez",
   "Shopping.Trip.Here": "Compras aquí",
   "Shopping.Trip.End": "Ya no compro aquí",
+  "Shopping.Trip.Suggested": "De tus cadenas cercanas. Si compras en uno, se añade a «Tus supermercados».",
   "Shopping.Walk.Open": "Recorrido",
   "Shopping.Walk.OpenLabel": "Cambiar el recorrido en {0}",
   "Shopping.Walk.Title": "Vuestro recorrido por {0}",
