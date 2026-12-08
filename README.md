@@ -68,7 +68,8 @@ and that is often lacking in histamine intolerance, where the project started.
   favourite markets, opening hours, the prices you paid and your usual product per item.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether
   it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
-  an ingredient the app does not know makes it "not sure", never green.
+  an ingredient the app does not know makes it "not sure", never green. A scanned product
+  on your list ticks its line off and can be kept as your product for that item.
 - **Nutrition per person** at the end of the ingredients, counted with the substitutes
   of the people you cook for, as an estimate from public tables.
 - **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland
@@ -83,8 +84,8 @@ and that is often lacking in histamine intolerance, where the project started.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before
-  complaints, a report for the doctor and elimination phases. Hints only, never a
-  diagnosis.
+  complaints, a report for the doctor and elimination phases, nutrition per meal and day
+  with a CSV export for spreadsheets. Hints only, never a diagnosis.
 
 **Everywhere**
 - **Made for the phone.** Installable PWA that works offline in the shop, passkey

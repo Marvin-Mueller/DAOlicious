@@ -1,0 +1,56 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Shopping
+@inject ShoppingListStore List
+@inject ShoppingProductStore Kept
+@inject MarketStore Markets
+@* Scan to tick off (wish 13e, ADR 0032): the open list lines the scanned product probably is
+   (the kept product's barcode first, then the line's words in the product name). A tap ticks
+   the line off; "Keep as our product" also stores the product for that item at the trip's
+   market, in the household memory of wish 11c. Nothing is ticked without a tap. *@
+@if (_ticked is not null || _lines.Count > 0)
+{
+    <section class="scan-lines" aria-labelledby="scan-lines-title">
+        <h4 id="scan-lines-title" class="scan-lines__title">@T["Scan.Lines.Title"]</h4>
+        @if (_ticked is not null)
+        {
+            <p class="scan-lines__done" role="status"><Icon Name="check" />@T["Scan.Lines.Ticked", _ticked]</p>
+        }
+        @foreach (var line in _lines)
+        {
+            <form method="post" data-enhance action="@ProductEndpoints.TickPath" class="scan-lines__item">
+                <AntiforgeryToken />
+                <input type="hidden" name="code" value="@Barcode" />
+                <input type="hidden" name="key" value="@line.Key" />
+                <button type="submit" class="btn btn--secondary"><Icon Name="check" />@T["Scan.Lines.Tick", line.Name]</button>
+                <label class="scan-lines__keep">
+                    <input type="checkbox" name="keep" value="1" checked="@(line.Barcode == Barcode)" />
+                    @T["Scan.Lines.Keep"]
+                </label>
+            </form>
+        }
+    </section>
+}
+
+@code {
+    /// <summary>Name of the scanned product.</summary>
+    [Parameter, EditorRequired] public string ProductName { get; set; } = "";
+
+    /// <summary>Its normalised barcode.</summary>
+    [Parameter, EditorRequired] public string Barcode { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = ProductEndpoints.TickedParam)] private string? TickedKey { get; set; }
+
+    private IReadOnlyList<ScanListLine> _lines = [];
+    private string? _ticked;
+
+    protected override void OnParametersSet()
+    {
+        var all = ShoppingList.Merge(List.GetAll());
+        // The product kept at the trip's market, as the list and the tick show it.
+        var kept = Kept.All(MarketTrip.Chosen(Markets.Favourites(), List.TripMarketId())?.Name);
+        _lines = ScannedProductLines.Suggest(ProductName, Barcode,
+            all.Where(l => !l.Done).Select(l => new ScanListLine(l.Key, l.Name, ShoppingProductStore.For(kept, l.Name)?.Barcode)));
+        _ticked = all.FirstOrDefault(l => l.Done && l.Key == TickedKey)?.Name;
+    }
+}
