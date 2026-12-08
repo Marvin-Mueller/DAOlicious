@@ -77,6 +77,32 @@ public sealed class DishVoteStore(HouseholdFolder household)
     }
 
     /// <summary>
+    /// Replaces one candidate of an open vote in place (docs/plans/dish-vote.md, decision 3):
+    /// the ballots for it are cleared, so those people pick again. Returns the changed vote,
+    /// or null when the vote is gone or ended, <paramref name="replaced"/> is not a candidate
+    /// or <paramref name="recipeId"/> already is one.
+    /// </summary>
+    public DishVote? Swap(string? voteId, string? replaced, string recipeId, DateOnly today)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(recipeId);
+        DishVote? result = null;
+        Change(today, all =>
+        {
+            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen);
+            var at = index < 0 ? -1 : all[index].Candidates.ToList().IndexOf(replaced ?? "");
+            if (at < 0 || all[index].Candidates.Contains(recipeId))
+            {
+                return;
+            }
+
+            var vote = all[index];
+            var ballots = vote.Ballots.Where(b => b.Value != replaced).ToDictionary(StringComparer.Ordinal);
+            all[index] = result = vote with { Candidates = [.. vote.Candidates.Select((id, i) => i == at ? recipeId : id)], Ballots = ballots };
+        });
+        return result;
+    }
+
+    /// <summary>
     /// Ends an open vote. <paramref name="settle"/> sees the vote as stored, inside the
     /// household lock, so a ballot cast at the same moment is counted or rejected, never lost;
     /// it decides (and may plan the winner) and says whether the vote ends. Returns the ended

@@ -90,6 +90,7 @@ public static class MealPlanEndpoints
         // "+" on a day: remember day and meal, then choose the recipe from the list.
         _ = app.MapGet("/woche/waehlen", (HttpContext ctx, string? tag, string? mahlzeit, AudienceResolver audiences) =>
         {
+            ctx.Response.Cookies.Delete(VoteSwap.Cookie); // one pick mode at a time
             if (ParseDay(tag) is not { } day || ParseMeal(mahlzeit) is not { } meal)
             {
                 ctx.Response.Cookies.Delete(PickCookie);

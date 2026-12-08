@@ -222,7 +222,9 @@ else
             </form>
         }
 
-        <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
+        <VoteSwapRecipe RecipeId="@_recipe.Id">
+            <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
+        </VoteSwapRecipe>
 
         @* Ratings follow rule updates on their own (ReevaluateOnStartup, ADR 0019); there is
            nothing to tap. The notice stays for a recipe the automatic update could not handle. *@
@@ -323,8 +325,9 @@ else
     [SupplyParameterFromQuery(Name = DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam)]
     private string? PlannedRaw { get; set; }
 
-    // Choosing a recipe for a day of the week plan: planning is the main action then.
-    private bool Picking => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is not null;
+    // Choosing a recipe for a day of the week plan or for the vote: planning or "Zur Wahl" is the main action then.
+    private bool Picking => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is not null
+        || HttpContext?.Request.Cookies.ContainsKey(DAOlicious.Web.Planning.VoteSwap.Cookie) == true;
 
     private DateOnly? PlannedDay => DAOlicious.Web.Planning.MealPlanEndpoints.ParseDay(PlannedRaw);
 

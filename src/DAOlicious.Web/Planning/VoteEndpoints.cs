@@ -59,6 +59,8 @@ public static class VoteEndpoints
     /// <summary>Maps the vote routes.</summary>
     public static IEndpointRouteBuilder MapVoteEndpoints(this IEndpointRouteBuilder app)
     {
+        _ = app.MapVoteSwapEndpoints();
+
         _ = app.MapPost("/heute/wahl/starten", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
             MealPlanStore plan, RecipeExtrasStore extras, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>

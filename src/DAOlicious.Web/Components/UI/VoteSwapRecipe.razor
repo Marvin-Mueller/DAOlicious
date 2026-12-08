@@ -1,0 +1,78 @@
+@using DAOlicious.Web.Guests
+@using DAOlicious.Web.Planning
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@inject AudienceResolver Audiences
+@inject DishVoteStore Votes
+@inject VoteGuests VoteGuests
+@inject IRecipeQuery RecipeQuery
+@inject ILoggerFactory Logs
+
+@* The recipe page while a candidate of tonight's vote is being swapped (docs/plans/dish-vote.md,
+   decision 3): "Zur Wahl" instead of planning, or why this dish cannot join the vote. The
+   traffic light is the vote's party's, which may differ from "Today for" when guests answered.
+   Otherwise the page's planning action (the child content). *@
+@if (_swap is null)
+{
+    @ChildContent
+}
+else
+{
+    <section class="plan-cta vote-swap" aria-labelledby="vote-swap-title" data-testid="vote-swap">
+        <p id="vote-swap-title" class="hint">@T["Vote.Swapping", _replaced]</p>
+        @switch (_state)
+        {
+            case SwapState.Candidate:
+                <p class="hint">@T["Vote.Swap.Already"]</p>
+                break;
+            case SwapState.DoesNotFit:
+                <p class="hint">@T["Vote.Swap.DoesNotFit", T.Text(_party!)]</p>
+                break;
+            default:
+                <form method="post" data-enhance action="@VoteSwap.Path">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="recipeId" value="@RecipeId" />
+                    <button type="submit" class="btn btn--primary btn--block"><Icon Name="swap" />@T["Vote.Swap.Submit"]</button>
+                </form>
+                break;
+        }
+        <a href="@VoteSwap.Path" class="btn btn--quiet btn--block">@T["Common.Cancel"]</a>
+    </section>
+}
+
+@code {
+    /// <summary>The recipe shown.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>What the page shows when no swap is under way.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private enum SwapState { CanSwap, Candidate, DoesNotFit }
+
+    private (DishVote Vote, string Replaced)? _swap;
+    private SwapState _state;
+    private string _replaced = "";
+    private TextRef? _party;
+
+    protected override void OnParametersSet()
+    {
+        _swap = VoteSwap.Active(HttpContext, Votes, Audiences.Today());
+        if (_swap is not var (vote, replaced))
+        {
+            return;
+        }
+
+        var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<VoteSwapRecipe>());
+        var language = T.Language.Content;
+        var party = VoteGuests.PartyOf(vote);
+        _party = party.Label;
+        _replaced = recipes.GetById(replaced, language)?.Title ?? replaced;
+        _state = vote.Candidates.Contains(RecipeId)
+            ? SwapState.Candidate
+            : VoteCount.CanWin(recipes.GetById(RecipeId, language)?.EvaluatedFor(party.Settings).Verdict)
+                ? SwapState.CanSwap
+                : SwapState.DoesNotFit;
+    }
+}
