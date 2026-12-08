@@ -197,6 +197,8 @@
   "Help.Offline.A": "Ja, für das Wichtigste: Rezepte, die du schon geöffnet hast, deine Favoriten und die Einkaufsliste sind auf dem Handy gespeichert. Im Laden hakst du auch ohne Empfang ab, die App gleicht ab, sobald du wieder online bist. Rezepte importieren und Einstellungen ändern brauchen eine Verbindung.",
   "Help.Offline.Q": "Geht die App auch ohne Internet?",
   "Help.EatingOut.A": "Die Küchenkarte findest du unter „Heute für“ → „Weitere“ → „Auswärts essen“ oder auf der Seite einer Person. Sie sagt der Küche in sechs Sprachen, was weg muss und was du fragen kannst, und geht auch ohne Internet, wenn du sie einmal geöffnet hast.",
+  "Help.Threshold.Q": "Warum schlägt mir das Tagebuch vor, kleine Mengen zu erlauben?",
+  "Help.Threshold.A": "Die App zählt nur: Hattest du in den letzten {1} Tagen mindestens {0} Mahlzeiten, in denen Fruktose oder Sorbit nur in kleinen Mengen pro Portion war, ohne Beschwerden danach, und keine mit Beschwerden, fragt sie, ob kleine Mengen für dich als okay zählen sollen. Nichts ändert sich ohne dein „Ja“; zurücknehmen kannst du es bei der Person unter „Kleine Mengen“. Nach „Nicht jetzt“ fragt sie frühestens nach {2} Tagen wieder. Ein Hinweis, keine Diagnose.",
   "Help.EatingOut.Q": "Was zeige ich im Restaurant?",
   "Help.Questions": "Häufige Fragen",
   "Help.Roadmap.Meta": "Geplant, in Arbeit, live",

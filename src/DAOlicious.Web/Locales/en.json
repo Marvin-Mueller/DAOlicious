@@ -197,6 +197,8 @@
   "Help.Offline.A": "Yes, for the essentials: recipes you have opened, your favourites and the shopping list are saved on your phone. In the shop you can tick items off without reception; the app syncs as soon as you are back online. Importing recipes and changing settings need a connection.",
   "Help.Offline.Q": "Does the app work without internet?",
   "Help.EatingOut.A": "You find the kitchen card under “Cooking for” → “More” → “Eating out”, or on a person's page. It tells the kitchen in six languages what to leave out and what you can ask, and it works without internet once you have opened it.",
+  "Help.Threshold.Q": "Why does the diary suggest allowing small amounts?",
+  "Help.Threshold.A": "The app only counts: if in the last {1} days you had at least {0} meals with only a small amount of fructose or sorbitol per serving and no complaints afterwards, and none with complaints, it asks whether small amounts should count as fine for you. Nothing changes without your \"Yes\"; you can take it back on the person page under \"Small amounts\". After \"Not now\" it asks again after {2} days at the earliest. A hint, not a diagnosis.",
   "Help.EatingOut.Q": "What do I show in a restaurant?",
   "Help.Questions": "Common questions",
   "Help.Roadmap.Meta": "Planned, in progress, live",

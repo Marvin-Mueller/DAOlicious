@@ -5,7 +5,7 @@
    "small amounts are fine" setting on the person page, where it can be changed any time. *@
 @if (Offers.Count > 0 || SavedTrait is not null)
 {
-    <div class="diary-offers" role="group" aria-labelledby="diary-offers-title" data-tour="diary-offers">
+    <div class="diary-offers" role="group" aria-labelledby="diary-offers-title">
         <h3 id="diary-offers-title" class="diary-hints__title">@T["Diary.Offer"]</h3>
         @if (SavedTrait is { } saved)
         {
