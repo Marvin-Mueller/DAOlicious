@@ -5,7 +5,8 @@ import { test as base, expect, type Page } from '@playwright/test';
 export const test = base.extend<{ page: Page }>({
   page: async ({ page }, use) => {
     const errors: string[] = [];
-    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    // With the URL: "Failed to load resource" alone does not say which one.
+    page.on('console', m => { if (m.type() === 'error') errors.push(`${m.text()} (${m.location().url})`); });
     page.on('pageerror', e => errors.push(e.message));
     await use(page);
     expect(errors, 'Konsolenfehler').toEqual([]);

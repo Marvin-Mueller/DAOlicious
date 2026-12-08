@@ -7,6 +7,7 @@ name: CI
 # - Draft PRs get no CI (every job is skipped); "ready for review" starts the full run.
 #   Agents check drafts locally with scripts/check.sh.
 # - "What changed?" no longer takes a runner; the diff stat is logged by Guardrails.
+# - Docs-only PRs (scripts/ci-scope.sh) skip the unit tests, E2E and the Docker build.
 # The job names are the required status checks of the master ruleset: renaming a job means
 # updating the ruleset. A skipped job counts as passed.
 
@@ -71,26 +72,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the PR merge commit and its base, for ci-scope.sh
+      - id: scope
+        run: bash scripts/ci-scope.sh
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "11.0.x"
       - run: dotnet restore DAOlicious.slnx
       - run: dotnet build DAOlicious.slnx --no-restore
-      - run: dotnet test DAOlicious.slnx --no-build
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: dotnet test DAOlicious.slnx --no-build
+      # Docs-only PR: only the backlog test, because the roadmap page parses ideas.md.
+      - if: steps.scope.outputs.docs_only == 'true'
+        run: dotnet test tests/DAOlicious.Web.Tests --no-build --filter "FullyQualifiedName~RoadmapTests"
       # E2E: create the demo DB via the real ingest bridge, start the app, check the core
-      # flows with Playwright and the runner's preinstalled Chrome.
-      - uses: actions/setup-python@v7
+      # flows with Playwright and the runner's preinstalled Chrome. Not for docs-only PRs.
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: ingest/requirements.txt
-      - run: pip install -c ingest/requirements.txt -e ingest/
-      - uses: actions/setup-node@v7
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: pip install -c ingest/requirements.txt -e ingest/
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: e2e/package-lock.json
-      - run: bash scripts/e2e.sh
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: bash scripts/e2e.sh
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -143,4 +156,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t daolicious:ci .
+        with:
+          fetch-depth: 2 # for ci-scope.sh
+      - id: scope
+        run: bash scripts/ci-scope.sh
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: docker build -t daolicious:ci .

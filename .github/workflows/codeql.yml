@@ -1,0 +1,56 @@
+name: CodeQL
+
+# Replaces GitHub's CodeQL "default setup" (same languages, build mode none, default query
+# suite, weekly scan), with three differences that save runners: the account runs at most
+# 20 Actions jobs at a time (GitHub Free), and the default setup started 4 jobs on every
+# PR push without cancelling superseded runs (measured 2026-12-08).
+# - A newer push to the same PR cancels its running analysis.
+# - Draft PRs are skipped; "ready for review" starts the analysis.
+# - PRs that only touch docs, Markdown or changelog fragments are skipped.
+# The default setup must be switched off in the repo settings (Code security, CodeQL
+# analysis), otherwise GitHub rejects these uploads.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "changelog.d/**"
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  # A running master analysis finishes; of the merges waiting behind it, the newest runs.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, csharp, javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
