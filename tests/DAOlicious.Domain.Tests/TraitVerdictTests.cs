@@ -177,6 +177,16 @@ public class TraitVerdictTests
     }
 
     [Fact]
+    public void Salicylates_CinnamonGarnish_MattersOnlyForWhoAvoidsThem()
+    {
+        var cinnamon = Flag("Zimt", contains: FoodTraits.Salicylates, role: StructuralRole.Garnish);
+
+        Assert.Equal(Verdict.Yellow, VerdictRule.Evaluate([cinnamon], Nothing with { Avoid = FoodTraits.Salicylates }).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([cinnamon], IntoleranceSettings.Default).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([cinnamon], Celiac).Verdict);
+    }
+
+    [Fact]
     public void Fructose_HoneyWithMapleSyrup_IsYellow_AndNamesTheConcern()
     {
         var honey = Flag("Honig", contains: FoodTraits.Honey | FoodTraits.Fructose, role: StructuralRole.Supporting,

@@ -1,0 +1,41 @@
+/* Adapted recipe (ADR 0034): the "Original · Angepasst" switch below "Today for" and the
+   marked changes in ingredient lines and steps. Every change is visible, never silent. */
+.adapt {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    /* Below the sticky top bar after the jump to #fassung. */
+    scroll-margin-top: calc(var(--topbar-h) + var(--space-4));
+}
+.adapt__summary { margin: 0; }
+
+mark.adapted {
+    background: var(--color-accent-soft);
+    color: inherit;
+    border-radius: var(--radius-sm);
+    padding: 0 0.15em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+/* In a step the substitute follows the original; arrow and name stay on one line. */
+.adapted--step { white-space: nowrap; }
+mark.adapted .adapted__arrow {
+    width: 0.9em;
+    height: 0.9em;
+    vertical-align: -0.1em;
+    margin-right: 0.1em;
+}
+.adapted__was {
+    font-size: var(--text-xs);
+    color: var(--color-text-2);
+    white-space: nowrap;
+}
+
+@media print {
+    /* On paper the mark is a thin underline, so it still shows in black and white. */
+    mark.adapted {
+        background: none;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+    }
+}
