@@ -1,10 +1,11 @@
+@using DAOlicious.Web.Diary
 @using DAOlicious.Web.Planning
 
 @* Nutrition in the doctor report (wish 12f, ADR 0031): the average day over the days with
    counted meals, all eight values with the share of the reference intake, and the sum per
    week. Only the snapshots stored on the meals are added up, never a recipe read again. *@
 
-<section class="section diary-report__nutrition" aria-labelledby="report-nutrition">
+<section class="section diary-report__nutrition" data-tour="diary-export" aria-labelledby="report-nutrition">
     <h2 id="report-nutrition" class="section__title">@T["Diary.Report.Nutrition"]</h2>
     @if (DiaryNutrition.DailyAverage(Entries, LocalDate) is not { } average)
     {
@@ -28,12 +29,24 @@
             }
         </dl>
         <p class="hint">@T["Nutrition.Note.Estimate"]</p>
+        @* CSV for spreadsheets and other tracking apps (wish 12g): the same person and period. *@
+        <div class="diary-report__export" role="group" aria-labelledby="report-export">
+            <p id="report-export" class="diary-report__export-label">@T["Diary.Export.Label"]</p>
+            <a class="btn btn--secondary" href="@DiaryExportEndpoints.Href(PersonId, Weeks, perDay: false)" download><Icon Name="import" />@T["Diary.Export.Meals.Button"]</a>
+            <a class="btn btn--secondary" href="@DiaryExportEndpoints.Href(PersonId, Weeks, perDay: true)" download><Icon Name="import" />@T["Diary.Export.Days.Button"]</a>
+        </div>
     }
 </section>
 
 @code {
     /// <summary>The person's entries of the report period.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<DiaryEntry> Entries { get; set; } = [];
+
+    /// <summary>Whose diary the report shows (for the CSV links).</summary>
+    [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+
+    /// <summary>The report's period in weeks (for the CSV links).</summary>
+    [Parameter, EditorRequired] public int Weeks { get; set; }
 
     /// <summary>Local calendar day of a moment (the household's zone).</summary>
     [Parameter, EditorRequired] public Func<DateTimeOffset, DateOnly> LocalDate { get; set; } = d => DateOnly.FromDateTime(d.DateTime);
