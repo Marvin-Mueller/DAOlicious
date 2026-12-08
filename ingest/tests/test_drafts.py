@@ -291,9 +291,16 @@ def test_own_recipe_from_blank_draft_is_stored(tmp_path: Path) -> None:
 def test_own_recipe_restored_from_the_export_keeps_its_id(tmp_path: Path) -> None:
     # Shape the web app writes for an own recipe from the export ZIP (DraftStore.CreateRestored):
     # the old id, origin "text", so favourites and notes from recipe-extras.json still match.
-    restored = {"id": "eigen-1a2b", "title": "Omas Hafersuppe", "ingredients": ["50 g Haferflocken"],
-                "instructions": ["Kochen."], "prep_time_minutes": 5, "servings": 2,
-                "source_kind": "text", "source_url": None}  # fmt: skip
+    restored = {
+        "id": "eigen-1a2b",
+        "title": "Omas Hafersuppe",
+        "ingredients": ["50 g Haferflocken"],
+        "instructions": ["Kochen."],
+        "prep_time_minutes": 5,
+        "servings": 2,
+        "source_kind": "text",
+        "source_url": None,
+    }
     db = str(tmp_path / "r.db")
     out = import_draft(restored, db_path=db, ingested_at=NOW, draft_name="9f9f", score_fn=_score,
                        role_classifier=_NoRoles(), translate=False)  # fmt: skip
