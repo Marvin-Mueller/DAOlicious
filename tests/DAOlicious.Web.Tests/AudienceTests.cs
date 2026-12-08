@@ -174,37 +174,13 @@ public sealed class AudienceResolverTests : IDisposable
 }
 
 /// <summary>Integration tests: "Today for" chips, group forms and the API with groups.</summary>
-public sealed class AudienceEndpointsTests : IDisposable
+public sealed class AudienceEndpointsTests : ProfileHostTestBase
 {
-    private static readonly string[] ShakshukaIds = [TestData.ValidId];
-
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-audience-" + Guid.NewGuid().ToString("N"));
-    private readonly ProfileStore _people;
     private readonly GroupStore _groups;
-    private readonly PersonProfile _lactoseOnly;
-    private readonly ProfileTestFactory _factory;
-    private readonly HttpClient _client;
 
     public AudienceEndpointsTests()
     {
-        _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
-        _groups = new GroupStore(Path.Combine(_dir, "groups.json"));
-        _lactoseOnly = _people.Save(null, "Nur Laktose", new IntoleranceSettings(false, true, true));
-        var query = new FakeRecipeQuery();
-        query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Red, ["Tomate"]));
-        _factory = new ProfileTestFactory(query, _people);
-        _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-    }
-
-    /// <inheritdoc/>
-    public void Dispose()
-    {
-        _client.Dispose();
-        _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _groups = new GroupStore(Path.Combine(Dir, "groups.json"));
     }
 
     [Fact]
@@ -213,20 +189,20 @@ public sealed class AudienceEndpointsTests : IDisposable
         using var req = new HttpRequestMessage(HttpMethod.Get, $"/fuer/waehlen?person={ProfileStore.DefaultId}&returnUrl=%2F");
         req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={AudienceResolver.AllKey}");
 
-        var resp = await _client.SendAsync(req);
+        var resp = await Client.SendAsync(req);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
-        Assert.StartsWith($"{AudienceResolver.CookieName}={_lactoseOnly.Id};", cookie, StringComparison.Ordinal);
+        Assert.StartsWith($"{AudienceResolver.CookieName}={LactoseOnly.Id};", cookie, StringComparison.Ordinal);
         Assert.Contains("expires=", cookie, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
     public async Task ChooseGroup_StoresGroupId()
     {
-        var household = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, _lactoseOnly.Id], isDefault: false);
+        var household = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, LactoseOnly.Id], isDefault: false);
 
-        var resp = await _client.GetAsync(new Uri($"/fuer/waehlen?gruppe={household.Id}", UriKind.Relative));
+        var resp = await Client.GetAsync(new Uri($"/fuer/waehlen?gruppe={household.Id}", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{AudienceResolver.CookieName}={household.Id};", cookie, StringComparison.Ordinal);
@@ -235,9 +211,9 @@ public sealed class AudienceEndpointsTests : IDisposable
     [Fact]
     public async Task HomePage_ShowsChips_ForGroupsAndPeople()
     {
-        _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, _lactoseOnly.Id], isDefault: true);
+        _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, LactoseOnly.Id], isDefault: true);
 
-        var html = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
 
         Assert.Contains("Heute für", html, StringComparison.Ordinal);
         Assert.Matches(@"name=""gruppe""[^>]*aria-pressed=""true""", html);
@@ -249,7 +225,7 @@ public sealed class AudienceEndpointsTests : IDisposable
     public async Task SaveGroup_WithoutAntiforgeryToken_IsRejected()
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Bande" });
-        var resp = await _client.PostAsync(new Uri("/gruppen/speichern", UriKind.Relative), form);
+        var resp = await Client.PostAsync(new Uri("/gruppen/speichern", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.Empty(_groups.GetAll());
@@ -259,16 +235,16 @@ public sealed class AudienceEndpointsTests : IDisposable
     public async Task AddGuest_WithoutAntiforgeryToken_IsRejected()
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Lena" });
-        var resp = await _client.PostAsync(new Uri("/fuer/gast", UriKind.Relative), form);
+        var resp = await Client.PostAsync(new Uri("/fuer/gast", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
-        Assert.DoesNotContain(_people.GetAll(), p => p.Name == "Lena");
+        Assert.DoesNotContain(People.GetAll(), p => p.Name == "Lena");
     }
 
     [Fact]
     public async Task AddGuest_SavesOnce_AndSelectsThem()
     {
-        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
@@ -290,7 +266,7 @@ public sealed class AudienceEndpointsTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Redirect, last!.StatusCode);
         Assert.Equal("/recipe/x", last.Headers.Location?.OriginalString);
-        var lena = Assert.Single(_people.GetAll(), p => p.Name == "Lena");
+        var lena = Assert.Single(People.GetAll(), p => p.Name == "Lena");
         Assert.True(lena.Settings.LactoseActive);
         Assert.False(lena.Settings.HistamineActive);
         var cookie = Assert.Single(last.Headers.GetValues("Set-Cookie"), c => c.StartsWith(AudienceResolver.CookieName, StringComparison.Ordinal));
@@ -301,11 +277,11 @@ public sealed class AudienceEndpointsTests : IDisposable
     [Fact]
     public async Task AddGuest_WithoutDetails_OnlyCountsThem()
     {
-        var before = _people.GetAll().Count;
+        var before = People.GetAll().Count;
         using var resp = await PostGuest(new Dictionary<string, string>());
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal(before, _people.GetAll().Count);
+        Assert.Equal(before, People.GetAll().Count);
         Assert.Contains(resp.Headers.GetValues("Set-Cookie"), c => c.StartsWith($"{AudienceResolver.GuestCookieName}=1", StringComparison.Ordinal));
     }
 
@@ -315,7 +291,7 @@ public sealed class AudienceEndpointsTests : IDisposable
         using var resp = await PostGuest(new Dictionary<string, string> { ["diet"] = "Vegan", ["avoid"] = "Gluten" });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        var guest = Assert.Single(_people.GetAll(), p => p.Name == "Gast");
+        var guest = Assert.Single(People.GetAll(), p => p.Name == "Gast");
         Assert.Equal(Diet.Vegan, guest.Settings.Diet);
         Assert.Equal(FoodTraits.Gluten, guest.Settings.Avoid);
         Assert.False(guest.Settings.HistamineActive);
@@ -333,7 +309,7 @@ public sealed class AudienceEndpointsTests : IDisposable
 
     private async Task<HttpResponseMessage> PostGuest(Dictionary<string, string> fields)
     {
-        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
@@ -346,7 +322,7 @@ public sealed class AudienceEndpointsTests : IDisposable
     [Fact]
     public async Task HomePage_OffersGuestSheet_AndEnhancedChips()
     {
-        var html = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
 
         Assert.Contains("popovertarget=\"audience-label-guest\"", html, StringComparison.Ordinal);
         Assert.Contains("action=\"/fuer/gast\"", html, StringComparison.Ordinal);
@@ -367,7 +343,7 @@ public sealed class AudienceEndpointsTests : IDisposable
         using var req = new HttpRequestMessage(HttpMethod.Get, $"/fuer/waehlen?gaeste={change}&returnUrl=%2F");
         req.Headers.Add("Cookie", $"{AudienceResolver.GuestCookieName}={current}");
 
-        var resp = await _client.SendAsync(req);
+        var resp = await Client.SendAsync(req);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"), c => c.StartsWith(AudienceResolver.GuestCookieName, StringComparison.Ordinal));
@@ -380,11 +356,11 @@ public sealed class AudienceEndpointsTests : IDisposable
     {
         _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId], isDefault: true);
 
-        var html = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
 
         // The other person is only a chip inside the sheet, not in the row of chips.
         var sheet = html.IndexOf("popover class=\"sheet\"", StringComparison.Ordinal);
-        var other = html.IndexOf($"value=\"{_lactoseOnly.Id}\"", StringComparison.Ordinal);
+        var other = html.IndexOf($"value=\"{LactoseOnly.Id}\"", StringComparison.Ordinal);
         Assert.True(sheet > 0 && other > sheet);
         Assert.Contains("Weitere", html, StringComparison.Ordinal);
         // Guests only change amounts, which the list does not show.
@@ -400,7 +376,7 @@ public sealed class AudienceEndpointsTests : IDisposable
             Ingredients = [new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")],
             Servings = 4,
         });
-        await using var factory = new ProfileTestFactory(query, _people);
+        await using var factory = new ProfileTestFactory(query, People);
         using var client = factory.CreateClient();
         using var req = new HttpRequestMessage(HttpMethod.Get, "/recipe/gratin");
         // One person chosen plus one guest: 2 of 4 portions.
@@ -423,7 +399,7 @@ public sealed class AudienceEndpointsTests : IDisposable
             Ingredients = [new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")],
             Servings = 4,
         });
-        await using var factory = new ProfileTestFactory(query, _people);
+        await using var factory = new ProfileTestFactory(query, People);
         using var client = factory.CreateClient();
         using var req = new HttpRequestMessage(HttpMethod.Get, "/recipe/gratin/kochen");
         req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={ProfileStore.DefaultId}; {AudienceResolver.GuestCookieName}=1");
@@ -437,13 +413,13 @@ public sealed class AudienceEndpointsTests : IDisposable
     [Fact]
     public async Task SettingsPage_OffersGroups()
     {
-        var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri("/profile", UriKind.Relative));
 
         Assert.Contains("id=\"gruppen\"", html, StringComparison.Ordinal);
         // Language-independent: "add group" is a row in the groups section that opens its own page.
         Assert.Matches(@"id=""gruppen""[\s\S]*href=""/profile/gruppe/neu""", html);
 
-        var page = await _client.GetStringAsync(new Uri("/profile/gruppe/neu", UriKind.Relative));
+        var page = await Client.GetStringAsync(new Uri("/profile/gruppe/neu", UriKind.Relative));
         Assert.Contains("action=\"/gruppen/speichern\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"member\"", page, StringComparison.Ordinal);
     }
@@ -451,14 +427,14 @@ public sealed class AudienceEndpointsTests : IDisposable
     [Fact]
     public async Task Batch_DefaultGroup_AppliesWithoutProfileParameter()
     {
-        _ = _groups.Save(null, "Nur Laktose-Runde", [_lactoseOnly.Id], isDefault: true);
+        _ = _groups.Save(null, "Nur Laktose-Runde", [LactoseOnly.Id], isDefault: true);
         using var req = new HttpRequestMessage(HttpMethod.Post, "/api/verdicts/batch")
         {
             Headers = { { "X-DAO-Token", TestData.ApiToken } },
             Content = JsonContent.Create(new { ids = ShakshukaIds }),
         };
 
-        var resp = await _client.SendAsync(req);
+        var resp = await Client.SendAsync(req);
 
         var body = JsonSerializer.Deserialize<JsonElement>(await resp.Content.ReadAsStringAsync());
         Assert.Equal("Green", body.GetProperty("verdicts").GetProperty(TestData.ValidId).GetString());
