@@ -95,6 +95,7 @@ relative luminance) and writes the result into the PR.
 | Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` | max. one primary per screen |
 | Icon button | `.icon-btn` (`--accent`) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
 | Nutrition table | `<NutritionTable>`, `.nutri__table` | the eight values with "vom Tag" (share of the reference intake), hairlines, "davon …" sub-rows in `--color-text-2`, no colour on the share; recipe page (inside `details.nutri`) and the diary report |
+| Number row | `dl.number-row` (css/number-row.css), each `<div>` holds `<dt>` label and `<dd>` count | up to three large plain counts with a label under each (monthly review card in the diary, ADR 0052); zero counts are left out, never traffic-light colours; later totals (budget, nutrition) reuse it |
 | Day total | trailing `<span>` in `.plan-day__title` (`.diary-day__energy`) | a quiet sum for the day in regular weight and `--color-text-2`, right-aligned (diary energy "1 840 von 2 000 kcal") |
 | Segmented | `.segmented` (`--fill`) | 2–3 equivalent views/options, as links without JS |
 | Row with the why in place | `details.menu-dish__why` in a `.row` (`css/menu-photo.css`): name, answer badge (`.verdict` dot + text) and one reason line in the summary, more on tap | estimates that need a short reason and an optional detail (menu dishes); no sheet, works without JS |

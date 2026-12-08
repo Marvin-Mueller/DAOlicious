@@ -34,11 +34,14 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
    teen bands without a new decision. Intolerance settings, groups,
    "Today for", diary and kitchen card stay exactly as for adults.
 2. **Portion factor from the published reference, as knowledge base data.**
-   `src/DAOlicious.Knowledge/data/portion-factors.json` holds per band the factor
+   `src/DAOlicious.Data/data/portion-factors.json` holds per band the factor
    = band energy guide value / adult guide value (mean of women and men, 25 to 51 years,
    PAL 1.4), rounded to quarters, with source, edition and the raw numbers next to it, so the
    reviewer can recompute it. It is a lookup the profile page and the head count read at
    startup, like the other knowledge files, never a guessed constant in code. `Adult` is 1.
+   *Amended 2026-12-08 (stage 26b):* the file lives in `DAOlicious.Data`, not
+   `DAOlicious.Knowledge`, because the web runtime does not reference the knowledge project
+   (architecture rules); it stays data with its source and raw numbers, recomputed by a test.
 3. **Head count becomes portions.** `AudienceResolver.Headcount` (int) is replaced by
    `Portions` (double): the sum of the chosen people's factors plus one per guest (guests have
    no age group). `Portions.Factor(servings, portions)` takes the double; the rounding of

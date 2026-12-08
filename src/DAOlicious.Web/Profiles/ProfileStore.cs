@@ -42,8 +42,10 @@ public sealed class ProfileStore(string filePath, Lock? gate = null)
     /// null keeps the stored ones (callers that do not edit tastes, e.g. adding a guest).
     /// </summary>
     /// <param name="listScore">Score in the recipe list (wish 12e); null keeps the stored one.</param>
+    /// <param name="ageGroup">Age band (ADR 0045); null keeps the stored one.</param>
     public PersonProfile Save(
-        string? id, string name, IntoleranceSettings settings, IReadOnlyList<string>? dislikes = null, ListScore? listScore = null)
+        string? id, string name, IntoleranceSettings settings, IReadOnlyList<string>? dislikes = null, ListScore? listScore = null,
+        AgeGroup? ageGroup = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         var cleanName = StoreText.CleanName(name);
@@ -64,6 +66,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null)
                     Settings = settings,
                     Dislikes = dislikes is null ? all[index].Dislikes : NoneAsNull(TasteRule.Clean(dislikes)),
                     ListScore = listScore ?? all[index].ListScore,
+                    AgeGroup = ageGroup ?? all[index].AgeGroup,
                 };
                 all[index] = stored;
             }
@@ -72,6 +75,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null)
                 stored = new PersonProfile(StoreText.NewId(), cleanName, settings, NoneAsNull(TasteRule.Clean(dislikes)))
                 {
                     ListScore = listScore ?? ListScore.None,
+                    AgeGroup = ageGroup ?? AgeGroup.Adult,
                 };
                 all.Add(stored);
             }

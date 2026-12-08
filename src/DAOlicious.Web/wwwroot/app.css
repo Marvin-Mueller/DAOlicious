@@ -16,6 +16,8 @@ html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    /* Focused or scrolled-to fields never end up under the fixed tab bar on the phone. */
+    scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
 }
 
 body {
@@ -184,6 +186,7 @@ a:hover { color: var(--color-accent-hover); }
     }
     .topnav .nav-item__icon { display: none; }
     .tabbar { display: none; }
+    html { scroll-padding-bottom: 0; }
     .main { padding-bottom: var(--space-16); }
 }
 
