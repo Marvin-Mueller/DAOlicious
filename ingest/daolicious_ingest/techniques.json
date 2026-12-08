@@ -1,0 +1,40 @@
+{
+  "$comment": "Kitchen techniques tagged on the stored German steps (ADR 0054). Patterns are Python regexes on the lowercased step, matched on word boundaries; precision beats recall, so an ambiguous word is listed only with the context that settles it. `unless` patterns in the same sentence rule a match out. A technique without a how-to article shows nothing in the app. Changing this file re-tags every recipe (rules stamp).",
+  "techniques": [
+    {
+      "id": "sweat",
+      "patterns": ["anschwitzen", "angeschwitzt", "glasig\\s+(?:an)?dünsten", "glasig\\s+(?:an)?gedünstet", "glasig\\s+(?:an)?braten", "glasig\\s+werden"],
+      "unless": []
+    },
+    {
+      "id": "al-dente",
+      "patterns": ["al\\s+dente"],
+      "unless": []
+    },
+    {
+      "id": "poach",
+      "patterns": ["pochieren", "pochiert", "gar\\s+ziehen", "ziehen\\s+lassen"],
+      "unless": ["tee", "teebeutel", "marinade", "marinieren", "kühlschrank", "abgedeckt\\s+ziehen", "über\\s+nacht", "salat", "dressing"]
+    },
+    {
+      "id": "fold-in",
+      "patterns": ["unterheben", "untergehoben", "vorsichtig\\s+unterziehen"],
+      "unless": []
+    },
+    {
+      "id": "deglaze",
+      "patterns": ["ablöschen", "abgelöscht"],
+      "unless": ["kalk"]
+    },
+    {
+      "id": "blind-bake",
+      "patterns": ["blind\\s+(?:vor)?backen", "blind\\s+gebacken"],
+      "unless": []
+    },
+    {
+      "id": "blanch",
+      "patterns": ["blanchieren", "blanchiert"],
+      "unless": []
+    }
+  ]
+}

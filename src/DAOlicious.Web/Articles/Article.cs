@@ -9,12 +9,28 @@ namespace DAOlicious.Web.Articles;
 /// <param name="Sources">Ids in <c>Articles/sources.json</c>, in the order they are listed.</param>
 /// <param name="Reviewed">Month of the last check against the sources (day is always 1).</param>
 /// <param name="Texts">Text per language code (de, en, es).</param>
+/// <param name="Kind">
+/// <see cref="Knowledge"/> (sourced background) or <see cref="Technique"/> (a kitchen how-to
+/// opened from a cooking step, ADR 0054: shorter, sources only when it says something about
+/// food safety or an intolerance).
+/// </param>
 public sealed record Article(
     string Id,
     IReadOnlyList<string> Topics,
     IReadOnlyList<string> Sources,
     DateOnly Reviewed,
-    IReadOnlyDictionary<string, ArticleText> Texts);
+    IReadOnlyDictionary<string, ArticleText> Texts,
+    string Kind = Article.Knowledge)
+{
+    /// <summary>Kind of a sourced background article.</summary>
+    public const string Knowledge = "knowledge";
+
+    /// <summary>Kind of a kitchen how-to (ADR 0054).</summary>
+    public const string Technique = "technique";
+
+    /// <summary>Most words of body per language for this kind.</summary>
+    public int MaxWords => Kind == Technique ? ArticleFile.MaxTechniqueWords : ArticleFile.MaxWords;
+}
 
 /// <summary>One language of an article: title, short title for tight places, body lines.</summary>
 public sealed record ArticleText(string Title, string ShortTitle, IReadOnlyList<string> Body)
