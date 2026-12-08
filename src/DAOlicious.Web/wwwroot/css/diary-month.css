@@ -1,5 +1,5 @@
 /* Monthly review card in the diary (DiaryMonthCard, ADR 0052). */
-.month-card { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-line); scroll-margin-top: var(--space-8); }
+.month-card { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-line); scroll-margin-top: 5rem; }
 .month-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .month-card__title { margin: 0; font-size: var(--text-lg); }
 .month-card__nav { display: flex; gap: var(--space-1); margin-left: auto; }
@@ -10,5 +10,8 @@
 .month-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .month-card .hint { margin: 0; }
 
-/* "Monthly review" next to the report: both quiet links share the row on the phone. */
-.diary__actions .diary__month { justify-content: flex-start; }
+/* "Monthly review" under the report on the phone, next to it from 768 px. */
+.diary__actions .diary__month { flex-basis: 100%; justify-content: flex-start; margin-top: calc(-1 * var(--space-2)); }
+@media (min-width: 48rem) {
+    .diary__actions .diary__month { flex-basis: auto; margin-top: 0; }
+}

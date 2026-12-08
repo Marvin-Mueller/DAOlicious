@@ -94,7 +94,7 @@ a.diary-item__title:hover { text-decoration: underline; }
 .diary-fodmap__state--allowed { border-color: transparent; background: var(--color-accent-soft); color: var(--color-accent); }
 
 /* Report for the doctor (/tagebuch/bericht): readable on screen, plain on paper. */
-.diary__actions .diary__report { flex-basis: 10rem; justify-content: flex-start; }
+.diary__actions .diary__report { flex-basis: 100%; justify-content: flex-start; }
 @media (min-width: 48rem) {
     .diary__actions .diary__report { flex-basis: auto; margin-left: auto; }
 }

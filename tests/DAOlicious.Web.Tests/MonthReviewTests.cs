@@ -197,7 +197,7 @@ public sealed partial class DiaryEndpointTests
 
         Assert.Contains("id=\"diary-month\"", page, StringComparison.Ordinal);
         Assert.Contains("1 Mahlzeit, davon 1 aus der Sammlung", page, StringComparison.Ordinal);
-        Assert.Contains("1-mal Beschwerden", page, StringComparison.Ordinal);
+        Assert.Contains("1\u2011mal Beschwerden", page, StringComparison.Ordinal);
         Assert.Contains("data-card-image=\"month-card-image\"", page, StringComparison.Ordinal);
         var image = page[page.IndexOf("id=\"month-card-image\"", StringComparison.Ordinal)..page.IndexOf("id=\"month-share\"", StringComparison.Ordinal)];
         Assert.DoesNotContain("Beschwerden", image, StringComparison.Ordinal);

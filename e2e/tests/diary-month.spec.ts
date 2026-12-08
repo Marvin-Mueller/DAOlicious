@@ -20,7 +20,7 @@ test('Diary: the monthly review counts the month and opens its share sheet', asy
     await expect(card).toBeVisible();
     await expect(card.getByRole('heading', { level: 2 })).toHaveText(/\S/);
     await expect(card).toContainText('1 Mahlzeit, davon 1 aus der Sammlung');
-    await expect(card).toContainText('1-mal Beschwerden');
+    await expect(card).toContainText('1\u2011mal Beschwerden');
     // Nothing earlier is stored and the month is the current one: no arrows to tap.
     await expect(card.locator('.month-card__nav a')).toHaveCount(0);
     await expectNoHorizontalScroll(page);
