@@ -29,6 +29,7 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SAMPLE_DIR = Path(__file__).resolve().parent / "sample_recipes"
+SAMPLE_PRODUCTS = Path(__file__).resolve().parent / "sample_products" / "demo-products.json"
 DEFAULT_DB = REPO_ROOT / "data" / "recipes.db"
 # Full SIGHI list (private data repo) when present, else the small demo excerpt.
 SIGHI_CACHE = REPO_ROOT / "data" / "sighi-cache.json"
@@ -39,6 +40,8 @@ INGESTED_AT = "2026-06-10T10:00:00Z"  # fixed value -> deterministic
 # score_bridge import (from the same package)
 # ---------------------------------------------------------------------------
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ingest"))
+from daolicious_ingest.product_import import rate_product, upsert_product  # noqa: E402
+from daolicious_ingest.products import parse_product  # noqa: E402
 from daolicious_ingest.score_bridge import score_recipe  # noqa: E402
 from daolicious_ingest.translate_recipes import (  # noqa: E402
     Translation,
@@ -116,9 +119,20 @@ def main() -> None:
             flag_count = len(enriched.get("flags", []))
             print(f"-> {verdict_name} ({flag_count} flag(s))")
 
+        _seed_products(conn, sighi_arg)
         conn.commit()
 
     print(f"\nDone. {len(sample_files)} recipe(s) written to {db_path}.")
+
+
+def _seed_products(conn: sqlite3.Connection, sighi_arg: str) -> None:
+    """Demo products for the scan sheet (wish 13c): answers without Open Food Facts."""
+    payloads = json.loads(SAMPLE_PRODUCTS.read_text(encoding="utf-8"))["products"]
+    for payload in payloads:
+        parsed = parse_product(payload["code"], {"status": 1, "product": payload["product"]})
+        row = rate_product(parsed, score=lambda r: score_recipe(r, sighi_cache_path=sighi_arg))
+        upsert_product(conn, row, fetched_at=INGESTED_AT)
+        print(f"  Product: {parsed.barcode} -> {row['state']}, unknown={row['unknown']}")
 
 
 if __name__ == "__main__":

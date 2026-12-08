@@ -108,4 +108,19 @@ public sealed class ShoppingProductStoreTests : IDisposable
         Assert.False(_store.Set("Milch", new string('x', ShoppingProductStore.MaxProductLength + 1), null, Monday));
         Assert.True(_store.Set("Milch", new string('x', ShoppingProductStore.MaxProductLength), null, Monday));
     }
+
+    [Fact]
+    public void Learn_KeepsAProductOnlyWhereNoneWasSetForThatMarketOrAnyMarket()
+    {
+        Assert.True(_store.Learn("Milch", "Valflora Milch UHT 1l", "Coop", Monday));
+        Assert.False(_store.Learn("Milch", "M-Budget Milch 1l", "Coop", Monday.AddDays(1)));
+        Assert.Equal("Valflora Milch UHT 1l", ShoppingProductStore.For(_store.All("Coop"), "Milch")!.Product);
+
+        // Another market is its own entry; a product for any market blocks every market.
+        Assert.True(_store.Learn("Milch", "M-Budget Milch 1l", "Migros", Monday.AddDays(1)));
+        Assert.True(_store.Set("Butter", "Floralp 250 g", null, Monday));
+        Assert.False(_store.Learn("Butter", "Coop Butter 250g", "Coop", Monday.AddDays(1)));
+        Assert.False(_store.Learn("Rahm", "   ", "Coop", Monday));
+        Assert.Equal("Floralp 250 g", ShoppingProductStore.For(Reloaded().All("Coop"), "Butter")!.Product);
+    }
 }

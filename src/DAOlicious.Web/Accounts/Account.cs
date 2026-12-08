@@ -36,6 +36,12 @@ public sealed class Account
     public IReadOnlyList<AppDevice> Devices { get; set; } = [];
 
     /// <summary>
+    /// The household this account belongs to (ADR 0036); null is household one
+    /// (<see cref="Household.HouseholdRegistry.HomeId"/>), so existing accounts stay where they are.
+    /// </summary>
+    public string? HouseholdId { get; set; }
+
+    /// <summary>
     /// Counts saved changes to name, passkeys and stamp. A change made from an older copy is
     /// refused, so two devices signing in at once never undo each other's passkey update.
     /// </summary>
@@ -56,6 +62,7 @@ public sealed class Account
         ProfileId = ProfileId,
         ApiTokenHash = ApiTokenHash,
         ApiTokenCreatedAt = ApiTokenCreatedAt,
+        HouseholdId = HouseholdId,
         Devices = [.. Devices],
         Version = Version,
     };
