@@ -69,6 +69,7 @@ _ = builder.Services.AddAccounts(accountsPath, builder.Environment.IsDevelopment
 _ = builder.Services.AddSingleton(new ShoppingListStore(
     household.PathOf(ShoppingListStore.FileName)));
 _ = builder.Services.AddScoped<OwnEntryDepartment>();
+_ = builder.Services.AddSingleton(new ShoppingAisleMemory(household));
 // The food and symptom diary, per person (ADR 0025).
 _ = builder.Services.AddSingleton(new DiaryStore(household.PathOf(DiaryStore.FileName), household.Gate));
 // The week plan (recipes per day and meal with their party), next to the list.
