@@ -1,0 +1,29 @@
+@using DAOlicious.Web.Planning
+@* One quiet action on a planned meal: posts the meal's id and the shown week, then comes back
+   to that week. The button text is the child content. *@
+<form method="post" data-enhance action="@Action" class="plan-meal-prep" data-tour="@Tour">
+    <AntiforgeryToken />
+    <input type="hidden" name="id" value="@MealId" />
+    <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
+    <button type="submit" class="btn btn--quiet btn--sm" aria-label="@Label">@ChildContent</button>
+</form>
+
+@code {
+    /// <summary>Route the form posts to.</summary>
+    [Parameter, EditorRequired] public string Action { get; set; } = "";
+
+    /// <summary>Id of the planned meal.</summary>
+    [Parameter, EditorRequired] public string MealId { get; set; } = "";
+
+    /// <summary>Week to come back to.</summary>
+    [Parameter] public DateOnly WeekStart { get; set; }
+
+    /// <summary>Accessible name when the visible text needs the dish (null = the text).</summary>
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>Optional tour target.</summary>
+    [Parameter] public string? Tour { get; set; }
+
+    /// <summary>Icon and text of the button.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
