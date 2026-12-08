@@ -12,7 +12,8 @@ from daolicious_ingest.write_db import create_schema, upsert_recipe
 def test_tags_sweat_with_its_offset():
     steps = ["Zwiebel würfeln.", "Öl erhitzen. Knoblauch kurz anschwitzen, dann Zucchini zugeben."]
 
-    assert techniques.tag(steps) == [{"step": 1, "at": steps[1].index("anschwitzen"), "id": "sweat"}]
+    at = steps[1].index("anschwitzen")
+    assert techniques.tag(steps) == [{"step": 1, "at": at, "id": "sweat"}]
 
 
 def test_glasig_duensten_and_al_dente_and_poaching():
@@ -26,7 +27,10 @@ def test_glasig_duensten_and_al_dente_and_poaching():
 
 
 def test_unless_rules_out_steeping_tea_and_marinating():
-    steps = ["Den Tee 5 Minuten ziehen lassen.", "Das Fleisch über Nacht im Kühlschrank ziehen lassen."]
+    steps = [
+        "Den Tee 5 Minuten ziehen lassen.",
+        "Das Fleisch über Nacht im Kühlschrank ziehen lassen.",
+    ]
 
     assert techniques.tag(steps) == []
 
@@ -59,7 +63,8 @@ def test_ignores_empty_and_non_text_steps():
 
 
 def test_every_id_is_lowercase_with_hyphens():
-    assert all(id_.replace("-", "").isalpha() and id_ == id_.lower() for id_ in techniques.known_ids())
+    ids = techniques.known_ids()
+    assert all(id_.replace("-", "").isalpha() and id_ == id_.lower() for id_ in ids)
 
 
 def test_upsert_stores_the_tags():

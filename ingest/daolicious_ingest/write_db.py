@@ -212,7 +212,9 @@ def create_schema(conn: sqlite3.Connection) -> None:
         )
     """)
     # Techniques of the variant's own steps (ADR 0054); NULL = written before the column.
-    variant_columns = {row[1] for row in conn.execute("PRAGMA table_info(recipe_variants)").fetchall()}
+    variant_columns = {
+        row[1] for row in conn.execute("PRAGMA table_info(recipe_variants)").fetchall()
+    }
     if "techniques_json" not in variant_columns:
         conn.execute("ALTER TABLE recipe_variants ADD COLUMN techniques_json TEXT")
 
