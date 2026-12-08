@@ -15,8 +15,11 @@ public sealed class MealPlanStore(HouseholdFolder household)
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "meal-plan.json";
 
-    /// <summary>How long past days stay in the file.</summary>
-    public const int KeepDays = 28;
+    /// <summary>
+    /// How long past days stay in the file: long enough that the whole previous month is still
+    /// there for the monthly review in the diary (ADR 0052).
+    /// </summary>
+    public const int KeepDays = 62;
 
     private readonly Lock _gate = household.Gate;
     private readonly JsonListFile<PlannedMeal> _file = household.ListFile<PlannedMeal>(FileName);
@@ -114,6 +117,23 @@ public sealed class MealPlanStore(HouseholdFolder household)
             }
         });
         return done;
+    }
+
+    /// <summary>Moves one entry to another day and meal (<see cref="MealPlan.Move"/>).</summary>
+    public PlanMove Move(string? id, DateOnly day, MealSlot meal, DateOnly today)
+    {
+        PlanMove move = null!;
+        Change(today, all =>
+        {
+            move = MealPlan.Move(all, id, day, meal);
+            // Unchanged plans come back as the same list: clearing it first would empty the plan.
+            if (!ReferenceEquals(move.Entries, all))
+            {
+                all.Clear();
+                all.AddRange(move.Entries);
+            }
+        });
+        return move;
     }
 
     /// <summary>Removes one entry.</summary>

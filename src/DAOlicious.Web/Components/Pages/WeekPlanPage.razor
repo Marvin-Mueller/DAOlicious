@@ -51,6 +51,15 @@
     }
 }
 
+@if (MovedRaw == "voll")
+{
+    <Notice Kind="warn">@T["Plan.DayFull"]</Notice>
+}
+else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
+{
+    <Notice Kind="success"><span>@T["Plan.Moved", PlanDates.Relative(moved, _today, T, inline: true)]</span></Notice>
+}
+
 @if (_loadError)
 {
     @* The plan itself is a JSON file and still shows; only titles and traffic lights are missing. *@
@@ -138,6 +147,11 @@
                             {
                                 <PlanMealPrep Meal="meal.Entry" Title="@meal.Title" Days="batchDays" WeekStart="_weekStart" />
                             }
+                            @if (!past)
+                            {
+                                <PlanMoveSheet Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today"
+                                               Tour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
+                            }
                             <PlanFreezer Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" />
                             <form method="post" data-enhance action="/woche/entfernen">
                                 <AntiforgeryToken />
@@ -168,6 +182,8 @@
     [SupplyParameterFromQuery(Name = "einkauf")] private string? AddedRaw { get; set; }
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.FilledParam)] private string? FilledRaw { get; set; }
+
+    [SupplyParameterFromQuery(Name = MealPlanEndpoints.MovedParam)] private string? MovedRaw { get; set; }
 
     private int? Filled => int.TryParse(FilledRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
@@ -202,6 +218,9 @@
     private DAOlicious.Web.Shopping.ShoppingCost? _cost;
     private TextRef _party = null!;
     private bool _loadError;
+
+    /// <summary>The first dish that can still move: "Show me" in the news points at its button.</summary>
+    private string? _firstMovable;
 
     protected override void OnParametersSet()
     {
@@ -240,6 +259,7 @@
                     DAOlicious.Web.Shopping.ShoppingCost.NoId, id => Extras.Get(id).Servings).Values.SelectMany(e => e),
                 Prices.All());
         _party = Audiences.Resolve(HttpContext).Label;
+        _firstMovable = _meals.FirstOrDefault(m => m.Entry.Day >= _today)?.Entry.Id;
     }
 
     // Meal prep (ADR 0042): eaten from an earlier cooking, or cooking for later meals and the freezer.

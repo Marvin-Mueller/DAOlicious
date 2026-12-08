@@ -14,7 +14,7 @@ py="$root/ingest/.venv/bin/python"
 [ -x "$py" ] || py=python3
 
 "$py" ingest/seed_demo.py --db "$data/recipes.db" >/dev/null
-cp e2e/fixtures/market-favourites.json e2e/fixtures/markets.json "$data/"
+cp e2e/fixtures/market-favourites.json e2e/fixtures/markets.json e2e/fixtures/menus.json "$data/"
 
 # The demo recipes have no photos. For the screenshots only, show them with the CC0
 # photos in docs/assets/demo-photos/ (sources in docs/assets/README.md).

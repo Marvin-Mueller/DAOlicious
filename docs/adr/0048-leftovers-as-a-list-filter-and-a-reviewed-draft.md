@@ -79,3 +79,19 @@ What exists:
   would drift from it, and a name lookup on the runtime path.
 - **Ranking by share of the recipe's lines covered**: punishes big recipes and counts
   spices; "words used, then defining ingredients missing" answers the actual question.
+
+## Amendment 2026-12-08 (stage 28b)
+Stage 20d (pantry, #297) was built first with its own coverage rule (`PantryCoverage`: all
+canonical names minus a short staple list, "Fehlt noch" on the row). To keep point 4 (one rule
+for every "what I have" question), 28b builds on that rule instead of a second one:
+- Typed words and pantry rows go through `PantryCoverage.Of(names, pantry, words)`. A typed word
+  also covers a compound whose head or start it is ("Reis" for `basmatireis`, "Hähnchen" for
+  `hähnchenschenkel`, at least four letters for the start); a pantry row keeps the stricter
+  product rule of 20d.
+- "Missing" is every non-staple name, as in 20d, not only the defining lines; the row lists at
+  most three. Basics are `PantryCoverage.Staples` until the `basic` stamp of ADR 0044 (27b) lands;
+  then both stages switch to the stamp together.
+- The words show in the existing active-filter chips ("Noch da: Reis"), not in a new chip row,
+  so the design system needs no new pattern.
+- Order with words and the default sort: search relevance, more covered names, fewer missing,
+  then the traffic light; any other chosen sort still applies.
