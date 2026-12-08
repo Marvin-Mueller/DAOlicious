@@ -68,8 +68,15 @@ public static class Tours
         new("diary-report", new TextRef("Tour.DiaryReport.Title"), new TextRef("Tour.DiaryReport.Text"), "/tagebuch"),
     ]);
 
+    /// <summary>Eating out: the restaurant's language, then the kitchen card itself.</summary>
+    public static readonly Tour EatingOut = new("auswaerts", "/auswaerts", new TextRef("Tour.EatingOut.Name"),
+    [
+        new("kitchen-card-language", new TextRef("Tour.KitchenCardLanguage.Title"), new TextRef("Tour.KitchenCardLanguage.Text"), "/auswaerts"),
+        new("kitchen-card", new TextRef("Tour.KitchenCard.Title"), new TextRef("Tour.KitchenCard.Text"), "/auswaerts"),
+    ]);
+
     /// <summary>All tours.</summary>
-    public static IReadOnlyList<Tour> All { get; } = [Start, Audience, Shopping, Plan, Diary];
+    public static IReadOnlyList<Tour> All { get; } = [Start, Audience, Shopping, Plan, Diary, EatingOut];
 
     /// <summary>The tour with this id, or null.</summary>
     public static Tour? Find(string? id) => All.FirstOrDefault(t => t.Id == id);

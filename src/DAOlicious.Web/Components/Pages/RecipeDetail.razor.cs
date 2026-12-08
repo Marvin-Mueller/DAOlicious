@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using Microsoft.AspNetCore.Components;
 
 namespace DAOlicious.Web.Components.Pages;
 
@@ -7,6 +8,15 @@ namespace DAOlicious.Web.Components.Pages;
 /// </summary>
 public partial class RecipeDetail
 {
+    /// <summary>"?fassung=original": the recipe as written instead of the adapted view (ADR 0034).</summary>
+    [SupplyParameterFromQuery(Name = UI.RecipeAdaptSwitch.Param)]
+    private string? VersionRaw { get; set; }
+
+    /// <summary>The recipe as the party can cook it; null when no substitute changes anything or Red.</summary>
+    private DAOlicious.Data.AdaptedRecipe? _adapted;
+
+    private bool ShowAdapted => _adapted is not null && VersionRaw != "original";
+
     /// <summary>
     /// Only compares the people's dislikes with the canonical names stored at import and, when
     /// shown translated, the translated items of the lines (no lookup); each note names the
