@@ -57,6 +57,17 @@ the volume), so re-imports cost nothing. There are no LLM calls at runtime.
 - API errors or unusable answers are reported on stderr; the heuristic then
   still applies and the import runs through.
 
+## Where the ingest finds the scoring CLI
+
+The Python ingest scores through the C# CLI `DAOlicious.Ingest.Cli`
+(`ingest/daolicious_ingest/score_bridge.py`). By default it uses the Debug build output
+`src/DAOlicious.Ingest.Cli/bin/Debug/net11.0` (the Docker image publishes the CLI there
+too), and without a build it falls back to `dotnet run`. To use another build, for example
+a Release publish on your own machine, set `DAOLICIOUS_CLI_DIR` to its folder (relative
+paths count from the repository root). A folder set there without the CLI in it is an
+error instead of a silent fallback. The re-rating fingerprint (ADR 0019) hashes the
+assemblies of the same folder.
+
 ## Data that does not belong in the repo
 
 `data/recipes.db`, `data/recipe-images/` and the SIGHI PDF are excluded via
