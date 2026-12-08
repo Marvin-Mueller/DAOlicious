@@ -13,8 +13,12 @@ Swissmilk, Migusto and GuteKüche, right next to the recipe title.
   traffic light next to its first heading; category and search pages publish none and stay
   untouched. The backend finds the recipe by the same `web-<hash>` ID the ingest stores
   (`WebRecipeId`, parity fixture `ingest/tests/fixtures/web_recipe_ids.json`); an unknown
-  recipe is imported once, respecting the portal's robots.txt. List pages there get no
-  traffic lights.
+  recipe is imported once, respecting the portal's robots.txt. On every page of these
+  portals (lists, overviews, search, "more recipes" blocks) the cards of recipes that are
+  already imported get a traffic light too: the extension sends the page's same-site
+  links (not navigation or the page's header and footer; at most 300, in batches of 100) and the
+  backend answers only for known recipes. Unknown recipes stay without a traffic light,
+  **no** import is triggered.
 - **Your own sites** (options page → „Eigene Rezeptseiten“): add any other recipe site;
   the browser asks once for access to exactly that site with its subdomains
   (`https://*.example.org/*`, `optional_host_permissions`), and
@@ -97,7 +101,7 @@ npm run build
 ```
 
 The output goes to `extension/dist/` (excluded by `.gitignore`). The folder
-contains: `background.js`, `content-detail.js`, `content-list.js`, `options.js`,
+contains: `background.js`, `content-detail.js`, `content-list.js`, `content-portal-list.js`, `options.js`,
 `options.html`, `manifest.json`, `styles.css` and the icons.
 
 ### Build with automatic rebuild (development)

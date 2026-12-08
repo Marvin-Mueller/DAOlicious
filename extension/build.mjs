@@ -52,6 +52,7 @@ const ESM_ENTRY_POINTS = {
 const IIFE_ENTRY_POINTS = {
   "content-detail.js": "content-detail.ts",
   "content-list.js": "content-list.ts",
+  "content-portal-list.js": "content-portal-list.ts",
   "content-localhost.js": "content-localhost.ts",
 };
 
