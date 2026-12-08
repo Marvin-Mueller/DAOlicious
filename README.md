@@ -69,6 +69,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Food and symptom diary** per person with hints about what often came before
   complaints, a report for the doctor and elimination phases. Hints only, never a
   diagnosis.
+- **Meals into Apple Health** on iPhone and iPad: one tap hands a logged meal's nutrition
+  to a Shortcut you set up once; nothing passes through the server.
 
 **Everywhere**
 - **Made for the phone.** Installable PWA that works offline in the shop, passkey

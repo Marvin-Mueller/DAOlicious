@@ -91,7 +91,7 @@ other gaps).
 | "Today for" shows the household only, everyone else behind "More" | ✅ | default group = household, `docs/plans/portions.md` |
 | **Tastes** per person (doesn't like olives) | ✅ M | dislikes in the profile, note on the recipe page (ADR 0006, plan `auto-2026-12-07-tastes.md`); note per row on the list and filter "Everyone likes it" (#35) |
 | Override your own tolerance per ingredient ("I do tolerate it") | ✅ | per person "tolerates anyway" / "does not tolerate" in the settings; runtime compares names with flags and recipe lines (#70) |
-| **Food and symptom diary** per person (meals, complaints, hints, report for the doctor, elimination phases) | ✅ M | `/tagebuch` (own tab since `diary-tab`), ADR 0025, plan `food-diary.md`; hints only, never a diagnosis; stages 1–4 built (#105, #113); nutrition per meal, day total and report averages (`nutrition-diary`, wish 12f) |
+| **Food and symptom diary** per person (meals, complaints, hints, report for the doctor, elimination phases) | ✅ M | `/tagebuch` (own tab since `diary-tab`), ADR 0025, plan `food-diary.md`; hints only, never a diagnosis; stages 1–4 built (#105, #113); nutrition per meal, day total and report averages (`nutrition-diary`, wish 12f); meals to Apple Health on iPhone/iPad through a one-time Shortcut (`apple-health-shortcut`, wish 12h) |
 | Disclaimer / note "test your individual threshold" | ✅ | once on the first visit (list or recipe page), then behind "How we rate" next to the traffic light (#40) |
 
 ### Search and filters

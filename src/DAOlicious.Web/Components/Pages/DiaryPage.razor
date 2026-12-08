@@ -244,9 +244,14 @@ else
                                     </span>
                                 }
                             </span>
-                            @if (item.Entry is { Kind: DiaryKind.Meal, Nutrition: { } eaten })
+                            @if (item.Entry is { Kind: DiaryKind.Meal, Nutrition: { } eaten } logged)
                             {
-                                <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]</span>
+                                <span class="diary-item__nutrition">
+                                    <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]</span>
+                                    @* Only iPhone and iPad have Apple Health; js/apple-health.js reveals it there (wish 12h). *@
+                                    <a class="btn btn--quiet btn--sm diary-item__health" href="@AppleHealth.ShortcutLink(logged)" hidden data-apple-health
+                                       aria-label="@T["Diary.Health.Add", logged.Title ?? ""]"><Icon Name="heart" /></a>
+                                </span>
                             }
                             @if (item.Entry is { } own)
                             {
@@ -272,6 +277,7 @@ else
 </div>
 </div>
 
+<p class="hint diary__health" hidden data-apple-health><Icon Name="heart" />@T["Diary.Health.Hint"] <a href="@AppleHealth.HelpHref">@T["Diary.Health.Setup"]</a></p>
 <p class="hint diary__visibility"><Icon Name="info" />@(_private ? T["Diary.Visible.Private"] : T["Diary.Visible.Household", _person.Name])</p>
 </div>
 
