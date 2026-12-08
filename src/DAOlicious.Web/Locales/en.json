@@ -421,7 +421,7 @@
   "Plan.Leftovers.Yesterday": "Leftovers from yesterday? Take them from the freezer, histamine builds up in the fridge. Or cook fresh.",
   "Plan.CookOnce.Mark": "Plan as leftovers",
   "Plan.CookOnce.Unmark": "Cook fresh instead",
-  "Plan.CookOnce.Leftovers": "Leftovers from yesterday: nothing to buy for this.",
+  "Plan.CookOnce.Leftovers": "Cooked the day before: nothing to buy for this.",
   "Plan.CookOnce.CookFor.one": "Cook {0} portion at once, the rest is for tomorrow.",
   "Plan.CookOnce.CookFor.other": "Cook {0} portions at once, the rest is for tomorrow.",
   "Plan.LoadError": "Recipes can’t be reached right now",

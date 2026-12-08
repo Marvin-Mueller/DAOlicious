@@ -29,7 +29,7 @@ public sealed partial class MealPlanEndpointsTests
         Assert.True(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Leftovers);
         var after = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/woche?ab={Iso(tomorrow)}", UriKind.Relative)));
         Assert.Contains("Doch frisch kochen", after, StringComparison.Ordinal);
-        Assert.Contains("Reste von gestern: Dafür kaufst du nichts ein.", after, StringComparison.Ordinal);
+        Assert.Contains("Gekocht wird am Vortag: Dafür kaufst du nichts ein.", after, StringComparison.Ordinal);
         var cookingWeek = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/woche?ab={Iso(_today)}", UriKind.Relative)));
         Assert.Contains("Koch gleich 2 Portionen, der Rest ist für morgen.", cookingWeek, StringComparison.Ordinal);
 

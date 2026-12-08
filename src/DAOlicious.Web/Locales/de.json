@@ -421,7 +421,7 @@
   "Plan.Leftovers.Yesterday": "Reste von gestern? Nimm sie aus dem Tiefkühler, im Kühlschrank bildet sich Histamin. Oder koch frisch.",
   "Plan.CookOnce.Mark": "Als Reste planen",
   "Plan.CookOnce.Unmark": "Doch frisch kochen",
-  "Plan.CookOnce.Leftovers": "Reste von gestern: Dafür kaufst du nichts ein.",
+  "Plan.CookOnce.Leftovers": "Gekocht wird am Vortag: Dafür kaufst du nichts ein.",
   "Plan.CookOnce.CookFor.one": "Koch gleich {0} Portion, der Rest ist für morgen.",
   "Plan.CookOnce.CookFor.other": "Koch gleich {0} Portionen, der Rest ist für morgen.",
   "Plan.LoadError": "Rezepte gerade nicht erreichbar",
