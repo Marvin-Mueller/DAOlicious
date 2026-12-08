@@ -85,6 +85,7 @@ public sealed record ImportJob(
         ImportJobKind.SaveDraft => new TextRef("Draft.Job.Save"),
         ImportJobKind.ReadMenu => new TextRef("Menu.Job.Read"),
         ImportJobKind.RateMenu => new TextRef("Menu.Job.Rate"),
+        ImportJobKind.ExtractReceipt => new TextRef("Receipt.File.Reading"),
         ImportJobKind.Recipe or ImportJobKind.Product => null,
         _ => null,
     };
