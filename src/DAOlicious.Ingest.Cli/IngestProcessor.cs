@@ -61,8 +61,18 @@ public sealed class IngestProcessor(
             PrepTimeMinutes: input.PrepTimeMinutes,
             CookTimeMinutes: input.CookTimeMinutes,
             RestTimeMinutes: input.RestTimeMinutes,
-            TotalTimeMinutes: input.TotalTimeMinutes);
+            TotalTimeMinutes: input.TotalTimeMinutes)
+        {
+            UnknownIngredients = input.ReportUnknown ? UnknownNames(input.Ingredients) : null,
+        };
     }
+
+    /// <summary>Lines the knowledge base knows nothing about (no histamine, lactose or trait entry).</summary>
+    private List<string> UnknownNames(IReadOnlyList<IngredientInputDto> lines) =>
+        [.. lines
+            .Where(l => profiles.LookupProfile(l.CanonicalName, l.Raw) is null)
+            .Select(l => l.CanonicalName)
+            .Distinct(StringComparer.Ordinal)];
 
     // -----------------------------------------------------------------------
     // Private mapping helpers

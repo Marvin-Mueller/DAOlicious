@@ -1,10 +1,11 @@
 {
   "$comment": "Contract of recipes.db between the Python ingest (writes, write_db.py) and the C# runtime (reads, DAOlicious.Data). Tested on both sides (test_db_contract.py, RecipeDbContractTests, FlagsVersionContractTests). Change it only together with both sides: docs/data-contract.md, skill change-schema.",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "flagsVersion": 4,
   "$tablesFingerprints": "SHA-256 of the canonical JSON of \"tables\" (sorted keys, no spaces) per schema version. A released entry is never edited: changing the tables needs a new schemaVersion with its own entry (test_db_contract.py).",
   "tablesFingerprints": {
-    "1": "4692f44f7873d8edd51b27f4720bf285f2dc475bc1cada486872a1c49dade019"
+    "1": "4692f44f7873d8edd51b27f4720bf285f2dc475bc1cada486872a1c49dade019",
+    "2": "99c73a5f369f51fa0dfd8f9e559481963f9d857b718621ed717094f8ea963fee"
   },
   "tables": {
     "recipes": [
@@ -40,6 +41,23 @@
     "ingest_meta": [
       { "name": "key", "type": "TEXT" },
       { "name": "value", "type": "TEXT" }
+    ],
+    "products": [
+      { "name": "barcode", "type": "TEXT" },
+      { "name": "name", "type": "TEXT" },
+      { "name": "brand", "type": "TEXT" },
+      { "name": "quantity", "type": "TEXT" },
+      { "name": "state", "type": "TEXT" },
+      { "name": "lines_json", "type": "TEXT" },
+      { "name": "flags_json", "type": "TEXT" },
+      { "name": "unknown_json", "type": "TEXT" },
+      { "name": "traces_json", "type": "TEXT" },
+      { "name": "coverage", "type": "REAL" },
+      { "name": "lactose_free", "type": "INTEGER" },
+      { "name": "flags_version", "type": "INTEGER" },
+      { "name": "rules_stamp", "type": "TEXT" },
+      { "name": "source_modified", "type": "TEXT" },
+      { "name": "fetched_at", "type": "TEXT" }
     ]
   }
 }

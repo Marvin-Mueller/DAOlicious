@@ -27,6 +27,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 | Schema version | Change |
 |---|---|
 | 1 | First stamped version: `recipes` (20 columns), `recipe_translations`, `ingest_meta` |
+| 2 | `products`: products from Open Food Facts, one row per barcode (ADR 0032, wish 13b) |
 
 ## Rules
 

@@ -32,7 +32,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -147,6 +147,28 @@ def create_schema(conn: sqlite3.Connection) -> None:
             instructions_json  TEXT NOT NULL,
             source_hash        TEXT NOT NULL,
             PRIMARY KEY (recipe_id, lang)
+        )
+    """)
+
+    # Products from Open Food Facts (ADR 0032, product_import.py): one row per barcode,
+    # every label line load-bearing. Written only by the ingest, read by the app.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS products (
+            barcode          TEXT PRIMARY KEY,
+            name             TEXT NOT NULL DEFAULT '',
+            brand            TEXT NOT NULL DEFAULT '',
+            quantity         TEXT NOT NULL DEFAULT '',
+            state            TEXT NOT NULL,
+            lines_json       TEXT NOT NULL DEFAULT '[]',
+            flags_json       TEXT NOT NULL DEFAULT '[]',
+            unknown_json     TEXT NOT NULL DEFAULT '[]',
+            traces_json      TEXT NOT NULL DEFAULT '[]',
+            coverage         REAL,
+            lactose_free     INTEGER NOT NULL DEFAULT 0,
+            flags_version    INTEGER,
+            rules_stamp      TEXT,
+            source_modified  TEXT,
+            fetched_at       TEXT NOT NULL
         )
     """)
 

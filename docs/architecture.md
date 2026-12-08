@@ -65,7 +65,7 @@ page in the same PR.
 
 | Store | Written by | Notes |
 |---|---|---|
-| `recipes.db` (SQLite) | Python ingest; runtime only deletes (trash) | recipes, flags, translations; contract above |
+| `recipes.db` (SQLite) | Python ingest; runtime only deletes (trash) | recipes, flags, translations, products from Open Food Facts ([ADR 0032](adr/0032-products-as-one-line-per-ingredient-recipes.md)); contract above |
 | `llm-role-cache.sqlite` | ingest | cache of borderline role decisions |
 | JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `markets.json`, `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`, `shopping-prices.json`, `shopping-aisles.json`, `shopping-products.json`, `accounts.json` | the web app (one store class each, atomic write-then-move); paths and the shared lock come from `Household/HouseholdFolder` (ADR 0027, stores move onto it one by one, the others still lock per store) | household state; one household (one folder); all listed in `DataFiles` and in the daily backup |
 | `recipe-images/`, own photos | ingest / web app | photos only in the backup with `?bilder=1`; Fly volume snapshots cover them |

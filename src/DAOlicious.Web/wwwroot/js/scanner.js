@@ -1,0 +1,167 @@
+// Product scanner on the shopping list (wish 13c, ADR 0032 item 8).
+// When the scan sheet opens on its first step, the back camera starts and a frame is read
+// about every 150 ms: with the native BarcodeDetector where the browser has one, otherwise
+// with the self-hosted ZXing reader in /lib/barcode/ (loaded only now, never from a CDN).
+// The image never leaves the phone: only the number goes into the form, which is submitted
+// like a typed one. The stream stops when the sheet closes, the page hides or a code is read.
+// Without a camera (denied, none, insecure context) only the number field shows.
+(() => {
+    const formats = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+    const zxingFormats = ['EAN13', 'EAN8', 'UPCA', 'UPCE'];
+    const intervalMs = 150;
+    let stream = null;
+    let timer = null;
+    let detect = null;
+
+    const sheet = () => document.querySelector('[data-scan-sheet]');
+
+    // 8-digit UPC-E to its 12-digit UPC-A (same rule as upce_to_upca in the ingest).
+    const upceToUpca = code => {
+        if (!/^[01]\d{7}$/.test(code)) return code;
+        const [s, b, c] = [code[0], code.slice(1, 7), code[7]];
+        const last = b[5];
+        const middle = '012'.includes(last) ? b.slice(0, 2) + last + '0000' + b.slice(2, 5)
+            : last === '3' ? b.slice(0, 3) + '00000' + b.slice(3, 5)
+            : last === '4' ? b.slice(0, 4) + '00000' + b[4]
+            : b.slice(0, 5) + '0000' + last;
+        return s + middle + c;
+    };
+
+    const stop = () => {
+        clearTimeout(timer);
+        timer = null;
+        stream?.getTracks().forEach(t => t.stop());
+        stream = null;
+    };
+
+    const loadReader = () => window.ZXingWASM ? Promise.resolve(window.ZXingWASM) : new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = '/lib/barcode/zxing-reader.min.js';
+        script.onload = () => resolve(window.ZXingWASM);
+        script.onerror = reject;
+        document.head.append(script);
+    });
+
+    // One function that returns [{ text, format }] for the current video frame.
+    const makeDetector = async () => {
+        if ('BarcodeDetector' in window) {
+            try {
+                const supported = await window.BarcodeDetector.getSupportedFormats();
+                const usable = formats.filter(f => supported.includes(f));
+                if (usable.length > 0) {
+                    const native = new window.BarcodeDetector({ formats: usable });
+                    return async video => (await native.detect(video)).map(b => ({ text: b.rawValue, upce: b.format === 'upc_e' }));
+                }
+            } catch { /* fall back to the reader below */ }
+        }
+        const zxing = await loadReader();
+        zxing.prepareZXingModule({
+            overrides: { locateFile: (path, prefix) => path.endsWith('.wasm') ? `/lib/barcode/${path}` : prefix + path },
+            fireImmediately: true,
+        });
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        return async video => {
+            const { videoWidth: w, videoHeight: h } = video;
+            if (!w || !h) return [];
+            canvas.width = w;
+            canvas.height = h;
+            context.drawImage(video, 0, 0, w, h);
+            const results = await zxing.readBarcodes(context.getImageData(0, 0, w, h), { formats: zxingFormats, maxNumberOfSymbols: 1 });
+            return results.filter(r => r.isValid).map(r => ({ text: r.text, upce: r.format === 'UPCE' }));
+        };
+    };
+
+    const submit = (form, code) => {
+        stop();
+        const input = form.querySelector('input[name="code"]');
+        input.value = code;
+        navigator.vibrate?.(30);
+        form.requestSubmit();
+    };
+
+    const scanLoop = (video, form) => {
+        timer = setTimeout(async () => {
+            if (!stream) return;
+            try {
+                const [hit] = await detect(video);
+                if (hit && /^\d{8,14}$/.test(hit.text)) {
+                    submit(form, hit.upce ? upceToUpca(hit.text) : hit.text);
+                    return;
+                }
+            } catch { /* a frame that cannot be read: try the next one */ }
+            if (stream) scanLoop(video, form);
+        }, intervalMs);
+    };
+
+    const setUpTorch = (view, track) => {
+        const torch = view.querySelector('[data-scan-torch]');
+        const caps = track.getCapabilities?.() ?? {};
+        if (!torch || !caps.torch) return;
+        torch.hidden = false;
+        torch.onclick = async () => {
+            const on = torch.getAttribute('aria-pressed') !== 'true';
+            try {
+                await track.applyConstraints({ advanced: [{ torch: on }] });
+                torch.setAttribute('aria-pressed', String(on));
+            } catch { torch.hidden = true; }
+        };
+    };
+
+    const start = async el => {
+        const view = el.querySelector('[data-scan-view]');
+        const form = el.querySelector('[data-scan-form]');
+        const noCamera = el.querySelector('[data-scan-nocam]');
+        el.querySelector('[data-scan-offline]')?.toggleAttribute('hidden', navigator.onLine);
+        if (!view || !form || stream) return;
+        if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
+            if (noCamera) noCamera.hidden = false;
+            return;
+        }
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+            if (!el.matches(':popover-open')) { stop(); return; } // closed while asking for permission
+            const video = view.querySelector('video');
+            video.srcObject = stream;
+            await video.play();
+            view.hidden = false;
+            setUpTorch(view, stream.getVideoTracks()[0]);
+            detect ??= await makeDetector();
+            scanLoop(video, form);
+        } catch {
+            stop();
+            view.hidden = true;
+            if (noCamera) noCamera.hidden = false;
+        }
+    };
+
+    // Opening starts the camera; closing stops it and takes the step out of the address,
+    // so a later re-render of the list does not open the sheet again.
+    document.addEventListener('toggle', e => {
+        const el = e.target;
+        if (!(el instanceof HTMLElement) || !el.matches('[data-scan-sheet]')) return;
+        if (e.newState === 'open') {
+            start(el);
+            return;
+        }
+        stop();
+        // An in-place re-render closes and reopens the sheet in one go: only a sheet that is
+        // still closed afterwards was closed by the person.
+        setTimeout(() => {
+            if (sheet()?.matches(':popover-open')) return;
+            const url = new URL(location.href);
+            if (!url.searchParams.has('scan')) return;
+            ['scan', 'job', 'falsch', 'warte'].forEach(k => url.searchParams.delete(k));
+            history.replaceState(history.state, '', url);
+        }, 0);
+    }, true);
+
+    document.addEventListener('submit', e => { if (e.target.matches?.('[data-scan-form]')) stop(); }, true);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') stop(); });
+    // After an in-place re-render the sheet may already be open with a fresh camera step.
+    window.Blazor?.addEventListener('enhancedload', () => {
+        const el = sheet();
+        if (el?.matches(':popover-open') && el.querySelector('[data-scan-view]')) start(el);
+        else if (!el?.querySelector('[data-scan-view]')) stop();
+    });
+})();
