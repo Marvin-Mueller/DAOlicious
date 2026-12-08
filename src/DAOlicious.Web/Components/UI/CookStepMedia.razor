@@ -1,0 +1,45 @@
+@using DAOlicious.Data
+
+@* The source's picture and video of a cooking-mode step (ADR 0060, wish 41b): the picture
+   under the step text, tap opens it at full size; the video stays a link to the source,
+   never embedded. Renders nothing for a step without media. *@
+@if (Media is { } media)
+{
+    <figure class="cook-step__media">
+        @if (media.Image is { } image)
+        {
+            <a href="@image" target="_blank" rel="noopener" class="cook-step__picture">
+                <img src="@image" alt="@T["Cook.Media.Alt", Step]" loading="lazy" decoding="async" />
+            </a>
+        }
+        @if ((media.Image is not null && Host is not null) || media.Video is not null)
+        {
+            <figcaption class="cook-step__caption">
+                @if (media.Image is not null && Host is { } host)
+                {
+                    <span>@T["Cook.Media.Source", host]</span>
+                }
+                @if (media.Video is { } video)
+                {
+                    <a href="@video" target="_blank" rel="noopener noreferrer" class="cook-step__video">@T["Cook.Media.Video"]<Icon Name="external" /></a>
+                }
+            </figcaption>
+        }
+    </figure>
+}
+
+@code {
+    /// <summary>The step's stored media; null = nothing to show.</summary>
+    [Parameter] public StepMedia? Media { get; set; }
+
+    /// <summary>Step number as shown ("Schritt 3"), for the picture's text alternative.</summary>
+    [Parameter] public int Step { get; set; }
+
+    /// <summary>The recipe's page: the caption names its site ("Bild: chefkoch.de").</summary>
+    [Parameter] public string? SourceUrl { get; set; }
+
+    private string? Host =>
+        Uri.TryCreate(SourceUrl, UriKind.Absolute, out var uri) && uri.Scheme.StartsWith("http", StringComparison.Ordinal)
+            ? uri.Host.StartsWith("www.", StringComparison.Ordinal) ? uri.Host[4..] : uri.Host
+            : null;
+}

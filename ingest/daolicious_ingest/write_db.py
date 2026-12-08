@@ -34,7 +34,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -85,6 +85,9 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # techniques_json: kitchen techniques per stored German step (ADR 0054, wish 34b,
     # techniques.py); NULL = older row, not tagged yet; [] = tagged, nothing found.
     ("techniques_json", "TEXT"),
+    # step_media_json: picture and video link per step, aligned with instructions_json
+    # (ADR 0060, wish 41b, step_media.py); NULL = none, or an older row.
+    ("step_media_json", "TEXT"),
 )
 
 
@@ -124,7 +127,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             servings            INTEGER,
             nutrition_json      TEXT,
             season_json         TEXT,
-            techniques_json     TEXT
+            techniques_json     TEXT,
+            step_media_json     TEXT
         )
     """)
     conn.execute("""
@@ -324,9 +328,11 @@ def upsert_recipe(
             servings,
             nutrition_json,
             season_json,
-            techniques_json
+            techniques_json,
+            step_media_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?, ?, ?)
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?),
+                  ?, ?, ?, ?, ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -355,6 +361,7 @@ def upsert_recipe(
             # Tagged here from the stored steps, so import, re-rating and the demo seed all
             # store it, and a vocabulary change re-tags old rows through the rules stamp.
             json.dumps(techniques.tag(enriched_recipe.get("instructions", [])), ensure_ascii=False),
+            _json_or_null(enriched_recipe.get("step_media")),
         ),
     )
     _drop_stale_variants(conn, enriched_recipe)

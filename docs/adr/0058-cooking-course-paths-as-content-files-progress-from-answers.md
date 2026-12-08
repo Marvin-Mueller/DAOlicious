@@ -112,3 +112,15 @@ how progress is stored, and what a path may promise.
 - **Badges, streaks, levels:** pressure around food; against the calm tone of the app.
 - **A "Kurse" tab or a home-screen card:** paths are help content; the phase card is the
   one moment a path is clearly useful.
+
+## Amendment (2026-12-08, wish 39b)
+Building the first path ([plan](../plans/auto-2026-12-08-course-paths.md)) changed four details:
+- Steps are numbered front-matter keys (`step1: read: dao`, `step2: cook: green
+  category:hauptgericht`), because the shared front-matter reader knows only `key: value`.
+- `fresh` reads the stored traits (fish, seafood, meat), which the list row carries; the
+  freshness flag would need a detail read per recipe.
+- Green and Yellow are the verdict for the whole "Today for" party (the list's verdict); a
+  person's progress counts their answers on recipes that match for that party.
+- The vocabulary starts with `green`, `yellow`, `category:`, `main:` and `fresh`;
+  `technique:`, `lactose` and `trait:` come with the first path that needs them, together
+  with the list-row field they read.

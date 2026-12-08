@@ -5,7 +5,9 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // the week's shopping, "Kein Budget" removes it again. Runs in the second household of
 // scripts/e2e.sh (project "handy-fresh"), so the shared week plan never shows a budget line.
 
-const recipe = '/recipe/yellow-kartoffelstock';
+// A red dish: freezer.fresh plans the potato mash for today too, and the vote (vote.fresh)
+// never suggests a red one, so no parallel fresh spec puts the same dish on today.
+const recipe = '/recipe/red-shakshuka';
 
 test('Week plan: a weekly budget is set, shown and removed', async ({ page }) => {
   const errors: string[] = [];

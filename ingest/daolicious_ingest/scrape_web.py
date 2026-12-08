@@ -36,6 +36,7 @@ from daolicious_ingest.scrape_chefkoch import (
 )
 from daolicious_ingest.scrape_chefkoch import scrape_recipe as scrape_chefkoch_recipe
 from daolicious_ingest.servings import servings_from_scraper
+from daolicious_ingest.step_media import from_scraper as step_media_from_scraper
 
 try:
     from recipe_scrapers import scrape_html as _scrape_html
@@ -287,13 +288,16 @@ def scrape_web_recipe(
         raise RecipeNotFoundError(f"No recipe (title and ingredients) found on {url!r}.")
 
     image = _call(scraper, "image")
+    instructions = normalise_instruction_steps(
+        [str(s) for s in (_call(scraper, "instructions_list") or [])]
+    )
     return {
         "title": title,
         "source_url": url,
         "ingredients": ingredients,
-        "instructions": normalise_instruction_steps(
-            [str(s) for s in (_call(scraper, "instructions_list") or [])]
-        ),
+        "instructions": instructions,
+        # Picture and video URLs per step (ADR 0060); downloaded in import_url.
+        "step_media": step_media_from_scraper(scraper, url, len(instructions)),
         "image_url": image.strip() if isinstance(image, str) and image.strip() else None,
         "prep_time_minutes": _minutes(_call(scraper, "prep_time")),
         "cook_time_minutes": _minutes(_call(scraper, "cook_time")),
