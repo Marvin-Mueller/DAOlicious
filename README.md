@@ -105,6 +105,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Food and symptom diary** per person with hints about what often came before
   complaints, a report for the doctor and elimination phases, nutrition per meal and day
   with a CSV export for spreadsheets. Hints only, never a diagnosis.
+- **Log by plate photo**: today's planned and cooked dishes come first; a photo of the plate
+  suggests up to three of your own recipes (with a Claude key) and is deleted afterwards.
 - **Your month**: a monthly review per person in the diary with plain counts (cooked,
   newly tried, new favourites, tolerated), shareable as an image without health data.
 - **Meals into Apple Health** on iPhone and iPad: one tap hands a logged meal's nutrition

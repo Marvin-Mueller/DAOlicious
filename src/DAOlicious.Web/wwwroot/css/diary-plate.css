@@ -1,5 +1,6 @@
 /* Plate photo in the diary's meal sheet (wish 38b, ADR 0061): the upload button between
-   today's chips and the text field, the waiting state, and the quiet "none of these" chip. */
-.diary-plate { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
-.diary-plate__status { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+   today's chips and the text field, the waiting state, and the quiet "none of these" chip.
+   The meal form sits inside the sheet, so it repeats the sheet's spacing for its fields. */
+.diary-plate, .diary-plate__status { display: grid; gap: var(--space-2); }
+.diary-meal__form > * + * { margin-top: var(--space-4); }
 .diary-plate__none { color: var(--color-text-2); }

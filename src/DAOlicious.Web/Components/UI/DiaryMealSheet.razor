@@ -63,7 +63,7 @@
             <noscript><button type="submit" class="btn btn--quiet">@T["Diary.Plate.Send"]</button></noscript>
         </form>
     }
-    <form id="diary-meal-form" method="post" action="/tagebuch/mahlzeit" data-enhance data-close-sheet>
+    <form id="diary-meal-form" class="diary-meal__form" method="post" action="/tagebuch/mahlzeit" data-enhance data-close-sheet>
         <AntiforgeryToken />
         <input type="hidden" name="personId" value="@Person.Id" />
         @if (_match is not null)
