@@ -36,6 +36,7 @@ public sealed class HouseholdStores
         ArgumentNullException.ThrowIfNull(clock);
         Id = id;
         Folder = folder;
+        ProfilesFileName = profilesFileName;
         Recipes = recipes;
         var gate = folder.Gate;
         var local = zone ?? TimeZoneInfo.Utc;
@@ -73,6 +74,9 @@ public sealed class HouseholdStores
     /// reads the app's shared <c>recipes.db</c> (ADR 0036 decision 5).
     /// </summary>
     public HouseholdRecipes? Recipes { get; }
+
+    /// <summary>File name of the people in <see cref="Folder"/> (<c>profiles.json</c> unless configured).</summary>
+    public string ProfilesFileName { get; }
 
     /// <summary>The household's folder and gate.</summary>
     public HouseholdFolder Folder { get; }
@@ -138,9 +142,15 @@ public sealed record HouseholdRecipes(
     RecipePhotoStore Photos)
 {
     /// <summary>The recipe DB at <paramref name="dbPath"/> and the photos in <paramref name="photosPath"/>.</summary>
-    public static HouseholdRecipes At(string dbPath, string photosPath) => new(
-        new DAOlicious.Data.SqliteRecipeQuery($"Data Source={dbPath}"),
-        new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}"),
+    /// <param name="dbPath">The recipe DB.</param>
+    /// <param name="photosPath">The folder of own recipe photos.</param>
+    /// <param name="household">
+    /// The household whose recipes a shared DB shows (memberships, ADR 0036 decision 5), or null
+    /// for a DB of the household's own: every row is its.
+    /// </param>
+    public static HouseholdRecipes At(string dbPath, string photosPath, string? household = null) => new(
+        new DAOlicious.Data.SqliteRecipeQuery($"Data Source={dbPath}", household),
+        new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}", household),
         new DAOlicious.Data.SqliteProductQuery($"Data Source={dbPath}"),
         new RecipePhotoStore(photosPath));
 }

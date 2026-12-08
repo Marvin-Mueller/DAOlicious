@@ -63,7 +63,8 @@ choose "1 bis 3 Jahre", see the share line, add them under "Today for", see "…
 
 ## Known limits
 
-- The week plan and its shopping still count people, not portions (stage 4).
+- The week plan and its shopping still count people, not portions (stage 4, done in
+  [kids-plan-portions](auto-2026-12-08-kids-plan-portions.md)).
 - Guests have no age group (ADR 0045).
 - The shopping list buys whole portions (rounded up), since list lines keep an integer count.
 

@@ -12,7 +12,7 @@ using DAOlicious.Web.Shopping;
 namespace DAOlicious.Web.Operations;
 
 /// <summary>
-/// "Download everything" for the household: a ZIP with the people, groups, lists, plans,
+/// "Download everything" for the downloader's household: a ZIP with the people, groups, lists, plans,
 /// markets, notes and per-recipe extras exactly as stored (JSON), plus every recipe as
 /// readable JSON (<c>recipes.json</c>). Unlike the ops backup (<see cref="BackupArchive"/>)
 /// it is meant for people, not for a restore: no SQLite file, no caches, no images, and
@@ -48,26 +48,24 @@ public static class DataExport
     };
 
     /// <summary>Writes the ZIP and returns the number of recipes in it.</summary>
-    /// <param name="paths">Where the data files are.</param>
+    /// <param name="household">The downloader's household: only its files go in (ADR 0036, decision 9).</param>
+    /// <param name="version">App version, recorded in <c>export.json</c>.</param>
     /// <param name="recipes">Recipe read path.</param>
     /// <param name="extras">Per-recipe extras.</param>
     /// <param name="output">Stream the ZIP goes to.</param>
     /// <param name="now">Time of the export.</param>
     /// <param name="diary">Diary entries the downloader may see (<see cref="DiaryAccess"/>); none = no diary file.</param>
-    public static int Write(OpsPaths paths, IRecipeQuery recipes, IReadOnlyDictionary<string, RecipeExtras> extras, Stream output, DateTimeOffset now,
-        IReadOnlyList<DiaryEntry>? diary = null)
+    public static int Write(HouseholdFiles household, string version, IRecipeQuery recipes, IReadOnlyDictionary<string, RecipeExtras> extras,
+        Stream output, DateTimeOffset now, IReadOnlyList<DiaryEntry>? diary = null)
     {
-        ArgumentNullException.ThrowIfNull(paths);
+        ArgumentNullException.ThrowIfNull(household);
         using var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
 
         var all = Recipes(recipes, extras);
         AddJson(zip, RecipesEntry, all);
-        AddFile(zip, paths.ProfilesPath, "profiles.json", now);
-        AddFile(zip, paths.GroupsPath, "groups.json", now);
-        var configDir = Path.GetDirectoryName(Path.GetFullPath(paths.ProfilesPath))!;
-        foreach (var name in DataFiles.NextToProfiles.Except(Excluded, StringComparer.Ordinal))
+        foreach (var (name, path) in household.All().Where(f => !Excluded.Contains(f.Name, StringComparer.Ordinal)))
         {
-            AddFile(zip, Path.Combine(configDir, name), name, now);
+            AddFile(zip, path, name, now);
         }
 
         if (diary is { Count: > 0 })
@@ -75,7 +73,7 @@ public static class DataExport
             AddJson(zip, DiaryStore.FileName, diary, DiaryJson);
         }
 
-        AddJson(zip, "export.json", new ExportInfo(now, paths.Version, all.Count));
+        AddJson(zip, "export.json", new ExportInfo(now, version, all.Count));
         return all.Count;
     }
 

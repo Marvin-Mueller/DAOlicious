@@ -1,0 +1,66 @@
+@using DAOlicious.Web.Diary
+
+@* What goes into the doctor report (ADR 0051, wish 29b): "Inhalt" opens a standard sheet with
+   one switch per part; a GET form, so the choice lives in the URL like the period and survives
+   reload and printing. Nothing is stored. Below the tools one muted line says what is in and
+   what is left out. *@
+<button type="button" class="btn btn--secondary" popovertarget="report-parts-sheet" data-tour="report-parts"
+        data-testid="report-parts-open"><Icon Name="filter" />@T["Diary.Report.Parts"]</button>
+
+<div id="report-parts-sheet" popover class="sheet" aria-labelledby="report-parts-title">
+    <div class="sheet__head">
+        <h2 id="report-parts-title" class="sheet__title">@T["Diary.Report.Parts.Title"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="report-parts-sheet" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <form method="get" action="@DAOlicious.Web.Components.Pages.DiaryReport.ReportPath" class="form" data-enhance data-close-sheet>
+        <input type="hidden" name="person" value="@PersonId" />
+        <input type="hidden" name="wochen" value="@Weeks" />
+        @* Always sent, so "every part off" is not read as "no choice yet" (the defaults). *@
+        <input type="hidden" name="@ReportParts.QueryName" value="" />
+        @Row("einstellungen", "")
+        @Row("uebersicht", "")
+        @Row("naehrwerte", "")
+        @* Notes belong to the entries: the existing master/sub group hides them with entries off. *@
+        <div class="toggle-group">
+            @Row("eintraege", " toggle--master")
+            @Row("notizen", " toggle--sub")
+        </div>
+        <p class="hint">@T["Diary.Report.Parts.Consent"]</p>
+        <div class="sheet__actions">
+            <button type="submit" class="btn btn--primary" data-testid="report-parts-apply">@T["Diary.Report.Parts.Apply"]</button>
+        </div>
+    </form>
+</div>
+
+@code {
+    /// <summary>The parts chosen now.</summary>
+    [Parameter, EditorRequired] public ReportParts Parts { get; set; } = ReportParts.Default;
+
+    /// <summary>Whose report it is.</summary>
+    [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+
+    /// <summary>The report's period in weeks.</summary>
+    [Parameter, EditorRequired] public int Weeks { get; set; }
+
+    private RenderFragment Row(string word, string kind) => __builder =>
+    {
+        var id = $"report-part-{word}";
+        <label class="toggle@(kind)" for="@id">
+            <span class="toggle__text">
+                <span>@T.Text(ReportParts.Label(word))</span>
+                @if (Hint(word) is { } hint)
+                {
+                    <span class="toggle__hint">@T.Text(hint)</span>
+                }
+            </span>
+            <input type="checkbox" role="switch" class="switch" id="@id" name="@ReportParts.QueryName" value="@word" checked="@Parts.Has(word)" />
+        </label>
+    };
+
+    private static TextRef? Hint(string word) => word switch
+    {
+        "einstellungen" => new TextRef("Diary.Report.Parts.einstellungen.Hint"),
+        "notizen" => new TextRef("Diary.Report.Parts.notizen.Hint"),
+        _ => null,
+    };
+}

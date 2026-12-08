@@ -16,7 +16,7 @@ import json
 import sqlite3
 from typing import Any
 
-from daolicious_ingest import departments
+from daolicious_ingest import departments, techniques
 from daolicious_ingest.categorize import suggest_tags
 from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.rules_stamp import current_stamp
@@ -34,7 +34,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 7
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -82,6 +82,9 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # season_json: month masks per region for seasonal lines and the recipe (ADR 0039,
     # wish 19b); NULL = no seasonal line, or an older row (neutral until re-rated).
     ("season_json", "TEXT"),
+    # techniques_json: kitchen techniques per stored German step (ADR 0054, wish 34b,
+    # techniques.py); NULL = older row, not tagged yet; [] = tagged, nothing found.
+    ("techniques_json", "TEXT"),
 )
 
 
@@ -120,7 +123,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             rules_stamp         TEXT,
             servings            INTEGER,
             nutrition_json      TEXT,
-            season_json         TEXT
+            season_json         TEXT,
+            techniques_json     TEXT
         )
     """)
     conn.execute("""
@@ -203,9 +207,18 @@ def create_schema(conn: sqlite3.Connection) -> None:
             rules_stamp         TEXT,
             source_hash         TEXT NOT NULL,
             written_at          TEXT NOT NULL,
+            techniques_json     TEXT,
             PRIMARY KEY (recipe_id, base, concerns)
         )
     """)
+    # Techniques of the variant's own steps (ADR 0054); NULL = written before the column.
+    variant_columns = {
+        row[1] for row in conn.execute("PRAGMA table_info(recipe_variants)").fetchall()
+    }
+    if "techniques_json" not in variant_columns:
+        conn.execute("ALTER TABLE recipe_variants ADD COLUMN techniques_json TEXT")
+
+    _create_memberships(conn)
 
     # Stamp the schema version last, once every migration above has run. Never lower it:
     # a file stamped by a newer ingest keeps its number (the app reports the mismatch).
@@ -213,6 +226,51 @@ def create_schema(conn: sqlite3.Connection) -> None:
     if stored < SCHEMA_VERSION:
         # SCHEMA_VERSION is a module constant, never input; PRAGMA takes no parameters.
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+
+
+HOME_HOUSEHOLD = "home"
+"""Household one, the existing data folder (ADR 0036); a row without memberships is its."""
+
+
+def _create_memberships(conn: sqlite3.Connection) -> None:
+    """Which household has which recipe (ADR 0036, decision 5, wish 17b part 2).
+
+    The recipe row is stored once; each household that imported it has a row here. Every
+    recipe without a membership joins household one on every run: the rows that existed
+    when the table was created (additive migration) and rows written later without one (an
+    older ingest after a rollback, a re-rating), so household one never loses them once
+    another household joins a recipe. The app also counts such a row as household one's.
+    """
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS recipe_households (
+            recipe_id     TEXT NOT NULL,
+            household_id  TEXT NOT NULL,
+            added_at      TEXT NOT NULL,
+            PRIMARY KEY (recipe_id, household_id)
+        )
+    """)
+    conn.execute(
+        "INSERT OR IGNORE INTO recipe_households (recipe_id, household_id, added_at)"
+        " SELECT id, ?, COALESCE(first_ingested_at, ingested_at) FROM recipes"
+        " WHERE id NOT IN (SELECT recipe_id FROM recipe_households)",
+        (HOME_HOUSEHOLD,),
+    )
+
+
+def add_membership(
+    conn: sqlite3.Connection, recipe_id: str, household_id: str, added_at: str
+) -> None:
+    """The household now has the recipe (import, own recipe); a second import keeps the date.
+
+    Re-rating does not call this: it changes how a recipe is rated, not who has it.
+    """
+    if not household_id or not household_id.strip():
+        raise ValueError("household_id must not be empty")
+    conn.execute(
+        "INSERT OR IGNORE INTO recipe_households (recipe_id, household_id, added_at)"
+        " VALUES (?, ?, ?)",
+        (recipe_id, household_id, added_at),
+    )
 
 
 def upsert_recipe(
@@ -261,9 +319,10 @@ def upsert_recipe(
             rules_stamp,
             servings,
             nutrition_json,
-            season_json
+            season_json,
+            techniques_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?, ?)
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?, ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -289,6 +348,9 @@ def upsert_recipe(
             enriched_recipe.get("servings"),
             _nutrition(enriched_recipe),
             _json_or_null(enriched_recipe.get("season")),
+            # Tagged here from the stored steps, so import, re-rating and the demo seed all
+            # store it, and a vocabulary change re-tags old rows through the rules stamp.
+            json.dumps(techniques.tag(enriched_recipe.get("instructions", [])), ensure_ascii=False),
         ),
     )
     _drop_stale_variants(conn, enriched_recipe)

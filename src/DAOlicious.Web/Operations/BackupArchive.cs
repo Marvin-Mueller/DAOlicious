@@ -6,16 +6,24 @@ namespace DAOlicious.Web.Operations;
 
 /// <summary>
 /// Builds the backup bundle (tar.gz) in the layout that <c>deploy/restore-data.sh</c>
-/// reads: <c>recipes.db</c>, <c>profiles.json</c>, <c>groups.json</c>, pending feedback, the files
-/// of <see cref="DataFiles.NextToProfiles"/> that exist, optionally <c>llm-role-cache.sqlite</c> and, with images, <c>recipe-images/</c> and <c>recipe-photos/</c>. SQLite files are consistent
-/// snapshots, so a running import cannot produce a torn copy.
+/// reads: <c>recipes.db</c> (with every household's recipe memberships), household one's
+/// <c>profiles.json</c>, <c>groups.json</c> and files of <see cref="DataFiles.NextToProfiles"/>
+/// at the top, every further household's files under <c>households/&lt;id&gt;/</c> (ADR 0036,
+/// decision 9), pending feedback, optionally <c>llm-role-cache.sqlite</c> and, with images,
+/// <c>recipe-images/</c> and <c>recipe-photos/</c>. SQLite files are consistent snapshots, so a
+/// running import cannot produce a torn copy.
 /// </summary>
 public static class BackupArchive
 {
     /// <summary>Writes the bundle and returns the number of recipes it contains.</summary>
-    public static long Write(OpsPaths paths, bool includeImages, Stream output)
+    /// <param name="paths">Recipe DB, caches and images.</param>
+    /// <param name="households">The kept households (<see cref="Household.HouseholdRegistry.Kept"/>).</param>
+    /// <param name="includeImages">Also recipe images and own photos.</param>
+    /// <param name="output">Stream the bundle goes to.</param>
+    public static long Write(OpsPaths paths, IEnumerable<HouseholdFiles> households, bool includeImages, Stream output)
     {
         ArgumentNullException.ThrowIfNull(paths);
+        ArgumentNullException.ThrowIfNull(households);
         var work = Directory.CreateTempSubdirectory("dao-backup-");
         try
         {
@@ -26,15 +34,17 @@ public static class BackupArchive
             using var gzip = new GZipStream(output, CompressionLevel.Optimal, leaveOpen: true);
             using var tar = new TarWriter(gzip, TarEntryFormat.Pax, leaveOpen: true);
             tar.WriteEntry(db, "recipes.db");
-            AddIfExists(tar, paths.ProfilesPath, "profiles.json");
-            AddIfExists(tar, paths.GroupsPath, "groups.json");
             // Feedback not yet filed as an issue (and the filed log) must not get lost.
             AddIfExists(tar, Path.Combine(paths.DataDir, "ops", "feedback.jsonl"), "ops/feedback.jsonl");
             AddIfExists(tar, Path.Combine(paths.DataDir, "ops", "feedback-filed.jsonl"), "ops/feedback-filed.jsonl");
-            var configDir = Path.GetDirectoryName(Path.GetFullPath(paths.ProfilesPath))!;
-            foreach (var name in DataFiles.NextToProfiles)
+            foreach (var household in households)
             {
-                AddIfExists(tar, Path.Combine(configDir, name), name);
+                // Household one at the top, as restore-data.sh and old bundles expect.
+                var prefix = household.Id == Household.HouseholdRegistry.HomeId ? string.Empty : $"{HouseholdFiles.HouseholdsFolder}/{household.Id}/";
+                foreach (var (name, path) in household.All())
+                {
+                    AddIfExists(tar, path, prefix + name);
+                }
             }
 
             if (File.Exists(paths.LlmCachePath))

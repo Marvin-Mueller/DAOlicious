@@ -95,3 +95,12 @@ for every "what I have" question), 28b builds on that rule instead of a second o
   so the design system needs no new pattern.
 - Order with words and the default sort: search relevance, more covered names, fewer missing,
   then the traffic light; any other chosen sort still applies.
+
+## Amendment 2026-12-08 (stage 28c)
+Building reuses the photo import's job instead of adding a `GenerateDraft` kind: the web app
+writes `generate.json` (words, restriction keys, portions) into a new draft folder and queues
+the existing `ExtractDraft` job; `extract_draft.py` hands such a folder to
+`generate_draft.py`. Same queue, status page and error codes (plus `no_dish`), one Python
+entry point. The daily cap of point 6 is counted in `generated.log` next to the drafts (last
+24 hours), so it survives restarts and deleted drafts instead of living in the in-memory job
+records.

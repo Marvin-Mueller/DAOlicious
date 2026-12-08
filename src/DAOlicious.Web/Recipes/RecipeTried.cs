@@ -29,19 +29,21 @@ public sealed record TriedEntry(string PersonId, bool Tolerated, DateOnly On, st
     }
 }
 
-/// <summary>Who still owes a "Tolerated it?" answer (pure, no I/O).</summary>
+/// <summary>Who still owes a "Tolerated it?" answer or stars (pure, no I/O).</summary>
 public static class TriedOpen
 {
     /// <summary>
-    /// People of today's party who have not answered for this recipe yet, in the party's
-    /// order: the end of the cooking mode asks only them.
+    /// People of today's party who have not answered "Tolerated it?" or given stars for this
+    /// recipe yet, in the party's order: the end of the cooking mode asks only them.
     /// </summary>
     /// <param name="tried">Stored answers of the recipe; null when nobody answered.</param>
     /// <param name="people">Today's party.</param>
-    public static IReadOnlyList<PersonProfile> For(IReadOnlyList<TriedEntry>? tried, IReadOnlyList<PersonProfile>? people) =>
+    /// <param name="ratings">Stored stars of the recipe (ADR 0055); null when nobody rated.</param>
+    public static IReadOnlyList<PersonProfile> For(IReadOnlyList<TriedEntry>? tried, IReadOnlyList<PersonProfile>? people, IReadOnlyList<RatingEntry>? ratings) =>
         people is not { Count: > 0 }
             ? []
-            : [.. people.Where(p => tried?.Any(t => string.Equals(t.PersonId, p.Id, StringComparison.Ordinal)) != true)];
+            : [.. people.Where(p => tried?.Any(t => string.Equals(t.PersonId, p.Id, StringComparison.Ordinal)) != true
+                || ratings?.Any(r => string.Equals(r.PersonId, p.Id, StringComparison.Ordinal)) != true)];
 }
 
 /// <summary>Likely causes per person who did not tolerate a recipe (pure, no I/O).</summary>

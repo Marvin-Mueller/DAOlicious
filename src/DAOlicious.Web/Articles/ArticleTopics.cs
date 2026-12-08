@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Articles;
 /// a few named keys, never ingredient names: no knowledge base lookup at runtime (ADR 0001).
 /// Pure.
 /// </summary>
-public static class ArticleTopics
+public static partial class ArticleTopics
 {
     /// <summary>Listed as histamine-rich without a known mechanism ("laut Liste zu meiden").</summary>
     public const string Histamine = "histamine";
@@ -33,6 +33,9 @@ public static class ArticleTopics
     /// <summary>How the traffic light works ("So bewerten wir").</summary>
     public const string Rating = "rating";
 
+    /// <summary>Prefix of a technique how-to's topic: <c>technique:&lt;id&gt;</c> (ADR 0054).</summary>
+    public const string TechniquePrefix = "technique:";
+
     private const string MechanismPrefix = "mechanism:";
     private const string TraitPrefix = "trait:";
 
@@ -43,6 +46,7 @@ public static class ArticleTopics
     {
         ArgumentNullException.ThrowIfNull(topic);
         return Named.Contains(topic)
+            || (topic.StartsWith(TechniquePrefix, StringComparison.Ordinal) && TechniqueId().IsMatch(topic[TechniquePrefix.Length..]))
             || (topic.StartsWith(MechanismPrefix, StringComparison.Ordinal)
                 && Enum.TryParse<HistamineMechanisms>(topic[MechanismPrefix.Length..], out var m)
                 && long.IsPow2((long)m) && Enum.IsDefined(m))
@@ -50,6 +54,12 @@ public static class ArticleTopics
                 && Enum.TryParse<FoodTraits>(topic[TraitPrefix.Length..], out var t)
                 && long.IsPow2((long)t) && Enum.IsDefined(t));
     }
+
+    /// <summary>The topic of a stored technique id (<c>StepTechnique.Id</c>).</summary>
+    public static string Technique(string id) => TechniquePrefix + id;
+
+    [System.Text.RegularExpressions.GeneratedRegex("^[a-z][a-z-]*$")]
+    private static partial System.Text.RegularExpressions.Regex TechniqueId();
 
     /// <summary>Topics of one problematic line for this audience, in the order of its reason.</summary>
     public static IReadOnlyList<string> For(FlaggedIngredientDto flag, Concerns concerns)

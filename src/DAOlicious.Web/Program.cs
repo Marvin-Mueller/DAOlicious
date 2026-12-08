@@ -38,8 +38,8 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
 // Products checked in the shop (ADR 0032) live in the same database, written only by the ingest.
 // A household with a DB of its own (the agent's demo household, ADR 0038) reads that one, so
 // each of these resolves per request like the household's stores.
-_ = builder.Services.AddSingleton(new SharedRecipes(HouseholdRecipes.At(
-    dbAbsPath, Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName))));
+_ = builder.Services.AddSingleton(new SharedRecipes(
+    dbAbsPath, Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Query);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Products);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Commands);
@@ -117,8 +117,10 @@ _ = builder.Services
 // the Python ingest. Without a Claude key the app hides these sources.
 _ = builder.Services.AddSingleton(sp => new DraftStore(
     Path.Combine(Path.GetDirectoryName(dbAbsPath)!, "import-drafts"), sp.GetRequiredService<TimeProvider>()));
+// DAOLICIOUS_LLM_FIXTURE: a fixed answer for end-to-end tests (scripts/e2e.sh), no request leaves.
 _ = builder.Services.AddSingleton(new DraftReading(
-    !string.IsNullOrWhiteSpace(builder.Configuration["ANTHROPIC_API_KEY"])));
+    !string.IsNullOrWhiteSpace(builder.Configuration["ANTHROPIC_API_KEY"])
+    || !string.IsNullOrWhiteSpace(builder.Configuration["DAOLICIOUS_LLM_FIXTURE"])));
 
 // Imports run in the background, one at a time: pages and the API only
 // enqueue a job and show its progress instead of blocking the request.

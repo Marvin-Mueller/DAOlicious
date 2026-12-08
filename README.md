@@ -49,7 +49,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **The adapted recipe.** Switch between *Original* and *Adapted*: the substitutes go
   into the ingredient lines with scaled amounts and are named in the steps.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
-  amount and substitute follows the strictest verdict at the table. Guests can also fill
+  amount and substitute follows the strictest verdict at the table. Children get an age
+  group and count as part of a portion, so amounts fit a family. Guests can also fill
   in what they can't eat themselves, through a link for one meal of the week plan.
 - **Check an ingredient.** Type it into the search and see at once what it means for
   each person.
@@ -66,11 +67,13 @@ and that is often lacking in histamine intolerance, where the project started.
 
 **Plan, shop, cook**
 - **Week plan** with a traffic light per dish, "Fill the week" with green dinners,
-  dishes you can move to another day, histamine hints for leftovers and fresh fish, and
-  roughly what the week's shopping costs from the prices you paid.
+  dishes you can move to another day, cooking ahead for later days and the freezer
+  (bought once), frozen portions kept under "At home" and offered first when you plan a
+  day, histamine hints for leftovers and fresh fish, and roughly what the week's shopping
+  costs from the prices you paid.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your
-  favourite markets, opening hours, the prices you paid (also read from a receipt) and your usual product per item.
+  favourite markets, opening hours, the prices you paid (also read from a receipt's text, PDF or photo) and your usual product per item.
 - **At home**: after shopping, put the ticked-off items away with one tap; the Shopping
   tab then knows what is in the cupboard, how much is left and since when a pack is open.
   A product scanned in the shop goes in straight from its answer, with its package size, and
@@ -85,7 +88,8 @@ and that is often lacking in histamine intolerance, where the project started.
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
-  ingredients each step needs, and "Tolerated it?" at the end. Hands busy? Say "next" or
+  ingredients each step needs, and "How was it?" at the end (tolerated it, and one to five
+  stars per person; sort by "Most stars"). Hands busy? Say "next" or
   "start timer", or let it read the step aloud; recognition runs only on the device.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline, and

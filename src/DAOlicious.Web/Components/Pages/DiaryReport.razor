@@ -30,12 +30,14 @@
     <nav class="segmented" aria-label="@T["Diary.Report.Period"]">
         @foreach (var weeks in DiaryPeriod.Choices)
         {
-            <a href="@($"{ReportPath}?person={Uri.EscapeDataString(_person.Id)}&wochen={weeks}")" class="segmented__item"
+            <a href="@PeriodHref(weeks)" class="segmented__item"
                aria-current="@(weeks == _weeks ? "page" : null)">@T.Plural("Diary.Report.Weeks", weeks)</a>
         }
     </nav>
+    <DiaryReportParts Parts="_parts" PersonId="@_person.Id" Weeks="_weeks" />
     <button type="button" class="btn btn--primary" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
 </div>
+<p class="diary-report__parts" data-testid="report-parts-summary">@PartsSummary()</p>
 
 <p class="diary-report__note">@T["Diary.Report.Note"]</p>
 
@@ -46,6 +48,8 @@
     <p class="diary-report__note print-only">@T["Diary.Report.LoadError.Text"]</p>
 }
 
+@if (_parts.Settings)
+{
 <section class="section" aria-labelledby="report-person">
     <h2 id="report-person" class="section__title">@T["Diary.Report.Person"]</h2>
     <dl class="diary-report__facts">
@@ -78,7 +82,10 @@
         }
     </dl>
 </section>
+}
 
+@if (_parts.Overview)
+{
 <section class="section" aria-labelledby="report-overview">
     <h2 id="report-overview" class="section__title">@T["Diary.Report.Overview"]</h2>
     <p>@T["Diary.Report.Counts", _entries.Count(e => e.Kind == DiaryKind.Meal), _entries.Count(e => e.Kind == DiaryKind.Complaint)]</p>
@@ -100,9 +107,12 @@
 {
     <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open />
 }
+}
 
-<DiaryNutritionReport Entries="_entries" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" Weeks="_weeks" />
+<DiaryNutritionReport Entries="_entries" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" Weeks="_weeks" Show="_parts.Nutrition" />
 
+@if (_parts.Entries)
+{
 <section class="section" aria-labelledby="report-entries">
     <h2 id="report-entries" class="section__title">@T["Diary.Report.Entries"]</h2>
     @if (_entries.Count == 0)
@@ -143,7 +153,7 @@
                                     @($" · {T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]}")
                                 }
                             }
-                            @if (entry.Note is { Length: > 0 } note)
+                            @if (_parts.Notes && entry.Note is { Length: > 0 } note)
                             {
                                 <span class="diary-report__entry-note">@note</span>
                             }
@@ -154,6 +164,10 @@
         </table>
     }
 </section>
+}
+
+@* The document says what it is (ADR 0051): when, for whom, which period and which parts. *@
+<p class="diary-report__footer" data-testid="report-footer">@Footer()</p>
 </div>
 
 @code {
@@ -165,6 +179,10 @@
     [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
 
     [SupplyParameterFromQuery(Name = "wochen")] private string? WeeksParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = ReportParts.QueryName)] private string[]? PartsParam { get; set; }
+
+    private ReportParts _parts = ReportParts.Default;
 
     private PersonProfile? _person;
     private int _weeks = 4;
@@ -188,6 +206,7 @@
         }
 
         _weeks = DiaryPeriod.Weeks(WeeksParam);
+        _parts = ReportParts.Parse(PartsParam);
         _today = Audiences.Today();
         _from = DiaryPeriod.From(_today, _weeks);
         _entries = [.. Diary.For(_person.Id).Where(e => Audiences.LocalDate(e.At) >= _from)];
@@ -203,6 +222,27 @@
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<DiaryReport>());
         _hints = DiaryPatterns.Count(DiaryHints.Meals(_entries, tried, recipes, Audiences.LocalDate));
         _recipesFailed = recipes.Failed;
+    }
+
+    private string PeriodHref(int weeks)
+    {
+        var href = $"{ReportPath}?person={Uri.EscapeDataString(_person!.Id)}&wochen={weeks}";
+        return _parts == ReportParts.Default ? href : $"{href}&{ReportParts.QueryName}={Uri.EscapeDataString(_parts.ToQuery())}";
+    }
+
+    private string PartNames(bool included) => string.Join(", ",
+        ReportParts.Words.Where(w => _parts.Has(w) == included).Select(w => T.Text(ReportParts.Label(w))));
+
+    private string PartsSummary() =>
+        _parts.ToQuery().Length == 0 ? T["Diary.Report.Parts.Nothing"]
+        : PartNames(included: false) is { Length: > 0 } left ? T["Diary.Report.Parts.Summary", PartNames(included: true), left]
+        : T["Diary.Report.Parts.Summary.All", PartNames(included: true)];
+
+    private string Footer()
+    {
+        var now = Audiences.LocalNow();
+        var created = T["Diary.Report.Footer", now.ToString("d", T.Language.Culture), now.ToString("t", T.Language.Culture), _person!.Name, T.Plural("Diary.Report.Weeks", _weeks)];
+        return $"{created} {PartsSummary()}";
     }
 
     private string Intolerances()

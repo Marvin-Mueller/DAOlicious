@@ -31,6 +31,8 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 | 3 | `products`: products from Open Food Facts, one row per barcode (ADR 0032, wish 13b) |
 | 4 | `recipe_variants`: written variants of a recipe, one row per recipe, base and the swaps it resolves (column `concerns`, `line=substitute` joined with `\|`), with their own lines (each with `replaces`: the base line it stands for, -1 = new), steps, flags, times and the list of changes ([ADR 0034](adr/0034-recipe-variants.md), wish 15c) |
 | 5 | `recipes.season_json`: month masks per region for seasonal lines and the recipe ([ADR 0039](adr/0039-seasonal-calendar-as-stored-month-masks.md), wish 19b); NULL = no seasonal line or not rated since |
+| 6 | `recipe_households`: which household has which recipe (`recipe_id`, `household_id`, `added_at`; [ADR 0036](adr/0036-households-as-tenants.md) decision 5, wish 17b). Created with a `home` membership for every existing row; a row without any membership counts as `home`'s, so a reader without the table (older file) shows everything to household one |
+| 7 | `recipes.techniques_json` and `recipe_variants.techniques_json`: kitchen techniques per stored German step (`[{"step", "at", "id"}]`, [ADR 0054](adr/0054-technique-how-tos-as-tagged-steps.md), wish 34b); NULL = not tagged yet, `[]` = nothing found |
 
 ## Rules
 
