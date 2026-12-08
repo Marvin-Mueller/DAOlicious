@@ -207,6 +207,10 @@ else
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? NotedPrices { get; set; }
 
     private IReadOnlyDictionary<string, PaidPrice> _prices = new Dictionary<string, PaidPrice>();
+    private IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> _otherPrices = new Dictionary<string, IReadOnlyList<PaidPrice>>();
+
+    private IReadOnlyList<PaidPrice> OtherPrices(string name) =>
+        _otherPrices.TryGetValue(ShoppingPriceStore.Key(name), out var others) ? others : [];
 
     protected override void OnInitialized()
     {
@@ -226,6 +230,7 @@ else
         _open = [.. _lines.Where(l => !l.Done)];
         _done = [.. _lines.Where(l => l.Done)];
         _prices = Prices.All(_trip?.Name); // at a chosen market its own last prices first
+        _otherPrices = Prices.Elsewhere(_trip?.Name); // for comparison: other markets' last prices
         // Headings only help when the list spans more than one department.
         _groups = ShoppingList.ByDepartment(_open, _walkOrder);
         _recipes = [.. entries
@@ -368,9 +373,9 @@ else
                             <Icon Name="tag" /><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@string.Join(" · ", hints)
                         </span>
                     }
-                    @if (!line.Done && ShoppingPriceStore.For(_prices, line.Name) is { } paid)
+                    @if (!line.Done)
                     {
-                        <span class="shop-item__note shop-item__note--price">@(paid.Market is null ? T["Shopping.Prices.Last", paid.Amount.ToString("0.00", T.Language.Culture)] : T["Shopping.Prices.LastAt", paid.Amount.ToString("0.00", T.Language.Culture), paid.Market])</span>
+                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" />
                     }
                     @if (_showAddedBy && line.AddedBy is { Count: > 0 } by)
                     {

@@ -732,6 +732,7 @@
   "Shopping.Prices.None": "No price entered.",
   "Shopping.Prices.Last": "Last {0}",
   "Shopping.Prices.LastAt": "Last {0} at {1}",
+  "Shopping.Prices.Other": "{1} {0}",
   "Shopping.Prices.Total": "Together {0}",
   "Shopping.Prices.TotalPartial": "Together {0}, for {1} of {2} items",
   "Shopping.RemoveRecipe": "Remove {0} from the list",

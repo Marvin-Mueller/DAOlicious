@@ -732,6 +732,7 @@
   "Shopping.Prices.None": "Kein Preis eingetragen.",
   "Shopping.Prices.Last": "Zuletzt {0}",
   "Shopping.Prices.LastAt": "Zuletzt {0} bei {1}",
+  "Shopping.Prices.Other": "{1} {0}",
   "Shopping.Prices.Total": "Zusammen {0}",
   "Shopping.Prices.TotalPartial": "Zusammen {0}, für {1} von {2} Artikeln",
   "Shopping.RemoveRecipe": "{0} von der Liste nehmen",

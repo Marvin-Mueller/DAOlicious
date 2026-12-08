@@ -78,6 +78,26 @@ public sealed class ShoppingPriceTests : IDisposable
     }
 
     [Fact]
+    public void Elsewhere_ListsOtherMarketsNewestFirst_WithoutTheShownOne()
+    {
+        var store = Store();
+        _ = store.Note([("Reis", "2.40"), ("Hafermilch", "1.95")], "Migros Bern", Now);
+        _ = store.Note([("Reis", "2.80")], "Coop Bern", Now.AddDays(1));
+        _ = store.Note([("Reis", "2.60")], "Denner", Now.AddDays(2));
+        _ = store.Note([("Reis", "2.50")], null, Now.AddDays(3));
+
+        // At Coop: Coop is shown, the others (named markets only) newest first.
+        var atCoop = store.Elsewhere("coop bern");
+        Assert.Equal(["Denner", "Migros Bern"], atCoop[ShoppingPriceStore.Key("Reis")].Select(p => p.Market));
+        // Only one market known for oat milk: nothing to compare.
+        Assert.False(atCoop.ContainsKey(ShoppingPriceStore.Key("Hafermilch")));
+        // No trip market: the newest (without market) is shown, the rest capped at max.
+        Assert.Equal(["Denner"], store.Elsewhere(null, max: 1)[ShoppingPriceStore.Key("Reis")].Select(p => p.Market));
+        // At a market without its own price the newest anywhere is shown, so it is not repeated.
+        Assert.Equal(["Denner", "Coop Bern"], store.Elsewhere("Lidl")[ShoppingPriceStore.Key("Reis")].Select(p => p.Market));
+    }
+
+    [Fact]
     public void Prefill_OnlyTheTripMarketsOwnPrice_SoSavingAtCoopNeverCopiesMigros()
     {
         var store = Store();
