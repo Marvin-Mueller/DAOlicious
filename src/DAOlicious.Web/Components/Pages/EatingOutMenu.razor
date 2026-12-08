@@ -62,6 +62,7 @@
                             {
                                 <p class="hint">@T["Menu.Likely", TextRef.List([.. dish.Lines.Where(l => l.Likely).Select(l => LikelyName(shown, l))])]</p>
                             }
+                            <MenuDishQuestions Dish="dish" Estimate="estimate" MenuLanguage="@menu.Language" />
                         </div>
                     </details>
                 </li>
