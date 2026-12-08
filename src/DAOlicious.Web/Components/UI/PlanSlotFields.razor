@@ -1,0 +1,36 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+
+@* Day and meal of the week plan as two selects (form names "day" and "meal"): planning a
+   recipe and moving a planned dish share them, so both offer the same window of days. *@
+<div class="plan-form__fields">
+    <label class="field">
+        <span class="field__label">@T["Plan.Day"]</span>
+        <select name="day" class="input select">
+            @foreach (var day in Enumerable.Range(0, MealPlanEndpoints.DaysAhead + 1).Select(Today.AddDays))
+            {
+                <option value="@MealPlanEndpoints.Iso(day)" selected="@(day == Day)">@PlanDates.Relative(day, Today, T, brief: true)</option>
+            }
+        </select>
+    </label>
+    <label class="field">
+        <span class="field__label">@T["Plan.MealLabel"]</span>
+        <select name="meal" class="input select">
+            @foreach (var meal in Enum.GetValues<MealSlot>())
+            {
+                <option value="@meal" selected="@(meal == Meal)">@PlanDates.Meal(meal, T)</option>
+            }
+        </select>
+    </label>
+</div>
+
+@code {
+    /// <summary>The household's today: the first day offered.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>Preselected day.</summary>
+    [Parameter] public DateOnly Day { get; set; }
+
+    /// <summary>Preselected meal.</summary>
+    [Parameter] public MealSlot Meal { get; set; } = MealSlot.Dinner;
+}

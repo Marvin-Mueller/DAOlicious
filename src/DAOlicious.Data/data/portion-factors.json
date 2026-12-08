@@ -1,0 +1,11 @@
+{
+  "source": "DGE, Referenzwerte für die Energiezufuhr (D-A-CH), guide values at PAL 1.4, as reported in 2025/2026: children by kita.de (DGE 2025 edition), adults 25 to under 51 years by Verbraucherzentrale NRW",
+  "pal": 1.4,
+  "adult": { "years": "25 to under 51", "kcalMale": 2300, "kcalFemale": 1800 },
+  "bands": {
+    "Older":   { "years": "10 to under 13", "kcalMale": 1900, "kcalFemale": 1700, "factor": 1.0 },
+    "School":  { "years": "7 to under 10",  "kcalMale": 1700, "kcalFemale": 1500, "factor": 0.75 },
+    "Small":   { "years": "4 to under 7",   "kcalMale": 1400, "kcalFemale": 1300, "factor": 0.75 },
+    "Toddler": { "years": "1 to under 4",   "kcalMale": 1100, "kcalFemale": 1000, "factor": 0.5 }
+  }
+}
