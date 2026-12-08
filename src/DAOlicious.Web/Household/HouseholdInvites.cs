@@ -72,18 +72,22 @@ public static class HouseholdInvites
     /// Whether <paramref name="me"/> may make another link that starts a household (wish 17f):
     /// an account of household one, below the household limit and its own open-link limit.
     /// </summary>
-    public static bool MayCreateStartLink(Account me, AccountStore accounts, HouseholdRegistry registry, SignUpLimits limits)
+    public static bool MayCreateStartLink(Account me, AccountStore accounts, HouseholdRegistry registry, SignUpLimits limits) =>
+        StartLinkLimit(me, accounts, registry, limits) is SignUpLimit.None;
+
+    /// <summary>Which limit stops <paramref name="me"/> from making another start link (wish 17f).</summary>
+    public static SignUpLimit StartLinkLimit(Account me, AccountStore accounts, HouseholdRegistry registry, SignUpLimits limits)
     {
         ArgumentNullException.ThrowIfNull(accounts);
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(limits);
         if (!MayStartHousehold(me) || registry.Index is not { } index)
         {
-            return false;
+            return SignUpLimit.NotAllowed;
         }
 
         var open = accounts.OpenInvitations().Where(i => i.StartsHousehold).ToList();
-        return limits.MayCreateStartLink(index.All().Count, open.Count, open.Count(i => i.CreatedBy == me.Id));
+        return limits.StartLinkLimit(index.All().Count, open.Count, open.Count(i => i.CreatedBy == me.Id));
     }
 
     /// <summary>Whether <paramref name="me"/>'s household may invite one more account (wish 17f).</summary>

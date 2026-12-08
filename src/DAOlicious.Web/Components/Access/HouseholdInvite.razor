@@ -22,7 +22,11 @@
                 }
             </ul>
         }
-        @if (_full)
+        @if (_limit is SignUpLimit.OpenLinksOfAccount)
+        {
+            <p class="hint" data-testid="household-links-full">@T["SignUp.Full.OpenLinks", _limits.OpenStartLinks]</p>
+        }
+        else if (_limit is not SignUpLimit.None)
         {
             <p class="hint" data-testid="household-full">@T["SignUp.Full.Households"]</p>
         }
@@ -52,8 +56,9 @@
     private IReadOnlyList<Invitation> _open = [];
     private string? _newLink;
 
-    // Sign-up limits reached (wish 17f): no form, a quiet hint instead.
-    private bool _full;
+    // Sign-up limit reached (wish 17f): no form, a quiet hint that names the true reason.
+    private SignUpLimit _limit;
+    private SignUpLimits _limits = new();
 
     protected override void OnInitialized()
     {
@@ -65,8 +70,8 @@
         }
 
         _me = me;
-        _full = !HouseholdInvites.MayCreateStartLink(
-            me, Accounts, ctx.RequestServices.GetRequiredService<HouseholdRegistry>(), ctx.RequestServices.GetRequiredService<SignUpLimits>());
+        _limits = ctx.RequestServices.GetRequiredService<SignUpLimits>();
+        _limit = HouseholdInvites.StartLinkLimit(me, Accounts, ctx.RequestServices.GetRequiredService<HouseholdRegistry>(), _limits);
         _open = [.. Accounts.OpenInvitations().Where(i => i.StartsHousehold && HouseholdInvites.BelongsTo(i, me))];
         _newLink = OneTimeSecret.Take(ctx, OneTimeSecret.HouseholdLink, AccountEndpoints.SettingsPath) is { } token
             && Accounts.FindInvitation(token) is not null

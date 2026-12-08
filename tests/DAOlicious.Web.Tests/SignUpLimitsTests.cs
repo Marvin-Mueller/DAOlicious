@@ -39,6 +39,34 @@ public sealed class SignUpLimitsTests : IDisposable
         Assert.False(limits.MayCreateStartLink(0, 2, 2));
     }
 
+    [Theory]
+    [InlineData(0, 0, 0, SignUpLimit.None)]
+    [InlineData(0, 3, 3, SignUpLimit.OpenLinksOfAccount)]
+    [InlineData(17, 3, 3, SignUpLimit.Households)]
+    [InlineData(20, 0, 0, SignUpLimit.Households)]
+    public void StartLinkLimit_NamesTheLimitThatStopsTheLink(int households, int open, int mine, SignUpLimit expected) =>
+        Assert.Equal(expected, new SignUpLimits().StartLinkLimit(households, open, mine));
+
+    [Fact]
+    public void StartLinkLimit_TellsTheAccountsOwnLimit_FromTheAppsLimit()
+    {
+        var registry = Registry();
+        var accounts = Accounts();
+        var me = new Account { Id = "a1" };
+        var limits = new SignUpLimits(Households: 5, OpenStartLinks: 1);
+
+        _ = accounts.Invite("a1", newHousehold: "Nachbarn");
+        Assert.Equal(SignUpLimit.OpenLinksOfAccount, HouseholdInvites.StartLinkLimit(me, accounts, registry, limits));
+        Assert.Equal(SignUpLimit.None, HouseholdInvites.StartLinkLimit(new Account { Id = "a2" }, accounts, registry, limits));
+        Assert.Equal(SignUpLimit.NotAllowed, HouseholdInvites.StartLinkLimit(new Account { Id = "a3", HouseholdId = "abcdefghij" }, accounts, registry, limits));
+        for (var i = 0; i < 4; i++)
+        {
+            _ = registry.Index!.Create($"H{i}");
+        }
+
+        Assert.Equal(SignUpLimit.Households, HouseholdInvites.StartLinkLimit(me, accounts, registry, limits));
+    }
+
     [Fact]
     public void Accounts_CountOpenInvitations()
     {

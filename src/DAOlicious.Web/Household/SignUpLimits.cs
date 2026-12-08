@@ -34,7 +34,22 @@ public sealed record SignUpLimits(int Households = 20, int OpenStartLinks = 3, i
     /// <param name="openStartLinks">Open links that start a household, from every account.</param>
     /// <param name="openOfAccount">Those of them the asking account made.</param>
     public bool MayCreateStartLink(int households, int openStartLinks, int openOfAccount) =>
-        households + openStartLinks < Households && openOfAccount < OpenStartLinks;
+        StartLinkLimit(households, openStartLinks, openOfAccount) is SignUpLimit.None;
+
+    /// <summary>
+    /// Which limit stops another link that starts a household, if any: the app's household
+    /// limit comes first, because ending one of the account's own links would not help then.
+    /// </summary>
+    /// <param name="households">Further households that exist.</param>
+    /// <param name="openStartLinks">Open links that start a household, from every account.</param>
+    /// <param name="openOfAccount">Those of them the asking account made.</param>
+    public SignUpLimit StartLinkLimit(int households, int openStartLinks, int openOfAccount) =>
+        (households + openStartLinks >= Households, openOfAccount >= OpenStartLinks) switch
+        {
+            (true, _) => SignUpLimit.Households,
+            (false, true) => SignUpLimit.OpenLinksOfAccount,
+            _ => SignUpLimit.None,
+        };
 
     /// <summary>Whether a link may still create its household when it is used.</summary>
     /// <param name="households">Further households that exist.</param>
@@ -50,4 +65,20 @@ public sealed record SignUpLimits(int Households = 20, int OpenStartLinks = 3, i
         int.TryParse(section[key], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var value) && value >= 0
             ? value
             : fallback;
+}
+
+/// <summary>Which sign-up limit stops another link (wish 17f), so the UI can say the true reason.</summary>
+public enum SignUpLimit
+{
+    /// <summary>No limit reached: the link may be made.</summary>
+    None = 0,
+
+    /// <summary>The app takes no further households.</summary>
+    Households = 1,
+
+    /// <summary>The asking account already holds its most open links.</summary>
+    OpenLinksOfAccount = 2,
+
+    /// <summary>The account may not start households at all (not in household one).</summary>
+    NotAllowed = 3,
 }
