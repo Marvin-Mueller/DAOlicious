@@ -128,6 +128,7 @@ other gaps).
 | Scale servings to "Today for" (people + guests), recipe page and shopping list | ✅ M | `servings` column from schema.org `recipeYield`, backfill at startup, household correction; `docs/plans/portions.md` |
 | Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode, shopping list and week plan | ✅ | `kids-profiles` stage 1, `kids-plan-portions` stage 2 (wish 26b, ADR 0045); next: "Mag es mild", "kids can help" steps |
 | Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche`, stage 1 in `docs/plans/week-plan.md` |
+| **Choose together**: vote on tonight's dish from three suggestions that suit the whole party, the winner goes into the week plan | ✅ | "Today" card on the recipe list, ADR 0050, plan `auto-2026-12-08-vote-dish.md` (wish 31b); swapping a candidate, sharing the link and guests voting still open |
 | Move a planned dish to another day or meal (party, leftovers mark and fresh lines follow) | ✅ | sheet next to the dish, `MealPlan.Move`, plan `auto-2026-12-08-plan-move-dish.md` |
 | "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | plan `auto-2026-12-07-week-plan-fill.md` |
 | Histamine hints in planning: leftovers ("freeze the second portion"), perishable fish and minced meat ("buy on the cooking day or frozen") | ✅ | `leftovers-histamine` (#153), `fresh-fish-timing` (#154); next: `today-card`, `leftovers-cook-once` |

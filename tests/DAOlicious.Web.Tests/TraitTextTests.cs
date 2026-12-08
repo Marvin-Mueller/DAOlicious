@@ -108,4 +108,27 @@ public sealed class TraitTextTests
             g.Traits.Any(t => !TraitText.Common.Contains(t) || TraitText.Members(t).Count > 0),
             g.Title.Key));
     }
+
+    /// <summary>
+    /// "How we rate" in the settings names every kind of trait a person can choose, so the text
+    /// does not fall behind the person page again.
+    /// </summary>
+    [Theory]
+    [InlineData("de")]
+    [InlineData("en")]
+    [InlineData("es")]
+    [InlineData("gsw-zh")]
+    [InlineData("gsw-be")]
+    public void AboutText_NamesEveryKindOfTrait(string code)
+    {
+        var t = Texts.For(UiLanguage.Find(code)!);
+        var about = t["About.Text"];
+
+        foreach (var key in (string[])["Trait.Salicylates", "Trait.Nickel", "Trait.Nightshades", "Trait.Legumes"])
+        {
+            Assert.Contains(t[key], about, StringComparison.OrdinalIgnoreCase);
+        }
+
+        Assert.Contains("FODMAP", about, StringComparison.Ordinal);
+    }
 }

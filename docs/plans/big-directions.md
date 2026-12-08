@@ -520,6 +520,10 @@ several pages into one reviewed draft.
   not through 17e).
 - **Meal kits:** recipe cards from meal-kit boxes work the same way through the photo
   import; a line in the import help says so (40c), no feature of its own.
+- **Design (40a):** [ADR 0059](../adr/0059-book-source-as-a-household-detail.md), plan
+  [auto-2026-12-08-cookbook-design.md](auto-2026-12-08-cookbook-design.md): the book is a
+  household detail in `recipe-extras.json`, set on the draft check page, shown instead of
+  the "Original" link, never sent to another household.
 
 ## 41 Step photos and videos in the cooking mode
 
