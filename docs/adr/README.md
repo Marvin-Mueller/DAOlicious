@@ -71,6 +71,7 @@ Briefly, with a reason.
 - [0037 Native app: one .NET MAUI codebase with native screens, small platform extensions](0037-native-app-with-dotnet-maui.md)
 - [0038 Agent key: automated checks from the cloud read the live app without a passkey](0038-agent-key-for-cloud-checks.md)
 - [0039 Seasonal and regional: calendar in the knowledge base, month masks stored at ingest](0039-seasonal-calendar-as-stored-month-masks.md)
+- [0041 Knowledge articles: content files, linked from the stored reasons](0041-knowledge-articles-as-content-files.md)
 - [0044 Budget planning: shopping cost from the household's paid prices](0044-budget-from-paid-prices.md)
 - [0040 Pantry: "Zu Hause" is the shopping list's third state, inside the Shopping tab](0040-pantry-as-the-shopping-lists-third-state.md)
 - [0043 Voice in the cooking mode: on-device recognition only, fixed commands, browser only](0043-voice-in-the-cooking-mode-on-device-only.md)
