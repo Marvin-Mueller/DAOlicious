@@ -28,6 +28,19 @@ test('The search inside "All" filters the allergy chips', async ({ page }) => {
   await expect(all.locator('[data-trait-group]', { hasText: 'Zucker' })).toBeVisible();
   await expect(page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Fructose"]') })).toBeVisible();
 
+  // A match only above the field (common chip) says so instead of a blank panel.
+  await search.fill('milch');
+  await expect(all.locator('[data-trait-above]')).toBeVisible();
+  await expect(all.locator('[data-trait-none]')).toBeHidden();
+
+  // Closing "All" clears the search: the common chips above come back.
+  await search.fill('senf');
+  await expect(gluten).toBeHidden();
+  await all.locator('.more__summary').click();
+  await expect(gluten).toBeVisible();
+  await all.locator('.more__summary').click();
+  await expect(search).toHaveValue('');
+
   await search.fill('xyz');
   await expect(all.locator('[data-trait-none]')).toBeVisible();
 

@@ -388,6 +388,7 @@
   "People.Allergies.Search": "Allergien und mehr durchsuchen",
   "People.Allergies.Search.Placeholder": "z. B. Sellerie, Pistazie",
   "People.Allergies.NoMatch": "Nichts gefunden.",
+  "People.Allergies.MatchAbove": "Steht schon oben.",
   "People.Allergies.Group.Allergens": "Allergene (EU)",
   "People.Allergies.Group.Sugars": "Zucker",
   "People.Allergies.Group.Other": "Sonstiges",

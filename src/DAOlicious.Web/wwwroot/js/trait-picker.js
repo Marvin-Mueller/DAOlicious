@@ -24,9 +24,26 @@
         for (const part of picker.querySelectorAll('[data-trait-part], [data-trait-family], [data-trait-group]')) {
             part.hidden = !part.querySelector('[data-trait-chip]:not([hidden])');
         }
+        // Inside "All": "Nothing found." or, when the only matches sit above, "Already above."
+        const panel = picker.querySelector('.traits__all');
+        const inPanel = !!panel?.querySelector('[data-trait-chip]:not([hidden])');
+        const anywhere = !!picker.querySelector('[data-trait-chip]:not([hidden])');
         const none = picker.querySelector('[data-trait-none]');
-        if (none) none.hidden = query === '' || !!picker.querySelector('[data-trait-chip]:not([hidden])');
+        if (none) none.hidden = query === '' || anywhere;
+        const above = picker.querySelector('[data-trait-above]');
+        if (above) above.hidden = query === '' || inPanel || !anywhere;
     }
+
+    // Closing "All" clears the search, so chosen and common chips above never stay hidden.
+    document.addEventListener('toggle', e => {
+        const all = e.target;
+        if (!(all instanceof HTMLDetailsElement) || all.open || !all.matches('.traits__all')) return;
+        const input = all.querySelector('[data-trait-search]');
+        if (input && input.value !== '') {
+            input.value = '';
+            filter(input);
+        }
+    }, true);
 
     document.addEventListener('input', e => {
         if (e.target instanceof HTMLInputElement && e.target.matches('[data-trait-search]')) filter(e.target);

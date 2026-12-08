@@ -89,4 +89,13 @@ public sealed class TraitTextTests
             Assert.All(TraitText.Groups, g => Assert.NotEqual(g.Title.Key, t.Text(g.Title)));
         }
     }
+
+    [Fact]
+    public void EveryGroup_CanShow_ForAPersonWithNothingChosen()
+    {
+        // Common chips are left out of the groups; a group made only of them would never show.
+        Assert.All(TraitText.Groups, g => Assert.True(
+            g.Traits.Any(t => !TraitText.Common.Contains(t) || TraitText.Members(t).Count > 0),
+            g.Title.Key));
+    }
 }

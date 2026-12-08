@@ -388,6 +388,7 @@
   "People.Allergies.Search": "Buscar alergias y más",
   "People.Allergies.Search.Placeholder": "p. ej. apio, pistacho",
   "People.Allergies.NoMatch": "No se encontró nada.",
+  "People.Allergies.MatchAbove": "Ya está arriba.",
   "People.Allergies.Group.Allergens": "Alérgenos (UE)",
   "People.Allergies.Group.Sugars": "Azúcares",
   "People.Allergies.Group.Other": "Otros",

@@ -388,6 +388,7 @@
   "People.Allergies.Search": "Search allergies and more",
   "People.Allergies.Search.Placeholder": "e.g. celery, pistachio",
   "People.Allergies.NoMatch": "Nothing found.",
+  "People.Allergies.MatchAbove": "Already above.",
   "People.Allergies.Group.Allergens": "Allergens (EU)",
   "People.Allergies.Group.Sugars": "Sugars",
   "People.Allergies.Group.Other": "Other",
