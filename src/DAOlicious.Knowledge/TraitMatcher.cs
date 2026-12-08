@@ -124,19 +124,24 @@ public sealed partial class TraitMatcher
         var raw = JsonSerializer.Deserialize<TraitFileRaw>(json, JsonOptions)
             ?? throw new InvalidOperationException("traits.json could not be deserialised.");
 
-        var entries = (raw.Entries ?? []).ConvertAll(e => new TraitEntry(
-            Fold(e.Key ?? throw new InvalidOperationException("Trait entry without key.")),
-            ParseMode(e.Match, e.Key),
-            ParseTraits(e.Contains, e.Key),
-            ParseTraits(e.May, e.Key),
-            e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
-            [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
-            e.Species));
+        var entries = (raw.Entries ?? []).ConvertAll(e =>
+        {
+            // Single tree nuts sit under "nuts": "Mandel" is nuts too, "Nüsse" may be any nut.
+            var (contains, may) = TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key));
+            return new TraitEntry(
+                Fold(e.Key ?? throw new InvalidOperationException("Trait entry without key.")),
+                ParseMode(e.Match, e.Key),
+                contains,
+                may,
+                e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
+                [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
+                e.Species);
+        });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
             Fold(q.Key ?? throw new InvalidOperationException("Qualifier without key.")),
             ParseMode(q.Match, q.Key),
-            ParseTraits(q.Removes, q.Key),
+            TreeNutKinds.WithKinds(ParseTraits(q.Removes, q.Key)),
             q.RemovesLactose));
 
         return new TraitMatcher(entries, qualifiers);
@@ -161,7 +166,7 @@ public sealed partial class TraitMatcher
 
         var matched = found.ConvertAll(f => f.Entry);
         var contains = matched.Aggregate(FoodTraits.None, (all, e) => all | e.Contains);
-        var may = matched.Aggregate(FoodTraits.None, (all, e) => all | e.MayContain);
+        var may = found.Aggregate(FoodTraits.None, (all, f) => all | MayOf(f, found, text));
         if (matched.Any(e => e.Species))
         {
             // "Rindfleisch", "Kalbsschnitzel": the species is named, so the generic
@@ -182,16 +187,40 @@ public sealed partial class TraitMatcher
             lactoseFree |= q.RemovesLactose;
         }
 
-        // "Tamari ohne Weizen": what the line explicitly excludes is not in it.
+        // "Tamari ohne Weizen": what the line explicitly excludes is not in it. "Nüsse ohne
+        // Mandeln" excludes almonds only, not nuts as such; "ohne Nüsse" excludes every nut.
         removes = FindLongestMatches(Fold($"{canonicalWithout} {rawWithout}"))
-            .Aggregate(removes, (all, f) => all | f.Entry.Contains);
+            .Aggregate(removes, (all, f) => all | TreeNutKinds.WithKinds(
+                (f.Entry.Contains & TreeNutKinds.All) != FoodTraits.None ? f.Entry.Contains & ~FoodTraits.TreeNuts : f.Entry.Contains));
 
         contains &= ~removes;
         may &= ~(removes | contains);
+        (contains, may) = TreeNutKinds.Normalize(contains, may, removes);
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
         {
             HeadEntries = [.. found.Where(f => IsHead(text, f.End)).Select(f => f.Entry).Distinct()],
         };
+    }
+
+    /// <summary>
+    /// What one match may contain. A nut word that names no kind right after a named nut
+    /// ("Cashew-Nüsse", "Macadamia Nüsse", "Haselnuss-Krokant") is that nut, not any nut:
+    /// it does not add the other kinds as "depends on the product".
+    /// </summary>
+    private static FoodTraits MayOf((TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> all, string text)
+    {
+        var may = match.Entry.MayContain;
+        var namesNoKind = match.Entry.Contains.HasFlag(FoodTraits.TreeNuts) && (match.Entry.Contains & TreeNutKinds.All) == FoodTraits.None;
+        if (!namesNoKind)
+        {
+            return may;
+        }
+
+        var start = match.End - match.Entry.Key.Length;
+        var afterNamedNut = all.Any(other =>
+            (other.Entry.Contains & TreeNutKinds.All) != FoodTraits.None
+            && (other.End == start || (other.End == start - 1 && text[other.End] == ' ')));
+        return afterNamedNut ? may & ~TreeNutKinds.All : may;
     }
 
     /// <summary>Convenience overload for a single text.</summary>

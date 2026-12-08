@@ -4,7 +4,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Names of diets and food traits (allergens, pork, alcohol, fructose, sorbitol, legumes) from the person's view, and the
+/// Names of diets and food traits (allergens, single nuts, pork, alcohol, fructose, sorbitol, legumes) from the person's view, and the
 /// order in which they are offered (ADR 0007). The one place for these labels: settings,
 /// guest sheet and the reasons under "Why?" all use it, in sentence form (<see cref="TraitWord"/>)
 /// or as a standalone name (<see cref="TraitName"/>).
@@ -29,12 +29,25 @@ public static class TraitText
         FoodTraits.Legumes,
     ];
 
+    /// <summary>
+    /// The eight single tree nuts (wish 10a), behind "more" under their own hint: for people
+    /// who react to some nuts only. "Nuts" in <see cref="Common"/> still covers them all.
+    /// </summary>
+    public static readonly FoodTraits[] SingleNuts =
+    [
+        FoodTraits.Almond, FoodTraits.Hazelnut, FoodTraits.Walnut, FoodTraits.Cashew,
+        FoodTraits.Pistachio, FoodTraits.Pecan, FoodTraits.BrazilNut, FoodTraits.Macadamia,
+    ];
+
+    /// <summary>Every trait a person can tick, in the order of the chips.</summary>
+    public static readonly FoodTraits[] Choices = [.. Common, .. More, .. SingleNuts];
+
     /// <summary>Every trait in display order (incl. those only reachable via a diet).</summary>
     private static readonly FoodTraits[] DisplayOrder =
-        [.. Common, .. More, FoodTraits.Meat, FoodTraits.Honey, FoodTraits.AnimalRennet];
+        [.. Choices, FoodTraits.Meat, FoodTraits.Honey, FoodTraits.AnimalRennet];
 
     /// <summary>Selectable traits a person can tick individually.</summary>
-    public static FoodTraits Selectable => Common.Concat(More).Aggregate(FoodTraits.None, (all, t) => all | t);
+    public static FoodTraits Selectable => Choices.Aggregate(FoodTraits.None, (all, t) => all | t);
 
     /// <summary>Label of a diet.</summary>
     public static string DietName(this Texts t, Diet diet)
@@ -67,6 +80,14 @@ public static class TraitText
             FoodTraits.Soy => t["Trait.Soy"],
             FoodTraits.Milk => t["Trait.Milk"],
             FoodTraits.TreeNuts => t["Trait.TreeNuts"],
+            FoodTraits.Almond => t["Trait.Almond"],
+            FoodTraits.Hazelnut => t["Trait.Hazelnut"],
+            FoodTraits.Walnut => t["Trait.Walnut"],
+            FoodTraits.Cashew => t["Trait.Cashew"],
+            FoodTraits.Pecan => t["Trait.Pecan"],
+            FoodTraits.BrazilNut => t["Trait.BrazilNut"],
+            FoodTraits.Pistachio => t["Trait.Pistachio"],
+            FoodTraits.Macadamia => t["Trait.Macadamia"],
             FoodTraits.Celery => t["Trait.Celery"],
             FoodTraits.Mustard => t["Trait.Mustard"],
             FoodTraits.Sesame => t["Trait.Sesame"],
