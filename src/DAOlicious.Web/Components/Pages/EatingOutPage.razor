@@ -12,14 +12,10 @@
 <a href="@(_person is null ? "/" : $"/profile/person/{Uri.EscapeDataString(_person.Id)}")" class="back-link">
     <Icon Name="chevron-left" />@(_person is null ? T["Nav.Recipes"] : _person.Name)
 </a>
-<header class="page-header">
-    <h1 class="page-title">@T["EatingOut.Title"]</h1>
-    <p class="page-subtitle">@T["EatingOut.Subtitle"]</p>
-</header>
+<EatingOutTabs Subtitle="@T["EatingOut.Subtitle"]" ShowTabs="@(_person is null)" />
 
 @if (_person is null)
 {
-    <EatingOutTabs />
     <AudiencePicker LabelId="eat-audience" ShowEatingOut="false" />
 }
 else
