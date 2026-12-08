@@ -117,6 +117,13 @@ public static class ShoppingEndpoints
         _ = app.MapPost(TripPath, (IFormCollection form, ShoppingListStore list, MarketStore markets) =>
         {
             var id = form["id"].ToString();
+            // A market suggested from the chain choice becomes one of the household's markets
+            // when a trip starts there (walking order and notes need a favourite).
+            if (!markets.FavouriteIds().Contains(id) && markets.Snapshot()?.Markets.Any(m => m.Id == id) == true)
+            {
+                markets.ToggleFavourite(id);
+            }
+
             if (markets.FavouriteIds().Contains(id))
             {
                 list.ChooseTrip(id);

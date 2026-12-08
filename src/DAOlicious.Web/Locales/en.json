@@ -1044,6 +1044,7 @@
   "Shopping.Trip.Again": "Shop here again",
   "Shopping.Trip.Here": "You're shopping here",
   "Shopping.Trip.End": "Not shopping here",
+  "Shopping.Trip.Suggested": "From your chains nearby. Shop at one and it joins “Your markets”.",
   "Shopping.Walk.Open": "Walking order",
   "Shopping.Walk.OpenLabel": "Change the walking order at {0}",
   "Shopping.Walk.Title": "Your walk through {0}",
