@@ -1,6 +1,6 @@
 # Forget a remembered aisle
 
-Status: in progress · Date: 2026-12-08 · Origin: automatic (idea for later from #155)
+Status: built (PR #183) · Date: 2026-12-08 · Origin: automatic (idea for later from #155)
 
 ## Problem and benefit
 

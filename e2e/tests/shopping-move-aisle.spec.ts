@@ -64,9 +64,9 @@ test('Forget a remembered aisle: the sheet names it, and after "Forget" it is go
   await afterPost(page, () => forget.getByRole('button', { name: 'Vergessen' }).click());
   await expect(sheet).toBeHidden();
 
-  // The line stays where it is, only the memory is gone.
-  const frozen = page.locator('.shop-group', { has: page.locator('#shop-dept-frozen') });
-  await expect(frozen.getByText(item)).toBeVisible();
+  // The line stays where it is (headings only show with several departments), only the memory is gone.
+  await expect(opener).toHaveAttribute('data-move-department', 'frozen');
+  await expect(opener).not.toHaveAttribute('data-move-remembered', /./);
   await opener.click();
   await expect(sheet).toBeVisible();
   await expect(forget).toBeHidden();
