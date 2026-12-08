@@ -27,7 +27,7 @@ public sealed record ArticleText(string Title, string ShortTitle, IReadOnlyList<
 }
 
 /// <summary>A public source an article relies on (<c>Articles/sources.json</c>).</summary>
-public sealed record ArticleSource(string Id, string Author, string Title, string Publisher, int? Year, string? Url)
+public sealed record ArticleSource(string Id, string Author, string Title, string Publisher, int? Year, string Url)
 {
     /// <summary>What comes before the title in the list: "Author: ".</summary>
     public string Lead => $"{Author}: ";

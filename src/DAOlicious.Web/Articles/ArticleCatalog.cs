@@ -66,8 +66,13 @@ public sealed class ArticleCatalog
     public static ArticleCatalog Load(IEnumerable<(string Name, string Text)> files, string sourcesJson)
     {
         ArgumentNullException.ThrowIfNull(files);
-        var sources = (JsonSerializer.Deserialize<List<ArticleSource>>(sourcesJson, Json) ?? [])
-            .ToFrozenDictionary(s => s.Id, StringComparer.Ordinal);
+        var list = JsonSerializer.Deserialize<List<ArticleSource>>(sourcesJson, Json) ?? [];
+        if (list.FirstOrDefault(s => string.IsNullOrWhiteSpace(s.Url) || !s.Url.StartsWith("https://", StringComparison.Ordinal)) is { } bad)
+        {
+            throw new FormatException($"Articles/sources.json: {bad.Id} needs a public https URL");
+        }
+
+        var sources = list.ToFrozenDictionary(s => s.Id, StringComparer.Ordinal);
         var articles = files.Select(f => ArticleFile.Parse(f.Name, f.Text))
             .OrderBy(a => a.Topics.Contains(ArticleTopics.Rating) ? 0 : 1)
             .ThenBy(a => a.Id, StringComparer.Ordinal)
@@ -98,9 +103,11 @@ public sealed class ArticleCatalog
     }
 
     private static ArticleText Swiss(ArticleText de) => new(
-        de.Title.Replace("ß", "ss", StringComparison.Ordinal),
-        de.ShortTitle.Replace("ß", "ss", StringComparison.Ordinal),
-        [.. de.Body.Select(l => l.Replace("ß", "ss", StringComparison.Ordinal))]);
+        Ss(de.Title),
+        Ss(de.ShortTitle),
+        [.. de.Body.Select(Ss)]);
+
+    private static string Ss(string text) => text.Replace("\u00DF", "ss", StringComparison.Ordinal);
 
     private static IEnumerable<(string, string)> EmbeddedArticles() =>
         typeof(ArticleCatalog).Assembly.GetManifestResourceNames()

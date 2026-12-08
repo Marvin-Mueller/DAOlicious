@@ -27,16 +27,7 @@ else
             <ol>
                 @foreach (var source in _article.Sources.Select(ArticleCatalog.Shared.Source).OfType<ArticleSource>())
                 {
-                    <li>
-                        @source.Lead@if (source.Url is { } url)
-                        {
-                            <a href="@url" rel="noopener noreferrer" target="_blank">@source.Title</a>
-                        }
-                        else
-                        {
-                            @source.Title
-                        }@source.Tail
-                    </li>
+                    <li>@source.Lead<a href="@source.Url" rel="noopener noreferrer" target="_blank">@source.Title</a>@source.Tail</li>
                 }
             </ol>
             <p>@T["Articles.Reviewed", _article.Reviewed.ToString("Y", T.Language.Culture)]</p>
