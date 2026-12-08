@@ -792,7 +792,7 @@
   "Scan.NotFound": "Producto no encontrado",
   "Scan.NotFound.Text": "Open Food Facts aún no conoce este código de barras.",
   "Scan.NotFound.Add": "Añadirlo en Open Food Facts",
-  "Scan.Small": "Según la etiqueta, una ración lleva solo un poco. Más de una ración puede ser demasiado.",
+  "Scan.Small": "Vale para una ración, tal como la indica la etiqueta. Más de una ración puede ser demasiado.",
   "Scan.Small.Label": "Bien en pequeñas cantidades",
   "Scan.Source": "Datos: Open Food Facts, a fecha de {0}. Revisa la etiqueta, las recetas cambian.",
   "Scan.Next": "Siguiente producto",

@@ -20,43 +20,47 @@ test('Check a product: a small amount late on the label is Yellow with the switc
   const href = await row.getAttribute('href');
   const id = href!.split('/').pop()!;
 
-  // "Today for" is only this person (the choice lives in a cookie, like a tap on the chip).
-  await context.addCookies([{ name: 'dao-fuer', value: id, url: baseURL! }]);
+  try {
+    // "Today for" is only this person (the choice lives in a cookie, like a tap on the chip).
+    await context.addCookies([{ name: 'dao-fuer', value: id, url: baseURL! }]);
 
-  const check = async () => {
-    await page.goto('/einkauf');
-    await page.getByRole('button', { name: 'Produkt prüfen' }).click();
+    const check = async () => {
+      await page.goto('/einkauf');
+      await page.getByRole('button', { name: 'Produkt prüfen' }).click();
+      const sheet = page.locator('#scan');
+      await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000046');
+      await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen' }).click());
+      await expect(sheet.getByRole('heading', { name: 'Haferriegel Demo' })).toBeVisible();
+      return sheet.locator('.verdict-panel');
+    };
+
+    let panel = await check();
+    await expect(panel).toContainText('Passt nicht');
+    await expect(panel.locator('.why__item')).toContainText('Honig');
+
+    // Small amounts of fructose are fine for this person: the same product is Yellow, honey stays
+    // the reason, and the text says it holds for the label's serving.
+    await page.goto(href!);
+    await page.locator('label[for="smallFine-Fructose"]').click();
+    await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+    await expect(page).toHaveURL(/gespeichert=1/);
+
+    // The answer again, this time through the scan address (the sheet keeps it in the URL).
+    await page.goto('/einkauf?scan=2000000000046');
     const sheet = page.locator('#scan');
-    await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000046');
-    await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen' }).click());
     await expect(sheet.getByRole('heading', { name: 'Haferriegel Demo' })).toBeVisible();
-    return sheet.locator('.verdict-panel');
-  };
-
-  let panel = await check();
-  await expect(panel).toContainText('Passt nicht');
-  await expect(panel.locator('.why__item')).toContainText('Honig');
-
-  // Small amounts of fructose are fine for this person: the same product is Yellow, honey stays
-  // the reason, and the text says it holds for one serving.
-  await page.goto(href!);
-  await page.locator('label[for="smallFine-Fructose"]').click();
-  await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
-  await expect(page).toHaveURL(/gespeichert=1/);
-
-  // The answer again, this time through the scan address (as the sheet keeps it in the URL).
-  await page.goto('/einkauf?scan=2000000000046');
-  const sheet = page.locator('#scan');
-  await expect(sheet.getByRole('heading', { name: 'Haferriegel Demo' })).toBeVisible();
-  panel = sheet.locator('.verdict-panel');
-  await expect(panel).toHaveClass(/verdict-panel--warn/);
-  await expect(panel.locator('.verdict-panel__label')).toHaveText('In kleinen Mengen okay');
-  await expect(panel).toContainText('Mehr als eine Portion kann zu viel sein');
-  await expect(panel.locator('.why__item--ok')).toContainText('Honig');
-  await expectNoHorizontalScroll(page);
-
-  await context.clearCookies({ name: 'dao-fuer' });
-  await page.goto(href!);
-  await page.locator('form[action="/profile/loeschen"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+    panel = sheet.locator('.verdict-panel');
+    await expect(panel).toHaveClass(/verdict-panel--warn/);
+    await expect(panel.locator('.verdict-panel__label')).toHaveText('In kleinen Mengen okay');
+    await expect(panel).toContainText('Gilt für eine Portion, wie sie auf dem Etikett steht.');
+    await expect(panel).toContainText('Mehr als eine Portion kann zu viel sein');
+    await expect(panel.locator('.why__item--ok')).toContainText('Honig');
+    await expectNoHorizontalScroll(page);
+  } finally {
+    // Also on a failed assertion: the person must not stay in the shared demo settings.
+    await context.clearCookies({ name: 'dao-fuer' });
+    await page.goto(href!);
+    await page.locator('form[action="/profile/loeschen"] button').click();
+    await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  }
 });

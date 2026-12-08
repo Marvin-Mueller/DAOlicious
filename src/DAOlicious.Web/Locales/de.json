@@ -792,7 +792,7 @@
   "Scan.NotFound": "Produkt nicht gefunden",
   "Scan.NotFound.Text": "Open Food Facts kennt diesen Strichcode noch nicht.",
   "Scan.NotFound.Add": "Bei Open Food Facts eintragen",
-  "Scan.Small": "Laut Etikett steckt in einer Portion nur wenig davon. Mehr als eine Portion kann zu viel sein.",
+  "Scan.Small": "Gilt für eine Portion, wie sie auf dem Etikett steht. Mehr als eine Portion kann zu viel sein.",
   "Scan.Small.Label": "In kleinen Mengen okay",
   "Scan.Source": "Daten: Open Food Facts, Stand {0}. Etikett prüfen, Rezepturen ändern sich.",
   "Scan.Next": "Nächstes Produkt",
