@@ -3,7 +3,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // Cooking for guests (ADR 0047): the host makes a link for a meal on the week plan, a guest
 // without an account answers it, joins the party of the dish and can withdraw again. Day
 // nine ahead, so the shared week plan of the other plan specs (days 0 to 6) never overlaps.
-// Phone run only; the dish and the guest are removed again and the link is ended.
+// Phone run only; the dishes and the guest are removed again and the link is ended.
 
 const recipe = '/recipe/yellow-kartoffelgratin';
 
@@ -54,13 +54,24 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await expect(strip).toContainText('Lena');
   await expect(dayBox.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) })).toContainText('Lena');
 
+  // Menu for everyone (wish 21c): with the dish removed, the suggestion plans the courses that
+  // suit host and guest. The demo recipes are all main dishes, so it is one main dish.
+  const meals = dayBox.locator('.plan-meal');
+  await afterPost(page, () => meals.first().locator('form[action="/woche/entfernen"] button').click());
+  await expect(meals).toHaveCount(0);
+  await afterPost(page, () => strip.getByRole('button', { name: 'Menü für alle vorschlagen' }).click());
+  await expect(page.locator('.notice').filter({ hasText: '1 Gang für alle eingeplant.' })).toBeVisible();
+  await expect(meals).toHaveCount(1);
+  await expect(meals.first()).toContainText('Lena');
+  await expectNoHorizontalScroll(page);
+
   // The guest withdraws on the same device: gone from strip and table.
   await guest.getByRole('button', { name: 'Angaben zurückziehen' }).click();
   await expect(guest.getByText('Deine Angaben sind gelöscht.')).toBeVisible();
   await guestContext.close();
   await page.reload();
   await expect(strip).toContainText('Noch keine Antwort.');
-  await expect(dayBox.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) })).not.toContainText('Lena');
+  await expect(meals.first()).not.toContainText('Lena');
 
   // Clean up: end the link (it then opens nothing) and remove the dish.
   await afterPost(page, () => strip.getByRole('button', { name: 'Link beenden' }).click());
@@ -69,7 +80,6 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await other.goto(link);
   await expect(other.locator('h1')).toHaveText('Diese Einladung ist vorbei');
   await other.close();
-  const meal = dayBox.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
-  await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').click());
-  await expect(meal).toHaveCount(0);
+  await afterPost(page, () => meals.first().locator('form[action="/woche/entfernen"] button').click());
+  await expect(meals).toHaveCount(0);
 });

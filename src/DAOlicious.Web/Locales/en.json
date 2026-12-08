@@ -1373,6 +1373,11 @@
   "Guests.Strip.None": "No answers yet.",
   "Guests.Strip.Open": "The link is valid until the end of the day. After that the answers are deleted.",
   "Guests.Strip.Ended": "Link ended. The answers are deleted after the meal.",
+  "Guests.Menu": "Suggest a menu for everyone",
+  "Guests.Menu.Done.one": "{0} course planned for everyone. \"Add the week to the shopping list\" takes it along.",
+  "Guests.Menu.Done.other": "{0} courses planned for everyone. \"Add the week to the shopping list\" takes them along.",
+  "Guests.Menu.None": "No suitable menu found",
+  "Guests.Menu.None.Text": "No starter, main dish or dessert that is not planned yet is green or yellow for everyone at the table. Plan by hand or import new recipes.",
   "Guests.NewLink": "New link",
   "Guests.End": "End link",
   "Guests.Remove": "Remove {0}",
@@ -1405,5 +1410,5 @@
   "Help.Season.Q": "What does “in season” mean?",
   "Help.Season.A": "A recipe gets the leaf when all its main ingredients that have a seasonal calendar come fresh from Switzerland this month; the ingredient list marks the single ingredient too. Stored produce, like apples in March, does not count. Recipes without such an ingredient get no leaf, and the season never changes the traffic light. The months are compiled with care from public seasonal calendars (Ebenrain Basel-Landschaft, WWF Switzerland, Swiss Farmers' Union) and kept on the narrow side; single months may differ. The filter “In season” shows only these recipes, and “Fill the week” takes them first when they otherwise fit just as well.",
   "Help.Guests.Q": "How do I invite guests?",
-  "Help.Guests.A": "In the week plan, tap “Invite guests” on a day, choose lunch or dinner and share the link. Your guests say in it, without an account, what they can't eat or don't like, and then join the table of every dish of that meal. The link is valid until the end of the day; the answers are deleted the day after the meal, unless someone wants to be kept for next time."
+  "Help.Guests.A": "In the week plan, tap “Invite guests” on a day, choose lunch or dinner and share the link. Your guests say in it, without an account, what they can't eat or don't like, and then join the table of every dish of that meal. The link is valid until the end of the day; the answers are deleted the day after the meal, unless someone wants to be kept for next time. Once someone has answered, \"Suggest a menu for everyone\" plans a starter, main dish and dessert that are green or yellow for everyone at the table."
 }

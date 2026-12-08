@@ -54,6 +54,19 @@
     }
 }
 
+@if (MenuPlanned is { } menu)
+{
+    @* "Menu for everyone" (wish 21c) just planned courses for a meal with guests. *@
+    @if (menu > 0)
+    {
+        <Notice Kind="success"><span>@T.Plural("Guests.Menu.Done", menu)</span></Notice>
+    }
+    else
+    {
+        <Notice Kind="info" Title="@T["Guests.Menu.None"]"><span>@T["Guests.Menu.None.Text"]</span></Notice>
+    }
+}
+
 @if (_loadError)
 {
     @* The plan itself is a JSON file and still shows; only titles and traffic lights are missing. *@
@@ -168,6 +181,10 @@
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.FilledParam)] private string? FilledRaw { get; set; }
 
     [SupplyParameterFromQuery(Name = GuestEndpoints.SheetParam)] private string? SheetDay { get; set; }
+
+    [SupplyParameterFromQuery(Name = DAOlicious.Web.Guests.GuestEndpoints.MenuParam)] private string? MenuRaw { get; set; }
+
+    private int? MenuPlanned => int.TryParse(MenuRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
     private int? Filled => int.TryParse(FilledRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 

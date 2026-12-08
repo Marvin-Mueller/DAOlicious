@@ -48,7 +48,8 @@ and that is often lacking in histamine intolerance, where the project started.
   into the ingredient lines with scaled amounts and are named in the steps.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
   amount and substitute follows the strictest verdict at the table. Guests can also fill
-  in what they can't eat themselves, through a link for one meal of the week plan.
+  in what they can't eat themselves, through a link for one meal of the week plan, and
+  the plan suggests a starter, main dish and dessert that suit everyone at the table.
 - **Check an ingredient.** Type it into the search and see at once what it means for
   each person.
 - **Nutri-Score and balanced plate.** Each person picks which score the recipe list

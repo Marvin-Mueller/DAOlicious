@@ -1,0 +1,5 @@
+/* Menu for everyone (wish 21c): the suggest button in the guest strip, above the link actions. */
+
+.plan-guests__menu {
+    margin-block: var(--space-2);
+}

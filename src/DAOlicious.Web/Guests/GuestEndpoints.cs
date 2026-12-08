@@ -3,6 +3,7 @@ using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.Guests;
@@ -19,6 +20,9 @@ public static class GuestEndpoints
 
     /// <summary>Query parameter on the week: the day whose guest sheet opens again ("2026-12-12").</summary>
     public const string SheetParam = "gaeste";
+
+    /// <summary>Query parameter on the week: how many dishes "Menu for everyone" just planned.</summary>
+    public const string MenuParam = "menue";
 
     /// <summary>Cookie name prefix for the guest's edit secret (one per invitation).</summary>
     public const string EditCookiePrefix = "dao-gast-";
@@ -61,6 +65,31 @@ public static class GuestEndpoints
             }
 
             return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(audiences.Today()));
+        });
+
+        // "Menu for everyone" (wish 21c): starter, main and dessert that suit the whole table.
+        _ = app.MapPost("/woche/gaeste/menue", (
+            IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, AudienceResolver audiences,
+            IRecipeQuery recipes, MealPlanStore plan, RecipeExtrasStore extras) =>
+        {
+            var today = audiences.Today();
+            if (invites.GetAll().FirstOrDefault(i => i.Id == form["invite"].ToString()) is not { } invite || invite.Day < today)
+            {
+                return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(today));
+            }
+
+            var audience = audiences.Resolve(ctx);
+            var own = audience.People.Where(p => p.Guest is null).ToList();
+            var ownKey = own.Count == audience.People.Count ? audience.Key : string.Join(',', own.Select(p => p.Id));
+            var all = extras.GetAll();
+            var filter = new RecipeFilter(
+                Audience: [.. own.Concat(host.GuestsOf(invite)).Select(p => p.Settings)],
+                Language: LanguagePreference.Resolve(ctx).Content);
+            IReadOnlyList<RecipeListItem> evaluated = [.. recipes.Query(filter)
+                .Where(r => !(all.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))];
+            var menu = GuestMenu.Suggest(evaluated, all, plan.GetAll(), invite.Day, invite.Meal);
+            var planned = menu.Count == 0 ? 0 : host.PlanMenu(invite, [.. menu.Select(m => (m.Recipe.Id, m.Recipe.Title))], ownKey);
+            return Results.LocalRedirect($"{MealPlanEndpoints.WeekUrl(invite.Day)}&{MenuParam}={planned}");
         });
 
         // A guest of a past meal who asked to stay: the host keeps them as a person or deletes them now.

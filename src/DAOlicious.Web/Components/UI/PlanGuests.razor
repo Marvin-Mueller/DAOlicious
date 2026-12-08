@@ -36,6 +36,15 @@
         @if (!Past)
         {
             <p class="hint">@(invite.Ended ? T["Guests.Strip.Ended"] : T["Guests.Strip.Open"])</p>
+            @if (guests.Count > 0)
+            {
+                @* Menu for everyone (wish 21c): starter, main and dessert that suit the whole table. *@
+                <form method="post" data-enhance action="/woche/gaeste/menue" class="plan-guests__menu">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="invite" value="@invite.Id" />
+                    <button type="submit" class="btn btn--secondary btn--sm" data-tour="@(Day == Today ? "plan-guests-menu" : null)"><Icon Name="calendar" />@T["Guests.Menu"]</button>
+                </form>
+            }
             <div class="plan-guests__actions">
                 <form method="post" data-enhance action="/woche/gaeste/link">
                     <AntiforgeryToken />

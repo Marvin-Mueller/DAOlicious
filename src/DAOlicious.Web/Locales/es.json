@@ -1373,6 +1373,11 @@
   "Guests.Strip.None": "Aún no hay respuestas.",
   "Guests.Strip.Open": "El enlace es válido hasta el final del día. Después se borran las respuestas.",
   "Guests.Strip.Ended": "Enlace cerrado. Las respuestas se borran después de la comida.",
+  "Guests.Menu": "Proponer un menú para todos",
+  "Guests.Menu.Done.one": "{0} plato planificado para todos. «Añadir la semana a la lista» lo incluye.",
+  "Guests.Menu.Done.other": "{0} platos planificados para todos. «Añadir la semana a la lista» los incluye.",
+  "Guests.Menu.None": "No hay un menú adecuado",
+  "Guests.Menu.None.Text": "Ningún entrante, plato principal o postre que no esté ya planificado es verde o amarillo para todos en la mesa. Planifica a mano o importa recetas nuevas.",
   "Guests.NewLink": "Nuevo enlace",
   "Guests.End": "Cerrar enlace",
   "Guests.Remove": "Quitar a {0}",
@@ -1405,5 +1410,5 @@
   "Help.Season.Q": "¿Qué significa «de temporada»?",
   "Help.Season.A": "Una receta lleva la hoja cuando todos sus ingredientes principales que tienen calendario de temporada llegan frescos de Suiza este mes; la lista de ingredientes marca también cada ingrediente. Lo almacenado, como las manzanas en marzo, no cuenta. Las recetas sin un ingrediente así no llevan hoja, y la temporada nunca cambia el semáforo. Los meses se han recopilado con cuidado a partir de calendarios de temporada públicos (Ebenrain Basilea-Campiña, WWF Suiza, Unión Suiza de Campesinos), más bien ajustados; algún mes puede variar. El filtro «De temporada» muestra solo esas recetas, y «Llenar la semana» las elige primero cuando por lo demás encajan igual de bien.",
   "Help.Guests.Q": "¿Cómo invito a alguien a comer?",
-  "Help.Guests.A": "En el plan semanal, toca «Invitar» en un día, elige comida o cena y comparte el enlace. Tus invitados indican en él, sin cuenta, qué no toleran o qué no les gusta, y se suman a la mesa de cada plato de esa comida. El enlace vale hasta el final del día; las respuestas se borran al día siguiente, salvo que alguien quiera quedarse para la próxima vez."
+  "Help.Guests.A": "En el plan semanal, toca «Invitar» en un día, elige comida o cena y comparte el enlace. Tus invitados indican en él, sin cuenta, qué no toleran o qué no les gusta, y se suman a la mesa de cada plato de esa comida. El enlace vale hasta el final del día; las respuestas se borran al día siguiente, salvo que alguien quiera quedarse para la próxima vez. Cuando alguien ha respondido, «Proponer un menú para todos» planifica un entrante, un plato principal y un postre verdes o amarillos para todos en la mesa."
 }
