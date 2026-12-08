@@ -39,6 +39,10 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// existed and own entries without a known one (shown under "other").
 /// </param>
 /// <param name="Hint">What to look for when buying the substitute (knowledge base); null = none.</param>
+/// <param name="FreshOn">
+/// Cooking day from the week plan when the line is freshness-dependent fish or meat (stored flag)
+/// and the meal's party has someone histamine-sensitive: buy it on that day or frozen. Null otherwise.
+/// </param>
 public sealed record ShoppingEntry(
     string Id,
     string Name,
@@ -55,7 +59,8 @@ public sealed record ShoppingEntry(
     string? Batch = null,
     int? Portions = null,
     string? Department = null,
-    string? Hint = null);
+    string? Hint = null,
+    DateOnly? FreshOn = null);
 
 /// <summary>Entries with the same name merged into one line of the list.</summary>
 /// <param name="Key">Merge key (normalised name), used to tick the line off.</param>
@@ -69,6 +74,7 @@ public sealed record ShoppingEntry(
 /// <param name="AddedBy">Who put the entries on the list (accounts, display only).</param>
 /// <param name="Department">Store department of the line (a known key, <see cref="ShoppingDepartments.Other"/> when none is known).</param>
 /// <param name="Hints">What to look for when buying it (product hints of the substitutes, no duplicates).</param>
+/// <param name="FreshOn">Planned cooking days of open entries that want it bought fresh (earliest first).</param>
 public sealed record ShoppingLine(
     string Key,
     string Name,
@@ -80,7 +86,8 @@ public sealed record ShoppingLine(
     bool Done,
     IReadOnlyList<string>? AddedBy = null,
     string Department = ShoppingDepartments.Other,
-    IReadOnlyList<string>? Hints = null);
+    IReadOnlyList<string>? Hints = null,
+    IReadOnlyList<DateOnly>? FreshOn = null);
 
 /// <summary>
 /// Pure shopping-list logic on the runtime path: turns a stored recipe into list entries for
@@ -97,14 +104,17 @@ public static class ShoppingList
     /// no line (old rows without line link) is never dropped: it is added as its own entry.
     /// With <paramref name="portions"/> and known recipe portions the amounts are scaled
     /// (<see cref="DAOlicious.Data.Portions"/>); <paramref name="servings"/> overrides the
-    /// recipe's own number (set by the household).
+    /// recipe's own number (set by the household). <paramref name="cookDay"/> (from the week plan)
+    /// marks freshness-dependent lines with <see cref="ShoppingEntry.FreshOn"/> when someone in the
+    /// audience is histamine-sensitive.
     /// </summary>
     public static IReadOnlyList<ShoppingEntry> FromRecipe(
         RecipeDetail recipe,
         IReadOnlyList<ShoppingPerson> audience,
         Func<string> newId,
         int? portions = null,
-        int? servings = null)
+        int? servings = null,
+        DateOnly? cookDay = null)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(audience);
@@ -117,6 +127,11 @@ public static class ShoppingList
         var flags = RecipeEvaluation.WithOwnExperience(recipe.Flags, recipe.Ingredients, [.. audience.Select(p => p.Settings)]);
         var unusedFlags = flags.Select(f => (Dto: f, Domain: RecipeEvaluation.ToDomain(f))).ToList();
         var entries = new List<ShoppingEntry>();
+        var freshDay = audience.Any(p => p.Settings.HistamineActive) ? cookDay : null;
+        DateOnly? FreshOn(FlaggedIngredientDto dto)
+        {
+            return dto.FreshnessDependent ? freshDay : null;
+        }
 
         foreach (var line in recipe.Ingredients)
         {
@@ -128,7 +143,8 @@ public static class ShoppingList
 
             if (flagIndex >= 0)
             {
-                entries.AddRange(Apply(entry, unusedFlags[flagIndex].Dto, unusedFlags[flagIndex].Domain, audience, newId));
+                var (dto, domain) = unusedFlags[flagIndex];
+                entries.AddRange(Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId));
                 unusedFlags.RemoveAt(flagIndex);
             }
             else
@@ -142,7 +158,8 @@ public static class ShoppingList
         {
             var entry = new ShoppingEntry(
                 newId(), dto.DisplayName.Trim(), null, null, null, [], false,
-                recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags, Portions: scaledTo);
+                recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags, Portions: scaledTo,
+                FreshOn: FreshOn(dto));
             var applied = Apply(entry, dto, domain, audience, newId);
             if (applied[0].ForPeople.Count > 0)
             {
@@ -202,6 +219,7 @@ public static class ShoppingList
             Name = substitute.Trim(),
             Replaces = dto.DisplayName.Trim(),
             ForPeople = forPeople,
+            FreshOn = null, // the substitute is bought instead, the freshness rule was the original's
             // What is bought decides the shelf (oat cream is not next to the cream); a
             // substitute the ingest could not place keeps the original line's shelf.
             Department = ShoppingDepartments.Normalize(chosen.Department) is var bought && bought != ShoppingDepartments.Other
@@ -233,7 +251,8 @@ public static class ShoppingList
                 g.All(e => e.Done),
                 Distinct(g.Select(e => e.AddedBy)),
                 DepartmentOf(g),
-                Distinct(g.Select(e => e.Hint))))
+                Distinct(g.Select(e => e.Hint)),
+                [.. g.Where(e => !e.Done && e.FreshOn is not null).Select(e => e.FreshOn!.Value).Distinct().Order()]))
             .OrderBy(l => l.Done)
             .ThenBy(l => ShoppingDepartments.Rank(l.Department))
             .ThenBy(l => l.Name, StringComparer.Create(CultureInfo.GetCultureInfo("de-CH"), ignoreCase: true))];

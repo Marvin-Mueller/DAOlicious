@@ -34,3 +34,8 @@
 @media print {
     .shop-move__open, .shop-move { display: none; }
 }
+
+/* Forget a remembered department: one quiet line under the options. */
+.shop-move__forget { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); }
+.shop-move__forget[hidden] { display: none; }
+.shop-move__forget .hint { margin: 0; }

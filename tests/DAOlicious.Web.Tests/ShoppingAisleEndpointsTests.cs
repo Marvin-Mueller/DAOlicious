@@ -34,4 +34,19 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Null(Memory.For("Kerzen"));
         Assert.False(File.Exists(Path.Combine(_dir, ShoppingAisleMemory.FileName)));
     }
+
+    [Fact]
+    public async Task ForgottenAisle_NextAutomaticAdd_GuessesAgain()
+    {
+        _ = await PostAsync(ShoppingEndpoints.PagePath, "/einkauf/eigener", new() { ["name"] = "Lampions", ["department"] = "frozen" });
+        _list.Clear();
+
+        var resp = await PostAsync(ShoppingEndpoints.PagePath, ShoppingEndpoints.ForgetAislePath,
+            new() { ["key"] = ShoppingList.KeyOf("Lampions") });
+        _ = await PostAsync(ShoppingEndpoints.PagePath, "/einkauf/eigener", new() { ["name"] = "Lampions", ["department"] = "" });
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Null(Memory.For("Lampions"));
+        Assert.NotEqual("frozen", Assert.Single(_list.GetAll()).Department);
+    }
 }

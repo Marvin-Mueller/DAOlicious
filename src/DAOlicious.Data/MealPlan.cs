@@ -25,18 +25,37 @@ public enum MealSlot
 /// <param name="RecipeId">Planned recipe.</param>
 /// <param name="RecipeTitle">Title when planned; shown when the recipe was deleted since.</param>
 /// <param name="AudienceKey">"Today for" selection key of the party.</param>
+/// <param name="Leftovers">
+/// Eaten as leftovers of the same dish the day before ("cook once, eat twice", <see cref="CookOnce"/>):
+/// nothing is bought for it, the day before is cooked for both meals.
+/// </param>
 public sealed record PlannedMeal(
     string Id,
     DateOnly Day,
     MealSlot Meal,
     string RecipeId,
     string RecipeTitle,
-    string AudienceKey);
+    string AudienceKey,
+    bool Leftovers = false);
 
 /// <summary>A recipe of the plan together with the people it is cooked for.</summary>
 /// <param name="Recipe">The stored recipe.</param>
 /// <param name="People">The party of that meal.</param>
-public sealed record PlannedCooking(RecipeDetail Recipe, IReadOnlyList<ShoppingPerson> People);
+/// <param name="Portions">
+/// Portions to cook when more than the party eats from it (leftovers for later days,
+/// <see cref="CookOnce"/>); null means one per person.
+/// </param>
+/// <param name="Meals">
+/// Meals this cooking feeds (itself plus its leftovers). Without a known number of servings
+/// the recipe is bought once per meal, as when it is planned twice.
+/// </param>
+/// <param name="Day">Cooking day, if known (marks lines to buy fresh, <see cref="ShoppingEntry.FreshOn"/>).</param>
+public sealed record PlannedCooking(
+    RecipeDetail Recipe, IReadOnlyList<ShoppingPerson> People, int? Portions = null, int Meals = 1, DateOnly? Day = null)
+{
+    /// <summary>Portions bought and cooked for this meal.</summary>
+    public int Headcount => Portions ?? People.Count;
+}
 
 /// <summary>
 /// Pure week-plan logic on the runtime path: weeks start on Monday, and planned meals turn
@@ -95,15 +114,20 @@ public static class MealPlan
                 byRecipe[meal.Recipe.Id] = list;
             }
 
-            list.AddRange(ShoppingList.FromRecipe(
-                meal.Recipe, meal.People, newId, meal.People.Count, servingsOf?.Invoke(meal.Recipe.Id)));
+            var entries = ShoppingList.FromRecipe(meal.Recipe, meal.People, newId, meal.Headcount, servingsOf?.Invoke(meal.Recipe.Id), meal.Day);
+            list.AddRange(entries);
+            // Not scaled (servings unknown): one whole recipe per meal it feeds.
+            for (var extra = 1; extra < meal.Meals && entries.Any(e => e.Portions is null); extra++)
+            {
+                list.AddRange(ShoppingList.FromRecipe(meal.Recipe, meal.People, newId, meal.Headcount, servingsOf?.Invoke(meal.Recipe.Id), meal.Day));
+            }
         }
 
         // A recipe planned twice is bought for both meals: "for 4 people", not "for 2".
         return byRecipe.ToDictionary(
             kv => kv.Key,
             kv => (IReadOnlyList<ShoppingEntry>)TotalPortions(
-                kv.Value, planned.Where(m => m.Recipe.Id == kv.Key).Sum(m => m.People.Count)),
+                kv.Value, planned.Where(m => m.Recipe.Id == kv.Key).Sum(m => m.Headcount)),
             StringComparer.Ordinal);
     }
 
