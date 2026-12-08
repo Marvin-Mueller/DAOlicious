@@ -36,11 +36,20 @@ internal static class HouseholdDeleteEndpoints
             }
 
             var own = HouseholdInvites.HouseholdOf(me) == id;
-            _ = deletion.Delete(id);
+            var result = deletion.Delete(id);
+            if (result == HouseholdDeleteResult.Failed)
+            {
+                // Nothing that matters is gone yet: the household stays, the person can try again.
+                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back, "fehler=haushalt-loeschen"));
+            }
+
             if (!own)
             {
-                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back, "entfernt=haushalt"));
+                // NotListed: a double submit or a parallel delete removed it, not this request.
+                return Results.LocalRedirect(result == HouseholdDeleteResult.Deleted ? AccountEndpoints.WithQuery(Back, "entfernt=haushalt") : Back);
             }
+
+            // The own household is gone (by this request or a parallel one): sign out.
 
             await signIn.SignOutAsync().ConfigureAwait(false);
             ctx.Response.Headers["Clear-Site-Data"] = "\"cache\", \"storage\"";

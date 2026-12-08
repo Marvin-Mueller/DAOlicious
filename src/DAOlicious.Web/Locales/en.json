@@ -1602,6 +1602,7 @@
   "Household.Delete.Type": "Type “{0}” to confirm",
   "Household.Delete.Confirm": "Delete for good",
   "Household.Delete.Done": "The household is deleted.",
+  "Household.Delete.Failed": "Deleting did not work. The household is still there, please try again in a moment.",
   "Household.Delete.WrongName": "The name did not match, so nothing was deleted.",
   "SignUp.Full.Households": "No more households can be added right now: the limit for this app is reached. Open links still work.",
   "SignUp.Full.OpenLinks": "You already have {0} open links for new households. End one to make a new one.",

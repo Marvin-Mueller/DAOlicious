@@ -1602,6 +1602,7 @@
   "Household.Delete.Type": "Tippe «{0}» zur Bestätigung",
   "Household.Delete.Confirm": "Endgültig löschen",
   "Household.Delete.Done": "Der Haushalt ist gelöscht.",
+  "Household.Delete.Failed": "Das Löschen hat nicht geklappt. Der Haushalt ist noch da, versuch es gleich nochmal.",
   "Household.Delete.WrongName": "Der Name hat nicht gepasst, darum ist nichts gelöscht.",
   "SignUp.Full.Households": "Gerade können keine weiteren Haushalte dazukommen: Die Grenze für diese App ist erreicht. Offene Links funktionieren weiter.",
   "SignUp.Full.OpenLinks": "Du hast schon {0} offene Links für neue Haushalte. Beende einen, um einen neuen zu machen.",

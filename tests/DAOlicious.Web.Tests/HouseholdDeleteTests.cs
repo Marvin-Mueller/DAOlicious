@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
 using DAOlicious.Web.Operations;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -50,7 +51,7 @@ public sealed class HouseholdDeleteTests : IDisposable
         File.WriteAllText(photo, "x");
         goneStores.Extras.AddPhotos("r1", ["0123456789abcdef0123456789abcdef.jpg"]);
 
-        Assert.True(Deletion(registry, accounts).Delete(gone.Id));
+        Assert.Equal(HouseholdDeleteResult.Deleted, Deletion(registry, accounts).Delete(gone.Id));
 
         Assert.Null(registry.Find(gone.Id));
         Assert.Equal([stays], registry.Index.All());
@@ -60,6 +61,50 @@ public sealed class HouseholdDeleteTests : IDisposable
         Assert.Equal(["Lou"], accounts.OpenInvitations().Select(i => i.Name));
         Assert.Contains(registry.Find(stays.Id)!.People.GetAll(), p => p.Name == "Sam");
         Assert.True(File.Exists(Path.Combine(_dir, HouseholdIndex.FileName)));
+    }
+
+    [Fact]
+    public void Delete_WhenTheRecipeDbFails_KeepsEverything_AndCanBeRetried()
+    {
+        var registry = Registry();
+        var accounts = Accounts();
+        var household = registry.Index!.Create("Nachbarn");
+        Assert.True(accounts.TryCreate(new Account { Id = "kim", Name = "Kim", SecurityStamp = "s", HouseholdId = household.Id }));
+        var folder = registry.Find(household.Id)!.Folder.Directory;
+        _ = registry.Find(household.Id)!.People.Save(null, "Kim", DAOlicious.Domain.IntoleranceSettings.Default);
+        // A directory where the DB should be: opening it fails like a broken or busy DB.
+        var db = Directory.CreateDirectory(Path.Combine(_dir, "recipes.db"));
+
+        Assert.Equal(HouseholdDeleteResult.Failed, Deletion(registry, accounts).Delete(household.Id));
+
+        Assert.NotNull(registry.Find(household.Id));
+        Assert.True(Directory.Exists(folder));
+        Assert.Equal(["kim"], accounts.All().Select(a => a.Id));
+
+        db.Delete();
+        Assert.Equal(HouseholdDeleteResult.Deleted, Deletion(registry, accounts).Delete(household.Id));
+        Assert.False(Directory.Exists(folder));
+        Assert.Empty(accounts.All());
+    }
+
+    [Fact]
+    public async Task QueuedImport_OfADeletedHousehold_AddsNothing()
+    {
+        var registry = Registry();
+        var household = registry.Index!.Create("Nachbarn");
+        var importer = new FakeRecipeImporter();
+        var services = new ServiceCollection().AddLogging().AddSingleton(registry).AddScoped<IRecipeImporter>(_ => importer);
+        await using var provider = services.BuildServiceProvider();
+        var jobs = new ImportJobScheduler(TimeProvider.System, () => household.Id);
+        using var worker = new ImportJobWorker(
+            jobs, provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<ImportJobWorker>.Instance);
+        var job = jobs.EnqueueRecipe(TestData.ValidUrl);
+        Assert.Equal(HouseholdDeleteResult.Deleted, Deletion(registry, Accounts()).Delete(household.Id));
+
+        await worker.RunJobAsync(job.Id, CancellationToken.None);
+
+        Assert.Equal(ImportJobState.Failed, jobs.Find(job.Id)!.State);
+        Assert.Equal(0, importer.ImportCallCount);
     }
 
     [Theory]
@@ -72,7 +117,7 @@ public sealed class HouseholdDeleteTests : IDisposable
         var accounts = Accounts();
         Assert.True(accounts.TryCreate(new Account { Id = "home", Name = "Alex", SecurityStamp = "s" }));
 
-        Assert.False(Deletion(registry, accounts).Delete(id));
+        Assert.Equal(HouseholdDeleteResult.NotListed, Deletion(registry, accounts).Delete(id));
 
         _ = Assert.Single(accounts.All());
         Assert.True(Directory.Exists(_dir));

@@ -1602,6 +1602,7 @@
   "Household.Delete.Type": "Tipp «{0}» zum Bestätige",
   "Household.Delete.Confirm": "Für immer lösche",
   "Household.Delete.Done": "De Huushalt isch glöscht.",
+  "Household.Delete.Failed": "S Lösche hät nöd klappt. De Hushalt isch no da, probier's grad nomal.",
   "Household.Delete.WrongName": "De Name hät nöd passt, drum isch nüt glöscht.",
   "SignUp.Full.Households": "Grad chönd kei wiiteri Hushält dezue cho: D Gränze für die App isch erreicht. Offni Links gönd wiiter.",
   "SignUp.Full.OpenLinks": "Du häsch scho {0} offni Links für neui Hushält. Beänd eine, zum en neue mache.",

@@ -2,6 +2,7 @@
 @using DAOlicious.Web.Household
 @using Microsoft.AspNetCore.Identity
 @inject AccountStore Accounts
+@inject DAOlicious.Web.Profiles.AudienceResolver Audiences
 @* The households section of the settings. Household one (wish 17c, ADR 0036 decision 7):
    other households for friends or family, each deletable (abuse case, wish 17f), and links
    that start one, shown once, open ones can be ended. An invited household (wish 17f): its
@@ -30,7 +31,7 @@ else if (_me is not null)
                         <div class="row row--compact">
                             <div class="row__body">
                                 <span class="row__title">@HouseholdDeletion.ConfirmWord(h)</span>
-                                <span class="row__meta">@T["Household.List.Meta", h.CreatedAt.ToString("d", T.Language.Culture), Accounts.OfHousehold(h.Id).Count]</span>
+                                <span class="row__meta">@T["Household.List.Meta", Audiences.LocalDate(h.CreatedAt).ToString("d", T.Language.Culture), Accounts.OfHousehold(h.Id).Count]</span>
                             </div>
                         </div>
                         <HouseholdDeleteForm Entry="h" />

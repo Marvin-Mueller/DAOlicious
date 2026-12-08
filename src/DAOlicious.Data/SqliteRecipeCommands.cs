@@ -63,26 +63,46 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
             throw new InvalidOperationException("Only a further household's recipes can be deleted all at once.");
         }
 
-        List<string> ids = [];
-        using (var conn = new SqliteConnection(connectionString))
+        // A membership that a send or an import commits while this runs is caught by the next
+        // pass; a few passes end it, as the household's accounts are gone already.
+        List<RecipeDeletion> deleted = [];
+        for (var pass = 0; pass < MaxPurgePasses; pass++)
         {
-            conn.Open();
-            if (!RecipeHouseholds.HasTable(conn))
+            var ids = MembershipsOf(household);
+            if (ids.Count == 0)
             {
-                return [];
+                break;
             }
 
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = "SELECT recipe_id FROM recipe_households WHERE household_id = $household";
-            _ = cmd.Parameters.AddWithValue("$household", household);
-            using var reader = cmd.ExecuteReader();
-            while (reader.Read())
-            {
-                ids.Add(reader.GetString(0));
-            }
+            deleted.AddRange(ids.Select(Delete).OfType<RecipeDeletion>());
         }
 
-        return [.. ids.Select(Delete).OfType<RecipeDeletion>()];
+        return deleted;
+    }
+
+    /// <summary>How often <see cref="DeleteAll"/> looks again for memberships added meanwhile.</summary>
+    private const int MaxPurgePasses = 5;
+
+    private List<string> MembershipsOf(string householdId)
+    {
+        List<string> ids = [];
+        using var conn = new SqliteConnection(connectionString);
+        conn.Open();
+        if (!RecipeHouseholds.HasTable(conn))
+        {
+            return ids;
+        }
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT recipe_id FROM recipe_households WHERE household_id = $household";
+        _ = cmd.Parameters.AddWithValue("$household", householdId);
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            ids.Add(reader.GetString(0));
+        }
+
+        return ids;
     }
 
     /// <inheritdoc />
