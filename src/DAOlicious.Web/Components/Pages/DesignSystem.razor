@@ -188,6 +188,8 @@
         <li class="ingredients__item ingredients__item--warn"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>200 ml Sahne <span class="ingredients__action"><Icon Name="chevron-right" Class="ingredients__arrow" /><span class="visually-hidden">Ersetzen durch</span>laktosefreie Sahne</span></span></CheckLine></li>
         <li class="ingredients__item ingredients__item--stop"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>4 Tomaten <span class="ingredients__action">Kein Ersatz</span></span></CheckLine></li>
     </ul>
+    @* Nutrition per person (ADR 0031): collapsed row with the short value, opened table with "vom Tag". *@
+    <RecipeNutrition Summary="SampleNutrition" Ingredients="[]" Marks="[]" />
 </section>
 
 <section class="section" aria-labelledby="ds-shop">
@@ -267,6 +269,9 @@
 </div>
 
 @code {
+    private static readonly NutritionPerServing SampleNutrition =
+        new(new Nutrients(610, 34, 21, 52, 4, 5, 19, 1.2m), NutritionCertainty.Estimate, [], []);
+
     private static readonly string[] Colors =
     [
         "--color-bg", "--color-surface", "--color-surface-2", "--color-text", "--color-text-2",
