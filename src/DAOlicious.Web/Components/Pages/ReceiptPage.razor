@@ -1,0 +1,166 @@
+@page "/einkauf/beleg"
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping.Receipts
+@inject ShoppingListStore Store
+@inject MarketStore Markets
+@inject AudienceResolver Audiences
+@inject ReceiptAliasStore Aliases
+@* Prices from a receipt (wish 11a, ADR 0030): paste the receipt's text, check what was read,
+   save it through the same "Note prices" form as typing by hand. The text is not kept. *@
+
+<PageTitle>@T["Page.Title", T["Receipt.Title"]]</PageTitle>
+
+<div class="narrow">
+<a href="@ShoppingEndpoints.PagePath" class="back-link"><Icon Name="chevron-left" />@T["Shopping.Title"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["Receipt.Title"]</h1>
+    <p class="page-subtitle">@T["Receipt.Subtitle"]</p>
+</header>
+
+@if (Noted is { } noted)
+{
+    @* Back from saving: say how many prices were noted, then the list or another receipt. *@
+    <Notice Kind="@(noted > 0 ? "success" : "info")">@(noted > 0 ? T.Plural("Shopping.Prices.Noted", noted) : T["Shopping.Prices.None"])</Notice>
+    <div class="actions">
+        <a href="@ShoppingEndpoints.PagePath" class="btn btn--primary">@T["Receipt.ToList"]</a>
+        <a href="@ReceiptCheck.PagePath" class="btn btn--quiet">@T["Receipt.Another"]</a>
+    </div>
+}
+else if (_items.Count == 0)
+{
+    <Notice Kind="info">@T["Receipt.EmptyList"]</Notice>
+}
+else if (_reading is { Lines.Count: > 0 } reading)
+{
+    <Notice Kind="success">@T.Plural("Receipt.Read", reading.Lines.Count, _matched.Count)</Notice>
+    <form method="post" data-enhance action="@ShoppingPriceEndpoints.Path" class="form receipt-check">
+        <AntiforgeryToken />
+        <input type="hidden" name="@ReceiptCheck.Marker" value="1" />
+        <div class="receipt-check__meta">
+            <div class="field">
+                <label for="receipt-date" class="field__label">@T["Receipt.Date"]</label>
+                <input id="receipt-date" name="date" type="date" class="input" value="@_date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                       max="@_today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
+            </div>
+            <div class="field">
+                <label for="receipt-market" class="field__label">@T["Receipt.Market"]</label>
+                <select id="receipt-market" name="market" class="input select">
+                    <option value="" selected="@(_market is null)">@T["Receipt.Market.None"]</option>
+                    @foreach (var market in _favourites)
+                    {
+                        <option value="@market.Id" selected="@(market.Id == _market?.Id)">@market.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <p class="hint">@T["Receipt.Check"]</p>
+        @if (_unmatched.Count > 0 && _items.Any(l => !_matched.ContainsKey(l.Name)))
+        {
+            <p id="receipt-source-hint" class="hint">@T["Receipt.Source.Hint"]</p>
+        }
+        @foreach (var (line, i) in _items.Select((l, i) => (l, i)))
+        {
+            var found = _matched.GetValueOrDefault(line.Name);
+            <div class="shop-prices__row receipt-check__row">
+                <label for="receipt-price-@i" class="shop-prices__name">
+                    @line.Name
+                    @if (found is not null)
+                    {
+                        <span class="receipt-check__source">@found.Name</span>
+                    }
+                </label>
+                <input type="hidden" name="name" value="@line.Name" />
+                <input id="receipt-price-@i" name="price" type="text" inputmode="decimal" autocomplete="off" maxlength="12"
+                       class="input shop-prices__input" value="@(found?.Amount.ToString("0.00", T.Language.Culture))" />
+            </div>
+            @if (found is null && _unmatched.Count > 0)
+            {
+                @* No line found: the person picks it once; saving remembers it for the next receipt (wish 11b). *@
+                <div class="receipt-check__pick">
+                    <label for="receipt-source-@i" class="visually-hidden">@T["Receipt.Source", line.Name]</label>
+                    <select id="receipt-source-@i" name="source" class="input select" aria-describedby="receipt-source-hint">
+                        <option value="" selected>@T["Receipt.Source.None"]</option>
+                        @foreach (var rest in _unmatched)
+                        {
+                            <option value="@ReceiptCheck.SourceValue(rest)">@rest.Name · @rest.Amount.ToString("0.00", T.Language.Culture)</option>
+                        }
+                    </select>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" name="source" value="" />
+            }
+        }
+        @if (_unmatched.Count > 0)
+        {
+            @* Lines no item took: shown so a price can still be typed in by hand above. *@
+            <details class="receipt-check__rest">
+                <summary>@T.Plural("Receipt.Unmatched", _unmatched.Count)</summary>
+                <ul class="receipt-check__list">
+                    @foreach (var rest in _unmatched)
+                    {
+                        <li><span>@rest.Name</span><span class="receipt-check__amount">@rest.Amount.ToString("0.00", T.Language.Culture)</span></li>
+                    }
+                </ul>
+            </details>
+        }
+        <div class="actions">
+            <button type="submit" class="btn btn--primary">@T["Shopping.Prices.Save"]</button>
+            <a href="@ReceiptCheck.PagePath" class="btn btn--quiet">@T["Receipt.Again"]</a>
+        </div>
+    </form>
+}
+else
+{
+    @if (_reading is not null)
+    {
+        <Notice Kind="info">@T["Receipt.NothingRead"]</Notice>
+    }
+    <form method="post" data-enhance @formname="receipt-read" @onsubmit="Read" class="form receipt-paste">
+        <AntiforgeryToken />
+        <div class="field">
+            <label for="receipt-text" class="field__label">@T["Receipt.Text"]</label>
+            <textarea id="receipt-text" name="Text" class="input input--area" rows="10" required maxlength="@ReceiptText.MaxLength"
+                      aria-describedby="receipt-text-hint" placeholder="@T["Receipt.Text.Placeholder"]">@Text</textarea>
+            <p id="receipt-text-hint" class="field__hint">@T["Receipt.Text.Hint"]</p>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn--primary">@T["Receipt.ReadButton"]</button>
+        </div>
+    </form>
+}
+</div>
+
+@code {
+    /// <summary>The pasted receipt text; only held for this request, never stored.</summary>
+    [SupplyParameterFromForm(FormName = "receipt-read")] private string? Text { get; set; }
+
+    [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? Noted { get; set; }
+
+    private IReadOnlyList<ShoppingLine> _items = [];
+    private IReadOnlyList<Market> _favourites = [];
+    private ReceiptReading? _reading;
+    private IReadOnlyDictionary<string, ReceiptLine> _matched = new Dictionary<string, ReceiptLine>();
+    private IReadOnlyList<ReceiptLine> _unmatched = [];
+    private Market? _market;
+    private DateOnly _today;
+    private DateOnly _date;
+
+    protected override void OnInitialized()
+    {
+        _items = ReceiptCheck.Items(ShoppingList.Merge(Store.GetAll()));
+        _favourites = Markets.Favourites();
+        _today = DateOnly.FromDateTime(Audiences.LocalNow());
+    }
+
+    /// <summary>Reads the pasted text and matches it to the list; the check form replaces the paste form.</summary>
+    private void Read()
+    {
+        _reading = ReceiptText.Read(Text);
+        (_matched, _unmatched) = ReceiptMatch.Match(_items.Select(l => l.Name), _reading.Lines, Aliases.All());
+        var trip = MarketTrip.Chosen(_favourites, Store.TripMarketId());
+        _market = ReceiptCheck.Preselect(_favourites, trip, _reading.Chain);
+        _date = _reading.Date is { } printed && printed <= _today ? printed : _today;
+    }
+}
