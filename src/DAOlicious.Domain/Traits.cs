@@ -3,7 +3,7 @@ namespace DAOlicious.Domain;
 /// <summary>
 /// Qualitative food traits of an ingredient (ADR 0007): the 14 EU allergens
 /// (Regulation (EU) No 1169/2011, Annex II), diet-relevant traits and sugars that matter for
-/// an intolerance (fructose, sorbitol).
+/// an intolerance (fructose, sorbitol) and plant families (nightshades).
 /// Like the histamine load they belong to the ingredient, never to the recipe line.
 /// Values are persisted by name, so the bit positions may change; names may not.
 /// </summary>
@@ -85,6 +85,15 @@ public enum FoodTraits : long
 
     /// <summary>Sorbitol (stone fruit, apple, pear, the sweetener E 420): relevant for sorbitol intolerance.</summary>
     Sorbitol = 1L << 26,
+
+    // --- Plant families ---
+
+    /// <summary>
+    /// Nightshades (Solanaceae): tomato, potato (not sweet potato), bell pepper, chili, paprika
+    /// and cayenne powder, aubergine, goji, tomatillo, physalis. Black pepper is no nightshade.
+    /// The bit sits apart from the other new traits so parallel stages do not collide.
+    /// </summary>
+    Nightshades = 1L << 45,
 }
 
 /// <summary>Diet of a person. A preset that expands to avoided <see cref="FoodTraits"/>.</summary>
