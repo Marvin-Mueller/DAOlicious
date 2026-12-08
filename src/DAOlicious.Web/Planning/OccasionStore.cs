@@ -1,0 +1,118 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Planning;
+
+/// <summary>
+/// A named meal slot (ADR 0053 point 1): "Weihnachten" at 18:30 on a day's dinner. The dishes
+/// stay ordinary <see cref="PlannedMeal"/>s of that day and slot; guests of ADR 0047 attach to
+/// the same slot, so a birthday with invited guests is one thing.
+/// </summary>
+/// <param name="Id">Stable id.</param>
+/// <param name="Day">Day of the meal.</param>
+/// <param name="Meal">The slot.</param>
+/// <param name="Name">What the household calls it (free text).</param>
+/// <param name="ServeAt">When the first course is on the table.</param>
+/// <param name="MainGap">Minutes from the first course to the main dish.</param>
+/// <param name="DessertGap">Minutes from the main dish to the dessert.</param>
+public sealed record Occasion(
+    string Id,
+    DateOnly Day,
+    MealSlot Meal,
+    string Name,
+    TimeOnly ServeAt,
+    int MainGap = Occasion.DefaultMainGap,
+    int DessertGap = Occasion.DefaultDessertGap)
+{
+    /// <summary>Minutes from the starter to the main dish when nothing else is set.</summary>
+    public const int DefaultMainGap = 30;
+
+    /// <summary>Minutes from the main dish to the dessert when nothing else is set.</summary>
+    public const int DefaultDessertGap = 45;
+
+    /// <summary>Longest name kept.</summary>
+    public const int MaxName = 60;
+}
+
+/// <summary>
+/// The household's occasions in <c>plan-occasions.json</c> (ADR 0053 point 1), next to the week
+/// plan: name, serving time and gaps belong to the slot, not to each dish. One occasion per day
+/// and slot; past ones are dropped on the next write. Changes run under the household's gate.
+/// </summary>
+public sealed class OccasionStore(HouseholdFolder household)
+{
+    /// <summary>File name in the household's folder (in <c>DataFiles</c>, so backup and export carry it).</summary>
+    public const string FileName = "plan-occasions.json";
+
+    private readonly Lock _gate = household.Gate;
+    private readonly JsonListFile<Occasion> _file = household.ListFile<Occasion>(FileName);
+
+    /// <summary>All occasions, by day and slot.</summary>
+    public IReadOnlyList<Occasion> GetAll()
+    {
+        lock (_gate)
+        {
+            return [.. Load().OrderBy(o => o.Day).ThenBy(o => o.Meal)];
+        }
+    }
+
+    /// <summary>The occasion of one day and slot, if any.</summary>
+    public Occasion? Find(DateOnly day, MealSlot meal) => GetAll().FirstOrDefault(o => o.Day == day && o.Meal == meal);
+
+    /// <summary>
+    /// Names the slot (or renames it, keeping its id and gaps). The name is trimmed and cut to
+    /// <see cref="Occasion.MaxName"/>; an empty name or a past day changes nothing (null).
+    /// </summary>
+    public Occasion? Set(DateOnly day, MealSlot meal, string? name, TimeOnly serveAt, DateOnly today)
+    {
+        var clean = (name ?? "").Trim();
+        if (clean.Length == 0 || day < today || !Enum.IsDefined(meal))
+        {
+            return null;
+        }
+
+        clean = clean.Length > Occasion.MaxName ? clean[..Occasion.MaxName].TrimEnd() : clean;
+        lock (_gate)
+        {
+            var all = Load();
+            _ = all.RemoveAll(o => o.Day < today);
+            var index = all.FindIndex(o => o.Day == day && o.Meal == meal);
+            var saved = index >= 0
+                ? all[index] with { Name = clean, ServeAt = serveAt }
+                : new Occasion(StoreText.NewId(), day, meal, clean, serveAt);
+            if (index >= 0)
+            {
+                all[index] = saved;
+            }
+            else
+            {
+                all.Add(saved);
+            }
+
+            _file.Save(all);
+            return saved;
+        }
+    }
+
+    /// <summary>Removes one occasion; its dishes stay planned.</summary>
+    public void Remove(string? id, DateOnly today)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            _ = all.RemoveAll(o => o.Id == id || o.Day < today);
+            _file.Save(all);
+        }
+    }
+
+    private List<Occasion> Load() =>
+        _file.Load(o => !string.IsNullOrWhiteSpace(o.Id) && !string.IsNullOrWhiteSpace(o.Name) && Enum.IsDefined(o.Meal))
+            ?.Select(o => o with
+            {
+                MainGap = o.MainGap is > 0 and <= 600 ? o.MainGap : Occasion.DefaultMainGap,
+                DessertGap = o.DessertGap is > 0 and <= 600 ? o.DessertGap : Occasion.DefaultDessertGap,
+            })
+            .ToList()
+        ?? [];
+}

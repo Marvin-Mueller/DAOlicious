@@ -82,7 +82,7 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
 
     /// <inheritdoc/>
     public Task<ImportOutcome> ImportAsync(
-        string url, IProgress<ImportProgress>? progress, CancellationToken ct)
+        string url, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct)
     {
         ImportCallCount++;
         return Task.FromResult(_outcome);
@@ -110,7 +110,7 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc/>
-    public Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct)
+    public Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct)
     {
         DraftCalls.Add(draftFile);
         return Task.FromResult(_outcome);

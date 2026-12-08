@@ -183,6 +183,30 @@ Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-
   the household folder belongs to 17c. The restore queues missing recipes as import jobs for
   `home` until import jobs carry the household (see the part 2 amendment).
 
+## Amendment 2026-12-08 (wish 17c, in progress)
+- **Index as built:** `Household/HouseholdIndex` reads `households.json`; an entry counts only
+  when its directory is exactly `households/<id>`, so a hand-edited index cannot point at
+  household one's folder. `HouseholdRegistry` builds a listed household on first use and keeps
+  it; `Kept` lists them for the backup.
+- **Invitations:** `Invitation.HouseholdId` (the inviter's, null = household one) and
+  `Invitation.NewHousehold` (name). The new household is created when its first passkey is
+  saved (`HouseholdInvites.Join`), so an unused link leaves nothing behind. Only accounts of
+  household one may start a household; accounts see and end only their household's
+  invitations.
+- **Preconditions met:** an account of an unknown household is signed out
+  (`UnknownHouseholdMiddleware`); requests with an extension or app token are pinned to that
+  account's household before endpoint parameters are bound; import jobs carry the household
+  (`--household` for link import and saved drafts); import drafts live per household
+  (household one's stay next to the DB); the accounts index keeps household one's gate.
+- **Decision 6 changed:** the public shopping share link asks the request's household, then
+  every kept household in turn instead of a global `links.json`; with a handful of households
+  this is cheaper than keeping a second index in step. Revisit with 17f (public sign-up).
+- **Account actions stay in the household:** removing another account works only for an
+  account of the same household (`HouseholdInvites.MayRemove`), and "delete my account" counts
+  only the own household's accounts, so no household is left without access. The agent key
+  (ADR 0038) is app-wide and belongs to the operator: only accounts of household one see the
+  card and may create, renew or revoke it (`HouseholdInvites.IsOperator`).
+
 ## Amendment 2026-12-08 (wish 17d)
 
 Point 8 is partly in place. `HouseholdIsolationTests` (Web tests) checks, generically over
@@ -191,3 +215,13 @@ its folder, that a request is served exactly its household's stores, that pages 
 household (ADR 0038) never show household one's data, and that writes of one household leave
 the other's files unchanged. Still open: the architecture test (protected path, manual
 thread) and the E2E with two signed-in households, which needs the invitation of 17c.
+
+## Amendment 2026-12-08 (wish 17f, stage 1)
+- **Sign-up limits** (decisions 7 and 10): `SignUpLimits` caps further households
+  (default 20), open links that start a household per account (3) and accounts per
+  household, open invitations for new accounts included (12; device links do not count).
+  An open start link reserves its household, so a link already handed out can still be
+  used; the redemption checks the household limit once more and creates nothing beyond it.
+  The operator changes the numbers through configuration (`SignUp__Households` …), not code.
+- Deleting a household, abuse handling and the cost check are later stages of 17f
+  ([plan](../plans/auto-2026-12-08-public-readiness.md)).

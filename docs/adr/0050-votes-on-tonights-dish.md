@@ -76,6 +76,14 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
 8. **Guests vote later.** Once guest invitations exist (ADR 0047, wish 21b), the guest form
    of a meal with an open vote may show the same candidates; that is its own stage (31c)
    and adds nothing to this file format but ballots keyed by the guest person's id.
+   *Built in 31c (2026-12-08):* the vote keeps the household's party key; the guests who
+   answered the invitation of that day and meal are added to its party whenever it is read
+   (`VoteGuests`), so their settings choose and rate the candidates and a guest who
+   withdraws drops out without a write. Guests pick only on their own invitation page
+   (titles and their own traffic light, no recipe link, nothing about the household's
+   people); the household's devices never pick for them. The planned winner gets the
+   guests at its table the same way as a dish planned before they answered
+   (`GuestHost.Seat`, ADR 0047 decision 4).
 
 ## Consequences
 - One new pure helper (`VoteSuggest`, unit-tested with `WeekFill`'s fixtures), one new

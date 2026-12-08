@@ -33,7 +33,7 @@
     {
         <header class="page-header">
             <h1 class="page-title">@T["Invite.Title"]</h1>
-            <p class="page-subtitle">@T["Invite.Lead"]</p>
+            <p class="page-subtitle">@(_invitation.StartsHousehold ? T["Invite.Household.Lead", _invitation.NewHousehold ?? ""] : T["Invite.Lead"])</p>
         </header>
         @Error()
         <PasskeyForm Mode="create" Invitation="@Token" Back="@Here" Class="form auth__form">

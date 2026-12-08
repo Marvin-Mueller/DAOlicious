@@ -1,5 +1,6 @@
 @using DAOlicious.Web.Accounts
 @using Microsoft.AspNetCore.Identity
+@using DAOlicious.Web.Household
 @inject AccountStore Accounts
 @inject ProfileStore People
 @* "Zugang" on the settings overview, only while something here needs it: setting up the
@@ -110,7 +111,8 @@
         _me = HttpContext is { } ctx
             ? AccessEndpoints.Me(ctx, Accounts, ctx.RequestServices.GetRequiredService<UserManager<Account>>())
             : null;
-        _accounts = Accounts.All();
+        // Only this household's accounts and invitations (ADR 0036, wish 17c).
+        _accounts = HttpContext?.RequestServices.CurrentAccounts() ?? [];
         var people = People.GetAll();
         var known = people.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         var taken = _accounts.Select(a => a.ProfileId).OfType<string>().ToHashSet(StringComparer.Ordinal);
@@ -121,9 +123,10 @@
         _loose = [.. _accounts.Where(a => a.Id != _me?.Id && !HasPerson(a))];
         // Every open invitation stays endable somewhere: on the person page it belongs to, with
         // your own access, or here.
-        var open = Accounts.OpenInvitations();
+        var open = _me is null ? [] : Accounts.OpenInvitations().Where(i => HouseholdInvites.BelongsTo(i, _me)).ToList();
         _mine = _me is null ? [] : [.. open.Where(i => i.ForAccountId == _me.Id)];
-        _looseInvitations = [.. open.Where(i => i.ForAccountId != _me?.Id
+        // Links that start a household are listed in their own section (HouseholdInvite).
+        _looseInvitations = [.. open.Where(i => !i.StartsHousehold && i.ForAccountId != _me?.Id
             && !(i.ForProfileId is { } p && known.Contains(p))
             && !(i.ForAccountId is { } acc && HasPerson(_accounts.FirstOrDefault(a => a.Id == acc))))];
     }

@@ -32,6 +32,9 @@ public static class MealPlanEndpoints
     /// <summary>Query parameter on the week after "Fill the week": how many dinners were planned.</summary>
     public const string FilledParam = "gefuellt";
 
+    /// <summary>Form field and query parameter of the fill mode ("Surprise me", ADR 0057).</summary>
+    public const string ModeParam = "modus";
+
     /// <summary>How far ahead a recipe can be planned.</summary>
     public const int DaysAhead = 28;
 
@@ -64,6 +67,16 @@ public static class MealPlanEndpoints
     /// <summary>Whether a day can be planned: today up to <see cref="DaysAhead"/> days ahead.</summary>
     public static bool CanPlan(DateOnly day, DateOnly today) => day >= today && day <= today.AddDays(DaysAhead);
 
+    /// <summary>
+    /// The day and meal a form posts (<c>day</c>, <c>meal</c>) when that day can still be
+    /// planned (<see cref="CanPlan"/>); null when missing, malformed or out of the window.
+    /// </summary>
+    public static (DateOnly Day, MealSlot Meal)? PlannableSlot(IFormCollection form, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        return ParseDay(form["day"]) is { } day && ParseMeal(form["meal"]) is { } meal && CanPlan(day, today) ? (day, meal) : null;
+    }
+
     /// <summary>ISO form of a day for URLs and form values ("2026-12-08").</summary>
     public static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -72,6 +85,7 @@ public static class MealPlanEndpoints
     {
         _ = app.MapFreezerEndpoints();
         _ = app.MapPlanBudgetEndpoints();
+        _ = app.MapOccasionEndpoints();
 
         // "+" on a day: remember day and meal, then choose the recipe from the list.
         _ = app.MapGet("/woche/waehlen", (HttpContext ctx, string? tag, string? mahlzeit, AudienceResolver audiences) =>
@@ -188,9 +202,13 @@ public static class MealPlanEndpoints
             var (evaluated, planned) = PlanCandidates.For(
                 recipes, all, audience.Settings, LanguagePreference.Resolve(ctx).Content, meals, weekStart.AddDays(-1), weekStart.AddDays(7));
 
-            var filled = WeekFill.Suggest(evaluated, all, meals, weekStart, today, planned)
+            // "Surprise me" (ADR 0057): only dishes everyone of the party liked, same rules after that.
+            var liked = WeekFillMode.IsLiked(form[ModeParam]);
+            var mode = liked ? WeekFillMode.Liked(all, audience.People) : WeekFillMode.Plain;
+            var filled = WeekFill.Suggest(evaluated, all, meals, weekStart, today, planned, mode)
                 .Count(s => plan.Add(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
-            return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}");
+            var modeQuery = liked ? $"&{ModeParam}={WeekFillMode.LikedValue}" : string.Empty;
+            return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}{modeQuery}");
         });
 
         // The rest of the shown week (from today) onto the shopping list, each meal for its party.

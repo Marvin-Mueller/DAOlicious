@@ -1,8 +1,11 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Recipes;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DAOlicious.Web.Tests;
 
@@ -78,5 +81,33 @@ public sealed class BookReferenceTests : IDisposable
 
         drafts.SaveBook(id, null);
         Assert.Null(drafts.Book(id));
+    }
+
+    [Fact]
+    public async Task SavedDraft_PutsTheBook_IntoTheSavingHouseholdsExtrasOnly()
+    {
+        var home = new HouseholdStores(HouseholdRegistry.HomeId, new HouseholdFolder(_dir), TimeProvider.System);
+        var index = new HouseholdIndex(_dir, TimeProvider.System);
+        var registry = new HouseholdRegistry(home, index, (entry, dir) => new HouseholdStores(entry.Id, new HouseholdFolder(dir), TimeProvider.System));
+        var other = registry.Find(index.Create("Zweiter Haushalt").Id)!;
+        var id = Guid.NewGuid().ToString("N");
+        _ = Directory.CreateDirectory(other.Drafts.FolderOf(id));
+        other.Drafts.SaveBook(id, new BookReference("Einfach kochen", Page: "42"));
+        var importer = new BlockingImporter();
+        importer.Release(ImportOutcome.Success(new TextRef("Import.Saved", []), "r1"));
+        var services = new ServiceCollection();
+        _ = services.AddScoped<IRecipeImporter>(_ => importer);
+        _ = services.AddSingleton(registry);
+        _ = services.AddSingleton(home.Drafts);
+        _ = services.AddSingleton(home.Extras);
+        await using var provider = services.BuildServiceProvider();
+        var jobs = new ImportJobScheduler(TimeProvider.System, () => other.Id);
+        using var worker = new ImportJobWorker(jobs, provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<ImportJobWorker>.Instance);
+        var job = jobs.EnqueueSaveDraft(id);
+
+        await worker.RunJobAsync(job.Id, CancellationToken.None);
+
+        Assert.Equal(new BookReference("Einfach kochen", Page: "42"), other.Extras.Get("r1").Book);
+        Assert.Null(home.Extras.Get("r1").Book);
     }
 }
