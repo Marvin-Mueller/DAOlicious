@@ -49,7 +49,9 @@ public sealed record PlannedMeal(
 /// Meals this cooking feeds (itself plus its leftovers). Without a known number of servings
 /// the recipe is bought once per meal, as when it is planned twice.
 /// </param>
-public sealed record PlannedCooking(RecipeDetail Recipe, IReadOnlyList<ShoppingPerson> People, int? Portions = null, int Meals = 1)
+/// <param name="Day">Cooking day, if known (marks lines to buy fresh, <see cref="ShoppingEntry.FreshOn"/>).</param>
+public sealed record PlannedCooking(
+    RecipeDetail Recipe, IReadOnlyList<ShoppingPerson> People, int? Portions = null, int Meals = 1, DateOnly? Day = null)
 {
     /// <summary>Portions bought and cooked for this meal.</summary>
     public int Headcount => Portions ?? People.Count;
@@ -112,12 +114,12 @@ public static class MealPlan
                 byRecipe[meal.Recipe.Id] = list;
             }
 
-            var entries = ShoppingList.FromRecipe(meal.Recipe, meal.People, newId, meal.Headcount, servingsOf?.Invoke(meal.Recipe.Id));
+            var entries = ShoppingList.FromRecipe(meal.Recipe, meal.People, newId, meal.Headcount, servingsOf?.Invoke(meal.Recipe.Id), meal.Day);
             list.AddRange(entries);
             // Not scaled (servings unknown): one whole recipe per meal it feeds.
             for (var extra = 1; extra < meal.Meals && entries.Any(e => e.Portions is null); extra++)
             {
-                list.AddRange(ShoppingList.FromRecipe(meal.Recipe, meal.People, newId, meal.Headcount, servingsOf?.Invoke(meal.Recipe.Id)));
+                list.AddRange(ShoppingList.FromRecipe(meal.Recipe, meal.People, newId, meal.Headcount, servingsOf?.Invoke(meal.Recipe.Id), meal.Day));
             }
         }
 
