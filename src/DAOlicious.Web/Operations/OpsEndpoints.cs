@@ -19,7 +19,7 @@ public static class OpsEndpoints
         var paths = app.ServiceProvider.GetRequiredService<OpsPaths>();
         _ = app.MapGet("/ops/status", async (
             ErrorJournal journal, RequestTimings timings, HealthCheckService health, TimeProvider time,
-            CancellationToken ct) =>
+            Household.HouseholdRegistry households, Household.SignUpLimits limits, CancellationToken ct) =>
         {
             var now = time.GetUtcNow();
             var report = await health.CheckHealthAsync(ct).ConfigureAwait(false);
@@ -30,6 +30,8 @@ public static class OpsEndpoints
             }
 
             var disk = DiskOf(paths.DataDir);
+            var further = households.Index?.All() ?? [];
+            var capacity = new CapacityCheck(further.Count, limits.Households, disk?.AvailableFreeSpace, disk?.TotalSize);
             return Results.Ok(new
             {
                 version = paths.Version,
@@ -48,6 +50,24 @@ public static class OpsEndpoints
                 // Server time of the last page requests per area, slowest first (RequestTimings).
                 timings = new { lastRequestAt = timings.LastRequestAt, areas = timings.Areas(), slow = timings.Slow() },
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
+                // Further households against the sign-up limit and the volume's use (wish 17f stage 3):
+                // ids and sizes only, the largest first, never names or content.
+                households = new
+                {
+                    count = further.Count,
+                    limit = limits.Households,
+                    accountsPerHousehold = limits.AccountsPerHousehold,
+                    largest = further
+                        .Select(e => new { id = e.Id, createdAt = e.CreatedAt, bytes = FolderSize.Of(households.Index!.DirectoryOf(e)) })
+                        .OrderByDescending(h => h.bytes)
+                        .Take(5),
+                },
+                capacity = new
+                {
+                    householdPercent = capacity.HouseholdPercent,
+                    diskUsedPercent = capacity.DiskUsedPercent,
+                    tight = capacity.Tight,
+                },
                 // Schema version stamped by the ingest vs. the newest one this app reads (docs/data-contract.md).
                 schema = new { db = Data.RecipeDbSchema.ReadVersion(paths.DbPath), app = Data.RecipeDbSchema.KnownVersion },
             });

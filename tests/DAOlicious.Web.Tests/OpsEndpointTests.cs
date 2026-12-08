@@ -65,6 +65,28 @@ public sealed class OpsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task StatusReportsHouseholdsAgainstTheLimit_IdsAndSizesOnly()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        var index = factory.Services.GetRequiredService<Household.HouseholdRegistry>().Index!;
+        var entry = index.Create("Familie Beispiel");
+        _ = Directory.CreateDirectory(index.DirectoryOf(entry));
+        await File.WriteAllTextAsync(Path.Combine(index.DirectoryOf(entry), "profiles.json"), "[\"Robin\"]");
+
+        var json = await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative));
+        using var doc = JsonDocument.Parse(json);
+        var households = doc.RootElement.GetProperty("households");
+
+        Assert.Equal(1, households.GetProperty("count").GetInt32());
+        Assert.Equal(20, households.GetProperty("limit").GetInt32());
+        Assert.Equal(entry.Id, households.GetProperty("largest")[0].GetProperty("id").GetString());
+        Assert.True(households.GetProperty("largest")[0].GetProperty("bytes").GetInt64() > 0);
+        Assert.Equal(5, doc.RootElement.GetProperty("capacity").GetProperty("householdPercent").GetInt32());
+        Assert.DoesNotContain("Familie Beispiel", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task StatusReportsVersionHealthAndRecordedErrors()
     {
         await using var factory = new OpsFactory(DbPath);
