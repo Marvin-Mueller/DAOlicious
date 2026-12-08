@@ -61,8 +61,9 @@
 ## Risks
 
 - 13e (#254, scan to tick off) sits in the same answer: its "Auf deiner Liste" block comes
-  first, the confirmation and "Zu Hause einräumen" after it. "Matches no open line" is left
-  to the person: a ticked line goes home with "Einräumen", an unlisted product with this.
+  first, the confirmation and "Zu Hause einräumen" after it. "Zu Hause einräumen" is only
+  offered when no open line matches and none was just ticked: a ticked line goes home with
+  the trip's "Einräumen", so both would put the product away twice.
 
 ## Acceptance criteria
 
@@ -73,4 +74,3 @@
 ## Out of scope
 
 - Scanning from the "Zu Hause" page itself; offline queueing (20b part 2).
-- Hiding the button when 13e finds a matching open line.
