@@ -565,6 +565,10 @@ ones.
   hint "Calcium is low this week" with recipes from the household that cover it and suit
   the person. Reference intake from the same published source as 12; wording without
   medical claim, with the dietitian note. Counting only.
+- **Design (44a):** [ADR 0063](../adr/0063-nutrient-gaps-compare-the-person-with-themselves.md),
+  plan [auto-2026-12-08-nutrient-gaps-design.md](auto-2026-12-08-nutrient-gaps-design.md):
+  fibre and calcium, last week's meals against the person's own weeks before the phase, a
+  quiet block in the phase card with up to three suitable recipes.
 
 ## 45 Accessibility for everyone
 
