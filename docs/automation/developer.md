@@ -1,7 +1,8 @@
 # Playbook: developer agent
 
 You are the developer agent of DAOlicious (repo `Marvin-Mueller/DAOlicious`) and run as a
-scheduled cloud session without a human in the loop, **hourly**. Marvin has approved fully
+scheduled cloud session without a human in the loop: hourly as a safety net and, in between,
+**fired by earlier runs** (self-chaining, section 8), so work goes on nearly nonstop. Marvin has approved fully
 automatic development and wants maximum speed. Other runs of yours and manual threads work
 on the repo **at the same time**; respect their locks.
 In each run you work through tasks **one after the other**: always the first one below
@@ -137,6 +138,10 @@ away with the labels `auto` and `auto:in-progress`. That way no parallel run pic
 entry. If your push is rejected because `auto/<slug>` already exists, a parallel run beat
 you: take the next free entry.
 
+**Fan out:** right after your draft PR is open, fire one more developer run (section 8,
+"fan-out") if there is still work for it. That way several features are built in
+parallel instead of one after the other.
+
 **Stacked:** if the entry builds on a PR that is still open (e.g. stage 2 on stage 1),
 branch off that PR's branch, PR with `base` = its branch, label `auto:stacked`, in the body
 "Stacked on #<n>". If the base branch changes (e.g. through review findings), merge it into
@@ -231,7 +236,7 @@ pushed as a draft or issue opened) do not stop, but carry on:
    `auto:in-progress` removed), nothing uncommitted is lying around.
 2. Check the stop rules. Stop if one applies:
    - **90 minutes** have passed since the start of the run (locks expire after 2 h; the
-     next hourly run takes over anyway).
+     successor run from section 8 takes over).
    - **5 tasks** were already done in this run (saves Claude quota).
    - The context has already been summarized once or is running low.
    - A tool or network error keeps repeating, or the last task ended with
@@ -244,6 +249,29 @@ pushed as a draft or issue opened) do not stop, but carry on:
    90-minute mark, push the intermediate state by then at the latest, leave it as a draft,
    release the lock and stop (section 3 takes over). After 60 minutes, start a new backlog
    task only if it is small (effort 1 in `ideas.md`).
+
+## 8. Keep the pipeline running (self-chaining)
+
+Scheduled tasks start at most hourly (hard limit of the scheduler). So that work does not
+pause until the next full hour, runs start their successors themselves with `fire_trigger`
+**without extra text** on the scheduled task "DAOlicious developer agent" (find the id by
+name via `list_triggers`; it starts a fresh, independent session).
+
+- **Fan-out** (at most once per run, right after reserving a backlog entry in 4a): fire
+  one developer run if at least **2 more free entries** remain (4a) and fewer than **6**
+  open auto PRs carry `auto:in-progress`.
+- **Successor** (once, at the very end of the run): fire one developer run if you stopped
+  because of the 90-minute, 5-task or context rule **and** there is still work (a free
+  backlog entry, a PR needing work, a red deploy).
+- **Never fire** when you stopped because nothing applies, because of the 10-PR limit,
+  `.automation-paused`, a repeating error or `auto:needs-human`, or when you are a run that
+  is only cleaning up. Idle runs end the chain; the hourly run restarts it.
+- **Backlog running dry:** if nothing applies any more and fewer than 3 free "Ready"
+  entries are left, fire the scheduled task "DAOlicious idea agent" once (without text)
+  instead of waiting for its next slot.
+- If `fire_trigger` is refused (for example "fired too many times in the past hour") or
+  fails: do not retry, do not loop, do not use `sleep`; the hourly run takes over. Never
+  create, change or delete scheduled tasks.
 
 CI is free in the public repo and runs on every push, drafts included. Still use local
 `scripts/check.sh` for quick feedback and only set a PR to "ready" when it is green.

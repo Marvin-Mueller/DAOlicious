@@ -697,6 +697,8 @@
   "Shopping.Move.Open": "Mover {0} a otra sección",
   "Shopping.Move.Title": "Mover «{0}» a",
   "Shopping.Move.TitlePlain": "Mover a otra sección",
+  "Shopping.Move.Remembered": "Recordado: la próxima vez vuelve a {0}.",
+  "Shopping.Move.Forget": "Olvidar",
   "Shopping.AddPlaceholder": "Añade algo, p. ej. pan",
   "Shopping.AllDone": "Todo listo",
   "Shopping.AllDone.Text": "Todo marcado. Puedes quitar lo hecho más abajo.",

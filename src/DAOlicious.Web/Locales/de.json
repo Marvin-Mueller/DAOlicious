@@ -697,6 +697,8 @@
   "Shopping.Move.Open": "{0} in eine andere Abteilung verschieben",
   "Shopping.Move.Title": "„{0}“ verschieben nach",
   "Shopping.Move.TitlePlain": "In andere Abteilung verschieben",
+  "Shopping.Move.Remembered": "Gemerkt: kommt nächstes Mal wieder zu {0}.",
+  "Shopping.Move.Forget": "Vergessen",
   "Shopping.AddPlaceholder": "Etwas ergänzen, z. B. Brot",
   "Shopping.AllDone": "Alles erledigt",
   "Shopping.AllDone.Text": "Alles abgehakt. Erledigtes kannst du unten entfernen.",

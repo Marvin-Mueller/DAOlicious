@@ -697,6 +697,8 @@
   "Shopping.Move.Open": "{0} i nen angeri Abteilig verschiebe",
   "Shopping.Move.Title": "«{0}» verschiebe nach",
   "Shopping.Move.TitlePlain": "I nen angeri Abteilig verschiebe",
+  "Shopping.Move.Remembered": "Gmerkt: chunnt s nächschte Mau wider zu {0}.",
+  "Shopping.Move.Forget": "Vergässe",
   "Shopping.AddPlaceholder": "Öppis ergänze, z. B. Brot",
   "Shopping.AllDone": "Aues erledigt",
   "Shopping.AllDone.Text": "Aues abghäklet. Erledigts chasch unger entferne.",

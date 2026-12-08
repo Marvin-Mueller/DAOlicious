@@ -4,7 +4,8 @@
    line (ShopMoveAisle.Button) opens it; js/shop-move.js puts that line's key and name in and
    marks its department. A tap on a department moves the line, the page re-renders in place
    and the sheet closes (data-close-sheet). The departments follow the walking order of the
-   chosen market, like the list. *@
+   chosen market, like the list. When the item has a department remembered from an earlier
+   choice, a quiet line below offers to forget it (the line itself stays where it is). *@
 <div id="@SheetId" popover class="sheet shop-move" aria-labelledby="shop-move-title">
     <div class="sheet__head">
         <h2 id="shop-move-title" class="sheet__title" data-move-title="@T["Shopping.Move.Title", "{0}"]">@T["Shopping.Move.TitlePlain"]</h2>
@@ -24,6 +25,12 @@
                 </li>
             }
         </ul>
+    </form>
+    <form method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.ForgetAislePath" class="shop-move__forget" data-move-forget hidden>
+        <AntiforgeryToken />
+        <input type="hidden" name="key" value="" data-move-key />
+        <p class="hint" data-move-remembered="@T["Shopping.Move.Remembered", "{0}"]"></p>
+        <button type="submit" class="btn btn--quiet">@T["Shopping.Move.Forget"]</button>
     </form>
 </div>
 
