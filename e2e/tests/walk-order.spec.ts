@@ -1,20 +1,10 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
-import type { Page } from '@playwright/test';
+import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 // "Our walking order" at the chosen market (scripts/e2e.sh seeds one made-up favourite):
 // moving a department in the sheet keeps the sheet open, moves the row and reorders the list.
 // The trip and the order are shared server state, so only the phone run taps through it.
 
 const market = 'Quartiermarkt Demo';
-
-async function afterPost(page: Page, action: () => Promise<void>): Promise<void> {
-  const done = page.evaluate(() => new Promise<void>(resolve => {
-    (window as unknown as { Blazor: { addEventListener: (e: string, f: () => void) => void } })
-      .Blazor.addEventListener('enhancedload', () => resolve());
-  }));
-  await action();
-  await done;
-}
 
 test('Walking order: a department moves up and the list follows', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');

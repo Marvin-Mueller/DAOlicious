@@ -1,18 +1,9 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Histamine hints in the week plan. Leftovers: the same dish today and tomorrow, for the demo person
 // (histamine active), shows a calm hint on both days. Buy fresh: chicken later in the week.
 // Shared week plan, phone run only.
-
-async function afterPost(page: Page, action: () => Promise<void>): Promise<void> {
-  const done = page.evaluate(() => new Promise<void>(resolve => {
-    (window as unknown as { Blazor: { addEventListener: (e: string, f: () => void) => void } })
-      .Blazor.addEventListener('enhancedload', () => resolve());
-  }));
-  await action();
-  await done;
-}
 
 // Both tests plan the same recipe on neighbouring days: run them one after the other.
 test.describe.configure({ mode: 'serial' });

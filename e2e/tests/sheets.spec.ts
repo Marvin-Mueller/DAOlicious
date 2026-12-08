@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Bottom sheets (native popovers). A tap on a form inside an open sheet (a chip, the guest
@@ -7,16 +7,6 @@ import type { Page } from '@playwright/test';
 
 const isOpen = (page: Page, id: string) =>
   page.evaluate(sheetId => document.getElementById(sheetId)?.matches(':popover-open') ?? false, id);
-
-/** Waits until the enhanced re-render after a form post has landed. */
-async function afterPost(page: Page, action: () => Promise<void>): Promise<void> {
-  const done = page.evaluate(() => new Promise<void>(resolve => {
-    (window as unknown as { Blazor: { addEventListener: (e: string, f: () => void) => void } })
-      .Blazor.addEventListener('enhancedload', () => resolve());
-  }));
-  await action();
-  await done;
-}
 
 test('Guest sheet stays open while counting guests', async ({ page }) => {
   await page.goto('/');

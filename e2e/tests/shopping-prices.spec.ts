@@ -1,18 +1,8 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
-import type { Page } from '@playwright/test';
+import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 // "Note prices" under the ticked-off lines: type what you paid, and the next time the item
 // is on the list its line shows the last price. The list is shared server state, so only
 // the phone run taps it, and it removes its own lines again.
-
-async function afterPost(page: Page, action: () => Promise<void>): Promise<void> {
-  const done = page.evaluate(() => new Promise<void>(resolve => {
-    (window as unknown as { Blazor: { addEventListener: (e: string, f: () => void) => void } })
-      .Blazor.addEventListener('enhancedload', () => resolve());
-  }));
-  await action();
-  await done;
-}
 
 test('Shopping list: a noted price shows on the line next time', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
