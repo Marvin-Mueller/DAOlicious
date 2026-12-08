@@ -30,7 +30,7 @@ changelog says so.
 ## Design
 - Chosen traits as ticked chips under "Selected", then "Common" (the common chips not chosen),
   then "All N" (N = every selectable trait). Inside: search field (shown only with JS), groups
-  "Allergens (EU)", "Sugars", "Other" with the remaining chips; single nuts indented under
+  "Allergens (EU)", "Sugars", "Plant families", "Other" with the remaining chips; single nuts indented under
   their family hint. Empty groups are not rendered.
 - Every trait renders exactly once, so one checkbox per trait reaches the form (ticking a
   chip never leaves a second, stale copy).
