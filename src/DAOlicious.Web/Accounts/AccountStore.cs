@@ -211,6 +211,28 @@ public sealed partial class AccountStore
         }
     }
 
+    /// <summary>
+    /// Removes every account of a further household with their device links and tokens, and
+    /// every invitation into it or made by them (wish 17f stage 2). Household one's accounts
+    /// are never reached: they carry no household id. Returns how many accounts went.
+    /// </summary>
+    public int DeleteHousehold(string householdId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(householdId);
+        lock (_lock)
+        {
+            using var guard = LockFile();
+            var data = Fresh();
+            var gone = data.Accounts.Where(a => a.HouseholdId == householdId).Select(a => a.Id).ToHashSet(StringComparer.Ordinal);
+            Write(data with
+            {
+                Accounts = [.. data.Accounts.Where(a => !gone.Contains(a.Id))],
+                Invitations = [.. data.Invitations.Where(i => i.HouseholdId != householdId && !gone.Contains(i.CreatedBy) && !gone.Contains(i.ForAccountId ?? ""))],
+            });
+            return gone.Count;
+        }
+    }
+
     /// <summary>Base64url without padding (also the format of WebAuthn ids).</summary>
     public static string EncodeId(ReadOnlySpan<byte> bytes) => System.Buffers.Text.Base64Url.EncodeToString(bytes);
 

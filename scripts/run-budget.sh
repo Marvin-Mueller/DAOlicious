@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start and usage budget check for the automation (docs/automation/README.md, "Start budget
+# Start and usage budget check for the automation (docs/automation/limits.md, "Start budget
 # and run ledger" and "Weekly usage budget"). Reads the run ledger (issue #322) and prints
 # one line, for example:
 #   usage=53% rate=3.6%/h pace=1.0%/h factor=0.28 max_parallel=3 new_work=yes
@@ -35,12 +35,12 @@ done
 
 repo="Marvin-Mueller/DAOlicious"
 issue=322
-readme="$(dirname "$0")/../docs/automation/README.md"
+readme="$(dirname "$0")/../docs/automation/limits.md"
 
 now=${RUN_BUDGET_NOW:-$(date -u +%s)}
 since=$(date -u -d "@$((now - 86400))" +%Y-%m-%dT%H:%M:%SZ)
 
-# Boost or normal column by date (README "Throughput limits").
+# Boost or normal column by date (limits.md "Throughput limits").
 boost_until=$(grep -oE 'Boost until [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} UTC' "$readme" | head -1 | sed -E 's/Boost until (.*) UTC/\1/')
 col=2
 if [ -n "$boost_until" ] && [ "$now" -lt "$(date -u -d "$boost_until" +%s)" ]; then col=3; fi
@@ -69,7 +69,7 @@ count() { # $1 = window in seconds
 fired_hour=$(count 3600)
 fired_day=$(count 86400)
 
-# Weekly usage budget (README "Weekly usage budget"). Readings are ledger comments
+# Weekly usage budget (limits.md "Weekly usage budget"). Readings are ledger comments
 #   <!-- auto-usage pct=<0..100> resets=<epoch> -->
 # written by runs (through this script) or by hand (Marvin or the coordinator).
 if [ -n "$usage_arg" ]; then

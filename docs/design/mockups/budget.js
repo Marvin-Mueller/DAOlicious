@@ -1,4 +1,4 @@
-// Mock-up of budget planning (docs/plans/budget.md, plan docs/plans/budget.md).
+// Mock-up of budget planning (docs/features/budget.md).
 // Not shipped code: it rewrites the live recipe page and week plan in the browser so the
 // mock-up uses the real tokens and components. Render: start the app with demo data (skill
 // check-ui), open the page at 390 px (for `week` and `sheet` first tap "Woche füllen" so the

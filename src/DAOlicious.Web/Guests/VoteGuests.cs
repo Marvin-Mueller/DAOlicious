@@ -6,7 +6,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Guests;
 
 /// <summary>
-/// Guests in the vote on tonight's dish (wish 31c, docs/plans/dish-vote.md decision 8): the guests who
+/// Guests in the vote on tonight's dish (wish 31c, docs/features/dish-vote.md decision 8): the guests who
 /// answered the invitation of the voted meal (docs/features/guests.md) belong to the vote's party, so their
 /// settings choose and rate the candidates and their ballots count. The vote keeps the
 /// household's own party key; guests are added when it is read, so a guest who withdraws
