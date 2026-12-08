@@ -84,6 +84,9 @@ version of the flags in `flags_version`, fingerprint of the rating rules in `rul
 Precomputed step data lives there too: `techniques_json` on `recipes` and `recipe_variants`
 (kitchen techniques per stored German step, `techniques.py`, [ADR 0054](adr/0054-technique-how-tos-as-tagged-steps.md));
 the runtime only maps the ids to embedded how-to articles (`Recipes/StepHowTos`).
+`step_tags_json` on `recipes` holds tags per step (`["kids"]`: children can help,
+`kids_steps.py`, [ADR 0045](adr/0045-kids-as-people-with-an-age-group.md) point 5); the
+runtime reads it as `StepTags` and only shows it.
 Change them only together: skill
 `.claude/skills/change-schema`. The only exception: the runtime deletes rows permanently
 (`SqliteRecipeCommands`, after 7 days in the trash, ADR 0013).

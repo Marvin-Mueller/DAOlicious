@@ -42,7 +42,8 @@ and that is often lacking in histamine intolerance, where the project started.
   how much to use, where it works and the other options. No black box. Short articles with
   public sources explain the background ("why matured foods?", "what is DAO?", "how much
   lactose is fine?", allergens and "may contain", FODMAP, salicylates, nickel), one tap
-  behind the reasons and listed in the help.
+  behind the reasons and listed in the help, plus a first cooking course path ("low-histamine
+  cooking: the basics") that ticks off as you cook.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
   sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts and pine nuts, pork and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
@@ -74,7 +75,8 @@ and that is often lacking in histamine intolerance, where the project started.
   (bought once), frozen portions kept under "At home" and offered first when you plan a
   day, histamine hints for leftovers and fresh fish, roughly what the week's shopping
   costs from the prices you paid, and occasions (Christmas at 18:30) with a prep
-  timeline counted back from the serving time.
+  timeline counted back from the serving time. Can't decide? Vote on tonight's dish from
+  three suggestions that suit everyone; invited guests vote through their link.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your
   favourite markets, opening hours, the prices you paid (also read from a receipt's text, PDF or photo) and your usual product per item.

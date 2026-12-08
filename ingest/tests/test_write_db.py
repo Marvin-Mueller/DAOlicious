@@ -123,6 +123,7 @@ class TestCreateSchema:
             "season_json",
             "techniques_json",
             "step_media_json",
+            "step_tags_json",
         }
         assert expected == columns, f"Fehlende/extra Spalten: {columns ^ expected}"
 

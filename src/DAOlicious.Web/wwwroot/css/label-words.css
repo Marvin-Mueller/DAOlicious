@@ -57,7 +57,9 @@
     list-style: none;
 }
 
-.word-tag {
+/* Static pills (not tap targets): word tags here, step tags in the cooking mode (kids-help.css). */
+.word-tag,
+.step-tag {
     display: inline-flex;
     align-items: baseline;
     gap: var(--space-1);

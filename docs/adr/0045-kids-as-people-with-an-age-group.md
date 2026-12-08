@@ -73,6 +73,23 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
    The cooking mode shows a small `chip` "Kinder können mithelfen" on tagged steps, only when
    the party of "Today for" includes a person below `Adult`. A one-line hint on the first step
    says that an adult decides what their child can do.
+   *Amended 2026-12-08 (stage 4 of 26b, `kids-help-steps`):* the word lists live in
+   `ingest/daolicious_ingest/kids_steps.json` (`safe` and `never`, German words matched inside
+   compounds so "Backofen" or "Gemüsemesser" rule a step out); the hint sits on the first
+   *tagged* step, where it is read; only `recipes` carries the column: a written variant (15c)
+   shows no tags, because its steps are its own (schema version 10).
+   *Amended 2026-12-08 (review round 4 of `kids-help-steps`):* the rule decides **per recipe**:
+   if any step names a knife, grater, blender, heat word (including preheating and putting
+   water on), hot appliance, raw meat or fish, or a duration, no step of that recipe is
+   tagged. A word list cannot tell that "stir the soup" is hot when the pot went on two
+   steps earlier, so only recipes that need none of it at all (salads, dressings, muesli,
+   cold desserts) carry the tag. Rather too few tags than one wrong one.
+   *Amended 2026-12-08 (round 5, coordinator decision):* an **allow list**, not a block
+   list: a step is tagged only when every sentence of it names a safe action, and never in a
+   recipe whose steps or ingredient lines name raw meat or fish (including dishes such as
+   Mett, Tatar, Carpaccio), eggs (raw in a cold recipe), knife work ("gehackt", "gewürfelt")
+   or heat. Cracking eggs is no longer a safe action. Anything not clearly safe stays
+   untagged.
 6. **No health claims about children.** The age group only scales amounts. The nutrition
    reference intake (ADR 0031) stays an adult reference: for a person below `Adult` the
    "share of reference intake" is not shown (only absolute values), with the line "Richtwerte
