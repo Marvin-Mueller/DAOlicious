@@ -1,0 +1,30 @@
+{
+  "$comment": "Demo excerpt of the food composition table (ADR 0031), for CI, tests and the demo DB. The values are rounded typical values per 100 g of the raw food, written for the demo; they are NOT BLS figures and must not be cited as such. Production reads data/nutrition-cache.json (BLS 4.0, CC BY 4.0, Max Rubner-Institut) from the private data repo, in the same shape. Order of 'n': kcal, fat, saturates, carbohydrate, sugars, fibre, protein, salt (grams).",
+  "source": "demo",
+  "foods": [
+    { "id": "kartoffel-roh", "name": "Kartoffel, roh", "n": [70, 0.1, 0, 15.6, 0.8, 2.1, 2.0, 0] },
+    { "id": "reis-roh", "name": "Reis, poliert, roh", "n": [350, 0.6, 0.2, 77.8, 0.2, 1.4, 6.8, 0] },
+    { "id": "teigwaren-roh", "name": "Teigwaren ohne Ei, roh", "n": [355, 1.5, 0.3, 70.0, 3.0, 3.0, 12.5, 0] },
+    { "id": "weizenmehl", "name": "Weizenmehl Type 405", "n": [343, 1.0, 0.2, 71.0, 0.7, 4.0, 10.0, 0] },
+    { "id": "butter", "name": "Butter", "n": [741, 83.2, 52.0, 0.6, 0.6, 0, 0.7, 0] },
+    { "id": "sahne-30", "name": "Schlagsahne, 30 % Fett", "n": [310, 32.0, 20.0, 3.2, 3.2, 0, 2.4, 0.1] },
+    { "id": "creme-fraiche", "name": "Crème fraîche, 30 % Fett", "n": [290, 30.0, 19.0, 2.6, 2.6, 0, 2.3, 0.1] },
+    { "id": "milch-35", "name": "Vollmilch, 3,5 % Fett", "n": [64, 3.5, 2.2, 4.8, 4.8, 0, 3.3, 0.1] },
+    { "id": "joghurt-35", "name": "Joghurt, 3,5 % Fett", "n": [66, 3.5, 2.3, 4.0, 4.0, 0, 3.4, 0.1] },
+    { "id": "magerquark", "name": "Speisequark, mager", "n": [67, 0.3, 0.2, 4.0, 4.0, 0, 12.0, 0.1] },
+    { "id": "gouda-jung", "name": "Gouda, jung", "n": [356, 27.0, 17.0, 0.1, 0.1, 0, 25.0, 2.0] },
+    { "id": "hartkaese", "name": "Hartkäse (Parmesan-Art)", "n": [390, 28.0, 18.0, 0, 0, 0, 33.0, 1.6] },
+    { "id": "ei", "name": "Hühnerei, ganz, roh", "n": [137, 9.3, 2.8, 0.7, 0.7, 0, 12.4, 0.35] },
+    { "id": "haehnchenschenkel", "name": "Hähnchenschenkel mit Haut, roh", "n": [200, 13.5, 4.0, 0, 0, 0, 19.0, 0.2] },
+    { "id": "knoblauch", "name": "Knoblauch, roh", "n": [141, 0.1, 0, 28.4, 1.0, 1.8, 6.1, 0] },
+    { "id": "zwiebel", "name": "Zwiebel, roh", "n": [33, 0.2, 0, 6.6, 4.7, 1.8, 1.2, 0] },
+    { "id": "tomate", "name": "Tomate, roh", "n": [18, 0.2, 0, 2.6, 2.6, 1.3, 0.9, 0] },
+    { "id": "gemuese-gemischt", "name": "Gemüse, gemischt, roh", "n": [25, 0.3, 0.1, 3.5, 2.5, 2.5, 1.5, 0.05] },
+    { "id": "rapsoel", "name": "Rapsöl", "n": [884, 100, 7.4, 0, 0, 0, 0, 0] },
+    { "id": "kokosmilch", "name": "Kokosmilch, vollfett", "n": [197, 21.0, 18.0, 2.8, 2.0, 0, 2.0, 0.05] },
+    { "id": "haferdrink", "name": "Haferdrink", "n": [45, 1.5, 0.2, 6.7, 4.0, 0.8, 0.5, 0.1] },
+    { "id": "sojadrink", "name": "Sojadrink", "n": [39, 1.8, 0.3, 2.5, 2.5, 0.6, 3.3, 0.1] },
+    { "id": "zucker", "name": "Zucker, weiss", "n": [400, 0, 0, 100, 100, 0, 0, 0] },
+    { "id": "salz", "name": "Speisesalz", "n": [0, 0, 0, 0, 0, 0, 0, 100] }
+  ]
+}

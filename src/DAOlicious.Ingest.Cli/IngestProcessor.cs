@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using DAOlicious.Knowledge;
 
 namespace DAOlicious.Ingest.Cli;
 
@@ -14,10 +15,12 @@ namespace DAOlicious.Ingest.Cli;
 /// Knowledge-base names in other languages for a German display text (names.json);
 /// null or a null result = German only. Stored with each flag so the runtime only picks.
 /// </param>
+/// <param name="nutrition">Nutrition per line (ADR 0031); null = no nutrition stored.</param>
 public sealed class IngestProcessor(
     IIntoleranceProfileLookup profiles,
     ISubstitutionLookup substitutions,
     Func<string, IReadOnlyDictionary<string, string>?>? translate = null,
+    NutritionCalculator? nutrition = null,
     ITraitDoseLookup? doses = null)
 {
     private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
@@ -62,7 +65,29 @@ public sealed class IngestProcessor(
             PrepTimeMinutes: input.PrepTimeMinutes,
             CookTimeMinutes: input.CookTimeMinutes,
             RestTimeMinutes: input.RestTimeMinutes,
-            TotalTimeMinutes: input.TotalTimeMinutes);
+            TotalTimeMinutes: input.TotalTimeMinutes,
+            Nutrition: Nutrition(input.Ingredients, candidates));
+    }
+
+    /// <summary>Nutrition per line for the stored column; its own axis, never part of the verdict.</summary>
+    private NutritionOutputDto? Nutrition(IReadOnlyList<IngredientInputDto> lines, IReadOnlyList<FlaggedIngredient> flags)
+    {
+        if (nutrition is null)
+        {
+            return null;
+        }
+
+        var result = nutrition.Calculate(
+            [.. lines.Select(l => new NutritionInputLine(l.CanonicalName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
+            flags);
+        return new NutritionOutputDto(
+            RecipeNutrition.Version,
+            result.Coverage,
+            [.. result.Lines.Select(l => new NutritionLineOutputDto(
+                l.Index, l.Grams, l.Values.ToArray(), l.Flag,
+                l.Swaps is { } swaps ? [.. swaps.Select(s => s?.ToArray())] : null))],
+            result.Skipped,
+            result.Negligible);
     }
 
     // -----------------------------------------------------------------------

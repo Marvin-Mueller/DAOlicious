@@ -12,7 +12,7 @@
     @* Ticks are kept per recipe for the session and shared with the cooking mode (data-checks). *@
     <ul class="list ingredients" data-checks="@Recipe.Id" data-tour="ingredients">
         @* RawText already contains the amount (e.g. "200 g Creme fraiche"). *@
-        @foreach (var (index, ing, flag) in Recipe.Ingredients.Zip(IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags)).Select((l, i) => (i, l.First, l.Second)))
+        @foreach (var (index, ing, flag) in Recipe.Ingredients.Zip(Marks).Select((l, i) => (i, l.First, l.Second)))
         {
             @if (flag is null)
             {
@@ -41,6 +41,7 @@
         }
     </ul>
     <ChecksReset RecipeId="@Recipe.Id" />
+    <RecipeNutrition Summary="Recipe.NutritionPerServing(Servings)" Ingredients="Recipe.Ingredients" Marks="Marks" Tour="nutrition" />
 </aside>
 
 @code {
@@ -55,6 +56,11 @@
 
     /// <summary>People plus guests under "Today for".</summary>
     [Parameter] public int Headcount { get; set; }
+
+    // Per line, the flag it shows (list marks and the nutrition note's substitutes).
+    private IReadOnlyList<FlaggedIngredientDto?> Marks { get; set; } = [];
+
+    protected override void OnParametersSet() => Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
 
     private string Line(RecipeIngredientDto line) =>
         Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Portions.Factor(Servings, Headcount));

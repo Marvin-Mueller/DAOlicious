@@ -36,6 +36,9 @@ class ScoreBridgeError(RuntimeError):
 _REPO_ROOT = (Path(__file__).parent / ".." / "..").resolve()
 
 
+#: Environment variable with the path of the nutrition food table (ADR 0031).
+NUTRITION_TABLE_ENV = "DAOLICIOUS_NUTRITION_TABLE"
+
 #: Environment variable that points to the folder of a built CLI (e.g. a Release publish).
 CLI_DIR_ENV = "DAOLICIOUS_CLI_DIR"
 
@@ -97,6 +100,23 @@ def _default_cli_cmd(
     return ["dotnet", "run", "--project", str(project), "--"]
 
 
+def nutrition_table_path(
+    repo_root: Path = _REPO_ROOT, environ: Mapping[str, str] | None = None
+) -> str | None:
+    """Food table for nutrition values (ADR 0031), the one place that decides it.
+
+    ``DAOLICIOUS_NUTRITION_TABLE`` wins (CI, E2E and local demos point it at the excerpt);
+    otherwise ``data/nutrition-cache.json`` (BLS, private data repo) when present, the same
+    file the rules stamp hashes; otherwise None: no nutrition is stored, never demo values.
+    """
+    env = os.environ if environ is None else environ
+    configured = env.get(NUTRITION_TABLE_ENV, "").strip()
+    if configured:
+        return configured
+    cache = repo_root / "data" / "nutrition-cache.json"
+    return str(cache) if cache.is_file() else None
+
+
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
@@ -142,6 +162,9 @@ def score_recipe(
         sighi_cache_path = os.environ.get("DAOLICIOUS_SIGHI_CACHE") or None
     if sighi_cache_path is not None:
         cmd.extend(["--sighi-cache", sighi_cache_path])
+    nutrition_table = nutrition_table_path()
+    if nutrition_table is not None:
+        cmd.extend(["--nutrition-table", nutrition_table])
 
     input_json = json.dumps(recipe_dict, ensure_ascii=False)
 
