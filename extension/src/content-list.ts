@@ -17,7 +17,7 @@
 import browser from "webextension-polyfill";
 
 import { extractRecipeId } from "./lib/chefkoch-id";
-import { resolveConfig } from "./lib/config";
+import { readBackendUrl } from "./lib/backend-url";
 import { findRecipeCards, findCardLink } from "./lib/selectors";
 import { createTrafficLightBadge } from "./lib/traffic-light";
 import {
@@ -82,7 +82,7 @@ export async function initListPage(): Promise<void> {
 
   // 5. Put a badge on the card for every ID in the verdicts map
   const verdicts = response.verdicts;
-  const backendUrl = await resolveBackendUrl();
+  const backendUrl = await readBackendUrl();
   for (const [id, card] of cardMap.entries()) {
     // Idempotency: already injected?
     if (card.hasAttribute(INJECTED_MARKER)) continue;
@@ -98,20 +98,6 @@ export async function initListPage(): Promise<void> {
     const detailUrl = backendUrl ? `${backendUrl}/recipe/${id}` : undefined;
     const badge = createTrafficLightBadge(verdict, { detailUrl });
     card.appendChild(badge);
-  }
-}
-
-/**
- * Reads the backend URL defensively from storage for the detail links
- * (without a stored value: the online app). Returns `undefined` only on a
- * storage error → badges then stay non-clickable.
- */
-async function resolveBackendUrl(): Promise<string | undefined> {
-  try {
-    const stored = await browser.storage.local.get("backendUrl");
-    return resolveConfig(stored).backendUrl;
-  } catch {
-    return undefined;
   }
 }
 

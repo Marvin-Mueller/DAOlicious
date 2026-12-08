@@ -77,6 +77,14 @@ next one in this order:
    a restructuring of navigation or a data model is effort 3 or more, so split it, the
    first stage being a plan and ADR with design screenshots. Note date and time under
    "Recent idea runs" so the next run knows when the last check was.
+   **README freshness** is part of this check: compare the README (tagline, "Features",
+   the gallery "A closer look", quick start), `docs/hosting.md` and the in-app help with
+   what the app and the feature map show now. If something is missing or wrong, or the
+   images no longer look like the app, fix it in your ideas PR: edit the texts, run
+   `scripts/screenshots.sh` (it regenerates every README image from demo data), look at
+   every image and commit the changed ones. If `social-preview.png` changed, say in your
+   final message that Marvin should upload it under Settings → General → Social preview.
+   Note "README checked" (and what changed) under "Recent idea runs".
 7. **Duplication sweep** (once a week, the first run on or after Monday; otherwise
    skip): `scripts/duplication.sh report` lists every clone, tests included. Group the
    clones by cause (same helper written twice, repeated CSS block, copied test setup)

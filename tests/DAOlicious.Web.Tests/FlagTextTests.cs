@@ -48,6 +48,38 @@ public sealed class FlagTextTests
     }
 
     [Fact]
+    public void Reason_SaysAlmondsNotNutsAndAlmonds()
+    {
+        var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.TreeNuts | FoodTraits.Almond, FoodTraits.None));
+
+        Assert.Equal("Enthält Mandeln.", text);
+    }
+
+    [Fact]
+    public void Reason_CertainNuts_DoNotListEverySingleNut()
+    {
+        var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.TreeNuts, FoodTraits.Hazelnut));
+
+        Assert.Equal("Enthält Nüsse.", text);
+    }
+
+    [Fact]
+    public void Reason_NamedNutAndOtherNutsUncertain_SaysBoth()
+    {
+        var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.TreeNuts | FoodTraits.Almond, FoodTraits.Hazelnut));
+
+        Assert.Equal("Enthält Mandeln und kann Haselnüsse enthalten.", text);
+    }
+
+    [Fact]
+    public void Reason_OnlyOneNutAvoided_GenericNutsMayContainIt()
+    {
+        var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.None, FoodTraits.Hazelnut));
+
+        Assert.Equal("Kann Haselnüsse enthalten.", text);
+    }
+
+    [Fact]
     public void Reason_UncertainFreshOnly_SaysSo()
     {
         var flag = Flag(name: "Lachs", histamine: "Uncertain", fresh: true);

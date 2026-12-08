@@ -70,6 +70,18 @@ public sealed class AppManifestTests : IDisposable
     }
 
     [Fact]
+    public async Task Description_SaysWhatTheAppIs_InTheUiLanguage()
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, AppManifest.Path);
+        req.Headers.Add("Cookie", $"{LanguagePreference.CookieName}=en");
+
+        using var resp = await _client.SendAsync(req);
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+
+        Assert.StartsWith("Recipes, week plan and shopping list", doc.RootElement.GetProperty("description").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task EveryShortcut_OpensAPage()
     {
         foreach (var (url, _) in AppManifest.Shortcuts)

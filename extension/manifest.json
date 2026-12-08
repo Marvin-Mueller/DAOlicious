@@ -47,6 +47,18 @@
     },
     {
       "matches": [
+        "https://fooby.ch/*",
+        "https://www.bettybossi.ch/*",
+        "https://www.swissmilk.ch/*",
+        "https://migusto.migros.ch/*",
+        "https://www.gutekueche.ch/*"
+      ],
+      "js": ["content-portal-list.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
         "*://www.chefkoch.de/rs/*",
         "*://www.chefkoch.de/rezepte/kategorien/*",
         "*://www.chefkoch.de/"
