@@ -16,6 +16,19 @@ which hides real problems too.
 - Runtime computation from amounts: would move knowledge base and unit conversion into the
   runtime path (ADR 0001).
 
+## Fit
+- **Flow:** the switch lives where the trait is chosen: on the person page, right under the
+  allergy chips, and appears only once fructose or sorbitol is ticked (the same CSS `:has`
+  pattern as the rennet switch under the diets). No new page, tab or section of its own.
+- **Concepts:** it is the counterpart of "also avoid low lactose": a threshold switch on the
+  person's settings, stored as one more field of `IntoleranceSettings` (traits, like
+  `Avoid`), not a second list. A lifted line is shown like a line lifted by own experience
+  (`why__item--ok` under "Why?"), with its own reason text.
+- **Design system:** existing `toggle toggle--sub` switch, `hint`, `why` list; only a hairline
+  and a small title in `small-amounts.css`, with tokens.
+- **Architecture:** the amount is classed at ingest, the runtime only compares (ADR 0001,
+  ADR 0028); the rule is pure domain code, the data sits in the knowledge base.
+
 ## Design
 - **Domain** (`TraitDose.cs`): `DoseClass` (unknown, small, large), `DoseContent`,
   `ITraitDoseLookup`, pure `TraitDoseRule.Classify` and `GramsPerServing`.
