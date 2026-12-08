@@ -91,7 +91,8 @@ and that is often lacking in histamine intolerance, where the project started.
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
-  ingredients each step needs, and "How was it?" at the end (tolerated it, and one to five
+  ingredients each step needs, the source's picture of a step where the recipe page has one,
+  and "How was it?" at the end (tolerated it, and one to five
   stars per person; sort by "Most stars"). Hands busy? Say "next" or
   "start timer", or let it read the step aloud; recognition runs only on the device.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
