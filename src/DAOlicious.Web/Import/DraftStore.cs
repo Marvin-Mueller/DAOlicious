@@ -93,7 +93,15 @@ public sealed class DraftStore(string root, TimeProvider time)
     /// Writes an edited recipe as a ready draft (no reading step) and returns its id.
     /// The draft carries the recipe id, so saving it replaces the stored recipe.
     /// </summary>
-    public string CreateEdit(RecipeEdit edit)
+    public string CreateEdit(RecipeEdit edit) => CreateReady(edit, "edited");
+
+    /// <summary>
+    /// Writes an own recipe from the export ZIP as a ready draft under its old id and returns
+    /// the draft id. Saving it stores the recipe again (origin <c>text</c>), rated anew.
+    /// </summary>
+    public string CreateRestored(RecipeEdit recipe) => CreateReady(recipe, "text");
+
+    private string CreateReady(RecipeEdit edit, string sourceKind)
     {
         ArgumentNullException.ThrowIfNull(edit);
         PruneOld();
@@ -111,7 +119,7 @@ public sealed class DraftStore(string root, TimeProvider time)
             ["rest_time_minutes"] = edit.RestTimeMinutes,
             ["total_time_minutes"] = edit.TotalTimeMinutes,
             ["servings"] = edit.Servings,
-            ["source_kind"] = "edited",
+            ["source_kind"] = sourceKind,
             ["source_url"] = edit.SourceUrl is { } url && url.StartsWith("http", StringComparison.Ordinal) ? url : null,
         };
         File.WriteAllText(DraftFileOf(id), json.ToJsonString(Indented));
