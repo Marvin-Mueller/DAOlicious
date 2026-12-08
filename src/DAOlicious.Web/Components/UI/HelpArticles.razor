@@ -12,6 +12,17 @@
         <h3 class="help-articles__group" id="techniken">@T["Articles.Techniques"]</h3>
         @List(ArticleCatalog.Shared.All.Where(a => a.Kind == Article.Technique))
     }
+    @if (CoursePathCatalog.Shared.All.Count > 0)
+    {
+        @* Cooking course paths (ADR 0058): a reading and cooking order over the articles and the household's own recipes. *@
+        <h3 class="help-articles__group" id="kochkurse" data-tour="course-paths">@T["Paths.Group"]</h3>
+        <ul class="list">
+            @foreach (var path in CoursePathCatalog.Shared.All)
+            {
+                <ArticleRow Href="@CoursePathCatalog.Href(path.Id, "/hilfe#kochkurse")" Title="@CoursePathCatalog.Text(path, T.Language).Title" Meta="@T["Paths.Steps", path.Steps.Count]" />
+            }
+        </ul>
+    }
 </section>
 
 @code {
@@ -20,16 +31,7 @@
         <ul class="list">
             @foreach (var article in articles)
             {
-                var text = ArticleCatalog.Text(article, T.Language);
-                <li>
-                    <a href="@ArticleTopics.Href(article.Id, "/hilfe#wissen")" class="row row--compact">
-                        <span class="row__body">
-                            <span class="row__title">@text.Title</span>
-                            <span class="row__meta">@T["Articles.Minutes", text.Minutes]</span>
-                        </span>
-                        <Icon Name="chevron-right" Class="row__chevron" />
-                    </a>
-                </li>
+                @ArticleRow.For(article, "/hilfe#wissen", T)
             }
         </ul>
     };

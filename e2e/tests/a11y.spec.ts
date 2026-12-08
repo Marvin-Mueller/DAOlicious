@@ -11,7 +11,7 @@ const pages = [
   // More pages (backlog `a11y-ci-more-pages`, idea from #120).
   '/einkauf/maerkte', '/einkauf/beleg', '/tagebuch', '/tagebuch/bericht', '/neuigkeiten', '/profile/sprache',
   '/profile/person/standard', '/recipe/green-haehnchen-reis/kochen', '/anleitung/teilen', '/anleitung/timer',
-  '/auswaerts', '/auswaerts?sprache=fr', '/auswaerts/speisekarte', '/wissen/dao',
+  '/auswaerts', '/auswaerts?sprache=fr', '/auswaerts/speisekarte', '/wissen/dao', '/wissen/kurs/histamine-basics',
 ];
 const schemes = ['light', 'dark'] as const;
 

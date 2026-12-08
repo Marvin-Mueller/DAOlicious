@@ -36,7 +36,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
 
     /// <inheritdoc />
     public async Task<ImportOutcome> ImportAsync(
-        string url, IProgress<ImportProgress>? progress, CancellationToken ct)
+        string url, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(url);
 
@@ -48,7 +48,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         }
 
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
-        var argList = BuildArgumentList(_options.Module, url, dbPath);
+        var argList = BuildArgumentList(_options.Module, url, dbPath, householdId);
 
         return await RunPipelineAsync(
             pythonPath,
@@ -91,13 +91,13 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc />
-    public async Task<ImportOutcome> SaveDraftAsync(string draftFile, CancellationToken ct)
+    public async Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct)
     {
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
         return await RunPipelineAsync(
             pythonPath,
             workingDir,
-            ["-m", "daolicious_ingest.import_draft", draftFile, "--db", dbPath],
+            ["-m", "daolicious_ingest.import_draft", draftFile, "--db", dbPath, .. HouseholdArgs(householdId)],
             timeoutSeconds: _options.TimeoutSeconds,
             successFallback: new TextRef("Import.Done"),
             progress: null,
@@ -318,8 +318,15 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     /// Internal for testability — call without starting a real process.
     /// </summary>
     internal static IReadOnlyList<string> BuildArgumentList(
-        string module, string url, string dbPath) =>
-        ["-m", module, url, "--db", dbPath];
+        string module, string url, string dbPath, string? householdId = null) =>
+        ["-m", module, url, "--db", dbPath, .. HouseholdArgs(householdId)];
+
+    /// <summary>
+    /// <c>--household id</c> for a household other than household one (the pipeline's default),
+    /// only for a well-formed id (ADR 0036, wish 17c).
+    /// </summary>
+    internal static IReadOnlyList<string> HouseholdArgs(string? householdId) =>
+        Household.HouseholdIndex.IsId(householdId) ? ["--household", householdId!] : [];
 
     /// <summary>Argument list for re-rating outdated rows: <c>-m daolicious_ingest.rerate --db dbPath</c>.</summary>
     internal static IReadOnlyList<string> BuildReevaluateArgumentList(string dbPath) =>
