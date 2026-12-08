@@ -173,7 +173,7 @@
                 <span class="row__thumb row__thumb--empty" aria-hidden="true">P</span>
                 <span class="row__body">
                     <span class="row__title">Pochiertes Hähnchen mit Basmatireis</span>
-                    <span class="row__meta"><VerdictBadge Verdict="Verdict.Green" /></span>
+                    <span class="row__meta"><VerdictBadge Verdict="Verdict.Green" /><ScoreBadges Score="@(new DAOlicious.Data.RecipeScore('A', PlateParts.Protein | PlateParts.Starch, false))" Kinds="[ListScore.NutriScore, ListScore.Plate]" /></span>
                 </span>
                 <Icon Name="chevron-right" Class="row__chevron" />
             </a>
@@ -188,6 +188,8 @@
         <li class="ingredients__item ingredients__item--warn"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>200 ml Sahne <span class="ingredients__action"><Icon Name="chevron-right" Class="ingredients__arrow" /><span class="visually-hidden">Ersetzen durch</span>laktosefreie Sahne</span></span></CheckLine></li>
         <li class="ingredients__item ingredients__item--stop"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>4 Tomaten <span class="ingredients__action">Kein Ersatz</span></span></CheckLine></li>
     </ul>
+    @* Nutrition per person (ADR 0031): collapsed row with the short value, opened table with "vom Tag". *@
+    <RecipeNutrition Summary="SampleNutrition" Ingredients="[]" Marks="[]" />
 </section>
 
 <section class="section" aria-labelledby="ds-shop">
@@ -225,6 +227,21 @@
     </ol>
 </section>
 
+<section class="section" aria-labelledby="ds-card">
+    <h2 id="ds-card" class="section__title">Küchenkarte</h2>
+    @* Eating out (ADR 0033): calm surface, large type, for restaurant staff; full screen via js/allergy-card.js. *@
+    <article class="allergy-card" lang="de" aria-label="Beispiel Küchenkarte">
+        <h3 class="allergy-card__title">Bitte beachten</h3>
+        <p class="allergy-card__intro">Ich vertrage einige Lebensmittel nicht.</p>
+        <p class="allergy-card__heading">Bitte ohne:</p>
+        <ul class="allergy-card__list"><li>Milch, Rahm und Frischkäse (Laktose)</li></ul>
+        <p class="allergy-card__heading">Können Sie mir sagen:</p>
+        <ul class="allergy-card__list"><li>Ist Brühe oder ein Bouillonwürfel darin?</li></ul>
+        <p class="allergy-card__thanks">Vielen Dank!</p>
+        <p class="allergy-card__note">Das ist eine Unverträglichkeit oder Allergie, keine Vorliebe.</p>
+    </article>
+</section>
+
 <section class="section" aria-labelledby="ds-empty">
     <h2 id="ds-empty" class="section__title">Leerer Zustand</h2>
     <EmptyState Title="Noch keine Rezepte">
@@ -242,6 +259,9 @@
 </div>
 
 @code {
+    private static readonly NutritionPerServing SampleNutrition =
+        new(new Nutrients(610, 34, 21, 52, 4, 5, 19, 1.2m), NutritionCertainty.Estimate, [], []);
+
     private static readonly string[] Colors =
     [
         "--color-bg", "--color-surface", "--color-surface-2", "--color-text", "--color-text-2",

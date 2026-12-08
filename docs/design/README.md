@@ -91,6 +91,7 @@ relative luminance) and writes the result into the PR.
 | Section | `.section`, `.section__title` | structure within a page |
 | List/row | `.list`, `.row` (`__thumb`, `__title`, `__meta`, `__chevron`) | everything you tap to go deeper |
 | Traffic light | `<VerdictBadge>` (`Chip` optional), `.verdict-panel` | dot + text; panel once per recipe page |
+| Score badge | `<ScoreBadges>`, `.score-badge` (css/score-badge.css) | nutrition score in a list row's meta line ("Nutri B", "Teller 2/3"), only for scores a person of "Today for" chose on their person page; outlined pill in `--color-line-strong`, never a traffic light colour or a fill; "*" with hidden text when computed without the party's substitute (wish 12e, ADR 0031) |
 | Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` | max. one primary per screen |
 | Icon button | `.icon-btn` (`--accent`) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
 | Segmented | `.segmented` (`--fill`) | 2–3 equivalent views/options, as links without JS |
@@ -105,6 +106,7 @@ relative luminance) and writes the result into the PR.
 | Word chips | `<ChipInput>` + `<IngredientSuggestions>`, `.chip-input`, `js/chip-input.js` | free words a person adds and removes ("Mag nicht", "Verträgt trotzdem", "Verträgt nicht"): ticked chips with x, field with "+" and `<datalist>` suggestions; Enter or a picked suggestion adds, a tap removes. Works without JS |
 | Why rows | `.why` in the `.verdict-panel` (`FlagText`) | one row per tricky ingredient: name (> substitute), one sentence of reason + action; blocking ones first |
 | Ingredient list | `.ingredients__item--warn/stop` (`IngredientMarks`) | dot + short action; only marks if every tricky ingredient finds its row, otherwise not at all |
+| Nutrition row | `<RecipeNutrition>`, `details.nutri` (css/nutrition.css) | end of the recipe's ingredients (ADR 0031): one collapsed row, label left, short value right in `--color-text-2` with tabular numbers; opened a table with hairlines, „davon …“ sub-rows indented in `--color-text-2`, a „vom Tag“ column never coloured, one note on what was counted. Hidden below 80 % counted lines. Never traffic-light colours |
 | Check-off row | `.shop-item` (`--done`, `__check`, `__note--swap/--warn`) as a submit button | shopping list: tap the whole row = check off; substitute hint in yellow, "no substitute" in red |
 | Cooking mode | `css/cooking.css`: `.cook`, `.cook-step`, `.timer-chip`, `.cook-timer` | `/recipe/<id>/kochen` (ADR 0021): one step per screen, large type, back/next at the thumb, times in the step as tappable timer chips, running timers above back/next; ingredient rows reuse `.shop-item`. Motion: the next step slides in from its side, a started chip pops and stays filled while it runs, a new timer rises into the tray, its ring empties second by second (`--dur-tick`), a finished one closes the ring with a drawn check and breathes three times |
 | Search and filter | `<RecipeFinder>`: `.finder`, `.search` (`__icon`, `__input`), `.finder__toggle` with counter, filter sheet, `.active-filters` with `.chip--remove` | recipe list: the search field searches while typing (`data-live-search`, replaces the history entry), rare filters in the sheet, active filters as tappable chips to remove |
@@ -124,6 +126,7 @@ relative luminance) and writes the result into the PR.
 | What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
 | Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
 | Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/anleitung/teilen`, `/anleitung/timer`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
+| Kitchen card | `/auswaerts`, `css/eating-out.css`: `.allergy-card` (`__title`, `__heading`, `__list`, `__thanks`, `__note`, `--full`), `js/allergy-card.js` | text for third parties (restaurant staff): calm surface, large type, high contrast; "Vollbild zeigen" fills the screen and keeps it awake; sentences from reviewed templates, never UI keys (ADR 0033) |
 | Questions | `.faq`, `details.faq__item` | short answers on „Hilfe und Feedback“ (`/hilfe`) |
 | Roadmap board | `/entwicklung`, `css/roadmap.css`: `.roadmap__col`, `.roadmap-item`, `.roadmap-tag` (`--wish`, `--you`, `--rework`) | glanceable status columns: one per segment on phones, side by side from 64rem; a title and one tag per row |
 

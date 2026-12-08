@@ -39,7 +39,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
         // Rows come sorted by stored verdict and title, so filtering keeps the order.
         List<RecipeListItem> results = [.. ListRows()
             .Where(r => Matches(filter, r.StoredVerdict, r.StoredUnfixableCore))
-            .Select(r => Item(r, r.StoredVerdict, r.StoredUnfixableCore, Summary(r.DefaultRelevant, language)))];
+            .Select(r => Item(r, r.StoredVerdict, r.StoredUnfixableCore, Summary(r.DefaultRelevant, language), r.Scores?.Default))];
         return Localize(results, language);
     }
 
@@ -49,9 +49,9 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
         && (!filter.OnlyVerdict.HasValue || verdict == filter.OnlyVerdict.Value)
         && !(filter.OnlyWithoutUnfixableCore == true && unfixable);
 
-    private static RecipeListItem Item(ListRow r, Verdict verdict, bool unfixable, string[] summary) => new(
+    private static RecipeListItem Item(ListRow r, Verdict verdict, bool unfixable, string[] summary, RecipeScore? score) => new(
         r.Id, r.Title, r.SourceUrl, verdict, unfixable, summary, r.Legacy, r.ImagePath, r.TotalTime, r.SearchNames,
-        r.Tags, r.AddedAt, r.Traits, r.CanonicalNames, MainIngredients: r.MainNames);
+        r.Tags, r.AddedAt, r.Traits, r.CanonicalNames, MainIngredients: r.MainNames, Score: score);
 
     /// <summary>Translated titles (where stored) and the list re-sorted by them.</summary>
     private List<RecipeListItem> Localize(List<RecipeListItem> items, ContentLanguage language)
@@ -89,7 +89,8 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
                    ingredients_json, flags_json, instructions_json,
                    prep_time_minutes, cook_time_minutes, rest_time_minutes, total_time_minutes,
                    image_path, {FlagsVersionExpression(conn)}, {ColumnOrNull(conn, "tags_json")},
-                   {ColumnOrNull(conn, "origin")}, {ColumnOrNull(conn, "servings")}
+                   {ColumnOrNull(conn, "origin")}, {ColumnOrNull(conn, "servings")},
+                   {ColumnOrNull(conn, "nutrition_json")}
             FROM   recipes
             WHERE  id = @id
             """;
@@ -122,6 +123,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
         var tags = ReadTags(reader, 14);
         var origin = reader.IsDBNull(15) ? null : reader.GetString(15);
         int? servings = reader.IsDBNull(16) ? null : reader.GetInt32(16);
+        var nutrition = reader.IsDBNull(17) ? null : DeserializeNutrition(reader.GetString(17));
 
         var ingredients = DeserializeIngredients(ingredientsJson);
         var flags = DeserializeFlags(flagsJson);
@@ -129,7 +131,8 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
 
         var detail = new RecipeDetail(
             recipeId, title, sourceUrl, verdict, hasUnfixableCore, ingredients, flags, instructions,
-            prepTime, cookTime, restTime, totalTime, imagePath, legacy, Tags: tags, Origin: origin, Servings: servings);
+            prepTime, cookTime, restTime, totalTime, imagePath, legacy, Tags: tags, Origin: origin, Servings: servings,
+            Nutrition: nutrition);
         reader.Close();
 
         var chosen = language ?? ContentLanguage.Original;
@@ -152,7 +155,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString) : IRecipe
             var (verdict, unfixable, relevant) = RecipeEvaluation.Evaluate(row.Flags, row.Ingredients, audience);
             if (Matches(filter, verdict, unfixable))
             {
-                results.Add(Item(row, verdict, unfixable, Summary(relevant, language)));
+                results.Add(Item(row, verdict, unfixable, Summary(relevant, language), row.Scores?.For(row.Flags, audience)));
             }
         }
 

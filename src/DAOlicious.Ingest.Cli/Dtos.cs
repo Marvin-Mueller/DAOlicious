@@ -21,7 +21,12 @@ public sealed record RecipeInputDto(
     [property: JsonPropertyName("prep_time_minutes")] int? PrepTimeMinutes = null,
     [property: JsonPropertyName("cook_time_minutes")] int? CookTimeMinutes = null,
     [property: JsonPropertyName("rest_time_minutes")] int? RestTimeMinutes = null,
-    [property: JsonPropertyName("total_time_minutes")] int? TotalTimeMinutes = null);
+    [property: JsonPropertyName("total_time_minutes")] int? TotalTimeMinutes = null)
+{
+    /// <summary>true = name the lines the knowledge base does not know (products, ADR 0032).</summary>
+    [JsonPropertyName("report_unknown")]
+    public bool ReportUnknown { get; init; }
+}
 
 /// <summary>
 /// An ingredient in the input DTO.
@@ -65,6 +70,14 @@ public sealed record RecipeOutputDto(
     [property: JsonPropertyName("nutrition"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     NutritionOutputDto? Nutrition = null)
 {
+    /// <summary>
+    /// Canonical names the knowledge base does not know at all, in input order, only when the
+    /// input asked for them (<c>report_unknown</c>, products: ADR 0032). Left out otherwise, so
+    /// recipe output keeps its former JSON.
+    /// </summary>
+    [JsonPropertyName("unknown_ingredients"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? UnknownIngredients { get; init; }
+
     /// <summary>
     /// 2 = flags hold every potentially problematic ingredient (per-person evaluation);
     /// 3 = each flag also names its recipe line (canonical_name, used by the shopping list);
@@ -113,7 +126,9 @@ public sealed record SubstitutionOutputDto(
     // Optional and new: left out when empty, so rows without a hint keep their former JSON.
     [property: JsonPropertyName("product"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Product = null,
     [property: JsonPropertyName("product_names"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyDictionary<string, string>? ProductNames = null);
+    IReadOnlyDictionary<string, string>? ProductNames = null,
+    // Amount of the substitute per amount of the original; left out for 1:1 (ADR 0034).
+    [property: JsonPropertyName("ratio"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Ratio = null);
 
 /// <summary>Load on every axis (histamine, lactose, traits) — persisted for substitutes.</summary>
 public sealed record LoadOutputDto(
@@ -133,7 +148,24 @@ public sealed record NutritionOutputDto(
     [property: JsonPropertyName("coverage")] decimal Coverage,
     [property: JsonPropertyName("lines")] IReadOnlyList<NutritionLineOutputDto> Lines,
     [property: JsonPropertyName("skipped")] IReadOnlyList<int> Skipped,
-    [property: JsonPropertyName("negligible")] IReadOnlyList<int> Negligible);
+    [property: JsonPropertyName("negligible")] IReadOnlyList<int> Negligible,
+    [property: JsonPropertyName("scores"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    NutritionScoresOutputDto? Scores = null);
+
+/// <summary>
+/// Scores at ingest (ADR 0031, point 6, wish 12e): for the original and for the default
+/// substitution; <c>picks</c> = candidate index per flag for the default settings (null = original).
+/// Missing when a line that is not negligible was not counted (coverage below 1).
+/// </summary>
+public sealed record NutritionScoresOutputDto(
+    [property: JsonPropertyName("original")] DishScoreOutputDto Original,
+    [property: JsonPropertyName("default")] DishScoreOutputDto Default,
+    [property: JsonPropertyName("picks")] IReadOnlyList<int?> Picks);
+
+/// <summary>Nutri-Score letter (2023 method, "A"–"E") and the balanced-plate parts present ("vegetables", "protein", "starch").</summary>
+public sealed record DishScoreOutputDto(
+    [property: JsonPropertyName("nutri")] string Nutri,
+    [property: JsonPropertyName("plate")] IReadOnlyList<string> Plate);
 
 /// <summary>
 /// A counted line: index into the ingredients, grams, the eight values (kcal, fat, saturates,

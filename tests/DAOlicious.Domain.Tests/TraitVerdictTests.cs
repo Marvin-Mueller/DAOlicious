@@ -177,6 +177,27 @@ public class TraitVerdictTests
     }
 
     [Fact]
+    public void Nickel_TofuCurry_IsRedOnlyForWhoAvoidsNickel()
+    {
+        var tofu = Flag("Tofu", contains: FoodTraits.Soy | FoodTraits.Nickel, role: StructuralRole.Defining);
+        var nickel = Nothing with { Avoid = FoodTraits.Nickel };
+
+        Assert.Equal(Verdict.Red, VerdictRule.Evaluate([tofu], nickel).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([tofu], Celiac).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([tofu], IntoleranceSettings.Default).Verdict);
+    }
+
+    [Fact]
+    public void Salicylates_CinnamonGarnish_MattersOnlyForWhoAvoidsThem()
+    {
+        var cinnamon = Flag("Zimt", contains: FoodTraits.Salicylates, role: StructuralRole.Garnish);
+
+        Assert.Equal(Verdict.Yellow, VerdictRule.Evaluate([cinnamon], Nothing with { Avoid = FoodTraits.Salicylates }).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([cinnamon], IntoleranceSettings.Default).Verdict);
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate([cinnamon], Celiac).Verdict);
+    }
+
+    [Fact]
     public void Fructose_HoneyWithMapleSyrup_IsYellow_AndNamesTheConcern()
     {
         var honey = Flag("Honig", contains: FoodTraits.Honey | FoodTraits.Fructose, role: StructuralRole.Supporting,

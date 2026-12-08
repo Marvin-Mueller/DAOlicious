@@ -78,6 +78,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ${{ env.DATA_REPO }}
+          # An explicit ref skips the REST lookup of the default branch, so the
+          # checkout does not depend on the account's API rate limit (issue #243).
+          ref: main
           token: ${{ secrets.DATA_REPO_TOKEN }}
           path: .data-repo
           persist-credentials: false
@@ -87,6 +90,7 @@ jobs:
         run: |
           if [ -f .data-repo/sighi-cache.json ]; then
             cp .data-repo/sighi-cache.json data/sighi-cache.json
+            [ ! -f .data-repo/nutrition-cache.json ] || cp .data-repo/nutrition-cache.json data/nutrition-cache.json
             rm -rf .data-repo
           fi
           if [ ! -f data/sighi-cache.json ]; then

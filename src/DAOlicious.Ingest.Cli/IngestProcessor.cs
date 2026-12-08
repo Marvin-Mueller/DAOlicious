@@ -66,7 +66,10 @@ public sealed class IngestProcessor(
             CookTimeMinutes: input.CookTimeMinutes,
             RestTimeMinutes: input.RestTimeMinutes,
             TotalTimeMinutes: input.TotalTimeMinutes,
-            Nutrition: Nutrition(input.Ingredients, candidates));
+            Nutrition: Nutrition(input.Ingredients, candidates))
+        {
+            UnknownIngredients = input.ReportUnknown ? UnknownNames(input.Ingredients) : null,
+        };
     }
 
     /// <summary>Nutrition per line for the stored column; its own axis, never part of the verdict.</summary>
@@ -87,8 +90,26 @@ public sealed class IngestProcessor(
                 l.Index, l.Grams, l.Values.ToArray(), l.Flag,
                 l.Swaps is { } swaps ? [.. swaps.Select(s => s?.ToArray())] : null))],
             result.Skipped,
-            result.Negligible);
+            result.Negligible,
+            result.Scores is { } scores
+                ? new NutritionScoresOutputDto(Score(scores.Original), Score(scores.Default), scores.DefaultPicks)
+                : null);
     }
+
+    private static DishScoreOutputDto Score(DishScore score) => new(
+        score.NutriScore.ToString(),
+        [.. PlateNames.Where(p => score.Plate.HasFlag(p.Part)).Select(p => p.Name)]);
+
+    /// <summary>Stored names of the plate parts (contract, docs/data-contract.md).</summary>
+    private static readonly (PlateParts Part, string Name)[] PlateNames =
+        [(PlateParts.Vegetables, "vegetables"), (PlateParts.Protein, "protein"), (PlateParts.Starch, "starch")];
+
+    /// <summary>Lines the knowledge base knows nothing about (no histamine, lactose or trait entry).</summary>
+    private List<string> UnknownNames(IReadOnlyList<IngredientInputDto> lines) =>
+        [.. lines
+            .Where(l => profiles.LookupProfile(l.CanonicalName, l.Raw) is null)
+            .Select(l => l.CanonicalName)
+            .Distinct(StringComparer.Ordinal)];
 
     // -----------------------------------------------------------------------
     // Private mapping helpers
@@ -189,7 +210,8 @@ public sealed class IngestProcessor(
             ToDisplayNames: Translate(sub.ToDisplay),
             NoteNames: Translate(sub.Note),
             Product: sub.Product,
-            ProductNames: sub.Product is { } product ? Translate(product) : null);
+            ProductNames: sub.Product is { } product ? Translate(product) : null,
+            Ratio: sub.Ratio);
 
     /// <summary>Amount class per trait (ADR 0028), lower case; null = none decided (left out of the JSON).</summary>
 #pragma warning disable CA1308 // lower case is the JSON contract

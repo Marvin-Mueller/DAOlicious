@@ -36,7 +36,9 @@ public sealed record RecipeListItem(
     /// <summary>Ingredient items translated at import into the shown language, for tastes typed in it; null in German or without a translation.</summary>
     IReadOnlyList<string>? TranslatedNames = null,
     /// <summary>Canonical names of the lines that define the dish (ingest role "Defining"), for a varied week; empty when unknown.</summary>
-    IReadOnlyList<string>? MainIngredients = null);
+    IReadOnlyList<string>? MainIngredients = null,
+    /// <summary>Nutri-Score and plate stored at ingest, the variant for the chosen party (wish 12e); null when none is stored.</summary>
+    RecipeScore? Score = null);
 
 /// <summary>
 /// Detail view: fully deserialised flags for the "why yellow/red?" explanation.
@@ -73,7 +75,16 @@ public sealed record RecipeDetail(
     /// </summary>
     IReadOnlyList<FlaggedIngredientDto>? ToleratedFlags = null,
     /// <summary>Flags that count by the list but are only a small amount, which the party takes (ADR 0028).</summary>
-    IReadOnlyList<FlaggedIngredientDto>? SmallAmountFlags = null);
+    IReadOnlyList<FlaggedIngredientDto>? SmallAmountFlags = null,
+    /// <summary>Stored nutrient values per line (nutrition_json, ADR 0031); null = not computed.</summary>
+    StoredNutrition? Nutrition = null,
+    /// <summary>
+    /// After evaluation for an audience: per stored flag (index into the flags as read from the
+    /// DB), the position of the candidate the audience uses, or null when the original stays.
+    /// Null before evaluation. Indexes the unfiltered stored flags (as <c>nutrition_json</c> does),
+    /// so evaluation must run on the detail as read, never on an already evaluated one.
+    /// </summary>
+    IReadOnlyList<int?>? ChosenCandidates = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).
@@ -138,7 +149,9 @@ public sealed record SubstitutionDto(
     /// <summary>What to look for when buying the substitute (knowledge base); null = no hint.</summary>
     string? Product = null,
     /// <summary>Product hint in other languages (code → text); null = German only.</summary>
-    IReadOnlyDictionary<string, string>? ProductNames = null);
+    IReadOnlyDictionary<string, string>? ProductNames = null,
+    /// <summary>Amount of the substitute per amount of the original; null = 1:1 (ADR 0034).</summary>
+    double? Ratio = null);
 
 /// <summary>Persisted load of a substitute (flags_version 4).</summary>
 public sealed record LoadDto(

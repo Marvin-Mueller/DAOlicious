@@ -24,6 +24,8 @@ CONTRACT_PATH = Path(__file__).resolve().parents[2] / "data" / "recipes-db-contr
 RELEASED_FINGERPRINTS = {
     1: "4692f44f7873d8edd51b27f4720bf285f2dc475bc1cada486872a1c49dade019",
     2: "a03d6cf9c5f6e0be4d6ec3aaada86a3d69c5e9553e6b28fe1d22cfd119f78efc",
+    3: "e575a71069491805445906ce82a188870faba3df9dd788ddf490c0a004ef3567",
+    4: "8159f023fc0ba22104b06ff6e816375469abd60806fa5dc13af2e53054d0845b",
 }
 
 
@@ -75,7 +77,9 @@ def test_released_fingerprints_are_never_edited():
     )
 
 
-@pytest.mark.parametrize("table", ["recipes", "recipe_translations", "ingest_meta"])
+@pytest.mark.parametrize(
+    "table", ["recipes", "recipe_translations", "ingest_meta", "products", "recipe_variants"]
+)
 def test_fresh_db_has_exactly_the_contract_columns(conn, table):
     create_schema(conn)
     assert _columns(conn, table) == _expected(table)

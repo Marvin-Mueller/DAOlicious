@@ -85,6 +85,13 @@ public sealed record Substitution(
     /// knowledge base; null = no hint. Display only, never part of the rating.
     /// </summary>
     public string? Product { get; init; }
+
+    /// <summary>
+    /// Amount of the substitute per amount of the original (0.5 = half as much); null = 1:1.
+    /// From the knowledge base, persisted in the flags; the adapted recipe view (ADR 0034)
+    /// scales the line with it.
+    /// </summary>
+    public double? Ratio { get; init; }
 }
 
 /// <summary>
@@ -227,7 +234,27 @@ public sealed record IntoleranceSettings(
 /// Ingredients the person does not like (taste, ADR 0006): a second axis next to the traffic light
 /// that never changes the verdict (<see cref="TasteRule"/>). null or empty = none.
 /// </param>
-public sealed record PersonProfile(string Id, string Name, IntoleranceSettings Settings, IReadOnlyList<string>? Dislikes = null);
+public sealed record PersonProfile(string Id, string Name, IntoleranceSettings Settings, IReadOnlyList<string>? Dislikes = null)
+{
+    /// <summary>
+    /// Which nutrition score the recipe list shows for this person (ADR 0031, point 9; wish 12e).
+    /// Not an intolerance setting: it never touches the verdict.
+    /// </summary>
+    public ListScore ListScore { get; init; }
+}
+
+/// <summary>The score a person wants in the recipe list (ADR 0031): none by default.</summary>
+public enum ListScore
+{
+    /// <summary>No score in the list.</summary>
+    None = 0,
+
+    /// <summary>Nutri-Score letter, computed with the 2023 method.</summary>
+    NutriScore = 1,
+
+    /// <summary>Balanced plate: how many of vegetables, protein and starch the dish has.</summary>
+    Plate = 2,
+}
 
 /// <summary>Look up intolerance profiles from the knowledge base.</summary>
 public interface IIntoleranceProfileLookup

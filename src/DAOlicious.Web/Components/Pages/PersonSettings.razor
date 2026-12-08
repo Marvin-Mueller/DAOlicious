@@ -50,12 +50,18 @@ else
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_person?.Id" />
         @Fields(_person?.Name ?? "", _person?.Settings ?? IntoleranceSettings.Default, _person?.Dislikes ?? [])
+        <PersonListScore Value="_person?.ListScore ?? ListScore.None" />
         <div class="person-form__footer">
             <button type="submit" class="btn btn--primary">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
         </div>
     </form>
     @if (_person is not null)
     {
+        @* Eating out (ADR 0033): this person's kitchen card, a quiet link after their settings. *@
+        <a href="/auswaerts?person=@Uri.EscapeDataString(_person.Id)" class="row row--compact person-form__card">
+            <span class="row__body"><span class="row__title">@T["People.KitchenCard", _person.Name]</span></span>
+            <Icon Name="chevron-right" Class="row__chevron" />
+        </a>
         <PersonAccess Person="_person" />
     }
     @if (_person is not null && _count > 1)
