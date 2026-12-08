@@ -33,6 +33,31 @@ public static class MarketEndpoints
             });
         });
 
+        // Chain chips: one chain on or off, or "All" to clear the choice (cookie per device).
+        _ = app.MapPost($"{PagePath}/ketten", (HttpContext ctx, IFormCollection form) =>
+        {
+            var chosen = form.ContainsKey("alle")
+                ? new HashSet<string>()
+                : MarketChains.Toggle(MarketChains.Parse(ctx.Request.Cookies[MarketChains.Cookie]), form["kette"]);
+            if (MarketChains.Format(chosen) is { } value)
+            {
+                ctx.Response.Cookies.Append(MarketChains.Cookie, value, new CookieOptions
+                {
+                    HttpOnly = true,
+                    IsEssential = true,
+                    SameSite = SameSiteMode.Lax,
+                    Secure = ctx.Request.IsHttps,
+                    MaxAge = TimeSpan.FromDays(365),
+                });
+            }
+            else
+            {
+                ctx.Response.Cookies.Delete(MarketChains.Cookie);
+            }
+
+            return Results.LocalRedirect($"{PagePath}?{ChainsParam}=1");
+        });
+
         _ = app.MapPost($"{PagePath}/favorit", (IFormCollection form, MarketStore markets) =>
         {
             markets.ToggleFavourite(form["id"].ToString());
@@ -64,6 +89,9 @@ public static class MarketEndpoints
 
     /// <summary>Query parameter: the market whose row the page scrolls to (after a new note).</summary>
     public const string MarketParam = "markt";
+
+    /// <summary>Query parameter: back from a chain chip, the page scrolls to the chips.</summary>
+    public const string ChainsParam = "ketten";
 
     /// <summary>Query parameter: the market whose notes sheet opens again (after a delete).</summary>
     public const string NotesParam = "notizen";

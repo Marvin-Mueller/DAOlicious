@@ -73,7 +73,9 @@ page in the same PR.
 
 ## Data contract
 
-The SQLite DB is the boundary between Python (writes) and C# (reads). Schema in
+The SQLite DB is the boundary between Python (writes) and C# (reads). The contract is
+versioned and tested on both sides: `data/recipes-db-contract.json`, described in
+[data-contract.md](data-contract.md) ([ADR 0026](adr/0026-versioned-db-contract.md)). Schema in
 `ingest/daolicious_ingest/write_db.py`, reading in `src/DAOlicious.Data/SqliteRecipeQuery.cs`,
 version of the flags in `flags_version`, fingerprint of the rating rules in `rules_stamp`
 (after updates the ingest re-rates outdated rows at startup, [ADR 0019](adr/0019-re-rating-after-updates.md)).

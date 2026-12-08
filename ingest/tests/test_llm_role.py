@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import anthropic
 import httpx2
 
-from daolicious_ingest.import_recipes import _build_recipe_dict
+from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_role import (
     ClaudeRoleClassifier,
     RecipeContext,

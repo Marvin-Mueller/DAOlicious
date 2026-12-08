@@ -28,6 +28,12 @@ from daolicious_ingest.rules_stamp import current_stamp
 # it gives up with "database is locked", in seconds.
 BUSY_TIMEOUT_S = 30.0
 
+# Version of the recipes.db schema this ingest writes, stored in ``PRAGMA user_version``.
+# The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
+# together with it whenever a table or column is added (docs/data-contract.md).
+# 0 = a file from before the version existed.
+SCHEMA_VERSION = 1
+
 
 def connect(db_path: str) -> sqlite3.Connection:
     """Open the recipe DB for the ingest: write-ahead log and a busy timeout.
@@ -143,6 +149,13 @@ def create_schema(conn: sqlite3.Connection) -> None:
             PRIMARY KEY (recipe_id, lang)
         )
     """)
+
+    # Stamp the schema version last, once every migration above has run. Never lower it:
+    # a file stamped by a newer ingest keeps its number (the app reports the mismatch).
+    (stored,) = conn.execute("PRAGMA user_version").fetchone()
+    if stored < SCHEMA_VERSION:
+        # SCHEMA_VERSION is a module constant, never input; PRAGMA takes no parameters.
+        conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
 
 def upsert_recipe(
