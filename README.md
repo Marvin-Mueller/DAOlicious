@@ -85,7 +85,8 @@ and that is often lacking in histamine intolerance, where the project started.
   "start timer", or let it read the step aloud; recognition runs only on the device.
 - **Eating out.** A kitchen card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline, and
-  shared as an image, as text or on paper.
+  shared as an image, as text or on paper; below it, the words packs in that language
+  print for what to avoid, for the shop abroad.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before
