@@ -7,6 +7,7 @@
 @inject ShoppingPriceStore Prices
 @inject MarketWalkOrderStore WalkOrders
 @inject ShoppingAisleMemory Aisles
+@inject ShoppingProductStore Products
 @inject AudienceResolver Audiences
 
 <PageTitle>@T["Page.Title", T["Shopping.Title"]]</PageTitle>
@@ -176,7 +177,7 @@ else
 }
 @if (_open.Count > 0)
 {
-    <ShopMoveAisle WalkOrder="_walkOrder" />
+    <ShopMoveAisle WalkOrder="_walkOrder" Markets="_favourites" TripMarketId="@(_favourites.Any(m => m.Id == _trip?.Id) ? _trip!.Id : null)" />
 }
 
 @code {
@@ -211,6 +212,9 @@ else
     private IReadOnlyDictionary<string, PaidPrice> _prices = new Dictionary<string, PaidPrice>();
     private IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> _otherPrices = new Dictionary<string, IReadOnlyList<PaidPrice>>();
 
+    private IReadOnlyDictionary<string, ItemProduct> _products = new Dictionary<string, ItemProduct>();
+    private IReadOnlyList<Market> _favourites = [];
+
     private IReadOnlyList<PaidPrice> OtherPrices(string name) =>
         _otherPrices.TryGetValue(ShoppingPriceStore.Key(name), out var others) ? others : [];
 
@@ -234,6 +238,8 @@ else
         _done = [.. _lines.Where(l => l.Done)];
         _prices = Prices.All(_trip?.Name); // at a chosen market its own last prices first
         _otherPrices = Prices.Elsewhere(_trip?.Name); // for comparison: other markets' last prices
+        _products = Products.All(_trip?.Name); // the household's product per item, the trip market's first
+        _favourites = favourites;
         // Headings only help when the list spans more than one department.
         _groups = ShoppingList.ByDepartment(_open, _walkOrder);
         _recipes = [.. entries
@@ -341,7 +347,9 @@ else
                 <button type="button" class="icon-btn shop-move__open" popovertarget="@ShopMoveAisle.SheetId" data-tour="shop-move"
                         data-move-key="@line.Key" data-move-name="@line.Name" data-move-department="@line.Department"
                         data-move-remembered="@Remembered.GetValueOrDefault(line.Key)"
-                        aria-label="@T["Shopping.Move.Open", line.Name]" title="@T["Shopping.Move.Open", line.Name]">
+                        data-product="@ShoppingProductStore.For(_products, line.Name)?.Product"
+                        data-product-market="@ShoppingProductStore.For(_products, line.Name)?.Market"
+                        aria-label="@T["Shopping.Item.Open", line.Name]" title="@T["Shopping.Item.Open", line.Name]">
                     <Icon Name="signpost" />
                 </button>
             </div>
@@ -384,6 +392,10 @@ else
                     @if (!line.Done && line.FreshOn is { Count: > 0 } freshOn)
                     {
                         <ShopFreshNote Days="freshOn" Today="_today" />
+                    }
+                    @if (!line.Done && ShoppingProductStore.For(_products, line.Name) is { } product)
+                    {
+                        <ShopLineProduct Product="product" />
                     }
                     @if (!line.Done)
                     {

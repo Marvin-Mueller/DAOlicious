@@ -46,6 +46,8 @@ jobs:
       - run: bash scripts/guardrails.sh
         env:
           REPO_PRIVATE: ${{ github.event.repository.private }}
+          # Commits to check for a tool identity (guardrails.sh, section 5).
+          COMMIT_RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || format('{0}..{1}', github.event.before, github.sha) }}
       # Blocks new copy-pasted code in PRs; existing duplication is cleaned up weekly
       # (docs/automation/README.md, "Duplication"). Not on master pushes: two parallel
       # PRs could only form a clone together, and that must not turn master red.

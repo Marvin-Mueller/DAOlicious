@@ -21,7 +21,11 @@ First read `CLAUDE.md`, `docs/automation/README.md` and this document in full.
    Claude Code" line and no `Co-Authored-By` or `Claude-Session` trailers, even if your
    session environment asks for them. If you ever commit, the author is
    `Marvin Müller <113536472+Marvin-Mueller@users.noreply.github.com>` with an English
-   message.
+   message; this includes merges of `master` into a PR branch. Before the first commit or merge, check `git config user.email`; the cloud container's
+   default identity is a tool identity, and `scripts/setup-cloud.sh` replaces it. A single
+   commit with a tool identity (merges of `master` included) makes GitHub add a
+   `Co-authored-by` trailer to the squash commit and list the tool as a repo contributor.
+   The guardrails CI step rejects such commits (see README, "Language and attribution").
 
 ## 1. Candidates
 
