@@ -1,6 +1,82 @@
-# Questions per dish (wish 14d)
+# Plan: questions per dish (wish 14d)
 
-Status: in progress · Date: 2026-12-08 · Origin: automatic (developer agent), wish 14d
-Stacked on #241 (menu photo, wish 14c).
+- Status: built (automatic, developer agent), 2026-12-08
+- Origin: Marvin's wish 14d in `docs/automation/ideas.md`; ADR 0033 point 2; design
+  `docs/plans/auto-2026-12-08-eating-out-design.md` ("Speisekarte": "from 14d, the questions
+  in the menu's language to show the staff")
+- Stacked on #241 (menu photo, wish 14c)
 
-Plan follows in the next commit.
+## Problem and benefit
+
+The menu photo (14c) tells a person *what* to ask about ("Because of tomato, probably with
+parmesan"), in the UI language. At the table the person still has to phrase the question
+for the waiter, often in Italian or French. 14d adds, per dish, the exact questions in the
+menu's language, ready to show the staff, built from the dish's open points.
+
+## Alternatives considered
+
+- **LLM-written questions** (at ingest or runtime): not reviewable, can be wrong in a
+  health-relevant sentence, breaks ADR 0001 at runtime. Rejected.
+- **The whole kitchen card per dish**: the card is about the person; the questions are about
+  one dish. The card stays one tap away (segmented control).
+- **One combined question** ("Does it contain butter, parmesan or white wine?"): needs a
+  list grammar per language; one short question per point is easier to answer with yes/no.
+
+## Fit
+
+1. **Flow**: inside the dish row's existing "why" disclosure on `/auswaerts/speisekarte`,
+   under the reasons. No new page, button or setting.
+2. **Concepts**: the sentences are the kitchen card's reviewed templates
+   (`EatingOut/allergy-card.json`, `AllergyCardTemplates`, ADR 0033): same six languages,
+   same "reviewed" flag and "not checked yet" note, same heading "Could you tell me:".
+   The menu's language is the one the household confirmed in the review. Points come from
+   `DishEstimate` unchanged.
+3. **Design system**: the card's question list style (`.card__list` look) in a small
+   component; `lang` attribute on the questions; no new tokens.
+4. **Architecture**: composition is a pure static function in Web next to `KitchenCard`
+   (`EatingOut/DishQuestions.cs`), runtime only reads stored data and embedded templates.
+   To name a described ingredient in the menu's own words, the ingest output of
+   `rate-dishes` gains an optional `name` (canonical name) per line, so the runtime can map
+   a flag back to the menu's wording without any knowledge-base lookup. Additive: menus
+   saved before have no `name` and fall back to the general question.
+
+## Design
+
+- `rate-dishes` (`MenuRating`): `DishLineOutputDto.Name` = canonical name of the line
+  (described: the parsed canonical name; likely: the table name). `MenuStore` reads it into
+  `SavedDishLine.Name` (nullable).
+- `allergy-card.json`, every language:
+  - `dish.without`: "Could you make it without {0}?" ({0} = the menu's own wording),
+  - `dish.contains`: "Is there {0} in it?" ({0} = the food in the menu's language),
+  - `dish.how`: "What is in this dish, and how is it made?",
+  - `food.<name>` for every likely ingredient of `hidden-ingredients.json` (18 names).
+- `DishQuestions.For(dish, estimate, language)`: per described point the "without"
+  question with the menu's wording; per likely point the "contains" question; points that
+  cannot be named in that language, or no points at all, give the "how" question once.
+- UI: under the reasons in the open row, heading "Ask the staff" (UI language), the
+  questions in the menu's language (`lang`), and "not checked yet" for unreviewed languages.
+
+## Test strategy
+
+- `DishQuestionsTests`: described, likely, unmatched and empty cases; language fallback.
+- `EatingOutTests`: every template language has the three question keys with `{0}` where
+  needed and a `food.` name for every likely ingredient of `hidden-ingredients.json`.
+- `MenuRatingTests`: lines carry the canonical name; `MenuDraftTests`: `name` is read and
+  optional.
+- E2E `menu-photo.spec.ts` (phone): the spaghetti row shows "Si può preparare senza
+  pomodoro?" with `lang="it"`.
+
+## Risks
+
+- Translation quality: fixed sentences only; es, fr, it, pt marked unchecked like the card.
+- Lines the household typed in the review keep their German wording; the question then
+  names it in German (rare; noted in the PR).
+
+## Acceptance criteria
+
+- Every opened dish shows at least one question in the menu's language.
+- No question is generated at runtime from free text other than the menu's own wording.
+
+## Out of scope
+
+Full-screen display of the questions, menus from restaurant websites (`menu-text`).

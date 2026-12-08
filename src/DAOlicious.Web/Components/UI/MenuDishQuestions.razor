@@ -1,0 +1,39 @@
+@using DAOlicious.Domain
+@using DAOlicious.Web.EatingOut
+
+@* Questions per dish (wish 14d, ADR 0033): inside an opened dish row, the questions to show
+   the staff in the menu's language, from the kitchen card's fixed sentences (DishQuestions).
+   The heading is in the UI language; the questions carry the menu's language. *@
+<div class="menu-questions">
+    <h3 class="menu-questions__title">@T["Menu.Questions"]</h3>
+    <ul class="allergy-card__list menu-questions__list" lang="@_language.Code">
+        @foreach (var question in _questions)
+        {
+            <li>@question</li>
+        }
+    </ul>
+    @if (!_language.Reviewed)
+    {
+        <p class="hint">@T["EatingOut.Unchecked"]</p>
+    }
+</div>
+
+@code {
+    /// <summary>The dish as kept in the menu.</summary>
+    [Parameter, EditorRequired] public SavedDish Dish { get; set; } = default!;
+
+    /// <summary>The dish's estimate for "Today for".</summary>
+    [Parameter, EditorRequired] public DishEstimateResult Estimate { get; set; } = default!;
+
+    /// <summary>The menu's language as confirmed in the review.</summary>
+    [Parameter, EditorRequired] public string MenuLanguage { get; set; } = "";
+
+    private CardLanguage _language = default!;
+    private IReadOnlyList<string> _questions = [];
+
+    protected override void OnParametersSet()
+    {
+        _language = AllergyCardTemplates.Shared.Pick(MenuLanguage, T.Language.BaseLanguage);
+        _questions = DishQuestions.For(Dish, Estimate, _language);
+    }
+}

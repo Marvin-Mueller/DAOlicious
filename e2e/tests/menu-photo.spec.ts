@@ -23,6 +23,12 @@ test('The menu half shows each dish with its estimate, the why on tap, and delet
   const spaghetti = dishes.filter({ hasText: 'Spaghetti al pomodoro' });
   await expect(spaghetti.locator('.verdict')).toHaveText('Eher nicht');
   await expect(spaghetti.locator('.menu-dish__line')).toHaveText('Wegen Tomate.');
+  // Questions per dish (wish 14d): in the menu's language, the menu's own word for the tomato.
+  await spaghetti.locator('summary').click();
+  const questions = spaghetti.locator('.menu-questions__list');
+  await expect(questions).toHaveAttribute('lang', 'it');
+  await expect(questions.locator('li').first()).toHaveText('Si può preparare senza pomodoro?');
+  await expect(spaghetti.locator('.menu-questions')).toContainText('noch nicht geprüft');
 
   // Risotto: nothing flagged for this party, still only "ask"; what kitchens add shows on tap.
   const risotto = dishes.filter({ hasText: 'Risotto ai funghi porcini' });
@@ -32,6 +38,8 @@ test('The menu half shows each dish with its estimate, the why on tap, and delet
   await expect(risotto.locator('details')).toHaveAttribute('open', '');
   await expect(risotto.getByText('Auf der Karte: funghi porcini und prezzemolo.')).toBeVisible();
   await expect(risotto.getByText(/Oft auch drin: .*Parmesan/)).toBeVisible();
+  // Nothing to name for this party: the general question, in Italian.
+  await expect(risotto.locator('.menu-questions__list li')).toHaveText(["Che cosa c'è in questo piatto, e come viene preparato?"]);
   await expectNoHorizontalScroll(page);
 
   // Delete and undo: the menu goes, a toast offers it back, undo shows it again.

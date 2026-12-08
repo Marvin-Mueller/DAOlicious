@@ -59,7 +59,7 @@ public sealed class MenuRatingTests
         var pasta = Rate().Dishes[0];
 
         Assert.Equal("Spaghetti al pomodoro", pasta.Name);
-        Assert.Equal([new("pomodoro fresco", false), new("Parmesan", true)], pasta.Lines);
+        Assert.Equal([new("pomodoro fresco", false, "tomate"), new("Parmesan", true, "Parmesan")], pasta.Lines);
     }
 
     [Fact]
@@ -89,6 +89,8 @@ public sealed class MenuRatingTests
         Assert.Equal(RecipeOutputDto.CurrentFlagsVersion, dish.GetProperty("flags_version").GetInt32());
         Assert.True(dish.GetProperty("lines")[1].GetProperty("likely").GetBoolean());
         Assert.Equal("Rahm", dish.GetProperty("likely")[0].GetString());
+        // The canonical name per line lets the app name a point in the menu's words (wish 14d).
+        Assert.Equal("kürbis", dish.GetProperty("lines")[0].GetProperty("name").GetString());
     }
 
     [Fact]

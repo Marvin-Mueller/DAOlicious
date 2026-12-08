@@ -4,8 +4,12 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.EatingOut;
 
-/// <summary>A dish line as shown: the menu's wording, or a likely hidden ingredient (German name).</summary>
-public sealed record SavedDishLine(string Text, bool Likely);
+/// <summary>
+/// A dish line as shown: the menu's wording, or a likely hidden ingredient (German name).
+/// <paramref name="Name"/>: the canonical name it was rated under (null in menus saved before
+/// wish 14d), to name a flagged point in the menu's own words.
+/// </summary>
+public sealed record SavedDishLine(string Text, bool Likely, string? Name = null);
 
 /// <summary>
 /// A rated dish: its lines, the flags exactly as the ingest wrote them (same JSON as a recipe's
@@ -127,7 +131,7 @@ public sealed class MenuStore(string filePath, Lock? gate = null)
                     .Where(d => !string.IsNullOrWhiteSpace(d.Name))
                     .Select(d => new SavedDish(
                         d.Name!.Trim(),
-                        [.. (d.Lines ?? []).Where(l => !string.IsNullOrWhiteSpace(l.Text)).Select(l => new SavedDishLine(l.Text!.Trim(), l.Likely))],
+                        [.. (d.Lines ?? []).Where(l => !string.IsNullOrWhiteSpace(l.Text)).Select(l => new SavedDishLine(l.Text!.Trim(), l.Likely, string.IsNullOrWhiteSpace(l.Name) ? null : l.Name.Trim()))],
                         d.Flags is { ValueKind: JsonValueKind.Array } flags ? flags.GetRawText() : "[]",
                         [.. (d.Likely ?? []).Where(n => !string.IsNullOrWhiteSpace(n))],
                         d.FlagsVersion))];
@@ -154,5 +158,6 @@ public sealed class MenuStore(string filePath, Lock? gate = null)
 
     private sealed record LineRaw(
         [property: JsonPropertyName("text")] string? Text,
-        [property: JsonPropertyName("likely")] bool Likely);
+        [property: JsonPropertyName("likely")] bool Likely,
+        [property: JsonPropertyName("name")] string? Name);
 }
