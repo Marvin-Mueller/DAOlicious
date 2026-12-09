@@ -5,7 +5,12 @@ using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.Data;
 
-/// <summary>Reading written variants (table recipe_variants, ADR 0034, wish 15c).</summary>
+/// <summary>
+/// Reading written variants (table recipe_variants, ADR 0034, wish 15c) and own versions
+/// (wish 43b): only rows on the original and the request household's own rows
+/// (<c>own:&lt;household&gt;</c>, household one without a household); another household's
+/// version is never read.
+/// </summary>
 public sealed partial class SqliteRecipeQuery
 {
     private const string VariantsTable = "recipe_variants";
@@ -23,15 +28,21 @@ public sealed partial class SqliteRecipeQuery
         }
 
         using var cmd = conn.CreateCommand();
+#pragma warning disable CA2100 // fixed column names or literals — no user input
         cmd.CommandText = $"""
             SELECT base, concerns, verdict, ingredients_json, flags_json, instructions_json, changes_json,
                    prep_time_minutes, cook_time_minutes, rest_time_minutes, total_time_minutes,
-                   flags_version, source_hash, written_at
+                   flags_version, source_hash, written_at,
+                   {VariantColumnOrNull(conn, "title")}, {VariantColumnOrNull(conn, "servings")},
+                   {VariantColumnOrNull(conn, "nutrition_json")}
             FROM   {VariantsTable}
-            WHERE  recipe_id = @id
+            WHERE  recipe_id = @id AND (base = @original OR base = @own)
             ORDER  BY base, concerns
             """;
+#pragma warning restore CA2100
         _ = cmd.Parameters.AddWithValue("@id", recipeId);
+        _ = cmd.Parameters.AddWithValue("@original", StoredVariant.OriginalBase);
+        _ = cmd.Parameters.AddWithValue("@own", StoredVariant.OwnBase(household ?? RecipeHouseholds.Home));
         using var reader = cmd.ExecuteReader();
         var variants = new List<StoredVariant>();
         while (reader.Read())
@@ -53,10 +64,23 @@ public sealed partial class SqliteRecipeQuery
                 reader.IsDBNull(10) ? null : reader.GetInt32(10),
                 IsLegacy(reader, 11),
                 reader.GetString(12),
-                reader.GetString(13)));
+                reader.GetString(13),
+                reader.IsDBNull(14) ? null : reader.GetString(14),
+                reader.IsDBNull(15) ? null : reader.GetInt32(15),
+                DeserializeNutrition(reader.IsDBNull(16) ? null : reader.GetString(16))));
         }
 
         return variants;
+    }
+
+    /// <summary>A column of recipe_variants, or "NULL" in a file from before schema 11.</summary>
+    private static string VariantColumnOrNull(SqliteConnection conn, string column)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = $"SELECT COUNT(*) FROM pragma_table_info('{VariantsTable}') WHERE name = @name";
+        _ = cmd.Parameters.AddWithValue("@name", column);
+        var exists = Convert.ToInt64(cmd.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) > 0;
+        return exists ? column : "NULL";
     }
 
     private static bool VariantsTableExists(SqliteConnection connection)

@@ -11,14 +11,12 @@ Design principle (CLAUDE.md):
 
 from __future__ import annotations
 
-import contextlib
 import json
 import sqlite3
 from typing import Any
 
-from daolicious_ingest import departments, kids_steps, storage_rules, techniques
+from daolicious_ingest import departments, kids_steps, storage_rules, techniques, variant_store
 from daolicious_ingest.categorize import suggest_tags
-from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.rules_stamp import current_stamp
 
 # ---------------------------------------------------------------------------
@@ -34,7 +32,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -191,39 +189,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
         )
     """)
 
-    # Written variants of a recipe (ADR 0034 with addendum, wish 15c, write_variant.py): one row
-    # per recipe, base (``original``; ``own`` for wish 43) and the swaps it resolves, stored in
-    # ``concerns`` as ``line=substitute`` by line, joined with ``|``. Lines (each with
-    # ``replaces``) and flags in the same format as ``recipes``; changes_json lists every change
-    # with its reason; source_hash is the hash of the base text it was written from.
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS recipe_variants (
-            recipe_id           TEXT NOT NULL,
-            base                TEXT NOT NULL,
-            concerns            TEXT NOT NULL,
-            ingredients_json    TEXT NOT NULL,
-            instructions_json   TEXT NOT NULL,
-            flags_json          TEXT NOT NULL,
-            changes_json        TEXT NOT NULL,
-            verdict             INTEGER NOT NULL,
-            prep_time_minutes   INTEGER,
-            cook_time_minutes   INTEGER,
-            rest_time_minutes   INTEGER,
-            total_time_minutes  INTEGER,
-            flags_version       INTEGER,
-            rules_stamp         TEXT,
-            source_hash         TEXT NOT NULL,
-            written_at          TEXT NOT NULL,
-            techniques_json     TEXT,
-            PRIMARY KEY (recipe_id, base, concerns)
-        )
-    """)
-    # Techniques of the variant's own steps (docs/features/techniques.md); NULL = older row.
-    variant_columns = {
-        row[1] for row in conn.execute("PRAGMA table_info(recipe_variants)").fetchall()
-    }
-    if "techniques_json" not in variant_columns:
-        conn.execute("ALTER TABLE recipe_variants ADD COLUMN techniques_json TEXT")
+    # Written variants and own versions (variant_store.py).
+    variant_store.create(conn)
 
     _create_memberships(conn)
 
@@ -376,30 +343,7 @@ def upsert_recipe(
             ),
         ),
     )
-    _drop_stale_variants(conn, enriched_recipe)
-
-
-def _drop_stale_variants(conn: sqlite3.Connection, enriched_recipe: dict[str, Any]) -> None:
-    """A recipe written with other text (edit, re-import) loses its written variants.
-
-    Their lines and swap keys point at the old text (ADR 0034 addendum); the app falls back
-    to the derived view until one is written again. Re-rating keeps the text and the variants.
-    """
-    source = RecipeSource(
-        str(enriched_recipe["title"]),
-        tuple(
-            str(item.get("raw", "")).strip()
-            for item in enriched_recipe.get("ingredients", [])
-            if isinstance(item, dict)
-        ),
-        tuple(str(step) for step in enriched_recipe.get("instructions", [])),
-    )
-    # A table not created yet (schema older than version 4) has nothing to drop.
-    with contextlib.suppress(sqlite3.OperationalError):
-        conn.execute(
-            "DELETE FROM recipe_variants WHERE recipe_id = ? AND source_hash <> ?",
-            (enriched_recipe["id"], source.source_hash()),
-        )
+    variant_store.drop_stale(conn, enriched_recipe)
 
 
 def _json_or_null(value: object) -> str | None:

@@ -24,7 +24,8 @@ public static class WrittenVariants
 
     /// <summary>
     /// The variant for the party's adapted view, or null: same swap key, and its own flags
-    /// (evaluated for the party by <paramref name="verdictFor"/>) are Green or Yellow.
+    /// (evaluated for the party by <paramref name="verdictFor"/>) are Green or Yellow. Rows on a
+    /// household's own version (wish 43b) adapt that text, not the original, and are never picked here.
     /// </summary>
     public static StoredVariant? Pick(IEnumerable<StoredVariant> variants, AdaptedRecipe adapted, Func<StoredVariant, Verdict> verdictFor)
     {
@@ -33,7 +34,10 @@ public static class WrittenVariants
         var key = SwapKeyOf(adapted);
         return key.Length == 0
             ? null
-            : variants.FirstOrDefault(v => string.Equals(v.SwapKey, key, StringComparison.Ordinal) && verdictFor(v) != Verdict.Red);
+            : variants.FirstOrDefault(v =>
+                !v.Base.StartsWith(StoredVariant.OwnPrefix, StringComparison.Ordinal)
+                && string.Equals(v.SwapKey, key, StringComparison.Ordinal)
+                && verdictFor(v) != Verdict.Red);
     }
 
     /// <summary>
