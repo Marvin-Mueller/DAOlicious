@@ -88,7 +88,14 @@ public class TraitDoseRepositoryTests
     [InlineData(2, "", "Kirschen", 4, DoseClass.Small)] // 3.5 g cherries, 0.06 g sorbitol per serving
     [InlineData(1, "", "Dörrpflaume", 4, DoseClass.Small)] // 2.5 g prune, 0.17 g sorbitol per serving
     [InlineData(4, "", "Backpflaumen", 4, DoseClass.Large)]
-    [InlineData(4, "", "Trockenaprikosen", 4, DoseClass.Unknown)] // no piece weight for dried apricots
+    [InlineData(1, "", "Trockenaprikosen", 4, DoseClass.Small)] // 2.5 g dried apricot, 0.12 g sorbitol per serving
+    [InlineData(4, "", "getrocknete Aprikosen", 4, DoseClass.Large)] // 10 g dried apricot, 0.46 g sorbitol per serving
+    [InlineData(2, "", "Aprikosenhälften", 4, DoseClass.Small)] // 9 g apricot, 0.07 g sorbitol per serving
+    [InlineData(8, "", "Aprikosenhälften", 4, DoseClass.Large)] // 36 g apricot, 0.29 g sorbitol per serving
+    [InlineData(1, "Stück", "Marillenhälfte", 4, DoseClass.Small)]
+    [InlineData(1, "", "Pfirsichhälfte", 4, DoseClass.Small)] // 18.75 g peach, 0.17 g sorbitol per serving
+    [InlineData(4, "", "Pfirsichhälften", 4, DoseClass.Large)] // 75 g peach, 0.68 g sorbitol per serving
+    [InlineData(1, "", "Nektarinenhälften", 4, DoseClass.Small)] // 17.75 g nectarine, 0.20 g sorbitol per serving
     [InlineData(4, "Bund", "Aprikosen", 4, DoseClass.Unknown)] // unknown unit
     public void Embedded_Sorbitol_PerServing(double amount, string unit, string name, int servings, DoseClass expected)
     {
