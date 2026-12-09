@@ -18,8 +18,10 @@
 // ("" = a bare count like "4 Aprikosen") come from the USDA portion data [FDC] or the FDA raw
 // fruits poster [FDA-RF]: a medium fruit, the larger kind where kinds differ (Medjool dates),
 // rounded up. Swiss Zwetschgen are smaller than the plum weighed there (rather large than
-// wrongly small). A food without a
-// piece weight (dried apricots: only halves are weighed) keeps a bare count "unknown".
+// wrongly small). Dried apricots: a whole one from the UK portion guide [NID-5] (three
+// make 30 g); FDC weighs only halves. Halves ("4 Aprikosenhälften" on a tart, the
+// compound stays the canonical name) have their own keys with half the piece weight.
+// A food without a piece weight keeps a bare count "unknown".
 // A trait without content here is "unknown" for that food and always counts.
 // driedMarkers: word starts in the raw recipe line that mark a dried or candied form. The
 // ingest strips qualifiers ("Aprikosen, getrocknet" -> "aprikose"), so such a line never
@@ -64,14 +66,24 @@
     { "keys": ["aprikose", "aprikosen", "marille", "marillen"], "source": "BLS F201100: sorbitol 0.8 g. Piece: FDC 171697 (NDB 09021) 1 apricot 35 g",
       "contents": { "Sorbitol": 0.8 },
       "units": { "": 35, "stück": 35 } },
-    { "keys": ["trockenaprikose", "trockenaprikosen", "softaprikose", "softaprikosen", "getrocknete aprikose", "getrocknete aprikosen", "aprikosen getrocknet", "aprikose getrocknet"], "source": "BLS F201400: sorbitol 4.6 g",
-      "contents": { "Sorbitol": 4.6 } },
+    { "keys": ["aprikosenhälfte", "aprikosenhälften", "marillenhälfte", "marillenhälften"], "source": "BLS F201100: sorbitol 0.8 g. Half of the FDC apricot (35 g), rounded up",
+      "contents": { "Sorbitol": 0.8 },
+      "units": { "": 18, "stück": 18 } },
+    { "keys": ["trockenaprikose", "trockenaprikosen", "softaprikose", "softaprikosen", "getrocknete aprikose", "getrocknete aprikosen", "aprikosen getrocknet", "aprikose getrocknet"], "source": "BLS F201400: sorbitol 4.6 g. Piece: NID-5 one 30 g portion is three dried apricots",
+      "contents": { "Sorbitol": 4.6 },
+      "units": { "": 10, "stück": 10 } },
     { "keys": ["pfirsich", "pfirsiche"], "source": "BLS F203100: sorbitol 0.86 g. Piece: FDC NDB 09236 medium (2-2/3 in dia) 150 g, FDA-RF 147 g",
       "contents": { "Sorbitol": 0.9 },
       "units": { "": 150, "stück": 150 } },
+    { "keys": ["pfirsichhälfte", "pfirsichhälften"], "source": "BLS F203100: sorbitol 0.86 g. Half of the FDC peach (150 g)",
+      "contents": { "Sorbitol": 0.9 },
+      "units": { "": 75, "stück": 75 } },
     { "keys": ["nektarine", "nektarinen"], "source": "BLS F202100: sorbitol 1.01 g. Piece: FDC NDB 09191 1 fruit (2-1/2 in dia) 142 g, FDA-RF 140 g",
       "contents": { "Sorbitol": 1.1 },
       "units": { "": 142, "stück": 142 } },
+    { "keys": ["nektarinenhälfte", "nektarinenhälften"], "source": "BLS F202100: sorbitol 1.01 g. Half of the FDC nectarine (142 g)",
+      "contents": { "Sorbitol": 1.1 },
+      "units": { "": 71, "stück": 71 } },
     { "keys": ["brombeere", "brombeeren"], "source": "BLS F303100: sorbitol 4.76 g",
       "contents": { "Sorbitol": 4.8 } },
     { "keys": ["knoblauch"], "source": "MU07: high-fructan vegetables 1.2-17.4 g/100 g fw, garlic the highest; clove 3 g (FDC NDB 11215), rounded up to 4 g",
