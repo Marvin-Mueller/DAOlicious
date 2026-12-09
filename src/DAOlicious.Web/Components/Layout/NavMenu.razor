@@ -3,7 +3,8 @@
 @* Places, not actions (importing is the "+" on the recipe list). Same destinations, two
    presentations: inline links in the top bar on wide screens, a bottom tab bar on phones
    (thumb reach), at most five. The diary is a tab because it is daily use (ADR 0025), eating
-   out because the household eats out often and a menu is not a recipe (ADR 0033).
+   out because the household eats out often and a menu is not a recipe (ADR 0033); it opens
+   on the menu, the first thing at the table, the kitchen card is one tap away.
    Household and settings are not a tab: they are set up once and changed rarely (who eats
    today is the "Today for" chips), so they sit behind the round button at the top right,
    like the profile button of iOS apps (MainLayout). CSS decides which one shows. A tab stays active on the pages below it
@@ -12,7 +13,7 @@
     @Item("/", "book", T["Nav.Recipes"], IsRecipes, null)
     @Item("/woche", "calendar", T["Nav.Plan"], Path.StartsWith("woche", StringComparison.Ordinal), "nav-plan")
     @Item("/einkauf", "basket", T["Nav.Shopping"], Path.StartsWith("einkauf", StringComparison.Ordinal), "nav-shopping")
-    @Item("/auswaerts", "utensils", T["Nav.EatingOut"], Path.StartsWith("auswaerts", StringComparison.Ordinal), "nav-eating-out")
+    @Item("/auswaerts/speisekarte", "utensils", T["Nav.EatingOut"], Path.StartsWith("auswaerts", StringComparison.Ordinal), "nav-eating-out")
     @Item(DAOlicious.Web.Diary.DiaryEndpoints.PagePath, "notebook", T["Nav.Diary"], Path.StartsWith("tagebuch", StringComparison.Ordinal), "nav-diary")
 </nav>
 

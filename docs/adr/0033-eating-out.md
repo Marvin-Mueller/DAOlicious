@@ -60,7 +60,7 @@ read-only), the same rating (`VerdictRule`, `FlaggedIngredient`), the five-place
    belongs to the Recipes tab (the tab stays active, as for import and recipe pages). It
    follows "Today for" (party chips on top, ADR 0006) and has a segmented control
    **Küchenkarte · Speisekarte**. Entry points: a row in the "Today for" sheet ("Auswärts
-   essen"), an app-icon shortcut, a quiet "Küchenkarte" link on the person page (UI word, glossary: not „Allergiekarte“), help
+   essen"), an app-icon shortcut, a quiet "Küchenkarte" link on the person page (UI word then; renamed „Allergiekarte“ on 2026-12-09, see the end), help
    and a tour. The card page joins the pages the service worker keeps (ADR 0017), because
    restaurants often have no signal.
 4. **Sharing the card** uses the existing share pattern (`RecipeShare`, Web Share API with
@@ -103,3 +103,10 @@ card (it hung off the "Today for" sheet and the person page). `/auswaerts` is no
 tab (`nav-eating-out`, between Shopping and Diary); the "Today for" sheet and the person
 page keep their links. This replaces the rejected "sixth tab" alternative above: there is
 no sixth tab, the slot came from settings.
+The tab opens on the menu (`/auswaerts/speisekarte`), which also comes first in the segmented
+control: at the table the menu is read before the card is shown to order (Marvin,
+2026-12-08). The service worker keeps and pins that page too, so the tab opens without
+signal and the pinned card stays one tap away.
+The UI word "Küchenkarte" read like a menu; Marvin chose „Allergiekarte“ (2026-12-09), the
+term guests and staff know, although the card also covers intolerances (en "allergy card",
+es "tarjeta de alergias", dialects "Allergiechärtli").
