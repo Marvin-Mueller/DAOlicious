@@ -71,3 +71,38 @@ test('A staple marked on the list shows as "Nicht da" at home', async ({ page })
   await expect(page.locator('[data-absent-staple]', { hasText: 'Reisnudeln' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+// Wish 47b part 2: a staple that is neither at home nor open on the list offers "Auf die Liste"
+// in its sheet; one tap puts it on the list, marked "Nachkaufen".
+test('A missing staple goes on the list from its sheet at home', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+  await page.goto('/einkauf');
+  await page.locator('#shop-add-name').fill('Kokosmilch');
+  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await page.getByRole('button', { name: /Kokosmilch/ }).and(page.locator('.shop-move__open')).click();
+  const sheet = page.locator('.shop-move:popover-open');
+  await afterPost(page, () => sheet.locator('label.toggle', { hasText: 'Immer im Haus' }).click());
+  await expect(page.locator('.shop-move:popover-open')).toHaveCount(0);
+  // Ticked off (bought, not put away): no longer open on the list, not at home either.
+  await afterPost(page, () => page.locator('.shop-item', { hasText: 'Kokosmilch' }).click());
+
+  await page.goto('/einkauf/zuhause');
+  const row = page.locator('[data-absent-staple]', { hasText: 'Kokosmilch' });
+  await expect(row).toContainText('Nicht da');
+  await expect(row).not.toContainText('steht auf der Liste');
+  await row.click();
+  const absent = page.locator('.pantry-sheet:popover-open');
+  const toList = absent.getByRole('button', { name: 'Auf die Liste' });
+  await expect(toList).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await afterPost(page, () => toList.click());
+  await expect(page.locator('.pantry-sheet:popover-open')).toHaveCount(0);
+  await expect(page.locator('[data-absent-staple]', { hasText: 'Kokosmilch' })).toContainText('Nicht da · steht auf der Liste');
+
+  await page.goto('/einkauf');
+  const line = page.locator('.shop-item[aria-pressed="false"]', { hasText: 'Kokosmilch' });
+  await expect(line.locator('[data-restock-note]')).toHaveText('Nachkaufen');
+  expect(errors).toEqual([]);
+});
