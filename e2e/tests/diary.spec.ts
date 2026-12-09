@@ -198,6 +198,9 @@ test('Diary: an ingredient offer is accepted with the amount set in it, shows on
     await expect(offers).toContainText('mittlere Menge');
     const amount = offers.getByLabel('Menge pro Portion');
     await expect(amount).toHaveValue('75');
+    // The person's own amounts show under the stepper: all five meals had 75 g.
+    await expect(offers.locator('.diary-offer__logged')).toHaveText('Deine Mahlzeiten: jedes Mal 75 g');
+    await expect(amount).toHaveAccessibleDescription('Deine Mahlzeiten: jedes Mal 75 g');
     await expectNoHorizontalScroll(page);
 
     // The amount is set right in the offer: minus steps down by 5 g before "Ja, zählen".

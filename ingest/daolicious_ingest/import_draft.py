@@ -41,8 +41,8 @@ from typing import Any
 
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.households import refuse_shared
-from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
+from daolicious_ingest.recipe_build import KeptRoles, build_recipe_dict, stored_roles
 from daolicious_ingest.recipe_images import _IMAGE_DIR_NAME, download_recipe_image
 from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_web import canonical_url
@@ -85,17 +85,29 @@ def _lines(value: Any) -> list[str]:  # noqa: ANN401 -- JSON value
     return [str(v).strip() for v in value if str(v).strip()] if isinstance(value, list) else []
 
 
-def _existing_image(db_path: str, recipe_id: str) -> str | None:
+_STORED_QUERIES = {
+    "image_path": "SELECT image_path FROM recipes WHERE id = ?",
+    "ingredients_json": "SELECT ingredients_json FROM recipes WHERE id = ?",
+}
+
+
+def _stored(db_path: str, recipe_id: str, column: str) -> str | None:
+    """One column of the stored row (a key of ``_STORED_QUERIES``), None if absent."""
     if not Path(db_path).exists():
         return None
     conn = connect(db_path)
     try:
-        row = conn.execute("SELECT image_path FROM recipes WHERE id = ?", (recipe_id,)).fetchone()
+        row = conn.execute(_STORED_QUERIES[column], (recipe_id,)).fetchone()
     except sqlite3.OperationalError:
         return None
     finally:
         conn.close()
     return str(row[0]) if row and row[0] else None
+
+
+def _kept_roles(db_path: str, recipe_id: str) -> KeptRoles:
+    """Roles of the stored lines, so an edit keeps them for lines it did not change."""
+    return stored_roles(_stored(db_path, recipe_id, "ingredients_json"))
 
 
 def import_draft(  # noqa: PLR0913 -- all parameters are injection points
@@ -110,6 +122,7 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     role_classifier: RoleClassifier | None = None,
     translator: translation.RecipeTranslator | None = None,
     translate: bool = True,
+    keep_roles: bool = False,
 ) -> dict[str, Any]:
     """Rate *draft* like a scraped recipe and store it. Returns the enriched dict.
 
@@ -118,6 +131,9 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
 
     Like a link import, the stored recipe is translated right away (ADR 0008 step 2)
     unless *translate* is false ("refresh all" translates everything afterwards).
+
+    With *keep_roles* (an edit from the web app) unchanged lines of the stored row keep their
+    structural role (``recipe_build``); "refresh all" leaves it off so new role rules apply.
     """
     title = str(draft.get("title") or "").strip()
     ingredients = _lines(draft.get("ingredients"))
@@ -141,7 +157,8 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     classifier = (
         role_classifier if role_classifier is not None else default_role_classifier(db_path)
     )
-    recipe = _build_recipe_dict(source_url, recipe_id, raw, classifier)
+    kept = _kept_roles(db_path, recipe_id) if keep_roles else None
+    recipe = build_recipe_dict(source_url, recipe_id, raw, classifier, kept)
     enriched = (score_fn if score_fn is not None else score_recipe)(recipe)
     enriched["id"] = recipe_id
     enriched["origin"] = origin
@@ -161,7 +178,7 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
         if image_url
         else None
     )
-    enriched["image_path"] = new_image or _existing_image(db_path, recipe_id)
+    enriched["image_path"] = new_image or _stored(db_path, recipe_id, "image_path")
 
     conn = connect(db_path)
     try:
@@ -266,6 +283,7 @@ def main(argv: list[str] | None = None) -> int:
             ingested_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
             draft_name=path.parent.name,
             household=args.household,
+            keep_roles=True,
         )
     except (OSError, ValueError) as exc:
         print(f"  ERR     {path}  -- {exc}")

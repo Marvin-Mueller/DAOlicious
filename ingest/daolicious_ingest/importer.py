@@ -22,10 +22,9 @@ from typing import Any, TypedDict
 
 from daolicious_ingest import step_media
 from daolicious_ingest import translate_recipes as translation
-from daolicious_ingest.cooking_context import detect_context
 from daolicious_ingest.households import join_existing
-from daolicious_ingest.llm_role import RecipeContext, RoleClassifier, default_role_classifier
-from daolicious_ingest.parse_ingredients import parse_ingredient
+from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
+from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.recipe_images import _IMAGE_DIR_NAME, download_recipe_image
 from daolicious_ingest.score_bridge import score_recipe as _default_score_fn
 from daolicious_ingest.scrape_chefkoch import RobotsBlockedError
@@ -37,11 +36,6 @@ from daolicious_ingest.scrape_web import (
     validate_recipe_url,
 )
 from daolicious_ingest.scrape_web import scrape_any as _default_scrape_fn
-from daolicious_ingest.structural_role import (
-    assign_role,
-    build_ingredient_signals,
-    is_borderline,
-)
 from daolicious_ingest.write_db import (
     HOME_HOUSEHOLD,
     add_membership,
@@ -96,104 +90,6 @@ def _ok_result(url: str, enriched: dict[str, Any]) -> ImportResult:
 
 
 _TIMES = ("prep_time_minutes", "cook_time_minutes", "rest_time_minutes", "total_time_minutes")
-
-
-def _build_recipe_dict(
-    url: str,
-    recipe_id: str,
-    raw_recipe: dict[str, Any],
-    role_classifier: RoleClassifier | None = None,
-) -> dict[str, Any]:
-    """Parse ingredients, assign roles + cooking contexts, build the scorer-ready dict.
-
-    This is the same logic as in ``pipeline.run_pipeline`` but extracted so
-    both ``run_pipeline`` (via pipeline.py) and ``import_url`` can call it
-    without duplicating code.
-
-    Parameters
-    ----------
-    url:
-        The original recipe URL (used as fallback for source_url).
-    recipe_id:
-        Pre-computed stable ID (``chefkoch-<digits>``).
-    raw_recipe:
-        Dict as returned by the scrape function (title, source_url,
-        ingredients, instructions keys).
-    role_classifier:
-        Optional LLM tie-breaker (see ``llm_role``). Asked once, only about
-        ingredients whose heuristic score is borderline; ``None`` keeps the
-        pure heuristic.
-
-    Returns
-    -------
-    dict[str, Any]
-        Recipe dict suitable for passing to the score function.
-    """
-    raw_ingredient_lines: list[str] = raw_recipe.get("ingredients", [])
-    parsed = [parse_ingredient(line) for line in raw_ingredient_lines]
-    recipe_title: str = raw_recipe.get("title", "")
-
-    total_amount = sum(p.amount for p in parsed if p.amount is not None) or 1.0
-    total_ingredients = len(parsed)
-
-    instructions: list[str] = raw_recipe.get("instructions", [])
-    instructions_text = " ".join(instructions).lower() if instructions else ""
-
-    ingredient_dicts = []
-    borderline_names: list[str] = []
-    borderline_indices: list[int] = []
-    for idx, p in enumerate(parsed):
-        signals = build_ingredient_signals(
-            p, idx, total_ingredients, total_amount, recipe_title, instructions_text
-        )
-        role = assign_role(signals)
-        cooking_context = detect_context(p.raw, p.name, instructions)
-        if p.name and is_borderline(signals):
-            borderline_indices.append(idx)
-            if p.name not in borderline_names:
-                borderline_names.append(p.name)
-        ingredient_dicts.append(
-            {
-                "raw": p.raw,
-                "canonical_name": p.name,
-                "amount": p.amount,
-                "unit": p.unit,
-                "role": role,
-                "context": cooking_context,
-            }
-        )
-
-    if role_classifier is not None and borderline_names:
-        context = RecipeContext(
-            title=recipe_title,
-            ingredient_lines=raw_ingredient_lines,
-            instructions=instructions,
-        )
-        llm_roles = role_classifier.classify(context, borderline_names)
-        # Only the borderline lines change; a second, clear-cut line with the
-        # same ingredient (e.g. butter for the pan) keeps its heuristic role.
-        for idx in borderline_indices:
-            llm_role = llm_roles.get(parsed[idx].name)
-            if llm_role is not None:
-                ingredient_dicts[idx]["role"] = llm_role
-
-    return {
-        "id": recipe_id,
-        "title": recipe_title,
-        "source_url": raw_recipe.get("source_url", url),
-        "ingredients": ingredient_dicts,
-        "instructions": instructions,
-        # Preparation times (minutes) carried through from the scraper; absent
-        # values stay None.  See scrape_chefkoch.extract_preparation_times.
-        "prep_time_minutes": raw_recipe.get("prep_time_minutes"),
-        "cook_time_minutes": raw_recipe.get("cook_time_minutes"),
-        "rest_time_minutes": raw_recipe.get("rest_time_minutes"),
-        "total_time_minutes": raw_recipe.get("total_time_minutes"),
-        # Portions the amounts are for (servings.py); None = unknown, no scaling.
-        "servings": raw_recipe.get("servings"),
-        # Source image URL; the actual download happens in import_url.
-        "image_url": raw_recipe.get("image_url"),
-    }
 
 
 # ---------------------------------------------------------------------------
@@ -278,7 +174,7 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
     )
 
     raw_recipe = effective_scrape(url)
-    recipe_dict = _build_recipe_dict(url, recipe_id, raw_recipe, effective_classifier)
+    recipe_dict = build_recipe_dict(url, recipe_id, raw_recipe, effective_classifier)
     enriched = effective_score(recipe_dict)
 
     enriched["origin"] = "chefkoch" if recipe_id.startswith("chefkoch-") else "web"

@@ -32,6 +32,9 @@ public sealed partial class DiaryEndpointTests
         // The amount is set in the offer itself: the shared stepper, starting at the offer's median.
         Assert.Matches("<input id=\"offer-amount-0\" type=\"number\" name=\"grams\"[^>]*value=\"15\"[^>]*required", page);
         Assert.Contains("aria-label=\"Parmesan: mehr\"", page, StringComparison.Ordinal);
+        // The person's own amounts under the stepper, described for screen readers.
+        Assert.Contains("<p id=\"offer-logged-0\" class=\"diary-offer__logged\">Deine Mahlzeiten: 8 bis 30 g</p>", page, StringComparison.Ordinal);
+        Assert.Matches("<input id=\"offer-amount-0\"[^>]*aria-describedby=\"offer-logged-0\"", page);
 
         var yes = await PostAsync("/tagebuch/schwelle-zutat", ("personId", ProfileStore.DefaultId), ("food", "parmesan"), ("grams", "15"), ("answer", "ja"));
         Assert.EndsWith("eingetragen=schwelle-zutat-Parmesan", yes.Headers.Location?.OriginalString, StringComparison.Ordinal);
