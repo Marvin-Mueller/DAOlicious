@@ -55,4 +55,12 @@ public sealed class TodayGlanceTests
 
         Assert.Equal(["first"], meals.Select(m => m.Id));
     }
+
+    [Fact]
+    public void FreshAhead_MealsFromTheFreezer_Skipped()
+    {
+        var frozen = Meal("frozen", "2026-12-09") with { FromFreezer = true };
+
+        Assert.Equal(["cooked"], TodayGlance.FreshAhead([frozen, Meal("cooked", "2026-12-10")], Today, new Dictionary<string, LeftoverRole>()).Select(m => m.Id));
+    }
 }

@@ -28,6 +28,7 @@ ANSWER = {
     "name": "Tomaten  Sauce\nlaktosefrei",
     "brand": "Demo",
     "quantity": "500 g",
+    "serving_size": "Portion\n125 g",
     "ingredients_text": "Tomaten 80 %,\nSalz, Rahm, Laktase",
     "trace_traits": ["Celery", "Unicorn", "Celery"],
 }
@@ -74,6 +75,7 @@ def test_photo_is_read_with_one_request_into_label_json(tmp_path: Path) -> None:
         "name": "Tomaten Sauce laktosefrei",
         "brand": "Demo",
         "quantity": "500 g",
+        "serving": "Portion 125 g",
         "ingredients": "Tomaten 80 %, Salz, Rahm, Laktase",
         "traces": ["Celery"],
     }
@@ -163,6 +165,24 @@ def test_checked_label_is_rated_like_an_open_food_facts_list(tmp_path: Path) -> 
     assert row["lines"][0]["raw"] == "Rahm" + LACTOSE_FREE_MARK
     assert _stored(db) == ("Rahmsauce laktosefrei", STATE_OK, '["Celery"]', 1)
     assert _off_row(db) is None
+
+
+def test_the_serving_read_from_the_label_bounds_each_line(tmp_path: Path) -> None:
+    db = str(tmp_path / "recipes.db")
+    seen: list[dict[str, Any]] = []
+
+    def score(recipe: dict[str, Any]) -> dict[str, Any]:
+        seen.append(recipe)
+        return _fake_score(recipe)
+
+    with_serving = _label_file(tmp_path, ingredients="Tomaten 80 %, Salz", serving="Portion 30 g")
+    product_import.import_label(EAN13, with_serving, db, score=score)
+    without = _label_file(tmp_path, ingredients="Tomaten 80 %, Salz")
+    product_import.import_label(EAN13, without, db, score=score)
+
+    # 80 % of 30 g; salt after the last printed share is bounded by it too.
+    assert [line["amount"] for line in seen[0]["ingredients"]] == [24.0, 24.0]
+    assert [line["amount"] for line in seen[1]["ingredients"]] == [None, None]
 
 
 def test_a_label_belongs_to_its_household_only(tmp_path: Path) -> None:
