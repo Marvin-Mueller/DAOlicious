@@ -146,6 +146,34 @@ public sealed class SubstituteRankingTests
     }
 
     [Fact]
+    public void Pick_ComesFirst_BeforeTheBalance()
+    {
+        var recipe = Gratin(LactoseFreeCream, OatCream, SoyCream);
+        static string? Soy(string original)
+        {
+            return original == "sahne" ? "sojasahne" : null;
+        }
+
+        Assert.Equal([2, 0, 1], SubstituteRanking.Order(recipe.Flags[0], Answers(), Soy)!);
+        Assert.Equal([2, 1, 0], SubstituteRanking.Order(recipe.Flags[0], Answers(("Haferrahm", 3)), Soy)!);
+        Assert.Null(SubstituteRanking.Order(recipe.Flags[0], Answers(), _ => "Laktosefreie Sahne"));
+        Assert.Null(SubstituteRanking.Order(recipe.Flags[0], Answers(), _ => "Mandelsahne"));
+    }
+
+    [Fact]
+    public void Pick_ThatDoesNotFitTheParty_IsSkipped_VerdictUnchanged()
+    {
+        // Picked lactose-free cream: chosen for lactose only, skipped for a milk allergy.
+        var recipe = Gratin(OatCream, LactoseFreeCream);
+        var ranked = SubstituteRanking.Apply(recipe, SubstituteRanking.Orders(recipe, Answers(), _ => "Laktosefreie Sahne"));
+
+        Assert.Equal("Laktosefreie Sahne", Assert.Single(ranked.EvaluatedFor([LactoseOnly]).Flags).SuggestedSubstitution!.ToDisplay);
+        Assert.Equal("Haferrahm", Assert.Single(ranked.EvaluatedFor([MilkAllergy]).Flags).SuggestedSubstitution!.ToDisplay);
+        Assert.Equal(recipe.EvaluatedFor([MilkAllergy]).Verdict, ranked.EvaluatedFor([MilkAllergy]).Verdict);
+        Assert.Equal(recipe.EvaluatedFor([LactoseOnly]).Verdict, ranked.EvaluatedFor([LactoseOnly]).Verdict);
+    }
+
+    [Fact]
     public void OriginalKey_IsTheCanonicalName()
     {
         Assert.Equal("sahne", SubstituteRanking.OriginalKey(Gratin(OatCream).Flags[0]));
