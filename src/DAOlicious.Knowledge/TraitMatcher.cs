@@ -45,7 +45,7 @@ public sealed record TraitEntry(
     FoodTraits MayContain,
     LactoseLoad? Lactose,
     IReadOnlyList<TraitAlternative> Alternatives,
-    /// <summary>true = names a non-pork animal species ("Rind", "Huhn").</summary>
+    /// <summary>true = names a non-pork animal species ("Rind", "Huhn"): cancels "may be pork or mammal meat".</summary>
     bool Species = false);
 
 /// <summary>
@@ -136,7 +136,9 @@ public sealed partial class TraitMatcher
         var entries = (raw.Entries ?? []).ConvertAll(e =>
         {
             // Single tree nuts sit under "nuts": "Mandel" is nuts too, "Nüsse" may be any nut.
-            var (contains, may) = TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key));
+            // Likewise pork and mammal meat under "meat" (MeatKinds).
+            var (nutContains, nutMay) = TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key));
+            var (contains, may) = MeatKinds.Normalize(nutContains, nutMay, e.Species);
             return new TraitEntry(
                 Fold(e.Key ?? throw new InvalidOperationException("Trait entry without key.")),
                 ParseMode(e.Match, e.Key),
@@ -150,7 +152,7 @@ public sealed partial class TraitMatcher
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
             Fold(q.Key ?? throw new InvalidOperationException("Qualifier without key.")),
             ParseMode(q.Match, q.Key),
-            TreeNutKinds.WithKinds(ParseTraits(q.Removes, q.Key)),
+            MeatKinds.WithKinds(TreeNutKinds.WithKinds(ParseTraits(q.Removes, q.Key))),
             q.RemovesLactose,
             ParseTraits(q.RemovesAlong, q.Key)));
 
@@ -195,13 +197,16 @@ public sealed partial class TraitMatcher
 
         var matched = found.ConvertAll(f => f.Entry);
         var contains = matched.Aggregate(FoodTraits.None, (all, e) => all | Own(e, e.Contains));
-        var may = found.Aggregate(FoodTraits.None, (all, f) => all | Own(f.Entry, MayOf(f, found, text)));
-        if (matched.Any(e => e.Species))
+        // "Rindfleisch", "Hackfleisch vom Rind": the species is named, so the generic "might be
+        // pork" or "might be mammal meat" of the head word does not apply. Only within the part
+        // of the line the species belongs to: in "Hähnchenbrust und Hackfleisch" the mince may
+        // still be pork or beef (alpha-gal must not be hidden by a neighbour).
+        var named = NamedBySpecies(found, SegmentStarts(text, canonicalContent, rawContent));
+        var may = found.Aggregate(FoodTraits.None, (all, f) =>
         {
-            // "Rindfleisch", "Kalbsschnitzel": the species is named, so the generic
-            // "might be pork" of the head word does not apply.
-            may &= ~FoodTraits.Pork;
-        }
+            var own = MayOf(f, found, text);
+            return all | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+        });
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
 
@@ -211,9 +216,7 @@ public sealed partial class TraitMatcher
         // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
-        var excluded = FindLongestMatches(Fold($"{canonicalWithout} {rawWithout}"))
-            .Aggregate(FoodTraits.None, (all, f) => all | TreeNutKinds.WithKinds(
-                (f.Entry.Contains & TreeNutKinds.All) != FoodTraits.None ? f.Entry.Contains & ~FoodTraits.TreeNuts : f.Entry.Contains));
+        var excluded = Excludes(FindLongestMatches(Fold($"{canonicalWithout} {rawWithout}")));
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;

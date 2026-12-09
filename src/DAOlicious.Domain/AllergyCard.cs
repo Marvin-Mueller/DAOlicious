@@ -64,7 +64,8 @@ public static class AllergyCard
 
     /// <summary>Traits that hide in stock and stock cubes.</summary>
     private const FoodTraits InStock =
-        FoodTraits.Celery | FoodTraits.Gluten | FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Fish | FoodTraits.Fructans;
+        FoodTraits.Celery | FoodTraits.Gluten | FoodTraits.Meat | FoodTraits.MammalMeat | FoodTraits.Pork | FoodTraits.Fish
+        | FoodTraits.Fructans;
 
     /// <summary>Traits that hide in sauces, dressings and marinades.</summary>
     private const FoodTraits InSauce =

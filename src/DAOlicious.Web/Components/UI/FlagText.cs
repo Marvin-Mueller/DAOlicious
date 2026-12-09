@@ -34,9 +34,9 @@ public static class FlagText
             contains.Add(flag.Lactose == "Low" ? t["Why.Content.LactoseLow"] : t["Why.Content.LactoseHigh"]);
         }
 
-        contains.AddRange(TraitLabels(t, concerns.Traits));
+        contains.AddRange(TraitLabels(t, concerns.Traits, certain: true));
 
-        var uncertain = TraitLabels(t, UncertainNuts(concerns.Traits, concerns.UncertainTraits));
+        var uncertain = TraitLabels(t, UncertainNuts(concerns.Traits, concerns.UncertainTraits), certain: false);
         if (uncertain.Count > 0)
         {
             clauses.Add(t["Why.MayContain", TextRef.List(uncertain)]);
@@ -196,12 +196,19 @@ public static class FlagText
         return saysNuts ? uncertain & ~TreeNutKinds.All : uncertain;
     }
 
-    private static List<string> TraitLabels(Texts t, FoodTraits traits)
+    private static List<string> TraitLabels(Texts t, FoodTraits traits, bool certain)
     {
-        // Pork is a kind of meat: say "pork" only, not "meat and pork".
-        if (traits.HasFlag(FoodTraits.Pork))
+        // Pork is a kind of mammal meat, mammal meat a kind of meat: name only the narrowest
+        // ("pork", not "meat and pork"). Certain pork is certain mammal meat; "may be pork" does
+        // not say whether it may be beef, so both stay ("Hackfleisch").
+        if ((traits & MeatKinds.All) != FoodTraits.None)
         {
             traits &= ~FoodTraits.Meat;
+        }
+
+        if (certain && traits.HasFlag(FoodTraits.Pork))
+        {
+            traits &= ~FoodTraits.MammalMeat;
         }
 
         // Likewise a named nut: "almonds", not "tree nuts and almonds".
