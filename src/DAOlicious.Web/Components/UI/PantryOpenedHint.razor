@@ -1,7 +1,8 @@
 @using DAOlicious.Data
-@* Opened too long (docs/features/pantry.md point 5, wish 20d): one quiet line with a clock on a pantry row,
-   only on the last days by the stored rule and after them. Muted text, never a traffic-light
-   colour, never a verdict; the item sheet names the rule and its source. *@
+@* Opened too long (docs/features/pantry.md point 5, wish 20d) and frozen too long (docs/features/meal-prep.md
+   point 4): one quiet line with a clock on a pantry row, only on the last days by the stored rule
+   and after them. Muted text, never a traffic-light colour, never a verdict; the item sheet names
+   the rule and its source. *@
 @if (Hint is { } hint && (hint.Soon || hint.TooLong))
 {
     <span class="pantry-item__keeps" data-testid="pantry-keeps">
@@ -11,8 +12,20 @@
             : T.Plural("Pantry.Keeps.Soon", hint.Rule.OpenedDays))
     </span>
 }
+else if (Frozen is { } frozen && (frozen.Soon || frozen.TooLong))
+{
+    <span class="pantry-item__keeps" data-testid="pantry-keeps">
+        <Icon Name="clock" />
+        @(frozen.TooLong
+            ? T.Plural("Freezer.Keeps.TooLong", frozen.Rule.FrozenMonths)
+            : T.Plural("Freezer.Keeps.Soon", frozen.Rule.FrozenMonths))
+    </span>
+}
 
 @code {
     /// <summary>The item's opened hint; null when it is closed or no rule fits.</summary>
     [Parameter] public OpenedHint? Hint { get; set; }
+
+    /// <summary>The freezer hint of a frozen dish; null for any other row or when no rule fits.</summary>
+    [Parameter] public FrozenHint? Frozen { get; set; }
 }
