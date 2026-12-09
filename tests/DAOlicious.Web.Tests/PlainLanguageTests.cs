@@ -1,0 +1,179 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Appearance;
+using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.Profiles;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>
+/// Plain language (docs/plans/display-settings.md, point 4): the device switch, the ".Plain"
+/// lookup with fallback, and the plain set that must exist in de, en and es.
+/// </summary>
+public sealed partial class PlainLanguageTests : IDisposable
+{
+    /// <summary>
+    /// The texts that decide what is safe to eat, plus the recipe list's empty states. Each needs
+    /// a plain version; extending the set means adding the key here and its ".Plain" in de, en, es.
+    /// </summary>
+    private static readonly string[] PlainKeys =
+    [
+        "About.Disclaimer", "About.Text",
+        "Home.Empty.Text", "Home.NoneTolerated.Text", "Home.NotFound.TextTolerated",
+        "Verdict.Green.Explanation", "Verdict.Green.Own", "Verdict.Green.Small",
+        "Verdict.Yellow.Explanation", "Verdict.Red.Explanation",
+        "Why.Contains", "Why.Content.Amines", "Why.DaoInhibitor", "Why.Defining", "Why.Fallback",
+        "Why.FreshOnly", "Why.Garnish", "Why.Gut", "Why.ListedAvoid", "Why.ListedUncertain",
+        "Why.ListedUncertainFresh", "Why.MayContain", "Why.Partial", "Why.Personal", "Why.Releases",
+        "Why.Salicylates", "Why.SmallAmount", "Why.Sparingly", "Why.Tolerated", "Why.ToleratedUpTo",
+    ];
+
+    public static TheoryData<string> PlainSet() => [.. PlainKeys];
+
+    private static readonly UiLanguage[] Written = [UiLanguage.German, UiLanguage.English, UiLanguage.Spanish];
+
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-plain-" + Guid.NewGuid().ToString("N"));
+    private readonly ProfileTestFactory _factory;
+    private readonly HttpClient _client;
+
+    public PlainLanguageTests()
+    {
+        _factory = new ProfileTestFactory(new FakeRecipeQuery(), new ProfileStore(Path.Combine(_dir, "profiles.json")));
+        _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _client.Dispose();
+        _factory.Dispose();
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(PlainSet))]
+    public void EveryKeyOfThePlainSet_HasAPlainVersion_WithTheSamePlaceholders(string key)
+    {
+        foreach (var lang in Written)
+        {
+            var file = TextCatalog.ReadFile(lang);
+            Assert.True(file.ContainsKey(key), $"{lang.Code}: {key}");
+            Assert.True(file.TryGetValue(key + TextCatalog.PlainSuffix, out var plain), $"{lang.Code}: {key}.Plain missing");
+            Assert.Equal(Placeholders(file[key]), Placeholders(plain));
+        }
+    }
+
+    [Fact]
+    public void EveryPlainKey_BelongsToThePlainSet()
+    {
+        var outside = TextCatalog.ReadFile(UiLanguage.German).Keys
+            .Where(k => k.EndsWith(TextCatalog.PlainSuffix, StringComparison.Ordinal))
+            .Select(k => k[..^TextCatalog.PlainSuffix.Length])
+            .Except(PlainKeys, StringComparer.Ordinal);
+
+        Assert.Empty(outside);
+    }
+
+    [Fact]
+    public void Disclaimer_StaysNoMedicalPromise_InPlainLanguage()
+    {
+        Assert.Contains("kein medizinisches Versprechen", Texts.For(UiLanguage.German, plain: true)["About.Disclaimer"], StringComparison.Ordinal);
+        Assert.Contains("no medical promise", Texts.For(UiLanguage.English, plain: true)["About.Disclaimer"], StringComparison.Ordinal);
+        Assert.Contains("promesa médica", Texts.For(UiLanguage.Spanish, plain: true)["About.Disclaimer"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Plain_PrefersThePlainVersion_AndFallsBackToTheNormalText()
+    {
+        var plain = Texts.For(UiLanguage.German, plain: true);
+        var normal = Texts.For(UiLanguage.German);
+
+        Assert.Equal("Eine wichtige Zutat passt nicht. Es gibt keinen Ersatz dafür.", plain["Verdict.Red.Explanation"]);
+        Assert.Equal("Eine tragende Zutat passt nicht und lässt sich nicht ersetzen.", normal["Verdict.Red.Explanation"]);
+        Assert.Equal(normal["Verdict.Red"], plain["Verdict.Red"]); // labels stay the app's fixed terms
+        Assert.Equal(normal["Theme.Title"], plain["Theme.Title"]);
+    }
+
+    [Fact]
+    public void Dialects_ShowGermanPlainLanguage_WithSwissSpelling()
+    {
+        var zurich = Texts.For(UiLanguage.Zurich, plain: true);
+
+        Assert.Equal("Das ist kein medizinisches Versprechen. „Passt“ heisst: laut Liste verträglich. Wie viel du verträgst, testest du selbst.", zurich["About.Disclaimer"]);
+        Assert.Equal("Passt nöd", zurich["Verdict.Red"]);
+    }
+
+    [Fact]
+    public void Reason_InPlainLanguage_StillNamesEveryCause()
+    {
+        var flag = new FlaggedIngredientDto("Tomate", "defining", "Avoid", ["HighHistamineContent", "HistamineLiberator"], false, "None", null);
+
+        var text = Texts.For(UiLanguage.German, plain: true).Reason(flag, new Concerns(true, false, FoodTraits.None, FoodTraits.None));
+
+        Assert.Equal("Hat Histamin drin und lässt den Körper Histamin freisetzen.", text);
+    }
+
+    [Theory]
+    [InlineData("an", true)]
+    [InlineData("ON", true)]
+    [InlineData("aus", false)]
+    [InlineData(null, false)]
+    [InlineData("\"><script>", false)]
+    public void Parse_OnlyOnValuesSwitchItOn(string? value, bool expected) =>
+        Assert.Equal(expected, PlainLanguagePreference.Parse(value));
+
+    [Fact]
+    public async Task Choose_On_SetsCookie_AndRedirectsBack()
+    {
+        var resp = await _client.GetAsync(new Uri("/darstellung?einfach=an&returnUrl=%2Fprofile", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal("/profile", resp.Headers.Location?.OriginalString);
+        var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
+        Assert.StartsWith($"{PlainLanguagePreference.CookieName}=an", cookie, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Choose_Off_DeletesCookie()
+    {
+        var resp = await _client.GetAsync(new Uri("/darstellung?einfach=aus", UriKind.Relative));
+
+        var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
+        Assert.StartsWith($"{PlainLanguagePreference.CookieName}=", cookie, StringComparison.Ordinal);
+        Assert.Contains("expires=Thu, 01 Jan 1970", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Settings_WithCookie_ShowPlainTexts_AndMarkTheChoice()
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/profile");
+        req.Headers.Add("Cookie", $"{PlainLanguagePreference.CookieName}=an");
+
+        var html = await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
+
+        Assert.Contains("Wir prüfen jede Zutat. Dabei schauen wir", html, StringComparison.Ordinal);
+        Assert.Contains("einfach=an&amp;returnUrl=%2Fprofile\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Settings_WithoutCookie_ShowNormalTexts()
+    {
+        var html = await (await _client.GetAsync(new Uri("/profile", UriKind.Relative))).Content.ReadAsStringAsync();
+
+        Assert.Contains("Wir prüfen jede Zutat auf Histamin", html, StringComparison.Ordinal);
+        Assert.Contains("einfach=aus&amp;returnUrl=%2Fprofile\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+    }
+
+    private static string[] Placeholders(string text) =>
+        [.. PlaceholderRegex().Matches(text).Select(m => m.Value).Distinct().Order(StringComparer.Ordinal)];
+
+    [GeneratedRegex(@"\{\d+\}")]
+    private static partial Regex PlaceholderRegex();
+}

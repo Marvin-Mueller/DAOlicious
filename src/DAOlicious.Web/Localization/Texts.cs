@@ -33,28 +33,33 @@ public sealed record TextRef(string Key, IReadOnlyList<object?> Args)
 /// The texts of one request in its language. Inject in components as <c>@inject Texts T</c>
 /// and write <c>@T["Area.Key"]</c>, <c>@T["Area.Key", arg]</c> or <c>@T.Plural("Area.Key", n)</c>.
 /// Keys live in <c>Locales/de.json</c> (source) and every other language file.
+/// With <paramref name="plain"/> (the device's plain language switch), a key's <c>.Plain</c>
+/// version is shown where one exists (docs/plans/display-settings.md, point 4).
 /// </summary>
-public sealed class Texts(UiLanguage language, TextCatalog catalog)
+public sealed class Texts(UiLanguage language, TextCatalog catalog, bool plain = false)
 {
     /// <summary>Language of this request.</summary>
     public UiLanguage Language { get; } = language;
 
+    /// <summary>True when plain-language versions are preferred.</summary>
+    public bool Plain { get; } = plain;
+
     /// <summary>Text for a key.</summary>
-    public string this[string key] => catalog.Get(Language, key);
+    public string this[string key] => catalog.Get(Language, key, Plain);
 
     /// <summary>Text for a key with placeholders {0}, {1} ….</summary>
-    public string this[string key, params object?[] args] => catalog.Format(Language, new TextRef(key, args));
+    public string this[string key, params object?[] args] => catalog.Format(Language, new TextRef(key, args), Plain);
 
     /// <summary>Renders a deferred text (<c>@T.Text(outcome.Message)</c>).</summary>
-    public string Text(TextRef text) => catalog.Format(Language, text);
+    public string Text(TextRef text) => catalog.Format(Language, text, Plain);
 
     /// <summary>
     /// Count-dependent text: uses <c>key.one</c> for 1, otherwise <c>key.other</c>
     /// (enough for German, English and Spanish). {0} is the count.
     /// </summary>
     public string Plural(string key, int count, params object?[] more) =>
-        catalog.Format(Language, new TextRef($"{key}.{(count == 1 ? "one" : "other")}", [count, .. more]));
+        catalog.Format(Language, new TextRef($"{key}.{(count == 1 ? "one" : "other")}", [count, .. more]), Plain);
 
     /// <summary>Texts for a fixed language (tests, background work).</summary>
-    public static Texts For(UiLanguage language) => new(language, TextCatalog.Shared);
+    public static Texts For(UiLanguage language, bool plain = false) => new(language, TextCatalog.Shared, plain);
 }

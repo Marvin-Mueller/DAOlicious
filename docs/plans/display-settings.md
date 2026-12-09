@@ -82,7 +82,7 @@ scrolls sideways by 17 px because the five tab bar labels no longer fit, the rec
 
 From the design stage (Accessibility for everyone: design (wish 45a)).
 
-- Status: design done; 45b (large text) built (2026-12-08), 45c and 45d follow
+- Status: design done; 45b (large text), 45c (read aloud) and 45d (plain language, #380) built (2026-12-08)
 - Date: 2026-12-08
 - Origin: automatic (developer agent), Marvin's wish 45a; decision in
   [plans/display-settings.md](#design)
@@ -148,6 +148,13 @@ Measured with the root font size raised on the phone (390 px, demo data):
   into the glossary: one idea per sentence, about twelve words at most, the app's own words,
   same meaning (the disclaimer still says "Green" is no medical promise). Unit test: every key
   of the set has `.Plain` in de, en and es. Help entry and a tour for the switch.
+  *As built (#380):* the setting is a segmented control "Texte: Normal / Einfach" like the
+  color scheme (a switch row would need a form and a submit in static SSR; links need none).
+  The verdict labels (Passt / Mit Anpassung / Passt nicht) keep their fixed wording; their
+  one-line meanings get plain versions. The set has 30 keys and is listed in
+  `PlainLanguageTests`; writing rules are in `docs/design/README.md`. The extra axe run lives
+  in `e2e/tests/plain-language.spec.ts`, a help question replaces the tour (a spot on the
+  setting is linked from the news).
 
 ### Mock-ups
 No new component: the settings rows use the existing segmented control (theme) and the
