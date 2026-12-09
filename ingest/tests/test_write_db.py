@@ -11,7 +11,9 @@ import sqlite3
 
 import pytest
 
+from daolicious_ingest.variant_store import source_hash
 from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
+from daolicious_ingest.write_variant import base_source
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -584,9 +586,6 @@ class TestSourceHash:
     """recipes.source_hash: the text's hash, so the app can say "the original was changed since"."""
 
     def test_upsert_stores_the_hash_own_versions_compare_with(self, db_conn):
-        from daolicious_ingest.variant_store import source_hash
-        from daolicious_ingest.write_variant import base_source
-
         create_schema(db_conn)
         upsert_recipe(db_conn, dict(SAMPLE_RECIPE), SAMPLE_INGESTED_AT)
         db_conn.row_factory = sqlite3.Row
@@ -599,15 +598,12 @@ class TestSourceHash:
         create_schema(db_conn)
         upsert_recipe(db_conn, dict(SAMPLE_RECIPE), SAMPLE_INGESTED_AT)
         (before,) = db_conn.execute("SELECT source_hash FROM recipes").fetchone()
-        upsert_recipe(
-            db_conn, {**SAMPLE_RECIPE, "instructions": ["Alles zusammen kochen."]}, SAMPLE_INGESTED_AT
-        )
+        changed = {**SAMPLE_RECIPE, "instructions": ["Alles zusammen kochen."]}
+        upsert_recipe(db_conn, changed, SAMPLE_INGESTED_AT)
         (after,) = db_conn.execute("SELECT source_hash FROM recipes").fetchone()
         assert before != after
 
     def test_older_rows_are_backfilled_from_their_stored_text(self, db_conn):
-        from daolicious_ingest.variant_store import source_hash
-
         create_schema(db_conn)
         upsert_recipe(db_conn, dict(SAMPLE_RECIPE), SAMPLE_INGESTED_AT)
         db_conn.execute("UPDATE recipes SET source_hash = NULL")

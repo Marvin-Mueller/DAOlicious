@@ -383,9 +383,10 @@ def _tags(enriched_recipe: dict[str, Any]) -> list[str]:
 
 
 def _backfill_source_hash(conn: sqlite3.Connection) -> None:
-    """Older rows get the hash of their stored text, so "changed since" works without a re-import."""
+    """Older rows get the hash of their stored text: "changed since" works without a re-import."""
     rows = conn.execute(
-        "SELECT id, title, ingredients_json, instructions_json FROM recipes WHERE source_hash IS NULL"
+        "SELECT id, title, ingredients_json, instructions_json FROM recipes "
+        "WHERE source_hash IS NULL"
     ).fetchall()
     for recipe_id, title, ingredients_json, instructions_json in rows:
         try:
