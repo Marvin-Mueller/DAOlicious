@@ -15,10 +15,13 @@ public static class ShoppingMarketEndpoints
     /// <summary>Changes the trip's stops: <c>step</c> is <c>add</c> ("Auch hier"), <c>now</c> ("Jetzt hier") or <c>remove</c>.</summary>
     public const string StopPath = "/einkauf/runde";
 
+    /// <summary>Takes the suggested market (48c) of the line <c>key</c>, or of every line with <c>all=1</c>.</summary>
+    public const string SuggestPath = "/einkauf/markt-vorschlag";
+
     /// <summary>Anchor of the trip card, so the page comes back to it.</summary>
     private const string Back = ShoppingEndpoints.PagePath + "#trip-market-heading";
 
-    /// <summary>Maps the two posts.</summary>
+    /// <summary>Maps the posts.</summary>
     public static IEndpointRouteBuilder MapShoppingMarketEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost(LineMarketPath, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingProductStore products, TimeProvider time) =>
@@ -58,7 +61,40 @@ public static class ShoppingMarketEndpoints
             return Results.LocalRedirect(Back);
         });
 
+        _ = app.MapPost(SuggestPath, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingProductStore products, ShoppingPriceStore prices) =>
+        {
+            // Computed again here, so only a suggestion the page could show is taken.
+            var key = form["key"].ToString();
+            var all = form["all"] == "1";
+            var open = ShoppingList.Merge(list.GetAll()).Where(l => !l.Done).ToList();
+            foreach (var suggestion in Suggestions(open, list, markets, products, prices).Where(s => all || s.Key == key))
+            {
+                _ = list.SetLineMarket(suggestion.Key, suggestion.Market.Id);
+            }
+
+            return Results.LocalRedirect(ShoppingEndpoints.PagePath);
+        });
+
         return app;
+    }
+
+    /// <summary>The trip's markets in order, favourites only (a market taken off the favourites drops out).</summary>
+    public static IReadOnlyList<Market> TripMarkets(ShoppingListStore list, IReadOnlyList<Market> favourites)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        ArgumentNullException.ThrowIfNull(favourites);
+        return [.. list.TripMarketIds().Select(id => favourites.FirstOrDefault(m => m.Id == id)).OfType<Market>()];
+    }
+
+    /// <summary>The market suggestions (48c) for the open lines on the household's current trip.</summary>
+    public static IReadOnlyList<MarketSuggestion> Suggestions(
+        IReadOnlyList<ShoppingLine> open, ShoppingListStore list, MarketStore markets, ShoppingProductStore products, ShoppingPriceStore prices)
+    {
+        ArgumentNullException.ThrowIfNull(markets);
+        ArgumentNullException.ThrowIfNull(products);
+        ArgumentNullException.ThrowIfNull(prices);
+        var trip = TripMarkets(list, markets.Favourites());
+        return trip.Count < 2 ? [] : MarketSuggestions.For(open, trip, products.All(), prices.ByItem());
     }
 
     /// <summary>
