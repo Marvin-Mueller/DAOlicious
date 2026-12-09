@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from daolicious_ingest import own_version
+from daolicious_ingest import import_draft, own_version
 from daolicious_ingest.own_version import UnknownRecipeError, diff_lines
 from daolicious_ingest.write_db import add_membership, create_schema, upsert_recipe
 from daolicious_ingest.write_variant import refresh_variants, stale_variants
@@ -230,3 +230,22 @@ def test_cli_saves_and_deletes(db, tmp_path, monkeypatch):
     assert _rows(db) == []
     draft.write_text(json.dumps(_draft(ingredients=[])), encoding="utf-8")
     assert own_version.main(["save", str(draft), "--db", db]) == 1
+
+
+def test_a_draft_of_kind_own_goes_to_our_version_and_keeps_the_row(db, tmp_path, monkeypatch):
+    monkeypatch.setattr(own_version, "score_recipe", _score)
+    before = _recipe_row(db)
+    folder = tmp_path / "d1"
+    folder.mkdir()
+    draft = folder / "draft.json"
+    draft.write_text(json.dumps(_draft(source_kind="own")), encoding="utf-8")
+    assert import_draft.main([str(draft), "--db", db, "--household", "h2"]) == 0
+    assert [r["base"] for r in _rows(db)] == ["own:h2"]
+    assert _recipe_row(db) == before
+
+
+def test_saving_the_original_text_unchanged_keeps_no_own_version(db):
+    _save(db)
+    assert len(_rows(db)) == 1
+    _save(db, ingredients=list(LINES))
+    assert _rows(db) == []

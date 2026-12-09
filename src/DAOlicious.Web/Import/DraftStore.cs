@@ -96,6 +96,15 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     public string CreateEdit(RecipeEdit edit) => CreateReady(edit, "edited");
 
     /// <summary>
+    /// Writes the edit of a recipe from elsewhere as a ready draft for the household's own version
+    /// (wish 43b, docs/plans/our-version.md): saving it rates our version and keeps the original.
+    /// </summary>
+    public string CreateOwnVersion(RecipeEdit edit) => CreateReady(edit, OwnVersionKind);
+
+    /// <summary>The draft's <c>source_kind</c> for our version (<c>import_draft</c> hands it to <c>own_version</c>).</summary>
+    public const string OwnVersionKind = "own";
+
+    /// <summary>
     /// Writes an own recipe from the export ZIP as a ready draft under its old id and returns
     /// the draft id. Saving it stores the recipe again (origin <c>text</c>), rated anew.
     /// </summary>

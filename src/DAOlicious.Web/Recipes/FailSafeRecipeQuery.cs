@@ -23,6 +23,9 @@ public sealed partial class FailSafeRecipeQuery(IRecipeQuery inner, ILogger logg
     /// <inheritdoc/>
     public RecipeDetail? GetById(string id, ContentLanguage? language = null) => Guard(() => inner.GetById(id, language), null);
 
+    /// <inheritdoc />
+    public RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) => Guard(() => inner.GetOriginal(id, language), null);
+
     /// <inheritdoc/>
     public IReadOnlyList<string> IngredientNames(int max = 800) => Guard(() => inner.IngredientNames(max), []);
 

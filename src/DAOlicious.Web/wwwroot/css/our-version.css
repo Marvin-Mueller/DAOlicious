@@ -1,0 +1,9 @@
+/* Our version of a recipe (wish 43b, docs/plans/our-version.md): the quiet "Original ansehen"
+   after the switch's summary, the edit page's hint, and "Unsere Fassung löschen" opening its
+   confirmation on a line of its own below edit and delete. */
+.adapt__original { white-space: nowrap; }
+.edit-ours { margin: 0; }
+.recipe__own-delete[open] { flex-basis: 100%; }
+.recipe__own-delete > summary { width: fit-content; }
+.recipe__own-delete[open] > .hint { margin-block: 0 var(--space-2); }
+.recipe__own-delete > form { margin-top: 0; }

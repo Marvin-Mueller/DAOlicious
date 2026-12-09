@@ -119,7 +119,8 @@ def save(  # noqa: PLR0913 -- all parameters are injection points
     """Rate *draft* (the edit form's JSON with the recipe ``id``) as *household*'s own version.
 
     The recipe row stays untouched. Saving again replaces the own version and drops adapted
-    variants written on top of the old one. Returns the enriched dict of the own text.
+    variants written on top of the old one; saving the original's text unchanged removes it.
+    Returns the enriched dict of the own text.
     """
     recipe_id = str(draft.get("id") or "").strip()
     title = str(draft.get("title") or "").strip()
@@ -141,12 +142,18 @@ def save(  # noqa: PLR0913 -- all parameters are injection points
         servings = parse_servings(draft.get("servings"))
         own_title = title if title != base["title"] else None
         own_servings = servings if servings != base["servings"] else None
+        own = variant_store.own_base(household)
+        if not changes and own_title is None and own_servings is None:
+            # Saved as it is (e.g. only the book changed on the form): the original stays the
+            # text, and an earlier own version goes, so nothing pretends to differ.
+            variant_store.delete_own(conn, recipe_id, household)
+            conn.commit()
+            return {**base, "verdict_name": ""}
         shown = {**base, "title": title, "servings": servings}
         classifier = (
             role_classifier if role_classifier is not None else default_role_classifier(db_path)
         )
         enriched = rate(shown, variant, score_fn or score_recipe, classifier)
-        own = variant_store.own_base(household)
         conn.execute(
             "DELETE FROM recipe_variants WHERE recipe_id = ? AND base = ?", (recipe_id, own)
         )

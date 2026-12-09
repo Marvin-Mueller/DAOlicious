@@ -50,7 +50,8 @@ public static class ShoppingEndpoints
         var id = form["recipeId"].ToString();
         return string.IsNullOrWhiteSpace(id)
             ? null
-            : recipes.GetById(id, original ? ContentLanguage.Original : LanguagePreference.Resolve(ctx).Content);
+            // The text the page showed: the original when the form says so (?fassung=original, wish 43b).
+            : RecipeVersion.Load(recipes, id, original ? ContentLanguage.Original : LanguagePreference.Resolve(ctx).Content, form["fassung"].ToString());
     }
 
     /// <summary>Maps the shopping-list routes.</summary>

@@ -40,8 +40,9 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
 // each of these resolves per request like the household's stores.
 _ = builder.Services.AddSingleton(new SharedRecipes(
     dbAbsPath, Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
-// With the household's substitute experience (wish 36c): every reader picks the same substitute.
-_ = builder.Services.AddTransient<IRecipeQuery>(sp => new RankedRecipeQuery(sp.CurrentRecipes().Query, sp.CurrentHousehold().SubstituteExperience));
+// With the household's substitute experience (wish 36c): every reader picks the same substitute;
+// with its own version of a recipe (wish 43b) as the text every reader shows.
+_ = builder.Services.AddTransient<IRecipeQuery>(sp => new RankedRecipeQuery(new OwnVersionRecipeQuery(sp.CurrentRecipes().Query), sp.CurrentHousehold().SubstituteExperience));
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Products);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().StorageRules);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Commands);

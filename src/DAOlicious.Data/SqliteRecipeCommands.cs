@@ -46,7 +46,7 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
             _ = leave.ExecuteNonQuery();
         }
 
-        DropOwnVersion(conn, tx, id, household);
+        _ = DropOwnVersion(conn, tx, id, household);
         tx.Commit();
         return deletion;
     }
@@ -81,24 +81,36 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
         return deleted;
     }
 
+    /// <inheritdoc />
+    public bool DeleteOwnVersion(string id)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        using var conn = new SqliteConnection(connectionString);
+        conn.Open();
+        using var tx = conn.BeginTransaction();
+        var removed = DropOwnVersion(conn, tx, id, household ?? RecipeHouseholds.Home);
+        tx.Commit();
+        return removed > 0;
+    }
+
     /// <summary>
     /// A household that lets go of a recipe takes its own version along (wish 43b,
     /// docs/plans/our-version.md): the rows with <c>base = own:&lt;household&gt;</c>.
     /// </summary>
-    private static void DropOwnVersion(SqliteConnection conn, SqliteTransaction tx, string id, string household)
+    private static int DropOwnVersion(SqliteConnection conn, SqliteTransaction tx, string id, string household)
     {
         using var cmd = conn.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'recipe_variants'";
         if (Convert.ToInt64(cmd.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) == 0)
         {
-            return;
+            return 0;
         }
 
         cmd.CommandText = "DELETE FROM recipe_variants WHERE recipe_id = $id AND base = $base";
         _ = cmd.Parameters.AddWithValue("$id", id);
         _ = cmd.Parameters.AddWithValue("$base", StoredVariant.OwnBase(household));
-        _ = cmd.ExecuteNonQuery();
+        return cmd.ExecuteNonQuery();
     }
 
     /// <summary>How often <see cref="DeleteAll"/> looks again for memberships added meanwhile.</summary>

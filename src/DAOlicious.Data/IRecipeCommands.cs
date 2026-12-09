@@ -16,6 +16,13 @@ public interface IRecipeCommands
     /// </summary>
     /// <returns>True when the other household has the recipe afterwards.</returns>
     bool Share(string id, string toHousehold, DateTimeOffset at) => false;
+
+    /// <summary>
+    /// Removes the household's own version of the recipe (wish 43b, docs/plans/our-version.md):
+    /// the original shows again. Nothing is rated, the recipe row stays.
+    /// </summary>
+    /// <returns>True when an own version was removed.</returns>
+    bool DeleteOwnVersion(string id) => false;
 }
 
 /// <summary>A deleted recipe.</summary>
