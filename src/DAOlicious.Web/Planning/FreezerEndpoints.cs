@@ -46,7 +46,7 @@ public static class FreezerEndpoints
             return Back(form, today);
         });
 
-        _ = app.MapPost(PlanPath, (IFormCollection form, HttpContext ctx, AudienceResolver audiences, MealPlanStore plan, PantryStore pantry) =>
+        _ = app.MapPost(PlanPath, (IFormCollection form, HttpContext ctx, AudienceResolver audiences, Guests.GuestHost host, PantryStore pantry) =>
         {
             var today = audiences.Today();
             var dish = pantry.All().FirstOrDefault(p => p.Key == Freezer.Key(form["recipeId"].ToString()));
@@ -55,7 +55,7 @@ public static class FreezerEndpoints
                 return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(today));
             }
 
-            _ = plan.Add(pick.Day, pick.Meal, Freezer.RecipeId(dish)!, dish.Name, audiences.Resolve(ctx).Key, today, fromFreezer: true);
+            _ = host.Plan(pick.Day, pick.Meal, Freezer.RecipeId(dish)!, dish.Name, audiences.Resolve(ctx).Key, today, fromFreezer: true);
             ctx.Response.Cookies.Delete(MealPlanEndpoints.PickCookie);
             return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(pick.Day));
         });

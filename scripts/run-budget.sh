@@ -1,26 +1,46 @@
 #!/usr/bin/env bash
-# Start budget check for the automation (docs/automation/README.md, "Start budget and run ledger").
-# Reads the run ledger (issue #322) and prints one line, for example:
-#   fired_60m=3/8 fired_24h=41/160 review_active=no finish_only=no fire=yes
-# finish_only=yes: three quarters of the daily budget are used, so fire only hand-backs and
-# reviews (no fan-out, successor or idea agent); "idea" is refused then.
+# Start and usage budget check for the automation (docs/automation/limits.md, "Start budget
+# and run ledger" and "Weekly usage budget"). Reads the run ledger (issue #322) and prints
+# one line, for example:
+#   usage=53% rate=3.6%/h pace=1.0%/h factor=0.28 max_parallel=3 new_work=yes
+#   fired_60m=1/2 fired_24h=41/44 review_active=no finish_only=yes fire=yes
+# factor: allowed pace / measured rate (1 = on pace or slower); it scales the 60-minute
+#   fired-run limit and max_parallel. new_work=no: the weekly usage cap is reached, start no new backlog work.
+# finish_only=yes: fire only hand-backs and reviews (no fan-out, successor or idea agent);
+#   "idea" is refused then.
 # Exit code 0: a run may be fired. Exit code 1: budget used up (or ledger unreadable),
 # do not fire. With "review" as the first argument an active review run also blocks.
 # Usage: scripts/run-budget.sh [dev|review|idea] [--ignore-own-heartbeat <run-id>]
+#          [--usage <utilization 0..1 or percent> --resets-at <epoch seconds>] [--no-record]
+# --usage/--resets-at: the seven_day utilization and resetsAt of the calling session's newest
+# rate_limit_event. The script records them in the ledger (at most every 20 minutes) unless
+# --no-record is given.
 set -euo pipefail
 
 kind="${1:-dev}"
+shift || true
 own_run=""
-if [ "${2:-}" = "--ignore-own-heartbeat" ]; then own_run="${3:-}"; fi
+usage_arg=""
+resets_arg=""
+record=yes
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --ignore-own-heartbeat) own_run="${2:-}"; shift 2 ;;
+    --usage) usage_arg="${2:-}"; shift 2 ;;
+    --resets-at) resets_arg="${2:-}"; shift 2 ;;
+    --no-record) record=no; shift ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
 
 repo="Marvin-Mueller/DAOlicious"
 issue=322
-readme="$(dirname "$0")/../docs/automation/README.md"
+readme="$(dirname "$0")/../docs/automation/limits.md"
 
-now=$(date -u +%s)
+now=${RUN_BUDGET_NOW:-$(date -u +%s)}
 since=$(date -u -d "@$((now - 86400))" +%Y-%m-%dT%H:%M:%SZ)
 
-# Boost or normal column by date (README "Throughput limits").
+# Boost or normal column by date (limits.md "Throughput limits").
 boost_until=$(grep -oE 'Boost until [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} UTC' "$readme" | head -1 | sed -E 's/Boost until (.*) UTC/\1/')
 col=2
 if [ -n "$boost_until" ] && [ "$now" -lt "$(date -u -d "$boost_until" +%s)" ]; then col=3; fi
@@ -29,10 +49,17 @@ limit() { # $1 = start of the row label in the throughput table
 }
 max_hour=$(limit "Max fired runs per rolling 60 minutes")
 max_day=$(limit "Max fired runs per rolling 24 hours")
+max_parallel_table=$(limit "Max developer runs in parallel")
+reserve=$(limit "Weekly Claude usage kept free for Marvin" || true)
+reserve=${reserve:-10}
 
-comments=$(for page in 1 2 3 4; do
-  gh api "repos/$repo/issues/$issue/comments?since=$since&per_page=100&page=$page" || exit 2
-done | jq -s 'add // []') || { echo "ledger unreadable: fire=no"; exit 1; }
+if [ -n "${RUN_BUDGET_LEDGER_FILE:-}" ]; then # offline test: JSON array of ledger comments
+  comments=$(cat "$RUN_BUDGET_LEDGER_FILE"); record=no
+else
+  comments=$(for page in 1 2 3 4; do
+    gh api "repos/$repo/issues/$issue/comments?since=$since&per_page=100&page=$page" || exit 2
+  done | jq -s 'add // []') || { echo "ledger unreadable: fire=no"; exit 1; }
+fi
 
 count() { # $1 = window in seconds
   jq --argjson now "$now" --argjson win "$1" '
@@ -41,6 +68,60 @@ count() { # $1 = window in seconds
 }
 fired_hour=$(count 3600)
 fired_day=$(count 86400)
+
+# Weekly usage budget (limits.md "Weekly usage budget"). Readings are ledger comments
+#   <!-- auto-usage pct=<0..100> resets=<epoch> -->
+# written by runs (through this script) or by hand (Marvin or the coordinator).
+if [ -n "$usage_arg" ]; then
+  usage_arg=$(awk -v u="$usage_arg" 'BEGIN { if (u <= 1) u = u * 100; printf "%.1f", u }')
+  last_at=$(jq -r '[ .[] | select(.body | startswith("<!-- auto-usage ")) | .created_at ] | last // ""' <<<"$comments")
+  if [ "$record" = "yes" ] && [ -n "$resets_arg" ] && { [ -z "$last_at" ] || [ $((now - $(date -u -d "$last_at" +%s))) -ge 1200 ]; }; then
+    body="<!-- auto-usage pct=$usage_arg resets=$resets_arg -->"
+    gh api -X POST "repos/$repo/issues/$issue/comments" -f body="$body" >/dev/null 2>&1 || true
+    comments=$(jq --arg b "$body" --arg at "$(date -u -d "@$now" +%Y-%m-%dT%H:%M:%SZ)" '. + [{body: $b, created_at: $at}]' <<<"$comments")
+  fi
+fi
+
+usage_line=$(jq -r --argjson now "$now" --arg u "$usage_arg" --arg r "$resets_arg" --argjson reserve "$reserve" '
+  [ .[] | select(.body | startswith("<!-- auto-usage "))
+        | (.body | split("\n")[0]) as $l
+        | { t: (.created_at | fromdateiso8601),
+            pct: ($l | capture("pct=(?<p>[0-9.]+)").p | tonumber),
+            resets: (($l | capture("resets=(?<r>[0-9]+)") | .r | tonumber)? // null) } ]
+  | sort_by(.t) as $rs
+  | (if $u != "" then { t: $now, pct: ($u | tonumber), resets: (if $r != "" then ($r | tonumber) else null end) }
+     else ($rs | last) end) as $cur
+  | if $cur == null or ($now - $cur.t) > 10800 then "unknown"
+    else
+      ([ $rs[] | select(.resets != null) | .resets ] | last) as $lastreset
+      | ($cur.resets // $lastreset) as $reset
+      # Reference reading: the newest one at least 60 minutes older than the current one,
+      # at most 4 hours old, from the same week (usage did not drop since).
+      | ([ $rs[] | select(.t <= $cur.t - 3600 and .t >= $cur.t - 14400 and .pct <= $cur.pct) ] | last) as $ref
+      | (if $ref == null then null else ($cur.pct - $ref.pct) / (($cur.t - $ref.t) / 3600) end) as $rate
+      | (100 - $reserve) as $cap
+      | (if $reset == null then null else ([($reset - $now) / 3600, 0.5] | max) end) as $hours
+      | (if $hours == null then null else (($cap - $cur.pct) / $hours) end) as $pace
+      | (if $cur.pct >= $cap then 0
+         elif $rate == null or $pace == null or $rate <= 0 then 1
+         else ([1, $pace / $rate] | min) end) as $factor
+      | "\($cur.pct) \($rate // "?") \($pace // "?") \($factor)"
+    end' <<<"$comments")
+
+usage_info="usage=unknown"
+factor=1
+if [ "$usage_line" != "unknown" ]; then
+  read -r u_pct u_rate u_pace factor <<<"$usage_line"
+  fmt() { [ "$1" = "?" ] && echo "?" || awk -v x="$1" 'BEGIN { printf "%.1f", x }'; }
+  usage_info="usage=$(awk -v x="$u_pct" 'BEGIN { printf "%.0f", x }')% rate=$(fmt "$u_rate")%/h pace=$(fmt "$u_pace")%/h factor=$(awk -v x="$factor" 'BEGIN { printf "%.2f", x }')"
+fi
+scale() { # $1 = table limit; at least 1 unless the factor is 0
+  awk -v l="$1" -v f="$factor" 'BEGIN { v = int(l * f); if (v < 1 && f > 0) v = 1; print v }'
+}
+max_hour=$(scale "$max_hour") # the 24-hour cap protects session starts and stays unscaled
+max_parallel=$(scale "$max_parallel_table")
+new_work=yes
+awk -v f="$factor" 'BEGIN { exit !(f > 0) }' || new_work=no
 
 review_active=$(jq -r --argjson now "$now" --arg own "$own_run" '
   [ .[] | .body | split("\n")[0]
@@ -51,12 +132,14 @@ review_active=$(jq -r --argjson now "$now" --arg own "$own_run" '
 
 finish_only=no
 [ $((fired_day * 4)) -lt $((max_day * 3)) ] || finish_only=yes
+awk -v f="$factor" 'BEGIN { exit !(f < 0.5) }' && finish_only=yes
 
 fire=yes
 [ "$fired_hour" -lt "$max_hour" ] || fire=no
 [ "$fired_day" -lt "$max_day" ] || fire=no
 if [ "$kind" = "review" ] && [ "$review_active" = "yes" ]; then fire=no; fi
 if [ "$kind" = "idea" ] && [ "$finish_only" = "yes" ]; then fire=no; fi
+[ "$new_work" = "yes" ] || fire=no
 
-echo "fired_60m=$fired_hour/$max_hour fired_24h=$fired_day/$max_day review_active=$review_active finish_only=$finish_only fire=$fire"
+echo "$usage_info max_parallel=$max_parallel new_work=$new_work fired_60m=$fired_hour/$max_hour fired_24h=$fired_day/$max_day review_active=$review_active finish_only=$finish_only fire=$fire"
 [ "$fire" = "yes" ]

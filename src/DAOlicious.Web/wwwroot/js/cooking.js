@@ -41,6 +41,8 @@
         // replaceState: "back" leaves the cooking mode instead of walking through every step.
         if (push && location.hash !== hash) history.replaceState(history.state, '', location.pathname + location.search + hash);
         window.scrollTo({ top: 0 });
+        // A step the person moved to (not the one the page opened on): js/cook-voice.js may read it aloud.
+        if (dir) document.dispatchEvent(new CustomEvent('dao-cook-step'));
     };
 
     const fromHash = () => {

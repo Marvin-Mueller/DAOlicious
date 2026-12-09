@@ -56,7 +56,7 @@ public sealed class RecipeScorer(
             // The cooking context (determined during ingest) only steers which
             // substitution fits; it never changes the intrinsic load.
             var load = profile.ToLoad();
-            var content = doses?.Lookup(ingredient.CanonicalName);
+            var content = doses?.Lookup(ingredient.CanonicalName, ingredient.RawText);
             var candidates = substitutions
                 .FindAll(ingredient.CanonicalName, ingredient.RawText, ingredient.Context)
                 .Select(s => s with { Remaining = RemainingLoad(s, load) })

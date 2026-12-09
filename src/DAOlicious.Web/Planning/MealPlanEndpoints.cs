@@ -32,6 +32,9 @@ public static class MealPlanEndpoints
     /// <summary>Query parameter on the week after "Fill the week": how many dinners were planned.</summary>
     public const string FilledParam = "gefuellt";
 
+    /// <summary>"Fill the week" stopped at the weekly budget and left evenings open.</summary>
+    public const string BudgetReachedParam = "budgetvoll";
+
     /// <summary>Form field and query parameter of the fill mode ("Surprise me", docs/features/surprise-me.md).</summary>
     public const string ModeParam = "modus";
 
@@ -90,6 +93,7 @@ public static class MealPlanEndpoints
         // "+" on a day: remember day and meal, then choose the recipe from the list.
         _ = app.MapGet("/woche/waehlen", (HttpContext ctx, string? tag, string? mahlzeit, AudienceResolver audiences) =>
         {
+            ctx.Response.Cookies.Delete(VoteSwap.Cookie); // one pick mode at a time
             if (ParseDay(tag) is not { } day || ParseMeal(mahlzeit) is not { } meal)
             {
                 ctx.Response.Cookies.Delete(PickCookie);
@@ -108,7 +112,7 @@ public static class MealPlanEndpoints
         });
 
         _ = app.MapPost("/woche/planen", (
-            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, MealPlanStore plan) =>
+            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, Guests.GuestHost host) =>
         {
             var id = form["recipeId"].ToString();
             var recipe = string.IsNullOrWhiteSpace(id) ? null : recipes.GetById(id, LanguagePreference.Resolve(ctx).Content);
@@ -124,7 +128,7 @@ public static class MealPlanEndpoints
                 return Results.LocalRedirect(recipeUrl);
             }
 
-            var added = plan.Add(day, meal, recipe.Id, recipe.Title, audiences.Resolve(ctx).Key, today);
+            var added = host.Plan(day, meal, recipe.Id, recipe.Title, audiences.Resolve(ctx).Key, today);
             if (!added)
             {
                 return Results.LocalRedirect($"{recipeUrl}?{PlannedParam}=voll");
@@ -166,7 +170,7 @@ public static class MealPlanEndpoints
         });
 
         // "Move" on a planned dish: another day and meal; party, leftovers mark and fresh lines follow.
-        _ = app.MapPost("/woche/verschieben", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan, ShoppingListStore list) =>
+        _ = app.MapPost("/woche/verschieben", (IFormCollection form, AudienceResolver audiences, Guests.GuestHost host, ShoppingListStore list) =>
         {
             var today = audiences.Today();
             var back = WeekUrl(ParseDay(form[WeekParam]) ?? today);
@@ -175,7 +179,7 @@ public static class MealPlanEndpoints
                 return Results.LocalRedirect(back);
             }
 
-            var move = plan.Move(form["id"].ToString(), day, meal, today);
+            var move = host.Move(form["id"].ToString(), day, meal, today);
             if (move.Result == PlanMoveResult.Full)
             {
                 return Results.LocalRedirect($"{back}&{MovedParam}=voll");
@@ -192,7 +196,7 @@ public static class MealPlanEndpoints
         // "Fill the week": a green dinner for every open evening, for the party under "Today for".
         _ = app.MapPost("/woche/fuellen", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, RecipeExtrasStore extras) =>
+            MealPlanStore plan, Guests.GuestHost host, RecipeExtrasStore extras, PlanSettingsStore settings, Shopping.ShoppingPriceStore prices) =>
         {
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
@@ -205,10 +209,18 @@ public static class MealPlanEndpoints
             // "Surprise me" (docs/features/surprise-me.md): only dishes everyone of the party liked, same rules after that.
             var liked = WeekFillMode.IsLiked(form[ModeParam]);
             var mode = liked ? WeekFillMode.Liked(all, audience.People) : WeekFillMode.Plain;
-            var filled = WeekFill.Suggest(evaluated, all, meals, weekStart, today, planned, mode)
-                .Count(s => plan.Add(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
+            // With a weekly budget, cheaper first within the same fit, up to the budget (docs/features/budget.md point 8).
+            var language = LanguagePreference.Resolve(ctx).Content;
+            var paid = prices.All();
+            var budget = settings.Get().WeeklyBudget is { } amount
+                ? PlanCost.FillBudget(amount, PlanCost.Week(meals, weekStart, today, recipes, language, audiences, extras, paid),
+                    recipes, language, audience, extras, paid)
+                : null;
+            var result = WeekFill.Fill(evaluated, all, meals, weekStart, today, planned, mode, budget);
+            var filled = result.Picks.Count(s => host.Plan(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
             var modeQuery = liked ? $"&{ModeParam}={WeekFillMode.LikedValue}" : string.Empty;
-            return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}{modeQuery}");
+            var budgetQuery = result.StoppedAtBudget ? $"&{BudgetReachedParam}=1" : string.Empty;
+            return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}{modeQuery}{budgetQuery}");
         });
 
         // The rest of the shown week (from today) onto the shopping list, each meal for its party.
@@ -234,7 +246,7 @@ public static class MealPlanEndpoints
     /// <summary>
     /// The rest of the week from <paramref name="today"/> as it is shopped for: leftover meals are
     /// bought with their cooking day, which cooks for both parties. Same meals for "Woche auf die
-    /// Einkaufsliste" and the week's shopping cost (docs/plans/budget.md).
+    /// Einkaufsliste" and the week's shopping cost (docs/features/budget.md).
     /// </summary>
     public static IReadOnlyList<PlannedCooking> Upcoming(
         IReadOnlyList<PlannedMeal> all, DateOnly weekStart, DateOnly today, IRecipeQuery recipes, ContentLanguage? language,

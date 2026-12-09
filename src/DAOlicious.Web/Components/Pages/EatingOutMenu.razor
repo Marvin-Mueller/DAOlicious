@@ -5,6 +5,7 @@
 @using DAOlicious.Web.Import
 @inject AudienceResolver Audiences
 @inject MenuStore Menus
+@inject RestaurantStore Restaurants
 @inject DraftStore Drafts
 @inject DraftReading Reading
 @inject TimeProvider Time
@@ -15,21 +16,12 @@
 <PageTitle>@T["Page.Title", T["EatingOut.Tab.Menu"]]</PageTitle>
 
 <div class="narrow">
-<a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
 <EatingOutTabs Menu="true" Subtitle="@T["Menu.Subtitle"]" />
 <AudiencePicker LabelId="menu-audience" ShowEatingOut="false" />
 
 @if (Deleted is not null)
 {
-    @* Undo right where the person ends up after deleting; stays ten seconds (notice--undo). *@
-    <Notice Kind="success" Toast Class="notice--undo">
-        <span>@T["Menu.Deleted"]</span>
-        <form method="post" action="/auswaerts/speisekarte/zurueck" data-enhance class="notice__action">
-            <AntiforgeryToken />
-            <input type="hidden" name="id" value="@Deleted" />
-            <button type="submit" class="btn btn--quiet">@T["Menu.Undo"]</button>
-        </form>
-    </Notice>
+    <UndoNotice Text="@T["Menu.Deleted"]" Action="/auswaerts/speisekarte/zurueck" Id="@Deleted" />
 }
 
 @if (ProblemText is { } problem)
@@ -41,6 +33,7 @@
 {
     <section class="section" aria-labelledby="menu-dishes">
         <h2 id="menu-dishes" class="section__title">@T["Menu.Dishes", LocalDate(menu.At)]</h2>
+        <MenuRestaurantPick Menu="menu" Restaurants="_restaurants" />
         <ul class="list menu-dishes" data-tour="menu-dishes">
             @foreach (var (dish, estimate, shown) in _estimates)
             {
@@ -52,6 +45,10 @@
                                 <span class="verdict__dot" aria-hidden="true"></span>@(estimate.Answer == DishAnswer.ProbablyNot ? T["Menu.ProbablyNot"] : T["Menu.Ask"])
                             </span>
                             <span class="menu-dish__line hint">@WhyLine(estimate)</span>
+                            @foreach (var last in LastTimes(dish))
+                            {
+                                <span class="menu-dish__line hint menu-dish__last">@(last.Tolerated ? T["Restaurants.LastTime.Ok", last.Person.Name] : T["Restaurants.LastTime.No", last.Person.Name])</span>
+                            }
                         </summary>
                         <div class="menu-dish__more">
                             @if (dish.Lines.Any(l => !l.Likely))
@@ -145,6 +142,9 @@ else
     [SupplyParameterFromQuery(Name = "problem")] private string? Problem { get; set; }
 
     private SavedMenu? _menu;
+    private IReadOnlyList<Restaurant> _restaurants = [];
+    private Restaurant? _restaurant;
+    private IReadOnlyList<DAOlicious.Domain.PersonProfile> _party = [];
     private IReadOnlyList<SavedMenu> _recent = [];
     private List<(SavedDish Dish, DishEstimateResult Estimate, IReadOnlyDictionary<string, string> Shown)> _estimates = [];
 
@@ -166,11 +166,19 @@ else
 
         _recent = Menus.Recent();
         _menu = Menus.Find(id) ?? (id is null && NewParam is null && Deleted is null ? _recent.FirstOrDefault() : null);
-        var party = Audiences.Resolve(HttpContext).Settings;
+        var audience = Audiences.Resolve(HttpContext);
+        var party = audience.Settings;
+        _party = audience.People;
+        _restaurants = _menu is null ? [] : Restaurants.All();
+        _restaurant = _menu?.RestaurantId is { } restaurantId ? _restaurants.FirstOrDefault(r => r.Id == restaurantId) : null;
         _estimates = _menu is null
             ? []
             : [.. _menu.Dishes.Select(d => (d, DishRating.For(d.FlagsJson, d.Likely, LinesOf(d), party, T.Language.Content), DishRating.ShownNames(d.FlagsJson, T.Language.Content)))];
     }
+
+    // "Letztes Mal: Mia vertragen" from the linked restaurant's answers (wish 46b); never changes the estimate.
+    private IReadOnlyList<LastTime> LastTimes(SavedDish dish) =>
+        _restaurant is null ? [] : RestaurantMemory.LastTimes(_restaurant, dish.Name, _party);
 
     private static IReadOnlyList<DishLine> LinesOf(SavedDish dish) =>
         [.. dish.Lines.Where(l => l.CanonicalName is not null).Select(l => new DishLine(l.CanonicalName!, l.Role ?? "Supporting", l.Likely))];

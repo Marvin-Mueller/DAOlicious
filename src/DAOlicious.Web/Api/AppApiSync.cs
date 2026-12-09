@@ -57,6 +57,7 @@ internal static class AppApiSync
 
             var services = ctx.RequestServices;
             var plan = services.GetRequiredService<MealPlanStore>();
+            var host = services.GetRequiredService<Guests.GuestHost>();
             var audiences = services.GetRequiredService<AudienceResolver>();
             var recipes = services.GetRequiredService<IRecipeQuery>();
             var me = AppApi.Device(ctx).Account.ProfileId;
@@ -64,7 +65,7 @@ internal static class AppApiSync
             List<int> rejected = [];
             for (var i = 0; i < changes.Count; i++)
             {
-                if (!Apply(changes[i], plan, audiences, recipes, me, today))
+                if (!Apply(changes[i], plan, host, audiences, recipes, me, today))
                 {
                     rejected.Add(i);
                 }
@@ -81,7 +82,7 @@ internal static class AppApiSync
     /// recipes, at most <see cref="MealPlan.MaxPerDay"/> a day. Removing or marking a meal that
     /// is already gone counts as done, so a replayed outbox does not report it again.
     /// </summary>
-    private static bool Apply(AppPlanChange change, MealPlanStore plan, AudienceResolver audiences, IRecipeQuery recipes, string? me, DateOnly today)
+    private static bool Apply(AppPlanChange change, MealPlanStore plan, Guests.GuestHost host, AudienceResolver audiences, IRecipeQuery recipes, string? me, DateOnly today)
     {
         switch (change?.Kind)
         {
@@ -90,7 +91,7 @@ internal static class AppApiSync
                     && Enum.IsDefined(meal)
                     && MealPlanEndpoints.CanPlan(day, today)
                     && recipes.GetById(id) is { } recipe
-                    && plan.Add(day, meal, recipe.Id, recipe.Title, audiences.Resolve(change.Party, me).Key, today);
+                    && host.Plan(day, meal, recipe.Id, recipe.Title, audiences.Resolve(change.Party, me).Key, today);
             case AppPlanChangeKind.Remove:
                 plan.Remove(change.Id, today);
                 return !string.IsNullOrEmpty(change.Id);

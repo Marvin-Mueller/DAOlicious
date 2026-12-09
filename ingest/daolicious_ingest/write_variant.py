@@ -25,7 +25,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
-from daolicious_ingest import departments, techniques
+from daolicious_ingest import departments, techniques, variant_store
 from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.llm_translate import RecipeSource
@@ -44,7 +44,7 @@ from daolicious_ingest.write_db import connect, create_schema
 
 _log = get_logger(__name__)
 
-BASE_ORIGINAL = "original"
+BASE_ORIGINAL = variant_store.ORIGINAL_BASE
 
 _TIME_KEYS: tuple[str, ...] = (
     "prep_time_minutes",
@@ -159,8 +159,14 @@ def upsert_variant(  # noqa: PLR0913 -- one row, every part named
     source_hash: str,
     written_at: str,
     base: str = BASE_ORIGINAL,
+    title: str | None = None,
+    servings: int | None = None,
 ) -> None:
-    """Store a rated variant (INSERT OR REPLACE). Commit is the caller's responsibility."""
+    """Store a rated variant (INSERT OR REPLACE). Commit is the caller's responsibility.
+
+    *title* and *servings* are an own version's (wish 43b; None = the base's). An own version
+    also keeps its nutrition values (the original's would not match its lines).
+    """
     ingredients = enriched.get("ingredients", [])
     for item, (_, replaces) in zip(ingredients, variant.ingredients, strict=False):
         if isinstance(item, dict):
@@ -171,8 +177,9 @@ def upsert_variant(  # noqa: PLR0913 -- one row, every part named
         INSERT OR REPLACE INTO recipe_variants (
             recipe_id, base, concerns, ingredients_json, instructions_json, flags_json,
             changes_json, verdict, prep_time_minutes, cook_time_minutes, rest_time_minutes,
-            total_time_minutes, flags_version, rules_stamp, source_hash, written_at, techniques_json
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            total_time_minutes, flags_version, rules_stamp, source_hash, written_at,
+            techniques_json, title, servings, nutrition_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             recipe_id,
@@ -190,14 +197,31 @@ def upsert_variant(  # noqa: PLR0913 -- one row, every part named
             written_at,
             # The variant's own steps (docs/features/techniques.md): tagged like the recipe's.
             json.dumps(techniques.tag(list(variant.instructions)), ensure_ascii=False),
+            title,
+            servings,
+            _own_nutrition(base, enriched),
         ),
     )
 
 
+def _own_nutrition(base: str, enriched: dict[str, Any]) -> str | None:
+    """An own version's nutrition values from the scorer; NULL for adapted variants."""
+    nutrition = enriched.get("nutrition")
+    if not variant_store.is_own_base(base) or nutrition is None:
+        return None
+    return json.dumps(nutrition, ensure_ascii=False)
+
+
 def stale_variants(conn: sqlite3.Connection) -> list[tuple[str, str, str]]:
-    """Variants whose base text changed since they were written (ADR 0034, decision 3)."""
+    """Variants whose base text changed since they were written (ADR 0034, decision 3).
+
+    Own versions and what stands on them are never stale against the original (wish 43b):
+    the household keeps its text, the app says "changed since"; adapted variants on top of an
+    own version are dropped when that version is saved again (import_draft).
+    """
     rows = conn.execute(
-        "SELECT v.recipe_id, v.base, v.concerns, v.source_hash FROM recipe_variants v"
+        "SELECT v.recipe_id, v.base, v.concerns, v.source_hash FROM recipe_variants v "
+        "WHERE v.base NOT LIKE 'own:%'"
     ).fetchall()
     stale = []
     for recipe_id, base, concerns, source_hash in rows:
@@ -271,6 +295,7 @@ def refresh_variants(
         base_row = read_base(conn, row["recipe_id"])
         if base_row is None:
             continue
+        base_row = _with_own_overrides(base_row, row)
         try:
             variant = _stored_variant(row)
             batch.append((row, variant, variant_input(base_row, variant, classifier)))
@@ -293,9 +318,22 @@ def refresh_variants(
             source_hash=row["source_hash"],
             written_at=row["written_at"],
             base=row["base"],
+            title=row["title"],
+            servings=row["servings"],
         )
         rerated += 1
     return removed, rerated
+
+
+def _with_own_overrides(base_row: dict[str, Any], variant_row: sqlite3.Row) -> dict[str, Any]:
+    """The base as an own version shows it: its own title and servings where it has them."""
+    keys: tuple[str, ...] = ("title", "servings")
+    overrides: dict[str, Any] = {
+        key: variant_row[key]
+        for key in keys
+        if key in variant_row.keys() and variant_row[key] is not None  # noqa: SIM118 -- sqlite3.Row
+    }
+    return {**base_row, **overrides}
 
 
 def _score_all(

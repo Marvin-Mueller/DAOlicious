@@ -1,5 +1,5 @@
 /* Weekly budget under the week's shopping cost (wish 27b stage 2): one quiet line, the edit
-   button inline; muted text only, never the traffic-light colours (docs/plans/budget.md point 6). */
+   button inline; muted text only, never the traffic-light colours (docs/features/budget.md point 6). */
 .plan-budget__line {
   display: flex;
   flex-wrap: wrap;

@@ -74,7 +74,8 @@ and that is often lacking in histamine intolerance, where the project started.
   dishes you can move to another day, cooking ahead for later days and the freezer
   (bought once), frozen portions kept under "At home" and offered first when you plan a
   day, histamine hints for leftovers and fresh fish, roughly what the week's shopping
-  costs from the prices you paid, and occasions (Christmas at 18:30) with a prep
+  costs from the prices you paid (with a weekly budget, "Fill the week" takes the cheaper
+  dishes and stays within it), and occasions (Christmas at 18:30) with a prep
   timeline counted back from the serving time. Can't decide? Vote on tonight's dish from
   three suggestions that suit everyone; invited guests vote through their link.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
@@ -94,7 +95,7 @@ and that is often lacking in histamine intolerance, where the project started.
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
-  ingredients each step needs, the source's picture of a step where the recipe page has one,
+  ingredients each step needs, the source's picture of a step where the recipe page has one, or your own photo of a step,
   and "How was it?" at the end (tolerated it, and one to five
   stars per person; sort by "Most stars"). Hands busy? Say "next" or
   "start timer", or let it read the step aloud; recognition runs only on the device.
@@ -103,7 +104,8 @@ and that is often lacking in histamine intolerance, where the project started.
   shared as an image, as text or on paper; below it, the words packs in that language
   print for what to avoid, for the shop abroad. A photographed menu, checked once, marks
   each dish "probably not" or "ask about X", including what kitchens often add; never
-  "fine", because a menu names too little.
+  "fine", because a menu names too little. Restaurants remember what each person had
+  where and whether they tolerated it, shown before the next visit.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before
@@ -119,7 +121,7 @@ and that is often lacking in histamine intolerance, where the project started.
 **Everywhere**
 - **Made for the phone.** Installable PWA that works offline in the shop, passkey
   sign-in with invitations for the household, a separate household of their own for
-  friends and family (vetted recipes can be sent across), light and dark mode with accent colours,
+  friends and family (vetted recipes can be sent across), light and dark mode with accent colours, larger text, plain language for the rating texts,
   multilingual (English, German, Spanish, Swiss Standard German, Zurich and Bernese
   German), print view, data export and restore.
 

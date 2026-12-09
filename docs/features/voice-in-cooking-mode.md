@@ -29,7 +29,10 @@ already runs timers, paging and the wake lock in the browser ([features/cooking-
 4. **Off by default, explicit and bounded listening:** one `aria-pressed` switch in the
    cooking mode's top bar, per device. Listening stops when the page is hidden, the
    cooking mode is left, read-aloud speaks, or after 30 minutes without a command.
-5. **iOS:** no recognition until WebKit offers on-device mode or the native app (ADR 0037)
+5. **Read new steps aloud (wish 45c):** a second switch in the top bar reads each step the
+   person moves to (`dao-cook-step` from `cooking.js`, never the step the page opens on), per
+   device (`localStorage`), off by default. It needs only a local voice, not recognition.
+6. **iOS:** no recognition until WebKit offers on-device mode or the native app (ADR 0037)
    brings `SFSpeechRecognizer` with on-device recognition. Read-aloud works there now.
 
 ## Consequences

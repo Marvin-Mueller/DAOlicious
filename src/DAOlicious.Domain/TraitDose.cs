@@ -20,6 +20,12 @@ public interface ITraitDoseLookup
 
     /// <summary>Content data of the food behind a canonical name, or null when none is known.</summary>
     DoseContent? Lookup(string canonicalName);
+
+    /// <summary>
+    /// Content data for one recipe line: like <see cref="Lookup(string)"/>, but the raw line may
+    /// mark a form (dried, candied) whose content differs from the canonical name's.
+    /// </summary>
+    DoseContent? Lookup(string canonicalName, string rawText) => Lookup(canonicalName);
 }
 
 /// <summary>

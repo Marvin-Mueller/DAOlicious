@@ -1,4 +1,4 @@
-"""Tests for step_media.py: pictures and videos per step (docs/plans/step-media.md, wish 41b). No
+"""Tests for step_media.py: pictures and videos per step (docs/features/step-media.md, wish 41b). No
 network."""
 
 from __future__ import annotations

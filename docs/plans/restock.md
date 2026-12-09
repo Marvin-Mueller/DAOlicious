@@ -50,7 +50,7 @@ Plan: [restock.md](restock.md).
 
 ## Consequences
 - One more household file; the list's file format is unchanged (a known `Batch` value).
-- Shopping cost ([plans/budget.md](budget.md)) counts restock lines like hand-added lines.
+- Shopping cost ([features/budget.md](../features/budget.md)) counts restock lines like hand-added lines.
 - The offline list renders restock lines like own lines; the tag is a known batch.
 - "Cook with what is there" (20d) is unaffected: a muted staple row is not "at home".
 
@@ -124,7 +124,18 @@ ist.", "Nachkaufen ab", "Leer lassen: erst wenn es aufgebraucht ist.", "Nachkauf
 "Nicht da", "Nicht da · steht auf der Liste", "Auf die Liste", "{0} steht wieder auf der
 Liste." All as keys in de, en, es, gsw-zh, gsw-be in 47b.
 
-### Stage (47b `restock`)
+### Stages
+| Stage | What | State |
+|---|---|---|
+| 47b part 1 | `Restock` (pure: `Due`, `Lines`, `Set`), `StapleStore` (`staples.json`, `DataFiles`, restore script), the crossing hook in `PantryStore` (every pantry write: use up, take out after cooking, amount change) with `ShoppingListStore.AddRestock` under the household's gate, the switch and threshold in the pantry item sheet, the "Nachkaufen" note on the list, help answer, E2E | built (`auto/restock`) |
+| 47b part 2 | The same switch in the list's item sheet (`ShopMoveAisle`), the muted "Nicht da" rows on "Zu Hause" (`shop-item--absent` in `/design`), the cooking notice line, the offline outbox operations ("set staple on/off") | next |
+
+Part 1 already carries the whole loop (mark, run out, line on the list) for items that are at
+home; part 2 adds the ways in and out for items that are not at home and the offline path.
+Offline until part 2: the switch is part of the item sheet's save, which already needs a
+connection today.
+
+### Stage (47b `restock`, as designed)
 One PR: `Restock` (pure) + `StapleStore`, the crossing hook in `PantryStore` (use up, take
 out after cooking, amount change), `ShoppingListStore.AddRestock`, both sheet switches,
 the threshold field, the list tag, the muted rows, the cooking notice line, offline outbox

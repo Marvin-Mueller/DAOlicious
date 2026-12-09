@@ -234,10 +234,11 @@
     @* Voice (docs/features/voice-in-cooking-mode.md, js/cook-voice.js): the switch rings while it listens; the pill says what it heard. *@
     <div class="cook-voice-sample">
         <button type="button" class="icon-btn cook-voice" aria-pressed="true" aria-label="Sprachsteuerung ausschalten"><Icon Name="mic" /></button>
+        <button type="button" class="icon-btn cook-voice cook-voice--auto" aria-pressed="true" aria-label="Neue Schritte nicht mehr vorlesen"><Icon Name="speaker-steps" /></button>
         <button type="button" class="icon-btn cook-read" aria-label="Vorlesen"><Icon Name="speaker" /></button>
     </div>
     <p class="status-pill status-pill--inline" role="status">Weiter</p>
-    @* Step media (docs/plans/step-media.md): a step's picture sits here full width; a step video is only this link. *@
+    @* Step media (docs/features/step-media.md): a step's picture sits here full width; a step video is only this link. *@
     <CookStepMedia Media="@(new DAOlicious.Data.StepMedia(null, "https://www.example.org/video"))" Step="2" />
 </section>
 
@@ -313,9 +314,9 @@
 </section>
 
 <section class="section" aria-labelledby="ds-card">
-    <h2 id="ds-card" class="section__title">Küchenkarte</h2>
+    <h2 id="ds-card" class="section__title">Allergiekarte</h2>
     @* Eating out (ADR 0033): calm surface, large type, for restaurant staff; full screen via js/allergy-card.js. *@
-    <article class="allergy-card" lang="de" aria-label="Beispiel Küchenkarte">
+    <article class="allergy-card" lang="de" aria-label="Beispiel Allergiekarte">
         <h3 class="allergy-card__title">Bitte beachten</h3>
         <p class="allergy-card__intro">Ich vertrage einige Lebensmittel nicht.</p>
         <p class="allergy-card__heading">Bitte ohne:</p>

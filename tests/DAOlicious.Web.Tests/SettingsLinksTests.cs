@@ -1,4 +1,5 @@
 using System.Net;
+using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Profiles;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -66,5 +67,27 @@ public sealed class SettingsLinksTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/profile", response.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task Settings_SitBehindTheTopButton_EatingOutIsATab()
+    {
+        var html = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var tabbar = html[html.IndexOf("class=\"tabbar\"", StringComparison.Ordinal)..];
+        tabbar = tabbar[..tabbar.IndexOf("</nav>", StringComparison.Ordinal)];
+
+        Assert.Contains("href=\"/profile\" class=\"topbar__me\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/profile\"", tabbar, StringComparison.Ordinal);
+        Assert.Contains("href=\"/auswaerts/speisekarte\"", tabbar, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task EatingOut_IsATabRoot_WithoutBackLink()
+    {
+        foreach (var path in new[] { "/auswaerts", "/auswaerts/speisekarte", RestaurantEndpoints.PagePath })
+        {
+            var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
+            Assert.DoesNotContain("class=\"back-link\"", html, StringComparison.Ordinal);
+        }
     }
 }

@@ -306,7 +306,7 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
         if image_url
         else None
     )
-    # Pictures per step next to it (docs/plans/step-media.md); videos stay links. None = the page
+    # Pictures per step next to it (docs/features/step-media.md); videos stay links. None = the page
     # has none.
     enriched["step_media"] = step_media.download(
         raw_recipe.get("step_media"), effective_image_dir, recipe_id, fetch_fn=image_fetch_fn

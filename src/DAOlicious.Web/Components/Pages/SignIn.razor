@@ -16,6 +16,10 @@
     {
         <Notice Kind="success">@T["SignIn.Deleted"]</Notice>
     }
+    else if (Deleted == "haushalt")
+    {
+        <Notice Kind="success">@T["SignIn.HouseholdDeleted"]</Notice>
+    }
     @if (Failed)
     {
         <Notice Kind="error">@T["SignIn.Failed"]</Notice>

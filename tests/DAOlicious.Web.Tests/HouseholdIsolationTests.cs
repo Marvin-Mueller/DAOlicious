@@ -114,9 +114,10 @@ public sealed class HouseholdIsolationTests : IDisposable
         Assert.True(home.ShoppingList.AddOwn(Marker + " Milch"));
         Assert.True(home.Pantry.Add(Marker + " Reis", "Vorrat", today));
         Assert.True(home.MealPlan.Add(today, MealSlot.Dinner, "r-home", Marker + " Eintopf", "", today));
+        Assert.NotNull(home.Restaurants.Add(Marker + " Beiz", null));
         _ = Demo(registry);
 
-        foreach (var path in new[] { "/", "/profile", "/woche", "/einkauf", "/einkauf/beleg", "/tagebuch", "/hilfe" })
+        foreach (var path in new[] { "/", "/profile", "/woche", "/einkauf", "/einkauf/beleg", "/tagebuch", "/hilfe", "/auswaerts/restaurants" })
         {
             using var page = await AgentSendAsync(client, HttpMethod.Get, path, key);
             var html = await page.Content.ReadAsStringAsync();

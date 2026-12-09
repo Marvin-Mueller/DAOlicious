@@ -14,6 +14,8 @@
     0%, 100% { box-shadow: 0 0 0 2px var(--color-accent); }
     50%      { box-shadow: 0 0 0 5px var(--color-accent-soft); }
 }
+/* "Read new steps aloud" is a plain switch: the accent ring without the listening pulse. */
+.cook-voice--auto[aria-pressed="true"] { animation: none; }
 @media (prefers-reduced-motion: reduce) {
     .cook-voice[aria-pressed="true"] { animation: none; }
 }

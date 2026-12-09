@@ -59,6 +59,9 @@ public sealed class HouseholdRegistry(
         _ => Further(id),
     };
 
+    /// <summary>Forgets the built stores of a deleted household, so nothing hands them out again (wish 17f).</summary>
+    public void Forget(string id) => _ = _further.TryRemove(id, out _);
+
     private HouseholdStores? Further(string id)
     {
         if (_further.TryGetValue(id, out var known))

@@ -32,12 +32,15 @@ public static class DataFiles
         MarketNoteStore.FileName,
         // Menus read from photos (wish 14c): dish names and flags only, no photo.
         DAOlicious.Web.EatingOut.MenuStore.FileName,
+        // Restaurants and what each person had there (wish 46b): household data, never shared.
+        DAOlicious.Web.EatingOut.RestaurantStore.FileName,
         MarketWalkOrderStore.FileName,
         ShoppingPriceStore.FileName,
         Shopping.Receipts.ReceiptAliasStore.FileName,
         ShoppingAisleMemory.FileName,
         ShoppingProductStore.FileName,
         PantryStore.FileName,
+        StapleStore.FileName,
         RecipeExtrasStore.FileName,
         SubstituteExperienceStore.FileName,
         // Guest invitations of the coming meals (token hashes only, docs/features/guests.md).

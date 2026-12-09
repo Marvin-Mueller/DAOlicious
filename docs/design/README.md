@@ -75,6 +75,23 @@ bg / surface / surface-2 / soft, on-accent on accent):
 | Pflaume | 7.3 / 7.8 / 6.7 / 6.4, 7.8 | 8.1 / 7.5 / 6.8 / 6.8, 7.8 |
 | Rote Bete | 6.9 / 7.4 / 6.4 / 6.1, 7.4 | 7.8 / 7.2 / 6.6 / 6.7, 7.5 |
 
+### Text size
+
+Under Settings → Darstellung the person picks **Normal**, **Gross** (125 %) or **Sehr gross**
+(150 %) for this device (wish 45b, [plans/display-settings.md](../plans/display-settings.md)).
+`/darstellung?text=normal|gross|sehr-gross` sets the cookie `dao-text`, `App.razor` writes
+`data-text="large|larger"` onto `<html>`, and `tokens.css` raises the root size; everything in
+`rem` follows, media queries keep their breakpoints. Rules for building with it:
+- Size text, spacing and tap targets in `rem` (they grow); a hard minimum that must not grow
+  is `--tap-floor` (44 px). Pictures without text may keep their pixel size.
+- `--text-2xl` and `--text-3xl` keep their normal pixel size at every text size: they are
+  large already.
+- Large-text exceptions live in `css/text-size.css` under `:root[data-text]`, never on a page.
+  Tab bar: labels grow only while the longest one fits (`3cqi`), below 360 px icons only, the
+  label stays the link's accessible name.
+- Every page must hold at 320 px with *Sehr gross* without sideways scrolling: a new main page
+  goes into the list in `e2e/tests/text-size.spec.ts`.
+
 ### Contrast (checked, WCAG AA)
 
 Text ≥ 4.5:1, large text and UI elements (switch, traffic-light dot) ≥ 3:1, in both
@@ -86,7 +103,7 @@ relative luminance) and writes the result into the PR.
 | Building block | Where | When |
 |---|---|---|
 | Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/hilfe`); from 768px also the navigation |
-| Bottom tab bar | `Layout/NavMenu.razor` (`Variant="tabs"`) | places only (recipes, week, shopping, diary, settings), max. 5 tabs (full since the diary tab, ADR 0025). At the top on desktop |
+| Bottom tab bar | `Layout/NavMenu.razor` (`Variant="tabs"`) | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). At the top on desktop. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2) |
 | Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
 | Section | `.section`, `.section__title` | structure within a page |
 | List/row | `.list`, `.row` (`__thumb`, `__title`, `__meta`, `__chevron`) | everything you tap to go deeper |
@@ -101,7 +118,7 @@ relative luminance) and writes the result into the PR.
 | Row with the why in place | `details.menu-dish__why` in a `.row` (`css/menu-photo.css`): name, answer badge (`.verdict` dot + text) and one reason line in the summary, more on tap | estimates that need a short reason and an optional detail (menu dishes); no sheet, works without JS |
 | Accent picker | `<AccentPicker>`, `.accent-picker` | color swatches with name, as links without JS; the chosen one has a ring, a check and `aria-current` (only under Settings → Darstellung) |
 | Selection chips | `<AudiencePicker>`, `.chip` (`--group`, `--quiet`), `aria-pressed` | „Heute für“ ("Today for"): multi-select with one tap per chip, as submit buttons without JS; form with `data-enhance` so nothing reloads |
-| Stepper | `.stepper`, `.stepper__btn`, `.stepper__value` | small count with − and + as submit buttons (guests under "Today for"); minus disabled at 0 |
+| Stepper | `.stepper`, `.stepper__btn`, `.stepper__value`, `.stepper__input` (typed number without the browser spinner) | small count with − and + as submit buttons (guests under "Today for"); minus disabled at 0; inside a form as `type=button` with a typed value (freezer portions, "tolerated up to" grams on the person page) |
 | Bottom sheet | `[popover].sheet`, `.sheet__head`, `.sheet__title`, token `--color-scrim` | short input without a page change (e.g. adding a guest); open via `popovertarget`, after an enhanced submit `App.razor` closes it |
 | Facts list | `dl.facts` (`css/substitute-sheet.css`): term in `--color-text-2` left, value right, one row per fact | a few named facts in a sheet (substitute sheet, [features/substitutes.md](../features/substitutes.md)); rows without data are left out, never filled with a placeholder; later sheets (techniques, restaurants) reuse it |
 | Substitute sheet | `<SwapTarget SheetId>` (`.swap-link`: the substitute's name as a 44 px text button) opens `<SubstituteSheet>` (`[popover].sheet.swap-sheet`: facts, product hint, "Andere Möglichkeiten" with fit per candidate) | the "why" rows on the recipe page and "Check an ingredient" (wish 36b); print, share text and shopping list keep the plain name |
@@ -118,7 +135,7 @@ relative luminance) and writes the result into the PR.
 | Check-off row | `.shop-item` (`--done`, `__check`, `__note--swap/--warn`) as a submit button | shopping list: tap the whole row = check off; substitute hint in yellow, "no substitute" in red |
 | Cooking mode | `css/cooking.css`: `.cook`, `.cook-step`, `.timer-chip`, `.cook-timer` | `/recipe/<id>/kochen` ([features/cooking-mode.md](../features/cooking-mode.md)): one step per screen, large type, back/next at the thumb, times in the step as tappable timer chips, running timers above back/next; ingredient rows reuse `.shop-item`. Motion: the next step slides in from its side, a started chip pops and stays filled while it runs, a new timer rises into the tray, its ring empties second by second (`--dur-tick`), a finished one closes the ring with a drawn check and breathes three times |
 | How-to on a step | `<CookHowTos>` (`.howto-links`, `.howto-link`: pill with the book icon, 44 px) and `<CookHowToSheets>` (`[popover].sheet.howto-sheet` with the article body) in `css/howto.css` | cooking mode ([features/techniques.md](../features/techniques.md)): "So geht's: Anschwitzen" under the step text opens the kitchen how-to as a bottom sheet, rendered once per page so it works offline and timers keep running; the slot later step helpers (step media, wish 41) reuse |
-| Step picture | `<CookStepMedia>`: `figure.cook-step__media` with `.cook-step__picture` (full width, `--radius-lg`, at most 40vh, `object-fit: cover`, tap opens the file) and `.cook-step__caption` ("Bild: chefkoch.de" in `--color-text-2`, `.cook-step__video` link with the external icon); `.steps__media` camera mark in `css/step-media.css` | cooking mode under the step text, on the last part of a split step ([plans/step-media.md](../plans/step-media.md), wish 41b); videos are never embedded. On the recipe page only the camera mark at the start of the step, so the page stays a reading view |
+| Step picture | `<CookStepMedia>`: `figure.cook-step__media` with `.cook-step__picture` (full width, `--radius-lg`, at most 40vh, `object-fit: cover`, tap opens the file) and `.cook-step__caption` ("Bild: chefkoch.de" or "Euer Foto" with a remove `.icon-btn` in `--color-text-2`, `.cook-step__video` link with the external icon); "Foto zu diesem Schritt" as a quiet `.upload` button under the step; `.steps__media` camera mark in `css/step-media.css` | cooking mode under the step text, on the last part of a split step ([features/step-media.md](../features/step-media.md), wish 41b); videos are never embedded. On the recipe page only the camera mark at the start of the step, so the page stays a reading view |
 | Step tag | `<CookKidsHelp>`, `.step-tag` (+ `.kids-help__hint`) in `css/kids-help.css` | a static fact about a cooking step, not a tap target ("Kinder können mithelfen", [plans/kids.md](../plans/kids.md) point 5): pill shared with `.word-tag` (`--color-surface-2`) with an accent icon, under the step text; never a `.chip`, never a traffic-light colour; a one-line muted hint only on the first tagged screen |
 | Search and filter | `<RecipeFinder>`: `.finder`, `.search` (`__icon`, `__input`), `.finder__toggle` with counter, filter sheet, `.active-filters` with `.chip--remove` | recipe list: the search field searches while typing (`data-live-search`, replaces the history entry), rare filters in the sheet, active filters as tappable chips to remove |
 | Segmented as selection | `.segmented.segmented--radio` with `label.segmented__item` + hidden radio | 2–4 values in a form (e.g. time in the filter sheet) |
@@ -144,7 +161,7 @@ relative luminance) and writes the result into the PR.
 | "More on this" line | `<RecipeArticles>`, `.verdict-panel__more` (css/articles.css): label plus short article titles as underlined links, each at least `--tap-min` high, wrapping like words | one quiet line at the end of the verdict panel linking background articles (ADR 0041) |
 | Article | `/wissen/{id}`, `.back-link`, then `.article` with `__body` (paragraphs, lists, bold from `ArticleMarkup`), `__disclaimer`, `__sources` (numbered, small, muted, with the "reviewed" month) | sourced background text; reuse for travel packs, techniques and course paths |
 | Step list | `.steps-list` (css/course-paths.css): `ol` with a numbered accent circle per item, `__body` holding a `__why` line and the step's content (list rows, `<Notice>`), `.path-progress` (`--warn`) for quiet per-person lines | ordered "do this, then this" content in the article family: the cooking course path `/wissen/kurs/{id}` ([features/course-paths.md](../features/course-paths.md)) |
-| Today card | `<TodayCard>`, `.today-card` (css/today-card.css), vote inside `<TodayVote>` (css/today-vote.css: `.vote`, `.vote__row`, `.vote__pick` with `aria-pressed`) | recipe list under "Today for": today's dishes, fresh-buying hints and the vote on tonight's dish ([plans/dish-vote.md](../plans/dish-vote.md)). Card variant on the soft `--color-accent-soft` surface: `btn--secondary` and chosen chips take `--color-surface` (chips with an accent outline), so they do not vanish into the card; reuse it for any control on a soft card |
+| Today card | `<TodayCard>`, `.today-card` (css/today-card.css), vote inside `<TodayVote>` (css/today-vote.css: `.vote`, `.vote__row`, `.vote__pick` with `aria-pressed`, `.vote__swap` icon link, `.vote__share` share row) | recipe list under "Today for": today's dishes, fresh-buying hints and the vote on tonight's dish ([features/dish-vote.md](../features/dish-vote.md)). Card variant on the soft `--color-accent-soft` surface: `btn--secondary` and chosen chips take `--color-surface` (chips with an accent outline), so they do not vanish into the card; reuse it for any control on a soft card |
 | Questions | `.faq`, `details.faq__item` | short answers on „Hilfe und Feedback“ (`/hilfe`) |
 | Roadmap board | `/entwicklung`, `css/roadmap.css`: `.roadmap__col`, `.roadmap-item`, `.roadmap-tag` (`--wish`, `--you`, `--rework`) | glanceable status columns: one per segment on phones, side by side from 64rem; a title and one tag per row |
 
@@ -270,7 +287,7 @@ The "Say" and "Don't say" columns are the German UI words.
 | Portionen, „Für 3 Personen“ | Servings, Ausbeute, Yield | portions: what the recipe's amounts are for; amounts are shown "for" the people under „Heute für“ |
 | Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
-| Küchenkarte | Allergiekarte, Allergiepass, Chef-Card | card for restaurant staff: what to leave out and what to ask, in the restaurant's language (ADR 0033) |
+| Allergiekarte | Küchenkarte, Allergiepass, Chef-Card | card for restaurant staff: what to leave out and what to ask, in the restaurant's language (ADR 0033). The one place "Allergie" is used for intolerances too: the term guests and staff know (Marvin, 2026-12-09) |
 | Eher nicht / Nachfragen | Grün, passt (for menu dishes) | the only two answers for a dish on a photographed menu; a menu dish never „passt“ (ADR 0033) |
 | Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |
 | Neu bewerten | Aktualisieren, Refresh | re-assess: reload a recipe with an old rating from its page and assess it |
@@ -294,6 +311,26 @@ The "Say" and "Don't say" columns are the German UI words.
 | vom Tag | RI, Referenzwert, Tagesbedarf | share of the reference intake for one day (EU 1169/2011), a neutral number, never coloured |
 | Nutri-Score-Methode; short „Nutri B“ in the list badge, „Nutri-Score“ as the name of the choice | offizieller Nutri-Score, Nutri-Score-Logo or its colours, gesund/ungesund | the letter computed with the Nutri-Score method; never presented as the official label |
 | Teller | optimaler Teller, Tellermodell | the balanced-plate check (vegetables, protein, starch) |
+| Texte: Normal / Einfach | Leichte Sprache, Plain Mode | the device setting for plain language ([plans/display-settings.md](../plans/display-settings.md), point 4) |
+
+**Plain language (`Key.Plain`)**
+
+With "Texte: Einfach" on, `Texts` shows a key's `.Plain` version where one exists. Only the
+texts that decide what is safe to eat have one: the verdict meanings, the "why" lines, the
+disclaimer, "So bewerten wir" and the recipe list's empty states (the set is listed in
+`PlainLanguageTests`; a new key there needs its `.Plain` in de, en and es; Swiss German shows
+German plain). Rules for a plain version:
+- One idea per sentence, about twelve words at most; split rather than join with commas.
+- The app's own words (Ampel, Ersatz, die Liste, Passt / Mit Anpassung / Passt nicht); the
+  verdict labels themselves never get a plain version.
+- Everyday words for technical terms („Stoffe ähnlich wie Histamin“, not „biogene Amine“),
+  numbers always with their unit.
+- The same meaning: never drop a cause, a person or a limit; the disclaimer still says that
+  "Passt" is no medical promise.
+- Keep the placeholders of the normal text (CI checks it); "why" fragments stay lower case and
+  without a full stop, `FlagText` joins them.
+- A key that merely ends in `.Plain` would be picked up as a plain version: name other keys
+  differently (`.Only`, `.Short`).
 
 ## Decisions (2026-12-06)
 

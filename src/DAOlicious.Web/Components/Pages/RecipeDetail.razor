@@ -226,7 +226,9 @@ else
             </form>
         }
 
-        <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
+        <VoteSwapRecipe RecipeId="@_recipe.Id">
+            <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
+        </VoteSwapRecipe>
 
         @* Ratings follow rule updates on their own (ReevaluateOnStartup, ADR 0019); there is
            nothing to tap. The notice stays for a recipe the automatic update could not handle. *@
@@ -261,7 +263,7 @@ else
             <RecipeIngredients Recipe="ShownRecipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="ShownAdapted" />
         }
 
-        <RecipeSteps Recipe="ShownRecipe" CookUrl="@CookUrl" Adapted="ShownAdapted" />
+        <RecipeSteps Recipe="ShownRecipe" CookUrl="@CookUrl" Adapted="ShownAdapted" OwnPhotoSteps="OwnPhotoSteps" />
 
         @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
         @if (_recipe.Verdict == Verdict.Yellow)
@@ -275,7 +277,7 @@ else
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects" />
         <RecipeSubstituteWorked RecipeId="@_recipe.Id" Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
 
-        <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
+        <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" StepPhotoCount="@(_extras.StepPhotos?.Count ?? 0)" Problem="@MediaProblem" />
 
         @if (_extras.DeletedAt is null)
         {
@@ -327,8 +329,9 @@ else
     [SupplyParameterFromQuery(Name = DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam)]
     private string? PlannedRaw { get; set; }
 
-    // Choosing a recipe for a day of the week plan: planning is the main action then.
-    private bool Picking => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is not null;
+    // Choosing a recipe for a day of the week plan or for the vote: planning or "Zur Wahl" is the main action then.
+    private bool Picking => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is not null
+        || HttpContext?.Request.Cookies.ContainsKey(DAOlicious.Web.Planning.VoteSwap.Cookie) == true;
 
     private DateOnly? PlannedDay => DAOlicious.Web.Planning.MealPlanEndpoints.ParseDay(PlannedRaw);
 
@@ -390,7 +393,7 @@ else
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
             LoadWritten();
-            // What "Add to shopping list" would buy, priced from the household's own notes (docs/plans/budget.md).
+            // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
             var priced = ShowOriginal && !T.Language.Content.IsOriginal ? RecipeQuery.GetById(Id, T.Language.Content) : stored;
             _cost      = priced is null ? null : DAOlicious.Web.Shopping.ShoppingCost.ForRecipe(priced, _audience, _extras.Servings, Prices.All());

@@ -131,5 +131,8 @@ experience, in grams.
   offer (also one put off with "Not now") gets no ingredient offer of its own: one question
   per thing. Foods with an avoided trait without a threshold are found from the stored flags
   of the logged and answered recipes (`DiaryHints.NotByAmount`).
-- **Not built:** editing the amount on the person page; the chip can be removed, and a word
-  typed by hand again means "any amount".
+- **Editing the amount (2026-12-08):** under the "Own experience" chips, every word with an
+  amount has a stepper ("Menge pro Portion", `ToleratedAmountFields`): steps of 5 g, of 1 g at
+  10 g and below (as the offers round), typed when there is no script. It posts with the
+  person form as `upToWord`/`upToGrams` pairs; an emptied field keeps the word with "any
+  amount", larger values are capped at `ToleratedAmounts.MaxGrams`.

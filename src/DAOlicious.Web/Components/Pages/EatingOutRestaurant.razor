@@ -1,0 +1,168 @@
+@page "/auswaerts/restaurants/{Id}"
+@using DAOlicious.Domain
+@using DAOlicious.Web.EatingOut
+@inject AudienceResolver Audiences
+@inject RestaurantStore Restaurants
+
+@* One restaurant (wish 46b, docs/features/restaurant-memory.md point 3): per person of "Today for"
+   what they had there, "did not go well" first, and a new visit. The same "Tolerated it?"
+   words as after cooking, never the traffic light: a memory, not a verdict. *@
+@if (_restaurant is null)
+{
+    <PageTitle>@T["Page.Title", T["EatingOut.Tab.Restaurants"]]</PageTitle>
+    <div class="narrow">
+        <a href="@RestaurantEndpoints.PagePath" class="back-link"><Icon Name="chevron-left" />@T["EatingOut.Tab.Restaurants"]</a>
+        <EmptyState Title="@T["Restaurants.NotFound"]" IconName="signpost" />
+    </div>
+    return;
+}
+<PageTitle>@T["Page.Title", _restaurant.Name]</PageTitle>
+
+<div class="narrow">
+<a href="@RestaurantEndpoints.PagePath" class="back-link"><Icon Name="chevron-left" />@T["EatingOut.Tab.Restaurants"]</a>
+<header class="page-header restaurant__head">
+    <h1 class="page-title">@_restaurant.Name</h1>
+    @if (_restaurant.Place is { } place)
+    {
+        <p class="page-subtitle">@place</p>
+    }
+    <div class="restaurant__actions">
+        <a class="btn btn--quiet" href="@RouteUrl" target="_blank" rel="noopener noreferrer" aria-label="@T["Markets.RouteLabel", _restaurant.Name]">
+            <Icon Name="signpost" />@T["Markets.Route"]
+        </a>
+        <button type="button" class="btn btn--quiet" popovertarget="restaurant-edit"><Icon Name="pencil" />@T["Restaurants.Edit"]</button>
+        <form method="post" action="@(RestaurantEndpoints.PagePath)/loeschen" data-enhance>
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@_restaurant.Id" />
+            <button type="submit" class="btn btn--quiet"><Icon Name="trash" />@T["Restaurants.Delete"]</button>
+        </form>
+    </div>
+</header>
+<RestaurantFormSheet SheetId="restaurant-edit" Action="@($"{RestaurantEndpoints.PathOf(_restaurant.Id)}/aendern")" Title="@T["Restaurants.Edit"]" Restaurant="_restaurant" />
+
+<AudiencePicker LabelId="restaurant-audience" ShowEatingOut="false" />
+
+@if (Problem == "leer")
+{
+    <Notice Kind="error">@T["Restaurants.Error.EmptyVisit"]</Notice>
+}
+
+<button type="button" class="btn btn--primary btn--block restaurant__visit" popovertarget="restaurant-visit" data-tour="restaurant-visit">
+    <Icon Name="plus" />@T["Restaurants.Visit"]
+</button>
+<form id="restaurant-visit" popover class="sheet" method="post" action="@($"{RestaurantEndpoints.PathOf(_restaurant.Id)}/besuch")" data-enhance aria-labelledby="restaurant-visit-title">
+    <AntiforgeryToken />
+    <div class="sheet__head">
+        <h2 id="restaurant-visit-title" class="sheet__title">@T["Restaurants.Visit"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="restaurant-visit" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <div class="field">
+        <label for="restaurant-visit-on" class="field__label">@T["Restaurants.Visit.On"]</label>
+        <input id="restaurant-visit-on" name="on" type="date" class="input" value="@Iso(_today)" max="@Iso(_today)" />
+    </div>
+    @foreach (var person in _party)
+    {
+        <div class="field">
+            <label for="@($"restaurant-dish-{person.Id}")" class="field__label">@T["Restaurants.Visit.Dish", person.Name]</label>
+            <input id="@($"restaurant-dish-{person.Id}")" name="@(RestaurantEndpoints.DishField + person.Id)" class="input"
+                   maxlength="@RestaurantStore.MaxDishLength" autocomplete="off" />
+        </div>
+    }
+    <p class="hint">@T["Restaurants.Visit.Hint"]</p>
+    <div class="sheet__actions">
+        <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+    </div>
+</form>
+
+<section class="section" aria-labelledby="restaurant-memory-title">
+    <h2 id="restaurant-memory-title" class="section__title">@T["Restaurants.For", T.Text(_audience.Label)]</h2>
+    <ul class="restaurant-people" data-testid="restaurant-memory">
+        @foreach (var memory in _memory)
+        {
+            <li id="@($"p-{memory.Person.Id}")" class="restaurant-person">
+                @if (_party.Count > 1)
+                {
+                    <h3 class="restaurant-person__name">@memory.Person.Name</h3>
+                }
+                @if (memory.IsEmpty)
+                {
+                    <p class="hint">@T["Restaurants.NotYet", memory.Person.Name]</p>
+                }
+                else
+                {
+                    <ul class="restaurant-orders">
+                        @foreach (var order in memory.NotTolerated.Concat(memory.Tolerated))
+                        {
+                            <li class="restaurant-order">
+                                <span class="restaurant-order__dish">@order.Dish</span>
+                                <span class="tried__state @(order.Tolerated == true ? "tried__state--ok" : "tried__state--no")">
+                                    <Icon Name="@(order.Tolerated == true ? "check" : "x")" />@T[order.Tolerated == true ? "Recipe.Tried.Yes.State" : "Recipe.Tried.No.State"]
+                                </span>
+                                <span class="hint">@Day(order.On)</span>
+                                <form method="post" action="@Answer" data-enhance class="restaurant-order__undo">
+                                    <AntiforgeryToken />
+                                    <input type="hidden" name="visitId" value="@order.VisitId" />
+                                    <input type="hidden" name="personId" value="@memory.Person.Id" />
+                                    <button type="submit" class="btn btn--quiet" aria-label="@T["Restaurants.Answer.Reset", order.Dish]"><Icon Name="pencil" />@T["Recipe.Note.Edit"]</button>
+                                </form>
+                            </li>
+                        }
+                        @foreach (var order in memory.Open)
+                        {
+                            <li class="restaurant-order restaurant-order--open">
+                                <span class="restaurant-order__dish">@order.Dish</span>
+                                <span class="hint">@Day(order.On) · @T["Restaurants.Open"]</span>
+                                <form method="post" action="@Answer" data-enhance class="tried__quick" aria-label="@T["Restaurants.Answer", memory.Person.Name, order.Dish]">
+                                    <AntiforgeryToken />
+                                    <input type="hidden" name="visitId" value="@order.VisitId" />
+                                    <input type="hidden" name="personId" value="@memory.Person.Id" />
+                                    <button type="submit" name="tolerated" value="true" class="btn btn--secondary"><Icon Name="check" />@T["Recipe.Tried.Yes.State"]</button>
+                                    <button type="submit" name="tolerated" value="false" class="btn btn--secondary"><Icon Name="x" />@T["Recipe.Tried.No.State"]</button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                }
+            </li>
+        }
+    </ul>
+</section>
+<p class="hint eat__hint">@T["Restaurants.Private"]</p>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>Id of the restaurant.</summary>
+    [Parameter] public string Id { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = "problem")] private string? Problem { get; set; }
+
+    private Restaurant? _restaurant;
+    private ActiveAudience _audience = default!;
+    private IReadOnlyList<PersonProfile> _party = [];
+    private IReadOnlyList<PersonMemory> _memory = [];
+    private DateOnly _today;
+
+    protected override void OnParametersSet()
+    {
+        _restaurant = Restaurants.Find(Id);
+        _audience = Audiences.Resolve(HttpContext);
+        _party = _audience.People;
+        _today = Audiences.Today();
+        _memory = _restaurant is null ? [] : RestaurantMemory.For(_restaurant, _party);
+        if (_restaurant is null && HttpContext is { } context)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+        }
+    }
+
+    private string Answer => $"{RestaurantEndpoints.PathOf(_restaurant!.Id)}/vertragen";
+
+    private string Day(DateOnly day) => day.ToString(T["News.DateFormat"], T.Language.Culture);
+
+    private static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    // A maps search for name and place, opened only on a tap (as the market route, ADR 0014 point 4).
+    private string RouteUrl => $"https://maps.apple.com/?q={Uri.EscapeDataString(string.Join(", ", new[] { _restaurant!.Name, _restaurant.Place }.Where(s => s is not null)))}";
+}

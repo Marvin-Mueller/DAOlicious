@@ -240,3 +240,21 @@ Benefit: edits stop being destructive, shared recipes become editable per househ
 - "Unsere Fassung" from the cooking mode's end: "Did you change something? Save it as our
   version" with the step notes taken over.
 - Show what our version changed in a compact diff view next to the original.
+
+## Build stages (43b)
+
+| Stage | What | State |
+|---|---|---|
+| 1 | Data and ingest: schema 11 (`recipe_variants.title`, `nutrition_json`, `servings`), `variant_store.py` (table, keep `own:*` rows on re-import), `own_version.py` (save from the edit form's draft with a line and step diff, delete), re-rating own rows from their lines; readers: `Variants` returns `original` rows and the request household's `own:<id>` only, `StoredVariant.On` takes our title, servings and values, `WrittenVariants.Pick` never picks rows on an own base; a household that lets go of a recipe takes its own version along | this PR |
+| 2 | Web: edit page "Als unsere Fassung speichern" for recipes from elsewhere (job calling `own_version save`), the switch "Original · Unsere" / "Unsere · Angepasst" with summary, "Original ansehen" and "changed since", `?fassung=unsere\|original` through cooking mode, print, share, shopping list and plan, list row title and verdict from our version, "Unsere Fassung löschen" with confirmation (`own_version delete`), help answer, tour step, texts in five locales, changelog, feature map, README line, phone E2E | open |
+
+Notes for stage 2:
+- Changes of an own version carry the reason `own` (worded by the app) and two extra kinds,
+  `removed_ingredient` and `removed_step`, whose `where` is the index in the original.
+- Adapted variants on top of our version (`base = own:<id>`, non-empty swaps) are dropped
+  whenever our version is saved again; nothing writes them yet (`write_variant` writes on
+  `original` only). `WrittenVariants.Pick` ignores them until stage 2 adapts on top of ours.
+- "Changed since": compare the own row's `SourceHash` with the hash of the recipe's current
+  text. The runtime has no hash of the recipe row; stage 2 either stores the original's hash
+  on the recipe row at ingest or compares the own row's lines with `replaces` against the
+  original's lines (no network, ADR 0001 holds).

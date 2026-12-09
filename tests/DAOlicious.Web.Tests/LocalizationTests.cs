@@ -26,9 +26,12 @@ public sealed partial class LocalizationTests
     [MemberData(nameof(CompleteLanguages))]
     public void CompleteLanguage_HasExactlyTheGermanKeys(string code)
     {
-        var file = TextCatalog.ReadFile(UiLanguage.Find(code)!);
+        var lang = UiLanguage.Find(code)!;
+        var file = TextCatalog.ReadFile(lang);
 
-        Assert.Empty(German.Keys.Except(file.Keys).Order(StringComparer.Ordinal));
+        // Dialects show German plain language (docs/plans/display-settings.md, point 4).
+        var expected = German.Keys.Where(k => lang.BaseLanguage != "de" || !k.EndsWith(TextCatalog.PlainSuffix, StringComparison.Ordinal));
+        Assert.Empty(expected.Except(file.Keys).Order(StringComparer.Ordinal));
         Assert.Empty(file.Keys.Except(German.Keys).Order(StringComparer.Ordinal));
     }
 
@@ -211,6 +214,10 @@ public sealed partial class LocalizationTests
         }
 
         _ = keys.Add("Common.ListLast"); // used by TextCatalog for TextRef.List
+
+        // "Key.Plain" is shown instead of a used "Key" when plain language is on.
+        keys.UnionWith(German.Keys.Where(k => k.EndsWith(TextCatalog.PlainSuffix, StringComparison.Ordinal)
+            && keys.Contains(k[..^TextCatalog.PlainSuffix.Length])));
         return keys;
     }
 

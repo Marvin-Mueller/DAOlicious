@@ -39,7 +39,7 @@ if (state === 'filter') {
 }
 
 // Coverage per demo recipe for "Zucchini, Reis, Hähnchen" (what 28b computes from the
-// stored canonical names; lines stamped `basic` at ingest (docs/plans/budget.md) never count as missing).
+// stored canonical names; lines stamped `basic` at ingest (docs/features/budget.md) never count as missing).
 const rows = {
   '/recipe/green-haehnchen-reis': { have: 'Hähnchen, Reis', missing: 'Fehlt: Ingwer' },
   '/recipe/yellow-pasta-cremefraiche': { have: 'Zucchini', missing: 'Fehlt: Pasta, Crème fraîche' },

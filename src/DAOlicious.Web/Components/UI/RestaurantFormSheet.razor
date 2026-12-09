@@ -1,0 +1,35 @@
+@using DAOlicious.Web.EatingOut
+@* Add or edit a restaurant (wish 46b): a name and, if wanted, a place in words. No map point. *@
+<form id="@SheetId" popover class="sheet" method="post" action="@Action" data-enhance aria-labelledby="@(SheetId)-title">
+    <AntiforgeryToken />
+    <div class="sheet__head">
+        <h2 id="@(SheetId)-title" class="sheet__title">@Title</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <div class="field">
+        <label for="@(SheetId)-name" class="field__label">@T["Restaurants.Name"]</label>
+        <input id="@(SheetId)-name" name="name" class="input" required maxlength="@RestaurantStore.MaxNameLength" autocomplete="off" value="@Restaurant?.Name" />
+    </div>
+    <div class="field">
+        <label for="@(SheetId)-place" class="field__label">@T["Restaurants.Place"]</label>
+        <input id="@(SheetId)-place" name="place" class="input" maxlength="@RestaurantStore.MaxPlaceLength" autocomplete="off"
+               value="@Restaurant?.Place" placeholder="@T["Restaurants.Place.Placeholder"]" />
+    </div>
+    <div class="sheet__actions">
+        <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+    </div>
+</form>
+
+@code {
+    /// <summary>Id of the sheet (popover target).</summary>
+    [Parameter, EditorRequired] public string SheetId { get; set; } = "";
+
+    /// <summary>Where the form posts.</summary>
+    [Parameter, EditorRequired] public string Action { get; set; } = "";
+
+    /// <summary>Title of the sheet.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The restaurant to edit, or null to add one.</summary>
+    [Parameter] public Restaurant? Restaurant { get; set; }
+}

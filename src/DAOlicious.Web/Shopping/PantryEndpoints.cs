@@ -56,8 +56,9 @@ public static class PantryEndpoints
         _ = app.MapPost(ScanPath, (IFormCollection form, IProductQuery products, PantryStore pantry, OwnEntryDepartment departments, AudienceResolver audiences) =>
             Results.LocalRedirect(PutAwayScanned(form["code"].ToString(), products, pantry, name => departments.For(OwnEntryDepartment.GuessValue, name), audiences.Today())));
 
-        _ = app.MapPost(UpdatePath, (IFormCollection form, PantryStore pantry) =>
+        _ = app.MapPost(UpdatePath, (IFormCollection form, PantryStore pantry, StapleStore staples) =>
         {
+            SetStaple(form, pantry, staples);
             var amount = ParseAmount(form["amount"].ToString());
             var opened = DateOnly.TryParseExact(form["opened"].ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
                 ? day
@@ -99,6 +100,24 @@ public static class PantryEndpoints
 
         _ = pantry.PutAwayProduct(product.Name, product.Quantity, departmentOf(product.Name), today);
         return $"{address}&{StockedParam}=1";
+    }
+
+    /// <summary>
+    /// The item sheet's "Immer im Haus" switch and threshold (wish 47b): set first, so a lower
+    /// amount saved in the same form already counts as a crossing. Only when the sheet showed the
+    /// switch; an unreadable threshold keeps the staple without one.
+    /// </summary>
+    private static void SetStaple(IFormCollection form, PantryStore pantry, StapleStore staples)
+    {
+        if (form["staple-shown"].ToString() != "1"
+            || pantry.All().FirstOrDefault(p => p.Key == form["key"].ToString()) is not { } item)
+        {
+            return;
+        }
+
+        var below = ParseAmount(form["below"].ToString());
+        _ = staples.Set(item.Name, item.Department, form["staple"].ToString() == "1",
+            below is double.NaN ? null : below, form["unit"].ToString());
     }
 
     /// <summary>Empty = unknown (null); a comma works as decimal point too; anything else is NaN (ignored).</summary>

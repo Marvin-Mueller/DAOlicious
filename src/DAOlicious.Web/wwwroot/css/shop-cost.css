@@ -1,4 +1,4 @@
-/* Shopping cost line under "Add to shopping list" and "Add the week" (ShoppingCostLine, docs/plans/budget.md). */
+/* Shopping cost line under "Add to shopping list" and "Add the week" (ShoppingCostLine, docs/features/budget.md). */
 .shop-cost { margin: var(--space-2) 0 0; font-variant-numeric: tabular-nums; }
 /* Cost per serving (wish 27c): its own line under the shopping cost, a separate fact. */
 .shop-cost__serving { display: block; }

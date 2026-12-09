@@ -106,7 +106,7 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
 
     /// <summary>
     /// Seats the guests of a meal at a dish planned after they answered (the winner of a vote,
-    /// docs/plans/dish-vote.md decision 8): the same as when a guest answers, so the dish gets its own party
+    /// docs/features/dish-vote.md decision 8): the same as when a guest answers, so the dish gets its own party
     /// back once the last guest is gone. Does nothing without an invitation or answers.
     /// </summary>
     public void Seat(DateOnly day, MealSlot meal)
@@ -117,6 +117,63 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
             {
                 Rejoin(current, audiences.Today());
             }
+        }
+    }
+
+    /// <summary>
+    /// Plans a dish by hand (week plan, recipe page, freezer, app): like <see cref="MealPlanStore.Add"/>,
+    /// and when guests already answered for that meal they join the dish, so its verdict covers them
+    /// (docs/features/guests.md decision 4). Planning a dish again is the latest choice: its party is
+    /// the one just chosen, plus the guests. Returns false when the day is full or input is missing.
+    /// </summary>
+    /// <param name="day">The day.</param>
+    /// <param name="meal">The meal.</param>
+    /// <param name="recipeId">The recipe.</param>
+    /// <param name="recipeTitle">The recipe's title.</param>
+    /// <param name="audienceKey">The party ("Today for" key) chosen for it.</param>
+    /// <param name="today">Today, for the plan's window.</param>
+    /// <param name="fromFreezer">Eaten from frozen portions (wish 24c).</param>
+    public bool Plan(DateOnly day, MealSlot meal, string recipeId, string recipeTitle, string audienceKey, DateOnly today, bool fromFreezer = false)
+    {
+        lock (invites.Gate)
+        {
+            if (!plan.Add(day, meal, recipeId, recipeTitle, audienceKey, today, fromFreezer))
+            {
+                return false;
+            }
+
+            SeatAt(day, meal, recipeId, today);
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Moves a dish to another day and meal (<see cref="MealPlanStore.Move"/>). It leaves the guests
+    /// of its old meal behind (its own party back, unless the host changed it by hand) and takes
+    /// along the guests of the new one.
+    /// </summary>
+    public PlanMove Move(string? id, DateOnly day, MealSlot meal, DateOnly today)
+    {
+        lock (invites.Gate)
+        {
+            var move = plan.Move(id, day, meal, today);
+            if (move is not { Result: PlanMoveResult.Moved, Before: { } before } || (before.Day == day && before.Meal == meal))
+            {
+                return move;
+            }
+
+            if (invites.For(before.Day, before.Meal) is { } left && left.Parties.TryGetValue(before.Id, out var note))
+            {
+                if (Dish(day, meal, before.RecipeId) is { } moved && string.Equals(moved.AudienceKey, note.Written, StringComparison.Ordinal))
+                {
+                    plan.SetParties(new Dictionary<string, string>(StringComparer.Ordinal) { [moved.Id] = note.Before }, today);
+                }
+
+                Rejoin(left, today);
+            }
+
+            SeatAt(day, meal, before.RecipeId, today);
+            return move;
         }
     }
 
@@ -155,6 +212,22 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
         var all = people.GetAll();
         return [.. invite.Answers.Select(id => all.FirstOrDefault(p => p.Id == id && p.Guest?.InviteId == invite.Id)).OfType<PersonProfile>()];
     }
+
+    /// <summary>Seats the guests of a meal at one dish just planned there, as a new choice of the host.</summary>
+    private void SeatAt(DateOnly day, MealSlot meal, string recipeId, DateOnly today)
+    {
+        if (invites.For(day, meal) is not { Answers.Count: > 0 } current || Dish(day, meal, recipeId) is not { } dish)
+        {
+            return;
+        }
+
+        // Forget what the app last wrote for this dish: the host just chose its party.
+        var parties = current.Parties.Where(p => p.Key != dish.Id).ToDictionary(StringComparer.Ordinal);
+        Rejoin(current with { Parties = parties }, today);
+    }
+
+    private PlannedMeal? Dish(DateOnly day, MealSlot meal, string recipeId) =>
+        plan.GetAll().FirstOrDefault(m => m.Day == day && m.Meal == meal && m.RecipeId == recipeId);
 
     private GuestInvite? Fresh(GuestInvite invite) => invites.GetAll().FirstOrDefault(i => i.Id == invite.Id);
 
