@@ -21,10 +21,12 @@ duplicate-code gate and ADR 0037 point 3 forbid.
 1. A new project **`src/DAOlicious.Runtime`**: pure C#, references `DAOlicious.Domain` only,
    no packages, no I/O. It holds what the server's runtime path and the app share:
    the read models of a stored recipe and its flags, `RecipeEvaluation` (verdict for a party
-   over stored flags), the shopping-list and week-plan records the API sends, and the app
-   API contract records (`/api/app/v1`). Namespace `DAOlicious.Runtime`.
+   over stored flags), portions, the shopping-list and week-plan logic and records the API
+   sends, and (from stage 18c-2) the app API contract records (`/api/app/v1`).
 2. `DAOlicious.Data` and `DAOlicious.Web` reference it; the move changes no behaviour and no
-   JSON (a contract test pins the API's JSON shape before and after).
+   JSON. The moved types **keep their namespace** `DAOlicious.Data` (the project's
+   `RootNamespace`), so no caller and no parallel branch has to change a `using`; the
+   boundary is the assembly, which the architecture test checks.
 3. The native app references `DAOlicious.Domain` and `DAOlicious.Runtime`, never `Data` or
    `Web`. An architecture test keeps `Runtime` free of `Data`, `Web`, SQLite and ASP.NET.
 4. A second pure project **`src/DAOlicious.App.Core`** holds the app's logic that needs no
@@ -35,7 +37,8 @@ duplicate-code gate and ADR 0037 point 3 forbid.
 ## Consequences
 - One rating path and one contract for server and app; a fix reaches both.
 - `Data` shrinks to storage; "what a stored recipe looks like" gets an explicit home.
-- Many files change their `using` once (mechanical move, global usings keep it small).
+- The namespace `DAOlicious.Data` now spans two assemblies; that reads oddly but keeps the
+  move free of conflicts. A later rename to `DAOlicious.Runtime` is optional and mechanical.
 - The architecture test for `Runtime` is a protected path: Marvin adds it, or a manual
   thread does.
 

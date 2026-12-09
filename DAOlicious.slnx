@@ -4,6 +4,7 @@
     <Project Path="src/DAOlicious.Domain/DAOlicious.Domain.csproj" />
     <Project Path="src/DAOlicious.Ingest.Cli/DAOlicious.Ingest.Cli.csproj" />
     <Project Path="src/DAOlicious.Knowledge/DAOlicious.Knowledge.csproj" />
+    <Project Path="src/DAOlicious.Runtime/DAOlicious.Runtime.csproj" />
     <Project Path="src/DAOlicious.Web/DAOlicious.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">

@@ -74,8 +74,8 @@ news and roadmap open the web app in the in-app browser (ADR 0037 point 2).
 
 | Stage | Scope | Builds on Linux CI | State |
 |---|---|---|---|
-| 18c-1 `runtime-library` | `src/DAOlicious.Runtime` (ADR 0072): move read models, `RecipeEvaluation`, shopping and plan records, app API contract out of `Data`/`Web`; JSON contract test of `/api/app/v1` before and after; no behaviour change | yes | this PR |
-| 18c-2 `app-core` | `src/DAOlicious.App.Core` + tests: typed client for `/api/app/v1` with timeouts and the `X-DAO-Api` check, local SQLite cache (recipes with flags, household, list, plan, diary), outbox replaying ticks, plan and diary changes in order (ADR 0017 rules), party resolution and on-device verdicts with a fixture test "device = server" | yes | open |
+| 18c-1 `runtime-library` | `src/DAOlicious.Runtime` (ADR 0072): move the pure read models, `RecipeEvaluation`, portions, shopping-list and week-plan logic (and the step and season helpers they use) out of `Data`, namespaces unchanged; no behaviour change | yes | this PR |
+| 18c-2 `app-core` | move the `/api/app/v1` contract records from `Web` into `Runtime` with a JSON snapshot test of every answer; `src/DAOlicious.App.Core` + tests: typed client for `/api/app/v1` with timeouts and the `X-DAO-Api` check, local SQLite cache (recipes with flags, household, list, plan, diary), outbox replaying ticks, plan and diary changes in order (ADR 0017 rules), party resolution and on-device verdicts with a fixture test "device = server" | yes | open |
 | 18c-3 `app-shell` | `src/DAOlicious.App` (MAUI, own solution filter `DAOlicious.App.slnf`, not in `DAOlicious.slnx`): tab shell, recipe list with verdict chips and "Today for", recipe page (ingredients with substitutes, "why"), tokens generator `scripts/maui-tokens.py`, Locales embedded | no (needs MAUI workloads) | open |
 | 18c-4 `app-trip-cooking` | Shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) | no | open |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
@@ -87,8 +87,8 @@ Linux, app unit tests, unsigned artifacts) from stage 18c-3 on, and the architec
 exists, stages 18c-3 to 18c-5 are built and compiled in cloud sessions with the MAUI
 workloads installed by hand and stay drafts.
 
-**Tests.** 18c-1: the whole suite stays green and a JSON snapshot test pins every
-`/api/app/v1` answer. 18c-2: unit tests for client (fake handler), cache, outbox replay
+**Tests.** 18c-1: the whole suite stays green (pure move). 18c-2: a JSON snapshot test pins
+every `/api/app/v1` answer before the contract move; unit tests for client (fake handler), cache, outbox replay
 (same change twice, offline then online, rejected plan changes) and the device-equals-server
 fixture over the demo recipes. 18c-3 to 18c-5: app unit tests plus simulator smoke runs in
 the workflow.

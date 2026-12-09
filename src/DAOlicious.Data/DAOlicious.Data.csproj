@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DAOlicious.Domain\DAOlicious.Domain.csproj" />
+    <ProjectReference Include="..\DAOlicious.Runtime\DAOlicious.Runtime.csproj" />
   </ItemGroup>
 
   <ItemGroup>

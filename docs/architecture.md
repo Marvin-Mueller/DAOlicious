@@ -38,8 +38,9 @@ The app loads nearby markets the same way at the push of a button via the ingest
 | `DAOlicious.Domain` | model, `RecipeScorer`, `VerdictRule`; pure, without I/O | nothing |
 | `DAOlicious.Knowledge` | load the knowledge base (SIGHI cache, lactose, traits/allergens, substitutes; ADR 0007; seasonal calendar, ADR 0039) | Domain |
 | `DAOlicious.Ingest.Cli` | rating in the ingest (JSON in/out) | Domain, Knowledge |
-| `DAOlicious.Data` | SQLite read path, verdict per profile at runtime, search (ADR 0012) | Domain |
-| `DAOlicious.Web` | UI, API, import jobs, profiles, accounts (`Accounts/`, ASP.NET Core Identity with passkeys, ADR 0015), operations (`/ops`, ADR 0009) | Domain, Data |
+| `DAOlicious.Runtime` | pure runtime shared by server and native app (ADR 0072): read models of stored recipes, verdict per party over stored flags (`RecipeEvaluation`), portions, shopping-list and week-plan logic; no I/O, types keep the namespace `DAOlicious.Data` | Domain |
+| `DAOlicious.Data` | SQLite read path, stores, search (ADR 0012) | Domain, Runtime |
+| `DAOlicious.Web` | UI, API, import jobs, profiles, accounts (`Accounts/`, ASP.NET Core Identity with passkeys, ADR 0015), operations (`/ops`, ADR 0009) | Domain, Runtime, Data |
 | `ingest/` (Python) | scraping, parsing, roles, writing the DB | Ingest.Cli as a process |
 | `extension/` (TS) | traffic light on chefkoch.de | verdict API |
 
