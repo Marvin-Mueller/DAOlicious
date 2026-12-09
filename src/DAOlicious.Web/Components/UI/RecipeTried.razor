@@ -91,7 +91,7 @@
                     {
                         <p class="tried__noted" role="status">
                             <Icon Name="check" />@T["Recipe.Tried.Suspects.Noted", person.Name]
-                            <a href="/profile">@T["Recipe.Tried.Suspects.Profile"]</a>
+                            <a href="/profile/person/@Uri.EscapeDataString(person.Id)">@T["Recipe.Tried.Suspects.Profile"]</a>
                         </p>
                     }
                 </li>

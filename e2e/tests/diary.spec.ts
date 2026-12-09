@@ -66,8 +66,8 @@ test('Diary: hints offer suspects and note them in the profile', async ({ page }
     const word = (await chip.textContent() ?? '').trim();
     expect(word).not.toBe('');
     await chip.click();
-    await hints.getByRole('button', { name: 'Im Profil merken' }).click();
-    await expect(page.getByText('Im Profil gemerkt.')).toBeVisible();
+    await hints.getByRole('button', { name: 'Unter „Verträgt nicht“ merken' }).click();
+    await expect(page.getByText('Unter „Verträgt nicht“ gemerkt.')).toBeVisible();
     await expect(hints.locator('.diary-hints__learn label.chip').filter({ hasText: new RegExp(`^\\s*${word}\\s*$`) })).toHaveCount(0);
     await expectNoHorizontalScroll(page);
   } finally {
