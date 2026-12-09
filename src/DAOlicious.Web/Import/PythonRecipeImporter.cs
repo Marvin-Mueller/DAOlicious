@@ -105,7 +105,18 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc />
-    public async Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct)
+    public Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct) =>
+        RunProductAsync(barcode, [], ct);
+
+    /// <inheritdoc />
+    public Task<ImportOutcome> SaveProductLabelAsync(string barcode, string labelFile, string? householdId, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(labelFile);
+        return RunProductAsync(barcode, ["--label", labelFile, .. HouseholdArgs(householdId)], ct);
+    }
+
+    /// <summary><c>daolicious_ingest.product_import</c> for one barcode, with a lookup or a checked label.</summary>
+    private async Task<ImportOutcome> RunProductAsync(string barcode, string[] source, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(barcode);
         // Defense in depth: only digits reach the argument list (the endpoint checked the check digit).
@@ -118,7 +129,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         return await RunPipelineAsync(
             pythonPath,
             workingDir,
-            ["-m", "daolicious_ingest.product_import", barcode, "--db", dbPath],
+            ["-m", "daolicious_ingest.product_import", barcode, .. source, "--db", dbPath],
             timeoutSeconds: _options.ProductTimeoutSeconds,
             successFallback: new TextRef("Scan.Found"),
             progress: null,
