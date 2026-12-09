@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using DAOlicious.Domain;
 using DAOlicious.Knowledge;
 
 namespace DAOlicious.Ingest.Cli;
@@ -82,12 +83,23 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
             .ToList();
         var rated = processor.Process(new RecipeInputDto($"dish-{index + 1}", dish.Name, "menu", [.. described, .. likely]));
         var likelyNames = likely.Select(l => l.CanonicalName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // A dish has its own uncertainty ("likely" lines, DishEstimate): lines no list knows stay
+        // out of menus for now (ADR 0070 covers recipes); a flag with a load keeps its gap field.
+        List<FlagOutputDto> flags = [.. rated.Flags.Where(f => !IsGapOnly(f))];
         return new DishOutputDto(
             dish.Name,
             [.. dish.Lines.Select(DescribedLine), .. likely.Select(l => new DishLineOutputDto(l.Raw, Likely: true, l.CanonicalName, l.Role))],
-            rated.Flags,
-            [.. rated.Flags.Select(f => f.CanonicalName).OfType<string>().Where(likelyNames.Contains).Distinct(StringComparer.Ordinal)]);
+            flags,
+            [.. flags.Select(f => f.CanonicalName).OfType<string>().Where(likelyNames.Contains).Distinct(StringComparer.Ordinal)]);
     }
+
+    /// <summary>A flag that only marks a knowledge gap: no histamine, lactose or trait load.</summary>
+    private static bool IsGapOnly(FlagOutputDto flag) =>
+        flag.Gap is not null
+        && flag.HistamineClass == nameof(ToleranceClass.WellTolerated)
+        && flag.Lactose == nameof(LactoseLoad.None)
+        && flag.Contains is not { Count: > 0 }
+        && flag.MayContain is not { Count: > 0 };
 
     private static DishLineOutputDto DescribedLine(DishLineInputDto line) =>
         string.IsNullOrWhiteSpace(line.CanonicalName)

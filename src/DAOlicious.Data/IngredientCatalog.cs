@@ -94,6 +94,13 @@ public static class IngredientCatalog
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var flag in recipeFlags)
             {
+                // A gap flag of an unparsed line carries its raw text as display name ("etwas"):
+                // no ingredient to look up (ADR 0070).
+                if (flag.Gap is not null && string.IsNullOrWhiteSpace(flag.CanonicalName))
+                {
+                    continue;
+                }
+
                 var key = Key(flag.CanonicalName ?? flag.DisplayName);
                 if (key.Length == 0)
                 {

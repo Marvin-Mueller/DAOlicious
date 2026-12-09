@@ -163,6 +163,16 @@ public enum FoodTraits : long
     /// Bit 50: 27-31 and 40-49 are taken.
     /// </summary>
     PineNuts = 1L << 50,
+
+    // --- Kinds of meat ---
+
+    /// <summary>
+    /// Meat of mammals (beef, veal, pork, lamb, goat, game, rabbit, horse), offal and gelatine:
+    /// the carbohydrate alpha-gal they carry triggers the red meat allergy after a tick bite
+    /// (alpha-gal syndrome). A subset of <see cref="Meat"/>; poultry and fish are fine
+    /// (<see cref="MeatKinds"/>). Bit 55: 51-54 are planned for the pollen traits.
+    /// </summary>
+    MammalMeat = 1L << 55,
 }
 
 /// <summary>

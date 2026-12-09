@@ -143,10 +143,14 @@ public sealed class IngestProcessor(
     private static readonly (PlateParts Part, string Name)[] PlateNames =
         [(PlateParts.Vegetables, "vegetables"), (PlateParts.Protein, "protein"), (PlateParts.Starch, "starch")];
 
-    /// <summary>Lines the knowledge base knows nothing about (no histamine, lactose or trait entry).</summary>
+    /// <summary>
+    /// Lines no rating list knows: no profile at all and not a checked neutral food (ADR 0070).
+    /// A product answer stays "not sure" for them, so this never names fewer lines than lookup.
+    /// </summary>
     private List<string> UnknownNames(IReadOnlyList<IngredientInputDto> lines) =>
         [.. lines
-            .Where(l => profiles.LookupProfile(l.CanonicalName, l.Raw) is null)
+            .Where(l => profiles.LookupProfile(l.CanonicalName, l.Raw) is null
+                && profiles.GapOf(l.CanonicalName, l.Raw) != KnowledgeGap.None)
             .Select(l => l.CanonicalName)
             .Distinct(StringComparer.Ordinal)];
 
@@ -232,7 +236,8 @@ public sealed class IngestProcessor(
             CanonicalName: flag.CanonicalName,
             DisplayNames: Translate(flag.DisplayName),
             Doses: DoseNames(flag.Doses),
-            Grams: flag.Grams);
+            Grams: flag.Grams,
+            Gap: flag.Gap == KnowledgeGap.None ? null : flag.Gap.ToString().ToLowerInvariant());
 #pragma warning restore CA1308
     }
 

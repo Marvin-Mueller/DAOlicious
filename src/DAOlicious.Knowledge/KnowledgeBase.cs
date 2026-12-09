@@ -10,8 +10,11 @@ namespace DAOlicious.Knowledge;
 public sealed class KnowledgeBase(
     SighiProfileRepository sighi,
     TraitMatcher traits,
-    SubstitutionRepository substitutions) : IIntoleranceProfileLookup, ISubstitutionLookup
+    SubstitutionRepository substitutions,
+    NeutralFoods? neutralFoods = null) : IIntoleranceProfileLookup, ISubstitutionLookup
 {
+    private readonly NeutralFoods neutral = neutralFoods ?? NeutralFoods.Embedded;
+
     /// <summary>Note of the automatic "check label" candidate.</summary>
     public const string LabelCheckNote = "Je nach Produkt. Beim Kauf auf das Etikett achten.";
 
@@ -26,6 +29,55 @@ public sealed class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        var (match, histamine, lactose) = Lookup(canonicalName, rawText);
+        var known = histamine is not null || lactose is not null
+            || match.Contains != FoodTraits.None || match.MayContain != FoodTraits.None;
+        return !known ? null : new IntoleranceProfile(
+            histamine ?? new HistamineProfile(ToleranceClass.WellTolerated, HistamineMechanisms.None, false),
+            new LactoseProfile(lactose ?? LactoseLoad.None))
+        {
+            Contains = match.Contains,
+            MayContain = match.MayContain,
+        };
+    }
+
+    /// <summary>
+    /// Which rating lists do not know the line (ADR 0070), the one place that decides it:
+    /// known is a histamine entry (with alias, fish and compound-head fallbacks) or a checked
+    /// neutral food; a trait entry that states traits or lactose leaves only a histamine gap.
+    /// A line without a name, or one only a trait-less guard entry or the lactose list knows,
+    /// is unknown.
+    /// </summary>
+    public KnowledgeGap GapOf(string canonicalName, string rawText)
+    {
+        if (string.IsNullOrWhiteSpace(canonicalName))
+        {
+            return KnowledgeGap.Unknown;
+        }
+
+        if (neutral.Contains(canonicalName))
+        {
+            return KnowledgeGap.None;
+        }
+
+        var (match, histamine, _) = Lookup(canonicalName, rawText);
+        if (histamine is not null)
+        {
+            return KnowledgeGap.None;
+        }
+
+        // Allergens and lactose count as checked only through a trait entry that states something.
+        // Trait-less entries only guard against a wrong match ("drink", "brotaufstrich"), and a
+        // lactose value alone says nothing about allergens: both stay unknown.
+        var checkedOtherwise = match.Entries.Any(States);
+        return checkedOtherwise ? KnowledgeGap.Histamine : KnowledgeGap.Unknown;
+    }
+
+    private static bool States(TraitEntry entry) =>
+        entry.Contains != FoodTraits.None || entry.MayContain != FoodTraits.None || entry.Lactose is not null;
+
+    private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
+    {
         var match = traits.Match(canonicalName, rawText ?? string.Empty);
         // Exact SIGHI entry first, then a known alias ("Parmesan" → "Hartkäse", "Sojadrink" →
         // "Sojamilch"). Alcoholic drinks are listed only as "Alkohol", so a drink with the
@@ -39,16 +91,7 @@ public sealed class KnowledgeBase(
             ?? sighi.HistamineOfCompoundHead(canonicalName);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark").
         var lactose = match.LactoseFree ? LactoseLoad.None : sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
-
-        var known = histamine is not null || lactose is not null
-            || match.Contains != FoodTraits.None || match.MayContain != FoodTraits.None;
-        return !known ? null : new IntoleranceProfile(
-            histamine ?? new HistamineProfile(ToleranceClass.WellTolerated, HistamineMechanisms.None, false),
-            new LactoseProfile(lactose ?? LactoseLoad.None))
-        {
-            Contains = match.Contains,
-            MayContain = match.MayContain,
-        };
+        return (match, histamine, lactose);
     }
 
     /// <inheritdoc />

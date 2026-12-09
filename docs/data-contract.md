@@ -22,7 +22,9 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   the 6-hourly ops check reports.
 - **`flagsVersion`** (column `flags_version`, per row): the format of `flags_json`. Rows with an
   older version are read as "legacy" (flags only for the default profile) until the ingest
-  re-rates them (ADR 0019).
+  re-rates them (ADR 0019). Version 7 ([ADR 0070](adr/0070-knowledge-gaps-as-flags.md)) also stores every line a
+  rating list does not know, as a flag with `gap` (`unknown` or `histamine`); a pure gap flag
+  has an empty load, so a reader that ignores `gap` rates it as before.
 
 | Schema version | Change |
 |---|---|
