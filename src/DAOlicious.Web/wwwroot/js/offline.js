@@ -49,7 +49,9 @@
     // Recipes stored on this device (/offline) ----------------------------------------
     const fillStored = async () => {
         const list = $('[data-offline-recipes]');
-        if (!list || !sw) return;
+        // Only the service worker answers the index: without one controlling the page (the
+        // first visit, or /offline opened directly) the server would answer 404.
+        if (!list || !sw?.controller) return;
         let recipes = [];
         try {
             const res = await fetch('/offline/index.json', { cache: 'no-store' });

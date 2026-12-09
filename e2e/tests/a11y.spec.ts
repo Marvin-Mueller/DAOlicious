@@ -1,29 +1,26 @@
-import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from './fixtures';
+import { schemes, seriousViolations } from './axe';
 
 // Accessibility gate (backlog `a11y-ci`, follows the a11y pass in #88): axe-core checks the
-// main pages in light and dark on the phone and fails on serious or critical violations,
-// so contrast, labels and roles stay true as the UI grows. Moderate and minor findings are
-// left to the reviewer. On the markets page only the map canvas is left out: its tiles and
-// controls come from OpenStreetMap and Leaflet; the lists below it are checked.
+// pages in light and dark on the phone and fails on serious or critical violations (rules in
+// ./axe.ts), so contrast, labels and roles stay true as the UI grows. Pages that need a link
+// made on the way are checked where it is made: the guest form in plan-guests.spec.ts, a
+// valid invitation in accounts.spec.ts.
 const pages = [
   '/', '/einkauf', '/woche', '/profile', '/import', '/hilfe', '/datenschutz', '/entwicklung',
   // More pages (backlog `a11y-ci-more-pages`, idea from #120).
   '/einkauf/maerkte', '/einkauf/beleg', '/tagebuch', '/tagebuch/bericht', '/neuigkeiten', '/profile/sprache',
   '/profile/person/standard', '/recipe/green-haehnchen-reis/kochen', '/anleitung/teilen', '/anleitung/timer',
   '/auswaerts', '/auswaerts?sprache=fr', '/auswaerts/speisekarte', '/auswaerts/restaurants', '/wissen/dao', '/wissen/kurs/histamine-basics',
+  // The rest (backlog `a11y-ci-remaining-pages`): forms opened without saving, the menu draft
+  // only read by menu-photo.spec.ts (014c is changed there), links in their "no longer valid"
+  // state, the sign-in, offline and not-found pages.
+  '/profile/gruppe/neu', '/recipe/yellow-kartoffelstock/bearbeiten', '/einkauf/zuhause',
+  '/auswaerts/speisekarte/entwurf/0000000000000000000000000000014d',
+  '/gast/kein-gueltiger-link', '/einladung/kein-gueltiger-link', '/anmelden', '/offline', '/not-found',
 ];
-const schemes = ['light', 'dark'] as const;
 
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the layout that most people use; desktop adds CI time, not new rules.');
-
-async function seriousViolations(page: import('@playwright/test').Page, only?: string): Promise<string[]> {
-  const builder = new AxeBuilder({ page }).exclude('.market-map__canvas').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
-  const result = await (only ? builder.include(only) : builder).analyze();
-  return result.violations
-    .filter(v => v.impact === 'serious' || v.impact === 'critical')
-    .map(v => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')}`);
-}
 
 // The market map loads its tiles from OpenStreetMap, which CI cannot rely on: answer every
 // tile request with a blank tile, so the page renders the same everywhere.
@@ -49,6 +46,18 @@ for (const scheme of schemes) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     await page.goto('/woche?ab=2026-01-05');
     await expect(page.locator('.plan-day--past').first()).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  // A recipe typed by hand opens an empty draft to check; left untouched, it is not listed as
+  // an open draft on the import page, so the shared household stays as it was.
+  test(`No serious a11y violation on a new recipe draft (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await page.goto('/import');
+    await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/import\/entwurf\//);
+    await expect(page.locator('input[name="Form.Title"]')).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(await seriousViolations(page)).toEqual([]);
   });
