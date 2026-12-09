@@ -4,7 +4,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// One trip through several markets and a market per line (48b, docs/plans/multi-market-trip.md):
+/// One trip through several markets and a market per line (48b, docs/features/multi-market-trip.md):
 /// plain form posts like the aisle move. Only the household's favourite markets can be used;
 /// everything else is ignored.
 /// </summary>

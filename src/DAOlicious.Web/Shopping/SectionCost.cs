@@ -3,7 +3,7 @@ using DAOlicious.Data;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// What a market's part of the list will come to (48d, docs/plans/multi-market-trip.md point 8):
+/// What a market's part of the list will come to (48d, docs/features/multi-market-trip.md point 8):
 /// the household's last paid prices of its open lines, that market's own first. No shop data.
 /// </summary>
 public static class SectionCost

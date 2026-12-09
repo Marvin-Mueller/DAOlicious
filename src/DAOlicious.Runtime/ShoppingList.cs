@@ -45,7 +45,7 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// </param>
 /// <param name="Basic">Usually at home (stamped at ingest, docs/features/budget.md): left out of the shopping cost.
 /// Never set for a substitute, which is bought on purpose.</param>
-/// <param name="MarketId">Favourite market the line is bought at (48b, docs/plans/multi-market-trip.md); null = anywhere.
+/// <param name="MarketId">Favourite market the line is bought at (48b, docs/features/multi-market-trip.md); null = anywhere.
 /// All entries of one merged line share it.</param>
 public sealed record ShoppingEntry(
     string Id,

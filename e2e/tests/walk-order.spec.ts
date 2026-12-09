@@ -115,7 +115,7 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
   await expect(page).toHaveURL(/\/profile\?geloescht=1/);
 });
 
-// One trip, several markets (48b, docs/plans/multi-market-trip.md): in the same file as the
+// One trip, several markets (48b, docs/features/multi-market-trip.md): in the same file as the
 // walking order, so the trip is never shared with another test at the same time.
 test('Several markets: a second stop, a line moved there (also offline), "Jetzt hier" swaps the order', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
@@ -138,6 +138,11 @@ test('Several markets: a second stop, a line moved there (also offline), "Jetzt 
   const stops = page.locator('.trip-stops');
   await expect(stops.locator('.trip-stop__name')).toHaveText(second);
   await expect(page.locator('.market-section')).toHaveCount(0);
+  // The route (48d): one maps link through both stops, the current one first. Both markets'
+  // hours are unknown here, so their order already fits and "Nach Öffnungszeiten ordnen" stays away.
+  await expect(page.getByRole('link', { name: 'Weg über alle 2 Märkte in der Karten-App' }))
+    .toHaveAttribute('href', 'https://maps.apple.com/directions?destination=47.384%2C8.54&waypoint=47.38%2C8.54');
+  await expect(page.getByRole('button', { name: 'Nach Öffnungszeiten ordnen' })).toHaveCount(0);
 
   // "Wo kaufen?" in the item sheet moves the line to the second market's section.
   await page.getByRole('button', { name: `${own}: Abteilung und Produkt` }).click();
@@ -280,7 +285,7 @@ async function cleanUpMarketSplit(page: Page, second: string, person: string, li
   }
 }
 
-// Suggested market per line (48c, docs/plans/multi-market-trip.md): free-from items on a trip
+// Suggested market per line (48c, docs/features/multi-market-trip.md): free-from items on a trip
 // with a drugstore get that drugstore suggested, with its reason; "Übernehmen" moves one line and
 // keeps the block open, "Alle übernehmen" moves the rest and the block goes away.
 test('Suggested market: free-from items go to the drugstore on the round', async ({ page }, info) => {

@@ -24,7 +24,7 @@ are explicit states (ADR 0017). What the feature adds is **who takes which part*
    possible; ties go to the earlier person. Single lines are never assigned.
 3. **Several markets (42c): parts are markets.** When open lines wait in at least two of the
    trip's markets (`ShoppingSplit.ByMarket`, counted like the list's market sections of 48b,
-   [multi-market-trip.md](../plans/multi-market-trip.md)), `ShoppingSplit.SuggestMarkets`
+   [multi-market-trip.md](multi-market-trip.md)), `ShoppingSplit.SuggestMarkets`
    cuts the trip's markets in trip order the same way. The person who started gets the
    current market, so lines bought anywhere (which join it) stay with them. Each market
    section of the list says whose it is ("Migros · Tom"). A market added to the trip later

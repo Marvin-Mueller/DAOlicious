@@ -2,13 +2,13 @@
 @using DAOlicious.Web.Shopping
 @inject AudienceResolver Audiences
 @inject ShoppingPriceStore Prices
-@* The route through the trip's markets (48d, docs/plans/multi-market-trip.md): what the whole
+@* The route through the trip's markets (48d, docs/features/multi-market-trip.md): what the whole
    round will come to from the household's own paid prices, "Nach Öffnungszeiten ordnen" when
    another order reaches every market while it is open (TripRoute.Order), and one maps link
    with all stops in order. Only with two or more markets on the trip. *@
 @if (Stops.Count > 1)
 {
-    <div class="trip-route" data-tour="shop-route">
+    <div class="trip-route">
         @if (_cost is { Known: > 0 } cost)
         {
             <p class="trip-route__cost" data-testid="trip-cost">@(cost.Known == cost.Items
@@ -24,7 +24,7 @@
                 </form>
             }
             <a class="btn btn--quiet btn--sm trip-route__link" href="@_url" target="_blank" rel="noopener noreferrer"
-               aria-label="@T["Shopping.Trip.RouteLabel", Stops.Count]"><Icon Name="signpost" />@T["Shopping.Trip.Route"]<Icon Name="external" /></a>
+               aria-label="@T["Shopping.Trip.RouteLabel", Stops.Count]">@T["Shopping.Trip.Route"]<Icon Name="external" /></a>
         </div>
     </div>
 }

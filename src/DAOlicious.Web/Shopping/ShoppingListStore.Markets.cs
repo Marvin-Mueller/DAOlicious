@@ -3,7 +3,7 @@ using DAOlicious.Data;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// Several markets on one trip and a market per line (48b, docs/plans/multi-market-trip.md):
+/// Several markets on one trip and a market per line (48b, docs/features/multi-market-trip.md):
 /// the trip is an ordered list of stops (current first), and each line may carry the market
 /// it is bought at (<see cref="ShoppingEntry.MarketId"/>, null = anywhere).
 /// </summary>

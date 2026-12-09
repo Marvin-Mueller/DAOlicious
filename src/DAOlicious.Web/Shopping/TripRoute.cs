@@ -3,7 +3,7 @@ using System.Globalization;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// The route through the markets of one trip (48d, docs/plans/multi-market-trip.md): an order
+/// The route through the markets of one trip (48d, docs/features/multi-market-trip.md): an order
 /// that reaches every market while it is open, and one maps link with all stops. Plain
 /// comparisons of the stored opening intervals and coordinates, no network (ADR 0001).
 /// </summary>
