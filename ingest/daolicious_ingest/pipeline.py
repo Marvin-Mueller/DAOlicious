@@ -17,8 +17,8 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
-from daolicious_ingest.importer import _build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
+from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_chefkoch import scrape_recipe as scrape_chefkoch
 from daolicious_ingest.scrape_web import recipe_id_for_url
@@ -84,11 +84,11 @@ def run_pipeline(  # noqa: PLR0913 -- distinct injection points, mirrors import_
     raw_recipe = scrape_fn(url)
 
     # 2. Parse ingredients, assign roles, and build the scorer-ready dict.
-    #    Delegated to importer._build_recipe_dict to avoid duplication.
+    #    Delegated to recipe_build.build_recipe_dict to avoid duplication.
     recipe_id = recipe_id_for_url(url)
     if role_classifier is None:
         role_classifier = default_role_classifier(db_path)
-    recipe_dict = _build_recipe_dict(url, recipe_id, raw_recipe, role_classifier)
+    recipe_dict = build_recipe_dict(url, recipe_id, raw_recipe, role_classifier)
 
     # 3. Scoring via C# CLI
     enriched = score_fn(recipe_dict)

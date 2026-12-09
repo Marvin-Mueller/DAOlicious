@@ -20,8 +20,25 @@ public sealed class ThresholdFoodOffersTests
     {
         var offer = Assert.Single(Offers(Meals(12m, 30m, 17m, 8m, 25m)));
 
-        Assert.Equal(new ThresholdOffer(FoodTraits.None, 5, "Parmesan", 15), offer);
+        Assert.Equal(new ThresholdOffer(FoodTraits.None, 5, "Parmesan", 15, new GramRange(8, 30)), offer);
         Assert.Equal("food:Parmesan", offer.Key);
+    }
+
+    [Fact]
+    public void LoggedRange_CoversEveryCountedAmount_InWholeGrams()
+    {
+        var offer = Assert.Single(Offers(Meals(12.4m, 30.2m, 17m, 8.9m, 25m)));
+
+        Assert.Equal(new GramRange(8, 31), offer.Logged);
+        Assert.False(offer.Logged!.IsSingle);
+    }
+
+    [Fact]
+    public void LoggedRange_OfTheSameAmount_IsSingle_AndNeverZero()
+    {
+        Assert.True(GramRange.Of([20m, 20m, 20m])!.IsSingle);
+        Assert.Equal(new GramRange(1, 1), GramRange.Of([0.4m, 0.6m]));
+        Assert.Null(GramRange.Of([]));
     }
 
     [Theory]

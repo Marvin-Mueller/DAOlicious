@@ -19,6 +19,7 @@ anything. To end the boost early, set the date to the past.
 | Max open auto PRs (drafts included; `auto/ideas-…` and Dependabot do not count) | 10 | 20 |
 | Max developer runs in parallel (open auto PRs with `auto:in-progress`) | 6 | 12 |
 | Fan-out only while at least this many more free entries remain | 2 | 1 |
+| Max fan-out per run (developer runs fired right after reserving an entry) | 1 | 3 |
 | Fire the idea agent when free "Core track" and "Ready" entries drop below | 3 | 24 (2 × parallel) |
 | Max fired runs per rolling 60 minutes (all kinds, ledger below) | 5 | 8 |
 | Max fired runs per rolling 24 hours (all kinds, ledger below) | 100 | 160 |
@@ -32,8 +33,10 @@ the runs work off the conflicts (developer.md section 2) until fewer remain.
 ## Weekly usage budget
 
 Marvin's Claude plan has a weekly usage limit; when it is used up, every run and every one
-of his own threads stops until it resets. The automation paces itself so that usage reaches
-100 % minus the reserve in the throughput table only at the reset, never before.
+of his own threads stops until it resets. The automation runs at full speed (the throughput
+table) until usage reaches 100 % minus the reserve in the throughput table, then stops new
+work until the reset. It does **not** spread usage evenly over the week: the same work gets
+done either way, only sooner (Marvin, 2026-12-09). The reserve keeps room for his own use.
 
 - **Reading the meter:** every session sees the account's weekly usage in its own transcript.
   At the start of a run, call `get_session` without an id (your session id), then
@@ -48,18 +51,13 @@ of his own threads stops until it resets. The automation paces itself so that us
   reading in the ledger (up to 3 hours old).
 - **What it computes:** the script records the reading in the run ledger as
   `<!-- auto-usage pct=<percent> resets=<epoch> -->` (at most every 20 minutes) and compares
-  two speeds: `rate`, the measured usage per hour against a reading 1 to 4 hours older, and
-  `pace`, what may still be used per hour until the reset
-  (`(100 - reserve - usage) / hours left`). `factor = pace / rate`, at most 1.
-  - `factor=1` (on pace or slower, or not enough readings yet): the throughput table
-    applies unchanged.
-  - `factor` below 1: "Max fired runs per rolling 60 minutes" and "Max developer runs in
-    parallel" are multiplied by it (at least 1 each); the script prints the results as
-    `fired_60m=…/<limit>` and `max_parallel=<n>`. Use `max_parallel` instead of the table
-    value.
-  - `factor` below 0.5: also `finish_only=yes` (rule 5 below): no fan-out, no successor,
-    no idea agent.
-  - usage at or above 100 % minus the reserve: `new_work=no` and `fire=no` for every kind.
+  `rate` (measured usage per hour against a reading 1 to 4 hours older) and `pace` (what is
+  left per hour until the reset); both are for information only and throttle nothing.
+  - below the cap (100 % minus the reserve): `factor=1`, the throughput table applies
+    unchanged (`max_parallel` is the table value).
+  - less than 3 points below the cap: `finish_only=yes` (rule 5 below): no fan-out, no
+    successor, no idea agent; open work gets finished.
+  - usage at or above the cap: `factor=0`, `new_work=no` and `fire=no` for every kind.
     Developer runs then start no backlog entry (developer.md section 4); they still fix red
     deploys and hand-backs, and the reviewer still reviews and merges.
   - When the week resets, usage drops and the next reading lifts all of this again.

@@ -4,12 +4,15 @@
 Decides from GitHub state alone whether a run of the given role has work, before the run
 reads any playbook. Prints a few lines and ends with `work=yes` or `work=no`.
 
-  scripts/auto-triage.py dev    [--usage U --resets-at T]
+  scripts/auto-triage.py dev    [--usage U --resets-at T] [--end]
   scripts/auto-triage.py review [--usage U --resets-at T]
   scripts/auto-triage.py idea   [--usage U --resets-at T]
 
 For `dev` it also prints the first free backlog entries with their full row, so a
-developer run does not have to read docs/automation/ideas.md (section 4a).
+developer run does not have to read docs/automation/ideas.md (section 4a), and
+`fanout_now=<n>`: how many more developer runs to fire right after reserving an entry
+(developer.md section 8). With `--end` (the last step of every developer run that worked
+on something) it prints `successor=yes|no` instead: whether to fire one successor.
 The check is conservative: when in doubt it says `work=yes`; a wrong "yes" only costs a
 normal run, a wrong "no" delays work until the next hourly run.
 Exit code 0 in both cases; 2 when GitHub cannot be read (treat as work=yes).
@@ -158,15 +161,19 @@ def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list
         for pr in closed  # type: ignore[union-attr]
         if pr.get("merged_at") and NOW - ts(pr["merged_at"]) < timedelta(days=7)
     }
-    reserved = set()
-    for c in ledger_comments(minutes=15):
+    reserved, taken = set(), set()
+    for c in ledger_comments(minutes=30):
         m = re.match(r"<!-- auto-fanout slug=(\S+) run=\S+ until=(\S+) -->", c["body"])
         if m and ts(m.group(2)) > NOW:
             reserved.add(m.group(1))
+        # Taken by the fired run, whose draft PR may not be open yet: still not free.
+        m = re.match(r"<!-- auto-fanout taken slug=(\S+)", c["body"])
+        if m and age_min(c["updated_at"]) < 30:
+            taken.add(m.group(1))
 
     def free(slug: str, deps: list[str]) -> bool:
         branch = f"auto/{slug}"
-        if branch in open_branches or branch in merged_recent or slug in reserved:
+        if branch in open_branches or branch in merged_recent or slug in reserved | taken:
             return False
         if f"`{slug}`" in in_progress:
             return False
@@ -183,7 +190,8 @@ def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list
     ordered = [(s, line) for s, line, d in order if free(s, d)]
     ready_free = sum(1 for s, _, d in core + ready if free(s, d))
     track = f"track={'core' if due else 'breadth'} (auto:core {core_count} of last {counted})"
-    return ordered, ready_free, sorted(s for s in reserved if f"auto/{s}" not in open_branches), track
+    offered = sorted(s for s in reserved - taken if f"auto/{s}" not in open_branches)
+    return ordered, ready_free, offered, track
 
 
 def ledger_comments(minutes: int) -> list[dict]:
@@ -204,6 +212,8 @@ def is_auto(pr: dict) -> bool:
 
 
 def dev(passthrough: list[str]) -> list[str]:
+    end = "--end" in passthrough
+    passthrough = [a for a in passthrough if a != "--end"]
     work = []
     for issue in api(f"repos/{DATA_REPO}/issues?labels=prod-error&state=open&per_page=20"):  # type: ignore[union-attr]
         work.append(f"prod-error: {DATA_REPO}#{issue['number']}")
@@ -242,6 +252,7 @@ def dev(passthrough: list[str]) -> list[str]:
         if "pull_request" not in i and "auto:needs-human" not in {x["name"] for x in i["labels"]}
     ]
     entries, ready_free, fanouts, track = free_entries(prs)
+    conflicts = sum(1 for w in work if w.startswith("conflict:"))
     print(track)
     for slug in fanouts:
         work.append(f"fanout reservation: {slug}")
@@ -257,7 +268,49 @@ def dev(passthrough: list[str]) -> list[str]:
         print("no capacity for new backlog work (usage, open-PR or parallel limit)")
     for slug, line in entries[:3]:
         print(f"next: {slug}\n  {line}")
+    chain(b, work, entries, auto_open, in_progress, max_parallel, max_open, conflicts, end)
     return work
+
+
+def chain(
+    b: dict[str, str],
+    work: list[str],
+    entries: list,
+    auto_open: list[dict],
+    in_progress: int,
+    max_parallel: int,
+    max_open: int,
+    conflicts: int,
+    end: bool,
+) -> None:
+    """Self-chaining decision (developer.md section 8), computed here so no run has to
+    work it out (and none forgets it). Prints `fanout_now=<n>` or, with --end,
+    `successor=yes|no`, each with the reason."""
+    brake = []
+    if b.get("fire") != "yes":
+        brake.append("start budget (fire=no)")
+    if b.get("finish_only") == "yes":
+        brake.append("finish_only")
+    if conflicts >= 4:
+        brake.append(f"conflict brake ({conflicts} conflicts)")
+    fired = re.match(r"(\d+)/(\d+)", b.get("fired_60m", "0/0"))
+    hour_left = int(fired.group(2)) - int(fired.group(1)) if fired else 0
+    if end:
+        ok = not brake and bool(work) and hour_left > 0
+        why = ", ".join(brake) or ("no work left" if not work else "hourly fire cap" if hour_left <= 0 else "work left")
+        print(f"successor={'yes' if ok else 'no'} ({why})")
+        return
+    # The calling run is about to hold one entry itself (counted in in_progress once its
+    # draft is open); fill the remaining parallel slots, keep the fan-out threshold of
+    # free entries, stay under the hourly fire cap and the per-run fan-out cap.
+    slots = max_parallel - in_progress - 1
+    # After the caller's own entry, len(entries) - 1 remain; every fire needs at least the
+    # threshold still free before it.
+    spare = len(entries) - limit("Fan-out only while at least this many more free entries remain")
+    open_left = max_open - len(auto_open) - 1
+    n = 0 if brake else max(0, min(slots, spare, open_left, hour_left, limit("Max fan-out per run")))
+    print(f"fanout_now={n} (parallel slots {slots}, spare entries {spare}, open PRs left {open_left}, "
+          f"fires left this hour {hour_left}{', blocked: ' + ', '.join(brake) if brake else ''})")
 
 
 def review(passthrough: list[str]) -> list[str]:
@@ -303,7 +356,7 @@ def stuck_alert_posted(pr: dict) -> bool:
 def idea(passthrough: list[str]) -> list[str]:
     b = budget("idea", passthrough)
     if b.get("new_work") == "no" or b.get("finish_only") == "yes":
-        print("usage runs ahead: the backlog can wait")
+        print("near the weekly usage cap or daily fire budget: the backlog can wait")
         return []
     prs = open_prs()
     ideas_open = [p for p in prs if p["head"]["ref"].startswith("auto/ideas-")]

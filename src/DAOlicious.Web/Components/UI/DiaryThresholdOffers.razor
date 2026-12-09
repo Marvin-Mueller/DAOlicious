@@ -56,10 +56,16 @@
                 {
                     @* The amount is set right here, where it is learned: the offer's median is the start (#389). *@
                     var amountId = $"offer-amount-{index}";
+                    var loggedId = offer.Logged is null ? null : $"offer-logged-{index}";
                     <div class="upto__row diary-offer__amount">
                         <label for="@amountId" class="upto__word">@T["People.UpTo.Label"]</label>
-                        <ToleratedAmountStepper Word="@(offer.Food!)" Id="@amountId" Name="grams" Grams="offer.UpToGrams" Required />
+                        <ToleratedAmountStepper Word="@(offer.Food!)" Id="@amountId" Name="grams" Grams="offer.UpToGrams" Required DescribedBy="@loggedId" />
                     </div>
+                    @* The person's own amounts behind the median, so the choice rests on more than one number (#410). *@
+                    @if (offer.Logged is { } logged)
+                    {
+                        <p id="@loggedId" class="diary-offer__logged">@(logged.IsSingle ? T["Diary.Offer.LoggedSingle", logged.From] : T["Diary.Offer.Logged", logged.From, logged.To])</p>
+                    }
                 }
                 <div class="diary-offer__actions">
                     <button type="submit" name="answer" value="ja" class="btn btn--primary btn--sm">@T["Diary.Offer.Yes"]</button>

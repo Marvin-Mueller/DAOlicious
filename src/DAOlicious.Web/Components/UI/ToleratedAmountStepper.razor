@@ -6,7 +6,7 @@
 <div class="stepper" role="group" aria-label="@T["People.UpTo.For", Word]" data-upto-stepper>
     <button type="button" class="stepper__btn" data-upto-step="-1" aria-label="@T["People.UpTo.Less", Word]"><Icon Name="minus" /></button>
     <input id="@Id" type="number" name="@Name" class="stepper__value stepper__input" inputmode="numeric"
-           min="1" max="@ToleratedAmounts.MaxGrams" value="@Grams" required="@Required" />
+           min="1" max="@ToleratedAmounts.MaxGrams" value="@Grams" required="@Required" aria-describedby="@DescribedBy" />
     <span class="upto__unit" aria-hidden="true">@T["People.UpTo.Unit"]</span>
     <button type="button" class="stepper__btn" data-upto-step="1" aria-label="@T["People.UpTo.More", Word]"><Icon Name="plus" /></button>
 </div>
@@ -26,4 +26,7 @@
 
     /// <summary>Whether the form needs an amount (the diary offer); on the person page empty means "any amount".</summary>
     [Parameter] public bool Required { get; set; }
+
+    /// <summary>The id of a line that explains the amount (the diary offer's own logged range), if any.</summary>
+    [Parameter] public string? DescribedBy { get; set; }
 }

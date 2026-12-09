@@ -64,6 +64,23 @@ public sealed class DoseFlagsTests
         Assert.All(output.Flags, flag => Assert.NotEqual("small", flag.Doses!["Sorbitol"]));
     }
 
+    [Theory]
+    [InlineData("2 Aprikosenhälften", "aprikosenhälften", 2, "small")] // 9 g apricot per serving
+    [InlineData("8 Pfirsichhälften (aus der Dose)", "pfirsichhälften", 8, "large")] // 150 g peach per serving
+    [InlineData("1 getrocknete Aprikose", "getrocknete aprikose", 1, "small")] // 2.5 g dried apricot per serving
+    public void FruitHalvesAndDriedApricots_AreClassed_WithTheRealKnowledgeBase(string raw, string canonical, int amount, string expected)
+    {
+        // The parser keeps the compound ("aprikosenhälften"): the trait must still be found, and
+        // the dose entry of the halves must give it a weight.
+        var knowledge = VerdictGoldenTests.DemoKnowledge();
+        var output = new IngestProcessor(knowledge, knowledge, doses: TraitDoseRepository.LoadEmbedded()).Process(new RecipeInputDto(
+            Id: "x", Title: "x", SourceUrl: "manual",
+            Ingredients: [new IngredientInputDto(raw, canonical, amount, null, "supporting")],
+            Servings: 4));
+
+        Assert.Equal(expected, Assert.Single(output.Flags).Doses!["Sorbitol"]);
+    }
+
     [Fact]
     public void WithoutServings_TheClassIsUnknown() =>
         Assert.Equal("unknown", Assert.Single(Process(null, TraitDoseRepository.LoadEmbedded()).Flags).Doses!["Fructose"]);

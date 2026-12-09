@@ -439,13 +439,14 @@ def test_an_edited_recipe_loses_its_variants_a_rerated_one_keeps_them(db):
 def test_the_role_classifier_reaches_the_variant(db, monkeypatch):
     roles = _Roles()
     seen: list[Any] = []
-    real = write_variant_module._build_recipe_dict
+    real = write_variant_module.build_recipe_dict
 
-    def spy(url: str, recipe_id: str, raw: dict[str, Any], classifier: Any) -> dict[str, Any]:
+    def spy(url: str, recipe_id: str, raw: dict[str, Any], classifier: Any,
+            kept: Any = None) -> dict[str, Any]:  # fmt: skip
         seen.append(classifier)
-        return real(url, recipe_id, raw, classifier)
+        return real(url, recipe_id, raw, classifier, kept)
 
-    monkeypatch.setattr(write_variant_module, "_build_recipe_dict", spy)
+    monkeypatch.setattr(write_variant_module, "build_recipe_dict", spy)
     result = write_variant(
         db,
         "gratin",
