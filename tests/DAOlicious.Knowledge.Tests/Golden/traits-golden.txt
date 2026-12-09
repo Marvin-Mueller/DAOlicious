@@ -570,3 +570,9 @@ Butter zum Ausbraten                   => Milk ; -
 250 g Tofu-Geschnetzeltes              => Soy, Nickel ; -
 300 g Veggie-Geschnetzeltes            => - ; -
 12 Schenkeli                           => Gluten, Fructans, Egg ; Milk
+
+# --- plant dairy alternatives (plant-dairy-swaps): no milk, the base depends on the product ---
+250 g Pflanzenbutter                   => - ; Soy
+200 g Pflanzenquark                    => - ; Soy, Gluten
+150 g Pflanzenfrischkäse               => - ; TreeNuts, AllNutKinds, Soy, Gluten
+100 g Pflanzenkäse, gerieben           => - ; TreeNuts, AllNutKinds, Soy
