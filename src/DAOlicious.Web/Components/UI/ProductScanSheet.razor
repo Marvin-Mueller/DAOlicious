@@ -6,6 +6,7 @@
 @inject IProductQuery Products
 @inject IImportJobScheduler Jobs
 @inject DraftStore Drafts
+@inject DraftReading Reading
 @* "Check a product" on the shopping list (wish 13c, ADR 0032): one sheet with three steps.
    1. Camera and number field: js/scanner.js reads the barcode on the phone (native
       BarcodeDetector, else the self-hosted reader in /lib/barcode/) and submits the form;
@@ -55,6 +56,11 @@
         @if (_job is { IsFinished: true })
         {
             <Notice Kind="error" Title="@T["Scan.Failed"]">@T["Scan.Failed.Text"]</Notice>
+        }
+        @if (Reading.Enabled && _barcode is not null && (_job is { IsFinished: true } || LabelProblem is not null))
+        {
+            @* Open Food Facts not reachable: the package itself still answers (scanner-label-photo). *@
+            <ProductLabelPhoto Barcode="@_barcode" Problem="@LabelProblem" />
         }
         else if (Busy)
         {
