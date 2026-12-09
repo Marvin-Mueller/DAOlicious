@@ -1650,6 +1650,8 @@
   "Verdict.Yellow": "With changes",
   "Verdict.Yellow.Explanation": "Suits with small changes.",
   "Verdict.Yellow.Explanation.Plain": "Swap a few ingredients or leave them out. Then it suits.",
+  "Why.Amount": "about {0} g per serving",
+  "Why.AmountUnderOne": "under 1 g per serving",
   "Why.Contains": "contains {0}",
   "Why.Contains.Plain": "has {0} in it",
   "Why.Content.Amines": "biogenic amines",

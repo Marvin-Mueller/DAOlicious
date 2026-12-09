@@ -200,4 +200,25 @@ public sealed class FlagTextTests
         Assert.Equal(2, marks.Count);
         Assert.All(marks, Assert.Null);
     }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(0.0, null)]
+    [InlineData(0.4, 0)]
+    [InlineData(7.6, 8)]
+    [InlineData(49.4, 49)]
+    [InlineData(62.0, 60)]
+    [InlineData(63.0, 65)]
+    public void RoundedGrams_ReadsAsAnEstimate(double? grams, int? expected) =>
+        Assert.Equal(expected, FlagText.RoundedGrams((decimal?)grams));
+
+    [Fact]
+    public void Amount_NamesGramsPerServing_OnlyWhenKnown()
+    {
+        var en = Texts.For(UiLanguage.English);
+
+        Assert.Equal("etwa 8 g pro Portion", De.Amount(Flag() with { Grams = 7.6m }));
+        Assert.Equal("under 1 g per serving", en.Amount(Flag() with { Grams = 0.3m }));
+        Assert.Null(De.Amount(Flag()));
+    }
 }

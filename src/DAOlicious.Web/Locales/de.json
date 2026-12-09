@@ -1650,6 +1650,8 @@
   "Verdict.Yellow": "Mit Anpassung",
   "Verdict.Yellow.Explanation": "Passt mit kleinen Anpassungen.",
   "Verdict.Yellow.Explanation.Plain": "Tausche ein paar Zutaten oder lass sie weg. Dann passt es.",
+  "Why.Amount": "etwa {0} g pro Portion",
+  "Why.AmountUnderOne": "unter 1 g pro Portion",
   "Why.Contains": "enthält {0}",
   "Why.Contains.Plain": "hat {0} drin",
   "Why.Content.Amines": "biogene Amine",

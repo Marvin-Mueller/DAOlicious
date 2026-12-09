@@ -1650,6 +1650,8 @@
   "Verdict.Yellow": "Con cambios",
   "Verdict.Yellow.Explanation": "Apta con pequeños cambios.",
   "Verdict.Yellow.Explanation.Plain": "Cambia o quita algunos ingredientes. Así es apta.",
+  "Why.Amount": "unos {0} g por ración",
+  "Why.AmountUnderOne": "menos de 1 g por ración",
   "Why.Contains": "contiene {0}",
   "Why.Contains.Plain": "lleva {0}",
   "Why.Content.Amines": "aminas biógenas",

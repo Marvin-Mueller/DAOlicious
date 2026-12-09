@@ -1640,6 +1640,8 @@
   "Verdict.Red.Explanation": "E tragendi Zuetat passt nid u lat sech nid ersetze.",
   "Verdict.Yellow": "Mit Aapassig",
   "Verdict.Yellow.Explanation": "Passt mit chlyne Aapassige.",
+  "Why.Amount": "öppe {0} g pro Portion",
+  "Why.AmountUnderOne": "unger 1 g pro Portion",
   "Why.Contains": "het {0} drin",
   "Why.Content.Amines": "biogeni Amin",
   "Why.Content.Histamine": "Histamin",
