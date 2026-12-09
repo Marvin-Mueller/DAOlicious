@@ -151,6 +151,34 @@ public sealed class RecipeHouseholdsTests : IDisposable
         Assert.Equal(["old", "ours", "shared"], Ids(null));
     }
 
+    [Fact]
+    public void DeleteAll_RemovesTheHouseholdsLabelPhotos_AndKeepsOthers()
+    {
+        Create();
+        using (var conn = new SqliteConnection(Cs))
+        {
+            conn.Open();
+            conn.Execute("CREATE TABLE product_labels (household_id TEXT NOT NULL, barcode TEXT NOT NULL, saved_at TEXT NOT NULL)");
+            conn.Execute("INSERT INTO product_labels VALUES ('family-2', '1', 'x'), ('home', '1', 'x')");
+        }
+
+        _ = new SqliteRecipeCommands(Cs, "family-2").DeleteAll();
+
+        using var check = new SqliteConnection(Cs);
+        check.Open();
+        using var cmd = check.CreateCommand();
+        cmd.CommandText = "SELECT group_concat(household_id) FROM product_labels";
+        Assert.Equal("home", cmd.ExecuteScalar());
+    }
+
+    [Fact]
+    public void DeleteAll_WorksOnAFileWithoutLabelPhotos()
+    {
+        Create();
+
+        Assert.NotEmpty(new SqliteRecipeCommands(Cs, "family-2").DeleteAll());
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData(RecipeHouseholds.Home)]
