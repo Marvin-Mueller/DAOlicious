@@ -35,6 +35,24 @@ BUSY_TIMEOUT_S = 30.0
 SCHEMA_VERSION = 13
 
 
+# The rated columns of a product, shared by Open Food Facts rows (``products``) and a
+# household's own label photos (``product_labels``, schema 13). A constant, never input.
+_RATED_PRODUCT_COLUMNS = """\
+            name             TEXT NOT NULL DEFAULT '',
+            brand            TEXT NOT NULL DEFAULT '',
+            quantity         TEXT NOT NULL DEFAULT '',
+            state            TEXT NOT NULL,
+            lines_json       TEXT NOT NULL DEFAULT '[]',
+            flags_json       TEXT NOT NULL DEFAULT '[]',
+            unknown_json     TEXT NOT NULL DEFAULT '[]',
+            traces_json      TEXT NOT NULL DEFAULT '[]',
+            coverage         REAL,
+            lactose_free     INTEGER NOT NULL DEFAULT 0,
+            flags_version    INTEGER,
+            rules_stamp      TEXT,
+"""
+
+
 def connect(db_path: str) -> sqlite3.Connection:
     """Open the recipe DB for the ingest: write-ahead log and a busy timeout.
 
@@ -175,31 +193,26 @@ def create_schema(conn: sqlite3.Connection) -> None:
 
     # Products from Open Food Facts (ADR 0032, product_import.py): one row per barcode,
     # every label line load-bearing. Written only by the ingest, read by the app.
-    conn.execute("""
+    conn.execute(f"""
         CREATE TABLE IF NOT EXISTS products (
             barcode          TEXT PRIMARY KEY,
-            name             TEXT NOT NULL DEFAULT '',
-            brand            TEXT NOT NULL DEFAULT '',
-            quantity         TEXT NOT NULL DEFAULT '',
-            state            TEXT NOT NULL,
-            lines_json       TEXT NOT NULL DEFAULT '[]',
-            flags_json       TEXT NOT NULL DEFAULT '[]',
-            unknown_json     TEXT NOT NULL DEFAULT '[]',
-            traces_json      TEXT NOT NULL DEFAULT '[]',
-            coverage         REAL,
-            lactose_free     INTEGER NOT NULL DEFAULT 0,
-            flags_version    INTEGER,
-            rules_stamp      TEXT,
-            source_modified  TEXT,
-            fetched_at       TEXT NOT NULL,
-            source           TEXT NOT NULL DEFAULT 'off'
+{_RATED_PRODUCT_COLUMNS}            source_modified  TEXT,
+            fetched_at       TEXT NOT NULL
         )
     """)
-    # Where a product's list comes from (schema 13): 'off' = Open Food Facts, 'label' = the
-    # household's own label photo, read and checked by a person (scanner-label-photo).
-    product_columns = {row[1] for row in conn.execute("PRAGMA table_info(products)").fetchall()}
-    if "source" not in product_columns:
-        conn.execute("ALTER TABLE products ADD COLUMN source TEXT NOT NULL DEFAULT 'off'")
+
+    # A household's own label photo of a product Open Food Facts has no German list for
+    # (schema 13, scanner-label-photo, ADR 0032 addendum 2026-12-09): the checked text, rated
+    # like a products row, one row per household and barcode. Never shared between households:
+    # only the household that photographed and checked the label sees its answer.
+    conn.execute(f"""
+        CREATE TABLE IF NOT EXISTS product_labels (
+            household_id     TEXT NOT NULL,
+            barcode          TEXT NOT NULL,
+{_RATED_PRODUCT_COLUMNS}            saved_at         TEXT NOT NULL,
+            PRIMARY KEY (household_id, barcode)
+        )
+    """)
 
     # Written variants and own versions (variant_store.py).
     variant_store.create(conn)

@@ -53,10 +53,11 @@ public interface IRecipeImporter
 
     /// <summary>
     /// Rates and stores the checked list of a label photo (<paramref name="labelFile"/>, the
-    /// folder's <c>label.json</c>) as the product of <paramref name="barcode"/> via
-    /// <c>daolicious_ingest.product_import --label</c> (ADR 0032 addendum 2026-12-09).
+    /// folder's <c>label.json</c>) as the product of <paramref name="barcode"/> for
+    /// <paramref name="householdId"/> only, via <c>daolicious_ingest.product_import --label</c>
+    /// (ADR 0032 addendum 2026-12-09).
     /// </summary>
-    Task<ImportOutcome> SaveProductLabelAsync(string barcode, string labelFile, CancellationToken ct) =>
+    Task<ImportOutcome> SaveProductLabelAsync(string barcode, string labelFile, string? householdId, CancellationToken ct) =>
         Task.FromResult(ImportOutcome.Failed(new TextRef("Scan.Label.Failed")));
 
     /// <summary>

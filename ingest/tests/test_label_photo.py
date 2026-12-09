@@ -124,15 +124,31 @@ def _label_file(tmp_path: Path, **fields: object) -> str:
     return str(path)
 
 
-def _stored(db: str) -> tuple[Any, ...]:
+def _stored(db: str, household: str = "home") -> tuple[Any, ...] | None:
     conn = sqlite3.connect(db)
     try:
         return conn.execute(
-            "SELECT name, state, source, traces_json, lactose_free FROM products WHERE barcode = ?",
-            (EAN13,),
+            "SELECT name, state, traces_json, lactose_free FROM product_labels"
+            " WHERE household_id = ? AND barcode = ?",
+            (household, EAN13),
         ).fetchone()
     finally:
         conn.close()
+
+
+def _off_row(db: str) -> tuple[Any, ...] | None:
+    conn = sqlite3.connect(db)
+    try:
+        return conn.execute(
+            "SELECT name, state FROM products WHERE barcode = ?", (EAN13,)
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+def _import_off(db: str, product: dict[str, Any]) -> None:
+    body = json.dumps({"status": 1, "product": product}).encode()
+    product_import.import_product(EAN13, db, get=lambda _: (200, body), score=_fake_score)
 
 
 def test_checked_label_is_rated_like_an_open_food_facts_list(tmp_path: Path) -> None:
@@ -145,7 +161,26 @@ def test_checked_label_is_rated_like_an_open_food_facts_list(tmp_path: Path) -> 
 
     assert row["state"] == STATE_OK
     assert row["lines"][0]["raw"] == "Rahm" + LACTOSE_FREE_MARK
-    assert _stored(db) == ("Rahmsauce laktosefrei", STATE_OK, "label", '["Celery"]', 1)
+    assert _stored(db) == ("Rahmsauce laktosefrei", STATE_OK, '["Celery"]', 1)
+    assert _off_row(db) is None
+
+
+def test_a_label_belongs_to_its_household_only(tmp_path: Path) -> None:
+    db = str(tmp_path / "recipes.db")
+    product_import.import_label(
+        EAN13,
+        _label_file(tmp_path, ingredients="Tomaten"),
+        db,
+        household="A" * 26,
+        score=_fake_score,
+    )
+    product_import.import_label(
+        EAN13, _label_file(tmp_path, name="Andere", ingredients="Rahm"), db, score=_fake_score
+    )
+
+    assert _stored(db, "A" * 26)[0] == "Tomatensauce"
+    assert _stored(db)[0] == "Andere"
+    assert _stored(db, "B" * 26) is None
 
 
 def test_a_label_without_list_writes_nothing(tmp_path: Path) -> None:
@@ -157,49 +192,59 @@ def test_a_label_without_list_writes_nothing(tmp_path: Path) -> None:
     assert not db.exists()
 
 
-def test_open_food_facts_rows_keep_their_source(tmp_path: Path) -> None:
+def test_a_label_never_stands_next_to_a_german_list(tmp_path: Path) -> None:
     db = str(tmp_path / "recipes.db")
-    body = json.dumps(
-        {"status": 1, "product": {"lang": "de", "ingredients_text_de": "Tomaten, Salz"}}
-    ).encode()
+    _import_off(db, {"lang": "de", "product_name_de": "Sauce", "ingredients_text_de": "Tomaten"})
 
-    product_import.import_product(EAN13, db, get=lambda _: (200, body), score=_fake_score)
+    with pytest.raises(ValueError, match="German list"):
+        product_import.import_label(
+            EAN13, _label_file(tmp_path, ingredients="Rahm"), db, score=_fake_score
+        )
 
-    assert _stored(db)[2] == "off"
+    assert _stored(db) is None
+    assert _off_row(db) == ("Sauce", STATE_OK)
 
 
 @pytest.mark.parametrize(
-    ("product", "kept"),
+    "product",
     [
-        ({"lang": "fr", "ingredients_text": "Tomates, sel", "product_name": "Sauce"}, True),
-        ({"product_name": "Sauce"}, True),
-        ({"lang": "de", "product_name_de": "Sauce", "ingredients_text_de": "Tomaten"}, False),
+        {"lang": "fr", "ingredients_text": "Tomates, sel", "product_name": "Sauce"},
+        {"product_name": "Sauce"},
+        {"lang": "de", "product_name_de": "Sauce", "ingredients_text_de": "Tomaten"},
     ],
     ids=["other-language", "no-ingredients", "german-list"],
 )
-def test_a_refresh_replaces_a_label_row_only_with_a_german_list(
-    tmp_path: Path, product: dict[str, Any], kept: bool
-) -> None:
+def test_a_refresh_never_touches_a_label_row(tmp_path: Path, product: dict[str, Any]) -> None:
     db = str(tmp_path / "recipes.db")
     product_import.import_label(
         EAN13, _label_file(tmp_path, ingredients="Tomaten, Salz"), db, score=_fake_score
     )
-    body = json.dumps({"status": 1, "product": product}).encode()
 
-    product_import.import_product(EAN13, db, get=lambda _: (200, body), score=_fake_score)
+    _import_off(db, product)
 
-    name, state, source, *_ = _stored(db)
-    assert (source == "label") is kept
-    assert state == STATE_OK
-    assert name == ("Tomatensauce" if kept else "Sauce")
+    assert _stored(db)[:2] == ("Tomatensauce", STATE_OK)
+    assert _off_row(db)[0] == "Sauce"
 
 
 def test_a_refresh_still_replaces_an_open_food_facts_row(tmp_path: Path) -> None:
     db = str(tmp_path / "recipes.db")
-    first = json.dumps({"status": 1, "product": {"lang": "de", "ingredients_text_de": "Salz"}})
-    product_import.import_product(EAN13, db, get=lambda _: (200, first.encode()), score=_fake_score)
-    later = json.dumps({"status": 1, "product": {"product_name": "Salz"}}).encode()
+    _import_off(db, {"lang": "de", "ingredients_text_de": "Salz"})
 
-    product_import.import_product(EAN13, db, get=lambda _: (200, later), score=_fake_score)
+    _import_off(db, {"product_name": "Salz"})
 
-    assert _stored(db)[1] == STATE_NO_INGREDIENTS
+    assert _off_row(db)[1] == STATE_NO_INGREDIENTS
+
+
+def test_cli_passes_the_household(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[dict[str, Any]] = []
+
+    def fake(code: str, path: str, db: str, **kwargs: Any) -> dict[str, Any]:
+        seen.append(kwargs)
+        return {"barcode": code, "state": STATE_OK, "coverage": 1.0}
+
+    monkeypatch.setattr(product_import, "import_label", fake)
+    args = [EAN13, "--label", "label.json", "--db", str(tmp_path / "x.db")]
+
+    assert product_import.main([*args, "--household", "C" * 26]) == 0
+    assert product_import.main(args) == 0
+    assert seen == [{"household": "C" * 26}, {"household": "home"}]

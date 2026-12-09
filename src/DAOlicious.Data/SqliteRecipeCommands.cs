@@ -78,7 +78,26 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
             deleted.AddRange(ids.Select(Delete).OfType<RecipeDeletion>());
         }
 
+        DeleteLabelsOf(household);
         return deleted;
+    }
+
+    /// <summary>The household's own label photos of products (<c>product_labels</c>, schema 13) go with it.</summary>
+    private void DeleteLabelsOf(string householdId)
+    {
+        using var conn = new SqliteConnection(connectionString);
+        conn.Open();
+        using var exists = conn.CreateCommand();
+        exists.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'product_labels'";
+        if (exists.ExecuteScalar() is null)
+        {
+            return;
+        }
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "DELETE FROM product_labels WHERE household_id = $household";
+        _ = cmd.Parameters.AddWithValue("$household", householdId);
+        _ = cmd.ExecuteNonQuery();
     }
 
     /// <inheritdoc />

@@ -109,10 +109,10 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         RunProductAsync(barcode, [], ct);
 
     /// <inheritdoc />
-    public Task<ImportOutcome> SaveProductLabelAsync(string barcode, string labelFile, CancellationToken ct)
+    public Task<ImportOutcome> SaveProductLabelAsync(string barcode, string labelFile, string? householdId, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(labelFile);
-        return RunProductAsync(barcode, ["--label", labelFile], ct);
+        return RunProductAsync(barcode, ["--label", labelFile, .. HouseholdArgs(householdId)], ct);
     }
 
     /// <summary><c>daolicious_ingest.product_import</c> for one barcode, with a lookup or a checked label.</summary>

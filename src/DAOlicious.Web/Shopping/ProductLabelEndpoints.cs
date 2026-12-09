@@ -1,3 +1,4 @@
+using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Shopping.Receipts;
@@ -10,8 +11,11 @@ namespace DAOlicious.Web.Shopping;
 /// for a barcode Open Food Facts does not know or has no German list for, the photo becomes a
 /// label folder of the draft store and is read by the ingest in the background (one Claude
 /// request). The sheet then shows what was read for checking; only the checked text is rated,
-/// by the save job, into the product row of the barcode. Everything ends back on the list with
-/// the sheet open. Antiforgery is checked by the form binding.
+/// by the save job, into the household's own label row of the barcode (never another
+/// household's answer). Both routes refuse a barcode Open Food Facts has a German list for: the
+/// sheet offers the photo only without one, and a stale sheet or a hand-made request must not
+/// put free text next to a rated list. Everything ends back on the list with the sheet open.
+/// Antiforgery is checked by the form binding.
 /// </summary>
 public static class ProductLabelEndpoints
 {
@@ -41,21 +45,22 @@ public static class ProductLabelEndpoints
     public static IEndpointRouteBuilder MapProductLabelEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost(PhotoPath, async (IFormCollection form, DraftStore drafts, DraftReading reading,
-            IImportJobScheduler jobs, CancellationToken ct) =>
-            Results.LocalRedirect(await UploadAsync(form, drafts, reading, jobs, ct).ConfigureAwait(false)))
+            IProductQuery products, IImportJobScheduler jobs, CancellationToken ct) =>
+            Results.LocalRedirect(await UploadAsync(form, drafts, reading, products, jobs, ct).ConfigureAwait(false)))
             .WithMetadata(new RequestSizeLimitAttribute(DraftEndpoints.MaxFileBytes + (1024 * 1024)));
-        _ = app.MapPost(SavePath, (IFormCollection form, DraftStore drafts, IImportJobScheduler jobs) =>
-            Results.LocalRedirect(Save(form, drafts, jobs)));
+        _ = app.MapPost(SavePath, (IFormCollection form, DraftStore drafts, IProductQuery products, IImportJobScheduler jobs) =>
+            Results.LocalRedirect(Save(form, drafts, products, jobs)));
         return app;
     }
 
     /// <summary>Stores the photo for the barcode <c>code</c>, starts reading it and returns where the sheet goes.</summary>
     public static async Task<string> UploadAsync(IFormCollection form, DraftStore drafts, DraftReading reading,
-        IImportJobScheduler jobs, CancellationToken ct)
+        IProductQuery products, IImportJobScheduler jobs, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(form);
         ArgumentNullException.ThrowIfNull(drafts);
         ArgumentNullException.ThrowIfNull(reading);
+        ArgumentNullException.ThrowIfNull(products);
         ArgumentNullException.ThrowIfNull(jobs);
         if (Gtin.Normalise(form["code"].ToString()) is not { } barcode)
         {
@@ -63,6 +68,11 @@ public static class ProductLabelEndpoints
         }
 
         var address = $"{ShoppingEndpoints.PagePath}?{ProductEndpoints.ScanParam}={barcode}";
+        if (HasGermanList(products, barcode))
+        {
+            return address;
+        }
+
         var file = form.Files.GetFile("file");
         var problem = reading.Enabled ? ReceiptUploadEndpoints.Problem(file) : "off";
         if (problem is not null)
@@ -80,10 +90,11 @@ public static class ProductLabelEndpoints
     }
 
     /// <summary>Stores the checked text of the label folder <c>id</c> and starts rating it.</summary>
-    public static string Save(IFormCollection form, DraftStore drafts, IImportJobScheduler jobs)
+    public static string Save(IFormCollection form, DraftStore drafts, IProductQuery products, IImportJobScheduler jobs)
     {
         ArgumentNullException.ThrowIfNull(form);
         ArgumentNullException.ThrowIfNull(drafts);
+        ArgumentNullException.ThrowIfNull(products);
         ArgumentNullException.ThrowIfNull(jobs);
         var id = form["id"].ToString();
         if (drafts.LabelBarcodeOf(id) is not { } barcode)
@@ -92,6 +103,12 @@ public static class ProductLabelEndpoints
         }
 
         var address = $"{ShoppingEndpoints.PagePath}?{ProductEndpoints.ScanParam}={barcode}";
+        if (HasGermanList(products, barcode))
+        {
+            drafts.DeleteLabel(id);
+            return address;
+        }
+
         var label = new ProductLabel(
             barcode,
             form["name"].ToString(),
@@ -108,4 +125,8 @@ public static class ProductLabelEndpoints
         var job = jobs.EnqueueSaveLabel(id, barcode);
         return $"{address}&{ProductEndpoints.JobParam}={job.Id}";
     }
+
+    /// <summary>Whether Open Food Facts has a rated German list for the barcode (then no label photo).</summary>
+    internal static bool HasGermanList(IProductQuery products, string barcode) =>
+        products.Find(barcode) is { FromLabel: false, State: ProductState.Ok };
 }

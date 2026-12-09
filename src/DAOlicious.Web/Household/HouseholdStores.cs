@@ -192,7 +192,7 @@ public sealed record HouseholdRecipes(
     public static HouseholdRecipes At(string dbPath, string photosPath, string? household = null) => new(
         new DAOlicious.Data.SqliteRecipeQuery($"Data Source={dbPath}", household),
         new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}", household),
-        new DAOlicious.Data.SqliteProductQuery($"Data Source={dbPath}"),
+        new DAOlicious.Data.SqliteProductQuery($"Data Source={dbPath}", household),
         new RecipePhotoStore(photosPath),
         new DAOlicious.Data.SqliteStorageRules($"Data Source={dbPath}"));
 }

@@ -141,32 +141,64 @@ public sealed class RecipeDbContractTests : IDisposable
         Assert.Equal(DAOlicious.Domain.Verdict.Red, ProductEvaluation.Evaluate(product, [avoider]).Answer.Verdict);
     }
 
+    [Theory]
+    [InlineData("no-ingredients", "home", true)]
+    [InlineData("other-language", "home", true)]
+    [InlineData("ok", "home", false)]
+    [InlineData("no-ingredients", "BBBBBBBBBBBBBBBBBBBBBBBBBB", false)]
+    public void ProductQuery_ShowsOnlyTheOwnLabel_AndNeverOverAGermanList(string offState, string household, bool fromLabel)
+    {
+        using var contract = Contract();
+        CreateFromContract(contract);
+        using (var conn = Open())
+        {
+            conn.Execute($"""
+                INSERT INTO products (barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,
+                    traces_json, coverage, lactose_free, flags_version, rules_stamp, source_modified, fetched_at)
+                VALUES ('7610000000001', 'OFF', '', '', '{offState}', '[]', '[]', '[]', '[]', 1, 0, 7, 's',
+                    '2026-11-30T08:00:00+00:00', '2026-12-01T07:00:00+00:00');
+                INSERT INTO product_labels (household_id, barcode, name, brand, quantity, state, lines_json, flags_json,
+                    unknown_json, traces_json, coverage, lactose_free, flags_version, rules_stamp, saved_at)
+                VALUES ('home', '7610000000001', 'Label', '', '', 'ok', '[]', '[]', '[]', '[]', 1, 0, 7, 's',
+                    '2026-12-09T07:00:00+00:00');
+                """);
+        }
+
+        var product = new SqliteProductQuery($"Data Source={Db};Pooling=False", household).Find("7610000000001");
+
+        Assert.Equal(fromLabel, product?.FromLabel);
+        Assert.Equal(fromLabel ? "Label" : "OFF", product?.Name);
+        if (fromLabel)
+        {
+            Assert.Equal(new DateTimeOffset(2026, 12, 9, 7, 0, 0, TimeSpan.Zero), product?.DataDate);
+        }
+    }
+
     [Fact]
-    public void ReadSide_ReadsTheSourceOfAProduct_AndOpenFoodFactsWithoutTheColumn()
+    public void ProductQuery_FindsALabel_WithoutAnOpenFoodFactsRow_AndWithoutTheTable()
     {
         using var contract = Contract();
         CreateFromContract(contract);
         using (var conn = Open())
         {
             conn.Execute("""
-                INSERT INTO products (barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,
-                    traces_json, coverage, lactose_free, flags_version, rules_stamp, source_modified, fetched_at, source)
-                VALUES ('7610000000001', 'Sauce', '', '', 'ok', '[]', '[]', '[]', '[]', 1, 0, 7, 's',
-                    '2026-11-30T08:00:00+00:00', '2026-12-09T07:00:00+00:00', 'label')
+                INSERT INTO product_labels (household_id, barcode, name, brand, quantity, state, lines_json, flags_json,
+                    unknown_json, traces_json, coverage, lactose_free, flags_version, rules_stamp, saved_at)
+                VALUES ('home', '7610000000001', 'Label', '', '', 'ok', '[]', '[]', '[]', '[]', 1, 0, 7, 's',
+                    '2026-12-09T07:00:00+00:00');
                 """);
         }
 
-        var label = new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("7610000000001");
-        Assert.True(label?.FromLabel);
-        Assert.Equal(new DateTimeOffset(2026, 12, 9, 7, 0, 0, TimeSpan.Zero), label?.DataDate);
+        Assert.True(new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("7610000000001")?.FromLabel);
+        Assert.Null(new SqliteProductQuery($"Data Source={Db};Pooling=False", "CCCCCCCCCCCCCCCCCCCCCCCCCC").Find("7610000000001"));
 
-        // A file from before schema 13: the same row without the column is from Open Food Facts.
+        // A file from before schema 13 has no label table: only Open Food Facts answers.
         using (var conn = Open())
         {
-            conn.Execute("ALTER TABLE products DROP COLUMN source");
+            conn.Execute("DROP TABLE product_labels");
         }
 
-        Assert.False(new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("7610000000001")?.FromLabel);
+        Assert.Null(new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("7610000000001"));
     }
 
     [Fact]

@@ -144,12 +144,12 @@ public sealed partial class ImportJobWorker(
         return outcome;
     }
 
-    /// <summary>Stores the checked list of a label photo, then drops the folder: the product row holds it now.</summary>
+    /// <summary>Stores the checked list of a label photo for the household, then drops the folder: the label row holds it now.</summary>
     private static async Task<ImportOutcome> SaveLabelAsync(
         DraftStore drafts, IRecipeImporter importer, ImportJob job, CancellationToken ct)
     {
         var outcome = await importer.SaveProductLabelAsync(
-            job.Barcode ?? string.Empty, drafts.LabelFileOf(job.DraftId!), ct).ConfigureAwait(false);
+            job.Barcode ?? string.Empty, drafts.LabelFileOf(job.DraftId!), job.HouseholdId, ct).ConfigureAwait(false);
         if (outcome.IsSuccess)
         {
             drafts.DeleteLabel(job.DraftId);

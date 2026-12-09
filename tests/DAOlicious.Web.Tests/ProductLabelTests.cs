@@ -1,4 +1,6 @@
 using System.Text.Json.Nodes;
+using DAOlicious.Data;
+using DAOlicious.Domain;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.Http;
@@ -17,6 +19,7 @@ public sealed class ProductLabelTests : IDisposable
     private readonly string _root = Directory.CreateTempSubdirectory("dao-label-").FullName;
     private readonly DraftStore _drafts;
     private readonly ImportJobScheduler _jobs = new(TimeProvider.System);
+    private readonly FakeProducts _products = new();
 
     public ProductLabelTests()
     {
@@ -56,7 +59,7 @@ public sealed class ProductLabelTests : IDisposable
     {
         var form = new FormCollection(new Dictionary<string, StringValues> { ["code"] = "123" }, new FormFileCollection { Photo("a.jpg", "image/jpeg", 3) });
 
-        var next = await ProductLabelEndpoints.UploadAsync(form, _drafts, new DraftReading(true), _jobs, CancellationToken.None);
+        var next = await ProductLabelEndpoints.UploadAsync(form, _drafts, new DraftReading(true), _products, _jobs, CancellationToken.None);
 
         Assert.Equal(ProductEndpoints.StartAddress, next);
         Assert.Empty(_jobs.Recent(10));
@@ -67,7 +70,7 @@ public sealed class ProductLabelTests : IDisposable
     {
         var id = await _drafts.CreateLabelAsync(new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1, 2, 3])), Barcode, CancellationToken.None);
 
-        var next = ProductLabelEndpoints.Save(Form(id, "Tomaten,\n  Salz", "Celery", "Unicorn", "Celery"), _drafts, _jobs);
+        var next = ProductLabelEndpoints.Save(Form(id, "Tomaten,\n  Salz", "Celery", "Unicorn", "Celery"), _drafts, _products, _jobs);
 
         var job = Assert.Single(_jobs.Recent(10));
         Assert.Equal((ImportJobKind.SaveLabel, Barcode, id), (job.Kind, job.Barcode, job.DraftId));
@@ -85,7 +88,7 @@ public sealed class ProductLabelTests : IDisposable
     {
         var id = await _drafts.CreateLabelAsync(new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1])), Barcode, CancellationToken.None);
 
-        var next = ProductLabelEndpoints.Save(Form(id, "  "), _drafts, _jobs);
+        var next = ProductLabelEndpoints.Save(Form(id, "  "), _drafts, _products, _jobs);
 
         Assert.Equal($"/einkauf?scan={Barcode}&etikett={id}&etikett-problem=list", next);
         Assert.Empty(_jobs.Recent(10));
@@ -98,16 +101,63 @@ public sealed class ProductLabelTests : IDisposable
 
         Assert.Null(_drafts.LabelBarcodeOf(receipt));
         Assert.Null(_drafts.LabelBarcodeOf("../etc"));
-        Assert.Equal(ProductEndpoints.StartAddress, ProductLabelEndpoints.Save(Form(receipt, "Salz"), _drafts, _jobs));
+        Assert.Equal(ProductEndpoints.StartAddress, ProductLabelEndpoints.Save(Form(receipt, "Salz"), _drafts, _products, _jobs));
         _drafts.DeleteLabel(receipt);
         Assert.True(Directory.Exists(_drafts.FolderOf(receipt)));
         Assert.Empty(_jobs.Recent(10));
     }
 
+    [Fact]
+    public async Task GermanListAtOpenFoodFacts_RefusesThePhoto_AndStartsNothing()
+    {
+        _products.Product = Product(ProductState.Ok, fromLabel: false);
+
+        var next = await Upload(new DraftReading(true), Photo("etikett.jpg", "image/jpeg", 3));
+
+        Assert.Equal($"/einkauf?scan={Barcode}", next);
+        Assert.Empty(_jobs.Recent(10));
+    }
+
+    [Fact]
+    public async Task GermanListAtOpenFoodFacts_RefusesTheCheckedText_AndDropsTheFolder()
+    {
+        var id = await _drafts.CreateLabelAsync(new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1])), Barcode, CancellationToken.None);
+        _products.Product = Product(ProductState.Ok, fromLabel: false);
+
+        var next = ProductLabelEndpoints.Save(Form(id, "Salz"), _drafts, _products, _jobs);
+
+        Assert.Equal($"/einkauf?scan={Barcode}", next);
+        Assert.Empty(_jobs.Recent(10));
+        Assert.Null(_drafts.LabelBarcodeOf(id));
+    }
+
+    [Theory]
+    [InlineData(ProductState.OtherLanguage, false)]
+    [InlineData(ProductState.NoIngredients, false)]
+    [InlineData(ProductState.Ok, true)]
+    public async Task WithoutAGermanList_ThePhotoIsTaken(ProductState state, bool fromLabel)
+    {
+        _products.Product = Product(state, fromLabel);
+
+        _ = await Upload(new DraftReading(true), Photo("etikett.jpg", "image/jpeg", 3));
+
+        Assert.Equal(ImportJobKind.ExtractLabel, Assert.Single(_jobs.Recent(10)).Kind);
+    }
+
+    private static ProductReadModel Product(ProductState state, bool fromLabel) =>
+        new(Barcode, "Sauce", "", "", state, [], [], [], [], false, null, DateTimeOffset.UnixEpoch, fromLabel);
+
+    private sealed class FakeProducts : IProductQuery
+    {
+        public ProductReadModel? Product { get; set; }
+
+        public ProductReadModel? Find(string barcode) => Product;
+    }
+
     private Task<string> Upload(DraftReading reading, IFormFile photo) =>
         ProductLabelEndpoints.UploadAsync(
             new FormCollection(new Dictionary<string, StringValues> { ["code"] = Barcode }, new FormFileCollection { photo }),
-            _drafts, reading, _jobs, CancellationToken.None);
+            _drafts, reading, _products, _jobs, CancellationToken.None);
 
     private static FormFile Photo(string name, string type, int length) =>
         new(new MemoryStream(new byte[length]), 0, length, "file", name) { Headers = new HeaderDictionary(), ContentType = type };
