@@ -81,7 +81,9 @@ public sealed partial class SighiProfileRepository
 
     /// <summary>
     /// Histamine profile via a known alias: aged cheeses by type, plant drinks and creams by
-    /// their base ("Sojadrink", "Hafer-Kochcreme" → "Sojamilch", "Hafermilch"). null when none applies.
+    /// their base ("Sojadrink", "Hafer-Kochcreme" → "Sojamilch", "Hafermilch"), everyday staples
+    /// by the group entry that covers them ("Weizenmehl Type 405" → "Getreide",
+    /// "Knoblauchzehen" → "Knoblauch", "Hähnchenbrust" → fresh poultry). null when none applies.
     /// </summary>
     public HistamineProfile? HistamineOfAlias(string canonicalName)
     {
@@ -89,7 +91,7 @@ public sealed partial class SighiProfileRepository
         var name = Normalize(canonicalName);
         return HistamineAliases.TryGetValue(name, out var alias) && _sighiIndex.TryGetValue(alias, out var entry)
             ? MapHistamine(entry)
-            : PlantDrinkHistamine(name);
+            : PlantDrinkHistamine(name) ?? StapleHistamine(name);
     }
 
     private HistamineProfile? PlantDrinkHistamine(string name)
