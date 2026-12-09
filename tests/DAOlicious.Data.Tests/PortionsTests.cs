@@ -47,6 +47,35 @@ public sealed class PortionsTests
     public void ScaleLine_ReplacesTheAmount_KeepsTheWording(string raw, double amount, string? unit, double factor, string expected) =>
         Assert.Equal(expected, Portions.ScaleLine(raw, amount, unit, factor));
 
+    /// <summary>
+    /// Lines written in a larger unit than the stored amount ("1 kg" kept as 1000 g by the
+    /// demo data and older rows) still scale, and keep the unit as written (#372).
+    /// </summary>
+    [Theory]
+    [InlineData("1 kg Kartoffeln", 1000.0, "g", 0.25, "0.25 kg Kartoffeln")]
+    [InlineData("1 kg Kartoffeln", 1000.0, "g", 2.0, "2 kg Kartoffeln")]
+    [InlineData("1,5 l Milch", 1500.0, "ml", 0.25, "0.38 l Milch")]
+    [InlineData("1,5 l Milch", 1500.0, "ml", 2.0, "3 l Milch")]
+    [InlineData("0.5 kg Mehl", 500.0, "g", 0.25, "0.13 kg Mehl")]
+    [InlineData("0.5 kg Mehl", 500.0, "g", 2.0, "1 kg Mehl")]
+    [InlineData("2 dl Rahm", 200.0, "ml", 0.25, "0.5 dl Rahm")]
+    [InlineData("2 dl Rahm", 200.0, "ml", 2.0, "4 dl Rahm")]
+    [InlineData("5 cl Weisswein", 50.0, "ml", 2.0, "10 cl Weisswein")]
+    [InlineData("1kg Kartoffeln", 1000.0, "g", 0.5, "0.5kg Kartoffeln")]
+    [InlineData("1 ½ kg Kartoffeln", 1500.0, "g", 2.0, "3 kg Kartoffeln")]
+    [InlineData("1-1,5 kg Kartoffeln", 1000.0, "g", 2.0, "2–3 kg Kartoffeln")]
+    [InlineData("1 - 2 l Wasser", 1000.0, "ml", 0.5, "0.5 - 1 l Wasser")]
+    [InlineData("Kartoffeln, 1 kg.", 1000.0, "g", 0.5, "Kartoffeln, 0.5 kg.")]
+    public void ScaleLine_ScalesLargerWrittenUnits_KeepsTheWrittenUnit(string raw, double amount, string unit, double factor, string expected) =>
+        Assert.Equal(expected, Portions.ScaleLine(raw, amount, unit, factor));
+
+    [Theory]
+    [InlineData("1 Packung à 1000 g Kartoffeln", 1.0, "packung", 2.0, "2 Packung à 1000 g Kartoffeln")]
+    [InlineData("1 kg Kartoffeln", 1.0, "kg", 0.5, "0.5 kg Kartoffeln")]
+    [InlineData("1 Zwiebel, 1 kg Kartoffeln", 1000.0, "g", 0.5, "1 Zwiebel, 0.5 kg Kartoffeln")]
+    public void ScaleLine_ConvertsOnlyLargerUnitsOfTheStoredOne(string raw, double amount, string unit, double factor, string expected) =>
+        Assert.Equal(expected, Portions.ScaleLine(raw, amount, unit, factor));
+
     [Theory]
     [InlineData("Salz", null, 2.0)]
     [InlineData("1 Prise Muskat", null, 2.0)]

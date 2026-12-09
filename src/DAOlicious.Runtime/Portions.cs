@@ -155,32 +155,45 @@ public static class Portions
             return FormatAmount(value * factor, unit);
         }
 
+        // The written number may be in a larger unit than the stored amount: the ingest keeps
+        // "1 kg" as 1000 g, so the "1" is compared converted to the stored unit as well.
+        bool Is(double value, string? writtenUnit)
+        {
+            return Matches(value, amount) || Matches(value * Conversion(writtenUnit, unit), amount);
+        }
+
+        string? After(int length)
+        {
+            return i + length < tokens.Length ? tokens[i + length] : null;
+        }
+
         var token = tokens[i];
         if (TryParseToken(token, out var one))
         {
             // "1 ½" / "1 1/2": the fraction belongs to the amount, also where older rows
             // stored only the whole number.
-            if (i + 1 < tokens.Length && IsFraction(tokens[i + 1], out var part) && (Matches(one + part, amount) || Matches(one, amount)))
+            if (i + 1 < tokens.Length && IsFraction(tokens[i + 1], out var part) && (Is(one + part, After(2)) || Is(one, After(2))))
             {
                 return Join(Scaled(one + part), 2);
             }
 
-            if (!Matches(one, amount))
+            // "2 - 3" or "2 bis 3": both ends scale, the unit follows the upper end.
+            var upper = double.NaN;
+            var range = i + 2 < tokens.Length && tokens[i + 1] is "-" or "–" or "bis" or "to" or "a"
+                && TryParseToken(tokens[i + 2], out upper);
+            if (!Is(one, After(range ? 3 : 1)))
             {
                 return null;
             }
 
-            // "2 - 3" or "2 bis 3": both ends scale.
-            return i + 2 < tokens.Length && tokens[i + 1] is "-" or "–" or "bis" or "to" or "a"
-                && TryParseToken(tokens[i + 2], out var upper)
-                ? Join($"{Scaled(one)} {tokens[i + 1]} {Scaled(upper)}", 3)
-                : Join(Scaled(one), 1);
+            var scaled = range ? $"{Scaled(one)} {tokens[i + 1]} {Scaled(upper)}" : Scaled(one);
+            return Join(scaled, range ? 3 : 1);
         }
 
         // A range "2-3" scales both ends; "200g" keeps its unit glued on.
         var dash = token.IndexOfAny(['-', '–']);
         if (dash > 0 && TryParseToken(token[..dash], out var low) && TryParseToken(token[(dash + 1)..], out var high)
-            && (Matches(low, amount) || Matches(high, amount)))
+            && (Is(low, After(1)) || Is(high, After(1))))
         {
             return Join($"{Scaled(low)}–{Scaled(high)}", 1);
         }
@@ -192,9 +205,26 @@ public static class Portions
         }
 
         return digits > 0 && digits < token.Length && char.IsLetter(token[digits])
-            && TryParseToken(token[..digits], out var glued) && Matches(glued, amount)
+            && TryParseToken(token[..digits], out var glued) && Is(glued, token[digits..])
             ? Join(Scaled(glued) + token[digits..], 1)
             : null;
+    }
+
+    /// <summary>
+    /// Factor from the written unit to the stored one ("kg" written, "g" stored → 1000); 1 when
+    /// the units are the same or not a larger metric unit of the stored one.
+    /// </summary>
+    private static double Conversion(string? written, string? stored)
+    {
+        var w = written?.Trim().TrimEnd('.', ',', ';', ')').ToUpperInvariant();
+        return (w, stored?.Trim().ToUpperInvariant()) switch
+        {
+            ("KG", "G") => 1000,
+            ("L", "ML") => 1000,
+            ("DL", "ML") => 100,
+            ("CL", "ML") => 10,
+            _ => 1,
+        };
     }
 
     private static bool IsFraction(string token, out double value) =>
