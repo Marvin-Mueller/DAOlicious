@@ -48,3 +48,4 @@
     color: var(--color-text-2);
     font-size: var(--text-sm);
 }
+.swap-sheet__picked .btn { padding-inline: 0; }
