@@ -9,8 +9,11 @@ Draft contract (JSON)::
     {"title": str, "ingredients": [str], "instructions": [str],
      "prep_time_minutes": int|null, "cook_time_minutes": int|null,
      "total_time_minutes": int|null, "servings": int|null,
-     "source_kind": "photo"|"text"|"social"|"edited"|"generated",
+     "source_kind": "photo"|"text"|"social"|"edited"|"generated"|"own",
      "source_url": str, "image_url": str|null, "id": str (optional)}
+
+``source_kind: own`` (with ``id``) is an edit of a recipe from elsewhere that the household
+keeps as its own version (wish 43b): it goes to ``own_version.save`` and the recipe row stays.
 
 With ``id`` the existing row is replaced and keeps its image unless the draft
 brings a new one. Without ``id`` it is derived: social posts from their URL,
@@ -223,6 +226,26 @@ def stored_drafts(db_path: str) -> list[tuple[str, dict[str, Any]]]:
     return drafts
 
 
+OWN_VERSION_KIND = "own"
+"""``source_kind`` of an edit the household keeps as its own version (wish 43b)."""
+
+
+def _save_own_version(draft: dict[str, Any], db_path: str, household: str) -> int:
+    """Store *draft* as *household*'s own version (``own_version.save``); the recipe row stays."""
+    # Imported here: own_version builds on write_variant, which a plain draft import never needs.
+    from daolicious_ingest import own_version  # noqa: PLC0415
+
+    enriched = own_version.save(
+        draft,
+        db_path=db_path,
+        household=household,
+        written_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
+    )
+    print(f"  OK      {draft.get('id')}  verdict={enriched.get('verdict_name', '')}  own-version")
+    print("\nSummary: 1 refreshed, 0 skipped, 0 failed.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point; returns the exit code."""
     parser = argparse.ArgumentParser(prog="python -m daolicious_ingest.import_draft")
@@ -235,6 +258,8 @@ def main(argv: list[str] | None = None) -> int:
     path = Path(args.draft)
     try:
         draft = json.loads(path.read_text(encoding="utf-8"))
+        if draft.get("source_kind") == OWN_VERSION_KIND:
+            return _save_own_version(draft, args.db, args.household)
         enriched = import_draft(
             draft,
             db_path=args.db,

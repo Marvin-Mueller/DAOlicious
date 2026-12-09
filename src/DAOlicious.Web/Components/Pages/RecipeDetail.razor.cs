@@ -9,14 +9,31 @@ namespace DAOlicious.Web.Components.Pages;
 /// </summary>
 public partial class RecipeDetail
 {
-    /// <summary>"?fassung=original": the recipe as written instead of the adapted view (ADR 0034).</summary>
+    /// <summary>"?fassung=original|unsere": a text as written instead of the adapted view (ADR 0034, wish 43b).</summary>
     [SupplyParameterFromQuery(Name = UI.RecipeAdaptSwitch.Param)]
     private string? VersionRaw { get; set; }
+
+    /// <summary>The chosen text (<see cref="Recipes.RecipeVersion"/>); null = the best one.</summary>
+    private string? Version => Recipes.RecipeVersion.Normalize(VersionRaw);
 
     /// <summary>The recipe as the party can cook it; null when no substitute changes anything or Red.</summary>
     private DAOlicious.Data.AdaptedRecipe? _adapted;
 
-    private bool ShowAdapted => _adapted is not null && VersionRaw != "original";
+    private bool ShowAdapted => _adapted is not null && Version is null;
+
+    /// <summary>What the household's own version changed (wish 43b); null when it keeps none.</summary>
+    private DAOlicious.Data.OwnVersionNote? _own;
+
+    /// <summary>
+    /// The text to show, unevaluated: the household's base text (our version where it keeps one),
+    /// or the original for "?fassung=original"; <see cref="_own"/> says whether our version exists.
+    /// </summary>
+    private DAOlicious.Data.RecipeDetail? LoadText(DAOlicious.Data.ContentLanguage language)
+    {
+        var text = RecipeQuery.GetById(Id, language);
+        _own = text?.Own;
+        return _own is not null && Version == Recipes.RecipeVersion.Original ? RecipeQuery.GetOriginal(Id, language) : text;
+    }
 
     [Inject] private DAOlicious.Web.Import.IImportJobScheduler Jobs { get; set; } = null!;
 
@@ -44,7 +61,8 @@ public partial class RecipeDetail
 
     private void LoadWritten()
     {
-        _written = _adapted is null
+        // Written versions (wish 15c) adapt the original's text, not our version (wish 43b).
+        _written = _adapted is null || _own is not null
             ? Recipes.WrittenVariantState.Nothing
             : Recipes.RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, _audience, Jobs, Reading, Services.CurrentHousehold().Id) ?? Recipes.WrittenVariantState.Nothing;
         _writtenRecipe = Recipes.RecipeVariantEndpoints.AcceptedVersion(_written, Id, RecipeQuery, _audience);
