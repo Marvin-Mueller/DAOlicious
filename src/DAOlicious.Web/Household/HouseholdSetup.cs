@@ -19,7 +19,9 @@ public static class HouseholdSetup
         this IServiceCollection services, HouseholdFolder home, string profilesFileName, string? homeDrafts = null, TimeZoneInfo? zone = null)
     {
         _ = services.AddHttpContextAccessor();
+        _ = services.AddSingleton(sp => SignUpLimits.From(sp.GetRequiredService<IConfiguration>()));
         _ = services.AddSingleton(sp => new HouseholdIndex(home.Directory, sp.GetRequiredService<TimeProvider>()));
+        _ = services.AddSingleton<HouseholdDeletion>();
         _ = services.AddSingleton(sp =>
         {
             var clock = sp.GetRequiredService<TimeProvider>();
@@ -30,6 +32,8 @@ public static class HouseholdSetup
                 (entry, dir) => new HouseholdStores(entry.Id, new HouseholdFolder(dir), clock, profilesFileName, zone: zone));
         });
 
+        // Sending a recipe to another household (wish 17e) works across two households' stores.
+        _ = services.AddSingleton<RecipeSharing>();
         PerRequest(services, h => h.Folder);
         PerRequest(services, h => h.People);
         PerRequest(services, h => h.Groups);
@@ -37,10 +41,12 @@ public static class HouseholdSetup
         PerRequest(services, h => h.Aisles);
         PerRequest(services, h => h.Products);
         PerRequest(services, h => h.Pantry);
+        PerRequest(services, h => h.Staples);
         PerRequest(services, h => h.Diary);
         PerRequest(services, h => h.MealPlan);
         PerRequest(services, h => h.Votes);
         PerRequest(services, h => h.PlanSettings);
+        PerRequest(services, h => h.Occasions);
         PerRequest(services, h => h.Markets);
         PerRequest(services, h => h.MarketNotes);
         PerRequest(services, h => h.Prices);
@@ -51,6 +57,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.Drafts);
         PerRequest(services, h => h.GuestInvites);
         PerRequest(services, h => h.Menus);
+        PerRequest(services, h => h.Restaurants);
         PerRequest(services, h => h.SubstituteExperience);
         return services;
     }
@@ -91,4 +98,15 @@ public sealed class SharedRecipes(string dbPath, string photosPath)
     /// <summary>The view of the shared DB for <paramref name="householdId"/>.</summary>
     public HouseholdRecipes For(string householdId) =>
         _byHousehold.GetOrAdd(householdId, id => HouseholdRecipes.At(dbPath, photosPath, id));
+
+    /// <summary>
+    /// Takes a deleted household out of the shared DB (wish 17f stage 2): its memberships go,
+    /// rows only when no other household has them. Its reader is forgotten.
+    /// </summary>
+    /// <returns>One entry per recipe; rows deleted for good carry their image path.</returns>
+    public IReadOnlyList<DAOlicious.Data.RecipeDeletion> DeleteHousehold(string householdId)
+    {
+        _ = _byHousehold.TryRemove(householdId, out _);
+        return new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}", householdId).DeleteAll();
+    }
 }

@@ -1,0 +1,135 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* The picture and video of a cooking-mode step (docs/features/step-media.md, wish 41b): the household's own
+   picture, else the source's picture, under the step text; tap opens it at full size. The
+   video stays a link to the source, never embedded. With a recipe id the step also offers
+   "Foto zu diesem Schritt" (js/app.js shrinks and sends it at once) and removing the own
+   picture; both come back to this screen (data-cook-here, js/cook-here.js). *@
+@* display: contents: the wrapper only carries the screen to come back to. *@
+<div class="cook-step__pics" data-cook-here="@Here">
+    @if (Problem is { } problem)
+    {
+        <Notice Kind="warn">@problem</Notice>
+    }
+    @if (Own is { } own)
+    {
+        <figure class="cook-step__media">
+            <a href="/rezept/foto/@own" target="_blank" rel="noopener" class="cook-step__picture">
+                <img src="/rezept/foto/@own" alt="@T["Cook.Media.OwnAlt", Step]" loading="lazy" decoding="async" />
+            </a>
+            <figcaption class="cook-step__caption">
+                <span>@T["Cook.Media.Own"]</span>
+                <form method="post" action="@StepPhotoEndpoints.RemovePath" data-enhance class="cook-step__remove">
+                    @Fields()
+                    <button type="submit" class="icon-btn" aria-label="@T["Cook.Media.Remove", Step]" title="@T["Cook.Media.Remove", Step]"><Icon Name="x" /></button>
+                </form>
+                @VideoLink()
+            </figcaption>
+        </figure>
+    }
+    else if (Media is { } media && (media.Image ?? media.Video) is not null)
+    {
+        <figure class="cook-step__media">
+            @if (media.Image is { } image)
+            {
+                <a href="@image" target="_blank" rel="noopener" class="cook-step__picture">
+                    <img src="@image" alt="@T["Cook.Media.Alt", Step]" loading="lazy" decoding="async" />
+                </a>
+            }
+            @if ((media.Image is not null && Host is not null) || media.Video is not null)
+            {
+                <figcaption class="cook-step__caption">
+                    @if (media.Image is not null && Host is { } host)
+                    {
+                        <span>@T["Cook.Media.Source", host]</span>
+                    }
+                    @VideoLink()
+                </figcaption>
+            }
+        </figure>
+    }
+    @if (Own is null && CanAdd && RecipeId is not null)
+    {
+        <form method="post" action="@StepPhotoEndpoints.AddPath" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="60000"
+              class="cook-step__add">
+            @Fields()
+            <label class="btn btn--quiet upload">
+                <Icon Name="camera" />@T["Cook.Media.Add"]
+                <input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/*" data-resize class="upload__input" />
+            </label>
+            <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
+        </form>
+    }
+</div>
+
+@code {
+    /// <summary>The step's stored source media; null = none (or not this step's last part).</summary>
+    [Parameter] public StepMedia? Media { get; set; }
+
+    /// <summary>Step number as shown ("Schritt 3"), for the picture's text alternative and the post.</summary>
+    [Parameter] public int Step { get; set; }
+
+    /// <summary>The recipe's page: the caption names its site ("Bild: chefkoch.de").</summary>
+    [Parameter] public string? SourceUrl { get; set; }
+
+    /// <summary>The recipe; null = show only (design catalogue), no adding or removing.</summary>
+    [Parameter] public string? RecipeId { get; set; }
+
+    /// <summary>File name of the household's own picture of this step; it replaces the source's.</summary>
+    [Parameter] public string? Own { get; set; }
+
+    /// <summary>Whether the recipe has room for one more own photo (<see cref="RecipePhotoStore.MaxPerRecipe"/>).</summary>
+    [Parameter] public bool CanAdd { get; set; }
+
+    /// <summary>The cooking screen this step part is on (to come back to it).</summary>
+    [Parameter] public int Screen { get; set; }
+
+    /// <summary>"1" when cooking in the original language (query <c>original</c>).</summary>
+    [Parameter] public string? Original { get; set; }
+
+    /// <summary>"original" when cooking the recipe as written (query <c>fassung</c>).</summary>
+    [Parameter] public string? Version { get; set; }
+
+    // Set after a post: the screen it came back to, and a problem code.
+    [SupplyParameterFromQuery(Name = StepPhotoEndpoints.Param)]
+    private string? Back { get; set; }
+
+    private (int Screen, string? Problem)? Came => StepPhotoEndpoints.Read(Back) is { } back && back.Screen == Screen ? back : null;
+
+    private int? Here => Came is not null ? Screen : null;
+
+    private string? Problem => Came?.Problem switch
+    {
+        "leer" => T["Recipe.Media.Problem.Empty"],
+        "voll" => T["Recipe.Media.Problem.Full", RecipePhotoStore.MaxPerRecipe],
+        "gross" => T["Recipe.Media.Problem.Large"],
+        "typ" => T["Recipe.Media.Problem.Type"],
+        "speicher" => T["Recipe.Media.Problem.Storage"],
+        _ => null,
+    };
+
+    private string? Host =>
+        Uri.TryCreate(SourceUrl, UriKind.Absolute, out var uri) && uri.Scheme.StartsWith("http", StringComparison.Ordinal)
+            ? uri.Host.StartsWith("www.", StringComparison.Ordinal) ? uri.Host[4..] : uri.Host
+            : null;
+
+    /// <summary>The hidden fields both posts send: which recipe, step and screen, and the version cooked.</summary>
+    private RenderFragment Fields() => __builder =>
+    {
+        <AntiforgeryToken />
+        <input type="hidden" name="recipeId" value="@RecipeId" />
+        <input type="hidden" name="schritt" value="@Step" />
+        <input type="hidden" name="bildschirm" value="@Screen" />
+        <input type="hidden" name="original" value="@Original" />
+        <input type="hidden" name="fassung" value="@Version" />
+    };
+
+    private RenderFragment VideoLink() => __builder =>
+    {
+        @if (Media?.Video is { } video)
+        {
+            <a href="@video" target="_blank" rel="noopener noreferrer" class="cook-step__video">@T["Cook.Media.Video"]<Icon Name="external" /></a>
+        }
+    };
+}

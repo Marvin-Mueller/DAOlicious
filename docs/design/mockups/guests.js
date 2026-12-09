@@ -1,5 +1,4 @@
-// Mock-up of cooking for guests (ADR 0047, plan
-// docs/plans/auto-2026-12-08-guests-design.md). Not shipped code: it rewrites live pages in
+// Mock-up of cooking for guests (docs/features/guests.md). Not shipped code: it rewrites live pages in
 // the browser so the mock-up uses the real tokens and components. Render: start the app with
 // demo data (skill check-ui), open the page at 390 px, set `window.MOCK_STATE` and evaluate
 // this file, e.g. with Playwright `page.evaluate(...)`, in light and dark. The UI texts are

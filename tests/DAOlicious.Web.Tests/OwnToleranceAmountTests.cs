@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Tolerated up to X g" (ADR 0035, wish 16c): kept on the person page, used for the verdict and the "why?".</summary>
+/// <summary>"Tolerated up to X g" (docs/features/personal-thresholds.md, wish 16c): kept on the person page, used for the verdict and the "why?".</summary>
 public sealed class OwnToleranceAmountTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-upto-" + Guid.NewGuid().ToString("N"));
@@ -75,7 +75,9 @@ public sealed class OwnToleranceAmountTests : IDisposable
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         var html = await client.GetStringAsync(new Uri($"/profile/person/{Standard().Id}", UriKind.Relative));
         Assert.Contains("Spinat · bis 10 g", html, StringComparison.Ordinal);
-        Assert.Contains("name=\"toleratedUpTo\" value=\"10:Spinat\"", html, StringComparison.Ordinal);
+        // The stepper under the chips carries the amount (tolerated-amount-edit).
+        Assert.Contains("name=\"upToWord\" value=\"Spinat\"", html, StringComparison.Ordinal);
+        Assert.Matches("name=\"upToGrams\"[^>]*value=\"10\"", html);
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];

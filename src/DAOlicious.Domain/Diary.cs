@@ -78,7 +78,7 @@ public enum DiaryKind
     Phase = 2,
 
     /// <summary>
-    /// "Not now" on a threshold offer (ADR 0035): <see cref="DiaryEntry.Title"/> names the
+    /// "Not now" on a threshold offer (docs/features/personal-thresholds.md): <see cref="DiaryEntry.Title"/> names the
     /// offer, <see cref="DiaryEntry.Count"/> the tolerated meals at that time. Not shown in the
     /// timeline; only <see cref="ThresholdSuggestions"/> reads it.
     /// </summary>
@@ -127,7 +127,7 @@ public enum EliminationDiet
 /// <see cref="DoseClass.Unknown"/>. Null for older entries and foods without such a trait.
 /// </param>
 /// <param name="Grams">
-/// Grams of the food per serving as stored when the meal was logged (ADR 0035 rule 7; the
+/// Grams of the food per serving as stored when the meal was logged (docs/features/personal-thresholds.md rule 7; the
 /// flagged lines of that name added up). Null when unknown, for unflagged foods and older entries.
 /// </param>
 public sealed record DiaryFood(

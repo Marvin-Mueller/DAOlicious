@@ -5,10 +5,17 @@
     {
         <p>@T["Recipe.Print.Source", SourceUrl]</p>
     }
+    @if (Book is not null)
+    {
+        <p>@Book.Display(T)</p>
+    }
     <p>@T["About.Disclaimer"]</p>
 </footer>
 
 @code {
     /// <summary>Address of the imported original; null for recipes typed in by hand.</summary>
     [Parameter] public string? SourceUrl { get; set; }
+
+    /// <summary>The cookbook it comes from (docs/plans/cookbook-pages.md); null when none.</summary>
+    [Parameter] public DAOlicious.Web.Recipes.BookReference? Book { get; set; }
 }

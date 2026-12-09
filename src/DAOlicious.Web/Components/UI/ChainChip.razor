@@ -1,0 +1,10 @@
+@* One chain chip of MarketChainChips: a submit button of its form that switches the chain. *@
+<button type="submit" name="kette" value="@Chain" class="chip" aria-pressed="@(Pressed ? "true" : "false")">@MarketChains.Name(Chain)</button>
+
+@code {
+    /// <summary>Chain key.</summary>
+    [Parameter, EditorRequired] public string Chain { get; set; } = "";
+
+    /// <summary>Whether the chain is chosen.</summary>
+    [Parameter] public bool Pressed { get; set; }
+}

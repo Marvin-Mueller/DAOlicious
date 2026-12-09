@@ -1,7 +1,7 @@
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// The household's weekly budget on <c>/woche</c> (wish 27b stage 2, ADR 0044 point 7): one
+/// The household's weekly budget on <c>/woche</c> (wish 27b stage 2, docs/features/budget.md point 7): one
 /// number field in a sheet, "Kein Budget" removes it. Plain form post, antiforgery checked by
 /// the form binding.
 /// </summary>

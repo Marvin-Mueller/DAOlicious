@@ -1,4 +1,6 @@
 @* Chain chips above the nearby markets: tap the chains you shop at, "All" clears the choice.
+   With more than one kind of shop nearby the chips are grouped by kind (supermarkets,
+   drugstores, organic shops, MarketKinds).
    Each tap is a form post that stores the choice in a cookie on this device and comes back
    to the chips (data-scroll-here). *@
 
@@ -6,11 +8,32 @@
       data-tour="market-chains" data-scroll-here="@(ScrollHere ? "" : null)">
     <AntiforgeryToken />
     <p id="market-chains-label" class="market-chains__label">@T["Markets.Chains"]</p>
-    <div class="chip-choices" role="group" aria-labelledby="market-chains-label">
-        <button type="submit" name="alle" value="1" class="chip" aria-pressed="@Pressed(Active.Count == 0)">@T["Markets.Chains.All"]</button>
-        @foreach (var chain in Chains)
+    <div class="market-chains__groups" role="group" aria-labelledby="market-chains-label">
+        <div class="chip-choices">
+            <button type="submit" name="alle" value="1" class="chip" aria-pressed="@Pressed(Active.Count == 0)">@T["Markets.Chains.All"]</button>
+            @if (Groups.Count < 2)
+            {
+                @foreach (var chain in Chains)
+                {
+                    <ChainChip Chain="@chain" Pressed="Active.Contains(chain)" />
+                }
+            }
+        </div>
+        @if (Groups.Count > 1)
         {
-            <button type="submit" name="kette" value="@chain" class="chip" aria-pressed="@Pressed(Active.Contains(chain))">@MarketChains.Name(chain)</button>
+            @* Several kinds of shop nearby (wish 48e): one row of chips per kind, under its name. *@
+            @foreach (var (kind, chains) in Groups)
+            {
+                <div class="market-chains__kind" role="group" aria-labelledby="@($"market-kind-{kind}")">
+                    <p id="@($"market-kind-{kind}")" class="market-chains__kind-label">@KindLabel(kind)</p>
+                    <div class="chip-choices">
+                        @foreach (var chain in chains)
+                        {
+                            <ChainChip Chain="@chain" Pressed="Active.Contains(chain)" />
+                        }
+                    </div>
+                </div>
+            }
         }
     </div>
     @if (Active.Count > 0)
@@ -23,6 +46,9 @@
     /// <summary>Chain keys found nearby, most markets first.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<string> Chains { get; set; } = [];
 
+    /// <summary>The same chains grouped by kind of shop; with one kind the chips stay in one row.</summary>
+    [Parameter] public IReadOnlyList<(string Kind, IReadOnlyList<string> Chains)> Groups { get; set; } = [];
+
     /// <summary>The chosen chains among them; empty = all.</summary>
     [Parameter, EditorRequired] public IReadOnlySet<string> Active { get; set; } = new HashSet<string>();
 
@@ -34,6 +60,13 @@
 
     /// <summary>Back from a tap: scroll the chips into view again.</summary>
     [Parameter] public bool ScrollHere { get; set; }
+
+    private string KindLabel(string kind) => kind switch
+    {
+        MarketKinds.Drugstore => T["Markets.Kind.Drugstore"],
+        MarketKinds.Organic => T["Markets.Kind.Organic"],
+        _ => T["Markets.Kind.Supermarket"],
+    };
 
     private static string Pressed(bool on) => on ? "true" : "false";
 }

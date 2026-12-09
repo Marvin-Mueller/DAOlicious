@@ -1,0 +1,21 @@
+/* Cookbook source (docs/plans/cookbook-pages.md): the "Aus einem Buch?" group on the draft and edit forms and the
+   quiet book line on the recipe page. Tokens only. */
+
+.recipe-book .field { margin-top: var(--space-3); }
+
+.recipe-book__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7rem;
+    gap: var(--space-3);
+}
+
+.recipe-book__line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+}
+
+.recipe-book__line .icon { flex: none; width: 18px; height: 18px; }

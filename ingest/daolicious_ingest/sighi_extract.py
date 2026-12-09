@@ -6,7 +6,7 @@ Merkblatt PDF (4 pages) using an LLM (Claude), and the result is stored in
 data/sighi-cache.json. This module only loads and validates that file.
 
 Re-extraction is triggered manually when the PDF changes (hash comparison),
-not from this module. See docs/plans/iteration-1.md §6 step 1 for details.
+not from this module. See docs/archive/iteration-1.md §6 step 1 for details.
 
 Schema of each entry in the JSON array:
     {

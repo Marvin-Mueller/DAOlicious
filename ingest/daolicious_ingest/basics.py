@@ -1,5 +1,5 @@
-"""basics.py -- Lines usually at home (ADR 0044): salt, pepper, oil, water, vinegar, sugar,
-flour, dried herbs and spices.
+"""basics.py -- Lines usually at home (docs/features/budget.md): salt, pepper, oil, water, vinegar,
+sugar, flour, dried herbs and spices.
 
 Ingest-side, deterministic and offline, like the store department (``departments.py``): the
 line's canonical name (or its raw text) is matched against the hand-kept vocabulary in

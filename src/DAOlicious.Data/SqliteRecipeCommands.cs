@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// Deletes recipes from SQLite (ADR 0013). The schema stays owned by the ingest (write_db.py).
+/// Deletes and shares recipes in SQLite (ADR 0013, wish 17e). The schema stays owned by the ingest (write_db.py).
 /// With a <paramref name="household"/>, a purge removes that household's membership and the
 /// row only when no other household still has the recipe (ADR 0036, decision 5).
 /// </summary>
@@ -50,6 +50,110 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
         return deletion;
     }
 
+    /// <summary>
+    /// Every recipe of a household that is being deleted (wish 17f stage 2): its memberships
+    /// go, and each row only when no other household still has it.
+    /// </summary>
+    /// <returns>One entry per recipe; only rows deleted for good carry their image path.</returns>
+    /// <exception cref="InvalidOperationException">Without a household, or for household one.</exception>
+    public IReadOnlyList<RecipeDeletion> DeleteAll()
+    {
+        if (household is null or RecipeHouseholds.Home)
+        {
+            throw new InvalidOperationException("Only a further household's recipes can be deleted all at once.");
+        }
+
+        // A membership that a send or an import commits while this runs is caught by the next
+        // pass; a few passes end it, as the household's accounts are gone already.
+        List<RecipeDeletion> deleted = [];
+        for (var pass = 0; pass < MaxPurgePasses; pass++)
+        {
+            var ids = MembershipsOf(household);
+            if (ids.Count == 0)
+            {
+                break;
+            }
+
+            deleted.AddRange(ids.Select(Delete).OfType<RecipeDeletion>());
+        }
+
+        return deleted;
+    }
+
+    /// <summary>How often <see cref="DeleteAll"/> looks again for memberships added meanwhile.</summary>
+    private const int MaxPurgePasses = 5;
+
+    private List<string> MembershipsOf(string householdId)
+    {
+        List<string> ids = [];
+        using var conn = new SqliteConnection(connectionString);
+        conn.Open();
+        if (!RecipeHouseholds.HasTable(conn))
+        {
+            return ids;
+        }
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT recipe_id FROM recipe_households WHERE household_id = $household";
+        _ = cmd.Parameters.AddWithValue("$household", householdId);
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            ids.Add(reader.GetString(0));
+        }
+
+        return ids;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// A row nobody claimed yet is household one's: it gets household one's membership first,
+    /// so sharing never hides it from household one (same rule as <c>write_db.py</c>).
+    /// </remarks>
+    public bool Share(string id, string toHousehold, DateTimeOffset at)
+    {
+        if (household is null || string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(toHousehold) || toHousehold == household)
+        {
+            return false;
+        }
+
+        using var conn = new SqliteConnection(connectionString);
+        conn.Open();
+        if (!RecipeHouseholds.HasTable(conn))
+        {
+            return false;
+        }
+
+        using var tx = conn.BeginTransaction(System.Data.IsolationLevel.Serializable);
+        var owners = RecipeHouseholds.Owners(conn, id, tx);
+        var sees = owners.Contains(household) || (household == RecipeHouseholds.Home && owners.Count == 0);
+        if (!sees || KeepRow(conn, id, tx) is null)
+        {
+            return false;
+        }
+
+        var stamp = at.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'+00:00'", System.Globalization.CultureInfo.InvariantCulture);
+        if (owners.Count == 0)
+        {
+            Join(conn, tx, id, RecipeHouseholds.Home, stamp);
+        }
+
+        Join(conn, tx, id, toHousehold, stamp);
+        tx.Commit();
+        return true;
+    }
+
+    private static void Join(SqliteConnection conn, SqliteTransaction tx, string id, string householdId, string stamp)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "INSERT OR IGNORE INTO recipe_households (recipe_id, household_id, added_at) VALUES ($id, $household, $at)";
+        _ = cmd.Parameters.AddWithValue("$id", id);
+        _ = cmd.Parameters.AddWithValue("$household", householdId);
+        _ = cmd.Parameters.AddWithValue("$at", stamp);
+        _ = cmd.ExecuteNonQuery();
+    }
+
     /// <summary>Deletes the row; returns what it was, or null if the id was not found.</summary>
     private static RecipeDeletion? DeleteRow(SqliteConnection conn, string id, SqliteTransaction? tx)
     {
@@ -60,6 +164,7 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
         _ = cmd.Parameters.AddWithValue("$id", id);
 
         using var reader = cmd.ExecuteReader();
+
         return reader.Read()
             ? new RecipeDeletion(reader.GetString(0), reader.GetString(1), reader.IsDBNull(2) ? null : reader.GetString(2))
             : null;
@@ -73,6 +178,7 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
         cmd.CommandText = "SELECT id, title FROM recipes WHERE id = $id";
         _ = cmd.Parameters.AddWithValue("$id", id);
         using var reader = cmd.ExecuteReader();
+
         return reader.Read() ? new RecipeDeletion(reader.GetString(0), reader.GetString(1), ImagePath: null) : null;
     }
 }

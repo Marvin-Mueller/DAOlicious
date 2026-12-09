@@ -1,11 +1,13 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Weekly budget on the week plan (wish 27b stage 2, ADR 0044 point 7): with a dish planned from
+// Weekly budget on the week plan (wish 27b stage 2, docs/features/budget.md point 7): with a dish planned from
 // today, "Budget festlegen" opens a sheet with one amount field; saving shows the budget under
 // the week's shopping, "Kein Budget" removes it again. Runs in the second household of
 // scripts/e2e.sh (project "handy-fresh"), so the shared week plan never shows a budget line.
 
-const recipe = '/recipe/yellow-kartoffelstock';
+// A red dish: freezer.fresh plans the potato mash for today too, and the vote (vote.fresh)
+// never suggests a red one, so no parallel fresh spec puts the same dish on today.
+const recipe = '/recipe/red-shakshuka';
 
 test('Week plan: a weekly budget is set, shown and removed', async ({ page }) => {
   const errors: string[] = [];

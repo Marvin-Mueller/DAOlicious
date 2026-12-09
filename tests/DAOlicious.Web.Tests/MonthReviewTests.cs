@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The monthly review's counts (ADR 0052): plain numbers from stored data only.</summary>
+/// <summary>The monthly review's counts (docs/features/monthly-review.md): plain numbers from stored data only.</summary>
 public sealed class MonthReviewTests
 {
     private static readonly DateOnly November = new(2026, 11, 1);
@@ -160,7 +160,7 @@ public sealed class MonthReviewTests
     }
 }
 
-/// <summary>The favourite's day for "new favourites" (ADR 0052).</summary>
+/// <summary>The favourite's day for "new favourites" (docs/features/monthly-review.md).</summary>
 public sealed class FavoriteSinceTests : IDisposable
 {
     private readonly string _path = Path.Combine(Path.GetTempPath(), "dao-fav-" + Guid.NewGuid().ToString("N") + ".json");

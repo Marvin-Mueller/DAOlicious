@@ -38,7 +38,7 @@ public static class TriedOpen
     /// </summary>
     /// <param name="tried">Stored answers of the recipe; null when nobody answered.</param>
     /// <param name="people">Today's party.</param>
-    /// <param name="ratings">Stored stars of the recipe (ADR 0055); null when nobody rated.</param>
+    /// <param name="ratings">Stored stars of the recipe (docs/features/rating.md); null when nobody rated.</param>
     public static IReadOnlyList<PersonProfile> For(IReadOnlyList<TriedEntry>? tried, IReadOnlyList<PersonProfile>? people, IReadOnlyList<RatingEntry>? ratings) =>
         people is not { Count: > 0 }
             ? []
@@ -87,3 +87,10 @@ public static class TriedSuspects
         return result;
     }
 }
+
+/// <summary>Who sent a recipe and how it went for them (wish 17e), shown on the recipe page.</summary>
+/// <param name="Household">Id of the sending household (household one is <c>home</c>).</param>
+/// <param name="On">Day it was sent.</param>
+/// <param name="Tolerated">How many of the sender's people tolerated it after cooking.</param>
+/// <param name="Tried">How many of the sender's people answered "Tolerated it?".</param>
+public sealed record RecipeSharedFrom(string Household, DateOnly On, int Tolerated, int Tried);

@@ -138,6 +138,31 @@ public sealed class RecipeHouseholdsTests : IDisposable
     }
 
     [Fact]
+    public void DeleteAll_RemovesTheHouseholdsRecipes_AndKeepsWhatOthersHave()
+    {
+        Create();
+
+        var deletions = new SqliteRecipeCommands(Cs, "family-2").DeleteAll();
+
+        Assert.Equal(["shared", "theirs"], deletions.Select(d => d.Id).Order(StringComparer.Ordinal));
+        Assert.Equal(["/recipe-images/theirs.jpg"], deletions.Select(d => d.ImagePath).OfType<string>());
+        Assert.Empty(Ids("family-2"));
+        Assert.Equal(["old", "ours", "shared"], Ids(RecipeHouseholds.Home));
+        Assert.Equal(["old", "ours", "shared"], Ids(null));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(RecipeHouseholds.Home)]
+    public void DeleteAll_IsRefused_ForHouseholdOne(string? household)
+    {
+        Create();
+
+        _ = Assert.Throws<InvalidOperationException>(() => new SqliteRecipeCommands(Cs, household).DeleteAll());
+        Assert.Equal(["old", "ours", "shared", "theirs"], Ids(null));
+    }
+
+    [Fact]
     public void FindIngredient_CountsOnlyTheHouseholdsRecipes()
     {
         Create();
@@ -167,5 +192,45 @@ public sealed class RecipeHouseholdsTests : IDisposable
         }
 
         Assert.Equal(["ours", "shared", "theirs"], query.Query(new RecipeFilter(HideRed: false)).Select(r => r.Id).Order(StringComparer.Ordinal));
+    }
+
+    private static readonly DateTimeOffset Now = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void Share_AddsTheOtherHousehold_AndKeepsTheSender()
+    {
+        Create();
+
+        Assert.True(new SqliteRecipeCommands(Cs, RecipeHouseholds.Home).Share("ours", "family-2", Now));
+
+        Assert.Contains("ours", Ids("family-2"));
+        Assert.Contains("ours", Ids(RecipeHouseholds.Home));
+        Assert.True(new SqliteRecipeCommands(Cs, RecipeHouseholds.Home).Share("ours", "family-2", Now));
+    }
+
+    [Fact]
+    public void Share_AnUnclaimedRow_StaysHouseholdOnes()
+    {
+        Create();
+
+        Assert.True(new SqliteRecipeCommands(Cs, RecipeHouseholds.Home).Share("old", "family-2", Now));
+
+        Assert.Contains("old", Ids(RecipeHouseholds.Home));
+        Assert.Contains("old", Ids("family-2"));
+    }
+
+    [Fact]
+    public void Share_OnlyWhatTheSenderSees_AndNeverWithoutMemberships()
+    {
+        Create();
+        Assert.False(new SqliteRecipeCommands(Cs, "family-2").Share("ours", "family-3", Now));
+        Assert.False(new SqliteRecipeCommands(Cs, RecipeHouseholds.Home).Share("gone", "family-2", Now));
+        Assert.False(new SqliteRecipeCommands(Cs, RecipeHouseholds.Home).Share("ours", RecipeHouseholds.Home, Now));
+        Assert.Empty(Ids("family-3"));
+
+        Dispose();
+        _ = Directory.CreateDirectory(_dir);
+        Create(withMemberships: false);
+        Assert.False(new SqliteRecipeCommands(Cs, RecipeHouseholds.Home).Share("ours", "family-2", Now));
     }
 }

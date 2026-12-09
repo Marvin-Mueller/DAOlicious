@@ -36,14 +36,16 @@
         <ol class="steps">
             @foreach (var (i, step) in Recipe.Instructions.Index())
             {
+                @* A step with a picture or video gets a quiet mark; the cooking mode shows it (docs/features/step-media.md). *@
+                var media = StepMedia.At(Recipe.StepMedia, i, Recipe.Instructions.Count) is not null || OwnPhotoSteps.Contains(i + 1);
                 @if (Adapted is { } adapted && i < adapted.Steps.Count)
                 {
                     var parts = adapted.Steps[i];
-                    <li class="steps__item"><CheckLine><AdaptedText Segments="parts" InStep="true" /></CheckLine></li>
+                    <li class="steps__item"><CheckLine>@MediaMark(media)<AdaptedText Segments="parts" InStep="true" /></CheckLine></li>
                 }
                 else
                 {
-                    <li class="steps__item"><CheckLine>@step</CheckLine></li>
+                    <li class="steps__item"><CheckLine>@MediaMark(media)@step</CheckLine></li>
                 }
             }
         </ol>
@@ -61,8 +63,19 @@
     /// <summary>The adapted view when it is shown (ADR 0034); null = the original steps.</summary>
     [Parameter] public AdaptedRecipe? Adapted { get; set; }
 
+    /// <summary>Steps (1-based) with the household's own picture (docs/features/step-media.md point 4).</summary>
+    [Parameter] public IReadOnlyCollection<int> OwnPhotoSteps { get; set; } = [];
+
     /// <summary>Link into cooking mode (keeps "?original=1").</summary>
     [Parameter, EditorRequired] public string CookUrl { get; set; } = "";
+
+    private RenderFragment MediaMark(bool shown) => __builder =>
+    {
+        @if (shown)
+        {
+            <span class="steps__media" role="img" aria-label="@T["Recipe.Step.HasMedia"]" title="@T["Recipe.Step.HasMedia"]"><Icon Name="camera" /></span>
+        }
+    };
 
     // True when a part of the time is known; the total already sits in the header.
     private bool HasPrepTimes =>

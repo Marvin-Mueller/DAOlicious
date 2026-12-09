@@ -29,6 +29,9 @@ public interface IImportJobScheduler
     /// <summary>Queues reading a receipt folder (<see cref="DraftStore.CreateReceiptAsync"/>).</summary>
     ImportJob EnqueueExtractReceipt(string draftId);
 
+    /// <summary>Queues matching a plate photo folder (<see cref="DraftStore.CreatePlateAsync"/>, wish 38b).</summary>
+    ImportJob EnqueueMatchPlate(string draftId);
+
     /// <summary>Queues rating and storing a checked draft.</summary>
     ImportJob EnqueueSaveDraft(string draftId);
 
@@ -43,6 +46,13 @@ public interface IImportJobScheduler
 
     /// <summary>Queues rating the dishes of a checked menu draft (wish 14c).</summary>
     ImportJob EnqueueRateMenu(string draftId);
+
+    /// <summary>
+    /// Queues writing the adapted version of a recipe for its substitutes (<paramref name="swaps"/>
+    /// in the stored key format, <c>1=Hafersahne|4=Reismehl</c>). At most one job per recipe and
+    /// swaps is queued or running; that one is returned.
+    /// </summary>
+    ImportJob EnqueueVariant(string recipeId, string swaps);
 
     /// <summary>Returns the current snapshot of a job, or null if it is unknown or expired.</summary>
     ImportJob? Find(Guid id);

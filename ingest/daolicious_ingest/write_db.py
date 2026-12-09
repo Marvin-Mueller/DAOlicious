@@ -16,7 +16,7 @@ import json
 import sqlite3
 from typing import Any
 
-from daolicious_ingest import departments, storage_rules, techniques
+from daolicious_ingest import departments, kids_steps, storage_rules, techniques
 from daolicious_ingest.categorize import suggest_tags
 from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.rules_stamp import current_stamp
@@ -34,14 +34,14 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 10
 
 
 def connect(db_path: str) -> sqlite3.Connection:
     """Open the recipe DB for the ingest: write-ahead log and a busy timeout.
 
     WAL lets the app keep reading while an import or re-rating writes: readers no
-    longer wait for the writer (docs/plans/auto-2026-12-07-sqlite-wal.md). The journal
+    longer wait for the writer. The journal
     mode is stored in the file, so the first ingest run switches an existing DB once;
     the C# side only reads (and deletes single rows) and needs no change.
     """
@@ -82,9 +82,14 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # season_json: month masks per region for seasonal lines and the recipe (ADR 0039,
     # wish 19b); NULL = no seasonal line, or an older row (neutral until re-rated).
     ("season_json", "TEXT"),
-    # techniques_json: kitchen techniques per stored German step (ADR 0054, wish 34b,
-    # techniques.py); NULL = older row, not tagged yet; [] = tagged, nothing found.
+    # techniques_json: kitchen techniques per stored German step (docs/features/techniques.md, wish
+    # 34b, techniques.py); NULL = older row, not tagged yet; [] = tagged, nothing found.
     ("techniques_json", "TEXT"),
+    # step_media_json: picture and video link per step, aligned with instructions_json
+    # (docs/features/step-media.md, wish 41b, step_media.py); NULL = none, or an older row.
+    ("step_media_json", "TEXT"),
+    # step_tags_json: tags per step (docs/plans/kids.md point 5, kids_steps.py); NULL = untagged.
+    ("step_tags_json", "TEXT"),
 )
 
 
@@ -124,7 +129,9 @@ def create_schema(conn: sqlite3.Connection) -> None:
             servings            INTEGER,
             nutrition_json      TEXT,
             season_json         TEXT,
-            techniques_json     TEXT
+            techniques_json     TEXT,
+            step_media_json     TEXT,
+            step_tags_json      TEXT
         )
     """)
     conn.execute("""
@@ -211,7 +218,7 @@ def create_schema(conn: sqlite3.Connection) -> None:
             PRIMARY KEY (recipe_id, base, concerns)
         )
     """)
-    # Techniques of the variant's own steps (ADR 0054); NULL = written before the column.
+    # Techniques of the variant's own steps (docs/features/techniques.md); NULL = older row.
     variant_columns = {
         row[1] for row in conn.execute("PRAGMA table_info(recipe_variants)").fetchall()
     }
@@ -220,8 +227,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
 
     _create_memberships(conn)
 
-    # How long opened foods keep (ADR 0040 point 5, wish 20d): knowledge for the pantry hint,
-    # replaced from storage_rules.json on every run.
+    # How long opened foods keep (docs/features/pantry.md point 5, wish 20d): knowledge for the
+    # pantry hint, replaced from storage_rules.json on every run.
     storage_rules.write(conn)
 
     # Stamp the schema version last, once every migration above has run. Never lower it:
@@ -324,9 +331,12 @@ def upsert_recipe(
             servings,
             nutrition_json,
             season_json,
-            techniques_json
+            techniques_json,
+            step_media_json,
+            step_tags_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?), ?, ?, ?, ?, ?)
+                  COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?),
+                  ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -355,6 +365,15 @@ def upsert_recipe(
             # Tagged here from the stored steps, so import, re-rating and the demo seed all
             # store it, and a vocabulary change re-tags old rows through the rules stamp.
             json.dumps(techniques.tag(enriched_recipe.get("instructions", [])), ensure_ascii=False),
+            _json_or_null(enriched_recipe.get("step_media")),
+            # Steps children can help with (docs/plans/kids.md point 5), tagged the same way; the
+            # ingredient lines count too (raw meat, "gehackt").
+            json.dumps(
+                kids_steps.tag(
+                    enriched_recipe.get("instructions", []),
+                    enriched_recipe.get("ingredients", []),
+                )
+            ),
         ),
     )
     _drop_stale_variants(conn, enriched_recipe)

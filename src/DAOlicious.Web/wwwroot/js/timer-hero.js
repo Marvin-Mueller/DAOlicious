@@ -1,4 +1,4 @@
-// The large timer (cooking mode, ADR 0021): a ring across the screen with the time in big
+// The large timer (cooking mode, docs/features/cooking-mode.md): a ring across the screen with the time in big
 // digits, readable from across the kitchen. Opens when a timer starts, when it finishes, or
 // when a timer row is tapped; Escape or "Back to the step" closes it. It reads the same
 // timers as js/cooking.js (window.daoCook) and only shows them: ringing stays there.

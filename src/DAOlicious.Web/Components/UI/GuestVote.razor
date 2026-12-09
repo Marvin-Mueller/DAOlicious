@@ -1,0 +1,105 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Guests
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject DishVoteStore Votes
+@inject VoteGuests VoteGuests
+@inject AudienceResolver Audiences
+@inject IRecipeQuery RecipeQuery
+@inject ILoggerFactory Logs
+
+@* Guests vote too (wish 31c, docs/features/dish-vote.md decision 8): on the guest's own invitation page, after
+   they answered, the ballot of tonight's vote. Only titles and the guest's own traffic light:
+   no recipe page, nothing about the household's people (docs/features/guests.md, decision 5). A candidate
+   that no longer suits the whole table is struck through without saying for whom. Picks
+   stay hidden until the end, like in the "Today" card. *@
+@if (_vote is { IsOpen: true } open)
+{
+    <section class="guest-vote vote" aria-labelledby="guest-vote-title" data-testid="guest-vote">
+        <h2 id="guest-vote-title" class="section__title">@T["GuestVote.Title"]</h2>
+        <p class="vote__lead">@T["GuestVote.Lead"]</p>
+        @if (_notice == VoteEndpoints.NotCast)
+        {
+            <Notice Kind="error">@T["GuestVote.NotCast"]</Notice>
+        }
+        <form method="post" action="@($"{GuestEndpoints.PageUrl(Token)}/wahl")" data-enhance>
+            <AntiforgeryToken />
+            <input type="hidden" name="voteId" value="@open.Id" />
+            <ul class="list vote__list">
+                @foreach (var candidate in _candidates)
+                {
+                    <li class="vote__row">
+                        <span class="vote__recipe">
+                            <VoteCandidate Title="@candidate.Title" Fits="@(candidate.Fits || _loadError)" Verdict="candidate.Own" LoadError="_loadError" Party="_label!" ShowParty="true" />
+                        </span>
+                        @if (candidate.Fits)
+                        {
+                            <VotePickButton Id="@candidate.Id" Title="@candidate.Title" />
+                        }
+                    </li>
+                }
+            </ul>
+        </form>
+        @if (open.Ballots.ContainsKey(Guest.Id))
+        {
+            <p class="vote__lead" data-testid="guest-vote-voted">@T["GuestVote.Voted"]</p>
+        }
+        <p class="vote__status" role="status">@T["GuestVote.Status", _done, _party!.People.Count]</p>
+    </section>
+}
+else if (_winner is not null)
+{
+    <section class="guest-vote vote" aria-labelledby="guest-vote-title" data-testid="guest-vote-result">
+        <h2 id="guest-vote-title" class="section__title">@T["GuestVote.Title"]</h2>
+        <p class="vote__lead">@T["GuestVote.Result", _winner]</p>
+    </section>
+}
+
+@code {
+    /// <summary>The invitation the guest answered.</summary>
+    [Parameter, EditorRequired] public GuestInvite Invite { get; set; } = null!;
+
+    /// <summary>The guest this device answered as.</summary>
+    [Parameter, EditorRequired] public PersonProfile Guest { get; set; } = null!;
+
+    /// <summary>The link token of the page (the form posts back to it).</summary>
+    [Parameter, EditorRequired] public string Token { get; set; } = "";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private sealed record Candidate(string Id, string Title, Verdict? Own, bool Fits);
+
+    private DishVote? _vote;
+    private ActiveAudience? _party;
+    private TextRef? _label;
+    private List<Candidate> _candidates = [];
+    private int _done;
+    private bool _loadError;
+    private string? _winner;
+    private string? _notice;
+
+    protected override void OnParametersSet()
+    {
+        var today = Audiences.Today();
+        _vote = Votes.Find(Invite.Day, Invite.Meal, today);
+        _party = _vote is null ? null : VoteGuests.PartyOf(_vote);
+        if (_vote is null || _party?.Includes(Guest.Id) != true)
+        {
+            _vote = null; // no vote on this meal, or this guest is not at its table
+            return;
+        }
+
+        _notice = HttpContext?.Request.Query[VoteEndpoints.TooFewParam].ToString();
+        var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<GuestVote>());
+        var language = T.Language.Content;
+        var own = new[] { Guest.Settings };
+        _label = new TextRef("GuestVote.ForYou");
+        _candidates = [.. _vote.Candidates.Select(id => recipes.GetById(id, language) is { } r
+            ? new Candidate(id, r.Title, r.EvaluatedFor(own).Verdict, VoteCount.CanWin(r.EvaluatedFor(_party.Settings).Verdict))
+            : new Candidate(id, id, null, false))];
+        _loadError = recipes.Failed;
+        _done = _party.People.Count(p => _vote.Ballots.ContainsKey(p.Id));
+        _winner = _vote is { IsOpen: false, Winner: { } winner } ? _candidates.FirstOrDefault(c => c.Id == winner)?.Title : null;
+    }
+}

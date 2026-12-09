@@ -1,12 +1,16 @@
 @page "/recipe/{Id}/kochen"
 @using DAOlicious.Data
 @using DAOlicious.Web.Recipes
+@using DAOlicious.Web.Household
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
+@inject DAOlicious.Web.Import.IImportJobScheduler Jobs
+@inject DAOlicious.Web.Import.DraftReading Reading
+@inject IServiceProvider Services
 
-@* Cooking mode (ADR 0021): one step per screen, timers from the step text, the screen stays
+@* Cooking mode (docs/features/cooking-mode.md): one step per screen, timers from the step text, the screen stays
    on. Static page: without JavaScript all steps are listed below each other and the arrows
    are plain anchors. js/cooking.js pages through the steps, runs timers and the wake lock.
    Works offline like the recipe page (sw.js keeps /recipe/*). *@
@@ -40,9 +44,11 @@ else
     var steps = _recipe.Instructions.Count;
     var screens = Screens(_recipe.Instructions);
     var last = screens.Count;
-    @* Kitchen how-tos tagged at ingest (ADR 0054): a pill on the step, one sheet per technique. *@
+    @* Kitchen how-tos tagged at ingest (docs/features/techniques.md): a pill on the step, one sheet per technique. *@
     var howTos = StepHowTos.Sheets(_recipe.Techniques);
     var firstHowTo = screens.FindIndex(screen => HowTosOf(screen).Count > 0) + 1;
+    @* Steps kids can help with (docs/plans/kids.md point 5): only when a child is in today's party. *@
+    var firstKids = screens.FindIndex(KidsCanHelp) + 1;
 
     <div class="cook" data-cook="@_recipe.Id"
          data-text-done="@T["Cook.Timer.Done"]" data-text-cancel="@T["Cook.Timer.Cancel"]"
@@ -99,6 +105,9 @@ else
             {
                 var screen = screens[n - 1];
                 var used = StepIngredients.For(screen.Text, _recipe.Ingredients);
+                @* Pictures on a step's last part; the household's own one replaces the source's (docs/features/step-media.md). *@
+                var lastPart = screen.Part == screen.PartCount;
+                var ownPart = lastPart && _ownPhotos;
                 <li class="cook-step" id="schritt-@n" data-step>
                     <p class="cook-step__label">
                         @T["Cook.Step", screen.Step, steps]
@@ -127,7 +136,14 @@ else
                             }
                         }
                     </p>
+                    <CookStepMedia Media="@(lastPart ? StepMedia.At(_recipe.StepMedia, screen.Step - 1, steps) : null)" Step="screen.Step" SourceUrl="@_recipe.SourceUrl"
+                                   RecipeId="@_recipe.Id" Screen="n" Own="@(ownPart ? _extras.StepPhotoOf(screen.Step) : null)" CanAdd="@(ownPart && _extras.PhotoCount < RecipePhotoStore.MaxPerRecipe)"
+                                   Original="@OriginalRaw" Version="@VersionRaw" />
                     <CookHowTos Ids="HowTosOf(screen)" Tour="@(n == firstHowTo ? "cook-howto" : null)" />
+                    @if (KidsCanHelp(screen))
+                    {
+                        <CookKidsHelp First="n == firstKids" />
+                    }
                     @if (screen.Note is { } note)
                     {
                         <p class="cook-step__note"><Icon Name="info" /><span>@note</span></p>
@@ -221,9 +237,13 @@ else
     private IReadOnlyList<DAOlicious.Domain.PersonProfile> _cooking = [];
     private IReadOnlyList<DAOlicious.Domain.IntoleranceSettings> _settings = [];
     private IReadOnlyList<TriedEntry>? _tried;
+
+    // The household's extras of this recipe: own step pictures and the photo limit.
+    private RecipeExtras _extras = new("");
+    private bool _ownPhotos = true;
     private IReadOnlyList<RatingEntry>? _ratings;
 
-    // Amounts for everyone at the table, guests included, as on the recipe page (portions.md).
+    // Amounts for everyone at the table, guests included, as on the recipe page.
     private double _factor = 1.0;
 
     protected override void OnParametersSet()
@@ -234,9 +254,20 @@ else
             var stored = RecipeQuery.GetById(Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content);
             // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
             _recipe = stored?.EvaluatedFor(audience.Settings);
-            var extras = Extras.Get(Id);
+            var extras = _extras = Extras.Get(Id);
+            _ownPhotos = true;
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
+            // An accepted written version (wish 15c) is what the recipe page shows under "Angepasst".
+            if (_adapted is not null
+                && RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, audience, Jobs, Reading, Services.CurrentHousehold().Id) is { } written
+                && RecipeVariantEndpoints.AcceptedVersion(written, Id, RecipeQuery, audience) is { } version)
+            {
+                // Own step pictures follow the stored step numbers: only while the counts still match.
+                _ownPhotos = version.Instructions.Count == _recipe!.Instructions.Count;
+                _recipe = version;
+                _adapted = null;
+            }
             _cooking = audience.People;
             _settings = audience.Settings;
             _tried = extras.Tried;
@@ -291,6 +322,11 @@ else
         </span>
     };
 
+    /// <summary>Whether children can help with this screen's step (ingest tag) and a child is in today's party.</summary>
+    private bool KidsCanHelp(CookScreen screen) =>
+        _cooking.Any(p => p.AgeGroup != DAOlicious.Domain.AgeGroup.Adult)
+        && _recipe?.StepTags is { } tags && tags.Has(screen.Step - 1, DAOlicious.Data.StepTags.Kids);
+
     /// <summary>One screen per part of a step; the remark of a step shows on its last part.</summary>
     private static List<CookScreen> Screens(IReadOnlyList<string> instructions) =>
     [
@@ -302,7 +338,7 @@ else
         }),
     ];
 
-    /// <summary>The how-tos of one screen (ADR 0054): tags of its step placed by offset, or on the first screen.</summary>
+    /// <summary>The how-tos of one screen (docs/features/techniques.md): tags of its step placed by offset, or on the first screen.</summary>
     private IReadOnlyList<string> HowTosOf(CookScreen screen) =>
         StepHowTos.For(_recipe?.Techniques, screen.Step - 1, screen.Part - 1, _recipe!.Instructions[screen.Step - 1], screen.Parts, !_recipe.IsTranslated);
 
@@ -315,7 +351,7 @@ else
         <RecipeSubstituteWorked RecipeId="@_recipe!.Id" Audience="_settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" OnlyOpen="true" />
     };
 
-    /// <summary>Reads the screen aloud with a voice on the device (js/cook-voice.js shows it only then, ADR 0043).</summary>
+    /// <summary>Reads the screen aloud with a voice on the device (js/cook-voice.js shows it only then, docs/features/voice-in-cooking-mode.md).</summary>
     private RenderFragment ReadAloud() => __builder =>
     {
         <button type="button" class="icon-btn cook-read" data-voice-read hidden

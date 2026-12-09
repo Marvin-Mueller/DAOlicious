@@ -6,7 +6,7 @@ using DAOlicious.Knowledge;
 
 namespace DAOlicious.Ingest.Cli.Tests;
 
-/// <summary>Grams of the food per serving on each flag (flags_version 6, ADR 0035 rule 5).</summary>
+/// <summary>Grams of the food per serving on each flag (flags_version 6, docs/features/personal-thresholds.md rule 5).</summary>
 public class GramsPerServingTests
 {
     private static readonly JsonSerializerOptions Options = new()

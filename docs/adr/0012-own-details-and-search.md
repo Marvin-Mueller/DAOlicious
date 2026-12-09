@@ -5,8 +5,7 @@
 
 ## Context
 Recipe management is growing: favourites, search, filters and sorting, then own
-tags, notes, own photos, videos and delete with undo
-([plan](../plans/recipe-management.md)). These details belong to the household, not to the
+tags, notes, own photos, videos and delete with undo. These details belong to the household, not to the
 recipe from the source. The ingest writes `recipes.db` with `INSERT OR REPLACE`; every
 "re-rate" replaces the whole row.
 

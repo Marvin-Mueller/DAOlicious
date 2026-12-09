@@ -4,7 +4,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Cost per serving from the pack sizes of paid prices (wish 27c, ADR 0044 point 4).</summary>
+/// <summary>Cost per serving from the pack sizes of paid prices (wish 27c, docs/features/budget.md point 4).</summary>
 public sealed class ShoppingCostPackTests
 {
     private static readonly DateTimeOffset At = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);

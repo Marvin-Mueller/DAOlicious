@@ -76,3 +76,9 @@
 .plan-form { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
 .plan-form__fields { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-3); }
 .plan-form .btn { justify-self: start; }
+
+/* "Surprise me" (docs/features/surprise-me.md): a quiet second option of "Fill the week", button and hint as one pair. */
+.plan-fill__surprise { display: grid; gap: var(--space-1); justify-items: stretch; }
+@media (min-width: 48rem) {
+    .plan-fill__surprise { justify-items: start; }
+}

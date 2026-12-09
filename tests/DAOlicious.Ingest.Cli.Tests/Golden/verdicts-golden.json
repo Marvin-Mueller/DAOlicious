@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "Golden set: recipe -> expected traffic light per audience (docs/plans/auto-2026-12-07-golden-set.md).",
+    "Golden set: recipe -> expected traffic light per audience.",
     "Own example recipes, German ingredient lines. Histamine values come from the demo excerpt data/sighi-demo.json, so the set is the same on every machine.",
     "Histamine is rated only from the demo excerpt (tomato: avoid, crème fraîche: uncertain); everything outside it counts as tolerated here, so the recipes use no other histamine-relevant ingredients (no wine, aged cheese or fish).",
     "Expected value: verdict, then the flags that matter for that audience in recipe order (the 'why?' of the UI).",

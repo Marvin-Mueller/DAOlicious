@@ -1,0 +1,194 @@
+@using DAOlicious.Domain
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+@* The diary's "Mahlzeit eintragen" sheet (ADR 0025, docs/features/plate-photo.md): today's planned and cooked dishes
+   as chips first, then "Foto vom Teller" (a plate photo matched against the household's own
+   recipes in the background), then the text field. The sheet is a plain popover holding two
+   forms: the photo upload keeps it open, the meal form saves and closes it (data-close-sheet).
+   Chips outside the meal form post it through their form attribute. *@
+<div id="diary-meal" popover class="sheet" aria-labelledby="diary-meal-title" data-open="@(Open ? "" : null)">
+    <div class="sheet__head">
+        <h2 id="diary-meal-title" class="sheet__title">@T["Diary.Meal.Title"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="diary-meal" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    @if (_match is { Count: > 0 } match)
+    {
+        <fieldset class="field diary-plate__found">
+            <legend class="field__label">@T["Diary.Plate.Found"]</legend>
+            <div class="chip-choices">
+                @foreach (var (id, title) in match)
+                {
+                    <button type="submit" form="diary-meal-form" name="recipeId" value="@id" class="chip diary__planned">@title</button>
+                }
+                <label for="diary-what" class="chip diary-plate__none">@T["Diary.Plate.None"]</label>
+            </div>
+        </fieldset>
+    }
+    else if (Planned.Count > 0 && !RecipesFailed)
+    {
+        <fieldset class="field">
+            <legend class="field__label">@T["Diary.Meal.Planned"]</legend>
+            <div class="chip-choices">
+                @foreach (var (id, title) in Planned)
+                {
+                    <button type="submit" form="diary-meal-form" name="recipeId" value="@id" class="chip diary__planned">@title</button>
+                }
+            </div>
+        </fieldset>
+    }
+    @if (_running)
+    {
+        <div class="diary-plate__status" aria-live="polite" data-autorefresh="2000">
+            <progress class="progress" aria-label="@T["Diary.Plate.Reading"]"></progress>
+            <p class="hint">@T["Diary.Plate.Reading"]</p>
+        </div>
+    }
+    else if (PhotoEnabled && !RecipesFailed && _match is not { Count: > 0 })
+    {
+        @if (_notice is not null)
+        {
+            <Notice Kind="@(_match is null ? "error" : "info")">@_notice</Notice>
+        }
+        <form method="post" action="@PlateEndpoints.Path" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000"
+              class="diary-plate">
+            <AntiforgeryToken />
+            <input type="hidden" name="personId" value="@Person.Id" />
+            <label class="btn btn--secondary btn--block upload">
+                <Icon Name="camera" />@(_notice is null ? T["Diary.Plate"] : T["Diary.Plate.Again"])
+                <input type="file" name="file" accept="image/*" capture="environment" class="upload__input" data-resize />
+            </label>
+            <p class="hint">@T["Diary.Plate.Hint"]</p>
+            <noscript><button type="submit" class="btn btn--quiet">@T["Diary.Plate.Send"]</button></noscript>
+        </form>
+    }
+    <form id="diary-meal-form" class="diary-meal__form" method="post" action="/tagebuch/mahlzeit" data-enhance data-close-sheet>
+        <AntiforgeryToken />
+        <input type="hidden" name="personId" value="@Person.Id" />
+        @if (_match is not null)
+        {
+            <input type="hidden" name="@PlateEndpoints.PlateParam" value="@PlateId" />
+        }
+        <div class="field">
+            <label for="diary-what" class="field__label">@T["Diary.Meal.What"]</label>
+            <input id="diary-what" name="what" class="input" list="diary-recipes" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off"
+                   placeholder="@T["Diary.Meal.What.Placeholder"]" aria-describedby="diary-what-hint" autofocus="@(_match is { Count: 0 })" />
+            <datalist id="diary-recipes">
+                @foreach (var title in Titles)
+                {
+                    <option value="@title"></option>
+                }
+            </datalist>
+            <p id="diary-what-hint" class="hint">@T["Diary.Meal.What.Hint"]</p>
+        </div>
+        <div class="field">
+            <label for="diary-meal-at" class="field__label">@T["Diary.When"]</label>
+            <input id="diary-meal-at" name="at" type="datetime-local" class="input" value="@Now" max="@Now" />
+        </div>
+        @if (Phase is { Phase: DietPhase.Testing, Diet: EliminationDiet.LowFodmap })
+        {
+            @* Low FODMAP: the group being tested marks the meal as a test. *@
+            <div class="field">
+                <label for="diary-test-group" class="field__label">@T["Diary.Fodmap.TestGroup"]</label>
+                <select id="diary-test-group" name="testGroup" class="input select" aria-describedby="diary-test-group-hint">
+                    <option value="">@T["Diary.Fodmap.TestGroup.None"]</option>
+                    @foreach (var group in FodmapPhases.Groups)
+                    {
+                        <option value="@group">@DiaryText.Group(group, T)</option>
+                    }
+                </select>
+                <p id="diary-test-group-hint" class="hint">@T["Diary.Fodmap.TestGroup.Hint"]</p>
+            </div>
+        }
+        else if (Phase?.Phase == DietPhase.Testing)
+        {
+            <label class="toggle" for="diary-test">
+                <span class="toggle__text"><span>@T["Diary.Meal.Test"]</span><span class="hint">@T["Diary.Meal.Test.Hint"]</span></span>
+                <input type="checkbox" role="switch" class="switch" id="diary-test" name="test" value="true" />
+            </label>
+        }
+        <div class="sheet__actions">
+            <button type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
+        </div>
+    </form>
+</div>
+
+@code {
+    /// <summary>Whose diary the meal goes into.</summary>
+    [Parameter, EditorRequired] public PersonProfile Person { get; set; } = null!;
+
+    /// <summary>Today's planned and cooked dishes (id, title).</summary>
+    [Parameter] public IReadOnlyList<(string Id, string Title)> Planned { get; set; } = [];
+
+    /// <summary>Recipe titles for the text field's suggestions.</summary>
+    [Parameter] public IReadOnlyList<string> Titles { get; set; } = [];
+
+    /// <summary>The recipe DB failed: no chips and no photo, only free text.</summary>
+    [Parameter] public bool RecipesFailed { get; set; }
+
+    /// <summary>A Claude key is set up: the photo button shows (docs/features/plate-photo.md).</summary>
+    [Parameter] public bool PhotoEnabled { get; set; }
+
+    /// <summary>The current elimination phase, if any (test marks).</summary>
+    [Parameter] public CurrentPhase? Phase { get; set; }
+
+    /// <summary>"Now" in the time field's format.</summary>
+    [Parameter] public string Now { get; set; } = "";
+
+    /// <summary>The plate folder from the upload's redirect.</summary>
+    [Parameter] public string? PlateId { get; set; }
+
+    /// <summary>The matching job from the upload's redirect.</summary>
+    [Parameter] public Guid? JobId { get; set; }
+
+    /// <summary>Problem code of the last upload (empty, type, large).</summary>
+    [Parameter] public string? Problem { get; set; }
+
+    private IReadOnlyList<(string Id, string Title)>? _match;
+    private bool _running;
+    private string? _notice;
+
+    /// <summary>The sheet opens on load while a photo is matched, after it, or after a problem.</summary>
+    private bool Open => PlateId is not null || Problem is not null;
+
+    /// <summary>Resolves a matched id to its title; ids no longer in the collection drop out.</summary>
+    [Parameter] public Func<string, string?> TitleOf { get; set; } = _ => null;
+
+    protected override void OnParametersSet()
+    {
+        _match = null;
+        _running = false;
+        _notice = null;
+        if (Problem is { Length: > 0 } problem)
+        {
+            _notice = problem switch
+            {
+                "large" => T["Diary.Plate.Large"],
+                "type" => T["Diary.Plate.Type"],
+                _ => T["Diary.Plate.Empty"],
+            };
+            return;
+        }
+
+        if (PlateId is null || !Drafts.IsPlateOf(PlateId, Person.Id))
+        {
+            return;
+        }
+
+        if (Drafts.PlateMatchOf(PlateId, Person.Id) is { } ids)
+        {
+            _match = [.. ids.Select(id => (id, TitleOf(id))).Where(m => m.Item2 is not null).Select(m => (m.id, m.Item2!))];
+            _notice = _match.Count == 0 ? T["Diary.Plate.NoneFound"] : null;
+            return;
+        }
+
+        var job = JobId is { } jobId ? Jobs.Find(jobId) : null;
+        _running = job is { IsFinished: false };
+        if (!_running)
+        {
+            // Finished without candidates, or forgotten by a restart: say what to do instead.
+            _notice = job?.Outcome?.Message.Key == "Draft.Error.Off" ? T["Diary.Plate.Off"] : T["Diary.Plate.Failed"];
+        }
+    }
+}

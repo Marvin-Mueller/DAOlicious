@@ -1,4 +1,5 @@
 @using DAOlicious.Web.Diary
+@using DAOlicious.Web.Articles
 @using DAOlicious.Web.Planning
 
 @* Elimination diet in phases (ADR 0025, stage 4): avoid, test one food at a time, long-term
@@ -38,6 +39,7 @@ else
                 ? T["Diary.Fodmap.AvoidanceWeeks", FodmapPhases.AvoidanceWeeks.From, FodmapPhases.AvoidanceWeeks.To]
                 : T["Diary.Phase.AvoidanceDays", DiaryPhases.AvoidanceDays.From, DiaryPhases.AvoidanceDays.To])</p>
         }
+        <DiaryNutrientGap Gaps="Gaps" />
         @if (IsFodmap && Current.Phase != DietPhase.Avoidance)
         {
             <DiaryFodmapGroups Results="Results" PersonId="@PersonId" />
@@ -54,6 +56,11 @@ else
                     </li>
                 }
             </ul>
+        }
+        @foreach (var path in CoursePathCatalog.Shared.For(Current.Diet))
+        {
+            @* The one contextual way into a cooking course (docs/features/course-paths.md point 4): the moment a stricter diet starts. *@
+            <p class="diary-phase__path"><a href="@CoursePathCatalog.Href(path.Id, "/tagebuch")" data-phase-path>@T["Paths.ForPhase", CoursePathCatalog.Text(path, T.Language).Title]</a></p>
         }
         <div class="diary-phase__actions">
             @if (Current.Phase == DietPhase.Avoidance)
@@ -80,6 +87,9 @@ else
 
     /// <summary>The six FODMAP groups with their tests and the person's current result (low FODMAP only).</summary>
     [Parameter] public IReadOnlyList<FodmapGroupResult> Results { get; set; } = [];
+
+    /// <summary>Nutrient gaps of the running phase with their recipes (wish 44b).</summary>
+    [Parameter] public IReadOnlyList<NutrientGapView> Gaps { get; set; } = [];
 
     /// <summary>Today in the household's zone.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }

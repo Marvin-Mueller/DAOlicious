@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Pure pantry rules (wish 20b, ADR 0040): put away, add, update, use up, group.</summary>
+/// <summary>Pure pantry rules (wish 20b, docs/features/pantry.md): put away, add, update, use up, group.</summary>
 public sealed class PantryTests
 {
     private static readonly DateOnly Monday = new(2026, 12, 7);

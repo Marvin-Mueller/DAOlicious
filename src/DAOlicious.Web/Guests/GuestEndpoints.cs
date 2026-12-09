@@ -9,8 +9,8 @@ using DAOlicious.Web.Security;
 namespace DAOlicious.Web.Guests;
 
 /// <summary>
-/// Guest invitations (ADR 0047): the host makes, shares and ends the link of a meal on the week
-/// plan; the guest answers on <c>/gast/{token}</c> without an account. Only these two guest
+/// Guest invitations (docs/features/guests.md): the host makes, shares and ends the link of a meal on the week
+/// plan; the guest answers on <c>/gast/{token}</c> without an account. Only the guest
 /// posts are open without sign-in; they check the token themselves and are throttled.
 /// </summary>
 public static class GuestEndpoints
@@ -40,8 +40,7 @@ public static class GuestEndpoints
         _ = app.MapPost("/woche/gaeste/link", (IFormCollection form, HttpContext ctx, GuestInviteStore invites, ProfileStore people, AudienceResolver audiences) =>
         {
             var today = audiences.Today();
-            if (MealPlanEndpoints.ParseDay(form["day"]) is not { } day || MealPlanEndpoints.ParseMeal(form["meal"]) is not { } meal
-                || !MealPlanEndpoints.CanPlan(day, today))
+            if (MealPlanEndpoints.PlannableSlot(form, today) is not (var day, var meal))
             {
                 return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(today));
             }
@@ -162,6 +161,31 @@ public static class GuestEndpoints
                 MaxAge = TimeSpan.FromDays(GuestInviteStore.MaxDaysAhead + 2),
             });
             return Results.LocalRedirect($"{PageUrl(token)}?danke=1");
+        }).AllowAnonymous();
+
+        // Guests vote too (wish 31c): a ballot on tonight's vote, as the guest this device answered as.
+        _ = app.MapPost($"{GuestPath}/{{token}}/wahl", (
+            string token, IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, LoginThrottle throttle,
+            AudienceResolver audiences, DishVoteStore votes, VoteGuests guests, IRecipeQuery recipes, MealPlanStore plan, TimeProvider clock) =>
+        {
+            NoTrace(ctx);
+            if (throttle.RetryAfterSeconds(LoginThrottle.ClientKey(ctx)) is not null)
+            {
+                return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+            }
+
+            var today = audiences.Today();
+            if (invites.Lookup(token) is not { Invite: var invite } || OwnGuest(ctx, invite, host) is not { } mine
+                || votes.Find(invite.Day, invite.Meal, today) is not { IsOpen: true } vote || vote.Id != form["voteId"].ToString())
+            {
+                return Results.LocalRedirect(PageUrl(token));
+            }
+
+            var party = guests.PartyOf(vote);
+            var notice = party.Includes(mine.Id)
+                ? VoteEndpoints.Cast(vote, party, mine.Id, form["recipeId"].ToString(), recipes, plan, votes, guests, clock, today, LanguagePreference.Resolve(ctx).Content)
+                : VoteEndpoints.NotCast;
+            return Results.LocalRedirect(notice == VoteEndpoints.NotCast ? $"{PageUrl(token)}?{VoteEndpoints.TooFewParam}={notice}" : PageUrl(token));
         }).AllowAnonymous();
 
         _ = app.MapPost($"{GuestPath}/{{token}}/zurueckziehen", (string token, IFormCollection _, HttpContext ctx, GuestInviteStore invites, GuestHost host) =>

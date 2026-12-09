@@ -9,6 +9,13 @@ public interface IRecipeCommands
     /// <summary>Deletes one recipe for good (the trash purge, after the undo period).</summary>
     /// <returns>What was deleted (for cleaning up its image), or null if the id was not found.</returns>
     RecipeDeletion? Delete(string id);
+
+    /// <summary>
+    /// Gives household <paramref name="toHousehold"/> the recipe as well (wish 17e): one more
+    /// membership, never a copy of the row (ADR 0036). Only a recipe the sharing household sees.
+    /// </summary>
+    /// <returns>True when the other household has the recipe afterwards.</returns>
+    bool Share(string id, string toHousehold, DateTimeOffset at) => false;
 }
 
 /// <summary>A deleted recipe.</summary>

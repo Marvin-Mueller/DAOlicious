@@ -55,7 +55,7 @@ ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
 _TIME_KEYS = ("prep_time_minutes", "cook_time_minutes", "rest_time_minutes", "total_time_minutes")
 _COLUMNS = (
     "id, title, source_url, ingredients_json, instructions_json, origin, image_path, tags_json, "
-    "servings, " + ", ".join(_TIME_KEYS)
+    "servings, step_media_json, " + ", ".join(_TIME_KEYS)
 )
 _TRANSLATIONS_KEY = "translations_stamp"
 #: ``ingest_meta`` key prefix: a row that failed to re-rate under a stamp is not retried
@@ -144,6 +144,9 @@ def _merge(row: dict[str, Any], scorer_in: dict[str, Any], enriched: dict[str, A
     enriched["origin"] = row["origin"]
     enriched["image_path"] = row["image_path"]
     enriched["servings"] = row["servings"]
+    # Same steps, same pictures (docs/features/step-media.md): re-rating never refetches the page.
+    if row["step_media_json"] is not None:
+        enriched["step_media"] = json.loads(row["step_media_json"])
     enriched.setdefault("instructions", scorer_in["instructions"])
     for key in _TIME_KEYS:
         enriched.setdefault(key, row[key])

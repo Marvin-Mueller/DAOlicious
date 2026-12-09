@@ -14,6 +14,7 @@
 @inject DAOlicious.Web.Shopping.ShoppingPriceStore Prices
 @inject RecipeExtrasStore Extras
 @inject PlanSettingsStore PlanSettings
+@inject OccasionStore OccasionStore
 
 <PageTitle>@T["Page.Title", T["Plan.Title"]]</PageTitle>
 
@@ -47,9 +48,17 @@
 
 @if (Filled is { } filled)
 {
-    @if (filled > 0)
+    @if (Surprised)
     {
-        <Notice Kind="success"><span>@T.Plural("Plan.Filled", filled)</span></Notice>
+        <PlanSurpriseNotice Filled="filled" Open="_openEvenings" />
+    }
+    else if (filled > 0)
+    {
+        <Notice Kind="success"><span>@(BudgetReached ? $"{T.Plural("Plan.Filled", filled)} {T["Plan.Filled.Budget"]}" : T.Plural("Plan.Filled", filled))</span></Notice>
+    }
+    else if (BudgetReached)
+    {
+        <Notice Kind="info"><span>@T["Plan.Filled.BudgetNone"]</span></Notice>
     }
     else
     {
@@ -87,6 +96,13 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
         <button type="submit" class="btn btn--secondary btn--block"><Icon Name="calendar" />@T["Plan.Fill"]</button>
         <p class="hint">@T.Plural("Plan.Fill.Hint", _openEvenings, _party)</p>
+        @if (_canSurprise)
+        {
+            <div class="plan-fill__surprise">
+                <button type="submit" name="@MealPlanEndpoints.ModeParam" value="@WeekFillMode.LikedValue" class="btn btn--quiet btn--block" data-tour="plan-surprise"><Icon Name="star" />@T["Plan.Surprise"]</button>
+                <p class="hint">@T["Plan.Surprise.Hint", _party]</p>
+            </div>
+        }
     </form>
 }
 
@@ -127,6 +143,8 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                     <span class="plan-day__badge">@T["Plan.Today"]</span>
                 }
             </h2>
+            <PlanOccasion Day="day" Today="_today" Occasions="@([.. _occasions.Where(o => o.Occasion.Day == day)])"
+                          CanPlan="@MealPlanEndpoints.CanPlan(day, _today)" Meal="@OccasionMeal(meals)" />
             @if (meals.Count > 0)
             {
                 <ul class="list plan-day__list">
@@ -134,7 +152,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                     {
                         <li class="plan-meal">
                             <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="plan-meal__link" data-offline-keep="@(past ? null : "")">
-                                <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
+                                <span class="plan-meal__slot">@SlotLabel(meal.Entry)</span>
                                 <span class="plan-meal__title row__title">@meal.Title</span>
                                 <PlanMealMeta Verdict="meal.Verdict" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
                                 @if (!past && (meal.FromLeftovers || meal.CookFor is not null))
@@ -184,6 +202,11 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                     <a href="@($"/woche/waehlen?tag={MealPlanEndpoints.Iso(day)}&mahlzeit={DefaultMeal(meals)}")" class="btn btn--quiet btn--sm plan-day__add"
                        data-tour="@(day == _today ? "plan-add" : null)"><Icon Name="plus" />@T["Plan.Add"]</a>
                 }
+                @if (MealPlanEndpoints.CanPlan(day, _today) && _occasions.All(o => o.Occasion.Day != day))
+                {
+                    <button type="button" class="btn btn--quiet btn--sm plan-day__occasion" popovertarget="@PlanOccasion.SheetIdOf(day)"
+                            aria-label="@T["Plan.Occasion.Add.Label", PlanDates.Date(day, T)]" data-tour="@(day == _today ? "plan-occasion" : null)"><Icon Name="calendar" />@T["Plan.Occasion.Add"]</button>
+                }
                 @if (MealPlanEndpoints.CanPlan(day, _today) || _invites.Any(i => i.Day == day))
                 {
                     <PlanGuests Day="day" Today="_today" Invites="@([.. _invites.Where(i => i.Day == day)])" Guests="_guests" MenuOutcome="@MenuRaw"
@@ -206,6 +229,11 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.FilledParam)] private string? FilledRaw { get; set; }
 
+    [SupplyParameterFromQuery(Name = MealPlanEndpoints.BudgetReachedParam)] private string? BudgetReachedRaw { get; set; }
+
+    /// <summary>"Fill the week" stopped at the weekly budget (docs/features/budget.md point 8).</summary>
+    private bool BudgetReached => BudgetReachedRaw == "1";
+
     [SupplyParameterFromQuery(Name = GuestEndpoints.SheetParam)] private string? SheetDay { get; set; }
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.MovedParam)] private string? MovedRaw { get; set; }
@@ -216,6 +244,14 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     private bool BudgetInvalid => BudgetRaw == "x";
 
     private decimal? _budget;
+
+    [SupplyParameterFromQuery(Name = MealPlanEndpoints.ModeParam)] private string? ModeRaw { get; set; }
+
+    /// <summary>The notice is about "Surprise me" (docs/features/surprise-me.md).</summary>
+    private bool Surprised => WeekFillMode.IsLiked(ModeRaw);
+
+    /// <summary>"Surprise me" has at least one dish it can plan this week.</summary>
+    private bool _canSurprise;
 
     [SupplyParameterFromQuery(Name = GuestEndpoints.MenuParam)] private string? MenuRaw { get; set; }
 
@@ -228,7 +264,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         /// <summary>Fish and meat to buy on the cooking day (histamine-sensitive party only).</summary>
         public IReadOnlyList<string> Fresh { get; init; } = [];
 
-        /// <summary>Eaten from an earlier cooking (meal prep, ADR 0042).</summary>
+        /// <summary>Eaten from an earlier cooking (meal prep, docs/features/meal-prep.md).</summary>
         public bool FromLeftovers { get; init; }
 
         /// <summary>Day of that cooking, when it is not the day before.</summary>
@@ -242,6 +278,9 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 
         /// <summary>The cooking feeds only the next day and no freezer portions.</summary>
         public bool ForTomorrow { get; init; }
+
+        /// <summary>The stored recipe, when it could be read (for an occasion's timeline).</summary>
+        public DAOlicious.Data.RecipeDetail? Detail { get; init; }
     }
 
     private DateOnly _today;
@@ -279,26 +318,62 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                 : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label, leftover)
                 {
                     Fresh = party.Settings.Any(p => p.HistamineActive) ? FreshBuying.Items(recipe) : [],
+                    Detail = recipe,
                 };
         }).Select(m => WithCookOnce(m, plan, cookedIn))];
         _loadError = recipes.Failed;
         _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null && !m.FromLeftovers && !m.Entry.FromFreezer);
         _openEvenings = WeekFill.OpenEvenings(plan, _weekStart, _today).Count;
-        // What "Add the week" would buy, priced from the household's own notes (ADR 0044).
+        // What "Add the week" would buy, priced from the household's own notes (docs/features/budget.md).
         _cost = _upcoming == 0 || _loadError
             ? null
-            : DAOlicious.Web.Shopping.ShoppingCost.Of(
-                MealPlan.ShoppingEntries(
-                    MealPlanEndpoints.Upcoming(plan, _weekStart, _today, recipes, language, Audiences),
-                    DAOlicious.Web.Shopping.ShoppingCost.NoId, id => Extras.Get(id).Servings).Values.SelectMany(e => e),
-                Prices.All());
+            : PlanCost.Week(plan, _weekStart, _today, recipes, language, Audiences, Extras, Prices.All());
         _budget = PlanSettings.Get().WeeklyBudget;
-        _party = Audiences.Resolve(HttpContext).Label;
+        var audience = Audiences.Resolve(HttpContext);
+        _party = audience.Label;
+        _canSurprise = _openEvenings > 0 && !_loadError && CanSurprise(recipes, plan, audience, language);
         _firstMovable = _meals.FirstOrDefault(m => m.Entry.Day >= _today)?.Entry.Id;
         LoadGuests();
+        LoadOccasions();
     }
 
-    // Guests of this week's meals (ADR 0047); past guests go first, a link just made shows once.
+    // Occasions of this week (docs/features/occasions.md): name, serving time, course per dish and the timeline.
+    private List<OccasionView> _occasions = [];
+
+    private void LoadOccasions()
+    {
+        var extras = Extras.GetAll();
+        _occasions = [.. OccasionStore.GetAll()
+            .Where(o => o.Day >= _weekStart && o.Day < _weekStart.AddDays(7))
+            .Select(o => OccasionView.For(o, _meals.Select(m => (m.Entry, m.Title, m.Detail)), extras))];
+    }
+
+    // An occasion names the meal that already has the most dishes, else the dinner.
+    private static MealSlot OccasionMeal(List<ShownMeal> meals) =>
+        meals.Count == 0 ? MealSlot.Dinner : meals.GroupBy(m => m.Entry.Meal).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key).First().Key;
+
+    // A dish of an occasion shows its course ("Vorspeise") instead of the meal.
+    private string SlotLabel(PlannedMeal entry) =>
+        _occasions.FirstOrDefault(o => o.Courses.ContainsKey(entry.Id)) is { } view
+            ? PlanOccasionText.Course(view.Courses[entry.Id], T)
+            : PlanDates.Meal(entry.Meal, T);
+
+    // The list is only queried when some dish has stars from everyone of the party.
+    private bool CanSurprise(IRecipeQuery recipes, IReadOnlyList<PlannedMeal> plan, ActiveAudience audience, ContentLanguage? language)
+    {
+        var extras = Extras.GetAll();
+        if (!extras.Values.Any(e => RatingSummary.For(e.Ratings, audience.People).LikedByEveryone))
+        {
+            return false;
+        }
+
+        var evaluated = recipes.Query(new RecipeFilter(Audience: audience.Settings, Language: language))
+            .Where(r => !(extras.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))
+            .ToList();
+        return WeekFillMode.Liked(extras, audience.People).CanPlan(evaluated, extras, plan, _weekStart);
+    }
+
+    // Guests of this week's meals (docs/features/guests.md); past guests go first, a link just made shows once.
     private List<GuestInvite> _invites = [];
     private Dictionary<string, IReadOnlyList<PersonProfile>> _guests = [];
     private (DateOnly Day, string Url)? _newLink;
@@ -316,7 +391,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         }
     }
 
-    // Meal prep (ADR 0042): eaten from an earlier cooking, or cooking for later meals and the freezer.
+    // Meal prep (docs/features/meal-prep.md): eaten from an earlier cooking, or cooking for later meals and the freezer.
     private ShownMeal WithCookOnce(ShownMeal meal, IReadOnlyList<PlannedMeal> plan, IReadOnlyDictionary<string, PlannedMeal> cookedIn)
     {
         var entry = meal.Entry;

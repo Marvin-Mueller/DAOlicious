@@ -1,6 +1,7 @@
 using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
@@ -102,7 +103,7 @@ public static class RecipeEndpoints
             return Results.LocalRedirect(RecipePath(id) + "#vertragen");
         });
 
-        // Stars per person (ADR 0055): taste only, never the traffic light. The chosen star
+        // Stars per person (docs/features/rating.md): taste only, never the traffic light. The chosen star
         // again (or 0) clears them.
         _ = app.MapPost("/rezept/sterne", (IFormCollection form, ProfileStore people, RecipeExtrasStore extras, IRecipeQuery recipes, TimeProvider time) =>
         {
@@ -193,7 +194,7 @@ public static class RecipeEndpoints
         });
 
         _ = app.MapRecipeMediaEndpoints();
-        return app;
+        return app.MapRecipeSharing();
     }
 
     /// <summary>Query parameter on the list after a delete: the id, for the undo toast.</summary>

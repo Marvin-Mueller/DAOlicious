@@ -6,7 +6,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Guests;
 
 /// <summary>
-/// What happens when guests answer or leave (ADR 0047): the guest is saved as a dated person,
+/// What happens when guests answer or leave (docs/features/guests.md): the guest is saved as a dated person,
 /// joins the party of every dish planned for that meal, and the dish gets its own party back
 /// when the last guest is gone. Invitations, people and the plan change in one step under the
 /// household's gate (ADR 0027), so nobody sees a guest without the party or the other way round.
@@ -105,6 +105,22 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
     }
 
     /// <summary>
+    /// Seats the guests of a meal at a dish planned after they answered (the winner of a vote,
+    /// docs/features/dish-vote.md decision 8): the same as when a guest answers, so the dish gets its own party
+    /// back once the last guest is gone. Does nothing without an invitation or answers.
+    /// </summary>
+    public void Seat(DateOnly day, MealSlot meal)
+    {
+        lock (invites.Gate)
+        {
+            if (invites.For(day, meal) is { Answers.Count: > 0 } current)
+            {
+                Rejoin(current, audiences.Today());
+            }
+        }
+    }
+
+    /// <summary>
     /// Deletes guests whose meal is over (not the kept ones the host still decides on) and
     /// the invitations of past days. Runs at start-up and when the week plan is shown.
     /// </summary>
@@ -173,7 +189,7 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
     }
 }
 
-/// <summary>The party of a dish with guests (ADR 0047, decision 4); pure.</summary>
+/// <summary>The party of a dish with guests (docs/features/guests.md, decision 4); pure.</summary>
 public static class GuestParties
 {
     /// <summary>

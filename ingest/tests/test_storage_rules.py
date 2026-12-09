@@ -1,4 +1,5 @@
-"""How long opened foods keep, exported for the pantry hint (ADR 0040 point 5, wish 20d)."""
+"""How long opened foods keep, exported for the pantry hint (docs/features/pantry.md point 5, wish
+20d)."""
 
 from __future__ import annotations
 

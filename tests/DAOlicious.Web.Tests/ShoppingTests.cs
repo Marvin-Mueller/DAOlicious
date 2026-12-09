@@ -334,6 +334,9 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     [InlineData("/einkauf/leeren")]
     [InlineData("/einkauf/eigener")]
     [InlineData("/einkauf/rezept")]
+    [InlineData("/einkauf/zusammen")]
+    [InlineData("/einkauf/zusammen/verschieben")]
+    [InlineData("/einkauf/zusammen/beenden")]
     public async Task Posts_WithoutAntiforgeryToken_AreRejected(string action)
     {
         _ = _list.AddOwn("Brot");
@@ -403,7 +406,10 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
                 _ = services.RemoveAll<ShoppingProductStore>();
                 _ = services.AddSingleton(new ShoppingProductStore(new HouseholdFolder(Path.GetDirectoryName(list.FilePath)!)));
                 _ = services.RemoveAll<PantryStore>();
-                _ = services.AddSingleton(new PantryStore(new HouseholdFolder(Path.GetDirectoryName(list.FilePath)!)));
+                _ = services.RemoveAll<StapleStore>();
+                var staples = new StapleStore(new HouseholdFolder(Path.GetDirectoryName(list.FilePath)!));
+                _ = services.AddSingleton(staples);
+                _ = services.AddSingleton(new PantryStore(new HouseholdFolder(Path.GetDirectoryName(list.FilePath)!), staples, list));
                 _ = services.AddSingleton(query);
                 _ = services.AddSingleton(people);
                 _ = services.AddSingleton(new GroupStore(Path.Combine(Path.GetDirectoryName(people.FilePath)!, "groups.json")));

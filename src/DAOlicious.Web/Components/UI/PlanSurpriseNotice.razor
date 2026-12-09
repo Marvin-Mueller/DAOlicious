@@ -1,0 +1,23 @@
+@* What "Surprise me" planned (docs/features/surprise-me.md point 5): never a silent fall back to other dishes. *@
+@if (Filled > 0)
+{
+    <Notice Kind="success">
+        <span>@Text</span>
+    </Notice>
+}
+else
+{
+    <Notice Kind="info" Title="@T["Plan.Surprised.None"]"><span>@T["Plan.Surprised.None.Text"]</span></Notice>
+}
+
+@code {
+    /// <summary>How many dinners were planned.</summary>
+    [Parameter] public int Filled { get; set; }
+
+    /// <summary>Evenings of the week that are still free afterwards.</summary>
+    [Parameter] public int Open { get; set; }
+
+    private string Text => Open > 0
+        ? $"{T.Plural("Plan.Surprised", Filled)} {T["Plan.Surprised.Rest"]}"
+        : T.Plural("Plan.Surprised", Filled);
+}

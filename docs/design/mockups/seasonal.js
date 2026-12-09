@@ -1,5 +1,4 @@
-// Mock-up of seasonal and regional (ADR 0039, plan
-// docs/plans/auto-2026-12-08-seasonal-design.md). Not shipped code: it rewrites the live
+// Mock-up of seasonal and regional (ADR 0039). Not shipped code: it rewrites the live
 // recipe list and recipe page in the browser so the mock-up uses the real tokens and
 // components. Render: start the app with demo data (skill check-ui), open the page at 390 px,
 // set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright `page.evaluate(...)`,

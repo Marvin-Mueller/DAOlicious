@@ -1,0 +1,40 @@
+@* Text size choice under Settings → Darstellung (wish 45b, plans/display-settings.md). Plain links
+   that set the dao-text cookie (/darstellung?text=…); App.razor writes data-text onto <html> and
+   tokens.css raises the root size, so every rem-based size follows from the first paint on. The
+   way back (?schrift=1) lands on the picker again (data-scroll-here, app.js): the whole page has
+   just grown, so the old scroll position would point somewhere else. *@
+<div class="text-size-picker" data-tour="text-size" data-scroll-here="@(_back ? "" : null)">
+    <p id="text-size-heading" class="settings__label">@T["Theme.TextSize"]</p>
+    <nav class="segmented segmented--fill" aria-labelledby="text-size-heading">
+        @foreach (var size in TextSizePreference.All)
+        {
+            <a href="@($"/darstellung?text={TextSizePreference.Key(size)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
+               class="segmented__item" aria-current="@(size == _chosen ? "page" : null)">@Name(size)</a>
+        }
+    </nav>
+    <p class="hint">@T["Theme.TextSize.Hint"]</p>
+</div>
+
+@code {
+    /// <summary>Page to come back to after the choice.</summary>
+    [Parameter] public string ReturnUrl { get; set; } = "/profile?schrift=1";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private TextSize _chosen;
+    private bool _back;
+
+    protected override void OnInitialized()
+    {
+        _chosen = TextSizePreference.Resolve(HttpContext);
+        _back = HttpContext?.Request.Query.ContainsKey("schrift") == true;
+    }
+
+    private string Name(TextSize size) => size switch
+    {
+        TextSize.Large => T["Theme.TextSize.Large"],
+        TextSize.Larger => T["Theme.TextSize.Larger"],
+        TextSize.Normal => T["Theme.TextSize.Normal"],
+        _ => T["Theme.TextSize.Normal"],
+    };
+}

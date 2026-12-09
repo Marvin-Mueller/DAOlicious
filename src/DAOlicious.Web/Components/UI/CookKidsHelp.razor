@@ -1,0 +1,15 @@
+@* "Kinder können mithelfen" on a cooking step (docs/plans/kids.md point 5, wish 26b): a static tag on
+   steps the ingest tagged as safe for children (no knife, heat or raw meat), shown only when a
+   child is in today's party. The first tagged screen adds one line that the adult decides. *@
+<div class="kids-help" data-kids-help>
+    <span class="step-tag"><Icon Name="users" />@T["Cook.KidsHelp"]</span>
+    @if (First)
+    {
+        <p class="kids-help__hint">@T["Cook.KidsHelp.Hint"]</p>
+    }
+</div>
+
+@code {
+    /// <summary>First tagged screen: adds the line that an adult decides what their child does.</summary>
+    [Parameter] public bool First { get; set; }
+}

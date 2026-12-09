@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// "Was ist aufgebraucht?" after cooking (wish 20b part 2, ADR 0040 point 4): the last screen
+/// "Was ist aufgebraucht?" after cooking (wish 20b part 2, docs/features/pantry.md point 4): the last screen
 /// of the cooking mode lists the pantry rows the recipe used, the post takes them out. Both
 /// sides compute the rows with <see cref="Uses"/>, so the sheet shows exactly what the save
 /// does. Runtime path: stored recipe, file reads and writes, no scoring.
@@ -43,27 +43,8 @@ public static class PantryCookedEndpoints
     }
 
     /// <summary>Back to the cooking page's last screen, with the version the person cooked.</summary>
-    public static string CookAddress(string recipeId, string? original, string? version, int step, int? changed = null)
-    {
-        var query = new List<string>();
-        if (original == "1")
-        {
-            query.Add("original=1");
-        }
-
-        if (version == "original")
-        {
-            query.Add($"{Components.UI.RecipeAdaptSwitch.Param}=original");
-        }
-
-        if (changed is { } count)
-        {
-            query.Add($"{DoneParam}={count}");
-        }
-
-        var tail = query.Count == 0 ? "" : "?" + string.Join('&', query);
-        return $"/recipe/{Uri.EscapeDataString(recipeId)}/kochen{tail}#schritt-{Math.Max(step, 0)}";
-    }
+    public static string CookAddress(string recipeId, string? original, string? version, int step, int? changed = null) =>
+        CookingAddress.For(recipeId, original, version, step, changed is { } count ? (DoneParam, count.ToString(System.Globalization.CultureInfo.InvariantCulture)) : null);
 
     /// <summary>Maps the route; called from <see cref="PantryEndpoints.MapPantryEndpoints"/>.</summary>
     internal static IEndpointRouteBuilder MapPantryCooked(this IEndpointRouteBuilder app)

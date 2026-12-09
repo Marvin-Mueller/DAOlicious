@@ -44,20 +44,53 @@ public static class WeekFill
     /// <param name="plan">The whole plan.</param>
     /// <param name="weekStart">Monday of the week to fill.</param>
     /// <param name="today">Household's today.</param>
+    /// <param name="mode">Which recipes may be picked; null is the plain fill (<see cref="WeekFillMode.Plain"/>).</param>
     public static IReadOnlyList<(DateOnly Day, RecipeListItem Recipe)> Suggest(
         IReadOnlyList<RecipeListItem> evaluated,
         IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlyList<PlannedMeal> plan,
         DateOnly weekStart,
         DateOnly today,
-        IReadOnlyList<RecipeListItem>? planned = null)
+        IReadOnlyList<RecipeListItem>? planned = null,
+        WeekFillMode? mode = null) =>
+        Fill(evaluated, extras, plan, weekStart, today, planned, mode).Picks;
+
+    /// <summary>
+    /// <see cref="Suggest"/>, within a weekly <paramref name="budget"/> when there is one
+    /// (docs/features/budget.md point 8): within the same category rank, and after Green before
+    /// Yellow, the cheaper candidate comes first (unknown cost counts as the median of the known
+    /// ones); season and variety still choose among them as without a budget. The fill stops,
+    /// leaving the remaining evenings open, as soon as the next pick would take the week's cost
+    /// over the budget. A recipe's cost counts all its items, also those another meal of the
+    /// week buys too, so the fill rather stops early than goes over. Cost never changes a
+    /// verdict and never ranks a recipe above a better category or a Yellow one above a Green one.
+    /// </summary>
+    public static WeekFillResult Fill(
+        IReadOnlyList<RecipeListItem> evaluated,
+        IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlyList<PlannedMeal> plan,
+        DateOnly weekStart,
+        DateOnly today,
+        IReadOnlyList<RecipeListItem>? planned = null,
+        WeekFillMode? mode = null,
+        WeekFillBudget? budget = null)
     {
         ArgumentNullException.ThrowIfNull(evaluated);
         ArgumentNullException.ThrowIfNull(extras);
         ArgumentNullException.ThrowIfNull(plan);
 
-        var recent = Recent(plan, weekStart.AddDays(-7), weekStart.AddDays(6));
-        var candidates = Ranked(evaluated, Verdict.Green, extras, recent, MealPlanEndpoints.Iso(weekStart));
+        var candidates = Candidates(evaluated, extras, plan, weekStart, mode ?? WeekFillMode.Plain);
+        var costs = budget?.Costs(candidates.Select(c => c.Recipe));
+        if (costs is not null)
+        {
+            // Stable sort: the week's shuffle stays the tie-break between equal costs.
+            candidates = [.. candidates
+                .OrderBy(c => c.Rank)
+                .ThenBy(c => c.Recipe.Verdict)
+                .ThenBy(c => costs[c.Recipe.Id])];
+        }
+
+        var spent = budget?.Planned ?? 0;
 
         // Main ingredients per day around the week, from what is planned already (any verdict).
         var byDay = MainsByDay(evaluated, planned, plan, weekStart.AddDays(-1), weekStart.AddDays(7));
@@ -82,6 +115,16 @@ public static class WeekFill
             }
 
             var pick = candidates[Math.Max(index, 0)];
+            if (budget is not null && costs is not null)
+            {
+                if (spent + costs[pick.Recipe.Id] > budget.Budget)
+                {
+                    return new WeekFillResult(picks, StoppedAtBudget: true);
+                }
+
+                spent += costs[pick.Recipe.Id];
+            }
+
             candidates.RemoveAt(Math.Max(index, 0));
             picks.Add((day, pick.Recipe));
             if (!byDay.TryGetValue(day, out var taken))
@@ -92,8 +135,22 @@ public static class WeekFill
             taken.UnionWith(pick.Mains);
         }
 
-        return picks;
+        return new WeekFillResult(picks, StoppedAtBudget: false);
     }
+
+    /// <summary>
+    /// The dinners the mode may pick for the week, in order: category rank, then Green before
+    /// Yellow (only "Surprise me" keeps Yellow), then a hash of mode, week and id that is stable
+    /// for a week. Nothing planned this week or the week before. The plain fill's seed is the
+    /// week alone, so its order is the one of <see cref="Ranked(IEnumerable{RecipeListItem}, Verdict, IReadOnlyDictionary{string, RecipeExtras}, IReadOnlySet{string}, string)"/> with Green.
+    /// </summary>
+    internal static List<(RecipeListItem Recipe, int Rank, HashSet<string> Mains)> Candidates(
+        IReadOnlyList<RecipeListItem> evaluated,
+        IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlyList<PlannedMeal> plan,
+        DateOnly weekStart,
+        WeekFillMode mode) =>
+        Ranked(evaluated, mode.Keeps, extras, Recent(plan, weekStart.AddDays(-7), weekStart.AddDays(6)), mode.Seed + MealPlanEndpoints.Iso(weekStart));
 
     /// <summary>Ids of recipes planned from <paramref name="from"/> to <paramref name="to"/> (both included).</summary>
     internal static HashSet<string> Recent(IReadOnlyList<PlannedMeal> plan, DateOnly from, DateOnly to) =>
@@ -107,11 +164,22 @@ public static class WeekFill
     internal static List<(RecipeListItem Recipe, int Rank, HashSet<string> Mains)> Ranked(
         IEnumerable<RecipeListItem> evaluated, Verdict verdict, IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlySet<string> recent, string seed) =>
+        Ranked(evaluated, r => r.Verdict == verdict, extras, recent, seed);
+
+    /// <summary>
+    /// Dinner candidates that <paramref name="keep"/> allows and that are not in
+    /// <paramref name="recent"/>: by category as above, then Green before Yellow, then shuffled
+    /// stably by <paramref name="seed"/>.
+    /// </summary>
+    internal static List<(RecipeListItem Recipe, int Rank, HashSet<string> Mains)> Ranked(
+        IEnumerable<RecipeListItem> evaluated, Func<RecipeListItem, bool> keep, IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlySet<string> recent, string seed) =>
         [.. evaluated
-            .Where(r => r.Verdict == verdict && !recent.Contains(r.Id))
+            .Where(r => keep(r) && !recent.Contains(r.Id))
             .Select(r => (Recipe: r, Rank: Rank(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)))))
             .Where(c => c.Rank is not null)
             .OrderBy(c => c.Rank)
+            .ThenBy(c => c.Recipe.Verdict)
             .ThenBy(c => Shuffle(seed, c.Recipe.Id))
             .ThenBy(c => c.Recipe.Id, StringComparer.Ordinal)
             .Select(c => (c.Recipe, Rank: c.Rank!.Value, Mains: MainsOf(c.Recipe)))];

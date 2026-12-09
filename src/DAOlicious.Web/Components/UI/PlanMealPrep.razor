@@ -1,6 +1,6 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Planning
-@* Meal prep (ADR 0042, wish 24b): a quiet "Vorkochen" button under a meal that is cooked
+@* Meal prep (docs/features/meal-prep.md, wish 24b): a quiet "Vorkochen" button under a meal that is cooked
    itself, opening one sheet: which later days eat from it (day chips) and how many extra
    portions go to the freezer (stepper). Plain form post (POST /woche/vorkochen); the stepper
    buttons need script (plan-meal-prep.js), the number field works without. *@
@@ -42,7 +42,7 @@
             <label for="@($"{SheetId}-freezer")" id="@($"{SheetId}-freezer-label")" class="plan-meal-prep__label">@T["Plan.MealPrep.Freezer"]</label>
             <div class="stepper" role="group" aria-labelledby="@($"{SheetId}-freezer-label")" data-meal-prep-stepper>
                 <button type="button" class="stepper__btn" data-step="-1" aria-label="@T["Plan.MealPrep.Freezer.Less"]"><Icon Name="minus" /></button>
-                <input id="@($"{SheetId}-freezer")" type="number" name="einfrieren" class="stepper__value plan-meal-prep__count"
+                <input id="@($"{SheetId}-freezer")" type="number" name="einfrieren" class="stepper__value stepper__input"
                        inputmode="numeric" min="0" max="@MealPrep.MaxFreezerPortions" value="@Meal.FreezerPortions" />
                 <button type="button" class="stepper__btn" data-step="1" aria-label="@T["Plan.MealPrep.Freezer.More"]"><Icon Name="plus" /></button>
             </div>

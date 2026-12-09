@@ -1,5 +1,5 @@
-"""tastes.py -- Taste tags per ingredient line (ADR 0045 point 4): ``hot`` for lines that make
-a dish hot (chili, cayenne, sambal, harissa, sriracha and other hot sauces, wasabi,
+"""tastes.py -- Taste tags per ingredient line (docs/plans/kids.md point 4): ``hot`` for lines that
+make a dish hot (chili, cayenne, sambal, harissa, sriracha and other hot sauces, wasabi,
 horseradish, hot curry paste, jalapeño).
 
 Ingest-side, deterministic and offline, like ``basic`` (``basics.py``): the line's canonical

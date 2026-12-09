@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Profiles;
 /// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
 /// <paramref name="today"/> gives the household's date: guests whose meal is over are left out
-/// of every read (ADR 0047) and deleted by <see cref="Guests.GuestHost.Sweep"/>; without it nothing is filtered.
+/// of every read (docs/features/guests.md) and deleted by <see cref="Guests.GuestHost.Sweep"/>; without it nothing is filtered.
 public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOnly>? today = null)
 {
     /// <summary>Id of the built-in fallback profile.</summary>
@@ -44,9 +44,9 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
     /// null keeps the stored ones (callers that do not edit tastes, e.g. adding a guest).
     /// </summary>
     /// <param name="listScore">Score in the recipe list (wish 12e); null keeps the stored one.</param>
-    /// <param name="ageGroup">Age band (ADR 0045); null keeps the stored one.</param>
+    /// <param name="ageGroup">Age band (docs/plans/kids.md); null keeps the stored one.</param>
     /// <param name="mild">
-    /// "Mag es mild" (ADR 0045 point 4); null keeps the stored one. Choosing a band of 1 to 6 years
+    /// "Mag es mild" (docs/plans/kids.md point 4); null keeps the stored one. Choosing a band of 1 to 6 years
     /// clears the stored switch, so the band's default (on, <see cref="PersonProfile.MildByDefault"/>)
     /// applies; afterwards the switch decides.
     /// </param>
@@ -166,7 +166,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
     private static IReadOnlyList<string>? NoneAsNull(IReadOnlyList<string> dislikes) => dislikes.Count == 0 ? null : dislikes;
 
     /// <summary>
-    /// Creates or updates a guest of one meal (ADR 0047): <paramref name="id"/> null creates a
+    /// Creates or updates a guest of one meal (docs/features/guests.md): <paramref name="id"/> null creates a
     /// new person. Only a stored guest of the same invitation can be updated, never a
     /// household person.
     /// </summary>
@@ -257,7 +257,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
             return [new PersonProfile(DefaultId, DefaultName, IntoleranceSettings.Default)];
         }
 
-        // Guests whose meal is over are gone for every reader at once (ADR 0047).
+        // Guests whose meal is over are gone for every reader at once (docs/features/guests.md).
         if (today is not null && stored.Any(p => p.Guest is not null))
         {
             var date = today();

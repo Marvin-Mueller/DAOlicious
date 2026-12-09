@@ -1,4 +1,4 @@
-/* Guests of a meal on the week plan (PlanGuests, ADR 0047). The day's actions ("+ Recipe",
+/* Guests of a meal on the week plan (PlanGuests, docs/features/guests.md). The day's actions ("+ Recipe",
    "Invite guests") share one row; the guest strip sits above them as a quiet block that
    belongs to the day, not as a card of its own. Pattern "attached to this meal" in /design. */
 .plan-day__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
@@ -30,3 +30,8 @@
 .guest-form__lead { margin-bottom: var(--space-4); }
 .settings-guest { gap: var(--space-2); }
 .settings-guest__actions { display: flex; gap: var(--space-2); }
+
+/* Guests vote too (wish 31c): the ballot under the thank-you on the guest's page, the same
+   rows as the vote in the "Today" card (today-vote.css), set apart by a hairline. */
+.guest-vote { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
+.guest-vote .section__title { margin: 0; }

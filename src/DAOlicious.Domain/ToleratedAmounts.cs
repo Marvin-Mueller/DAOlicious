@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain;
 
 /// <summary>
-/// Writes the person's "tolerated up to" amounts (ADR 0035 rule 3): an amount always belongs to
+/// Writes the person's "tolerated up to" amounts (docs/features/personal-thresholds.md rule 3): an amount always belongs to
 /// a word on <see cref="IntoleranceSettings.Tolerated"/>. Pure.
 /// </summary>
 public static class ToleratedAmounts

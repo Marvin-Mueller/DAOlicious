@@ -19,10 +19,12 @@ public static class DataFiles
     [
         ShoppingListStore.FileName,
         ShoppingListStore.TripFileName,
+        ShoppingListStore.TogetherFileName,
         ShoppingShareStore.FileName,
         MealPlanStore.FileName,
         DishVoteStore.FileName,
         PlanSettingsStore.FileName,
+        OccasionStore.FileName,
         // Food and symptom diary: health data per person (ADR 0025).
         DAOlicious.Web.Diary.DiaryStore.FileName,
         MarketStore.FileName,
@@ -30,15 +32,18 @@ public static class DataFiles
         MarketNoteStore.FileName,
         // Menus read from photos (wish 14c): dish names and flags only, no photo.
         DAOlicious.Web.EatingOut.MenuStore.FileName,
+        // Restaurants and what each person had there (wish 46b): household data, never shared.
+        DAOlicious.Web.EatingOut.RestaurantStore.FileName,
         MarketWalkOrderStore.FileName,
         ShoppingPriceStore.FileName,
         Shopping.Receipts.ReceiptAliasStore.FileName,
         ShoppingAisleMemory.FileName,
         ShoppingProductStore.FileName,
         PantryStore.FileName,
+        StapleStore.FileName,
         RecipeExtrasStore.FileName,
         SubstituteExperienceStore.FileName,
-        // Guest invitations of the coming meals (token hashes only, ADR 0047).
+        // Guest invitations of the coming meals (token hashes only, docs/features/guests.md).
         Guests.GuestInviteStore.FileName,
         // Accounts: names and public passkey keys only (nothing that signs anyone in).
         AccountStore.FileName,

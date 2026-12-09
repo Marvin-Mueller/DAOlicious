@@ -1,4 +1,4 @@
-/* The substitute sheet (ADR 0056, wish 36b): the substitute's name opens it, the facts sit in a
+/* The substitute sheet (docs/features/substitutes.md, wish 36b): the substitute's name opens it, the facts sit in a
    definition list (.facts, design system: term and value per row, reusable by later sheets). */
 .swap-link {
     font: inherit;

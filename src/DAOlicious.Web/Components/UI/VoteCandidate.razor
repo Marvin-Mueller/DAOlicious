@@ -1,0 +1,34 @@
+@using DAOlicious.Domain
+@* One candidate of a vote (docs/features/dish-vote.md): title with its traffic light, or struck through as
+   "passt nicht mehr" when it no longer suits the whole table. Shared by the "Today" card
+   (TodayVote) and the guest's invitation page (GuestVote). *@
+@if (Fits)
+{
+    <span class="row__title">@Title</span>
+    <PlanMealMeta Verdict="Verdict" LoadError="LoadError" Party="Party" ShowParty="ShowParty" />
+}
+else
+{
+    <s class="row__title">@Title</s>
+    <span class="vote__gone" data-testid="vote-no-longer-fits">@T["Vote.NoLongerFits"]</span>
+}
+
+@code {
+    /// <summary>The dish's title.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Whether it can still win (or the recipe DB could not be read: say nothing).</summary>
+    [Parameter] public bool Fits { get; set; }
+
+    /// <summary>The traffic light shown next to the title.</summary>
+    [Parameter] public Verdict? Verdict { get; set; }
+
+    /// <summary>The recipe DB could not be read.</summary>
+    [Parameter] public bool LoadError { get; set; }
+
+    /// <summary>Whom the traffic light is for.</summary>
+    [Parameter, EditorRequired] public TextRef Party { get; set; } = null!;
+
+    /// <summary>Whether to name <see cref="Party"/>.</summary>
+    [Parameter] public bool ShowParty { get; set; }
+}

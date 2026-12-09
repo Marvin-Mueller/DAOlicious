@@ -249,6 +249,35 @@ def test_drugstores_are_recognised_only_as_drugstores():
     assert "rossmann" not in grocery_part and "müller" not in grocery_part
 
 
+def test_every_market_carries_the_kind_of_its_chain():
+    assert markets.kind_of("migros") == "supermarket"
+    assert markets.kind_of("dm") == "drugstore"
+    assert markets.kind_of("rossmann") == "drugstore"
+    assert markets.kind_of("alnatura") == "organic"
+    assert markets.kind_of("denns") == "organic"
+    assert set(markets.CHAINS) >= markets.ORGANIC
+    payload = {
+        "elements": [
+            {
+                "type": "node",
+                "id": 7,
+                "lat": 47.37,
+                "lon": 8.54,
+                "tags": {"shop": "chemist", "brand": "dm"},
+            },
+            {
+                "type": "node",
+                "id": 8,
+                "lat": 47.37,
+                "lon": 8.54,
+                "tags": {"shop": "supermarket", "brand": "Migros"},
+            },
+        ]
+    }
+    kinds = {m["chain"]: m["kind"] for m in markets.parse_markets(payload, 47.37, 8.54)}
+    assert kinds == {"dm": "drugstore", "migros": "supermarket"}
+
+
 def test_map_search_leaves_out_distances_and_marks_truncation(tmp_path, monkeypatch):
     many = {
         "elements": [

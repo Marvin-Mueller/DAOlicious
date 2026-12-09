@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import type { Page } from '@playwright/test';
 
-// Voice in the cooking mode (ADR 0043, wish 22b). The real microphone is never used: the
+// Voice in the cooking mode (docs/features/voice-in-cooking-mode.md, wish 22b). The real microphone is never used: the
 // speech APIs are replaced before the page loads, the same way the passkey tests replace
 // the authenticator. window.__say(text) delivers a final transcript to the running recognizer.
 
@@ -171,4 +171,57 @@ test('Commands match at the end of what was said, without accents or punctuation
     ];
   });
   expect(result).toEqual(['next', 'next', 'next', null, null, 'back', 'stop-timer', 'off', null, 'plus', 'timer']);
+});
+
+const spokenTexts = (page: Page) => page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
+
+test('"Read new steps aloud" reads each step moved to, without the microphone, and stays on for this device', async ({ page }) => {
+  // As on an iPhone: a local voice, no recognition on the device.
+  await stubSpeech(page, { state: 'none', voices: true });
+  await page.goto(`${recipe}/kochen`);
+  await expect(page.locator('[data-voice-toggle]')).toBeHidden();
+  const auto = page.locator('.cook__bar [data-voice-auto]');
+  await expect(auto).toBeVisible();
+  await expect(auto).toHaveAttribute('aria-pressed', 'false');
+  await expect(auto).toHaveAttribute('aria-label', 'Neue Schritte vorlesen');
+
+  // Moving on while it is off reads nothing.
+  await page.locator('#schritt-0 a.btn--primary').click();
+  await expect(page.locator('#schritt-1')).toHaveClass(/is-current/);
+  expect(await spokenTexts(page)).toHaveLength(0);
+
+  // Switching it on reads the step on screen and says what it does.
+  await auto.click();
+  await expect(auto).toHaveAttribute('aria-pressed', 'true');
+  await expect(auto).toHaveAttribute('aria-label', 'Neue Schritte nicht mehr vorlesen');
+  await expect(page.locator('[data-voice-pill]')).toHaveText('Jeder neue Schritt wird vorgelesen');
+  await expect.poll(() => spokenTexts(page)).toHaveLength(1);
+  expect((await spokenTexts(page))[0]).toContain('Schritt 1 von 5, Teil 1 von 2.');
+
+  // The next step is read when it opens.
+  await page.locator('#schritt-1 a.btn--primary').click();
+  await expect(page.locator('#schritt-2')).toHaveClass(/is-current/);
+  await expect.poll(() => spokenTexts(page)).toHaveLength(2);
+  expect((await spokenTexts(page))[1]).toContain('Schritt 1 von 5, Teil 2 von 2.');
+
+  // Opening the cooking mode again keeps the choice but reads nothing by itself.
+  await page.reload();
+  await expect(auto).toHaveAttribute('aria-pressed', 'true');
+  expect(await spokenTexts(page)).toHaveLength(0);
+
+  // Off again: moving on stays quiet.
+  await auto.click();
+  await expect(auto).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-voice-pill]')).toHaveText('Vorlesen aus');
+  await page.locator('#schritt-2 a.btn--primary').click();
+  await expect(page.locator('#schritt-3')).toHaveClass(/is-current/);
+  expect(await spokenTexts(page)).toHaveLength(0);
+  await expectNoHorizontalScroll(page);
+});
+
+test('Without a voice on the device there is no "Read new steps aloud" switch', async ({ page }) => {
+  await stubSpeech(page, { state: 'available', voices: false });
+  await page.goto(`${recipe}/kochen`);
+  await expect(page.locator('[data-voice-toggle]')).toBeVisible();
+  await expect(page.locator('[data-voice-auto]')).toBeHidden();
 });

@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { deletePerson } from './diary-person';
 
-// "Mag es mild" (ADR 0045 point 4, wish 26b stage 3): choosing "1 bis 3 Jahre" switches it on,
+// "Mag es mild" (docs/plans/kids.md point 4, wish 26b stage 3): choosing "1 bis 3 Jahre" switches it on,
 // and afterwards the switch on the person page decides. Fresh household, unique name; the
 // person is deleted at the end, because other fresh specs count the household's people.
 test('Person: likes it mild starts on for a toddler and can be switched off', async ({ page }, info) => {

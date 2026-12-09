@@ -77,50 +77,56 @@ public sealed class TextCatalog
         return new TextCatalog(resolved.ToFrozenDictionary(StringComparer.Ordinal));
     }
 
-    /// <summary>Text for a key; the key itself when it is unknown (CI makes sure that never ships).</summary>
-    public string Get(UiLanguage language, string key)
+    /// <summary>Suffix of the plain-language version of a key (<c>Verdict.Red.Explanation.Plain</c>).</summary>
+    public const string PlainSuffix = ".Plain";
+
+    /// <summary>
+    /// Text for a key; the key itself when it is unknown (CI makes sure that never ships).
+    /// With <paramref name="plain"/>, the key's <see cref="PlainSuffix"/> version wins where one exists.
+    /// </summary>
+    public string Get(UiLanguage language, string key, bool plain = false)
     {
         ArgumentNullException.ThrowIfNull(language);
-        return _byLanguage.TryGetValue(language.Code, out var texts) && texts.TryGetValue(key, out var text)
-            ? text
-            : key;
+        var texts = _byLanguage.GetValueOrDefault(language.Code);
+        var simple = plain ? texts?.GetValueOrDefault(key + PlainSuffix) : null;
+        return simple ?? texts?.GetValueOrDefault(key) ?? key;
     }
 
     /// <summary>Formats a text reference: placeholders {0}, {1} … with the language's culture.</summary>
-    public string Format(UiLanguage language, TextRef text)
+    public string Format(UiLanguage language, TextRef text, bool plain = false)
     {
         ArgumentNullException.ThrowIfNull(language);
         ArgumentNullException.ThrowIfNull(text);
 
         if (text.Key == TextRef.RawKey)
         {
-            return string.Concat(text.Args.Select(a => Arg(language, a)));
+            return string.Concat(text.Args.Select(a => Arg(language, a, plain)));
         }
 
         if (text.Key == TextRef.ListKey)
         {
-            var items = text.Args.Select(a => Arg(language, a)).ToList();
+            var items = text.Args.Select(a => Arg(language, a, plain)).ToList();
             return items.Count switch
             {
                 0 => "",
                 1 => items[0],
                 _ => string.Format(
                     language.Culture,
-                    Get(language, "Common.ListLast"),
+                    Get(language, "Common.ListLast", plain),
                     string.Join(", ", items.Take(items.Count - 1)),
                     items[^1]),
             };
         }
 
-        var template = Get(language, text.Key);
+        var template = Get(language, text.Key, plain);
         return text.Args.Count == 0
             ? template
-            : string.Format(language.Culture, template, [.. text.Args.Select(a => (object)Arg(language, a))]);
+            : string.Format(language.Culture, template, [.. text.Args.Select(a => (object)Arg(language, a, plain))]);
     }
 
-    private string Arg(UiLanguage language, object? arg) => arg switch
+    private string Arg(UiLanguage language, object? arg, bool plain) => arg switch
     {
-        TextRef nested => Format(language, nested),
+        TextRef nested => Format(language, nested, plain),
         IFormattable f => f.ToString(null, language.Culture),
         null => "",
         _ => arg.ToString() ?? "",

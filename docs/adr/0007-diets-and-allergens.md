@@ -64,4 +64,4 @@ Two findings from real Chefkoch recipes:
 - **Diet as a traffic light axis of its own:** duplicates the traits, without benefit.
 - **Fructose now with trait bits:** fructose and sorbitol are questions of quantity
   (free fructose, ratio to glucose), not yes/no traits. Comes as a
-  load of its own like lactose in stage 2 (`docs/plans/diets-allergens.md`).
+  load of its own like lactose in stage 2.

@@ -3,6 +3,7 @@
 @using DAOlicious.Web.Recipes
 @inject MealPlanStore Plan
 @inject DishVoteStore Votes
+@inject DAOlicious.Web.Guests.VoteGuests VoteGuests
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject ILoggerFactory Logs
@@ -10,7 +11,7 @@
 @* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
    party's traffic light, and fish or meat for the next days that wants buying fresh. Reads
    the stored plan and flags only; hidden when there is nothing to say. With no dinner planned
-   and a party of two or more, it offers the vote on tonight's dish (TodayVote, ADR 0050). *@
+   and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md). *@
 @if (_today.Count > 0 || _fresh.Count > 0 || _offerVote || _vote is { IsOpen: true })
 {
     <section class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
@@ -70,11 +71,11 @@
         _vote = Votes.Find(today, VoteEndpoints.Meal, today);
         // The result says "steht im Wochenplan": show it only while the winner is still tonight's dinner for the vote's party.
         if (_vote is { Winner: { } winner } ended
-            && !plan.Any(m => m.Day == ended.Day && m.Meal == ended.Meal && m.RecipeId == winner && m.AudienceKey == ended.PartyKey))
+            && !plan.Any(m => m.Day == ended.Day && m.Meal == ended.Meal && m.RecipeId == winner && VoteGuests.IsPartyOf(ended, m.AudienceKey)))
         {
             _vote = null;
         }
-        _offerVote = _vote is not { IsOpen: true } && VoteEndpoints.CanStart(Audiences.Resolve(HttpContext), plan, today);
+        _offerVote = _vote is not { IsOpen: true } && VoteEndpoints.CanStart(VoteGuests.PartyOf(Audiences.Resolve(HttpContext), today, VoteEndpoints.Meal), plan, today);
 
         _today = [.. TodayGlance.Today(plan, today).Select(entry =>
         {

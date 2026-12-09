@@ -1,5 +1,4 @@
-// Mock-up of the recipe page with the "Original · Adapted" switch (ADR 0034, plan
-// docs/plans/auto-2026-12-08-rewrite-design.md). Not shipped code: it rewrites the live
+// Mock-up of the recipe page with the "Original · Adapted" switch (ADR 0034). Not shipped code: it rewrites the live
 // recipe page in the browser so the mock-up uses the real tokens and components.
 // Render: start the app with demo data (skill check-ui), open /recipe/yellow-kartoffelgratin
 // at 390 px, set `window.MOCK_STATE = 'original' | 'adapted' | 'review'` and evaluate this

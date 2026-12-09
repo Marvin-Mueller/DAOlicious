@@ -1,4 +1,4 @@
-// Mock-up of the rating per person (ADR 0055, plan docs/plans/auto-2026-12-08-rating-design.md).
+// Mock-up of the rating per person (docs/features/rating.md).
 // Not shipped code: it rewrites the live recipe page or list in the browser so the mock-up
 // uses the real tokens and components. Render: start the app with demo data (skill
 // check-ui), open `/recipe/green-haehnchen-reis#vertragen` (states `row`, `sheet`) or `/`

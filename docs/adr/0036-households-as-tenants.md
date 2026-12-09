@@ -21,7 +21,7 @@ towards a public app. Today there is exactly one household:
 
 The open question of the architecture review (2026-12-07) is the same: stores are
 singletons, so a second household has nowhere to go and nothing proves isolation.
-Design and stages: [auto-2026-12-08-households-design.md](../plans/auto-2026-12-08-households-design.md).
+Design and stages: [docs/plans/households.md](../plans/households.md).
 
 ## Decision
 1. **The household folder is the tenant boundary.** Everything a household owns lives in
@@ -215,3 +215,35 @@ its folder, that a request is served exactly its household's stores, that pages 
 household (ADR 0038) never show household one's data, and that writes of one household leave
 the other's files unchanged. Still open: the architecture test (protected path, manual
 thread) and the E2E with two signed-in households, which needs the invitation of 17c.
+
+## Amendment 2026-12-08 (wish 17f, stage 1)
+- **Sign-up limits** (decisions 7 and 10): `SignUpLimits` caps further households
+  (default 20), open links that start a household per account (3) and accounts per
+  household, open invitations for new accounts included (12; device links do not count).
+  An open start link reserves its household, so a link already handed out can still be
+  used; the redemption checks the household limit once more and creates nothing beyond it.
+  The operator changes the numbers through configuration (`SignUp__Households` …), not code.
+- Deleting a household, abuse handling and the cost check are later stages of 17f
+  ([plan](../plans/public-readiness.md)).
+
+## Amendment 2026-12-08 (wish 17e)
+- **Sharing as built:** `IRecipeCommands.Share` adds the receiver's membership (an unclaimed
+  row first gets household one's), `Household/RecipeSharing` copies the sender's note and
+  categories where the receiver has none, copies photos under new names and records
+  `SharedFrom` (sender, day, tolerated and answered counts) in the receiver's extras.
+- **Who knows whom:** only household one and the households it started send to each other;
+  there is no list of all households. 17f revisits this if sign-up goes public.
+
+## Amendment 2026-12-08 (wish 17f, stage 2)
+- **Deleting a household** ([plan](../plans/public-readiness.md#stage-2-delete-a-household-built)): an account
+  of a further household deletes its own, an account of household one any further one (abuse
+  case); household one and the demo household never. The household's name is typed to
+  confirm. `HouseholdDeletion` removes, in this order, the recipe memberships (rows and their
+  images only when no other household has them, decision 5; the one step that can fail, so a
+  failure leaves the household as it was and deletable again), the accounts with their device
+  links, tokens and invitations, the `households.json` entry (entries are no longer only
+  added), the cached stores, its own photos and its folder last (best-effort after the entry
+  is gone). Import jobs queued for a deleted household add nothing. Backups keep it about 14 days.
+- **Cookies of deleted accounts**: `UnknownHouseholdMiddleware` signs out a sign-in cookie
+  whose account no longer exists, so it never falls back to household one before the
+  stamp check.

@@ -105,7 +105,7 @@ public static class ProfileEndpoints
             {
                 // Own experience per ingredient, cleaned like dislikes; none is not written at all.
                 Tolerated = NoneAsNull(Words(form, "tolerated")),
-                ToleratedUpTo = ParseUpTo(form["toleratedUpTo"]),
+                ToleratedUpTo = ParseUpTo(form["toleratedUpTo"], form["upToWord"], form["upToGrams"]),
                 NotTolerated = NoneAsNull(Words(form, "notTolerated")),
                 // Hidden switches are posted too: keep one only for a trait the person avoids.
                 SmallAmountsFine = Components.UI.TraitText.Dosable
@@ -144,27 +144,46 @@ public static class ProfileEndpoints
     }
 
     /// <summary>
-    /// "Tolerated up to" amounts posted as <c>grams:word</c> (ADR 0035); malformed ones are
-    /// dropped. <see cref="ToleratedAmounts.Keep"/> later keeps only words still ticked.
+    /// "Tolerated up to" amounts (docs/features/personal-thresholds.md): posted as <c>grams:word</c>, or by the
+    /// person page's steppers as <paramref name="words"/> and <paramref name="grams"/> in the same order, where an
+    /// empty or zero amount means "in any amount" and larger ones are capped at <see cref="ToleratedAmounts.MaxGrams"/>.
+    /// Malformed ones are dropped. <see cref="ToleratedAmounts.Keep"/> later keeps only words still ticked.
     /// </summary>
-    internal static Dictionary<string, int>? ParseUpTo(StringValues values)
+    internal static Dictionary<string, int>? ParseUpTo(StringValues values, StringValues words = default, StringValues grams = default)
     {
         var amounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         foreach (var value in values)
         {
             var colon = value?.IndexOf(':', StringComparison.Ordinal) ?? -1;
             if (colon > 0
-                && int.TryParse(value.AsSpan(0, colon), NumberStyles.None, CultureInfo.InvariantCulture, out var grams)
+                && int.TryParse(value.AsSpan(0, colon), NumberStyles.None, CultureInfo.InvariantCulture, out var g)
                 && value![(colon + 1)..].Trim() is { Length: > 0 } word)
             {
-                amounts[word] = grams;
+                amounts[word] = g;
+            }
+        }
+
+        for (var i = 0; i < words.Count && i < grams.Count; i++)
+        {
+            if (words[i]?.Trim() is not { Length: > 0 } word)
+            {
+                continue;
+            }
+
+            if (int.TryParse(grams[i], NumberStyles.None, CultureInfo.InvariantCulture, out var g) && g > 0)
+            {
+                amounts[word] = Math.Min(g, ToleratedAmounts.MaxGrams);
+            }
+            else
+            {
+                _ = amounts.Remove(word); // emptied: tolerated in any amount
             }
         }
 
         return amounts.Count == 0 ? null : amounts;
     }
 
-    /// <summary>A choice of the person form (list score, wish 12e; age group, ADR 0045) by its
+    /// <summary>A choice of the person form (list score, wish 12e; age group, docs/plans/kids.md) by its
     /// name; absent, unknown or numeric = keep the stored one.</summary>
     private static T? ParseEnum<T>(string? value)
         where T : struct, Enum =>

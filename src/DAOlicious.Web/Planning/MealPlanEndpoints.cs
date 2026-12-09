@@ -32,6 +32,12 @@ public static class MealPlanEndpoints
     /// <summary>Query parameter on the week after "Fill the week": how many dinners were planned.</summary>
     public const string FilledParam = "gefuellt";
 
+    /// <summary>"Fill the week" stopped at the weekly budget and left evenings open.</summary>
+    public const string BudgetReachedParam = "budgetvoll";
+
+    /// <summary>Form field and query parameter of the fill mode ("Surprise me", docs/features/surprise-me.md).</summary>
+    public const string ModeParam = "modus";
+
     /// <summary>How far ahead a recipe can be planned.</summary>
     public const int DaysAhead = 28;
 
@@ -64,6 +70,16 @@ public static class MealPlanEndpoints
     /// <summary>Whether a day can be planned: today up to <see cref="DaysAhead"/> days ahead.</summary>
     public static bool CanPlan(DateOnly day, DateOnly today) => day >= today && day <= today.AddDays(DaysAhead);
 
+    /// <summary>
+    /// The day and meal a form posts (<c>day</c>, <c>meal</c>) when that day can still be
+    /// planned (<see cref="CanPlan"/>); null when missing, malformed or out of the window.
+    /// </summary>
+    public static (DateOnly Day, MealSlot Meal)? PlannableSlot(IFormCollection form, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        return ParseDay(form["day"]) is { } day && ParseMeal(form["meal"]) is { } meal && CanPlan(day, today) ? (day, meal) : null;
+    }
+
     /// <summary>ISO form of a day for URLs and form values ("2026-12-08").</summary>
     public static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -72,10 +88,12 @@ public static class MealPlanEndpoints
     {
         _ = app.MapFreezerEndpoints();
         _ = app.MapPlanBudgetEndpoints();
+        _ = app.MapOccasionEndpoints();
 
         // "+" on a day: remember day and meal, then choose the recipe from the list.
         _ = app.MapGet("/woche/waehlen", (HttpContext ctx, string? tag, string? mahlzeit, AudienceResolver audiences) =>
         {
+            ctx.Response.Cookies.Delete(VoteSwap.Cookie); // one pick mode at a time
             if (ParseDay(tag) is not { } day || ParseMeal(mahlzeit) is not { } meal)
             {
                 ctx.Response.Cookies.Delete(PickCookie);
@@ -134,7 +152,7 @@ public static class MealPlanEndpoints
             return Results.LocalRedirect(WeekUrl(ParseDay(form[WeekParam]) ?? today));
         });
 
-        // Meal prep (ADR 0042): the ticked later days eat from this meal, plus freezer portions.
+        // Meal prep (docs/features/meal-prep.md): the ticked later days eat from this meal, plus freezer portions.
         _ = app.MapPost("/woche/vorkochen", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
         {
             var today = audiences.Today();
@@ -178,7 +196,7 @@ public static class MealPlanEndpoints
         // "Fill the week": a green dinner for every open evening, for the party under "Today for".
         _ = app.MapPost("/woche/fuellen", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, RecipeExtrasStore extras) =>
+            MealPlanStore plan, RecipeExtrasStore extras, PlanSettingsStore settings, Shopping.ShoppingPriceStore prices) =>
         {
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
@@ -188,9 +206,21 @@ public static class MealPlanEndpoints
             var (evaluated, planned) = PlanCandidates.For(
                 recipes, all, audience.Settings, LanguagePreference.Resolve(ctx).Content, meals, weekStart.AddDays(-1), weekStart.AddDays(7));
 
-            var filled = WeekFill.Suggest(evaluated, all, meals, weekStart, today, planned)
-                .Count(s => plan.Add(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
-            return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}");
+            // "Surprise me" (docs/features/surprise-me.md): only dishes everyone of the party liked, same rules after that.
+            var liked = WeekFillMode.IsLiked(form[ModeParam]);
+            var mode = liked ? WeekFillMode.Liked(all, audience.People) : WeekFillMode.Plain;
+            // With a weekly budget, cheaper first within the same fit, up to the budget (docs/features/budget.md point 8).
+            var language = LanguagePreference.Resolve(ctx).Content;
+            var paid = prices.All();
+            var budget = settings.Get().WeeklyBudget is { } amount
+                ? PlanCost.FillBudget(amount, PlanCost.Week(meals, weekStart, today, recipes, language, audiences, extras, paid),
+                    recipes, language, audience, extras, paid)
+                : null;
+            var result = WeekFill.Fill(evaluated, all, meals, weekStart, today, planned, mode, budget);
+            var filled = result.Picks.Count(s => plan.Add(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
+            var modeQuery = liked ? $"&{ModeParam}={WeekFillMode.LikedValue}" : string.Empty;
+            var budgetQuery = result.StoppedAtBudget ? $"&{BudgetReachedParam}=1" : string.Empty;
+            return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}{modeQuery}{budgetQuery}");
         });
 
         // The rest of the shown week (from today) onto the shopping list, each meal for its party.
@@ -216,7 +246,7 @@ public static class MealPlanEndpoints
     /// <summary>
     /// The rest of the week from <paramref name="today"/> as it is shopped for: leftover meals are
     /// bought with their cooking day, which cooks for both parties. Same meals for "Woche auf die
-    /// Einkaufsliste" and the week's shopping cost (ADR 0044).
+    /// Einkaufsliste" and the week's shopping cost (docs/features/budget.md).
     /// </summary>
     public static IReadOnlyList<PlannedCooking> Upcoming(
         IReadOnlyList<PlannedMeal> all, DateOnly weekStart, DateOnly today, IRecipeQuery recipes, ContentLanguage? language,
@@ -228,8 +258,8 @@ public static class MealPlanEndpoints
 
     /// <summary>
     /// The party of the cooking day plus everyone eating from the batch; portions for all meals
-    /// and the freezer (ADR 0042: one pot, substitutes for the union of the parties). Children
-    /// count part of a portion (ADR 0045), as on the recipe page.
+    /// and the freezer (docs/features/meal-prep.md: one pot, substitutes for the union of the parties). Children
+    /// count part of a portion (docs/plans/kids.md), as on the recipe page.
     /// </summary>
     private static PlannedCooking Cooked(RecipeDetail recipe, Cooking cooking, AudienceResolver audiences)
     {
@@ -245,7 +275,7 @@ public static class MealPlanEndpoints
 
     /// <summary>
     /// Portions eaten by the parties of <paramref name="meals"/> plus the freezer portions: adults
-    /// count one, children by their age band (ADR 0045). Same count for the shopping list and the
+    /// count one, children by their age band (docs/plans/kids.md). Same count for the shopping list and the
     /// "cook … portions" hint of the week.
     /// </summary>
     public static double PortionsFor(IEnumerable<PlannedMeal> meals, int freezerPortions, AudienceResolver audiences)

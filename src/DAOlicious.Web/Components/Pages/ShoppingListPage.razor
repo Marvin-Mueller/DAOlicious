@@ -226,6 +226,7 @@ else
     private IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> _otherPrices = new Dictionary<string, IReadOnlyList<PaidPrice>>();
 
     private IReadOnlyDictionary<string, ItemProduct> _products = new Dictionary<string, ItemProduct>();
+    private HashSet<string> _restock = [];
     private IReadOnlyList<Market> _favourites = [];
 
     private IReadOnlyList<PaidPrice> OtherPrices(string name) =>
@@ -237,6 +238,7 @@ else
         _today = Audiences.Today();
         var entries = Store.GetAll();
         _lines = ShoppingList.Merge(entries);
+        _restock = [.. entries.Where(e => e.Batch == Restock.Batch).Select(e => ShoppingList.KeyOf(e.Name))];
         _lastMarket = Store.LastTripMarketId();
         var favourites = Markets.Favourites();
         // Without favourites, the chains chosen on this device suggest where to shop.
@@ -283,7 +285,7 @@ else
     {
         @if (_trip is not null)
         {
-            <TripMarketCard Market="_trip" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" />
+            <TripMarketCard Market="_trip" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" Groups="_groups" />
         }
     };
 
@@ -401,6 +403,10 @@ else
                         <span class="shop-item__note shop-item__note--product">
                             <Icon Name="tag" /><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@string.Join(" · ", hints)
                         </span>
+                    }
+                    @if (!line.Done && _restock.Contains(line.Key))
+                    {
+                        <span class="shop-item__note shop-item__note--restock" data-restock-note><Icon Name="refresh" />@T["Shopping.Restock"]</span>
                     }
                     @if (!line.Done && line.FreshOn is { Count: > 0 } freshOn)
                     {

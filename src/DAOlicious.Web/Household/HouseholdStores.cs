@@ -51,11 +51,13 @@ public sealed class HouseholdStores
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate);
         Aisles = new ShoppingAisleMemory(folder);
         Products = new ShoppingProductStore(folder);
-        Pantry = new PantryStore(folder);
+        Staples = new StapleStore(folder);
+        Pantry = new PantryStore(folder, Staples, ShoppingList);
         Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate);
         MealPlan = new MealPlanStore(folder);
         Votes = new DishVoteStore(folder);
         PlanSettings = new PlanSettingsStore(folder);
+        Occasions = new OccasionStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate);
         MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate);
         Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate);
@@ -66,6 +68,7 @@ public sealed class HouseholdStores
         Drafts = new Import.DraftStore(draftsRoot ?? folder.PathOf(DraftsFolderName), clock);
         GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate);
         Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate);
+        Restaurants = new RestaurantStore(folder);
         SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate);
     }
 
@@ -80,6 +83,9 @@ public sealed class HouseholdStores
 
     /// <summary>Menus read from photos, rated per dish (wish 14c).</summary>
     public MenuStore Menus { get; }
+
+    /// <summary>Restaurants with what each person had there and how it went (wish 46b).</summary>
+    public RestaurantStore Restaurants { get; }
 
     /// <summary>The household's id.</summary>
     public string Id { get; }
@@ -111,8 +117,11 @@ public sealed class HouseholdStores
     /// <summary>"Our product" per item and market.</summary>
     public ShoppingProductStore Products { get; }
 
-    /// <summary>What is at home (pantry, ADR 0040).</summary>
+    /// <summary>What is at home (pantry, docs/features/pantry.md).</summary>
     public PantryStore Pantry { get; }
+
+    /// <summary>The household's staples (wish 47b).</summary>
+    public StapleStore Staples { get; }
 
     /// <summary>Food and symptom diary.</summary>
     public DiaryStore Diary { get; }
@@ -120,11 +129,14 @@ public sealed class HouseholdStores
     /// <summary>The week plan.</summary>
     public MealPlanStore MealPlan { get; }
 
-    /// <summary>Votes on tonight's dish (ADR 0050).</summary>
+    /// <summary>Votes on tonight's dish (docs/features/dish-vote.md).</summary>
     public DishVoteStore Votes { get; }
 
-    /// <summary>Household settings of the week plan (weekly budget, ADR 0044).</summary>
+    /// <summary>Household settings of the week plan (weekly budget, docs/features/budget.md).</summary>
     public PlanSettingsStore PlanSettings { get; }
+
+    /// <summary>Named meal slots with a serving time (occasions, docs/features/occasions.md).</summary>
+    public OccasionStore Occasions { get; }
 
     /// <summary>Markets near the household and favourites.</summary>
     public MarketStore Markets { get; }
@@ -149,7 +161,7 @@ public sealed class HouseholdStores
 
     /// <summary>Which substitutes worked for the household (wish 36c); reorders substitutes only.</summary>
     public SubstituteExperienceStore SubstituteExperience { get; }
-    /// <summary>Invitation links for guests of one meal (ADR 0047).</summary>
+    /// <summary>Invitation links for guests of one meal (docs/features/guests.md).</summary>
     public GuestInviteStore GuestInvites { get; }
 }
 
@@ -158,7 +170,7 @@ public sealed class HouseholdStores
 /// <param name="Commands">Changes recipes (delete, restore, servings).</param>
 /// <param name="Products">Reads checked products.</param>
 /// <param name="Photos">The household's own recipe photos.</param>
-/// <param name="StorageRules">How long opened foods keep (ADR 0040 point 5), exported with the DB.</param>
+/// <param name="StorageRules">How long opened foods keep (docs/features/pantry.md point 5), exported with the DB.</param>
 public sealed record HouseholdRecipes(
     DAOlicious.Data.IRecipeQuery Query,
     DAOlicious.Data.IRecipeCommands Commands,

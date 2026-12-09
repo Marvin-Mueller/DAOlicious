@@ -1,4 +1,4 @@
-// Cooking mode (/recipe/<id>/kochen, ADR 0021) on top of the static page:
+// Cooking mode (/recipe/<id>/kochen, docs/features/cooking-mode.md) on top of the static page:
 //  - one step per screen: back/next anchors, swipe, arrow keys; the step sits in the URL hash;
 //  - durations in a step start a timer; timers live in localStorage (they survive a reload),
 //    ring with sound, vibration and a notification (when allowed) and show on top;
@@ -41,6 +41,8 @@
         // replaceState: "back" leaves the cooking mode instead of walking through every step.
         if (push && location.hash !== hash) history.replaceState(history.state, '', location.pathname + location.search + hash);
         window.scrollTo({ top: 0 });
+        // A step the person moved to (not the one the page opened on): js/cook-voice.js may read it aloud.
+        if (dir) document.dispatchEvent(new CustomEvent('dao-cook-step'));
     };
 
     const fromHash = () => {
@@ -359,7 +361,7 @@
     };
     setInterval(tick, 1000);
 
-    // Voice commands (js/cook-voice.js, ADR 0043) do what the buttons do.
+    // Voice commands (js/cook-voice.js, docs/features/voice-in-cooking-mode.md) do what the buttons do.
     const go = delta => { window.daoTimerHero?.close(); show(current + delta); };
     const currentStep = () => steps()[current] ?? null;
     // The step's first timer that is not running yet; false when the step names no time.

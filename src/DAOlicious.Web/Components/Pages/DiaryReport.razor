@@ -96,7 +96,7 @@
             {
                 <li class="diary-hint">
                     <span class="diary-hint__name">@DiaryText.Complaint(kind, T)</span>
-                    <span class="diary-hint__count">@(strong > 0 ? T["Diary.Report.KindCount", count, strong] : T["Diary.Report.KindCount.Plain", count])</span>
+                    <span class="diary-hint__count">@(strong > 0 ? T["Diary.Report.KindCount", count, strong] : T["Diary.Report.KindCount.Only", count])</span>
                 </li>
             }
         </ul>
@@ -166,7 +166,7 @@
 </section>
 }
 
-@* The document says what it is (ADR 0051): when, for whom, which period and which parts. *@
+@* The document says what it is (docs/features/doctor-report.md): when, for whom, which period and which parts. *@
 <p class="diary-report__footer" data-testid="report-footer">@Footer()</p>
 </div>
 

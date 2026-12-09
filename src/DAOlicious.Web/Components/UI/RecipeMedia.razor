@@ -63,7 +63,7 @@
     }
 
     <div class="media__add">
-        @if (Photos.Count < RecipePhotoStore.MaxPerRecipe)
+        @if (Photos.Count + StepPhotoCount < RecipePhotoStore.MaxPerRecipe)
         {
             <form method="post" action="/rezept/fotos" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="60000">
                 <AntiforgeryToken />
@@ -101,6 +101,9 @@
 
     /// <summary>Stored photo file names.</summary>
     [Parameter] public IReadOnlyList<string> Photos { get; set; } = [];
+
+    /// <summary>Own step pictures (cooking mode): they count against the photo limit too.</summary>
+    [Parameter] public int StepPhotoCount { get; set; }
 
     /// <summary>Stored video addresses.</summary>
     [Parameter] public IReadOnlyList<string> Videos { get; set; } = [];

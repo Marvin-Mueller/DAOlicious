@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Cooking for guests (ADR 0047): the host makes a link for a meal on the week plan, a guest
+// Cooking for guests (docs/features/guests.md): the host makes a link for a meal on the week plan, a guest
 // without an account answers it, joins the party of the dish and can withdraw again. Day
 // twelve ahead, so the shared week plan of the other plan specs (days 0 to 6, the move spec's
 // day 9, days 10 and 11 below) never overlaps: the menu step counts every dish of the day.
@@ -66,7 +66,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   const suggest = strip.getByRole('button', { name: 'Menü für alle vorschlagen' });
   const notice = strip.locator('.plan-guests__notice');
   await afterPost(page, () => suggest.click());
-  await expect(notice).toHaveText(/Gänge? für alle eingeplant\./);
+  await expect(notice).toHaveText(/(Gang|Gänge) für alle eingeplant\./);
   await expect(notice).toBeInViewport();
   await expect(suggest).toBeInViewport();
   const courses = await meals.count();

@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// Candidates for the vote on tonight's dish (ADR 0050, decision 3): pure runtime logic over
+/// Candidates for the vote on tonight's dish (docs/features/dish-vote.md, decision 3): pure runtime logic over
 /// the list evaluated for the party, with the ranking and variety rules of
 /// <see cref="WeekFill"/>. Green before Yellow, never Red; none planned from a week before to
 /// a week after; varied main ingredients against yesterday, today and tomorrow and among the

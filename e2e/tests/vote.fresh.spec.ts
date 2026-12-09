@@ -1,17 +1,31 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 import { ownPerson } from './diary-person';
 
-// Vote on tonight's dish (wish 31b, ADR 0050). Fresh household (*.fresh.spec.ts): a second
+// Vote on tonight's dish (wish 31b, docs/features/dish-vote.md). Fresh household (*.fresh.spec.ts): a second
 // person makes "Today for" a party of two, and the vote writes tonight's dinner into the plan,
 // which the shared demo household's specs must not see. Without accounts this device may pick
 // for both people ("Wer wählt?"). The test takes the dinner and the person away again.
 
 async function clearTonight(page: import('@playwright/test').Page, post: (url: string, fields: Record<string, string>) => Promise<unknown>) {
   await page.goto('/woche');
-  for (const id of await page.locator('form[action="/woche/entfernen"] input[name="id"]').evaluateAll(els => els.map(e => (e as HTMLInputElement).value))) {
+  // Only tonight's dinner: other fresh specs plan other meals of today at the same time.
+  const dinner = page.locator('.plan-day--today .plan-meal', { has: page.locator('.plan-meal__slot', { hasText: 'Abendessen' }) });
+  for (const id of await dinner.locator('form[action="/woche/entfernen"] input[name="id"]').evaluateAll(els => els.map(e => (e as HTMLInputElement).value))) {
     await post('/woche/entfernen', { id });
   }
 }
+
+// Other fresh specs plan this recipe for today's breakfast or lunch while these tests run:
+// never vote for it, or the day would hold it twice.
+const busy = '/recipe/yellow-kartoffelstock';
+async function pickable(ballot: import('@playwright/test').Locator) {
+  const rows = ballot.locator('.vote__row').filter({ hasNot: ballot.page().locator(`a[href="${busy}"]`) });
+  return (await rows.locator('.row__title').allTextContents()).map(t => t.trim());
+}
+
+// Tonight's dinner in the "Today" card (other fresh specs may add a breakfast or lunch to it).
+const dinnerIn = (card: import('@playwright/test').Locator, title: string) =>
+  card.locator('.today-card__meal', { has: card.page().locator('.plan-meal__title', { hasText: title }) });
 
 test('Vote: both people pick, the last pick decides and plans the dish', async ({ page, context, baseURL }) => {
   const { personId, post } = await ownPerson(page, 'Wahl Test');
@@ -35,7 +49,7 @@ test('Vote: both people pick, the last pick decides and plans the dish', async (
     await expect(ballot.getByRole('button', { name: 'Jetzt entscheiden' })).toHaveCount(0);
     await expectNoHorizontalScroll(page);
 
-    const first = (await ballot.locator('.vote__row .row__title').first().textContent())!.trim();
+    const [first] = await pickable(ballot);
     await afterPost(page, () => ballot.getByRole('button', { name: `Wählen: ${first}` }).click());
     await expect(ballot.getByRole('status')).toContainText('Gewählt:');
     await expect(ballot.getByRole('status')).toContainText('Noch offen:');
@@ -43,7 +57,7 @@ test('Vote: both people pick, the last pick decides and plans the dish', async (
     await expect(ballot.getByRole('link', { name: 'Wahl Test' })).toHaveAttribute('aria-current', 'true');
     await expect(ballot.getByRole('button', { name: 'Jetzt entscheiden' })).toBeVisible();
 
-    // Switching back to the person who picked never shows what they picked (ADR 0050, decision 4).
+    // Switching back to the person who picked never shows what they picked (docs/features/dish-vote.md, decision 4).
     const firstVoter = ballot.getByRole('group', { name: 'Wer wählt?' }).getByRole('link').filter({ hasNotText: 'Wahl Test' });
     await firstVoter.click();
     await expect(firstVoter).toHaveAttribute('aria-current', 'true');
@@ -59,7 +73,7 @@ test('Vote: both people pick, the last pick decides and plans the dish', async (
     // The second pick ends the vote: the dish is tonight's dinner, the result says who picked what.
     await afterPost(page, () => ballot.getByRole('button', { name: `Wählen: ${first}` }).click());
     await expect(page.getByTestId('vote-ballot')).toHaveCount(0);
-    await expect(card.locator('.today-card__meal .plan-meal__title')).toHaveText(first);
+    await expect(dinnerIn(card, first)).toBeVisible();
     const result = page.getByTestId('vote-result');
     await expect(result.locator('summary')).toHaveText('Gewählt mit 2 von 2 Stimmen, steht im Wochenplan.');
     await result.locator('summary').click();
@@ -70,15 +84,145 @@ test('Vote: both people pick, the last pick decides and plans the dish', async (
     await clearTonight(page, post);
     await page.goto('/');
     await afterPost(page, () => card.getByRole('button', { name: 'Gemeinsam wählen' }).click());
-    const second = (await ballot.locator('.vote__row .row__title').nth(1).textContent())!.trim();
+    const second = (await pickable(ballot))[1];
     await afterPost(page, () => ballot.getByRole('button', { name: `Wählen: ${second}` }).click());
     await afterPost(page, () => ballot.getByRole('button', { name: 'Jetzt entscheiden' }).click());
-    await expect(card.locator('.today-card__meal .plan-meal__title')).toHaveText(second);
+    await expect(dinnerIn(card, second)).toBeVisible();
     await expect(page.getByTestId('vote-result').locator('summary')).toHaveText('Gewählt mit 1 von 1 Stimmen, steht im Wochenplan.');
   } finally {
     await clearTonight(page, post);
     await post('/profile/loeschen', { id: personId });
     await context.clearCookies({ name: 'dao-fuer' });
+  }
+});
+
+// Guests vote too (wish 31c, docs/features/dish-vote.md decision 8): a guest answers tonight's invitation, then
+// picks on their own invitation page; the household's devices never pick for them. In this
+// file because both tests vote on tonight's dinner of the same household: tests of one file
+// run one after the other, separate files would race.
+test('Vote: a guest of tonight picks on the invitation page and sits at the winning dish', async ({ page, context, baseURL, browser }, info) => {
+  const { personId, post } = await ownPerson(page, 'Gastwahl Test');
+  const firstHref = await page.locator('.diary__people a').filter({ hasNotText: 'Gastwahl Test' }).first().getAttribute('href') ?? '';
+  const firstId = new URL(firstHref, 'http://x').searchParams.get('person')!;
+  await context.addCookies([{ name: 'dao-fuer', value: encodeURIComponent(`${firstId},${personId}`), url: baseURL! }]);
+  const guestContext = await browser.newContext({ ...info.project.use, locale: 'de-CH' });
+  const guest = await guestContext.newPage();
+  try {
+    await clearTonight(page, post);
+
+    // Tonight's invitation link, answered by Lena.
+    const today = page.locator('.plan-day--today');
+    await today.getByRole('button', { name: 'Gäste einladen' }).click();
+    const sheet = page.locator('.sheet:visible', { has: page.getByRole('button', { name: 'Link erstellen' }) });
+    await sheet.getByText('Abendessen').click();
+    await sheet.getByRole('button', { name: 'Link erstellen' }).click();
+    const link = await page.locator('[data-testid=guest-link]').inputValue();
+    await guest.goto(link);
+    await guest.getByLabel('Dein Name').fill('Lena');
+    await guest.locator('label[for="guest-consent"]').click();
+    await guest.getByRole('button', { name: 'Senden' }).click();
+    await expect(guest.locator('h1')).toHaveText('Danke, Lena!');
+    await expect(guest.getByTestId('guest-vote')).toHaveCount(0); // no vote yet
+
+    // The household starts the vote; Lena is at the table but not a chip on this device.
+    await page.goto('/');
+    const card = page.getByTestId('today-card');
+    await afterPost(page, () => card.getByRole('button', { name: 'Gemeinsam wählen' }).click());
+    const ballot = page.getByTestId('vote-ballot');
+    await expect(ballot.getByRole('group', { name: 'Wer wählt?' }).getByRole('link')).toHaveCount(2);
+    await expect(ballot.getByRole('group', { name: 'Wer wählt?' }).getByRole('link', { name: 'Lena' })).toHaveCount(0);
+    await expect(ballot.locator('.vote__lead').first()).toContainText('Lena');
+
+    // Lena picks on her own page: titles only, no recipe links, her own traffic light.
+    await guest.reload();
+    const guestBallot = guest.getByTestId('guest-vote');
+    await expect(guestBallot.getByRole('heading', { name: 'Was gibt es heute Abend?' })).toBeVisible();
+    await expect(guestBallot.locator('a')).toHaveCount(0);
+    await expect(guestBallot.getByRole('status')).toHaveText('0 von 3 haben gewählt.');
+    const [pick] = await pickable(ballot);
+    await afterPost(guest, () => guestBallot.getByRole('button', { name: `Wählen: ${pick}` }).click());
+    await expect(guestBallot.getByTestId('guest-vote-voted')).toBeVisible();
+    await expect(guestBallot.getByRole('status')).toHaveText('1 von 3 haben gewählt.');
+    await expectNoHorizontalScroll(guest);
+
+    // The household sees Lena's ballot, decides, and Lena sits at tonight's dish.
+    await page.reload();
+    await expect(ballot.getByRole('status')).toContainText('Gewählt: Lena');
+    await afterPost(page, () => ballot.getByRole('button', { name: 'Jetzt entscheiden' }).click());
+    await expect(dinnerIn(card, pick)).toContainText('Lena');
+    await expect(page.getByTestId('vote-result').locator('summary')).toHaveText('Gewählt mit 1 von 1 Stimmen, steht im Wochenplan.');
+
+    await guest.reload();
+    await expect(guest.getByTestId('guest-vote-result')).toHaveText(new RegExp(`Entschieden: Es gibt ${pick.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.`));
+  } finally {
+    await guestContext.close();
+    await clearTonight(page, post);
+    await page.goto('/woche');
+    const end = page.locator('.plan-day--today').getByRole('button', { name: 'Link beenden' });
+    if (await end.count()) {
+      await afterPost(page, () => end.click());
+    }
+    await post('/profile/loeschen', { id: personId });
+    await context.clearCookies({ name: 'dao-fuer' });
+  }
+});
+
+// Swap and share (docs/features/dish-vote.md, decisions 3 and 7): "Tauschen" on a candidate starts a
+// pick mode, the recipe page offers "Zur Wahl", and the swap clears that candidate's picks.
+test('Vote: swap a candidate through the pick mode and share the link', async ({ page, context, baseURL }) => {
+  const { personId, post } = await ownPerson(page, 'Tausch Test');
+  const firstHref = await page.locator('.diary__people a').filter({ hasNotText: 'Tausch Test' }).first().getAttribute('href') ?? '';
+  const firstId = new URL(firstHref, 'http://x').searchParams.get('person')!;
+  await context.addCookies([{ name: 'dao-fuer', value: encodeURIComponent(`${firstId},${personId}`), url: baseURL! }]);
+  try {
+    await clearTonight(page, post);
+    await page.goto('/');
+    const card = page.getByTestId('today-card');
+    await afterPost(page, () => card.getByRole('button', { name: 'Gemeinsam wählen' }).click());
+    const ballot = page.getByTestId('vote-ballot');
+
+    // The link to pass on: the recipe list's address, shared or copied.
+    await expect(page.getByTestId('vote-share').locator('input')).toHaveValue(/^https?:\/\/[^/]+\/$/);
+    await expect(page.getByTestId('vote-share').getByRole('button', { name: /Link (teilen|kopieren)/ }).first()).toBeVisible();
+
+    // One person picks the candidate that is swapped next.
+    const [old] = await pickable(ballot);
+    await afterPost(page, () => ballot.getByRole('button', { name: `Wählen: ${old}` }).click());
+    await expect(ballot.getByRole('status')).toContainText('Gewählt:');
+    const candidates = await ballot.locator('.vote__recipe').evaluateAll(els => els.map(e => e.getAttribute('href')));
+
+    await ballot.getByRole('link', { name: `„${old}“ tauschen` }).click();
+    await expect(page.getByText(`Wähle ein Gericht für die Wahl statt „${old}“.`)).toBeVisible();
+
+    // A candidate's own page says it is already up; another suitable dish can go up for the vote.
+    await page.goto(candidates[1]!);
+    await expect(page.getByTestId('vote-swap')).toContainText('Dieses Gericht steht schon zur Wahl.');
+    await page.goto('/');
+    const hrefs = await page.locator('.recipe-list a[href^="/recipe/"], main a[href^="/recipe/"]').evaluateAll(els => [...new Set(els.map(e => e.getAttribute('href')))]);
+    let swapped = '';
+    for (const href of hrefs.filter(h => h && !candidates.includes(h) && h !== busy).slice(0, 12)) {
+      await page.goto(href!);
+      const up = page.getByTestId('vote-swap').getByRole('button', { name: 'Zur Wahl' });
+      if (await up.count()) {
+        swapped = (await page.locator('h1').first().textContent())?.trim() ?? '';
+        await afterPost(page, () => up.click());
+        break;
+      }
+    }
+    expect(swapped).not.toBe('');
+
+    // Back on the list: the new dish replaces the old one, its pick is gone, the pick mode ended.
+    await expect(ballot.locator('.vote__row')).toHaveCount(3);
+    await expect(ballot.locator('.row__title', { hasText: swapped }).first()).toBeVisible();
+    await expect(ballot.locator('.vote__recipe .row__title').filter({ hasText: new RegExp(`^${old.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })).toHaveCount(0);
+    await expect(ballot.getByRole('status')).toHaveText('Noch hat niemand gewählt.');
+    await expect(page.getByText('Wähle ein Gericht für die Wahl statt')).toHaveCount(0);
+    await expectNoHorizontalScroll(page);
+  } finally {
+    await clearTonight(page, post);
+    await post('/profile/loeschen', { id: personId });
+    await context.clearCookies({ name: 'dao-fuer' });
+    await context.clearCookies({ name: 'dao-wahl-tausch' });
   }
 });
 

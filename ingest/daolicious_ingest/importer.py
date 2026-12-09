@@ -20,6 +20,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, TypedDict
 
+from daolicious_ingest import step_media
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.cooking_context import detect_context
 from daolicious_ingest.households import join_existing
@@ -92,6 +93,9 @@ def _ok_result(url: str, enriched: dict[str, Any]) -> ImportResult:
 # ---------------------------------------------------------------------------
 # Core pipeline helpers (shared with pipeline.py, no duplication)
 # ---------------------------------------------------------------------------
+
+
+_TIMES = ("prep_time_minutes", "cook_time_minutes", "rest_time_minutes", "total_time_minutes")
 
 
 def _build_recipe_dict(
@@ -285,23 +289,11 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
     # is always keyed consistently, regardless of what score_fn returns.
     enriched["id"] = recipe_id
 
-    # Preserve instructions from the recipe_dict: the scorer does not touch them,
-    # so we must carry them forward explicitly into the enriched dict that is
-    # passed to upsert_recipe.
-    if "instructions" not in enriched:
-        enriched["instructions"] = recipe_dict.get("instructions", [])
-
-    # Carry preparation times forward if the scorer did not echo them back
+    # Carry steps, times and portions forward when the scorer did not echo them back
     # (e.g. a mocked score_fn in tests); the scorer never modifies them.
-    for time_key in (
-        "prep_time_minutes",
-        "cook_time_minutes",
-        "rest_time_minutes",
-        "total_time_minutes",
-        "servings",
-    ):
-        if time_key not in enriched:
-            enriched[time_key] = recipe_dict.get(time_key)
+    for key in ("instructions", "servings", *_TIMES):
+        if key not in enriched:
+            enriched[key] = recipe_dict.get(key, [] if key == "instructions" else None)
 
     # Download the recipe image (ingest-side I/O) and store its web path.
     # Defaults to a recipe-images folder next to the DB; failure -> None.
@@ -313,6 +305,11 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
         download_recipe_image(image_url, effective_image_dir, recipe_id, fetch_fn=image_fetch_fn)
         if image_url
         else None
+    )
+    # Pictures per step next to it (docs/features/step-media.md); videos stay links. None = the page
+    # has none.
+    enriched["step_media"] = step_media.download(
+        raw_recipe.get("step_media"), effective_image_dir, recipe_id, fetch_fn=image_fetch_fn
     )
 
     effective_translator = translation.resolve(translator, db_path)

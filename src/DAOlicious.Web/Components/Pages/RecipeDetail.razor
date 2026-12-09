@@ -57,7 +57,7 @@ else
             <div class="recipe__title-row">
                 <h1 class="recipe__title">@_recipe.Title</h1>
                 <div class="recipe__tools">
-                    <RecipeShare Title="@_recipe.Title" Text="@T.RecipeShare(_recipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShowAdapted ? _adapted : null)" />
+                    <RecipeShare Title="@_recipe.Title" RecipeId="@_recipe.Id" Text="@T.RecipeShare(ShownRecipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdapted, _extras.Book)" />
                     <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@_recipe.Id" />
@@ -84,7 +84,7 @@ else
             <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
         </header>
 
-        <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" />
+        <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@DoneParams" />
 
         <section class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
             <p class="verdict-panel__label">
@@ -189,11 +189,15 @@ else
         }
 
         @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
-        <AudiencePicker DropFromReturnUrl="@(["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam])" ShowGuests="true" />
+        <AudiencePicker DropFromReturnUrl="@DoneParams" ShowGuests="true" />
 
         @if (_adapted is { } adapted)
         {
             <RecipeAdaptSwitch Adapted="adapted" ShowAdapted="ShowAdapted" Party="@T.Text(_audience.Label)" />
+            @if (ShowAdapted)
+            {
+                <RecipeWrittenVariant RecipeId="@Id" State="_written" />
+            }
         }
 
         @if (AddedToList is { } added)
@@ -222,7 +226,9 @@ else
             </form>
         }
 
-        <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
+        <VoteSwapRecipe RecipeId="@_recipe.Id">
+            <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
+        </VoteSwapRecipe>
 
         @* Ratings follow rule updates on their own (ReevaluateOnStartup, ADR 0019); there is
            nothing to tap. The notice stays for a recipe the automatic update could not handle. *@
@@ -231,6 +237,7 @@ else
             <Notice Kind="warn" Title="@T["Recipe.Legacy"]">@T["Recipe.Legacy.Text"]</Notice>
         }
 
+        <RecipeBookLine Book="@(_extras.Book)" />
         <div class="actions">
             @if (HasSource)
             {
@@ -253,10 +260,10 @@ else
         </div>
         @if (_recipe.Ingredients.Any())
         {
-            <RecipeIngredients Recipe="_recipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="@(ShowAdapted ? _adapted : null)" />
+            <RecipeIngredients Recipe="ShownRecipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="ShownAdapted" />
         }
 
-        <RecipeSteps Recipe="_recipe" CookUrl="@CookUrl" Adapted="@(ShowAdapted ? _adapted : null)" />
+        <RecipeSteps Recipe="ShownRecipe" CookUrl="@CookUrl" Adapted="ShownAdapted" OwnPhotoSteps="OwnPhotoSteps" />
 
         @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
         @if (_recipe.Verdict == Verdict.Yellow)
@@ -264,18 +271,19 @@ else
             <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
         }
 
+        <RecipeSharedFrom From="@_extras.SharedFrom" />
         <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
 
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects" />
         <RecipeSubstituteWorked RecipeId="@_recipe.Id" Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
 
-        <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
+        <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" StepPhotoCount="@(_extras.StepPhotos?.Count ?? 0)" Problem="@MediaProblem" />
 
         @if (_extras.DeletedAt is null)
         {
             @* Rare and last on the page. No confirmation for delete: the list offers "Undo" right after. *@
             <div class="section recipe__manage">
-                <a href="@($"/recipe/{Uri.EscapeDataString(_recipe.Id)}/bearbeiten")" class="btn btn--secondary"><Icon Name="pencil" />@T["Recipe.Edit"]</a>
+                <a href="@($"/recipe/{Uri.EscapeDataString(_recipe.Id)}/bearbeiten")" class="btn btn--secondary" data-tour="recipe-edit"><Icon Name="pencil" />@T["Recipe.Edit"]</a>
                 <form method="post" action="/rezept/loeschen" data-enhance>
                     <AntiforgeryToken />
                     <input type="hidden" name="recipeId" value="@_recipe.Id" />
@@ -284,12 +292,12 @@ else
             </div>
         }
         </div>
-        <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" />
+        <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
     </article>
 }
 
 @code {
-    /// <summary>The smallest "tolerated up to" amount someone of the party set for this line (ADR 0035), if any.</summary>
+    /// <summary>The smallest "tolerated up to" amount someone of the party set for this line (docs/features/personal-thresholds.md), if any.</summary>
     private int? UpTo(FlaggedIngredientDto flag) =>
         _audience.Settings.Select(s => s.UpToFor(flag.CanonicalName)).OfType<int>().Order().FirstOrDefault() is var g and > 0 ? g : null;
 
@@ -321,10 +329,16 @@ else
     [SupplyParameterFromQuery(Name = DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam)]
     private string? PlannedRaw { get; set; }
 
-    // Choosing a recipe for a day of the week plan: planning is the main action then.
-    private bool Picking => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is not null;
+    // Choosing a recipe for a day of the week plan or for the vote: planning or "Zur Wahl" is the main action then.
+    private bool Picking => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is not null
+        || HttpContext?.Request.Cookies.ContainsKey(DAOlicious.Web.Planning.VoteSwap.Cookie) == true;
 
     private DateOnly? PlannedDay => DAOlicious.Web.Planning.MealPlanEndpoints.ParseDay(PlannedRaw);
+
+    // One-time "done" states (added to the list, planned, sent to a household): a later
+    // in-place post must not show them again or reopen their sheet.
+    private static readonly string[] DoneParams =
+        ["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Household.RecipeSharing.SentParam];
 
     // "?original=1": show the German original instead of a stored translation.
     [SupplyParameterFromQuery(Name = "original")]
@@ -378,7 +392,8 @@ else
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
-            // What "Add to shopping list" would buy, priced from the household's own notes (ADR 0044).
+            LoadWritten();
+            // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
             var priced = ShowOriginal && !T.Language.Content.IsOriginal ? RecipeQuery.GetById(Id, T.Language.Content) : stored;
             _cost      = priced is null ? null : DAOlicious.Web.Shopping.ShoppingCost.ForRecipe(priced, _audience, _extras.Servings, Prices.All());

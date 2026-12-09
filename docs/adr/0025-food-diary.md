@@ -8,7 +8,7 @@
 Marvin asked whether the app can help find out if someone has a histamine intolerance.
 It cannot diagnose (no reliable single test exists; diagnosis goes through a guided
 elimination diet and re-tests). A diary of meals and complaints can show patterns and give
-the doctor an overview (plan: `docs/plans/food-diary.md`). This is health data of a single
+the doctor an overview. This is health data of a single
 person, and so far all household state was shared by every account.
 
 ## Decision
@@ -44,10 +44,27 @@ person, and so far all household state was shared by every account.
 ## Addendum 2026-12-08: the diary is a main tab
 
 The diary first lived under Settings → Health, one row on `/profile`. It is daily use
-(log a meal, log complaints) and will hold nutrition tracking (`docs/plans/nutrition.md`),
+(log a meal, log complaints) and will hold nutrition tracking (`docs/knowledge-base/nutrition.md`),
 so it is now the fourth place in the main navigation (`NavMenu.razor`): Recipes, Week,
 Shopping, Diary, Settings. That is the five-tab maximum of the design system; a sixth
 place must replace one or move under another. The Settings row and its "Health" section
 are gone, the app-icon shortcut and the "Tolerated it?" link already pointed at
 `/tagebuch`. Visibility (rule 2) is unchanged: an account without a visible diary sees
 the empty state, as before.
+
+## Addendum 2 2026-12-08: settings leave the tab bar
+
+Marvin asked whether Settings belongs in the main navigation. Most of `/profile` is the
+household (people and what they tolerate, guests, access, invites, groups); the rest is
+language, theme, accent and "How we rate". It is set up once and changed rarely: who eats
+today is picked daily with the "Today for" chips, guests are added there too. So it is not
+a place of the daily flow. The tab bar now holds four places (Recipes, Week, Shopping,
+Diary); household and settings sit behind a round button at the far right of the top bar
+with the signed-in person's initial (the people icon without one), as iOS apps place the
+profile. Help stays the "?" next to it. The page and its address `/profile` are unchanged;
+the tour target `nav-settings` moved to the button.
+
+The freed slot goes to eating out (`/auswaerts`, ADR 0033). It used to hang off the "Today
+for" sheet and the person page, which nobody would search under Recipes, and the household
+eats out often. The tabs are now Recipes, Week, Shopping, Eating out, Diary: full again,
+so a sixth place must still replace one or move under another.

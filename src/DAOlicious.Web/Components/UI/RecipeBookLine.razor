@@ -1,0 +1,13 @@
+@using DAOlicious.Web.Recipes
+
+@* The cookbook a recipe comes from (docs/plans/cookbook-pages.md), in the place of the "Original" link: a quiet
+   line with a book icon, no link. *@
+@if (Book is not null)
+{
+    <p class="recipe-book__line" data-recipe-book><Icon Name="book" />@Book.Display(T)</p>
+}
+
+@code {
+    /// <summary>The household's book reference, or null.</summary>
+    [Parameter] public BookReference? Book { get; set; }
+}

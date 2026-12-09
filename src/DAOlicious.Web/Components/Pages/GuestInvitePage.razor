@@ -7,7 +7,7 @@
 @inject GuestHost Host
 @inject AudienceResolver Audiences
 
-@* The guest's form (ADR 0047): open without an account, shows nothing of the household but
+@* The guest's form (docs/features/guests.md): open without an account, shows nothing of the household but
    the host's first name, the day and the meal. *@
 <PageTitle>@T["Page.Title", T["GuestForm.Title"]]</PageTitle>
 <HeadContent><meta name="robots" content="noindex, nofollow" /><meta name="referrer" content="no-referrer" /></HeadContent>
@@ -38,6 +38,7 @@
                 <button type="submit" class="btn btn--quiet btn--block">@T["GuestForm.Withdraw"]</button>
             </form>
         </div>
+        <GuestVote Invite="_invite" Guest="_mine" Token="@Token" />
     }
     else
     {

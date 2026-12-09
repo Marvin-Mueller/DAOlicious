@@ -1,7 +1,7 @@
 namespace DAOlicious.Data;
 
 /// <summary>
-/// What is in the freezer (wish 24c, ADR 0042 point 5): cooked portions are pantry rows, not a
+/// What is in the freezer (wish 24c, docs/features/meal-prep.md point 5): cooked portions are pantry rows, not a
 /// list of their own. A row per dish (key <c>dish:&lt;recipe id&gt;</c>, department
 /// <see cref="Department"/>, source <see cref="Cooked"/>) counts portions; a batch puts its
 /// freezer portions in, a meal eaten from the freezer takes its party's portions out. Pure

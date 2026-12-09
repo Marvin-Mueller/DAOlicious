@@ -162,7 +162,7 @@
 
 <section class="section" aria-labelledby="ds-stars">
     <h2 id="ds-stars" class="section__title">Sterne pro Person</h2>
-    <p class="hint"><code>&lt;StarRow&gt;</code> (ADR 0055): fünf 44-px-Knöpfe mit <code>aria-pressed</code>, die Worte sagen „wieder kochen?“. Nie die Ampel.</p>
+    <p class="hint"><code>&lt;StarRow&gt;</code> (docs/features/rating.md): fünf 44-px-Knöpfe mit <code>aria-pressed</code>, die Worte sagen „wieder kochen?“. Nie die Ampel.</p>
     <div class="star-row">
         <span class="star-row__stars">
             @for (var i = 1; i <= 5; i++)
@@ -231,12 +231,15 @@
         <div class="cook-timer"><svg class="cook-timer__ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="cook-timer__track" cx="18" cy="18" r="15" /><circle class="cook-timer__arc" cx="18" cy="18" r="15" pathLength="100" style="stroke-dashoffset: 23" /><path class="cook-timer__tick" d="m12 18.5 4 4 8-9" pathLength="100" /></svg><span class="cook-timer__label">Schritt 2: 10 Minuten</span><span class="cook-timer__left">7:42</span><button type="button" class="icon-btn" aria-label="Timer abbrechen"><Icon Name="x" /></button></div>
         <div class="cook-timer cook-timer--done"><svg class="cook-timer__ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="cook-timer__track" cx="18" cy="18" r="15" /><circle class="cook-timer__arc" cx="18" cy="18" r="15" pathLength="100" style="stroke-dashoffset: 100" /><path class="cook-timer__tick" d="m12 18.5 4 4 8-9" pathLength="100" /></svg><span class="cook-timer__label">Schritt 3: 1 Std.</span><span class="cook-timer__left">Abgelaufen</span><button type="button" class="btn btn--sm">OK</button></div>
     </div>
-    @* Voice (ADR 0043, js/cook-voice.js): the switch rings while it listens; the pill says what it heard. *@
+    @* Voice (docs/features/voice-in-cooking-mode.md, js/cook-voice.js): the switch rings while it listens; the pill says what it heard. *@
     <div class="cook-voice-sample">
         <button type="button" class="icon-btn cook-voice" aria-pressed="true" aria-label="Sprachsteuerung ausschalten"><Icon Name="mic" /></button>
+        <button type="button" class="icon-btn cook-voice cook-voice--auto" aria-pressed="true" aria-label="Neue Schritte nicht mehr vorlesen"><Icon Name="speaker-steps" /></button>
         <button type="button" class="icon-btn cook-read" aria-label="Vorlesen"><Icon Name="speaker" /></button>
     </div>
     <p class="status-pill status-pill--inline" role="status">Weiter</p>
+    @* Step media (docs/features/step-media.md): a step's picture sits here full width; a step video is only this link. *@
+    <CookStepMedia Media="@(new DAOlicious.Data.StepMedia(null, "https://www.example.org/video"))" Step="2" />
 </section>
 
 <section class="section" aria-labelledby="ds-scan">
@@ -251,7 +254,7 @@
 
 <section class="section" aria-labelledby="ds-attached">
     <h2 id="ds-attached" class="section__title">An der Mahlzeit</h2>
-    @* Something attached to one meal of the week plan (guests, ADR 0047; later meal prep and
+    @* Something attached to one meal of the week plan (guests, docs/features/guests.md; later meal prep and
        voting): a quiet sunken block above the day's actions, never a card of its own. *@
     <section class="plan-guests" aria-labelledby="ds-attached-sample">
         <h3 id="ds-attached-sample" class="plan-guests__title"><Icon Name="users" />Gäste zum Abendessen</h3>
@@ -261,9 +264,19 @@
     </section>
 </section>
 
+<section class="section" aria-labelledby="ds-timeline">
+    <h2 id="ds-timeline" class="section__title">Ablauf</h2>
+    @* Steps against the clock (occasions, docs/features/occasions.md): time column plus text, short group headings. *@
+    <h3 class="plan-guests__title plan-timeline__group">Am Tag</h3>
+    <ol class="timeline">
+        <li class="timeline__line"><span class="timeline__time">16:30</span><span class="timeline__text"><span class="timeline__title">Rinderbraten beginnen</span><span class="timeline__meta">Hauptgang · 2 Std. 30 Min., fertig um 19:00</span></span></li>
+        <li class="timeline__line"><span class="timeline__time">18:10</span><span class="timeline__text"><span class="timeline__title">Kürbissuppe beginnen</span><span class="timeline__meta">Vorspeise · 20 Min., fertig um 18:30</span></span></li>
+    </ol>
+</section>
+
 <section class="section" aria-labelledby="ds-numbers">
     <h2 id="ds-numbers" class="section__title">Zahlenreihe</h2>
-    @* Up to three large counts with a label under each (ADR 0052, monthly review). Plain numbers, no traffic-light colours. *@
+    @* Up to three large counts with a label under each (docs/features/monthly-review.md, monthly review). Plain numbers, no traffic-light colours. *@
     <dl class="number-row">
         <div><dt>gekocht</dt><dd>18</dd></div>
         <div><dt>neu ausprobiert</dt><dd>5</dd></div>

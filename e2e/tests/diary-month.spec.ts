@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { ownPerson } from './diary-person';
 
-// Monthly review (wish 32b, ADR 0052): "Monatsrückblick" opens the person's month as a card
+// Monthly review (wish 32b, docs/features/monthly-review.md): "Monatsrückblick" opens the person's month as a card
 // above the timeline, with plain counts and a share sheet. A person of its own, so the demo
 // diary stays as it was.
 

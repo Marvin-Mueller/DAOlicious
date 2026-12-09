@@ -1,7 +1,7 @@
 @using System.Globalization
 @using DAOlicious.Data
 @using DAOlicious.Web.Shopping
-@* Item sheet of "Zu Hause" (ADR 0040, point 4): what is left, when it was opened, used up. *@
+@* Item sheet of "Zu Hause" (docs/features/pantry.md, point 4): what is left, when it was opened, used up. *@
 <div id="@SheetId" popover class="sheet pantry-sheet" aria-labelledby="@(SheetId)-title">
     <div class="sheet__head">
         <h2 id="@(SheetId)-title" class="sheet__title">@Item.Name</h2>
@@ -34,6 +34,19 @@
                 </span>
             </p>
         }
+        @* Staple (wish 47b, docs/plans/restock.md point 2): explicit state with the form, never a toggle. *@
+        <input type="hidden" name="staple-shown" value="1" />
+        <label class="toggle" for="@(SheetId)-staple">
+            <span class="toggle__text"><span>@T["Pantry.Staple"]</span><span class="toggle__hint">@T["Pantry.Staple.Hint"]</span></span>
+            <input type="checkbox" role="switch" class="switch" id="@(SheetId)-staple" name="staple" value="1" checked="@(Staple is not null)" data-staple-switch />
+        </label>
+        @if (Item.Amounts is [_])
+        {
+            <label for="@(SheetId)-below" class="field__label">@T["Pantry.Staple.Below", Unit ?? ""]</label>
+            <input id="@(SheetId)-below" name="below" class="input pantry-sheet__below" inputmode="decimal" autocomplete="off"
+                   value="@Below" />
+            <p class="hint">@T["Pantry.Staple.Below.Hint"]</p>
+        }
         <button type="submit" class="btn btn--primary">@T["Common.Save"]</button>
     </form>
     <form method="post" data-enhance data-close-sheet action="@PantryEndpoints.UseUpPath" class="pantry-sheet__used">
@@ -53,6 +66,9 @@
     /// <summary>How long the item keeps once opened, or null when no stored rule fits.</summary>
     [Parameter] public StorageRule? Rule { get; set; }
 
+    /// <summary>The item as a staple of the household, or null when it is none (wish 47b).</summary>
+    [Parameter] public Staple? Staple { get; set; }
+
     /// <summary>The household's today (no opened date in the future).</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }
 
@@ -60,6 +76,8 @@
     private string? Amount => Item.Amounts is [var a] ? a.Amount.ToString("0.##", T.Language.Culture) : null;
 
     private string? Unit => Item.Amounts is [var a] ? a.Unit : null;
+
+    private string? Below => Staple?.Below is { } below ? below.Amount.ToString("0.##", T.Language.Culture) : null;
 
     private static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }

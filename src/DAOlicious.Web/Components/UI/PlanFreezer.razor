@@ -1,7 +1,7 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Shopping
-@* The freezer step of a planned meal (wish 24c, ADR 0042 point 5): a cooked batch puts its
+@* The freezer step of a planned meal (wish 24c, docs/features/meal-prep.md point 5): a cooked batch puts its
    freezer portions into "At home", a meal from the freezer takes its portions out from the
    evening before. One quiet button, like "Vorkochen"; nothing moves without the tap. *@
 @if (Freezer.CanPutIn(Meal, Today))

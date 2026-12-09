@@ -64,7 +64,7 @@ else if (ErrorCode == "ort")
                 <h2 id="markets-near-heading" class="section__title">@T.Plural("Markets.Found", _others.Count)</h2>
                 @if (_chains.Count > 1)
                 {
-                    <MarketChainChips Chains="_chains" Active="_activeChains" Shown="_others.Count" Total="_nearbyCount" ScrollHere="@(ChainsBack is not null)" />
+                    <MarketChainChips Chains="_chains" Groups="_chainGroups" Active="_activeChains" Shown="_others.Count" Total="_nearbyCount" ScrollHere="@(ChainsBack is not null)" />
                 }
                 @if (_snapshot?.Truncated == true)
                 {
@@ -101,6 +101,7 @@ else if (ErrorCode == "ort")
     private List<Market> _others = [];
     private IReadOnlyList<Market> _mapMarkets = [];
     private IReadOnlyList<string> _chains = [];
+    private IReadOnlyList<(string Kind, IReadOnlyList<string> Chains)> _chainGroups = [];
     private int _nearbyCount;
     private IReadOnlySet<string> _activeChains = new HashSet<string>();
     private IReadOnlyDictionary<string, IReadOnlyList<MarketNote>> _notes = new Dictionary<string, IReadOnlyList<MarketNote>>();
@@ -116,6 +117,7 @@ else if (ErrorCode == "ort")
         var nearby = _snapshot?.Markets.Where(m => !ids.Contains(m.Id)).ToList() ?? [];
         // Chain chips narrow the nearby markets and the map; favourites always stay.
         _chains = MarketChains.Available(nearby);
+        _chainGroups = MarketKinds.Group(_chains, nearby); // supermarkets, drugstores, organic shops (wish 48e)
         _nearbyCount = nearby.Count;
         _activeChains = MarketChains.Active(MarketChains.Parse(HttpContext?.Request.Cookies[MarketChains.Cookie]), _chains);
         _others = [.. MarketChains.Filter(nearby, _activeChains)];

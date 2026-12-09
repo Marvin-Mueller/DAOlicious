@@ -1,4 +1,4 @@
-@* Voice in the cooking mode (ADR 0043, wish 22b): the switch in the cooking bar, the sheet
+@* Voice in the cooking mode (docs/features/voice-in-cooking-mode.md, wish 22b): the switch in the cooking bar, the sheet
    shown on the first switch-on, and the status pill. js/cook-voice.js reveals the switch
    where the browser offers on-device recognition and checks it on the first tap; it never
    uses a cloud service.
@@ -19,6 +19,16 @@
         data-text-paused="@T["Cook.Voice.Paused"]" data-text-denied="@T["Cook.Voice.Denied"]"
         data-text-cloud="@T["Cook.Voice.Cloud"]" data-text-download="@T["Cook.Voice.Download"]" data-text-uses="@T["Cook.Uses"]">
     <Icon Name="mic" />
+</button>
+
+@* Read each new step aloud (wish 45c, docs/plans/display-settings.md): a switch next to the
+   microphone, per device, off by default; shown only where the browser has a voice on the
+   device, so it works on the iPhone too, where the microphone stays hidden. *@
+<button type="button" class="icon-btn cook-voice cook-voice--auto" data-voice-auto hidden aria-pressed="false"
+        aria-label="@T["Cook.Voice.Auto.On"]" title="@T["Cook.Voice.Auto.On"]"
+        data-text-on="@T["Cook.Voice.Auto.On"]" data-text-off="@T["Cook.Voice.Auto.Off"]"
+        data-text-started="@T["Cook.Voice.Auto.Started"]" data-text-stopped="@T["Cook.Voice.Auto.Stopped"]">
+    <Icon Name="speaker-steps" />
 </button>
 
 <div id="voice-intro" popover class="sheet voice-intro" aria-labelledby="voice-intro-title" data-voice-intro>
