@@ -235,11 +235,14 @@ def test_tomato_base_with_eggs_cooked_in_it_is_the_dish_not_a_sauce(
     assert detect_context(line, name, instructions) == ANY
 
 
-@pytest.mark.parametrize(("line", "name"), [("800 g Tomaten", "tomate"), ("500 g Passata", "passata")])
+@pytest.mark.parametrize(
+    ("line", "name"), [("800 g Tomaten", "tomate"), ("500 g Passata", "passata")]
+)
 def test_eggs_in_a_pasta_dough_are_no_dish_base(line: str, name: str) -> None:
     # Fresh pasta: the flour well takes the eggs, the tomato sauce keeps its swap (#433).
     steps = [
-        "Mehl auf die Arbeitsfläche geben, eine Mulde formen, die Eier hineinschlagen und zu einem Teig kneten.",
+        "Mehl auf die Arbeitsfläche geben, eine Mulde formen, "
+        "die Eier hineinschlagen und zu einem Teig kneten.",
         "Tomaten mit Zwiebeln zu einer Sauce einkochen.",
         "Passata zur Sauce geben.",
         "Pasta kochen und mit der Sauce servieren.",
