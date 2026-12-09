@@ -97,6 +97,8 @@ else
     <CardLabelWords Party="_party" Language="_card.Language" />
 
     <p class="hint eat__hint">@T["EatingOut.Hint"]</p>
+    @* Background to what the card asks for (ADR 0041); kept offline like the card. *@
+    <ArticleLinks Topics="@DAOlicious.Web.Articles.ArticleTopics.ForSettings(_party)" Class="eat__articles" Tour="kitchen-card-articles" />
 }
 </div>
 

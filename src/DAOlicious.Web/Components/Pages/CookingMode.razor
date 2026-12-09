@@ -260,8 +260,8 @@ else
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
             // An accepted written version (wish 15c) is what the recipe page shows under "Angepasst".
-            // Written versions adapt the original's text, never our version (wish 43b).
-            if (_adapted is not null && stored?.Own is null
+            // Written versions adapt the household's base text, our version included (wish 43b).
+            if (_adapted is not null
                 && RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, audience, Jobs, Reading, Services.CurrentHousehold().Id) is { } written
                 && RecipeVariantEndpoints.AcceptedVersion(written, Id, RecipeQuery, audience) is { } version)
             {

@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data.Tests;
 
 /// <summary>
-/// Our version everywhere (wish 43b stage 3, docs/plans/our-version.md point 4 and 5): the list row
+/// Our version everywhere (wish 43b stage 3, docs/features/our-version.md point 4 and 5): the list row
 /// takes title, verdict and lines from the household's own version, and the recipe page says when
 /// the original changed after our version was made from it.
 /// </summary>

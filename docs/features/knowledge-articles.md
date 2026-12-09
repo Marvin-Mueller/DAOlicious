@@ -84,9 +84,15 @@ Four things have to be settled before any text is written:
    - **Help** (`/hilfe`): a section "Gut zu wissen" between the tours and the common
      questions, listing all articles as rows (the existing `row--compact` pattern). This is
      the only list; there is no feed, no new tab, no header button and no order by date.
-   - Later stages may link the same pages from the ingredient check ("Zutat prüfen"), the
-     trait picker in the person settings and the kitchen card; they reuse
-     `ArticleTopics` and add no new mechanism.
+   - **The same line elsewhere** (`ArticleLinks.razor`, one component for all places): under
+     the ingredient check ("Zutat prüfen", topics of each person's answer,
+     `ArticleTopics.ForAdvice`), below a person's settings and under the kitchen card
+     (topics of what they set: histamine, lactose, each ticked trait, own experience, small
+     amounts, `ArticleTopics.ForSettings`). Diet traits do not count there: a vegan is not
+     sent to the allergen article. On the person page the line sits after the form, from
+     the saved settings, never inside it: the form saves with a button and a tap on a link
+     would drop unsaved changes. The guest sheet shows no line (guests have no access to
+     the article pages).
 4. **What an article may say.**
    - Only what its listed sources say, in own words; every article cites at least one
      public source. Sources that are not public (the SIGHI list) are never quoted and their

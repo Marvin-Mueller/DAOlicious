@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data.Tests;
 
 /// <summary>
-/// A household's own version (wish 43b, docs/plans/our-version.md): a row of recipe_variants with
+/// A household's own version (wish 43b, docs/features/our-version.md): a row of recipe_variants with
 /// base <c>own:&lt;household&gt;</c>, read only for that household and never picked as an adapted view.
 /// </summary>
 public sealed class OwnVersionReadTests : IDisposable
@@ -109,7 +109,7 @@ public sealed class OwnVersionReadTests : IDisposable
     }
 
     [Fact]
-    public void OwnVersion_IsNeverPickedAsAnAdaptedView()
+    public void OwnVersion_IsNeverPickedAsAnAdaptedView_ButWhatStandsOnItIs()
     {
         // An adapted view always resolves at least one swap; the own row's key is empty.
         var variants = new SqliteRecipeQuery(Cs, "home").Variants("gratin");
@@ -128,6 +128,7 @@ public sealed class OwnVersionReadTests : IDisposable
 
         Assert.Equal(StoredVariant.OriginalBase, picked?.Base);
         Assert.Null(WrittenVariants.Pick(withOnTop.Where(v => v.Base != StoredVariant.OriginalBase), adapted, v => v.Verdict));
+        Assert.Equal(("own:home", "0=Hafersahne"), WrittenVariants.Pick(withOnTop, adapted, v => v.Verdict, "own:home") is { } onOurs ? (onOurs.Base, onOurs.SwapKey) : default);
     }
 
     [Fact]

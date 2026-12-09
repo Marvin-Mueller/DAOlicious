@@ -32,7 +32,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 13
+SCHEMA_VERSION = 14
 
 
 # The rated columns of a product, shared by Open Food Facts rows (``products``) and a
@@ -107,7 +107,7 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # step_tags_json: tags per step (docs/plans/kids.md point 5, kids_steps.py); NULL = untagged.
     ("step_tags_json", "TEXT"),
     # source_hash: hash of the recipe's text (title, raw lines, steps; variant_store.source_hash),
-    # so the app can say an own version was made from an older text (docs/plans/our-version.md
+    # so the app can say an own version was made from an older text (docs/features/our-version.md
     # point 5) by comparing two stored strings; NULL = older row until the next start backfills it.
     ("source_hash", "TEXT"),
 )
@@ -220,7 +220,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
     _create_memberships(conn)
 
     # How long opened foods keep (docs/features/pantry.md point 5, wish 20d): knowledge for the
-    # pantry hint, replaced from storage_rules.json on every run.
+    # pantry hint, and how long frozen dishes keep (docs/features/meal-prep.md point 4), replaced
+    # from storage_rules.json on every run.
     storage_rules.write(conn)
 
     # Stamp the schema version last, once every migration above has run. Never lower it:

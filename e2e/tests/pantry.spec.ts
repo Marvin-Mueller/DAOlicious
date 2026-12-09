@@ -79,7 +79,7 @@ test('At home: add by hand, the switch count grows', async ({ page }, info) => {
 });
 
 // Opened too long (wish 20d, docs/features/pantry.md point 5): the sheet names the stored rule and its source,
-// and an item opened longer ago than the rule shows the quiet clock line on its row.
+// and an item opened longer ago than the rule shows the quiet clock line on its row and on the Today card.
 test('At home: an item open too long gets a quiet hint', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared pantry state, phone run only');
   const errors: string[] = [];
@@ -107,6 +107,14 @@ test('At home: an item open too long gets a quiet hint', async ({ page }, info) 
   await expect(page.locator('.pantry-sheet:popover-open')).toHaveCount(0);
   await expect(row.getByTestId('pantry-keeps')).toHaveText('Länger offen als die üblichen 5 Tage');
   await expectNoHorizontalScroll(page);
+
+  // The Today card on the recipe list names it too, and its link leads back to "At home".
+  await page.goto('/');
+  const todayLine = page.getByTestId('today-opened');
+  await expect(todayLine).toContainText(item);
+  await expectNoHorizontalScroll(page);
+  await todayLine.getByRole('link', { name: 'Zu Hause' }).click();
+  await expect(page).toHaveURL(/\/einkauf\/zuhause$/);
 
   await row.click();
   await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());

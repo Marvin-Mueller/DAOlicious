@@ -40,3 +40,31 @@ test('Help: "Hintergründe" lists the articles', async ({ page }) => {
   await page.locator('a.back-link').click();
   await expect(page).toHaveURL(/\/hilfe#wissen$/);
 });
+
+// The same line in more places (articles-links): under the ingredient check and the kitchen
+// card, each coming back to where the reader was.
+test('Ingredient check: "Mehr dazu" opens an article and comes back to the search', async ({ page }) => {
+  await page.goto('/?showRed=true&q=tomaten');
+  const more = page.locator('section.ingredient-check .articles-more');
+  await expect(more).toBeVisible();
+  await more.locator('a').first().click();
+  await expect(page).toHaveURL(/\/wissen\/[a-z-]+\?returnUrl=/);
+  await expect(page.locator('.article__sources li')).not.toHaveCount(0);
+
+  await page.locator('a.back-link').click();
+  await expect(page).toHaveURL(/q=tomaten/);
+  await expect(page.locator('section.ingredient-check')).toBeVisible();
+});
+
+test('Kitchen card: "Mehr dazu" opens an article and comes back', async ({ page }) => {
+  await page.goto('/auswaerts');
+  const more = page.locator('.eat__articles');
+  await expect(more).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await more.locator('a').first().click();
+  await expect(page).toHaveURL(/\/wissen\/[a-z-]+\?returnUrl=%2Fauswaerts/);
+
+  await page.locator('a.back-link').click();
+  await expect(page).toHaveURL(/\/auswaerts$/);
+  await expect(page.locator('#kitchen-card')).toBeVisible();
+});

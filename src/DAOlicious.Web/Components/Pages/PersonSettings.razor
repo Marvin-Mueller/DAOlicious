@@ -57,6 +57,9 @@ else
     </form>
     @if (_person is not null)
     {
+        @* Background to what they avoid (ADR 0041), after the form so a tap never drops unsaved
+           changes; from the saved settings. *@
+        <ArticleLinks Topics="@DAOlicious.Web.Articles.ArticleTopics.ForSettings([_person.Settings])" Class="person-form__articles" />
         @* Eating out (ADR 0033): this person's kitchen card, a quiet link after their settings. *@
         <a href="/auswaerts?person=@Uri.EscapeDataString(_person.Id)" class="row row--compact person-form__card">
             <span class="row__body"><span class="row__title">@T["People.KitchenCard", _person.Name]</span></span>

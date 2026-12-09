@@ -34,7 +34,7 @@ public static class RecipeVariantEndpoints
             {
                 if (state.Step == WrittenVariantStep.CanRequest)
                 {
-                    _ = services.Jobs.EnqueueVariant(id, state.SwapKey);
+                    _ = services.Jobs.EnqueueVariant(id, state.SwapKey, state.Base);
                 }
             }));
 
@@ -77,7 +77,8 @@ public static class RecipeVariantEndpoints
         ArgumentNullException.ThrowIfNull(audience);
         ArgumentNullException.ThrowIfNull(jobs);
         ArgumentNullException.ThrowIfNull(reading);
-        // Variants are written from the German text (ADR 0008 step 2), so the original decides.
+        // Variants are written from the German text (ADR 0008 step 2), so the German base decides:
+        // the household's own version where it keeps one (wish 43b), else the original.
         if (string.IsNullOrWhiteSpace(id) || recipes.GetById(id, ContentLanguage.Original) is not { } original)
         {
             return null;
@@ -85,9 +86,10 @@ public static class RecipeVariantEndpoints
 
         var settings = audience.Settings;
         var adapted = AdaptedRecipe.For(original.EvaluatedFor(settings));
+        var variants = recipes.Variants(id);
         return WrittenVariantState.For(
-            id, adapted, recipes.Variants(id), v => v.On(original).EvaluatedFor(settings).Verdict,
-            extras.Get(id).Variants, jobs.Recent(RecentJobs), householdId, reading.Enabled);
+            id, adapted, variants, v => v.On(original).EvaluatedFor(settings).Verdict,
+            extras.Get(id).Variants, jobs.Recent(RecentJobs), householdId, reading.Enabled, WrittenVariants.BaseOf(original, variants));
     }
 
     /// <summary>

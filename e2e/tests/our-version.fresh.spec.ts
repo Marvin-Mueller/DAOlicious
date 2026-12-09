@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Our version of a recipe (wish 43b, docs/plans/our-version.md): editing a recipe from elsewhere
+// Our version of a recipe (wish 43b, docs/features/our-version.md): editing a recipe from elsewhere
 // saves "Unsere Fassung", the original stays one tap away, and deleting ours brings it back.
 // The demo recipes count as recipes from elsewhere. Second household (project "handy-fresh"),
 // and only a step is added to the red Shakshuka: plan-budget.fresh plans it, but reads only its
