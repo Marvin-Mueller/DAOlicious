@@ -242,6 +242,36 @@ public sealed class RecipeDbContractTests : IDisposable
         Assert.Equal("https://example.org/b", read[1].SourceUrl);
     }
 
+    [Fact]
+    public void ReadSide_ReadsFreezerRulesFromTheContractColumns_AndNoneWithoutTheTable()
+    {
+        var rules = new SqliteStorageRules($"Data Source={Db};Pooling=False");
+        using (var conn = Open())
+        {
+            conn.Execute("CREATE TABLE recipes (id TEXT)");
+        }
+
+        Assert.Empty(rules.Freezer());
+
+        File.Delete(Db);
+        using var contract = Contract();
+        CreateFromContract(contract);
+        using (var conn = Open())
+        {
+            conn.Execute("""
+                INSERT INTO freezer_rules (id, position, words_json, unless_json, frozen_months, source, source_url) VALUES
+                ('cooked-dish', 1, '[]', '[]', 2, 'Chart', 'https://example.org/b'),
+                ('pizza', 0, '["pizza"]', '[]', 1, 'Chart', 'https://example.org/a')
+                """);
+        }
+
+        var read = rules.Freezer();
+        Assert.Equal(["pizza", "cooked-dish"], read.Select(r => r.Id));
+        Assert.Empty(read[1].Words);
+        Assert.Equal(2, read[1].FrozenMonths);
+        Assert.Equal("https://example.org/b", read[1].SourceUrl);
+    }
+
     private SqliteConnection Open()
     {
         var conn = new SqliteConnection($"Data Source={Db};Pooling=False");

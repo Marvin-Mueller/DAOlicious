@@ -55,11 +55,14 @@ public static class PantryStorage
     }
 }
 
-/// <summary>Read side of the <c>storage_rules</c> table (written only by the ingest).</summary>
+/// <summary>Read side of the <c>storage_rules</c> and <c>freezer_rules</c> tables (written only by the ingest).</summary>
 public interface IStorageRules
 {
     /// <summary>Every rule in match order; empty for a file without the table (older DB).</summary>
     IReadOnlyList<StorageRule> All();
+
+    /// <summary>Every freezer rule in match order; empty for a file without the table (older DB).</summary>
+    IReadOnlyList<FreezerRule> Freezer();
 }
 
 /// <summary>SQLite implementation of <see cref="IStorageRules"/> over <c>recipes.db</c>.</summary>
@@ -84,6 +87,32 @@ public sealed class SqliteStorageRules(string connectionString) : IStorageRules
         while (reader.Read())
         {
             rules.Add(new StorageRule(
+                reader.GetString(0), Words(reader.GetString(1)), Words(reader.GetString(2)),
+                reader.GetInt32(3), reader.GetString(4), reader.GetString(5)));
+        }
+
+        return rules;
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<FreezerRule> Freezer()
+    {
+        using var conn = new SqliteConnection(connectionString);
+        conn.Open();
+        using var exists = conn.CreateCommand();
+        exists.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'freezer_rules'";
+        if (exists.ExecuteScalar() is null)
+        {
+            return [];
+        }
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, words_json, unless_json, frozen_months, source, source_url FROM freezer_rules ORDER BY position";
+        using var reader = cmd.ExecuteReader();
+        List<FreezerRule> rules = [];
+        while (reader.Read())
+        {
+            rules.Add(new FreezerRule(
                 reader.GetString(0), Words(reader.GetString(1)), Words(reader.GetString(2)),
                 reader.GetInt32(3), reader.GetString(4), reader.GetString(5)));
         }
