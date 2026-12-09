@@ -1,0 +1,39 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Reminders
+@inject ReminderStore Reminders
+@inject PushKeys Keys
+
+@* Settings → App: the row "Erinnerungen" next to the language (docs/plans/reminders.md, design
+   point 7); like language and theme it is about this device. Its meta says the hour and kinds of
+   this device's reminder, or "Aus". Only for a signed-in person once push is set up. *@
+@if (_shown)
+{
+    <li>
+        <a href="@ReminderEndpoints.PagePath" class="row row--compact" data-testid="reminders-row">
+            <span class="row__body">
+                <span class="row__title">@T["Reminders.Title"]</span>
+                <span class="row__meta settings__meta">@Meta()</span>
+            </span>
+            <Icon Name="chevron-right" Class="row__chevron" />
+        </a>
+    </li>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private bool _shown;
+    private ReminderSubscription? _mine;
+
+    protected override void OnInitialized()
+    {
+        _shown = Keys.IsConfigured && DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext) is not null;
+        _mine = _shown ? ReminderEndpoints.OfDevice(HttpContext, Reminders) : null;
+    }
+
+    private string Meta() => _mine is null
+        ? T["Reminders.Off"]
+        : _mine.Kinds.Count == 0
+            ? T["Reminders.HourValue", _mine.Hour]
+            : $"{T["Reminders.HourValue", _mine.Hour]} · {string.Join(", ", _mine.Kinds.Select(k => T[$"Reminders.Kind.{k}"]))}";
+}

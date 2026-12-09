@@ -45,15 +45,19 @@
         {
             <p class="plan-hint today-card__fresh" data-testid="today-thaw">
                 <Icon Name="snowflake" />
-                <span>@T["Today.Thaw", thaw]</span>
+                <span>@DAOlicious.Web.Reminders.ReminderText.Thaw(thaw, T)</span>
             </p>
         }
         @foreach (var fresh in _fresh)
         {
             <p class="plan-hint today-card__fresh" data-testid="today-fresh">
                 <Icon Name="basket" />
-                <span>@T["Today.Fresh", fresh.Day, string.Join(", ", fresh.Items)]</span>
+                <span>@fresh</span>
             </p>
+        }
+        @if (_thaw.Count > 0 || _fresh.Count > 0)
+        {
+            <TodayReminderOffer />
         }
     </section>
 }
@@ -61,10 +65,9 @@
 @code {
     private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party);
 
-    private sealed record FreshReminder(string Day, IReadOnlyList<string> Items);
 
     private List<TodayMeal> _today = [];
-    private List<FreshReminder> _fresh = [];
+    private List<string> _fresh = [];
     private List<string> _thaw = [];
     private bool _loadError;
     private DishVote? _vote;
@@ -96,29 +99,12 @@
                 : new TodayMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label);
         })];
 
-        // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive.
+        // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive;
+        // the daily reminder says the same lines (ReminderDigest).
         bool Sensitive(PlannedMeal m) => Audiences.Resolve(m.AudienceKey).Settings.Any(s => s.HistamineActive);
-        var leftovers = Leftovers.Roles(plan, Sensitive); // the whole plan: a batch cooked before today still feeds today
-        var pantry = Pantry.All();
-        _fresh = [.. TodayGlance.FreshAhead(plan, today, leftovers)
-            .Where(Sensitive)
-            .Select(m => (Meal: m, Recipe: recipes.GetById(m.RecipeId, language)))
-            .Where(x => x.Recipe is not null)
-            .Select(x => new FreshReminder(DayName(x.Meal.Day, today), FreshBuying.Items(x.Recipe!, pantry)))
-            .Where(r => r.Items.Count > 0)];
-        // Thaw slowly in the fridge: a dish from the freezer by its title, raw fish or meat frozen at home by name.
-        _thaw = [.. Thawing.Tomorrow(plan, today, leftovers)
-            .Where(Sensitive)
-            .Select(m => (Meal: m, Recipe: recipes.GetById(m.RecipeId, language)))
-            .Select(x => x.Meal.FromFreezer
-                ? x.Recipe?.Title ?? x.Meal.RecipeTitle
-                : x.Recipe is null ? "" : string.Join(", ", Thawing.FrozenAtHome(x.Recipe, pantry)))
-            .Where(names => names.Length > 0)
-            .Distinct(StringComparer.OrdinalIgnoreCase)];
+        var lines = ReminderDigest.For(plan, today, Sensitive, m => recipes.GetById(m.RecipeId, language), Pantry.All());
+        _fresh = [.. lines.Fresh.Select(l => DAOlicious.Web.Reminders.ReminderText.Fresh(l, today, T))];
+        _thaw = [.. lines.Thaw];
         _loadError = recipes.Failed;
     }
-
-    // "morgen" or the plain weekday as it reads inside a sentence ("für Donnerstag", "para el jueves").
-    private string DayName(DateOnly day, DateOnly today) =>
-        day == today.AddDays(1) ? T["Plan.Tomorrow.Inline"] : T.Language.Culture.DateTimeFormat.GetDayName(day.DayOfWeek);
 }

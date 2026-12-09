@@ -23,6 +23,8 @@ public static class DataFiles
         ShoppingShareStore.FileName,
         MealPlanStore.FileName,
         DishVoteStore.FileName,
+        // Devices that get the daily reminder (ADR 0049): push endpoints and keys, no content.
+        DAOlicious.Web.Reminders.ReminderStore.FileName,
         PlanSettingsStore.FileName,
         OccasionStore.FileName,
         // Food and symptom diary: health data per person (ADR 0025).

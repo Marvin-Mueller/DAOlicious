@@ -75,6 +75,7 @@ public sealed class HouseholdStores
         Restaurants = new RestaurantStore(folder);
         SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate);
         SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate);
+        Reminders = new Reminders.ReminderStore(folder);
     }
 
     /// <summary>Folder name of the import drafts inside a household's folder.</summary>
@@ -169,6 +170,9 @@ public sealed class HouseholdStores
 
     /// <summary>The substitute picked per recipe and ingredient (docs/features/substitutes.md decision 7).</summary>
     public SubstitutePickStore SubstitutePicks { get; }
+
+    /// <summary>Devices that get the daily reminder (docs/plans/reminders.md).</summary>
+    public Reminders.ReminderStore Reminders { get; }
 
     /// <summary>Invitation links for guests of one meal (docs/features/guests.md).</summary>
     public GuestInviteStore GuestInvites { get; }

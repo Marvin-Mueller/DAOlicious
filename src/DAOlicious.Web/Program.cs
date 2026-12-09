@@ -16,6 +16,7 @@ using DAOlicious.Web.Operations;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Pwa;
 using DAOlicious.Web.Recipes;
+using DAOlicious.Web.Reminders;
 using DAOlicious.Web.Roadmap;
 using DAOlicious.Web.Security;
 using DAOlicious.Web.Planning;
@@ -203,6 +204,9 @@ if (!builder.Environment.IsDevelopment())
     });
 }
 
+// The daily reminder as web push (ADR 0049), active once the VAPID secret is set.
+_ = builder.Services.AddReminders(builder.Configuration);
+
 // ---------------------------------------------------------------------------
 // Razor Components (Static SSR)
 // ---------------------------------------------------------------------------
@@ -333,6 +337,7 @@ app.MapAppApi();
 
 // Machine-readable status and backups for the scheduled ops check.
 app.MapOpsEndpoints();
+app.MapReminderEndpoints();
 app.MapDataExportEndpoints();
 app.MapDataRestoreEndpoints();
 app.MapFeedbackEndpoints();

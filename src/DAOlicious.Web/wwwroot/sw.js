@@ -59,6 +59,20 @@ self.addEventListener('message', event => {
     if (data.type === 'clear') event.waitUntil(clearAll());
 });
 
+// The daily reminder (ADR 0049, js/reminders.js): the server sends the today card's lines as an
+// end-to-end encrypted push; shown as one notification that replaces yesterday's. Tapping it
+// opens data.url through the handler below.
+self.addEventListener('push', event => {
+    let data = {};
+    try { data = event.data?.json() ?? {}; } catch { data = { body: event.data?.text() ?? '' }; }
+    event.waitUntil(self.registration.showNotification(String(data.title || 'DAOlicious'), {
+        body: String(data.body ?? ''),
+        tag: String(data.tag || 'dao-reminder'),
+        icon: '/icons/icon-192.png',
+        data: { url: String(data.url || '/') },
+    }));
+});
+
 // A finished cooking timer (js/cooking.js): tapping its notification brings the person back
 // to the step that started it (data.url, a same-origin path).
 self.addEventListener('notificationclick', event => {

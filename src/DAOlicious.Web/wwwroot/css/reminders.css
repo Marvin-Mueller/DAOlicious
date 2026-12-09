@@ -1,0 +1,10 @@
+/* The daily reminder's settings page (Components/Pages/RemindersPage.razor): hour and kinds show
+   only while the switch is on, like the sub-switches of a toggle group. */
+.reminders:has(.reminders__on:not(:checked)) .reminders__details { display: none; }
+.reminders fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.reminders__hour { margin: var(--space-3) 0 var(--space-5); }
+.reminders__hour .settings__label { margin-bottom: var(--space-2); }
+.reminders__kinds .section__title { margin-bottom: var(--space-1); }
+.reminders [data-reminders-device] .notice,
+.reminders [data-reminders-error] .notice { margin-bottom: var(--space-4); }
+.today-card__remind { margin-top: var(--space-2); }
