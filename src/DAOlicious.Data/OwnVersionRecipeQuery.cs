@@ -1,7 +1,7 @@
 namespace DAOlicious.Data;
 
 /// <summary>
-/// The household's own version of a recipe as its base text (wish 43b, docs/plans/our-version.md):
+/// The household's own version of a recipe as its base text (wish 43b, docs/features/our-version.md):
 /// <see cref="GetById"/> returns our version where the household keeps one, so the recipe page,
 /// cooking mode, print, share, the week plan and the shopping list all follow it;
 /// <see cref="GetOriginal"/> still reads the original. Reads stored rows only (ADR 0001).
@@ -19,7 +19,7 @@ public sealed class OwnVersionRecipeQuery(IRecipeQuery inner) : RecipeQueryDecor
         }
 
         // Our version is German as the household wrote it: it is put on the German original
-        // (StoredVariant.On), whatever the UI language (no translation, docs/plans/our-version.md).
+        // (StoredVariant.On), whatever the UI language (no translation, docs/features/our-version.md).
         var german = language?.IsOriginal != false ? original : Inner.GetById(id);
         return german is null ? original : OwnVersions.Apply(own, german);
     }
@@ -43,7 +43,7 @@ public static class OwnVersions
     /// <summary>
     /// True when editing a recipe of <paramref name="origin"/> keeps the original and saves our
     /// version instead (a text from elsewhere: a link, a portal, the extension, a social post);
-    /// false for the household's own texts, which are edited in place (docs/plans/our-version.md point 2).
+    /// false for the household's own texts, which are edited in place (docs/features/our-version.md point 2).
     /// </summary>
     public static bool KeepsOriginal(string? origin) => !OwnTextOrigins.Contains(origin, StringComparer.Ordinal);
 

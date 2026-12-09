@@ -25,6 +25,16 @@ public sealed partial class SighiProfileRepository
 
     private static readonly string[] PluralEndings = ["n", "s", "e"];
 
+    /// <summary>
+    /// Leading words that make another food of the last word: "Soja Milch" and "Kokos-Joghurt" are
+    /// plant drinks and plant yoghurts, not the dairy entries "Milch" and "Joghurt".
+    /// </summary>
+    private static readonly string[] BaseWords =
+    [
+        "soja", "hafer", "mandel", "reis", "kokos", "cashew", "dinkel", "erbsen", "hanf", "haselnuss",
+        "lupinen", "pflanzen", "vegan", "vegane", "veganer", "veganes", "laktosefrei", "laktosefreie",
+    ];
+
     private static Dictionary<string, string> BuildCommonNameAliases()
     {
         var groups = new (string Target, string[] Names)[]
@@ -46,7 +56,8 @@ public sealed partial class SighiProfileRepository
             ("joghurt", ["jogurt"]),
             ("butter", ["butterflöckli", "butterflocken"]),
             ("ziegenfrischkäse", ["ziegen-frischkäse"]),
-            ("ei", ["eier", "eigelb", "eiweiss", "eiklar"]),
+            // Not egg white: the full SIGHI list rates raw egg white as a liberator, the leaflet has no entry for it.
+            ("ei", ["eier", "eigelb"]),
             ("knoblauch", ["knoblauchzehe"]),
             ("getreide", ["mehl", "weissmehl", "halbweissmehl", "ruchmehl", "vollkornmehl", "dinkelmehl",
                 "weizenmehl", "roggenmehl", "zopfmehl", "knöpflimehl", "spätzlimehl", "couscous", "bulgur", "weizen",
@@ -111,9 +122,11 @@ public sealed partial class SighiProfileRepository
     }
 
     /// <summary>
-    /// The SIGHI key of an everyday name: the whole name, else its last word ("rote Zwiebeln",
-    /// "glattblättrige Petersilie", "Bio-Zitrone") with simple plural endings, unless the name
-    /// says the food was pickled, marinated or smoked. Null when none applies (exposed for tests).
+    /// The SIGHI key of an everyday name: the whole name (hyphens joined, "Soja-Milch" is
+    /// "Sojamilch"), else its last word ("rote Zwiebeln", "glattblättrige Petersilie",
+    /// "Bio-Zitrone") with simple plural endings, unless the name says the food was pickled,
+    /// marinated or smoked, or an earlier word makes another food of it ("Mandel Milch",
+    /// "Kokos-Joghurt"). Null when none applies (exposed for tests).
     /// </summary>
     public string? CommonNameKey(string canonicalName)
     {
@@ -124,16 +137,40 @@ public sealed partial class SighiProfileRepository
             return whole;
         }
 
+        // "Soja-Milch" is "Sojamilch": a hyphen joins one compound word.
+        if (name.Contains('-', StringComparison.Ordinal) && Known(name.Replace("-", string.Empty, StringComparison.Ordinal)) is { } joined)
+        {
+            return joined;
+        }
+
         var words = name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries).ToList();
         while (words.Count > 1 && TrailingKindWords.Contains(words[^1], StringComparer.Ordinal))
         {
             words.RemoveAt(words.Count - 1);
         }
 
-        return words.Count == 0 || IsNotPepper(words) || words.Any(w => ProcessedMarkers.Any(m => w.StartsWith(m, StringComparison.Ordinal)))
-            ? null
-            : Known(words[^1]);
+        if (words.Count == 0 || IsNotPepper(words) || words.Any(w => ProcessedMarkers.Any(m => w.StartsWith(m, StringComparison.Ordinal))))
+        {
+            return null;
+        }
+
+        var last = Known(words[^1]);
+        if (last is not null && words[..^1].All(w => DescribesOnly(w, last)))
+        {
+            return last;
+        }
+
+        // "Soja Milch" written apart is still "Sojamilch"; otherwise a gap, never the dairy entry.
+        return words.Count > 1 ? Known(string.Concat(words)) : null;
     }
+
+    /// <summary>
+    /// An earlier word only describes the last one ("rote", "Bio", "Rapsöl oder"): it is no base
+    /// word and no food of its own with another list entry.
+    /// </summary>
+    private bool DescribesOnly(string word, string lastKey) =>
+        !BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal))
+        && (Known(word) is not { } own || own == lastKey);
 
     private string? Known(string word)
     {

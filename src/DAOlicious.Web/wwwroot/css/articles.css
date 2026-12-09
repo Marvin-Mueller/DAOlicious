@@ -1,7 +1,8 @@
-/* Knowledge articles (ADR 0041): the "Mehr dazu" line in the verdict panel and the article
+/* Knowledge articles (ADR 0041): the "Mehr dazu" line (verdict panel, ingredient check,
+   person settings, kitchen card; ArticleLinks.razor) and the article
    page with its source list. Tokens only (light and dark). */
 
-.verdict-panel__more {
+.articles-more {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -11,7 +12,7 @@
     color: var(--color-text-2);
 }
 
-.verdict-panel__more a,
+.articles-more a,
 .diary-phase__path a {
     display: inline-flex;
     align-items: center;

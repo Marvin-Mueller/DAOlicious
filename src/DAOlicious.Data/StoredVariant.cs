@@ -25,7 +25,7 @@ public sealed record VariantChange(string Kind, int Where, string Reason);
 /// <c>recipe_variants</c>, keyed by the swaps it resolves: its own lines, steps, times and flags, rated like any recipe,
 /// plus every change with its reason. The runtime only reads it and evaluates its flags for a
 /// party with the same <see cref="RecipeEvaluation"/> as the original; it never writes one.
-/// A household's own version (wish 43b, docs/plans/our-version.md) is a row of the same table
+/// A household's own version (wish 43b, docs/features/our-version.md) is a row of the same table
 /// with <see cref="Base"/> <c>own:&lt;household&gt;</c> and an empty <see cref="SwapKey"/>; it may
 /// carry its own <see cref="Title"/>, <see cref="Servings"/> and <see cref="Nutrition"/>.
 /// </summary>

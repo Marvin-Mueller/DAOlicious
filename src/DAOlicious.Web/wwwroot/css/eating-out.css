@@ -97,7 +97,8 @@
 }
 
 .audience__out,
-.person-form__card {
+.person-form__card,
+.person-form__articles {
     margin-top: var(--space-4);
 }
 
@@ -105,6 +106,7 @@
     .eat__actions,
     .eat__languages,
     .eat__hint,
+    .eat__articles,
     .audience {
         display: none;
     }

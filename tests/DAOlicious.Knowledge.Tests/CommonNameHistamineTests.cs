@@ -12,6 +12,8 @@ public sealed class CommonNameHistamineTests
           { "name": "Gemüse (alle übrigen)", "canonical_name": "gemüse allgemein", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Sahne (Rahm)", "canonical_name": "sahne", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Sauerrahm", "canonical_name": "sauerrahm", "category": "Dairy", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Milch, pasteurisiert", "canonical_name": "pasteurisierte milch", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Sojamilch", "canonical_name": "sojamilch", "category": "Other", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Joghurt", "canonical_name": "joghurt", "category": "Dairy", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Eier (Huhn)", "canonical_name": "ei", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
@@ -33,7 +35,10 @@ public sealed class CommonNameHistamineTests
     [InlineData("saurer halbrahm", "sauerrahm")]
     [InlineData("joghurt nature", "joghurt")]
     [InlineData("griechischer jogurt nature", "joghurt")]
-    [InlineData("frische eiweisse", "ei")]
+    [InlineData("frische eier", "ei")]
+    [InlineData("vollmilch", "pasteurisierte milch")]
+    [InlineData("soja-milch", "sojamilch")]
+    [InlineData("soja milch", "sojamilch")]
     [InlineData("eigelbe", "ei")]
     [InlineData("speckwürfeli", "speck")]
     [InlineData("teriyaki-sauce", "sojasauce")]
@@ -45,6 +50,14 @@ public sealed class CommonNameHistamineTests
     [InlineData("pfeffer")] // not named by the list
     [InlineData("zitronengras")]
     [InlineData("kondensmilch")] // only whole words count
+    [InlineData("eiweiss")] // the full list rates raw egg white apart from whole egg
+    [InlineData("eiklar")]
+    [InlineData("mandel-milch")] // plant drinks are not cow's milk
+    [InlineData("mandel milch")]
+    [InlineData("hafer milch")]
+    [InlineData("kokos-milch")]
+    [InlineData("soja joghurt")]
+    [InlineData("kokos-joghurt")]
     public void OtherNames_StayUnknown(string name) => Assert.Null(_sut.CommonNameKey(name));
 
     [Fact]

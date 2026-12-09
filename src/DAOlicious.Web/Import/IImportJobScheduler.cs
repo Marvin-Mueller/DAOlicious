@@ -56,9 +56,11 @@ public interface IImportJobScheduler
     /// <summary>
     /// Queues writing the adapted version of a recipe for its substitutes (<paramref name="swaps"/>
     /// in the stored key format, <c>1=Hafersahne|4=Reismehl</c>). At most one job per recipe and
-    /// swaps is queued or running; that one is returned.
+    /// swaps is queued or running; that one is returned. <paramref name="onBase"/> names the text
+    /// the swaps belong to: null or <c>original</c>, or a household's own version
+    /// (<c>own:&lt;household&gt;</c>, wish 43b).
     /// </summary>
-    ImportJob EnqueueVariant(string recipeId, string swaps);
+    ImportJob EnqueueVariant(string recipeId, string swaps, string? onBase = null);
 
     /// <summary>Returns the current snapshot of a job, or null if it is unknown or expired.</summary>
     ImportJob? Find(Guid id);

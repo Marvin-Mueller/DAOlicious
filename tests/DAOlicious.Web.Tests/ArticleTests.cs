@@ -152,6 +152,42 @@ public sealed class ArticleTests
     }
 
     [Fact]
+    public void ForSettings_NamesWhatTheyAvoid_InOrder_WithoutDietTraits()
+    {
+        var robin = new IntoleranceSettings(true, false, true, Diet: Diet.Vegan, Avoid: FoodTraits.Gluten)
+        {
+            Tolerated = ["Spinat"],
+        };
+        var guest = new IntoleranceSettings(false, true, false, Avoid: FoodTraits.Gluten | FoodTraits.Celery)
+        {
+            SmallAmountsFine = FoodTraits.Celery,
+        };
+
+        Assert.Equal(
+            ["histamine", "lactose", "trait:Gluten", "trait:Celery", "personal", "small-amounts"],
+            ArticleTopics.ForSettings([robin, guest]));
+
+        // A vegan diet alone brings no allergen topics (milk, egg, fish are not ticked by hand).
+        Assert.Empty(ArticleTopics.ForSettings([new IntoleranceSettings(false, false, false, Diet: Diet.Vegan)]));
+    }
+
+    [Fact]
+    public void ForAdvice_FollowsEachAnswer_ProblemsByReason_OwnExperienceAsPersonal()
+    {
+        var flag = Flag(mechanisms: ["DaoInhibitor"]);
+        IngredientAdvice[] answers =
+        [
+            new(Verdict.Green, null, null, false, flag),
+            new(Verdict.Red, null, new Concerns(true, false, FoodTraits.None, FoodTraits.None), false, flag),
+            new(Verdict.Green, null, null, true, flag),
+            new(Verdict.Red, null, new Concerns(true, false, FoodTraits.None, FoodTraits.None), false, flag),
+        ];
+
+        Assert.Equal(["mechanism:DaoInhibitor", "personal"], ArticleTopics.ForAdvice(answers));
+        Assert.Empty(ArticleTopics.ForAdvice([new(Verdict.Green, null, null, false, flag)]));
+    }
+
+    [Fact]
     public void Shipped_ArticlesLoad_WithAllLanguages_WithinTheLengthLimit()
     {
         var all = ArticleCatalog.Shared.All;
