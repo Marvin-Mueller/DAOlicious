@@ -3,7 +3,7 @@ using DAOlicious.Data;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// "Unsere Fassung löschen" (wish 43b, docs/plans/our-version.md): removes the household's own
+/// "Unsere Fassung löschen" (wish 43b, docs/features/our-version.md): removes the household's own
 /// version, so the original shows again. A user action that rates nothing (ADR 0013).
 /// </summary>
 public static class OwnVersionEndpoints

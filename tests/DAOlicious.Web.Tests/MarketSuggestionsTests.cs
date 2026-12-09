@@ -3,7 +3,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The pure ranking of suggested markets per line (48c, docs/plans/multi-market-trip.md).</summary>
+/// <summary>The pure ranking of suggested markets per line (48c, docs/features/multi-market-trip.md).</summary>
 public sealed class MarketSuggestionsTests
 {
     private static readonly Market Migros = Shop("m", "Migros Limmatplatz", "migros");

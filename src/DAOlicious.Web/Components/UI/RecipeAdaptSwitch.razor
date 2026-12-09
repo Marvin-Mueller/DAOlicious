@@ -76,7 +76,7 @@
     {
         var showsOriginal = Version == RecipeVersion.Original;
         var own = Own is null || showsOriginal ? "" : OwnSummary(Own);
-        // Said once, before the one "Original ansehen" link (docs/plans/our-version.md point 5).
+        // Said once, before the one "Original ansehen" link (docs/features/our-version.md point 5).
         var changed = Own is { OriginalChanged: true } && !showsOriginal ? T["Recipe.Adapt.OriginalChanged"] : "";
         var adapted = Adapted is null || Version is not null ? "" : AdaptedSummary(Adapted);
         return string.Join(' ', new[] { own, adapted, changed }.Where(s => s.Length > 0));

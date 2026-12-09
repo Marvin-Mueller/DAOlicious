@@ -4,7 +4,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The trip's stops and a market per line through the form posts (48b, docs/plans/multi-market-trip.md).</summary>
+/// <summary>The trip's stops and a market per line through the form posts (48b, docs/features/multi-market-trip.md).</summary>
 public sealed partial class MarketEndpointsTests
 {
     [Fact]

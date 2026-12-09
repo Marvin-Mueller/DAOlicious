@@ -2687,19 +2687,19 @@
         }
       ],
       "expected": {
-        "default": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
+        "default": "Yellow: Magerquark → Laktosefreier Quark",
         "histamine": "Green",
         "histamine-not-fresh": "Green",
         "histamine-avoid-only": "Green",
-        "lactose": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
-        "lactose-strict": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
+        "lactose": "Yellow: Magerquark → Laktosefreier Quark",
+        "lactose-strict": "Yellow: Magerquark → Laktosefreier Quark",
         "vegetarian": "Green",
         "vegan": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
         "gluten": "Green",
         "default+vegan": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
         "fructans-small-fine": "Green",
-        "own-experience": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
-        "household": "Yellow: Magerquark (omit)"
+        "own-experience": "Yellow: Magerquark → Laktosefreier Quark",
+        "household": "Yellow: Magerquark → Laktosefreier Quark"
       },
       "avoid": {
         "Milk": "Yellow: Magerquark → Pflanzliche Quark-Alternative",

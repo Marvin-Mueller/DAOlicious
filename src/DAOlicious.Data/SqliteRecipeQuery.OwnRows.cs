@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// The list with the household's own versions (wish 43b stage 3, docs/plans/our-version.md point 4):
+/// The list with the household's own versions (wish 43b stage 3, docs/features/our-version.md point 4):
 /// a recipe the household keeps its own text of shows our title and the verdict of our version's
 /// stored flags, evaluated for the party like any row; search, tastes, diets and the week plan's
 /// variety follow our lines. Only the request household's <c>own:&lt;id&gt;</c> rows are read

@@ -5,7 +5,7 @@
 - Decision: [ADR 0073](../adr/0073-homemade-ingredients-as-stored-flag-overlay.md)
 - Extends: [ADR 0036](../adr/0036-households-as-tenants.md) (per-household data in the shared
   DB), [ADR 0019](../adr/0019-re-rating-after-updates.md) (re-rating),
-  [ADR 0028](../adr/0028-dose-class-per-flag.md) (amount class), [plans/our-version.md](our-version.md)
+  [ADR 0028](../adr/0028-dose-class-per-flag.md) (amount class), [features/our-version.md](../features/our-version.md)
   (per-household rows read first)
 - Mock-up: [`docs/design/mockups/homemade.js`](../design/mockups/homemade.js) (states `swap`,
   `line`, `mark`)
@@ -44,7 +44,7 @@ Gemüsebouillon").
   (stage d) covers both.
 - **A "basics" pantry entry with a free text of contents** (no recipe): a second way to describe
   ingredients that the knowledge base cannot rate, and no amounts.
-- **Our version of every soup** (plans/our-version.md): forks every text to change how one
+- **Our version of every soup** (features/our-version.md): forks every text to change how one
   line is rated.
 - **A new recipe kind "Grundrezept" with its own list:** a second kind of recipe; a homemade
   recipe is an ordinary recipe of the household that stands for an ingredient.

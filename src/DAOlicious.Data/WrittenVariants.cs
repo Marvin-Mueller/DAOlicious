@@ -23,11 +23,29 @@ public static class WrittenVariants
     }
 
     /// <summary>
-    /// The variant for the party's adapted view, or null: same swap key, and its own flags
-    /// (evaluated for the party by <paramref name="verdictFor"/>) are Green or Yellow. Rows on a
-    /// household's own version (wish 43b) adapt that text, not the original, and are never picked here.
+    /// The base text the party's adapted view stands on: the household's own version when the
+    /// page shows it (<paramref name="shown"/> carries <see cref="RecipeDetail.Own"/>, wish 43b),
+    /// otherwise the original. <paramref name="variants"/> are the household's rows, so its own
+    /// version's base names that household.
     /// </summary>
-    public static StoredVariant? Pick(IEnumerable<StoredVariant> variants, AdaptedRecipe adapted, Func<StoredVariant, Verdict> verdictFor)
+    public static string BaseOf(RecipeDetail shown, IEnumerable<StoredVariant> variants)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        ArgumentNullException.ThrowIfNull(variants);
+        return shown.Own is not null && variants.FirstOrDefault(v => v.IsOwnVersion) is { } own
+            ? own.Base
+            : StoredVariant.OriginalBase;
+    }
+
+    /// <summary>
+    /// The variant for the party's adapted view, or null: written on the same base text
+    /// (<paramref name="onBase"/>: <c>original</c>, or the household's own version, wish 43b), same
+    /// swap key, and its own flags (evaluated for the party by <paramref name="verdictFor"/>) are
+    /// Green or Yellow. The swap key's line numbers belong to that base, so a row on another base
+    /// never fits, even with the same key.
+    /// </summary>
+    public static StoredVariant? Pick(
+        IEnumerable<StoredVariant> variants, AdaptedRecipe adapted, Func<StoredVariant, Verdict> verdictFor, string onBase = StoredVariant.OriginalBase)
     {
         ArgumentNullException.ThrowIfNull(variants);
         ArgumentNullException.ThrowIfNull(verdictFor);
@@ -35,7 +53,7 @@ public static class WrittenVariants
         return key.Length == 0
             ? null
             : variants.FirstOrDefault(v =>
-                !v.Base.StartsWith(StoredVariant.OwnPrefix, StringComparison.Ordinal)
+                string.Equals(v.Base, onBase, StringComparison.Ordinal)
                 && string.Equals(v.SwapKey, key, StringComparison.Ordinal)
                 && verdictFor(v) != Verdict.Red);
     }

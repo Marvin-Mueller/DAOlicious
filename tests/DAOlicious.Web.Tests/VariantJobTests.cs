@@ -18,6 +18,20 @@ public sealed class VariantJobTests
         Assert.Equal(first.Id, again.Id);
         Assert.NotEqual(first.Id, other.Id);
         Assert.Equal((ImportJobKind.Variant, "gratin", "2=Hafersahne"), (first.Kind, first.RecipeId, first.Swaps));
+        var onOurs = jobs.EnqueueVariant("gratin", "2=Hafersahne", "own:home");
+        Assert.NotEqual(first.Id, onOurs.Id);
+        Assert.Equal("own:home", onOurs.VariantBase);
+        Assert.Equal(first.Id, jobs.EnqueueVariant("gratin", "2=Hafersahne", "original").Id);
+    }
+
+    [Fact]
+    public void Arguments_OnOurVersion_NameTheBase_RejectAnUnsafeOne()
+    {
+        Assert.Equal(["--base", "own:home", "--swap", "1=Hafersahne"], PythonRecipeImporter.VariantArguments("gratin", "1=Hafersahne", "own:home"));
+        Assert.Equal(["--swap", "1=Hafersahne"], PythonRecipeImporter.VariantArguments("gratin", "1=Hafersahne", "original"));
+        Assert.Null(PythonRecipeImporter.VariantArguments("gratin", "1=Hafersahne", "own:"));
+        Assert.Null(PythonRecipeImporter.VariantArguments("gratin", "1=Hafersahne", "own:../x"));
+        Assert.Null(PythonRecipeImporter.VariantArguments("gratin", "1=Hafersahne", "--db"));
     }
 
     [Fact]

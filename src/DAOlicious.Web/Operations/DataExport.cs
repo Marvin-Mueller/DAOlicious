@@ -173,7 +173,8 @@ public sealed record OwnVersionExport(
     int? CookTimeMinutes,
     int? TotalTimeMinutes,
     IReadOnlyList<string> Ingredients,
-    IReadOnlyList<string> Instructions)
+    IReadOnlyList<string> Instructions,
+    int? RestTimeMinutes = null)
 {
     /// <summary>Maps our version as read (<see cref="IRecipeQuery.GetById"/> with an own version).</summary>
     public static OwnVersionExport From(RecipeDetail ours)
@@ -181,6 +182,6 @@ public sealed record OwnVersionExport(
         ArgumentNullException.ThrowIfNull(ours);
         return new(
             ours.Title, ours.Servings, ours.PrepTimeMinutes, ours.CookTimeMinutes, ours.TotalTimeMinutes,
-            [.. ours.Ingredients.Select(i => i.RawText)], ours.Instructions);
+            [.. ours.Ingredients.Select(i => i.RawText)], ours.Instructions, ours.RestTimeMinutes);
     }
 }
