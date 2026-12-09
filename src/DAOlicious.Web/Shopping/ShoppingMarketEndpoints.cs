@@ -18,6 +18,9 @@ public static class ShoppingMarketEndpoints
     /// <summary>Takes the suggested market (48c) of the line <c>key</c>, or of every line with <c>all=1</c>.</summary>
     public const string SuggestPath = "/einkauf/markt-vorschlag";
 
+    /// <summary>Query flag after a take from the suggestion block (48c): the block renders open again.</summary>
+    public const string SuggestParam = "vorschlag";
+
     /// <summary>Anchor of the trip card, so the page comes back to it.</summary>
     private const string Back = ShoppingEndpoints.PagePath + "#trip-market-heading";
 
@@ -72,7 +75,7 @@ public static class ShoppingMarketEndpoints
                 _ = list.SetLineMarket(suggestion.Key, suggestion.Market.Id);
             }
 
-            return Results.LocalRedirect(ShoppingEndpoints.PagePath);
+            return Results.LocalRedirect($"{ShoppingEndpoints.PagePath}?{SuggestParam}=1#shop-suggest");
         });
 
         return app;

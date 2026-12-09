@@ -6,13 +6,14 @@
    two or more markets are on the trip: for lines not yet placed at one of them, the market the
    household's own data points to, with its reason (usual product, a lower last price, a
    drugstore or organic shop for free-from items). Folded by default, so it never pushes the list
-   down; each suggestion is taken by tap, or all at once. Never a stock claim. *@
+   down, and open again after a take from it; each suggestion is taken by tap, or all at once.
+   Never a stock claim. *@
 @if (_suggestions.Count > 0)
 {
-    <details class="shop-suggest" data-tour="shop-suggest">
+    <details id="shop-suggest" class="shop-suggest" data-tour="shop-suggest" open="@Expanded">
         <summary class="shop-suggest__summary">
-            <Icon Name="info" />
             <span>@T.Plural("Shopping.Suggest.Title", _suggestions.Count)</span>
+            <Icon Name="chevron-down" />
         </summary>
         <ul class="shop-suggest__list">
             @foreach (var suggestion in _suggestions)
@@ -45,6 +46,9 @@
 
     /// <summary>The trip's markets, the current one first.</summary>
     [Parameter] public IReadOnlyList<Market> Trip { get; set; } = [];
+
+    /// <summary>Open on render: the page comes back from a take out of this block.</summary>
+    [Parameter] public bool Expanded { get; set; }
 
     private IReadOnlyList<MarketSuggestion> _suggestions = [];
 

@@ -34,6 +34,15 @@ public sealed class MarketSuggestionsTests
     }
 
     [Fact]
+    public void A_usual_product_bought_at_the_current_stop_is_not_moved_to_a_cheaper_market()
+    {
+        var products = new Dictionary<string, ItemProduct> { [ShoppingList.KeyOf("Milch")] = new("MILCH", "aha! Milch", "Migros Limmatplatz", At) };
+        var prices = Prices(("Milch", 1.90m, "Migros Limmatplatz"), ("Milch", 1.20m, "Coop City"));
+
+        Assert.Empty(MarketSuggestions.For([Line("Milch")], [Migros, Coop], products, prices));
+    }
+
+    [Fact]
     public void A_lower_price_elsewhere_on_the_trip_is_suggested_with_both_prices()
     {
         var prices = Prices(("Reisnudeln", 3.00m, "Migros Limmatplatz"), ("Reisnudeln", 2.40m, "Coop City"));

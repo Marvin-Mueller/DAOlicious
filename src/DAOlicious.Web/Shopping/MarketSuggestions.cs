@@ -12,7 +12,7 @@ public enum MarketSuggestionReason
     /// <summary>The household last paid less there than where the line would be bought now (#159, receipts 11a).</summary>
     Cheaper = 1,
 
-    /// <summary>A substitute or free-from item, and a drugstore or organic shop is on the trip (48e).</summary>
+    /// <summary>A free-from item (by its name), and a drugstore or organic shop is on the trip (48e).</summary>
     Kind = 2,
 }
 
@@ -36,7 +36,7 @@ public sealed record MarketSuggestion(
 /// <summary>
 /// Suggested market per open line on a trip through several markets (48c): a pure ranking over
 /// what the household stored itself, in this order: the usual market of its product (11c), a
-/// lower last paid price (#159), the kind of shop for substitutes and free-from items (48e).
+/// lower last paid price (#159), the kind of shop for free-from items (48e).
 /// Never a stock or availability claim and no shop data (rejected.md). Only lines that are not
 /// yet placed at one of the trip's markets get one: a market a person chose stays. Pure, no I/O.
 /// </summary>
@@ -74,6 +74,11 @@ public static partial class MarketSuggestions
 
             // "Anywhere" is bought at the current stop; a market off the trip is not bought on it.
             var buyAt = line.MarketId is null ? trip[0] : null;
+            if (UsualHere(line, products, buyAt))
+            {
+                continue; // the household's own product is bought right here: a cheaper market never overrides it
+            }
+
             if ((Usual(line, trip, products, buyAt) ?? Cheaper(line, trip, prices, buyAt) ?? Kind(line, trip, buyAt)) is { } suggestion)
             {
                 result.Add(suggestion);
@@ -92,6 +97,13 @@ public static partial class MarketSuggestions
         ArgumentNullException.ThrowIfNull(line);
         return FreeFromName().IsMatch(line.Name);
     }
+
+    /// <summary>The household's product for the item (11c) is bought at the current stop.</summary>
+    private static bool UsualHere(ShoppingLine line, IReadOnlyDictionary<string, ItemProduct> products, Market? buyAt) =>
+        buyAt is not null
+        && products.TryGetValue(line.Key, out var product)
+        && product.Market is { } name
+        && ShoppingPriceStore.SameMarket(buyAt.Name, name);
 
     private static MarketSuggestion? Usual(ShoppingLine line, IReadOnlyList<Market> trip, IReadOnlyDictionary<string, ItemProduct> products, Market? buyAt)
     {

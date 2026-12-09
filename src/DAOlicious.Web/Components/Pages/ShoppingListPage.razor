@@ -224,6 +224,7 @@ else
 
     /// <summary>Set after creating or ending the Bring! link: the share sheet opens again.</summary>
     [SupplyParameterFromQuery(Name = ShoppingEndpoints.ShareParam)] private string? OpenShare { get; set; }
+    [SupplyParameterFromQuery(Name = ShoppingMarketEndpoints.SuggestParam)] private int? SuggestTaken { get; set; }
 
     /// <summary>Set after noting prices: the ticked-off lines stay open to show the confirmation.</summary>
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? NotedPrices { get; set; }
@@ -232,7 +233,6 @@ else
     [SupplyParameterFromQuery(Name = ProductEndpoints.ScanParam)] private string? ScanStep { get; set; }
 
     [SupplyParameterFromQuery(Name = ProductEndpoints.JobParam)] private Guid? ScanJob { get; set; }
-
     [SupplyParameterFromQuery(Name = ProductEndpoints.InvalidParam)] private string? ScanInvalid { get; set; }
 
     [SupplyParameterFromQuery(Name = ProductEndpoints.BusyParam)] private string? ScanBusy { get; set; }
@@ -304,7 +304,7 @@ else
         @if (_trip is not null)
         {
             <TripMarketCard Market="_trip" Next="@([.. _tripMarkets.Skip(1)])" Open="@(_sections.Where(x => x.MarketId is not null).ToDictionary(x => x.MarketId!, x => x.Open))" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" Groups="_groups" />
-            <ShopMarketSuggest Open="_open" Trip="_tripMarkets" />
+            <ShopMarketSuggest Open="_open" Trip="_tripMarkets" Expanded="@(SuggestTaken == 1)" />
         }
     };
 
