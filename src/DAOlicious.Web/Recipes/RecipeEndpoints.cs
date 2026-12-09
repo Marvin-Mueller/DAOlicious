@@ -194,6 +194,7 @@ public static class RecipeEndpoints
         });
 
         _ = app.MapRecipeMediaEndpoints();
+        _ = app.MapOwnVersionEndpoints();
         return app.MapRecipeSharing();
     }
 
