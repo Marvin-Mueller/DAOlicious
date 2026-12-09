@@ -66,8 +66,6 @@ public static class TraitText
     public static IReadOnlyList<(TextRef Hint, FoodTraits[] Traits)> HintsFor(IEnumerable<FoodTraits> traits) =>
         [.. traits.Where(Hints.ContainsKey).GroupBy(t => Hints[t].Key).Select(g => (Hints[g.First()], g.ToArray()))];
 
-    private static readonly TextRef FodmapHint = new("People.Allergies.Fodmap.Hint");
-
     private static readonly Dictionary<FoodTraits, TextRef> Hints = new()
     {
         [FoodTraits.Nickel] = new TextRef("People.Allergies.Nickel.Hint"),
@@ -76,12 +74,12 @@ public static class TraitText
         // Salicylate tables disagree far more than the SIGHI list; say so once, where the trait is chosen.
         [FoodTraits.Salicylates] = new TextRef("People.Allergies.Salicylates.Hint"),
 
-        // FODMAP tables (Monash, FODMAP Friendly, the literature) disagree on fructans, GOS and
-        // polyols far more than on fructose: one shared note for the four (idea from #393).
-        [FoodTraits.Fructans] = FodmapHint,
-        [FoodTraits.Gos] = FodmapHint,
-        [FoodTraits.Sorbitol] = FodmapHint,
-        [FoodTraits.Mannitol] = FodmapHint,
+        // Published FODMAP tables disagree on fructans, GOS and polyols and vary with variety and
+        // ripeness: one shared note for the four, said once per chip block (idea from #393).
+        [FoodTraits.Fructans] = new TextRef("People.Allergies.Fodmap.Hint"),
+        [FoodTraits.Gos] = new TextRef("People.Allergies.Fodmap.Hint"),
+        [FoodTraits.Sorbitol] = new TextRef("People.Allergies.Fodmap.Hint"),
+        [FoodTraits.Mannitol] = new TextRef("People.Allergies.Fodmap.Hint"),
 
         // Most people with a pine-nut allergy tick the common "nuts" chip and never open "All".
         [FoodTraits.TreeNuts] = new TextRef("People.Allergies.TreeNuts.Hint"),
