@@ -34,14 +34,15 @@ public sealed partial record RecipeListView
 
     /// <summary>
     /// What of the recipe is there: the pantry when "Cook with what I have" is on, plus the typed
-    /// words. No match when both are off or empty.
+    /// words. A line cooked with a substitute for the party is covered by the substitute at home,
+    /// not by the original. No match when both are off or empty.
     /// </summary>
     public PantryMatch AtHome(RecipeListItem recipe, IReadOnlyList<PantryItem>? pantry)
     {
         IReadOnlyList<string> home = FromPantry && pantry is { Count: > 0 } ? [.. pantry.Select(p => p.Name)] : [];
         return recipe is null || (home.Count == 0 && !HasHave)
             ? PantryMatch.None
-            : PantryCoverage.Of(recipe.CanonicalNames, home, HaveWords);
+            : PantryCoverage.Of(recipe.CanonicalNames, home, HaveWords, recipe.Swaps);
     }
 
     /// <summary>At most this many names are offered while typing.</summary>

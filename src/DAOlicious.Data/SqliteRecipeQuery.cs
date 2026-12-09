@@ -43,7 +43,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         // Rows come sorted by stored verdict and title, so filtering keeps the order.
         List<RecipeListItem> results = [.. HouseholdRows()
             .Where(r => Matches(filter, r.StoredVerdict, r.StoredUnfixableCore))
-            .Select(r => Item(r, r.StoredVerdict, r.StoredUnfixableCore, Summary(r.DefaultRelevant, language), r.Scores?.Default))];
+            .Select(r => Item(r, r.StoredVerdict, r.StoredUnfixableCore, r.DefaultRelevant, language, r.Scores?.Default))];
         return Localize(results, language);
     }
 
@@ -53,9 +53,11 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         && (!filter.OnlyVerdict.HasValue || verdict == filter.OnlyVerdict.Value)
         && !(filter.OnlyWithoutUnfixableCore == true && unfixable);
 
-    private static RecipeListItem Item(ListRow r, Verdict verdict, bool unfixable, string[] summary, RecipeScore? score) => new(
-        r.Id, r.Title, r.SourceUrl, verdict, unfixable, summary, r.Legacy, r.ImagePath, r.TotalTime, r.SearchNames,
-        r.Tags, r.AddedAt, r.Traits, r.CanonicalNames, MainIngredients: r.MainNames, Score: score, Season: r.Season);
+    private static RecipeListItem Item(
+        ListRow r, Verdict verdict, bool unfixable, IReadOnlyList<FlaggedIngredientDto> relevant, ContentLanguage language, RecipeScore? score) => new(
+        r.Id, r.Title, r.SourceUrl, verdict, unfixable, Summary(relevant, language), r.Legacy, r.ImagePath, r.TotalTime, r.SearchNames,
+        r.Tags, r.AddedAt, r.Traits, r.CanonicalNames, MainIngredients: r.MainNames, Score: score, Season: r.Season,
+        Swaps: Swaps(relevant));
 
     /// <summary>Translated titles (where stored) and the list re-sorted by them.</summary>
     private List<RecipeListItem> Localize(List<RecipeListItem> items, ContentLanguage language)
@@ -170,7 +172,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
             var (verdict, unfixable, relevant) = RecipeEvaluation.Evaluate(row.Flags, row.Ingredients, audience);
             if (Matches(filter, verdict, unfixable))
             {
-                results.Add(Item(row, verdict, unfixable, Summary(relevant, language), row.Scores?.For(row.Flags, audience)));
+                results.Add(Item(row, verdict, unfixable, relevant, language, row.Scores?.For(row.Flags, audience)));
             }
         }
 

@@ -234,6 +234,8 @@ public sealed partial class SqliteRecipeQueryTests : IDisposable
         var pasta = Assert.Single(results, r => r.Id == "yellow-1");
         Assert.Equal(Verdict.Yellow, pasta.Verdict);
         Assert.Equal(["Sahne"], pasta.FlagSummary);
+        Assert.Equal([new LineSwap("sahne", "Laktosefreie Sahne")], pasta.Swaps);
+        Assert.Null(shakshuka.Swaps);
     }
 
     [Fact]
