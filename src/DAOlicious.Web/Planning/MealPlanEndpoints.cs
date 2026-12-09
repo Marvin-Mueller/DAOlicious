@@ -112,7 +112,7 @@ public static class MealPlanEndpoints
         });
 
         _ = app.MapPost("/woche/planen", (
-            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, MealPlanStore plan) =>
+            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, Guests.GuestHost host) =>
         {
             var id = form["recipeId"].ToString();
             var recipe = string.IsNullOrWhiteSpace(id) ? null : recipes.GetById(id, LanguagePreference.Resolve(ctx).Content);
@@ -128,7 +128,7 @@ public static class MealPlanEndpoints
                 return Results.LocalRedirect(recipeUrl);
             }
 
-            var added = plan.Add(day, meal, recipe.Id, recipe.Title, audiences.Resolve(ctx).Key, today);
+            var added = host.Plan(day, meal, recipe.Id, recipe.Title, audiences.Resolve(ctx).Key, today);
             if (!added)
             {
                 return Results.LocalRedirect($"{recipeUrl}?{PlannedParam}=voll");
@@ -170,7 +170,7 @@ public static class MealPlanEndpoints
         });
 
         // "Move" on a planned dish: another day and meal; party, leftovers mark and fresh lines follow.
-        _ = app.MapPost("/woche/verschieben", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan, ShoppingListStore list) =>
+        _ = app.MapPost("/woche/verschieben", (IFormCollection form, AudienceResolver audiences, Guests.GuestHost host, ShoppingListStore list) =>
         {
             var today = audiences.Today();
             var back = WeekUrl(ParseDay(form[WeekParam]) ?? today);
@@ -179,7 +179,7 @@ public static class MealPlanEndpoints
                 return Results.LocalRedirect(back);
             }
 
-            var move = plan.Move(form["id"].ToString(), day, meal, today);
+            var move = host.Move(form["id"].ToString(), day, meal, today);
             if (move.Result == PlanMoveResult.Full)
             {
                 return Results.LocalRedirect($"{back}&{MovedParam}=voll");
@@ -196,7 +196,7 @@ public static class MealPlanEndpoints
         // "Fill the week": a green dinner for every open evening, for the party under "Today for".
         _ = app.MapPost("/woche/fuellen", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, RecipeExtrasStore extras, PlanSettingsStore settings, Shopping.ShoppingPriceStore prices) =>
+            MealPlanStore plan, Guests.GuestHost host, RecipeExtrasStore extras, PlanSettingsStore settings, Shopping.ShoppingPriceStore prices) =>
         {
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
@@ -217,7 +217,7 @@ public static class MealPlanEndpoints
                     recipes, language, audience, extras, paid)
                 : null;
             var result = WeekFill.Fill(evaluated, all, meals, weekStart, today, planned, mode, budget);
-            var filled = result.Picks.Count(s => plan.Add(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
+            var filled = result.Picks.Count(s => host.Plan(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
             var modeQuery = liked ? $"&{ModeParam}={WeekFillMode.LikedValue}" : string.Empty;
             var budgetQuery = result.StoppedAtBudget ? $"&{BudgetReachedParam}=1" : string.Empty;
             return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}{modeQuery}{budgetQuery}");
