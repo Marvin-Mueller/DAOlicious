@@ -116,7 +116,7 @@ their structural decision above, their design moved to
 - 0057 "Surprise me" fills the week from dishes everyone liked, as a mode of "Fill the week": moved to [features/surprise-me.md](../features/surprise-me.md)
 - 0058 Cooking course paths: content files that point at kinds of dishes, progress read from "Vertragen?": moved to [features/course-paths.md](../features/course-paths.md)
 - 0059 Cookbook pages: the book is a household detail of the recipe, not a source URL: moved to [plans/cookbook-pages.md](../plans/cookbook-pages.md)
-- 0060 Step photos and videos: source images stored per step at ingest, own photos as household extras: moved to [plans/step-media.md](../plans/step-media.md)
+- 0060 Step photos and videos: source images stored per step at ingest, own photos as household extras: moved to [features/step-media.md](../features/step-media.md)
 - 0061 Plate photo: today's dishes first, a photo only picks among the household's own recipes: moved to [features/plate-photo.md](../features/plate-photo.md)
 - 0062 Our version of a recipe: a household base text next to the original: moved to [plans/our-version.md](../plans/our-version.md)
 - 0063 Nutrient gaps: compare the person with their own weeks before the phase, fibre and calcium only: moved to [plans/nutrient-gaps.md](../plans/nutrient-gaps.md)

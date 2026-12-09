@@ -1,4 +1,4 @@
-/* Pictures per step (docs/plans/step-media.md, wish 41b): the source's picture under the step text in the
+/* Pictures per step (docs/features/step-media.md, wish 41b): the source's picture under the step text in the
    cooking mode, at most 40 % of the screen high; caption and video link quiet below it.
    On the recipe page only a small camera mark at the start of a step with media. */
 .cook-step__media {
@@ -41,3 +41,10 @@
     color: var(--color-text-2);
 }
 .steps__media .icon { width: 1rem; height: 1rem; }
+
+/* Own step pictures (docs/features/step-media.md point 4): the wrapper only marks the screen to come back to;
+   "Foto zu diesem Schritt" is a quiet button under the step, removing sits in the caption. */
+.cook-step__pics { display: contents; }
+.cook-step__add { margin-top: var(--space-4); }
+.cook-step__caption > span { flex: 1; }
+.cook-step__remove { display: inline-flex; margin: 0; }
