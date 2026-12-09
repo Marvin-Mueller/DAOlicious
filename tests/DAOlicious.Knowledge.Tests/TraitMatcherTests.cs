@@ -186,7 +186,7 @@ public class TraitMatcherTests
     public void Alternatives_ComeFromMatchedEntries()
     {
         var match = Matcher.Match("sojasauce");
-        var tamari = Assert.Single(match.HeadEntries.SelectMany(e => e.Alternatives));
+        var tamari = Assert.Single(match.HeadEntries.SelectMany(e => e.Alternatives), a => a.ToDisplay == "Tamari ohne Weizen");
         Assert.Equal(FoodTraits.Gluten, tamari.FixesTraits);
     }
 

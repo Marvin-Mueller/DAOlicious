@@ -590,3 +590,10 @@ Butter zum Ausbraten                   => Milk ; -
 200 g Pflanzenquark                    => - ; Soy, Gluten
 150 g Pflanzenfrischkäse               => - ; TreeNuts, AllNutKinds, Soy, Gluten
 100 g Pflanzenkäse, gerieben           => - ; TreeNuts, AllNutKinds, Soy
+
+# --- seed and coconut swaps for nuts, peanut, sesame and soy (SEED) ---
+100 g Sonnenblumenkerne, gemahlen      => - ; -
+3 EL Sonnenblumenkernmus               => - ; -
+2 EL Kokos-Aminos                      => - ; -
+2 EL Kokosaminos                       => - ; -
+2 EL Tahini                            => Sesame ; -

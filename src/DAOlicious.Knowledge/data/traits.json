@@ -33,6 +33,8 @@
   //          elimination diet food lists; only foods "high"/"very high" in every source
   //   [EGG]  Egg substitutes in baking, amounts per egg: UW-Madison Extension and
   //          Illinois Extension (see sources.md)
+  //   [SEED] Seed swaps for nuts, peanut, sesame and soy: Allergy & Asthma Network and Kids
+  //          With Food Allergies substitution pages; coconut aminos: Healthline (see sources.md)
   //
   // Fields:
   //   key       Word part, lower case. Umlauts/accents are folded on load.
@@ -136,8 +138,10 @@
     { "key": "johannisbrotkernmehl","match": "part" },
     { "key": "guarkernmehl",        "match": "part" },
     { "key": "pfeilwurzelmehl",     "match": "part" },
-    { "key": "mandelmehl",          "match": "part", "contains": ["TreeNuts", "Almond", "Nickel"] },
-    { "key": "haselnussmehl",       "match": "part", "contains": ["TreeNuts", "Hazelnut", "Nickel"] },
+    { "key": "mandelmehl",          "match": "part", "contains": ["TreeNuts", "Almond", "Nickel"],
+      "alternatives": [ { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." } ] },
+    { "key": "haselnussmehl",       "match": "part", "contains": ["TreeNuts", "Hazelnut", "Nickel"],
+      "alternatives": [ { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." } ] },
     { "key": "sojamehl",            "match": "part", "contains": ["Soy", "Gos", "Nickel"] },
     { "key": "lupinenmehl",         "match": "part", "contains": ["Lupin", "Nickel"] },
     { "key": "paniermehl",  "match": "part",   "contains": ["Gluten", "Fructans"],
@@ -378,9 +382,13 @@
     // ======================= Soy [EU] =======================
     { "key": "soja",        "match": "part", "protein": true, "contains": ["Soy", "Nickel"] },
     { "key": "sojasauce",   "match": "part",   "contains": ["Soy", "Gluten", "Nickel"], "note": "Usually brewed with wheat",
-      "alternatives": [ { "toDisplay": "Tamari ohne Weizen", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Etikett prüfen: als glutenfrei gekennzeichnet." } ] },
+      "alternatives": [
+        { "toDisplay": "Tamari ohne Weizen", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Etikett prüfen: als glutenfrei gekennzeichnet." },
+        { "toDisplay": "Kokos-Aminos", "toCanonical": "kokosaminos", "context": "Any", "quality": "Noticeable", "fixes": ["Soy", "Gluten", "Nickel"], "note": "Würzsauce aus vergorenem Kokosblütensaft, ohne Soja und Weizen; milder, leicht süsslich und weniger salzig. Vergoren wie Sojasauce, hilft also nicht bei Histamin." } ] },
     { "key": "sojasosse",   "match": "part",   "contains": ["Soy", "Gluten", "Nickel"],
-      "alternatives": [ { "toDisplay": "Tamari ohne Weizen", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Etikett prüfen: als glutenfrei gekennzeichnet." } ] },
+      "alternatives": [
+        { "toDisplay": "Tamari ohne Weizen", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Etikett prüfen: als glutenfrei gekennzeichnet." },
+        { "toDisplay": "Kokos-Aminos", "toCanonical": "kokosaminos", "context": "Any", "quality": "Noticeable", "fixes": ["Soy", "Gluten", "Nickel"], "note": "Würzsauce aus vergorenem Kokosblütensaft, ohne Soja und Weizen; milder, leicht süsslich und weniger salzig. Vergoren wie Sojasauce, hilft also nicht bei Histamin." } ] },
     { "key": "shoyu",       "match": "part",   "contains": ["Soy", "Gluten", "Nickel"] },
     { "key": "tamari",      "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten"] },
     { "key": "kecap",       "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten"] },
@@ -520,7 +528,8 @@
     { "key": "butterschmalz","match": "part",  "contains": ["Milk"], "lactose": "Low" },
     { "key": "ghee",        "match": "part",   "contains": ["Milk"], "lactose": "Low" },
     { "key": "nussbutter",  "match": "word",   "contains": ["Milk"], "lactose": "Low", "note": "Brown butter (beurre noisette)" },
-    { "key": "erdnussbutter","match": "part",  "contains": ["Peanut", "Nickel"] },
+    { "key": "erdnussbutter","match": "part",  "contains": ["Peanut", "Nickel"],
+      "alternatives": [ { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Peanut"], "note": "Streicht und bindet ähnlich, schmeckt nach Kernen statt nach Erdnuss; Etikett prüfen, ob Spuren von Erdnüssen ausgeschlossen sind." } ] },
     { "key": "kakaobutter", "match": "part" },
     { "key": "sheabutter",  "match": "part" },
     { "key": "mandelbutter","match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"] },
@@ -606,8 +615,10 @@
     { "key": "nuesse",      "match": "part",   "contains": ["TreeNuts", "Nickel"] },
     { "key": "nussmischung","match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Peanut"] },
     { "key": "studentenfutter", "match": "part", "contains": ["TreeNuts", "Fructose", "Nickel"], "may": ["Peanut", "Sulphites"] },
-    { "key": "haselnuss",   "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"] },
-    { "key": "haselnuesse", "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"] },
+    { "key": "haselnuss",   "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"],
+      "alternatives": [ { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." } ] },
+    { "key": "haselnuesse", "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"],
+      "alternatives": [ { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." } ] },
     { "key": "walnuss",     "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"] },
     { "key": "walnuesse",   "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"] },
     { "key": "baumnuss",    "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "note": "Swiss word for walnut" },
@@ -617,7 +628,8 @@
     { "key": "paranuss",    "match": "part",   "contains": ["TreeNuts", "BrazilNut", "Nickel"] },
     { "key": "pistazie",    "match": "part",   "contains": ["TreeNuts", "Pistachio", "Gos", "Nickel"] },
     { "key": "macadamia",   "match": "part",   "contains": ["TreeNuts", "Macadamia", "Nickel"] },
-    { "key": "mandel",      "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"] },
+    { "key": "mandel",      "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"],
+      "alternatives": [ { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." } ] },
     { "key": "marzipan",    "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"] },
     { "key": "krokant",     "match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Milk", "Peanut"] },
     // A single nut names its sub-trait too (wish 10a); entries that name no single nut
@@ -730,7 +742,10 @@
 
     // ======================= Sesame [EU] =======================
     { "key": "sesam",       "match": "part",   "contains": ["Sesame"] },
-    { "key": "tahin",       "match": "part",   "contains": ["Sesame"] },
+    { "key": "tahin",       "match": "part",   "contains": ["Sesame"],
+      "alternatives": [ { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." } ] },
+    { "key": "tahini",      "match": "part",   "contains": ["Sesame"],
+      "alternatives": [ { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." } ] },
     { "key": "gomasio",     "match": "part",   "contains": ["Sesame"] },
     { "key": "hummus",      "match": "part",   "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "zaatar",      "match": "part",   "may": ["Sesame"] },
