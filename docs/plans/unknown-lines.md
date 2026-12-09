@@ -1,6 +1,6 @@
 # Say what we do not know: unknown recipe lines
 
-- Status: plan (stage `unknown-lines-fit`), 2026-12-09, automatic (core track, core source C4)
+- Status: stage 1 built, 2026-12-09, automatic (core track, core source C4)
 - Decision: [ADR 0070](../adr/0070-knowledge-gaps-as-flags.md)
 - Extends: [ADR 0007](../adr/0007-diets-and-allergens.md) (traits), [ADR 0019](../adr/0019-re-rating-after-updates.md)
   (re-rating), [ADR 0032](../adr/0032-products-as-one-line-per-ingredient-recipes.md) (products are
@@ -11,8 +11,9 @@
 | Stage | Slug | What | State |
 |---|---|---|---|
 | 0 | `unknown-lines-fit` | This plan and ADR 0070 | this PR |
-| 1 | `unknown-lines` | Ingest marks gaps per line, flags version 7, the "why" panel names them, coverage count in `/ops/status`, help text. **No verdict changes.** | in progress |
-| 2 | `unknown-lines-verdict` | A gap that counts for a person caps Green at Yellow with the step "Selbst prüfen", once the coverage gate below holds | open, after stage 1 and the gate |
+| 1 | `unknown-lines` | Ingest marks gaps per line, flags version 7, the "why" panel names them, help text. **No verdict changes.** | this PR |
+| 1b | `unknown-lines-coverage` | Coverage count in `ingest_meta`, shown by `/ops/status` (design step 5) | open, after stage 1 |
+| 2 | `unknown-lines-verdict` | A gap that counts for a person caps Green at Yellow with the step "Selbst prüfen", once the coverage gate below holds | open, after stage 1b and the gate |
 
 ## Problem
 
@@ -113,6 +114,9 @@ ask. And the most frequent missing names become the work list for the knowledge 
    names into knowledge-base rows with a source.
 6. Products: `IngestProcessor.UnknownNames` uses the same `GapOf` (only `Unknown` counts for
    products, as today), so a neutral food stops making a product "not sure".
+6a. Menus (eating out, ADR 0033) keep no load-less gap flags in stage 1: a dish has its own
+   uncertainty ("likely" lines); a flag with a load keeps its `gap` field. "Hidden-ingredient
+   entry" in step 2 turned out not to apply: hidden ingredients are dish types, not foods.
 
 ### Runtime
 

@@ -1,6 +1,6 @@
 {
   "About.Disclaimer": "Keis medizinischs Verspräche: «Passt» heisst verträglich laut Lischte. Dini Gränze teschtisch du säuber.",
-  "About.Text": "Mir prüefe jedi Zuetat uf Histamin, Laktose, Fruktose, Sorbit u di angere FODMAP-Gruppe, Salicylate, Nickel, Nachtschattegwächs, Hülsefrücht, Allergene, d Ernährig u aues angere, wo bi re Person iigstellt isch. We ne tragendi Zuetat nid passt u ke Ersatz het, giut ds Rezäpt aus «Passt nid».",
+  "About.Text": "Mir prüefe jedi Zuetat uf Histamin, Laktose, Fruktose, Sorbit u di angere FODMAP-Gruppe, Salicylate, Nickel, Nachtschattegwächs, Hülsefrücht, Allergene, d Ernährig u aues angere, wo bi re Person iigstellt isch. We ne tragendi Zuetat nid passt u ke Ersatz het, giut ds Rezäpt aus «Passt nid». Zuetate, wo uf keire vo üsne Liste stö, nenne mir under «Warum?»: Si zelle nie eifach als unbedänklech.",
   "About.Title": "So bewärte mir",
   "App.Description": "Rezäpt, Wuchenplan u Ichoufsliste für Hushäut mit Unverträglichkeite: pro Person bewärtet, mit Ersatz.",
   "Audience.All": "Aui",
@@ -378,7 +378,7 @@
   "Help.Paths.Q": "Was si Chochkürs?",
   "Help.Paths.A": "E Chochkurs isch e churzi Reie us Hintergründ u Gricht, zum Bischpiu für e Afang mit histaminarmer Chuchi. D Gricht chöme us dyne eigete Rezäpt, passend zu „Hüt für“. E Schritt zeut aus gchochet, sobau öpper nach em Choche „Wie isch es gsi?“ beantwortet. Du fingsch d Chochkürs under „Hintergründ“ u wäret ere Uslassdiät im Tagebuech.",
   "Help.Version": "Version {0} · {1}",
-  "Help.Verdict.A": "«Passt» geit so, wi's isch. «Mit Aapassig» passt, we du di gnannte Zuetate ersetzisch oder weglosch. «Passt nid»: E tragendi Zuetat passt nid u lat sech nid ersetze.",
+  "Help.Verdict.A": "«Passt» geit so, wi's isch. «Mit Aapassig» passt, we du di gnannte Zuetate ersetzisch oder weglosch. «Passt nid»: E tragendi Zuetat passt nid u lat sech nid ersetze. Zuetate, wo ke Liste vo üs kennt, stö under «Warum?» zum sälber prüefe.",
   "Help.Verdict.Q": "Was bedütet d Ampele?",
   "Help.Voice.A": "Ja, wo dr Browser Sprach uf em Grät erkennt (hüt Chrome und Edge uf Android und am Computer): Tipp im Chochmodus obe ufs Mikrofon und säg „weiter“, „zurück“, „vorlesen“, „Timer starten“, „eine Minute mehr“, „Timer stoppen“ oder „Stopp“. Was du seisch, blibt uf em Grät; wo das nid geit, chunnt ds Mikrofon gar nid. Uf em iPhone cha dr Chochmodus Schritte vorläse, aber no nid zuelose. Nach 30 Minute ohni Befäu hört er vo säuber uf. Tippsch obe uf e Lutsprächer, list er jede nöie Schritt vor, ou uf em iPhone.",
   "Help.Plain.Q": "Was macht «Eifach» bi de Täxte?",
