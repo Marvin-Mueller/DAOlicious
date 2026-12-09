@@ -86,7 +86,7 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # 34b, techniques.py); NULL = older row, not tagged yet; [] = tagged, nothing found.
     ("techniques_json", "TEXT"),
     # step_media_json: picture and video link per step, aligned with instructions_json
-    # (docs/plans/step-media.md, wish 41b, step_media.py); NULL = none, or an older row.
+    # (docs/features/step-media.md, wish 41b, step_media.py); NULL = none, or an older row.
     ("step_media_json", "TEXT"),
     # step_tags_json: tags per step (docs/plans/kids.md point 5, kids_steps.py); NULL = untagged.
     ("step_tags_json", "TEXT"),

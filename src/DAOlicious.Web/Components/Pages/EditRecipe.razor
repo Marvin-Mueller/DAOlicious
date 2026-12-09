@@ -93,6 +93,8 @@ else
 
         // The book is household knowledge (docs/plans/cookbook-pages.md): stored right away, not part of the re-rating.
         Extras.SetBook(_recipe.Id, Form.Book);
+        // Own pictures of steps the edit removes move to the recipe's photos (docs/features/step-media.md point 4).
+        Extras.KeepStepPhotos(_recipe.Id, Form.StepLines.Count);
         var draftId = Drafts.CreateEdit(new RecipeEdit(
             _recipe.Id, Form.Title!, Form.IngredientLines, Form.StepLines, numbers.PrepTimeMinutes, numbers.CookTimeMinutes,
             _recipe.RestTimeMinutes, numbers.TotalTimeMinutes, _recipe.SourceUrl, _recipe.Servings));
