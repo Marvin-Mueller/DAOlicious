@@ -1,0 +1,39 @@
+/* "Avoid traces too" (ADR 0032 item 6): a switch only while its trait's chip is ticked,
+ * the whole set only while one of them is. Same pattern as small-amounts.css. */
+.person-form:not(:has(input[name="avoid"][value="Gluten"]:checked)) .traces-too__switch[data-trait="Gluten"],
+.person-form:not(:has(input[name="avoid"][value="Milk"]:checked)) .traces-too__switch[data-trait="Milk"],
+.person-form:not(:has(input[name="avoid"][value="Egg"]:checked)) .traces-too__switch[data-trait="Egg"],
+.person-form:not(:has(input[name="avoid"][value="TreeNuts"]:checked)) .traces-too__switch[data-trait="TreeNuts"],
+.person-form:not(:has(input[name="avoid"][value="Almond"]:checked)) .traces-too__switch[data-trait="Almond"],
+.person-form:not(:has(input[name="avoid"][value="Hazelnut"]:checked)) .traces-too__switch[data-trait="Hazelnut"],
+.person-form:not(:has(input[name="avoid"][value="Walnut"]:checked)) .traces-too__switch[data-trait="Walnut"],
+.person-form:not(:has(input[name="avoid"][value="Cashew"]:checked)) .traces-too__switch[data-trait="Cashew"],
+.person-form:not(:has(input[name="avoid"][value="Pistachio"]:checked)) .traces-too__switch[data-trait="Pistachio"],
+.person-form:not(:has(input[name="avoid"][value="Pecan"]:checked)) .traces-too__switch[data-trait="Pecan"],
+.person-form:not(:has(input[name="avoid"][value="BrazilNut"]:checked)) .traces-too__switch[data-trait="BrazilNut"],
+.person-form:not(:has(input[name="avoid"][value="Macadamia"]:checked)) .traces-too__switch[data-trait="Macadamia"],
+.person-form:not(:has(input[name="avoid"][value="Peanut"]:checked)) .traces-too__switch[data-trait="Peanut"],
+.person-form:not(:has(input[name="avoid"][value="Soy"]:checked)) .traces-too__switch[data-trait="Soy"],
+.person-form:not(:has(input[name="avoid"][value="Fish"]:checked)) .traces-too__switch[data-trait="Fish"],
+.person-form:not(:has(input[name="avoid"][value="Crustaceans"]:checked)) .traces-too__switch[data-trait="Crustaceans"],
+.person-form:not(:has(input[name="avoid"][value="Molluscs"]:checked)) .traces-too__switch[data-trait="Molluscs"],
+.person-form:not(:has(input[name="avoid"][value="Sesame"]:checked)) .traces-too__switch[data-trait="Sesame"],
+.person-form:not(:has(input[name="avoid"][value="Celery"]:checked)) .traces-too__switch[data-trait="Celery"],
+.person-form:not(:has(input[name="avoid"][value="Mustard"]:checked)) .traces-too__switch[data-trait="Mustard"],
+.person-form:not(:has(input[name="avoid"][value="Lupin"]:checked)) .traces-too__switch[data-trait="Lupin"],
+.person-form:not(:has(input[name="avoid"][value="Sulphites"]:checked)) .traces-too__switch[data-trait="Sulphites"],
+.person-form:not(:has(input[name="avoid"][value="Legumes"]:checked)) .traces-too__switch[data-trait="Legumes"],
+.person-form:not(:has(input[name="avoid"][value="Gluten"]:checked, input[name="avoid"][value="Milk"]:checked, input[name="avoid"][value="Egg"]:checked, input[name="avoid"][value="TreeNuts"]:checked, input[name="avoid"][value="Almond"]:checked, input[name="avoid"][value="Hazelnut"]:checked, input[name="avoid"][value="Walnut"]:checked, input[name="avoid"][value="Cashew"]:checked, input[name="avoid"][value="Pistachio"]:checked, input[name="avoid"][value="Pecan"]:checked, input[name="avoid"][value="BrazilNut"]:checked, input[name="avoid"][value="Macadamia"]:checked, input[name="avoid"][value="Peanut"]:checked, input[name="avoid"][value="Soy"]:checked, input[name="avoid"][value="Fish"]:checked, input[name="avoid"][value="Crustaceans"]:checked, input[name="avoid"][value="Molluscs"]:checked, input[name="avoid"][value="Sesame"]:checked, input[name="avoid"][value="Celery"]:checked, input[name="avoid"][value="Mustard"]:checked, input[name="avoid"][value="Lupin"]:checked, input[name="avoid"][value="Sulphites"]:checked, input[name="avoid"][value="Legumes"]:checked)) .traces-too {
+    display: none;
+}
+
+.traces-too {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-line);
+}
+
+.traces-too__title {
+    margin: 0 0 var(--space-1);
+    font-weight: 600;
+}

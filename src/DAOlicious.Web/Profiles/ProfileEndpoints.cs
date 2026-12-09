@@ -107,10 +107,8 @@ public static class ProfileEndpoints
                 Tolerated = NoneAsNull(Words(form, "tolerated")),
                 ToleratedUpTo = ParseUpTo(form["toleratedUpTo"], form["upToWord"], form["upToGrams"]),
                 NotTolerated = NoneAsNull(Words(form, "notTolerated")),
-                // Hidden switches are posted too: keep one only for a trait the person avoids.
-                SmallAmountsFine = Components.UI.TraitText.Dosable
-                    .Where(t => avoid.HasFlag(t) && IsChecked(form, Components.UI.SmallAmountFields.Field(t)))
-                    .Aggregate(FoodTraits.None, (all, t) => all | t),
+                SmallAmountsFine = Switches(form, avoid, Components.UI.TraitText.Dosable, Components.UI.SmallAmountFields.Field),
+                TracesToo = Switches(form, avoid, Components.UI.TraitText.Traceable, Components.UI.TraceFields.Field),
             };
             // Person and household membership change in one step under the household's gate
             // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.
@@ -280,6 +278,13 @@ public static class ProfileEndpoints
 
     private static bool IsChecked(IFormCollection form, string name) =>
         string.Equals(form[name].ToString(), "true", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The per-trait switches under the allergy chips ("small amounts", "traces too"). Hidden
+    /// switches are posted too: keep one only for a trait the person avoids.
+    /// </summary>
+    private static FoodTraits Switches(IFormCollection form, FoodTraits avoid, IEnumerable<FoodTraits> traits, Func<FoodTraits, string> field) =>
+        traits.Where(t => avoid.HasFlag(t) && IsChecked(form, field(t))).Aggregate(FoodTraits.None, (all, t) => all | t);
 
     /// <summary>
     /// Only local, rooted paths ("/…", not "//…") are allowed as redirect target. A tour

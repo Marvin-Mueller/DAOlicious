@@ -44,10 +44,14 @@ public sealed record ProductFacts(
 /// <param name="State">What the ingest could read; anything but <see cref="ProductState.Ok"/> is not sure.</param>
 /// <param name="Missing">Label lines that were not recognised, as printed.</param>
 /// <param name="Problems">Flags that are problematic for at least one person (label order).</param>
-/// <param name="AvoidedTraces">"May contain" traits someone avoids; shown, never part of the light.</param>
+/// <param name="AvoidedTraces">"May contain" traits someone avoids; shown as their own line.</param>
 /// <param name="Lifted">
 /// Flags that would count but are only a small amount per serving by the label order, for someone
 /// who marked small amounts as fine (ADR 0032 item 5, stage 13d): they make the answer Yellow.
+/// </param>
+/// <param name="CountedTraces">
+/// "May contain" traits that someone avoids even as traces (<see cref="IntoleranceSettings.TracesToo"/>):
+/// they make the answer Red, whatever the list says (ADR 0032 item 6). Empty for everyone else.
 /// </param>
 public sealed record ProductAnswer(
     Verdict? Verdict,
@@ -55,7 +59,8 @@ public sealed record ProductAnswer(
     IReadOnlyList<string> Missing,
     IReadOnlyList<FlaggedIngredient> Problems,
     FoodTraits AvoidedTraces,
-    IReadOnlyList<FlaggedIngredient> Lifted)
+    IReadOnlyList<FlaggedIngredient> Lifted,
+    FoodTraits CountedTraces = FoodTraits.None)
 {
     /// <summary>True when the answer is a traffic light.</summary>
     public bool IsKnown => Verdict is not null;
@@ -67,19 +72,27 @@ public sealed record ProductAnswer(
     /// count as missing itself: its contents are known. Without problems and missing lines, a line
     /// that counts only because of a small amount per serving makes it Yellow, not Green: the
     /// amount holds for the producer's serving, so more than one serving can be too much.
+    /// A trace that someone avoids even as a trace is a known problem too: the answer is Red,
+    /// also when the list is missing or not recognised.
     /// </summary>
     public static ProductAnswer For(ProductFacts facts, IReadOnlyList<IntoleranceSettings> audience)
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(audience);
 
-        var avoided = audience.Aggregate(FoodTraits.None, (all, s) => all | s.EffectiveAvoid);
-        var traces = facts.Traces & avoided;
+        var (traces, counted) = TraceRule.For(facts.Traces, audience);
         if (facts.State != ProductState.Ok || facts.Lines.Count == 0)
         {
             // An "ok" row without lines (broken data) is as unknown as a missing list.
             var state = facts.State == ProductState.Ok ? ProductState.NoIngredients : facts.State;
-            return new ProductAnswer(null, state, [], [], traces, []);
+            Verdict? traceLight = counted != FoodTraits.None ? Domain.Verdict.Red : null;
+            return new ProductAnswer(traceLight, state, [], [], traces, [], counted);
+        }
+
+        if (counted != FoodTraits.None)
+        {
+            var listed = facts.Flags.Where(f => VerdictRule.IsProblematicForAny(f, audience)).ToList();
+            return new ProductAnswer(Domain.Verdict.Red, ProductState.Ok, MissingLines(facts.Lines, facts.Unknown), listed, traces, [], counted);
         }
 
         var problems = facts.Flags.Where(f => VerdictRule.IsProblematicForAny(f, audience)).ToList();

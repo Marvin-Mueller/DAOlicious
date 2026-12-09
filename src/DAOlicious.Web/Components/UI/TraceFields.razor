@@ -1,0 +1,26 @@
+@* "Avoid traces too" per allergen (ADR 0032 item 6), right under the allergy chips next to
+   "small amounts". Each switch only shows while its trait's chip is ticked (CSS :has in
+   traces.css), the whole set only while one is; the endpoint stores a switch only for an
+   avoided trait. Counts for scanned products only: recipes have no "may contain" list.
+   Form names "tracesToo-<Trait>". *@
+
+<div class="traces-too" role="group" aria-labelledby="traces-too-title">
+    <p class="traces-too__title" id="traces-too-title">@T["People.Traces"]</p>
+    <p class="hint">@T["People.Traces.Hint"]</p>
+    @foreach (var trait in TraitText.Traceable)
+    {
+        var field = Field(trait);
+        <label class="toggle toggle--sub traces-too__switch" data-trait="@trait" for="@field">
+            <span class="toggle__text"><span>@T["People.Traces.Trait", T.TraitName(trait)]</span></span>
+            <input type="checkbox" role="switch" class="switch" id="@field" name="@field" value="true" checked="@Strict.HasFlag(trait)" />
+        </label>
+    }
+</div>
+
+@code {
+    /// <summary>Traits whose traces the person avoids too.</summary>
+    [Parameter] public FoodTraits Strict { get; set; }
+
+    /// <summary>Form field of one trait's switch.</summary>
+    public static string Field(FoodTraits trait) => $"tracesToo-{trait}";
+}

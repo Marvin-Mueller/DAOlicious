@@ -25,6 +25,8 @@ are not bolted on.
    (8b) writes into the same state, it is not a third store: "tolerated" removes the trait
    from `Avoid`, "small amounts" sets `SmallAmountsFine`, "not tolerated" keeps `Avoid`. The
    date and the history of the test stay in the diary phase (ADR 0025).
+   "Avoid traces too" for scanned products is the second such option (mask `TracesToo`,
+   ADR 0032 item 6), offered for the allergens a label can name under "may contain".
 3. **Presets, not concepts.** "Low FODMAP" is a shortcut chip that ticks the five FODMAP traits
    and turns lactose on, like a diet expands to traits (ADR 0007). It is never stored; its chip
    shows as ticked while all six are chosen. Each group stays selectable alone.

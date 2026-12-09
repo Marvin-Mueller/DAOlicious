@@ -53,6 +53,13 @@ public static class TraitText
     ];
 
     /// <summary>
+    /// Traits a product label can name under "may contain" (ADR 0032 item 6): the EU allergens,
+    /// the single nuts and legumes (which cover soy, peanut and lupin). Each offers "traces too".
+    /// </summary>
+    public static readonly FoodTraits[] Traceable =
+        [.. Groups[0].Traits.SelectMany(t => t == FoodTraits.TreeNuts ? [t, .. SingleNuts] : new[] { t }), FoodTraits.Legumes];
+
+    /// <summary>
     /// A caution shown right under a trait's chip block wherever the trait appears in the picker
     /// (chosen, common or its group), so it is seen when the trait is offered and once it is chosen.
     /// Traits may share one caution; a chip block then shows it once (<see cref="HintsFor"/>).

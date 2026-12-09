@@ -46,10 +46,14 @@ must never be better than the data behind it (no medical promise).
    bound gives grams per serving and `TraitDoseRule.Classify` decides `small`/`large`. Open Food
    Facts' estimated percentages are never used ("nothing turns small by guessing", ADR 0028);
    without a declared bound or serving size the class is `unknown`.
-6. **Traces never change the light.** "May contain" is shown as its own line above the "why"
-   for every avoided allergen it names. Whether a person avoids traces too is a per-trait
-   option inside the trait ([ADR 0029](0029-intolerance-settings-that-scale.md)), not part of
-   this stage.
+6. **Traces change the light only for someone who avoids traces too.** "May contain" is shown
+   as its own line above the "why" for every avoided allergen it names. Whether a person avoids
+   traces too is a per-trait option inside the trait ([ADR 0029](0029-intolerance-settings-that-scale.md)):
+   the mask `IntoleranceSettings.TracesToo`, offered for the EU allergens, the single nuts and
+   legumes, and counting only for avoided traits (a family covers its members, so a "nuts" trace
+   counts for someone who avoids hazelnuts traces too). For such a person a named trace makes the
+   product Red, also when the list is missing or not recognised, and the trace becomes a "why" row
+   instead of its own line (`TraceRule`, pure). Recipes have no "may contain" list and never change.
 7. **Re-rating and freshness.** A rules update re-rates products from their stored lines like
    recipes (ADR 0019), without fetching. A scan of a product fetched more than 30 days ago
    shows the stored answer at once and starts one background refresh.
