@@ -39,7 +39,7 @@
                         @foreach (var kind in MarketKinds.Order)
                         {
                             <label class="segmented__item">
-                                <input type="radio" name="kind" value="@kind" checked="@(kind == MarketKinds.Supermarket)" class="visually-hidden" />@T[$"Markets.Own.Kind.{kind}"]
+                                <input type="radio" name="kind" value="@kind" checked="@(kind == MarketKinds.Supermarket)" class="visually-hidden" />@KindLabel(kind)
                             </label>
                         }
                     </div>
@@ -57,4 +57,11 @@
 @code {
     /// <summary>Whether the household already has the most own shops allowed.</summary>
     [Parameter] public bool Full { get; set; }
+
+    private string KindLabel(string kind) => kind switch
+    {
+        MarketKinds.Drugstore => T["Markets.Own.Kind.drugstore"],
+        MarketKinds.Organic => T["Markets.Own.Kind.organic"],
+        _ => T["Markets.Own.Kind.supermarket"],
+    };
 }
