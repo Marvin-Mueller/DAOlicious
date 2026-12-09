@@ -32,7 +32,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -185,9 +185,15 @@ def create_schema(conn: sqlite3.Connection) -> None:
             flags_version    INTEGER,
             rules_stamp      TEXT,
             source_modified  TEXT,
-            fetched_at       TEXT NOT NULL
+            fetched_at       TEXT NOT NULL,
+            source           TEXT NOT NULL DEFAULT 'off'
         )
     """)
+    # Where a product's list comes from (schema 12): 'off' = Open Food Facts, 'label' = the
+    # household's own label photo, read and checked by a person (scanner-label-photo).
+    product_columns = {row[1] for row in conn.execute("PRAGMA table_info(products)").fetchall()}
+    if "source" not in product_columns:
+        conn.execute("ALTER TABLE products ADD COLUMN source TEXT NOT NULL DEFAULT 'off'")
 
     # Written variants and own versions (variant_store.py).
     variant_store.create(conn)

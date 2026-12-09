@@ -139,3 +139,20 @@ must never be better than the data behind it (no medical promise).
   Problems and unrecognised lines still win, in that order.
 - Stored products get the classes with their next fetch (item 7, re-rating not built yet);
   until then their lines have no amount and count in full.
+
+## Addendum (2026-12-09, `scanner-label-photo`)
+
+- **Second source: the household's own label photo.** When Open Food Facts does not know a
+  barcode or has no German ingredient list, the answer offers "Photograph the label". The photo
+  becomes a draft folder (`kind.txt` = `label`, ADR 0011) and the ingest reads it with one
+  Claude request (`label_extract.py`) into name, brand, size, the German ingredient list as
+  printed and the "may contain" allergens. The photo is deleted once read. Nothing is rated
+  before a person has checked and saved the text in the scan sheet; then `product_import
+  --label` rates it exactly like an Open Food Facts list (same splitting, same scorer, same
+  lactose-free claim rules) and stores the row with `source` = `label` (schema 12).
+- **The answer names its source:** a `label` row says "From your label photo" with the save
+  date instead of "Daten: Open Food Facts".
+- **Refresh:** the 30-day refresh still asks Open Food Facts; it replaces a `label` row only
+  when Open Food Facts now has a German list. Otherwise the checked list stays.
+- **No serving size** is read from the photo, so the amount class of item 5 stays `unknown` for
+  such products until Open Food Facts has the product.

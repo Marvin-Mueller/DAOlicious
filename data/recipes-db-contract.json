@@ -1,6 +1,6 @@
 {
   "$comment": "Contract of recipes.db between the Python ingest (writes, write_db.py) and the C# runtime (reads, DAOlicious.Data). Tested on both sides (test_db_contract.py, RecipeDbContractTests, FlagsVersionContractTests). Change it only together with both sides: docs/data-contract.md, skill change-schema.",
-  "schemaVersion": 11,
+  "schemaVersion": 12,
   "flagsVersion": 7,
   "$tablesFingerprints": "SHA-256 of the canonical JSON of \"tables\" (sorted keys, no spaces) per schema version. A released entry is never edited: changing the tables needs a new schemaVersion with its own entry (test_db_contract.py).",
   "tablesFingerprints": {
@@ -14,7 +14,8 @@
     "8": "c786bfeeb3ab66e281159ee903c65c5f33ef435feecbe5ec9bd1808a96feb857",
     "9": "fcd7ddd2e4e3cf343744f97e2549d418a3c3c6177919aad429c6a486668945f9",
     "10": "846ebf3ba669742e2ec7396d80ff75057d8551ba49cf2d18dbf9bb8eedbdb40d",
-    "11": "3ffd5123b9dca8973cd1bbdaa6086d3f381cfe3554f3f174a1149d8ea1ca6438"
+    "11": "3ffd5123b9dca8973cd1bbdaa6086d3f381cfe3554f3f174a1149d8ea1ca6438",
+    "12": "c1ad5356448d2683441ffa1cf38b226040f62b07bb8de9677b9584e4118d41ed"
   },
   "tables": {
     "recipes": [
@@ -71,7 +72,8 @@
       { "name": "flags_version", "type": "INTEGER" },
       { "name": "rules_stamp", "type": "TEXT" },
       { "name": "source_modified", "type": "TEXT" },
-      { "name": "fetched_at", "type": "TEXT" }
+      { "name": "fetched_at", "type": "TEXT" },
+      { "name": "source", "type": "TEXT" }
     ],
     "recipe_variants": [
       { "name": "recipe_id", "type": "TEXT" },

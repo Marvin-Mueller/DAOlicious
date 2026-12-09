@@ -39,6 +39,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 | 9 | `recipes.step_media_json`: picture and video link per stored step, aligned with `instructions_json` (`[{"image": "/recipe-images/<id>-s1.jpg", "video": "https://…"}]`, either may be null; [features/step-media.md](features/step-media.md), wish 41b, `step_media.py`); NULL = the page had none, or an older row. Re-rating keeps it, a re-import refreshes it |
 | 10 | `recipes.step_tags_json`: tags per stored step, one list per step parallel to `instructions_json` (`[["kids"], []]`, [plans/kids.md](plans/kids.md) point 5, wish 26b, `kids_steps.py`); NULL = not tagged yet. Written variants carry no step tags |
 | 11 | `recipe_variants.title`, `recipe_variants.nutrition_json`, `recipe_variants.servings`: a household's own version of a recipe (row with `base = own:<household>`, empty `concerns`; [plans/our-version.md](plans/our-version.md), wish 43b, `own_version.py`); NULL = the base's title, values and servings. Re-imports keep `own:*` rows; changes add the kinds `removed_ingredient` and `removed_step` (index in the original) |
+| 12 | `products.source`: where a product's ingredient list comes from, `off` (Open Food Facts, the default for older rows) or `label` (the household's own label photo, read by the ingest and checked by a person; [ADR 0032](adr/0032-products-as-one-line-per-ingredient-recipes.md) addendum, `label_extract.py`). A refresh from Open Food Facts replaces a `label` row only with a German list |
 
 ## Rules
 
