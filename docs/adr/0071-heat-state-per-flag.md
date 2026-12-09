@@ -16,9 +16,11 @@ flags with the profile, as for amount classes (ADR 0028).
    (`TraitHeatRule.HeatLabile`: the pollen traits), the scorer stores `heat` in the flag
    (`flags_json`, `"heat": "heated"`, `"raw"` or `"unknown"`); left out otherwise. The input
    is the cooking context of the line and the steps, decided in the ingest next to the
-   context (`cooking_context.py`).
+   context (`cooking_context.py`). Only the `Baking` and `Searing` contexts count as heated
+   on their own; `Sauce` also covers dressings, dips and marinades and is decided by the
+   steps. A garnish or "after baking" step makes a line raw before any context is trusted.
 2. **Nothing turns heated by guessing.** `unknown` counts as raw. A food whose reaction
-   survives heat is marked `heatStable` in its knowledge-base entry and is never lifted,
+   survives heat, or whose sources do not clearly say it is heat labile, is marked `heatStable` in its knowledge-base entry and is never lifted,
    whatever the heat state.
 3. **Per person, a strictness of the trait** (ADR 0029 decision 2): the mask
    `IntoleranceSettings.CookedFine`, offered only for heat-labile traits. `VerdictRule.LoadFor`

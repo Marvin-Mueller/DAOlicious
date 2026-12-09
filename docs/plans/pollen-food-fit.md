@@ -50,7 +50,7 @@ the food reaches the plate raw or heated.
 1. **Flow and navigation:** no new place. The traits sit in the person picker ("Allergies and
    more") and the guest sheet; the option sits in the existing "How strict?" rows; reasons
    in the existing "Why?" panel.
-2. **Concepts:** reuses `FoodTraits` (four bits), the family relation (`TraitFamily`, as
+2. **Concepts:** reuses `FoodTraits` (four bits), the family relation (`TraitFamilies`, as
    `TreeNuts` covers the single nuts), the strictness rows of ADR 0029 (a new mask
    `CookedFine` next to `SmallAmountsFine`) and the per-flag class of ADR 0028 (a new flag
    key `heat` next to `doses`). The stored cooking context (`cooking_context.py`,
@@ -78,9 +78,14 @@ the food reaches the plate raw or heated.
   Conservative as everywhere: only foods all three sources list for that pollen; the list in
   the table is the candidate set, stage 1 cuts it to what the sources share.
 - **Heat stable** is a property of the food entry for that trait (`heatStable: true` in
-  `traits.json`): celery (mugwort, Api g 5 and celery in general keep reactions when cooked),
-  soy drink and soy protein (Gly m 4, risk of strong reactions), roasted hazelnut. Stage 2
-  needs it; stage 1 already stores it so the data is written once.
+  `traits.json`): celery (mugwort and birch; Api g 5 and celery in general keep reactions when
+  cooked), soy drink and soy protein (Gly m 4, risk of strong reactions), roasted hazelnut.
+  For mugwort, the celery-mugwort-spice syndrome involves allergens that survive heat and
+  drying, so the umbellifer spices and carrot under mugwort are **heat stable by default**:
+  stage 1 marks a mugwort food heat labile only where the three sources clearly say so.
+  The same conservative default holds for every food: no clear "heat labile" in the
+  sources means `heatStable: true`. Stage 2 needs it; stage 1 already stores it so the data
+  is written once.
 - Overlap with EU allergens: celery, soy, peanut and nuts are allergens already. A person who
   ticks birch pollen gets celery flagged under birch, not under the EU allergen "Celery";
   "Why?" names the most specific chosen trait (ADR 0029 decision 8).
@@ -89,12 +94,19 @@ the food reaches the plate raw or heated.
 
 Ingest stores, for every flag that carries a pollen trait, `heat`: `heated`, `raw` or
 `unknown` (ADR 0071). The ingest decides it in `cooking_context.py` next to the context:
-- `Baking`, `Searing`, `Sauce` context: `heated`.
+- **Garnish first, for every context:** a line that a step names together with "roh",
+  "zum Schluss darüber", "garnieren", "nach dem Backen" or "vor dem Servieren" is `raw`,
+  whatever its context (fresh fruit on a baked tart, parsley over a seared dish). This check
+  runs before any context is trusted.
+- `Baking`, `Searing` context: `heated`, once the garnish check found nothing.
+- `Sauce` context does **not** mean heated: in `cooking_context.py` it also matches
+  dressing, dip and marinade, which are usually raw (apple or celery in a dressing, dill in a
+  dip, carrot in a cold marinade). A sauce line is decided by the steps like `Any`.
 - `RawTopping` context: `raw`.
-- `Any`: the steps decide. `heated` only when every step that names the ingredient (same
-  matching as the cooking mode's step lines) has a heat verb (backen, kochen, köcheln,
-  dünsten, braten, schmoren, einkochen, rösten) and no "roh", "zum Schluss darüber",
-  "garnieren" after it. Otherwise `unknown`.
+- `Any` and `Sauce`: the steps decide. `heated` only when every step that names the
+  ingredient (same matching as the cooking mode's step lines) has a heat verb (backen,
+  kochen, köcheln, dünsten, braten, schmoren, einkochen, rösten, ablöschen) and none of the
+  garnish words above. Otherwise `unknown`.
 - `unknown` counts as `raw`. Nothing turns heated by guessing (same rule as ADR 0028).
 - Products (ADR 0032) are `unknown`, except a product category known to be heated (canned
   fruit, compote, jam), listed in the knowledge base with the same source rule.
@@ -125,7 +137,7 @@ Ingest stores, for every flag that carries a pollen trait, `heat`: `heated`, `ra
 
 | Part | Where | Stage |
 |---|---|---|
-| Four `FoodTraits` bits, `TraitFamily` parent, `TraitHeatRule.HeatLabile` | `DAOlicious.Domain` | 1, 2 |
+| Four `FoodTraits` bits, `TraitFamilies` parent, `TraitHeatRule.HeatLabile` | `DAOlicious.Domain` | 1, 2 |
 | `traits.json` entries with `heatStable`, sources | `DAOlicious.Knowledge/data`, `docs/knowledge-base/sources.md` | 1 |
 | Picker entries and texts | `TraitText.Groups`, `Locales/*.json` | 1 |
 | Heat state heuristic | `ingest/daolicious_ingest/cooking_context.py` | 2 |
@@ -144,7 +156,10 @@ plans version 7; check open PRs right before handing over).
   kind, picker test that the family covers its kinds, a person without pollen traits gets the
   same verdicts as before (snapshot over the golden set).
 - Stage 2: Python tests for the heat heuristic (apple in "Apfelkuchen" with "backen" is
-  heated, apple in a muesli is unknown, apple "zum Garnieren" on a baked cake is raw), C#
+  heated, apple in a muesli is unknown, apple "zum Garnieren" on a baked cake is raw,
+  fresh fruit "nach dem Backen" on a tart in a baking-context recipe is raw, apple in a salad
+  dressing and dill in a dip stay unknown although their context is `Sauce`, celery in a
+  "köcheln" sauce is heated), C#
   `VerdictRule` tests (heated + labile + `CookedFine` lifts, heat stable never lifts, group
   rule, reason stays), contract test for `heat`, re-rating path, E2E for the segmented
   control on the phone profile.
@@ -152,7 +167,7 @@ plans version 7; check open PRs right before handing over).
 ## Risks
 
 - **False green from a wrong "heated"**: the heuristic is conservative (`unknown` counts as
-  raw, every step must heat it). The golden set gets counterexamples (garnish on a baked dish).
+  raw, every step must heat it). The golden set gets counterexamples (garnish on a baked dish, fruit in a dressing).
 - **Strong reactions**: soy drink and celery are heat stable; the option never lifts them.
   The texts point people with strong or cooked-food reactions to "Meiden".
 - **Overlap with EU allergens** could confuse "Why?": the most specific chosen trait wins.
