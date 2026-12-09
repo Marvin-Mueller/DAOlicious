@@ -17,7 +17,8 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    listed on `/offline`. The app's top bar and tab bar step aside (CSS `:has`). The first
    screen shows the verdict for the chosen people; when the flags cannot all be tied to
    their lines (`IngredientMarks`), it lists the flags with their substitute, so no
-   substitute gets lost while cooking.
+   substitute gets lost while cooking. The info button next to a substitute line opens the
+   recipe page's substitute sheet ([substitutes.md](substitutes.md)).
 2. **Static first**: without JavaScript the page is a list of all steps in large type,
    back/next are anchors. `js/cooking.js` turns it into one step per screen (buttons, swipe,
    arrow keys; the step sits in the URL hash via `replaceState`, so "back" leaves the

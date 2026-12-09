@@ -1,0 +1,7 @@
+/* Cooking mode: a line with a substitute gets a quiet info button at its end that opens the
+   substitute sheet (CookSwapSheets). Same row pattern as the shopping list's aisle button
+   (shop-move.css): the line keeps its full-width tick-off target, the button only its own tap area. */
+.shop-row > .cook-swap__open { margin-top: calc((var(--tap-min) - 1.5rem) / -2 + var(--space-3)); }
+.shop-row > .shop-item { flex: 1; min-width: 0; }
+.cook-swap__open { flex-shrink: 0; color: var(--color-text-2); background: transparent; }
+.cook-swap__open svg { width: 1.125rem; height: 1.125rem; }

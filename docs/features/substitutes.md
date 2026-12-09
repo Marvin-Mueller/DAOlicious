@@ -34,6 +34,11 @@ may change.
    opens a bottom sheet (`[popover].sheet`, design system) for that flag. No new page, no new
    navigation (#53 decided that the check stays in the search). One component
    `<SubstituteSheet Flag Sub People>` serves both places, so they never drift apart.
+   The cooking mode opens the same sheet: a line with a substitute (prepare screen, a
+   step's "Dafür brauchst du", the "watch out" list) gets a quiet info button at its end, next to
+   the tick-off target rather than inside it (same row pattern as the shopping list's aisle
+   button). `CookSwapSheets` renders the sheets once into the page, so they open offline and
+   running timers keep running.
 2. **The sheet shows only what the stored flag carries** (runtime stays read-only, no
    knowledge-base lookup, CLAUDE.md), in this order:
    - title "Hafersahne statt Sahne";

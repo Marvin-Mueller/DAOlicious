@@ -79,7 +79,7 @@ else
                     <ul class="list cook-step__list cook-step__watch">
                         @foreach (var flag in _recipe.Flags.OrderByDescending(FlagText.Blocks))
                         {
-                            <li><div class="shop-item cook-step__line">@LineBody(flag.DisplayName, flag)</div></li>
+                            <li>@WithSwap(flag, WatchLine(flag))</li>
                         }
                     </ul>
                 }
@@ -171,6 +171,7 @@ else
         </ol>
 
         <CookHowToSheets Articles="howTos" ReturnUrl="@cookUrl" />
+        <CookSwapSheets Flags="_recipe.Flags" People="_cooking" />
 
         @* Running timers, filled by js/cooking.js; fixed above back/next, so nothing moves. *@
         <section class="cook__timers" data-cook-timers aria-label="@T["Cook.Timers"]" hidden>
@@ -285,7 +286,33 @@ else
     }
 
     /// <summary>An ingredient line that can be ticked off (check = line index, shared by every screen and the recipe page).</summary>
-    private RenderFragment Line(RecipeIngredientDto ing, FlaggedIngredientDto? flag, int check) => __builder =>
+    private RenderFragment Line(RecipeIngredientDto ing, FlaggedIngredientDto? flag, int check) => WithSwap(flag, CheckLine(ing, flag, check));
+
+    /// <summary>A line with a substitute gets the button that opens its sheet (CookSwapSheets) next to it, not inside the tick-off button.</summary>
+    private RenderFragment WithSwap(FlaggedIngredientDto? flag, RenderFragment line) => __builder =>
+    {
+        @if (CookSwapSheets.Id(flag) is { } sheet)
+        {
+            var sub = flag!.SuggestedSubstitution!;
+            <div class="shop-row">
+                @line
+                <button type="button" class="icon-btn cook-swap__open" popovertarget="@sheet" aria-haspopup="dialog"
+                        aria-label="@T["Swap.Sheet.Open", sub.ToDisplay]" title="@T["Swap.Sheet.Open", sub.ToDisplay]"><Icon Name="info" /></button>
+            </div>
+        }
+        else
+        {
+            @line
+        }
+    };
+
+    /// <summary>A flag without a line of its own: not tickable.</summary>
+    private RenderFragment WatchLine(FlaggedIngredientDto flag) => __builder =>
+    {
+        <div class="shop-item cook-step__line">@LineBody(flag.DisplayName, flag)</div>
+    };
+
+    private RenderFragment CheckLine(RecipeIngredientDto ing, FlaggedIngredientDto? flag, int check) => __builder =>
     {
         <button type="button" class="shop-item" aria-pressed="false" data-cook-check="@check">
             <span class="shop-item__check" aria-hidden="true"><Icon Name="check" /></span>
