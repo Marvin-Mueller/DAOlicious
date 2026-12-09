@@ -409,6 +409,7 @@
         { "toDisplay": "Sojadrink", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral, schäumt und bindet ähnlich wie Milch." },
         { "toDisplay": "Mandeldrink", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Dünner und nussig." } ] },
     { "key": "milchreis",   "match": "part",   "note": "Rice variety (short grain), without milk" },
+    { "key": "milchsaeure", "match": "part",   "note": "Lactic acid (E 270), an acid made by fermentation, not milk; not in Annex II [EU]" },
     // Same traits as "milch", but as the longer match they take over the head: a plain
     // plant drink 1:1 does not replace the acid of buttermilk or the thick, sweet
     // condensed milk (substitute audit). Their substitutes are in substitutions.json.
