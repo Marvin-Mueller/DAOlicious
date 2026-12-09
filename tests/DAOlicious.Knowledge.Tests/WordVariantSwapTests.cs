@@ -88,6 +88,46 @@ public class WordVariantSwapTests
           { "key": "vollei", "match": "part", "alternativesOf": "eier" }
         ] }
         """)]
+    [InlineData("""
+        { "entries": [
+          { "key": "ei", "match": "word" },
+          { "key": "ei", "match": "part" },
+          { "key": "vollei", "match": "part", "alternativesOf": "ei" }
+        ] }
+        """)]
     public void AlternativesOf_FailsFastOnUnknownOrChainedMainEntry(string json) =>
         Assert.Throws<InvalidOperationException>(() => TraitMatcher.LoadFromJson(json));
+
+    [Fact]
+    public void AnotherIngredientOfTheLine_LendsNoSwap()
+    {
+        var swaps = Kb.FindAll("sahne", "200 g Sahne oder Joghurt", CookingContext.Any).Select(s => s.ToDisplay).ToList();
+
+        Assert.Contains("Laktosefreie Sahne", swaps);
+        Assert.DoesNotContain("Laktosefreier Joghurt", swaps);
+    }
+
+    [Theory]
+    [InlineData("haferjoghurt", "Laktosefreier Joghurt")]
+    [InlineData("sojaquark", "Laktosefreier Quark")]
+    [InlineData("kokosquark", "Laktosefreier Quark")]
+    public void PlantVariant_GetsNoDairySwap(string canonical, string dairy) =>
+        Assert.DoesNotContain(dairy, Displays(canonical));
+
+    [Fact]
+    public void OwnCuratedSwap_KeepsTheLeadOverTheMainEntrys()
+    {
+        var swaps = Displays("rohmilch");
+
+        Assert.Equal("Laktosefreie (pasteurisierte) Milch", swaps[0]);
+        Assert.DoesNotContain("Laktosefreie Milch", swaps);
+    }
+
+    [Fact]
+    public void EggInGrams_GetsTheSwapInItsOwnUnit()
+    {
+        var flax = Kb.FindAll("vollei", "100 g Vollei", CookingContext.Baking).First(s => s.ToDisplay == "Gemahlene Leinsamen mit Wasser");
+
+        Assert.Contains(flax.Units, u => u.From.Contains("g"));
+    }
 }

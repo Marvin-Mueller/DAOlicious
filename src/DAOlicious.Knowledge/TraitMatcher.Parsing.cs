@@ -62,8 +62,12 @@ public sealed partial class TraitMatcher
                 return e;
             }
 
-            var main = byKey[of].FirstOrDefault()
-                ?? throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' is no entry.");
+            var main = byKey[of].ToList() switch
+            {
+                [var only] => only,
+                [] => throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' is no entry."),
+                _ => throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' names more than one entry."),
+            };
             return main.AlternativesOf is null
                 ? e with { Alternatives = [.. e.Alternatives, .. main.Alternatives] }
                 : throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' must point to a main entry, not another variant.");

@@ -66,6 +66,12 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
 
         Entries = LoadFromJson(json);
         _index = Entries.ToLookup(d => TraitMatcher.Fold(d.FromCanonical), StringComparer.Ordinal);
+        // Fold also turns digits and punctuation into spaces: two names that fold alike would
+        // silently share their swaps, so fail fast.
+        if (_index.FirstOrDefault(g => g.Select(d => d.FromCanonical).Distinct(StringComparer.Ordinal).Skip(1).Any()) is { } clash)
+        {
+            throw new InvalidOperationException($"Substitutions for '{string.Join("', '", clash.Select(d => d.FromCanonical).Distinct(StringComparer.Ordinal))}' fold to the same key '{clash.Key}'.");
+        }
     }
 
     /// <summary>All curated entries (for tests and documentation).</summary>

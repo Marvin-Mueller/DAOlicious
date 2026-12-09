@@ -136,23 +136,36 @@ public sealed class KnowledgeBase(
                 },
             };
 
-        // Word variants inherit the curated swaps of their main entry: "Magerquark" and
-        // "Naturjoghurt" (head "quark", "joghurt"), "Jogurt" (alternativesOf "joghurt").
-        var inherited = match.HeadEntries
-            .SelectMany(e => (string?[])[e.Key, e.AlternativesOf])
-            .OfType<string>()
-            .Distinct(StringComparer.Ordinal)
-            .SelectMany(key => substitutions.FindAll(key, context))
-            .Select(s => s with { FromCanonical = canonicalName });
-
-        return [.. substitutions.FindAll(canonicalName, context)
-            .Concat(inherited)
+        var own = substitutions.FindAll(canonicalName, context);
+        return [.. own
+            .Concat(own.Count == 0 ? Inherited(canonicalName, context) : [])
             .Concat(fromTraits)
             .Concat(labelCheck)
             .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)
             .OrderBy(s => (int)s.Quality)
             .ThenBy(s => s.Context == context ? 0 : 1)
             .ThenBy(s => s.LabelCheck ? 1 : 0)];
+    }
+
+    /// <summary>
+    /// Word variants inherit the curated swaps of their main entry: "Magerquark" and
+    /// "Naturjoghurt" (head "quark", "joghurt"), "Jogurt" (alternativesOf "joghurt"). Only from
+    /// the ingredient's own name, never from the rest of the line ("Sahne oder Joghurt" gets no
+    /// yoghurt swap), and only when the rest of the name is no food of its own: "Haferjoghurt"
+    /// and "Sojaquark" are no dairy yoghurt or quark. The caller asks only when the ingredient
+    /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk).
+    /// </summary>
+    private IEnumerable<Substitution> Inherited(string canonicalName, CookingContext context)
+    {
+        var name = traits.Match(canonicalName, string.Empty);
+        return name.Entries.All(name.HeadEntries.Contains)
+            ? name.HeadEntries
+                .SelectMany(e => (string?[])[e.Key, e.AlternativesOf])
+                .OfType<string>()
+                .Distinct(StringComparer.Ordinal)
+                .SelectMany(key => substitutions.FindAll(key, context))
+                .Select(s => s with { FromCanonical = canonicalName })
+            : [];
     }
 
 #pragma warning disable CA1308 // lookup key is lower case by design
