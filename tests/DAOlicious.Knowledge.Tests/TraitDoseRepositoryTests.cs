@@ -26,7 +26,9 @@ public class TraitDoseRepositoryTests
     [Theory]
     [InlineData("Apfelsaft")]
     [InlineData("Bio-Honig")]
-    [InlineData("Mango")]
+    [InlineData("Avocado")]
+    [InlineData("Agavendicksaft")]
+    [InlineData("getrocknete Feigen")]
     public void Embedded_OtherNames_HaveNoData(string name) => Assert.Null(Embedded.Lookup(name));
 
     [Fact]
@@ -45,7 +47,56 @@ public class TraitDoseRepositoryTests
             FoodTraits.Fructose | FoodTraits.Sorbitol, new Quantity(1, ""), 2, Embedded.Lookup("Apfel"), Embedded.Thresholds);
 
         Assert.Equal(DoseClass.Large, classes![FoodTraits.Fructose]);
-        Assert.Equal(DoseClass.Unknown, classes[FoodTraits.Sorbitol]);
+        Assert.Equal(DoseClass.Large, classes[FoodTraits.Sorbitol]);
+    }
+
+    [Theory]
+    [InlineData("Birne")]
+    [InlineData("Kirschen")]
+    [InlineData("Zwetschgen")]
+    [InlineData("Backpflaumen")]
+    [InlineData("Aprikose")]
+    [InlineData("getrocknete Aprikosen")]
+    [InlineData("Pfirsich")]
+    [InlineData("Nektarinen")]
+    [InlineData("Brombeeren")]
+    public void Embedded_KnowsSorbitolFoods(string name) =>
+        Assert.True(Embedded.Lookup(name)!.GramsPer100G[FoodTraits.Sorbitol] > 0);
+
+    [Theory]
+    [InlineData("Mango")]
+    [InlineData("Wassermelone")]
+    [InlineData("Datteln")]
+    [InlineData("Rosinen")]
+    [InlineData("Sultaninen")]
+    [InlineData("Korinthen")]
+    public void Embedded_KnowsMoreFructoseFoods(string name) =>
+        Assert.True(Embedded.Lookup(name)!.GramsPer100G[FoodTraits.Fructose] > 0);
+
+    [Theory]
+    [InlineData(20, "g", "Aprikosen", 4, DoseClass.Small)] // a garnish: 5 g apricot, 0.04 g sorbitol per serving
+    [InlineData(500, "g", "Aprikosen", 4, DoseClass.Large)] // a tart: 125 g apricot, 1 g sorbitol per serving
+    [InlineData(10, "g", "Brombeeren", 4, DoseClass.Small)] // 2.5 g berries, 0.12 g sorbitol per serving
+    [InlineData(50, "g", "Brombeeren", 4, DoseClass.Large)] // 12.5 g berries, 0.6 g sorbitol per serving
+    [InlineData(4, "", "Aprikosen", 4, DoseClass.Unknown)] // no piece weight
+    public void Embedded_Sorbitol_PerServing(double amount, string unit, string name, int servings, DoseClass expected)
+    {
+        var classes = TraitDoseRule.Classify(
+            FoodTraits.Sorbitol, new Quantity((decimal)amount, unit), servings, Embedded.Lookup(name), Embedded.Thresholds);
+
+        Assert.Equal(expected, classes![FoodTraits.Sorbitol]);
+    }
+
+    [Theory]
+    [InlineData(5, "g", "Rosinen", 4, DoseClass.Small)] // 1.25 g raisins, 0.05 g excess fructose per serving
+    [InlineData(50, "g", "Rosinen", 4, DoseClass.Large)] // 12.5 g raisins, 0.49 g per serving
+    [InlineData(400, "g", "Mango", 4, DoseClass.Large)]
+    public void Embedded_Fructose_PerServing(double amount, string unit, string name, int servings, DoseClass expected)
+    {
+        var classes = TraitDoseRule.Classify(
+            FoodTraits.Fructose, new Quantity((decimal)amount, unit), servings, Embedded.Lookup(name), Embedded.Thresholds);
+
+        Assert.Equal(expected, classes![FoodTraits.Fructose]);
     }
 
     [Theory]
