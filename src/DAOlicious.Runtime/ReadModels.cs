@@ -115,13 +115,20 @@ public sealed record RecipeDetail(
     /// Set when this is the household's own version of the recipe (wish 43b, docs/plans/our-version.md):
     /// what it changed against the original. Null for the original text.
     /// </summary>
-    OwnVersionNote? Own = null);
+    OwnVersionNote? Own = null,
+    /// <summary>
+    /// Hash of the recipe's German text as stored at ingest (recipes.source_hash, schema 12), the same
+    /// hash an own version keeps of the text it was made from; null for an older row.
+    /// </summary>
+    string? SourceHash = null);
 
 /// <summary>What a household's own version changed against the original (wish 43b), for the switch's summary.</summary>
 /// <param name="ChangedLines">Ingredient lines changed, added or removed.</param>
 /// <param name="ChangedSteps">Steps changed, added or removed.</param>
 /// <param name="OriginalTitle">The original's title, when our version renamed the dish; null otherwise.</param>
-public sealed record OwnVersionNote(int ChangedLines, int ChangedSteps, string? OriginalTitle = null);
+/// <param name="OriginalChanged">True when the original's text changed after our version was made from it
+/// (a re-import or refresh; docs/plans/our-version.md point 5).</param>
+public sealed record OwnVersionNote(int ChangedLines, int ChangedSteps, string? OriginalTitle = null, bool OriginalChanged = false);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).

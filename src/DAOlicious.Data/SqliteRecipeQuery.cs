@@ -71,10 +71,12 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         var titles = RecipeTranslations.ReadTitles(conn, language);
         // Search finds a recipe by its translated and its original words alike.
         var terms = RecipeTranslations.ReadSearchTerms(conn, language);
+        // Our version's own title is shown as the household wrote it (no translation, wish 43b).
+        var ownTitles = HouseholdRows().Where(r => r.HasOwnTitle).Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
         return [.. items
             .Select(r => r with
             {
-                Title = titles.GetValueOrDefault(r.Id) ?? language.Spell(r.Title),
+                Title = ownTitles.Contains(r.Id) ? r.Title : titles.GetValueOrDefault(r.Id) ?? language.Spell(r.Title),
                 Ingredients = [.. r.Ingredients ?? [], r.Title, .. terms.GetValueOrDefault(r.Id)?.Titles ?? [],
                     .. terms.GetValueOrDefault(r.Id)?.Items ?? []],
                 TranslatedNames = terms.GetValueOrDefault(r.Id)?.Items,
@@ -103,7 +105,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
                    {ColumnOrNull(conn, "origin")}, {ColumnOrNull(conn, "servings")},
                    {ColumnOrNull(conn, "nutrition_json")}, {ColumnOrNull(conn, "season_json")},
                    {ColumnOrNull(conn, "techniques_json")}, {ColumnOrNull(conn, "step_media_json")},
-                   {ColumnOrNull(conn, "step_tags_json")}
+                   {ColumnOrNull(conn, "step_tags_json")}, {ColumnOrNull(conn, "source_hash")}
             FROM   recipes
             WHERE  id = @id
             """;
@@ -140,6 +142,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         var season = RecipeSeason.Parse(reader.IsDBNull(18) ? null : reader.GetString(18));
         var techniques = StepTechnique.Parse(reader.IsDBNull(19) ? null : reader.GetString(19));
         var stepTags = StepTags.Parse(reader.IsDBNull(21) ? null : reader.GetString(21));
+        var sourceHash = reader.IsDBNull(22) ? null : reader.GetString(22);
 
         var ingredients = DeserializeIngredients(ingredientsJson);
         var flags = DeserializeFlags(flagsJson);
@@ -149,7 +152,8 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         var detail = new RecipeDetail(
             recipeId, title, sourceUrl, verdict, hasUnfixableCore, ingredients, flags, instructions,
             prepTime, cookTime, restTime, totalTime, imagePath, legacy, Tags: tags, Origin: origin, Servings: servings,
-            Nutrition: nutrition, Season: season, Techniques: techniques, StepMedia: stepMedia, StepTags: stepTags);
+            Nutrition: nutrition, Season: season, Techniques: techniques, StepMedia: stepMedia, StepTags: stepTags,
+            SourceHash: sourceHash);
         reader.Close();
 
         var chosen = language ?? ContentLanguage.Original;
@@ -182,26 +186,29 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
     }
 
     /// <summary>
-    /// The cached rows the household has (all of them without a household). The membership
-    /// table lives in the same file, so the filtered list is kept as long as the cached rows
-    /// are the same instance (unchanged file stamp, Rows.cs) and is read again with them.
+    /// The cached rows the household has (all of them without a household), each with the
+    /// household's own version on top where it keeps one (wish 43b: title, verdict and flags from
+    /// our version, OwnRows.cs). The membership and variant tables live in the same file, so the
+    /// result is kept as long as the cached rows are the same instance (unchanged file stamp,
+    /// Rows.cs) and is read again with them.
     /// </summary>
     private IReadOnlyList<ListRow> HouseholdRows()
     {
         var rows = ListRows();
-        if (household is null)
-        {
-            return rows;
-        }
-
         if (Volatile.Read(ref _householdRows) is { } cached && ReferenceEquals(cached.All, rows))
         {
             return cached.Visible;
         }
 
         using var conn = OpenConnection();
-        var visible = RecipeHouseholds.Visibility(conn, household);
-        List<ListRow> mine = [.. rows.Where(r => visible(r.Id))];
+        IReadOnlyList<ListRow> mine = rows;
+        if (household is not null)
+        {
+            var visible = RecipeHouseholds.Visibility(conn, household);
+            mine = [.. rows.Where(r => visible(r.Id))];
+        }
+
+        mine = WithOwnVersions(conn, mine);
         Volatile.Write(ref _householdRows, new HouseholdSnapshot(rows, mine));
         return mine;
     }

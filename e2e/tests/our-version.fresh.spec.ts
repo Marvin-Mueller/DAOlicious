@@ -13,6 +13,7 @@ test('Our version: save it from the edit page, switch to the original, delete it
 
   await page.goto('/recipe/red-shakshuka/bearbeiten');
   await expect(page.locator('.edit-ours')).toHaveText('Das Original bleibt erhalten und ist auf der Rezeptseite einen Tipp entfernt.');
+  await page.locator('input[name="Form.Title"]').fill('Unsere Shakshuka');
   const steps = page.locator('textarea[name="Form.Steps"]');
   await steps.fill(`${await steps.inputValue()}\n${step}`);
   await expectNoHorizontalScroll(page);
@@ -24,6 +25,13 @@ test('Our version: save it from the edit page, switch to the original, delete it
   await expect(page.locator('.adapt__summary')).toHaveText('Unsere Fassung: 1 Schritt geändert.');
   await expect(page.locator('.steps__item', { hasText: step })).toBeVisible();
   await expectNoHorizontalScroll(page);
+
+  // The list row shows our title too (stage 3).
+  await page.goto('/?showRed=true&q=Shakshuka');
+  const row = page.locator('a.row[href="/recipe/red-shakshuka"]');
+  await expect(row.locator('.row__title')).toHaveText('Unsere Shakshuka');
+  await row.click();
+  await expect(page).toHaveURL(/\/recipe\/red-shakshuka$/);
 
   // The original is one tap away, as written.
   await switcher.getByRole('link', { name: 'Original' }).click();
@@ -48,5 +56,7 @@ test('Our version: save it from the edit page, switch to the original, delete it
   await expect(page.locator('nav.adapt__switch')).toHaveCount(0);
   await expect(page.locator('.steps__item', { hasText: step })).toHaveCount(0);
   await expect(page.locator('details.recipe__own-delete')).toHaveCount(0);
+  await page.goto('/?showRed=true&q=Shakshuka');
+  await expect(page.locator('a.row[href="/recipe/red-shakshuka"] .row__title')).not.toHaveText('Unsere Shakshuka');
   expect(errors).toEqual([]);
 });
