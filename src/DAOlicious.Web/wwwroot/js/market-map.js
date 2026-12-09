@@ -126,9 +126,13 @@
         else if (found.length || points.length) map.fitBounds(found.length ? found : points, { padding: [24, 24], maxZoom: 15 });
         else map.fitBounds(SWISS);
 
+        // A tap that only closes an open popup does not offer a new shop.
+        let closedAt = 0;
+        map.on('popupclose', () => { closedAt = Date.now(); });
         map.on('click', e => {
+            if (Date.now() - closedAt < 400) return;
             const add = ownHere(el, e.latlng);
-            if (add) L.popup({ closeButton: false, maxWidth: 240 }).setLatLng(e.latlng).setContent(add).openOn(map);
+            if (add) L.popup({ closeButton: false, maxWidth: 240, autoPanPaddingTopLeft: [56, 24] }).setLatLng(e.latlng).setContent(add).openOn(map);
         });
 
         // An open popup covers the search button's place: hide it meanwhile.

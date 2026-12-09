@@ -189,7 +189,12 @@ files `multi-market/trip-*.png`, `sections-*.png`, `sheet-*.png`.
   shop (*built 2026-12-08:* the ingest writes `kind` = supermarket, drugstore or organic per
   market from its chain list, `markets.py` `kind_of`; older files fall back by chain key in
   `MarketKinds`; the chain chips on `/einkauf/maerkte` are grouped by kind when more than one
-  kind is nearby), **48f** own shops; **42c** shopping together by market. Each reads `MarketId` and the
+  kind is nearby), **48f** own shops (*built 2026-12-09:* a favourite with id `own/<hex>` and
+  chain `own` (`OwnMarket`), name, optional address and kind typed in the sheet "Eigenen Laden
+  hinzufügen" below "Deine Märkte" or placed by a tap on the map ("Eigenen Laden hier
+  hinzufügen"); without a place it stays off the map and "Weg" searches its address (no
+  geocoding at runtime); taking it off deletes it, so the row asks once; at most 20 per
+  household); **42c** shopping together by market. Each reads `MarketId` and the
   trip list; none adds its own market field.
 
 ### Test strategy (for 48b)

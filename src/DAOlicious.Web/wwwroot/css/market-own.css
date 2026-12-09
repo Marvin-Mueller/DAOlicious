@@ -13,3 +13,5 @@
 .market__own-remove > form { margin-top: var(--space-1); }
 
 .market-pop__own { min-height: var(--tap-min); padding-inline: var(--space-3); }
+.market-own__place[hidden] { display: none; }
+.market-own__form legend { padding: 0; }
