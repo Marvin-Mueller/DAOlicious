@@ -30,7 +30,7 @@
                                 <form method="post" data-enhance action="@ShoppingMarketEndpoints.StopPath">
                                     <AntiforgeryToken />
                                     <input type="hidden" name="id" value="@market.Id" />
-                                    <button type="submit" name="action" value="add" class="btn btn--quiet btn--sm market__trip" data-tour="shop-also">@T["Shopping.Trip.Also"]<span class="visually-hidden"> (@market.Name)</span></button>
+                                    <button type="submit" name="step" value="add" class="btn btn--quiet btn--sm market__trip" data-tour="shop-also">@T["Shopping.Trip.Also"]<span class="visually-hidden"> (@market.Name)</span></button>
                                 </form>
                             }
                         </Actions>

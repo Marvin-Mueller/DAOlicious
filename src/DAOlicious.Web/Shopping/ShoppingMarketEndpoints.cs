@@ -12,7 +12,7 @@ public static class ShoppingMarketEndpoints
     /// <summary>Sets the market a line is bought at ("Wo kaufen?" in the item sheet); empty = anywhere.</summary>
     public const string LineMarketPath = "/einkauf/zeile-markt";
 
-    /// <summary>Changes the trip's stops: <c>action</c> is <c>add</c> ("Auch hier"), <c>now</c> ("Jetzt hier") or <c>remove</c>.</summary>
+    /// <summary>Changes the trip's stops: <c>step</c> is <c>add</c> ("Auch hier"), <c>now</c> ("Jetzt hier") or <c>remove</c>.</summary>
     public const string StopPath = "/einkauf/runde";
 
     /// <summary>Anchor of the trip card, so the page comes back to it.</summary>
@@ -40,16 +40,16 @@ public static class ShoppingMarketEndpoints
             var id = form["id"].ToString().Trim();
             if (markets.FavouriteIds().Contains(id))
             {
-                var action = form["action"].ToString();
-                if (action == "add")
+                var step = form["step"].ToString();
+                if (step == "add")
                 {
                     list.AddTripStop(id);
                 }
-                else if (action == "now")
+                else if (step == "now")
                 {
                     list.MakeTripStopCurrent(id);
                 }
-                else if (action == "remove")
+                else if (step == "remove")
                 {
                     list.RemoveTripStop(id);
                 }

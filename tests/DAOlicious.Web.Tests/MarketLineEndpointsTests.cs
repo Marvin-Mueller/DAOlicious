@@ -31,15 +31,15 @@ public sealed partial class MarketEndpointsTests
         _markets.ToggleFavourite("node/1");
         _markets.ToggleFavourite("way/2");
 
-        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "node/1", ["action"] = "add" });
-        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "way/2", ["action"] = "add" });
-        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "node/999", ["action"] = "add" });
+        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "node/1", ["step"] = "add" });
+        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "way/2", ["step"] = "add" });
+        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "node/999", ["step"] = "add" });
         Assert.Equal(["node/1", "way/2"], _list.TripMarketIds());
 
-        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "way/2", ["action"] = "now" });
+        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "way/2", ["step"] = "now" });
         Assert.Equal(["way/2", "node/1"], _list.TripMarketIds());
 
-        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "node/1", ["action"] = "remove" });
+        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "node/1", ["step"] = "remove" });
         Assert.Equal(["way/2"], _list.TripMarketIds());
     }
 
@@ -75,8 +75,8 @@ public sealed partial class MarketEndpointsTests
         Assert.DoesNotContain("market-section__head", single, StringComparison.Ordinal);
         Assert.DoesNotContain("Wo kaufen?", single, StringComparison.Ordinal);
 
-        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "node/1", ["action"] = "add" });
-        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "way/2", ["action"] = "add" });
+        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "node/1", ["step"] = "add" });
+        _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "way/2", ["step"] = "add" });
         var html = await PageAsync("/einkauf");
 
         Assert.Contains("market-section__head", html, StringComparison.Ordinal);

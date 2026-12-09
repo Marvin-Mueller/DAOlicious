@@ -22,12 +22,12 @@
                         <form method="post" data-enhance action="@ShoppingMarketEndpoints.StopPath">
                             <AntiforgeryToken />
                             <input type="hidden" name="id" value="@stop.Id" />
-                            <button type="submit" name="action" value="now" class="btn btn--secondary btn--sm">@T["Shopping.Trip.Now"]<span class="visually-hidden"> (@stop.Name)</span></button>
+                            <button type="submit" name="step" value="now" class="btn btn--secondary btn--sm">@T["Shopping.Trip.Now"]<span class="visually-hidden"> (@stop.Name)</span></button>
                         </form>
                         <form method="post" data-enhance action="@ShoppingMarketEndpoints.StopPath">
                             <AntiforgeryToken />
                             <input type="hidden" name="id" value="@stop.Id" />
-                            <button type="submit" name="action" value="remove" class="icon-btn" aria-label="@T["Shopping.Trip.RemoveStop", stop.Name]" title="@T["Shopping.Trip.RemoveStop", stop.Name]"><Icon Name="x" /></button>
+                            <button type="submit" name="step" value="remove" class="icon-btn" aria-label="@T["Shopping.Trip.RemoveStop", stop.Name]" title="@T["Shopping.Trip.RemoveStop", stop.Name]"><Icon Name="x" /></button>
                         </form>
                     </span>
                 </li>

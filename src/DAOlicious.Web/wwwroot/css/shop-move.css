@@ -49,4 +49,5 @@
 /* "Wo kaufen?" (ShopLineMarket, 48b): the trip's markets as chips, the line's own one pressed. */
 .shop-where__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .shop-where__always { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); margin-top: var(--space-1); color: var(--color-text-2); }
+.shop-where__always[hidden] { display: none; }
 .shop-where__always input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-accent); }

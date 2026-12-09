@@ -16,7 +16,7 @@
             <form method="post" data-enhance action="@ShoppingMarketEndpoints.StopPath">
                 <AntiforgeryToken />
                 <input type="hidden" name="id" value="@id" />
-                <input type="hidden" name="action" value="add" />
+                <input type="hidden" name="step" value="add" />
                 <button type="submit" class="btn btn--secondary btn--sm">@T["Shopping.Trip.AddStop"]<span class="visually-hidden"> (@Name)</span></button>
             </form>
         </div>

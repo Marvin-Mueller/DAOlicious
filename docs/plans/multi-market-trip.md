@@ -175,8 +175,16 @@ Screens (mock-up on the demo list with the E2E favourite market, light and dark)
 files `multi-market/trip-*.png`, `sections-*.png`, `sheet-*.png`.
 
 ### Stages
-- **48b `line-market`:** field, sections, item sheet chips, ordered trip, share and print,
-  offline state; tour on "Wo kaufen?" (`tour:` in the fragment). Changelog fragment `new`.
+- **48b `line-market`:** *built 2026-12-09 (#385):* field, sections (`ShopMarketSection`),
+  "Wo kaufen?" chips with "Unser Produkt immer dort kaufen" (`ShopLineMarket`; shown only when
+  the item has a product, because 11c remembers a market per product: it moves that product to
+  the market), ordered trip with "Danach" (`TripNextStops`) and "Auch hier" (`TripMarkets`),
+  new lines start at the item's usual market (`ShoppingListStore.UsualMarket`, only for items not
+  yet on the list, so "Egal wo" chosen on the list stays), share text and print by market; spot
+  on the market list. "Wo kaufen?" only appears with two or more markets on the trip. Form field
+  `step` (not `action`: a control named `action` shadows `form.action` and breaks enhanced posts).
+- **48b2 offline market move:** `marketKey[i]` / `market[i]` in the sync post (point 7), split
+  off 48b; until then moving a line to another market needs a connection, like the trip.
 - **48c** suggestions from own data, **48d** route and totals per market, **48e** kind of
   shop (*built 2026-12-08:* the ingest writes `kind` = supermarket, drugstore or organic per
   market from its chain list, `markets.py` `kind_of`; older files fall back by chain key in
