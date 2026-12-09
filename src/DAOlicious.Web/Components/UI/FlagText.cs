@@ -61,12 +61,30 @@ public static class FlagText
             _ => t.Text(TextRef.List(clauses)),
         };
 
-        // Salicylate data is less certain than the histamine list (more-intolerances.md, 9a):
-        // its own sentence, so it never chains onto the list of contents with another "and".
-        return (concerns.Traits | concerns.UncertainTraits).HasFlag(FoodTraits.Salicylates)
-            ? $"{Sentence(t, text)} {Sentence(t, t["Why.Salicylates"])}"
-            : Sentence(t, text);
+        // Salicylate and FODMAP data are less certain than the histamine list (more-intolerances.md,
+        // 9a): each caveat is its own sentence, so it never chains onto the list of contents.
+        var all = concerns.Traits | concerns.UncertainTraits;
+        var sentences = new List<string> { Sentence(t, text) };
+        if (all.HasFlag(FoodTraits.Salicylates))
+        {
+            sentences.Add(Sentence(t, t["Why.Salicylates"]));
+        }
+
+        if ((all & UncertainFodmaps) != FoodTraits.None)
+        {
+            sentences.Add(Sentence(t, t["Why.Fodmap"]));
+        }
+
+        return string.Join(" ", sentences);
     }
+
+    /// <summary>
+    /// The FODMAP groups whose published values disagree (same set as the picker's shared note,
+    /// People.Allergies.Fodmap.Hint). Fructose is left out: its threshold tables are the basis
+    /// of "small amounts are fine" (ADR 0028).
+    /// </summary>
+    private const FoodTraits UncertainFodmaps =
+        FoodTraits.Fructans | FoodTraits.Gos | FoodTraits.Sorbitol | FoodTraits.Mannitol;
 
     /// <summary>
     /// "about 8 g per serving" for a flagged line whose grams per serving the ingest stored
