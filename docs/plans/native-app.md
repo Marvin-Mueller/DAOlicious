@@ -93,8 +93,9 @@ every `/api/app/v1` answer before the contract move; unit tests for client (fake
 fixture over the demo recipes. 18c-3 to 18c-5: app unit tests plus simulator smoke runs in
 the workflow.
 
-**Risks.** The move in 18c-1 touches many `using` lines and conflicts with parallel PRs:
-keep it one mechanical commit, merge `master` right before handing over. MAUI workload
+**Risks.** The move in 18c-1 conflicts with parallel PRs that edit the moved files: git
+follows the renames, and the namespaces stay, so callers need no change; merge `master`
+right before handing over. MAUI workload
 downloads may be blocked in cloud containers; then 18c-3 waits for Marvin's workflow.
 
 **Out of scope.** Scanner (18d), widgets and Health (18e), Watch (18f), store release (18g),
