@@ -30,11 +30,7 @@ public sealed partial class SqliteRecipeQuery
         using var cmd = conn.CreateCommand();
 #pragma warning disable CA2100 // fixed column names or literals — no user input
         cmd.CommandText = $"""
-            SELECT base, concerns, verdict, ingredients_json, flags_json, instructions_json, changes_json,
-                   prep_time_minutes, cook_time_minutes, rest_time_minutes, total_time_minutes,
-                   flags_version, source_hash, written_at,
-                   {VariantColumnOrNull(conn, "title")}, {VariantColumnOrNull(conn, "servings")},
-                   {VariantColumnOrNull(conn, "nutrition_json")}
+            SELECT {VariantColumns(conn)}
             FROM   {VariantsTable}
             WHERE  recipe_id = @id AND (base = @original OR base = @own)
             ORDER  BY base, concerns
@@ -47,30 +43,45 @@ public sealed partial class SqliteRecipeQuery
         var variants = new List<StoredVariant>();
         while (reader.Read())
         {
-            var ingredientsJson = reader.GetString(3);
-            var lines = DeserializeIngredients(ingredientsJson);
-            var replaces = ReadReplaces(ingredientsJson, lines.Length);
-            variants.Add(new StoredVariant(
-                reader.GetString(0),
-                reader.GetString(1),
-                (Verdict)reader.GetInt32(2),
-                [.. lines.Select((line, i) => new VariantLine(line, replaces[i]))],
-                DeserializeFlags(reader.GetString(4)),
-                DeserializeInstructions(reader.GetString(5)),
-                ReadChanges(reader.GetString(6)),
-                reader.IsDBNull(7) ? null : reader.GetInt32(7),
-                reader.IsDBNull(8) ? null : reader.GetInt32(8),
-                reader.IsDBNull(9) ? null : reader.GetInt32(9),
-                reader.IsDBNull(10) ? null : reader.GetInt32(10),
-                IsLegacy(reader, 11),
-                reader.GetString(12),
-                reader.GetString(13),
-                reader.IsDBNull(14) ? null : reader.GetString(14),
-                reader.IsDBNull(15) ? null : reader.GetInt32(15),
-                DeserializeNutrition(reader.IsDBNull(16) ? null : reader.GetString(16))));
+            variants.Add(ReadVariant(reader));
         }
 
         return variants;
+    }
+
+    /// <summary>The columns <see cref="ReadVariant"/> reads, in its order (17 columns from 0).</summary>
+    private static string VariantColumns(SqliteConnection conn) => $"""
+        base, concerns, verdict, ingredients_json, flags_json, instructions_json, changes_json,
+        prep_time_minutes, cook_time_minutes, rest_time_minutes, total_time_minutes,
+        flags_version, source_hash, written_at,
+        {VariantColumnOrNull(conn, "title")}, {VariantColumnOrNull(conn, "servings")},
+        {VariantColumnOrNull(conn, "nutrition_json")}
+        """;
+
+    /// <summary>One variant row selected with <see cref="VariantColumns"/>.</summary>
+    private static StoredVariant ReadVariant(SqliteDataReader reader)
+    {
+        var ingredientsJson = reader.GetString(3);
+        var lines = DeserializeIngredients(ingredientsJson);
+        var replaces = ReadReplaces(ingredientsJson, lines.Length);
+        return new StoredVariant(
+            reader.GetString(0),
+            reader.GetString(1),
+            (Verdict)reader.GetInt32(2),
+            [.. lines.Select((line, i) => new VariantLine(line, replaces[i]))],
+            DeserializeFlags(reader.GetString(4)),
+            DeserializeInstructions(reader.GetString(5)),
+            ReadChanges(reader.GetString(6)),
+            reader.IsDBNull(7) ? null : reader.GetInt32(7),
+            reader.IsDBNull(8) ? null : reader.GetInt32(8),
+            reader.IsDBNull(9) ? null : reader.GetInt32(9),
+            reader.IsDBNull(10) ? null : reader.GetInt32(10),
+            IsLegacy(reader, 11),
+            reader.GetString(12),
+            reader.GetString(13),
+            reader.IsDBNull(14) ? null : reader.GetString(14),
+            reader.IsDBNull(15) ? null : reader.GetInt32(15),
+            DeserializeNutrition(reader.IsDBNull(16) ? null : reader.GetString(16)));
     }
 
     /// <summary>A column of recipe_variants, or "NULL" in a file from before schema 11.</summary>
