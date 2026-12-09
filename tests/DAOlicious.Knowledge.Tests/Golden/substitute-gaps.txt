@@ -165,7 +165,6 @@ Alcohol shaoxing
 Alcohol sherry
 Alcohol tequila
 Alcohol vodka
-Alcohol wein
 Alcohol weinbrand
 Alcohol wermut
 Alcohol whiskey
@@ -432,7 +431,6 @@ Gluten gnocchi
 Gluten granola
 Gluten graupen
 Gluten gruenkern
-Gluten hafermilch
 Gluten hafersahne
 Gluten kamut
 Gluten keks
@@ -471,7 +469,6 @@ Gluten schupfnudel
 Gluten seitan
 Gluten semmel
 Gluten semmelknoedel
-Gluten shoyu
 Gluten spaetzle
 Gluten spaghettini
 Gluten spekulatius
@@ -821,7 +818,6 @@ Nickel bohne
 Nickel borlotti
 Nickel brechbohne
 Nickel buchweizen
-Nickel buchweizenmehl
 Nickel buschbohne
 Nickel butterbohne
 Nickel cannellini
@@ -849,7 +845,6 @@ Nickel granola
 Nickel gruene bohne
 Nickel gruene bohnen
 Nickel hafer
-Nickel hafermilch
 Nickel hafersahne
 Nickel haselnuesse
 Nickel haselnuss
@@ -858,11 +853,9 @@ Nickel hoisin
 Nickel hummus
 Nickel kakao
 Nickel kakaobohne
-Nickel kecap
 Nickel kichererbsenmehl
 Nickel konserve
 Nickel krokant
-Nickel kuvertuere
 Nickel linse
 Nickel linsenhack
 Nickel linsenmehl
@@ -877,7 +870,6 @@ Nickel mandelbutter
 Nickel mandelmehl
 Nickel mandelmilch
 Nickel marzipan
-Nickel milchschokolade
 Nickel miso
 Nickel muesli
 Nickel nougat
@@ -895,12 +887,8 @@ Nickel pekan
 Nickel pekannuesse
 Nickel pekannuss
 Nickel pistazie
-Nickel schoko
 Nickel schokobohne
-Nickel schokolade
 Nickel schokoladenbohne
-Nickel shoyu
-Nickel soba
 Nickel soja
 Nickel sojabohne
 Nickel sojafleisch
@@ -916,7 +904,6 @@ Nickel sojawurst
 Nickel speckbohne
 Nickel stangenbohne
 Nickel studentenfutter
-Nickel tamari
 Nickel tempeh
 Nickel teriyaki
 Nickel tofu
@@ -924,7 +911,6 @@ Nickel tofuhack
 Nickel tofuschnitzel
 Nickel tofuwuerstchen
 Nickel tofuwurst
-Nickel vollkorn
 Nickel wachsbohne
 Nickel walnuesse
 Nickel walnuss
@@ -1044,20 +1030,17 @@ Salicylates anis
 Salicylates apfelminze
 Salicylates aprikosen getrocknet
 Salicylates backpflaume
-Salicylates blaubeer
 Salicylates bockshornklee
 Salicylates brombeere
 Salicylates cayenne
 Salicylates chiliflocken
 Salicylates chilipulver
-Salicylates cranberr
 Salicylates cumin
 Salicylates curcuma
 Salicylates currypulver
 Salicylates dattel
 Salicylates doerrpflaume
 Salicylates edelsuess
-Salicylates erdbeer
 Salicylates feigen getrocknet
 Salicylates garam masala
 Salicylates getrocknete aprikose
@@ -1067,9 +1050,6 @@ Salicylates getrocknete pflaume
 Salicylates getrocknete pflaumen
 Salicylates gruener tee
 Salicylates gruentee
-Salicylates heidelbeer
-Salicylates himbeer
-Salicylates johannisbeer
 Salicylates korinthe
 Salicylates kreuzkuemmel
 Salicylates kurkuma
@@ -1083,7 +1063,6 @@ Salicylates paprikapulver
 Salicylates pflaumen getrocknet
 Salicylates piment
 Salicylates portwein
-Salicylates preiselbeer
 Salicylates prosecco
 Salicylates provence
 Salicylates rosenscharf
@@ -1102,10 +1081,8 @@ Salicylates trockenfeige
 Salicylates trockenfruecht
 Salicylates trockenobst
 Salicylates trockenpflaume
-Salicylates wein
 Salicylates weinbeere
 Salicylates weintraube
-Salicylates weisswein
 Salicylates wermut
 Salicylates worcester
 Salicylates zimt
@@ -1150,10 +1127,8 @@ Sorbitol zwetsch
 ## open: No substitute fixes Soy for these entries yet (backlog nut-sesame-soy-swaps).
 Soy edamame
 Soy hoisin
-Soy kecap
 Soy miso
 Soy nutella
-Soy shoyu
 Soy soja
 Soy sojabohne
 Soy sojabohnenoel
@@ -1169,7 +1144,6 @@ Soy sojasahne
 Soy sojaschnetzel
 Soy sojawuerstchen
 Soy sojawurst
-Soy tamari
 Soy tempeh
 Soy teriyaki
 Soy tofu
@@ -1186,7 +1160,6 @@ Sulphites portwein
 Sulphites prosecco
 Sulphites sekt
 Sulphites sherry
-Sulphites wein
 
 ## open: No substitute fixes TreeNuts for these entries yet (backlog nut-sesame-soy-swaps).
 TreeNuts baumnuesse
