@@ -128,12 +128,12 @@ Liste." All as keys in de, en, es, gsw-zh, gsw-be in 47b.
 | Stage | What | State |
 |---|---|---|
 | 47b part 1 | `Restock` (pure: `Due`, `Lines`, `Set`), `StapleStore` (`staples.json`, `DataFiles`, restore script), the crossing hook in `PantryStore` (every pantry write: use up, take out after cooking, amount change) with `ShoppingListStore.AddRestock` under the household's gate, the switch and threshold in the pantry item sheet, the "Nachkaufen" note on the list, help answer, E2E | built (`auto/restock`) |
-| 47b part 2 | The same switch in the list's item sheet (`ShopMoveAisle`), the muted "Nicht da" rows on "Zu Hause" (`shop-item--absent` in `/design`), the cooking notice line, the offline outbox operations ("set staple on/off") | next |
+| 47b part 2 | The same switch in the list's item sheet (`ShopItemStaple` in `ShopMoveAisle`), the muted "Nicht da" rows on "Zu Hause" with their sheet (`Restock.Shelf`, `PantryAbsentSheet`, `shop-item--absent` in `/design`), "Auf die Liste", the cooking notice line (`PantryCookedEndpoints.Restocked`) | built (`auto/restock-part2`) |
+| 47b part 3 (`restock-offline`) | The offline outbox operation "set staple on/off" (ADR 0017, explicit state). Split off in part 2: the pantry itself has no offline path yet (its sheets post online only), so the staple switch needs the pantry's offline sync first, or a list-only operation in `ShoppingSync` for the list sheet's switch | next |
 
 Part 1 already carries the whole loop (mark, run out, line on the list) for items that are at
 home; part 2 adds the ways in and out for items that are not at home and the offline path.
-Offline until part 2: the switch is part of the item sheet's save, which already needs a
-connection today.
+Offline until part 3: the switches post online, like every pantry sheet today.
 
 ### Stage (47b `restock`, as designed)
 One PR: `Restock` (pure) + `StapleStore`, the crossing hook in `PantryStore` (use up, take

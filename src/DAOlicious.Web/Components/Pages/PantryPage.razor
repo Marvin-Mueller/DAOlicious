@@ -4,6 +4,7 @@
 @using DAOlicious.Web.Planning
 @inject PantryStore Store
 @inject StapleStore Staples
+@inject ShoppingListStore List
 @inject AudienceResolver Audiences
 @inject IStorageRules StorageRules
 
@@ -31,7 +32,7 @@
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Pantry.Add"]"><Icon Name="plus" /></button>
 </form>
 
-@if (_items.Count == 0)
+@if (_items.Count == 0 && _absent.Count == 0)
 {
     <EmptyState Title="@T["Pantry.Empty"]" IconName="home">
         <ChildContent>
@@ -44,7 +45,7 @@ else
 {
     <PantryRecipesLink Items="_items" />
     <div class="shop-groups" role="group" aria-label="@T["Pantry.Title"]" data-tour="pantry-items">
-        @foreach (var (department, items) in _groups)
+        @foreach (var (department, items, absent) in _groups)
         {
             <section class="shop-group" aria-labelledby="pantry-dept-@department">
                 <h2 id="pantry-dept-@department" class="shop-group__title">@T.DepartmentName(department)</h2>
@@ -67,6 +68,20 @@ else
                             </button>
                         </li>
                     }
+                    @* Staples not at home (wish 47b part 2): muted, at the end of their department. *@
+                    @foreach (var staple in absent)
+                    {
+                        <li>
+                            <button type="button" class="shop-item pantry-item shop-item--absent" popovertarget="@AbsentId(staple)"
+                                    aria-label="@T["Pantry.Absent.Open", staple.Name]" data-absent-staple>
+                                <span class="shop-item__body">
+                                    <span class="shop-item__name">@staple.Name</span>
+                                    <span class="pantry-item__since">@(_onList.Contains(staple.Key) ? T["Pantry.Absent.OnList"] : T["Pantry.Absent"])</span>
+                                </span>
+                                <Icon Name="chevron-right" Class="pantry-item__chevron" />
+                            </button>
+                        </li>
+                    }
                 </ul>
             </section>
         }
@@ -75,12 +90,19 @@ else
     {
         <PantryItemSheet Item="item" SheetId="@SheetId(item)" Today="_today" Rule="PantryStorage.RuleFor(item.Name, _rules)" Staple="_staples.GetValueOrDefault(item.Key)" />
     }
+    @foreach (var staple in _absent)
+    {
+        <PantryAbsentSheet Staple="staple" SheetId="@AbsentId(staple)" OnList="_onList.Contains(staple.Key)" />
+    }
 }
 
 @code {
     private IReadOnlyList<PantryItem> _items = [];
     private Dictionary<string, Staple> _staples = [];
-    private IReadOnlyList<(string Department, IReadOnlyList<PantryItem> Items)> _groups = [];
+    private IReadOnlyList<(string Department, IReadOnlyList<PantryItem> Items, IReadOnlyList<Staple> Absent)> _groups = [];
+    private IReadOnlyList<Staple> _absent = [];
+    private HashSet<string> _onList = [];
+    private Dictionary<string, string> _absentIds = [];
     private int _opened;
     private DateOnly _today;
     private IReadOnlyList<StorageRule> _rules = [];
@@ -90,9 +112,14 @@ else
     {
         _today = Audiences.Today();
         _items = Store.All();
-        _staples = Staples.All().ToDictionary(s => s.Key, StringComparer.Ordinal);
+        var staples = Staples.All();
+        _staples = staples.ToDictionary(s => s.Key, StringComparer.Ordinal);
         _rules = _items.Count > 0 ? StorageRules.All() : [];
-        _groups = Pantry.ByDepartment(_items);
+        _groups = Restock.Shelf(_items, staples);
+        _absent = [.. _groups.SelectMany(g => g.Absent)];
+        _absentIds = _absent.Select((s, i) => (s.Key, Id: "pantry-absent-" + i.ToString(CultureInfo.InvariantCulture)))
+            .ToDictionary(p => p.Key, p => p.Id, StringComparer.Ordinal);
+        _onList = _absent.Count == 0 ? [] : [.. List.GetAll().Where(e => !e.Done).Select(e => ShoppingList.KeyOf(e.Name))];
         _opened = _items.Count(i => i.Opened is not null);
         _sheetIds = new(ReferenceEqualityComparer.Instance);
         for (var i = 0; i < _items.Count; i++)
@@ -103,6 +130,9 @@ else
 
     // Stable per item and safe as an id: the position in the stored order.
     private string SheetId(PantryItem item) => _sheetIds[item];
+
+    // Absent staples by their place among them (keys are not safe as ids).
+    private string AbsentId(Staple staple) => _absentIds[staple.Key];
 
     // A frozen dish counts portions and says when it was frozen (wish 24c).
     private string Amount(PantryItem item) =>

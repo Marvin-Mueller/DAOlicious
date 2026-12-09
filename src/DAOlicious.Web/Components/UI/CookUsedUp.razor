@@ -5,6 +5,8 @@
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
 @inject PantryStore PantryRows
+@inject StapleStore Staples
+@inject ShoppingListStore List
 
 @* "Was ist aufgebraucht?" on the cooking mode's last screen (wish 20b part 2, docs/features/pantry.md
    point 4): only when the pantry holds something the recipe used. One quiet button opens a
@@ -13,7 +15,14 @@
    screen: js/cook-here.js turns data-cook-here into its #schritt-N). *@
 @if (Changed is not null)
 {
-    <p class="cook-used-up__done" role="status" data-cook-here="@Step"><Icon Name="home" />@T.Plural("Pantry.Cooked.Done", Changed.Value)</p>
+    <p class="cook-used-up__done" role="status" data-cook-here="@Step">
+        <Icon Name="home" />@T.Plural("Pantry.Cooked.Done", Changed.Value)
+        @if (_restocked.Count > 0)
+        {
+            @* Staples this recipe used that are on the list again (wish 47b part 2). *@
+            <span class="cook-used-up__restock" data-restocked>@T.Plural("Pantry.Cooked.Restocked", _restocked.Count, string.Join(", ", _restocked))</span>
+        }
+    </p>
 }
 else if (_uses.Count > 0)
 {
@@ -79,11 +88,12 @@ else if (_uses.Count > 0)
     protected override void OnParametersSet()
     {
         var recipe = RecipeVersion.Load(RecipeQuery, RecipeId, Original == "1" ? ContentLanguage.Original : T.Language.Content, Version);
-        _uses = recipe is null
-            ? []
-            : PantryCookedEndpoints.Uses(
-                PantryCookedEndpoints.Cooked(recipe, Audiences.Resolve(HttpContext), Extras.Get(RecipeId).Servings, Version), PantryRows);
+        var cooked = recipe is null ? [] : PantryCookedEndpoints.Cooked(recipe, Audiences.Resolve(HttpContext), Extras.Get(RecipeId).Servings, Version);
+        _uses = Changed is null && cooked.Count > 0 ? PantryCookedEndpoints.Uses(cooked, PantryRows) : [];
+        _restocked = Changed is null ? [] : PantryCookedEndpoints.Restocked(cooked, Staples.All(), List.GetAll());
     }
+
+    private IReadOnlyList<string> _restocked = [];
 
     // "300 g weg, 200 g bleiben" (plus "Rest unklar" when some use had no amount), "aufgebraucht" or "Menge unklar".
     private string What(PantryUse use)

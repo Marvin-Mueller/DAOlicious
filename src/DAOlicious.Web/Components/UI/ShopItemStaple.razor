@@ -1,0 +1,16 @@
+@using DAOlicious.Web.Shopping
+@inject StapleStore Staples
+@* "Immer im Haus" in the list's item sheet (ShopMoveAisle, wish 47b part 2, docs/plans/restock.md
+   point 2): mark an item as staple before it was ever at home. js/shop-move.js puts the line's name
+   and department in and sets the switch from data-staple-keys; the form is sent on change
+   (data-autosubmit), always with the explicit state. No threshold here: nothing is at home yet. *@
+<form method="post" data-enhance data-autosubmit data-close-sheet action="@StapleEndpoints.StaplePath" class="shop-staple"
+      data-staple-keys="@string.Join('|', Staples.All().Select(s => s.Key))">
+    <AntiforgeryToken />
+    <input type="hidden" name="name" value="" data-move-name-field />
+    <input type="hidden" name="department" value="" data-move-department-field />
+    <label class="toggle" for="shop-staple-switch">
+        <span class="toggle__text"><span>@T["Pantry.Staple"]</span><span class="toggle__hint">@T["Pantry.Staple.Hint"]</span></span>
+        <input type="checkbox" role="switch" class="switch" id="shop-staple-switch" name="staple" value="1" data-staple-field />
+    </label>
+</form>

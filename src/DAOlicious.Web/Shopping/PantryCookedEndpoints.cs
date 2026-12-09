@@ -42,6 +42,23 @@ public static class PantryCookedEndpoints
         return stock.Count == 0 ? [] : Pantry.Used(stock, cooked);
     }
 
+    /// <summary>
+    /// Names of the staples the cooked recipe used that have an open restock line now (wish 47b
+    /// part 2), for the notice after saving: "Hafercreme steht wieder auf der Liste."
+    /// </summary>
+    public static IReadOnlyList<string> Restocked(IReadOnlyList<ShoppingEntry> cooked, IReadOnlyList<Staple> staples, IReadOnlyList<ShoppingEntry> list)
+    {
+        ArgumentNullException.ThrowIfNull(cooked);
+        ArgumentNullException.ThrowIfNull(staples);
+        ArgumentNullException.ThrowIfNull(list);
+        // The same match as taking out (Pantry.Used): equal key, or the item covers the line.
+        var open = list.Where(e => !e.Done && e.Batch == Restock.Batch).Select(e => ShoppingList.KeyOf(e.Name)).ToHashSet(StringComparer.Ordinal);
+        return [.. staples
+            .Where(s => open.Contains(s.Key)
+                && cooked.Any(e => ShoppingList.KeyOf(e.Name) == s.Key || PantryCoverage.Covers(s.Name, e.Name.Trim())))
+            .Select(s => s.Name)];
+    }
+
     /// <summary>Back to the cooking page's last screen, with the version the person cooked.</summary>
     public static string CookAddress(string recipeId, string? original, string? version, int step, int? changed = null) =>
         CookingAddress.For(recipeId, original, version, step, changed is { } count ? (DoneParam, count.ToString(System.Globalization.CultureInfo.InvariantCulture)) : null);

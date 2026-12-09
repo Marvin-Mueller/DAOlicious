@@ -1,0 +1,6 @@
+/* Restocking (wish 47b, docs/plans/restock.md point 4): a staple that is not at home stays on
+   "Zu Hause" as a muted row at the end of its department; tapping it opens its sheet. The name
+   keeps --color-text-2 (AA on surface in both modes), never a lower opacity. */
+.shop-item--absent .shop-item__name { color: var(--color-text-2); font-weight: var(--weight-regular); }
+.shop-item--absent .pantry-item__since { font-style: italic; }
+.shop-staple { margin-top: var(--space-4); }

@@ -60,7 +60,13 @@ public static class PantryCoverage
     /// <param name="canonicalNames">Canonical names stored at import; null or empty = no match.</param>
     /// <param name="pantry">Names of the pantry rows that count.</param>
     /// <param name="words">Words the person typed; empty for the pantry alone.</param>
-    public static PantryMatch Of(IReadOnlyList<string>? canonicalNames, IReadOnlyList<string> pantry, IReadOnlyList<string> words)
+    /// <param name="swaps">
+    /// Lines the party cooks with a marked substitute: a pantry row counts for such a line only when
+    /// it is the substitute (<see cref="CoversSubstitute"/>), not the original, and the line is
+    /// named by its substitute in both lists. Typed words keep naming the food of the line.
+    /// </param>
+    public static PantryMatch Of(
+        IReadOnlyList<string>? canonicalNames, IReadOnlyList<string> pantry, IReadOnlyList<string> words, IReadOnlyList<LineSwap>? swaps = null)
     {
         ArgumentNullException.ThrowIfNull(pantry);
         ArgumentNullException.ThrowIfNull(words);
@@ -77,7 +83,20 @@ public static class PantryCoverage
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Where(n => !IsStaple(n)))
         {
-            (pantry.Any(p => Covers(p, name)) || words.Any(w => CoversWord(w, name)) ? covered : missing).Add(name);
+            var swap = swaps?.FirstOrDefault(s => string.Equals(s.Original.Trim(), name, StringComparison.OrdinalIgnoreCase));
+            var atHome = swap is null ? pantry.Any(p => Covers(p, name)) : pantry.Any(p => CoversSubstitute(p, swap.Substitute));
+            if (atHome)
+            {
+                covered.Add(swap?.Substitute ?? name);
+            }
+            else if (words.Any(w => CoversWord(w, name)))
+            {
+                covered.Add(name);
+            }
+            else
+            {
+                missing.Add(swap?.Substitute ?? name);
+            }
         }
 
         return new PantryMatch(covered, missing);
@@ -96,6 +115,48 @@ public static class PantryCoverage
             || TasteRule.Matches(canonicalName, pantryName)
             || pantryName.Split([' ', '-', '/', ','], StringSplitOptions.RemoveEmptyEntries)
                 .Any(word => TasteRule.MatchesWhole(word, canonicalName)));
+
+    /// <summary>A word this long may stand for a longer form of itself ("laktosefrei" for "Laktosefreie").</summary>
+    private const int MinWordStem = 5;
+
+    /// <summary>
+    /// Whether a pantry row is the marked substitute: the same name, or every word of the
+    /// substitute is a word of the row in any order and inflection ("Sahne laktosefrei" for
+    /// "Laktosefreie Sahne"). The original alone never counts: "Sahne" at home is not
+    /// "Laktosefreie Sahne", and neither is another product ("Laktosefreier Rahm").
+    /// </summary>
+    public static bool CoversSubstitute(string pantryName, string substitute)
+    {
+        if (string.IsNullOrWhiteSpace(pantryName) || string.IsNullOrWhiteSpace(substitute))
+        {
+            return false;
+        }
+
+        if (TasteRule.MatchesWhole(pantryName, substitute))
+        {
+            return true;
+        }
+
+        var row = Words(pantryName);
+        var wanted = Words(substitute);
+        return wanted.Length > 0 && wanted.All(w => row.Any(r => SameWord(r, w)));
+    }
+
+    private static string[] Words(string name) =>
+        name.ToUpperInvariant().Split([' ', '-', '/', ','], StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>Equal, or one is an inflected form of the other ("LAKTOSEFREI", "LAKTOSEFREIE").</summary>
+    private static bool SameWord(string a, string b)
+    {
+        if (a == b)
+        {
+            return true;
+        }
+
+        var (shorter, longer) = a.Length <= b.Length ? (a, b) : (b, a);
+        return shorter.Length >= MinWordStem && longer.Length - shorter.Length <= 2
+            && longer.StartsWith(shorter, StringComparison.Ordinal);
+    }
 
     /// <summary>A typed word this long may also be the start of a compound ("Hähnchen" for "hähnchenschenkel").</summary>
     private const int MinCompoundStart = 4;

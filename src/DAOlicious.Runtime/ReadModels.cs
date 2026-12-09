@@ -40,7 +40,17 @@ public sealed record RecipeListItem(
     /// <summary>Nutri-Score and plate stored at ingest, the variant for the chosen party (wish 12e); null when none is stored.</summary>
     RecipeScore? Score = null,
     /// <summary>Month masks stored at ingest (season_json, ADR 0039); null = no seasonal line or an older row.</summary>
-    RecipeSeason? Season = null);
+    RecipeSeason? Season = null,
+    /// <summary>Lines the chosen party cooks with a marked substitute (real swaps only, no label checks); null or empty = none.</summary>
+    IReadOnlyList<LineSwap>? Swaps = null);
+
+/// <summary>
+/// One line of a list recipe that is cooked with a substitute for the chosen party, so "Cook with
+/// what I have" asks for the substitute instead of the original (docs/features/pantry.md point 6).
+/// </summary>
+/// <param name="Original">Canonical name of the recipe line ("sahne").</param>
+/// <param name="Substitute">The substitute as shown, without the part in brackets ("Laktosefreie Sahne").</param>
+public sealed record LineSwap(string Original, string Substitute);
 
 /// <summary>
 /// Detail view: fully deserialised flags for the "why yellow/red?" explanation.
