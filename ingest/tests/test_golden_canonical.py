@@ -55,7 +55,9 @@ _TABLES: dict[str, tuple[str, str, Callable[[ParsedIngredient], list[str]]]] = {
 }
 
 _HEADERS = {
-    "traits": "# Generated from traits-golden.txt with parse_ingredient (line <TAB> canonical name).",
+    "traits": (
+        "# Generated from traits-golden.txt with parse_ingredient (line <TAB> canonical name)."
+    ),
     "nutrition": (
         "# Generated from nutrition-golden.txt with parse_ingredient "
         "(line <TAB> canonical name <TAB> amount <TAB> unit)."
