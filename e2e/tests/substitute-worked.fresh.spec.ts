@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// "Hat der Ersatz geklappt?" (wish 36c): one row per substitute the party cooks with, right below
-// "Wie war's?". For the demo household (histamine and lactose) only coconut milk works for the
+// "Hat der Ersatz geklappt?" (wish 36c): one row per substitute the party cooks with, inside the
+// "Wie war's?" card, so after cooking there is one place to answer (recipe page and cooking mode). For the demo household (histamine and lactose) only coconut milk works for the
 // crème fraîche, so after a "no" it is still the substitute (learning only reorders, it never
 // hides the only one that works) and the traffic light stays. Which substitute moves up when
 // several work is covered by SubstituteExperienceTests. Runs in the second household of
@@ -11,9 +11,17 @@ test('Substitute worked: the answer shows, the only working substitute stays, th
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
+  // The cooking mode's last screen asks the open substitute in the same card as "Wie war's?".
+  await page.goto('/recipe/yellow-pasta-cremefraiche/kochen');
+  await expect(page.locator('#vertragen-jetzt #ersatz-geklappt .tried__row')).toHaveCount(1);
+  await expect(page.locator('#ersatz-geklappt')).toHaveCount(1);
+
   await page.goto('/recipe/yellow-pasta-cremefraiche');
-  const section = page.locator('#ersatz-geklappt');
-  await expect(section.getByRole('heading', { name: 'Hat der Ersatz geklappt?' })).toBeVisible();
+  const card = page.locator('#vertragen');
+  await expect(card.getByRole('heading', { level: 2, name: 'Wie war’s?' })).toBeVisible();
+  const section = card.locator('#ersatz-geklappt');
+  await expect(section.getByRole('heading', { level: 3, name: 'Hat der Ersatz geklappt?' })).toBeVisible();
+  await expect(page.locator('#ersatz-geklappt')).toHaveCount(1);
   const row = section.getByRole('form', { name: 'Hat Kokosmilch (vollfett) statt Crème fraîche geklappt?' });
   await expect(row).toBeVisible();
   await expect(section.locator('.tried__row')).toHaveCount(1);
@@ -34,5 +42,9 @@ test('Substitute worked: the answer shows, the only working substitute stays, th
   await expect(row.getByRole('button', { name: 'Nein' })).toHaveAttribute('aria-pressed', 'false');
   await expect(section.locator('.tried__row')).toContainText('Hat geklappt');
   await expectNoHorizontalScroll(page);
+
+  // Answered: the cooking mode no longer asks about it.
+  await page.goto('/recipe/yellow-pasta-cremefraiche/kochen');
+  await expect(page.locator('#ersatz-geklappt')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
