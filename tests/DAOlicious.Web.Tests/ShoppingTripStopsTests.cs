@@ -113,4 +113,23 @@ public sealed class ShoppingTripStopsTests : IDisposable
         Assert.True(store.SetLineMarket("REISNUDELN", null));
         Assert.All(store.GetAll(), e => Assert.Null(e.MarketId));
     }
+
+    [Fact]
+    public void A_new_line_starts_at_its_usual_market_but_anywhere_chosen_on_the_list_stays()
+    {
+        _ = Directory.CreateDirectory(_dir);
+        var store = new ShoppingListStore(Path.Combine(_dir, ShoppingListStore.FileName))
+        {
+            UsualMarket = key => key == ShoppingList.KeyOf("Reisnudeln") ? "node/2" : null,
+        };
+
+        _ = store.AddOwn("Reisnudeln");
+        _ = store.AddOwn("Brot");
+        Assert.Equal("node/2", store.GetAll().Single(e => e.Name == "Reisnudeln").MarketId);
+        Assert.Null(store.GetAll().Single(e => e.Name == "Brot").MarketId);
+
+        _ = store.SetLineMarket(ShoppingList.KeyOf("Reisnudeln"), "");
+        _ = store.AddOwn("Reisnudeln");
+        Assert.All(store.GetAll().Where(e => e.Name == "Reisnudeln"), e => Assert.Null(e.MarketId));
+    }
 }

@@ -23,3 +23,33 @@
 .trip-market__title svg,
 .today-card__title svg { width: 1rem; height: 1rem; flex: none; }
 .trip-market .market { padding-bottom: 0; }
+
+/* "Danach" on the trip card (TripNextStops, 48b): the next markets, numbered from 2. */
+.trip-stops { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-line); }
+.trip-stops__title { margin: 0 0 var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-strong); color: var(--color-text-2); }
+.trip-stops__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.trip-stop { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); }
+.trip-stop__number {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--color-surface);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    color: var(--color-accent);
+}
+.trip-stop__body { display: grid; min-width: 0; }
+.trip-stop__name { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
+.trip-stop__meta { font-size: var(--text-sm); color: var(--color-text-2); }
+.trip-stop__actions { display: flex; align-items: center; gap: var(--space-1); }
+.trip-stop__actions .btn { min-height: var(--tap-min); }
+
+/* One section per market on the list (ShopMarketSection, 48b): the market's name above its departments. */
+.market-section + .market-section { margin-top: var(--space-6); }
+.market-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.market-section__title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-strong); }
+.market-section__count { font-size: var(--text-sm); color: var(--color-text-2); white-space: nowrap; }
+.market-section__off { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.market-section__off .hint { margin: 0; }

@@ -1,3 +1,5 @@
+using DAOlicious.Data;
+
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
@@ -19,12 +21,15 @@ public static class ShoppingMarketEndpoints
     /// <summary>Maps the two posts.</summary>
     public static IEndpointRouteBuilder MapShoppingMarketEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(LineMarketPath, (IFormCollection form, ShoppingListStore list, MarketStore markets) =>
+        _ = app.MapPost(LineMarketPath, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingProductStore products, TimeProvider time) =>
         {
             var market = form["market"].ToString().Trim();
-            if (market.Length == 0 || markets.FavouriteIds().Contains(market))
+            var favourite = markets.Favourites().FirstOrDefault(m => m.Id == market);
+            var key = form["key"].ToString();
+            if ((market.Length == 0 || favourite is not null) && list.SetLineMarket(key, market)
+                && form["always"] == "1" && favourite is not null)
             {
-                _ = list.SetLineMarket(form["key"].ToString(), market);
+                RememberMarket(products, list, key, favourite, time.GetUtcNow());
             }
 
             return Results.LocalRedirect(ShoppingEndpoints.PagePath);
@@ -54,5 +59,22 @@ public static class ShoppingMarketEndpoints
         });
 
         return app;
+    }
+
+    /// <summary>
+    /// "Immer dort kaufen": the item's product (11c) is from now on bought at
+    /// <paramref name="market"/>, so the next line of it starts there. 11c remembers a product
+    /// with its market; without a product there is nothing to move.
+    /// </summary>
+    private static void RememberMarket(ShoppingProductStore products, ShoppingListStore list, string key, Market market, DateTimeOffset at)
+    {
+        var line = ShoppingList.Merge(list.GetAll()).FirstOrDefault(l => l.Key == key);
+        if (line is not null && ShoppingProductStore.For(products.All(), line.Name) is { } product
+            && !ShoppingPriceStore.SameMarket(product.Market, market.Name))
+        {
+            // Moved, not copied: the old market's entry would otherwise compete as "usual".
+            _ = products.Set(line.Name, "", product.Market, at);
+            _ = products.Set(line.Name, product.Product, market.Name, at, product.Barcode);
+        }
     }
 }

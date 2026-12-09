@@ -103,4 +103,15 @@ public sealed class ShoppingSectionsTests
 
         Assert.Equal("node/2", line.MarketId);
     }
+
+    [Fact]
+    public void A_market_that_is_no_longer_known_counts_as_anywhere()
+    {
+        ShoppingLine[] lines = [Line("Reisnudeln", "pantry", "node/9"), Line("Brot", "bakery", "node/1")];
+
+        var sections = ShoppingSections.Build(lines, ["node/1"], DefaultOrder, new HashSet<string>(StringComparer.Ordinal) { "node/1" });
+
+        var only = Assert.Single(sections);
+        Assert.Equal(["Brot", "Reisnudeln"], only.Lines.Select(l => l.Name));
+    }
 }

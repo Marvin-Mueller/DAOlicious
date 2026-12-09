@@ -29,16 +29,22 @@ public static class ShoppingSections
     /// Sections for <paramref name="lines"/> on a trip through <paramref name="trip"/> (current
     /// market first). <paramref name="walkingOrder"/> gives a market's own department order
     /// (null: the default). Empty sections are left out, except the current market's when
-    /// the list has no other section.
+    /// the list has no other section. With <paramref name="known"/> (the household's markets), a
+    /// line whose market is no longer one of them counts as bought anywhere.
     /// </summary>
     public static IReadOnlyList<ShoppingSection> Build(
         IReadOnlyList<ShoppingLine> lines,
         IReadOnlyList<string> trip,
-        Func<string?, IReadOnlyList<string>?> walkingOrder)
+        Func<string?, IReadOnlyList<string>?> walkingOrder,
+        IReadOnlySet<string>? known = null)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(trip);
         ArgumentNullException.ThrowIfNull(walkingOrder);
+        if (known is not null)
+        {
+            lines = [.. lines.Select(l => l.MarketId is { } m && !known.Contains(m) ? l with { MarketId = null } : l)];
+        }
 
         var stops = trip.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToList();
         var current = stops.FirstOrDefault();

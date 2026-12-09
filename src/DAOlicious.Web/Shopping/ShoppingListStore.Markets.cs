@@ -109,16 +109,41 @@ public sealed partial class ShoppingListStore
     }
 
     /// <summary>
-    /// New entries join the market of the line they merge into (plan point 1), so a line never
-    /// splits between two markets. Entries that already carry a market keep it.
+    /// The market an item is usually bought at (the household's product memory, 11c), by merge
+    /// key; null when none is remembered or that market is no longer a favourite. Set by
+    /// <see cref="Household.HouseholdStores"/>; without it new lines start at "anywhere".
     /// </summary>
-    private static IEnumerable<ShoppingEntry> WithLineMarkets(IReadOnlyList<ShoppingEntry> existing, IEnumerable<ShoppingEntry> added)
+    public Func<string, string?>? UsualMarket { get; init; }
+
+    /// <summary>
+    /// New entries join the market of the line they merge into (plan point 1), so a line never
+    /// splits between two markets; a new line takes the item's usual market (plan point 2).
+    /// Entries that already carry a market keep it.
+    /// </summary>
+    private IEnumerable<ShoppingEntry> WithLineMarkets(IReadOnlyList<ShoppingEntry> existing, IEnumerable<ShoppingEntry> added)
     {
+        var onList = existing.Select(e => ShoppingList.KeyOf(e.Name)).ToHashSet(StringComparer.Ordinal);
         var markets = existing
             .Where(e => !string.IsNullOrWhiteSpace(e.MarketId))
             .GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First().MarketId, StringComparer.Ordinal);
-        return added.Select(e => e.MarketId is null && markets.TryGetValue(ShoppingList.KeyOf(e.Name), out var m) ? e with { MarketId = m } : e);
+        return added.Select(e =>
+        {
+            if (e.MarketId is not null)
+            {
+                return e;
+            }
+
+            var key = ShoppingList.KeyOf(e.Name);
+            if (markets.TryGetValue(key, out var line))
+            {
+                return e with { MarketId = line };
+            }
+
+            // "Egal wo" chosen for a line on the list stays; only a new line asks the memory.
+            var usual = onList.Contains(key) ? null : UsualMarket?.Invoke(key);
+            return usual is null ? e : e with { MarketId = usual };
+        });
     }
 
     private static string? FirstOf(IReadOnlyList<string> stops) => stops.Count > 0 ? stops[0] : null;
