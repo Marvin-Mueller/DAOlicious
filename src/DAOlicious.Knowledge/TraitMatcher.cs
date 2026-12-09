@@ -56,7 +56,9 @@ public sealed record TraitEntry(
     /// <summary>true = a plant protein ("Tofu", "Seitan") that makes a following cut meat-free, like fish does.</summary>
     bool Protein = false,
     /// <summary>Pollen kinds whose cross-reaction cooking removes for this food (ADR 0071); the rest stays heat stable.</summary>
-    FoodTraits HeatLabile = FoodTraits.None);
+    FoodTraits HeatLabile = FoodTraits.None,
+    /// <summary>Key of the main entry this word variant inherits its swaps from ("vollei" → "ei"), see <see cref="KnowledgeBase"/>.</summary>
+    string? AlternativesOf = null);
 
 /// <summary>Result of matching one ingredient text.</summary>
 public sealed record TraitMatch(
@@ -127,38 +129,6 @@ public sealed partial class TraitMatcher
             ?? throw new InvalidOperationException($"Embedded resource '{resourceName}' not found.");
         using var reader = new StreamReader(stream);
         return LoadFromJson(reader.ReadToEnd());
-    }
-
-    /// <summary>Parses traits.json. Fail-fast on unknown trait or mode names.</summary>
-    public static TraitMatcher LoadFromJson(string json)
-    {
-        var raw = JsonSerializer.Deserialize<TraitFileRaw>(json, JsonOptions)
-            ?? throw new InvalidOperationException("traits.json could not be deserialised.");
-
-        var entries = (raw.Entries ?? []).ConvertAll(e =>
-        {
-            // Single tree nuts sit under "nuts": "Mandel" is nuts too, "Nüsse" may be any nut.
-            // Likewise pork and mammal meat under "meat" (MeatKinds).
-            var (nutContains, nutMay) = TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key));
-            var (contains, may) = MeatKinds.Normalize(nutContains, nutMay, e.Species);
-            return new TraitEntry(
-                Fold(e.Key ?? throw new InvalidOperationException("Trait entry without key.")),
-                ParseMode(e.Match, e.Key),
-                contains,
-                may,
-                e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
-                [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
-                e.Species, e.Cut, e.Protein, HeatLabile(e, PollenKinds.Normalize(contains, may)));
-        });
-
-        var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
-            Fold(q.Key ?? throw new InvalidOperationException("Qualifier without key.")),
-            ParseMode(q.Match, q.Key),
-            MeatKinds.WithKinds(TreeNutKinds.WithKinds(ParseTraits(q.Removes, q.Key))),
-            q.RemovesLactose,
-            ParseTraits(q.RemovesAlong, q.Key)));
-
-        return new TraitMatcher(entries, qualifiers);
     }
 
     /// <summary>

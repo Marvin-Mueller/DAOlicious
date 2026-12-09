@@ -3,7 +3,7 @@ using DAOlicious.Data;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// Several markets on one trip and a market per line (48b, docs/plans/multi-market-trip.md):
+/// Several markets on one trip and a market per line (48b, docs/features/multi-market-trip.md):
 /// the trip is an ordered list of stops (current first), and each line may carry the market
 /// it is bought at (<see cref="ShoppingEntry.MarketId"/>, null = anywhere).
 /// </summary>
@@ -76,6 +76,27 @@ public sealed partial class ShoppingListStore
             }
 
             SaveTripLocked([id, .. stops.Skip(1).Where(s => s != id), stops[0]], stops[0]);
+        }
+    }
+
+    /// <summary>
+    /// Puts the trip's stops in <paramref name="order"/> (48d, "Nach Öffnungszeiten ordnen"); the
+    /// first becomes the current one. Ignored unless it holds at least two of the trip's stops and
+    /// nothing else; stops it leaves out (e.g. a market that is no favourite any more) follow
+    /// in their current order.
+    /// </summary>
+    public void ReorderTrip(IReadOnlyList<string> order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        lock (_gate)
+        {
+            var stops = TripMarketIds();
+            if (order.Count < 2 || order.Distinct(StringComparer.Ordinal).Count() != order.Count || !order.All(stops.Contains))
+            {
+                return;
+            }
+
+            SaveTripLocked([.. order, .. stops.Where(id => !order.Contains(id, StringComparer.Ordinal))], stops[0]);
         }
     }
 

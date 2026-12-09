@@ -3,7 +3,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>A trip through several markets and a market per line (48b, docs/plans/multi-market-trip.md).</summary>
+/// <summary>A trip through several markets and a market per line (48b, docs/features/multi-market-trip.md).</summary>
 public sealed class ShoppingTripStopsTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-stops-" + Guid.NewGuid().ToString("N"));

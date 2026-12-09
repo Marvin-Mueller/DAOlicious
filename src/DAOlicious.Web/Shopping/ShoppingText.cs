@@ -70,7 +70,7 @@ public static class ShoppingText
     }
 
     /// <summary>
-    /// Share text by market (48b, docs/plans/multi-market-trip.md point 6): with one section the
+    /// Share text by market (48b, docs/features/multi-market-trip.md point 6): with one section the
     /// plain list as before; with several, each market's name as a heading over its lines.
     /// <paramref name="name"/> gives a market's name (null for lines bought anywhere).
     /// </summary>

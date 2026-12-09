@@ -1,7 +1,7 @@
 namespace DAOlicious.Data;
 
 /// <summary>
-/// One market's part of the shopping list (48b, docs/plans/multi-market-trip.md point 4).
+/// One market's part of the shopping list (48b, docs/features/multi-market-trip.md point 4).
 /// </summary>
 /// <param name="MarketId">The market; null for lines bought anywhere when no market is on the trip.</param>
 /// <param name="OnTrip">The market is one of the trip's stops; false for lines of a market not on the round.</param>

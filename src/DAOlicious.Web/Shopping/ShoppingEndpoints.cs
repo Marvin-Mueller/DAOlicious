@@ -232,7 +232,7 @@ public static class ShoppingEndpoints
         });
 
         // Shopping together (wish 42b, docs/features/shopping-together.md): the split of the trip lives on the trip card.
-        // Several markets on one trip, a market per line (48b, docs/plans/multi-market-trip.md).
+        // Several markets on one trip, a market per line (48b, docs/features/multi-market-trip.md).
         _ = app.MapShoppingMarketEndpoints();
         return app.MapShoppingTogetherEndpoints();
     }

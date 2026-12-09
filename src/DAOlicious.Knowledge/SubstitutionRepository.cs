@@ -34,6 +34,8 @@ public sealed record SubstitutionEntry(
 ///   2. On a tie (or multiple candidates at the same level) prefer highest quality
 ///      (Equivalent &gt; Acceptable &gt; Noticeable).
 ///   3. Any entries act as fallback when no exact context match exists.
+/// Lookup folds umlauts, accents and punctuation (<see cref="TraitMatcher.Fold"/>), so
+/// "Hüttenkäse", "Huettenkaese" and "Crème fraîche"/"creme fraiche" share one entry each.
 /// </summary>
 public sealed class SubstitutionRepository : ISubstitutionLookup
 {
@@ -63,7 +65,13 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
         var json = reader.ReadToEnd();
 
         Entries = LoadFromJson(json);
-        _index = Entries.ToLookup(d => d.FromCanonical);
+        _index = Entries.ToLookup(d => TraitMatcher.Fold(d.FromCanonical), StringComparer.Ordinal);
+        // Fold also turns digits and punctuation into spaces: two names that fold alike would
+        // silently share their swaps, so fail fast.
+        if (_index.FirstOrDefault(g => g.Select(d => d.FromCanonical).Distinct(StringComparer.Ordinal).Skip(1).Any()) is { } clash)
+        {
+            throw new InvalidOperationException($"Substitutions for '{string.Join("', '", clash.Select(d => d.FromCanonical).Distinct(StringComparer.Ordinal))}' fold to the same key '{clash.Key}'.");
+        }
     }
 
     /// <summary>All curated entries (for tests and documentation).</summary>
@@ -74,7 +82,7 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
 
-        var key = Normalize(canonicalName);
+        var key = TraitMatcher.Fold(canonicalName);
         if (!_index.Contains(key))
         {
             return null;
@@ -110,7 +118,7 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
     public IReadOnlyList<Substitution> FindAll(string canonicalName, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var key = Normalize(canonicalName);
+        var key = TraitMatcher.Fold(canonicalName);
         return !_index.Contains(key)
             ? []
             : [.. _index[key]

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using DAOlicious.Domain;
 
@@ -11,9 +12,68 @@ namespace DAOlicious.Knowledge;
 public sealed record TraitQualifier(string Key, TraitMatchMode Mode, FoodTraits Removes, bool RemovesLactose,
     FoodTraits RemovesAlong = FoodTraits.None);
 
-/// <summary>Parsing of traits.json (fail-fast on unknown names).</summary>
+/// <summary>Parsing of traits.json (fail-fast on unknown names), word variants resolved.</summary>
 public sealed partial class TraitMatcher
 {
+    /// <summary>Parses traits.json. Fail-fast on unknown trait or mode names.</summary>
+    public static TraitMatcher LoadFromJson(string json)
+    {
+        var raw = JsonSerializer.Deserialize<TraitFileRaw>(json, JsonOptions)
+            ?? throw new InvalidOperationException("traits.json could not be deserialised.");
+
+        var entries = (raw.Entries ?? []).ConvertAll(e =>
+        {
+            // Single tree nuts sit under "nuts": "Mandel" is nuts too, "Nüsse" may be any nut.
+            // Likewise pork and mammal meat under "meat" (MeatKinds).
+            var (nutContains, nutMay) = TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key));
+            var (contains, may) = MeatKinds.Normalize(nutContains, nutMay, e.Species);
+            return new TraitEntry(
+                Fold(e.Key ?? throw new InvalidOperationException("Trait entry without key.")),
+                ParseMode(e.Match, e.Key),
+                contains,
+                may,
+                e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
+                [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
+                e.Species, e.Cut, e.Protein, HeatLabile(e, PollenKinds.Normalize(contains, may)),
+                e.AlternativesOf is null ? null : Fold(e.AlternativesOf));
+        });
+
+        var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
+            Fold(q.Key ?? throw new InvalidOperationException("Qualifier without key.")),
+            ParseMode(q.Match, q.Key),
+            MeatKinds.WithKinds(TreeNutKinds.WithKinds(ParseTraits(q.Removes, q.Key))),
+            q.RemovesLactose,
+            ParseTraits(q.RemovesAlong, q.Key)));
+
+        return new TraitMatcher(InheritAlternatives(entries), qualifiers);
+    }
+
+    /// <summary>
+    /// Word variants ("vollei", "jogurt") take the alternatives of their main entry after their
+    /// own, so a swap is written once. Fail-fast on an unknown or chained main entry.
+    /// </summary>
+    private static List<TraitEntry> InheritAlternatives(List<TraitEntry> entries)
+    {
+        var byKey = entries.ToLookup(e => e.Key, StringComparer.Ordinal);
+        return entries.ConvertAll(e =>
+        {
+            if (e.AlternativesOf is not { } of)
+            {
+                return e;
+            }
+
+            var main = byKey[of].ToList() switch
+            {
+                [var only] => only,
+                [] => throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' is no entry."),
+                _ => throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' names more than one entry."),
+            };
+            return main.AlternativesOf is null
+                ? e with { Alternatives = [.. e.Alternatives, .. main.Alternatives] }
+                : throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' must point to a main entry, not another variant.");
+        });
+    }
+
     // ------------------------------------------------------------------
     // Parsing helpers
     // ------------------------------------------------------------------
@@ -96,7 +156,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("species")] bool Species = false,
         [property: JsonPropertyName("cut")] bool Cut = false,
         [property: JsonPropertyName("protein")] bool Protein = false,
-        [property: JsonPropertyName("heatLabile")] List<string>? HeatLabile = null);
+        [property: JsonPropertyName("heatLabile")] List<string>? HeatLabile = null,
+        [property: JsonPropertyName("alternativesOf")] string? AlternativesOf = null);
 
     private sealed record AlternativeRaw(
         [property: JsonPropertyName("toDisplay")] string? ToDisplay,
