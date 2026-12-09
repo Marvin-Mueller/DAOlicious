@@ -39,9 +39,9 @@ from typing import Any
 
 from daolicious_ingest import servings, write_variant
 from daolicious_ingest import translate_recipes as translation
-from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.logs import get_logger
+from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.rules_stamp import current_stamp
 from daolicious_ingest.score_bridge import score_recipes
 from daolicious_ingest.scrape_web import scrape_any

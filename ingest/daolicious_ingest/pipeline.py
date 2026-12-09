@@ -17,8 +17,8 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
-from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
+from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_chefkoch import scrape_recipe as scrape_chefkoch
 from daolicious_ingest.scrape_web import recipe_id_for_url

@@ -29,7 +29,7 @@ class _Recorder:
     def __init__(self) -> None:
         self.asked: list[list[str]] = []
 
-    def classify(self, recipe: Any, names: Any) -> dict[str, str]:  # noqa: ANN401, ARG002
+    def classify(self, recipe: Any, names: Any) -> dict[str, str]:
         self.asked.append(list(names))
         return dict.fromkeys(names, "garnish")
 
@@ -49,9 +49,17 @@ def _seed(db: str) -> None:
         create_schema(conn)
         upsert_recipe(
             conn,
-            {"id": "red-shakshuka", "title": "Shakshuka", "source_url": "manual", "verdict": 2,
-             "has_unfixable_core": True, "ingredients": STORED, "flags": [],
-             "instructions": ["Alles schmoren."], "origin": "edited"},  # fmt: skip
+            {
+                "id": "red-shakshuka",
+                "title": "Shakshuka",
+                "source_url": "manual",
+                "verdict": 2,
+                "has_unfixable_core": True,
+                "ingredients": STORED,
+                "flags": [],
+                "instructions": ["Alles schmoren."],
+                "origin": "edited",
+            },
             NOW,
         )
         conn.commit()

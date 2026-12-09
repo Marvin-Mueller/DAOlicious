@@ -41,8 +41,8 @@ from typing import Any
 
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.households import refuse_shared
-from daolicious_ingest.recipe_build import KeptRoles, build_recipe_dict, stored_roles
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
+from daolicious_ingest.recipe_build import KeptRoles, build_recipe_dict, stored_roles
 from daolicious_ingest.recipe_images import _IMAGE_DIR_NAME, download_recipe_image
 from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_web import canonical_url

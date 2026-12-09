@@ -9,7 +9,6 @@ from types import SimpleNamespace
 import anthropic
 import httpx2
 
-from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.llm_role import (
     ClaudeRoleClassifier,
     RecipeContext,
@@ -18,6 +17,7 @@ from daolicious_ingest.llm_role import (
     default_role_classifier,
     parse_roles,
 )
+from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.structural_role import (
     DEFINING_THRESHOLD,
     IngredientSignals,
