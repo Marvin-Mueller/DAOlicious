@@ -54,7 +54,14 @@
 
 ## Histamine without an exact SIGHI entry
 Order: exact entry, then alias (`HistamineAliases`: aged cheeses by variety,
-Tomatenmark, Erdnussbutter; plant drinks and creams → "…milch"), then "Alkohol" for
+Tomatenmark, Erdnussbutter; plant drinks and creams → "…milch"; everyday staples →
+the group entry that covers them, `StapleAliases` in `SighiProfileRepository.Staples.cs`:
+flour → "Getreide", wheat noodles → "Teigwaren", plain milk → "pasteurisierte Milch",
+fresh meat by animal and minced meat → the fresh meat and minced meat entries, neutral
+oils and plain fats → "Pflanzenöl", "pflanzliche/tierische Fette"; part words after the
+food: "Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
+"Rinderhack" → minced meat; nut, seed and olive oils, processed meat and a bare "Fett"
+stay out on purpose), then "Alkohol" for
 alcoholic ingredients, then the head of the compound ("Gemüsebrühe" → "Brühe").
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Every new
 case goes with `H=` into the golden set, which runs through the real parser
