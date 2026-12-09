@@ -1,0 +1,54 @@
+@using DAOlicious.Web.Articles
+
+@* One quiet "Mehr dazu:" line (ADR 0041): the articles behind these topics, distinct, in their
+   order, at most three, then "Alle Hintergründe". Used under the verdict's reasons, the
+   ingredient check, a person's settings and the kitchen card. Nothing when no topic has an
+   article, so articles can arrive one by one. *@
+@if (_shown.Count > 0)
+{
+    <p class="articles-more @Class" data-tour="@Tour">
+        <span>@T["Articles.More"]</span>
+        @foreach (var article in _shown)
+        {
+            <a href="@ArticleTopics.Href(article.Id, Back)">@ArticleCatalog.Text(article, T.Language).ShortTitle</a>
+        }
+        @if (_more)
+        {
+            <a href="/hilfe#wissen">@T["Articles.All"]</a>
+        }
+    </p>
+}
+
+@code {
+    private const int MaxLinks = 3;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>Topics in the order the page names them (<see cref="ArticleTopics"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Topics { get; set; } = [];
+
+    /// <summary>
+    /// Leave out the rating article: the verdict panel has "So bewerten wir" right below.
+    /// </summary>
+    [Parameter] public bool WithoutRating { get; set; }
+
+    /// <summary>Extra class of the place, e.g. <c>verdict-panel__more</c>.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>Tour target, if a tour points here.</summary>
+    [Parameter] public string? Tour { get; set; }
+
+    private List<Article> _shown = [];
+    private bool _more;
+
+    private string Back => ReturnUrl.Without(HttpContext, []);
+
+    protected override void OnParametersSet()
+    {
+        var all = ArticleCatalog.Shared.For(Topics)
+            .Where(a => !WithoutRating || !a.Topics.Contains(ArticleTopics.Rating))
+            .ToList();
+        _shown = [.. all.Take(MaxLinks)];
+        _more = all.Count > MaxLinks;
+    }
+}

@@ -143,12 +143,26 @@ public sealed record PushEndpoint(string Url, string P256dh, string Auth)
             : null;
     }
 
-    /// <summary>Only https endpoints of reasonable length (push services never use anything else).</summary>
+    /// <summary>
+    /// The browsers' push services (ADR 0049): Apple (Safari, the iPhone home-screen app), Google
+    /// (Chrome, Android), Mozilla (Firefox) and Microsoft (Edge). The server only ever posts to one of
+    /// these, so a forged form can never make it call an arbitrary host.
+    /// </summary>
+    public static readonly IReadOnlyList<string> PushHosts =
+        ["push.apple.com", "fcm.googleapis.com", "android.googleapis.com", "push.services.mozilla.com", "notify.windows.com"];
+
+    /// <summary>Only https endpoints of reasonable length on a known push service (<see cref="PushHosts"/>, or a subdomain of one).</summary>
     public static bool IsValidUrl(string? url) =>
         url is { Length: > 0 and <= 1024 }
         && Uri.TryCreate(url, UriKind.Absolute, out var uri)
         && uri.Scheme == Uri.UriSchemeHttps
-        && !uri.IsLoopback;
+        && uri.IsDefaultPort
+        && string.IsNullOrEmpty(uri.UserInfo)
+        && IsPushHost(uri.IdnHost);
+
+    private static bool IsPushHost(string host) =>
+        PushHosts.Any(h => host.Equals(h, StringComparison.OrdinalIgnoreCase)
+            || host.EndsWith("." + h, StringComparison.OrdinalIgnoreCase));
 }
 
 /// <summary>The hours a reminder can be sent at (docs/plans/reminders.md, design point 4).</summary>

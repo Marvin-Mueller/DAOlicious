@@ -109,5 +109,24 @@
       "source": "osu-hyg5403",
       "checked": "mayonnaise, opened: 2 months"
     }
+  ],
+  "$freezer": "How long a cooked dish frozen at home keeps its quality (docs/features/meal-prep.md point 4). Matched against the dish's title like `rules` match food names; months are the LOWER end of the source's range. The last rule may name no words: it holds for every dish no rule before it matches. Exported into recipes.db (table freezer_rules). The source gives quality times (food kept frozen stays safe), so the app says 'eat it soon', never 'throw it away'. A stricter value for histamine-sensitive households needs a source of its own; none is listed yet.",
+  "freezer": [
+    {
+      "id": "pizza",
+      "words": ["pizza"],
+      "unless": [],
+      "frozen_months": 1,
+      "source": "foodsafety-cold",
+      "checked": "freezer, leftovers, pizza: 1 to 2 months"
+    },
+    {
+      "id": "cooked-dish",
+      "words": [],
+      "unless": [],
+      "frozen_months": 2,
+      "source": "foodsafety-cold",
+      "checked": "freezer: soups and stews 2 to 3 months; casseroles with eggs 2 to 3 months; quiche 2 to 3 months; leftovers, cooked meat or poultry 2 to 6 months"
+    }
   ]
 }

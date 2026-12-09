@@ -26,7 +26,7 @@ async function remindersOnThisDevice(page: Page) {
   await page.addInitScript(() => {
     const key = 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4';
     const sub = {
-      endpoint: 'https://push.example.org/e2e-device',
+      endpoint: 'https://web.push.apple.com/e2e-device',
       toJSON: () => ({ endpoint: sub.endpoint, keys: { p256dh: key, auth: 'BTBZMqHH6r4Tts7J_aSIgg' } }),
       unsubscribe: async () => { localStorage.removeItem('e2e-push'); return true; },
     };

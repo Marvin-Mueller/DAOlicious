@@ -59,7 +59,7 @@ public sealed class WebPushSenderTests
         using var keys = new PushKeys(PushBase64.Encode(NewKey()));
         using var handler = new Capture(HttpStatusCode.Created);
         var sender = new WebPushSender(new Clients(handler), keys, TimeProvider.System, NullLogger<WebPushSender>.Instance);
-        var device = new PushEndpoint("https://push.example.net/send/abc", DevicePublic, AuthSecret);
+        var device = new PushEndpoint("https://fcm.googleapis.com/fcm/send/abc", DevicePublic, AuthSecret);
 
         var outcome = await sender.SendAsync(device, new PushMessage("Daran denken", "Lachs auftauen", "/"), "https://daolicious.example", CancellationToken.None);
 
@@ -77,7 +77,7 @@ public sealed class WebPushSenderTests
         Assert.True(verify.VerifyData(
             Encoding.ASCII.GetBytes($"{jwt[0]}.{jwt[1]}"), B(jwt[2]), HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation));
         using var claims = JsonDocument.Parse(B(jwt[1]));
-        Assert.Equal("https://push.example.net", claims.RootElement.GetProperty("aud").GetString());
+        Assert.Equal("https://fcm.googleapis.com", claims.RootElement.GetProperty("aud").GetString());
         Assert.Equal("https://daolicious.example", claims.RootElement.GetProperty("sub").GetString());
 
         // The device reads the notification the service worker shows.
@@ -112,6 +112,14 @@ public sealed class WebPushSenderTests
     public void Endpoint_OnlyHttpsWithWellFormedKeys()
     {
         Assert.NotNull(PushEndpoint.From("https://web.push.apple.com/abc", DevicePublic, AuthSecret));
+        Assert.NotNull(PushEndpoint.From("https://fcm.googleapis.com/fcm/send/abc", DevicePublic, AuthSecret));
+        Assert.NotNull(PushEndpoint.From("https://updates.push.services.mozilla.com/wpush/v2/abc", DevicePublic, AuthSecret));
+        Assert.NotNull(PushEndpoint.From("https://wns2-am3p.notify.windows.com/w/?token=abc", DevicePublic, AuthSecret));
+        Assert.Null(PushEndpoint.From("https://push.example.net/abc", DevicePublic, AuthSecret));
+        Assert.Null(PushEndpoint.From("https://evilpush.apple.com.example.net/abc", DevicePublic, AuthSecret));
+        Assert.Null(PushEndpoint.From("https://notpush.apple.com/abc", DevicePublic, AuthSecret));
+        Assert.Null(PushEndpoint.From("https://web.push.apple.com:8443/abc", DevicePublic, AuthSecret));
+        Assert.Null(PushEndpoint.From("https://user@web.push.apple.com/abc", DevicePublic, AuthSecret));
         Assert.Null(PushEndpoint.From("http://web.push.apple.com/abc", DevicePublic, AuthSecret));
         Assert.Null(PushEndpoint.From("https://localhost/abc", DevicePublic, AuthSecret));
         Assert.Null(PushEndpoint.From("https://web.push.apple.com/abc", AuthSecret, AuthSecret));

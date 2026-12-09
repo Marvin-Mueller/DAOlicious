@@ -17,7 +17,9 @@ inside the app does not run. Web push needs a VAPID key pair, a new secret.
   what is due and goes back to sleep. No second machine, no always-on machine, no change to
   `fly.toml`.
 - **Web push without a new library:** RFC 8030, 8291 (`aes128gcm`) and 8292 (VAPID) with
-  `System.Security.Cryptography` only, in a small tested `WebPushSender`.
+  `System.Security.Cryptography` only, in a small tested `WebPushSender`. The server posts only
+  to the browsers' push services (Apple, Google, Mozilla, Microsoft hosts on port 443,
+  `PushEndpoint.PushHosts`), so a forged subscription cannot make it call any other host.
 - **Subscriptions are household data** (`reminders.json` in the household folder, gate,
   backup, export and restore; ADR 0027, ADR 0036), one per device and account (ADR 0015).
 - The push text comes from the same pure function as the today card, from stored data only.
