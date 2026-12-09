@@ -640,7 +640,10 @@
     { "key": "korinthe",    "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "balsam",      "match": "part",   "may": ["Sulphites"] },
     { "key": "weinessig",   "match": "part",   "may": ["Sulphites"] },
-    { "key": "kartoffelpueree", "match": "part", "contains": ["Nightshades"], "may": ["Sulphites", "Milk"] },
+    { "key": "kartoffelpueree", "match": "part", "contains": ["Nightshades"], "may": ["Sulphites", "Milk"],
+      "alternatives": [
+        { "toDisplay": "Knollensellerie (als Püree)", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Knollensellerie weich kochen und pürieren; feiner und würziger als Kartoffelstock." },
+        { "toDisplay": "Süsskartoffel (als Püree)", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Süsser und weicher." } ] },
 
     // ======================= Lupin [EU] =======================
     { "key": "lupine",      "match": "part",   "contains": ["Lupin", "Nickel"] },
@@ -982,7 +985,10 @@
     { "key": "apfelsine",   "match": "part",   "note": "Orange" },
     { "key": "granatapfel", "match": "part",   "note": "Pomegranate, small amounts" },
     { "key": "granataepfel","match": "part" },
-    { "key": "erdapfel",    "match": "part",   "contains": ["Nightshades"], "note": "Potato (Austria)" },
+    { "key": "erdapfel",    "match": "part",   "contains": ["Nightshades"], "note": "Potato (Austria)",
+      "alternatives": [
+        { "toDisplay": "Süsskartoffel", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Süsser und weicher, gart schneller." },
+        { "toDisplay": "Knollensellerie", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie." } ] },
     { "key": "erdaepfel",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "birne",       "match": "part",   "contains": ["Fructose", "Sorbitol"] },
     { "key": "mango",       "match": "part",   "contains": ["Fructose"] },
@@ -1165,15 +1171,30 @@
     // Spice mixes and sauces that usually but not always carry paprika or chili depend on
     // the product. Varieties that swallow a fruit entry (Kirschtomate, Erdapfel) carry the
     // trait in their own entry above.
-    { "key": "tomate",      "match": "part",   "contains": ["Nightshades"] },
+    // Swaps (idea from #201) fix only the nightshade trait and are noticeable: a tomato
+    // sauce keeps its histamine for who avoids that. No swap for paprika: the entry also
+    // catches paprika powder, where a vegetable would be wrong.
+    { "key": "tomate",      "match": "part",   "contains": ["Nightshades"],
+      "alternatives": [
+        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
+        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
     { "key": "tomatillo",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "pomodor",     "match": "part",   "contains": ["Nightshades"] },
-    { "key": "passata",     "match": "part",   "contains": ["Nightshades"] },
-    { "key": "pelati",      "match": "part",   "contains": ["Nightshades"] },
+    { "key": "passata",     "match": "part",   "contains": ["Nightshades"],
+      "alternatives": [
+        { "toDisplay": "Kürbis (püriert)", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
+        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
+    { "key": "pelati",      "match": "part",   "contains": ["Nightshades"],
+      "alternatives": [
+        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
+        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
     { "key": "ketchup",     "match": "part",   "contains": ["Nightshades"] },
     { "key": "sugo",        "match": "word",   "may": ["Nightshades"], "note": "Mostly tomato sauce" },
     { "key": "salsa",       "match": "word",   "may": ["Nightshades"] },
-    { "key": "kartoffel",   "match": "part",   "contains": ["Nightshades"] },
+    { "key": "kartoffel",   "match": "part",   "contains": ["Nightshades"],
+      "alternatives": [
+        { "toDisplay": "Süsskartoffel", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Süsser und weicher, gart schneller." },
+        { "toDisplay": "Knollensellerie", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie." } ] },
     { "key": "suesskartoffel","match": "part", "note": "Sweet potato: bindweed family, no nightshade" },
     // Sweet potato dishes: longer than the potato entries they would otherwise fall into.
     { "key": "suesskartoffelpueree","match": "part" },
@@ -1184,8 +1205,14 @@
     { "key": "zucchini roesti","match": "word", "may": ["Nightshades"] },
     { "key": "gemuese roesti","match": "word",  "may": ["Nightshades"] },
     { "key": "gemueseroesti","match": "part",   "may": ["Nightshades"] },
-    { "key": "haerdoepfel", "match": "part",   "contains": ["Nightshades"], "note": "Potato (Swiss German)" },
-    { "key": "herdoepfel",  "match": "part",   "contains": ["Nightshades"] },
+    { "key": "haerdoepfel", "match": "part",   "contains": ["Nightshades"], "note": "Potato (Swiss German)",
+      "alternatives": [
+        { "toDisplay": "Süsskartoffel", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Süsser und weicher, gart schneller." },
+        { "toDisplay": "Knollensellerie", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie." } ] },
+    { "key": "herdoepfel",  "match": "part",   "contains": ["Nightshades"],
+      "alternatives": [
+        { "toDisplay": "Süsskartoffel", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Süsser und weicher, gart schneller." },
+        { "toDisplay": "Knollensellerie", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie." } ] },
     { "key": "roesti",      "match": "prefix", "contains": ["Nightshades"] },
     { "key": "pommes",      "match": "prefix", "contains": ["Nightshades"], "note": "French fries" },
     { "key": "paprika",     "match": "part",   "contains": ["Nightshades"] },
@@ -1230,8 +1257,12 @@
     { "key": "taco gewuerz","match": "word",   "may": ["Nightshades"] },
     { "key": "fajitagewuerz","match": "part",  "may": ["Nightshades"] },
     { "key": "fajita gewuerz","match": "word", "may": ["Nightshades"] },
-    { "key": "aubergine",   "match": "part",   "contains": ["Nightshades"] },
-    { "key": "melanzan",    "match": "part",   "contains": ["Nightshades"] },
+    { "key": "aubergine",   "match": "part",   "contains": ["Nightshades"],
+      "alternatives": [
+        { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },
+    { "key": "melanzan",    "match": "part",   "contains": ["Nightshades"],
+      "alternatives": [
+        { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },
     { "key": "eierfrucht",  "match": "part",   "contains": ["Nightshades"], "note": "Aubergine, no egg" },
     { "key": "goji",        "match": "part",   "contains": ["Nightshades"] },
     { "key": "bocksdorn",   "match": "part",   "contains": ["Nightshades"] },
