@@ -299,12 +299,19 @@
     // Word variants inherit the alternatives of "ei" (alternativesOf), so the swaps are written once.
     { "key": "eier",        "match": "prefix", "contains": ["Egg"], "alternativesOf": "ei" },
     { "key": "eigelb",      "match": "part",   "contains": ["Egg"] },
-    { "key": "eiweiss",     "match": "part",   "contains": ["Egg"] },
-    { "key": "eiklar",      "match": "part",   "contains": ["Egg"] },
+    // Beaten egg white: aquafaba whips to the same foam, so it may stand in even where the white
+    // defines the dish (meringue, mousse, macarons): no "notWhenDefining", the dish turns Yellow,
+    // not Red. Baked (meringue, sponge folding) and raw (mousse, whipped toppings) only; an
+    // egg-white omelette (Searing) keeps no swap. 2 EL per white: King Arthur Baking (sources.md, EGG).
+    { "key": "eiweiss",     "match": "part",   "contains": ["Egg"],
+      "alternatives": [
+        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 2, "unit": "EL" }, { "from": ["g"], "per": 30, "amount": 2, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "note": "Pro Eiweiss 2 EL Flüssigkeit aus der Kichererbsendose, mit einer Prise Weinstein steif schlagen; das dauert länger als Eischnee. Trägt Baiser und luftige Teige; das Gebäck wird etwas weicher." },
+        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 2, "unit": "EL" }, { "from": ["g"], "per": 30, "amount": 2, "unit": "EL" } ], "context": "RawTopping", "quality": "Noticeable", "fixes": ["Egg"], "note": "Pro Eiweiss 2 EL Flüssigkeit aus der Kichererbsendose, mit einer Prise Weinstein steif schlagen; das dauert länger als Eischnee. Trägt Mousse und Schaum; nicht lange stehen lassen." } ] },
+    { "key": "eiklar",      "match": "part",   "contains": ["Egg"], "alternativesOf": "eiweiss" },
     { "key": "eidotter",    "match": "part",   "contains": ["Egg"] },
     { "key": "eiweisspulver", "match": "part", "may": ["Egg", "Milk", "Soy"], "note": "Mostly whey, soy or egg protein" },
     { "key": "proteinpulver", "match": "part", "may": ["Egg", "Milk", "Soy"] },
-    { "key": "eischnee",    "match": "part",   "contains": ["Egg"] },
+    { "key": "eischnee",    "match": "part",   "contains": ["Egg"], "alternativesOf": "eiweiss" },
     { "key": "vollei",      "match": "part",   "contains": ["Egg"], "alternativesOf": "ei" },
     { "key": "huehnerei",   "match": "part",   "contains": ["Egg"], "alternativesOf": "ei" },
     { "key": "wachtelei",   "match": "part",   "contains": ["Egg"] },
