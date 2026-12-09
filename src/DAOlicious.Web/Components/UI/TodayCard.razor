@@ -3,6 +3,7 @@
 @using DAOlicious.Web.Recipes
 @inject MealPlanStore Plan
 @inject DAOlicious.Web.Shopping.PantryStore Pantry
+@inject IStorageRules StorageRules
 @inject DishVoteStore Votes
 @inject DAOlicious.Web.Guests.VoteGuests VoteGuests
 @inject IRecipeQuery RecipeQuery
@@ -13,10 +14,11 @@
 @* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
    party's traffic light, frozen fish, meat or dishes for tomorrow that want thawing in the fridge
    tonight (Thawing), and fish or meat for the next days that wants buying fresh. Reads the
-   stored plan, the pantry and the flags only; hidden when there is nothing to say. With no dinner planned
-   and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md).
+   stored plan, the pantry and the flags only; hidden when there is nothing to say.
+   Opened pantry items past their stored guide value are named with a link to "At home" (PantryStorage.OpenTooLong).
+   With no dinner planned and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md).
    "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row). *@
-@if (_today.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _offerVote || _vote is { IsOpen: true })
+@if (_today.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _openTooLong.Count > 0 || _offerVote || _vote is { IsOpen: true })
 {
     <section id="today-card" class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
         <div class="today-card__head">
@@ -73,6 +75,13 @@
                 <span>@T["Today.Fresh", fresh.Day, string.Join(", ", fresh.Items)]</span>
             </p>
         }
+        @if (_openTooLong.Count > 0)
+        {
+            <p class="plan-hint today-card__fresh" data-testid="today-opened">
+                <Icon Name="clock" />
+                <span>@T["Today.OpenTooLong", string.Join(", ", _openTooLong)] <a href="@DAOlicious.Web.Shopping.PantryEndpoints.PagePath">@T["Pantry.Title"]</a></span>
+            </p>
+        }
     </section>
 }
 
@@ -87,6 +96,7 @@
     private List<TodayMeal> _today = [];
     private List<FreshReminder> _fresh = [];
     private List<string> _thaw = [];
+    private List<string> _openTooLong = [];
     private bool _loadError;
     private DishVote? _vote;
     private bool _offerVote;
@@ -137,6 +147,10 @@
                 : x.Recipe is null ? "" : string.Join(", ", Thawing.FrozenAtHome(x.Recipe, pantry)))
             .Where(names => names.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase)];
+        // Opened too long by the stored rules; the rules are read only when something is open.
+        _openTooLong = pantry.Any(i => i.Opened is not null)
+            ? [.. PantryStorage.OpenTooLong(pantry, StorageRules.All(), today).Select(i => i.Name)]
+            : [];
         _loadError = recipes.Failed;
     }
 
