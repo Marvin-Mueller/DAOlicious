@@ -48,6 +48,8 @@ public class StapleHistamineTests
     [InlineData("hackfleisch", "hackfleisch vorverpackt")]
     [InlineData("rapsöl", "pflanzenöl")]
     [InlineData("öl", "pflanzenöl")]
+    [InlineData("olivenöl", "pflanzenöl")]
+    [InlineData("vollrahm", "sahne")] // one alias table for staples and everyday names
     [InlineData("margarine", "pflanzliche fette")]
     [InlineData("gänseschmalz", "tierische fette")]
     [InlineData("knoblauchzehen", "knoblauch")]
@@ -61,8 +63,7 @@ public class StapleHistamineTests
     [InlineData("glasnudeln")] // mung bean starch, not wheat pasta
     [InlineData("reisnudeln")]
     [InlineData("walnussöl")] // nut oils differ (own entry)
-    [InlineData("olivenöl")]
-    [InlineData("sesamöl")]
+    [InlineData("sesamöl")] // seed oils other than rapeseed and sunflower stay open
     [InlineData("fett")] // plant or animal: unknown
     [InlineData("putenschinken")] // processed meat, not fresh
     [InlineData("hühnerbrühe")]

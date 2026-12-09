@@ -93,16 +93,19 @@ public sealed class KnowledgeBase(
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
     {
         var match = traits.Match(canonicalName, rawText ?? string.Empty);
-        // Exact SIGHI entry first, then a known alias ("Parmesan" → "Hartkäse", "Sojadrink" →
+        // Exact SIGHI entry first, then the one alias table by whole name or a part word after
+        // the food ("Parmesan" → "Hartkäse", "Knoblauchzehen" → "Knoblauch", "Sojadrink" →
         // "Sojamilch"). Alcoholic drinks are listed only as "Alkohol", so a drink with the
-        // alcohol trait ("Rotwein", "Kirschwasser") takes that entry. Otherwise the head of
-        // the compound ("Gemüsebrühe" → "Brühe"). Fish goes by the fish, not by the cut:
-        // "Lachsfilet" would otherwise take the meat entry "Filet".
+        // alcohol trait ("Rotwein", "Kirschwasser") takes that entry. Fish goes by the fish, not
+        // by the cut: "Lachsfilet" would otherwise take the meat entry "Filet". Then the head of
+        // the compound ("Gemüsebrühe" → "Brühe"). Last, the last word of a longer name
+        // ("rote Zwiebeln", "Soja-Milch"), see docs/knowledge-base/sources.md.
         var histamine = sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
             ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
             ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(canonicalName) : null)
-            ?? sighi.HistamineOfCompoundHead(canonicalName);
+            ?? sighi.HistamineOfCompoundHead(canonicalName)
+            ?? sighi.HistamineOfCommonName(canonicalName);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark").
         var lactose = match.LactoseFree ? LactoseLoad.None : sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
         return (match, histamine, lactose);

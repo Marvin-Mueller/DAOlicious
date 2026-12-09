@@ -718,10 +718,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Sojasauce, Sesamöl, Karotte",
-        "histamine": "Yellow (uncertain): Sojasauce, Sesamöl, Karotte",
-        "histamine-not-fresh": "Yellow (uncertain): Sojasauce, Sesamöl, Karotte",
-        "histamine-avoid-only": "Yellow (uncertain): Sojasauce, Sesamöl, Karotte",
+        "default": "Yellow (uncertain): Sojasauce, Sesamöl",
+        "histamine": "Yellow (uncertain): Sojasauce, Sesamöl",
+        "histamine-not-fresh": "Yellow (uncertain): Sojasauce, Sesamöl",
+        "histamine-avoid-only": "Yellow (uncertain): Sojasauce, Sesamöl",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
@@ -729,7 +729,7 @@
         "gluten": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen",
         "default+vegan": "Yellow: Mie-nudeln (check label)",
         "fructans-small-fine": "Yellow: Mie-nudeln → Glutenfreie Nudeln",
-        "own-experience": "Yellow (uncertain): Sojasauce, Sesamöl, Karotte",
+        "own-experience": "Yellow (uncertain): Sojasauce, Sesamöl",
         "household": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Tamari ohne Weizen"
       },
       "avoid": {
@@ -959,19 +959,19 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Senf, Zwiebel, Apfelessig",
-        "histamine": "Yellow (uncertain): Senf, Zwiebel, Apfelessig",
-        "histamine-not-fresh": "Yellow (uncertain): Senf, Zwiebel, Apfelessig",
-        "histamine-avoid-only": "Yellow (uncertain): Senf, Zwiebel, Apfelessig",
+        "default": "Yellow (uncertain): Senf, Apfelessig",
+        "histamine": "Yellow (uncertain): Senf, Apfelessig",
+        "histamine-not-fresh": "Yellow (uncertain): Senf, Apfelessig",
+        "histamine-avoid-only": "Yellow (uncertain): Senf, Apfelessig",
         "lactose": "Yellow (uncertain): Apfelessig",
         "lactose-strict": "Yellow (uncertain): Apfelessig",
         "vegetarian": "Yellow (uncertain): Apfelessig",
         "vegan": "Yellow (uncertain): Apfelessig",
         "gluten": "Yellow (uncertain): Apfelessig",
-        "default+vegan": "Yellow (uncertain): Senf, Zwiebel, Apfelessig",
+        "default+vegan": "Yellow (uncertain): Senf, Apfelessig",
         "fructans-small-fine": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "own-experience": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "household": "Yellow (uncertain): Senf, Zwiebel, Apfelessig"
+        "household": "Yellow (uncertain): Senf, Apfelessig"
       },
       "avoid": {
         "Mustard": "Red: Senf (no substitute)",
@@ -1277,10 +1277,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Miesmuscheln, Weißwein, Schalotte",
-        "histamine": "Yellow (uncertain): Miesmuscheln, Weißwein, Schalotte",
-        "histamine-not-fresh": "Yellow (uncertain): Miesmuscheln, Weißwein, Schalotte",
-        "histamine-avoid-only": "Yellow (uncertain): Miesmuscheln, Weißwein, Schalotte",
+        "default": "Yellow (uncertain): Miesmuscheln, Weißwein",
+        "histamine": "Yellow (uncertain): Miesmuscheln, Weißwein",
+        "histamine-not-fresh": "Yellow (uncertain): Miesmuscheln, Weißwein",
+        "histamine-avoid-only": "Yellow (uncertain): Miesmuscheln, Weißwein",
         "lactose": "Green",
         "lactose-strict": "Yellow: Butter → Pflanzenöl (z. B. Rapsöl)",
         "vegetarian": "Red: Miesmuscheln (no substitute)",
@@ -1288,7 +1288,7 @@
         "gluten": "Green",
         "default+vegan": "Red: Miesmuscheln (no substitute), Butter → Pflanzenöl (z. B. Rapsöl)",
         "fructans-small-fine": "Yellow: Schalotte → Frühlingszwiebelgrün",
-        "own-experience": "Yellow (uncertain): Miesmuscheln, Weißwein, Schalotte",
+        "own-experience": "Yellow (uncertain): Miesmuscheln, Weißwein",
         "household": "Red: Miesmuscheln (no substitute)"
       },
       "avoid": {
@@ -1498,10 +1498,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Rindfleisch, Bier, Zwiebel, Paprikapulver",
-        "histamine": "Yellow (uncertain): Rindfleisch, Bier, Zwiebel, Paprikapulver",
-        "histamine-not-fresh": "Yellow (uncertain): Rindfleisch, Bier, Zwiebel, Paprikapulver",
-        "histamine-avoid-only": "Yellow (uncertain): Rindfleisch, Bier, Zwiebel, Paprikapulver",
+        "default": "Yellow (uncertain): Rindfleisch, Bier, Paprikapulver",
+        "histamine": "Yellow (uncertain): Rindfleisch, Bier, Paprikapulver",
+        "histamine-not-fresh": "Yellow (uncertain): Rindfleisch, Bier, Paprikapulver",
+        "histamine-avoid-only": "Yellow (uncertain): Rindfleisch, Bier, Paprikapulver",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Yellow: Rindfleisch → Fester Tofu",
@@ -1807,19 +1807,19 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Butterbohnen, Kidneybohnen, Zwiebel",
-        "histamine": "Yellow (uncertain): Butterbohnen, Kidneybohnen, Zwiebel",
-        "histamine-not-fresh": "Yellow (uncertain): Butterbohnen, Kidneybohnen, Zwiebel",
-        "histamine-avoid-only": "Yellow (uncertain): Butterbohnen, Kidneybohnen, Zwiebel",
+        "default": "Yellow (uncertain): Butterbohnen, Kidneybohnen",
+        "histamine": "Yellow (uncertain): Butterbohnen, Kidneybohnen",
+        "histamine-not-fresh": "Yellow (uncertain): Butterbohnen, Kidneybohnen",
+        "histamine-avoid-only": "Yellow (uncertain): Butterbohnen, Kidneybohnen",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
         "vegan": "Green",
         "gluten": "Green",
-        "default+vegan": "Yellow (uncertain): Butterbohnen, Kidneybohnen, Zwiebel",
+        "default+vegan": "Yellow (uncertain): Butterbohnen, Kidneybohnen",
         "fructans-small-fine": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "own-experience": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "household": "Yellow (uncertain): Butterbohnen, Kidneybohnen, Zwiebel"
+        "household": "Yellow (uncertain): Butterbohnen, Kidneybohnen"
       },
       "avoid": {
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
@@ -1869,19 +1869,19 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Zuckerschoten",
-        "histamine": "Yellow (uncertain): Zuckerschoten",
-        "histamine-not-fresh": "Yellow (uncertain): Zuckerschoten",
-        "histamine-avoid-only": "Yellow (uncertain): Zuckerschoten",
+        "default": "Green",
+        "histamine": "Green",
+        "histamine-not-fresh": "Green",
+        "histamine-avoid-only": "Green",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
         "vegan": "Green",
         "gluten": "Green",
-        "default+vegan": "Yellow (uncertain): Zuckerschoten",
+        "default+vegan": "Green",
         "fructans-small-fine": "Green",
-        "own-experience": "Yellow (uncertain): Zuckerschoten",
-        "household": "Yellow (uncertain): Zuckerschoten"
+        "own-experience": "Green",
+        "household": "Green"
       },
       "avoid": {
         "Mannitol": "Red: Zuckerschoten (no substitute)",
@@ -1947,10 +1947,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Rinderhack, Tomatenmark, Zwiebel",
-        "histamine": "Yellow (uncertain): Rinderhack, Tomatenmark, Zwiebel",
-        "histamine-not-fresh": "Yellow (uncertain): Rinderhack, Tomatenmark, Zwiebel",
-        "histamine-avoid-only": "Yellow (uncertain): Rinderhack, Tomatenmark, Zwiebel",
+        "default": "Yellow (uncertain): Rinderhack, Tomatenmark",
+        "histamine": "Yellow (uncertain): Rinderhack, Tomatenmark",
+        "histamine-not-fresh": "Yellow (uncertain): Rinderhack, Tomatenmark",
+        "histamine-avoid-only": "Yellow (uncertain): Rinderhack, Tomatenmark",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Yellow: Rinderhack (omit)",
@@ -2494,10 +2494,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Spätzle, Bergkäse, Zwiebel",
-        "histamine": "Yellow (uncertain): Spätzle, Bergkäse, Zwiebel",
-        "histamine-not-fresh": "Yellow (uncertain): Spätzle, Bergkäse, Zwiebel",
-        "histamine-avoid-only": "Yellow (uncertain): Spätzle, Bergkäse, Zwiebel",
+        "default": "Yellow (uncertain): Spätzle, Bergkäse",
+        "histamine": "Yellow (uncertain): Spätzle, Bergkäse",
+        "histamine-not-fresh": "Yellow (uncertain): Spätzle, Bergkäse",
+        "histamine-avoid-only": "Yellow (uncertain): Spätzle, Bergkäse",
         "lactose": "Green",
         "lactose-strict": "Yellow: Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
         "vegetarian": "Yellow: Bergkäse → Vegetarischer Käse (mikrobielles Lab)",
@@ -2626,19 +2626,19 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Karotte",
-        "histamine": "Yellow (uncertain): Karotte",
-        "histamine-not-fresh": "Yellow (uncertain): Karotte",
-        "histamine-avoid-only": "Yellow (uncertain): Karotte",
+        "default": "Green",
+        "histamine": "Green",
+        "histamine-not-fresh": "Green",
+        "histamine-avoid-only": "Green",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
         "vegan": "Green",
         "gluten": "Green",
-        "default+vegan": "Yellow (uncertain): Karotte",
+        "default+vegan": "Green",
         "fructans-small-fine": "Yellow: Knoblauchzehe → Knoblauchöl",
-        "own-experience": "Yellow (uncertain): Karotte",
-        "household": "Yellow (uncertain): Karotte"
+        "own-experience": "Green",
+        "household": "Green"
       },
       "avoid": {
         "Fructans": "Yellow: Knoblauchzehe → Knoblauchöl",
@@ -2814,19 +2814,19 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Zwiebel",
-        "histamine": "Yellow (uncertain): Zwiebel",
-        "histamine-not-fresh": "Yellow (uncertain): Zwiebel",
-        "histamine-avoid-only": "Yellow (uncertain): Zwiebel",
+        "default": "Green",
+        "histamine": "Green",
+        "histamine-not-fresh": "Green",
+        "histamine-avoid-only": "Green",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
         "vegan": "Green",
         "gluten": "Green",
-        "default+vegan": "Yellow (uncertain): Zwiebel",
+        "default+vegan": "Green",
         "fructans-small-fine": "Yellow: Zwiebel → Frühlingszwiebelgrün, Knoblauch frisch → Knoblauchöl",
         "own-experience": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "household": "Yellow (uncertain): Zwiebel"
+        "household": "Green"
       },
       "avoid": {
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün, Knoblauch frisch → Knoblauchöl",
@@ -2892,18 +2892,18 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Kürbis, Mehl",
-        "histamine": "Yellow (uncertain): Kürbis, Mehl",
-        "histamine-not-fresh": "Yellow (uncertain): Kürbis, Mehl",
-        "histamine-avoid-only": "Yellow (uncertain): Kürbis, Mehl",
-        "lactose": "Yellow (uncertain): Kürbis",
-        "lactose-strict": "Yellow (uncertain): Kürbis",
-        "vegetarian": "Yellow (uncertain): Kürbis",
-        "vegan": "Yellow (uncertain): Kürbis",
+        "default": "Yellow (uncertain): Mehl",
+        "histamine": "Yellow (uncertain): Mehl",
+        "histamine-not-fresh": "Yellow (uncertain): Mehl",
+        "histamine-avoid-only": "Yellow (uncertain): Mehl",
+        "lactose": "Green",
+        "lactose-strict": "Green",
+        "vegetarian": "Green",
+        "vegan": "Green",
         "gluten": "Yellow: Mehl → Speisestärke",
-        "default+vegan": "Yellow (uncertain): Kürbis, Mehl",
-        "fructans-small-fine": "Yellow (uncertain): Kürbis",
-        "own-experience": "Yellow (uncertain): Kürbis, Mehl",
+        "default+vegan": "Yellow (uncertain): Mehl",
+        "fructans-small-fine": "Green",
+        "own-experience": "Yellow (uncertain): Mehl",
         "household": "Yellow: Mehl → Speisestärke"
       },
       "avoid": {

@@ -264,6 +264,9 @@
     { "key": "bier",        "match": "part",   "contains": ["Gluten", "Alcohol"],
       "alternatives": [ { "toDisplay": "Glutenfreies Bier", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Löst nur das Gluten, der Alkohol bleibt." } ] },
     { "key": "bierschinken","match": "part",   "contains": ["Meat"], "may": ["Pork"] },
+    // Verbs that contain "bier" ("längs halbiert", "probieren"): no beer (accuracy audit 2026-12-09).
+    { "key": "halbier",     "match": "part" },
+    { "key": "probier",     "match": "part" },
 
     // ======================= Crustaceans [EU] =======================
     { "key": "garnele",     "match": "part",   "contains": ["Crustaceans"] },
@@ -366,7 +369,7 @@
     { "key": "steinbutt",   "match": "part",   "contains": ["Fish"] },
     { "key": "zander",      "match": "part",   "contains": ["Fish"] },
     { "key": "barsch",      "match": "part",   "contains": ["Fish"] },
-    { "key": "egli",        "match": "word",   "contains": ["Fish"] },
+    { "key": "egli",        "match": "prefix", "contains": ["Fish"] },
     { "key": "felchen",     "match": "part",   "contains": ["Fish"] },
     { "key": "saibling",    "match": "part",   "contains": ["Fish"] },
     { "key": "karpfen",     "match": "part",   "contains": ["Fish"] },
@@ -803,6 +806,9 @@
     { "key": "bruehwuerfel","match": "part",   "may": ["Meat", "Celery", "Gluten", "Fructans"] },
     { "key": "suppenwuerze","match": "part",   "contains": ["Gluten"], "may": ["Celery"] },
     { "key": "maggi",       "match": "part",   "contains": ["Gluten"], "may": ["Celery"] },
+    // Italian cheese ("Formaggini", "4 formaggi") and lovage ("Maggikraut") are no Maggi seasoning.
+    { "key": "formaggi",    "match": "part" },
+    { "key": "maggikraut",  "match": "part" },
     { "key": "gewuerzmischung","match": "part","may": ["Celery", "Mustard", "Nightshades"] },
     { "key": "gewuerzsalz", "match": "part",   "may": ["Celery"] },
     { "key": "kraeutersalz","match": "part",   "may": ["Celery"] },
@@ -1460,18 +1466,18 @@
     // swap for paprika: the entry also catches paprika powder, where a vegetable would be wrong.
     { "key": "tomate",      "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"],
       "alternatives": [
-        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
-        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
+        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "GrassPollenFoods", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
+        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "GrassPollenFoods", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
     { "key": "tomatillo",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "pomodor",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "passata",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"],
       "alternatives": [
-        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
-        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
+        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "GrassPollenFoods", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
+        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "GrassPollenFoods", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
     { "key": "pelati",      "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"],
       "alternatives": [
-        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
-        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
+        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "GrassPollenFoods", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
+        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "GrassPollenFoods", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
     { "key": "ketchup",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "sugo",        "match": "word",   "may": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"], "note": "Mostly tomato sauce" },
     { "key": "salsa",       "match": "word",   "may": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },

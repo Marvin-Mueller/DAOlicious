@@ -54,16 +54,20 @@
   oat substitute).
 
 ## Histamine without an exact SIGHI entry
-Order: exact entry, then alias (`HistamineAliases`: aged cheeses by variety,
-Tomatenmark, Erdnussbutter; plant drinks and creams → "…milch"; everyday staples →
-the group entry that covers them, `StapleAliases` in `SighiProfileRepository.Staples.cs`:
-flour → "Getreide", wheat noodles → "Teigwaren", plain milk → "pasteurisierte Milch",
-fresh meat by animal and minced meat → the fresh meat and minced meat entries, neutral
-oils and plain fats → "Pflanzenöl", "pflanzliche/tierische Fette"; part words after the
-food: "Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
-"Rinderhack" → minced meat; nut, seed and olive oils, processed meat and a bare "Fett"
-stay out on purpose), then "Alkohol" for
-alcoholic ingredients, then the head of the compound ("Gemüsebrühe" → "Brühe").
+Order: exact entry; then the one alias table `HistamineAliases`
+(`SighiProfileRepository.Aliases.cs`) by whole name: aged cheeses by variety, Tomatenmark,
+Erdnussbutter, other spellings of soy sauce, staples and everyday foods under the group entry
+that covers them (flour → "Getreide", wheat noodles → "Teigwaren", plain milk →
+"pasteurisierte Milch", fresh meat by animal, minced meat, plant oils → "Pflanzenöl", plain
+fats, citrus → "Zitrusfrüchte", herbs → "Küchenkräuter", vegetables → "Gemüse (alle übrigen)")
+and Swiss names of listed foods ("Vollrahm" → "Sahne"); a part word after the food in one
+compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
+"Rinderhack" → minced meat); plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
+ingredients; fish by the fish; the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
+last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when
+an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt") or the name says
+pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, a bare "Fett", egg white, mint and
+spices the list does not name stay out on purpose.
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Every new
 case goes with `H=` into the golden set, which runs through the real parser
 (`traits-golden.canonical.tsv`, regenerate with `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py`).

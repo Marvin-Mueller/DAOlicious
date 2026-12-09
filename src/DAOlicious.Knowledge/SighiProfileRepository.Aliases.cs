@@ -1,0 +1,195 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge;
+
+/// <summary>
+/// The one table of names the SIGHI list rates only under another of its own entries: aged
+/// cheeses by type ("Parmesan" → "Hartkäse"), products whose head word is something else
+/// ("Tomatenmark"), other spellings ("Sojasoße"), staples and everyday foods under a group
+/// entry ("Weizenmehl" → "Getreide", "Olivenöl" → "Pflanzenöle", "Schnittlauch" → "Küchenkräuter",
+/// "Rüebli" → "Gemüse (alle übrigen)") and Swiss names of listed foods ("Vollrahm" → "Sahne").
+/// Only where the target entry's own wording covers the food; spices the list does not name
+/// (pepper, nutmeg, cinnamon) stay a gap, and so do "Minze"/"Pfefferminze", which the full list
+/// rates on their own. Histamine only; display name and lactose stay the ingredient's. The
+/// lookup order is documented in docs/knowledge-base/sources.md.
+/// </summary>
+public sealed partial class SighiProfileRepository
+{
+    private static readonly Dictionary<string, string> HistamineAliases = BuildHistamineAliases();
+
+    /// <summary>Words that change what the food is: "eingelegte Zwiebeln" are pickles, not fresh vegetables.</summary>
+    private static readonly string[] ProcessedMarkers = ["eingelegt", "mariniert", "fermentiert", "geräuchert", "sauer", "saure"];
+
+    /// <summary>Trailing words that only describe the kind ("Joghurt nature").</summary>
+    private static readonly string[] TrailingKindWords = ["nature", "natur"];
+
+    private static readonly string[] PluralEndings = ["n", "s", "e"];
+
+    /// <summary>
+    /// Leading words that make another food of the last word: "Soja Milch" and "Kokos-Joghurt" are
+    /// plant drinks and plant yoghurts, not the dairy entries "Milch" and "Joghurt".
+    /// </summary>
+    private static readonly string[] BaseWords =
+    [
+        "soja", "hafer", "mandel", "reis", "kokos", "cashew", "dinkel", "erbsen", "hanf", "haselnuss",
+        "lupinen", "pflanzen", "vegan", "vegane", "veganer", "veganes", "laktosefrei", "laktosefreie",
+    ];
+
+    private static Dictionary<string, string> BuildHistamineAliases()
+    {
+        var groups = new (string Target, string[] Names)[]
+        {
+            // Aged cheeses by type.
+            ("hartkäse", ["parmesan", "parmigiano", "parmigiano reggiano", "grana padano", "pecorino", "bergkäse",
+                "emmentaler", "gruyère", "gruyere", "greyerzer", "sbrinz", "appenzeller", "cheddar", "manchego"]),
+            ("gereifter käse", ["gouda", "mittelalter gouda"]),
+            ("halbhartkäse", ["edamer", "tilsiter", "raclettekäse"]),
+            ("weichkäse gereift", ["camembert", "brie"]),
+            ("schimmelkäse", ["gorgonzola", "roquefort"]),
+            ("fetakäse", ["feta", "schafskäse"]),
+            // Products whose head word is something else.
+            ("tomatenpüree", ["tomatenmark", "tomatenpassata", "passata"]),
+            ("erdnuss", ["erdnussbutter", "erdnussmus"]),
+            ("kakao", ["kakaobohne", "kakaobohnen", "kakaonibs"]),
+            // Soy sauce under other spellings: all brewed like the listed "Sojasauce".
+            ("sojasauce", ["sojasoße", "sojasosse", "soja-sauce", "shoyu", "tamari", "kecap manis", "teriyaki-sauce",
+                "teriyakisauce", "teriyaki"]),
+            // Group entries ("all other vegetables", "kitchen herbs", "citrus fruits", "vegetable oils"):
+            // only foods the list does not name on their own (an exact entry is looked up first).
+            // Nut oils differ ("Walnussöl" is its own entry); seed oils other than rapeseed, sunflower and
+            // corn stay open.
+            ("pflanzenöl", ["olivenöl", "öl", "speiseöl", "neutrales öl", "bratöl", "rapsöl", "sonnenblumenöl",
+                "maiskeimöl"]),
+            ("zitrusfrucht", ["zitrone", "zitronensaft", "zitronenschale", "zitronenabrieb", "limette", "limettensaft",
+                "zitronenzeste", "limettenschale", "clementine", "mandarine"]),
+            ("gemüse allgemein", ["zucchini", "pak choi", "pak choy", "pak-choi", "zwiebel", "schalotte", "bundzwiebel",
+                "frühlingszwiebel", "lauch", "rüebli", "bundrüebli", "karotte", "möhre", "fenchel", "zucchetti",
+                "kohlrabi", "sellerie", "knollensellerie", "stangensellerie", "blumenkohl", "broccoli", "brokkoli",
+                "kabis", "weisskabis", "rotkabis", "wirz", "federkohl", "grünkohl", "rosenkohl", "chinakohl",
+                "radiesli", "radieschen", "rettich", "gurke", "salatgurke", "kürbis", "kefe", "zuckerschote", "spargel",
+                "mangold", "rande", "pastinake", "süsskartoffel", "rucola", "nüsslisalat", "kopfsalat", "eisbergsalat",
+                "lattich", "chicorée"]),
+            ("küchenkräuter", ["basilikum", "majoran", "lorbeerblatt", "lorbeerblätter", "lorbeer", "thymian",
+                "rosmarin", "oregano", "salbei", "estragon", "dill", "petersilie", "schnittlauch", "kerbel",
+                "bohnenkraut", "liebstöckel", "kräuter", "basilikumblätter", "rosmarinnadeln", "thymianblättchen",
+                "salbeiblätter", "koriander", "korianderblättchen", "zitronenmelisse", "bärlauch"]),
+            // Grain flours and wheat noodles; buckwheat, rice, legume, glass and soba noodles stay out.
+            ("getreide", ["mehl", "weizenmehl", "dinkelmehl", "roggenmehl", "vollkornmehl", "weizenvollkornmehl",
+                "dinkelvollkornmehl", "weissmehl", "weißmehl", "halbweissmehl", "ruchmehl", "zopfmehl", "knöpflimehl",
+                "spätzlimehl", "couscous", "bulgur"]),
+            ("teigwaren", ["nudeln", "bandnudeln", "eiernudeln", "mie-nudeln", "mie nudeln", "mienudeln",
+                "vollkornnudeln", "spiralnudeln", "spaghetti", "penne", "fusilli", "farfalle", "rigatoni", "makkaroni",
+                "maccheroni", "tagliatelle", "linguine", "lasagneplatten", "hörnli", "pasta", "nudel", "cannelloni"]),
+            // Shop milk is pasteurised or UHT (raw milk is its own entry, "Rohmilch").
+            ("pasteurisierte milch", ["milch", "vollmilch", "frischmilch", "fettarme milch", "magermilch",
+                "laktosefreie milch", "halbfettmilch"]),
+            // Fresh meat by animal; minced meat is the packed entry.
+            ("rindfleisch frisch", ["rindfleisch"]),
+            ("schweinefleisch frisch", ["schweinefleisch"]),
+            ("geflügelfleisch frisch", ["hähnchenfleisch", "hühnerfleisch", "putenfleisch", "geflügel", "hähnchen",
+                "hühnchen", "huhn", "suppenhuhn", "poulet", "pouletbrust", "pouletbrüstli", "pouletfleisch"]),
+            ("schaffleisch", ["lammfleisch", "lamm", "lammrack"]),
+            ("hackfleisch vorverpackt", ["hackfleisch", "hack", "gemischtes hackfleisch", "hackfleisch gemischt"]),
+            // Plain fats; generic "Fett" stays out.
+            ("pflanzliche fette", ["margarine", "kokosfett"]),
+            ("tierische fette", ["schweineschmalz", "gänseschmalz", "schmalz", "rindertalg"]),
+            // Swiss and other everyday names of listed foods (accuracy audit 2026-12-09).
+            ("sahne", ["vollrahm", "halbrahm", "doppelrahm", "kaffeerahm", "saucenhalbrahm", "schlagrahm"]),
+            ("sauerrahm", ["saurer halbrahm", "saurer rahm", "sauerhalbrahm"]),
+            ("angesäuerte buttermilch", ["buttermilch"]),
+            ("joghurt", ["jogurt"]),
+            ("butter", ["butterflöckli", "butterflocken"]),
+            ("ziegenfrischkäse", ["ziegen-frischkäse"]),
+            // Not egg white: the full list rates raw egg white as a liberator, the leaflet has no entry for it.
+            ("ei", ["eier", "eigelb"]),
+            ("knoblauch", ["knoblauchzehe"]),
+            ("backwaren", ["paniermehl", "panko", "brösmeli", "semmelbrösel"]),
+            ("maisstärke", ["maizena"]),
+            ("erbse", ["erbsli"]),
+            ("scharfe gewürze", ["chili", "peperoncino", "cayennepfeffer", "chiliflocken", "chilipulver"]),
+            ("walnuss", ["baumnuss", "baumnusskern"]),
+            ("nüsse", ["haselnuss", "mandel", "mandelblättchen", "mandelstifte", "pistazie", "pekannuss", "paranuss"]),
+            ("apfel", ["äpfel"]),
+            ("kokosnuss", ["kokosraspel", "kokosflocken"]),
+            ("agavendicksaft", ["agavensirup"]),
+            ("hähnchenschenkel", ["pouletschenkel", "poulet-unterschenkel", "poulet-oberschenkel"]),
+            ("kotelette", ["kotelett", "schweinskotelett"]),
+            ("speck", ["speckwürfeli", "specktranche"]),
+            ("salami", ["chorizo"]),
+        };
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (target, names) in groups)
+        {
+            foreach (var name in names)
+            {
+                map.Add(name, target);
+            }
+        }
+
+        return map;
+    }
+
+    /// <summary>
+    /// The SIGHI key of an everyday name: the whole name (hyphens joined, "Soja-Milch" is
+    /// "Sojamilch"), else its last word ("rote Zwiebeln", "glattblättrige Petersilie",
+    /// "Bio-Zitrone") with simple plural endings, unless the name says the food was pickled,
+    /// marinated or smoked, or an earlier word makes another food of it ("Mandel Milch",
+    /// "Kokos-Joghurt"). Null when none applies (exposed for tests).
+    /// </summary>
+    public string? CommonNameKey(string canonicalName)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        var name = Normalize(canonicalName);
+        if (Known(name) is { } whole)
+        {
+            return whole;
+        }
+
+        // "Soja-Milch" is "Sojamilch": a hyphen joins one compound word.
+        if (name.Contains('-', StringComparison.Ordinal) && Known(name.Replace("-", string.Empty, StringComparison.Ordinal)) is { } joined)
+        {
+            return joined;
+        }
+
+        var words = name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries).ToList();
+        while (words.Count > 1 && TrailingKindWords.Contains(words[^1], StringComparer.Ordinal))
+        {
+            words.RemoveAt(words.Count - 1);
+        }
+
+        if (words.Count == 0 || words.Any(w => ProcessedMarkers.Any(m => w.StartsWith(m, StringComparison.Ordinal))))
+        {
+            return null;
+        }
+
+        var last = Known(words[^1]);
+        if (last is not null && words[..^1].All(w => DescribesOnly(w, last)))
+        {
+            return last;
+        }
+
+        // "Soja Milch" written apart is still "Sojamilch"; otherwise a gap, never the dairy entry.
+        return words.Count > 1 ? Known(string.Concat(words)) : null;
+    }
+
+    /// <summary>
+    /// An earlier word only describes the last one ("rote", "Bio", "Rapsöl oder"): it is no base
+    /// word and no food of its own with another list entry.
+    /// </summary>
+    private bool DescribesOnly(string word, string lastKey) =>
+        !BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal))
+        && (Known(word) is not { } own || own == lastKey);
+
+    private string? Known(string word)
+    {
+        // Simple plural endings: "Zwiebeln", "Chilis", "Eigelbe".
+        string[] forms = [word, .. PluralEndings.Where(ending => word.Length > 4 && word.EndsWith(ending, StringComparison.Ordinal)).Select(_ => word[..^1])];
+        return forms
+            .Select(f => _sighiIndex.ContainsKey(f) ? f : HistamineAliases.GetValueOrDefault(f))
+            .FirstOrDefault(k => k is not null && _sighiIndex.ContainsKey(k));
+    }
+
+    /// <summary>Histamine profile of an everyday name (see <see cref="CommonNameKey"/>), or null.</summary>
+    public HistamineProfile? HistamineOfCommonName(string canonicalName) =>
+        CommonNameKey(canonicalName) is { } key ? MapHistamine(_sighiIndex[key]) : null;
+}
