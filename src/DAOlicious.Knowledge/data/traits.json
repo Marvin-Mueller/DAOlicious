@@ -1347,7 +1347,18 @@
     // Swaps (idea from #201) are noticeable and fix the nightshade trait. The tomato sauce
     // bases (pumpkin, beetroot; SIGHI class 0, tomato class 2) fix its histamine too, so a
     // tomato sauce turns Yellow for histamine; a tomato line outside a sauce keeps no swap
-    // and stays Red where it carries the dish (#402). Ingest gives a tomato base that eggs
+    // and stays Red where it carries the dish (#402).
+    // What each swap itself carries (#433, checked against [FM] [FOD] [EAACI] [GGA] [DAK]; the
+    // scorer adds the swap's own entry to what stays, and the tomato's grass pollen
+    // cross-reaction stays with the tomato, so the first swap that suits every problem wins):
+    // sweet potato, pumpkin, beetroot, zucchini: none of fructose, sorbitol, the FODMAP groups
+    // or the pollen kinds (no high source in the public lists; Monash rates larger servings of
+    // some only in its licensed app), SIGHI class 0 or not listed; celeriac: celery (EU
+    // allergen) and with it the birch and mugwort cross-reaction, so for those people the
+    // sweet potato wins. Aubergine is SIGHI class 2 (H) and zucchini is not on the list, so
+    // the zucchini swap fixes the aubergine's histamine too, like pumpkin for tomato.
+    // NightshadeSwapLoadTests pin this down.
+    // Ingest gives a tomato base that eggs
     // are cooked in (shakshuka) the context Any, so it never gets a sauce swap; passata
     // counts as a sauce otherwise (cooking_context.py). No swap for paprika: the entry also
     // catches paprika powder, where a vegetable would be wrong.
@@ -1436,10 +1447,10 @@
     { "key": "fajita gewuerz","match": "word", "may": ["Nightshades"] },
     { "key": "aubergine",   "match": "part",   "contains": ["Nightshades"],
       "alternatives": [
-        { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },
+        { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },
     { "key": "melanzan",    "match": "part",   "contains": ["Nightshades"],
       "alternatives": [
-        { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },
+        { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },
     { "key": "eierfrucht",  "match": "part",   "contains": ["Nightshades"], "note": "Aubergine, no egg" },
     { "key": "goji",        "match": "part",   "contains": ["Nightshades"] },
     { "key": "bocksdorn",   "match": "part",   "contains": ["Nightshades"] },
