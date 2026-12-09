@@ -12,8 +12,8 @@ public sealed record Backlog(
 
 /// <summary>
 /// Reads <c>docs/automation/ideas.md</c> (format: <c>docs/automation/idea-finder.md</c>):
-/// the tables "Marvin's wishes" (<c>| # | Slug | Wish | … |</c>) and "Ready"
-/// (<c>| Slug | Idea | … |</c>, sorted by score), the bullets of "Needs Marvin" and of
+/// the tables "Marvin's wishes" (<c>| # | Slug | Wish | … |</c>), "Core track" and "Ready"
+/// (<c>| Slug | Idea | … |</c>, each sorted by score, core first), the bullets of "Needs Marvin" and of
 /// "In progress" (<c>- #26 Week plan …</c>). Everything else is ignored, so new sections
 /// or columns at the end do not break it. Pure and deterministic.
 /// </summary>
@@ -45,7 +45,9 @@ public static partial class BacklogParser
             {
                 wishes.Add(new PlannedItem(Slug(slug), Title(wish), PlanTag.Wish));
             }
-            else if (section.StartsWith("READY", StringComparison.Ordinal) && Row(line) is [var slug2, var idea, ..])
+            // "Core track" comes before "Ready" in the file and is built first (about 70 %).
+            else if ((section.StartsWith("CORE TRACK", StringComparison.Ordinal) || section.StartsWith("READY", StringComparison.Ordinal))
+                && Row(line) is [var slug2, var idea, ..])
             {
                 ideas.Add(new PlannedItem(Slug(slug2), Title(idea), PlanTag.Idea));
             }
