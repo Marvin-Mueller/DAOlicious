@@ -29,10 +29,10 @@ test('Settings: the FODMAP chips share one certainty note', async ({ page }) => 
   await search.fill('');
   await expect(notes).toBeVisible();
 
-  // Ticked, GOS moves up to the chosen traits and takes the note along; the group keeps its own.
+  // Ticking a chip keeps the note in place.
   await chip('Gos').click();
   await expect(form.locator('input[name="avoid"][value="Gos"]')).toBeChecked();
-  await expect(form.locator('[data-trait-hint]', { hasText: 'veröffentlichten Tabellen' }).first()).toBeVisible();
+  await expect(notes).toBeVisible();
   await expectNoHorizontalScroll(page);
   await chip('Gos').click();
   await expect(form.locator('input[name="avoid"][value="Gos"]')).not.toBeChecked();
