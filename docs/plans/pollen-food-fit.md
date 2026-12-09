@@ -10,10 +10,33 @@
 
 | Stage | Slug | What | State |
 |---|---|---|---|
-| 0 | `pollen-food-fit` | This plan and ADR 0071 | this PR |
-| 1 | `pollen-traits` | Four traits (family "Pollen allergy" with birch, grass, mugwort), knowledge-base entries with sources, picker entries, golden lines. Always "avoid": cooked lines count too. | open |
+| 0 | `pollen-food-fit` | This plan and ADR 0071 | merged |
+| 1 | `pollen-traits` | Four traits (family "Pollen allergy" with birch, grass, mugwort), knowledge-base entries with sources, picker entries, golden lines, article `pollen`. Always "avoid": cooked lines count too. | built (see "Stage 1 as built") |
 | 2 | `pollen-cooked-ok` | Heat state per flag at ingest (flags version bump), strictness "Cooked is fine" in the picker, `VerdictRule` lifts heated lines, "Why?" text, re-rating | open, after stage 1 |
 | 3 | `pollen-cooked-swaps` | Substitutes that turn a raw line into a cooked one (stewed apple for raw apple in a muesli, blanched carrot in a salad), marked as noticeable | idea, after stage 2 |
+
+## Stage 1 as built
+
+Where stage 1 differs from the design below, this section wins:
+
+- **Foods:** only foods every source lists for that pollen (GGA and DAK checked online,
+  2026-12-09; GGA names no mugwort foods, so mugwort follows EAACI, AWMF and DAK). Birch: apple,
+  pear, cherry, peach, nectarine, apricot, plum (also dried), hazelnut, carrot, celery, soy drink
+  and soy protein (tofu, soy mince; not soy sauce, miso, tempeh, oil or lecithin). Grass: tomato
+  and its products, peanut. Mugwort: celery, carrot, mango, anise, fennel, coriander, caraway,
+  cumin, dill, parsley. Left out because a source does not list them: almond, walnut, kiwi,
+  melon, orange. Boiled-down syrups (Apfeldicksaft, Birnel) and vinegar carry no kind; juice does.
+- **Derived kinds:** celery (birch and mugwort), hazelnut (birch) and peanut (grass) bring their
+  kind from their allergen trait at ingest (`PollenKinds.Normalize`), so every entry carrying
+  them (stock, curry, nut flour) is covered once, and "Nüsse" may cross-react.
+- **Heat data:** traits.json stores `heatLabile` (the kinds cooking removes) instead of
+  `heatStable`, so a missing value means heat stable, the conservative default. Labile in stage
+  1: the Rosaceae fruit (birch) and tomato (grass); everything else stays stable.
+- **Substitutes:** a substitute that is another food takes the original's pollen kinds away
+  and brings only its own (`RecipeScorer`), so no `fixes` list names pollen kinds.
+- **Picker:** the hint sits on the parent chip only; chips name the pollen ("Birkenpollen"),
+  reasons name the cross-allergens ("enthält Birkenpollen-Kreuzallergene").
+- The knowledge article came forward from stage 2 (every trait needs one).
 
 ## Problem and benefit
 
