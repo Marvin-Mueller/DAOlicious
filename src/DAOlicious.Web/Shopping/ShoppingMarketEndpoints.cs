@@ -1,9 +1,10 @@
 using DAOlicious.Data;
+using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// One trip through several markets and a market per line (48b, docs/plans/multi-market-trip.md):
+/// One trip through several markets and a market per line (48b, docs/features/multi-market-trip.md):
 /// plain form posts like the aisle move. Only the household's favourite markets can be used;
 /// everything else is ignored.
 /// </summary>
@@ -12,7 +13,7 @@ public static class ShoppingMarketEndpoints
     /// <summary>Sets the market a line is bought at ("Wo kaufen?" in the item sheet); empty = anywhere.</summary>
     public const string LineMarketPath = "/einkauf/zeile-markt";
 
-    /// <summary>Changes the trip's stops: <c>step</c> is <c>add</c> ("Auch hier"), <c>now</c> ("Jetzt hier") or <c>remove</c>.</summary>
+    /// <summary>Changes the trip's stops: <c>step</c> is <c>add</c> ("Auch hier"), <c>now</c> ("Jetzt hier"), <c>remove</c> or <c>order</c> (48d, the whole trip by opening hours).</summary>
     public const string StopPath = "/einkauf/runde";
 
     /// <summary>Takes the suggested market (48c) of the line <c>key</c>, or of every line with <c>all=1</c>.</summary>
@@ -41,10 +42,15 @@ public static class ShoppingMarketEndpoints
             return Results.LocalRedirect(ShoppingEndpoints.PagePath);
         });
 
-        _ = app.MapPost(StopPath, (IFormCollection form, ShoppingListStore list, MarketStore markets) =>
+        _ = app.MapPost(StopPath, (IFormCollection form, ShoppingListStore list, MarketStore markets, AudienceResolver audiences) =>
         {
             var id = form["id"].ToString().Trim();
-            if (markets.FavouriteIds().Contains(id))
+            if (form["step"] == "order")
+            {
+                // Computed again here from the stored hours, so the order is the one for now.
+                list.ReorderTrip([.. TripRoute.Order(TripMarkets(list, markets.Favourites()), audiences.LocalNow()).Select(m => m.Id)]);
+            }
+            else if (markets.FavouriteIds().Contains(id))
             {
                 var step = form["step"].ToString();
                 if (step == "add")

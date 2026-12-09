@@ -112,7 +112,7 @@ public sealed record RecipeDetail(
     /// <summary>Tags per step from ingest (step_tags_json, docs/plans/kids.md point 5), e.g. steps kids can help with; null = an older row.</summary>
     StepTags? StepTags = null,
     /// <summary>
-    /// Set when this is the household's own version of the recipe (wish 43b, docs/plans/our-version.md):
+    /// Set when this is the household's own version of the recipe (wish 43b, docs/features/our-version.md):
     /// what it changed against the original. Null for the original text.
     /// </summary>
     OwnVersionNote? Own = null,
@@ -127,7 +127,7 @@ public sealed record RecipeDetail(
 /// <param name="ChangedSteps">Steps changed, added or removed.</param>
 /// <param name="OriginalTitle">The original's title, when our version renamed the dish; null otherwise.</param>
 /// <param name="OriginalChanged">True when the original's text changed after our version was made from it
-/// (a re-import or refresh; docs/plans/our-version.md point 5).</param>
+/// (a re-import or refresh; docs/features/our-version.md point 5).</param>
 public sealed record OwnVersionNote(int ChangedLines, int ChangedSteps, string? OriginalTitle = null, bool OriginalChanged = false);
 
 /// <summary>

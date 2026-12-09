@@ -134,9 +134,16 @@ under EU law (counterexamples).
 **10b Nightshades.** One trait: tomato, potato (not sweet potato), bell pepper, chili,
 paprika and cayenne powder, aubergine, goji, tomatillo, physalis. Spice mixes with paprika
 or chili (curry, "Gewürzmischung") "depend on the product". Black pepper is no nightshade.
-Swaps where cooking allows, all noticeable and fixing only the trait: pumpkin purée or
-cooked beetroot for tomato in a sauce, sweet potato or celeriac for potato, zucchini for
-aubergine. None for paprika (the entry also covers the powder) or chili (usually omittable).
+Swaps where cooking allows, all noticeable: pumpkin purée or cooked beetroot for tomato in
+a sauce, sweet potato or celeriac for potato, zucchini for aubergine. None for paprika (the
+entry also covers the powder) or chili (usually omittable). The tomato and aubergine swaps
+fix the histamine too (tomato and aubergine are SIGHI class 2, the swaps class 0 or not
+listed; "Eierfrucht" and "Melanzane" get the same zucchini swap). What the swaps carry
+themselves in the knowledge base (#433): sweet potato, pumpkin, beetroot and zucchini have no
+fructose, sorbitol, FODMAP or pollen entry (public sources list no high source at small
+servings; larger servings, as when a swap replaces a main ingredient, are not checked);
+celeriac carries celery and with it the birch and mugwort cross-reaction. The scorer adds a
+swap's own load to what stays, so the first swap that suits every problem of the person wins.
 
 **10c Legumes.** One trait: beans, lentils, peas, chickpeas, soy, peanut, lupin, fenugreek.
 Peanut, soy and lupin keep their own allergen traits; legumes add on top.

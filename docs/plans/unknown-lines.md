@@ -1,6 +1,6 @@
 # Say what we do not know: unknown recipe lines
 
-- Status: stage 1 built, 2026-12-09, automatic (core track, core source C4)
+- Status: stages 1 and 1b built, 2026-12-09, automatic (core track, core source C4)
 - Decision: [ADR 0070](../adr/0070-knowledge-gaps-as-flags.md)
 - Extends: [ADR 0007](../adr/0007-diets-and-allergens.md) (traits), [ADR 0019](../adr/0019-re-rating-after-updates.md)
   (re-rating), [ADR 0032](../adr/0032-products-as-one-line-per-ingredient-recipes.md) (products are
@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 0 | `unknown-lines-fit` | This plan and ADR 0070 | this PR |
 | 1 | `unknown-lines` | Ingest marks gaps per line, flags version 7, the "why" panel names them, help text. **No verdict changes.** | this PR |
-| 1b | `unknown-lines-coverage` | Coverage count in `ingest_meta`, shown by `/ops/status` (design step 5) | open, after stage 1 |
+| 1b | `unknown-lines-coverage` | Coverage count in `ingest_meta`, shown by `/ops/status` (design step 5) | built (`coverage.py`, `KnowledgeCoverage`) |
 | 2 | `unknown-lines-verdict` | A gap that counts for a person caps Green at Yellow with the step "Selbst prüfen", once the coverage gate below holds | open, after stage 1b and the gate |
 
 ## Problem
@@ -111,7 +111,16 @@ ask. And the most frequent missing names become the work list for the knowledge 
    `knowledge_coverage` into `ingest_meta`: recipes rated, lines, lines per gap kind, recipes
    with at least one gap on a defining or supporting line (per kind), and the 50 most frequent
    gap names with their count. Canonical names and counts only, no recipe text (nothing
-   third-party). The idea agent's C1/C4 runs read it through `/ops/status` and turn the top
+   third-party). Built as `ingest/daolicious_ingest/coverage.py`: written at the end of
+   every re-rate run (every app start) and of a batch or `--refresh-all` run of
+   `import_recipes`, so the count is as of the last start or batch import. A single web
+   import, an edit, a delete or a photo/text import does not recount (the web importer waits
+   for the process; the full recount would eat into its timeout). Gap lines without a
+   canonical name are only counted (`unnamed`), never listed, since their display name is the
+   raw recipe text. A failed first import creates no DB. Deleted recipes are left out, rows from before flags
+   version 7 are counted only in `recipes` until re-rated. `green_with_gap` per kind is the
+   gate number of step 9 (Green for the default settings with a defining or supporting gap;
+   the stage-2 PR still checks which kinds count for the default settings). The idea agent's C1/C4 runs read it through `/ops/status` and turn the top
    names into knowledge-base rows with a source.
 6. Products: `IngestProcessor.UnknownNames` uses the same `GapOf` (only `Unknown` counts for
    products, as today), so a neutral food stops making a product "not sure".

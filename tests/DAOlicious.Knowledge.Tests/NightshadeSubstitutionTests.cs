@@ -6,6 +6,7 @@ namespace DAOlicious.Knowledge.Tests;
 /// Nightshades that carry a dish (tomato sauce, potatoes, aubergine) get a noticeable swap, so
 /// such recipes turn Yellow instead of Red for who avoids nightshades. The tomato sauce bases
 /// (pumpkin, beetroot) fix the tomato's histamine too; a tomato line outside a sauce keeps it.
+/// The zucchini swap fixes the aubergine's histamine too (NightshadeSwapLoadTests).
 /// </summary>
 public class NightshadeSubstitutionTests
 {

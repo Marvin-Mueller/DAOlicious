@@ -114,7 +114,7 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
 
     /// <summary>
     /// A household that lets go of a recipe takes its own version along (wish 43b,
-    /// docs/plans/our-version.md): the rows with <c>base = own:&lt;household&gt;</c>.
+    /// docs/features/our-version.md): the rows with <c>base = own:&lt;household&gt;</c>.
     /// </summary>
     private static int DropOwnVersion(SqliteConnection conn, SqliteTransaction tx, string id, string household)
     {

@@ -1,4 +1,4 @@
-"""own_version.py -- A household's own version of a recipe (wish 43b, docs/plans/our-version.md).
+"""own_version.py -- A household's own version of a recipe (wish 43b, docs/features/our-version.md).
 
 Editing a recipe from elsewhere (a link, a portal, the extension, a social post) keeps the
 original: the edit is stored as a row of ``recipe_variants`` with ``base = own:<household>``
@@ -33,8 +33,9 @@ from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.llm_variant import Change, WrittenVariant
 from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.servings import parse_servings
+from daolicious_ingest.variant_base import base_source, read_base
 from daolicious_ingest.write_db import HOME_HOUSEHOLD, connect, create_schema
-from daolicious_ingest.write_variant import base_source, rate, read_base, upsert_variant
+from daolicious_ingest.write_variant import rate, upsert_variant
 
 OWN_REASON = "own"
 """Reason of every change of an own version: the household's edit (worded by the app)."""

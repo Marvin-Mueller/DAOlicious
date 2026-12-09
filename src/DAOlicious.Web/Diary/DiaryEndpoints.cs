@@ -29,6 +29,7 @@ public static class DiaryEndpoints
     public static IEndpointRouteBuilder MapDiaryEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapPlateEndpoints();
+        _ = app.MapDiaryCooked();
         MapPost(app, "/tagebuch/mahlzeit", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;

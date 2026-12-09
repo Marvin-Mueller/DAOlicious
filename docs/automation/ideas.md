@@ -17,7 +17,7 @@ under "Needs Marvin" read `- YYYY-MM-DD · **Title**: …` and go once they are 
 
 ## Marvin's wishes (first in the breadth track, in this order)
 
-As of 2026-12-08. Wishes 0a to 6b, 7a, 7·, 8a to 8c, 9a, 9b, 10d, 11a, 11b, 11c, 11d, 12a to 12h, 13a to 13e, 14a to 14d, 15a to 15d (15c stage 1), 16a to 16c, 17a, 17b, 17d, 18a, 18b, 19a to 19c, 20a to 20d, 21a to 21c, 22a, 22b, 23a, 23b, 24b, 24c, 25b, 26b (stages 1 to 3), 27b (stages 1 and 2 without the budget-aware fill), 27c, 28b, 28c, 29b, 30a, 30b, 31b, 32a, 32b, 34a, 34b, 35a, 35b, 36a to 36c, 37a, 38a, 39a, 40c, 41a, 17c, 17f (stage 1), 31c, 33b, 37b, 38b, 39b, 41b (stage 1), 18c (stage 1, shared runtime library), 42c, 43b (stages 2 and 3), 44b (stages 2 and 3), 47b (part 3), 48b (with offline moves), 48c, 48f and the design rows 24a to 29a, 31a, 33a, 40a, 42a to 46a and 48a are done, 11e is dropped (see "Done"). Wishes 7a to 10d come from Marvin
+As of 2026-12-08. Wishes 0a to 6b, 7a, 7·, 8a to 8c, 9a, 9b, 10d, 11a, 11b, 11c, 11d, 12a to 12h, 13a to 13e, 14a to 14d, 15a to 15d (15c stage 1), 16a to 16c, 17a, 17b, 17d, 18a, 18b, 19a to 19c, 20a to 20d, 21a to 21c, 22a, 22b, 23a, 23b, 24b, 24c, 25b, 26b (stages 1 to 3), 27b (stages 1 and 2 without the budget-aware fill), 27c, 28b, 28c, 29b, 30a, 30b, 31b, 32a, 32b, 34a, 34b, 35a, 35b, 36a to 36c, 37a, 38a, 39a, 40c, 41a, 17c, 17f (stage 1), 31c, 33b, 37b, 38b, 39b, 41b (stage 1), 18c (stage 1, shared runtime library), 42c, 43b (stages 2 and 3), 44b (stages 2 and 3), 47b (part 3), 48b (with offline moves), 48c, 48d, 48f and the design rows 24a to 29a, 31a, 33a, 40a, 42a to 46a and 48a are done, 11e is dropped (see "Done"). Wishes 7a to 10d come from Marvin
 asking for more intolerances (2026-12-08); shared scope, sources, accuracy and medical limits
 for all of them are in [more-intolerances.md](../knowledge-base/more-intolerances.md) (read it before planning one).
 Wishes 11a to 11e (prices and products from receipts and the chains' websites) are from 2026-12-08 too.
@@ -58,7 +58,6 @@ add per-person options (Marvin, 2026-12-08: features are not bolted on, the app 
 | 40b | `cookbook-source` | **From a book**: draft and recipe page show the book, author and page as source | `cookbook-design` |
 | 42b | `shop-together-same-market` | **Together in one market**: live ticks for everyone, aisles split between people, open items per person | `shop-together-design` |
 | 43b··· | `our-version-variants` | **Written variants on our version**: 43b stage 4 ([plans/our-version.md](../plans/our-version.md)): `write_variant` on `own:<id>` and `WrittenVariants.Pick` by base, and a restore that brings our version back from the export's `ours` field (idea from #442) | |
-| 48d | `multi-market-route` | **Route through the markets**: order the trip's markets (open now and closing soonest first, then distance), one "Route" link with all stops, the total per market and for the whole trip (#166) | |
 
 ## In progress (manual threads, do not duplicate)
 

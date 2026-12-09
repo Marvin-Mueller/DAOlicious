@@ -97,7 +97,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
 
     /// <summary>
     /// Writes the edit of a recipe from elsewhere as a ready draft for the household's own version
-    /// (wish 43b, docs/plans/our-version.md): saving it rates our version and keeps the original.
+    /// (wish 43b, docs/features/our-version.md): saving it rates our version and keeps the original.
     /// </summary>
     public string CreateOwnVersion(RecipeEdit edit) => CreateReady(edit, OwnVersionKind);
 

@@ -12,13 +12,28 @@ public sealed class WrittenVariantStateTests
         new([new AdaptedLine(1, [new AdaptedSegment("200 ml "), new AdaptedSegment("Sahne", "Hafersahne")], "Sahne")], [], []);
 
     private static readonly StoredVariant Variant =
-        new("gratin", "1=Hafersahne", Verdict.Green, [], [], [], [], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z");
+        new(StoredVariant.OriginalBase, "1=Hafersahne", Verdict.Green, [], [], [], [], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z");
 
     private const string Home = DAOlicious.Web.Household.HouseholdRegistry.HomeId;
 
-    private static ImportJob Job(ImportJobState state, string swaps = "1=Hafersahne", int minute = 0, string? household = null) =>
+    private static ImportJob Job(ImportJobState state, string swaps = "1=Hafersahne", int minute = 0, string? household = null, string? onBase = null) =>
         new(Guid.NewGuid(), ImportJobKind.Variant, null, state, new DateTimeOffset(2026, 12, 8, 10, minute, 0, TimeSpan.Zero),
-            HouseholdId: household, VariantOf: "gratin", Swaps: swaps);
+            HouseholdId: household, VariantOf: "gratin", Swaps: swaps, VariantBase: onBase);
+
+    [Fact]
+    public void OnOurVersion_OnlyVariantsAndRequestsOnOurVersionCount()
+    {
+        var onOurs = Variant with { Base = "own:home" };
+        var onOriginal = WrittenVariantState.For("gratin", Adapted, [Variant], v => v.Verdict, null, [], Home, true, "own:home");
+        var writing = WrittenVariantState.For(
+            "gratin", Adapted, [Variant], v => v.Verdict, null, [Job(ImportJobState.Running), Job(ImportJobState.Queued, minute: 1, onBase: "own:home")], Home, true, "own:home");
+        var review = WrittenVariantState.For("gratin", Adapted, [Variant, onOurs], v => v.Verdict, null, [], Home, true, "own:home");
+
+        Assert.Equal((WrittenVariantStep.CanRequest, "own:home"), (onOriginal.Step, onOriginal.Base));
+        Assert.Equal(WrittenVariantStep.Writing, writing.Step);
+        Assert.Equal(WrittenVariantStep.CanRequest, State(jobs: [Job(ImportJobState.Running, onBase: "own:home")]).Step);
+        Assert.Equal((WrittenVariantStep.Review, "own:home|1=Hafersahne"), (review.Step, review.Variant?.Key));
+    }
 
     private static WrittenVariantState State(
         AdaptedRecipe? adapted = null, StoredVariant[]? variants = null, Dictionary<string, bool>? answers = null,
