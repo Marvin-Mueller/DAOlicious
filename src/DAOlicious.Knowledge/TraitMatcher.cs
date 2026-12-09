@@ -45,7 +45,7 @@ public sealed record TraitEntry(
     FoodTraits MayContain,
     LactoseLoad? Lactose,
     IReadOnlyList<TraitAlternative> Alternatives,
-    /// <summary>true = names a non-pork animal species ("Rind", "Huhn").</summary>
+    /// <summary>true = names a non-pork animal species ("Rind", "Huhn"): cancels "may be pork or mammal meat".</summary>
     bool Species = false);
 
 /// <summary>
@@ -136,7 +136,9 @@ public sealed partial class TraitMatcher
         var entries = (raw.Entries ?? []).ConvertAll(e =>
         {
             // Single tree nuts sit under "nuts": "Mandel" is nuts too, "Nüsse" may be any nut.
-            var (contains, may) = TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key));
+            // Likewise pork and mammal meat under "meat" (MeatKinds).
+            var (nutContains, nutMay) = TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key));
+            var (contains, may) = MeatKinds.Normalize(nutContains, nutMay, e.Species);
             return new TraitEntry(
                 Fold(e.Key ?? throw new InvalidOperationException("Trait entry without key.")),
                 ParseMode(e.Match, e.Key),
@@ -150,7 +152,7 @@ public sealed partial class TraitMatcher
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
             Fold(q.Key ?? throw new InvalidOperationException("Qualifier without key.")),
             ParseMode(q.Match, q.Key),
-            TreeNutKinds.WithKinds(ParseTraits(q.Removes, q.Key)),
+            MeatKinds.WithKinds(TreeNutKinds.WithKinds(ParseTraits(q.Removes, q.Key))),
             q.RemovesLactose,
             ParseTraits(q.RemovesAlong, q.Key)));
 
@@ -198,9 +200,9 @@ public sealed partial class TraitMatcher
         var may = found.Aggregate(FoodTraits.None, (all, f) => all | Own(f.Entry, MayOf(f, found, text)));
         if (matched.Any(e => e.Species))
         {
-            // "Rindfleisch", "Kalbsschnitzel": the species is named, so the generic
-            // "might be pork" of the head word does not apply.
-            may &= ~FoodTraits.Pork;
+            // "Rindfleisch", "Hähnchenschnitzel": the species is named, so the generic
+            // "might be pork" or "might be mammal meat" of the head word does not apply.
+            may &= ~MeatKinds.All;
         }
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();

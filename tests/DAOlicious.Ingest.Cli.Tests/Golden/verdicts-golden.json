@@ -1209,7 +1209,8 @@
         "Meat": "Yellow: Speck → Räuchertofu",
         "Pork": "Yellow: Speck → Räuchertofu",
         "AnimalRennet": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
-        "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti"
+        "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti",
+        "MammalMeat": "Yellow: Speck → Räuchertofu"
       }
     },
     {
@@ -1355,7 +1356,8 @@
         "Alcohol": "Red: Bier (no substitute)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "Salicylates": "Yellow: Paprikapulver (omit)",
-        "Nightshades": "Yellow: Paprikapulver (omit)"
+        "Nightshades": "Yellow: Paprikapulver (omit)",
+        "MammalMeat": "Yellow: Rindfleisch → Fester Tofu"
       }
     },
     {
@@ -1796,7 +1798,8 @@
         "Meat": "Yellow: Rinderhack (omit)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün, Spaghetti → Glutenfreie Spaghetti",
         "Salicylates": "Yellow: Tomatenmark (omit)",
-        "Nightshades": "Yellow: Tomatenmark (omit)"
+        "Nightshades": "Yellow: Tomatenmark (omit)",
+        "MammalMeat": "Yellow: Rinderhack → Geflügelhack (Pute oder Poulet)"
       }
     },
     {

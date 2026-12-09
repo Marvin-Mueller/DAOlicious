@@ -180,10 +180,16 @@ public static class FlagText
 
     private static List<string> TraitLabels(Texts t, FoodTraits traits)
     {
-        // Pork is a kind of meat: say "pork" only, not "meat and pork".
-        if (traits.HasFlag(FoodTraits.Pork))
+        // Pork is a kind of mammal meat, mammal meat a kind of meat: name only the narrowest
+        // ("pork", not "meat and pork").
+        if ((traits & MeatKinds.All) != FoodTraits.None)
         {
             traits &= ~FoodTraits.Meat;
+        }
+
+        if (traits.HasFlag(FoodTraits.Pork))
+        {
+            traits &= ~FoodTraits.MammalMeat;
         }
 
         // Likewise a named nut: "almonds", not "tree nuts and almonds".
