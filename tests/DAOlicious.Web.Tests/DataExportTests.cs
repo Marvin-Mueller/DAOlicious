@@ -93,6 +93,40 @@ public sealed class DataExportTests : IDisposable
     }
 
     [Fact]
+    public void Recipes_KeepTheOriginal_AndCarryOurVersionNextToIt()
+    {
+        Seed("a", "Apfelkuchen", Verdict.Green);
+        Seed("b", "Brot", Verdict.Green);
+        var withOurs = new OursQuery(_query, "a");
+
+        var recipes = DataExport.Recipes(withOurs, new Dictionary<string, RecipeExtras>(StringComparer.Ordinal));
+
+        var cake = recipes[0];
+        Assert.Equal("Apfelkuchen", cake.Title);
+        Assert.Equal(["200 g Mehl", "3 Äpfel"], cake.Ingredients);
+        Assert.NotNull(cake.Ours);
+        Assert.Equal("Unser Apfelkuchen", cake.Ours.Title);
+        Assert.Equal(["200 g Dinkelmehl", "3 Äpfel"], cake.Ours.Ingredients);
+        Assert.Null(recipes[1].Ours);
+    }
+
+    /// <summary>A reader that keeps an own version of one recipe, as <see cref="OwnVersionRecipeQuery"/> would.</summary>
+    private sealed class OursQuery(IRecipeQuery inner, string ours) : RecipeQueryDecorator(inner)
+    {
+        public override RecipeDetail? GetById(string id, ContentLanguage? language = null) =>
+            Inner.GetById(id, language) is { } original && id == ours
+                ? original with
+                {
+                    Title = "Unser " + original.Title,
+                    Ingredients = [original.Ingredients[0] with { RawText = "200 g Dinkelmehl" }, .. original.Ingredients.Skip(1)],
+                    Own = new OwnVersionNote(1, 0),
+                }
+                : Inner.GetById(id, language);
+
+        public override RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) => Inner.GetById(id, language);
+    }
+
+    [Fact]
     public void RecipesJson_InTheZip_HasTheRecipes()
     {
         Seed("a", "Apfelkuchen", Verdict.Yellow);

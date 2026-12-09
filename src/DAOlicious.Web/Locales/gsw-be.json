@@ -1295,6 +1295,7 @@
   "Recipe.Adapt.OursSummary": "Üsi Fassig: {0} u {1}.",
   "Recipe.Adapt.OursSummary.One": "Üsi Fassig: {0}.",
   "Recipe.Adapt.OursSummary.None": "Üsi Fassig, so wie dir ds Rezäpt chochet.",
+  "Recipe.Adapt.OriginalChanged": "Ds Original isch sider gänderet worde.",
   "Recipe.Adapt.OursLines.one": "{0} Zuetat gänderet",
   "Recipe.Adapt.OursLines.other": "{0} Zuetate gänderet",
   "Recipe.Adapt.OursSteps.one": "{0} Schritt gänderet",

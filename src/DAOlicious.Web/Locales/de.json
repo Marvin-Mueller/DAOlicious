@@ -1300,6 +1300,7 @@
   "Recipe.Adapt.OursSummary": "Unsere Fassung: {0} und {1}.",
   "Recipe.Adapt.OursSummary.One": "Unsere Fassung: {0}.",
   "Recipe.Adapt.OursSummary.None": "Unsere Fassung, so wie ihr das Rezept kocht.",
+  "Recipe.Adapt.OriginalChanged": "Das Original wurde seither geändert.",
   "Recipe.Adapt.OursLines.one": "{0} Zutat geändert",
   "Recipe.Adapt.OursLines.other": "{0} Zutaten geändert",
   "Recipe.Adapt.OursSteps.one": "{0} Schritt geändert",
