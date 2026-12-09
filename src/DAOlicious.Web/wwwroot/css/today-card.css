@@ -10,11 +10,16 @@
 }
 .today-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 /* .today-card__title shares the trip market's small accent heading (trip.css). */
-.today-card__more {
+/* The "Plan" link and a dish's "In the diary" state: small text links of the card. */
+.today-card__more,
+.today-card__logged {
     display: inline-flex;
     align-items: center;
+    gap: var(--space-1);
     min-height: var(--tap-min);
     font-size: var(--text-sm);
+}
+.today-card__more {
     text-decoration: underline;
     text-underline-offset: 0.2em;
 }
@@ -34,14 +39,5 @@
 .today-card__row { display: flex; align-items: flex-start; gap: var(--space-2); }
 .today-card__row > .today-card__meal { flex: 1; min-width: 0; }
 .today-card__cooked { margin: 0; flex: none; }
-.today-card__logged {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: var(--tap-min);
-    font-size: var(--text-sm);
-    color: var(--color-text-2);
-    text-decoration: none;
-}
+.today-card__logged { flex: none; color: var(--color-text-2); text-decoration: none; }
 .today-card__logged svg { width: 1rem; height: 1rem; color: var(--color-accent); }
