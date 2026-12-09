@@ -76,6 +76,20 @@ public class TraitMatcherTests
     }
 
     [Fact]
+    public void ProteinBeforeCut_DropsMeatAndMeatSubstitutes()
+    {
+        var tofu = Matcher.Match(string.Empty, "250 g Tofu-Geschnetzeltes");
+        Assert.Equal(FoodTraits.None, tofu.Contains & (FoodTraits.Meat | MeatKinds.All));
+        Assert.Equal(FoodTraits.None, tofu.MayContain & (FoodTraits.Meat | MeatKinds.All));
+        Assert.DoesNotContain(tofu.HeadEntries, e => e.Alternatives.Count > 0);
+
+        // A protein elsewhere in the line does not touch the cut.
+        var apart = Matcher.Match(string.Empty, "Tofu und Geschnetzeltes");
+        Assert.True(apart.Contains.HasFlag(FoodTraits.Meat));
+        Assert.Contains(apart.HeadEntries, e => e.Alternatives.Count > 0);
+    }
+
+    [Fact]
     public void Suffix_RequiresCompound_VerbBratenIsNoMeat()
     {
         Assert.Equal(FoodTraits.None, Matcher.Match("öl zum braten").Contains);

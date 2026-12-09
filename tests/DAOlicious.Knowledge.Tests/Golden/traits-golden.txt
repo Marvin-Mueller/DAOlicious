@@ -571,6 +571,20 @@ Butter zum Ausbraten                   => Milk ; -
 300 g Veggie-Geschnetzeltes            => - ; -
 12 Schenkeli                           => Gluten, Fructans, Egg ; Milk
 
+# --- fish or plant protein before a bare cut cancels its meat (bare-cut-protein-rule) ---
+200 g Fischfiletstreifen               => Fish ; -
+2 Thunfischsteaks                      => Fish ; -
+2 Lachssteaks                          => Fish ; -
+4 Kabeljau-Steaks                      => Fish ; -
+400 g Tofusteak                        => Soy, Nickel ; -
+200 g Seitan-Geschnetzeltes            => Gluten ; -
+300 g Tempeh-Gulasch                   => Soy, Nickel ; -
+250 g Lupinenschnitzel                 => Lupin, Nickel ; -
+200 g Garnelen-Spiesse                 => Crustaceans ; -
+300 g Lachs und Hähnchenbrust          => Fish, Meat ; -
+400 g Pilz-Rahmschnitzel               => Mannitol, Meat, Milk ; MammalMeat, Pork
+2 Tofu-Würstchen und 2 Schnitzel       => Soy, Nickel, Meat ; MammalMeat, Pork
+
 # --- plant dairy alternatives (plant-dairy-swaps): no milk, the base depends on the product ---
 250 g Pflanzenbutter                   => - ; Soy
 200 g Pflanzenquark                    => - ; Soy, Gluten

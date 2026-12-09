@@ -91,6 +91,42 @@ public sealed partial class TraitMatcher
         return starts;
     }
 
+    /// <summary>Linking letters between a protein word and the cut ("Linse<b>n</b>schnitzel").</summary>
+    private static readonly string[] CutLinks = ["", "n", "s", "e", "en"];
+
+    /// <summary>
+    /// A bare meat cut or dish ("Filetstreifen", "Steak", "Geschnetzeltes") right after a fish,
+    /// seafood or plant protein in the same word or the word before ("Lachsfiletstreifen",
+    /// "Tofu-Geschnetzeltes", "Thunfisch Steak") is that protein, not meat: the cut loses its
+    /// meat traits and its meat substitutes. One rule instead of a counter-entry per pair.
+    /// </summary>
+    private static List<(TraitEntry Entry, int End)> WithoutMeatOfProteinCuts(List<(TraitEntry Entry, int End)> found, string text)
+    {
+        const FoodTraits meat = FoodTraits.Meat | MeatKinds.All;
+        const FoodTraits seafood = FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs;
+        static bool IsProtein(TraitEntry e)
+        {
+            return (e.Protein || (e.Contains & seafood) != FoodTraits.None) && (e.Contains & meat) == FoodTraits.None;
+        }
+
+        return found.ConvertAll(f =>
+        {
+            if (!f.Entry.Cut)
+            {
+                return f;
+            }
+
+            var start = f.End - f.Entry.Key.Length;
+            var afterProtein = found.Any(p => IsProtein(p.Entry) && p.End <= start
+                && CutLinks.Contains(TrimOneSpace(text[p.End..start]), StringComparer.Ordinal));
+            return afterProtein
+                ? (f.Entry with { Contains = f.Entry.Contains & ~meat, MayContain = f.Entry.MayContain & ~meat, Alternatives = [] }, f.End)
+                : f;
+        });
+    }
+
+    private static string TrimOneSpace(string gap) => gap is [.. var rest, ' '] ? rest : gap;
+
     private static readonly string[] ListWords = ["und", "sowie"];
 
     [GeneratedRegex(@"[,;&+]", RegexOptions.CultureInvariant)]
