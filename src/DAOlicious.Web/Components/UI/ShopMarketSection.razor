@@ -1,10 +1,12 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Shopping
+@inject ShoppingPriceStore Prices
 @* One market's part of the shopping list when the trip spans several markets (48b,
    docs/plans/multi-market-trip.md point 4): the market's name with its open count, then its
    lines by department in that market's walking order. A market that carries lines but is not
    on the trip says so and offers to add it. While the household shops together by market
-   (42c, docs/features/shopping-together.md), the heading says who goes there. *@
+   (42c, docs/features/shopping-together.md), the heading says who goes there. The count adds
+   what the market's part will come to from the household's own paid prices (48d). *@
 <section class="market-section" aria-labelledby="@HeadId">
     <div class="market-section__head">
         <h2 id="@HeadId" class="market-section__title">
@@ -14,7 +16,12 @@
                 <span class="market-section__owner">@T["Shopping.Together.Owner", Owner]</span>
             }
         </h2>
-        <span class="market-section__count">@T.Plural("Shopping.Open", Section.Open)</span>
+        <span class="market-section__count">@T.Plural("Shopping.Open", Section.Open)@if (_cost is { Known: > 0 } cost)
+            {
+                <span class="market-section__cost" data-testid="section-cost"> · @(cost.Known == cost.Items
+                    ? T["Shopping.Section.Cost", Money(cost.Sum)]
+                    : T["Shopping.Section.CostPartial", Money(cost.Sum), cost.Known, cost.Items])</span>
+            }</span>
     </div>
     @if (!Section.OnTrip && Section.MarketId is { } id)
     {
@@ -74,4 +81,10 @@
     [Parameter] public string? Owner { get; set; }
 
     private string HeadId => $"shop-market-{Index}";
+
+    private (decimal Sum, int Known, int Items)? _cost;
+
+    protected override void OnParametersSet() => _cost = SectionCost.Of(Prices, Section, Name);
+
+    private string Money(decimal amount) => amount.ToString("0.00", T.Language.Culture);
 }

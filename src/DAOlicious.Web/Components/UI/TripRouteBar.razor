@@ -1,0 +1,59 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping
+@inject AudienceResolver Audiences
+@inject ShoppingPriceStore Prices
+@* The route through the trip's markets (48d, docs/plans/multi-market-trip.md): what the whole
+   round will come to from the household's own paid prices, "Nach Öffnungszeiten ordnen" when
+   another order reaches every market while it is open (TripRoute.Order), and one maps link
+   with all stops in order. Only with two or more markets on the trip. *@
+@if (Stops.Count > 1)
+{
+    <div class="trip-route" data-tour="shop-route">
+        @if (_cost is { Known: > 0 } cost)
+        {
+            <p class="trip-route__cost" data-testid="trip-cost">@(cost.Known == cost.Items
+                ? T["Shopping.Trip.Cost", Money(cost.Sum)]
+                : T["Shopping.Trip.CostPartial", Money(cost.Sum), cost.Known, cost.Items])</p>
+        }
+        <div class="trip-route__actions">
+            @if (_reorders)
+            {
+                <form method="post" data-enhance action="@ShoppingMarketEndpoints.StopPath">
+                    <AntiforgeryToken />
+                    <button type="submit" name="step" value="order" class="btn btn--secondary btn--sm"><Icon Name="clock" />@T["Shopping.Trip.Order"]</button>
+                </form>
+            }
+            <a class="btn btn--quiet btn--sm trip-route__link" href="@_url" target="_blank" rel="noopener noreferrer"
+               aria-label="@T["Shopping.Trip.RouteLabel", Stops.Count]"><Icon Name="signpost" />@T["Shopping.Trip.Route"]<Icon Name="external" /></a>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>The trip's markets in order, the current one first.</summary>
+    [Parameter] public IReadOnlyList<Market> Stops { get; set; } = [];
+
+    /// <summary>The list's sections (one per market), for the cost of the round.</summary>
+    [Parameter] public IReadOnlyList<ShoppingSection> Sections { get; set; } = [];
+
+    private (decimal Sum, int Known, int Items)? _cost;
+    private bool _reorders;
+    private Uri? _url;
+
+    protected override void OnParametersSet()
+    {
+        if (Stops.Count < 2)
+        {
+            return;
+        }
+
+        _reorders = TripRoute.Reorders(Stops, Audiences.LocalNow());
+        _url = TripRoute.MapsUrl(Stops);
+        // Only the markets on the round; lines for a market off it show their own cost there.
+        _cost = SectionCost.Add(Sections
+            .Where(s => s.OnTrip && s.MarketId is not null)
+            .Select(s => SectionCost.Of(Prices, s, Stops.FirstOrDefault(m => m.Id == s.MarketId)?.Name)));
+    }
+
+    private string Money(decimal amount) => amount.ToString("0.00", T.Language.Culture);
+}

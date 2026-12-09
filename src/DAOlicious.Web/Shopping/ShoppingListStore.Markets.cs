@@ -80,6 +80,25 @@ public sealed partial class ShoppingListStore
     }
 
     /// <summary>
+    /// Puts the trip's stops in <paramref name="order"/> (48d, "Nach Öffnungszeiten ordnen"); the
+    /// first becomes the current one. Ignored unless it holds exactly the trip's stops.
+    /// </summary>
+    public void ReorderTrip(IReadOnlyList<string> order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        lock (_gate)
+        {
+            var stops = TripMarketIds();
+            if (stops.Count < 2 || order.Count != stops.Count || !order.Order(StringComparer.Ordinal).SequenceEqual(stops.Order(StringComparer.Ordinal), StringComparer.Ordinal))
+            {
+                return;
+            }
+
+            SaveTripLocked([.. order], stops[0]);
+        }
+    }
+
+    /// <summary>
     /// Sets the market every entry of the line <paramref name="key"/> is bought at (null or empty:
     /// anywhere). Returns false when no entry has that key. Whether the market is one of the
     /// household's favourites is the caller's check.
