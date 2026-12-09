@@ -351,6 +351,8 @@ class _DeletingWriter(_OwnWriter):
 def test_a_variant_whose_own_version_was_deleted_meanwhile_is_not_stored(db):
     _save(db)
     writer = _DeletingWriter(db)
-    result = write_variant(db, "gratin", {1: "Zimt"}, writer=writer, score_fn=_score, base="own:home")
+    result = write_variant(
+        db, "gratin", {1: "Zimt"}, writer=writer, score_fn=_score, base="own:home"
+    )
     assert result == "missing"
     assert _rows(db) == []

@@ -35,7 +35,8 @@ def read_base(
 
     *base* ``original`` is the recipe row; ``own:<household>`` is that household's own version
     (wish 43b) laid over the recipe row: its lines, steps and times as stored (an empty time
-    stays empty), and its title and servings where it has them. None when the household keeps no own version of the recipe.
+    stays empty), and its title and servings where it has them. None when the household keeps
+    no own version of the recipe.
     """
     conn.row_factory = sqlite3.Row
     try:
@@ -69,6 +70,17 @@ def read_base(
         if own[key] is not None or key not in _FALLBACK_KEYS
     }
     return {**dict(row), **overrides}
+
+
+def own_exists(conn: sqlite3.Connection, recipe_id: str, base: str) -> bool:
+    """Whether the household still keeps the own version *base* of the recipe."""
+    return (
+        conn.execute(
+            "SELECT 1 FROM recipe_variants WHERE recipe_id = ? AND base = ? AND concerns = ?",
+            (recipe_id, base, variant_store.OWN_CONCERNS),
+        ).fetchone()
+        is not None
+    )
 
 
 def base_source(row: dict[str, Any]) -> RecipeSource:

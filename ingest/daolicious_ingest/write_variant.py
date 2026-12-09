@@ -42,6 +42,7 @@ from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.variant_base import (
     OWN_BASE,
     base_source,
+    own_exists,
     read_base,
 )
 from daolicious_ingest.variant_base import (
@@ -391,10 +392,9 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
         written_at = (now_fn or _now)()
         if conn.in_transaction:
             conn.commit()
-        # The LLM call takes a while: our version may have been deleted meanwhile. Check again
-        # under the write lock, so no orphan row lands on a base that is gone.
+        # Our version may have gone while the LLM wrote: check again under the write lock.
         conn.execute("BEGIN IMMEDIATE")
-        if variant_store.is_own_base(base) and not _own_exists(conn, recipe_id, base):
+        if variant_store.is_own_base(base) and not own_exists(conn, recipe_id, base):
             conn.rollback()
             return "missing"
         upsert_variant(
@@ -411,17 +411,6 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
         return "written"
     finally:
         conn.close()
-
-
-def _own_exists(conn: sqlite3.Connection, recipe_id: str, base: str) -> bool:
-    """Whether the household still keeps the own version *base* of the recipe."""
-    return (
-        conn.execute(
-            "SELECT 1 FROM recipe_variants WHERE recipe_id = ? AND base = ? AND concerns = ?",
-            (recipe_id, base, variant_store.OWN_CONCERNS),
-        ).fetchone()
-        is not None
-    )
 
 
 def _now() -> str:
