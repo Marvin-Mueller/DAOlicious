@@ -28,8 +28,10 @@ public sealed partial class DiaryEndpointTests
         FiveMealsWithParmesan();
 
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
-        Assert.Contains("Parmesan bis 15 g", page, StringComparison.Ordinal);
-        Assert.Contains("Bis 15 g pro Portion als okay zählen?", page, StringComparison.Ordinal);
+        Assert.Contains("mit 15 g oder mehr pro Portion. Bis zu welcher Menge pro Portion als okay zählen?", page, StringComparison.Ordinal);
+        // The amount is set in the offer itself: the shared stepper, starting at the offer's median.
+        Assert.Matches("<input id=\"offer-amount-0\" type=\"number\" name=\"grams\"[^>]*value=\"15\"[^>]*required", page);
+        Assert.Contains("aria-label=\"Parmesan: mehr\"", page, StringComparison.Ordinal);
 
         var yes = await PostAsync("/tagebuch/schwelle-zutat", ("personId", ProfileStore.DefaultId), ("food", "parmesan"), ("grams", "15"), ("answer", "ja"));
         Assert.EndsWith("eingetragen=schwelle-zutat-Parmesan", yes.Headers.Location?.OriginalString, StringComparison.Ordinal);
@@ -46,6 +48,19 @@ public sealed partial class DiaryEndpointTests
     }
 
     [Fact]
+    public async Task FoodOffer_Yes_KeepsTheAmountThePersonSet()
+    {
+        FiveMealsWithParmesan();
+
+        var yes = await PostAsync("/tagebuch/schwelle-zutat", ("personId", ProfileStore.DefaultId), ("food", "Parmesan"), ("grams", "9"), ("answer", "ja"));
+
+        Assert.EndsWith("eingetragen=schwelle-zutat-Parmesan", yes.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Equal(9, DefaultSettings.UpTo("Parmesan"));
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PageHref(ProfileStore.DefaultId, "schwelle-zutat-Parmesan"), UriKind.Relative));
+        Assert.Contains("Parmesan bis 9 g pro Portion zählt jetzt als okay", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task FoodOffer_NotNow_IsRemembered()
     {
         FiveMealsWithParmesan();
@@ -54,7 +69,7 @@ public sealed partial class DiaryEndpointTests
 
         Assert.EndsWith("eingetragen=schwelle-spaeter", later.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
-        Assert.DoesNotContain("Parmesan bis 15 g", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("offer-amount-0", page, StringComparison.Ordinal);
         Assert.Equal(("food:Parmesan", 5), Assert.Single(Diary.Dismissals(ProfileStore.DefaultId)) is var d ? (d.Key, d.Tolerated) : default);
     }
 

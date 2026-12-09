@@ -136,3 +136,8 @@ experience, in grams.
   10 g and below (as the offers round), typed when there is no script. It posts with the
   person form as `upToWord`/`upToGrams` pairs; an emptied field keeps the word with "any
   amount", larger values are capped at `ToleratedAmounts.MaxGrams`.
+- **Amount in the offer (2026-12-09):** an ingredient offer carries the same stepper
+  (`ToleratedAmountStepper`, shared with the person page), starting at the offer's median, so
+  the person sets the amount where it is learned before "Ja, zählen". The endpoint already
+  took the grams from the form and still checks them (1 to `ToleratedAmounts.MaxGrams`);
+  "Nicht jetzt" posts without validating the field.

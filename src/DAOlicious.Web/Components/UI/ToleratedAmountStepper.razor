@@ -1,0 +1,29 @@
+@using DAOlicious.Domain
+@* The "tolerated up to X g" stepper for one word (docs/features/personal-thresholds.md): minus, typed
+   grams, "g", plus. Shared by the person page (ToleratedAmountFields) and the diary's ingredient
+   offer (DiaryThresholdOffers), so the amount is set the same way where it is learned and where
+   it lives. Steps in js/tolerated-amount.js; without script the number is typed. *@
+<div class="stepper" role="group" aria-label="@T["People.UpTo.For", Word]" data-upto-stepper>
+    <button type="button" class="stepper__btn" data-upto-step="-1" aria-label="@T["People.UpTo.Less", Word]"><Icon Name="minus" /></button>
+    <input id="@Id" type="number" name="@Name" class="stepper__value stepper__input" inputmode="numeric"
+           min="1" max="@ToleratedAmounts.MaxGrams" value="@Grams" required="@Required" />
+    <span class="upto__unit" aria-hidden="true">@T["People.UpTo.Unit"]</span>
+    <button type="button" class="stepper__btn" data-upto-step="1" aria-label="@T["People.UpTo.More", Word]"><Icon Name="plus" /></button>
+</div>
+
+@code {
+    /// <summary>The word the amount belongs to (names the group and the buttons).</summary>
+    [Parameter, EditorRequired] public string Word { get; set; } = "";
+
+    /// <summary>The number field's id, for its label.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>The form name of the grams.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>The grams shown at first; none leaves the field empty.</summary>
+    [Parameter] public int? Grams { get; set; }
+
+    /// <summary>Whether the form needs an amount (the diary offer); on the person page empty means "any amount".</summary>
+    [Parameter] public bool Required { get; set; }
+}
