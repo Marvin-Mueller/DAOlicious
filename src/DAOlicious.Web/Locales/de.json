@@ -1481,7 +1481,7 @@
   "Swap.Context.Searing": "zum Anbraten",
   "Swap.ReplaceWith": "Ersetzen durch",
   "Swap.Worked": "Hat der Ersatz geklappt?",
-  "Swap.Worked.Hint": "Geschmack und Kochen, nicht das Vertragen. Gute Ersatz-Zutaten kommen bei euch zuerst, die Ampel bleibt gleich.",
+  "Swap.Worked.Hint": "Geschmack und Kochen, nicht das Vertragen. Gute Ersatz-Zutaten kommen bei euch zuerst.",
   "Swap.Worked.Row": "{0} statt {1}",
   "Swap.Worked.Question": "Hat {0} geklappt?",
   "Swap.Worked.Yes.State": "Hat geklappt",

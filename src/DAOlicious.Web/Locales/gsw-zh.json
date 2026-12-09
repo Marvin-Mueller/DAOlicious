@@ -1476,7 +1476,7 @@
   "Swap.Context.Searing": "zum Aabrate",
   "Swap.ReplaceWith": "Ersetze dur",
   "Swap.Worked": "Hät de Ersatz klappet?",
-  "Swap.Worked.Hint": "Gschmack und Choche, nöd s Vertrage. Gueti Ersatz-Zuetate chömed bi eu zerscht, d Ample bliibt gliich.",
+  "Swap.Worked.Hint": "Gschmack und Choche, nöd s Vertrage. Gueti Ersatz-Zuetate chömed bi eu zerscht.",
   "Swap.Worked.Row": "{0} statt {1}",
   "Swap.Worked.Question": "Hät {0} klappet?",
   "Swap.Worked.Yes.State": "Hät klappet",

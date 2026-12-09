@@ -1,18 +1,16 @@
-@using DAOlicious.Data
 @using DAOlicious.Web.Recipes
-@inject IRecipeQuery Recipes
-@inject SubstituteExperienceStore Experience
 
 @* "Hat der Ersatz geklappt?" (wish 36c, docs/features/substitutes.md decision 3): one row per substitute the party
-   cooks with, right below "Wie war's?". Taste and cooking only, never tolerance; a "no" moves
-   the substitute down for the household, it never changes the traffic light. Plain form posts. *@
-@if (_rows.Count > 0)
+   cooks with, as the second part of the "Wie war's?" card (RecipeTried), so after cooking there is one place
+   to answer. Taste and cooking only, never tolerance; a "no" moves the substitute down for the household,
+   it never changes the traffic light. Plain form posts. *@
+@if (Rows.Count > 0)
 {
-    <section id="@SubstituteWorked.Anchor" class="section tried tried--swaps" aria-labelledby="swaps-worked-heading">
-        <h2 id="swaps-worked-heading" class="section__title">@T["Swap.Worked"]</h2>
+    <div id="@SubstituteWorked.Anchor" class="tried__swaps" role="group" aria-labelledby="swaps-worked-heading">
+        <h3 id="swaps-worked-heading" class="tried__subtitle">@T["Swap.Worked"]</h3>
         <p class="hint tried__hint">@T["Swap.Worked.Hint"]</p>
         <ul class="tried__list">
-            @foreach (var row in _rows)
+            @foreach (var row in Rows)
             {
                 var label = T["Swap.Worked.Row", row.SubstituteShown, row.OriginalShown];
                 <li class="tried__row">
@@ -36,34 +34,15 @@
                 </li>
             }
         </ul>
-    </section>
+    </div>
 }
 
 @code {
     /// <summary>Id of the recipe.</summary>
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
 
-    /// <summary>The party cooking (its substitutes are asked about).</summary>
-    [Parameter, EditorRequired] public IReadOnlyList<IntoleranceSettings> Audience { get; set; } = [];
-
-    /// <summary>The language the recipe is shown in (names of ingredient and substitute).</summary>
-    [Parameter, EditorRequired] public ContentLanguage Language { get; set; } = ContentLanguage.Original;
-
-    /// <summary>Only substitutes without an answer for this recipe (end of the cooking mode).</summary>
-    [Parameter] public bool OnlyOpen { get; set; }
-
-    private IReadOnlyList<SubstituteWorkedRow> _rows = [];
-
-    protected override void OnParametersSet()
-    {
-        // Keys are the German names; the shown names come from the same recipe in the shown language.
-        var german = Recipes.GetById(RecipeId);
-        var shown = Language.IsOriginal ? german : Recipes.GetById(RecipeId, Language);
-        var rows = german is null || shown is null
-            ? []
-            : SubstituteWorked.Rows(german, shown, Audience, Experience.ForRecipe(RecipeId));
-        _rows = OnlyOpen ? [.. rows.Where(r => r.Answer is null)] : rows;
-    }
+    /// <summary>The rows to ask (<see cref="SubstituteWorked.Rows"/>), already filtered to the open ones at the end of the cooking mode.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<SubstituteWorkedRow> Rows { get; set; } = [];
 
     private static string Pressed(SubstituteWorkedRow row, bool worked) =>
         row.Answer is { } answer && answer.Worked == worked ? "true" : "false";
