@@ -46,12 +46,17 @@ def test_fresh_fruit_after_baking_on_a_tart_is_raw() -> None:
     assert _heat("200 g Kirschen", "kirsche", steps) == RAW
 
 
-def test_baking_context_without_garnish_is_heated() -> None:
-    assert detect_heat("200 g Kirschen", "kirsche", BAKING, []) == HEATED
+def test_baking_context_without_a_naming_step_stays_unknown() -> None:
+    assert detect_heat("200 g Kirschen", "kirsche", BAKING, []) == UNKNOWN
 
 
-def test_searing_context_is_heated() -> None:
-    assert detect_heat("1 Tomate", "tomate", SEARING, []) == HEATED
+def test_searing_context_without_a_naming_step_stays_unknown() -> None:
+    assert detect_heat("1 Tomate", "tomate", SEARING, []) == UNKNOWN
+
+
+def test_baking_context_with_a_step_that_bakes_it_is_heated() -> None:
+    steps = ["Kirschen in die Form geben, Teig darüber verteilen.", "30 Minuten backen."]
+    assert detect_heat("200 g Kirschen", "kirsche", BAKING, steps) == HEATED
 
 
 def test_raw_topping_context_is_raw() -> None:
@@ -85,7 +90,8 @@ def test_raw_in_the_line_wins_over_baking(raw: str) -> None:
 
 
 def test_rohrzucker_is_no_raw_sign() -> None:
-    assert detect_heat("Äpfel mit Rohrzucker", "apfel", BAKING, []) == HEATED
+    steps = ["Äpfel in die Form geben und 40 Minuten backen."]
+    assert detect_heat("Äpfel mit Rohrzucker", "apfel", BAKING, steps) == HEATED
 
 
 def test_no_steps_naming_it_is_unknown() -> None:
@@ -150,3 +156,81 @@ def test_apple_partly_eaten_raw_stays_unknown_in_baking_context() -> None:
         "Restlichen Apfel dazu essen.",
     ]
     assert _heat("3 Äpfel", "apfel", steps) == UNKNOWN
+
+
+# Review round 3: ways a raw food must not turn heated.
+
+
+def test_heat_verb_in_a_side_clause_is_not_about_the_food() -> None:
+    steps = ["Während der Reis kocht, den Apfel würfeln und unterheben."]
+    assert detect_heat("1 Apfel", "apfel", ANY, steps) == UNKNOWN
+
+
+def test_ungekocht_is_raw() -> None:
+    assert detect_heat("1 Apfel", "apfel", ANY, ["Den Apfel ungekocht unterheben."]) == RAW
+
+
+def test_after_cooking_is_raw() -> None:
+    steps = ["Die Milch aufkochen.", "Nach dem Kochen die Erdbeeren unterheben."]
+    assert detect_heat("200 g Erdbeeren", "erdbeere", ANY, steps) == RAW
+
+
+def test_a_later_step_about_another_food_does_not_carry_on() -> None:
+    steps = [
+        "Apfel waschen und in Stücke schneiden.",
+        "Dann den Reis 20 Minuten kochen.",
+        "Alles mischen.",
+    ]
+    assert detect_heat("1 Apfel", "apfel", ANY, steps) == UNKNOWN
+
+
+def test_a_compound_alone_does_not_make_it_heated() -> None:
+    steps = ["Apfelsaft mit Zucker aufkochen.", "Obst klein schneiden und alles mischen."]
+    assert detect_heat("1 Apfel", "apfel", ANY, steps) == UNKNOWN
+
+
+def test_raw_berries_on_a_baked_base_stay_unknown_in_baking_context() -> None:
+    steps = ["Boden backen.", "Beeren darauf verteilen."]
+    assert detect_heat("200 g Himbeeren", "himbeere", BAKING, steps) == UNKNOWN
+
+
+def test_a_tip_about_baking_does_not_bake_the_fruit() -> None:
+    steps = [
+        "Den Boden backen und abkühlen lassen.",
+        "Erdbeeren darauf verteilen.",
+        "Tipp: Den Boden kann man gut am Vortag backen.",
+    ]
+    assert detect_heat("250 g Erdbeeren", "erdbeere", ANY, steps) == UNKNOWN
+
+
+def test_a_bake_far_later_does_not_count() -> None:
+    steps = [
+        "Kirschen darauf verteilen.",
+        "Sahne schlagen.",
+        "Schokolade hacken.",
+        "Die Guetzli backen.",
+    ]
+    assert detect_heat("200 g Kirschen", "kirsche", ANY, steps) == UNKNOWN
+
+
+def test_shaping_is_no_dish() -> None:
+    steps = ["Die Äpfel zu Kugeln formen.", "Den Rest backen."]
+    assert detect_heat("2 Äpfel", "apfel", ANY, steps) == UNKNOWN
+
+
+def test_prepared_apples_put_on_the_dough_and_baked_are_heated() -> None:
+    steps = [
+        "Äpfel schälen, entkernen und in Spalten schneiden.",
+        "Auf dem Teig verteilen und 45 Minuten backen.",
+    ]
+    assert detect_heat("4 Äpfel", "apfel", BAKING, steps) == HEATED
+
+
+def test_mixing_with_lemon_before_baking_stays_unknown() -> None:
+    # A known limit: the "mischen" step vetoes, although the apples end up baked.
+    steps = [
+        "Äpfel mit Zitronensaft mischen.",
+        "Teig in die Form geben, Äpfel darauf verteilen.",
+        "45 Minuten backen.",
+    ]
+    assert detect_heat("4 Äpfel", "apfel", BAKING, steps) == UNKNOWN

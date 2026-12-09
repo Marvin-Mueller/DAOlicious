@@ -29,6 +29,18 @@ public class PollenHeatTests
         // Hazelnut brings birch pollen and is heat stable: the apple's birch kind stays.
         Assert.Equal(FoodTraits.None, Matcher.Match(string.Empty, "Apfel-Haselnuss-Füllung").HeatLabile);
 
+    [Theory]
+    [InlineData("Äpfel und Nüsse")]
+    [InlineData("2 Äpfel, 50 g Nüsse")]
+    [InlineData("Apfel-Nuss-Füllung")]
+    public void GenericNutsInTheSameLine_KeepBirchStable(string line)
+    {
+        // Generic nuts may be hazelnut, which brings birch pollen and stays when baked.
+        var match = Matcher.Match(string.Empty, line);
+        Assert.True((match.Contains | match.MayContain).HasFlag(FoodTraits.BirchPollenFoods));
+        Assert.Equal(FoodTraits.None, match.HeatLabile & FoodTraits.BirchPollenFoods);
+    }
+
     [Fact]
     public void Profile_CarriesHeatLabile() =>
         Assert.Equal(FoodTraits.BirchPollenFoods, Kb.LookupProfile("apfel", "2 Äpfel")!.HeatLabile);

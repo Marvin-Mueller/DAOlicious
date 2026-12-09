@@ -80,6 +80,7 @@ public sealed class CookedFineTests : IDisposable
         Assert.Contains("<strong>Apfel</strong>", html, StringComparison.Ordinal);
         Assert.Contains("hier aber gekocht", html, StringComparison.Ordinal);
         Assert.Contains("Heikles nur gekocht oder gebacken", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/wissen/pollen", html, StringComparison.Ordinal);
     }
 
     [Fact]

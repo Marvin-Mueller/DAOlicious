@@ -154,7 +154,7 @@ else
             <RecipeSmallAmounts Flags="small" />
             <RecipeSmallAmounts Flags="cooked" Cooked />
             <RecipeGaps Flags="_recipe.GapFlags ?? []" />
-            <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Audience="_audience.Settings" />
+            <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Cooked="cooked" Audience="_audience.Settings" />
             <p class="verdict-panel__audience">
                 @* The "Today for" chips right below already show who it is rated for. *@
                 <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
