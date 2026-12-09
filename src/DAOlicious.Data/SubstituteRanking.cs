@@ -18,6 +18,12 @@ public static class SubstituteRanking
     /// </summary>
     public delegate int Balance(string original, string substitute);
 
+    /// <summary>
+    /// The substitute the household picked for an ingredient of this one recipe (German display
+    /// name), or null when it kept the suggestion (docs/features/substitutes.md decision 7).
+    /// </summary>
+    public delegate string? Pick(string original);
+
     /// <summary>The key of a flag's ingredient: its canonical name, else its display name.</summary>
     public static string OriginalKey(FlaggedIngredientDto flag)
     {
@@ -30,15 +36,20 @@ public static class SubstituteRanking
     /// or null where nothing moves. Read the keys from the German detail (<c>language = null</c>):
     /// translated names are no keys.
     /// </summary>
-    public static IReadOnlyList<int[]?> Orders(RecipeDetail original, Balance balance)
+    public static IReadOnlyList<int[]?> Orders(RecipeDetail original, Balance balance, Pick? pick = null)
     {
         ArgumentNullException.ThrowIfNull(original);
         ArgumentNullException.ThrowIfNull(balance);
-        return [.. original.Flags.Select(flag => Order(flag, balance))];
+        return [.. original.Flags.Select(flag => Order(flag, balance, pick))];
     }
 
-    /// <summary>The new order of one flag's candidates, or null when there is nothing to reorder.</summary>
-    public static int[]? Order(FlaggedIngredientDto flag, Balance balance)
+    /// <summary>
+    /// The new order of one flag's candidates, or null when there is nothing to reorder. A
+    /// candidate picked for this recipe comes first, the rest follow by balance. A pick only moves
+    /// a candidate up: whether it works for the party is still decided by the evaluation, which
+    /// skips it for a party it does not fit, so the verdict never changes.
+    /// </summary>
+    public static int[]? Order(FlaggedIngredientDto flag, Balance balance, Pick? pick = null)
     {
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(balance);
@@ -48,14 +59,16 @@ public static class SubstituteRanking
         }
 
         var key = OriginalKey(flag);
+        var picked = pick?.Invoke(key);
         var scores = candidates.Select(c => balance(key, c.ToDisplay)).ToArray();
-        if (scores.All(s => s == 0))
+        var first = picked is null ? -1 : IndexOf(candidates, picked);
+        if (first < 0 && scores.All(s => s == 0))
         {
             return null;
         }
 
-        // OrderByDescending is stable: equal balances keep the knowledge-base order.
-        var order = Enumerable.Range(0, candidates.Count).OrderByDescending(i => scores[i]).ToArray();
+        // Both sorts are stable: equal balances keep the knowledge-base order.
+        var order = Enumerable.Range(0, candidates.Count).OrderByDescending(i => i == first).ThenByDescending(i => scores[i]).ToArray();
         return order.SequenceEqual(Enumerable.Range(0, candidates.Count)) ? null : order;
     }
 
@@ -85,6 +98,19 @@ public static class SubstituteRanking
             }
             : null;
         return detail with { Flags = flags, Nutrition = nutrition };
+    }
+
+    private static int IndexOf(IReadOnlyList<SubstitutionDto> candidates, string substitute)
+    {
+        for (var i = 0; i < candidates.Count; i++)
+        {
+            if (string.Equals(candidates[i].ToDisplay, substitute, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private static FlaggedIngredientDto Reordered(FlaggedIngredientDto flag, int[] order)

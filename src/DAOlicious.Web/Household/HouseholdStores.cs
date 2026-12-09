@@ -74,6 +74,7 @@ public sealed class HouseholdStores
         Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate);
         Restaurants = new RestaurantStore(folder);
         SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate);
+        SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate);
     }
 
     /// <summary>Folder name of the import drafts inside a household's folder.</summary>
@@ -165,6 +166,10 @@ public sealed class HouseholdStores
 
     /// <summary>Which substitutes worked for the household (wish 36c); reorders substitutes only.</summary>
     public SubstituteExperienceStore SubstituteExperience { get; }
+
+    /// <summary>The substitute picked per recipe and ingredient (docs/features/substitutes.md decision 7).</summary>
+    public SubstitutePickStore SubstitutePicks { get; }
+
     /// <summary>Invitation links for guests of one meal (docs/features/guests.md).</summary>
     public GuestInviteStore GuestInvites { get; }
 }

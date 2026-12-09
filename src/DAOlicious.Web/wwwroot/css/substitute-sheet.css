@@ -35,3 +35,16 @@
 .swap-sheet__others { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .swap-sheet__others li { display: grid; gap: 2px; }
 .swap-sheet__fit { color: var(--color-text-2); font-size: var(--text-sm); }
+
+/* "Für dieses Rezept nehmen" (decision 7): one quiet button per candidate that fits, and the
+   note with the way back when the shown substitute was picked. */
+.swap-sheet__pick { justify-self: start; margin-top: var(--space-1); }
+.swap-sheet__picked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin: 0 0 var(--space-3);
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+}
