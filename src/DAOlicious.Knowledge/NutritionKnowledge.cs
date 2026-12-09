@@ -141,10 +141,34 @@ public sealed class NutritionKnowledge
     /// plurals ("nudeln", "kirschtomaten"), so the name is also tried without a plural ending;
     /// the longest key over all forms wins. An entry without a food is a counter-entry
     /// ("mandelmehl"): it wins over a shorter compound head and leaves the line not counted.
+    /// A multi-word name that matches nothing as a whole is tried by its last word when every
+    /// word before it looks like an adjective ("weiche butter", "rote zwiebeln"); a
+    /// counter-entry for the whole name ("saure sahne") keeps a different food out.
     /// </summary>
     public NutritionFoodEntry? Match(string canonicalName)
     {
         var name = Normalize(canonicalName);
+        return Longest(name) ?? (AdjectiveHead(name) is { } head ? Longest(head) : null);
+    }
+
+    /// <summary>Adjective endings of German attributive adjectives ("weich-e", "gerieben-er").</summary>
+    private static readonly string[] AdjectiveEndings = ["e", "er", "es", "en", "em"];
+
+    /// <summary>
+    /// The last word of a name whose other words all look like inflected adjectives, or null.
+    /// "salz und pfeffer" has "und" before the last word, so it stays whole.
+    /// </summary>
+    private static string? AdjectiveHead(string name)
+    {
+        var words = name.Split(' ');
+        return words.Length > 1
+            && words[..^1].All(w => w.Length > 3 && w.All(char.IsLetter) && AdjectiveEndings.Any(e => w.EndsWith(e, StringComparison.Ordinal)))
+                ? words[^1]
+                : null;
+    }
+
+    private NutritionFoodEntry? Longest(string name)
+    {
         NutritionFoodEntry? best = null;
         foreach (var form in Forms(name))
         {

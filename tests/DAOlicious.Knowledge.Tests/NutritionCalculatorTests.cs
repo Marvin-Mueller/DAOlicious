@@ -37,7 +37,7 @@ public sealed class NutritionCalculatorTests
     public void UnknownFoodOrUnit_IsNotCounted_AndLowersCoverage()
     {
         var result = Calculator.Calculate(
-            [new("kartoffel", 800, "g"), new("drachenfrucht", 1, null), new("sahne", 1, "Becher")], []);
+            [new("kartoffel", 800, "g"), new("drachenfrucht", 1, null), new("sahne", 1, "Tasse")], []);
         Assert.Equal([1, 2], result.Skipped);
         Assert.Equal(0.33m, result.Coverage);
     }
@@ -115,7 +115,7 @@ public sealed class NutritionCalculatorTests
     [Fact]
     public void FlagOnANotCountedLine_IsSkipped_WithoutSwaps()
     {
-        var result = Calculator.Calculate([new("sahne", 1, "Becher")], [Flag("sahne", Sub("Laktosefreie Sahne"))]);
+        var result = Calculator.Calculate([new("sahne", 1, "Tasse")], [Flag("sahne", Sub("Laktosefreie Sahne"))]);
         Assert.Empty(result.Lines);
         Assert.Equal([0], result.Skipped);
     }
