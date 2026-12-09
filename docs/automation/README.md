@@ -51,6 +51,15 @@ playbook it needs:
   API lists: `--jq` to the fields you need. Large files: `grep -n` and read the section.
 - **Read once.** Do not re-read a playbook or file you already have in context; do not
   list all PRs again when triage already listed the work.
+- **Fewer, bigger steps.** Every tool call resends the whole context (at 150,000 tokens
+  one step costs about as much as 1,500 output tokens). Chain independent shell commands
+  in one Bash call (`a && b; c`), read several sections in one `sed`/`grep`, and post a
+  comment, label and ledger entry from one script instead of one call each. Load all
+  deferred tools you need in one ToolSearch call.
+- **Skills and subagents copy your context.** A skill that runs as a forked subagent
+  (e.g. `code-review`) starts with your whole context and pays for it on every one of
+  its steps. Call it early, while your context is still small, and only where the
+  playbook asks for it.
 
 ## States (labels)
 
