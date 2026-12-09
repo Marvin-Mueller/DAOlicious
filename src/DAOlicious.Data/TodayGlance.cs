@@ -20,8 +20,8 @@ public static class TodayGlance
 
     /// <summary>
     /// Meals of the next <see cref="LookAheadDays"/> days (not today) that may need fish or
-    /// meat bought fresh, ordered by day and meal. Meals eaten as yesterday's leftovers are
-    /// left out: nothing is bought for them. Whether the party is histamine-sensitive and
+    /// meat bought fresh, ordered by day and meal. Meals eaten as yesterday's leftovers or from
+    /// the freezer are left out: nothing is bought for them. Whether the party is histamine-sensitive and
     /// whether the recipe has such ingredients is decided by the caller.
     /// </summary>
     /// <param name="plan">The whole plan (any order).</param>
@@ -34,7 +34,7 @@ public static class TodayGlance
         ArgumentNullException.ThrowIfNull(leftovers);
         var last = today.AddDays(LookAheadDays);
         return [.. plan
-            .Where(m => m.Day > today && m.Day <= last
+            .Where(m => m.Day > today && m.Day <= last && !m.FromFreezer
                 && !(leftovers.TryGetValue(m.Id, out var role) && role.EatsEarlierCooking()))
             .OrderBy(m => m.Day)
             .ThenBy(m => m.Meal)];

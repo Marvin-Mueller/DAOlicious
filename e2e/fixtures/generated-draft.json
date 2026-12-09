@@ -25,6 +25,7 @@
   "name": "Linsensuppe Etikett",
   "brand": "Demo",
   "quantity": "400 g",
+  "serving_size": "1 Portion = 200 g",
   "ingredients_text": "Wasser, Linsen 30 %, Karotten, Salz",
   "trace_traits": [
     "Celery"
