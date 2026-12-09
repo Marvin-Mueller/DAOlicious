@@ -5,12 +5,12 @@
 
 @if (Flags.Count > 0)
 {
-    <ul class="why" aria-label="@T[Cooked ? "Recipe.WhyCooked" : "Recipe.WhySmall"]">
+    <ul class="why" aria-label="@(Cooked ? T["Recipe.WhyCooked"] : T["Recipe.WhySmall"])">
         @foreach (var flag in Flags)
         {
             <li class="why__item why__item--ok">
                 <p class="why__head"><strong>@flag.DisplayName</strong><WhyAmount Flag="flag" /></p>
-                <p class="why__reason">@T[Cooked ? "Why.Cooked" : "Why.SmallAmount"]</p>
+                <p class="why__reason">@(Cooked ? T["Why.Cooked"] : T["Why.SmallAmount"])</p>
             </li>
         }
     </ul>
