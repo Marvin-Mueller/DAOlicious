@@ -96,6 +96,7 @@ other gaps).
 | Legumes | ✅ M | trait under "More"; avoiding legumes also avoids soy, peanut and lupin (`TraitFamilies`) |
 | Nightshades (tomato, potato, pepper, aubergine, chilli) | ✅ M | avoidable trait under "More" (wish 10b, #201); noticeable swaps for tomato sauce, potato, aubergine |
 | Salicylates (foods high in every source) | ✅ M | trait under "More"; "why?" and a note under the chip say the data is less certain than SIGHI (wish 9a, #198) |
+| Pollen allergy and raw fruit: birch, grass and mugwort cross-reactions, "cooked is fine" per person | ⬜ M | design (`pollen-food-fit`, [plans/pollen-food-fit.md](../plans/pollen-food-fit.md), ADR 0071); `pollen-traits` next |
 | Grouped allergy picker with search | ✅ M | groups and six common chips on the person page (wish 10d, #221) |
 | Product scanner (barcode in the shop, answer per person) | ✅ M | design ADR 0032 (#217), products from Open Food Facts at import (13b, #235), camera sheet (13c, #240), small amounts late on the label (13d, #252), scan to tick off and keep as our product (13e, #254) |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |
