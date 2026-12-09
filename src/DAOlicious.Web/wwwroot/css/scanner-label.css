@@ -1,0 +1,11 @@
+/* "Photograph the label" in the scan sheet (scanner-label-photo): the photo button sits below
+   the answer like the plate photo in the diary, the check form stacks its fields with the
+   sheet's rhythm, and the "may contain" chips wrap like the other chip choices. */
+.scan-label-photo { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.scan-label-photo .hint { margin: 0; }
+.scan-label { display: grid; gap: var(--space-4); }
+.scan-label__lead { margin: 0; color: var(--color-text-2); }
+.scan-label .field { display: grid; gap: var(--space-1); margin: 0; }
+.scan-label .field .hint { margin: 0; }
+.scan-label__traces { margin: 0; padding: 0; border: 0; min-width: 0; }
+.scan-label__traces legend { margin-bottom: var(--space-2); font-weight: 600; }

@@ -53,6 +53,10 @@ _TRACE_TRAITS = {
     "en:lupin": "Lupin",
     "en:molluscs": "Molluscs",
 }
+#: Open Food Facts trace tag -> trait name, for sources that name traits (label photo).
+TRACE_TAGS = dict(_TRACE_TRAITS)
+#: The trait names a "may contain" list can name, as the app reads them (label photo answer).
+TRACE_TRAIT_NAMES = sorted(set(_TRACE_TRAITS.values()))
 
 _LACTOSE_FREE_LABELS = frozenset({"en:no-lactose", "en:lactose-free"})
 # In the product name both words count; in the list only the enzyme does, because a single
