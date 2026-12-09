@@ -62,9 +62,17 @@
     "en": "Cider vinegar",
     "es": "Vinagre de manzana"
   },
+  "Apfelmus (ungesüsst)": {
+    "en": "Apple purée (unsweetened)",
+    "es": "Puré de manzana (sin azúcar)"
+  },
   "Aprikose": {
     "en": "Apricot",
     "es": "Albaricoque"
+  },
+  "Aquafaba (Kichererbsenwasser)": {
+    "en": "Aquafaba (chickpea water)",
+    "es": "Aquafaba (agua de garbanzos)"
   },
   "Aubergine": {
     "en": "Aubergine",
@@ -351,6 +359,10 @@
   "Fruchtsäure und Tiefe annähernd ersetzbar, aber Alkohol fehlt; Geschmacksunterschied spürbar.": {
     "en": "Replaces fruit acidity and depth fairly well, but without alcohol; the taste is noticeably different.",
     "es": "Sustituye bastante bien la acidez y la profundidad, pero sin alcohol; la diferencia de sabor se nota."
+  },
+  "Gemahlene Leinsamen mit Wasser": {
+    "en": "Ground flaxseed with water",
+    "es": "Linaza molida con agua"
   },
   "Gemüse (alle übrigen, frisch oder tiefgekühlt)": {
     "en": "Vegetables (all others, fresh or frozen)",
@@ -1084,6 +1096,18 @@
   "Pilze (allgemein)": {
     "en": "Mushrooms (general)",
     "es": "Setas (en general)"
+  },
+  "Pro Ei 1 EL gemahlene Leinsamen mit 3 EL Wasser verrühren und 5 bis 10 Minuten quellen lassen. Bindet Rührteig, Kekse und Brot; das Gebäck wird etwas kompakter.": {
+    "en": "Per egg, stir 1 tbsp ground flaxseed into 3 tbsp water and let it swell for 5 to 10 minutes. Binds cake batter, biscuits and bread; the bake turns out a little denser.",
+    "es": "Por huevo, mezcla 1 cucharada de linaza molida con 3 cucharadas de agua y deja reposar de 5 a 10 minutos. Liga masas de bizcocho, galletas y pan; el resultado queda algo más compacto."
+  },
+  "Pro Ei 3 EL Flüssigkeit aus der Kichererbsendose, kurz aufgeschlagen. Gut für Brownies und Kekse; nach dem Backen schmeckt man sie kaum.": {
+    "en": "Per egg, 3 tbsp of the liquid from a can of chickpeas, briefly whisked. Good for brownies and biscuits; after baking you can hardly taste it.",
+    "es": "Por huevo, 3 cucharadas del líquido de una lata de garbanzos, batido un momento. Va bien en brownies y galletas; después de hornear apenas se nota."
+  },
+  "Pro Ei etwa 60 g ungesüsstes Apfelmus. Hält Kuchen, Muffins und Rührteig saftig, bindet aber wenig und süsst leicht.": {
+    "en": "Per egg, about 60 g unsweetened apple purée. Keeps cakes, muffins and batters moist, but binds little and adds some sweetness.",
+    "es": "Por huevo, unos 60 g de puré de manzana sin azúcar. Mantiene jugosos bizcochos, magdalenas y masas, pero liga poco y endulza un poco."
   },
   "Putenbrust": {
     "en": "Turkey breast",

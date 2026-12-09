@@ -35,7 +35,9 @@ public sealed record TraitAlternative(
     bool FixesHistamine,
     bool FixesLactose,
     /// <summary>Amount of the substitute per amount of the original; null = 1:1.</summary>
-    double? Ratio = null);
+    double? Ratio = null,
+    /// <summary>true = only for a line that is not the defining part of the dish.</summary>
+    bool NotWhenDefining = false);
 
 /// <summary>One curated entry of traits.json.</summary>
 public sealed record TraitEntry(

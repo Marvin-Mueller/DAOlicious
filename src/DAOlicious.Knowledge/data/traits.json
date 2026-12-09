@@ -31,13 +31,17 @@
   //          Meat that names no species may be mammal meat (MeatKinds)
   //   [SAL]  Salicylates: Swain et al. 1985 (J Am Diet Assoc 85:950) and the RPAH
   //          elimination diet food lists; only foods "high"/"very high" in every source
+  //   [EGG]  Egg substitutes in baking, amounts per egg: UW-Madison Extension and
+  //          Illinois Extension (see sources.md)
   //
   // Fields:
   //   key       Word part, lower case. Umlauts/accents are folded on load.
   //   match     word | prefix | suffix | part  (relative to one word of the ingredient text)
   //   contains  certainly contained       may  depends on the product ("check label")
   //   lactose   High | Low | None — fallback only, when lactose.json knows nothing
-  //   alternatives  substitutes that solve exactly the traits listed under fixes
+  //   alternatives  substitutes that solve exactly the traits listed under fixes;
+  //             "notWhenDefining": true drops one for a line that defines the dish
+  //             (flaxseed binds a cake, it cannot carry a quiche)
   //   removesAlong (qualifiers) removed only from the entries that carry a "removes" trait:
   //             gluten-free pasta has no fructans, the garlic in a gluten-free garlic bread does
   //   species   true = names the animal species (Rind, Huhn …): cancels the "depends on
@@ -272,8 +276,19 @@
     { "key": "vongole",     "match": "part",   "contains": ["Molluscs"] },
 
     // ======================= Eggs [EU] =======================
-    { "key": "ei",          "match": "word",   "contains": ["Egg"] },
-    { "key": "eier",        "match": "prefix", "contains": ["Egg"] },
+    { "key": "ei",          "match": "word",   "contains": ["Egg"],
+      // Baking only and only where the egg is not the defining part (omelette, quiche, sponge, meringue stay Red).
+      // Amounts per egg: University of Wisconsin-Madison Extension, Illinois Extension (sources.md, EGG); no ratio, the unit changes.
+      "alternatives": [
+        { "toDisplay": "Gemahlene Leinsamen mit Wasser", "toCanonical": "leinsamen", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 1 EL gemahlene Leinsamen mit 3 EL Wasser verrühren und 5 bis 10 Minuten quellen lassen. Bindet Rührteig, Kekse und Brot; das Gebäck wird etwas kompakter." },
+        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 3 EL Flüssigkeit aus der Kichererbsendose, kurz aufgeschlagen. Gut für Brownies und Kekse; nach dem Backen schmeckt man sie kaum." },
+        { "toDisplay": "Apfelmus (ungesüsst)", "toCanonical": "apfelmus", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei etwa 60 g ungesüsstes Apfelmus. Hält Kuchen, Muffins und Rührteig saftig, bindet aber wenig und süsst leicht." } ] },
+    { "key": "eier",        "match": "prefix", "contains": ["Egg"],
+      // Same as "ei".
+      "alternatives": [
+        { "toDisplay": "Gemahlene Leinsamen mit Wasser", "toCanonical": "leinsamen", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 1 EL gemahlene Leinsamen mit 3 EL Wasser verrühren und 5 bis 10 Minuten quellen lassen. Bindet Rührteig, Kekse und Brot; das Gebäck wird etwas kompakter." },
+        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 3 EL Flüssigkeit aus der Kichererbsendose, kurz aufgeschlagen. Gut für Brownies und Kekse; nach dem Backen schmeckt man sie kaum." },
+        { "toDisplay": "Apfelmus (ungesüsst)", "toCanonical": "apfelmus", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei etwa 60 g ungesüsstes Apfelmus. Hält Kuchen, Muffins und Rührteig saftig, bindet aber wenig und süsst leicht." } ] },
     { "key": "eigelb",      "match": "part",   "contains": ["Egg"] },
     { "key": "eiweiss",     "match": "part",   "contains": ["Egg"] },
     { "key": "eiklar",      "match": "part",   "contains": ["Egg"] },
