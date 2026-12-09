@@ -206,6 +206,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 #
 # --- alcohol, sulfites, honey ---
 200 ml trockener Weißwein              => Alcohol, Salicylates, Sulphites ; -
+1 dl Weisswein                         => Alcohol, Salicylates, Sulphites ; -
 2 EL Weißweinessig                     => - ; Sulphites
 200 g Weintrauben                      => Salicylates ; -
 4 EL Balsamico                         => - ; Sulphites

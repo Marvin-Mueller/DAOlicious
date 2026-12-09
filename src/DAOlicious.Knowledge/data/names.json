@@ -533,6 +533,14 @@
     "en": "Blueberry",
     "es": "Arándano"
   },
+  "Heller Saft statt Wein, damit die Sauce hell bleibt; mit einem Schuss Wasser verdünnen und nach Geschmack mit etwas Säure abrunden.": {
+    "en": "Light juice instead of wine so the sauce stays pale; thin with a splash of water and round off with a little acidity to taste.",
+    "es": "Zumo claro en lugar de vino para que la salsa quede clara; rebájalo con un chorrito de agua y equilibra con un poco de acidez al gusto."
+  },
+  "Heller Traubensaft": {
+    "en": "White grape juice",
+    "es": "Zumo de uva blanca"
+  },
   "Hering": {
     "en": "Herring",
     "es": "Arenque"
@@ -570,6 +578,10 @@
   "Identisches Verhalten beim Aufschlagen und in Saucen.": {
     "en": "Whips and works in sauces the same way.",
     "es": "Se monta y funciona en salsas igual."
+  },
+  "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.": {
+    "en": "In the chiller next to the regular butter, usually with “lactose-free” in large letters on the pack.",
+    "es": "En la nevera junto a la mantequilla normal, casi siempre con «sin lactosa» en grande en el envase."
   },
   "In Essig eingelegte Fische": {
     "en": "Pickled fish",
@@ -747,6 +759,10 @@
   "Laktosefreie (pasteurisierte) Milch": {
     "en": "Lactose-free (pasteurised) milk",
     "es": "Leche sin lactosa (pasteurizada)"
+  },
+  "Laktosefreie Butter": {
+    "en": "Lactose-free butter",
+    "es": "Mantequilla sin lactosa"
   },
   "Laktosefreie Buttermilch": {
     "en": "Lactose-free buttermilk",
@@ -1191,6 +1207,10 @@
     "en": "Schmand (soured cream)",
     "es": "Nata agria espesa (Schmand)",
     "de-CH": "Sauerrahm"
+  },
+  "Schmeckt und schmilzt wie Butter, für Saucen, Gebäck und aufs Brot. Löst nur die Laktose; das Milcheiweiss bleibt.": {
+    "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
+    "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
   },
   "Schmelzkäse": {
     "en": "Processed cheese",

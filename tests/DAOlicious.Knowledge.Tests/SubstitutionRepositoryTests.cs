@@ -108,17 +108,22 @@ public class SubstitutionRepositoryTests
     }
 
     // -----------------------------------------------------------------------
-    // Butter without matching context (no Any entry) → null
+    // Butter in sauces and on bread → lactose-free butter (Any fallback)
     // -----------------------------------------------------------------------
 
-    [Fact]
-    public void Butter_Any_Returns_Null_NoBestMatch()
+    [Theory]
+    [InlineData(CookingContext.Any)]
+    [InlineData(CookingContext.Sauce)]
+    [InlineData(CookingContext.RawTopping)]
+    public void Butter_OutsideSearingAndBaking_Returns_LactoseFreeButter(CookingContext context)
     {
-        // Butter has only Searing and Baking entries, no Any fallback.
-        // Find with Any must not accidentally return another context.
-        var result = _sut.Find("butter", CookingContext.Any);
+        var result = _sut.Find("butter", context);
 
-        Assert.Null(result);
+        Assert.NotNull(result);
+        Assert.Equal("Laktosefreie Butter", result.ToDisplay);
+        Assert.Equal(SubstitutionQuality.Equivalent, result.Quality);
+        Assert.True(result.Fixes!.Lactose);
+        Assert.Equal(FoodTraits.None, result.Fixes.Traits);
     }
 
     // -----------------------------------------------------------------------

@@ -381,6 +381,16 @@
     "fixes": ["Lactose", "Milk"],
     "product": "Auf der Zutatenliste darf keine Milch, Molke oder Buttermilch stehen: viele Margarinen enthalten Milchbestandteile."
   },
+  {
+    "fromCanonical": "butter",
+    "toDisplay": "Laktosefreie Butter",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Schmeckt und schmilzt wie Butter, für Saucen, Gebäck und aufs Brot. Löst nur die Laktose; das Milcheiweiss bleibt.",
+    "fixes": ["Lactose"],
+    "toCanonical": "laktosefreie butter",
+    "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung."
+  },
 
   // --- Other ---
   {

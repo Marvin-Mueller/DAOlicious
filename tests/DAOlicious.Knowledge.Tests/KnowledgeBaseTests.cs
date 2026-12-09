@@ -105,6 +105,47 @@ public class KnowledgeBaseTests
     }
 
     [Fact]
+    public void WhiteWine_Substitute_LightGrapeJuiceInAnyContext()
+    {
+        var flag = FlagFor("100 ml trockener Weißwein", "trockener weißwein");
+        var juice = Assert.Single(flag.Candidates);
+
+        Assert.Equal("Heller Traubensaft", juice.ToDisplay);
+        Assert.Equal(FoodTraits.Salicylates, juice.Remaining!.Contains);
+        Assert.Equal(ToleranceClass.WellTolerated, juice.Remaining.Histamine);
+    }
+
+    [Fact]
+    public void RedWine_KeepsDarkGrapeJuice()
+    {
+        var flag = FlagFor("200 ml Rotwein", "rotwein", CookingContext.Sauce);
+
+        Assert.DoesNotContain(flag.Candidates, c => c.ToDisplay == "Heller Traubensaft");
+    }
+
+    [Theory]
+    [InlineData(CookingContext.Sauce)]
+    [InlineData(CookingContext.RawTopping)]
+    public void Butter_LactoseFreeButterSolvesOnlyLactose(CookingContext context)
+    {
+        var flag = FlagFor("30 g Butter", "butter", context);
+        var butter = flag.Candidates[0];
+
+        Assert.Equal("Laktosefreie Butter", butter.ToDisplay);
+        Assert.Equal(LactoseLoad.None, butter.Remaining!.Lactose);
+        Assert.Equal(FoodTraits.Milk, butter.Remaining.Contains);
+    }
+
+    [Fact]
+    public void Butter_Searing_StillPrefersOil()
+    {
+        var flag = FlagFor("2 EL Butter", "butter", CookingContext.Searing);
+
+        Assert.StartsWith("Pflanzenöl", flag.Candidates[0].ToDisplay, StringComparison.Ordinal);
+        Assert.Contains(flag.Candidates, c => c.ToDisplay == "Laktosefreie Butter");
+    }
+
+    [Fact]
     public void Honey_MapleSyrupSolvesHoneyFructoseAndSalicylates()
     {
         var flag = FlagFor("2 EL Honig", "honig");
