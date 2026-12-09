@@ -11,7 +11,7 @@
 | Stage | Slug | What | State |
 |---|---|---|---|
 | 0 | `unknown-lines-fit` | This plan and ADR 0070 | this PR |
-| 1 | `unknown-lines` | Ingest marks gaps per line, flags version 7, the "why" panel names them, coverage count in `/ops/status`, help text. **No verdict changes.** | open |
+| 1 | `unknown-lines` | Ingest marks gaps per line, flags version 7, the "why" panel names them, coverage count in `/ops/status`, help text. **No verdict changes.** | in progress |
 | 2 | `unknown-lines-verdict` | A gap that counts for a person caps Green at Yellow with the step "Selbst prüfen", once the coverage gate below holds | open, after stage 1 and the gate |
 
 ## Problem
