@@ -100,8 +100,14 @@ would leave two ways to say the same thing.
   yet; the pantry item sheet still corrects the count by hand.
 - Frozen rows count portions without a unit (`dish:<recipe id>`, department `frozen`,
   source `cooked`); the UI says "Portionen" in the person's language.
-- The storage-rule rows for cooked dishes and the "too long in the freezer" hint wait for
-  the pantry's rule data (20d); until then the frozen date is shown, no time limit.
+- "Too long in the freezer" (idea `freezer-storage-times`, 2026-12-09): the `freezer` part of
+  `storage_rules.json` (table `freezer_rules`, contract version 14) gives months per dish title
+  ("pizza" 1 month) and a last rule without words for every other dish (2 months), each the
+  lower end of the source's range. A frozen dish row says "eat it soon" in the last week and
+  "frozen longer than the usual N months" afterwards, in the same quiet clock line as the opened
+  hint; its sheet names the rule and its source. The source gives quality times (kept frozen,
+  food stays safe), so the text never says "throw it away". No stricter histamine row yet: it
+  needs a source of its own.
 
 ## Rejected alternatives
 - **A separate meal-prep list or page** ("Vorkochen" as its own tool): a second place for

@@ -485,6 +485,8 @@
     // whippable creams (a sour cream topping is no whipped cream).
     { "key": "sauerrahm",   "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
+        // A dollop on top (chili, baked potato, soup): plain soy yoghurt (plant-raw-dairy-swaps, sources.md DFS).
+        { "toDisplay": "Sojajoghurt (natur)", "toCanonical": "sojajoghurt", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Säuerlich und cremig wie Sauerrahm; glatt rühren und als Klecks obendrauf geben." },
         { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bindet in Saucen, kocht nicht aus." },
         { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack." },
         // Plant cooking creams also bake (gratin, casserole): without these a vegan gratin turned red (#69).
@@ -493,13 +495,18 @@
         { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Histamine"], "note": "Leicht kokosig." } ] },
     { "key": "saure sahne", "match": "word",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
+        // A dollop on top (chili, baked potato, soup): plain soy yoghurt (plant-raw-dairy-swaps, sources.md DFS).
+        { "toDisplay": "Sojajoghurt (natur)", "toCanonical": "sojajoghurt", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Säuerlich und cremig wie Sauerrahm; glatt rühren und als Klecks obendrauf geben." },
         { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bindet in Saucen, kocht nicht aus." },
         { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack." },
         // Plant cooking creams also bake (gratin, casserole): without these a vegan gratin turned red (#69).
         { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
         { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
         { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Histamine"], "note": "Leicht kokosig." } ] },
-    { "key": "schmand",     "match": "part",   "contains": ["Milk"], "lactose": "High" },
+    { "key": "schmand",     "match": "part",   "contains": ["Milk"], "lactose": "High",
+      "alternatives": [
+        // A dollop on top (chili, baked potato, soup): plain soy yoghurt (plant-raw-dairy-swaps, sources.md DFS).
+        { "toDisplay": "Sojajoghurt (natur)", "toCanonical": "sojajoghurt", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Säuerlich und cremig wie Schmand, etwas dünner; glatt rühren und als Klecks obendrauf geben." } ] },
     { "key": "creme fraiche","match": "word",  "contains": ["Milk"], "lactose": "High" },
     { "key": "creme double","match": "word",   "contains": ["Milk"], "lactose": "High" },
     // Plant swaps for a milk allergy or a vegan person (plant-dairy-swaps): they fix Milk and
@@ -571,10 +578,17 @@
     { "key": "mozzarella",  "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High",
       "alternatives": [ { "toDisplay": "Pflanzlicher Reibkäse", "toCanonical": "pflanzenkäse", "context": "Baking", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Schmilzt im Ofen, zieht aber kaum Fäden und schmeckt milder." } ] },
     { "key": "burrata",     "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High" },
-    { "key": "feta",        "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
+    // Raw toppings get a plant swap (plant-raw-dairy-swaps, sources.md DFS); Milk and Lactose only, never Histamine.
+    { "key": "feta",        "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low",
+      "alternatives": [
+        { "toDisplay": "Pflanzlicher Feta (Block)", "toCanonical": "pflanzenkäse", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Salzig und krümelig wie Feta, schmeckt aber milder; über Salat oder Gemüse bröseln." } ] },
     { "key": "halloumi",    "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
-    { "key": "ricotta",     "match": "part",   "contains": ["Milk"], "lactose": "High" },
-    { "key": "mascarpone",  "match": "part",   "contains": ["Milk"], "lactose": "High" },
+    { "key": "ricotta",     "match": "part",   "contains": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Pflanzlicher Frischkäse", "toCanonical": "pflanzenfrischkäse", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Cremig wie Ricotta, etwas fester und säuerlicher; in Klecksen auf Pasta oder Pizza geben." } ] },
+    { "key": "mascarpone",  "match": "part",   "contains": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Pflanzlicher Frischkäse", "toCanonical": "pflanzenfrischkäse", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Weniger fett und etwas säuerlicher als Mascarpone; zum Verfeinern oder als Klecks obendrauf." } ] },
     { "key": "gouda",       "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low",
       "alternatives": [ { "toDisplay": "Pflanzlicher Reibkäse", "toCanonical": "pflanzenkäse", "context": "Baking", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Schmilzt im Ofen, zieht aber kaum Fäden und schmeckt milder." } ] },
     { "key": "emmentaler",  "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low",
