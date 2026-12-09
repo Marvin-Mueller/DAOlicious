@@ -154,6 +154,27 @@ public sealed class MarketStore(string marketsPath, string favouritesPath, Lock?
         }
     }
 
+    /// <summary>
+    /// Adds a shop the household typed in (<see cref="OwnMarket"/>) as a favourite. False when
+    /// the household already has <see cref="OwnMarket.MaxPerHousehold"/> own shops.
+    /// </summary>
+    public bool AddOwn(Market market)
+    {
+        ArgumentNullException.ThrowIfNull(market);
+        lock (_gate)
+        {
+            var favourites = LoadFavourites();
+            if (!OwnMarket.IsOwn(market) || favourites.Count(OwnMarket.IsOwn) >= OwnMarket.MaxPerHousehold)
+            {
+                return false;
+            }
+
+            favourites.Add(market with { DistanceM = null });
+            _favourites.Save(favourites);
+            return true;
+        }
+    }
+
     private List<Market> LoadFavourites() =>
         [.. (_favourites.Load(m => m is { Id.Length: > 0, Name.Length: > 0 }) ?? []).Select(m => Normalize(m) with { DistanceM = null })];
 

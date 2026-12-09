@@ -4,7 +4,7 @@ using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.Shopping;
 
-/// <summary>Form posts of the markets page: load markets near the browser's location, mark favourites, keep notes.</summary>
+/// <summary>Form posts of the markets page: load markets near the browser's location, mark favourites, add own shops, keep notes.</summary>
 public static class MarketEndpoints
 {
     /// <summary>Page of the markets.</summary>
@@ -58,6 +58,18 @@ public static class MarketEndpoints
             return Results.LocalRedirect(form["zurueck"] == ShoppingEndpoints.PagePath ? ShoppingEndpoints.PagePath : PagePath);
         });
 
+        // An own shop the chain search does not find (wish 48f): a favourite with an id of its own.
+        _ = app.MapPost($"{PagePath}/eigener", (IFormCollection form, MarketStore markets) =>
+        {
+            var place = ParseLocation(form);
+            return Results.LocalRedirect(OwnMarket.Create(form["name"], form["address"], form["kind"], place?.Lat, place?.Lon) switch
+            {
+                null => $"{PagePath}?fehler=eigener",
+                var market when markets.AddOwn(market) => BackTo(MarketParam, market.Id),
+                _ => $"{PagePath}?fehler=eigene-voll",
+            });
+        });
+
         // Notes only for favourites: the household's own markets, which also show them.
         _ = app.MapPost($"{PagePath}/notiz", (HttpContext ctx, IFormCollection form, MarketStore markets, MarketNoteStore notes, TimeProvider time) =>
         {
@@ -92,7 +104,7 @@ public static class MarketEndpoints
 
     /// <summary>
     /// Back to the markets page, naming the market in <paramref name="param"/> (a fragment is
-    /// lost in enhanced navigation). Ids are OSM ids ("node/1"); anything else goes to the page top.
+    /// lost in enhanced navigation). Ids are OSM ids ("node/1") or own shops ("own/1a2b3c4d5e"); anything else goes to the page top.
     /// </summary>
     private static string BackTo(string param, string marketId) =>
         marketId.Length is > 0 and <= 40 && marketId.All(c => char.IsAsciiLetterOrDigit(c) || c == '/')

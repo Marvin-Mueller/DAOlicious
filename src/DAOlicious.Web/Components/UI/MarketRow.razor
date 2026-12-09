@@ -96,16 +96,32 @@
                aria-label="@T["Markets.RouteLabel", Market.Name]">@T["Markets.Route"]<Icon Name="external" /></a>
         </div>
     </div>
-    <form method="post" data-enhance action="/einkauf/maerkte/favorit">
-        <AntiforgeryToken />
-        <input type="hidden" name="id" value="@Market.Id" />
-        <input type="hidden" name="zurueck" value="@Back" />
-        <button type="submit" class="btn btn--quiet market__fav @(IsFavourite ? "market__fav--on" : "")"
-                aria-pressed="@(IsFavourite ? "true" : "false")"
-                aria-label="@(IsFavourite ? T["Markets.Favourite.Remove", Market.Name] : T["Markets.Favourite.Add", Market.Name])">
-            <Icon Name="heart" />
-        </button>
-    </form>
+    @if (OwnMarket.IsOwn(Market))
+    {
+        @* An own shop exists only as a favourite: taking it off deletes it, so ask once. *@
+        <details class="confirm market__own-remove">
+            <summary class="btn btn--quiet market__fav" aria-label="@T["Markets.Own.Remove", Market.Name]"><Icon Name="trash" /></summary>
+            <form method="post" data-enhance action="/einkauf/maerkte/favorit">
+                <AntiforgeryToken />
+                <input type="hidden" name="id" value="@Market.Id" />
+                <input type="hidden" name="zurueck" value="@Back" />
+                <button type="submit" class="btn btn--secondary btn--danger btn--sm">@T["Markets.Own.Remove.Confirm"]</button>
+            </form>
+        </details>
+    }
+    else
+    {
+        <form method="post" data-enhance action="/einkauf/maerkte/favorit">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@Market.Id" />
+            <input type="hidden" name="zurueck" value="@Back" />
+            <button type="submit" class="btn btn--quiet market__fav @(IsFavourite ? "market__fav--on" : "")"
+                    aria-pressed="@(IsFavourite ? "true" : "false")"
+                    aria-label="@(IsFavourite ? T["Markets.Favourite.Remove", Market.Name] : T["Markets.Favourite.Add", Market.Name])">
+                <Icon Name="heart" />
+            </button>
+        </form>
+    }
 </div>
 
 @code {
@@ -184,7 +200,7 @@
         : T["Markets.HintKind.lactose"];
 
     /// <summary>
-    /// Address and distance as shown ("Limmatstrasse 152 · 0,9 km"); the distance only when
+    /// "Own shop" (when added by hand), address and distance as shown ("Limmatstrasse 152 · 0,9 km"); the distance only when
     /// it is measured from the person's location.
     /// </summary>
     public static string MetaText(Texts t, Market market)
@@ -192,13 +208,16 @@
         var distance = market.DistanceM is { } m
             ? t["Markets.Distance", (m / 1000.0).ToString(m < 10000 ? "0.0" : "0", t.Language.Culture)]
             : "";
-        return string.Join(" · ", new[] { market.Address, distance }.Where(x => x.Length > 0));
+        var own = OwnMarket.IsOwn(market) ? t["Markets.Own.Tag"] : "";
+        return string.Join(" · ", new[] { own, market.Address, distance }.Where(x => x.Length > 0));
     }
 
     /// <summary>Element id of a market's row ("market-node-1"), the map links to it.</summary>
     public static string DomId(string marketId) => MarketEndpoints.RowId(marketId);
 
     // Opens the phone's map app (Apple Maps on iOS; elsewhere the web map hands over to Google Maps).
-    private string RouteUrl => string.Create(CultureInfo.InvariantCulture,
-        $"https://maps.apple.com/?daddr={Market.Lat},{Market.Lon}&q={Uri.EscapeDataString(Market.Name)}");
+    // An own shop without a place on the map is found by its address (or name) instead.
+    private string RouteUrl => OwnMarket.HasPlace(Market)
+        ? string.Create(CultureInfo.InvariantCulture, $"https://maps.apple.com/?daddr={Market.Lat},{Market.Lon}&q={Uri.EscapeDataString(Market.Name)}")
+        : $"https://maps.apple.com/?daddr={Uri.EscapeDataString(Market.Address.Length > 0 ? Market.Address : Market.Name)}";
 }
