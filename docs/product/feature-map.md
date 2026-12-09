@@ -90,7 +90,7 @@ other gaps).
 | Rating per person (profiles) | ✅ | `/profile` |
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
 | Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; ADR 0007 |
-| Fructose and sorbitol | ✅ M | food traits like the allergens, chips under "Allergies and more"; "small amounts are fine" per person (ADR 0028), also for fructans |
+| Fructose and sorbitol | ✅ M | food traits like the allergens, chips under "Allergies and more"; "small amounts are fine" per person (ADR 0028), also for fructans; a shared note under the fructan, GOS and polyol chips says the published FODMAP tables disagree |
 | Single tree nuts (almond, hazelnut, … under "nuts") | ✅ M | sub-traits like pork under meat, chips under "More" |
 | Pine nuts (seeds, not under "nuts") | ✅ M | own trait in "Other", hint that "nuts" does not cover them, pesto "check the label", sunflower seeds as substitute |
 | Legumes | ✅ M | trait under "More"; avoiding legumes also avoids soy, peanut and lupin (`TraitFamilies`) |

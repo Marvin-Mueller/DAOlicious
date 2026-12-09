@@ -8,7 +8,7 @@
         @foreach (var flag in Flags)
         {
             <li class="why__item why__item--ok">
-                <p class="why__head"><strong>@flag.DisplayName</strong></p>
+                <p class="why__head"><strong>@flag.DisplayName</strong><WhyAmount Flag="flag" /></p>
                 <p class="why__reason">@T["Why.SmallAmount"]</p>
             </li>
         }

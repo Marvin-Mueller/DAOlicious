@@ -55,8 +55,16 @@ public static class TraitText
     /// <summary>
     /// A caution shown right under a trait's chip block wherever the trait appears in the picker
     /// (chosen, common or its group), so it is seen when the trait is offered and once it is chosen.
+    /// Traits may share one caution; a chip block then shows it once (<see cref="HintsFor"/>).
     /// </summary>
     public static TextRef? Hint(FoodTraits trait) => Hints.GetValueOrDefault(trait);
+
+    /// <summary>
+    /// The cautions of a chip block in order, each once, with the traits of the block that carry
+    /// it (the note hides only when none of their chips is left after a search).
+    /// </summary>
+    public static IReadOnlyList<(TextRef Hint, FoodTraits[] Traits)> HintsFor(IEnumerable<FoodTraits> traits) =>
+        [.. traits.Where(Hints.ContainsKey).GroupBy(t => Hints[t].Key).Select(g => (Hints[g.First()], g.ToArray()))];
 
     private static readonly Dictionary<FoodTraits, TextRef> Hints = new()
     {
@@ -65,6 +73,13 @@ public static class TraitText
 
         // Salicylate tables disagree far more than the SIGHI list; say so once, where the trait is chosen.
         [FoodTraits.Salicylates] = new TextRef("People.Allergies.Salicylates.Hint"),
+
+        // Published FODMAP tables disagree on fructans, GOS and polyols and vary with variety and
+        // ripeness: one shared note for the four, said once per chip block (idea from #393).
+        [FoodTraits.Fructans] = new TextRef("People.Allergies.Fodmap.Hint"),
+        [FoodTraits.Gos] = new TextRef("People.Allergies.Fodmap.Hint"),
+        [FoodTraits.Sorbitol] = new TextRef("People.Allergies.Fodmap.Hint"),
+        [FoodTraits.Mannitol] = new TextRef("People.Allergies.Fodmap.Hint"),
 
         // Most people with a pine-nut allergy tick the common "nuts" chip and never open "All".
         [FoodTraits.TreeNuts] = new TextRef("People.Allergies.TreeNuts.Hint"),

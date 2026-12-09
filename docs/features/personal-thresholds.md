@@ -125,6 +125,8 @@ experience, in grams.
 - **Grams per flag (rule 5).** The scorer stores `grams` (one decimal) from mass units and the
   dose data's own units; where the nutrition table counted the line, its grams win (more
   units: volume through density, the food's own units). `flags_version` 6.
+  The recipe page shows the stored grams on every "Why?" row, for everyone ("about 8 g per
+  serving", `FlagText.Amount`: under 1 g said as such, whole grams below 50 g, steps of 5 g above).
 - **What a tolerated line lifts (rule 6).** Histamine and lactose load as before, and its
   dose-sensitive traits (fructose, sorbitol); never an allergen or a diet.
 - **Offer order.** A food whose only reason is a dose-sensitive trait that already has a trait
@@ -136,3 +138,8 @@ experience, in grams.
   10 g and below (as the offers round), typed when there is no script. It posts with the
   person form as `upToWord`/`upToGrams` pairs; an emptied field keeps the word with "any
   amount", larger values are capped at `ToleratedAmounts.MaxGrams`.
+- **Amount in the offer (2026-12-09):** an ingredient offer carries the same stepper
+  (`ToleratedAmountStepper`, shared with the person page), starting at the offer's median, so
+  the person sets the amount where it is learned before "Ja, zählen". The endpoint already
+  took the grams from the form and still checks them (1 to `ToleratedAmounts.MaxGrams`);
+  "Nicht jetzt" posts without validating the field.

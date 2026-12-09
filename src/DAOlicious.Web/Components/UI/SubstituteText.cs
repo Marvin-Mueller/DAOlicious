@@ -22,7 +22,7 @@ public static class SubstituteText
         return $"{prefix}-{hash.ToString("x8", CultureInfo.InvariantCulture)}";
     }
 
-    /// <summary>"gleiche Menge", "halb so viel", "doppelt so viel" or "1,5-mal so viel" (a missing ratio is 1:1, ADR 0034).</summary>
+    /// <summary>"gleiche Menge", "halb so viel", "ein Drittel so viel", "doppelt so viel" or "1,5-mal so viel" (a missing ratio is 1:1, ADR 0034).</summary>
     public static string Amount(this Texts t, SubstitutionDto sub)
     {
         ArgumentNullException.ThrowIfNull(t);
@@ -32,6 +32,7 @@ public static class SubstituteText
             null => t["Swap.Sheet.Amount.Same"],
             var r when Math.Abs(r.Value - 1) < 0.01 => t["Swap.Sheet.Amount.Same"],
             var r when Math.Abs(r.Value - 0.5) < 0.01 => t["Swap.Sheet.Amount.Half"],
+            var r when Math.Abs(r.Value - (1.0 / 3)) < 0.01 => t["Swap.Sheet.Amount.Third"],
             var r when Math.Abs(r.Value - 2) < 0.01 => t["Swap.Sheet.Amount.Double"],
             var r => t["Swap.Sheet.Amount.Times", r.Value.ToString("0.##", t.Language.Culture)],
         };

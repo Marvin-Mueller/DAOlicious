@@ -103,6 +103,7 @@ else
                         <li class="why__item why__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
                             <p class="why__head">
                                 <strong>@flag.DisplayName</strong>
+                                <WhyAmount Flag="flag" />
                                 @if (FlagText.HasSwap(flag) && flag.SuggestedSubstitution is { } sub)
                                 {
                                     <Icon Name="chevron-right" Class="why__arrow" />
@@ -138,7 +139,7 @@ else
                     @foreach (var flag in tolerated)
                     {
                         <li class="why__item why__item--ok">
-                            <p class="why__head"><strong>@flag.DisplayName</strong></p>
+                            <p class="why__head"><strong>@flag.DisplayName</strong><WhyAmount Flag="flag" /></p>
                             <p class="why__reason">@(UpTo(flag) is { } grams ? T["Why.ToleratedUpTo", grams] : T["Why.Tolerated"])</p>
                         </li>
                     }

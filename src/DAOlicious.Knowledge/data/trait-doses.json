@@ -14,8 +14,12 @@
 // schlüssel 4.0 [BLS], columns SORTL (sorbitol), FRUS and GLUS, per 100 g edible portion,
 // rounded up to 0.1 g. A food whose BLS value is below detection while the FODMAP research
 // lists it as a source (avocado: sorbitol; cherries and fresh figs: no excess fructose in
-// BLS) gets no value and stays "unknown". No piece weights from BLS: "4 Aprikosen" stays
-// "unknown", "300 g Aprikosen" is classed.
+// BLS) gets no value and stays "unknown". BLS has no piece weights; the weights per piece
+// ("" = a bare count like "4 Aprikosen") come from the USDA portion data [FDC] or the FDA raw
+// fruits poster [FDA-RF]: a medium fruit, the larger kind where kinds differ (Medjool dates),
+// rounded up. Swiss Zwetschgen are smaller than the plum weighed there (rather large than
+// wrongly small). A food without a
+// piece weight (dried apricots: only halves are weighed) keeps a bare count "unknown".
 // A trait without content here is "unknown" for that food and always counts.
 // driedMarkers: word starts in the raw recipe line that mark a dried or candied form. The
 // ingest strips qualifiers ("Aprikosen, getrocknet" -> "aprikose"), so such a line never
@@ -36,30 +40,38 @@
     { "keys": ["birne", "birnen"], "source": "FDC 169118 (NDB 09252): fructose 6.4 g, glucose 2.6 g; medium pear 178 g. BLS F130100: sorbitol 3.08 g",
       "contents": { "Fructose": 3.9, "Sorbitol": 3.1 },
       "units": { "": 178, "stück": 178 } },
-    { "keys": ["mango", "mangos"], "source": "BLS F516100: fructose 3 g, glucose 1 g",
-      "contents": { "Fructose": 2.0 } },
+    { "keys": ["mango", "mangos"], "source": "BLS F516100: fructose 3 g, glucose 1 g. Piece: FDC 169910 (NDB 09176) 1 fruit without refuse 336 g",
+      "contents": { "Fructose": 2.0 },
+      "units": { "": 336, "stück": 336 } },
     { "keys": ["wassermelone", "wassermelonen"], "source": "BLS F535100: fructose 2.56 g, glucose 1.2 g",
       "contents": { "Fructose": 1.4 } },
-    { "keys": ["dattel", "datteln", "getrocknete dattel", "getrocknete datteln", "datteln getrocknet"], "source": "BLS F504400 (dried, as dates are sold here): fructose 33.27 g, glucose 27.92 g",
-      "contents": { "Fructose": 5.4 } },
+    { "keys": ["dattel", "datteln", "getrocknete dattel", "getrocknete datteln", "datteln getrocknet"], "source": "BLS F504400 (dried, as dates are sold here): fructose 33.27 g, glucose 27.92 g. Piece: FDC 168191 Medjool, 1 date pitted 24 g (the larger kind; Deglet Noor 7 g)",
+      "contents": { "Fructose": 5.4 },
+      "units": { "": 24, "stück": 24 } },
     { "keys": ["rosine", "rosinen", "sultanine", "sultaninen"], "source": "BLS F840100: fructose 32.1 g, glucose 28.2 g",
       "contents": { "Fructose": 3.9 } },
     { "keys": ["korinthe", "korinthen"], "source": "BLS F840300: fructose 33 g, glucose 32.5 g",
       "contents": { "Fructose": 0.5 } },
-    { "keys": ["kirsche", "kirschen", "suesskirschen", "sauerkirschen"], "source": "BLS F211100 sweet cherry 1.67 g, F212100 sour cherry 1 g sorbitol; the larger one",
-      "contents": { "Sorbitol": 1.7 } },
-    { "keys": ["pflaume", "pflaumen", "zwetschge", "zwetschgen", "zwetschke", "zwetschken"], "source": "BLS F220100/F223100: sorbitol 2.61 g",
-      "contents": { "Sorbitol": 2.7 } },
-    { "keys": ["backpflaume", "backpflaumen", "trockenpflaume", "trockenpflaumen", "doerrpflaume", "doerrpflaumen", "getrocknete pflaume", "getrocknete pflaumen", "pflaumen getrocknet", "pflaume getrocknet"], "source": "BLS F220400: sorbitol 6.57 g",
-      "contents": { "Sorbitol": 6.6 } },
-    { "keys": ["aprikose", "aprikosen", "marille", "marillen"], "source": "BLS F201100: sorbitol 0.8 g",
-      "contents": { "Sorbitol": 0.8 } },
+    { "keys": ["kirsche", "kirschen", "suesskirschen", "sauerkirschen"], "source": "BLS F211100 sweet cherry 1.67 g, F212100 sour cherry 1 g sorbitol; the larger one. Piece: FDA-RF sweet cherries 21 per 140 g, 6.7 g rounded up to 7 g",
+      "contents": { "Sorbitol": 1.7 },
+      "units": { "": 7, "stück": 7 } },
+    { "keys": ["pflaume", "pflaumen", "zwetschge", "zwetschgen", "zwetschke", "zwetschken"], "source": "BLS F220100/F223100: sorbitol 2.61 g. Piece: FDC 169949 (NDB 09279) 1 fruit (2-1/8 in dia) 66 g",
+      "contents": { "Sorbitol": 2.7 },
+      "units": { "": 66, "stück": 66 } },
+    { "keys": ["backpflaume", "backpflaumen", "trockenpflaume", "trockenpflaumen", "doerrpflaume", "doerrpflaumen", "getrocknete pflaume", "getrocknete pflaumen", "pflaumen getrocknet", "pflaume getrocknet"], "source": "BLS F220400: sorbitol 6.57 g. Piece: FDC NDB 09291 1 prune pitted 9.5 g, rounded up to 10 g",
+      "contents": { "Sorbitol": 6.6 },
+      "units": { "": 10, "stück": 10 } },
+    { "keys": ["aprikose", "aprikosen", "marille", "marillen"], "source": "BLS F201100: sorbitol 0.8 g. Piece: FDC 171697 (NDB 09021) 1 apricot 35 g",
+      "contents": { "Sorbitol": 0.8 },
+      "units": { "": 35, "stück": 35 } },
     { "keys": ["trockenaprikose", "trockenaprikosen", "softaprikose", "softaprikosen", "getrocknete aprikose", "getrocknete aprikosen", "aprikosen getrocknet", "aprikose getrocknet"], "source": "BLS F201400: sorbitol 4.6 g",
       "contents": { "Sorbitol": 4.6 } },
-    { "keys": ["pfirsich", "pfirsiche"], "source": "BLS F203100: sorbitol 0.86 g",
-      "contents": { "Sorbitol": 0.9 } },
-    { "keys": ["nektarine", "nektarinen"], "source": "BLS F202100: sorbitol 1.01 g",
-      "contents": { "Sorbitol": 1.1 } },
+    { "keys": ["pfirsich", "pfirsiche"], "source": "BLS F203100: sorbitol 0.86 g. Piece: FDC NDB 09236 medium (2-2/3 in dia) 150 g, FDA-RF 147 g",
+      "contents": { "Sorbitol": 0.9 },
+      "units": { "": 150, "stück": 150 } },
+    { "keys": ["nektarine", "nektarinen"], "source": "BLS F202100: sorbitol 1.01 g. Piece: FDC NDB 09191 1 fruit (2-1/2 in dia) 142 g, FDA-RF 140 g",
+      "contents": { "Sorbitol": 1.1 },
+      "units": { "": 142, "stück": 142 } },
     { "keys": ["brombeere", "brombeeren"], "source": "BLS F303100: sorbitol 4.76 g",
       "contents": { "Sorbitol": 4.8 } },
     { "keys": ["knoblauch"], "source": "MU07: high-fructan vegetables 1.2-17.4 g/100 g fw, garlic the highest; clove 3 g (FDC NDB 11215), rounded up to 4 g",

@@ -1,0 +1,13 @@
+@using DAOlicious.Data
+
+@* How much of the flagged food one serving brings, next to its name on a "Why?" row
+   ("about 8 g per serving"). Shown for everyone once the ingest stored grams for the line;
+   nothing when the amount is unknown. *@
+@if (T.Amount(Flag) is { } amount)
+{
+    <span class="why__detail">@amount</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public FlaggedIngredientDto Flag { get; set; } = null!;
+}
