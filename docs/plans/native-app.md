@@ -51,7 +51,7 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 | Stage | What ADR 0037 fixes for it |
 |---|---|
 | 18b `native-api` | Authenticated JSON API for household data (recipes with flags, profiles, groups, list, plan, diary), versioned contract, token per device after passkey sign-in, `.well-known` files for passkeys in apps |
-| 18c `native-app-core` | `src/DAOlicious.App`, native screens for list, recipe page, shopping trip, cooking mode; local SQLite cache and outbox; tokens to MAUI resources; CI workflow (added by Marvin, protected path) |
+| 18c `native-app-core` | `src/DAOlicious.Runtime` and `src/DAOlicious.App.Core` (ADR 0072), then `src/DAOlicious.App`, native screens for list, recipe page, shopping trip, cooking mode; local SQLite cache and outbox; tokens to MAUI resources; CI workflow (added by Marvin, protected path) |
 | 18d `native-scanner` | Camera scan with torch in C# (platform APIs), answer from the server's product rating |
 | 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes |
 | 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity |
@@ -59,7 +59,46 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 
 ## 18c `native-app-core`: build plan
 
-Status: in progress (automatic, 2026-12-09). Details follow in this PR.
+Status: stage 1 in progress (automatic, 2026-12-09) · Structural decision:
+[ADR 0072](../adr/0072-shared-runtime-library-for-server-and-app.md)
+
+**Finding.** The app may reference only `DAOlicious.Domain` (ADR 0037), but the code that
+rates stored flags for a party (`RecipeEvaluation`) and the records the API sends live in
+`DAOlicious.Data` and `DAOlicious.Web`. They are pure, so they move into a shared pure
+library first (ADR 0072). Without that, the app would copy the rating path.
+
+**Fit.** No new screens in the web app, no new stores or settings. The app mirrors the web
+app's tabs (Recipes, Plan, Shopping, Diary) and "Today for" chips; texts from
+`Locales/*.json`; colours from `tokens.css` through a generated resource dictionary. Help,
+news and roadmap open the web app in the in-app browser (ADR 0037 point 2).
+
+| Stage | Scope | Builds on Linux CI | State |
+|---|---|---|---|
+| 18c-1 `runtime-library` | `src/DAOlicious.Runtime` (ADR 0072): move read models, `RecipeEvaluation`, shopping and plan records, app API contract out of `Data`/`Web`; JSON contract test of `/api/app/v1` before and after; no behaviour change | yes | this PR |
+| 18c-2 `app-core` | `src/DAOlicious.App.Core` + tests: typed client for `/api/app/v1` with timeouts and the `X-DAO-Api` check, local SQLite cache (recipes with flags, household, list, plan, diary), outbox replaying ticks, plan and diary changes in order (ADR 0017 rules), party resolution and on-device verdicts with a fixture test "device = server" | yes | open |
+| 18c-3 `app-shell` | `src/DAOlicious.App` (MAUI, own solution filter `DAOlicious.App.slnf`, not in `DAOlicious.slnx`): tab shell, recipe list with verdict chips and "Today for", recipe page (ingredients with substitutes, "why"), tokens generator `scripts/maui-tokens.py`, Locales embedded | no (needs MAUI workloads) | open |
+| 18c-4 `app-trip-cooking` | Shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) | no | open |
+| 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
+
+**Needs Marvin** (protected paths, not buildable from `auto/` branches): the CI workflow
+`.github/workflows/app.yml` (iOS simulator and Mac Catalyst on `macos-latest`, Android on
+Linux, app unit tests, unsigned artifacts) from stage 18c-3 on, and the architecture test
+"Runtime and App.Core depend only on Domain and Runtime" from 18c-1 on. Until the workflow
+exists, stages 18c-3 to 18c-5 are built and compiled in cloud sessions with the MAUI
+workloads installed by hand and stay drafts.
+
+**Tests.** 18c-1: the whole suite stays green and a JSON snapshot test pins every
+`/api/app/v1` answer. 18c-2: unit tests for client (fake handler), cache, outbox replay
+(same change twice, offline then online, rejected plan changes) and the device-equals-server
+fixture over the demo recipes. 18c-3 to 18c-5: app unit tests plus simulator smoke runs in
+the workflow.
+
+**Risks.** The move in 18c-1 touches many `using` lines and conflicts with parallel PRs:
+keep it one mechanical commit, merge `master` right before handing over. MAUI workload
+downloads may be blocked in cloud containers; then 18c-3 waits for Marvin's workflow.
+
+**Out of scope.** Scanner (18d), widgets and Health (18e), Watch (18f), store release (18g),
+pantry and the remaining tabs (later stages of their own wishes).
 
 ## Test strategy
 
