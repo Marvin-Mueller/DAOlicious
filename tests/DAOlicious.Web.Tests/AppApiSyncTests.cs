@@ -77,6 +77,12 @@ public sealed class AppApiSyncTests : IDisposable
         var read = await ReadAsync<AppShoppingListResponse>(await SendAsync(client, HttpMethod.Get, "/shopping-list", null, token));
         Assert.Equal(replayed.Version, read.Version);
 
+        // "Immer im Haus" from the outbox: explicit state, safe to send twice (wish 47b part 3).
+        var staple = new AppShoppingSyncRequest([], [], [new AppShoppingStaple("Hafermilch", "drinks", true)]);
+        _ = await SendAsync(client, HttpMethod.Post, "/shopping-list/sync", staple, token);
+        _ = await SendAsync(client, HttpMethod.Post, "/shopping-list/sync", staple, token);
+        Assert.Equal("Hafermilch", Assert.Single(factory.Services.GetRequiredService<HouseholdRegistry>().Home.Staples.All()).Name);
+
         var tooMany = new AppShoppingSyncRequest([.. Enumerable.Repeat(new AppShoppingTick("x", true), 501)], []);
         Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, HttpMethod.Post, "/shopping-list/sync", tooMany, token)).StatusCode);
     }

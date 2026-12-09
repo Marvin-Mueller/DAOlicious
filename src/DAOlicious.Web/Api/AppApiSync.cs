@@ -24,7 +24,8 @@ internal static class AppApiSync
         {
             IReadOnlyList<AppShoppingTick> ticks = request?.Ticks ?? [];
             IReadOnlyList<AppShoppingOwn> own = request?.Own ?? [];
-            if (request is null || ticks.Count + own.Count > ShoppingSync.MaxChanges)
+            IReadOnlyList<AppShoppingStaple> staples = request?.Staples ?? [];
+            if (request is null || ticks.Count + own.Count + staples.Count > ShoppingSync.MaxChanges)
             {
                 return AppApi.BadRequest();
             }
@@ -32,11 +33,13 @@ internal static class AppApiSync
             var services = ctx.RequestServices;
             new ShoppingSync(
                     services.GetRequiredService<ShoppingListStore>(), services.GetRequiredService<OwnEntryDepartment>(),
-                    services.GetRequiredService<ShoppingAisleMemory>(), services.GetRequiredService<TimeProvider>())
+                    services.GetRequiredService<ShoppingAisleMemory>(), services.GetRequiredService<StapleStore>(),
+                    services.GetRequiredService<TimeProvider>())
                 .Apply(
                     [.. ticks.Select(t => (t.Key ?? "", t.Done))],
                     [.. own.Select(o => new OfflineOwnLine(o.Id ?? "", o.Name ?? "", o.Department))],
-                    AppApi.Device(ctx).Account.Name);
+                    AppApi.Device(ctx).Account.Name,
+                    [.. staples.Select(s => new OfflineStaple(s.Name ?? "", s.Department, s.On))]);
             return Results.Ok(ShoppingState(services));
         });
 
