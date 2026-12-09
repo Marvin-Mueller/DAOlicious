@@ -2200,5 +2200,7 @@
   "Reminders.Offer": "O als Erinnerig",
   "Reminders.Push.Title": "Nid vergässe",
   "Privacy.Out.Reminders.Title": "Erinnerige",
-  "Privacy.Out.Reminders": "We du Erinnerige ischautisch, geit di tägleche Erinnerig über e Mitteiligsdienscht vo dim Grät (Apple, Google oder Mozilla). Si isch Änd-zu-Änd verschlüsslet: Dr Dienscht gseht nume, dass e Mitteilig cho isch, nie dr Inhaut."
+  "Privacy.Out.Reminders": "We du Erinnerige ischautisch, geit di tägleche Erinnerig über e Mitteiligsdienscht vo dim Grät (Apple, Google oder Mozilla). Si isch Änd-zu-Änd verschlüsslet: Dr Dienscht gseht nume, dass e Mitteilig cho isch, nie dr Inhaut.",
+  "Help.Reminders.Q": "Cha mi d App erinnere?",
+  "Help.Reminders.A": "Ja, mit höchschtens eire Mitteilig am Tag, nume we's öppis z tüe git: dr Fisch für morn im Chüeuschrank uftoue oder für ne spätere Tag ersch frisch poschte. Ischaute under Istellige → App → Erinnerige, uf jedem Grät säuber. Uf em iPhone geit das nume us dr App uf em Home-Bildschirm."
 }

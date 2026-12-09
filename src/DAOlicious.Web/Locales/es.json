@@ -2233,5 +2233,7 @@
   "Reminders.Offer": "También como recordatorio",
   "Reminders.Push.Title": "No lo olvides",
   "Privacy.Out.Reminders.Title": "Recordatorios",
-  "Privacy.Out.Reminders": "Si activas los recordatorios, el recordatorio diario pasa por el servicio de notificaciones de tu dispositivo (Apple, Google o Mozilla). Está cifrado de extremo a extremo: el servicio solo ve que llegó una notificación, nunca su contenido."
+  "Privacy.Out.Reminders": "Si activas los recordatorios, el recordatorio diario pasa por el servicio de notificaciones de tu dispositivo (Apple, Google o Mozilla). Está cifrado de extremo a extremo: el servicio solo ve que llegó una notificación, nunca su contenido.",
+  "Help.Reminders.Q": "¿Puede recordarme algo la app?",
+  "Help.Reminders.A": "Sí, con como mucho una notificación al día, solo cuando hay algo que hacer: descongelar en la nevera el pescado de mañana o comprar fresco el de otro día. Actívalo en Ajustes → App → Recordatorios, en cada dispositivo. En el iPhone solo funciona desde la app en la pantalla de inicio."
 }

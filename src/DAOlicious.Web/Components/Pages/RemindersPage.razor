@@ -30,7 +30,7 @@ else if (!Keys.IsConfigured)
 }
 else
 {
-    <form class="reminders" method="post" action="@ReminderEndpoints.SavePath" data-reminders data-key="@Keys.PublicKey" data-on="@(_mine is null ? "false" : "true")">
+    <form class="reminders" method="post" action="@ReminderEndpoints.SavePath" data-enhance data-reminders data-key="@Keys.PublicKey" data-on="@(_mine is null ? "false" : "true")">
         <AntiforgeryToken />
         <div data-reminders-device="homescreen" hidden><Notice>@T["Reminders.HomeScreen"]</Notice></div>
         <div data-reminders-device="blocked" hidden><Notice Kind="warn">@T["Reminders.Blocked"]</Notice></div>
@@ -62,8 +62,8 @@ else
                     {
                         <label class="toggle" for="@($"reminders-{kind}")">
                             <span class="toggle__text">
-                                <span>@T[$"Reminders.Kind.{kind}"]</span>
-                                <span class="toggle__hint">@T[$"Reminders.Kind.{kind}.Example"]</span>
+                                <span>@ReminderText.KindName(kind, T)</span>
+                                <span class="toggle__hint">@ReminderText.KindExample(kind, T)</span>
                             </span>
                             <input type="checkbox" role="switch" class="switch" id="@($"reminders-{kind}")" name="kind" value="@kind" checked="@_kinds.Contains(kind)" />
                         </label>

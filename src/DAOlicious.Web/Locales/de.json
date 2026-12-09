@@ -2233,5 +2233,7 @@
   "Reminders.Offer": "Auch als Erinnerung",
   "Reminders.Push.Title": "Daran denken",
   "Privacy.Out.Reminders.Title": "Erinnerungen",
-  "Privacy.Out.Reminders": "Schaltest du Erinnerungen ein, geht die tägliche Erinnerung über den Mitteilungsdienst deines Geräts (Apple, Google oder Mozilla). Sie ist Ende-zu-Ende verschlüsselt: Der Dienst sieht nur, dass eine Mitteilung kam, nie ihren Inhalt."
+  "Privacy.Out.Reminders": "Schaltest du Erinnerungen ein, geht die tägliche Erinnerung über den Mitteilungsdienst deines Geräts (Apple, Google oder Mozilla). Sie ist Ende-zu-Ende verschlüsselt: Der Dienst sieht nur, dass eine Mitteilung kam, nie ihren Inhalt.",
+  "Help.Reminders.Q": "Kann mich die App erinnern?",
+  "Help.Reminders.A": "Ja, mit höchstens einer Mitteilung am Tag, nur wenn es etwas zu tun gibt: Fisch für morgen im Kühlschrank auftauen oder für einen späteren Tag erst frisch kaufen. Einschalten unter Einstellungen → App → Erinnerungen, auf jedem Gerät selbst. Auf dem iPhone geht das nur aus der App auf dem Home-Bildschirm."
 }

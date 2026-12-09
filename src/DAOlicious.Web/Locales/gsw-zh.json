@@ -2200,5 +2200,7 @@
   "Reminders.Offer": "Au als Erinnerig",
   "Reminders.Push.Title": "Nöd vergässe",
   "Privacy.Out.Reminders.Title": "Erinnerige",
-  "Privacy.Out.Reminders": "Wänn du Erinnerige iischaltisch, gaht di täglich Erinnerig über de Mitteiligsdienscht vo dim Gerät (Apple, Google oder Mozilla). Si isch Ändi-zu-Ändi verschlüsslet: De Dienscht gseht nur, dass e Mitteilig cho isch, nie de Inhalt."
+  "Privacy.Out.Reminders": "Wänn du Erinnerige iischaltisch, gaht di täglich Erinnerig über de Mitteiligsdienscht vo dim Gerät (Apple, Google oder Mozilla). Si isch Ändi-zu-Ändi verschlüsslet: De Dienscht gseht nur, dass e Mitteilig cho isch, nie de Inhalt.",
+  "Help.Reminders.Q": "Chan mich d App erinnere?",
+  "Help.Reminders.A": "Ja, mit höchschtens einere Mitteilig am Tag, nur wänn's öppis z tue git: de Fisch für morn im Chüelschrank uftaue oder für en spätere Tag erscht frisch poschte. Iischalte under Iistellige → App → Erinnerige, uf jedem Gerät sälber. Uf em iPhone gaht das nur us de App uf em Home-Bildschirm."
 }

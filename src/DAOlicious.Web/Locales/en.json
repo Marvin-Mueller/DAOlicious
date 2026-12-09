@@ -2233,5 +2233,7 @@
   "Reminders.Offer": "Also as a reminder",
   "Reminders.Push.Title": "Don't forget",
   "Privacy.Out.Reminders.Title": "Reminders",
-  "Privacy.Out.Reminders": "If you switch reminders on, the daily reminder goes through your device's notification service (Apple, Google or Mozilla). It is end-to-end encrypted: the service only sees that a notification arrived, never what it says."
+  "Privacy.Out.Reminders": "If you switch reminders on, the daily reminder goes through your device's notification service (Apple, Google or Mozilla). It is end-to-end encrypted: the service only sees that a notification arrived, never what it says.",
+  "Help.Reminders.Q": "Can the app remind me?",
+  "Help.Reminders.A": "Yes, with at most one notification a day, only when there is something to do: thaw tomorrow's fish in the fridge, or buy fish for a later day fresh on the day. Switch it on under Settings → App → Reminders, on each device. On iPhone this only works from the app on the home screen."
 }
