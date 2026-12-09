@@ -607,8 +607,7 @@ ones.
   pantry (20) says one is running low or was used up in cooking, it goes onto the shopping
   list automatically (a quiet line "restock"), and into the daily reminder (30) only if
   the person opted in.
-- **Design (47a):** [plans/restock.md](restock.md), plan
-  [restock.md](restock.md): `staples.json`
+- **Live (47a, 47b):** [features/restock.md](../features/restock.md): `staples.json`
   per household (item keys), marked in the two item sheets, a restock line is added when a
   pantry change crosses into "used up" or below "Nachkaufen ab", never on a timer.
 

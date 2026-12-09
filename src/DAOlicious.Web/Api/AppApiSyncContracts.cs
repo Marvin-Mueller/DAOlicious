@@ -21,8 +21,12 @@ public sealed record AppShoppingTick(string? Key, bool Done);
 /// <summary>An own line typed in on the device; <paramref name="Id"/> is made on the device (8 to 64 letters, digits or hyphens).</summary>
 public sealed record AppShoppingOwn(string? Id, string? Name, string? Department);
 
-/// <summary>What the device changed on the shopping list since its last sync.</summary>
-public sealed record AppShoppingSyncRequest(IReadOnlyList<AppShoppingTick>? Ticks, IReadOnlyList<AppShoppingOwn>? Own);
+/// <summary>"Immer im Haus" switched on the device for a line (explicit state, never a toggle).</summary>
+public sealed record AppShoppingStaple(string? Name, string? Department, bool On);
+
+/// <summary>What the device changed on the shopping list since its last sync; <paramref name="Staples"/> is optional.</summary>
+public sealed record AppShoppingSyncRequest(
+    IReadOnlyList<AppShoppingTick>? Ticks, IReadOnlyList<AppShoppingOwn>? Own, IReadOnlyList<AppShoppingStaple>? Staples = null);
 
 /// <summary>The week plan: every stored meal (the plan keeps past days for a while) and the planning window.</summary>
 /// <param name="Today">The household's date today.</param>

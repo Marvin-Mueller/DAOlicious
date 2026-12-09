@@ -3,7 +3,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
 
-/// <summary>Restock lines (wish 47b, docs/plans/restock.md point 3).</summary>
+/// <summary>Restock lines (wish 47b, docs/features/restock.md point 3).</summary>
 public sealed partial class ShoppingListStore
 {
     /// <summary>

@@ -5,7 +5,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// The household's staples ("Immer im Haus", wish 47b, docs/plans/restock.md point 1) in
+/// The household's staples ("Immer im Haus", wish 47b, docs/features/restock.md point 1) in
 /// <c>staples.json</c> in the household folder (ADR 0027; in the backup and the export). One row
 /// per item key; the rules are pure (<see cref="Restock"/>). Changes run under the household's gate.
 /// </summary>

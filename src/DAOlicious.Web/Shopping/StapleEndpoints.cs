@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Shopping;
 
 /// <summary>
 /// The ways in and out of a staple for items that are not at home (wish 47b part 2,
-/// docs/plans/restock.md points 2 and 4): the "Immer im Haus" switch in the list's item sheet
+/// docs/features/restock.md points 2 and 4): the "Immer im Haus" switch in the list's item sheet
 /// and on a muted "Nicht da" row, and "Auf die Liste" on that row. Explicit state, never a
 /// toggle, so a repeated post never flips it back. Antiforgery-validated like every form post.
 /// </summary>
