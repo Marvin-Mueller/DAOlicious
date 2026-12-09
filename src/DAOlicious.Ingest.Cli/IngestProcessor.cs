@@ -143,10 +143,14 @@ public sealed class IngestProcessor(
     private static readonly (PlateParts Part, string Name)[] PlateNames =
         [(PlateParts.Vegetables, "vegetables"), (PlateParts.Protein, "protein"), (PlateParts.Starch, "starch")];
 
-    /// <summary>Lines the knowledge base knows nothing about (the same rule as recipe gaps, ADR 0070).</summary>
+    /// <summary>
+    /// Lines no rating list knows: no profile at all and not a checked neutral food (ADR 0070).
+    /// A product answer stays "not sure" for them, so this never names fewer lines than lookup.
+    /// </summary>
     private List<string> UnknownNames(IReadOnlyList<IngredientInputDto> lines) =>
         [.. lines
-            .Where(l => profiles.GapOf(l.CanonicalName, l.Raw) == KnowledgeGap.Unknown)
+            .Where(l => profiles.LookupProfile(l.CanonicalName, l.Raw) is null
+                && profiles.GapOf(l.CanonicalName, l.Raw) != KnowledgeGap.None)
             .Select(l => l.CanonicalName)
             .Distinct(StringComparer.Ordinal)];
 

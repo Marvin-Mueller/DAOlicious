@@ -75,5 +75,26 @@ public sealed class UnknownIngredientsTests
         // Known lines leave the field out: three gap lines, three "gap" keys.
         Assert.Equal(3, json.Split("\"gap\"").Length - 1);
     }
-}
 
+    [Fact]
+    public void ReportUnknown_NamesALine_OnlyATraitlessGuardEntryKnows()
+    {
+        // "drink" and "brotaufstrich" only stop a wrong match; a product with such a line must
+        // stay "not sure", never Green for a milk- or nut-allergic person (#435 review).
+        var knowledge = VerdictGoldenTests.DemoKnowledge();
+        var result = new IngestProcessor(knowledge, knowledge).Process(new RecipeInputDto(
+            Id: "product-1", Title: "Drink", SourceUrl: "manual",
+            Ingredients:
+            [
+                Line("Proteindrink", "proteindrink"),
+                Line("Brotaufstrich", "brotaufstrich"),
+                Line("Salz", "salz"),
+            ])
+        { ReportUnknown = true });
+
+        Assert.Equal(["proteindrink", "brotaufstrich"], result.UnknownIngredients);
+    }
+
+    private static IngredientInputDto Line(string raw, string canonical) =>
+        new(raw, canonical, null, null, "defining");
+}

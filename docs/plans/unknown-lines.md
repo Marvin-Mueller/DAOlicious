@@ -30,8 +30,8 @@ Two kinds of gap matter:
 - **Unknown:** no rating list knows the line at all (no histamine entry, no lactose entry, no
   trait, no hidden-ingredient entry). It could carry anything: histamine, lactose or an
   allergen. Relevant for every person with any setting.
-- **Not on the histamine list:** a trait or lactose entry knows the line (so allergens and
-  lactose were checked), but the histamine list (SIGHI) does not name it, also not through a
+- **Not on the histamine list:** a trait entry that states traits or lactose knows the line
+  (so allergens and lactose were checked), but the histamine list (SIGHI) does not name it, also not through a
   synonym. Relevant only for people with histamine switched on. This is common for spices and
   herbs (the histamine cache has about 240 entries), so it is its own kind: it must not make a
   recipe Yellow for a person who only avoids gluten.
@@ -96,7 +96,8 @@ ask. And the most frequent missing names become the work list for the knowledge 
    histamine entry: the trait flag carries `Gap = Histamine`). No substitution candidates
    for a pure gap flag.
 2. "Known" is decided by the knowledge base in one place (`KnowledgeBase.GapOf(canonical,
-   raw)`): a histamine entry (SIGHI, synonyms, umlaut fallback), a lactose entry, a trait match,
+   raw)`): a histamine entry (SIGHI, synonyms, umlaut fallback), a trait entry that states
+   something (trait-less guard entries such as "drink" and a lactose value alone do not count),
    a hidden-ingredient entry, or the new small list `neutral.json` of checked foods that carry
    nothing to rate (water, ice cubes; each entry with its reason, maintained with the skill
    `maintain-knowledge-base`). A neutral food is known for every axis.

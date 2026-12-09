@@ -40,6 +40,8 @@ public class KnowledgeGapTests
     [InlineData("sumach", "1 TL Sumach")]
     [InlineData("", "2 Prisen von dem da")]
     [InlineData("  ", "etwas")]
+    [InlineData("proteindrink", "Proteindrink")] // only the trait-less guard entry "drink"
+    [InlineData("brotaufstrich", "Brotaufstrich")] // only a trait-less guard entry
     public void NoListKnowsIt_OrNoName_IsUnknown(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(canonical, raw));
 
