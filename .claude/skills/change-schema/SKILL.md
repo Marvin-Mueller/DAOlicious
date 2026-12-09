@@ -26,7 +26,7 @@ able to read existing files. Never recreate tables or delete data.
    - Insert statement and `enriched_recipe` field.
 2. **Compute:** `src/DAOlicious.Ingest.Cli/Dtos.cs` and `IngestProcessor.cs`, if
    the value comes from the C# scoring (JSON in snake_case).
-3. **Read:** `src/DAOlicious.Data/SqliteRecipeQuery.cs` and `ReadModels.cs`.
+3. **Read:** `src/DAOlicious.Data/SqliteRecipeQuery.cs` and `src/DAOlicious.Runtime/ReadModels.cs`.
    The app must also read a DB **without** the new column (see
    `FlagsVersionExpression`: check the column via `pragma_table_info`, otherwise `NULL`).
 4. **Demo data:** `ingest/seed_demo.py` runs through the same pipeline; check it.
