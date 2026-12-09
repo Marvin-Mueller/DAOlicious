@@ -18,7 +18,7 @@ public sealed partial class SighiProfileRepository
     /// <summary>
     /// Names the SIGHI list files under a generic entry: aged cheeses by type
     /// ("Parmesan" → "Hartkäse"), tomato and peanut products whose head word is something else
-    /// ("Tomatenmark", "Erdnussbutter"). Histamine only; display name and lactose stay the ingredient's.
+    /// ("Tomatenmark", "Erdnussbutter"), soy sauce under other spellings. Histamine only; display name and lactose stay the ingredient's.
     /// </summary>
     private static readonly Dictionary<string, string> HistamineAliases = new(StringComparer.Ordinal)
     {
@@ -55,6 +55,14 @@ public sealed partial class SighiProfileRepository
         ["kakaobohne"] = "kakao",
         ["kakaobohnen"] = "kakao",
         ["kakaonibs"] = "kakao",
+        // Soy sauce under its other spellings and names: all brewed (fermented) like the
+        // listed "Sojasauce" (substitute audit: "Sojasoße" used to look histamine-free).
+        ["sojasoße"] = "sojasauce",
+        ["sojasosse"] = "sojasauce",
+        ["soja-sauce"] = "sojasauce",
+        ["shoyu"] = "sojasauce",
+        ["tamari"] = "sojasauce",
+        ["kecap manis"] = "sojasauce",
     };
 
     /// <summary>Plant drinks are listed as "…milch" ("Sojamilch"); shops call them "…drink".</summary>
