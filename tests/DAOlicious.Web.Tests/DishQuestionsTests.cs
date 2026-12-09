@@ -122,7 +122,7 @@ public sealed class DishQuestionsTests
         }
     }
 
-    /// <summary>The likely ingredients of hidden-ingredients.json (the Knowledge data the ingest adds to dishes).</summary>
+    /// <summary>The likely ingredients of hidden-ingredients.json, types and components (the Knowledge data the ingest adds to dishes).</summary>
     private static List<string> LikelyIngredients()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -134,6 +134,7 @@ public sealed class DishQuestionsTests
         var path = Path.Combine(dir?.FullName ?? throw new InvalidOperationException("repo root not found"), "src", "DAOlicious.Knowledge", "data", "hidden-ingredients.json");
         using var doc = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
         return [.. doc.RootElement.GetProperty("types").EnumerateArray()
+            .Concat(doc.RootElement.GetProperty("components").EnumerateArray())
             .SelectMany(t => t.GetProperty("likely").EnumerateArray())
             .Select(l => l.GetString()!)
             .Distinct(StringComparer.Ordinal)];

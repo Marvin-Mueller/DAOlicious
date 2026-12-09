@@ -92,6 +92,25 @@ public sealed class MenuRatingTests
     }
 
     [Fact]
+    public void ComponentOfTheDishName_AddsItsLikelyLines_ToTheChosenType()
+    {
+        var hidden = HiddenIngredients.LoadFromJson("""
+            {"version": 1,
+             "types": [{"type": "pasta", "keywords": ["spaghetti"], "likely": ["Parmesan"]}],
+             "components": [{"type": "pesto", "keywords": ["pesto"], "likely": ["Rahm"]}]}
+            """);
+        var menu = JsonSerializer.Deserialize<MenuInputDto>("""
+            {"v": 1, "dishes": [{"name": "Trofie al pesto", "type": "pasta",
+              "lines": [{"text": "trofie", "de": "Trofie", "canonical_name": "trofie", "main": true}]}]}
+            """, Json)!;
+
+        var dish = new MenuRating(new IngestProcessor(new MenuLookup(), new NoSubstitutes()), hidden).Rate(menu).Dishes[0];
+
+        Assert.Equal(["Parmesan", "Rahm"], dish.Lines.Where(l => l.Likely).Select(l => l.CanonicalName));
+        Assert.Equal(["Rahm"], dish.Likely);
+    }
+
+    [Fact]
     public void UnknownVersion_FailsFast() =>
         Assert.Throws<InvalidOperationException>(() => Rate("""{"v": 2, "dishes": []}"""));
 }
