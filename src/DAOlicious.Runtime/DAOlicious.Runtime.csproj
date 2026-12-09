@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Pure runtime library shared by the server and the native app (ADR 0072): read models of
+    stored recipes, the evaluation of stored flags for a party, list and plan records. No I/O,
+    no packages; references the domain only.
+  -->
+  <PropertyGroup>
+    <!-- The moved types keep their namespace, so no caller changes (ADR 0072, point 2). -->
+    <RootNamespace>DAOlicious.Data</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DAOlicious.Domain\DAOlicious.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
