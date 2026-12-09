@@ -49,7 +49,7 @@ public static class TraitText
         new(new TextRef("People.Allergies.Group.Sugars"),
         [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol]),
         new(new TextRef("People.Allergies.Group.Plants"), [FoodTraits.Legumes, FoodTraits.Nightshades]),
-        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PineNuts, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
+        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PineNuts, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
     ];
 
     /// <summary>
@@ -70,6 +70,7 @@ public static class TraitText
     {
         [FoodTraits.Nickel] = new TextRef("People.Allergies.Nickel.Hint"),
         [FoodTraits.PineNuts] = new TextRef("People.Allergies.PineNuts.Hint"),
+        [FoodTraits.MammalMeat] = new TextRef("People.Allergies.MammalMeat.Hint"),
 
         // Salicylate tables disagree far more than the SIGHI list; say so once, where the trait is chosen.
         [FoodTraits.Salicylates] = new TextRef("People.Allergies.Salicylates.Hint"),
@@ -147,6 +148,7 @@ public static class TraitText
             FoodTraits.Molluscs => t["Trait.Molluscs"],
             FoodTraits.Meat => t["Trait.Meat"],
             FoodTraits.Pork => t["Trait.Pork"],
+            FoodTraits.MammalMeat => t["Trait.MammalMeat"],
             FoodTraits.Honey => t["Trait.Honey"],
             FoodTraits.AnimalRennet => t["Trait.AnimalRennet"],
             FoodTraits.Alcohol => t["Trait.Alcohol"],

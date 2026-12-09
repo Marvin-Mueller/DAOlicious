@@ -188,7 +188,7 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
                 $"Substitution '{from}' → '{toDisplay}' has no \"fixes\" list (e.g. [\"Lactose\"]).");
         }
 
-        var traits = TreeNutKinds.WithKinds(TraitMatcher.ParseTraits(fixes.Where(f => f is not "Histamine" and not "Lactose"), from));
+        var traits = MeatKinds.WithKinds(TreeNutKinds.WithKinds(TraitMatcher.ParseTraits(fixes.Where(f => f is not "Histamine" and not "Lactose"), from)));
         var key = toCanonical ?? DefaultSubstituteKey(toDisplay);
         return new SubstitutionFixes(fixes.Contains("Histamine"), fixes.Contains("Lactose"), traits, key);
     }
