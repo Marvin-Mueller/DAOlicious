@@ -98,9 +98,9 @@
     "en": "Banana",
     "es": "Plátano"
   },
-  "Bindet gut in Saucen, leicht kokosiger Eigengeschmack.": {
-    "en": "Binds sauces well, slight coconut taste.",
-    "es": "Liga bien las salsas, con un ligero sabor a coco."
+  "Bindet gut in Saucen, leicht kokosiger Eigengeschmack; auch histaminfrei.": {
+    "en": "Binds sauces well, slight coconut taste; also free of histamine.",
+    "es": "Liga bien las salsas, con un ligero sabor a coco; tampoco tiene histamina."
   },
   "Bio-Pangasius": {
     "en": "Organic pangasius",
@@ -932,9 +932,9 @@
     "en": "Lychee",
     "es": "Lichi"
   },
-  "Löst Laktose, Charakter leicht anders.": {
-    "en": "Solves the lactose; slightly different character.",
-    "es": "Resuelve la lactosa; carácter algo distinto."
+  "Löst Laktose; ersetzt zugleich die rohe durch pasteurisierte Milch (histaminärmer), Charakter leicht anders.": {
+    "en": "Solves the lactose and swaps raw for pasteurised milk (less histamine); slightly different character.",
+    "es": "Resuelve la lactosa y cambia la leche cruda por pasteurizada (menos histamina); carácter algo distinto."
   },
   "Macadamianüsse": {
     "en": "Macadamia nuts",

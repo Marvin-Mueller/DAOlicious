@@ -34,8 +34,8 @@
     "toDisplay": "Kokosmilch (vollfett)",
     "context": "Sauce",
     "quality": "Acceptable",
-    "note": "Bindet gut in Saucen, leicht kokosiger Eigengeschmack.",
-    "fixes": ["Lactose", "Milk"],
+    "note": "Bindet gut in Saucen, leicht kokosiger Eigengeschmack; auch histaminfrei.",
+    "fixes": ["Lactose", "Milk", "Histamine"],
     "toCanonical": "kokosmilch",
     "product": "In der Dose mit mindestens 15 % Fett und ohne Verdickungsmittel, nicht der Kokosdrink aus dem Getränkeregal."
   },
@@ -102,8 +102,8 @@
     "toDisplay": "Laktosefreie (pasteurisierte) Milch",
     "context": "Any",
     "quality": "Acceptable",
-    "note": "Löst Laktose, Charakter leicht anders.",
-    "fixes": ["Lactose"],
+    "note": "Löst Laktose; ersetzt zugleich die rohe durch pasteurisierte Milch (histaminärmer), Charakter leicht anders.",
+    "fixes": ["Lactose", "Histamine"],
     "toCanonical": "laktosefreie milch",
     "product": "Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut."
   },

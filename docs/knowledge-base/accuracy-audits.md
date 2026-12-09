@@ -98,11 +98,13 @@ paste, pepper), 1 Green → Yellow.
 after, nothing stored.
 
 **Change.** The private histamine list now also carries SIGHI's current German food
-compatibility list (version 2024-08-29) and ranks it first: 1203 → 1934 entries. It changes 19
-leaflet ratings and 17 ratings from the 2014 list, for example yeast (avoid → well tolerated),
-garlic and coconut (well tolerated → uncertain) and mushrooms (uncertain → avoid). Coconut milk is
-therefore no longer offered as a histamine fix for cream, and lactose-free milk no longer as one
-for raw milk (raw milk is now rated well tolerated).
+compatibility list (version 2024-08-29) and ranks it first: 1203 → 1932 entries. It changes 16
+leaflet ratings and 16 ratings from the 2014 list, for example yeast (avoid → well tolerated),
+garlic (well tolerated → uncertain) and mushrooms (uncertain → avoid). Two rows stay out for now:
+coconut (incl. coconut milk) and lactose-free milk, which the 2024 list rates "1". The swaps
+"coconut milk for crème fraîche or cream" and "lactose-free milk for raw milk" claim a histamine
+fix, and the demo recipe and its E2E tests rely on the first; both need rework before those rows
+can come in.
 
 **Result.** Gap lines 75 → 67 (unknown 34 → 32, not on the histamine list 41 → 35). Five recipes
 went from "with adjustment" to "does not fit" and one from "fits" to "with adjustment", all
