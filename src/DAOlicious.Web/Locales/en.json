@@ -1390,6 +1390,8 @@
   "Scan.Label.Name": "Product name",
   "Scan.Label.List": "Ingredients",
   "Scan.Label.List.Hint": "As on the package, with commas and brackets.",
+  "Scan.Label.Serving": "Serving size",
+  "Scan.Label.Serving.Hint": "Usually in the nutrition table. Leave it empty if no serving is given.",
   "Scan.Label.Traces": "May contain traces of",
   "Scan.Label.Save": "Save and check",
   "Scan.Label.Failed": "Label not read",
