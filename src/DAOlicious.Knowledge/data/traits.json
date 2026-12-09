@@ -610,7 +610,7 @@
     { "key": "fondue",      "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet", "Alcohol"], "lactose": "Low" },
     { "key": "bechamel",    "match": "part",   "contains": ["Milk", "Gluten"], "lactose": "High" },
     { "key": "pudding",     "match": "part",   "may": ["Milk", "Egg"] },
-    { "key": "puddingpulver","match": "part",  "note": "Starch and flavoring; milk is only added during preparation" },
+    { "key": "puddingpulver","match": "part",  "lactose": "None", "note": "Starch and flavoring; milk is only added during preparation (checked, kb-top-unknowns)" },
     { "key": "milchschokolade", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy"], "lactose": "High" },
     // White chocolate is cocoa butter, milk and sugar: no cocoa solids, so no nickel
     { "key": "weisse schokolade", "match": "word", "contains": ["Milk"], "may": ["Soy"], "lactose": "High" },
@@ -1321,6 +1321,18 @@
     { "key": "schwarzer tee","match": "word",  "contains": ["Salicylates"] },
     { "key": "gruener tee", "match": "word",   "contains": ["Salicylates"] },
     { "key": "tee loeffel", "match": "word",   "note": "Tee-Löffel is a spoon, not tea" },
+    // Checked spices without an allergen (kb-top-unknowns, ADR 0070): no EU allergen [EU], no
+    // lactose, not a nightshade [SOL] (black pepper is Piperaceae, ginger Zingiberaceae).
+    // "lactose": "None" states that, so the line is known for allergens and lactose; the
+    // histamine list names neither, so it stays a histamine gap. Salicylates: not in the
+    // [SAL] block above, which takes only foods high in every source. Whole words only: "Cayennepfeffer" is chili,
+    // "Pfefferminze" is mint, "Ingwerkekse" are biscuits.
+    { "key": "pfeffer",     "match": "word",   "lactose": "None", "note": "Black, white or green pepper" },
+    { "key": "pfefferkorn", "match": "word",   "lactose": "None" },
+    { "key": "pfefferkoerner","match": "word", "lactose": "None" },
+    { "key": "ingwer",      "match": "word",   "lactose": "None", "note": "Fresh or ground ginger" },
+    { "key": "ingwerwurzel","match": "word",   "lactose": "None" },
+    { "key": "ingwerpulver","match": "word",   "lactose": "None" },
     // Hidden in processed ingredients [FM][EUZ]. EU labelling: a syrup with more than 50 %
     // fructose is "Fruktose-Glukose-Sirup" (excess fructose), with less it is
     // "Glukose-Fruktose-Sirup" (up to 50 %, depends on the product). Isoglucose is the

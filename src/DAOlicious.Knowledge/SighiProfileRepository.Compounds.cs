@@ -63,6 +63,37 @@ public sealed partial class SighiProfileRepository
         ["shoyu"] = "sojasauce",
         ["tamari"] = "sojasauce",
         ["kecap manis"] = "sojasauce",
+        // Foods the list rates only through its own group entry ("all other vegetables",
+        // "kitchen herbs, fresh or dried", "citrus fruits", "vegetable oils"): named here so a
+        // recipe line is known instead of a knowledge gap (kb-top-unknowns, ADR 0070). Only
+        // foods the list does not name on their own; a listed food keeps its own entry.
+        ["olivenöl"] = "pflanzenöl",
+        ["zitrone"] = "zitrusfrucht",
+        ["zitronensaft"] = "zitrusfrucht",
+        ["zitronenschale"] = "zitrusfrucht",
+        ["zitronenabrieb"] = "zitrusfrucht",
+        ["limette"] = "zitrusfrucht",
+        ["limettensaft"] = "zitrusfrucht",
+        ["zucchini"] = "gemüse allgemein",
+        ["pak choi"] = "gemüse allgemein",
+        ["pak choy"] = "gemüse allgemein",
+        ["pak-choi"] = "gemüse allgemein",
+        ["basilikum"] = "küchenkräuter",
+        ["majoran"] = "küchenkräuter",
+        ["lorbeerblatt"] = "küchenkräuter",
+        ["lorbeerblätter"] = "küchenkräuter",
+        ["lorbeer"] = "küchenkräuter",
+        ["thymian"] = "küchenkräuter",
+        ["rosmarin"] = "küchenkräuter",
+        ["oregano"] = "küchenkräuter",
+        ["salbei"] = "küchenkräuter",
+        ["estragon"] = "küchenkräuter",
+        ["dill"] = "küchenkräuter",
+        ["petersilie"] = "küchenkräuter",
+        ["schnittlauch"] = "küchenkräuter",
+        ["kerbel"] = "küchenkräuter",
+        ["bohnenkraut"] = "küchenkräuter",
+        ["liebstöckel"] = "küchenkräuter",
     };
 
     /// <summary>Plant drinks are listed as "…milch" ("Sojamilch"); shops call them "…drink".</summary>
@@ -104,7 +135,9 @@ public sealed partial class SighiProfileRepository
     public string? CompoundHeadKey(string canonicalName)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var words = Normalize(canonicalName).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
+        // Tokens without a letter are amounts or ratios, not the food ("Gelierzucker 2:1").
+        var words = Normalize(canonicalName).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries)
+            .Where(w => w.Any(char.IsLetter)).ToArray();
         if (words.Length == 0)
         {
             return null;
