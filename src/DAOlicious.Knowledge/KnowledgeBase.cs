@@ -136,7 +136,17 @@ public sealed class KnowledgeBase(
                 },
             };
 
+        // Word variants inherit the curated swaps of their main entry: "Magerquark" and
+        // "Naturjoghurt" (head "quark", "joghurt"), "Jogurt" (alternativesOf "joghurt").
+        var inherited = match.HeadEntries
+            .SelectMany(e => (string?[])[e.Key, e.AlternativesOf])
+            .OfType<string>()
+            .Distinct(StringComparer.Ordinal)
+            .SelectMany(key => substitutions.FindAll(key, context))
+            .Select(s => s with { FromCanonical = canonicalName });
+
         return [.. substitutions.FindAll(canonicalName, context)
+            .Concat(inherited)
             .Concat(fromTraits)
             .Concat(labelCheck)
             .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)

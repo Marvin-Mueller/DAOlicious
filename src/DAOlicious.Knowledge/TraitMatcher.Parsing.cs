@@ -75,7 +75,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("alternatives")] List<AlternativeRaw>? Alternatives,
         [property: JsonPropertyName("species")] bool Species = false,
         [property: JsonPropertyName("cut")] bool Cut = false,
-        [property: JsonPropertyName("protein")] bool Protein = false);
+        [property: JsonPropertyName("protein")] bool Protein = false,
+        [property: JsonPropertyName("alternativesOf")] string? AlternativesOf = null);
 
     private sealed record AlternativeRaw(
         [property: JsonPropertyName("toDisplay")] string? ToDisplay,

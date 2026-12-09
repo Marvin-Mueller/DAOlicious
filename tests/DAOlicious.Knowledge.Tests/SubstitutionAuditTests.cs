@@ -84,23 +84,28 @@ public class SubstitutionAuditTests
         Assert.NotEqual(beforeParen, fixes.SubstituteKey, StringComparer.OrdinalIgnoreCase);
     }
 
-    /// <summary>"crème fraîche" and "creme fraiche" are the same ingredient and get the same help.</summary>
+    /// <summary>
+    /// "crème fraîche" and "creme fraiche" are the same ingredient: the lookup folds the spelling,
+    /// so each ingredient is written once and every spelling gets the same help.
+    /// </summary>
     [Fact]
-    public void SpellingVariants_OfferTheSameSubstitutes()
+    public void SpellingVariants_AreWrittenOnce()
     {
-        var groups = new SubstitutionRepository().Entries
+        var twice = new SubstitutionRepository().Entries
             .GroupBy(e => Fold(e.FromCanonical))
-            .Where(g => g.Select(e => e.FromCanonical).Distinct(StringComparer.Ordinal).Count() > 1);
+            .Where(g => g.Select(e => e.FromCanonical).Distinct(StringComparer.Ordinal).Count() > 1)
+            .Select(g => g.Key);
 
-        foreach (var group in groups)
-        {
-            var sets = group.GroupBy(e => e.FromCanonical, StringComparer.Ordinal)
-                .Select(g => string.Join(" | ", g.Select(e => $"{e.ToDisplay}/{e.ParsedContext}").Order(StringComparer.Ordinal)))
-                .Distinct(StringComparer.Ordinal)
-                .ToList();
-            Assert.True(sets.Count == 1, $"{group.Key}: {string.Join(" vs. ", sets)}");
-        }
+        Assert.Empty(twice);
     }
+
+    [Theory]
+    [InlineData("crème fraîche", "creme fraiche")]
+    [InlineData("hüttenkäse", "huettenkaese")]
+    [InlineData("frischkäse", "frischkaese")]
+    [InlineData("gruyère", "gruyere")]
+    public void SpellingVariants_OfferTheSameSubstitutes(string spelled, string variant) =>
+        Assert.Equal(AllOf(spelled).Select(s => $"{s.ToDisplay}/{s.Context}"), AllOf(variant).Select(s => $"{s.ToDisplay}/{s.Context}"));
 
     [Fact]
     public void RawMilk_SubstituteIsLookedUpAsMilk()

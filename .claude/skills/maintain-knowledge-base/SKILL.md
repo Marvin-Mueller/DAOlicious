@@ -39,6 +39,11 @@ Keep the groups and comment headers in the files.
 - Every substitute states in `fixes` what it solves (`Histamine`, `Lactose`, traits such as
   `Milk`, `Gluten`). What the substitute itself brings along, the knowledge base finds via
   its name or `toCanonical`.
+- Word variants share one swap: a compound inherits the `substitutions.json` swaps of its head
+  word part ("Magerquark" → "quark"); a variant that is its own trait entry ("vollei", "jogurt")
+  points to its main entry with `"alternativesOf": "<key>"` instead of copying the alternatives
+  (it then inherits that entry's `substitutions.json` swaps too). The `substitutions.json` lookup
+  folds umlauts and accents, so write each ingredient once ("hüttenkäse", not also "huettenkaese").
 - Traits: the longest word part wins. Always check a new word part against false matches
   ("wein" in "Schwein") and add the cases to the golden set
   `tests/DAOlicious.Knowledge.Tests/Golden/traits-golden.txt`.

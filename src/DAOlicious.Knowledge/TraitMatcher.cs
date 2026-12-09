@@ -54,7 +54,12 @@ public sealed record TraitEntry(
     /// <summary>true = a bare meat cut or dish ("Brust", "Steak"): a fish or plant protein right before it is no meat.</summary>
     bool Cut = false,
     /// <summary>true = a plant protein ("Tofu", "Seitan") that makes a following cut meat-free, like fish does.</summary>
-    bool Protein = false);
+    bool Protein = false,
+    /// <summary>
+    /// Key of the main entry this word variant inherits its substitutes from ("vollei" → "ei"):
+    /// its alternatives here and its curated substitutions.json entries in <see cref="KnowledgeBase"/>.
+    /// </summary>
+    string? AlternativesOf = null);
 
 /// <summary>
 /// A qualifier such as "glutenfrei" or "vegan" that removes traits. <paramref name="RemovesAlong"/>
@@ -154,7 +159,8 @@ public sealed partial class TraitMatcher
                 may,
                 e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
                 [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
-                e.Species, e.Cut, e.Protein);
+                e.Species, e.Cut, e.Protein,
+                e.AlternativesOf is null ? null : Fold(e.AlternativesOf));
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -164,7 +170,29 @@ public sealed partial class TraitMatcher
             q.RemovesLactose,
             ParseTraits(q.RemovesAlong, q.Key)));
 
-        return new TraitMatcher(entries, qualifiers);
+        return new TraitMatcher(InheritAlternatives(entries), qualifiers);
+    }
+
+    /// <summary>
+    /// Word variants ("vollei", "jogurt") take the alternatives of their main entry after their
+    /// own, so a swap is written once. Fail-fast on an unknown or chained main entry.
+    /// </summary>
+    private static List<TraitEntry> InheritAlternatives(List<TraitEntry> entries)
+    {
+        var byKey = entries.ToLookup(e => e.Key, StringComparer.Ordinal);
+        return entries.ConvertAll(e =>
+        {
+            if (e.AlternativesOf is not { } of)
+            {
+                return e;
+            }
+
+            var main = byKey[of].FirstOrDefault()
+                ?? throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' is no entry.");
+            return main.AlternativesOf is null
+                ? e with { Alternatives = [.. e.Alternatives, .. main.Alternatives] }
+                : throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' must point to a main entry, not another variant.");
+        });
     }
 
     /// <summary>
