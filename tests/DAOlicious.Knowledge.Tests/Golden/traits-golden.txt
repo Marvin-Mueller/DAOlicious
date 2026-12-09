@@ -603,6 +603,8 @@ Butter zum Ausbraten                   => Milk ; -
 3 EL Sonnenblumenkernmus               => - ; -
 2 EL Kokos-Aminos                      => - ; -
 2 EL Kokosaminos                       => - ; -
+3 EL Kürbiskerne, geröstet            => - ; -
+3 EL Kürbiskernmus                     => - ; -
 2 EL Tahini                            => Sesame ; -
 
 # --- pollen food syndrome (ADR 0071): kinds only where every source lists the food ---
