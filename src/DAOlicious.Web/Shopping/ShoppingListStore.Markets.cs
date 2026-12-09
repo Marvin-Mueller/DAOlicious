@@ -81,7 +81,9 @@ public sealed partial class ShoppingListStore
 
     /// <summary>
     /// Puts the trip's stops in <paramref name="order"/> (48d, "Nach Öffnungszeiten ordnen"); the
-    /// first becomes the current one. Ignored unless it holds exactly the trip's stops.
+    /// first becomes the current one. Ignored unless it holds at least two of the trip's stops and
+    /// nothing else; stops it leaves out (e.g. a market that is no favourite any more) follow
+    /// in their current order.
     /// </summary>
     public void ReorderTrip(IReadOnlyList<string> order)
     {
@@ -89,12 +91,12 @@ public sealed partial class ShoppingListStore
         lock (_gate)
         {
             var stops = TripMarketIds();
-            if (stops.Count < 2 || order.Count != stops.Count || !order.Order(StringComparer.Ordinal).SequenceEqual(stops.Order(StringComparer.Ordinal), StringComparer.Ordinal))
+            if (order.Count < 2 || order.Distinct(StringComparer.Ordinal).Count() != order.Count || !order.All(stops.Contains))
             {
                 return;
             }
 
-            SaveTripLocked([.. order], stops[0]);
+            SaveTripLocked([.. order, .. stops.Where(id => !order.Contains(id, StringComparer.Ordinal))], stops[0]);
         }
     }
 

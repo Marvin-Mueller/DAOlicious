@@ -41,9 +41,17 @@ public static class TripRoute
         return result;
     }
 
-    /// <summary>Whether <see cref="Order"/> would change the trip (then the card offers it).</summary>
-    public static bool Reorders(IReadOnlyList<Market> stops, DateTime now) =>
-        !Order(stops, now).Select(m => m.Id).SequenceEqual(stops.Select(m => m.Id), StringComparer.Ordinal);
+    /// <summary>
+    /// Whether <see cref="Order"/> would change the trip (then the card offers it). Only when at
+    /// least one stop has known hours: without any, the order would follow distance alone, which
+    /// the label "Nach Öffnungszeiten ordnen" does not promise.
+    /// </summary>
+    public static bool Reorders(IReadOnlyList<Market> stops, DateTime now)
+    {
+        ArgumentNullException.ThrowIfNull(stops);
+        return stops.Any(m => OpeningStatus.Of(m.Hours, m.HoursComplete, now).State != OpeningState.Unknown)
+            && !Order(stops, now).Select(m => m.Id).SequenceEqual(stops.Select(m => m.Id), StringComparer.Ordinal);
+    }
 
     /// <summary>
     /// One Apple Maps link with every stop in order, from where the person is now (unified maps

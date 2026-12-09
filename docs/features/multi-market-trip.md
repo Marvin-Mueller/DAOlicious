@@ -1,6 +1,6 @@
 # One trip, several markets
 
-> Live since 2026-12-09 (wishes 48a to 48f, formerly ADR 0065 and `docs/features/multi-market-trip.md`).
+> Live since 2026-12-09 (wishes 48a to 48f, formerly ADR 0065 and `docs/plans/multi-market-trip.md`).
 > Mock-up: [`docs/design/mockups/multi-market.js`](../design/mockups/multi-market.js).
 > Shopping together by market: [shopping-together.md](shopping-together.md).
 

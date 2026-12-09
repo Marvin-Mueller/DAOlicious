@@ -91,6 +91,35 @@ public sealed class TripRouteTests : IDisposable
     }
 
     [Fact]
+    public void Reorder_keeps_stops_the_order_leaves_out_at_the_end()
+    {
+        _ = Directory.CreateDirectory(_dir);
+        var store = new ShoppingListStore(Path.Combine(_dir, ShoppingListStore.FileName));
+        store.AddTripStop("node/1");
+        store.AddTripStop("node/2");
+        store.AddTripStop("node/3");
+
+        // node/2 is no favourite any more, so the page orders only the other two.
+        store.ReorderTrip(["node/3", "node/1"]);
+
+        Assert.Equal(["node/3", "node/1", "node/2"], store.TripMarketIds());
+        store.ReorderTrip(["node/1", "node/1"]); // duplicates: ignored
+        Assert.Equal(["node/3", "node/1", "node/2"], store.TripMarketIds());
+    }
+
+    [Fact]
+    public void Without_any_known_hours_the_card_offers_no_reorder()
+    {
+        var a = M("a", null, 47.000, 8.000);
+        var far = M("far", null, 47.050, 8.000);
+        var near = M("near", null, 47.005, 8.000);
+
+        Assert.NotEqual(["a", "far", "near"], TripRoute.Order([a, far, near], MondayTen).Select(m => m.Id)); // distance alone would reorder
+        Assert.False(TripRoute.Reorders([a, far, near], MondayTen));
+        Assert.True(TripRoute.Reorders([a, far, M("open", Weekdays("08:00", "11:00"), 47.005, 8.000)], MondayTen));
+    }
+
+    [Fact]
     public void A_sections_cost_counts_its_open_lines_at_that_markets_prices_first()
     {
         _ = Directory.CreateDirectory(_dir);
