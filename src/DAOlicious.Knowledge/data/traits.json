@@ -1248,23 +1248,25 @@
     // Spice mixes and sauces that usually but not always carry paprika or chili depend on
     // the product. Varieties that swallow a fruit entry (Kirschtomate, Erdapfel) carry the
     // trait in their own entry above.
-    // Swaps (idea from #201) fix only the nightshade trait and are noticeable: a tomato
-    // sauce keeps its histamine for who avoids that. No swap for paprika: the entry also
+    // Swaps (idea from #201) are noticeable and fix the nightshade trait. The tomato sauce
+    // bases (pumpkin, beetroot; SIGHI class 0, tomato class 2) fix its histamine too, so a
+    // tomato sauce turns Yellow for histamine; a tomato line outside a sauce keeps no swap
+    // and stays Red where it carries the dish (#402). No swap for paprika: the entry also
     // catches paprika powder, where a vegetable would be wrong.
     { "key": "tomate",      "match": "part",   "contains": ["Nightshades"],
       "alternatives": [
-        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
-        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
+        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
+        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
     { "key": "tomatillo",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "pomodor",     "match": "part",   "contains": ["Nightshades"] },
     { "key": "passata",     "match": "part",   "contains": ["Nightshades"],
       "alternatives": [
-        { "toDisplay": "Kürbis (püriert)", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
-        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
+        { "toDisplay": "Kürbis (püriert)", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
+        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
     { "key": "pelati",      "match": "part",   "contains": ["Nightshades"],
       "alternatives": [
-        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
-        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
+        { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
+        { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
     { "key": "ketchup",     "match": "part",   "contains": ["Nightshades"] },
     { "key": "sugo",        "match": "word",   "may": ["Nightshades"], "note": "Mostly tomato sauce" },
     { "key": "salsa",       "match": "word",   "may": ["Nightshades"] },

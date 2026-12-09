@@ -4,8 +4,8 @@ namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
 /// Nightshades that carry a dish (tomato sauce, potatoes, aubergine) get a noticeable swap, so
-/// such recipes turn Yellow instead of Red for who avoids nightshades. The swaps fix only the
-/// nightshade trait: histamine verdicts stay as they were.
+/// such recipes turn Yellow instead of Red for who avoids nightshades. The tomato sauce bases
+/// (pumpkin, beetroot) fix the tomato's histamine too; a tomato line outside a sauce keeps it.
 /// </summary>
 public class NightshadeSubstitutionTests
 {
@@ -61,12 +61,36 @@ public class NightshadeSubstitutionTests
         Assert.Equal("Süsskartoffel", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
     }
 
+    [Theory]
+    [InlineData("800 g Tomaten", "Tomaten", CookingContext.Sauce)]
+    [InlineData("500 g Passata", "Passata", CookingContext.Any)]
+    public void TomatoSauceBase_IsYellowForHistamine(string raw, string canonical, CookingContext context)
+    {
+        var histamine = new IntoleranceSettings(true, false, true);
+        var line = new RecipeIngredient(raw, canonical, null, StructuralRole.Defining, context);
+
+        var assessment = Score(histamine, line);
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        var swap = assessment.Flags.Single().SuggestedSubstitution;
+        Assert.Equal("Kürbis (püriert)", swap?.ToDisplay);
+        Assert.True(swap!.Fixes!.Histamine);
+    }
+
+    [Fact]
+    public void TomatoSauce_IsYellowForHistamineAndNightshadesTogether()
+    {
+        var both = new IntoleranceSettings(true, false, true) with { Avoid = FoodTraits.Nightshades };
+        Assert.Equal(Verdict.Yellow, Score(both, Sauce()).Verdict);
+    }
+
     [Fact]
     public void Shakshuka_StaysRedForHistamine()
     {
-        // The pumpkin swap fixes the nightshade trait only; the tomato's histamine stays.
-        var histamine = new IntoleranceSettings(true, false, true) with { Avoid = FoodTraits.Nightshades };
-        Assert.Equal(Verdict.Red, Score(histamine, Sauce()).Verdict);
+        // Tomatoes that carry a dish outside a sauce (shakshuka) get no swap: still Red.
+        var histamine = new IntoleranceSettings(true, false, true);
+        var shakshuka = new RecipeIngredient("800 g Tomaten", "Tomaten", null, StructuralRole.Defining, CookingContext.Any);
+        Assert.Equal(Verdict.Red, Score(histamine, shakshuka).Verdict);
     }
 
     private static RecipeIngredient Sauce() =>
