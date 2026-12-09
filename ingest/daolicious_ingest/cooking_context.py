@@ -25,6 +25,9 @@ Signals (in priority order)
 3. Instruction sentences that mention the ingredient.  Each sentence is checked
    for context keywords; the context with the most hits wins.
 
+0. A tomato base that eggs are cooked in (shakshuka) is the dish itself: 'any', so no
+   sauce swap applies (see ``_TOMATO_BASE``). Passata is otherwise always a sauce base.
+
 Conservative by design: no signal, or a tie between contexts, yields 'any'.
 A wrong specific context could suggest an unsuitable substitution (oil instead
 of butter in a cake), whereas 'any' only falls back to the generic entries.
@@ -163,6 +166,21 @@ _KEYWORD_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
     for context, keywords in _INSTRUCTION_KEYWORDS.items()
 }
 
+# A tomato base that eggs are cooked in (shakshuka, menemen, huevos rancheros) is the dish
+# itself, not a sauce one could swap: a pumpkin purée would make another dish. The core rule
+# names tomato in shakshuka as the example of Red (CLAUDE.md), so such tomato lines get 'any'
+# and never a sauce swap. Tomato family only: other sauce lines keep their sauce swaps.
+# Passata is a sauce base by nature, so it counts as 'sauce' unless it is such a dish base.
+_TOMATO_BASE = re.compile(r"tomat|passata|pelati|pomodor")
+_PASSATA = re.compile(r"passata")
+# "ein Ei", "die Eier", "den Eiern", "Eigelb"; never "ein" or "einer".
+_EGG = re.compile(r"(?<!\w)ei(?:er|ern)?(?!\w)|(?<!\w)eigelb")
+# A dough made in a flour well ("eine Mulde formen, die Eier hineinschlagen") is no dish base.
+_DOUGH = re.compile(r"mehl|teig")
+_COOKED_IN_IT = re.compile(
+    r"hineinschlagen|hineingleiten|hineingeben|hineinsetzen|mulde|stocken|pochier|"
+    r"(?<!\w)(?:auf|in)\s+(?:die|der)\s+(?:sauce|soße|sosse|tomaten)\S*\s+(?:schlagen|geben|gleiten|setzen)"
+)
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 # Clauses of one sentence: "Eier unterrühren, Sahne steif schlagen" stirs the eggs, not the cream.
 _CLAUSE_SPLIT = re.compile(r",\s*")
@@ -199,11 +217,10 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
     str
         One of ``ALL_CONTEXTS``.
     """
-    hint = context_from_line(raw_line)
-    if hint is not None:
-        return hint
-
     name = (canonical_name or "").strip().lower()
+    fixed = _fixed_context(raw_line, name, instructions)
+    if fixed is not None:
+        return fixed
     if not name or not instructions:
         return ANY
 
@@ -230,6 +247,24 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
 
 
 # ─── Internal helpers ────────────────────────────────────────────────────────
+
+
+def _fixed_context(raw_line: str, name: str, instructions: Sequence[str]) -> str | None:
+    """Decisive signals before the keyword count: a tomato dish base, a line hint, passata."""
+    if _TOMATO_BASE.search(name) and _eggs_cooked_in_it(instructions):
+        return ANY
+    hint = context_from_line(raw_line)
+    if hint is not None:
+        return hint
+    return SAUCE if _PASSATA.search(name) else None
+
+
+def _eggs_cooked_in_it(instructions: Sequence[str]) -> bool:
+    """Whether a step cooks eggs in the base ("Mulden formen, Eier hineinschlagen")."""
+    return any(
+        _EGG.search(s) and _COOKED_IN_IT.search(s) and not _DOUGH.search(s)
+        for s in _sentences(instructions or ())
+    )
 
 
 def _is_cream(name: str) -> bool:
