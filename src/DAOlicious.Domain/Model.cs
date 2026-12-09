@@ -390,10 +390,11 @@ public interface IIntoleranceProfileLookup
     string DisplayName(string canonicalName);
 
     /// <summary>
-    /// Which rating lists do not know the line (ADR 0070). Default: no gap, so lookups that do
-    /// not track their coverage (tests, small fakes) behave as before.
+    /// Which rating lists do not know the line (ADR 0070). Default: a line without any profile is
+    /// unknown; lookups that know their lists apart (the knowledge base) also name histamine gaps.
     /// </summary>
-    KnowledgeGap GapOf(string canonicalName, string rawText) => KnowledgeGap.None;
+    KnowledgeGap GapOf(string canonicalName, string rawText) =>
+        LookupProfile(canonicalName, rawText) is null ? KnowledgeGap.Unknown : KnowledgeGap.None;
 }
 
 /// <summary>Look up substitutions from the curated substitution knowledge base.</summary>

@@ -67,7 +67,8 @@ public sealed class MenuRatingTests
     {
         var result = Rate();
 
-        var tomato = Assert.Single(result.Dishes[0].Flags);
+        // Lines the lookup does not know are gap flags (ADR 0070); only the rated ones count here.
+        var tomato = Assert.Single(result.Dishes[0].Flags, f => f.Gap is null);
         Assert.Equal("tomate", tomato.CanonicalName);
         Assert.Equal("defining", tomato.Role);
         Assert.Empty(result.Dishes[0].Likely);
@@ -75,7 +76,7 @@ public sealed class MenuRatingTests
         // The keyword finds the type the reader left open; the cream is only likely.
         var soup = result.Dishes[1];
         Assert.Equal(["Rahm"], soup.Likely);
-        Assert.Equal("supporting", Assert.Single(soup.Flags).Role);
+        Assert.Equal("supporting", Assert.Single(soup.Flags, f => f.Gap is null).Role);
     }
 
     [Fact]
@@ -107,7 +108,9 @@ public sealed class MenuRatingTests
         var dish = new MenuRating(new IngestProcessor(new MenuLookup(), new NoSubstitutes()), hidden).Rate(menu).Dishes[0];
 
         Assert.Equal(["Parmesan", "Rahm"], dish.Lines.Where(l => l.Likely).Select(l => l.CanonicalName));
-        Assert.Equal(["Rahm"], dish.Likely);
+        // The lookup does not know Parmesan: it is a likely gap flag (ADR 0070), the cream a likely load.
+        Assert.Equal(["Parmesan", "Rahm"], dish.Likely);
+        Assert.Equal("unknown", Assert.Single(dish.Flags, f => f.CanonicalName == "Parmesan").Gap);
     }
 
     [Fact]
