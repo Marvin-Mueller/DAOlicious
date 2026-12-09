@@ -73,7 +73,7 @@ public static class OpsEndpoints
                 reminders = new { configured = pushKeys.IsConfigured, malformedKey = pushKeys.IsMalformed, lastRunAt = reminders.LastRunAt, last = reminders.LastResult },
                 // Schema version stamped by the ingest vs. the newest one this app reads (docs/data-contract.md).
                 schema = new { db = Data.RecipeDbSchema.ReadVersion(paths.DbPath), app = Data.RecipeDbSchema.KnownVersion },
-                // Recipe lines no rating list knows, counted by the ingest (plans/unknown-lines.md stage 1b):
+                // Recipe lines no rating list knows, counted by the ingest (features/unknown-lines.md stage 1b):
                 // canonical names and counts only; null until the first import or re-rate wrote it.
                 knowledgeCoverage = Data.KnowledgeCoverage.Read(paths.DbPath),
             });

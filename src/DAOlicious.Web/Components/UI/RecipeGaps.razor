@@ -1,7 +1,7 @@
 @using DAOlicious.Data
-@* Lines a rating list does not know (ADR 0070, docs/plans/unknown-lines.md stage 1): named under
-   "Why?" for the people they matter to, so Green never hides a line nobody checked. A quiet group
-   below the reasons; it never changes the verdict. *@
+@* Lines a rating list does not know (ADR 0070, docs/features/unknown-lines.md): named under
+   "Why?" for the people they matter to. A quiet group below the reasons; when they alone make the
+   recipe Yellow, the panel says "Ungeprüft" and these are the lines to check (ADR 0074). *@
 
 @if (Unknown.Count > 0 || Histamine.Count > 0)
 {

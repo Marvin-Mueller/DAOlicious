@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Which stored gaps count for whom (ADR 0070, docs/plans/unknown-lines.md stage 1).</summary>
+/// <summary>Which stored gaps count for whom (ADR 0070) and what they do to a recipe verdict (ADR 0074).</summary>
 public class KnowledgeGapRuleTests
 {
     private static FlaggedIngredient Gap(KnowledgeGap gap, string name = "sumach") => new(
@@ -58,5 +58,68 @@ public class KnowledgeGapRuleTests
         IntoleranceSettings[] everyone = [Nothing, HistamineOnly, LactoseOnly with { AvoidLowLactose = true }, GlutenOnly];
 
         Assert.Equal(Verdict.Green, VerdictRule.Evaluate([Gap(KnowledgeGap.Unknown), Gap(KnowledgeGap.Histamine, "zatar")], everyone).Verdict);
+    }
+
+    private static FlaggedIngredient Tomato(StructuralRole role = StructuralRole.Defining) => new(
+        DisplayName: "Tomate", Role: role, HistamineClass: ToleranceClass.Avoid,
+        Mechanisms: HistamineMechanisms.HistamineLiberator, FreshnessDependent: false, Lactose: LactoseLoad.None,
+        SuggestedSubstitution: null, CanonicalName: "tomate");
+
+    [Fact]
+    public void EvaluateRecipe_GreenWithAGapThatCounts_IsYellowAndUncertain()
+    {
+        var rated = KnowledgeGapRule.EvaluateRecipe([Gap(KnowledgeGap.Unknown, "pfeffer")], [GlutenOnly]);
+
+        Assert.Equal(Verdict.Yellow, rated.Verdict);
+        Assert.True(rated.Uncertain);
+        Assert.False(rated.HasUnfixableCore);
+        Assert.Empty(rated.Flags); // nothing to replace
+    }
+
+    [Theory]
+    [InlineData(StructuralRole.Defining)]
+    [InlineData(StructuralRole.Supporting)]
+    [InlineData(StructuralRole.Garnish)] // a garnish no list knows is not known to be harmless either
+    public void EvaluateRecipe_AnyRole_IsUncertain(StructuralRole role) =>
+        Assert.True(KnowledgeGapRule.EvaluateRecipe([Gap(KnowledgeGap.Unknown) with { Role = role }], [LactoseOnly]).Uncertain);
+
+    [Fact]
+    public void EvaluateRecipe_GapThatCountsForNobody_StaysGreen()
+    {
+        var rated = KnowledgeGapRule.EvaluateRecipe([Gap(KnowledgeGap.Histamine), Gap(KnowledgeGap.Unknown, "zatar")], [Nothing]);
+
+        Assert.Equal(Verdict.Green, rated.Verdict);
+        Assert.False(rated.Uncertain);
+    }
+
+    [Fact]
+    public void EvaluateRecipe_ToleratedGap_StaysGreen() =>
+        Assert.Equal(Verdict.Green, KnowledgeGapRule.EvaluateRecipe([Gap(KnowledgeGap.Unknown)], [GlutenOnly with { Tolerated = ["sumach"] }]).Verdict);
+
+    [Fact]
+    public void EvaluateRecipe_NeverChangesRedOrMarksItUncertain()
+    {
+        var rated = KnowledgeGapRule.EvaluateRecipe([Tomato(), Gap(KnowledgeGap.Histamine)], [HistamineOnly]);
+
+        Assert.Equal(Verdict.Red, rated.Verdict);
+        Assert.False(rated.Uncertain);
+    }
+
+    [Fact]
+    public void EvaluateRecipe_YellowFromTheLists_IsNotUncertain()
+    {
+        var rated = KnowledgeGapRule.EvaluateRecipe([Tomato(StructuralRole.Supporting), Gap(KnowledgeGap.Unknown)], [HistamineOnly]);
+
+        Assert.Equal(Verdict.Yellow, rated.Verdict);
+        Assert.False(rated.Uncertain);
+    }
+
+    [Fact]
+    public void EvaluateRecipe_InAGroup_OnePersonConcernedIsEnough()
+    {
+        var rated = KnowledgeGapRule.EvaluateRecipe([Gap(KnowledgeGap.Histamine)], [GlutenOnly, HistamineOnly]);
+
+        Assert.Equal(Verdict.Yellow, rated.Verdict);
+        Assert.True(rated.Uncertain);
     }
 }

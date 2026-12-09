@@ -46,7 +46,8 @@ public sealed partial class SqliteRecipeQuery
         string[] MainNames,
         RecipeScores? Scores,
         RecipeSeason? Season,
-        bool HasOwnTitle = false);
+        bool HasOwnTitle = false,
+        bool DefaultUncertain = false);
 
     private sealed record RowsSnapshot(FileStamp Stamp, IReadOnlyList<ListRow> Rows);
 
@@ -146,17 +147,19 @@ public sealed partial class SqliteRecipeQuery
             var legacy = IsLegacy(reader, 6);
             var ingredients = reader.IsDBNull(11) ? [] : DeserializeIngredients(reader.GetString(11));
             var (searchNames, canonicalNames) = IngredientNames(ingredients);
+            // flags_json holds every candidate; the stored verdict is for the default
+            // profile, so the default summary is filtered for the default profile too.
+            var forDefault = RecipeEvaluation.Evaluate(flags, [IntoleranceSettings.Default]);
+            var stored = (Verdict)reader.GetInt32(3);
             rows.Add(new ListRow(
                 reader.GetString(0),
                 reader.GetString(1),
                 reader.GetString(2),
-                (Verdict)reader.GetInt32(3),
+                stored,
                 reader.GetInt32(4) != 0,
                 flags,
                 ingredients,
-                // flags_json holds every candidate; the stored verdict is for the default
-                // profile, so the default summary is filtered for the default profile too.
-                RecipeEvaluation.Evaluate(flags, [IntoleranceSettings.Default]).Flags,
+                forDefault.Flags,
                 legacy,
                 reader.IsDBNull(7) ? null : reader.GetString(7),
                 ReadTotalTime(reader, 8),
@@ -167,11 +170,25 @@ public sealed partial class SqliteRecipeQuery
                 legacy ? null : ContainedTraits(flags),
                 MainNames(ingredients),
                 RecipeScores.Parse(reader.IsDBNull(14) ? null : reader.GetString(14)),
-                RecipeSeason.Parse(reader.IsDBNull(15) ? null : reader.GetString(15))));
+                RecipeSeason.Parse(reader.IsDBNull(15) ? null : reader.GetString(15)),
+                // Uncertain only where the stored verdict agrees (a row from before ADR 0074 is
+                // re-rated on the next start; until then it keeps its stored colour and label).
+                DefaultUncertain: stored == Verdict.Yellow && forDefault.Uncertain));
         }
 
         return rows;
     }
+
+    /// <summary>
+    /// When the verdict is uncertain (ADR 0074): the names of the lines no list knows that count
+    /// for the audience, in the chosen language; otherwise null.
+    /// </summary>
+    private static string[]? Unchecked(
+        bool uncertain, IEnumerable<FlaggedIngredientDto> flags, IReadOnlyList<IntoleranceSettings> audience, ContentLanguage language) =>
+        uncertain
+            ? [.. Summary(flags.Where(f => f.Gap is not null && KnowledgeGapRule.CountsForAny(RecipeEvaluation.ToDomain(f), audience)), language)
+                .Distinct(StringComparer.OrdinalIgnoreCase)]
+            : null;
 
     /// <summary>Display names of the flags behind a verdict, in the chosen language.</summary>
     private static string[] Summary(IEnumerable<FlaggedIngredientDto> relevant, ContentLanguage language) =>
