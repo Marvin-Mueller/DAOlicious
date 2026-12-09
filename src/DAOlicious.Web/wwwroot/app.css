@@ -1104,6 +1104,18 @@ a:hover { color: var(--color-accent-hover); }
     font-weight: var(--weight-strong);
     font-variant-numeric: tabular-nums;
 }
+/* A typed value inside the stepper (number field without the browser's own spinner). */
+.stepper__input {
+    width: 3rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+.stepper__input::-webkit-inner-spin-button,
+.stepper__input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 
 /* Bottom sheet (native popover, no JS): add a guest */
 .sheet {
