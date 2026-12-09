@@ -129,6 +129,37 @@ public sealed class OpsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task StatusShowsTheKnowledgeCoverageOnceTheIngestWroteIt()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+
+        using (var before = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative))))
+        {
+            // No ingest_meta table yet (no import since the count existed): null, not an error.
+            Assert.Equal(JsonValueKind.Null, before.RootElement.GetProperty("knowledgeCoverage").ValueKind);
+        }
+
+        await using (var conn = new SqliteConnection($"Data Source={DbPath}"))
+        {
+            await conn.OpenAsync();
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = """
+                CREATE TABLE ingest_meta (key TEXT PRIMARY KEY, value TEXT);
+                INSERT INTO ingest_meta VALUES ('knowledge_coverage',
+                  '{"recipes":2,"gap_lines":{"unknown":3,"histamine":1},"top_gaps":[{"kind":"unknown","name":"yuzu","count":2}]}');
+                """;
+            _ = await cmd.ExecuteNonQueryAsync();
+        }
+
+        SqliteConnection.ClearAllPools();
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var coverage = doc.RootElement.GetProperty("knowledgeCoverage");
+        Assert.Equal(3, coverage.GetProperty("gap_lines").GetProperty("unknown").GetInt32());
+        Assert.Equal("yuzu", coverage.GetProperty("top_gaps")[0].GetProperty("name").GetString());
+    }
+
+    [Fact]
     public async Task ClientErrorsAreNotCounted()
     {
         await using var factory = new OpsFactory(DbPath);

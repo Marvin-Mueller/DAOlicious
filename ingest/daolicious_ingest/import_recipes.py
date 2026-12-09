@@ -12,6 +12,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from daolicious_ingest import coverage
 from daolicious_ingest.importer import ImportResult, error_code, import_many, import_url
 from daolicious_ingest.recipe_images import download_recipe_image
 from daolicious_ingest.refresh import is_refreshable_url, read_source_urls, refresh_all
@@ -193,6 +194,7 @@ def main() -> None:
             return
 
         _print_results(results)
+        coverage.refresh(args.db)
 
         err_count = sum(1 for r in results if r["status"] == "error")
         if err_count > 0:
@@ -220,6 +222,12 @@ def main() -> None:
     )
 
     _print_results(results)
+    # A single URL is the web importer, which waits for this process: its recipe is stored
+    # already, so the full recount waits for the next start (rerate.py) instead of eating
+    # into the import timeout. Batches and --refresh-all recount right away.
+    if len(all_urls) > 1:
+        sys.stdout.flush()
+        coverage.refresh(args.db)
 
     err_count = sum(1 for r in results if r["status"] == "error")
     if err_count > 0:
