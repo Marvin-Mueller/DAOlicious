@@ -114,6 +114,7 @@ public static class ProductLabelEndpoints
             form["name"].ToString(),
             form["brand"].ToString(),
             form["quantity"].ToString(),
+            form["serving"].ToString(),
             form["ingredients"].ToString(),
             [.. form["traces"].OfType<string>()]);
         if (string.IsNullOrWhiteSpace(label.Ingredients))

@@ -1383,6 +1383,8 @@
   "Scan.Label.Name": "Produktname",
   "Scan.Label.List": "Zuetate",
   "Scan.Label.List.Hint": "Wie uf de Packig, mit Kommas und Klammere.",
+  "Scan.Label.Serving": "Portion",
+  "Scan.Label.Serving.Hint": "Staht meistens i de Nährwerttabälle. Lass es läär, wänn kei Portion aagäh isch.",
   "Scan.Label.Traces": "Cha Spure enthalte vo",
   "Scan.Label.Save": "Speichere und prüefe",
   "Scan.Label.Failed": "Etikette nöd gläse",

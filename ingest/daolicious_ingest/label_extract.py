@@ -3,7 +3,8 @@
 Wish 13 follow-up ``scanner-label-photo`` (ADR 0032 addendum 2026-12-09): when Open Food
 Facts does not know a scanned barcode or has no German ingredient list, the person
 photographs the label. This module turns the photo into the product name, brand, size,
-the German ingredient list as printed and the "may contain" allergens. The web app shows
+the serving size as printed (``label-serving-size``: the small-amounts class of 13d needs
+it), the German ingredient list as printed and the "may contain" allergens. The web app shows
 it on a check form; only the checked text is rated (``product_import --label``).
 
 Design constraints (CLAUDE.md, ADR 0001/0011/0032):
@@ -43,6 +44,9 @@ You read the packaging of one food product from a photo for a household with foo
 intolerances. Copy exactly what is printed, never guess or correct:
 - name: the product name as printed (add "laktosefrei" only when the package says so),
 - brand and quantity (package size such as "500 g") if printed, else empty,
+- serving_size: the serving the producer gives, as printed (such as "Portion 30 g" or
+  "1 Riegel (25 g)"), usually from the nutrition table's "pro Portion" column; empty when
+  none is printed (never the package size, never your own estimate),
 - ingredients: the German ingredient list as printed, without the leading word
   "Zutaten:", with brackets, percentages and commas exactly as on the label; empty when
   no German list is readable on the photo (do not translate another language),
@@ -57,10 +61,11 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
         "name": {"type": "string"},
         "brand": {"type": "string"},
         "quantity": {"type": "string"},
+        "serving_size": {"type": "string"},
         "ingredients_text": {"type": "string"},
         "trace_traits": {"type": "array", "items": {"type": "string", "enum": TRACE_TRAIT_NAMES}},
     },
-    "required": ["label", "name", "brand", "quantity", "ingredients_text", "trace_traits"],
+    "required": ["label", "name", "brand", "quantity", "serving_size", "ingredients_text", "trace_traits"],
     "additionalProperties": False,
 }
 
@@ -75,6 +80,7 @@ def to_label(answer: dict[str, Any]) -> dict[str, Any]:
         "name": _field(answer.get("name"), MAX_FIELD_CHARS),
         "brand": _field(answer.get("brand"), MAX_FIELD_CHARS),
         "quantity": _field(answer.get("quantity"), MAX_FIELD_CHARS),
+        "serving": _field(answer.get("serving_size"), MAX_FIELD_CHARS),
         "ingredients": _field(answer.get("ingredients_text"), MAX_INGREDIENTS_CHARS),
         "traces": known,
     }

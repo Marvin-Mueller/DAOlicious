@@ -1388,6 +1388,8 @@
   "Scan.Label.Name": "Nombre del producto",
   "Scan.Label.List": "Ingredientes",
   "Scan.Label.List.Hint": "Como en el envase, con comas y paréntesis.",
+  "Scan.Label.Serving": "Tamaño de la porción",
+  "Scan.Label.Serving.Hint": "Suele estar en la tabla nutricional. Déjalo vacío si no se indica ninguna porción.",
   "Scan.Label.Traces": "Puede contener trazas de",
   "Scan.Label.Save": "Guardar y comprobar",
   "Scan.Label.Failed": "Etiqueta no leída",
