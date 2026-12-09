@@ -7,40 +7,25 @@ namespace DAOlicious.Data;
 /// <see cref="GetOriginal"/> still reads the original. Reads stored rows only (ADR 0001).
 /// </summary>
 /// <param name="inner">The household's recipe query (its <see cref="IRecipeQuery.Variants"/> returns only its own rows).</param>
-public sealed class OwnVersionRecipeQuery(IRecipeQuery inner) : IRecipeQuery
+public sealed class OwnVersionRecipeQuery(IRecipeQuery inner) : RecipeQueryDecorator(inner)
 {
-    /// <summary>The query it reads from.</summary>
-    public IRecipeQuery Inner => inner;
-
     /// <inheritdoc />
-    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => inner.Query(filter);
-
-    /// <inheritdoc />
-    public RecipeDetail? GetById(string id, ContentLanguage? language = null)
+    public override RecipeDetail? GetById(string id, ContentLanguage? language = null)
     {
-        var original = inner.GetById(id, language);
-        if (original is null || inner.Variants(id).FirstOrDefault(v => v.IsOwnVersion) is not { } own)
+        var original = Inner.GetById(id, language);
+        if (original is null || Inner.Variants(id).FirstOrDefault(v => v.IsOwnVersion) is not { } own)
         {
             return original;
         }
 
         // Our version is German as the household wrote it: it is put on the German original
         // (StoredVariant.On), whatever the UI language (no translation, docs/plans/our-version.md).
-        var german = language?.IsOriginal != false ? original : inner.GetById(id);
+        var german = language?.IsOriginal != false ? original : Inner.GetById(id);
         return german is null ? original : OwnVersions.Apply(own, german);
     }
 
     /// <inheritdoc />
-    public RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) => inner.GetById(id, language);
-
-    /// <inheritdoc />
-    public IReadOnlyList<string> IngredientNames(int max = 800) => inner.IngredientNames(max);
-
-    /// <inheritdoc />
-    public IReadOnlyDictionary<string, string> IngredientDepartments() => inner.IngredientDepartments();
-
-    /// <inheritdoc />
-    public IReadOnlyList<StoredVariant> Variants(string recipeId) => inner.Variants(recipeId);
+    public override RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) => Inner.GetById(id, language);
 }
 
 /// <summary>Puts a household's own version on its original (wish 43b). Pure.</summary>

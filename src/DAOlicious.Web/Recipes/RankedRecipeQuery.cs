@@ -13,21 +13,15 @@ namespace DAOlicious.Web.Recipes;
 /// </summary>
 /// <param name="inner">The household's recipe DB.</param>
 /// <param name="experience">The household's answers to "Hat der Ersatz geklappt?".</param>
-public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceStore experience) : IRecipeQuery, IIngredientCatalog
+public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceStore experience) : RecipeQueryDecorator(inner), IIngredientCatalog
 {
-    /// <summary>The household's recipe DB behind this reader.</summary>
-    public IRecipeQuery Inner => inner;
+    /// <inheritdoc />
+    public override RecipeDetail? GetById(string id, ContentLanguage? language = null) =>
+        Ranked(Inner.GetById(id, language), language, () => Inner.GetById(id));
 
     /// <inheritdoc />
-    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => inner.Query(filter);
-
-    /// <inheritdoc />
-    public RecipeDetail? GetById(string id, ContentLanguage? language = null) =>
-        Ranked(inner.GetById(id, language), language, () => inner.GetById(id));
-
-    /// <inheritdoc />
-    public RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) =>
-        Ranked(inner.GetOriginal(id, language), language, () => inner.GetOriginal(id));
+    public override RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) =>
+        Ranked(Inner.GetOriginal(id, language), language, () => Inner.GetOriginal(id));
 
     private RecipeDetail? Ranked(RecipeDetail? detail, ContentLanguage? language, Func<RecipeDetail?> germanText)
     {
@@ -47,15 +41,6 @@ public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceSt
     }
 
     /// <inheritdoc />
-    public IReadOnlyList<string> IngredientNames(int max = 800) => inner.IngredientNames(max);
-
-    /// <inheritdoc />
-    public IReadOnlyDictionary<string, string> IngredientDepartments() => inner.IngredientDepartments();
-
-    /// <inheritdoc />
-    public IReadOnlyList<StoredVariant> Variants(string recipeId) => inner.Variants(recipeId);
-
-    /// <inheritdoc />
     public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) =>
-        (inner as IIngredientCatalog ?? NoIngredientCatalog.Instance).FindIngredient(query, language, excludeIds);
+        (Inner as IIngredientCatalog ?? NoIngredientCatalog.Instance).FindIngredient(query, language, excludeIds);
 }
