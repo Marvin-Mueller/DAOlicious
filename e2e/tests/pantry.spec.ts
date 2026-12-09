@@ -110,10 +110,10 @@ test('At home: an item open too long gets a quiet hint', async ({ page }, info) 
 
   // The Today card on the recipe list names it too, and its link leads back to "At home".
   await page.goto('/');
-  const opened = page.getByTestId('today-opened');
-  await expect(opened).toContainText(item);
+  const todayLine = page.getByTestId('today-opened');
+  await expect(todayLine).toContainText(item);
   await expectNoHorizontalScroll(page);
-  await opened.getByRole('link', { name: 'Zu Hause' }).click();
+  await todayLine.getByRole('link', { name: 'Zu Hause' }).click();
   await expect(page).toHaveURL(/\/einkauf\/zuhause$/);
 
   await row.click();
