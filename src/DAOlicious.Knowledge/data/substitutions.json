@@ -392,6 +392,272 @@
     "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung."
   },
 
+  // --- Aged hard cheese (histamine) ---
+  // Only for grating over a dish and for gratins: where the cheese carries the dish
+  // (fondue, raclette, a cheese board) there is no sensible swap and the line stays Red.
+  // Young Gouda is listed as well tolerated in the SIGHI list; mozzarella is too, but it
+  // brings lots of lactose, so it is not offered here.
+  {
+    "fromCanonical": "hartkäse",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "hartkäse",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "parmesan",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "parmesan",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "parmigiano",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "parmigiano",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "parmigiano reggiano",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "parmigiano reggiano",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "grana padano",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine", "Egg"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "grana padano",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine", "Egg"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "pecorino",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "pecorino",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "sbrinz",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "sbrinz",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "bergkäse",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "bergkäse",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "gruyère",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "gruyère",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "gruyere",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "gruyere",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "greyerzer",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "greyerzer",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "emmentaler",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "emmentaler",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "appenzeller",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "appenzeller",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+
   // --- Other ---
   {
     "fromCanonical": "rotwein",
