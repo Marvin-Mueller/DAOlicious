@@ -69,6 +69,32 @@ public static class FlagText
     }
 
     /// <summary>
+    /// "about 8 g per serving" for a flagged line whose grams per serving the ingest stored
+    /// (docs/features/personal-thresholds.md rule 5); null when unknown. Rounded so it reads as
+    /// an estimate: under 1 g says so, whole grams below 50 g, steps of 5 g above.
+    /// </summary>
+    public static string? Amount(this Texts t, FlaggedIngredientDto flag)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(flag);
+        return RoundedGrams(flag.Grams) switch
+        {
+            null => null,
+            0 => t["Why.AmountUnderOne"],
+            var grams => t["Why.Amount", grams],
+        };
+    }
+
+    /// <summary>Grams as shown on the "Why?" line: 0 = under 1 g, null = unknown or nonsense.</summary>
+    public static int? RoundedGrams(decimal? grams) => grams switch
+    {
+        null or <= 0 => null,
+        < 1 => 0,
+        < 50 => (int)Math.Round(grams.Value, MidpointRounding.AwayFromZero),
+        _ => (int)(Math.Round(grams.Value / 5, MidpointRounding.AwayFromZero) * 5),
+    };
+
+    /// <summary>
     /// What to do when there is no substitution: weglassen, or why it cannot be saved.
     /// Null when a substitution is shown instead.
     /// </summary>
