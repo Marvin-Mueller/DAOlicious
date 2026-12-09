@@ -8,6 +8,17 @@
   //   [EU]  Regulation (EU) No 1169/2011, Annex II: none of the 14 major allergens
   //   [CMP] composition: pure water or sodium chloride, no protein, no carbohydrate, no
   //         fermentation, so no biogenic amines, no lactose and no FODMAP group
+  //   [GLU] glucose and its chains only (glucose, glucose syrup, maltodextrin, starch): no
+  //         protein, no fructose, sorbitol, mannitol or lactose, nothing that ferments in it
+  //   [ANX] Regulation (EU) No 1169/2011, Annex II no. 1(a) to 1(c): glucose syrups and
+  //         maltodextrins made from wheat or barley are exempt from the gluten allergen
+  //   [SRC] Regulation (EU) No 1169/2011, Art. 21 and Annex II: a starch from a cereal
+  //         containing gluten must name it ("Weizenstärke"), so a bare "Stärke" is none
+  //   [ADD] Regulation (EU) No 231/2012: a food additive of one defined compound with a
+  //         purity specification, no protein and no carbohydrate
+  //
+  // Not here on purpose: citric acid and other additives the histamine lists judge
+  // differently, and flavourings ("Aroma"), whose composition the label does not state.
   "foods": [
     { "name": "wasser", "reason": "Water [EU][CMP]" },
     { "name": "leitungswasser", "reason": "Tap water [EU][CMP]" },
@@ -17,6 +28,28 @@
     { "name": "salz", "reason": "Sodium chloride [EU][CMP]" },
     { "name": "speisesalz", "reason": "Sodium chloride [EU][CMP]" },
     { "name": "meersalz", "reason": "Sodium chloride from sea water [EU][CMP]" },
-    { "name": "jodsalz", "reason": "Sodium chloride with iodate [EU][CMP]" }
+    { "name": "jodsalz", "reason": "Sodium chloride with iodate [EU][CMP]" },
+    { "name": "jodsalz mit fluorid", "reason": "Sodium chloride with iodate and fluoride [EU][CMP]" },
+    { "name": "steinsalz", "reason": "Sodium chloride from rock salt [EU][CMP]" },
+    { "name": "trinkwasser", "reason": "Drinking water [EU][CMP]" },
+    { "name": "kohlensäure", "reason": "Carbon dioxide, E 290 [EU][ADD]" },
+    { "name": "e290", "reason": "Carbon dioxide [EU][ADD]" },
+    { "name": "natron", "reason": "Sodium bicarbonate, E 500 [EU][ADD]" },
+    { "name": "natriumhydrogencarbonat", "reason": "Sodium bicarbonate, E 500 [EU][ADD]" },
+    { "name": "natriumcarbonat", "reason": "Sodium carbonate, E 500 [EU][ADD]" },
+    { "name": "e500", "reason": "Sodium carbonates [EU][ADD]" },
+    { "name": "ascorbinsäure", "reason": "Vitamin C, E 300 [EU][ADD]" },
+    { "name": "e300", "reason": "Ascorbic acid [EU][ADD]" },
+    { "name": "dextrose", "reason": "Glucose [EU][GLU]" },
+    { "name": "traubenzucker", "reason": "Glucose [EU][GLU]" },
+    { "name": "glukose", "reason": "Glucose [EU][GLU]" },
+    { "name": "glucose", "reason": "Glucose [EU][GLU]" },
+    { "name": "glukosesirup", "reason": "Glucose syrup [ANX][GLU]" },
+    { "name": "glucosesirup", "reason": "Glucose syrup [ANX][GLU]" },
+    { "name": "maltodextrin", "reason": "Glucose chains from starch [ANX][GLU]" },
+    { "name": "stärke", "reason": "Starch without a named gluten cereal [SRC][GLU]" },
+    { "name": "modifizierte stärke", "reason": "Modified starch without a named gluten cereal [SRC][GLU]" },
+    { "name": "reisstärke", "reason": "Rice starch [EU][GLU]" },
+    { "name": "tapiokastärke", "reason": "Tapioca starch [EU][GLU]" }
   ]
 }

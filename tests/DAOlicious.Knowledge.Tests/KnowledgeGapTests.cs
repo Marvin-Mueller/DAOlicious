@@ -27,6 +27,14 @@ public class KnowledgeGapTests
     [InlineData("karotte", "Karotten")] // on the list as well tolerated
     [InlineData("salz", "Salz")] // checked neutral food
     [InlineData("Wasser", "Wasser")] // neutral, case ignored
+    [InlineData("glukosesirup", "Glukosesirup")] // label basics: sugars, starches, simple additives
+    [InlineData("maltodextrin", "Maltodextrin")]
+    [InlineData("stärke", "Stärke")]
+    [InlineData("modifizierte stärke", "modifizierte Stärke")]
+    [InlineData("ascorbinsäure", "Antioxidationsmittel: Ascorbinsäure")]
+    [InlineData("e300", "E 300")]
+    [InlineData("kohlensäure", "Kohlensäure")]
+    [InlineData("jodsalz mit fluorid", "Jodsalz mit Fluorid")]
     public void Known_OnEveryAxis_IsNoGap(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, raw));
 
@@ -42,8 +50,24 @@ public class KnowledgeGapTests
     [InlineData("  ", "etwas")]
     [InlineData("proteindrink", "Proteindrink")] // only the trait-less guard entry "drink"
     [InlineData("brotaufstrich", "Brotaufstrich")] // only a trait-less guard entry
+    [InlineData("citronensäure", "Säuerungsmittel: Citronensäure")] // judged differently, deliberately not neutral
+    [InlineData("aroma", "Aroma")] // composition not on the label
     public void NoListKnowsIt_OrNoName_IsUnknown(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(canonical, raw));
+
+    [Fact]
+    public void NeutralFoods_StateNoTraitOrLactose_InTheOtherLists()
+    {
+        // "Carries nothing to rate" must hold on every axis: a neutral name that a trait entry
+        // flags (word part "weizen", "milch") would contradict itself.
+        var traits = TraitMatcher.LoadEmbedded();
+        var contradicting = NeutralFoods.Embedded.Names
+            .Where(name => traits.Match(name, name) is var m
+                && (m.Contains != FoodTraits.None || m.MayContain != FoodTraits.None || m.Lactose is not null and not LactoseLoad.None))
+            .ToList();
+
+        Assert.Empty(contradicting);
+    }
 
     [Fact]
     public void Scorer_KeepsAnUnknownLine_AsALoadlessGapFlag()
