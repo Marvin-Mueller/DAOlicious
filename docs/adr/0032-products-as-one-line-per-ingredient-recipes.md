@@ -168,5 +168,9 @@ must never be better than the data behind it (no medical promise).
 - **Refresh:** the 30-day refresh still asks Open Food Facts and never touches label rows. Once
   Open Food Facts has a German list, the read side shows that list again (it wins over the
   household's label); until then the checked label stays the answer.
-- **No serving size** is read from the photo, so the amount class of item 5 stays `unknown` for
-  such products until Open Food Facts has the product.
+- **Serving size from the photo** (`label-serving-size`): the photo is also read for the
+  serving as printed ("Portion 30 g", usually the nutrition table's "per serving" column),
+  never estimated. It is a field of the check form like the list, because its grams decide
+  the amount class of item 5; `product_import --label` reads it with the same
+  `serving_grams` rules as Open Food Facts' `serving_size` text. Without a printed serving
+  in grams the amount class stays `unknown`, as for Open Food Facts.

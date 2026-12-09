@@ -265,6 +265,9 @@ def import_label(  # noqa: PLR0913 -- distinct injection points, like import_pro
             "product_name_de": str(label.get("name") or "").strip(),
             "brands": str(label.get("brand") or "").strip(),
             "quantity": str(label.get("quantity") or "").strip(),
+            # The serving as printed (label-serving-size): read in grams like Open Food Facts'
+            # ``serving_size`` text, so the label order bounds each line per serving (13d).
+            "serving_size": str(label.get("serving") or "").strip(),
             "ingredients_text_de": ingredients,
             "traces_tags": [tag for tag, trait in TRACE_TAGS.items() if trait in traces],
         },
