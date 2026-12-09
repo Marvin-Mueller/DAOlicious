@@ -10,3 +10,5 @@
 .diary-offers > .hint { margin: 0; }
 /* The ingredient offer's amount: the person page's stepper row, set before "Ja, zählen" (#389). */
 .diary-offer__amount { font-size: var(--text-sm); }
+/* The person's own logged amounts under the stepper, right-aligned with it (#410). */
+.diary-offer__logged { margin: calc(-1 * var(--space-1)) 0 0; font-size: var(--text-xs); color: var(--color-text-2); text-align: end; }

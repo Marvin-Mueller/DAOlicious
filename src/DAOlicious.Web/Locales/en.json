@@ -1074,6 +1074,8 @@
   "Diary.Offer.FoodQuestion": "Your notes show: {0} went well, mostly with {1} g or more per serving. Up to how much per serving should it count as fine?",
   "Diary.Offer.FoodSaved": "Saved: {0} up to {1} g per serving now counts as fine. You can change this any time on the person page under \"Your own experience\".",
   "Diary.Offer.HowFood": "For an ingredient, the middle amount per serving of those meals counts, rounded down.",
+  "Diary.Offer.Logged": "Your meals: {0} to {1} g",
+  "Diary.Offer.LoggedSingle": "Your meals: {0} g each time",
   "Diary.Hints.Fine": "There without complaints",
   "Diary.Hints.FineCount.one": "{0} meal, never complaints",
   "Diary.Hints.FineCount.other": "{0} meals, never complaints",

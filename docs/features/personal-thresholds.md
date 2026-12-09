@@ -143,3 +143,7 @@ experience, in grams.
   the person sets the amount where it is learned before "Ja, zählen". The endpoint already
   took the grams from the form and still checks them (1 to `ToleratedAmounts.MaxGrams`);
   "Nicht jetzt" posts without validating the field.
+- **Own amounts under the stepper (2026-12-09):** the offer also shows the range of the
+  amounts it counted ("Deine Mahlzeiten: 8 bis 30 g", or "jedes Mal 75 g" when they were all
+  the same; `ThresholdOffer.Logged`, smallest rounded down, largest up), linked to the field as
+  its description, so the choice rests on more than the median.

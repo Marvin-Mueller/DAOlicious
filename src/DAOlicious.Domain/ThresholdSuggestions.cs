@@ -8,13 +8,33 @@ namespace DAOlicious.Domain;
 /// <param name="Tolerated">Meals in the window that went well with it (trait: only small amounts; ingredient: a known amount).</param>
 /// <param name="Food">Canonical name of the ingredient (ingredient offers only).</param>
 /// <param name="UpToGrams">Grams per serving the offer counts as fine (ingredient offers only).</param>
-public sealed record ThresholdOffer(FoodTraits Trait, int Tolerated, string? Food = null, int? UpToGrams = null)
+/// <param name="Logged">
+/// The range of the tolerated amounts the offer counts, in whole grams (ingredient offers only), so the
+/// person sees more than the median before choosing an amount.
+/// </param>
+public sealed record ThresholdOffer(FoodTraits Trait, int Tolerated, string? Food = null, int? UpToGrams = null, GramRange? Logged = null)
 {
     /// <summary>Prefix of the keys of ingredient offers, so they never collide with a trait name.</summary>
     public const string FoodKeyPrefix = "food:";
 
     /// <summary>Key of the offer, stored with "Not now".</summary>
     public string Key => Food is null ? Trait.ToString() : FoodKeyPrefix + Food;
+}
+
+/// <summary>The smallest and largest of a person's logged amounts in whole grams: the smallest rounded down, the largest up.</summary>
+public sealed record GramRange(int From, int To)
+{
+    /// <summary>The range of some logged amounts; null without any.</summary>
+    public static GramRange? Of(IReadOnlyList<decimal> grams)
+    {
+        ArgumentNullException.ThrowIfNull(grams);
+        return grams.Count == 0
+            ? null
+            : new GramRange(Math.Max(1, (int)Math.Floor(grams.Min())), Math.Max(1, (int)Math.Ceiling(grams.Max())));
+    }
+
+    /// <summary>Whether every logged amount was (about) the same.</summary>
+    public bool IsSingle => From == To;
 }
 
 /// <summary>A "Not now" on an offer: which one, on which day and with how many tolerated meals.</summary>
@@ -165,7 +185,7 @@ public static class ThresholdSuggestions
         }
 
         return grams.Count >= MinTolerated && UpTo(grams) is { } upTo
-            ? new ThresholdOffer(FoodTraits.None, grams.Count, name, upTo)
+            ? new ThresholdOffer(FoodTraits.None, grams.Count, name, upTo, GramRange.Of(grams))
             : null;
     }
 
