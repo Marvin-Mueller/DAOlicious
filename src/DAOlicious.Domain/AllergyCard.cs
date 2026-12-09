@@ -72,7 +72,7 @@ public static class AllergyCard
         FoodTraits.Gluten | FoodTraits.Egg | FoodTraits.Milk | FoodTraits.Mustard | FoodTraits.Soy | FoodTraits.Sesame
         | FoodTraits.Fish | FoodTraits.TreeNuts | FoodTraits.Peanut | FoodTraits.Alcohol | FoodTraits.Sulphites
         | FoodTraits.Honey | FoodTraits.Fructose | FoodTraits.Celery | FoodTraits.Nightshades | FoodTraits.Legumes
-        | FoodTraits.Lupin | FoodTraits.Fructans | FoodTraits.PineNuts;
+        | FoodTraits.Lupin | FoodTraits.Fructans | FoodTraits.PineNuts | FoodTraits.PollenFoods | PollenKinds.Kinds;
 
     /// <summary>Traits a shared fryer passes on.</summary>
     private const FoodTraits InFryer = FoodTraits.Gluten | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs;
@@ -169,7 +169,7 @@ public static class AllergyCard
     /// <summary>
     /// Traits named on their own: what only the diet leaves out is said by the diet line,
     /// but a trait someone ticked themselves is always named. Single nuts are dropped when
-    /// "nuts" covers them. Animal rennet stays with a meat-free diet unless everyone allows
+    /// "nuts" covers them, the pollen kinds when "pollen allergy" does. Animal rennet stays with a meat-free diet unless everyone allows
     /// it (<see cref="IntoleranceSettings.EffectiveAvoid"/>), because kitchens rarely think of it.
     /// </summary>
     private static IEnumerable<FoodTraits> ShownTraits(FoodTraits avoided, FoodTraits ticked, Diet diet)
@@ -178,6 +178,11 @@ public static class AllergyCard
         if (avoided.HasFlag(FoodTraits.TreeNuts))
         {
             covered |= TreeNutKinds.All;
+        }
+
+        if (avoided.HasFlag(FoodTraits.PollenFoods))
+        {
+            covered |= PollenKinds.Kinds;
         }
 
         return Traits.Where(t => avoided.HasFlag(t) && !covered.HasFlag(t));

@@ -22,7 +22,7 @@ public class TreeNutMatcherTests
         var match = Matcher.Match(string.Empty, "100 g Mandeln und Nüsse, gemischt");
 
         Assert.Equal(FoodTraits.TreeNuts | FoodTraits.Almond | FoodTraits.Nickel, match.Contains);
-        Assert.Equal(TreeNutKinds.All & ~FoodTraits.Almond, match.MayContain);
+        Assert.Equal(TreeNutKinds.All & ~FoodTraits.Almond, match.MayContain & ~PollenKinds.Kinds);
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public class TreeNutMatcherTests
 
         // The excluded almond leaves; the nickel of the other nuts stays.
         Assert.Equal(FoodTraits.TreeNuts | FoodTraits.Nickel, match.Contains);
-        Assert.Equal(TreeNutKinds.All & ~FoodTraits.Almond, match.MayContain);
+        Assert.Equal(TreeNutKinds.All & ~FoodTraits.Almond, match.MayContain & ~PollenKinds.Kinds);
     }
 
     [Fact]

@@ -138,8 +138,8 @@ public sealed class RecipeScorer(
             Histamine: fixes.Histamine ? ToleranceClass.WellTolerated : original.Histamine,
             FreshnessDependent: !fixes.Histamine && original.FreshnessDependent,
             Lactose: fixes.Lactose ? LactoseLoad.None : original.Lactose,
-            Contains: original.Contains & ~fixes.Traits,
-            MayContain: original.MayContain & ~fixes.Traits);
+            Contains: original.Contains & ~fixes.RemovedTraits,
+            MayContain: original.MayContain & ~fixes.RemovedTraits);
 
         if (string.IsNullOrWhiteSpace(fixes.SubstituteKey))
         {

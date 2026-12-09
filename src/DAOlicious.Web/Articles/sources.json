@@ -102,5 +102,21 @@
     "publisher": "Der Hautarzt",
     "year": 2022,
     "url": "https://doi.org/10.1007/s00105-022-04943-4"
+  },
+  {
+    "id": "werfel-2015-eaaci",
+    "author": "Werfel T., Asero R., Ballmer-Weber B. K. et al.",
+    "title": "Position paper of the EAACI: food allergy due to immunological cross-reactions with common inhalant allergens",
+    "publisher": "Allergy",
+    "year": 2015,
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26095197/"
+  },
+  {
+    "id": "gga-kreuzallergie",
+    "author": "Österreichisches Gesundheitsportal",
+    "title": "Kreuzallergie",
+    "publisher": "gesundheit.gv.at",
+    "year": 2026,
+    "url": "https://www.gesundheit.gv.at/krankheiten/allergie/nahrungsmittelallergie/kreuzallergie"
   }
 ]

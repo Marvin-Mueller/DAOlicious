@@ -164,13 +164,37 @@ public enum FoodTraits : long
     /// </summary>
     PineNuts = 1L << 50,
 
+    // --- Pollen food syndrome (ADR 0071, cross-reactions of a pollen allergy) ---
+
+    /// <summary>
+    /// Pollen allergy, kind not known: the parent of the three kinds below, like
+    /// <see cref="TreeNuts"/> over the single nuts (<see cref="PollenKinds"/>). No food carries it
+    /// directly; avoiding it avoids every kind.
+    /// </summary>
+    PollenFoods = 1L << 51,
+
+    /// <summary>
+    /// Foods that cross-react with birch pollen (PR-10 proteins): apple, pear, stone fruit,
+    /// hazelnut, carrot, celery, soy drink and soy protein.
+    /// </summary>
+    BirchPollenFoods = 1L << 52,
+
+    /// <summary>Foods that cross-react with grass pollen (profilin): tomato and peanut.</summary>
+    GrassPollenFoods = 1L << 53,
+
+    /// <summary>
+    /// Foods that cross-react with mugwort pollen (celery-mugwort-spice syndrome): celery, carrot,
+    /// mango and the umbellifer spices and herbs.
+    /// </summary>
+    MugwortPollenFoods = 1L << 54,
+
     // --- Kinds of meat ---
 
     /// <summary>
     /// Meat of mammals (beef, veal, pork, lamb, goat, game, rabbit, horse), offal and gelatine:
     /// the carbohydrate alpha-gal they carry triggers the red meat allergy after a tick bite
     /// (alpha-gal syndrome). A subset of <see cref="Meat"/>; poultry and fish are fine
-    /// (<see cref="MeatKinds"/>). Bit 55: 51-54 are planned for the pollen traits.
+    /// (<see cref="MeatKinds"/>). Bit 55: 51-54 are the pollen traits.
     /// </summary>
     MammalMeat = 1L << 55,
 }
@@ -208,10 +232,11 @@ public static class TraitFamilies
     /// <summary>
     /// The avoided traits plus every member of an avoided family: legumes cover soy, peanut
     /// and lupin; nuts cover the eight single nuts (<see cref="TreeNutKinds"/>, whose ingest
-    /// side also marks generic nuts as "may be any nut").
+    /// side also marks generic nuts as "may be any nut"); a pollen allergy of unknown kind
+    /// covers birch, grass and mugwort (<see cref="PollenKinds"/>).
     /// </summary>
     public static FoodTraits Expand(FoodTraits avoided) =>
-        TreeNutKinds.WithKinds(avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens : avoided);
+        PollenKinds.WithKinds(TreeNutKinds.WithKinds(avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens : avoided));
 }
 
 /// <summary>
@@ -348,4 +373,12 @@ public sealed record SubstitutionFixes(
     bool Histamine,
     bool Lactose,
     FoodTraits Traits,
-    string? SubstituteKey);
+    string? SubstituteKey)
+{
+    /// <summary>
+    /// The traits the original leaves behind: <see cref="Traits"/>, and for another food (one with
+    /// a <see cref="SubstituteKey"/>) every pollen kind too. A pollen cross-reaction belongs to
+    /// the food itself (ADR 0071); the substitute brings only its own, so no "fixes" list names them.
+    /// </summary>
+    public FoodTraits RemovedTraits => string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : Traits | PollenKinds.All;
+}
