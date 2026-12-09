@@ -2,6 +2,7 @@
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Recipes
 @inject MealPlanStore Plan
+@inject DAOlicious.Web.Shopping.PantryStore Pantry
 @inject DishVoteStore Votes
 @inject DAOlicious.Web.Guests.VoteGuests VoteGuests
 @inject IRecipeQuery RecipeQuery
@@ -10,11 +11,12 @@
 @inject ILoggerFactory Logs
 
 @* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
-   party's traffic light, and fish or meat for the next days that wants buying fresh. Reads
-   the stored plan and flags only; hidden when there is nothing to say. With no dinner planned
+   party's traffic light, frozen fish, meat or dishes for tomorrow that want thawing in the fridge
+   tonight (Thawing), and fish or meat for the next days that wants buying fresh. Reads the
+   stored plan, the pantry and the flags only; hidden when there is nothing to say. With no dinner planned
    and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md).
    "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row). *@
-@if (_today.Count > 0 || _fresh.Count > 0 || _offerVote || _vote is { IsOpen: true })
+@if (_today.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _offerVote || _vote is { IsOpen: true })
 {
     <section id="today-card" class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
         <div class="today-card__head">
@@ -57,6 +59,13 @@
             <p class="today-card__none">@T["Today.Nothing"]</p>
         }
         <TodayVote Vote="_vote" Offer="_offerVote" />
+        @foreach (var thaw in _thaw)
+        {
+            <p class="plan-hint today-card__fresh" data-testid="today-thaw">
+                <Icon Name="snowflake" />
+                <span>@T["Today.Thaw", thaw]</span>
+            </p>
+        }
         @foreach (var fresh in _fresh)
         {
             <p class="plan-hint today-card__fresh" data-testid="today-fresh">
@@ -77,6 +86,7 @@
 
     private List<TodayMeal> _today = [];
     private List<FreshReminder> _fresh = [];
+    private List<string> _thaw = [];
     private bool _loadError;
     private DishVote? _vote;
     private bool _offerVote;
@@ -111,12 +121,22 @@
         // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive.
         bool Sensitive(PlannedMeal m) => Audiences.Resolve(m.AudienceKey).Settings.Any(s => s.HistamineActive);
         var leftovers = Leftovers.Roles(plan, Sensitive); // the whole plan: a batch cooked before today still feeds today
+        var pantry = Pantry.All();
         _fresh = [.. TodayGlance.FreshAhead(plan, today, leftovers)
             .Where(Sensitive)
             .Select(m => (Meal: m, Recipe: recipes.GetById(m.RecipeId, language)))
             .Where(x => x.Recipe is not null)
-            .Select(x => new FreshReminder(DayName(x.Meal.Day, today), FreshBuying.Items(x.Recipe!)))
+            .Select(x => new FreshReminder(DayName(x.Meal.Day, today), FreshBuying.Items(x.Recipe!, pantry)))
             .Where(r => r.Items.Count > 0)];
+        // Thaw slowly in the fridge: a dish from the freezer by its title, raw fish or meat frozen at home by name.
+        _thaw = [.. Thawing.Tomorrow(plan, today, leftovers)
+            .Where(Sensitive)
+            .Select(m => (Meal: m, Recipe: recipes.GetById(m.RecipeId, language)))
+            .Select(x => x.Meal.FromFreezer
+                ? x.Recipe?.Title ?? x.Meal.RecipeTitle
+                : x.Recipe is null ? "" : string.Join(", ", Thawing.FrozenAtHome(x.Recipe, pantry)))
+            .Where(names => names.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
         _loadError = recipes.Failed;
     }
 

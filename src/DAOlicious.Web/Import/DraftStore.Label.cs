@@ -11,10 +11,12 @@ namespace DAOlicious.Web.Import;
 /// <param name="Name">Product name as printed.</param>
 /// <param name="Brand">Brand as printed, or empty.</param>
 /// <param name="Quantity">Package size as printed, or empty.</param>
+/// <param name="Serving">Serving size as printed (<c>Portion 30 g</c>), or empty; the ingest reads its
+/// grams so the label order bounds each line per serving (label-serving-size, ADR 0032 item 5).</param>
 /// <param name="Ingredients">The German ingredient list as printed; empty when none was readable.</param>
 /// <param name="Traces">Trait names of the "may contain" statement (<c>Milk</c>, <c>Celery</c>, …).</param>
 public sealed record ProductLabel(
-    string Barcode, string Name, string Brand, string Quantity, string Ingredients, IReadOnlyList<string> Traces);
+    string Barcode, string Name, string Brand, string Quantity, string Serving, string Ingredients, IReadOnlyList<string> Traces);
 
 /// <summary>
 /// Label photos of scanned products (scanner-label-photo): the same draft folders as the recipe
@@ -30,7 +32,7 @@ public sealed partial class DraftStore
     /// <summary>Longest ingredient list accepted from the check form (the ingest keeps 4000).</summary>
     public const int MaxLabelIngredients = 4000;
 
-    /// <summary>Longest name, brand or size accepted from the check form.</summary>
+    /// <summary>Longest name, brand, size or serving accepted from the check form.</summary>
     public const int MaxLabelField = 120;
 
     /// <summary>Creates a label folder for <paramref name="barcode"/> with one photo and returns its id.</summary>
@@ -77,6 +79,7 @@ public sealed partial class DraftStore
                 (string?)json["name"] ?? "",
                 (string?)json["brand"] ?? "",
                 (string?)json["quantity"] ?? "",
+                (string?)json["serving"] ?? "",
                 (string?)json["ingredients"] ?? "",
                 [.. (json["traces"]?.AsArray() ?? []).Select(t => (string?)t).OfType<string>()]);
         }
@@ -104,6 +107,7 @@ public sealed partial class DraftStore
             ["name"] = Cap(label.Name, MaxLabelField),
             ["brand"] = Cap(label.Brand, MaxLabelField),
             ["quantity"] = Cap(label.Quantity, MaxLabelField),
+            ["serving"] = Cap(label.Serving, MaxLabelField),
             ["ingredients"] = Cap(label.Ingredients, MaxLabelIngredients),
             ["traces"] = new JsonArray([.. label.Traces.Where(knownTraces.Contains).Distinct().Select(t => (JsonNode?)t)]),
         };

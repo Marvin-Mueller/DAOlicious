@@ -4,7 +4,8 @@
 @* Checking a read label (scanner-label-photo): what the ingest read from the photo, as plain
    fields to compare with the package. Nothing is rated before "Save and check": the person
    confirms the list, so reading errors never reach the light unseen (ADR 0011, rejected
-   alternative "rating a photo directly"). Brand and size go along as read. *@
+   alternative "rating a photo directly"). Brand and size go along as read; the serving is a
+   field to check, because its grams decide which small amounts a person tolerates (13d). *@
 <form method="post" action="@ProductLabelEndpoints.SavePath" data-enhance class="scan-label">
     <AntiforgeryToken />
     <input type="hidden" name="id" value="@DraftId" />
@@ -28,6 +29,12 @@
         <textarea id="label-list" name="ingredients" class="input input--area" rows="7" required
                   maxlength="@DraftStore.MaxLabelIngredients" aria-describedby="label-list-hint">@Label.Ingredients</textarea>
         <p id="label-list-hint" class="hint">@T["Scan.Label.List.Hint"]</p>
+    </div>
+    <div class="field">
+        <label for="label-serving">@T["Scan.Label.Serving"]</label>
+        <input id="label-serving" name="serving" class="input" maxlength="@DraftStore.MaxLabelField" value="@Label.Serving"
+               aria-describedby="label-serving-hint" />
+        <p id="label-serving-hint" class="hint">@T["Scan.Label.Serving.Hint"]</p>
     </div>
     <fieldset class="scan-label__traces">
         <legend>@T["Scan.Label.Traces"]</legend>

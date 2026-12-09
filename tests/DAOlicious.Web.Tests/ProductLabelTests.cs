@@ -77,10 +77,11 @@ public sealed class ProductLabelTests : IDisposable
         Assert.Equal($"/einkauf?scan={Barcode}&job={job.Id}", next);
         var label = _drafts.LabelOf(id);
         Assert.NotNull(label);
-        Assert.Equal((Barcode, "Sauce", "Demo", "", "Tomaten, Salz"), (label.Barcode, label.Name, label.Brand, label.Quantity, label.Ingredients));
+        Assert.Equal((Barcode, "Sauce", "Demo", "", "Portion 30 g", "Tomaten, Salz"), (label.Barcode, label.Name, label.Brand, label.Quantity, label.Serving, label.Ingredients));
         Assert.Equal(["Celery"], label.Traces);
         var stored = JsonNode.Parse(await File.ReadAllTextAsync(_drafts.LabelFileOf(id)))!;
         Assert.Equal("Tomaten, Salz", (string?)stored["ingredients"]);
+        Assert.Equal("Portion 30 g", (string?)stored["serving"]);
     }
 
     [Fact]
@@ -169,6 +170,7 @@ public sealed class ProductLabelTests : IDisposable
             ["name"] = " Sauce ",
             ["brand"] = "Demo",
             ["quantity"] = "",
+            ["serving"] = " Portion\n 30 g ",
             ["ingredients"] = ingredients,
             ["traces"] = traces,
         });
