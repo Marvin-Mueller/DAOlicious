@@ -81,7 +81,9 @@ and that is often lacking in histamine intolerance, where the project started.
   day, histamine hints for leftovers and fresh fish, roughly what the week's shopping
   costs from the prices you paid (with a weekly budget, "Fill the week" takes the cheaper
   dishes and stays within it), and occasions (Christmas at 18:30) with a prep
-  timeline counted back from the serving time. Can't decide? Vote on tonight's dish from
+  timeline counted back from the serving time. Opt in to one push a day at a time you pick
+  ("thaw the salmon in the fridge tonight", "buy the fish for Thursday on the day") on
+  the installed app. Can't decide? Vote on tonight's dish from
   three suggestions that suit everyone; invited guests vote through their link.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your

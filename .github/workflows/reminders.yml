@@ -1,0 +1,42 @@
+name: Reminders
+
+# Wakes the app every 30 minutes so it sends the daily reminders that are due (ADR 0049,
+# docs/plans/reminders.md). The call wakes the suspended machine, the app sends what is due
+# and goes back to sleep: no second machine, no always-on machine, no change to fly.toml.
+# Uses the machine password SITE_PASSWORD that /ops already needs; the app answers 503 until
+# its push key exists (created by deploy.yml).
+
+on:
+  schedule:
+    # Odd minutes: GitHub delays the busy full and half hours most.
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+    steps:
+      - name: Send due reminders
+        run: |
+          if [ -z "$SITE_PASSWORD" ]; then
+            echo "::warning::SITE_PASSWORD missing, nothing sent."
+            exit 0
+          fi
+          # Retries cover a deploy swapping the machine; a repeat sends nothing twice (one per day).
+          code=$(curl --silent --show-error --output result.json --write-out '%{http_code}' \
+            --retry 4 --retry-delay 15 --retry-all-errors --max-time 60 \
+            --user "dao:$SITE_PASSWORD" --request POST https://daolicious.fly.dev/ops/erinnerungen) || code=000
+          case "$code" in
+            200) echo "Reminders: $(cat result.json)" ;;
+            503) echo "::notice::Reminders are not set up yet (no push key)." ;;
+            *) echo "::error::Reminder wake-up answered HTTP $code."; exit 1 ;;
+          esac

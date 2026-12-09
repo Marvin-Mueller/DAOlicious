@@ -1,0 +1,103 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// The recipe title settles a generic cut or mince to its species ("Hähnchen-Curry" with
+/// "Brustfilet"), so pork, alpha-gal and diets stop guessing (<see cref="RecipeTitleKnowledge"/>).
+/// </summary>
+public class TitleSpeciesTests
+{
+    private static readonly TraitMatcher Matcher = TraitMatcher.LoadEmbedded();
+
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(
+        SighiProfileRepository.LoadFromJsonStrings("[]", "[]"));
+
+    [Theory]
+    [InlineData("Hähnchen-Curry mit Reis", FoodTraits.None)]
+    [InlineData("Putengeschnetzeltes Zürcher Art", FoodTraits.None)]
+    [InlineData("Rindsgulasch", FoodTraits.MammalMeat)]
+    [InlineData("Lammkeule mit Rosmarin", FoodTraits.MammalMeat)]
+    [InlineData("Schweinsbraten mit Knödeln", FoodTraits.MammalMeat | FoodTraits.Pork)]
+    public void TitleWithOneSpecies_NamesItsKinds(string title, FoodTraits kinds) =>
+        Assert.Equal(kinds, Matcher.SpeciesOfTitle(title));
+
+    [Theory]
+    [InlineData("Spaghetti Bolognese")]
+    [InlineData("Hähnchen im Speckmantel")]
+    [InlineData("Surf and Turf: Rinderfilet und Garnelen mit Pute")]
+    [InlineData("Vegetarisches Geschnetzeltes")]
+    [InlineData("Veganes Hähnchen-Curry")]
+    public void TitleWithoutOneSpecies_SettlesNothing(string title) =>
+        Assert.Null(Matcher.SpeciesOfTitle(title));
+
+    [Theory]
+    [InlineData("brustfilet", "400 g Brustfilet")]
+    [InlineData("hackfleisch", "500 g Hackfleisch")]
+    [InlineData("fleisch", "800 g Fleisch, gewürfelt")]
+    [InlineData("schnitzel", "4 Schnitzel")]
+    [InlineData("keule", "2 Keulen")]
+    public void GenericCutsAndMince_AreSettledByTitle(string canonical, string raw) =>
+        Assert.True(Matcher.SettlesByTitle(canonical, raw), raw);
+
+    [Theory]
+    [InlineData("hackfleisch", "500 g Hackfleisch, gemischt")]
+    [InlineData("hackfleisch", "500 g gemischtes Hackfleisch")]
+    [InlineData("wurst", "200 g Wurst")]
+    [InlineData("gelatine", "4 Blatt Gelatine")]
+    [InlineData("rindfleisch", "500 g Rindfleisch")]
+    [InlineData("haehnchenbrust", "400 g Hähnchenbrust")]
+    [InlineData("lachsfiletstreifen", "300 g Lachsfiletstreifen")]
+    [InlineData("tomate", "2 Tomaten")]
+    public void NamedSpeciesMixesAndProducts_KeepTheirOwnTraits(string canonical, string raw) =>
+        Assert.False(Matcher.SettlesByTitle(canonical, raw), raw);
+
+    [Fact]
+    public void MixedMince_IsCertainlyMammalMeat()
+    {
+        var match = Matcher.Match("hackfleisch", "500 g gemischtes Hackfleisch");
+        Assert.True(match.Contains.HasFlag(FoodTraits.MammalMeat));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Pork));
+    }
+
+    [Fact]
+    public void PoultryTitle_CutIsNoMammalMeatAndNeedsNoLabelCheckForIt()
+    {
+        var plain = Kb.LookupProfile("brustfilet", "400 g Brustfilet")!;
+        Assert.True(plain.MayContain.HasFlag(FoodTraits.MammalMeat));
+
+        var titled = Kb.ForTitle("Hähnchen-Curry")!;
+        var profile = titled.LookupProfile("brustfilet", "400 g Brustfilet")!;
+        Assert.Equal(FoodTraits.None, profile.MayContain & MeatKinds.All);
+        Assert.True(profile.Contains.HasFlag(FoodTraits.Meat));
+        Assert.DoesNotContain(titled.FindAll("brustfilet", "400 g Brustfilet", CookingContext.Any), s => s.LabelCheck);
+        Assert.Contains(titled.FindAll("brustfilet", "400 g Brustfilet", CookingContext.Any), s => s.ToDisplay == "Fester Tofu");
+    }
+
+    [Fact]
+    public void BeefTitle_MinceIsMammalMeatButNoPork()
+    {
+        var profile = Kb.ForTitle("Rinds-Hackbraten")!.LookupProfile("hackfleisch", "500 g Hackfleisch")!;
+        Assert.True(profile.Contains.HasFlag(FoodTraits.MammalMeat));
+        Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Pork));
+    }
+
+    [Fact]
+    public void PorkTitle_CutIsPork()
+    {
+        var profile = Kb.ForTitle("Schweinsbraten")!.LookupProfile("schnitzel", "4 Schnitzel")!;
+        Assert.True(profile.Contains.HasFlag(FoodTraits.Pork));
+    }
+
+    [Fact]
+    public void TitledKnowledge_LeavesOtherLinesAlone()
+    {
+        var titled = Kb.ForTitle("Hähnchen-Curry")!;
+        Assert.Equal(Kb.LookupProfile("wurst", "200 g Wurst"), titled.LookupProfile("wurst", "200 g Wurst"));
+        Assert.Equal(Kb.GapOf("tomate", "2 Tomaten"), titled.GapOf("tomate", "2 Tomaten"));
+    }
+
+    [Fact]
+    public void TitleWithoutSpecies_HasNoTitledKnowledge() =>
+        Assert.Null(Kb.ForTitle("Spaghetti Bolognese"));
+}

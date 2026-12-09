@@ -42,6 +42,14 @@ and [`automation/operations.md`](automation/operations.md).
 
 If the secrets are missing, the deploy workflow skips the run with a warning.
 
+### Reminders (web push)
+
+The daily reminder (ADR 0049) needs no manual setup: the first deploy creates a VAPID key
+pair and stores it only as the Fly secret `VAPID_PRIVATE_KEY` (the app derives the public
+key from it). Never replace it: a new key ends every device's subscription. The workflow
+`reminders.yml` wakes the app every 30 minutes with `POST /ops/erinnerungen` and the same
+`SITE_PASSWORD`; `/ops/status` shows `reminders.lastRunAt`, so a stopped workflow is visible.
+
 ## LLM for edge cases during import
 
 Whether an ingredient carries a dish (`defining`) is first decided by a

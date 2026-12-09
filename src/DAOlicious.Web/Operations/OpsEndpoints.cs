@@ -19,7 +19,8 @@ public static class OpsEndpoints
         var paths = app.ServiceProvider.GetRequiredService<OpsPaths>();
         _ = app.MapGet("/ops/status", async (
             ErrorJournal journal, RequestTimings timings, HealthCheckService health, TimeProvider time,
-            Household.HouseholdRegistry households, Household.SignUpLimits limits, CancellationToken ct) =>
+            Household.HouseholdRegistry households, Household.SignUpLimits limits, Reminders.PushKeys pushKeys,
+            Reminders.ReminderHealth reminders, CancellationToken ct) =>
         {
             var now = time.GetUtcNow();
             var report = await health.CheckHealthAsync(ct).ConfigureAwait(false);
@@ -68,6 +69,8 @@ public static class OpsEndpoints
                     diskUsedPercent = capacity.DiskUsedPercent,
                     tight = capacity.Tight,
                 },
+                // The daily reminder's wake-ups (ADR 0049): if the workflow stops, lastRunAt falls behind.
+                reminders = new { configured = pushKeys.IsConfigured, malformedKey = pushKeys.IsMalformed, lastRunAt = reminders.LastRunAt, last = reminders.LastResult },
                 // Schema version stamped by the ingest vs. the newest one this app reads (docs/data-contract.md).
                 schema = new { db = Data.RecipeDbSchema.ReadVersion(paths.DbPath), app = Data.RecipeDbSchema.KnownVersion },
                 // Recipe lines no rating list knows, counted by the ingest (features/unknown-lines.md stage 1b):
