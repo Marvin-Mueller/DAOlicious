@@ -15,8 +15,8 @@ run"). Read [limits.md](limits.md) only before a `fire_trigger`.
 ## 0. Preparation
 
 1. The triage fetched `origin/master`, checked the pause switch and the usage budget
-   (it says `work=no` on `new_work=no` or `finish_only=yes`: the backlog can wait while
-   usage runs ahead).
+   (it says `work=no` on `new_work=no` or `finish_only=yes`: the backlog can wait near
+   the weekly usage cap or the daily fire budget).
 2. GitHub only through `gh api` (REST). Push only to `auto/ideas-<date-time>`.
    If a PR with branch `auto/ideas-…` is already open: only add section 4 (cleanup)
    in that PR, start nothing new otherwise.
