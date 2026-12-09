@@ -121,7 +121,7 @@ their structural decision above, their design moved to
 - 0060 Step photos and videos: source images stored per step at ingest, own photos as household extras: moved to [features/step-media.md](../features/step-media.md)
 - 0061 Plate photo: today's dishes first, a photo only picks among the household's own recipes: moved to [features/plate-photo.md](../features/plate-photo.md)
 - 0062 Our version of a recipe: a household base text next to the original: moved to [plans/our-version.md](../plans/our-version.md)
-- 0063 Nutrient gaps: compare the person with their own weeks before the phase, fibre and calcium only: moved to [plans/nutrient-gaps.md](../plans/nutrient-gaps.md)
+- 0063 Nutrient gaps: compare the person with their own weeks before the phase, fibre and calcium only: moved to [features/nutrient-gaps.md](../features/nutrient-gaps.md)
 - 0064 Shopping together: a split of the trip on top of the live list, no new channel: moved to [features/shopping-together.md](../features/shopping-together.md)
 - 0065 One trip, several markets: a market per line and an ordered trip: moved to [plans/multi-market-trip.md](../plans/multi-market-trip.md)
 - 0066 Restaurant memory: a household store next to the menus, answers like "Tolerated it?": moved to [features/restaurant-memory.md](../features/restaurant-memory.md)
