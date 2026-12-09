@@ -42,6 +42,10 @@ Keep the groups and comment headers in the files.
 - Traits: the longest word part wins. Always check a new word part against false matches
   ("wein" in "Schwein") and add the cases to the golden set
   `tests/DAOlicious.Knowledge.Tests/Golden/traits-golden.txt`.
+- Substitute gaps: every entry with a trait or a high lactose load either has a substitute
+  that fixes it or is listed in `tests/DAOlicious.Knowledge.Tests/Golden/substitute-gaps.txt`
+  under a `## deliberate:` or `## open:` reason (`SubstituteGapTests`). A new swap that
+  closes a gap removes its line there; a new entry without a swap adds one.
 - Nutrition mapping (`nutrition-foods.json`): every new entry, piece weight, unit or density
   gets real lines with the expected food and grams in
   `tests/DAOlicious.Knowledge.Tests/Golden/nutrition-golden.txt` (`GoldenSet_CoversEveryCountedFood`);
