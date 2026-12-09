@@ -48,6 +48,16 @@
     "fixes": ["Lactose"],
     "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
+  {
+    "fromCanonical": "creme fraiche",
+    "toDisplay": "Kokosmilch (vollfett)",
+    "context": "Sauce",
+    "quality": "Acceptable",
+    "note": "Bindet gut in Saucen, leicht kokosiger Eigengeschmack; auch histaminfrei.",
+    "fixes": ["Lactose", "Milk", "Histamine"],
+    "toCanonical": "kokosmilch",
+    "product": "In der Dose mit mindestens 15 % Fett und ohne Verdickungsmittel, nicht der Kokosdrink aus dem Getränkeregal."
+  },
 
   // --- Cream / Rahm / whipping cream (contains lactose, low histamine) ---
   {
@@ -113,6 +123,7 @@
     "quality": "Acceptable",
     "note": "Löst Laktose; ersetzt zugleich die rohe durch pasteurisierte Milch (histaminärmer), Charakter leicht anders.",
     "fixes": ["Lactose", "Histamine"],
+    "toCanonical": "laktosefreie milch",
     "product": "Gibt es frisch im Kühlregal und als haltbare Milch; zum Kochen und Backen gehen beide gleich gut."
   },
   {
@@ -257,6 +268,42 @@
     "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Säuerung bleibt.",
     "fixes": ["Lactose"],
     "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
+  },
+  {
+    "fromCanonical": "buttermilch",
+    "toDisplay": "Sojadrink mit Zitronensaft",
+    "context": "Any",
+    "quality": "Acceptable",
+    "note": "1 EL Zitronensaft auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch.",
+    "fixes": ["Lactose", "Milk"],
+    "toCanonical": "sojadrink"
+  },
+  {
+    "fromCanonical": "buttermilch",
+    "toDisplay": "Haferdrink mit Zitronensaft",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "1 EL Zitronensaft auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das.",
+    "fixes": ["Lactose", "Milk"],
+    "toCanonical": "haferdrink"
+  },
+  {
+    "fromCanonical": "angesäuerte buttermilch",
+    "toDisplay": "Sojadrink mit Zitronensaft",
+    "context": "Any",
+    "quality": "Acceptable",
+    "note": "1 EL Zitronensaft auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch.",
+    "fixes": ["Lactose", "Milk"],
+    "toCanonical": "sojadrink"
+  },
+  {
+    "fromCanonical": "angesäuerte buttermilch",
+    "toDisplay": "Haferdrink mit Zitronensaft",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "1 EL Zitronensaft auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das.",
+    "fixes": ["Lactose", "Milk"],
+    "toCanonical": "haferdrink"
   },
   {
     "fromCanonical": "kondensmilch",
