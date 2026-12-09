@@ -211,6 +211,21 @@ _SHAKSHUKA = [
             ["Tomaten köcheln.", "Die Eier aufschlagen und in die Sauce gleiten lassen."],
         ),
         ("400 g Tomaten für die Sauce", "tomate", ["Eier in die Mulden geben und pochieren."]),
+        (
+            "800 g Tomaten",
+            "tomate",
+            [_SHAKSHUKA[1], "Mit einem Löffel 4 Mulden formen und in jede Mulde ein Ei schlagen."],
+        ),
+        (
+            "800 g Tomaten",
+            "tomate",
+            [_SHAKSHUKA[1], "Mulden formen und je ein Ei hineingleiten lassen."],
+        ),
+        (
+            "800 g Tomaten",
+            "tomate",
+            [_SHAKSHUKA[1], "Eier auf der Tomatenmischung verteilen und stocken lassen."],
+        ),
     ],
 )
 def test_tomato_base_with_eggs_cooked_in_it_is_the_dish_not_a_sauce(
@@ -218,6 +233,18 @@ def test_tomato_base_with_eggs_cooked_in_it_is_the_dish_not_a_sauce(
 ) -> None:
     # Shakshuka: the core rule's example of Red; no sauce swap may apply (#433).
     assert detect_context(line, name, instructions) == ANY
+
+
+@pytest.mark.parametrize(("line", "name"), [("800 g Tomaten", "tomate"), ("500 g Passata", "passata")])
+def test_eggs_in_a_pasta_dough_are_no_dish_base(line: str, name: str) -> None:
+    # Fresh pasta: the flour well takes the eggs, the tomato sauce keeps its swap (#433).
+    steps = [
+        "Mehl auf die Arbeitsfläche geben, eine Mulde formen, die Eier hineinschlagen und zu einem Teig kneten.",
+        "Tomaten mit Zwiebeln zu einer Sauce einkochen.",
+        "Passata zur Sauce geben.",
+        "Pasta kochen und mit der Sauce servieren.",
+    ]
+    assert detect_context(line, name, steps) == SAUCE
 
 
 def test_eggs_do_not_touch_other_sauce_lines() -> None:

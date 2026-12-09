@@ -173,10 +173,13 @@ _KEYWORD_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
 # Passata is a sauce base by nature, so it counts as 'sauce' unless it is such a dish base.
 _TOMATO_BASE = re.compile(r"tomat|passata|pelati|pomodor")
 _PASSATA = re.compile(r"passata")
-_EGG = re.compile(r"(?<!\w)eier?(?!\w)|(?<!\w)eigelb")
+# "ein Ei", "die Eier", "den Eiern", "Eigelb"; never "ein" or "einer".
+_EGG = re.compile(r"(?<!\w)ei(?:er|ern)?(?!\w)|(?<!\w)eigelb")
+# A dough made in a flour well ("eine Mulde formen, die Eier hineinschlagen") is no dish base.
+_DOUGH = re.compile(r"mehl|teig")
 _COOKED_IN_IT = re.compile(
-    r"hineinschlagen|hineingleiten|hineingeben|hineinsetzen|mulde|darin\s+(?:stocken|pochieren|garen)|"
-    r"(?<!\w)(?:auf|in)\s+(?:die|der)\s+(?:sauce|soße|sosse|tomaten)\S*\s+(?:schlagen|geben|gleiten|setzen)|pochier"
+    r"hineinschlagen|hineingleiten|hineingeben|hineinsetzen|mulde|stocken|pochier|"
+    r"(?<!\w)(?:auf|in)\s+(?:die|der)\s+(?:sauce|soße|sosse|tomaten)\S*\s+(?:schlagen|geben|gleiten|setzen)"
 )
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 # Clauses of one sentence: "Eier unterrühren, Sahne steif schlagen" stirs the eggs, not the cream.
@@ -258,7 +261,10 @@ def _fixed_context(raw_line: str, name: str, instructions: Sequence[str]) -> str
 
 def _eggs_cooked_in_it(instructions: Sequence[str]) -> bool:
     """Whether a step cooks eggs in the base ("Mulden formen, Eier hineinschlagen")."""
-    return any(_EGG.search(s) and _COOKED_IN_IT.search(s) for s in _sentences(instructions or ()))
+    return any(
+        _EGG.search(s) and _COOKED_IN_IT.search(s) and not _DOUGH.search(s)
+        for s in _sentences(instructions or ())
+    )
 
 
 def _is_cream(name: str) -> bool:
