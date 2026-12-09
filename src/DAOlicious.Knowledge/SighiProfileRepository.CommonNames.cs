@@ -8,8 +8,10 @@ namespace DAOlicious.Knowledge;
 /// the list's "Pflanzenöle", "Zitronensaft" one of its "Zitrusfrüchte", "Schnittlauch" one of
 /// its "Küchenkräuter (frisch oder getrocknet)", "Rüebli" one of "Gemüse (alle übrigen, frisch
 /// oder tiefgekühlt)". Swiss names point to the listed food ("Vollrahm" → "Sahne (Rahm)").
-/// Only names whose list entry is evident from the entry's own wording; spices the list does
-/// not name (pepper, nutmeg, cinnamon) stay a histamine gap. Histamine only.
+/// Only names whose list entry is evident from the entry's own wording. Where the full SIGHI
+/// food list rates a food the 4-page list covers through one of these entries (onion, wheat,
+/// pork), the 4-page list wins: the cache carries the full list only for foods it leaves out
+/// (DAOlicious-data README). Histamine only.
 /// </summary>
 public sealed partial class SighiProfileRepository
 {
@@ -27,8 +29,18 @@ public sealed partial class SighiProfileRepository
     {
         var groups = new (string Target, string[] Names)[]
         {
+            ("schweinefleisch frisch", ["schweinsmedaillon", "schweinefleisch", "schwein", "schweinsfilet", "schweinefilet", "schweinsbraten",
+                "schweinebraten", "schweinenacken", "schweinshals", "schweinebauch", "schweinsplätzli", "schweineschnitzel",
+                "schweinsschnitzel", "schweinsgeschnetzeltes", "schweinsvoressen", "schweinsragout"]),
+            ("rindfleisch frisch", ["roastbeef", "rindsfilet", "rindsvoressen", "rindsragout", "rindsgulasch"]),
+            ("innereien", ["nierli", "kalbsnierli", "niere", "kutteln"]),
+            ("kochschinken", ["hinterschinken"]),
+            ("thunfisch", ["thon"]),
+            ("mozzarella", ["mozzarella-perlen", "mozzarellaperlen", "mozzarellakugeln"]),
+            ("konfitüre", ["apfelgelee"]),
+            ("säfte verträglich", ["cassissaft"]),
             ("sahne", ["vollrahm", "halbrahm", "doppelrahm", "kaffeerahm", "saucenhalbrahm", "schlagrahm"]),
-            ("sauerrahm", ["saurer halbrahm", "saurer rahm", "sauerhalbrahm"]),
+            ("sauerrahm", ["saurer halbrahm", "saurer rahm", "sauerhalbrahm", "schmand"]),
             ("pasteurisierte milch", ["milch", "vollmilch", "halbfettmilch", "magermilch"]),
             ("angesäuerte buttermilch", ["buttermilch"]),
             ("joghurt", ["jogurt"]),
@@ -37,20 +49,27 @@ public sealed partial class SighiProfileRepository
             ("ei", ["eier", "eigelb", "eiweiss", "eiklar"]),
             ("knoblauch", ["knoblauchzehe"]),
             ("getreide", ["mehl", "weissmehl", "halbweissmehl", "ruchmehl", "vollkornmehl", "dinkelmehl",
-                "weizenmehl", "roggenmehl", "zopfmehl", "knöpflimehl", "spätzlimehl", "couscous", "bulgur"]),
-            ("backwaren", ["paniermehl", "panko", "brösmeli", "semmelbrösel"]),
+                "weizenmehl", "roggenmehl", "zopfmehl", "knöpflimehl", "spätzlimehl", "couscous", "bulgur", "weizen",
+                "roggen", "gerste", "graupen", "rollgerste", "griess", "grieß", "weizengriess", "hartweizengriess",
+                "dunst", "weizenmehl type 405", "weizenmehl type 550", "weizenmehl type 1050", "mehl type 405",
+                "weizenvollkornmehl", "weichweizenmehl", "kuchenmehl", "pizzamehl"]),
+            ("backwaren", ["paniermehl", "panko", "brösmeli", "semmelbrösel", "butterkeks", "keks", "löffelbiskuit",
+                "zwieback", "biskuit", "guetzli", "butterguetzli", "biskuitboden", "tortenboden", "tortilla",
+                "weizentortilla", "blätterteig", "strudelteig", "kuchenteig", "mürbeteig"]),
             ("maisstärke", ["maizena"]),
             ("erbse", ["erbsli"]),
-            ("teigwaren", ["pasta", "nudel", "spaghetti", "penne", "hörnli", "cannelloni"]),
+            ("teigwaren", ["pasta", "nudel", "spaghetti", "penne", "hörnli", "cannelloni", "bandnudel", "eiernudel",
+                "mie-nudel", "mienudel", "tagliatelle", "fusilli", "makkaroni", "lasagneblatt", "lasagneblätter", "spätzli",
+                "knöpfli", "pastateig", "farfalle", "rigatoni", "linguine", "fettuccine", "orecchiette"]),
             ("pflanzenöl", ["öl", "olivenöl", "rapsöl", "sonnenblumenöl", "sesamöl", "maiskeimöl", "distelöl",
-                "traubenkernöl", "bratöl", "speiseöl"]),
+                "traubenkernöl", "bratöl", "speiseöl", "erdnussöl"]),
             ("zitrusfrucht", ["zitrone", "zitronensaft", "zitronenschale", "zitronenzeste", "limette", "limettensaft",
                 "limettenschale", "clementine", "mandarine"]),
             ("küchenkräuter", ["kräuter", "petersilie", "schnittlauch", "basilikum", "basilikumblätter", "rosmarin",
                 "rosmarinnadeln", "thymian", "thymianblättchen", "salbei", "salbeiblätter", "koriander",
                 "korianderblättchen", "dill", "minze", "pfefferminze", "zitronenmelisse", "oregano", "majoran",
-                "estragon", "kerbel", "liebstöckel", "lorbeer", "lorbeerblatt", "bärlauch"]),
-            ("gemüse allgemein", ["zwiebel", "schalotte", "bundzwiebel", "frühlingszwiebel", "lauch", "rüebli",
+                "estragon", "kerbel", "liebstöckel", "lorbeer", "lorbeerblatt", "lorbeerblätter", "oreganoblättchen", "oreganoblätter", "bärlauch"]),
+            ("gemüse allgemein", ["zwiebel", "schalotte", "bundzwiebel", "frühlingszwiebel", "lauchzwiebel", "lauch", "rüebli",
                 "bundrüebli", "karotte", "möhre", "fenchel", "zucchini", "zucchetti", "kohlrabi", "sellerie",
                 "knollensellerie", "stangensellerie", "blumenkohl", "broccoli", "brokkoli", "kabis", "weisskabis",
                 "rotkabis", "wirz", "federkohl", "grünkohl", "rosenkohl", "chinakohl", "pak-choi", "pak choi",
@@ -58,14 +77,21 @@ public sealed partial class SighiProfileRepository
                 "spargel", "mangold", "rande", "pastinake", "süsskartoffel", "rucola", "nüsslisalat", "kopfsalat",
                 "eisbergsalat", "lattich", "chicorée"]),
             ("scharfe gewürze", ["chili", "peperoncino", "cayennepfeffer", "chiliflocken", "chilipulver"]),
-            ("walnuss", ["baumnuss", "baumnusskern"]),
-            ("nüsse", ["haselnuss", "mandel", "mandelblättchen", "mandelstifte", "pistazie", "pekannuss", "paranuss"]),
+            ("walnuss", ["baumnuss", "baumnusskern", "baumnusshälfte", "walnusskern", "walnusshälfte"]),
+            ("nüsse", ["haselnuss", "mandel", "mandelblättchen", "mandelstifte", "mandelstift", "mandelsplitter", "mandelmehl",
+                "mandelmus", "mandelkern", "rauchmandel", "haselnusskern", "haselnussmus", "pistazie", "pekannuss", "paranuss"]),
+            ("pilze", ["shiitake", "austernpilz", "kräuterseitling", "pfifferling", "eierschwämmli", "eierschwamm",
+                "waldpilz", "mischpilz", "enoki", "pilz"]),
+            ("tierische fette", ["butterschmalz", "bratbutter", "ghee", "schweineschmalz", "gänseschmalz", "schmalz"]),
+            ("schwarztee", ["schwarzer tee", "earl grey tee", "earl grey", "assam", "darjeeling"]),
+            ("mate-tee", ["mate", "mate tee"]),
             ("apfel", ["äpfel"]),
             ("kokosnuss", ["kokosraspel", "kokosflocken"]),
             ("agavendicksaft", ["agavensirup"]),
             ("hähnchenschenkel", ["pouletschenkel", "poulet-unterschenkel", "poulet-oberschenkel"]),
             ("geflügelfleisch frisch", ["poulet", "pouletbrust", "pouletbrüstli", "pouletfleisch"]),
-            ("hackfleisch vorverpackt", ["hackfleisch"]),
+            ("hackfleisch vorverpackt", ["hackfleisch", "rinderhackfleisch", "rindshackfleisch", "schweinehackfleisch",
+                "schweinshackfleisch", "kalbshackfleisch", "putenhackfleisch", "gemischtes hackfleisch", "hackfleisch gemischt"]),
             ("kotelette", ["kotelett", "schweinskotelett"]),
             ("speck", ["speckwürfeli", "specktranche"]),
             ("salami", ["chorizo"]),
@@ -104,7 +130,7 @@ public sealed partial class SighiProfileRepository
             words.RemoveAt(words.Count - 1);
         }
 
-        return words.Count == 0 || words.Any(w => ProcessedMarkers.Any(m => w.StartsWith(m, StringComparison.Ordinal)))
+        return words.Count == 0 || IsNotPepper(words) || words.Any(w => ProcessedMarkers.Any(m => w.StartsWith(m, StringComparison.Ordinal)))
             ? null
             : Known(words[^1]);
     }

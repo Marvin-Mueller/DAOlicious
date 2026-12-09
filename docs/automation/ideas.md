@@ -226,7 +226,6 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 ## Needs Marvin
 
-- 2026-12-09 · **Full SIGHI food list for spices**: the histamine list in DAOlicious-data comes from the 4-page SIGHI summary, which does not name pepper (in half of all recipes), nutmeg, cinnamon, caraway, sesame or baking powder; they stay "not on the histamine list". Only the full SIGHI food list can rate them (it must not be guessed); if Marvin has it, add it to DAOlicious-data (accuracy audit 2026-12-09).
 - 2026-12-08 · **Ask the chains for product data**: once the app is public, ask Migros and Coop for access to their product data (the only way per `docs/product/shop-sites-research.md`); the request goes out under Marvin's name (idea from #206).
 - 2026-12-08 · **Apple developer account**: needed only when the native app should run on Marvin's iPhone through TestFlight (wish 18g; 99 USD per year; Google Play 25 USD once for the store). Marvin decided 2026-12-08: later; 18a–18f run without it.
 

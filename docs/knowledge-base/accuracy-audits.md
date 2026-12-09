@@ -26,6 +26,7 @@ the numbers can be compared. Run by the idea agent as core source C1
 | Date | Recipes | Lines | No canonical name | Unknown to the KB | Wrong name (sample) | Doubtful flags | Missed hidden | Notes |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-09 | 100 (50 Fooby, 50 Betty Bossi) | 1087 | 0 | 271 lines unknown, 375 not on the histamine list; after the fixes 138 and 105 | 4 of 50; after the fixes 1 of 50 | 6 false (beer in "halbiert" 5, Maggi in "Formaggini" 1), 1 missed allergen (fish in "Eglifilets") | 2 (soy sauce in teriyaki sauce, aged cheese in pesto) | First run, details below |
+| 2026-12-09 (b) | 80 Betty Bossi (other sample) | 851 | not counted | 93 lines unknown, 95 not on the histamine list; with the full SIGHI list 34 and 35 | not counted | not counted | not counted | Histamine coverage only, details below |
 
 ## 2026-12-09: first run
 
@@ -65,3 +66,28 @@ lime, bacon, nuts), one Green and one Yellow are now Red (clementines and bacon 
   chili sauce, tapenade, hummus.
 - Roles were not counted by hand in this run; the next run should sample 50 defining and
   garnish lines.
+
+## 2026-12-09 (b): full SIGHI food list
+
+**Sample.** 80 recipes drawn at random (fixed seed) from the Betty Bossi recipe sitemap, read
+3 s apart, scored with the real ingest before and after, nothing stored. Only the histamine
+coverage was counted.
+
+**Change.** The private histamine list now also carries the full SIGHI food compatibility
+list (2014) where the 4-page leaflet is silent: 240 → 1204 entries (spices, additives, single
+meats, fruits and vegetables). The leaflet wins wherever it rates a food, also through a
+group entry, so onion, wheat flour or pork keep the leaflet's rating; 40 names where the two
+lists differ were left to the leaflet. More everyday names point to the leaflet's entries
+(pork cuts, minced meat, pasta, doughs, black tea, offal).
+
+**Effect.** Lines with a gap 188 → 69 of 851 (unknown 93 → 34, not on the histamine list
+95 → 35). Verdicts with the default settings: 8 of 80 changed, 6 Yellow → Red (rhubarb and
+plums uncertain and defining, chickpea flour, liquorice, green curry paste, pepper), 2 Green →
+Yellow.
+
+**Left for later.**
+- Not on either list: cloves, capers, lemongrass, star anise, pine nuts, cress; stay a gap.
+- Products and doughs with ingredients that vary (bread, pizza dough, mayonnaise, ready
+  stock powder, sugar decorations): a gap until hidden ingredients cover them.
+- Role: "wenig Pfeffer" became defining because the title names "rosa Pfeffer".
+
