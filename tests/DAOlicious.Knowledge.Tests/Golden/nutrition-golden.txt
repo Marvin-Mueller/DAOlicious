@@ -1,0 +1,109 @@
+# Golden set for nutrition grams (ADR 0031): real and typical ingredient lines (mostly
+# Chefkoch) with the food they count as and the grams of the whole line.
+# Format:  ingredient line  =>  food id ; grams   |   => negligible   |   => not counted
+# Grams are for the line as written (not per serving), rounded to 0.1 g like the stored value.
+# Volumes count through the food's density (1 EL = 15 ml, 1 TL = 5 ml), a bare count through
+# the food's piece weight in nutrition-foods.json.
+# Lines marked "gap" are wrong today and pinned on purpose: when the mapping or the parser
+# learns them, the test fails and the expectation moves to the right value.
+# Any deviation fails the test. Add new cases here, not in code.
+#
+# --- mass units ---
+800 g Kartoffeln                       => kartoffel-roh ; 800
+1 kg Kartoffeln, festkochend           => kartoffel-roh ; 1000
+200 g Basmatireis                      => reis-roh ; 200
+250 g Reis                             => reis-roh ; 250
+300 g Risottoreis                      => reis-roh ; 300
+250 g Teigwaren                        => teigwaren-roh ; 250
+500 g Spaghetti                        => teigwaren-roh ; 500
+300 g Bandnudeln                       => teigwaren-roh ; 300
+400 g Penne                            => teigwaren-roh ; 400
+200 g Spiralnudeln                     => teigwaren-roh ; 200
+120 g Mehl                             => weizenmehl ; 120
+50 g Butter                            => butter ; 50
+150 g Crème fraîche                    => creme-fraiche ; 150
+200 g Naturjoghurt                     => joghurt-35 ; 200
+150 g Joghurt                          => joghurt-35 ; 150
+250 g Magerquark                       => magerquark ; 250
+100 g Junger Gouda                     => gouda-jung ; 100
+50 g Parmesan, frisch gerieben         => hartkaese ; 50
+400 g Hähnchenschenkel                 => haehnchenschenkel ; 400
+500 g Tomaten                          => tomate ; 500
+250 g Kirschtomaten                    => tomate ; 250
+100 g Zucker                           => zucker ; 100
+#
+# --- volume units through the density ---
+2 dl Jasminreis                        => reis-roh ; 170
+2 EL Mehl                              => weizenmehl ; 16.5
+1 TL Mehl                              => weizenmehl ; 2.8
+1 EL Butter                            => butter ; 13.7
+200 ml Sahne                           => sahne-30 ; 200
+2 dl Rahm                              => sahne-30 ; 200
+250 ml Schlagsahne                     => sahne-30 ; 250
+2 EL Crème fraîche                     => creme-fraiche ; 30
+500 ml Milch                           => milch-35 ; 515
+1 l Milch                              => milch-35 ; 1030
+1/2 l Milch                            => milch-35 ; 515
+100 ml laktosefreie Milch              => milch-35 ; 103
+3 EL Parmesan                          => hartkaese ; 18
+1 TL Pflanzenöl                        => rapsoel ; 4.6
+2 EL Rapsöl                            => rapsoel ; 27.6
+100 ml Rapsöl                          => rapsoel ; 92
+400 ml Kokosmilch                      => kokosmilch ; 400
+500 ml Haferdrink                      => haferdrink ; 515
+200 ml Sojadrink                       => sojadrink ; 206
+1 EL Zucker                            => zucker ; 12.8
+1 TL Salz                              => salz ; 6
+#
+# --- pieces through the piece weight ---
+4 Kartoffeln                           => kartoffel-roh ; 600
+2 große Kartoffeln                     => kartoffel-roh ; 300
+3 Frühkartoffeln                       => kartoffel-roh ; 450
+3 Eier                                 => ei ; 165
+7 Ei(er)                               => ei ; 385
+1 Ei                                   => ei ; 55
+2 Eier (Größe M)                       => ei ; 110
+4 Hähnchenschenkel                     => haehnchenschenkel ; 720
+2 Knoblauchzehen                       => knoblauch ; 8
+1 Knoblauchzehe                        => knoblauch ; 4
+3 Zehen Knoblauch                      => knoblauch ; 12
+1 Zwiebel                              => zwiebel ; 80
+2 Zwiebeln, gewürfelt                  => zwiebel ; 160
+2 Frühlingszwiebeln                    => zwiebel ; 30
+4 Tomaten                              => tomate ; 400
+#
+# --- negligible: listed, never lowers the coverage ---
+Salz                                   => negligible
+1 Prise Salz                           => negligible
+1 Prise Zucker                         => negligible
+Pfeffer                                => negligible
+1 TL Pfeffer                           => negligible
+500 ml Wasser                          => negligible
+Wasser                                 => negligible
+#
+# --- not counted on purpose: another food, never guessed ---
+500 g Süßkartoffeln                    => not counted
+100 g Mandelmehl                       => not counted
+1 Eigelb                               => not counted
+2 EL Tomatenmark                       => not counted
+1 Päckchen Vanillezucker               => not counted
+2 Karotten                             => not counted
+1 Zucchini                             => not counted
+#
+# --- gap: pinned until the mapping or the parser learns them ---
+# gap: the grade stays in the name ("weizenmehl type 405")
+250 g Weizenmehl Type 405              => not counted
+# gap: an adjective stays in the name ("weiche butter", "rote zwiebel")
+30 g weiche Butter                     => not counted
+2 EL geriebener Parmesan               => not counted
+1 rote Zwiebel                         => not counted
+# gap: package units without a weight in the mapping
+1 Würfel Butter                        => not counted
+1 Becher Sahne                         => not counted
+1 Dose Tomaten                         => not counted
+1 Dose Kokosmilch                      => not counted
+1 Bund Frühlingszwiebeln               => not counted
+1 Knolle Knoblauch                     => not counted
+1 Tasse Reis                           => not counted
+# gap: two ingredients on one line
+Salz und Pfeffer                       => not counted
