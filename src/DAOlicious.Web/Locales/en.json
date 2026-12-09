@@ -1502,7 +1502,7 @@
   "Swap.Context.Searing": "for searing",
   "Swap.ReplaceWith": "Replace with",
   "Swap.Worked": "Did the substitute work?",
-  "Swap.Worked.Hint": "Taste and cooking, not tolerance. Substitutes that work for you come first, the traffic light stays the same.",
+  "Swap.Worked.Hint": "Taste and cooking, not tolerance. Substitutes that work for you come first.",
   "Swap.Worked.Row": "{0} instead of {1}",
   "Swap.Worked.Question": "Did {0} work?",
   "Swap.Worked.Yes.State": "Worked",

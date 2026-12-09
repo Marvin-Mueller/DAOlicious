@@ -1,96 +1,104 @@
+@using DAOlicious.Data
 @using DAOlicious.Domain
 @using DAOlicious.Web.Recipes
+@inject IRecipeQuery Recipes
+@inject SubstituteExperienceStore Experience
 
 @* "How was it?" per person after cooking: "Tolerated it?" with one tap for yes or no, a note and
-   changes in a sheet, and below it the stars (docs/features/rating.md). Neither changes the traffic light.
-   Plain form posts. *@
-@if (OnlyOpen && !Rows().Any())
+   changes in a sheet, and below it the stars (docs/features/rating.md). Below the people, in the same
+   card, "Did the substitute work?" (RecipeSubstituteWorked), so there is one place to answer.
+   None of it changes the traffic light. Plain form posts. *@
+@if (OnlyOpen && !Rows().Any() && _swaps.Count == 0)
 {
     return;
 }
 <section id="@(OnlyOpen ? "vertragen-jetzt" : "vertragen")" class="section tried @(OnlyOpen ? "tried--open" : "")" aria-labelledby="@HeadingId">
     <h2 id="@HeadingId" class="section__title">@T["Recipe.Tried"]</h2>
-    <p class="hint tried__hint">@(OnlyOpen ? T["Cook.Tried.Hint"] : T["Recipe.Tried.Hint"])</p>
-    <ul class="tried__list" data-tour="recipe-stars">
-        @foreach (var (person, entry, i) in Rows())
-        {
-            var stars = StarsOf(person);
-            var sheet = $"tried-sheet-{i}";
-            <li class="tried__row">
-                <div class="tried__who">
-                    <strong class="tried__name">@person.Name</strong>
-                    @if (entry is not null)
-                    {
-                        <span class="tried__state @(entry.Tolerated ? "tried__state--ok" : "tried__state--no")">
-                            <Icon Name="@(entry.Tolerated ? "check" : "x")" />@T[entry.Tolerated ? "Recipe.Tried.Yes.State" : "Recipe.Tried.No.State"]
-                        </span>
-                        <span class="tried__date">@entry.On.ToString(T["News.DateFormat"], T.Language.Culture)</span>
-                        @if (entry.Note is { Length: > 0 } note)
+    @if (!OnlyOpen || Rows().Any())
+    {
+        <p class="hint tried__hint">@(OnlyOpen ? T["Cook.Tried.Hint"] : T["Recipe.Tried.Hint"])</p>
+        <ul class="tried__list" data-tour="recipe-stars">
+            @foreach (var (person, entry, i) in Rows())
+            {
+                var stars = StarsOf(person);
+                var sheet = $"tried-sheet-{i}";
+                <li class="tried__row">
+                    <div class="tried__who">
+                        <strong class="tried__name">@person.Name</strong>
+                        @if (entry is not null)
                         {
-                            <p class="tried__note">@note</p>
+                            <span class="tried__state @(entry.Tolerated ? "tried__state--ok" : "tried__state--no")">
+                                <Icon Name="@(entry.Tolerated ? "check" : "x")" />@T[entry.Tolerated ? "Recipe.Tried.Yes.State" : "Recipe.Tried.No.State"]
+                            </span>
+                            <span class="tried__date">@entry.On.ToString(T["News.DateFormat"], T.Language.Culture)</span>
+                            @if (entry.Note is { Length: > 0 } note)
+                            {
+                                <p class="tried__note">@note</p>
+                            }
+                        }
+                    </div>
+                    @if (entry is null)
+                    {
+                        <form class="tried__quick" method="post" action="/rezept/vertragen" data-enhance aria-label="@T["Recipe.Tried.Question", person.Name]">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="recipeId" value="@RecipeId" />
+                            <input type="hidden" name="personId" value="@person.Id" />
+                            <button type="submit" name="tolerated" value="true" class="btn btn--secondary"><Icon Name="check" />@T["Recipe.Tried.Yes"]</button>
+                            <button type="submit" name="tolerated" value="false" class="btn btn--secondary"><Icon Name="x" />@T["Recipe.Tried.No"]</button>
+                        </form>
+                    }
+                    else if (!OnlyOpen)
+                    {
+                        <button type="button" class="btn btn--quiet" popovertarget="@sheet" aria-label="@T["Recipe.Tried.EditFor", person.Name]">
+                            <Icon Name="pencil" />@T["Recipe.Note.Edit"]
+                        </button>
+                        <form id="@sheet" popover class="sheet" method="post" action="/rezept/vertragen" data-enhance aria-labelledby="@($"{sheet}-title")">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="recipeId" value="@RecipeId" />
+                            <input type="hidden" name="personId" value="@person.Id" />
+                            <div class="sheet__head">
+                                <h2 id="@($"{sheet}-title")" class="sheet__title">@T["Recipe.Tried.Question", person.Name]</h2>
+                                <button type="button" class="btn btn--quiet" popovertarget="@sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
+                            </div>
+                            <fieldset class="field">
+                                <legend class="visually-hidden">@T["Recipe.Tried.Question", person.Name]</legend>
+                                <div class="segmented segmented--fill segmented--radio">
+                                    <label class="segmented__item">
+                                        <input type="radio" name="tolerated" value="true" checked="@entry.Tolerated" class="visually-hidden" />@T["Recipe.Tried.Yes.State"]
+                                    </label>
+                                    <label class="segmented__item">
+                                        <input type="radio" name="tolerated" value="false" checked="@(!entry.Tolerated)" class="visually-hidden" />@T["Recipe.Tried.No.State"]
+                                    </label>
+                                </div>
+                            </fieldset>
+                            <div class="field">
+                                <label for="@($"{sheet}-note")" class="field__label">@T["Recipe.Tried.Note"]</label>
+                                <input id="@($"{sheet}-note")" name="note" class="input" maxlength="@TriedEntry.MaxNoteLength"
+                                       value="@entry.Note" placeholder="@T["Recipe.Tried.Note.Placeholder"]" />
+                            </div>
+                            <div class="sheet__actions">
+                                <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+                                <button type="submit" name="delete" value="true" class="btn btn--quiet btn--block">@T["Recipe.Tried.Delete"]</button>
+                            </div>
+                        </form>
+                        @if (entry is { Tolerated: false } && Suspects?.GetValueOrDefault(person.Id) is { Count: > 0 } suspects)
+                        {
+                            @Learn(person, suspects, $"{sheet}-learn")
                         }
                     }
-                </div>
-                @if (entry is null)
-                {
-                    <form class="tried__quick" method="post" action="/rezept/vertragen" data-enhance aria-label="@T["Recipe.Tried.Question", person.Name]">
-                        <AntiforgeryToken />
-                        <input type="hidden" name="recipeId" value="@RecipeId" />
-                        <input type="hidden" name="personId" value="@person.Id" />
-                        <button type="submit" name="tolerated" value="true" class="btn btn--secondary"><Icon Name="check" />@T["Recipe.Tried.Yes"]</button>
-                        <button type="submit" name="tolerated" value="false" class="btn btn--secondary"><Icon Name="x" />@T["Recipe.Tried.No"]</button>
-                    </form>
-                }
-                else if (!OnlyOpen)
-                {
-                    <button type="button" class="btn btn--quiet" popovertarget="@sheet" aria-label="@T["Recipe.Tried.EditFor", person.Name]">
-                        <Icon Name="pencil" />@T["Recipe.Note.Edit"]
-                    </button>
-                    <form id="@sheet" popover class="sheet" method="post" action="/rezept/vertragen" data-enhance aria-labelledby="@($"{sheet}-title")">
-                        <AntiforgeryToken />
-                        <input type="hidden" name="recipeId" value="@RecipeId" />
-                        <input type="hidden" name="personId" value="@person.Id" />
-                        <div class="sheet__head">
-                            <h2 id="@($"{sheet}-title")" class="sheet__title">@T["Recipe.Tried.Question", person.Name]</h2>
-                            <button type="button" class="btn btn--quiet" popovertarget="@sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
-                        </div>
-                        <fieldset class="field">
-                            <legend class="visually-hidden">@T["Recipe.Tried.Question", person.Name]</legend>
-                            <div class="segmented segmented--fill segmented--radio">
-                                <label class="segmented__item">
-                                    <input type="radio" name="tolerated" value="true" checked="@entry.Tolerated" class="visually-hidden" />@T["Recipe.Tried.Yes.State"]
-                                </label>
-                                <label class="segmented__item">
-                                    <input type="radio" name="tolerated" value="false" checked="@(!entry.Tolerated)" class="visually-hidden" />@T["Recipe.Tried.No.State"]
-                                </label>
-                            </div>
-                        </fieldset>
-                        <div class="field">
-                            <label for="@($"{sheet}-note")" class="field__label">@T["Recipe.Tried.Note"]</label>
-                            <input id="@($"{sheet}-note")" name="note" class="input" maxlength="@TriedEntry.MaxNoteLength"
-                                   value="@entry.Note" placeholder="@T["Recipe.Tried.Note.Placeholder"]" />
-                        </div>
-                        <div class="sheet__actions">
-                            <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
-                            <button type="submit" name="delete" value="true" class="btn btn--quiet btn--block">@T["Recipe.Tried.Delete"]</button>
-                        </div>
-                    </form>
-                    @if (entry is { Tolerated: false } && Suspects?.GetValueOrDefault(person.Id) is { Count: > 0 } suspects)
+                    <StarRow RecipeId="@RecipeId" Person="person" Stars="stars" />
+                    @if (string.Equals(Noted, person.Id, StringComparison.Ordinal))
                     {
-                        @Learn(person, suspects, $"{sheet}-learn")
+                        <p class="tried__noted" role="status">
+                            <Icon Name="check" />@T["Recipe.Tried.Suspects.Noted", person.Name]
+                            <a href="/profile">@T["Recipe.Tried.Suspects.Profile"]</a>
+                        </p>
                     }
-                }
-                <StarRow RecipeId="@RecipeId" Person="person" Stars="stars" />
-                @if (string.Equals(Noted, person.Id, StringComparison.Ordinal))
-                {
-                    <p class="tried__noted" role="status">
-                        <Icon Name="check" />@T["Recipe.Tried.Suspects.Noted", person.Name]
-                        <a href="/profile">@T["Recipe.Tried.Suspects.Profile"]</a>
-                    </p>
-                }
-            </li>
-        }
-    </ul>
+                </li>
+            }
+        </ul>
+    }
+    <RecipeSubstituteWorked RecipeId="@RecipeId" Rows="_swaps" />
     @if (!OnlyOpen)
     {
         <a class="tried__diary" href="@DAOlicious.Web.Diary.DiaryEndpoints.PagePath">@T["Diary.Open"]<Icon Name="chevron-right" /></a>
@@ -118,6 +126,12 @@
     /// nothing is rendered when everyone answered both. Changes and notes stay on the recipe page.
     /// </summary>
     [Parameter] public bool OnlyOpen { get; set; }
+
+    /// <summary>The party cooking settings: their substitutes are asked about in "Did the substitute work?".</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<IntoleranceSettings> Audience { get; set; } = [];
+
+    /// <summary>The language the recipe is shown in (names of ingredient and substitute).</summary>
+    [Parameter, EditorRequired] public ContentLanguage Language { get; set; } = ContentLanguage.Original;
 
     /// <summary>Likely causes per person who did not tolerate it (<see cref="TriedSuspects"/>); null = none.</summary>
     [Parameter] public IReadOnlyDictionary<string, IReadOnlyList<ToleranceSuspect>>? Suspects { get; set; }
@@ -148,6 +162,19 @@
             <button type="submit" class="btn btn--secondary">@T["Recipe.Tried.Suspects.Save"]</button>
         </form>
     };
+
+    private IReadOnlyList<SubstituteWorkedRow> _swaps = [];
+
+    protected override void OnParametersSet()
+    {
+        // Keys are the German names; the shown names come from the same recipe in the shown language.
+        var german = Recipes.GetById(RecipeId);
+        var shown = Language.IsOriginal ? german : Recipes.GetById(RecipeId, Language);
+        var rows = german is null || shown is null
+            ? []
+            : SubstituteWorked.Rows(german, shown, Audience, Experience.ForRecipe(RecipeId));
+        _swaps = OnlyOpen ? [.. rows.Where(r => r.Answer is null)] : rows;
+    }
 
     private string HeadingId => OnlyOpen ? "tried-open-heading" : "tried-heading";
 
