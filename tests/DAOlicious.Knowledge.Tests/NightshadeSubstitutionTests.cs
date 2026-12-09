@@ -14,7 +14,7 @@ public class NightshadeSubstitutionTests
 
     [Theory]
     [InlineData("Tomaten", CookingContext.Sauce, "Kürbis (püriert)")]
-    [InlineData("Passata", CookingContext.Any, "Kürbis (püriert)")]
+    [InlineData("Passata", CookingContext.Sauce, "Kürbis (püriert)")]
     [InlineData("Pelati", CookingContext.Sauce, "Kürbis (püriert)")]
     [InlineData("Kartoffeln", CookingContext.Any, "Süsskartoffel")]
     [InlineData("mehligkochende Kartoffeln", CookingContext.Baking, "Süsskartoffel")]
@@ -63,7 +63,7 @@ public class NightshadeSubstitutionTests
 
     [Theory]
     [InlineData("800 g Tomaten", "Tomaten", CookingContext.Sauce)]
-    [InlineData("500 g Passata", "Passata", CookingContext.Any)]
+    [InlineData("500 g Passata", "Passata", CookingContext.Sauce)]
     public void TomatoSauceBase_IsYellowForHistamine(string raw, string canonical, CookingContext context)
     {
         var histamine = new IntoleranceSettings(true, false, true);

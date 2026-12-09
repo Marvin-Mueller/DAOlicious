@@ -190,3 +190,57 @@ def test_plant_cream_whipped_is_raw_topping_sour_cream_is_not() -> None:
         detect_context("200 g Sauerrahm", "sauerrahm", ["Sauerrahm glatt aufschlagen."])
         != RAW_TOPPING
     )
+
+
+_SHAKSHUKA = [
+    "Zwiebel und Paprika in Olivenöl anbraten.",
+    "Tomaten dazugeben und 10 Minuten zu einer dicken Sauce einkochen.",
+    "Mulden formen, Eier hineinschlagen und stocken lassen.",
+]
+
+
+@pytest.mark.parametrize(
+    ("line", "name", "instructions"),
+    [
+        ("800 g Tomaten", "tomate", _SHAKSHUKA),
+        ("500 g Passata", "passata", _SHAKSHUKA),
+        ("1 Dose Pelati", "pelati", _SHAKSHUKA),
+        (
+            "4 Tomaten",
+            "tomate",
+            ["Tomaten köcheln.", "Die Eier aufschlagen und in die Sauce gleiten lassen."],
+        ),
+        ("400 g Tomaten für die Sauce", "tomate", ["Eier in die Mulden geben und pochieren."]),
+    ],
+)
+def test_tomato_base_with_eggs_cooked_in_it_is_the_dish_not_a_sauce(
+    line: str, name: str, instructions: list[str]
+) -> None:
+    # Shakshuka: the core rule's example of Red; no sauce swap may apply (#433).
+    assert detect_context(line, name, instructions) == ANY
+
+
+def test_eggs_do_not_touch_other_sauce_lines() -> None:
+    assert (
+        detect_context(
+            "200 ml Sahne", "sahne", _SHAKSHUKA[:2] + ["Sahne einrühren.", _SHAKSHUKA[2]]
+        )
+        == SAUCE
+    )
+
+
+@pytest.mark.parametrize(
+    "instructions",
+    [
+        ["Tomaten dazugeben und zu einer Sauce einkochen.", "Mit Spaghetti servieren."],
+        ["Alles mischen."],
+        [],
+    ],
+)
+def test_passata_is_a_sauce_base(instructions: list[str]) -> None:
+    assert detect_context("500 g Passata", "passata", instructions) == SAUCE
+
+
+def test_tomato_pasta_sauce_stays_a_sauce() -> None:
+    instructions = ["Zwiebel andünsten.", "Tomaten dazugeben und zu einer Sauce einkochen."]
+    assert detect_context("800 g Tomaten", "tomate", instructions) == SAUCE
