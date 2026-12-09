@@ -7,9 +7,9 @@ Feature wishes go into `docs/automation/ideas.md`, operations and cost into `CLA
 
 1. **Accuracy is the heart of it** (2026-12-06). Precise detection of intolerances is the
    unique selling point; the rating and the "why" are at the centre. Honest over reassuring:
-   a recipe with a line we have no data on is never „Passt“, it is yellow „Unsicher“ and names
+   a recipe with a line we have no data on is never „Passt“, it is yellow „Ungeprüft“ and names
    the line (2026-12-09, ADR 0074). Three colours and the labels Passt / Mit Anpassung /
-   Passt nicht stay; „Unsicher“ is the only other label.
+   Passt nicht stay; „Ungeprüft“ is the only other label.
 2. **Inviting, intuitive, elegant, with character** (2026-12-06). Good apps as a
    reference, not as a template; no AI look. Phone first, but still use desktop width
    (2026-12-07).

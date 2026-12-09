@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Which stored gaps count for whom (ADR 0070) and what they do to a recipe verdict (ADR 0071).</summary>
+/// <summary>Which stored gaps count for whom (ADR 0070) and what they do to a recipe verdict (ADR 0074).</summary>
 public class KnowledgeGapRuleTests
 {
     private static FlaggedIngredient Gap(KnowledgeGap gap, string name = "sumach") => new(

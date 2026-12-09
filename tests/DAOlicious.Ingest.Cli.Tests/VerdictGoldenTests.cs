@@ -206,7 +206,7 @@ public sealed class VerdictGoldenTests
         return relevant.Count == 0 ? verdict.ToString() : $"{verdict}: {string.Join(", ", relevant.Select(Reason))}";
     }
 
-    /// <summary>Yellow only because of lines no list knows (ADR 0071), with their names.</summary>
+    /// <summary>Yellow only because of lines no list knows (ADR 0074), with their names.</summary>
     private const string Uncertain = "Yellow (uncertain)";
 
     private static string Reason(FlaggedIngredientDto flag) => flag.SuggestedSubstitution switch

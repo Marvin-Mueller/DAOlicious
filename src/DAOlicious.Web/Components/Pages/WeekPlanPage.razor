@@ -261,7 +261,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 
     private sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, LeftoverRole? Leftover)
     {
-        /// <summary>Yellow only because of lines no list knows: "Unsicher" (ADR 0071).</summary>
+        /// <summary>Yellow only because of lines no list knows: "Ungeprüft" (ADR 0074).</summary>
         public bool Uncertain { get; init; }
 
         /// <summary>Fish and meat to buy on the cooking day (histamine-sensitive party only).</summary>

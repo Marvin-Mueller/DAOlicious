@@ -49,7 +49,7 @@ public sealed class IngestProcessor(
             collected);
         var candidates = WithNutritionGrams(collected, nutritionResult, input.Servings);
 
-        // 3. Default verdict (stored in the verdict column for index/legacy use), gaps included (ADR 0071)
+        // 3. Default verdict (stored in the verdict column for index/legacy use), gaps included (ADR 0074)
         var assessment = KnowledgeGapRule.EvaluateRecipe(candidates, [IntoleranceSettings.Default]);
 
         // 4. Build output DTO — flags = ALL candidates, not only the default-relevant ones

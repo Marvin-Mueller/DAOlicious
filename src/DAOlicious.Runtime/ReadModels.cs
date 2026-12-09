@@ -44,12 +44,12 @@ public sealed record RecipeListItem(
     /// <summary>Lines the chosen party cooks with a marked substitute (real swaps only, no label checks); null or empty = none.</summary>
     IReadOnlyList<LineSwap>? Swaps = null,
     /// <summary>
-    /// Names of the lines no list knows when they alone make the recipe Yellow (ADR 0071: shown as
-    /// "Unsicher", with these names); null or empty = the verdict is not uncertain.
+    /// Names of the lines no list knows when they alone make the recipe Yellow (ADR 0074: shown as
+    /// "Ungeprüft", with these names); null or empty = the verdict is not uncertain.
     /// </summary>
     IReadOnlyList<string>? Unchecked = null)
 {
-    /// <summary>Yellow only because of lines no list knows (ADR 0071).</summary>
+    /// <summary>Yellow only because of lines no list knows (ADR 0074).</summary>
     public bool Uncertain => Unchecked is { Count: > 0 };
 }
 
@@ -100,12 +100,12 @@ public sealed record RecipeDetail(
     /// <summary>
     /// After evaluation for an audience: lines a rating list does not know whose gap counts for
     /// someone in it (ADR 0070), in recipe order; null before evaluation. Named in "why?"; they
-    /// keep a recipe from being Green (<see cref="Uncertain"/>, ADR 0071).
+    /// keep a recipe from being Green (<see cref="Uncertain"/>, ADR 0074).
     /// </summary>
     IReadOnlyList<FlaggedIngredientDto>? GapFlags = null,
     /// <summary>
-    /// After evaluation: Yellow only because of <see cref="GapFlags"/> (ADR 0071), shown as
-    /// "Unsicher" instead of "Mit Anpassung": there is nothing to replace, only to check.
+    /// After evaluation: Yellow only because of <see cref="GapFlags"/> (ADR 0074), shown as
+    /// "Ungeprüft" instead of "Mit Anpassung": there is nothing to replace, only to check.
     /// </summary>
     bool Uncertain = false,
     /// <summary>Stored nutrient values per line (nutrition_json, ADR 0031); null = not computed.</summary>

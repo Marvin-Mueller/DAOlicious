@@ -24,8 +24,8 @@ public static class VerdictText
     }
 
     /// <summary>
-    /// Short label, with "Unsicher" for a Yellow that only comes from lines no list knows
-    /// (ADR 0071): same colour as Yellow, but nothing to replace.
+    /// Short label, with "Ungeprüft" for a Yellow that only comes from lines no list knows
+    /// (ADR 0074): same colour as Yellow, but nothing to replace.
     /// </summary>
     public static string Label(this Texts t, Verdict v, bool uncertain)
     {

@@ -186,7 +186,7 @@ public sealed record RecipeAssessment(
     IReadOnlyList<FlaggedIngredient> Flags,
     /// <summary>
     /// true = Yellow only because a line is on none of the lists that count for the audience
-    /// (ADR 0071): nothing to replace, the cook checks the named lines ("Unsicher").
+    /// (ADR 0074): nothing to replace, the cook checks the named lines ("Ungeprüft").
     /// </summary>
     bool Uncertain = false);
 

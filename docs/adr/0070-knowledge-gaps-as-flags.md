@@ -1,6 +1,6 @@
 # 0070. Knowledge gaps are stored as flags, not as a separate list
 
-- Status: accepted, amended by [ADR 0074](0074-unknown-lines-make-a-recipe-uncertain.md) (gaps make a recipe "Unsicher")
+- Status: accepted, amended by [ADR 0074](0074-unknown-lines-make-a-recipe-uncertain.md) (gaps make a recipe "Ungeprüft")
 - Date: 2026-12-09
 
 ## Context

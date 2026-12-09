@@ -104,7 +104,7 @@ public static class RecipeEvaluation
     /// <summary>
     /// Evaluates persisted flags for the audience and returns verdict, unfixable-core marker,
     /// the flags that are relevant for this audience (original order) and whether the verdict is
-    /// Yellow only because of lines no list knows (ADR 0071).
+    /// Yellow only because of lines no list knows (ADR 0074).
     /// </summary>
     public static (Verdict Verdict, bool HasUnfixableCore, IReadOnlyList<FlaggedIngredientDto> Flags, bool Uncertain) Evaluate(
         IReadOnlyList<FlaggedIngredientDto> flags,

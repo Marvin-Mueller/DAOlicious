@@ -1,12 +1,12 @@
 # Say what we do not know: lines no list knows
 
 > How the feature works and why. From the plan `unknown-lines` (#395, stages 1, 1b and 2:
-> #435, #467 and the "Unsicher" PR); decisions in [ADR 0070](../adr/0070-knowledge-gaps-as-flags.md)
+> #435, #467 and the "Ungeprüft" PR); decisions in [ADR 0070](../adr/0070-knowledge-gaps-as-flags.md)
 > and [ADR 0074](../adr/0074-unknown-lines-make-a-recipe-uncertain.md).
 
 ## What people see
 - A recipe that would be Green but has a line no list knows, for someone of "Today for",
-  is Yellow with the label **„Unsicher“** (not „Mit Anpassung“: there is nothing to replace).
+  is Yellow with the label **„Ungeprüft“** (not „Mit Anpassung“: there is nothing to replace).
   The list row names the lines ("Pfeffer: keine Daten"); the recipe page says "Zu diesen
   Zutaten haben wir keine Daten." and lists them in the quiet "Why?" group
   (`RecipeGaps`). Week plan, Today card, votes and cooking mode show the same label.
@@ -35,7 +35,7 @@ lactose fallback, and trait patterns catch every word that carries a trait.
   `knowledge_coverage` into `ingest_meta` (`coverage.py`): lines per gap kind, recipes with a
   gap, Green recipes with a gap, the 50 most frequent gap names (canonical names only).
   `/ops/status` shows it as `knowledgeCoverage`; the idea agent turns the top names into
-  knowledge-base rows with a source. That list, not a gate, keeps "Unsicher" rare.
+  knowledge-base rows with a source. That list, not a gate, keeps "Ungeprüft" rare.
 
 ## Rejected
 - Unknown counts as Red: hides recipes for a missing list entry.

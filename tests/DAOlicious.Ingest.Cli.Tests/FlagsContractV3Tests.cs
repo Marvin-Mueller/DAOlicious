@@ -54,7 +54,7 @@ public class FlagsContractV3Tests
     public void TraitOnlyIngredient_IsFlagged_ButDefaultVerdictStaysGreen()
     {
         // Default settings (histamine + lactose) do not avoid meat: still green, flag stored for others.
-        // The histamine list must know the line, or it would be uncertain for histamine (ADR 0071).
+        // The histamine list must know the line, or it would be uncertain for histamine (ADR 0074).
         var kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(
             """[{"name":"Hähnchenschenkel","canonical_name":"hähnchenschenkel","category":"MeatEggs","class":"WellTolerated","mechanisms":[],"freshness_dependent":false}]""",
             "[]"));

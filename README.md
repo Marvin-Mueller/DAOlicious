@@ -37,7 +37,7 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Traffic light per person.** 🟢 *Suits* as written, 🟡 *With changes* using clearly
   marked substitutes, 🔴 *Doesn't suit* when a load-bearing ingredient is the problem
   (tomato in shakshuka) and cannot sensibly be replaced. A recipe with a line we have no
-  data on is never *Suits*: it is 🟡 *Not sure* and names that line.
+  data on is never *Suits*: it is 🟡 *Unchecked* and names that line.
 - **Every verdict explains itself.** Each problematic ingredient is listed with the
   reason, a substitute and where to find it in the shop; one tap on the substitute shows
   how much to use, where it works and the other options. Lines we know nothing about are

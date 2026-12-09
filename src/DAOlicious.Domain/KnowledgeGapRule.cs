@@ -3,7 +3,7 @@ namespace DAOlicious.Domain;
 /// <summary>
 /// Which stored knowledge gaps (ADR 0070) matter for a person: the runtime half of "say what we
 /// do not know". Pure comparison of the flag's gap with the settings, no lookup.
-/// A gap that counts never lets a recipe stay Green: it becomes Yellow "uncertain" (ADR 0071),
+/// A gap that counts never lets a recipe stay Green: it becomes Yellow "uncertain" (ADR 0074),
 /// never Red, and it never changes a Yellow or Red that the lists decided.
 /// </summary>
 public static class KnowledgeGapRule

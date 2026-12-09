@@ -11,7 +11,7 @@ ADR 0070 stores the lines no rating list knows as gap flags; stage 1 only named 
 "Green becomes Yellow with the step 'Selbst prüfen'" behind a coverage gate. Marvin
 (2026-12-09) asked why such a recipe shows "Passt" at all, and rejected "Mit Anpassung" for
 it too: there is no substitute to make, only a line nobody checked. He approved a distinct
-yellow "Unsicher" that names the unchecked lines ("Pfeffer: keine Daten").
+yellow label for it, "Ungeprüft", that names the unchecked lines ("Pfeffer: keine Daten").
 
 ## Decision
 1. **Three colours, three verdicts stay.** `Verdict` keeps Green, Yellow and Red. A Green
@@ -30,16 +30,18 @@ yellow "Unsicher" that names the unchecked lines ("Pfeffer: keine Daten").
    `/ops/status` stays the work list for the knowledge base, which shrinks the uncertain share
    (common names such as olive oil and lemon juice map to list entries; the full SIGHI list
    is asked for).
-5. **The label is a display matter.** The UI shows "Unsicher" (`Verdict.Uncertain`) instead of
+5. **The label is a display matter.** The UI shows "Ungeprüft" (`Verdict.Uncertain`) instead of
    "Mit Anpassung" where `Uncertain` is set, with the unchecked names ("{names}: keine Daten")
    in the list row and in the "Why?" group of the recipe page. No new colour or token.
+   Named „Ungeprüft“, not „Unsicher“ as first proposed: the histamine list already calls a
+   class „Unsicher“ (setting „Auch ‚Unsicher‘ meiden“), Marvin 2026-12-09.
 
 ## Consequences
 - Old rows re-rate on their own (the domain assembly changes the rules stamp, ADR 0019); the
-  list's default path shows "Unsicher" only where the stored verdict is already Yellow.
+  list's default path shows "Ungeprüft" only where the stored verdict is already Yellow.
 - The extension's badge and the JSON APIs keep the plain colour; they do not say "uncertain"
   yet.
-- With today's short histamine list many recipes become "Unsicher" for histamine people
+- With today's short histamine list many recipes become "Ungeprüft" for histamine people
   until the knowledge base names their lines. That is the honest state, not a regression.
 
 ## Rejected alternatives

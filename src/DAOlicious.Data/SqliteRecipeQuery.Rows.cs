@@ -171,7 +171,7 @@ public sealed partial class SqliteRecipeQuery
                 MainNames(ingredients),
                 RecipeScores.Parse(reader.IsDBNull(14) ? null : reader.GetString(14)),
                 RecipeSeason.Parse(reader.IsDBNull(15) ? null : reader.GetString(15)),
-                // Uncertain only where the stored verdict agrees (a row from before ADR 0071 is
+                // Uncertain only where the stored verdict agrees (a row from before ADR 0074 is
                 // re-rated on the next start; until then it keeps its stored colour and label).
                 DefaultUncertain: stored == Verdict.Yellow && forDefault.Uncertain));
         }
@@ -180,7 +180,7 @@ public sealed partial class SqliteRecipeQuery
     }
 
     /// <summary>
-    /// When the verdict is uncertain (ADR 0071): the names of the lines no list knows that count
+    /// When the verdict is uncertain (ADR 0074): the names of the lines no list knows that count
     /// for the audience, in the chosen language; otherwise null.
     /// </summary>
     private static string[]? Unchecked(

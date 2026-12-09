@@ -4,7 +4,7 @@ namespace DAOlicious.Data.Tests;
 
 /// <summary>
 /// Stored knowledge gaps (flags_version 7, ADR 0070): read leniently, named for the people they
-/// matter to, and a Green with a gap that counts is Yellow "uncertain" (ADR 0071).
+/// matter to, and a Green with a gap that counts is Yellow "uncertain" (ADR 0074).
 /// </summary>
 public sealed class GapFlagsReadTests
 {
