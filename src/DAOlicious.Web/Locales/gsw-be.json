@@ -1518,6 +1518,7 @@
   "Swap.Sheet.Amount.Double": "doppelt so viu",
   "Swap.Sheet.Amount.Third": "es Drittu so viu",
   "Swap.Sheet.Amount.Times": "{0}-mau so viu",
+  "Swap.Sheet.Amount.Unit": "{0} {1} statt {2} {3}",
   "Swap.Sheet.Use": "Wofür",
   "Swap.Sheet.Use.Any": "überau",
   "Swap.Sheet.Use.Only": "nume {0}",

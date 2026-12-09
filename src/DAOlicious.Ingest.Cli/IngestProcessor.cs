@@ -256,7 +256,8 @@ public sealed class IngestProcessor(
             NoteNames: Translate(sub.Note),
             Product: sub.Product,
             ProductNames: sub.Product is { } product ? Translate(product) : null,
-            Ratio: sub.Ratio);
+            Ratio: sub.Ratio,
+            Units: sub.Units.Count == 0 ? null : [.. sub.Units.Select(u => new UnitSwapOutputDto(u.From, u.Per, u.Amount, u.Unit))]);
 
     /// <summary>Amount class per trait (ADR 0028), lower case; null = none decided (left out of the JSON).</summary>
 #pragma warning disable CA1308 // lower case is the JSON contract

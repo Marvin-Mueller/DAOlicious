@@ -3,8 +3,8 @@
 @* Text of the adapted view (ADR 0034): every change is marked. In an ingredient line the
    substitute takes the original's place; in a step the original stays and the substitute
    follows it ("Sahne → Laktosefreie Sahne"), because swapping a noun would break the
-   sentence's grammar. A substitute used in another amount says so in the step ("× 0,5"),
-   because an amount written in the step stays the original's. *@
+   sentence's grammar. A substitute used in another amount or unit says so in the step
+   ("× 0,5", "¾ TL statt 6 Blatt"), because an amount written in the step stays the original's. *@
 @foreach (var part in Segments)
 {
     if (part.Substitute is not { } sub)
@@ -14,7 +14,7 @@
     else if (InStep)
     {
         @* The arrow stays with the substitute, so a line never ends on it. *@
-        @(part.Text + " ")<mark class="adapted adapted--step"><Icon Name="chevron-right" Class="adapted__arrow" /><span class="visually-hidden">@T["Swap.ReplaceWith"] </span>@sub@(part.HasRatio ? " " + T["Adapted.StepRatio", part.Ratio.ToString("0.##", T.Language.Culture)] : "")</mark>
+        @(part.Text + " ")<mark class="adapted adapted--step"><Icon Name="chevron-right" Class="adapted__arrow" /><span class="visually-hidden">@T["Swap.ReplaceWith"] </span>@sub@(T.StepNote(part) is { } note ? " " + note : "")</mark>
     }
     else
     {

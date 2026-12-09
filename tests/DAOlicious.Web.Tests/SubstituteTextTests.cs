@@ -32,6 +32,19 @@ public sealed class SubstituteTextTests
     public void Amount_InWords(double? ratio, string expected) =>
         Assert.Equal(expected, De.Amount(Sub(ratio: ratio)));
 
+    [Fact]
+    public void Amount_InItsOwnUnit_NamesBothUnits() =>
+        Assert.Equal("¾ TL statt 6 Blatt", De.Amount(Sub("Agar-Agar") with { Units = [new UnitSwapDto(["Blatt"], 6, 0.75, "TL")] }));
+
+    [Fact]
+    public void StepNote_ForAUnitChange_OrARatio()
+    {
+        Assert.Equal("(¾ TL statt 6 Blatt)", De.StepNote(new AdaptedSegment("Gelatine", "Agar-Agar", 0.125, new UnitSwapDto(["Blatt"], 6, 0.75, "TL"))));
+        Assert.Equal("(Menge × 0,5)", De.StepNote(new AdaptedSegment("Mehl", "Speisestärke", 0.5)));
+        Assert.Null(De.StepNote(new AdaptedSegment("Sahne", "Hafersahne")));
+        Assert.Null(De.StepNote(new AdaptedSegment("Salz")));
+    }
+
     [Theory]
     [InlineData("Any", "überall")]
     [InlineData("Baking", "nur zum Backen")]

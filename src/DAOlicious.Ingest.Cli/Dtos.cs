@@ -143,7 +143,17 @@ public sealed record SubstitutionOutputDto(
     [property: JsonPropertyName("product_names"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     IReadOnlyDictionary<string, string>? ProductNames = null,
     // Amount of the substitute per amount of the original; left out for 1:1 (ADR 0034).
-    [property: JsonPropertyName("ratio"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Ratio = null);
+    [property: JsonPropertyName("ratio"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Ratio = null,
+    // The substitute in its own unit for originals in given units; left out when there is none.
+    [property: JsonPropertyName("units"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<UnitSwapOutputDto>? Units = null);
+
+/// <summary>"6 Blatt" of the original take "0.75 TL" of the substitute (<c>per</c> from-units → <c>amount</c> unit).</summary>
+public sealed record UnitSwapOutputDto(
+    [property: JsonPropertyName("from")] IReadOnlyList<string> From,
+    [property: JsonPropertyName("per")] double Per,
+    [property: JsonPropertyName("amount")] double Amount,
+    [property: JsonPropertyName("unit")] string Unit);
 
 /// <summary>Load on every axis (histamine, lactose, traits) — persisted for substitutes.</summary>
 public sealed record LoadOutputDto(

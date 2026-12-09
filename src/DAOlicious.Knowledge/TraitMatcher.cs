@@ -37,7 +37,9 @@ public sealed record TraitAlternative(
     /// <summary>Amount of the substitute per amount of the original; null = 1:1.</summary>
     double? Ratio = null,
     /// <summary>true = only for a line that is not the defining part of the dish.</summary>
-    bool NotWhenDefining = false);
+    bool NotWhenDefining = false,
+    /// <summary>The substitute in its own unit for originals in given units; null = none.</summary>
+    IReadOnlyList<UnitSwap>? Units = null);
 
 /// <summary>One curated entry of traits.json.</summary>
 public sealed record TraitEntry(

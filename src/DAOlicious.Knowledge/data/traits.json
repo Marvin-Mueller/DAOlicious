@@ -291,17 +291,17 @@
     // ======================= Eggs [EU] =======================
     { "key": "ei",          "match": "word",   "contains": ["Egg"],
       // Baking only and only where the egg is not the defining part (omelette, quiche, sponge, meringue stay Red).
-      // Amounts per egg: University of Wisconsin-Madison Extension, Illinois Extension (sources.md, EGG); no ratio, the unit changes.
+      // Amounts per egg: University of Wisconsin-Madison Extension, Illinois Extension (sources.md, EGG); "perUnit" gives them in the substitute's own unit for eggs counted in pieces.
       "alternatives": [
-        { "toDisplay": "Gemahlene Leinsamen mit Wasser", "toCanonical": "leinsamen", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 1 EL gemahlene Leinsamen mit 3 EL Wasser verrühren und 5 bis 10 Minuten quellen lassen. Bindet Rührteig, Kekse und Brot; das Gebäck wird etwas kompakter." },
-        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 3 EL Flüssigkeit aus der Kichererbsendose, kurz aufgeschlagen. Gut für Brownies und Kekse; nach dem Backen schmeckt man sie kaum." },
-        { "toDisplay": "Apfelmus (ungesüsst)", "toCanonical": "apfelmus", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei etwa 60 g ungesüsstes Apfelmus. Hält Kuchen, Muffins und Rührteig saftig, bindet aber wenig und süsst leicht." } ] },
+        { "toDisplay": "Gemahlene Leinsamen mit Wasser", "toCanonical": "leinsamen", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 1, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 1 EL gemahlene Leinsamen mit 3 EL Wasser verrühren und 5 bis 10 Minuten quellen lassen. Bindet Rührteig, Kekse und Brot; das Gebäck wird etwas kompakter." },
+        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 3, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 3 EL Flüssigkeit aus der Kichererbsendose, kurz aufgeschlagen. Gut für Brownies und Kekse; nach dem Backen schmeckt man sie kaum." },
+        { "toDisplay": "Apfelmus (ungesüsst)", "toCanonical": "apfelmus", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 60, "unit": "g" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei etwa 60 g ungesüsstes Apfelmus. Hält Kuchen, Muffins und Rührteig saftig, bindet aber wenig und süsst leicht." } ] },
     { "key": "eier",        "match": "prefix", "contains": ["Egg"],
       // Same as "ei".
       "alternatives": [
-        { "toDisplay": "Gemahlene Leinsamen mit Wasser", "toCanonical": "leinsamen", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 1 EL gemahlene Leinsamen mit 3 EL Wasser verrühren und 5 bis 10 Minuten quellen lassen. Bindet Rührteig, Kekse und Brot; das Gebäck wird etwas kompakter." },
-        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 3 EL Flüssigkeit aus der Kichererbsendose, kurz aufgeschlagen. Gut für Brownies und Kekse; nach dem Backen schmeckt man sie kaum." },
-        { "toDisplay": "Apfelmus (ungesüsst)", "toCanonical": "apfelmus", "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei etwa 60 g ungesüsstes Apfelmus. Hält Kuchen, Muffins und Rührteig saftig, bindet aber wenig und süsst leicht." } ] },
+        { "toDisplay": "Gemahlene Leinsamen mit Wasser", "toCanonical": "leinsamen", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 1, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 1 EL gemahlene Leinsamen mit 3 EL Wasser verrühren und 5 bis 10 Minuten quellen lassen. Bindet Rührteig, Kekse und Brot; das Gebäck wird etwas kompakter." },
+        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 3, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 3 EL Flüssigkeit aus der Kichererbsendose, kurz aufgeschlagen. Gut für Brownies und Kekse; nach dem Backen schmeckt man sie kaum." },
+        { "toDisplay": "Apfelmus (ungesüsst)", "toCanonical": "apfelmus", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 60, "unit": "g" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei etwa 60 g ungesüsstes Apfelmus. Hält Kuchen, Muffins und Rührteig saftig, bindet aber wenig und süsst leicht." } ] },
     { "key": "eigelb",      "match": "part",   "contains": ["Egg"] },
     { "key": "eiweiss",     "match": "part",   "contains": ["Egg"] },
     { "key": "eiklar",      "match": "part",   "contains": ["Egg"] },
@@ -1063,7 +1063,8 @@
     { "key": "tatar",       "match": "word",   "contains": ["Meat"] },
     { "key": "fischgelatine","match": "part",  "contains": ["Fish"] },
     { "key": "gelatine",    "match": "part",   "contains": ["Meat"], "may": ["Pork", "Fish"], "note": "From pork or beef skin/bones [PV]",
-      "alternatives": [ { "toDisplay": "Agar-Agar", "context": "Any", "quality": "Acceptable", "fixes": ["Meat", "Pork", "Fish"], "note": "Etwa 1 g Agar-Agar statt 6 Blatt Gelatine; muss kurz aufkochen." } ] },
+      "alternatives": [ { "toDisplay": "Agar-Agar", "context": "Any", "quality": "Acceptable", "fixes": ["Meat", "Pork", "Fish"], "note": "Etwa ¾ TL Agar-Agar statt 6 Blatt Gelatine; muss kurz aufkochen.",
+        "perUnit": [ { "from": ["Blatt", "Bl"], "per": 6, "amount": 0.75, "unit": "TL" } ] } ] },
     { "key": "aspik",       "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
     { "key": "schmalz",     "match": "part",   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "griebenschmalz","match": "part", "contains": ["Meat", "Pork"] },

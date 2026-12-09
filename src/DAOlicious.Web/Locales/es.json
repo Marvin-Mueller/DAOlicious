@@ -1523,6 +1523,7 @@
   "Swap.Sheet.Amount.Double": "el doble",
   "Swap.Sheet.Amount.Third": "un tercio",
   "Swap.Sheet.Amount.Times": "{0} veces la cantidad",
+  "Swap.Sheet.Amount.Unit": "{0} {1} en lugar de {2} {3}",
   "Swap.Sheet.Use": "Para qué",
   "Swap.Sheet.Use.Any": "para todo",
   "Swap.Sheet.Use.Only": "solo {0}",
