@@ -640,7 +640,7 @@
   "People.Allergies.Fodmap.Hint": "Werte für Fruktane, GOS, Sorbit und Mannit weichen zwischen den veröffentlichten Tabellen ab und schwanken mit Sorte und Reife. Teste deine eigene Grenze.",
   "People.Allergies.Nickel.Hint": "Nickel nur bei ärztlich festgestellter Allergie. Der Gehalt schwankt mit Boden und Kochgeschirr.",
   "People.Allergies.PineNuts.Hint": "Pinienkerne sind Samen, keine Nüsse: „Nüsse“ deckt sie nicht ab.",
-  "People.Allergies.MammalMeat.Hint": "Rind, Schwein, Lamm, Wild, Innereien und Gelatine. Geflügel und Fisch passen. Milchprodukte vertragen die meisten, darum markieren wir sie nicht.",
+  "People.Allergies.MammalMeat.Hint": "Säugetierfleisch heisst Rind, Schwein, Lamm, Wild, Innereien und Gelatine. Geflügel und Fisch passen. Milchprodukte vertragen die meisten, darum markieren wir sie nicht.",
   "People.Allergies.Salicylates.Hint": "Salicylatwerte sind weniger gesichert als die Histaminliste und schwanken mit Sorte und Reife. Teste deine eigene Grenze.",
   "People.Allergies.TreeNuts.Hint": "Pinienkerne sind nicht dabei: bei Bedarf unter „Alle“, „Sonstiges“ ankreuzen.",
   "People.Allergies.SingleNuts": "Nur bestimmte Nüsse? Dann nur diese wählen:",

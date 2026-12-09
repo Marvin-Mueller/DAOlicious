@@ -640,7 +640,7 @@
   "People.Allergies.Fodmap.Hint": "Los valores de fructanos, GOS, sorbitol y manitol difieren entre las tablas publicadas y varían según la variedad y la madurez. Prueba tu propio umbral.",
   "People.Allergies.Nickel.Hint": "Níquel solo con una alergia diagnosticada por un médico. El contenido varía según el suelo y los utensilios.",
   "People.Allergies.PineNuts.Hint": "Los piñones son semillas, no frutos secos: «Frutos secos» no los incluye.",
-  "People.Allergies.MammalMeat.Hint": "Ternera, cerdo, cordero, caza, vísceras y gelatina. Las aves y el pescado van bien. La mayoría tolera los lácteos, por eso no los marcamos.",
+  "People.Allergies.MammalMeat.Hint": "Carne de mamífero significa ternera, cerdo, cordero, caza, vísceras y gelatina. Las aves y el pescado van bien. La mayoría tolera los lácteos, por eso no los marcamos.",
   "People.Allergies.Salicylates.Hint": "Los valores de salicilatos son menos seguros que la lista de histamina y varían según la variedad y la madurez. Prueba tu propio umbral.",
   "People.Allergies.TreeNuts.Hint": "Los piñones no están incluidos: márcalos en «Todas», «Otros» si hace falta.",
   "People.Allergies.SingleNuts": "¿Solo algunos frutos secos? Elige solo esos:",
