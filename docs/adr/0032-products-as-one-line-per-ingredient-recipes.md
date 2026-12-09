@@ -143,3 +143,30 @@ must never be better than the data behind it (no medical promise).
   Problems and unrecognised lines still win, in that order.
 - Stored products get the classes with their next fetch (item 7, re-rating not built yet);
   until then their lines have no amount and count in full.
+
+## Addendum (2026-12-09, `scanner-label-photo`)
+
+- **Second source: the household's own label photo.** When Open Food Facts does not know a
+  barcode or has no German ingredient list, the answer offers "Photograph the label". The photo
+  becomes a draft folder (`kind.txt` = `label`, ADR 0011) and the ingest reads it with one
+  Claude request (`label_extract.py`) into name, brand, size, the German ingredient list as
+  printed and the "may contain" allergens. The photo is deleted once read. Nothing is rated
+  before a person has checked and saved the text in the scan sheet; then `product_import
+  --label` rates it exactly like an Open Food Facts list (same splitting, same scorer, same
+  lactose-free claim rules) and stores it in `product_labels` (schema 13), one row per
+  household and barcode.
+- **A label belongs to its household.** `products` is shared by every household of the shared
+  DB; a label row is not. Only the household that photographed and checked the label sees its
+  answer (`SqliteProductQuery` with the household, ADR 0036); another household still gets the
+  Open Food Facts answer and can photograph the label itself. Deleting a household deletes its
+  label rows. A checked text (or a typo in it) never becomes another household's traffic light.
+- **Never over a German list.** Both routes (`/einkauf/etikett`, `/einkauf/etikett/speichern`)
+  and `product_import --label` refuse a barcode whose Open Food Facts row is rated from a German
+  list (`state = ok`), so a stale sheet or a hand-made request cannot replace it.
+- **The answer names its source:** a label row says "From your label photo" with the save
+  date instead of "Daten: Open Food Facts".
+- **Refresh:** the 30-day refresh still asks Open Food Facts and never touches label rows. Once
+  Open Food Facts has a German list, the read side shows that list again (it wins over the
+  household's label); until then the checked label stays the answer.
+- **No serving size** is read from the photo, so the amount class of item 5 stays `unknown` for
+  such products until Open Food Facts has the product.

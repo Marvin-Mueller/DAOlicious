@@ -1,0 +1,39 @@
+@using DAOlicious.Web.Shopping
+@* "Photograph the label" (scanner-label-photo, ADR 0032 addendum 2026-12-09): for a product Open
+   Food Facts does not know or has no German list for. Same upload button as the plate photo
+   (js/app.js shrinks the photo and sends the form once it is chosen; without JavaScript the
+   button in noscript does). Read in the background, checked in the sheet, then deleted. *@
+<form method="post" action="@ProductLabelEndpoints.PhotoPath" enctype="multipart/form-data" data-enhance data-upload
+      data-busy-timeout="90000" class="scan-label-photo">
+    <AntiforgeryToken />
+    <input type="hidden" name="code" value="@Barcode" />
+    @if (Problem is { Length: > 0 } problem && problem != "list")
+    {
+        <Notice Kind="error">@ProblemText(problem)</Notice>
+    }
+    <label class="btn btn--secondary btn--block upload">
+        <Icon Name="camera" />@(Again ? T["Scan.Label.Again"] : T["Scan.Label.Photo"])
+        <input type="file" name="file" accept="image/*" capture="environment" class="upload__input" data-resize />
+    </label>
+    <p class="hint">@T["Scan.Label.Photo.Hint"]</p>
+    <noscript><button type="submit" class="btn btn--quiet">@T["Scan.Label.Send"]</button></noscript>
+</form>
+
+@code {
+    /// <summary>The scanned barcode the photo belongs to.</summary>
+    [Parameter, EditorRequired] public string Barcode { get; set; } = "";
+
+    /// <summary>Problem code of the last upload (empty, type, large, off), if any.</summary>
+    [Parameter] public string? Problem { get; set; }
+
+    /// <summary>True after a photo that could not be read: the button offers another one.</summary>
+    [Parameter] public bool Again { get; set; }
+
+    private string ProblemText(string problem) => problem switch
+    {
+        "large" => T["Receipt.File.Large"],
+        "type" => T["Scan.Label.Type"],
+        "off" => T["Scan.Label.Off"],
+        _ => T["Receipt.File.Empty"],
+    };
+}

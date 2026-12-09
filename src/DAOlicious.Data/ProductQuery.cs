@@ -18,7 +18,11 @@ namespace DAOlicious.Data;
 /// <param name="Traces">Trait names of the "may contain" list.</param>
 /// <param name="LactoseFree">True when a lactose-free claim was recognised.</param>
 /// <param name="SourceModified">Last change at Open Food Facts; null when unknown.</param>
-/// <param name="FetchedAt">When the ingest fetched it.</param>
+/// <param name="FetchedAt">When the ingest fetched it (for a label photo: when the checked list was saved).</param>
+/// <param name="FromLabel">
+/// True when the list comes from the household's own label photo, checked by a person, instead of
+/// Open Food Facts (<c>product_labels</c>, schema 13, ADR 0032 addendum 2026-12-09).
+/// </param>
 public sealed record ProductReadModel(
     string Barcode,
     string Name,
@@ -31,7 +35,8 @@ public sealed record ProductReadModel(
     IReadOnlyList<string> Traces,
     bool LactoseFree,
     DateTimeOffset? SourceModified,
-    DateTimeOffset FetchedAt)
+    DateTimeOffset FetchedAt,
+    bool FromLabel = false)
 {
     /// <summary>The domain facts the answer is computed from.</summary>
     public ProductFacts Facts => new(
@@ -41,8 +46,8 @@ public sealed record ProductReadModel(
         Unknown,
         RecipeEvaluation.ParseTraits(Traces));
 
-    /// <summary>The date the shown data is from: the product's last change, else the fetch.</summary>
-    public DateTimeOffset DataDate => SourceModified ?? FetchedAt;
+    /// <summary>The date the shown data is from: the product's last change, else the fetch or save.</summary>
+    public DateTimeOffset DataDate => FromLabel ? FetchedAt : SourceModified ?? FetchedAt;
 }
 
 /// <summary>Read side of the <c>products</c> table (written only by the ingest).</summary>
@@ -75,43 +80,89 @@ public static class ProductEvaluation
 }
 
 /// <summary>SQLite implementation of <see cref="IProductQuery"/> over <c>recipes.db</c>.</summary>
-public sealed class SqliteProductQuery(string connectionString) : IProductQuery
+/// <param name="connectionString">The recipe DB.</param>
+/// <param name="household">
+/// The household whose own label photos count (<c>product_labels</c>, schema 13), or null for a
+/// DB of the household's own: every label row is its. Never another household's label.
+/// </param>
+public sealed class SqliteProductQuery(string connectionString, string? household = null) : IProductQuery
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
-    /// <inheritdoc />
+    private const string Columns =
+        "barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json, traces_json, lactose_free";
+
+    private const string OffSql = $"SELECT {Columns}, source_modified, fetched_at FROM products WHERE barcode = $barcode";
+
+    private const string AnyLabelSql =
+        $"SELECT {Columns}, saved_at FROM product_labels WHERE barcode = $barcode ORDER BY saved_at DESC LIMIT 1";
+
+    private const string OwnLabelSql =
+        $"SELECT {Columns}, saved_at FROM product_labels WHERE barcode = $barcode AND household_id = $household";
+
+    /// <summary>
+    /// The stored product: the Open Food Facts row when it is rated from a German list, else the
+    /// household's own checked label photo, else whatever Open Food Facts answered.
+    /// </summary>
     public ProductReadModel? Find(string barcode)
     {
         ArgumentNullException.ThrowIfNull(barcode);
         using var conn = new SqliteConnection(connectionString);
         conn.Open();
-        if (!HasProductsTable(conn))
-        {
-            return null;
-        }
+        var fromOff = HasTable(conn, "products") ? FindOpenFoodFacts(conn, barcode) : null;
+        return fromOff is { State: ProductState.Ok }
+            ? fromOff
+            : (HasTable(conn, "product_labels") ? FindLabel(conn, barcode) : null) ?? fromOff;
+    }
 
+    private static ProductReadModel? FindOpenFoodFacts(SqliteConnection conn, string barcode)
+    {
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = """
-            SELECT barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,
-                   traces_json, lactose_free, source_modified, fetched_at
-            FROM products WHERE barcode = $barcode
-            """;
+        cmd.CommandText = OffSql;
         _ = cmd.Parameters.AddWithValue("$barcode", barcode);
         using var reader = cmd.ExecuteReader();
-        return !reader.Read() ? null : new ProductReadModel(
-            reader.GetString(0),
-            reader.GetString(1),
-            reader.GetString(2),
-            reader.GetString(3),
-            ParseState(reader.GetString(4)),
-            ReadLines(reader.GetString(5)),
-            SqliteRecipeQuery.DeserializeFlags(reader.GetString(6)),
-            ReadStrings(reader.GetString(7)),
-            ReadStrings(reader.GetString(8)),
-            reader.GetInt32(9) != 0,
+        return !reader.Read() ? null : Read(
+            reader,
             reader.IsDBNull(10) ? null : ParseDate(reader.GetString(10)),
-            ParseDate(reader.GetString(11)) ?? DateTimeOffset.MinValue);
+            ParseDate(reader.GetString(11)) ?? DateTimeOffset.MinValue,
+            fromLabel: false);
     }
+
+    private ProductReadModel? FindLabel(SqliteConnection conn, string barcode)
+    {
+        using var cmd = conn.CreateCommand();
+        if (household is null)
+        {
+            cmd.CommandText = AnyLabelSql;
+        }
+        else
+        {
+            cmd.CommandText = OwnLabelSql;
+            _ = cmd.Parameters.AddWithValue("$household", household);
+        }
+
+        _ = cmd.Parameters.AddWithValue("$barcode", barcode);
+
+        using var reader = cmd.ExecuteReader();
+        return !reader.Read() ? null : Read(
+            reader, sourceModified: null, ParseDate(reader.GetString(10)) ?? DateTimeOffset.MinValue, fromLabel: true);
+    }
+
+    private static ProductReadModel Read(
+        SqliteDataReader reader, DateTimeOffset? sourceModified, DateTimeOffset fetchedAt, bool fromLabel) => new(
+        reader.GetString(0),
+        reader.GetString(1),
+        reader.GetString(2),
+        reader.GetString(3),
+        ParseState(reader.GetString(4)),
+        ReadLines(reader.GetString(5)),
+        SqliteRecipeQuery.DeserializeFlags(reader.GetString(6)),
+        ReadStrings(reader.GetString(7)),
+        ReadStrings(reader.GetString(8)),
+        reader.GetInt32(9) != 0,
+        sourceModified,
+        fetchedAt,
+        fromLabel);
 
     /// <summary>The contract's state words; anything unexpected counts as "no list" (never Green).</summary>
     internal static ProductState ParseState(string state) => state switch
@@ -122,10 +173,11 @@ public sealed class SqliteProductQuery(string connectionString) : IProductQuery
         _ => ProductState.NoIngredients,
     };
 
-    private static bool HasProductsTable(SqliteConnection conn)
+    private static bool HasTable(SqliteConnection conn, string table)
     {
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'products'";
+        cmd.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = $table";
+        _ = cmd.Parameters.AddWithValue("$table", table);
         return cmd.ExecuteScalar() is not null;
     }
 

@@ -79,6 +79,21 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
+    public ImportJob EnqueueExtractLabel(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.ExtractLabel, url: null, draftId);
+    }
+
+    /// <inheritdoc />
+    public ImportJob EnqueueSaveLabel(string draftId, string barcode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(barcode);
+        return Enqueue(ImportJobKind.SaveLabel, url: null, draftId, barcode);
+    }
+
+    /// <inheritdoc />
     public ImportJob EnqueueReadMenu(string draftId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);

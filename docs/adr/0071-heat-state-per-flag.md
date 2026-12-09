@@ -20,7 +20,8 @@ flags with the profile, as for amount classes (ADR 0028).
    on their own; `Sauce` also covers dressings, dips and marinades and is decided by the
    steps. A garnish or "after baking" step makes a line raw before any context is trusted.
 2. **Nothing turns heated by guessing.** `unknown` counts as raw. A food whose reaction
-   survives heat, or whose sources do not clearly say it is heat labile, is marked `heatStable` in its knowledge-base entry and is never lifted,
+   survives heat, or whose sources do not clearly say it is heat labile, is never lifted: the
+   knowledge base marks only the heat labile kinds of an entry (`heatLabile`), so a missing mark means heat stable,
    whatever the heat state.
 3. **Per person, a strictness of the trait** (ADR 0029 decision 2): the mask
    `IntoleranceSettings.CookedFine`, offered only for heat-labile traits. `VerdictRule.LoadFor`

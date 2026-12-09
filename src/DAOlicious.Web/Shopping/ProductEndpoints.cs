@@ -56,6 +56,7 @@ public static class ProductEndpoints
         _ = app.MapPost(TickPath, (IFormCollection form, IProductQuery products, ShoppingListStore list, ShoppingProductStore kept,
             MarketStore markets, TimeProvider time) =>
             Results.LocalRedirect(Tick(form, products, list, kept, markets, time)));
+        _ = app.MapProductLabelEndpoints();
         return app;
     }
 

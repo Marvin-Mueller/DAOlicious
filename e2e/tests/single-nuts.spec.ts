@@ -11,7 +11,7 @@ test('A single nut can be picked without ticking all nuts', async ({ page }) => 
 
   const hazelnut = page.locator('input[name="avoid"][value="Hazelnut"]');
   const allNuts = page.locator('input[name="avoid"][value="TreeNuts"]');
-  await expect(more.locator('[data-trait-family] input[name="avoid"]')).toHaveCount(8);
+  await expect(more.locator('[data-trait-family="TreeNuts"] input[name="avoid"]')).toHaveCount(8);
   await page.locator('label.chip', { has: hazelnut }).click();
 
   await expect(hazelnut).toBeChecked();
