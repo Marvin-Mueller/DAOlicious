@@ -1,0 +1,53 @@
+@using DAOlicious.Web.Shopping
+@inject AudienceResolver Audiences
+@* "Danach" on the trip card (48b, docs/plans/multi-market-trip.md, design "Trip card"): the
+   markets after the current one, numbered from 2, each with its opening status, what is open
+   there, "Jetzt hier" (makes it the current stop; the market you were at goes last) and a way
+   to take it off the trip. *@
+@if (Stops.Count > 0)
+{
+    <div class="trip-stops" data-tour="shop-stops">
+        <h3 class="trip-stops__title">@T["Shopping.Trip.Next"]</h3>
+        <ol class="trip-stops__list" aria-label="@T["Shopping.Trip.StopsLabel"]">
+            @for (var i = 0; i < Stops.Count; i++)
+            {
+                var stop = Stops[i];
+                <li class="trip-stop">
+                    <span class="trip-stop__number" aria-hidden="true">@((i + 2).ToString(T.Language.Culture))</span>
+                    <span class="trip-stop__body">
+                        <span class="trip-stop__name">@stop.Name</span>
+                        <span class="trip-stop__meta">@Meta(stop)</span>
+                    </span>
+                    <span class="trip-stop__actions">
+                        <form method="post" data-enhance action="@ShoppingMarketEndpoints.StopPath">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="id" value="@stop.Id" />
+                            <button type="submit" name="step" value="now" class="btn btn--secondary btn--sm">@T["Shopping.Trip.Now"]<span class="visually-hidden"> (@stop.Name)</span></button>
+                        </form>
+                        <form method="post" data-enhance action="@ShoppingMarketEndpoints.StopPath">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="id" value="@stop.Id" />
+                            <button type="submit" name="step" value="remove" class="icon-btn" aria-label="@T["Shopping.Trip.RemoveStop", stop.Name]" title="@T["Shopping.Trip.RemoveStop", stop.Name]"><Icon Name="x" /></button>
+                        </form>
+                    </span>
+                </li>
+            }
+        </ol>
+    </div>
+}
+
+@code {
+    /// <summary>The trip's markets after the current one, in order.</summary>
+    [Parameter] public IReadOnlyList<Market> Stops { get; set; } = [];
+
+    /// <summary>Open lines per market id (its section on the list).</summary>
+    [Parameter] public IReadOnlyDictionary<string, int> Open { get; set; } = new Dictionary<string, int>();
+
+    // "offen bis 20:00 · 3 offen": what decides whether to go there next.
+    private string Meta(Market market)
+    {
+        var status = MarketRow.StatusText(T, OpeningStatus.Of(market.Hours, market.HoursComplete, Audiences.LocalNow()));
+        var open = T.Plural("Shopping.Open", Open.GetValueOrDefault(market.Id));
+        return status is null ? open : $"{status} · {open}";
+    }
+}

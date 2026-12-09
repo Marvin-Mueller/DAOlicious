@@ -11,6 +11,7 @@
         <h2 id="shop-move-title" class="sheet__title" data-move-title="{0}">@T["Shopping.Item.TitlePlain"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
     </div>
+    <ShopLineMarket Trip="Trip" />
     @* The product first: one short form; the long department list below moves the line on tap. *@
     <ShopItemProduct Markets="Markets" TripMarketId="@TripMarketId" />
     <h3 class="shop-move__label">@T["Shopping.Item.Aisle"]</h3>
@@ -46,6 +47,9 @@
 
     /// <summary>The household's markets, to say where a product is bought.</summary>
     [Parameter] public IReadOnlyList<Market> Markets { get; set; } = [];
+
+    /// <summary>The trip's markets in order (48b): with two or more, the sheet asks where to buy the line.</summary>
+    [Parameter] public IReadOnlyList<Market> Trip { get; set; } = [];
 
     /// <summary>Id of the trip's market, preselected for a new product.</summary>
     [Parameter] public string? TripMarketId { get; set; }

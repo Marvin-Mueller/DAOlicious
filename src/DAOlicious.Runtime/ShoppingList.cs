@@ -45,6 +45,8 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// </param>
 /// <param name="Basic">Usually at home (stamped at ingest, docs/features/budget.md): left out of the shopping cost.
 /// Never set for a substitute, which is bought on purpose.</param>
+/// <param name="MarketId">Favourite market the line is bought at (48b, docs/plans/multi-market-trip.md); null = anywhere.
+/// All entries of one merged line share it.</param>
 public sealed record ShoppingEntry(
     string Id,
     string Name,
@@ -63,7 +65,8 @@ public sealed record ShoppingEntry(
     string? Department = null,
     string? Hint = null,
     DateOnly? FreshOn = null,
-    bool Basic = false);
+    bool Basic = false,
+    string? MarketId = null);
 
 /// <summary>Entries with the same name merged into one line of the list.</summary>
 /// <param name="Key">Merge key (normalised name), used to tick the line off.</param>
@@ -78,6 +81,7 @@ public sealed record ShoppingEntry(
 /// <param name="Department">Store department of the line (a known key, <see cref="ShoppingDepartments.Other"/> when none is known).</param>
 /// <param name="Hints">What to look for when buying it (product hints of the substitutes, no duplicates).</param>
 /// <param name="FreshOn">Planned cooking days of open entries that want it bought fresh (earliest first).</param>
+/// <param name="MarketId">Market the line is bought at (48b); null = anywhere.</param>
 public sealed record ShoppingLine(
     string Key,
     string Name,
@@ -90,7 +94,8 @@ public sealed record ShoppingLine(
     IReadOnlyList<string>? AddedBy = null,
     string Department = ShoppingDepartments.Other,
     IReadOnlyList<string>? Hints = null,
-    IReadOnlyList<DateOnly>? FreshOn = null);
+    IReadOnlyList<DateOnly>? FreshOn = null,
+    string? MarketId = null);
 
 /// <summary>
 /// Pure shopping-list logic on the runtime path: turns a stored recipe into list entries for
@@ -267,7 +272,8 @@ public static class ShoppingList
                 Distinct(g.Select(e => e.AddedBy)),
                 DepartmentOf(g),
                 Distinct(g.Select(e => e.Hint)),
-                [.. g.Where(e => !e.Done && e.FreshOn is not null).Select(e => e.FreshOn!.Value).Distinct().Order()]))
+                [.. g.Where(e => !e.Done && e.FreshOn is not null).Select(e => e.FreshOn!.Value).Distinct().Order()],
+                g.Select(e => e.MarketId).FirstOrDefault(m => !string.IsNullOrWhiteSpace(m))))
             .OrderBy(l => l.Done)
             .ThenBy(l => ShoppingDepartments.Rank(l.Department))
             .ThenBy(l => l.Name, StringComparer.Create(CultureInfo.GetCultureInfo("de-CH"), ignoreCase: true))];

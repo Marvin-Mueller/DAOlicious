@@ -12,6 +12,7 @@
             <WalkOrderSheet Market="Market" Order="WalkOrder" />
         </Actions>
     </MarketRow>
+    <TripNextStops Stops="Next" Open="Open" />
     <TripTogether Groups="Groups" />
 </section>
 
@@ -27,6 +28,12 @@
 
     /// <summary>The open lines by department, for each person's open count while shopping together.</summary>
     [Parameter] public IReadOnlyList<(string Department, IReadOnlyList<DAOlicious.Data.ShoppingLine> Lines)> Groups { get; set; } = [];
+
+    /// <summary>The trip's markets after this one, in order (48b).</summary>
+    [Parameter] public IReadOnlyList<Market> Next { get; set; } = [];
+
+    /// <summary>Open lines per market id, for the next stops.</summary>
+    [Parameter] public IReadOnlyDictionary<string, int> Open { get; set; } = new Dictionary<string, int>();
 
     /// <summary>Whether to show own-brand lines (only while something on the list is a substitute).</summary>
     [Parameter] public bool ShowHints { get; set; }

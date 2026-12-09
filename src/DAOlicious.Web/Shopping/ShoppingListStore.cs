@@ -78,8 +78,9 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
                 .Where(e => Replaced(e) && e.Done)
                 .Select(e => ShoppingList.KeyOf(e.Name))
                 .ToHashSet(StringComparer.Ordinal);
+            var before = all.ToList();
             _ = all.RemoveAll(Replaced);
-            all.AddRange(entries.Select(e => e with { Batch = batch, Done = e.Done || done.Contains(ShoppingList.KeyOf(e.Name)) }));
+            all.AddRange(WithLineMarkets(before, entries.Select(e => e with { Batch = batch, Done = e.Done || done.Contains(ShoppingList.KeyOf(e.Name)) })));
         });
 
     /// <summary>
@@ -95,8 +96,8 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         }
 
         var clean = Clean(name);
-        Change(all => all.Add(new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false,
-            AddedBy: addedBy, Department: KnownDepartment(department))));
+        Change(all => all.AddRange(WithLineMarkets(all, [new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false,
+            AddedBy: addedBy, Department: KnownDepartment(department))])));
         return true;
     }
 
@@ -132,8 +133,8 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             var known = all.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
             foreach (var item in fresh.Where(i => !known.Contains(OfflineIdPrefix + i.Id)))
             {
-                all.Add(new ShoppingEntry(OfflineIdPrefix + item.Id, item.Name, null, null, null, [], false, null, null, false,
-                    AddedBy: addedBy, Department: KnownDepartment(department?.Invoke(item))));
+                all.AddRange(WithLineMarkets(all, [new ShoppingEntry(OfflineIdPrefix + item.Id, item.Name, null, null, null, [], false, null, null, false,
+                    AddedBy: addedBy, Department: KnownDepartment(department?.Invoke(item)))]));
                 added.Add(item.Id);
             }
         });
@@ -291,7 +292,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         }
     }
 
-    /// <summary>Id of the market chosen for this trip, or null when none is chosen.</summary>
+    /// <summary>Id of the current market of this trip (its first stop), or null when none is chosen.</summary>
     public string? TripMarketId()
     {
         lock (_gate)
@@ -315,26 +316,30 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     }
 
     /// <summary>
-    /// Chooses the market for this trip; the market already chosen, an empty id or null ends
-    /// the choice instead. Whether the id is one of the household's markets is the caller's
-    /// check (the page only offers favourites).
+    /// "Hier einkaufen": the market replaces the current stop of this trip, the later stops stay
+    /// (48b, docs/plans/multi-market-trip.md point 3; "Auch hier" adds a stop instead). The current market
+    /// again leaves it ("Nicht mehr hier": the next stop becomes current, or the trip ends);
+    /// an empty id or null ends the whole trip. Whether the id is one of the household's markets
+    /// is the caller's check (the page only offers favourites).
     /// </summary>
     public void ChooseTrip(string? marketId)
     {
         lock (_gate)
         {
-            var current = TripMarketId();
-            var next = string.IsNullOrWhiteSpace(marketId) || marketId == current ? null : marketId.Trim();
-            if (next == current)
+            var stops = TripMarketIds();
+            var current = FirstOf(stops);
+            var id = marketId?.Trim();
+            List<string> next = [];
+            if (id == current)
             {
-                return;
+                next = [.. stops.Skip(1)];
+            }
+            else if (!string.IsNullOrEmpty(id))
+            {
+                next = [id, .. stops.Skip(1).Where(s => s != id)];
             }
 
-            // Ending the choice remembers the market for the next trip (LastTripMarketId). A split
-            // belongs to the market it was made for (docs/plans/shopping-together.md point 4).
-            _ = EndTogetherLocked();
-            _trip.Save([next is null ? new ShoppingTrip("", LastMarketId: current) : new ShoppingTrip(next)]);
-            Bump();
+            SaveTripLocked(next, current);
         }
     }
 
@@ -374,6 +379,8 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         ?? [];
 }
 
-/// <summary>The market the household shops at on this trip (<c>shopping-trip.json</c>).</summary>
-/// <param name="MarketId">OSM id of the market ("node/123").</param>
-public sealed record ShoppingTrip(string MarketId, string? LastMarketId = null);
+/// <summary>The markets the household shops at on this trip (<c>shopping-trip.json</c>).</summary>
+/// <param name="MarketId">OSM id of the current market ("node/123"); empty once the trip ended.</param>
+/// <param name="LastMarketId">The market of the last trip, remembered when it ended.</param>
+/// <param name="Next">The stops after the current one, in order (48b); null in files written before.</param>
+public sealed record ShoppingTrip(string MarketId, string? LastMarketId = null, IReadOnlyList<string>? Next = null);
