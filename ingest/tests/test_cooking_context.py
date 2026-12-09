@@ -39,6 +39,7 @@ from daolicious_ingest.cooking_context import (
         ("Butter fuer die Form", BAKING),
         ("Kartoffeln für die Bratkartoffeln", None),
         ("200 g Crème fraîche", None),
+        ("200 ml Sahne zum Aufschlagen", RAW_TOPPING),
         ("", None),
     ],
 )
@@ -144,3 +145,20 @@ def test_melted_butter_for_cake_is_not_searing() -> None:
         "Mehl, Zucker und Eier verrühren, in die Form geben und 40 Minuten backen.",
     ]
     assert detect_context("100 g Butter", "butter", instructions) != SEARING
+
+
+def test_whipped_cream_is_raw_topping() -> None:
+    instructions = [
+        "Die Sahne steif schlagen.",
+        "Den Kuchen mit Erdbeeren belegen und mit der Sahne servieren.",
+    ]
+    assert detect_context("200 g Sahne", "sahne", instructions) == RAW_TOPPING
+
+
+def test_half_whipped_cream_is_raw_topping() -> None:
+    assert detect_context("100 ml Sahne", "sahne", ["Sahne halbsteif aufschlagen."]) == RAW_TOPPING
+
+
+def test_butter_beaten_for_cake_is_not_raw_topping() -> None:
+    instructions = ["Butter und Zucker schaumig schlagen, dann die Eier unterrühren."]
+    assert detect_context("100 g Butter", "butter", instructions) != RAW_TOPPING

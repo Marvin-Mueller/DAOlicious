@@ -107,6 +107,10 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 100 g Ziegenfrischkäse                 => Milk ; -
 1 Becher Schlagsahne                   => Milk ; -
 2 EL Sahnesteif                        => - ; -
+250 ml Schlagrahm                      => Milk ; -
+2 EL Sauerrahm                         => Milk ; -
+200 ml Soja-Schlagcreme                => Soy, Nickel ; -
+200 ml Hafer-Schlagcreme               => Gluten, Nickel ; -
 100 g Kakaobutter                      => - ; -
 3 EL Erdnussbutter                     => Peanut, Nickel ; - ; H=Avoid
 200 g Butterbohnen                     => Legumes, Gos, Nickel ; -

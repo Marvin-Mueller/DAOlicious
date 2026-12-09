@@ -451,6 +451,14 @@
     "en": "Guava",
     "es": "Guayaba"
   },
+  "Gut gekühlt aufschlagen; leicht süsslich, wird etwas weniger fest als Sahne.": {
+    "en": "Whip it well chilled; slightly sweet, it gets a little less firm than cream.",
+    "es": "Montarla bien fría; ligeramente dulce, queda algo menos firme que la nata."
+  },
+  "Gut gekühlt aufschlagen; wird etwas weniger fest als Sahne.": {
+    "en": "Whip it well chilled; it gets a little less firm than cream.",
+    "es": "Montarla bien fría; queda algo menos firme que la nata."
+  },
   "Gärungsprodukte": {
     "en": "Fermented products",
     "es": "Productos fermentados"
@@ -467,6 +475,10 @@
   "Hackfleisch vorverpackt": {
     "en": "Pre-packed minced meat",
     "es": "Carne picada envasada"
+  },
+  "Hafer-Schlagcreme": {
+    "en": "Whippable oat cream",
+    "es": "Nata vegetal de avena para montar"
   },
   "Haferdrink": {
     "en": "Oat drink",
@@ -651,6 +663,10 @@
   "Koffeinfreier Kaffee": {
     "en": "Decaf coffee",
     "es": "Café descafeinado"
+  },
+  "Kokos-Schlagcreme": {
+    "en": "Whippable coconut cream",
+    "es": "Nata de coco para montar"
   },
   "Kokoscreme": {
     "en": "Coconut cream",
@@ -1167,6 +1183,10 @@
     "es": "Nata para montar",
     "de-CH": "Schlagrahm"
   },
+  "Schlägt fest auf, schmeckt leicht nach Kokos.": {
+    "en": "Whips up firm, tastes slightly of coconut.",
+    "es": "Monta firme, sabe ligeramente a coco."
+  },
   "Schmand": {
     "en": "Schmand (soured cream)",
     "es": "Nata agria espesa (Schmand)",
@@ -1203,6 +1223,10 @@
   "Soja": {
     "en": "Soy",
     "es": "Soja"
+  },
+  "Soja-Schlagcreme": {
+    "en": "Whippable soy cream",
+    "es": "Nata vegetal de soja para montar"
   },
   "Sojadrink": {
     "en": "Soy drink",
