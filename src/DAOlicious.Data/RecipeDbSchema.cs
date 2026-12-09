@@ -29,13 +29,7 @@ public static class RecipeDbSchema
 
         try
         {
-            using var conn = new SqliteConnection(new SqliteConnectionStringBuilder
-            {
-                DataSource = dbPath,
-                Mode = SqliteOpenMode.ReadOnly,
-                Pooling = false,
-            }.ToString());
-            conn.Open();
+            using var conn = OpenReadOnly(dbPath);
             using var cmd = conn.CreateCommand();
             cmd.CommandText = "PRAGMA user_version";
             return Convert.ToInt32(cmd.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
@@ -43,6 +37,30 @@ public static class RecipeDbSchema
         catch (SqliteException)
         {
             return null;
+        }
+    }
+
+    /// <summary>
+    /// A read-only, unpooled connection to the file, for the small status reads that must not
+    /// hold the file open (schema version, <see cref="KnowledgeCoverage"/>).
+    /// </summary>
+    internal static SqliteConnection OpenReadOnly(string dbPath)
+    {
+        var conn = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = dbPath,
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false,
+        }.ToString());
+        try
+        {
+            conn.Open();
+            return conn;
+        }
+        catch
+        {
+            conn.Dispose();
+            throw;
         }
     }
 }

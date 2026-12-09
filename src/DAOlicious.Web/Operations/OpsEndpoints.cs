@@ -70,6 +70,9 @@ public static class OpsEndpoints
                 },
                 // Schema version stamped by the ingest vs. the newest one this app reads (docs/data-contract.md).
                 schema = new { db = Data.RecipeDbSchema.ReadVersion(paths.DbPath), app = Data.RecipeDbSchema.KnownVersion },
+                // Recipe lines no rating list knows, counted by the ingest (plans/unknown-lines.md stage 1b):
+                // canonical names and counts only; null until the first import or re-rate wrote it.
+                knowledgeCoverage = Data.KnowledgeCoverage.Read(paths.DbPath),
             });
         });
 

@@ -37,7 +37,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest import servings, write_variant
+from daolicious_ingest import coverage, servings, write_variant
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.logs import get_logger
@@ -251,6 +251,8 @@ def rerate_stale(  # noqa: PLR0913 -- all keyword parameters are injection point
         conn.close()
 
     translated = _translate_once(db_path, effective_stamp, translator)
+    # Every start passes here, so the count follows imports of every kind within a start.
+    coverage.refresh(db_path)
     return RerateSummary(rerated, failed, translated)
 
 
