@@ -21,9 +21,11 @@ Rules (in this order):
 3. ``baking`` and ``searing`` context: heated.
 4. ``any`` and ``sauce`` (sauce also covers dressings, dips and marinades, which are usually
    raw): heated only when at least one step names the ingredient and every step naming it
-   has a heat verb. A step that only prepares it ("Äpfel schälen und in Spalten schneiden":
-   a preparation verb, no heat verb, nothing that mixes or serves it) does not count either
-   way. Otherwise unknown.
+   heats it. A step heats it with a heat verb, by putting it into or onto a dough, form or
+   tray that a later step bakes ("Äpfel darauf verteilen" ... "40 Minuten backen"), or by only
+   preparing it when the very next step goes on with it and heats ("Birnen schälen und
+   würfeln. Mit Zucker weich köcheln."). Any other step that only prepares it ("schälen und
+   schneiden") counts neither way. Otherwise unknown.
 
 Pure function, no I/O, no LLM. Deterministic: same input -> same output.
 """
@@ -72,11 +74,21 @@ _USE_WORD = re.compile(
     r"streuen|essen|pürieren|mixen|marinieren)(?!\w)|(?<!\w)(?:dazu|darauf|darüber|mit|zum|zur)(?!\w)"
 )
 
+# Putting the food into or onto what is baked next ("auf dem Teig verteilen", "in die Form").
+_INTO_DISH = re.compile(
+    r"(?<!\w)(?:teig|form|backform|springform|auflaufform|blech|backblech|boden|darauf|darin)\w*"
+)
+_BAKE = re.compile(r"(?<!\w)\w*?(?:backen|bäckt)(?!\w)")
+# A step that goes on with what the previous step prepared, without naming it again.
+_CARRY_ON = re.compile(r"(?:mit|alles|zusammen|dann|danach|anschliessend|anschließend)(?!\w)")
+
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 _UMLAUT = str.maketrans({"a": "ä", "o": "ö", "u": "ü"})
 
 
-def detect_heat(raw_line: str, canonical_name: str, context: str, instructions: Sequence[str]) -> str:
+def detect_heat(
+    raw_line: str, canonical_name: str, context: str, instructions: Sequence[str]
+) -> str:
     """Decide the heat state of one recipe line.
 
     Parameters
@@ -97,30 +109,55 @@ def detect_heat(raw_line: str, canonical_name: str, context: str, instructions: 
     """
     if _RAW_SIGNS.search((raw_line or "").lower()):
         return RAW
-    naming = _sentences_naming(canonical_name, instructions)
-    if any(_RAW_SIGNS.search(s) for s in naming):
+    sentences = _sentences(instructions)
+    patterns = _mentions(canonical_name)
+    naming = [
+        i for i, sentence in enumerate(sentences) if any(p.search(sentence) for p in patterns)
+    ]
+    if any(_RAW_SIGNS.search(sentences[i]) for i in naming):
         return RAW
     if context == RAW_TOPPING:
         return RAW
     if context in (BAKING, SEARING):
         return HEATED
-    counted = [s for s in naming if not _only_prepares(s)]
-    if counted and all(_HEAT_VERB.search(s) for s in counted):
+    verdicts = [_step_heats(sentences, i) for i in naming]
+    if True in verdicts and False not in verdicts:
         return HEATED
     return UNKNOWN
 
 
+def _step_heats(sentences: list[str], index: int) -> bool | None:
+    """Whether the step at *index*, which names the food, heats it (None: only prepares it).
+
+    A step heats the food when it has a heat verb, when it puts the food into or onto a dough,
+    form or tray and a later step bakes, or when it only prepares the food and the very next
+    step goes on with it ("Mit Zucker und Wasser weich köcheln") and heats.
+    """
+    sentence = sentences[index]
+    if _HEAT_VERB.search(sentence):
+        return True
+    later = sentences[index + 1 :]
+    if _INTO_DISH.search(sentence) and any(_BAKE.search(s) for s in later):
+        return True
+    if not _only_prepares(sentence):
+        return False
+    if (
+        later
+        and _CARRY_ON.match(later[0])
+        and _HEAT_VERB.search(later[0])
+        and not _RAW_SIGNS.search(later[0])
+    ):
+        return True
+    return None
+
+
 def _only_prepares(sentence: str) -> bool:
     """Whether a step only prepares the food (peel, cut) without heating, mixing or serving it."""
-    return bool(_PREP_VERB.search(sentence)) and not _HEAT_VERB.search(sentence) and not _USE_WORD.search(sentence)
-
-
-def _sentences_naming(canonical_name: str, instructions: Sequence[str]) -> list[str]:
-    """Step sentences that name the ingredient (its whole name or its head word)."""
-    patterns = _mentions(canonical_name)
-    if not patterns:
-        return []
-    return [s for s in _sentences(instructions) if any(p.search(s) for p in patterns)]
+    return (
+        bool(_PREP_VERB.search(sentence))
+        and not _HEAT_VERB.search(sentence)
+        and not _USE_WORD.search(sentence)
+    )
 
 
 def _mentions(canonical_name: str) -> list[re.Pattern[str]]:

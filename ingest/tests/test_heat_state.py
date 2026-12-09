@@ -2,7 +2,14 @@
 
 import pytest
 
-from daolicious_ingest.cooking_context import ANY, BAKING, RAW_TOPPING, SAUCE, SEARING, detect_context
+from daolicious_ingest.cooking_context import (
+    ANY,
+    BAKING,
+    RAW_TOPPING,
+    SAUCE,
+    SEARING,
+    detect_context,
+)
 from daolicious_ingest.heat_state import ALL_HEAT_STATES, HEATED, RAW, UNKNOWN, detect_heat
 
 
@@ -11,7 +18,10 @@ def _heat(raw: str, name: str, steps: list[str]) -> str:
 
 
 def test_apple_in_a_baked_cake_is_heated() -> None:
-    steps = ["Äpfel schälen und in Spalten schneiden.", "Den Teig in die Form geben, Äpfel darauf verteilen und 40 Minuten backen."]
+    steps = [
+        "Äpfel schälen und in Spalten schneiden.",
+        "Den Teig in die Form geben, Äpfel darauf verteilen und 40 Minuten backen.",
+    ]
     assert _heat("3 Äpfel", "apfel", steps) == HEATED
 
 
@@ -21,12 +31,18 @@ def test_apple_in_a_muesli_is_unknown() -> None:
 
 
 def test_garnish_on_a_baked_cake_is_raw() -> None:
-    steps = ["Teig in die Form geben und 30 Minuten backen.", "Den Kuchen mit Apfelscheiben garnieren."]
+    steps = [
+        "Teig in die Form geben und 30 Minuten backen.",
+        "Den Kuchen mit Apfelscheiben garnieren.",
+    ]
     assert _heat("1 Apfel zum Garnieren", "apfel", steps) == RAW
 
 
 def test_fresh_fruit_after_baking_on_a_tart_is_raw() -> None:
-    steps = ["Den Boden 20 Minuten backen.", "Nach dem Backen die Kirschen auf dem Boden verteilen."]
+    steps = [
+        "Den Boden 20 Minuten backen.",
+        "Nach dem Backen die Kirschen auf dem Boden verteilen.",
+    ]
     assert _heat("200 g Kirschen", "kirsche", steps) == RAW
 
 
@@ -93,3 +109,27 @@ def test_peeling_alone_is_no_raw_use() -> None:
 def test_grating_and_folding_in_is_a_raw_use() -> None:
     steps = ["Birnen reiben und unterheben.", "Den Rest 10 Minuten kochen."]
     assert detect_heat("2 Birnen", "birne", ANY, steps) == UNKNOWN
+
+
+def test_apples_on_the_dough_baked_in_a_later_step_are_heated() -> None:
+    steps = [
+        "Butter, Zucker, Eier und Mehl zu einem Teig verarbeiten und in eine Form drücken.",
+        "Äpfel in Spalten schneiden und darauf verteilen.",
+        "Mit Mandelblättchen bestreuen und 40 Minuten backen.",
+    ]
+    assert detect_heat("4 Äpfel", "apfel", ANY, steps) == HEATED
+
+
+def test_fruit_on_a_base_baked_before_stays_unknown() -> None:
+    steps = ["Den Boden 20 Minuten backen.", "Kirschen darauf verteilen."]
+    assert detect_heat("200 g Kirschen", "kirsche", ANY, steps) == UNKNOWN
+
+
+def test_prepared_pears_simmered_in_the_next_step_are_heated() -> None:
+    steps = ["Birnen schälen und würfeln.", "Mit Zimt, Zucker und Wasser weich köcheln."]
+    assert detect_heat("3 Birnen, reif", "birne", ANY, steps) == HEATED
+
+
+def test_prepared_apple_next_to_cooked_oats_stays_unknown() -> None:
+    steps = ["Äpfel waschen und reiben.", "Haferflocken in Milch kochen."]
+    assert detect_heat("1 Apfel", "apfel", ANY, steps) == UNKNOWN
