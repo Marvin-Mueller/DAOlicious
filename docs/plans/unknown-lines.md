@@ -112,8 +112,12 @@ ask. And the most frequent missing names become the work list for the knowledge 
    with at least one gap on a defining or supporting line (per kind), and the 50 most frequent
    gap names with their count. Canonical names and counts only, no recipe text (nothing
    third-party). Built as `ingest/daolicious_ingest/coverage.py`: written at the end of
-   every re-rate run (that is every app start, so imports of every kind are counted within
-   a start) and of `import_recipes`; deleted recipes are left out, rows from before flags
+   every re-rate run (every app start) and of a batch or `--refresh-all` run of
+   `import_recipes`, so the count is as of the last start or batch import. A single web
+   import, an edit, a delete or a photo/text import does not recount (the web importer waits
+   for the process; the full recount would eat into its timeout). Gap lines without a
+   canonical name are only counted (`unnamed`), never listed, since their display name is the
+   raw recipe text. A failed first import creates no DB. Deleted recipes are left out, rows from before flags
    version 7 are counted only in `recipes` until re-rated. `green_with_gap` per kind is the
    gate number of step 9 (Green for the default settings with a defining or supporting gap;
    the stage-2 PR still checks which kinds count for the default settings). The idea agent's C1/C4 runs read it through `/ops/status` and turn the top

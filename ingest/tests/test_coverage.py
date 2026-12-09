@@ -133,3 +133,44 @@ def test_broken_flags_do_not_stop_the_count(tmp_path: Path) -> None:
 
     assert result["recipes_rated_with_gaps"] == 1
     assert result["lines"] == 0
+
+
+def test_unnamed_gap_lines_are_counted_without_text(tmp_path: Path) -> None:
+    conn = _db(tmp_path)
+    raw = "2 EL Sosse nach Hausart"
+    _store(
+        conn,
+        "a",
+        [{"display_name": raw, "canonical_name": "", "gap": "unknown", "role": "defining"}],
+    )
+    coverage.write(conn, now_fn=lambda: NOW)
+
+    value = conn.execute(
+        "SELECT value FROM ingest_meta WHERE key = ?", (coverage.COVERAGE_KEY,)
+    ).fetchone()[0]
+    stored = json.loads(value)
+    assert stored["unnamed"] == {"unknown": 1, "histamine": 0}
+    assert stored["gap_lines"]["unknown"] == 1
+    assert stored["top_gaps"] == []
+    assert "Hausart" not in value
+
+
+def test_refresh_creates_no_db(tmp_path: Path) -> None:
+    db = tmp_path / "recipes.db"
+
+    assert coverage.refresh(str(db)) is None
+    assert not db.exists()
+
+
+def test_a_bad_numeric_value_skips_only_its_row(tmp_path: Path) -> None:
+    conn = _db(tmp_path)
+    _store(conn, "a", [_flag("yuzu", "unknown")])
+    _store(conn, "b", [_flag("sumach", "histamine")])
+    conn.execute("UPDATE recipes SET verdict = 'x' WHERE id = 'a'")
+    conn.execute("UPDATE recipes SET flags_version = 'y' WHERE id = 'b'")
+    _store(conn, "c", [_flag("yuzu", "unknown")])
+
+    result = coverage.compute(conn)
+
+    assert (result["recipes"], result["recipes_rated_with_gaps"]) == (3, 1)
+    assert result["top_gaps"] == [{"kind": "unknown", "name": "yuzu", "count": 1}]

@@ -251,7 +251,7 @@ def rerate_stale(  # noqa: PLR0913 -- all keyword parameters are injection point
         conn.close()
 
     translated = _translate_once(db_path, effective_stamp, translator)
-    # Every start passes here, so the count follows imports of every kind within a start.
+    # Every start passes here: the count is as of the last start or batch URL import.
     coverage.refresh(db_path)
     return RerateSummary(rerated, failed, translated)
 
