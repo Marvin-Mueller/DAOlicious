@@ -133,3 +133,20 @@ def test_prepared_pears_simmered_in_the_next_step_are_heated() -> None:
 def test_prepared_apple_next_to_cooked_oats_stays_unknown() -> None:
     steps = ["Äpfel waschen und reiben.", "Haferflocken in Milch kochen."]
     assert detect_heat("1 Apfel", "apfel", ANY, steps) == UNKNOWN
+
+
+def test_pears_laid_raw_on_a_base_baked_blind_stay_unknown_in_baking_context() -> None:
+    steps = [
+        "Teig in die Form geben und blind backen.",
+        "Birnen in Scheiben schneiden und auf den Teig legen.",
+    ]
+    assert detect_context("2 Birnen", "birne", steps) == BAKING
+    assert _heat("2 Birnen", "birne", steps) == UNKNOWN
+
+
+def test_apple_partly_eaten_raw_stays_unknown_in_baking_context() -> None:
+    steps = [
+        "Apfel in die Form geben, Teig darüber, im Ofen backen.",
+        "Restlichen Apfel dazu essen.",
+    ]
+    assert _heat("3 Äpfel", "apfel", steps) == UNKNOWN

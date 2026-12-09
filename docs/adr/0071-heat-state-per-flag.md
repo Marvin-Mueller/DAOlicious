@@ -18,8 +18,9 @@ flags with the profile, as for amount classes (ADR 0028).
    pollen kinds of the line that cooking removes (so the runtime never asks the knowledge
    base); both left out otherwise. The input
    is the cooking context of the line and the steps, decided in the ingest next to the
-   context (`cooking_context.py`). Only the `Baking` and `Searing` contexts count as heated
-   on their own; `Sauce` also covers dressings, dips and marinades and is decided by the
+   context (`cooking_context.py`). The `Baking` and `Searing` contexts count as heated unless
+   a step that names the line uses it without heating it (fruit laid on a base baked blind,
+   "the rest eaten with it"); `Sauce` also covers dressings, dips and marinades and is decided by the
    steps. A garnish or "after baking" step makes a line raw before any context is trusted.
 2. **Nothing turns heated by guessing.** `unknown` counts as raw. A food whose reaction
    survives heat, or whose sources do not clearly say it is heat labile, is never lifted: the

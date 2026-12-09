@@ -2338,7 +2338,7 @@
           "unit": "g",
           "role": "defining",
           "context": "baking",
-          "heat": "heated"
+          "heat": "unknown"
         },
         {
           "raw": "50 g Pinienkerne",
@@ -2605,7 +2605,7 @@
           "unit": null,
           "role": "supporting",
           "context": "searing",
-          "heat": "heated"
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Butter",

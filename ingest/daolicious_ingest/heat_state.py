@@ -18,8 +18,11 @@ Rules (in this order):
    says it is raw ("roh", "garnieren", "zum Schluss darüber", "nach dem Backen", "vor dem
    Servieren"). Fresh fruit on a baked tart stays raw.
 2. ``raw_topping`` context: raw.
-3. ``baking`` and ``searing`` context: heated.
-4. ``any`` and ``sauce`` (sauce also covers dressings, dips and marinades, which are usually
+3. A step that names the ingredient and uses it without heating it ("auf den Teig legen" after
+   the base is baked blind, "restlichen Apfel dazu essen"): unknown, for every context.
+4. ``baking`` and ``searing`` context: heated (no naming step, or only steps that heat or
+   prepare it).
+5. ``any`` and ``sauce`` (sauce also covers dressings, dips and marinades, which are usually
    raw): heated only when at least one step names the ingredient and every step naming it
    heats it. A step heats it with a heat verb, by putting it into or onto a dough, form or
    tray that a later step bakes ("Äpfel darauf verteilen" ... "40 Minuten backen"), or by only
@@ -118,10 +121,10 @@ def detect_heat(
         return RAW
     if context == RAW_TOPPING:
         return RAW
-    if context in (BAKING, SEARING):
-        return HEATED
     verdicts = [_step_heats(sentences, i) for i in naming]
-    if True in verdicts and False not in verdicts:
+    if False in verdicts:
+        return UNKNOWN
+    if context in (BAKING, SEARING) or True in verdicts:
         return HEATED
     return UNKNOWN
 

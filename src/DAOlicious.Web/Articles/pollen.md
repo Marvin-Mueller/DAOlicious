@@ -16,7 +16,7 @@ Wer auf Pollen allergisch ist, reagiert oft auch auf Lebensmittel mit ähnlichen
 
 Wir markieren nur Lebensmittel, die alle unsere Quellen nennen. Melone, Orange oder Kiwi fehlen darum, auch wenn sie dir Mühe machen können. Trag sie dann als eigene Erfahrung ein.
 
-Kochen oder Backen zerstört viele dieser Eiweisse: Apfelkuchen vertragen viele, den rohen Apfel nicht. Sellerie, Soja und geröstete Nüsse bleiben aber oft ein Problem. Bei der Person kannst du darum «Gekocht geht» einschalten: Dann zählt ein Apfel nur noch, wenn er roh auf den Teller kommt. Ist nicht klar, ob er gekocht wird, zählt er wie roh. Sellerie, Karotte, Soja, Nüsse und Gewürze bleiben immer markiert. Wie streng du sein musst, besprichst du mit deiner Ärztin oder deinem Arzt.
+Kochen oder Backen zerstört viele dieser Eiweisse: Apfelkuchen vertragen viele, den rohen Apfel nicht. Sellerie, Soja und geröstete Nüsse bleiben aber oft ein Problem. Bei der Person kannst du darum „Gekocht geht“ einschalten: Dann zählt ein Apfel nur noch, wenn er roh auf den Teller kommt. Ist nicht klar, ob er gekocht wird, zählt er wie roh. Sellerie, Karotte, Soja, Nüsse und Gewürze bleiben immer markiert. Wie streng du sein musst, besprichst du mit deiner Ärztin oder deinem Arzt.
 
 ## en
 # Pollen and food
