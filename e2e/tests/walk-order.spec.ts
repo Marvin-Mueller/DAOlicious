@@ -259,3 +259,41 @@ async function cleanUpMarketSplit(page: Page, second: string, person: string, li
     await expect(page).toHaveURL(/\/profile\?geloescht=1/);
   }
 }
+
+// Suggested market per line (48c, docs/plans/multi-market-trip.md): a free-from item on a trip
+// with a drugstore gets that drugstore suggested, with its reason; "Übernehmen" moves the line.
+test('Suggested market: a free-from item goes to the drugstore on the round', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
+  const second = 'dm Beispielgasse';
+  await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
+  await page.goto('/einkauf/maerkte');
+  await afterPost(page, () => page.getByRole('button', { name: `${second} als Lieblingsmarkt markieren` }).click());
+
+  await page.goto('/einkauf');
+  const own = `Laktosefreier Rahm ${Date.now()}`;
+  await page.locator('#shop-add-name').fill(own);
+  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
+  await expect(page.locator('.shop-suggest')).toHaveCount(0); // one market: nothing to suggest
+  await afterPost(page, () => page.getByRole('button', { name: `Auch hier (${second})` }).click());
+
+  // Folded below the trip card; opened, the line names the market and why.
+  const suggest = page.locator('.shop-suggest');
+  await suggest.locator('summary').click();
+  const row = suggest.locator('.shop-suggest__item', { hasText: own });
+  await expect(row.locator('.shop-suggest__name')).toHaveText(`${own} bei ${second}`);
+  await expect(row.locator('.shop-suggest__why')).toHaveText('Frei-von-Produkt, eine Drogerie liegt auf deiner Runde');
+  await expectNoHorizontalScroll(page);
+
+  await afterPost(page, () => row.getByRole('button', { name: `Übernehmen (${own})` }).click());
+  const section = page.locator('.market-section', { has: page.locator('.market-section__title', { hasText: second }) });
+  await expect(section.locator('.shop-item__name', { hasText: own })).toBeVisible();
+  await expect(suggest.locator('.shop-suggest__item', { hasText: own })).toHaveCount(0);
+
+  // Clean up: end the trip, tick the line off and remove the second favourite.
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+  await afterPost(page, () => page.locator('.shop-item', { hasText: own }).click());
+  await page.goto('/einkauf/maerkte');
+  await afterPost(page, () => page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first().click());
+});

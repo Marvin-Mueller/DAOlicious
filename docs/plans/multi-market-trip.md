@@ -185,7 +185,12 @@ files `multi-market/trip-*.png`, `sections-*.png`, `sheet-*.png`.
   `step` (not `action`: a control named `action` shadows `form.action` and breaks enhanced posts).
 - **48b2 offline market move:** `marketKey[i]` / `market[i]` in the sync post (point 7), split
   off 48b; until then moving a line to another market needs a connection, like the trip.
-- **48c** suggestions from own data, **48d** route and totals per market, **48e** kind of
+- **48c** suggestions from own data (*built 2026-12-09:* `MarketSuggestions` ranks, per open
+  line not yet placed at a trip market, the market of the household's product (11c), a lower
+  last paid price than at the stop it would be bought at (#159; no comparison without a price
+  there or across different pack sizes), then a drugstore or organic shop on the trip for
+  substitutes and free-from names; `ShopMarketSuggest` under the trip card, folded, "Übernehmen"
+  per line or "Alle übernehmen", `POST /einkauf/markt-vorschlag` computes them again), **48d** route and totals per market, **48e** kind of
   shop (*built 2026-12-08:* the ingest writes `kind` = supermarket, drugstore or organic per
   market from its chain list, `markets.py` `kind_of`; older files fall back by chain key in
   `MarketKinds`; the chain chips on `/einkauf/maerkte` are grouped by kind when more than one
