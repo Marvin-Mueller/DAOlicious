@@ -19,7 +19,7 @@
                 <h2 id="market-own-title" class="sheet__title">@T["Markets.Own.Title"]</h2>
                 <button type="button" class="btn btn--quiet" popovertarget="market-own-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
             </div>
-            <form method="post" data-enhance action="/einkauf/maerkte/eigener" class="market-own__form">
+            <form method="post" data-enhance data-close-sheet action="/einkauf/maerkte/eigener" class="market-own__form">
                 <AntiforgeryToken />
                 <input type="hidden" name="lat" value="" />
                 <input type="hidden" name="lon" value="" />
