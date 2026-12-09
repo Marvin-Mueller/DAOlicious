@@ -4,6 +4,14 @@
 // Values: "en", "es", optional "de-CH" (Swiss term, e.g. Rahm instead of Sahne).
 // Ingest copies these into flags_json; the app never looks them up at runtime.
 {
+  "1 EL Zitronensaft auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das.": {
+    "en": "1 tbsp lemon juice per 250 ml oat drink: it turns sour but hardly thickens; good enough for baking.",
+    "es": "1 cucharada de zumo de limón por 250 ml de bebida de avena: se vuelve ácida pero apenas espesa; para hornear basta."
+  },
+  "1 EL Zitronensaft auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch.": {
+    "en": "1 tbsp lemon juice per 250 ml soy drink, let it stand for 10 minutes: it turns sour and thick like buttermilk.",
+    "es": "1 cucharada de zumo de limón por 250 ml de bebida de soja, dejar reposar 10 minutos: se vuelve ácida y espesa como el suero de mantequilla."
+  },
   "Agavendicksaft": {
     "en": "Agave syrup",
     "es": "Sirope de agave"
@@ -463,6 +471,10 @@
   "Haferdrink": {
     "en": "Oat drink",
     "es": "Bebida de avena"
+  },
+  "Haferdrink mit Zitronensaft": {
+    "en": "Oat drink with lemon juice",
+    "es": "Bebida de avena con zumo de limón"
   },
   "Hafermilch": {
     "en": "Oat milk",
@@ -1195,6 +1207,10 @@
   "Sojadrink": {
     "en": "Soy drink",
     "es": "Bebida de soja"
+  },
+  "Sojadrink mit Zitronensaft": {
+    "en": "Soy drink with lemon juice",
+    "es": "Bebida de soja con zumo de limón"
   },
   "Sojamilch": {
     "en": "Soy milk",
