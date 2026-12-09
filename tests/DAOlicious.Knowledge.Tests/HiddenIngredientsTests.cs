@@ -39,6 +39,29 @@ public sealed class HiddenIngredientsTests
     public void TypesNamedIn_MatchesWordsAndCompoundEnds_NotInsideWords(string dish, string expected) =>
         Assert.Equal((expected ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries), Embedded.TypesNamedIn(dish).Select(t => t.Type));
 
+    [Theory]
+    [InlineData("Gnocchi al pesto", "pasta", "Parmesan,Butter,Pinienkerne")]
+    [InlineData("Bruschetta mit Basilikumpesto", null, "Pinienkerne,Parmesan")]
+    [InlineData("Minestrone al pesto", null, "Gemüsebouillon,Pinienkerne,Parmesan")]
+    [InlineData("Pestos", "salad", "Essig,Senf,Pinienkerne,Parmesan")]
+    public void For_AddsTheComponentsOfTheDishName_WhateverTheType(string dish, string? type, string expected) =>
+        Assert.Equal((expected ?? "").Split(','), Embedded.For(dish, type, []));
+
+    [Fact]
+    public void For_ComponentLeavesOutWhatTheMenuDescribes() =>
+        Assert.Equal(["Pinienkerne"], Embedded.For("Trofie al pesto", "pasta", ["Parmesan", "Butter"]));
+
+    [Theory]
+    [InlineData("Pesto-Pasta", "pesto")]
+    [InlineData("Spaghetti alla carbonara", "")]
+    [InlineData("Pestomix", "")]
+    public void ComponentsNamedIn_UsesTheWordRulesOfTypes(string dish, string expected) =>
+        Assert.Equal((expected ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries), Embedded.ComponentsNamedIn(dish).Select(c => c.Type));
+
+    [Fact]
+    public void Components_AreNeverDishTypes() =>
+        Assert.Empty(Embedded.Components.Select(c => c.Type).Intersect(Embedded.Types.Select(t => t.Type)));
+
     [Fact]
     public void For_FoldsUmlautsAndAccents() =>
         Assert.Equal(["Butter", "Milch", "Rahm"], Embedded.For("Kartoffelpüree", null, []));
@@ -47,6 +70,8 @@ public sealed class HiddenIngredientsTests
     [InlineData("""{ "version": 2, "types": [] }""")]
     [InlineData("""{ "version": 1, "types": [{ "type": "a", "keywords": [], "likely": ["Rahm"] }] }""")]
     [InlineData("""{ "version": 1, "types": [{ "type": "a", "keywords": ["x"], "likely": ["Rahm"] }, { "type": "a", "keywords": ["y"], "likely": ["Ei"] }] }""")]
+    [InlineData("""{ "version": 1, "types": [{ "type": "a", "keywords": ["x"], "likely": ["Rahm"] }], "components": [{ "type": "a", "keywords": ["y"], "likely": ["Ei"] }] }""")]
+    [InlineData("""{ "version": 1, "types": [], "components": [{ "type": "b", "keywords": ["y"], "likely": [] }] }""")]
     public void LoadFromJson_FailsFast(string json) =>
         Assert.Throws<InvalidOperationException>(() => HiddenIngredients.LoadFromJson(json));
 }
