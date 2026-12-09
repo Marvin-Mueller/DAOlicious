@@ -1,5 +1,6 @@
 ---
 kind: improved
+spot: /auswaerts/speisekarte menu-dishes
 ---
 
 ## en
