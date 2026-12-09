@@ -25,6 +25,10 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   re-rates them (ADR 0019). Version 7 ([ADR 0070](adr/0070-knowledge-gaps-as-flags.md)) also stores every line a
   rating list does not know, as a flag with `gap` (`unknown` or `histamine`); a pure gap flag
   has an empty load, so a reader that ignores `gap` rates it as before.
+  Optional fields of a substitute added without a new version, because a reader that ignores
+  them shows the substitute as before: `ratio` (ADR 0034) and `units`
+  (`[{"from": ["Blatt"], "per": 6, "amount": 0.75, "unit": "TL"}]`: the substitute in its own
+  unit for an original measured in one of `from`; `Stück` also matches a line without a unit).
 
 | Schema version | Change |
 |---|---|

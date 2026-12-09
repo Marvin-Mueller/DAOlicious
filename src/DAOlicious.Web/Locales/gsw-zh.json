@@ -1516,6 +1516,7 @@
   "Swap.Sheet.Amount.Double": "doppelt so vill",
   "Swap.Sheet.Amount.Third": "es Drittel so vill",
   "Swap.Sheet.Amount.Times": "{0}-mal so vill",
+  "Swap.Sheet.Amount.Unit": "{0} {1} statt {2} {3}",
   "Swap.Sheet.Use": "Wofür",
   "Swap.Sheet.Use.Any": "überall",
   "Swap.Sheet.Use.Only": "nur {0}",

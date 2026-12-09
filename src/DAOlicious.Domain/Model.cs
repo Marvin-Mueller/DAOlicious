@@ -99,6 +99,24 @@ public sealed record Substitution(
     /// scales the line with it.
     /// </summary>
     public double? Ratio { get; init; }
+
+    /// <summary>
+    /// The substitute in its own unit for originals measured in a given unit ("6 Blatt
+    /// Gelatine" → "¾ TL Agar-Agar"); empty = the original's unit with <see cref="Ratio"/>.
+    /// From the knowledge base, persisted in the flags.
+    /// </summary>
+    public IReadOnlyList<UnitSwap> Units { get; init; } = [];
+}
+
+/// <summary>
+/// A substitute measured in another unit than the original: <see cref="Per"/> of the original
+/// in one of the units <see cref="From"/> take <see cref="Amount"/> <see cref="Unit"/> of the
+/// substitute ("6 Blatt" → "0.75 TL").
+/// </summary>
+public sealed record UnitSwap(IReadOnlyList<string> From, double Per, double Amount, string Unit)
+{
+    /// <summary>Amount of the substitute per one unit of the original.</summary>
+    public double Ratio => Amount / Per;
 }
 
 /// <summary>

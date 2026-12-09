@@ -14,7 +14,7 @@ What exists today:
   "Today for" the verdict and the substitute (`SwapTarget`), no page of its own.
 - **The stored flag** (`FlaggedIngredientDto`, written at ingest): `SuggestedSubstitution`
   and all candidates in order (`Alternatives`), each `SubstitutionDto` with context,
-  quality, note, product hint, ratio (ADR 0034), the load it still carries (`Remaining`)
+  quality, note, product hint, ratio (ADR 0034), own unit per original unit (`units`), the load it still carries (`Remaining`)
   and its translations. `RecipeEvaluation` picks, per party, the first candidate that works
   for everyone; the adapted view (ADR 0034), the shopping list and the cooking mode show that
   one.
@@ -43,7 +43,8 @@ may change.
    knowledge-base lookup, CLAUDE.md), in this order:
    - title "Hafersahne statt Sahne";
    - **amount:** the ratio as words ("halb so viel", ADR 0034); without a ratio
-     "gleiche Menge" (the data contract says a missing ratio is 1:1);
+     "gleiche Menge" (the data contract says a missing ratio is 1:1); a substitute with its own
+     unit (`perUnit` in traits.json, `units` in the flags) reads "¾ TL statt 6 Blatt";
    - **where it works:** the context ("überall", "zum Backen", "zum Anbraten", "in Saucen",
      "als Topping"). "Not for" shows only what the data says: a context other than "Any" reads
      "nur zum Backen", and the curated note (e.g. "nicht zum Aufschlagen"). No derived

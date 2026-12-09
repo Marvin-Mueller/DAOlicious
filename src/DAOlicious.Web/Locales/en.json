@@ -1521,6 +1521,7 @@
   "Swap.Sheet.Amount.Double": "twice as much",
   "Swap.Sheet.Amount.Third": "a third as much",
   "Swap.Sheet.Amount.Times": "{0} times as much",
+  "Swap.Sheet.Amount.Unit": "{0} {1} instead of {2} {3}",
   "Swap.Sheet.Use": "Use",
   "Swap.Sheet.Use.Any": "anywhere",
   "Swap.Sheet.Use.Only": "only {0}",

@@ -134,7 +134,18 @@ public sealed partial class SqliteRecipeQuery
                 s.Department,
                 string.IsNullOrWhiteSpace(s.Product) ? null : s.Product,
                 s.ProductNames,
-                s.Ratio is > 0 and var ratio ? ratio : null);
+                s.Ratio is > 0 and var ratio ? ratio : null,
+                UnitsOf(s.Units));
+
+    /// <summary>Stored unit changes; entries without units, a positive amount or a unit are dropped.</summary>
+    private static List<UnitSwapDto>? UnitsOf(UnitSwapJson[]? units)
+    {
+        var valid = units?
+            .Where(u => u is { From.Length: > 0, Per: > 0, Amount: > 0 } && !string.IsNullOrWhiteSpace(u.Unit))
+            .Select(u => new UnitSwapDto(u.From!, u.Per, u.Amount, u.Unit!.Trim()))
+            .ToList();
+        return valid is { Count: > 0 } ? valid : null;
+    }
 
     // -----------------------------------------------------------------------
     // Private JSON helper types (snake_case, contract from flags_json column)
@@ -186,6 +197,15 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("product")] public string? Product { get; set; }
         [JsonPropertyName("product_names")] public Dictionary<string, string>? ProductNames { get; set; }
         [JsonPropertyName("ratio")] public double? Ratio { get; set; }
+        [JsonPropertyName("units")] public UnitSwapJson[]? Units { get; set; }
+    }
+
+    private sealed class UnitSwapJson
+    {
+        [JsonPropertyName("from")] public string[]? From { get; set; }
+        [JsonPropertyName("per")] public double Per { get; set; }
+        [JsonPropertyName("amount")] public double Amount { get; set; }
+        [JsonPropertyName("unit")] public string? Unit { get; set; }
     }
 
     private sealed class LoadJson

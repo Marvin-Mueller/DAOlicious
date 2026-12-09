@@ -210,7 +210,53 @@ public sealed record SubstitutionDto(
     /// <summary>Product hint in other languages (code → text); null = German only.</summary>
     IReadOnlyDictionary<string, string>? ProductNames = null,
     /// <summary>Amount of the substitute per amount of the original; null = 1:1 (ADR 0034).</summary>
-    double? Ratio = null);
+    double? Ratio = null,
+    /// <summary>The substitute in its own unit for originals in given units; null = none.</summary>
+    IReadOnlyList<UnitSwapDto>? Units = null)
+{
+    /// <summary>
+    /// How much of the substitute, in which unit, for an original measured in
+    /// <paramref name="unit"/>: the matching <see cref="Units"/> entry, else <see cref="Ratio"/>
+    /// in the original's unit.
+    /// </summary>
+    public SubstituteMeasure MeasureFor(string? unit) =>
+        SubstituteMeasure.For(Units, Ratio is > 0 and var r ? r : 1.0, unit);
+}
+
+/// <summary>Persisted unit change of a substitute: <c>Per</c> of the original in a <c>From</c> unit take <c>Amount</c> <c>Unit</c>.</summary>
+public sealed record UnitSwapDto(IReadOnlyList<string> From, double Per, double Amount, string Unit)
+{
+    /// <summary>Amount of the substitute per one unit of the original.</summary>
+    public double Ratio => Amount / Per;
+
+    /// <summary>
+    /// True when the original's unit is one of <see cref="From"/> ("Blatt", "Blatt." and "blatt"
+    /// alike); a line without a unit ("2 Eier") counts pieces and matches "Stück".
+    /// </summary>
+    public bool Matches(string? unit)
+    {
+        var u = unit?.Trim().TrimEnd('.');
+        return From.Any(f => string.IsNullOrEmpty(u)
+            ? string.Equals(f.Trim(), "Stück", StringComparison.OrdinalIgnoreCase)
+            : string.Equals(f.Trim().TrimEnd('.'), u, StringComparison.OrdinalIgnoreCase));
+    }
+}
+
+/// <summary>
+/// The substitute's amount for one original line: <paramref name="Ratio"/> per unit of the
+/// original, measured in <paramref name="Unit"/>; <paramref name="Swap"/> is set when the unit changes.
+/// </summary>
+public sealed record SubstituteMeasure(double Ratio, string? Unit, UnitSwapDto? Swap)
+{
+    /// <summary>True when the substitute is measured in another unit than the original.</summary>
+    public bool ChangesUnit => Swap is not null;
+
+    /// <summary>The entry of <paramref name="units"/> for <paramref name="unit"/>, else <paramref name="ratio"/> in the original's unit.</summary>
+    public static SubstituteMeasure For(IReadOnlyList<UnitSwapDto>? units, double ratio, string? unit) =>
+        units?.FirstOrDefault(u => u.Matches(unit)) is { } swap
+            ? new SubstituteMeasure(swap.Ratio, swap.Unit, swap)
+            : new SubstituteMeasure(ratio, unit, null);
+}
 
 /// <summary>Persisted load of a substitute (flags_version 4).</summary>
 public sealed record LoadDto(
