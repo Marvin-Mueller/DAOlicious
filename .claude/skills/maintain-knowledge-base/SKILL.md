@@ -41,6 +41,11 @@ Keep the groups and comment headers in the files.
 - Traits: the longest word part wins. Always check a new word part against false matches
   ("wein" in "Schwein") and add the cases to the golden set
   `tests/DAOlicious.Knowledge.Tests/Golden/traits-golden.txt`.
+- Nutrition mapping (`nutrition-foods.json`): every new entry, piece weight, unit or density
+  gets real lines with the expected food and grams in
+  `tests/DAOlicious.Knowledge.Tests/Golden/nutrition-golden.txt` (`GoldenSet_CoversEveryCountedFood`);
+  when a "gap" line starts counting, move it to the right section with its grams. After
+  adding lines run `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py` in `ingest/`.
 
 ## Procedure
 

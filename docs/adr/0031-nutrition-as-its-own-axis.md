@@ -94,7 +94,8 @@ Three forces shape it:
   startup ([ADR 0019](0019-re-rating-after-updates.md)) once `nutrition_version` is part of
   `rules_stamp`.
 - Every gap in the mapping is visible ("not counted"), never an invented value; the knowledge
-  base needs a golden set of real ingredient lines with expected grams, like the traits.
+  base needs a golden set of real ingredient lines with expected grams, like the traits
+  (`tests/DAOlicious.Knowledge.Tests/Golden/nutrition-golden.txt`, known gaps pinned there).
 - The score shown for a party that picks a different substitute than the default is the
   original's score with the note "ohne Ersatz berechnet"; the values on the recipe page
   are exact for the chosen substitute. Revisit (more stored variants) if that is common.
