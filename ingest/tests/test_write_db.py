@@ -11,9 +11,9 @@ import sqlite3
 
 import pytest
 
+from daolicious_ingest.variant_base import base_source
 from daolicious_ingest.variant_store import source_hash
 from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
-from daolicious_ingest.write_variant import base_source
 
 # ---------------------------------------------------------------------------
 # Fixtures

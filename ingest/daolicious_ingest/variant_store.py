@@ -17,7 +17,7 @@ ORIGINAL_BASE = "original"
 """Base of variants written on top of the recipe's own text."""
 
 OWN_PREFIX = "own:"
-"""Base prefix of a household's own version: ``own:<household id>`` (docs/features/our-version.md)."""
+"""Base prefix of a household's own version: ``own:<household id>`` (features/our-version.md)."""
 
 OWN_CONCERNS = ""
 """Swaps key of an own version row itself: the base text, nothing resolved."""

@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sqlite3
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
@@ -28,7 +27,6 @@ from typing import Any
 
 from daolicious_ingest import departments, techniques, variant_store
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
-from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.llm_variant import (
     Change,
     Swap,
@@ -41,18 +39,20 @@ from daolicious_ingest.logs import get_logger
 from daolicious_ingest.recipe_build import build_recipe_dict, stored_roles
 from daolicious_ingest.rules_stamp import current_stamp
 from daolicious_ingest.score_bridge import score_recipe
+from daolicious_ingest.variant_base import (
+    OWN_BASE,
+    base_source,
+    read_base,
+)
+from daolicious_ingest.variant_base import (
+    TIME_KEYS as _TIME_KEYS,
+)
 from daolicious_ingest.write_db import connect, create_schema
 
 _log = get_logger(__name__)
 
 BASE_ORIGINAL = variant_store.ORIGINAL_BASE
 
-_TIME_KEYS: tuple[str, ...] = (
-    "prep_time_minutes",
-    "cook_time_minutes",
-    "rest_time_minutes",
-    "total_time_minutes",
-)
 
 ScoreFn = Callable[[dict[str, Any]], dict[str, Any]]
 ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
@@ -61,9 +61,6 @@ _KEY_SEPARATORS = ("|", "=")
 #: ``ingest_meta`` key prefix: a variant that failed to re-rate under a stamp is not retried
 #: until the stamp changes (same rule as recipes in rerate.py).
 _FAILED_PREFIX = "variant_failed:"
-
-#: An own version's base as the app passes it: ``own:`` and a household id.
-_OWN_BASE = re.compile(re.escape(variant_store.OWN_PREFIX) + r"[A-Za-z0-9_-]+")
 
 
 def swaps_key(swaps: Sequence[Swap]) -> str:
@@ -75,54 +72,6 @@ def swaps_key(swaps: Sequence[Swap]) -> str:
     already picked (``StoredVariant.SwapKey`` in C#, same format).
     """
     return "|".join(f"{s.line}={s.substitute}" for s in sorted(swaps, key=lambda s: s.line))
-
-
-def read_base(
-    conn: sqlite3.Connection, recipe_id: str, base: str = BASE_ORIGINAL
-) -> dict[str, Any] | None:
-    """The stored text a variant is written from, or None when it does not exist.
-
-    *base* ``original`` is the recipe row; ``own:<household>`` is that household's own version
-    (wish 43b) laid over the recipe row: its lines, steps and times, and its title and servings
-    where it has them. None when the household keeps no own version of the recipe.
-    """
-    conn.row_factory = sqlite3.Row
-    try:
-        row = conn.execute(
-            "SELECT id, title, source_url, ingredients_json, instructions_json, servings, "
-            + ", ".join(_TIME_KEYS)
-            + " FROM recipes WHERE id = ?",
-            (recipe_id,),
-        ).fetchone()
-        own = (
-            conn.execute(
-                "SELECT title, servings, ingredients_json, instructions_json, "
-                + ", ".join(_TIME_KEYS)
-                + " FROM recipe_variants WHERE recipe_id = ? AND base = ? AND concerns = ?",
-                (recipe_id, base, variant_store.OWN_CONCERNS),
-            ).fetchone()
-            if row is not None and variant_store.is_own_base(base)
-            else None
-        )
-    finally:
-        conn.row_factory = None
-    if row is None or (variant_store.is_own_base(base) and own is None):
-        return None
-    if own is None:
-        return dict(row)
-    overrides = {key: own[key] for key in own.keys() if own[key] is not None}  # noqa: SIM118
-    return {**dict(row), **overrides}
-
-
-def base_source(row: dict[str, Any]) -> RecipeSource:
-    """The base text: title, raw ingredient lines and steps (hash shared with translations)."""
-    lines = tuple(
-        str(item.get("raw", "")).strip()
-        for item in json.loads(row["ingredients_json"] or "[]")
-        if isinstance(item, dict)
-    )
-    steps = tuple(str(s) for s in json.loads(row["instructions_json"] or "[]"))
-    return RecipeSource(str(row["title"]), lines, steps)
 
 
 def swaps_for(row: dict[str, Any], picks: dict[int, str]) -> tuple[Swap, ...]:
@@ -416,7 +365,7 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
     """
     if not picks:
         raise ValueError("A variant needs at least one swap.")
-    if base != BASE_ORIGINAL and not _OWN_BASE.fullmatch(base):
+    if base != BASE_ORIGINAL and not OWN_BASE.fullmatch(base):
         raise ValueError(f"Unknown variant base {base!r}.")
     conn = connect(db_path)
     try:
