@@ -215,15 +215,9 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
         One of ``ALL_CONTEXTS``.
     """
     name = (canonical_name or "").strip().lower()
-    if _TOMATO_BASE.search(name) and _eggs_cooked_in_it(instructions):
-        return ANY
-
-    hint = context_from_line(raw_line)
-    if hint is not None:
-        return hint
-
-    if _PASSATA.search(name):
-        return SAUCE
+    fixed = _fixed_context(raw_line, name, instructions)
+    if fixed is not None:
+        return fixed
     if not name or not instructions:
         return ANY
 
@@ -250,6 +244,16 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
 
 
 # ─── Internal helpers ────────────────────────────────────────────────────────
+
+
+def _fixed_context(raw_line: str, name: str, instructions: Sequence[str]) -> str | None:
+    """Decisive signals before the keyword count: a tomato dish base, a line hint, passata."""
+    if _TOMATO_BASE.search(name) and _eggs_cooked_in_it(instructions):
+        return ANY
+    hint = context_from_line(raw_line)
+    if hint is not None:
+        return hint
+    return SAUCE if _PASSATA.search(name) else None
 
 
 def _eggs_cooked_in_it(instructions: Sequence[str]) -> bool:

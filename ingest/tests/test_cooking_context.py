@@ -223,7 +223,7 @@ def test_tomato_base_with_eggs_cooked_in_it_is_the_dish_not_a_sauce(
 def test_eggs_do_not_touch_other_sauce_lines() -> None:
     assert (
         detect_context(
-            "200 ml Sahne", "sahne", _SHAKSHUKA[:2] + ["Sahne einrühren.", _SHAKSHUKA[2]]
+            "200 ml Sahne", "sahne", [*_SHAKSHUKA[:2], "Sahne einrühren.", _SHAKSHUKA[2]]
         )
         == SAUCE
     )
