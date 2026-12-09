@@ -1489,6 +1489,7 @@
   "Swap.Sheet.Amount.Same": "same amount",
   "Swap.Sheet.Amount.Half": "half as much",
   "Swap.Sheet.Amount.Double": "twice as much",
+  "Swap.Sheet.Amount.Third": "a third as much",
   "Swap.Sheet.Amount.Times": "{0} times as much",
   "Swap.Sheet.Use": "Use",
   "Swap.Sheet.Use.Any": "anywhere",
