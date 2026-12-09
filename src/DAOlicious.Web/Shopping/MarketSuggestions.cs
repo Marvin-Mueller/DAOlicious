@@ -84,13 +84,13 @@ public static partial class MarketSuggestions
     }
 
     /// <summary>
-    /// A substitute (bought on purpose for someone) or an item whose name says it is free of
-    /// lactose, gluten or milk.
+    /// An item whose name says it is free of lactose, gluten or milk. Being a substitute alone
+    /// does not count: oil, juice or margarine are bought anywhere.
     /// </summary>
     public static bool IsFreeFrom(ShoppingLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        return line.Replaces.Count > 0 || FreeFromName().IsMatch(line.Name);
+        return FreeFromName().IsMatch(line.Name);
     }
 
     private static MarketSuggestion? Usual(ShoppingLine line, IReadOnlyList<Market> trip, IReadOnlyDictionary<string, ItemProduct> products, Market? buyAt)

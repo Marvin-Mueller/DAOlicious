@@ -68,16 +68,24 @@ public sealed class MarketSuggestionsTests
     }
 
     [Fact]
-    public void Substitutes_and_free_from_items_go_to_a_drugstore_on_the_trip()
+    public void Free_from_items_go_to_a_drugstore_on_the_trip()
     {
-        var swap = Line("Hafermilch") with { Replaces = ["Milch"] };
+        var swap = Line("Laktosefreie Milch") with { Replaces = ["Milch"] };
         var named = Line("Laktosefreier Rahm");
 
         var suggestions = MarketSuggestions.For([swap, named, Line("Brot")], [Migros, Dm], NoProducts, NoPrices);
 
-        Assert.Equal(["Hafermilch", "Laktosefreier Rahm"], suggestions.Select(s => s.Name));
+        Assert.Equal(["Laktosefreie Milch", "Laktosefreier Rahm"], suggestions.Select(s => s.Name));
         Assert.All(suggestions, s => Assert.Equal((Dm, MarketSuggestionReason.Kind), (s.Market, s.Reason)));
         Assert.Empty(MarketSuggestions.For([swap], [Dm, Migros], NoProducts, NoPrices)); // already bought at the drugstore
+    }
+
+    [Fact]
+    public void A_substitute_without_a_free_from_name_gets_no_shop_kind_suggestion()
+    {
+        var oil = Line("Pflanzenöl (z. B. Rapsöl)") with { Replaces = ["Butter"] };
+
+        Assert.Empty(MarketSuggestions.For([oil], [Migros, Dm], NoProducts, NoPrices));
     }
 
     [Fact]
