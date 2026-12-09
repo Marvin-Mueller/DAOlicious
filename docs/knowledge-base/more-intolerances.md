@@ -134,6 +134,9 @@ under EU law (counterexamples).
 **10b Nightshades.** One trait: tomato, potato (not sweet potato), bell pepper, chili,
 paprika and cayenne powder, aubergine, goji, tomatillo, physalis. Spice mixes with paprika
 or chili (curry, "Gewürzmischung") "depend on the product". Black pepper is no nightshade.
+Swaps where cooking allows, all noticeable and fixing only the trait: pumpkin purée or
+cooked beetroot for tomato in a sauce, sweet potato or celeriac for potato, zucchini for
+aubergine. None for paprika (the entry also covers the powder) or chili (usually omittable).
 
 **10c Legumes.** One trait: beans, lentils, peas, chickpeas, soy, peanut, lupin, fenugreek.
 Peanut, soy and lupin keep their own allergen traits; legumes add on top.

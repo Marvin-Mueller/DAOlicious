@@ -121,7 +121,10 @@ def test_upsert_stores_department(tmp_path) -> None:
 def test_order_matches_the_runtime_list() -> None:
     # The C# runtime sorts by its own copy of the order (ShoppingDepartments.Order).
     source = (
-        Path(__file__).resolve().parents[2] / "src" / "DAOlicious.Data" / "ShoppingDepartments.cs"
+        Path(__file__).resolve().parents[2]
+        / "src"
+        / "DAOlicious.Runtime"
+        / "ShoppingDepartments.cs"
     ).read_text(encoding="utf-8")
     block = source[source.index("Order { get; } =") :]
     block = block[: block.index("];")]

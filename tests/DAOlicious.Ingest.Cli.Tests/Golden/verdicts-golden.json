@@ -172,7 +172,7 @@
       "avoid": {
         "Milk": "Yellow: Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda (omit), Butter (omit)",
         "AnimalRennet": "Yellow: Junger Gouda (check label)",
-        "Nightshades": "Red: Kartoffeln (no substitute)"
+        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
     },
     {
@@ -355,7 +355,7 @@
         "household": "Green"
       },
       "avoid": {
-        "Nightshades": "Red: Kartoffeln (no substitute)"
+        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
     },
     {
@@ -506,7 +506,7 @@
       "avoid": {
         "Fish": "Red: Lachsfilet (no substitute)",
         "Salicylates": "Yellow: Dill (check label)",
-        "Nightshades": "Red: Kartoffeln (no substitute)"
+        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
     },
     {
@@ -738,7 +738,7 @@
       "avoid": {
         "Celery": "Red: Suppengrün (no substitute), Staudensellerie (omit)",
         "Mannitol": "Yellow: Staudensellerie (omit)",
-        "Nightshades": "Red: Kartoffeln (no substitute)"
+        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
     },
     {
@@ -817,7 +817,7 @@
       "avoid": {
         "Mustard": "Red: Senf (no substitute)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "Nightshades": "Red: Kartoffeln (no substitute)"
+        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
     },
     {
@@ -1656,7 +1656,7 @@
         "Gos": "Yellow: Butterbohnen (omit), Kidneybohnen (omit)",
         "Nickel": "Yellow: Butterbohnen (omit), Kidneybohnen (omit)",
         "Legumes": "Yellow: Butterbohnen (omit), Kidneybohnen (omit)",
-        "Nightshades": "Yellow: Kartoffeln (omit)"
+        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
     },
     {
@@ -2263,7 +2263,7 @@
       },
       "avoid": {
         "Meat": "Yellow: Hähnchenschenkel → Fester Tofu",
-        "Nightshades": "Red: Kartoffeln (no substitute)"
+        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
     },
     {
@@ -2647,7 +2647,7 @@
       },
       "avoid": {
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün, Knoblauch frisch → Knoblauchöl",
-        "Nightshades": "Red: Kartoffeln (no substitute)"
+        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
     },
     {
