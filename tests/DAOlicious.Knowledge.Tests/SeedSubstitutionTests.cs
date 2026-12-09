@@ -6,7 +6,8 @@ namespace DAOlicious.Knowledge.Tests;
 /// Seeds and coconut aminos for nuts, peanut, sesame and soy (sources.md, SEED): ground
 /// sunflower seeds for ground almonds and hazelnuts in baking, sunflower seed butter for
 /// peanut butter and tahini, coconut aminos for soy sauce. Coconut aminos are fermented, so
-/// they never fix histamine.
+/// they never fix histamine. Toasted pumpkin seeds replace whole nuts and peanuts on top
+/// (RawTopping), pumpkin seed butter is the second seed butter after sunflower.
 /// </summary>
 public class SeedSubstitutionTests
 {
@@ -33,7 +34,7 @@ public class SeedSubstitutionTests
     [InlineData(CookingContext.Any)]
     [InlineData(CookingContext.RawTopping)]
     [InlineData(CookingContext.Sauce)]
-    public void NutsOutsideBaking_GetNoSeedSwap(CookingContext context) =>
+    public void NutsOutsideBaking_GetNoGroundSeedSwap(CookingContext context) =>
         Assert.DoesNotContain(Kb.FindAll("mandel", "gemahlene Mandeln", context), s => s.ToDisplay == "Gemahlene Sonnenblumenkerne");
 
     [Theory]
@@ -42,11 +43,65 @@ public class SeedSubstitutionTests
     [InlineData("erdnussbutter", "Erdnussbutter", FoodTraits.Peanut)]
     public void SeedButter_ReplacesPeanutButterAndTahini(string canonical, string text, FoodTraits fixes)
     {
-        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Any), s => !s.LabelCheck);
+        var swaps = Kb.FindAll(canonical, text, CookingContext.Any).Where(s => !s.LabelCheck).ToList();
 
-        Assert.Equal("Sonnenblumenkernmus", swap.ToDisplay);
-        Assert.Equal(fixes, swap.Fixes!.Traits);
+        Assert.Equal(["Sonnenblumenkernmus", "Kürbiskernmus"], swaps.Select(s => s.ToDisplay));
+        Assert.All(swaps, s => Assert.Equal(fixes, s.Fixes!.Traits));
     }
+
+    [Theory]
+    [InlineData("gehackte Walnüsse", "walnuesse", FoodTraits.TreeNuts)]
+    [InlineData("Haselnüsse", "haselnuesse", FoodTraits.TreeNuts)]
+    [InlineData("Pistazien", "pistazie", FoodTraits.TreeNuts)]
+    [InlineData("Cashewkerne", "cashew", FoodTraits.TreeNuts)]
+    [InlineData("Mandelblättchen", "mandel", FoodTraits.TreeNuts)]
+    [InlineData("geröstete Erdnüsse", "erdnuesse", FoodTraits.Peanut)]
+    [InlineData("Pecannüsse", "pecannuesse", FoodTraits.TreeNuts)]
+    [InlineData("Macadamianüsse", "macadamianuesse", FoodTraits.TreeNuts)]
+    public void WholeNutsOnTop_GetToastedPumpkinSeeds(string text, string canonical, FoodTraits fixes)
+    {
+        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.RawTopping), s => s.ToDisplay == "Geröstete Kürbiskerne");
+
+        Assert.Equal(CookingContext.RawTopping, swap.Context);
+        Assert.True(swap.Fixes!.Traits.HasFlag(fixes));
+        Assert.False(swap.Fixes.Traits.HasFlag(FoodTraits.Nickel));
+        Assert.False(swap.Fixes.Histamine);
+        Assert.True(swap.NotWhenDefining);
+    }
+
+    [Theory]
+    [InlineData(CookingContext.Any)]
+    [InlineData(CookingContext.Baking)]
+    [InlineData(CookingContext.Sauce)]
+    public void NutsBelowTheTop_GetNoToastedSeeds(CookingContext context) =>
+        Assert.DoesNotContain(Kb.FindAll("walnuss", "Walnüsse", context), s => s.ToDisplay == "Geröstete Kürbiskerne");
+
+    [Fact]
+    public void WalnutsOnASalad_AreYellowForTreeNutAllergy_ButNotWhenTheNutDefinesIt()
+    {
+        var settings = new IntoleranceSettings(false, false, false) with { Avoid = FoodTraits.TreeNuts };
+        var assessment = Walnuts(StructuralRole.Supporting, settings);
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.Equal("Geröstete Kürbiskerne", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
+        Assert.Equal(Verdict.Red, Walnuts(StructuralRole.Defining, settings).Verdict);
+    }
+
+    [Fact]
+    public void PeanutButter_GetsPumpkinSeedButter_WhenSunflowerSeedButterIsNotTolerated()
+    {
+        var settings = new IntoleranceSettings(false, false, false) with { Avoid = FoodTraits.Peanut, NotTolerated = ["Sonnenblumenkernmus"] };
+        var line = new RecipeIngredient("2 EL Erdnussbutter", "erdnussbutter", null, StructuralRole.Supporting, CookingContext.Sauce);
+
+        var assessment = new RecipeScorer(Kb, Kb).Score([line], settings);
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.Equal("Kürbiskernmus", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
+    }
+
+    private static RecipeAssessment Walnuts(StructuralRole role, IntoleranceSettings settings) =>
+        new RecipeScorer(Kb, Kb).Score(
+            [new RecipeIngredient("50 g Walnüsse, gehackt, zum Bestreuen", "walnuesse", null, role, CookingContext.RawTopping)], settings);
 
     [Theory]
     [InlineData("sojasauce", "Sojasauce")]

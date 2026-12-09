@@ -25,4 +25,45 @@ the numbers can be compared. Run by the idea agent as core source C1
 
 | Date | Recipes | Lines | No canonical name | Unknown to the KB | Wrong name (sample) | Doubtful flags | Missed hidden | Notes |
 |---|---|---|---|---|---|---|---|---|
-| | | | | | | | | No audit yet |
+| 2026-12-09 | 100 (50 Fooby, 50 Betty Bossi) | 1087 | 0 | 271 lines unknown, 375 not on the histamine list; after the fixes 138 and 105 | 4 of 50; after the fixes 1 of 50 | 6 false (beer in "halbiert" 5, Maggi in "Formaggini" 1), 1 missed allergen (fish in "Eglifilets") | 2 (soy sauce in teriyaki sauce, aged cheese in pesto) | First run, details below |
+
+## 2026-12-09: first run
+
+**Sample.** 100 recipes drawn at random (fixed seed) from the recipe sitemaps of fooby.ch
+and bettybossi.ch, read with the import's own scraper (robots.txt checked, 10 s apart on
+Fooby as its robots.txt asks, 3 s on Betty Bossi), scored with the real ingest and the full
+histamine list, nothing stored. Chefkoch answers every recipe page from a cloud machine
+with HTTP 403 (its own CDN, not the network policy), so this run has no Chefkoch recipes;
+the next run reads them through the browser extension or a home connection.
+
+**What was wrong.**
+- **False flags.** The trait word part "bier" matched "längs halbiert": five lines (new
+  potatoes, plums, white and green asparagus, chicory) carried gluten, alcohol and the
+  histamine of alcohol, and turned two recipes Red. "Maggi" matched the cheese "Formaggini".
+- **Missed allergen.** "Egli" (perch) matched only as a whole word, so "Eglifilets" had no
+  fish.
+- **Histamine gaps.** The histamine list names many foods only through a general entry
+  ("Pflanzenöle", "Zitrusfrüchte", "Küchenkräuter", "Gemüse (alle übrigen)"), and Swiss names
+  ("Vollrahm", "Rüebli", "Speckwürfeli") found none. 375 lines were "not on the histamine
+  list" and lemon juice, clementines and diced bacon rated Green.
+- **Parser.** Swiss units ("Zweiglein", "Päckli", "Briefchen", "cm") and endings ("in
+  Tranchen", "ohne Haut", "mit dem Grün", "aus der Mühle") stayed in the name, and
+  "gesalzene, geröstete Pistazien" lost its noun to the comma rule.
+
+**Fixed in the same PR.** Guard words for "halbier", "probier", "formaggi" and
+"maggikraut"; "egli" as a prefix; everyday and Swiss names in the one histamine alias table
+(`SighiProfileRepository.Aliases.cs`, whole name, or the last word of a longer name); Swiss
+units and endings in the parser. Effect on the same 100 recipes with the default settings: 11 verdicts changed.
+Two recipes were wrongly Red (now Yellow), seven were wrongly Green (now Yellow: lemon,
+lime, bacon, nuts), one Green and one Yellow are now Red (clementines and bacon carry the dish).
+These numbers were measured before the staple aliases of #477 and #481 merged into the same
+table; mint and seed oils other than rapeseed, sunflower and corn were taken out of it then.
+
+**Left for later** (rows in [ideas.md](../automation/ideas.md)):
+- Spices the histamine list we have does not name: pepper (50 lines), nutmeg, cinnamon,
+  caraway, sesame, baking powder. They need the full SIGHI food list (Needs Marvin).
+- "A oder B" lines (8 in 100 recipes) and "Salz, Pfeffer" are read as one name.
+- Sauces and spreads whose histamine comes from an ingredient: pesto (aged cheese), sweet
+  chili sauce, tapenade, hummus.
+- Roles were not counted by hand in this run; the next run should sample 50 defining and
+  garnish lines.

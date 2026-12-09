@@ -77,4 +77,17 @@ public class MammalMeatTests
         Assert.Contains(items, i => i.Key == AllergyCard.AskStock);
         Assert.True(AllergyCard.IsMedical(NoMammalMeat));
     }
+
+    [Theory]
+    [InlineData(FoodTraits.None, FoodTraits.Meat)]
+    [InlineData(FoodTraits.MammalMeat, FoodTraits.Meat | FoodTraits.MammalMeat)]
+    [InlineData(FoodTraits.MammalMeat | FoodTraits.Pork, FoodTraits.Meat | FoodTraits.MammalMeat | FoodTraits.Pork)]
+    public void Settle_TakesTheTitleSpecies_AndLeavesNoKindOpen(FoodTraits species, FoodTraits expected)
+    {
+        var (contains, may) = MeatKinds.Settle(
+            FoodTraits.Meat, FoodTraits.MammalMeat | FoodTraits.Pork | FoodTraits.Gluten, species);
+
+        Assert.Equal(expected, contains);
+        Assert.Equal(FoodTraits.Gluten, may);
+    }
 }

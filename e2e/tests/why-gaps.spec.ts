@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Lines no rating list knows (ADR 0070): "Why?" names them for the people they matter to,
-// as a quiet note that never changes the traffic light.
+// Lines no rating list knows (ADR 0070): "Why?" names them for the people they matter to, and
+// they alone make the recipe yellow "Ungeprüft", never "Passt" or "Mit Anpassung" (ADR 0074).
 test('Recipe page: "Why?" names an ingredient that is on none of our lists', async ({ page }, testInfo) => {
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
@@ -18,7 +18,8 @@ test('Recipe page: "Why?" names an ingredient that is on none of our lists', asy
   await expect(gaps).toBeVisible();
   await expect(gaps).toContainText('Sumach');
   await expect(gaps).toContainText('Selbst prüfen');
-  // A note, not a reason: the recipe stays "Passt".
-  await expect(page.locator('.verdict-panel__label')).toContainText('Passt');
+  // Nothing to replace, but not checked either: "Ungeprüft", in the yellow tone.
+  await expect(page.locator('.verdict-panel__label')).toHaveText('Ungeprüft');
+  await expect(page.locator('.verdict-panel')).toHaveClass(/verdict-panel--warn/);
   await expectNoHorizontalScroll(page);
 });

@@ -60,7 +60,7 @@ _UNIT_PATTERNS: list[tuple[str, str]] = [
     (r"Packung(?:en)?|Pck\.?", "packung"),
     (r"Becher", "becher"),
     (r"Bund", "bund"),
-    (r"Zweig(?:/e|e)?", "zweig"),
+    (r"Zweig(?:lein|/e|e)?", "zweig"),
     (r"Msp\.?|Messerspitze[n]?", "msp"),
     (r"Kugel[n]?", "kugel"),
     (r"Stange[n]?|Stängel", "stange"),
@@ -75,7 +75,9 @@ _UNIT_PATTERNS: list[tuple[str, str]] = [
     (r"Rolle[n]?", "rolle"),
     (r"Blatt", "blatt"),
     (r"Tropfen", "tropfen"),
-    (r"Päckchen", "packung"),
+    (r"Päckchen|P(?:ä|ae)ckli|Briefchen", "packung"),  # Swiss "Päckli", "Briefchen Safran"
+    (r"Tranche[n]?", "scheibe"),  # Swiss "Tranchen Bratspeck"
+    (r"cm", "cm"),  # "2 cm Ingwer"
     (r"Scheibe[n]?", "scheibe"),
     (r"Stück|Stk\.?", "stück"),
     (r"Zehe[n]?", "zehe"),
@@ -114,6 +116,18 @@ _NACH_RE = re.compile(r"\s+nach\s+\w+.*$", re.IGNORECASE)  # "nach Belieben" etc
 _PURPOSE_QUALIFIER_RE = re.compile(r"\s+zu[mr]\s+\w+.*$", re.IGNORECASE)
 # "für die Form", "für das Blech", "fürs Topping" etc. at end of string
 _FOR_QUALIFIER_RE = re.compile(r"\s+f(?:ü|ue)r(?:s|\s+(?:die|den|das|dem))\s+\w+.*$", re.IGNORECASE)
+# How the piece is cut, skinned or served, at the end: "Bratspeck in Tranchen",
+# "Eglifilets ohne Haut",
+# "Bundzwiebel mit dem Grün", "Pfeffer aus der Mühle"
+_CUT_QUALIFIER_RE = re.compile(
+    r"\s+(?:in\s+(?:tranchen|scheiben|w(?:ü|ue)rfel\w*|st(?:ü|ue)cken)"
+    r"|(?:mit|ohne)\s+haut"
+    r"|mit\s+dem\s+gr(?:ü|ue)n|aus\s+der\s+m(?:ü|ue)hle)$",
+    re.IGNORECASE,
+)
+# A first comma part of lower-case adjectives only, before a noun: "gesalzene, geröstete Pistazien"
+_ADJECTIVE_RE = re.compile(r"[a-zäöüß]+(?:e|en|er|es|em)")  # one word, fullmatch
+_NOUN_RE = re.compile(r"[A-ZÄÖÜ]")
 
 # --- Plural -> Singular normalization ----------------------------------------
 # Curated map for domain-relevant German plural forms.
@@ -286,6 +300,18 @@ def _strip_leading_noise(text: str) -> str:
     return _LEADING_NOISE_RE.sub("", text).strip()
 
 
+def _skip_adjective_parts(text: str) -> str:
+    """Drop leading comma parts of adjectives before a noun ("gesalzene, geröstete Pistazien")."""
+    while "," in text:
+        first, rest = text.split(",", 1)
+        words = first.split()
+        adjectives = bool(words) and all(_ADJECTIVE_RE.fullmatch(w) for w in words)
+        if not (adjectives and _NOUN_RE.search(rest.split(",", 1)[0])):
+            break
+        text = rest.strip()
+    return text
+
+
 def _canonicalise(text: str) -> str:
     """Produce a canonical ingredient name from the leftover text.
 
@@ -302,7 +328,9 @@ def _canonicalise(text: str) -> str:
     text = _NACH_RE.sub("", text)
     text = _PURPOSE_QUALIFIER_RE.sub("", text)
     text = _FOR_QUALIFIER_RE.sub("", text)
+    text = _skip_adjective_parts(text)
     text = _COMMA_QUAL_RE.sub("", text)
+    text = _CUT_QUALIFIER_RE.sub("", text.strip())
     name = text.strip().lower()
     # Plural -> Singular normalization (curated, no heuristics)
     return _PLURAL_TO_SINGULAR.get(name, name)

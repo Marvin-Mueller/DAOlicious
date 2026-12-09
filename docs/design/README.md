@@ -271,12 +271,14 @@ The UI is German; the examples below are the German UI strings, with English glo
 
 **Glossary**
 
-The "Say" and "Don't say" columns are the German UI words.
+The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails on the unambiguous "Don't say" words in `de.json` and
+`de-CH.json` (exceptions there by key) and on Swiss «…» quotes: German texts quote with „…“.
 
 | Say | Don't say | Meaning |
 |---|---|---|
 | Bewertung, Ampel | Urteil, Verdict, Score | result per recipe (assessment, traffic light) |
 | Passt / Mit Anpassung / Passt nicht | Grün / Gelb / Rot, verträglich | the three levels ("fits / with adjustment / doesn't fit", from `VerdictText`); „passt“ covers intolerances **and** diets |
+| Ungeprüft (Rezept) · „Pfeffer: keine Daten“ | Mit Anpassung, Selbst prüfen (als Label) | a yellow recipe whose only reason is a line no list knows (ADR 0074): same colour as „Mit Anpassung“, nothing to replace |
 | Ersatz, ersetzen | Substitution, Alternative | swapping an ingredient (substitute, substitute for) |
 | Ohne Ersatz: weglassen oder sparsam verwenden | kein geeigneter Ersatz bekannt | no swap ingredient in the list ("no substitute: leave out or use sparingly") |
 | Zu meiden / Unsicher | problematisch, fraglich | rating of an ingredient in the list ("avoid" / "uncertain") |

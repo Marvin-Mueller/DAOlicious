@@ -35,7 +35,8 @@ public sealed partial class TraitMatcher
                 e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
                 [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
                 e.Species, e.Cut, e.Protein, HeatLabile(e, PollenKinds.Normalize(contains, may)),
-                e.AlternativesOf is null ? null : Fold(e.AlternativesOf));
+                e.AlternativesOf is null ? null : Fold(e.AlternativesOf),
+                e.ByTitle);
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -157,7 +158,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("cut")] bool Cut = false,
         [property: JsonPropertyName("protein")] bool Protein = false,
         [property: JsonPropertyName("heatLabile")] List<string>? HeatLabile = null,
-        [property: JsonPropertyName("alternativesOf")] string? AlternativesOf = null);
+        [property: JsonPropertyName("alternativesOf")] string? AlternativesOf = null,
+        [property: JsonPropertyName("byTitle")] bool ByTitle = false);
 
     private sealed record AlternativeRaw(
         [property: JsonPropertyName("toDisplay")] string? ToDisplay,

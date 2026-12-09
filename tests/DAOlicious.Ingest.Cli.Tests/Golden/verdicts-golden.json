@@ -448,9 +448,9 @@
       ],
       "expected": {
         "default": "Yellow: Milch → Laktosefreie Milch",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "histamine": "Yellow (uncertain): Milch",
+        "histamine-not-fresh": "Yellow (uncertain): Milch",
+        "histamine-avoid-only": "Yellow (uncertain): Milch",
         "lactose": "Yellow: Milch → Laktosefreie Milch",
         "lactose-strict": "Yellow: Milch → Laktosefreie Milch, Butter → Laktosefreie Butter",
         "vegetarian": "Green",
@@ -576,10 +576,10 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Garnele, Trockener weißwein, Petersilie",
+        "histamine": "Yellow (uncertain): Garnele, Trockener weißwein, Petersilie",
+        "histamine-not-fresh": "Yellow (uncertain): Garnele, Trockener weißwein, Petersilie",
+        "histamine-avoid-only": "Yellow (uncertain): Garnele, Trockener weißwein, Petersilie",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Red: Garnele (no substitute)",
@@ -587,7 +587,7 @@
         "gluten": "Green",
         "default+vegan": "Red: Garnele (no substitute)",
         "fructans-small-fine": "Yellow: Knoblauchzehen → Knoblauchöl",
-        "own-experience": "Green",
+        "own-experience": "Yellow (uncertain): Garnele, Trockener weißwein, Petersilie",
         "household": "Red: Garnele (no substitute)"
       },
       "avoid": {
@@ -654,10 +654,10 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Lachsfilet, Dill",
+        "histamine": "Yellow (uncertain): Lachsfilet, Dill",
+        "histamine-not-fresh": "Yellow (uncertain): Lachsfilet, Dill",
+        "histamine-avoid-only": "Yellow (uncertain): Lachsfilet, Dill",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Red: Lachsfilet (no substitute)",
@@ -665,7 +665,7 @@
         "gluten": "Green",
         "default+vegan": "Red: Lachsfilet (no substitute)",
         "fructans-small-fine": "Green",
-        "own-experience": "Green",
+        "own-experience": "Yellow (uncertain): Lachsfilet, Dill",
         "household": "Red: Lachsfilet (no substitute)"
       },
       "avoid": {
@@ -740,10 +740,10 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Sojasauce, Sesamöl",
+        "histamine": "Yellow (uncertain): Sojasauce, Sesamöl",
+        "histamine-not-fresh": "Yellow (uncertain): Sojasauce, Sesamöl",
+        "histamine-avoid-only": "Yellow (uncertain): Sojasauce, Sesamöl",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
@@ -751,7 +751,7 @@
         "gluten": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen",
         "default+vegan": "Yellow: Mie-nudeln (check label)",
         "fructans-small-fine": "Yellow: Mie-nudeln → Glutenfreie Nudeln",
-        "own-experience": "Green",
+        "own-experience": "Yellow (uncertain): Sojasauce, Sesamöl",
         "household": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Tamari ohne Weizen"
       },
       "avoid": {
@@ -823,19 +823,19 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Tofu",
+        "histamine": "Yellow (uncertain): Tofu",
+        "histamine-not-fresh": "Yellow (uncertain): Tofu",
+        "histamine-avoid-only": "Yellow (uncertain): Tofu",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
         "vegan": "Green",
         "gluten": "Green",
-        "default+vegan": "Green",
+        "default+vegan": "Yellow (uncertain): Tofu",
         "fructans-small-fine": "Green",
-        "own-experience": "Green",
-        "household": "Green"
+        "own-experience": "Yellow (uncertain): Tofu",
+        "household": "Yellow (uncertain): Tofu"
       },
       "avoid": {
         "Soy": "Red: Tofu (no substitute)",
@@ -908,19 +908,19 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Suppengrün, Staudensellerie",
+        "histamine": "Yellow (uncertain): Suppengrün, Staudensellerie",
+        "histamine-not-fresh": "Yellow (uncertain): Suppengrün, Staudensellerie",
+        "histamine-avoid-only": "Yellow (uncertain): Suppengrün, Staudensellerie",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
         "vegan": "Green",
         "gluten": "Green",
-        "default+vegan": "Green",
+        "default+vegan": "Yellow (uncertain): Suppengrün, Staudensellerie",
         "fructans-small-fine": "Green",
-        "own-experience": "Green",
-        "household": "Green"
+        "own-experience": "Yellow (uncertain): Suppengrün, Staudensellerie",
+        "household": "Yellow (uncertain): Suppengrün, Staudensellerie"
       },
       "avoid": {
         "Celery": "Red: Suppengrün (no substitute), Staudensellerie (omit)",
@@ -995,19 +995,19 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
-        "lactose": "Green",
-        "lactose-strict": "Green",
-        "vegetarian": "Green",
-        "vegan": "Green",
-        "gluten": "Green",
-        "default+vegan": "Green",
+        "default": "Yellow (uncertain): Senf, Apfelessig",
+        "histamine": "Yellow (uncertain): Senf, Apfelessig",
+        "histamine-not-fresh": "Yellow (uncertain): Senf, Apfelessig",
+        "histamine-avoid-only": "Yellow (uncertain): Senf, Apfelessig",
+        "lactose": "Yellow (uncertain): Apfelessig",
+        "lactose-strict": "Yellow (uncertain): Apfelessig",
+        "vegetarian": "Yellow (uncertain): Apfelessig",
+        "vegan": "Yellow (uncertain): Apfelessig",
+        "gluten": "Yellow (uncertain): Apfelessig",
+        "default+vegan": "Yellow (uncertain): Senf, Apfelessig",
         "fructans-small-fine": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "own-experience": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "household": "Green"
+        "household": "Yellow (uncertain): Senf, Apfelessig"
       },
       "avoid": {
         "Mustard": "Red: Senf (no substitute)",
@@ -1078,19 +1078,19 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
-        "lactose": "Green",
-        "lactose-strict": "Green",
-        "vegetarian": "Green",
-        "vegan": "Green",
-        "gluten": "Green",
-        "default+vegan": "Green",
+        "default": "Yellow (uncertain): Kichererbse, Tahin, Zitrone",
+        "histamine": "Yellow (uncertain): Kichererbse, Tahin, Zitrone",
+        "histamine-not-fresh": "Yellow (uncertain): Kichererbse, Tahin, Zitrone",
+        "histamine-avoid-only": "Yellow (uncertain): Kichererbse, Tahin, Zitrone",
+        "lactose": "Yellow (uncertain): Zitrone",
+        "lactose-strict": "Yellow (uncertain): Zitrone",
+        "vegetarian": "Yellow (uncertain): Zitrone",
+        "vegan": "Yellow (uncertain): Zitrone",
+        "gluten": "Yellow (uncertain): Zitrone",
+        "default+vegan": "Yellow (uncertain): Kichererbse, Tahin, Zitrone",
         "fructans-small-fine": "Yellow: Knoblauchzehe → Knoblauchöl",
-        "own-experience": "Green",
-        "household": "Green"
+        "own-experience": "Yellow (uncertain): Kichererbse, Tahin, Zitrone",
+        "household": "Yellow (uncertain): Kichererbse, Tahin, Zitrone"
       },
       "avoid": {
         "Sesame": "Yellow: Tahin → Sonnenblumenkernmus",
@@ -1164,10 +1164,10 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Trockener weißwein, Gemüsebrühe, Parmesan",
+        "histamine": "Yellow (uncertain): Trockener weißwein, Gemüsebrühe, Parmesan",
+        "histamine-not-fresh": "Yellow (uncertain): Trockener weißwein, Gemüsebrühe, Parmesan",
+        "histamine-avoid-only": "Yellow (uncertain): Trockener weißwein, Gemüsebrühe, Parmesan",
         "lactose": "Green",
         "lactose-strict": "Red: Parmesan (no substitute), Butter → Laktosefreie Butter",
         "vegetarian": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
@@ -1175,7 +1175,7 @@
         "gluten": "Yellow: Gemüsebrühe (check label)",
         "default+vegan": "Red: Parmesan (no substitute), Butter → Pflanzenbutter (Block)",
         "fructans-small-fine": "Yellow: Gemüsebrühe (check label)",
-        "own-experience": "Green",
+        "own-experience": "Yellow (uncertain): Trockener weißwein, Gemüsebrühe, Parmesan",
         "household": "Yellow: Gemüsebrühe (check label), Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)"
       },
       "avoid": {
@@ -1256,9 +1256,9 @@
       ],
       "expected": {
         "default": "Yellow: Milch → Laktosefreie Milch",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "histamine": "Yellow (uncertain): Lupinenmehl, Mehl, Milch",
+        "histamine-not-fresh": "Yellow (uncertain): Lupinenmehl, Mehl, Milch",
+        "histamine-avoid-only": "Yellow (uncertain): Lupinenmehl, Mehl, Milch",
         "lactose": "Yellow: Milch → Laktosefreie Milch",
         "lactose-strict": "Yellow: Milch → Laktosefreie Milch, Butter → Laktosefreie Butter",
         "vegetarian": "Green",
@@ -1332,10 +1332,10 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Miesmuscheln, Weißwein",
+        "histamine": "Yellow (uncertain): Miesmuscheln, Weißwein",
+        "histamine-not-fresh": "Yellow (uncertain): Miesmuscheln, Weißwein",
+        "histamine-avoid-only": "Yellow (uncertain): Miesmuscheln, Weißwein",
         "lactose": "Green",
         "lactose-strict": "Yellow: Butter → Pflanzenöl (z. B. Rapsöl)",
         "vegetarian": "Red: Miesmuscheln (no substitute)",
@@ -1343,7 +1343,7 @@
         "gluten": "Green",
         "default+vegan": "Red: Miesmuscheln (no substitute), Butter → Pflanzenöl (z. B. Rapsöl)",
         "fructans-small-fine": "Yellow: Schalotte → Frühlingszwiebelgrün",
-        "own-experience": "Green",
+        "own-experience": "Yellow (uncertain): Miesmuscheln, Weißwein",
         "household": "Red: Miesmuscheln (no substitute)"
       },
       "avoid": {
@@ -1409,10 +1409,10 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Speck, Parmesan",
+        "histamine": "Yellow (uncertain): Speck, Parmesan",
+        "histamine-not-fresh": "Yellow (uncertain): Speck, Parmesan",
+        "histamine-avoid-only": "Yellow (uncertain): Speck, Parmesan",
         "lactose": "Green",
         "lactose-strict": "Yellow: Parmesan (omit)",
         "vegetarian": "Yellow: Speck → Räuchertofu, Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
@@ -1420,7 +1420,7 @@
         "gluten": "Yellow: Spaghetti → Glutenfreie Spaghetti",
         "default+vegan": "Yellow: Speck → Räuchertofu, Eier (Huhn) (omit), Parmesan (omit)",
         "fructans-small-fine": "Yellow: Spaghetti → Glutenfreie Spaghetti",
-        "own-experience": "Green",
+        "own-experience": "Yellow (uncertain): Speck, Parmesan",
         "household": "Yellow: Spaghetti → Glutenfreie Spaghetti, Speck → Räuchertofu, Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)"
       },
       "avoid": {
@@ -1478,9 +1478,9 @@
       ],
       "expected": {
         "default": "Yellow: Joghurt → Laktosefreier Joghurt",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "histamine": "Yellow (uncertain): Joghurt, Honig, Walnusskerne",
+        "histamine-not-fresh": "Yellow (uncertain): Joghurt, Honig, Walnusskerne",
+        "histamine-avoid-only": "Yellow (uncertain): Joghurt, Honig, Walnusskerne",
         "lactose": "Yellow: Joghurt → Laktosefreier Joghurt",
         "lactose-strict": "Yellow: Joghurt → Laktosefreier Joghurt",
         "vegetarian": "Green",
@@ -1565,10 +1565,10 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Rindfleisch, Bier, Paprikapulver",
+        "histamine": "Yellow (uncertain): Rindfleisch, Bier, Paprikapulver",
+        "histamine-not-fresh": "Yellow (uncertain): Rindfleisch, Bier, Paprikapulver",
+        "histamine-avoid-only": "Yellow (uncertain): Rindfleisch, Bier, Paprikapulver",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Yellow: Rindfleisch → Fester Tofu",
@@ -1632,9 +1632,9 @@
       ],
       "expected": {
         "default": "Yellow: Joghurt → Laktosefreier Joghurt, Milch → Laktosefreie Milch",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "histamine": "Yellow (uncertain): Mango, Joghurt, Milch",
+        "histamine-not-fresh": "Yellow (uncertain): Mango, Joghurt, Milch",
+        "histamine-avoid-only": "Yellow (uncertain): Mango, Joghurt, Milch",
         "lactose": "Yellow: Joghurt → Laktosefreier Joghurt, Milch → Laktosefreie Milch",
         "lactose-strict": "Yellow: Joghurt → Laktosefreier Joghurt, Milch → Laktosefreie Milch",
         "vegetarian": "Green",
@@ -1726,18 +1726,18 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
-        "lactose": "Green",
+        "default": "Yellow (uncertain): Apfel, Mehl, Zucker, Mandelblättchen",
+        "histamine": "Yellow (uncertain): Apfel, Mehl, Zucker, Mandelblättchen",
+        "histamine-not-fresh": "Yellow (uncertain): Apfel, Mehl, Zucker, Mandelblättchen",
+        "histamine-avoid-only": "Yellow (uncertain): Apfel, Mehl, Zucker, Mandelblättchen",
+        "lactose": "Yellow (uncertain): Zucker",
         "lactose-strict": "Yellow: Butter → Laktosefreie Butter",
-        "vegetarian": "Green",
+        "vegetarian": "Yellow (uncertain): Zucker",
         "vegan": "Yellow: Butter → Pflanzenbutter (Block), Eier (Huhn) → Gemahlene Leinsamen mit Wasser",
         "gluten": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "default+vegan": "Yellow: Butter → Pflanzenbutter (Block), Eier (Huhn) → Gemahlene Leinsamen mit Wasser",
         "fructans-small-fine": "Yellow: Mehl → Glutenfreie Mehlmischung",
-        "own-experience": "Green",
+        "own-experience": "Yellow (uncertain): Apfel, Mehl, Zucker, Mandelblättchen",
         "household": "Red: Mehl → Glutenfreie Mehlmischung, Mandelblättchen (no substitute)"
       },
       "avoid": {
@@ -1807,19 +1807,19 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
-        "lactose": "Green",
-        "lactose-strict": "Green",
-        "vegetarian": "Green",
-        "vegan": "Green",
-        "gluten": "Green",
-        "default+vegan": "Green",
-        "fructans-small-fine": "Green",
-        "own-experience": "Green",
-        "household": "Green"
+        "default": "Yellow (uncertain): Birne, Zimtstange, Zucker",
+        "histamine": "Yellow (uncertain): Birne, Zimtstange, Zucker",
+        "histamine-not-fresh": "Yellow (uncertain): Birne, Zimtstange, Zucker",
+        "histamine-avoid-only": "Yellow (uncertain): Birne, Zimtstange, Zucker",
+        "lactose": "Yellow (uncertain): Zucker",
+        "lactose-strict": "Yellow (uncertain): Zucker",
+        "vegetarian": "Yellow (uncertain): Zucker",
+        "vegan": "Yellow (uncertain): Zucker",
+        "gluten": "Yellow (uncertain): Zucker",
+        "default+vegan": "Yellow (uncertain): Birne, Zimtstange, Zucker",
+        "fructans-small-fine": "Yellow (uncertain): Zucker",
+        "own-experience": "Yellow (uncertain): Birne, Zimtstange, Zucker",
+        "household": "Yellow (uncertain): Birne, Zimtstange, Zucker"
       },
       "avoid": {
         "Fructose": "Red: Birne (no substitute)",
@@ -1892,19 +1892,19 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Butterbohnen, Kidneybohnen",
+        "histamine": "Yellow (uncertain): Butterbohnen, Kidneybohnen",
+        "histamine-not-fresh": "Yellow (uncertain): Butterbohnen, Kidneybohnen",
+        "histamine-avoid-only": "Yellow (uncertain): Butterbohnen, Kidneybohnen",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
         "vegan": "Green",
         "gluten": "Green",
-        "default+vegan": "Green",
+        "default+vegan": "Yellow (uncertain): Butterbohnen, Kidneybohnen",
         "fructans-small-fine": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "own-experience": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "household": "Green"
+        "household": "Yellow (uncertain): Butterbohnen, Kidneybohnen"
       },
       "avoid": {
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
@@ -2040,10 +2040,10 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Rinderhack, Tomatenmark",
+        "histamine": "Yellow (uncertain): Rinderhack, Tomatenmark",
+        "histamine-not-fresh": "Yellow (uncertain): Rinderhack, Tomatenmark",
+        "histamine-avoid-only": "Yellow (uncertain): Rinderhack, Tomatenmark",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Yellow: Rinderhack (omit)",
@@ -2110,9 +2110,9 @@
       ],
       "expected": {
         "default": "Yellow: Sahne (Rahm) → Laktosefreie Sahne",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "histamine": "Yellow (uncertain): Schokolade",
+        "histamine-not-fresh": "Yellow (uncertain): Schokolade",
+        "histamine-avoid-only": "Yellow (uncertain): Schokolade",
         "lactose": "Yellow: Sahne (Rahm) → Laktosefreie Sahne",
         "lactose-strict": "Red: Schokolade (no substitute), Sahne (Rahm) → Laktosefreie Sahne",
         "vegetarian": "Green",
@@ -2194,18 +2194,18 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
-        "lactose": "Green",
+        "default": "Yellow (uncertain): Gemahlene haselnüsse, Mehl, Zucker",
+        "histamine": "Yellow (uncertain): Gemahlene haselnüsse, Mehl, Zucker",
+        "histamine-not-fresh": "Yellow (uncertain): Gemahlene haselnüsse, Mehl, Zucker",
+        "histamine-avoid-only": "Yellow (uncertain): Gemahlene haselnüsse, Mehl, Zucker",
+        "lactose": "Yellow (uncertain): Zucker",
         "lactose-strict": "Yellow: Butter → Laktosefreie Butter",
-        "vegetarian": "Green",
+        "vegetarian": "Yellow (uncertain): Zucker",
         "vegan": "Yellow: Butter → Pflanzenbutter (Block), Eier (Huhn) (omit)",
         "gluten": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "default+vegan": "Yellow: Butter → Pflanzenbutter (Block), Eier (Huhn) (omit)",
-        "fructans-small-fine": "Green",
-        "own-experience": "Green",
+        "fructans-small-fine": "Yellow (uncertain): Zucker",
+        "own-experience": "Yellow (uncertain): Gemahlene haselnüsse, Mehl, Zucker",
         "household": "Yellow: Gemahlene haselnüsse (omit), Mehl → Glutenfreie Mehlmischung"
       },
       "avoid": {
@@ -2284,18 +2284,18 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
-        "lactose": "Green",
-        "lactose-strict": "Green",
+        "default": "Yellow (uncertain): Hähnchenbrust, Kokosmilch, Cashewkerne, Currypulver",
+        "histamine": "Yellow (uncertain): Hähnchenbrust, Kokosmilch, Cashewkerne, Currypulver",
+        "histamine-not-fresh": "Yellow (uncertain): Hähnchenbrust, Kokosmilch, Cashewkerne, Currypulver",
+        "histamine-avoid-only": "Yellow (uncertain): Hähnchenbrust, Kokosmilch, Cashewkerne, Currypulver",
+        "lactose": "Yellow (uncertain): Kokosmilch",
+        "lactose-strict": "Yellow (uncertain): Kokosmilch",
         "vegetarian": "Yellow: Hähnchenbrust → Fester Tofu",
         "vegan": "Yellow: Hähnchenbrust → Fester Tofu",
-        "gluten": "Green",
+        "gluten": "Yellow (uncertain): Kokosmilch",
         "default+vegan": "Yellow: Hähnchenbrust → Fester Tofu",
-        "fructans-small-fine": "Green",
-        "own-experience": "Green",
+        "fructans-small-fine": "Yellow (uncertain): Kokosmilch",
+        "own-experience": "Yellow (uncertain): Hähnchenbrust, Kokosmilch, Cashewkerne, Currypulver",
         "household": "Red: Hähnchenbrust → Fester Tofu, Cashewkerne (no substitute)"
       },
       "avoid": {
@@ -2378,18 +2378,18 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
-        "lactose": "Green",
+        "default": "Yellow (uncertain): Pinienkerne, Parmesan, Basilikum",
+        "histamine": "Yellow (uncertain): Pinienkerne, Parmesan, Basilikum",
+        "histamine-not-fresh": "Yellow (uncertain): Pinienkerne, Parmesan, Basilikum",
+        "histamine-avoid-only": "Yellow (uncertain): Pinienkerne, Parmesan, Basilikum",
+        "lactose": "Yellow (uncertain): Basilikum",
         "lactose-strict": "Yellow: Parmesan (omit)",
         "vegetarian": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
         "vegan": "Yellow: Teigwaren (check label), Parmesan (omit)",
         "gluten": "Yellow: Teigwaren → Glutenfreie Nudeln",
         "default+vegan": "Yellow: Teigwaren (check label), Parmesan (omit)",
         "fructans-small-fine": "Yellow: Teigwaren → Glutenfreie Nudeln",
-        "own-experience": "Green",
+        "own-experience": "Yellow (uncertain): Pinienkerne, Parmesan, Basilikum",
         "household": "Yellow: Teigwaren → Glutenfreie Nudeln, Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)"
       },
       "avoid": {
@@ -2474,10 +2474,10 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Haferflocken, Pekan-nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
+        "histamine": "Yellow (uncertain): Haferflocken, Pekan-nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
+        "histamine-not-fresh": "Yellow (uncertain): Haferflocken, Pekan-nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
+        "histamine-avoid-only": "Yellow (uncertain): Haferflocken, Pekan-nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
@@ -2485,7 +2485,7 @@
         "gluten": "Red: Haferflocken (no substitute)",
         "default+vegan": "Yellow: Honig → Ahornsirup",
         "fructans-small-fine": "Green",
-        "own-experience": "Green",
+        "own-experience": "Yellow (uncertain): Haferflocken, Pekan-nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
         "household": "Red: Haferflocken (no substitute), Pekan-nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)"
       },
       "avoid": {
@@ -2618,10 +2618,10 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Spätzle, Bergkäse",
+        "histamine": "Yellow (uncertain): Spätzle, Bergkäse",
+        "histamine-not-fresh": "Yellow (uncertain): Spätzle, Bergkäse",
+        "histamine-avoid-only": "Yellow (uncertain): Spätzle, Bergkäse",
         "lactose": "Green",
         "lactose-strict": "Yellow: Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
         "vegetarian": "Yellow: Bergkäse → Vegetarischer Käse (mikrobielles Lab)",
@@ -2687,14 +2687,14 @@
         "histamine": "Red: Tomate (no substitute)",
         "histamine-not-fresh": "Red: Tomate (no substitute)",
         "histamine-avoid-only": "Red: Tomate (no substitute)",
-        "lactose": "Green",
-        "lactose-strict": "Green",
-        "vegetarian": "Green",
-        "vegan": "Green",
-        "gluten": "Green",
+        "lactose": "Yellow (uncertain): Basilikum",
+        "lactose-strict": "Yellow (uncertain): Basilikum",
+        "vegetarian": "Yellow (uncertain): Basilikum",
+        "vegan": "Yellow (uncertain): Basilikum",
+        "gluten": "Yellow (uncertain): Basilikum",
         "default+vegan": "Red: Tomate (no substitute)",
-        "fructans-small-fine": "Green",
-        "own-experience": "Green",
+        "fructans-small-fine": "Yellow (uncertain): Basilikum",
+        "own-experience": "Yellow (uncertain): Basilikum",
         "household": "Red: Tomate (no substitute)"
       },
       "avoid": {
@@ -2822,22 +2822,22 @@
       ],
       "expected": {
         "default": "Yellow: Magerquark → Laktosefreier Quark",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "histamine": "Yellow (uncertain): Magerquark, Himbeere, Zucker",
+        "histamine-not-fresh": "Yellow (uncertain): Magerquark, Himbeere, Zucker",
+        "histamine-avoid-only": "Yellow (uncertain): Magerquark, Himbeere, Zucker",
         "lactose": "Yellow: Magerquark → Laktosefreier Quark",
         "lactose-strict": "Yellow: Magerquark → Laktosefreier Quark",
-        "vegetarian": "Green",
+        "vegetarian": "Yellow (uncertain): Zucker",
         "vegan": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
-        "gluten": "Green",
+        "gluten": "Yellow (uncertain): Zucker",
         "default+vegan": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
-        "fructans-small-fine": "Green",
+        "fructans-small-fine": "Yellow (uncertain): Zucker",
         "own-experience": "Yellow: Magerquark → Laktosefreier Quark",
         "household": "Yellow: Magerquark → Laktosefreier Quark"
       },
       "avoid": {
         "Milk": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
-        "Salicylates": "Yellow: Himbeere (omit)"
+        "Salicylates": "Yellow: Himbeere → Birne (geschält)"
       }
     },
     {
@@ -2884,9 +2884,9 @@
       ],
       "expected": {
         "default": "Yellow: Milch → Laktosefreie Milch",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "histamine": "Yellow (uncertain): Milch",
+        "histamine-not-fresh": "Yellow (uncertain): Milch",
+        "histamine-avoid-only": "Yellow (uncertain): Milch",
         "lactose": "Yellow: Milch → Laktosefreie Milch",
         "lactose-strict": "Yellow: Milch → Laktosefreie Milch, Butter → Laktosefreie Butter",
         "vegetarian": "Green",
@@ -3038,18 +3038,18 @@
         }
       ],
       "expected": {
-        "default": "Green",
-        "histamine": "Green",
-        "histamine-not-fresh": "Green",
-        "histamine-avoid-only": "Green",
+        "default": "Yellow (uncertain): Mehl",
+        "histamine": "Yellow (uncertain): Mehl",
+        "histamine-not-fresh": "Yellow (uncertain): Mehl",
+        "histamine-avoid-only": "Yellow (uncertain): Mehl",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
         "vegan": "Green",
         "gluten": "Yellow: Mehl → Speisestärke",
-        "default+vegan": "Green",
+        "default+vegan": "Yellow (uncertain): Mehl",
         "fructans-small-fine": "Green",
-        "own-experience": "Green",
+        "own-experience": "Yellow (uncertain): Mehl",
         "household": "Yellow: Mehl → Speisestärke"
       },
       "avoid": {

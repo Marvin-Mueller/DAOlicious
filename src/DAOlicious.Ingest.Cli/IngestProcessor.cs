@@ -18,13 +18,18 @@ namespace DAOlicious.Ingest.Cli;
 /// <param name="nutrition">Nutrition per line (ADR 0031); null = no nutrition stored.</param>
 /// <param name="doses">Content data for "small amounts are fine" (ADR 0028).</param>
 /// <param name="seasons">Seasonal calendar (ADR 0039); null = no season stored.</param>
+/// <param name="forTitle">
+/// The knowledge base for one recipe title (generic meat takes the species the title names,
+/// <see cref="RecipeTitleKnowledge"/>); null or a null result = the plain lookups.
+/// </param>
 public sealed class IngestProcessor(
     IIntoleranceProfileLookup profiles,
     ISubstitutionLookup substitutions,
     Func<string, IReadOnlyDictionary<string, string>?>? translate = null,
     NutritionCalculator? nutrition = null,
     ITraitDoseLookup? doses = null,
-    SeasonCalendar? seasons = null)
+    SeasonCalendar? seasons = null,
+    Func<string, RecipeTitleKnowledge?>? forTitle = null)
 {
     private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
 
@@ -43,14 +48,15 @@ public sealed class IngestProcessor(
 
         // 2. Collect all potentially problematic ingredients (person-independent).
         //    The per-person verdict is derived from these flags at runtime (VerdictRule).
-        var collected = _scorer.CollectFlags(ingredients, input.Servings);
+        var scorer = forTitle?.Invoke(input.Title) is { } titled ? new RecipeScorer(titled, titled, doses) : _scorer;
+        var collected = scorer.CollectFlags(ingredients, input.Servings);
         var nutritionResult = nutrition?.Calculate(
             [.. input.Ingredients.Select(l => new NutritionInputLine(l.CanonicalName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
             collected);
         var candidates = WithNutritionGrams(collected, nutritionResult, input.Servings);
 
-        // 3. Default verdict (stored in the verdict column for index/legacy use)
-        var assessment = VerdictRule.Evaluate(candidates, IntoleranceSettings.Default);
+        // 3. Default verdict (stored in the verdict column for index/legacy use), gaps included (ADR 0074)
+        var assessment = KnowledgeGapRule.EvaluateRecipe(candidates, [IntoleranceSettings.Default]);
 
         // 4. Build output DTO — flags = ALL candidates, not only the default-relevant ones
         var flags = candidates.ConvertAll(MapFlag);

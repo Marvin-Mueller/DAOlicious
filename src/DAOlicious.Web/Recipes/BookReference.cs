@@ -25,7 +25,7 @@ public sealed record BookReference(string Title, string? Author = null, string? 
     public static BookReference? From(string? title, string? author, string? page) =>
         Clean(title, MaxLength) is { } t ? new BookReference(t, Clean(author, MaxLength), Clean(page, MaxPageLength)) : null;
 
-    /// <summary>The line shown in place of the source link: "Aus «Titel» von Autor, S. 42".</summary>
+    /// <summary>The line shown in place of the source link: "Aus „Titel“ von Autor, S. 42".</summary>
     public string Display(Texts t)
     {
         ArgumentNullException.ThrowIfNull(t);

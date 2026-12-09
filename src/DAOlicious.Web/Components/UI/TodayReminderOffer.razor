@@ -1,0 +1,22 @@
+@using DAOlicious.Web.Reminders
+@inject ReminderStore Reminders
+@inject PushKeys Keys
+
+@* The today card's quiet "Also as a reminder" link (docs/plans/reminders.md, design point 7):
+   only for a signed-in person whose device has no reminder yet, and only revealed by
+   js/reminders.js where push can arrive (not in Safari on iPhone, not when blocked). *@
+@if (_offer)
+{
+    <a href="@ReminderEndpoints.PagePath" class="btn btn--quiet btn--sm today-card__remind" data-reminders-offer hidden><Icon Name="bell" />@T["Reminders.Offer"]</a>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private bool _offer;
+
+    protected override void OnInitialized() =>
+        _offer = Keys.IsConfigured
+            && DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext) is not null
+            && ReminderEndpoints.OfDevice(HttpContext, Reminders) is null;
+}

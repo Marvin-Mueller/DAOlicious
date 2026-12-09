@@ -11,9 +11,13 @@ public sealed class KnowledgeBase(
     SighiProfileRepository sighi,
     TraitMatcher traits,
     SubstitutionRepository substitutions,
-    NeutralFoods? neutralFoods = null) : IIntoleranceProfileLookup, ISubstitutionLookup
+    NeutralFoods? neutralFoods = null,
+    ENumbers? eNumbers = null) : IIntoleranceProfileLookup, ISubstitutionLookup
 {
     private readonly NeutralFoods neutral = neutralFoods ?? NeutralFoods.Embedded;
+
+    /// <summary>A label line written as an E number ("e330") is looked up under its name ("citronensäure").</summary>
+    private readonly ENumbers additives = eNumbers ?? ENumbers.Embedded;
 
     /// <summary>Note of the automatic "check label" candidate.</summary>
     public const string LabelCheckNote = "Je nach Produkt. Beim Kauf auf das Etikett achten.";
@@ -25,11 +29,20 @@ public sealed class KnowledgeBase(
     /// <inheritdoc />
     public IntoleranceProfile? LookupProfile(string canonicalName) => LookupProfile(canonicalName, string.Empty);
 
+    /// <summary>
+    /// The knowledge base for one recipe whose title names a single meat species: generic cuts
+    /// and mince in its lines take that species. Null when the title names none.
+    /// </summary>
+    public RecipeTitleKnowledge? ForTitle(string title) =>
+        traits.SpeciesOfTitle(title ?? string.Empty) is { } species
+            ? new RecipeTitleKnowledge(this, traits, species)
+            : null;
+
     /// <inheritdoc />
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var (match, histamine, lactose) = Lookup(canonicalName, rawText);
+        var (match, histamine, lactose) = Lookup(additives.Resolve(canonicalName), rawText);
         var known = histamine is not null || lactose is not null
             || match.Contains != FoodTraits.None || match.MayContain != FoodTraits.None;
         return !known ? null : new IntoleranceProfile(
@@ -56,6 +69,7 @@ public sealed class KnowledgeBase(
             return KnowledgeGap.Unknown;
         }
 
+        canonicalName = additives.Resolve(canonicalName);
         if (neutral.Contains(canonicalName))
         {
             return KnowledgeGap.None;
@@ -80,16 +94,19 @@ public sealed class KnowledgeBase(
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
     {
         var match = traits.Match(canonicalName, rawText ?? string.Empty);
-        // Exact SIGHI entry first, then a known alias ("Parmesan" → "Hartkäse", "Sojadrink" →
+        // Exact SIGHI entry first, then the one alias table by whole name or a part word after
+        // the food ("Parmesan" → "Hartkäse", "Knoblauchzehen" → "Knoblauch", "Sojadrink" →
         // "Sojamilch"). Alcoholic drinks are listed only as "Alkohol", so a drink with the
-        // alcohol trait ("Rotwein", "Kirschwasser") takes that entry. Otherwise the head of
-        // the compound ("Gemüsebrühe" → "Brühe"). Fish goes by the fish, not by the cut:
-        // "Lachsfilet" would otherwise take the meat entry "Filet".
+        // alcohol trait ("Rotwein", "Kirschwasser") takes that entry. Fish goes by the fish, not
+        // by the cut: "Lachsfilet" would otherwise take the meat entry "Filet". Then the head of
+        // the compound ("Gemüsebrühe" → "Brühe"). Last, the last word of a longer name
+        // ("rote Zwiebeln", "Soja-Milch"), see docs/knowledge-base/sources.md.
         var histamine = sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
             ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
             ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(canonicalName) : null)
-            ?? sighi.HistamineOfCompoundHead(canonicalName);
+            ?? sighi.HistamineOfCompoundHead(canonicalName)
+            ?? sighi.HistamineOfCommonName(canonicalName);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark").
         var lactose = match.LactoseFree ? LactoseLoad.None : sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
         return (match, histamine, lactose);
@@ -97,7 +114,7 @@ public sealed class KnowledgeBase(
 
     /// <inheritdoc />
     public string DisplayName(string canonicalName) =>
-        string.IsNullOrWhiteSpace(canonicalName) ? "Zutat" : sighi.DisplayName(canonicalName);
+        string.IsNullOrWhiteSpace(canonicalName) ? "Zutat" : sighi.DisplayName(additives.Resolve(canonicalName));
 
     /// <inheritdoc />
     public Substitution? Find(string canonicalName, CookingContext context) =>
@@ -110,6 +127,14 @@ public sealed class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        var name = additives.Resolve(canonicalName);
+        return name == canonicalName
+            ? FindAllOf(canonicalName, rawText, context)
+            : [.. FindAllOf(name, rawText, context).Select(s => s with { FromCanonical = canonicalName })];
+    }
+
+    private IReadOnlyList<Substitution> FindAllOf(string canonicalName, string rawText, CookingContext context)
+    {
         var match = traits.Match(canonicalName, rawText ?? string.Empty);
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.

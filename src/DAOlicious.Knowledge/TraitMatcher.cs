@@ -58,7 +58,9 @@ public sealed record TraitEntry(
     /// <summary>Pollen kinds whose cross-reaction cooking removes for this food (ADR 0071); the rest stays heat stable.</summary>
     FoodTraits HeatLabile = FoodTraits.None,
     /// <summary>Key of the main entry this word variant inherits its swaps from ("vollei" → "ei"), see <see cref="KnowledgeBase"/>.</summary>
-    string? AlternativesOf = null);
+    string? AlternativesOf = null,
+    /// <summary>true = generic meat ("Hackfleisch") whose species the recipe title may settle, like a <see cref="Cut"/>.</summary>
+    bool ByTitle = false);
 
 /// <summary>Result of matching one ingredient text.</summary>
 public sealed record TraitMatch(

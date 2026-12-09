@@ -36,7 +36,8 @@ and that is often lacking in histamine intolerance, where the project started.
 **Rate**
 - **Traffic light per person.** 🟢 *Suits* as written, 🟡 *With changes* using clearly
   marked substitutes, 🔴 *Doesn't suit* when a load-bearing ingredient is the problem
-  (tomato in shakshuka) and cannot sensibly be replaced.
+  (tomato in shakshuka) and cannot sensibly be replaced. A recipe with a line we have no
+  data on is never *Suits*: it is 🟡 *Unchecked* and names that line.
 - **Every verdict explains itself.** Each problematic ingredient is listed with the
   reason, a substitute and where to find it in the shop; one tap on the substitute shows
   how much to use, where it works and the other options. Lines we know nothing about are
@@ -80,7 +81,9 @@ and that is often lacking in histamine intolerance, where the project started.
   day, histamine hints for leftovers and fresh fish, roughly what the week's shopping
   costs from the prices you paid (with a weekly budget, "Fill the week" takes the cheaper
   dishes and stays within it), and occasions (Christmas at 18:30) with a prep
-  timeline counted back from the serving time. Can't decide? Vote on tonight's dish from
+  timeline counted back from the serving time. Opt in to one push a day at a time you pick
+  ("thaw the salmon in the fridge tonight", "buy the fish for Thursday on the day") on
+  the installed app. Can't decide? Vote on tonight's dish from
   three suggestions that suit everyone; invited guests vote through their link.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department, shared live with the household, sent to Bring! if you like, with your

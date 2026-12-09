@@ -6,7 +6,7 @@ namespace DAOlicious.Data;
 /// <summary>
 /// The knowledge coverage count the ingest stores after an import or re-rate
 /// (<c>ingest_meta</c> row <c>knowledge_coverage</c>, <c>ingest/daolicious_ingest/coverage.py</c>,
-/// plans/unknown-lines.md stage 1b): how many stored recipe lines no rating list knows, and the
+/// features/unknown-lines.md stage 1b): how many stored recipe lines no rating list knows, and the
 /// most frequent of those names. Read only for <c>/ops/status</c>, never for a verdict.
 /// </summary>
 public static class KnowledgeCoverage

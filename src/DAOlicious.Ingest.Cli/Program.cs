@@ -41,7 +41,7 @@ var names = new NameTranslations();
 var nutritionTable = NutritionKnowledge.Load(ArgValue(args, "--nutrition-table"));
 var nutrition = nutritionTable is null ? null : new NutritionCalculator(nutritionTable);
 var processor = new IngestProcessor(knowledge, knowledge, names.For, nutrition, TraitDoseRepository.LoadEmbedded(),
-    SeasonCalendar.LoadEmbedded());
+    SeasonCalendar.LoadEmbedded(), knowledge.ForTitle);
 
 // JSON serialiser options
 // UnsafeRelaxedJsonEscaping: emit Unicode characters (umlauts) as-is instead of \uXXXX escaping.

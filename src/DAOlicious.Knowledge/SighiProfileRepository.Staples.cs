@@ -1,0 +1,99 @@
+using System.Text.RegularExpressions;
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge;
+
+/// <summary>
+/// Staples by the SIGHI entry that covers them: the whole name through the alias table
+/// (SighiProfileRepository.Aliases.cs), else a part word after the food in one compound word
+/// ("Knoblauch|zehen", "Hähnchen|brustfilet", "Rinder|hack"). Processed meat stays out.
+/// </summary>
+public sealed partial class SighiProfileRepository
+{
+    private const string FreshPoultry = "geflügelfleisch frisch";
+    private const string FreshBeef = "rindfleisch frisch";
+    private const string FreshPork = "schweinefleisch frisch";
+    private const string FreshMutton = "schaffleisch";
+    private const string MincedMeat = "hackfleisch vorverpackt";
+
+    /// <summary>Animal word at the start of a meat cut ("Hähnchen|brustfilet", "Rinder|hack").</summary>
+    private static readonly Dictionary<string, string> MeatStems = new(StringComparer.Ordinal)
+    {
+        ["hähnchen"] = FreshPoultry,
+        ["hühnchen"] = FreshPoultry,
+        ["hühner"] = FreshPoultry,
+        ["huhn"] = FreshPoultry,
+        ["puten"] = FreshPoultry,
+        ["pute"] = FreshPoultry,
+        ["poulet"] = FreshPoultry,
+        ["geflügel"] = FreshPoultry,
+        ["rinder"] = FreshBeef,
+        ["rind"] = FreshBeef,
+        ["schweine"] = FreshPork,
+        ["schwein"] = FreshPork,
+        ["lamm"] = FreshMutton,
+    };
+
+    /// <summary>Fresh cuts, longest first so "brustfilet" wins over "filet".</summary>
+    private static readonly string[] MeatCuts =
+    [
+        "oberschenkelfilets", "oberschenkelfilet", "brustfilets", "brustfilet", "innenfilet",
+        "oberschenkel", "geschnetzeltes", "schnitzel", "schenkel", "keulen", "keule", "filets",
+        "filet", "brust", "braten", "gulasch", "steaks", "steak", "fleisch",
+    ];
+
+    private static readonly string[] MinceCuts = ["hackfleisch", "hack"];
+
+    /// <summary>Plant parts after the food ("Knoblauch|zehen"): the food itself is listed.</summary>
+    private static readonly string[] PlantParts = ["zehen", "zehe", "knollen", "knolle"];
+
+    /// <summary>Flour grades after the name: "Weizenmehl Type 405", "Dinkelmehl Typ 630".</summary>
+    [GeneratedRegex(@"\s+typ(e)?\s*\d+$", RegexOptions.CultureInvariant)]
+    private static partial Regex FlourGrade();
+
+    /// <summary>
+    /// Histamine profile of an everyday staple through the SIGHI group entry that covers it,
+    /// by whole name or by a part word after the food. null when none applies.
+    /// </summary>
+    private HistamineProfile? StapleHistamine(string name) =>
+        StapleKey(name) is { } key && _sighiIndex.TryGetValue(key, out var entry) ? MapHistamine(entry) : null;
+
+    /// <summary>The SIGHI key a staple resolves to, or null (exposed for tests).</summary>
+    public string? StapleKey(string canonicalName)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        var name = FlourGrade().Replace(Normalize(canonicalName), string.Empty);
+        if (HistamineAliases.TryGetValue(name, out var alias))
+        {
+            return alias;
+        }
+
+        if (name.Contains(' ', StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var word = name.Replace("-", string.Empty, StringComparison.Ordinal);
+        if (PlantParts.FirstOrDefault(p => word.Length > p.Length + 3 && word.EndsWith(p, StringComparison.Ordinal)) is { } part
+            && _sighiIndex.ContainsKey(word[..^part.Length]))
+        {
+            return word[..^part.Length];
+        }
+
+        var stem = MeatStems.Keys.Where(s => word.StartsWith(s, StringComparison.Ordinal))
+            .OrderByDescending(s => s.Length)
+            .FirstOrDefault();
+        if (stem is null)
+        {
+            return null;
+        }
+
+        var cut = word[stem.Length..];
+        return cut switch
+        {
+            _ when MinceCuts.Contains(cut, StringComparer.Ordinal) => MincedMeat,
+            _ when MeatCuts.Contains(cut, StringComparer.Ordinal) => MeatStems[stem],
+            _ => null,
+        };
+    }
+}

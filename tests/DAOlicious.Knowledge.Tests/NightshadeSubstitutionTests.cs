@@ -41,7 +41,7 @@ public class NightshadeSubstitutionTests
         Assert.NotNull(swap);
         Assert.Equal(expected, swap.ToDisplay);
         Assert.Equal(SubstitutionQuality.Noticeable, swap.Quality);
-        Assert.Equal(FoodTraits.Nightshades, swap.Fixes!.Traits);
+        Assert.True(swap.Fixes!.Traits.HasFlag(FoodTraits.Nightshades));
     }
 
     [Theory]
