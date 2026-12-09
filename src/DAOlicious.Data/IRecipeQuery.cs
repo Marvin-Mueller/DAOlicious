@@ -22,7 +22,7 @@ public interface IRecipeQuery
 
     /// <summary>
     /// The recipe's original text, also when the household keeps its own version of it (wish 43b,
-    /// docs/plans/our-version.md), where <see cref="GetById"/> returns that version instead.
+    /// docs/features/our-version.md), where <see cref="GetById"/> returns that version instead.
     /// </summary>
     RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) => GetById(id, language);
 

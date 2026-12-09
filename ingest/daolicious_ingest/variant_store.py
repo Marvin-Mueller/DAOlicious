@@ -1,7 +1,7 @@
 """variant_store.py -- The ``recipe_variants`` table: schema, migration and housekeeping.
 
 Written variants (ADR 0034 with addendum, wish 15c, write_variant.py) and a household's own
-version of a recipe (wish 43b, docs/plans/our-version.md) share this table. Split out of
+version of a recipe (wish 43b, docs/features/our-version.md) share this table. Split out of
 write_db.py so the table's rules live in one place.
 """
 
@@ -17,7 +17,7 @@ ORIGINAL_BASE = "original"
 """Base of variants written on top of the recipe's own text."""
 
 OWN_PREFIX = "own:"
-"""Base prefix of a household's own version: ``own:<household id>`` (docs/plans/our-version.md)."""
+"""Base prefix of a household's own version: ``own:<household id>`` (features/our-version.md)."""
 
 OWN_CONCERNS = ""
 """Swaps key of an own version row itself: the base text, nothing resolved."""

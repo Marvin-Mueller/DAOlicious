@@ -1905,7 +1905,7 @@
   "Privacy.Export.Button": "Alles abelade",
   "Privacy.Restore": "Zruggholä",
   "Privacy.Restore.Open": "Us ere ZIP-Datei widerhärstelle",
-  "Privacy.Restore.Text": "Hol Persone, Gruppe, Iichaufsliste, Wucheplan, Märkt und Notize us ere ZIP-Datei vo „Alles abelade“ zrugg, öppe nach emne Umzug. Das ersetzt di jetzige Date vo dem Hushalt; di alte bliibed uf em Server gsicheret. Fehlendi Rezept mit Link wärdet neu importiert, eigeni Rezept us ihrem Text wider gspeicheret, und Tagebuech-Iiträg, wo du törfsch gseh, chömed dezue.",
+  "Privacy.Restore.Text": "Hol Persone, Gruppe, Iichaufsliste, Wucheplan, Märkt und Notize us ere ZIP-Datei vo „Alles abelade“ zrugg, öppe nach emne Umzug. Das ersetzt di jetzige Date vo dem Hushalt; di alte bliibed uf em Server gsicheret. Fehlendi Rezept mit Link wärdet neu importiert, eigeni Rezept us ihrem Text wider gspeicheret, und Tagebuech-Iiträg, wo du törfsch gseh, chömed dezue. Eui Fassige vo Rezept wärdet nachher wider gspeicheret.",
   "Privacy.Restore.File": "ZIP-Datei",
   "Privacy.Restore.Confirm": "Jetzigi Date ersetze",
   "Privacy.Restore.Confirm.Hint": "Für alli im Hushalt, nöd nur für dich.",

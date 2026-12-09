@@ -1938,7 +1938,7 @@
   "Privacy.Export.Button": "Alles herunterladen",
   "Privacy.Restore": "Zurückholen",
   "Privacy.Restore.Open": "Aus einer ZIP-Datei wiederherstellen",
-  "Privacy.Restore.Text": "Hol Personen, Gruppen, Einkaufsliste, Wochenplan, Märkte und Notizen aus einer ZIP-Datei von „Alles herunterladen“ zurück, etwa nach einem Umzug. Das ersetzt die jetzigen Daten dieses Haushalts; die alten bleiben auf dem Server gesichert. Fehlende Rezepte mit Link werden neu importiert, eigene Rezepte aus ihrem Text wieder gespeichert, und Tagebuch-Einträge kommen dazu, soweit du sie sehen darfst.",
+  "Privacy.Restore.Text": "Hol Personen, Gruppen, Einkaufsliste, Wochenplan, Märkte und Notizen aus einer ZIP-Datei von „Alles herunterladen“ zurück, etwa nach einem Umzug. Das ersetzt die jetzigen Daten dieses Haushalts; die alten bleiben auf dem Server gesichert. Fehlende Rezepte mit Link werden neu importiert, eigene Rezepte aus ihrem Text wieder gespeichert, und Tagebuch-Einträge kommen dazu, soweit du sie sehen darfst. Eure Fassungen von Rezepten werden danach wieder gespeichert.",
   "Privacy.Restore.File": "ZIP-Datei",
   "Privacy.Restore.Confirm": "Jetzige Daten ersetzen",
   "Privacy.Restore.Confirm.Hint": "Für alle im Haushalt, nicht nur für dich.",

@@ -61,8 +61,9 @@ public partial class RecipeDetail
 
     private void LoadWritten()
     {
-        // Written versions (wish 15c) adapt the original's text, not our version (wish 43b).
-        _written = _adapted is null || _own is not null
+        // Written versions (wish 15c) adapt the household's base text: our version where it keeps
+        // one (wish 43b), else the original. "?fassung=" shows a text as written, so no adapted view.
+        _written = _adapted is null
             ? Recipes.WrittenVariantState.Nothing
             : Recipes.RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, _audience, Jobs, Reading, Services.CurrentHousehold().Id) ?? Recipes.WrittenVariantState.Nothing;
         _writtenRecipe = Recipes.RecipeVariantEndpoints.AcceptedVersion(_written, Id, RecipeQuery, _audience);

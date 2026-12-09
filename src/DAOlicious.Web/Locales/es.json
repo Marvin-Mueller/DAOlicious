@@ -1938,7 +1938,7 @@
   "Privacy.Export.Button": "Descargar todo",
   "Privacy.Restore": "Recuperar",
   "Privacy.Restore.Open": "Restaurar desde un archivo ZIP",
-  "Privacy.Restore.Text": "Recupera personas, grupos, lista de la compra, plan semanal, supermercados y notas desde un archivo ZIP de «Descargar todo», por ejemplo tras una mudanza. Sustituye los datos actuales de este hogar; los anteriores quedan guardados en el servidor. Las recetas que falten y tengan enlace se vuelven a importar; tus propias recetas se guardan de nuevo a partir de su texto, y vuelven las entradas del diario que puedes ver.",
+  "Privacy.Restore.Text": "Recupera personas, grupos, lista de la compra, plan semanal, supermercados y notas desde un archivo ZIP de «Descargar todo», por ejemplo tras una mudanza. Sustituye los datos actuales de este hogar; los anteriores quedan guardados en el servidor. Las recetas que falten y tengan enlace se vuelven a importar; tus propias recetas se guardan de nuevo a partir de su texto, y vuelven las entradas del diario que puedes ver. Después se vuelven a guardar vuestras versiones de las recetas.",
   "Privacy.Restore.File": "Archivo ZIP",
   "Privacy.Restore.Confirm": "Sustituir los datos actuales",
   "Privacy.Restore.Confirm.Hint": "Para todo el hogar, no solo para ti.",

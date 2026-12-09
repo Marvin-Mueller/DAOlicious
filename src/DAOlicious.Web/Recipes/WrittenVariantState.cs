@@ -30,9 +30,11 @@ public enum WrittenVariantStep
 /// The written-version state of one recipe for the party, decided from precomputed data only
 /// (stored variants, the household's answers, the job queue): no LLM call and no scoring at
 /// runtime (ADR 0034). <see cref="LastFailed"/> is set when the latest request for these swaps
-/// failed, so the page can say so next to the request button.
+/// failed, so the page can say so next to the request button. <see cref="Base"/> is the text the
+/// adapted view stands on: <c>original</c>, or the household's own version (wish 43b).
 /// </summary>
-public sealed record WrittenVariantState(WrittenVariantStep Step, string SwapKey, StoredVariant? Variant = null, bool LastFailed = false)
+public sealed record WrittenVariantState(
+    WrittenVariantStep Step, string SwapKey, StoredVariant? Variant = null, bool LastFailed = false, string Base = StoredVariant.OriginalBase)
 {
     /// <summary>The state when there is nothing to show.</summary>
     public static readonly WrittenVariantState Nothing = new(WrittenVariantStep.None, "");
@@ -41,6 +43,8 @@ public sealed record WrittenVariantState(WrittenVariantStep Step, string SwapKey
     /// Decides the state. <paramref name="verdictFor"/> evaluates a variant for the party;
     /// <paramref name="recentJobs"/> are the queue's recent jobs; only those of
     /// <paramref name="householdId"/> count, so another household's request never shows here.
+    /// <paramref name="onBase"/> is the base text the adapted view stands on
+    /// (<see cref="WrittenVariants.BaseOf"/>): only variants and requests on that base count.
     /// </summary>
     public static WrittenVariantState For(
         string recipeId,
@@ -50,18 +54,19 @@ public sealed record WrittenVariantState(WrittenVariantStep Step, string SwapKey
         IReadOnlyDictionary<string, bool>? answers,
         IEnumerable<ImportJob> recentJobs,
         string householdId,
-        bool canWrite)
+        bool canWrite,
+        string onBase = StoredVariant.OriginalBase)
     {
         ArgumentNullException.ThrowIfNull(recentJobs);
-        variants = [.. variants];
+        variants = [.. variants.Where(v => string.Equals(v.Base, onBase, StringComparison.Ordinal))];
         if (adapted is null || WrittenVariants.SwapKeyOf(adapted) is not { Length: > 0 } key)
         {
             return Nothing;
         }
 
-        if (WrittenVariants.Pick(variants, adapted, verdictFor) is { } variant)
+        if (WrittenVariants.Pick(variants, adapted, verdictFor, onBase) is { } variant)
         {
-            return new(StepOf(variant, answers), key, variant);
+            return new(StepOf(variant, answers), key, variant, Base: onBase);
         }
 
         // Written already, but not usable for this party (Red): asking again would only repeat it.
@@ -72,12 +77,13 @@ public sealed record WrittenVariantState(WrittenVariantStep Step, string SwapKey
 
         // Newest job for exactly these swaps first: a running one means "being written".
         var last = recentJobs
-            .Where(j => j.Kind == ImportJobKind.Variant && j.VariantOf == recipeId && j.Swaps == key && j.IsFor(householdId))
+            .Where(j => j.Kind == ImportJobKind.Variant && j.VariantOf == recipeId && j.Swaps == key && j.IsFor(householdId)
+                && string.Equals(j.VariantBase ?? StoredVariant.OriginalBase, onBase, StringComparison.Ordinal))
             .MaxBy(j => j.EnqueuedAt);
         return (last, canWrite) switch
         {
-            ({ IsFinished: false }, _) => new(WrittenVariantStep.Writing, key),
-            (_, true) => new(WrittenVariantStep.CanRequest, key, LastFailed: last is { State: ImportJobState.Failed }),
+            ({ IsFinished: false }, _) => new(WrittenVariantStep.Writing, key, Base: onBase),
+            (_, true) => new(WrittenVariantStep.CanRequest, key, LastFailed: last is { State: ImportJobState.Failed }, Base: onBase),
             _ => Nothing,
         };
     }

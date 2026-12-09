@@ -107,7 +107,7 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # step_tags_json: tags per step (docs/plans/kids.md point 5, kids_steps.py); NULL = untagged.
     ("step_tags_json", "TEXT"),
     # source_hash: hash of the recipe's text (title, raw lines, steps; variant_store.source_hash),
-    # so the app can say an own version was made from an older text (docs/plans/our-version.md
+    # so the app can say an own version was made from an older text (docs/features/our-version.md
     # point 5) by comparing two stored strings; NULL = older row until the next start backfills it.
     ("source_hash", "TEXT"),
 )
