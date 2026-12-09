@@ -145,7 +145,7 @@ other gaps).
 | "Today at a glance" card on the recipe list (today's dishes, party, what to buy fresh) | ✅ | #177 |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf` |
 | Shopping list grouped by store department in a default walking order | ✅ | ADR 0024, `ingest/daolicious_ingest/departments.json`; own walking order per market (`market-walk-orders.json`); department choice for own entries (#125), move a line to another aisle (#149), remembered for the next add (`shopping-aisles.json`) |
-| Shop together in one market: split the list by department between the people shopping along | 🚧 | wish 42b, [plans/shopping-together.md](../plans/shopping-together.md), `ShoppingSplit`, `shopping-together.json`; stage 1 (split, give a department on, stop) built; next: "Nur meinen Teil", owner on department headings, who ticked it |
+| Shop together: split the list between the people shopping along, by department in one market or by market across several | ✅ | wishes 42b and 42c, [features/shopping-together.md](../features/shopping-together.md), `ShoppingSplit`, `shopping-together.json`; not yet: "Nur meinen Teil", owner on department headings, who ticked it |
 | Check a product in the shop: barcode by camera or number, answer for "Today for" with the why, never green on missing data | ✅ | wish 13c, ADR 0032, `ProductScanSheet`, `js/scanner.js`; scan to tick off the matching line and keep the product as our product (wish 13e, `ProductScanLines`) |
 | Products with small amounts: label percentages and serving size give an upper bound per serving, Yellow where a person takes small amounts | ✅ | wish 13d, ADR 0032 (addendum 13d), `product_doses.py`, `ProductAnswer.Lifted` |
 | Our product per item and market (household memory, set in the item sheet) | ✅ | wish 11c, `shopping-products.json` |
@@ -180,7 +180,6 @@ other gaps).
 | Edit the shopping list together (live for everyone in the household) | ✅ | live without reloading, "added by" per account |
 | Several households (family and friends with their own data, share vetted recipes) | 🟡 M | design and ADR 0036 (#239); stores per household (17b part 1, #263), recipes and background jobs per household (17b part 2, #314), backup per household (17b part 3, #317), isolation checks (17d, #330); another household by invitation link from Settings, "Other households" (17c); send a vetted recipe with note, photos and tolerated count to another household from the share sheet (17e); sign-up limits and the privacy note for invited households (17f stage 1, `docs/plans/public-readiness.md`); delete a household from Settings, typed name to confirm (17f stage 2, #369); per-household size and pause in `/ops/status` (17f stage 3, #370); later stages of 17f in `docs/plans/households.md` |
 | Print a recipe or save it as PDF (ingredients with the substitute for the chosen party, reasons as numbered notes) | ✅ M | print view |
-| Shopping together: live ticks for everyone, aisles or markets split between people | ⬜ M | design and ADR (wish 42a, #357); 42b (one market) and 42c (several markets) follow |
 | Our version of a recipe: the household's changes as its own version, the original one tap away | 🟡 M | design and ADR (wish 43a, #355); data and ingest (43b stage 1, #366); the web part `our-version-web` next |
 
 ### Usability and accessibility

@@ -1,12 +1,24 @@
 @using DAOlicious.Data
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Profiles
 @using DAOlicious.Web.Shopping
+@inject ShoppingListStore Store
+@inject ProfileStore People
+@inject TimeProvider Time
 @* One market's part of the shopping list when the trip spans several markets (48b,
    docs/plans/multi-market-trip.md point 4): the market's name with its open count, then its
    lines by department in that market's walking order. A market that carries lines but is not
-   on the trip says so and offers to add it. *@
+   on the trip says so and offers to add it. While the household shops together by market
+   (42c, docs/features/shopping-together.md), the heading says who goes there. *@
 <section class="market-section" aria-labelledby="@HeadId">
     <div class="market-section__head">
-        <h2 id="@HeadId" class="market-section__title">@(Name ?? T["Shopping.Where.Anywhere"])</h2>
+        <h2 id="@HeadId" class="market-section__title">
+            @(Name ?? T["Shopping.Where.Anywhere"])
+            @if (_owner is not null)
+            {
+                <span class="market-section__owner">@T["Shopping.Together.Owner", _owner]</span>
+            }
+        </h2>
         <span class="market-section__count">@T.Plural("Shopping.Open", Section.Open)</span>
     </div>
     @if (!Section.OnTrip && Section.MarketId is { } id)
@@ -61,4 +73,17 @@
     [Parameter, EditorRequired] public RenderFragment<ShoppingLine> Line { get; set; } = default!;
 
     private string HeadId => $"shop-market-{Index}";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string? _owner;
+
+    protected override void OnParametersSet() => _owner = Owner();
+
+    // Who shops this market while the household splits the trip by market; null otherwise.
+    private string? Owner() =>
+        Section is { OnTrip: true, MarketId: { } market } && Store.Together(Time.GetUtcNow()) is { ByMarket: true } split
+            && ShoppingSplit.MarketOwner(split.Parts, market) is { } person
+            ? TogetherNames.Of(person, SignedIn.Account(HttpContext)?.ProfileId, [.. People.GetAll()], T["Shopping.Together.You"])
+            : null;
 }

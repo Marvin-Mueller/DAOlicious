@@ -150,9 +150,9 @@ public sealed partial class ShoppingListStore
 
     /// <summary>
     /// Writes the trip's stops (call inside the lock). An empty list ends the trip and remembers
-    /// <paramref name="current"/> for the next one. A split for shopping together belongs to the
-    /// market it was made for, so it ends when the current market changes
-    /// (docs/plans/shopping-together.md point 4).
+    /// <paramref name="current"/> for the next one. A split for shopping together by department
+    /// belongs to the market it was made for, so it ends when the current market changes; a split
+    /// by market ends only with the trip (docs/features/shopping-together.md).
     /// </summary>
     private void SaveTripLocked(List<string> stops, string? current)
     {
@@ -161,7 +161,7 @@ public sealed partial class ShoppingListStore
             return;
         }
 
-        if (FirstOf(stops) != current)
+        if (FirstOf(stops) != current && TogetherEndsWithMarket(tripEnds: stops.Count == 0))
         {
             _ = EndTogetherLocked();
         }

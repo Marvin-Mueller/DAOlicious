@@ -552,7 +552,7 @@ ones.
   explicit states with ids, so ticks made offline merge without conflicts when the phone is
   back online. One machine stays one machine (cost brake).
 - **Where it lives:** in the trip ("Shop together"), not a new page.
-- **Decided (42a, [plans/shopping-together.md](shopping-together.md)):** the list
+- **Decided (42a, [features/shopping-together.md](../features/shopping-together.md)):** the list
   is already live (version stream `/einkauf/live`, explicit tick states), so 42 adds only the
   split: "Gemeinsam einkaufen" in the trip card, parts are contiguous runs of departments in
   walking order balanced by open lines (42b) or markets from 48b (42c), stored with the trip

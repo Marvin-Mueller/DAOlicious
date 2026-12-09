@@ -1,4 +1,4 @@
-// Mock-up of shopping together, live (docs/plans/shopping-together.md, plan docs/plans/shopping-together.md).
+// Mock-up of shopping together, live (docs/features/shopping-together.md).
 // Not shipped code: it rewrites the live shopping list in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), put the
 // demo recipes on the list, open `/einkauf` at 390 px, set `window.MOCK_STATE` and evaluate

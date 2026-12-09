@@ -58,7 +58,7 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await expect(again).toHaveAccessibleName(`Wieder hier einkaufen (${market})`);
 });
 
-// Shopping together (wish 42b, docs/plans/shopping-together.md): in the same file as the walking order, so the two
+// Shopping together (wish 42b, docs/features/shopping-together.md): in the same file as the walking order, so the two
 // never share the trip at the same time (one worker runs a file's tests in order).
 test('Shopping together: split by department, give one away, stop', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
