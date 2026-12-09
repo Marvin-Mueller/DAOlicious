@@ -114,6 +114,15 @@ public class TraitMatcherTests
     }
 
     [Fact]
+    public void GarlicSauces_CarryFructans_BearnaiseLikeHollandaise()
+    {
+        Assert.Equal(FoodTraits.Egg | FoodTraits.Fructans, Matcher.Match("aioli").Contains);
+        Assert.True(Matcher.Match("tzatziki").MayContain.HasFlag(FoodTraits.Fructans));
+        Assert.Equal(FoodTraits.Egg | FoodTraits.Milk, Matcher.Match("sauce béarnaise").Contains);
+        Assert.Equal(LactoseLoad.Low, Matcher.Match("bearnaise").Lactose);
+    }
+
+    [Fact]
     public void Species_RemovesMaybePork()
     {
         Assert.True(Matcher.Match("schnitzel").MayContain.HasFlag(FoodTraits.Pork));

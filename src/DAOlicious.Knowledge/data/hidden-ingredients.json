@@ -33,6 +33,9 @@
     { "type": "pistou", "keywords": ["pistou"], "likely": ["Knoblauch", "Parmesan"] },
     { "type": "aioli", "keywords": ["aioli", "allioli", "alioli"], "likely": ["Knoblauch", "Ei"] },
     { "type": "hollandaise", "keywords": ["hollandaise", "holandesa", "olandese"], "likely": ["Ei", "Butter"] },
+    { "type": "bearnaise", "keywords": ["béarnaise", "bearnesa"], "likely": ["Ei", "Butter"] },
+    { "type": "tzatziki", "keywords": ["tzatziki", "zaziki", "tsatsiki"], "likely": ["Joghurt", "Knoblauch"] },
+    { "type": "remoulade", "keywords": ["remoulade", "remolada"], "likely": ["Ei", "Senf"] },
     { "type": "tahini", "keywords": ["tahini", "tahin", "tahina"], "likely": ["Tahin", "Knoblauch"] }
   ]
 }

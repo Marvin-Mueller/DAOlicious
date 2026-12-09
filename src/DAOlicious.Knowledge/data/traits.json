@@ -287,12 +287,13 @@
     { "key": "mayonnaise",  "match": "part",   "contains": ["Egg"], "may": ["Mustard"] },
     { "key": "mayo",        "match": "word",   "contains": ["Egg"], "may": ["Mustard"] },
     { "key": "remoulade",   "match": "part",   "contains": ["Egg"], "may": ["Mustard"] },
-    { "key": "aioli",       "match": "part",   "contains": ["Egg"] },
+    { "key": "aioli",       "match": "part",   "contains": ["Egg", "Fructans"] },
     { "key": "baiser",      "match": "part",   "contains": ["Egg"] },
     { "key": "meringue",    "match": "part",   "contains": ["Egg"] },
     { "key": "eierlikoer",  "match": "part",   "contains": ["Egg", "Alcohol"], "may": ["Milk"] },
     { "key": "sauce hollandaise", "match": "word", "contains": ["Egg", "Milk"], "lactose": "Low" },
     { "key": "hollandaise", "match": "part",   "contains": ["Egg", "Milk"], "lactose": "Low" },
+    { "key": "bearnaise",   "match": "part",   "contains": ["Egg", "Milk"], "lactose": "Low" },
 
     // ======================= Fish [EU] =======================
     { "key": "fisch",       "match": "part",   "contains": ["Fish"] },
@@ -476,7 +477,7 @@
     { "key": "jogurt",      "match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "sojajoghurt", "match": "part",   "contains": ["Soy", "Nickel"] },
     { "key": "kokosjoghurt","match": "part" },
-    { "key": "tzatziki",    "match": "part",   "contains": ["Milk"], "lactose": "High" },
+    { "key": "tzatziki",    "match": "part",   "contains": ["Milk"], "may": ["Fructans"], "lactose": "High" },
     { "key": "raita",       "match": "word",   "contains": ["Milk"], "lactose": "High" },
     { "key": "kefir",       "match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "molke",       "match": "part",   "contains": ["Milk"], "lactose": "High" },
