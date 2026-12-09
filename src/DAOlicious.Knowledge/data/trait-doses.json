@@ -17,8 +17,15 @@
 // BLS) gets no value and stays "unknown". No piece weights from BLS: "4 Aprikosen" stays
 // "unknown", "300 g Aprikosen" is classed.
 // A trait without content here is "unknown" for that food and always counts.
+// driedMarkers: word starts in the raw recipe line that mark a dried or candied form. The
+// ingest strips qualifiers ("Aprikosen, getrocknet" -> "aprikose"), so such a line never
+// takes the fresh value: it takes the key "getrocknete <canonical name>" when there is one,
+// otherwise no content ("unknown"). candiedMarkers mark a candied form, which has no value
+// here at all, so it is always "unknown". Rather large than wrongly small.
 {
   "thresholds": { "Fructose": 0.15, "Sorbitol": 0.2, "Fructans": 0.15 },
+  "driedMarkers": ["getrocknet", "gedoerrt", "doerr", "trocken", "soft"],
+  "candiedMarkers": ["kandiert", "candied", "belegfr"],
   "foods": [
     { "keys": ["honig"], "source": "FDC 169640: fructose 40.9 g, glucose 35.8 g",
       "contents": { "Fructose": 5.2 },
@@ -33,7 +40,7 @@
       "contents": { "Fructose": 2.0 } },
     { "keys": ["wassermelone", "wassermelonen"], "source": "BLS F535100: fructose 2.56 g, glucose 1.2 g",
       "contents": { "Fructose": 1.4 } },
-    { "keys": ["dattel", "datteln", "getrocknete datteln"], "source": "BLS F504400 (dried, as dates are sold here): fructose 33.27 g, glucose 27.92 g",
+    { "keys": ["dattel", "datteln", "getrocknete dattel", "getrocknete datteln", "datteln getrocknet"], "source": "BLS F504400 (dried, as dates are sold here): fructose 33.27 g, glucose 27.92 g",
       "contents": { "Fructose": 5.4 } },
     { "keys": ["rosine", "rosinen", "sultanine", "sultaninen"], "source": "BLS F840100: fructose 32.1 g, glucose 28.2 g",
       "contents": { "Fructose": 3.9 } },
@@ -43,11 +50,11 @@
       "contents": { "Sorbitol": 1.7 } },
     { "keys": ["pflaume", "pflaumen", "zwetschge", "zwetschgen", "zwetschke", "zwetschken"], "source": "BLS F220100/F223100: sorbitol 2.61 g",
       "contents": { "Sorbitol": 2.7 } },
-    { "keys": ["backpflaume", "backpflaumen", "trockenpflaume", "trockenpflaumen", "doerrpflaume", "doerrpflaumen", "getrocknete pflaume", "getrocknete pflaumen"], "source": "BLS F220400: sorbitol 6.57 g",
+    { "keys": ["backpflaume", "backpflaumen", "trockenpflaume", "trockenpflaumen", "doerrpflaume", "doerrpflaumen", "getrocknete pflaume", "getrocknete pflaumen", "pflaumen getrocknet", "pflaume getrocknet"], "source": "BLS F220400: sorbitol 6.57 g",
       "contents": { "Sorbitol": 6.6 } },
     { "keys": ["aprikose", "aprikosen", "marille", "marillen"], "source": "BLS F201100: sorbitol 0.8 g",
       "contents": { "Sorbitol": 0.8 } },
-    { "keys": ["trockenaprikose", "trockenaprikosen", "softaprikose", "softaprikosen", "getrocknete aprikose", "getrocknete aprikosen"], "source": "BLS F201400: sorbitol 4.6 g",
+    { "keys": ["trockenaprikose", "trockenaprikosen", "softaprikose", "softaprikosen", "getrocknete aprikose", "getrocknete aprikosen", "aprikosen getrocknet", "aprikose getrocknet"], "source": "BLS F201400: sorbitol 4.6 g",
       "contents": { "Sorbitol": 4.6 } },
     { "keys": ["pfirsich", "pfirsiche"], "source": "BLS F203100: sorbitol 0.86 g",
       "contents": { "Sorbitol": 0.9 } },

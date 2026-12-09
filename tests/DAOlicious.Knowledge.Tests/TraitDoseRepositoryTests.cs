@@ -88,6 +88,32 @@ public class TraitDoseRepositoryTests
     }
 
     [Theory]
+    [InlineData("aprikose", "50 g Aprikosen, getrocknet", 50, FoodTraits.Sorbitol, DoseClass.Large)] // fresh: 0.10 g, dried: 0.58 g
+    [InlineData("aprikose", "3 Aprikosen (getrocknet)", 50, FoodTraits.Sorbitol, DoseClass.Large)]
+    [InlineData("pflaume", "20 g Pflaumen (getrocknet)", 20, FoodTraits.Sorbitol, DoseClass.Large)] // fresh: 0.14 g, dried: 0.33 g
+    [InlineData("pflaume", "20 g Dörrpflaumen", 20, FoodTraits.Sorbitol, DoseClass.Large)]
+    [InlineData("mango", "10 g Mango, getrocknet", 10, FoodTraits.Fructose, DoseClass.Unknown)] // no dried value: never the fresh one
+    [InlineData("aprikose", "10 g kandierte Aprikosen", 10, FoodTraits.Sorbitol, DoseClass.Unknown)] // candied: no value at all
+    [InlineData("dattel", "20 g Datteln, getrocknet", 20, FoodTraits.Fructose, DoseClass.Large)]
+    [InlineData("trockenaprikosen", "50 g Trockenaprikosen", 50, FoodTraits.Sorbitol, DoseClass.Large)]
+    [InlineData("aprikosen getrocknet", "50 g Aprikosen getrocknet", 50, FoodTraits.Sorbitol, DoseClass.Large)]
+    [InlineData("aprikose", "50 g Aprikosen", 50, FoodTraits.Sorbitol, DoseClass.Small)] // fresh stays fresh
+    public void Embedded_DriedLine_NeverTakesTheFreshValue(string canonical, string raw, double grams, FoodTraits trait, DoseClass expected)
+    {
+        var classes = TraitDoseRule.Classify(
+            trait, new Quantity((decimal)grams, "g"), 4, Embedded.Lookup(canonical, raw), Embedded.Thresholds);
+
+        Assert.Equal(expected, classes![trait]);
+    }
+
+    [Theory]
+    [InlineData("pflaume", "Pflaumen, getrocknet", 6.6)]
+    [InlineData("aprikosen getrocknet", "Aprikosen getrocknet", 4.6)]
+    [InlineData("pflaumen getrocknet", "Pflaumen getrocknet", 6.6)]
+    public void Embedded_DriedLine_TakesTheDriedEntry(string canonical, string raw, double sorbitol) =>
+        Assert.Equal(sorbitol, (double)Embedded.Lookup(canonical, raw)!.GramsPer100G[FoodTraits.Sorbitol], 3);
+
+    [Theory]
     [InlineData(5, "g", "Rosinen", 4, DoseClass.Small)] // 1.25 g raisins, 0.05 g excess fructose per serving
     [InlineData(50, "g", "Rosinen", 4, DoseClass.Large)] // 12.5 g raisins, 0.49 g per serving
     [InlineData(400, "g", "Mango", 4, DoseClass.Large)]

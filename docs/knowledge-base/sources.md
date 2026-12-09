@@ -60,5 +60,9 @@ case goes with `H=` into the golden set, which runs through the real parser
   (no excess fructose in BLS), dried figs (fructose and glucose equal). Agave syrup is not in
   BLS and stays "unknown" (a spoon is far above the threshold anyway). BLS has no piece
   weights, so a bare count of these fruits ("4 Aprikosen") stays "unknown" too.
+- The ingest strips qualifiers ("Aprikosen, getrocknet" becomes `aprikose`), so a raw line
+  marked dried (`driedMarkers` in `trait-doses.json`) never takes the fresh value: it takes
+  the entry `getrocknete <name>` when there is one, otherwise it stays "unknown". A candied
+  line (`candiedMarkers`) always stays "unknown".
 - Spoon and piece weights err on the heavy side, so a line is rather "large" than wrongly
   "small".

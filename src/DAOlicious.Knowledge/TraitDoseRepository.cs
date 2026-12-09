@@ -7,7 +7,8 @@ namespace DAOlicious.Knowledge;
 
 /// <summary>
 /// Thresholds and content data for "small amounts are fine" (trait-doses.json, ADR 0028).
-/// Ingest only. Keys are matched against the whole folded canonical name.
+/// Ingest only. Keys are matched against the whole folded canonical name. A raw line that
+/// marks a dried or candied form never takes the fresh entry (see <see cref="Lookup(string, string)"/>).
 /// </summary>
 public sealed class TraitDoseRepository : ITraitDoseLookup
 {
@@ -18,12 +19,23 @@ public sealed class TraitDoseRepository : ITraitDoseLookup
         ReadCommentHandling = JsonCommentHandling.Skip,
     };
 
-    private readonly Dictionary<string, DoseContent> _foods;
+    /// <summary>Prefix of the key a dried form of a canonical name is stored under.</summary>
+    private const string DriedPrefix = "getrocknete ";
 
-    private TraitDoseRepository(IReadOnlyDictionary<FoodTraits, decimal> thresholds, Dictionary<string, DoseContent> foods)
+    private readonly Dictionary<string, DoseContent> _foods;
+    private readonly IReadOnlyList<string> _driedMarkers;
+    private readonly IReadOnlyList<string> _candiedMarkers;
+
+    private TraitDoseRepository(
+        IReadOnlyDictionary<FoodTraits, decimal> thresholds,
+        Dictionary<string, DoseContent> foods,
+        IReadOnlyList<string> driedMarkers,
+        IReadOnlyList<string> candiedMarkers)
     {
         Thresholds = thresholds;
         _foods = foods;
+        _driedMarkers = driedMarkers;
+        _candiedMarkers = candiedMarkers;
     }
 
     /// <inheritdoc />
@@ -38,6 +50,31 @@ public sealed class TraitDoseRepository : ITraitDoseLookup
         ArgumentNullException.ThrowIfNull(canonicalName);
         return _foods.GetValueOrDefault(TraitMatcher.Fold(canonicalName));
     }
+
+    /// <summary>
+    /// The ingest strips qualifiers ("Aprikosen, getrocknet" becomes "aprikose"), so a raw line
+    /// that marks a dried or candied form must not take the fresh value: it takes the entry
+    /// "getrocknete &lt;name&gt;" when there is one, otherwise none (unknown, always counts).
+    /// A canonical name that already names the dried form ("trockenaprikosen") is used as it is.
+    /// A candied form has no value at all.
+    /// </summary>
+    public DoseContent? Lookup(string canonicalName, string rawText)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        ArgumentNullException.ThrowIfNull(rawText);
+        var key = TraitMatcher.Fold(canonicalName);
+        var raw = TraitMatcher.Fold(rawText);
+        return (HasMarker(raw, _candiedMarkers), HasMarker(raw, _driedMarkers) && !HasMarker(key, _driedMarkers)) switch
+        {
+            (true, _) => null,
+            (_, true) => _foods.GetValueOrDefault(DriedPrefix + key),
+            _ => _foods.GetValueOrDefault(key),
+        };
+    }
+
+    private static bool HasMarker(string folded, IReadOnlyList<string> markers) =>
+        folded.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Any(word => markers.Any(marker => word.StartsWith(marker, StringComparison.Ordinal)));
 
     /// <summary>The embedded data.</summary>
     public static TraitDoseRepository LoadEmbedded()
@@ -81,8 +118,11 @@ public sealed class TraitDoseRepository : ITraitDoseLookup
             }
         }
 
-        return new TraitDoseRepository(thresholds, foods);
+        return new TraitDoseRepository(thresholds, foods, Markers(raw.DriedMarkers), Markers(raw.CandiedMarkers));
     }
+
+    private static List<string> Markers(List<string>? markers) =>
+        [.. (markers ?? []).Select(TraitMatcher.Fold).Where(m => m.Length > 0)];
 
     private static Dictionary<FoodTraits, decimal> Traits(Dictionary<string, decimal>? values, string where)
     {
@@ -103,7 +143,9 @@ public sealed class TraitDoseRepository : ITraitDoseLookup
 
     private sealed record FileRaw(
         [property: JsonPropertyName("thresholds")] Dictionary<string, decimal>? Thresholds,
-        [property: JsonPropertyName("foods")] List<FoodRaw>? Foods);
+        [property: JsonPropertyName("foods")] List<FoodRaw>? Foods,
+        [property: JsonPropertyName("driedMarkers")] List<string>? DriedMarkers = null,
+        [property: JsonPropertyName("candiedMarkers")] List<string>? CandiedMarkers = null);
 
     private sealed record FoodRaw(
         [property: JsonPropertyName("keys")] List<string>? Keys,
