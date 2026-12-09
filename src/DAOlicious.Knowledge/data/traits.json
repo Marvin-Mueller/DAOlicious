@@ -506,7 +506,7 @@
     { "key": "schmand",     "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
         // A dollop on top (chili, baked potato, soup): plain soy yoghurt (plant-raw-dairy-swaps, sources.md DFS).
-        { "toDisplay": "Sojajoghurt (natur)", "toCanonical": "sojajoghurt", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Säuerlich und cremig wie Schmand, etwas dünner; glatt rühren und als Klecks obendrauf geben." }, ] },
+        { "toDisplay": "Sojajoghurt (natur)", "toCanonical": "sojajoghurt", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Säuerlich und cremig wie Schmand, etwas dünner; glatt rühren und als Klecks obendrauf geben." } ] },
     { "key": "creme fraiche","match": "word",  "contains": ["Milk"], "lactose": "High" },
     { "key": "creme double","match": "word",   "contains": ["Milk"], "lactose": "High" },
     // Plant swaps for a milk allergy or a vegan person (plant-dairy-swaps): they fix Milk and
