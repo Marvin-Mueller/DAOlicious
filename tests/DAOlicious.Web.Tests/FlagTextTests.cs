@@ -137,6 +137,22 @@ public sealed class FlagTextTests
         Assert.Equal("Enthält Sellerie und Salicylate, kann Senf enthalten. Salicylatwerte schwanken je nach Sorte und Reife.", both);
     }
 
+    [Fact]
+    public void Reason_Fodmaps_SaysTheTablesDisagree()
+    {
+        const string caveat = "FODMAP-Werte weichen zwischen den Tabellen ab und schwanken mit Sorte und Reife.";
+        var fructans = De.Reason(Flag(name: "Zwiebel"), new Concerns(false, false, FoodTraits.Fructans, FoodTraits.None));
+        var mayGos = De.Reason(Flag(name: "Bohnen"), new Concerns(false, false, FoodTraits.None, FoodTraits.Gos));
+        var fructose = De.Reason(Flag(name: "Honig"), new Concerns(false, false, FoodTraits.Fructose, FoodTraits.None));
+        var both = De.Reason(Flag(name: "Apfel"), new Concerns(false, false, FoodTraits.Salicylates | FoodTraits.Sorbitol, FoodTraits.None));
+
+        Assert.Equal($"Enthält Fruktane. {caveat}", fructans);
+        Assert.EndsWith($" {caveat}", mayGos, StringComparison.Ordinal);
+        Assert.DoesNotContain("FODMAP", fructose, StringComparison.Ordinal);
+        Assert.Equal(1, both.Split("Salicylatwerte").Length - 1);
+        Assert.EndsWith($"Salicylatwerte schwanken je nach Sorte und Reife. {caveat}", both, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("defining", "Kein Ersatz")]
     [InlineData("garnish", "Weglassen")]

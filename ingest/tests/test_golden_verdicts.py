@@ -4,7 +4,7 @@ The C# golden test (VerdictGoldenTests) rates the ingredient lines stored in
 verdicts-golden.json. For every golden recipe that has its source (``title``, ``lines``,
 ``instructions``, ``servings``), this test checks that those stored lines are exactly what
 the ingest builds from the source today: parsing, canonical name, structural role and
-cooking context (``importer._build_recipe_dict`` without the optional LLM tie-breaker).
+cooking context (``recipe_build.build_recipe_dict`` without the optional LLM tie-breaker).
 Together the two tests cover the whole path from a recipe text to the traffic light.
 
 A diff is a changed rating for real recipes: check it by hand, then regenerate with
@@ -21,7 +21,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest.importer import _build_recipe_dict
+from daolicious_ingest.recipe_build import build_recipe_dict
 
 _GOLDEN = (
     Path(__file__).parent
@@ -40,7 +40,7 @@ def _number(value: Any) -> Any:
 
 
 def _ingest(recipe: dict[str, Any]) -> list[dict[str, Any]]:
-    built = _build_recipe_dict(
+    built = build_recipe_dict(
         "https://example.org/golden",
         recipe["id"],
         {
