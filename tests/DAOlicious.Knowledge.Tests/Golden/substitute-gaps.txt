@@ -90,8 +90,19 @@ Egg spiegelei
 Egg wachtelei
 
 ## deliberate: The cut, offal or bone is the dish itself; a plant swap would be another recipe.
+MammalMeat entrecote
+MammalMeat kutteln
+MammalMeat markknochen
+MammalMeat ochsenschwanz
+MammalMeat rib eye
+MammalMeat ribeye
+MammalMeat roastbeef
+MammalMeat rumpsteak
+MammalMeat t bone
+MammalMeat tafelspitz
 Meat braten
 Meat carpaccio
+Meat entrecote
 Meat innereien
 Meat knochen
 Meat kotelett
@@ -101,8 +112,14 @@ Meat markknochen
 Meat nierchen
 Meat niere
 Meat ochsenschwanz
+Meat rib eye
+Meat ribeye
+Meat roastbeef
 Meat roulade
+Meat rumpsteak
 Meat steak
+Meat t bone
+Meat tafelspitz
 Meat tatar
 
 ## open: No substitute fixes Alcohol for these entries yet.
@@ -175,7 +192,6 @@ Almond marzipan
 
 ## open: No substitute fixes AnimalRennet for these entries yet.
 AnimalRennet grana
-AnimalRennet gruyere
 AnimalRennet parmigiano
 AnimalRennet pecorino
 AnimalRennet sbrinz
@@ -245,6 +261,7 @@ Egg vollei
 Fish bonito
 Fish dashi
 Fish fischfond
+Fish fischgelatine
 Fish fischstaebchen
 Fish surimi
 Fish worcester
@@ -481,7 +498,6 @@ Lactose burrata
 Lactose creme double
 Lactose crepe
 Lactose huettenkaese
-Lactose jogurt
 Lactose milchschokolade
 Lactose paneer
 Lactose pfannkuchen
@@ -538,6 +554,59 @@ Macadamia macadamia
 Macadamia macadamianuesse
 Macadamia macadamianuss
 Macadamia macadamiaoel
+
+## open: No substitute fixes MammalMeat for these entries yet (alpha-gal: poultry or fish would fit many of them).
+MammalMeat aspik
+MammalMeat bacon
+MammalMeat beef
+MammalMeat bresaola
+MammalMeat buendnerfleisch
+MammalMeat cabanossi
+MammalMeat cervelat
+MammalMeat chorizo
+MammalMeat goetterspeise
+MammalMeat griebenschmalz
+MammalMeat guanciale
+MammalMeat hackepeter
+MammalMeat hammel
+MammalMeat hase
+MammalMeat hasen
+MammalMeat hirsch
+MammalMeat hirschschinken
+MammalMeat kalb
+MammalMeat kalbs
+MammalMeat kaninchen
+MammalMeat kasseler
+MammalMeat kassler
+MammalMeat lachsschinken
+MammalMeat lamm
+MammalMeat lammfleisch
+MammalMeat landjaeger
+MammalMeat lardo
+MammalMeat mett
+MammalMeat milchlamm
+MammalMeat mortadella
+MammalMeat nduja
+MammalMeat ochse
+MammalMeat pancetta
+MammalMeat pastrami
+MammalMeat pferd
+MammalMeat prosciutto
+MammalMeat reh
+MammalMeat rind
+MammalMeat rinder
+MammalMeat rinderschinken
+MammalMeat salsiccia
+MammalMeat schaf
+MammalMeat schinken
+MammalMeat schwein
+MammalMeat talg
+MammalMeat wildfleisch
+MammalMeat wildfond
+MammalMeat wildgulasch
+MammalMeat wildschwein
+MammalMeat zicklein
+MammalMeat ziegenfleisch
 
 ## open: No substitute fixes Mannitol for these entries yet.
 Mannitol bleichsellerie
@@ -642,33 +711,22 @@ Milk burrata
 Milk butterkeks
 Milk butterschmalz
 Milk camembert
-Milk cheddar
 Milk creme double
 Milk crepe
-Milk edamer
-Milk emmentaler
 Milk feta
 Milk fondue
 Milk fontina
-Milk frischkaese
 Milk ghee
 Milk gorgonzola
-Milk gouda
 Milk grana
-Milk gruyere
 Milk halloumi
 Milk hollandaise
 Milk huettenkaese
-Milk joghurt
-Milk jogurt
-Milk kaese
-Milk kefir
 Milk kondensmilch
 Milk manchego
 Milk mascarpone
 Milk milchschokolade
 Milk molke
-Milk mozzarella
 Milk nussbutter
 Milk nutella
 Milk paneer
@@ -676,7 +734,6 @@ Milk parmigiano
 Milk pecorino
 Milk pfannkuchen
 Milk provolone
-Milk quark
 Milk raclette
 Milk raita
 Milk ricotta
