@@ -1,4 +1,4 @@
-/* Shopping together in the trip card (wish 42b, docs/plans/shopping-together.md): who walks which departments. */
+/* Shopping together in the trip card (wishes 42b and 42c, docs/features/shopping-together.md): who walks which departments or goes to which market. */
 .together {
     display: grid;
     gap: var(--space-2);

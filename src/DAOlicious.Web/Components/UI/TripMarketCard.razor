@@ -13,7 +13,7 @@
         </Actions>
     </MarketRow>
     <TripNextStops Stops="Next" Open="Open" />
-    <TripTogether Groups="Groups" />
+    <TripTogether Groups="Groups" Markets="@([Market, .. Next])" OpenByMarket="Open" />
 </section>
 
 @code {

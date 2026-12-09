@@ -4,23 +4,39 @@
 @inject ShoppingListStore Store
 @inject ProfileStore People
 @inject TimeProvider Time
-@* "Gemeinsam einkaufen" in the trip card (wish 42b, docs/plans/shopping-together.md): before a split, a quiet button
-   opens the sheet "who shops along"; while one runs, each person's departments with their open
-   count, every department one tap away from going to the next person, and "Beenden". Hidden
-   with fewer than two people in the household (nobody to split with). *@
+@* "Gemeinsam einkaufen" in the trip card (wishes 42b and 42c, docs/features/shopping-together.md): before a split, a
+   quiet button opens the sheet "who shops along"; while one runs, each person's part with its
+   open count, every department (or market, when the trip splits by market) one tap away from
+   going to the next person, and "Beenden". Hidden with fewer than two people in the household
+   (nobody to split with). *@
 @if (_split is { } split)
 {
     <div class="together">
         <p class="together__status">@T["Shopping.Together.Running"]</p>
         <ul class="together__parts">
-            @foreach (var part in split.Parts)
+            @for (var i = 0; i < split.Parts.Count; i++)
             {
+                var part = split.Parts[i];
+                var index = i;
                 <li class="together__part">
                     <p class="together__who">
                         <span class="together__name">@NameOf(part.PersonId)</span>
-                        <span class="together__count">@T["Shopping.Together.OpenCount", OpenIn(part)]</span>
+                        <span class="together__count">@T["Shopping.Together.OpenCount", OpenIn(part, index)]</span>
                     </p>
-                    @if (part.Departments.Count > 0)
+                    @if (split.ByMarket)
+                    {
+                        <div class="together__depts">
+                            @foreach (var market in MarketsOf(split, index))
+                            {
+                                <form method="post" data-enhance action="@ShoppingTogetherEndpoints.MovePath">
+                                    <AntiforgeryToken />
+                                    <input type="hidden" name="market" value="@market.Id" />
+                                    <button type="submit" class="chip together__dept" aria-label="@T["Shopping.Together.Move", market.Name]">@market.Name</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                    else if (part.Departments.Count > 0)
                     {
                         <div class="together__depts">
                             @foreach (var department in part.Departments)
@@ -37,7 +53,7 @@
                 </li>
             }
         </ul>
-        <p class="hint">@T["Shopping.Together.MoveHint"]</p>
+        <p class="hint">@(split.ByMarket ? T["Shopping.Together.MoveHint.Markets"] : T["Shopping.Together.MoveHint"])</p>
         <form method="post" data-enhance action="@ShoppingTogetherEndpoints.EndPath" class="together__actions">
             <AntiforgeryToken />
             <button type="submit" class="btn btn--quiet btn--sm">@T["Shopping.Together.End"]</button>
@@ -47,7 +63,7 @@
 else if (_people.Count >= ShoppingListStore.MinShoppersTogether)
 {
     <div class="together">
-        <p class="together__status">@T["Shopping.Together.Hint"]</p>
+        <p class="together__status">@(_byMarket ? T["Shopping.Together.Hint.Markets"] : T["Shopping.Together.Hint"])</p>
         <button type="button" class="btn btn--secondary btn--sm" popovertarget="together-sheet">
             <Icon Name="users" />@T["Shopping.Together.Open"]
         </button>
@@ -71,7 +87,7 @@ else if (_people.Count >= ShoppingListStore.MinShoppersTogether)
                     }
                 </div>
             </fieldset>
-            <p class="hint">@T["Shopping.Together.SheetHint"]</p>
+            <p class="hint">@(_byMarket ? T["Shopping.Together.SheetHint.Markets"] : T["Shopping.Together.SheetHint"])</p>
             <div class="sheet__actions">
                 <button type="submit" class="btn btn--primary">@T["Shopping.Together.Start"]</button>
             </div>
@@ -83,9 +99,16 @@ else if (_people.Count >= ShoppingListStore.MinShoppersTogether)
     /// <summary>The open lines by department in the walk through the trip's market (as the list shows them).</summary>
     [Parameter] public IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> Groups { get; set; } = [];
 
+    /// <summary>The trip's markets in order, the current one first (48b).</summary>
+    [Parameter] public IReadOnlyList<Market> Markets { get; set; } = [];
+
+    /// <summary>Open lines per market id (its section on the list), for a split by market.</summary>
+    [Parameter] public IReadOnlyDictionary<string, int> OpenByMarket { get; set; } = new Dictionary<string, int>();
+
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private ShoppingTogether? _split;
+    private bool _byMarket;
     private IReadOnlyList<PersonProfile> _people = [];
     private string? _me;
 
@@ -94,11 +117,20 @@ else if (_people.Count >= ShoppingListStore.MinShoppersTogether)
         _people = [.. People.GetAll().Where(p => p.Guest is null)];
         _me = SignedIn.Account(HttpContext)?.ProfileId;
         _split = Store.Together(Time.GetUtcNow());
+        _byMarket = ShoppingSplit.ByMarket([.. Markets.Select(m => (m.Id, OpenByMarket.GetValueOrDefault(m.Id)))]);
     }
 
-    private string NameOf(string personId) =>
-        personId == _me ? T["Shopping.Together.You"] : _people.FirstOrDefault(p => p.Id == personId)?.Name ?? personId;
+    private string NameOf(string personId) => TogetherNames.Of(personId, _me, _people, T["Shopping.Together.You"]);
 
-    private int OpenIn(ShoppingPart part) =>
-        Groups.Where(g => part.Departments.Contains(g.Department)).Sum(g => g.Lines.Count);
+    private int OpenIn(ShoppingPart part, int index) =>
+        _split is { ByMarket: true } split
+            ? MarketsOf(split, index).Sum(m => OpenByMarket.GetValueOrDefault(m.Id))
+            : Groups.Where(g => part.Departments.Contains(g.Department)).Sum(g => g.Lines.Count);
+
+    // The part's markets still on the trip; markets added after the start go to the first person.
+    private List<Market> MarketsOf(ShoppingTogether split, int index)
+    {
+        var ids = ShoppingSplit.MarketsOf(split.Parts, index, [.. Markets.Select(m => m.Id)]);
+        return [.. Markets.Where(m => ids.Contains(m.Id))];
+    }
 }
