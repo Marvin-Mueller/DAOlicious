@@ -1,6 +1,6 @@
 {
   "$comment": "Contract of recipes.db between the Python ingest (writes, write_db.py) and the C# runtime (reads, DAOlicious.Data). Tested on both sides (test_db_contract.py, RecipeDbContractTests, FlagsVersionContractTests). Change it only together with both sides: docs/data-contract.md, skill change-schema.",
-  "schemaVersion": 13,
+  "schemaVersion": 14,
   "flagsVersion": 8,
   "$tablesFingerprints": "SHA-256 of the canonical JSON of \"tables\" (sorted keys, no spaces) per schema version. A released entry is never edited: changing the tables needs a new schemaVersion with its own entry (test_db_contract.py).",
   "tablesFingerprints": {
@@ -16,7 +16,8 @@
     "10": "846ebf3ba669742e2ec7396d80ff75057d8551ba49cf2d18dbf9bb8eedbdb40d",
     "11": "3ffd5123b9dca8973cd1bbdaa6086d3f381cfe3554f3f174a1149d8ea1ca6438",
     "12": "42e843938f7969be94940b492cdf24a1047167030fd517d7569aeaab5fcabb2a",
-    "13": "ccd1fe71dc8e59b9eb200bd2b775ee7e112696e10b5dea5985f7e7a767e84447"
+    "13": "ccd1fe71dc8e59b9eb200bd2b775ee7e112696e10b5dea5985f7e7a767e84447",
+    "14": "931cc9000c0629e3f30f09170a87864ac563d3751fc1d76980f7981f9d13c04e"
   },
   "tables": {
     "recipes": [
@@ -126,6 +127,15 @@
       { "name": "words_json", "type": "TEXT" },
       { "name": "unless_json", "type": "TEXT" },
       { "name": "opened_days", "type": "INTEGER" },
+      { "name": "source", "type": "TEXT" },
+      { "name": "source_url", "type": "TEXT" }
+    ],
+    "freezer_rules": [
+      { "name": "id", "type": "TEXT" },
+      { "name": "position", "type": "INTEGER" },
+      { "name": "words_json", "type": "TEXT" },
+      { "name": "unless_json", "type": "TEXT" },
+      { "name": "frozen_months", "type": "INTEGER" },
       { "name": "source", "type": "TEXT" },
       { "name": "source_url", "type": "TEXT" }
     ]
