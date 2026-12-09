@@ -138,17 +138,14 @@ public sealed class RecipeScorer(
             Histamine: fixes.Histamine ? ToleranceClass.WellTolerated : original.Histamine,
             FreshnessDependent: !fixes.Histamine && original.FreshnessDependent,
             Lactose: fixes.Lactose ? LactoseLoad.None : original.Lactose,
-            Contains: original.Contains & ~fixes.Traits,
-            MayContain: original.MayContain & ~fixes.Traits);
+            Contains: original.Contains & ~fixes.RemovedTraits,
+            MayContain: original.MayContain & ~fixes.RemovedTraits);
 
         if (string.IsNullOrWhiteSpace(fixes.SubstituteKey))
         {
             return rest;
         }
 
-        // A pollen cross-reaction belongs to the food itself (ADR 0071): another food replaces it
-        // and brings only its own, so no "fixes" list has to name the pollen kinds.
-        rest = rest with { Contains = rest.Contains & ~PollenKinds.All, MayContain = rest.MayContain & ~PollenKinds.All };
         var own = profiles.LookupProfile(fixes.SubstituteKey, substitution.ToDisplay);
         return own is null ? rest : rest.Combine(own.ToLoad());
     }

@@ -33,7 +33,7 @@ Where stage 1 differs from the design below, this section wins:
   `heatStable`, so a missing value means heat stable, the conservative default. Labile in stage
   1: the Rosaceae fruit (birch) and tomato (grass); everything else stays stable.
 - **Substitutes:** a substitute that is another food takes the original's pollen kinds away
-  and brings only its own (`RecipeScorer`), so no `fixes` list names pollen kinds.
+  and brings only its own (`SubstitutionFixes.RemovedTraits`), so no `fixes` list names pollen kinds.
 - **Picker:** the hint sits on the parent chip only; chips name the pollen ("Birkenpollen"),
   reasons name the cross-allergens ("enthält Birkenpollen-Kreuzallergene").
 - The knowledge article came forward from stage 2 (every trait needs one).

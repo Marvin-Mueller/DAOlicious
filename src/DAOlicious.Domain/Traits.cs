@@ -373,4 +373,12 @@ public sealed record SubstitutionFixes(
     bool Histamine,
     bool Lactose,
     FoodTraits Traits,
-    string? SubstituteKey);
+    string? SubstituteKey)
+{
+    /// <summary>
+    /// The traits the original leaves behind: <see cref="Traits"/>, and for another food (one with
+    /// a <see cref="SubstituteKey"/>) every pollen kind too. A pollen cross-reaction belongs to
+    /// the food itself (ADR 0071); the substitute brings only its own, so no "fixes" list names them.
+    /// </summary>
+    public FoodTraits RemovedTraits => string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : Traits | PollenKinds.All;
+}
