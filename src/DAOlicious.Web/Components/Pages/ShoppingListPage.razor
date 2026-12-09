@@ -10,6 +10,7 @@
 @inject ShoppingAisleMemory Aisles
 @inject ShoppingProductStore Products
 @inject AudienceResolver Audiences
+@inject TimeProvider Time
 
 <PageTitle>@T["Page.Title", T["Shopping.Title"]]</PageTitle>
 
@@ -116,10 +117,11 @@ else
     @if (_sections.Count > 1)
     {
         @* Several markets (48b): one section per market in trip order, each in its walking order. *@
+        var owners = TogetherNames.MarketOwners(Store.Together(Time.GetUtcNow()), _tripMarkets.Select(m => m.Id), DAOlicious.Web.Accounts.SignedIn.Account(HttpContext)?.ProfileId, Audiences.People, T["Shopping.Together.You"]);
         <div class="shop-groups" role="group" aria-label="@T["Shopping.ToBuy"]">
             @for (var i = 0; i < _sections.Count; i++)
             {
-                <ShopMarketSection Section="_sections[i]" Index="i" Name="@MarketName(_sections[i].MarketId)" Line="LineRow" />
+                <ShopMarketSection Section="_sections[i]" Index="i" Name="@MarketName(_sections[i].MarketId)" Owner="@owners.GetValueOrDefault(_sections[i].MarketId ?? "")" Line="LineRow" />
             }
         </div>
     }

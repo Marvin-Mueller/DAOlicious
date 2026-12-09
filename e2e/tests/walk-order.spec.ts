@@ -1,3 +1,4 @@
+import type { Locator, Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 // "Our walking order" at the chosen market (scripts/e2e.sh seeds one made-up favourite):
@@ -169,78 +170,92 @@ test('Several markets: a second stop, a line moved there, "Jetzt hier" swaps the
 
 // Shopping together in different markets (42c, docs/features/shopping-together.md): with open
 // lines in two markets of the trip, the split hands out markets instead of departments.
+// Clean-up runs in `finally`, so a retry starts from the same state as the first attempt.
 test('Shopping together: split by market, give one away, stop', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
   const second = 'dm Beispielgasse';
-  await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
-
-  // A second person and a second favourite market (both removed again at the end).
-  await page.goto('/profile/person/neu');
-  await page.locator('#name').fill('Ilka');
-  await page.locator('.person-form__footer button').click();
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
-  await page.goto('/einkauf/maerkte');
-  await afterPost(page, () => page.getByRole('button', { name: `${second} als Lieblingsmarkt markieren` }).click());
-
-  // One line for anywhere (joins the current market), one moved to the second market.
-  await page.goto('/einkauf');
+  const person = 'Ilka';
   const here = `Zusammen-hier ${Date.now()}`;
   const there = `Zusammen-dort ${Date.now()}`;
-  for (const name of [here, there]) {
-    await page.locator('#shop-add-name').fill(name);
-    await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
+
+  try {
+    // A second person and a second favourite market (both removed again at the end).
+    await page.goto('/profile/person/neu');
+    await page.locator('#name').fill(person);
+    await page.locator('.person-form__footer button').click();
+    await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+    await page.goto('/einkauf/maerkte');
+    await afterPost(page, () => page.getByRole('button', { name: `${second} als Lieblingsmarkt markieren` }).click());
+
+    // One line for anywhere (joins the current market), one moved to the second market.
+    await page.goto('/einkauf');
+    for (const name of [here, there]) {
+      await page.locator('#shop-add-name').fill(name);
+      await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+    }
+    await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
+    await afterPost(page, () => page.getByRole('button', { name: `Auch hier (${second})` }).click());
+    await page.getByRole('button', { name: `${there}: Abteilung und Produkt` }).click();
+    await afterPost(page, () => page.locator('#shop-move').getByRole('button', { name: second }).click());
+    await expect(page.locator('.market-section')).toHaveCount(2);
+
+    // The card offers a market each; start with exactly two people (the first and the new
+    // one): parallel phone specs add people of their own, and with a third part the moved
+    // market would not come back to the first person.
+    await expect(page.locator('.together__status')).toHaveText('Zu zweit schneller: jede Person nimmt einen Markt.');
+    await page.getByRole('button', { name: 'Gemeinsam einkaufen' }).click();
+    const sheet = page.locator('#together-sheet');
+    await expect(sheet).toBeVisible();
+    for (const [i, chip] of (await sheet.locator('label.chip').all()).entries()) {
+      const wanted = i === 0 || (await chip.innerText()).includes(person);
+      if ((await chip.locator('input').isChecked()) !== wanted) await chip.click();
+    }
+    await afterPost(page, () => sheet.getByRole('button', { name: "Los geht's" }).click());
+
+    // One market per person: chips are markets, each section says who goes there.
+    const together = page.locator('.together');
+    const parts = together.locator('.together__part');
+    await expect(parts).toHaveCount(2);
+    await expect(parts.first().locator('.together__dept')).toHaveText([market]);
+    await expect(parts.nth(1).locator('.together__dept')).toHaveText([second]);
+    await expect(together.locator('.hint')).toHaveText('Tippe auf einen Markt, um ihn der nächsten Person zu geben.');
+    const owners = page.locator('.market-section__owner');
+    await expect(owners).toHaveCount(2);
+    await expect(owners.first()).not.toHaveText(await owners.nth(1).innerText());
+    await expectNoHorizontalScroll(page);
+
+    // A tap gives the second market to the next person (back to the first); its section follows.
+    const firstOwner = await owners.first().innerText();
+    await afterPost(page, () => parts.nth(1).getByRole('button', { name: `${second} an die nächste Person geben` }).click());
+    await expect(parts.first().locator('.together__dept')).toHaveText([market, second]);
+    await expect(owners.nth(1)).toHaveText(firstOwner);
+
+    // "Jetzt hier" keeps a split by market.
+    await afterPost(page, () => page.locator('.trip-stops').getByRole('button', { name: `Jetzt hier (${second})` }).click());
+    await expect(together.locator('.together__status')).toHaveText('Ihr kauft gemeinsam ein');
+  } finally {
+    await cleanUpMarketSplit(page, second, person, [here, there]);
   }
-  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
-  await afterPost(page, () => page.getByRole('button', { name: `Auch hier (${second})` }).click());
-  await page.getByRole('button', { name: `${there}: Abteilung und Produkt` }).click();
-  await afterPost(page, () => page.locator('#shop-move').getByRole('button', { name: second }).click());
-  await expect(page.locator('.market-section')).toHaveCount(2);
-
-  // The card offers a market each; start with both people.
-  await expect(page.locator('.together__status')).toHaveText('Zu zweit schneller: jede Person nimmt einen Markt.');
-  await page.getByRole('button', { name: 'Gemeinsam einkaufen' }).click();
-  const sheet = page.locator('#together-sheet');
-  await expect(sheet).toBeVisible();
-  // Exactly two people (the first and Ilka): parallel phone specs add people of their own, and
-  // with a third part the moved market would not come back to the first person.
-  const chips = await sheet.locator('label.chip').all();
-  for (const [i, chip] of chips.entries()) {
-    const wanted = i === 0 || (await chip.innerText()).includes('Ilka');
-    if ((await chip.locator('input').isChecked()) !== wanted) await chip.click();
-  }
-  await afterPost(page, () => sheet.getByRole('button', { name: "Los geht's" }).click());
-
-  // One market per person: chips are markets, each section says who goes there.
-  const together = page.locator('.together');
-  const parts = together.locator('.together__part');
-  await expect(parts).toHaveCount(2);
-  await expect(parts.first().locator('.together__dept')).toHaveText([market]);
-  await expect(parts.nth(1).locator('.together__dept')).toHaveText([second]);
-  await expect(together.locator('.hint')).toHaveText('Tippe auf einen Markt, um ihn der nächsten Person zu geben.');
-  const owners = page.locator('.market-section__owner');
-  await expect(owners).toHaveCount(2);
-  await expect(owners.first()).not.toHaveText(await owners.nth(1).innerText());
-  await expectNoHorizontalScroll(page);
-
-  // A tap gives the second market to the next person (back to the first); its section follows.
-  const firstOwner = await owners.first().innerText();
-  await afterPost(page, () => parts.nth(1).getByRole('button', { name: `${second} an die nächste Person geben` }).click());
-  await expect(parts.first().locator('.together__dept')).toHaveText([market, second]);
-  await expect(owners.nth(1)).toHaveText(firstOwner);
-
-  // "Jetzt hier" keeps a split by market; then stop and clean up.
-  await afterPost(page, () => page.locator('.trip-stops').getByRole('button', { name: `Jetzt hier (${second})` }).click());
-  await expect(together.locator('.together__status')).toHaveText('Ihr kauft gemeinsam ein');
-  await afterPost(page, () => together.getByRole('button', { name: 'Beenden' }).click());
-  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
-  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
-  for (const name of [here, there]) {
-    await afterPost(page, () => page.locator('.shop-item', { hasText: name }).click());
-  }
-  await page.goto('/einkauf/maerkte');
-  await afterPost(page, () => page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first().click());
-  await page.goto('/profile');
-  await page.locator('#leute a.row', { hasText: 'Ilka' }).click();
-  await page.locator('form[action="/profile/loeschen"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
 });
+
+/** Best effort: ends the split and the trip, ticks the test's lines, drops the favourite and the person. */
+async function cleanUpMarketSplit(page: Page, second: string, person: string, lines: string[]): Promise<void> {
+  const quick = { timeout: 3000 };
+  const tap = async (target: Locator) => {
+    if (await target.isVisible().catch(() => false)) await afterPost(page, () => target.click(quick)).catch(() => {});
+  };
+  await page.goto('/einkauf');
+  await tap(page.locator('.together').getByRole('button', { name: 'Beenden' }));
+  for (let i = 0; i < 3; i++) await tap(page.getByRole('button', { name: 'Nicht mehr hier' }).first());
+  for (const name of lines) await tap(page.locator('.shop-item', { hasText: name }).first());
+  await page.goto('/einkauf/maerkte');
+  await tap(page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first());
+  await page.goto('/profile');
+  const row = page.locator('#leute a.row', { hasText: person });
+  if (await row.first().isVisible().catch(() => false)) {
+    await row.first().click();
+    await page.locator('form[action="/profile/loeschen"] button').click();
+    await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  }
+}
