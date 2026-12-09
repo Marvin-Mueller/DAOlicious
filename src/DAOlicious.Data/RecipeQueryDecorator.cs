@@ -2,10 +2,11 @@ namespace DAOlicious.Data;
 
 /// <summary>
 /// A recipe reader on top of another one that changes only some reads: everything it does not
-/// override passes through to <see cref="Inner"/> (substitute order, wish 36c; own versions, wish 43b).
+/// override passes through to <see cref="Inner"/> (substitute order, wish 36c; own versions, wish 43b),
+/// "check ingredient" too when the reader underneath answers it.
 /// </summary>
 /// <param name="inner">The reader underneath.</param>
-public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery
+public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery, IIngredientCatalog
 {
     /// <summary>The reader underneath.</summary>
     public IRecipeQuery Inner => inner;
@@ -27,4 +28,8 @@ public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery
 
     /// <inheritdoc />
     public IReadOnlyList<StoredVariant> Variants(string recipeId) => inner.Variants(recipeId);
+
+    /// <inheritdoc />
+    public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) =>
+        (inner as IIngredientCatalog ?? NoIngredientCatalog.Instance).FindIngredient(query, language, excludeIds);
 }

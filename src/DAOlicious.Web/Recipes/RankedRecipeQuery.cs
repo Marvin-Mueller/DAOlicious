@@ -13,7 +13,7 @@ namespace DAOlicious.Web.Recipes;
 /// </summary>
 /// <param name="inner">The household's recipe DB.</param>
 /// <param name="experience">The household's answers to "Hat der Ersatz geklappt?".</param>
-public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceStore experience) : RecipeQueryDecorator(inner), IIngredientCatalog
+public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceStore experience) : RecipeQueryDecorator(inner)
 {
     /// <inheritdoc />
     public override RecipeDetail? GetById(string id, ContentLanguage? language = null) =>
@@ -39,8 +39,4 @@ public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceSt
         var german = language?.IsOriginal != false ? detail : germanText();
         return german is null ? detail : SubstituteRanking.Apply(detail, SubstituteRanking.Orders(german, experience.Balance()));
     }
-
-    /// <inheritdoc />
-    public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) =>
-        (Inner as IIngredientCatalog ?? NoIngredientCatalog.Instance).FindIngredient(query, language, excludeIds);
 }

@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from daolicious_ingest import own_version
+from daolicious_ingest import import_draft, own_version
 from daolicious_ingest.own_version import UnknownRecipeError, diff_lines
 from daolicious_ingest.write_db import add_membership, create_schema, upsert_recipe
 from daolicious_ingest.write_variant import refresh_variants, stale_variants
@@ -232,9 +232,7 @@ def test_cli_saves_and_deletes(db, tmp_path, monkeypatch):
     assert own_version.main(["save", str(draft), "--db", db]) == 1
 
 
-def test_a_draft_of_kind_own_goes_to_our_version_and_keeps_the_recipe_row(db, tmp_path, monkeypatch):
-    from daolicious_ingest import import_draft
-
+def test_a_draft_of_kind_own_goes_to_our_version_and_keeps_the_row(db, tmp_path, monkeypatch):
     monkeypatch.setattr(own_version, "score_recipe", _score)
     before = _recipe_row(db)
     folder = tmp_path / "d1"
