@@ -16,12 +16,7 @@
                 <span class="market-section__owner">@T["Shopping.Together.Owner", Owner]</span>
             }
         </h2>
-        <span class="market-section__count">@T.Plural("Shopping.Open", Section.Open)@if (_cost is { Known: > 0 } cost)
-            {
-                <span class="market-section__cost" data-testid="section-cost"> · @(cost.Known == cost.Items
-                    ? T["Shopping.Section.Cost", Money(cost.Sum)]
-                    : T["Shopping.Section.CostPartial", Money(cost.Sum), cost.Known, cost.Items])</span>
-            }</span>
+        <span class="market-section__count">@T.Plural("Shopping.Open", Section.Open)@CostText()</span>
     </div>
     @if (!Section.OnTrip && Section.MarketId is { } id)
     {
@@ -87,4 +82,15 @@
     protected override void OnParametersSet() => _cost = SectionCost.Of(Prices, Section, Name);
 
     private string Money(decimal amount) => amount.ToString("0.00", T.Language.Culture);
+
+    // " · ca. 5.30" after the open count, only when some open line has a price.
+    private RenderFragment CostText() => __builder =>
+    {
+        if (_cost is { Known: > 0 } cost)
+        {
+            <span class="market-section__cost" data-testid="section-cost"> · @(cost.Known == cost.Items
+                ? T["Shopping.Section.Cost", Money(cost.Sum)]
+                : T["Shopping.Section.CostPartial", Money(cost.Sum), cost.Known, cost.Items])</span>
+        }
+    };
 }
