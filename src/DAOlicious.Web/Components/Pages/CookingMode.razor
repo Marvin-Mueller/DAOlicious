@@ -70,7 +70,7 @@ else
         <ol class="cook__steps">
             <li class="cook-step is-current" id="schritt-0" data-step>
                 <p class="cook-step__label">@T["Cook.Prepare"]@ReadAloud()</p>
-                <p class="cook-step__verdict"><VerdictBadge Verdict="_recipe.Verdict" /></p>
+                <p class="cook-step__verdict"><VerdictBadge Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" /></p>
                 @* Lines carry their substitute only when every flag found its line (IngredientMarks);
                    otherwise the flags are listed here, so no substitute gets lost while cooking. *@
                 @if (_recipe.Flags.Count > 0 && marks.All(m => m is null))

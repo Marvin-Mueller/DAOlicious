@@ -1,4 +1,4 @@
-"""Tests for the knowledge coverage count (coverage.py, plans/unknown-lines.md stage 1b)."""
+"""Tests for the knowledge coverage count (coverage.py, features/unknown-lines.md stage 1b)."""
 
 from __future__ import annotations
 

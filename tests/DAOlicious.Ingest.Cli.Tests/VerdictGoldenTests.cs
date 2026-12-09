@@ -184,7 +184,8 @@ public sealed class VerdictGoldenTests
         foreach (var trait in Traits)
         {
             var value = Describe(flags, [new(HistamineActive: false, LactoseActive: false, AssumeFresh: true, Avoid: trait)]);
-            if (value != nameof(Verdict.Green))
+            // Lines no list knows count alike for every avoided trait: the named audiences show them.
+            if (value != nameof(Verdict.Green) && !value.StartsWith(Uncertain, StringComparison.Ordinal))
             {
                 avoid[trait.ToString()] = value;
             }
@@ -195,9 +196,18 @@ public sealed class VerdictGoldenTests
 
     private static string Describe(FlaggedIngredientDto[] flags, IntoleranceSettings[] audience)
     {
-        var (verdict, _, relevant) = RecipeEvaluation.Evaluate(flags, audience);
+        var (verdict, _, relevant, uncertain) = RecipeEvaluation.Evaluate(flags, audience);
+        if (uncertain)
+        {
+            var gaps = flags.Where(f => f.Gap is not null && KnowledgeGapRule.CountsForAny(RecipeEvaluation.ToDomain(f), audience));
+            return $"{Uncertain}: {string.Join(", ", gaps.Select(f => f.DisplayName).Distinct(StringComparer.Ordinal))}";
+        }
+
         return relevant.Count == 0 ? verdict.ToString() : $"{verdict}: {string.Join(", ", relevant.Select(Reason))}";
     }
+
+    /// <summary>Yellow only because of lines no list knows (ADR 0074), with their names.</summary>
+    private const string Uncertain = "Yellow (uncertain)";
 
     private static string Reason(FlaggedIngredientDto flag) => flag.SuggestedSubstitution switch
     {

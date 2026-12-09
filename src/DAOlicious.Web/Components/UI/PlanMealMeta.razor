@@ -3,7 +3,7 @@
 <span class="plan-meal__meta">
     @if (Verdict is { } verdict)
     {
-        <VerdictBadge Verdict="verdict" />
+        <VerdictBadge Verdict="verdict" Uncertain="Uncertain" />
     }
     else if (!LoadError)
     {
@@ -18,6 +18,9 @@
 @code {
     /// <summary>Verdict for the meal's party; null when the recipe is gone or could not be read.</summary>
     [Parameter] public Verdict? Verdict { get; set; }
+
+    /// <summary>Yellow only because of lines no list knows: "Ungeprüft" (ADR 0074).</summary>
+    [Parameter] public bool Uncertain { get; set; }
 
     /// <summary>The recipe DB could not be read: say nothing rather than "deleted".</summary>
     [Parameter] public bool LoadError { get; set; }

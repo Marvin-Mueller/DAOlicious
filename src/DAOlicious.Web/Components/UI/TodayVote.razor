@@ -55,7 +55,7 @@ else if (Vote is { IsOpen: true } open)
                     var fits = VoteCount.CanWin(candidate.Verdict) || _loadError;
                     <li class="vote__row">
                         <a href="@($"/recipe/{Uri.EscapeDataString(candidate.Id)}")" class="vote__recipe">
-                            <VoteCandidate Title="@candidate.Title" Fits="fits" Verdict="candidate.Verdict" LoadError="_loadError" Party="_party.Label" />
+                            <VoteCandidate Title="@candidate.Title" Fits="fits" Verdict="candidate.Verdict" Uncertain="candidate.Uncertain" LoadError="_loadError" Party="_party.Label" />
                         </a>
                         @if (_voter is not null && VoteCount.CanWin(candidate.Verdict))
                         {
@@ -122,7 +122,9 @@ else if (Vote is { IsOpen: false, Outcome: null } && _notice == VoteEndpoints.Al
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    private sealed record Candidate(string Id, string Title, Verdict? Verdict);
+    private sealed record Candidate(string Id, string Title, Verdict? Verdict, bool Uncertain = false);
+
+    private static Candidate Rated(string id, string title, RecipeDetail rated) => new(id, title, rated.Verdict, rated.Uncertain);
 
     private ActiveAudience? _party;
     private IReadOnlyList<PersonProfile> _voters = [];
@@ -144,7 +146,7 @@ else if (Vote is { IsOpen: false, Outcome: null } && _notice == VoteEndpoints.Al
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayVote>());
         var language = T.Language.Content;
         _candidates = [.. Vote.Candidates.Select(id => recipes.GetById(id, language) is { } r
-            ? new Candidate(id, r.Title, r.EvaluatedFor(_party.Settings).Verdict)
+            ? Rated(id, r.Title, r.EvaluatedFor(_party.Settings))
             : new Candidate(id, id, null))];
         _loadError = recipes.Failed;
         _voters = VoteEndpoints.Voters(HttpContext, _party);

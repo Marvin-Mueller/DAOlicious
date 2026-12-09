@@ -31,7 +31,7 @@
                 {
                     <li class="vote__row">
                         <span class="vote__recipe">
-                            <VoteCandidate Title="@candidate.Title" Fits="@(candidate.Fits || _loadError)" Verdict="candidate.Own" LoadError="_loadError" Party="_label!" ShowParty="true" />
+                            <VoteCandidate Title="@candidate.Title" Fits="@(candidate.Fits || _loadError)" Verdict="candidate.Own" Uncertain="candidate.OwnUncertain" LoadError="_loadError" Party="_label!" ShowParty="true" />
                         </span>
                         @if (candidate.Fits)
                         {
@@ -68,7 +68,13 @@ else if (_winner is not null)
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    private sealed record Candidate(string Id, string Title, Verdict? Own, bool Fits);
+    private sealed record Candidate(string Id, string Title, Verdict? Own, bool Fits, bool OwnUncertain = false);
+
+    private static Candidate Rated(string id, RecipeDetail recipe, IReadOnlyList<IntoleranceSettings> own, ActiveAudience party)
+    {
+        var rated = recipe.EvaluatedFor(own);
+        return new(id, recipe.Title, rated.Verdict, VoteCount.CanWin(recipe.EvaluatedFor(party.Settings).Verdict), rated.Uncertain);
+    }
 
     private DishVote? _vote;
     private ActiveAudience? _party;
@@ -96,7 +102,7 @@ else if (_winner is not null)
         var own = new[] { Guest.Settings };
         _label = new TextRef("GuestVote.ForYou");
         _candidates = [.. _vote.Candidates.Select(id => recipes.GetById(id, language) is { } r
-            ? new Candidate(id, r.Title, r.EvaluatedFor(own).Verdict, VoteCount.CanWin(r.EvaluatedFor(_party.Settings).Verdict))
+            ? Rated(id, r, own, _party)
             : new Candidate(id, id, null, false))];
         _loadError = recipes.Failed;
         _done = _party.People.Count(p => _vote.Ballots.ContainsKey(p.Id));

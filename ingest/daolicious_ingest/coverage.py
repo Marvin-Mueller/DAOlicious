@@ -1,6 +1,6 @@
 """coverage.py -- Count how much of the stored recipes the knowledge base knows.
 
-Stage 1b of ``docs/plans/unknown-lines.md`` (ADR 0070): after an import or a re-rate the
+Stage 1b of ``docs/features/unknown-lines.md`` (ADR 0070): after an import or a re-rate the
 ingest writes one ``ingest_meta`` row ``knowledge_coverage`` with the knowledge gaps the
 scorer stored in ``flags_json`` (flags version 7 and later). The web app shows the row on
 ``/ops/status``; the idea agent turns the most frequent gap names into knowledge-base rows

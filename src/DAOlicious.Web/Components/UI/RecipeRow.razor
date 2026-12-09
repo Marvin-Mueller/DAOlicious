@@ -17,7 +17,7 @@
     <span class="row__body">
         <span class="row__title">@Recipe.Title</span>
         <span class="row__meta" data-tour="@MetaTour">
-            <VerdictBadge Verdict="Recipe.Verdict" />
+            <VerdictBadge Verdict="Recipe.Verdict" Uncertain="Recipe.Uncertain" />
             @if (Recipe.TotalTimeMinutes is { } minutes)
             {
                 <span class="row__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
