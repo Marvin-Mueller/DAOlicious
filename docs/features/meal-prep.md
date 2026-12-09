@@ -93,7 +93,9 @@ would leave two ways to say the same thing.
   in den Tiefkühler" from the cooking day on, once (`FreezerDone` on the planned meal). When
   the end sheet arrives it calls the same rule (`Freezer.PutIn`) and sets the same mark.
 - Taking out by hand is the meal's own button "Herausgenommen", from the evening before
-  (thaw in the fridge overnight), once per meal; it takes one portion per person of the
+  (thaw in the fridge overnight), once per meal; until then the "Today" card says to thaw
+  it in the fridge tonight for a histamine-sensitive party (`Thawing`, which also names raw
+  fish or meat frozen at home for tomorrow); it takes one portion per person of the
   meal's party, never below zero. Logging the meal in the diary does not take portions out
   yet; the pantry item sheet still corrects the count by hand.
 - Frozen rows count portions without a unit (`dish:<recipe id>`, department `frozen`,

@@ -43,6 +43,9 @@ test('Scanner: an unknown product is read from a label photo, checked and rated'
   await expect(list).toHaveValue('Wasser, Linsen 30 %, Karotten, Salz', { timeout: 60_000 });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByLabel('Produktname')).toHaveValue('Linsensuppe Etikett');
+  // The serving decides which small amounts count (13d), so it is a field to check too.
+  const serving = sheet.getByLabel('Portion', { exact: true });
+  await expect(serving).toHaveValue('1 Portion = 200 g');
   const celery = sheet.getByRole('checkbox', { name: 'Sellerie' });
   await expect(celery).toBeChecked();
   await expect(sheet.locator('.verdict-panel')).toHaveCount(0);
@@ -50,6 +53,8 @@ test('Scanner: an unknown product is read from a label photo, checked and rated'
 
   // The person corrects the text, then saves: the answer is rated from the checked list.
   await list.fill('Wasser, Linsen 30 %, Karotten, Meersalz');
+  await serving.fill('250 g');
+  await expect(serving).toHaveValue('250 g');
   await afterPost(page, () => sheet.getByRole('button', { name: 'Speichern und prüfen' }).click());
   await expect(sheet.getByRole('heading', { name: 'Linsensuppe Etikett' })).toBeVisible({ timeout: 60_000 });
   await expect(sheet.getByText(/Daten: euer Etikettfoto, gespeichert am/)).toBeVisible();

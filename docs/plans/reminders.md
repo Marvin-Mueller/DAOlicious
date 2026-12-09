@@ -32,8 +32,9 @@ the decision:
 2. **Kinds, each opt-in, each from stored data only (no LLM, no lookup):**
    - `fresh`: fish or meat planned in the next days for a party with someone
      histamine-sensitive (`TodayGlance.FreshAhead`, #154/#182), "buy it on the day";
-   - `thaw`: frozen fish or minced meat planned tomorrow, "move it to the fridge tonight"
-     (the Ready idea `thaw-in-fridge` builds the line for the today card first);
+   - `thaw`: frozen fish or meat at home (a pantry row in the frozen department) or a dish
+     from the freezer planned tomorrow, "thaw it in the fridge tonight" (`Thawing`, on the
+     today card since `thaw-in-fridge`);
    - `opened`: pantry items opened longer than their source-backed storage rule (20d,
      `storage-rules.json`);
    - `freezer`: frozen portions near their freezer date (24c).
