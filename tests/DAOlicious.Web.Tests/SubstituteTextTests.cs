@@ -25,6 +25,8 @@ public sealed class SubstituteTextTests
     [InlineData(null, "gleiche Menge")]
     [InlineData(1.0, "gleiche Menge")]
     [InlineData(0.5, "halb so viel")]
+    [InlineData(0.33, "ein Drittel so viel")]
+    [InlineData(0.4, "0,4-mal so viel")]
     [InlineData(2.0, "doppelt so viel")]
     [InlineData(1.5, "1,5-mal so viel")]
     public void Amount_InWords(double? ratio, string expected) =>
