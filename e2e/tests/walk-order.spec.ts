@@ -176,7 +176,7 @@ test('Shopping together: split by market, give one away, stop', async ({ page },
 
   // A second person and a second favourite market (both removed again at the end).
   await page.goto('/profile/person/neu');
-  await page.locator('#name').fill('Kim');
+  await page.locator('#name').fill('Ilka');
   await page.locator('.person-form__footer button').click();
   await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
   await page.goto('/einkauf/maerkte');
@@ -201,14 +201,19 @@ test('Shopping together: split by market, give one away, stop', async ({ page },
   await page.getByRole('button', { name: 'Gemeinsam einkaufen' }).click();
   const sheet = page.locator('#together-sheet');
   await expect(sheet).toBeVisible();
-  for (const chip of await sheet.locator('label.chip').all()) {
-    if (!(await chip.locator('input').isChecked())) await chip.click();
+  // Exactly two people (the first and Ilka): parallel phone specs add people of their own, and
+  // with a third part the moved market would not come back to the first person.
+  const chips = await sheet.locator('label.chip').all();
+  for (const [i, chip] of chips.entries()) {
+    const wanted = i === 0 || (await chip.innerText()).includes('Ilka');
+    if ((await chip.locator('input').isChecked()) !== wanted) await chip.click();
   }
   await afterPost(page, () => sheet.getByRole('button', { name: "Los geht's" }).click());
 
   // One market per person: chips are markets, each section says who goes there.
   const together = page.locator('.together');
   const parts = together.locator('.together__part');
+  await expect(parts).toHaveCount(2);
   await expect(parts.first().locator('.together__dept')).toHaveText([market]);
   await expect(parts.nth(1).locator('.together__dept')).toHaveText([second]);
   await expect(together.locator('.hint')).toHaveText('Tippe auf einen Markt, um ihn der nächsten Person zu geben.');
@@ -235,7 +240,7 @@ test('Shopping together: split by market, give one away, stop', async ({ page },
   await page.goto('/einkauf/maerkte');
   await afterPost(page, () => page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first().click());
   await page.goto('/profile');
-  await page.locator('#leute a.row', { hasText: 'Kim' }).click();
+  await page.locator('#leute a.row', { hasText: 'Ilka' }).click();
   await page.locator('form[action="/profile/loeschen"] button').click();
   await expect(page).toHaveURL(/\/profile\?geloescht=1/);
 });
