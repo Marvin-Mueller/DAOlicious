@@ -1,4 +1,5 @@
 using System.Net;
+using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Profiles;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -83,7 +84,7 @@ public sealed class SettingsLinksTests : IDisposable
     [Fact]
     public async Task EatingOut_IsATabRoot_WithoutBackLink()
     {
-        foreach (var path in new[] { "/auswaerts", "/auswaerts/speisekarte" })
+        foreach (var path in new[] { "/auswaerts", "/auswaerts/speisekarte", RestaurantEndpoints.PagePath })
         {
             var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
             Assert.DoesNotContain("class=\"back-link\"", html, StringComparison.Ordinal);

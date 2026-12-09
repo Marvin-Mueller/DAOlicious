@@ -19,8 +19,9 @@ public sealed record SavedDish(string Name, IReadOnlyList<SavedDishLine> Lines, 
 /// <summary>
 /// One kept menu: when it was read, its language and the rated dishes. No photo, no place.
 /// <paramref name="Deleted"/> = removed, kept only until the next menu comes in (undo).
+/// <paramref name="RestaurantId"/> = the household's restaurant it was picked for (wish 46b), or null.
 /// </summary>
-public sealed record SavedMenu(string Id, DateTimeOffset At, string Language, IReadOnlyList<SavedDish> Dishes, bool Deleted = false);
+public sealed record SavedMenu(string Id, DateTimeOffset At, string Language, IReadOnlyList<SavedDish> Dishes, bool Deleted = false, string? RestaurantId = null);
 
 /// <summary>
 /// The household's menus in <c>menus.json</c> (household folder, in the backup; ADR 0033).
@@ -87,6 +88,24 @@ public sealed class MenuStore(string filePath, Lock? gate = null)
             var menu = new SavedMenu(id, at, string.IsNullOrWhiteSpace(language) ? "de" : language.Trim(), dishes);
             _file.Save([.. all.Where(m => !m.Deleted).Append(menu).OrderByDescending(m => m.At).Take(MaxKept)]);
             return menu;
+        }
+    }
+
+    /// <summary>Links a menu to one of the household's restaurants (null unlinks). False for an unknown menu.</summary>
+    public bool Link(string? id, string? restaurantId)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            var index = all.FindIndex(m => m.Id == id && !m.Deleted);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            all[index] = all[index] with { RestaurantId = string.IsNullOrWhiteSpace(restaurantId) ? null : restaurantId };
+            _file.Save(all);
+            return true;
         }
     }
 

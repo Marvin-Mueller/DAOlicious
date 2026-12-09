@@ -43,27 +43,8 @@ public static class PantryCookedEndpoints
     }
 
     /// <summary>Back to the cooking page's last screen, with the version the person cooked.</summary>
-    public static string CookAddress(string recipeId, string? original, string? version, int step, int? changed = null)
-    {
-        var query = new List<string>();
-        if (original == "1")
-        {
-            query.Add("original=1");
-        }
-
-        if (version == "original")
-        {
-            query.Add($"{Components.UI.RecipeAdaptSwitch.Param}=original");
-        }
-
-        if (changed is { } count)
-        {
-            query.Add($"{DoneParam}={count}");
-        }
-
-        var tail = query.Count == 0 ? "" : "?" + string.Join('&', query);
-        return $"/recipe/{Uri.EscapeDataString(recipeId)}/kochen{tail}#schritt-{Math.Max(step, 0)}";
-    }
+    public static string CookAddress(string recipeId, string? original, string? version, int step, int? changed = null) =>
+        CookingAddress.For(recipeId, original, version, step, changed is { } count ? (DoneParam, count.ToString(System.Globalization.CultureInfo.InvariantCulture)) : null);
 
     /// <summary>Maps the route; called from <see cref="PantryEndpoints.MapPantryEndpoints"/>.</summary>
     internal static IEndpointRouteBuilder MapPantryCooked(this IEndpointRouteBuilder app)

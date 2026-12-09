@@ -1,0 +1,28 @@
+@* Plain language under Settings → Darstellung (docs/plans/display-settings.md, point 4). Plain
+   links that set the dao-plain cookie (/darstellung?einfach=an|aus); Texts then shows the
+   ".Plain" version of the verdict meanings, the "why" lines, the disclaimer and a few empty
+   states. Same segmented control as the color scheme. *@
+<div class="plain-picker" data-tour="plain-language">
+    <p id="plain-heading" class="settings__label">@T["Theme.Simple"]</p>
+    <nav class="segmented segmented--fill" aria-labelledby="plain-heading">
+        @foreach (var on in Options)
+        {
+            <a href="@($"/darstellung?einfach={PlainLanguagePreference.Key(on)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
+               class="segmented__item" aria-current="@(_on == on ? "page" : null)">@(on ? T["Theme.Simple.On"] : T["Theme.Simple.Off"])</a>
+        }
+    </nav>
+    <p class="hint">@T["Theme.Simple.Hint"]</p>
+</div>
+
+@code {
+    private static readonly bool[] Options = [false, true];
+
+    /// <summary>Page to come back to after the choice.</summary>
+    [Parameter] public string ReturnUrl { get; set; } = "/profile";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private bool _on;
+
+    protected override void OnInitialized() => _on = PlainLanguagePreference.Resolve(HttpContext);
+}

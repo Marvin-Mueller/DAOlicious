@@ -68,6 +68,7 @@ public sealed class HouseholdStores
         Drafts = new Import.DraftStore(draftsRoot ?? folder.PathOf(DraftsFolderName), clock);
         GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate);
         Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate);
+        Restaurants = new RestaurantStore(folder);
         SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate);
     }
 
@@ -82,6 +83,9 @@ public sealed class HouseholdStores
 
     /// <summary>Menus read from photos, rated per dish (wish 14c).</summary>
     public MenuStore Menus { get; }
+
+    /// <summary>Restaurants with what each person had there and how it went (wish 46b).</summary>
+    public RestaurantStore Restaurants { get; }
 
     /// <summary>The household's id.</summary>
     public string Id { get; }

@@ -32,6 +32,13 @@ public partial class RecipeDetail
     /// <summary>The text shown: the accepted written version under "Angepasst", else the recipe.</summary>
     private DAOlicious.Data.RecipeDetail ShownRecipe => ShowAdapted && _writtenRecipe is { } written ? written : _recipe!;
 
+    /// <summary>
+    /// Steps with the household's own picture (docs/features/step-media.md point 4); they follow the stored
+    /// step numbers, so a written version with another step count shows none.
+    /// </summary>
+    private IReadOnlyCollection<int> OwnPhotoSteps =>
+        ShownRecipe.Instructions.Count == _recipe!.Instructions.Count ? [.. _extras.StepPhotos?.Select(p => p.Step) ?? []] : [];
+
     /// <summary>The derived adapted view, unless the accepted written version replaces it.</summary>
     private DAOlicious.Data.AdaptedRecipe? ShownAdapted => ShowAdapted && _writtenRecipe is null ? _adapted : null;
 

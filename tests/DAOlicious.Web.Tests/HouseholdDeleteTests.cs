@@ -50,6 +50,9 @@ public sealed class HouseholdDeleteTests : IDisposable
         _ = Directory.CreateDirectory(Path.GetDirectoryName(photo)!);
         File.WriteAllText(photo, "x");
         goneStores.Extras.AddPhotos("r1", ["0123456789abcdef0123456789abcdef.jpg"]);
+        var stepPhoto = Path.Combine(_dir, "photos", "fedcba9876543210fedcba9876543210.jpg");
+        File.WriteAllText(stepPhoto, "x");
+        _ = goneStores.Extras.SetStepPhoto("r1", 2, "fedcba9876543210fedcba9876543210.jpg");
 
         Assert.Equal(HouseholdDeleteResult.Deleted, Deletion(registry, accounts).Delete(gone.Id));
 
@@ -57,6 +60,7 @@ public sealed class HouseholdDeleteTests : IDisposable
         Assert.Equal([stays], registry.Index.All());
         Assert.False(Directory.Exists(goneStores.Folder.Directory));
         Assert.False(File.Exists(photo));
+        Assert.False(File.Exists(stepPhoto));
         Assert.Equal(["home", "sam"], accounts.All().Select(a => a.Id).Order(StringComparer.Ordinal));
         Assert.Equal(["Lou"], accounts.OpenInvitations().Select(i => i.Name));
         Assert.Contains(registry.Find(stays.Id)!.People.GetAll(), p => p.Name == "Sam");

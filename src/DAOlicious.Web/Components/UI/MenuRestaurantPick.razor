@@ -1,0 +1,28 @@
+@using DAOlicious.Web.EatingOut
+@* "Welches Restaurant?" on a kept menu (wish 46b): links it to one of the household's restaurants,
+   so its dishes show what the party had there before. Sent on change (data-autosubmit). *@
+<form method="post" action="@(MenuEndpoints.PagePath)/restaurant" data-enhance data-autosubmit class="menu-restaurant field" data-tour="menu-restaurant">
+    <AntiforgeryToken />
+    <input type="hidden" name="id" value="@Menu.Id" />
+    <label for="menu-restaurant" class="field__label">@T["Restaurants.MenuPick"]</label>
+    <select id="menu-restaurant" name="restaurant" class="input">
+        <option value="" selected="@(Menu.RestaurantId is null)">@T["Restaurants.MenuPick.None"]</option>
+        @foreach (var restaurant in Restaurants)
+        {
+            <option value="@restaurant.Id" selected="@(restaurant.Id == Menu.RestaurantId)">@restaurant.Name</option>
+        }
+    </select>
+    @if (Restaurants.Count == 0)
+    {
+        <p class="hint"><a href="@RestaurantEndpoints.PagePath">@T["Restaurants.Add"]</a></p>
+    }
+    <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
+</form>
+
+@code {
+    /// <summary>The kept menu shown.</summary>
+    [Parameter, EditorRequired] public SavedMenu Menu { get; set; } = default!;
+
+    /// <summary>The household's restaurants.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Restaurant> Restaurants { get; set; } = [];
+}

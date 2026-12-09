@@ -1,4 +1,5 @@
-@* Title and the two halves of "Auswärts essen" (ADR 0033): the kitchen card and the menu photo.
+@* Title and the three halves of "Auswärts essen" (ADR 0033): the kitchen card, the menu photo and
+   the restaurants with what went well for whom (wish 46b).
    The segmented control only when the page is for "Today for" (not for one person). *@
 <header class="page-header">
     <h1 class="page-title">@T["EatingOut.Title"]</h1>
@@ -9,13 +10,17 @@
     <nav class="segmented eat__tabs" aria-label="@T["EatingOut.Title"]" data-tour="eat-tabs">
         @* Menu first: at the table you read the menu before you order with the card. *@
         <a href="/auswaerts/speisekarte" class="segmented__item" aria-current="@(Menu ? "page" : null)">@T["EatingOut.Tab.Menu"]</a>
-        <a href="/auswaerts" class="segmented__item" aria-current="@(Menu ? null : "page")">@T["EatingOut.Tab.Card"]</a>
+        <a href="/auswaerts" class="segmented__item" aria-current="@(Menu || Restaurants ? null : "page")">@T["EatingOut.Tab.Card"]</a>
+        <a href="@DAOlicious.Web.EatingOut.RestaurantEndpoints.PagePath" class="segmented__item" aria-current="@(Restaurants ? "page" : null)" data-tour="eat-restaurants">@T["EatingOut.Tab.Restaurants"]</a>
     </nav>
 }
 
 @code {
     /// <summary>True on the menu half.</summary>
     [Parameter] public bool Menu { get; set; }
+
+    /// <summary>True on the restaurants half.</summary>
+    [Parameter] public bool Restaurants { get; set; }
 
     /// <summary>One line under the title.</summary>
     [Parameter, EditorRequired] public string Subtitle { get; set; } = "";

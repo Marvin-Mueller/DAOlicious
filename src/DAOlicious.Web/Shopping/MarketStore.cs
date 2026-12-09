@@ -18,6 +18,7 @@ namespace DAOlicious.Web.Shopping;
 /// <param name="Hints">Own-brand lines of the chain for substitutes (hand-maintained in the ingest).</param>
 /// <param name="Hours">Opening hours as weekly intervals, parsed by the ingest; null in files from before.</param>
 /// <param name="HoursComplete">Whether the ingest could read every rule of <paramref name="OpeningHours"/>.</param>
+/// <param name="Kind">Kind of shop from the ingest's chain list (<see cref="MarketKinds"/>); null in files from before, read with <see cref="MarketKinds.Of"/>.</param>
 public sealed record Market(
     string Id,
     string Chain,
@@ -29,7 +30,8 @@ public sealed record Market(
     int? DistanceM,
     IReadOnlyList<MarketHint>? Hints = null,
     IReadOnlyList<MarketHours>? Hours = null,
-    bool HoursComplete = false);
+    bool HoursComplete = false,
+    string? Kind = null);
 
 /// <summary>An own-brand line of a chain where substitutes are found ("aha!" at Migros).</summary>
 /// <param name="Line">Name of the line, a proper noun (not translated).</param>

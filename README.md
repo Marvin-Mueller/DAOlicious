@@ -95,7 +95,7 @@ and that is often lacking in histamine intolerance, where the project started.
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
 - **Cooking mode** step by step: the screen stays on, timers from the step text, the
-  ingredients each step needs, the source's picture of a step where the recipe page has one,
+  ingredients each step needs, the source's picture of a step where the recipe page has one, or your own photo of a step,
   and "How was it?" at the end (tolerated it, and one to five
   stars per person; sort by "Most stars"). Hands busy? Say "next" or
   "start timer", or let it read the step aloud; recognition runs only on the device.
@@ -104,7 +104,8 @@ and that is often lacking in histamine intolerance, where the project started.
   shared as an image, as text or on paper; below it, the words packs in that language
   print for what to avoid, for the shop abroad. A photographed menu, checked once, marks
   each dish "probably not" or "ask about X", including what kitchens often add; never
-  "fine", because a menu names too little.
+  "fine", because a menu names too little. Restaurants remember what each person had
+  where and whether they tolerated it, shown before the next visit.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before
@@ -120,7 +121,7 @@ and that is often lacking in histamine intolerance, where the project started.
 **Everywhere**
 - **Made for the phone.** Installable PWA that works offline in the shop, passkey
   sign-in with invitations for the household, a separate household of their own for
-  friends and family (vetted recipes can be sent across), light and dark mode with accent colours, larger text,
+  friends and family (vetted recipes can be sent across), light and dark mode with accent colours, larger text, plain language for the rating texts,
   multilingual (English, German, Spanish, Swiss Standard German, Zurich and Bernese
   German), print view, data export and restore.
 

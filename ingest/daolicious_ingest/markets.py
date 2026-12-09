@@ -94,6 +94,21 @@ DRUGSTORES: dict[str, tuple[str, ...]] = {
 }
 CHAINS.update(DRUGSTORES)
 
+# Kind of shop per chain (wish 48e): where to look for lactose-free and free-from products.
+# Every chain is a supermarket unless listed here. The web app reads "kind" from markets.json
+# and falls back to the same split for files written before it existed (Shopping/MarketKinds.cs).
+KIND_SUPERMARKET = "supermarket"
+KIND_DRUGSTORE = "drugstore"
+KIND_ORGANIC = "organic"
+ORGANIC: frozenset[str] = frozenset({"alnatura", "denns", "biocompany"})
+
+
+def kind_of(chain: str) -> str:
+    """Kind of shop of a chain key: drugstore, organic or supermarket."""
+    if chain in DRUGSTORES:
+        return KIND_DRUGSTORE
+    return KIND_ORGANIC if chain in ORGANIC else KIND_SUPERMARKET
+
 
 HINT_KINDS = frozenset({"lactose", "gluten"})
 HINTS_PATH = Path(__file__).with_name("chain_hints.json")
@@ -210,6 +225,7 @@ def parse_markets(
             {
                 "id": osm_id,
                 "chain": chain,
+                "kind": kind_of(chain),
                 "name": tags.get("name") or tags.get("brand") or chain.title(),
                 "address": ", ".join(x for x in (street, place) if x),
                 "openingHours": tags.get("opening_hours") or "",

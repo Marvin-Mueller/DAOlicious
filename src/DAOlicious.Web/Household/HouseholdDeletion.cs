@@ -76,7 +76,7 @@ public sealed partial class HouseholdDeletion(
             return HouseholdDeleteResult.NotListed;
         }
 
-        var photos = household.Extras.GetAll().Values.SelectMany(e => e.Photos ?? []).ToList();
+        var photos = household.Extras.GetAll().Values.SelectMany(e => e.AllPhotoFiles).ToList();
         var photoStore = shared.For(householdId).Photos;
         // The recipe DB first, the only step that can fail for reasons outside this app (busy or
         // broken DB): on a failure the household, its accounts and its folder are all still
