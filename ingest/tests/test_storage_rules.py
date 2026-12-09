@@ -43,3 +43,31 @@ def test_create_schema_writes_the_rules_in_file_order_and_replaces_them():
     assert json.loads(milk[1]) == ["milch"]
     assert "kokosmilch" in json.loads(milk[2])
     assert milk[3] == 5
+
+
+def test_freezer_rules_have_sources_and_end_with_the_rule_for_every_dish():
+    rules = storage_rules.load_freezer()
+
+    assert rules
+    for rule in rules:
+        assert rule["frozen_months"] > 0
+        assert rule["source_url"].startswith("https://")
+    assert all(r["words"] for r in rules[:-1])
+    assert rules[-1]["id"] == "cooked-dish"
+    assert rules[-1]["words"] == []
+
+
+def test_create_schema_writes_the_freezer_rules_and_replaces_them():
+    conn = sqlite3.connect(":memory:")
+    create_schema(conn)
+    conn.execute("INSERT INTO freezer_rules VALUES ('stale', 99, '[]', '[]', 1, 's', 'https://x')")
+    create_schema(conn)
+
+    rows = conn.execute(
+        "SELECT id, words_json, frozen_months FROM freezer_rules ORDER BY position"
+    ).fetchall()
+
+    assert [r[0] for r in rows] == [r["id"] for r in storage_rules.load_freezer()]
+    pizza = next(r for r in rows if r[0] == "pizza")
+    assert json.loads(pizza[1]) == ["pizza"]
+    assert pizza[2] == 1

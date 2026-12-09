@@ -274,3 +274,39 @@ def test_passata_is_a_sauce_base(instructions: list[str]) -> None:
 def test_tomato_pasta_sauce_stays_a_sauce() -> None:
     instructions = ["Zwiebel andünsten.", "Tomaten dazugeben und zu einer Sauce einkochen."]
     assert detect_context("800 g Tomaten", "tomate", instructions) == SAUCE
+
+
+# ─── Beaten egg white (aquafaba swap, egg-white-aquafaba) ─────────────────────
+
+
+def test_whipped_egg_white_in_mousse_is_raw_topping() -> None:
+    steps = [
+        "Schokolade schmelzen.",
+        "Das Eiweiß steif schlagen, unter die Schokolade heben und kalt stellen.",
+    ]
+    assert detect_context("3 Eiweiß", "eiweiß", steps) == RAW_TOPPING
+
+
+def test_whipped_egg_white_in_meringue_is_baking() -> None:
+    steps = [
+        "Eiweiss mit einer Prise Salz zu Schnee schlagen, dabei den Zucker einrieseln lassen.",
+        "Tupfen auf das Backblech setzen und bei 100 Grad im Ofen trocknen.",
+    ]
+    assert detect_context("4 Eiweiss", "eiweiss", steps) == BAKING
+
+
+def test_eischnee_line_is_whipped_by_its_name() -> None:
+    steps = ["Den Eischnee vorsichtig unter die Creme heben."]
+    assert detect_context("Eischnee von 2 Eiern", "eischnee von 2 eiern", steps) == RAW_TOPPING
+
+
+def test_unwhipped_egg_white_keeps_keyword_count() -> None:
+    # Brushing a pastry with egg white is no foam: the normal count decides.
+    steps = ["Den Teig mit Eiweiß bestreichen und im Ofen backen."]
+    assert detect_context("1 Eiweiß", "eiweiß", steps) == BAKING
+    assert detect_context("1 Eiweiß", "eiweiß", ["Eiweiß in die Sauce einrühren."]) == SAUCE
+
+
+def test_egg_white_protein_powder_is_not_whipped_white() -> None:
+    steps = ["Eiweißpulver mit der Milch steif schlagen."]
+    assert detect_context("30 g Eiweißpulver", "eiweißpulver", steps) != RAW_TOPPING

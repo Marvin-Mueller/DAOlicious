@@ -21,7 +21,9 @@ Signals (in priority order)
    "Parmesan zum Bestreuen", "Butter für die Form").  Authors state the purpose
    explicitly, so a hint is decisive.
 2. Whipping in the clause that names the ingredient ("Sahne steif schlagen"):
-   whipped means served raw, so this is decisive too.
+   whipped means served raw, so this is decisive too. A whipped egg white
+   ("Eiweiss steif schlagen", any "Eischnee") is 'baking' when the recipe uses the
+   oven at all (meringue), else 'raw_topping' (mousse).
 3. Instruction sentences that mention the ingredient.  Each sentence is checked
    for context keywords; the context with the most hits wins.
 
@@ -181,6 +183,12 @@ _COOKED_IN_IT = re.compile(
     r"hineinschlagen|hineingleiten|hineingeben|hineinsetzen|mulde|stocken|pochier|"
     r"(?<!\w)(?:auf|in)\s+(?:die|der)\s+(?:sauce|soße|sosse|tomaten)\S*\s+(?:schlagen|geben|gleiten|setzen)"
 )
+# Beaten egg white carries meringue and mousse; aquafaba whips to the same foam, but only a
+# baked or a raw foam takes it. So a whipped white is decisive like whipped cream: 'baking'
+# when the recipe goes into the oven at all (meringue, folded into a sponge), else
+# 'raw_topping' (mousse). "Eischnee" is whipped by its name. Never egg-white protein powder.
+_EGG_WHITE = re.compile(r"^(?:eiwei(?:ss|ß)|eiklar|eischnee)(?!\w)")
+_EGG_WHITE_WHIP = re.compile(r"(?<!\w)(?:halb)?steif|schnee|auf(?:ge)?schlagen|schaumig")
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 # Clauses of one sentence: "Eier unterrühren, Sahne steif schlagen" stirs the eggs, not the cream.
 _CLAUSE_SPLIT = re.compile(r",\s*")
@@ -230,6 +238,8 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
 
     if _is_cream(name) and _is_whipped(mention, instructions):
         return RAW_TOPPING
+    if _is_whipped_egg_white(name, mention, instructions):
+        return BAKING if _is_baked(instructions) else RAW_TOPPING
 
     counts: dict[str, int] = dict.fromkeys(_KEYWORD_PATTERNS, 0)
     for sentence in _sentences(instructions):
@@ -271,12 +281,25 @@ def _is_cream(name: str) -> bool:
     return bool(_WHIPPABLE.search(name)) and not _NOT_WHIPPABLE.search(name)
 
 
-def _is_whipped(mention: re.Pattern[str], instructions: Sequence[str]) -> bool:
+def _is_whipped(
+    mention: re.Pattern[str], instructions: Sequence[str], whip: re.Pattern[str] = _WHIP
+) -> bool:
     return any(
-        mention.search(clause) and _WHIP.search(clause)
+        mention.search(clause) and whip.search(clause)
         for sentence in _sentences(instructions)
         for clause in _CLAUSE_SPLIT.split(sentence)
     )
+
+
+def _is_whipped_egg_white(name: str, mention: re.Pattern[str], instructions: Sequence[str]) -> bool:
+    if not _EGG_WHITE.search(name):
+        return False
+    return name.startswith("eischnee") or _is_whipped(mention, instructions, _EGG_WHITE_WHIP)
+
+
+def _is_baked(instructions: Sequence[str]) -> bool:
+    """Whether any step of the recipe bakes (oven, tin, tray), whatever it names."""
+    return any(p.search(s) for s in _sentences(instructions) for p in _KEYWORD_PATTERNS[BAKING])
 
 
 def _sentences(instructions: Sequence[str]) -> list[str]:
