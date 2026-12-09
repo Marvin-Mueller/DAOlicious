@@ -88,6 +88,7 @@ Briefly, with a reason.
 - [0049 Reminders: web push woken by a scheduled workflow, no extra machine or library](0049-reminders-one-daily-digest.md)
 - [0070 Knowledge gaps are stored as flags, not as a separate list](0070-knowledge-gaps-as-flags.md)
 - [0072 A pure runtime library shared by the server and the native app](0072-shared-runtime-library-for-server-and-app.md)
+- [0071 Heat state per flag for heat-labile traits](0071-heat-state-per-flag.md)
 
 ## Numbers moved out (2026-12-08)
 
