@@ -99,6 +99,31 @@ public sealed class TraitTextTests
     }
 
     [Fact]
+    public void FodmapGroups_ShareOneCertaintyHint_ShownOncePerBlock()
+    {
+        // Fructans, GOS and the polyols carry one shared note; fructose keeps none (idea from #393).
+        FoodTraits[] sugars = [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol];
+        Assert.Null(TraitText.Hint(FoodTraits.Fructose));
+
+        var hints = TraitText.HintsFor(sugars);
+
+        var (hint, traits) = Assert.Single(hints);
+        Assert.Equal("People.Allergies.Fodmap.Hint", hint.Key);
+        Assert.Equal([FoodTraits.Sorbitol, FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol], traits);
+    }
+
+    [Fact]
+    public void HintsFor_KeepsOwnHintsApart_InBlockOrder()
+    {
+        var hints = TraitText.HintsFor([FoodTraits.PineNuts, FoodTraits.Pork, FoodTraits.Salicylates, FoodTraits.Gos, FoodTraits.Nickel]);
+
+        Assert.Equal(
+            ["People.Allergies.PineNuts.Hint", "People.Allergies.Salicylates.Hint", "People.Allergies.Fodmap.Hint", "People.Allergies.Nickel.Hint"],
+            hints.Select(h => h.Hint.Key));
+        Assert.Empty(TraitText.HintsFor([FoodTraits.Pork, FoodTraits.Fructose]));
+    }
+
+    [Fact]
     public void Catalogue_GroupTitles_ExistInEveryLanguage()
     {
         foreach (var lang in UiLanguage.All)
